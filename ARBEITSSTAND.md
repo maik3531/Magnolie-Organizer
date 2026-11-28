@@ -189,6 +189,9 @@ aufgeführt.
   2000 einen Schuh mit Geschenk und Gedicht für Pakjesavond. Der
   6. Dezember bleibt unverändert. Datumsvergleich, 40 DOM-Läufe und
   GTK-WebKit-Anzeige mit unverändertem PDF-Druck bestanden.
+  Das Handbuch erklärt Pakjesavond und das unveränderte Motiv am Folgetag
+  in allen 20 Sprachen. Neun Katalogtests und der vollständige Lauf mit
+  170 englischen und 170 deutschen Seiten bestanden.
   Die Android-Tablet-Quellprojektion übernimmt die Motivdatei bytegleich.
   Der Tablet-Webtest bestand mit 195 Prüfungen, darunter 25 Motiv- und
   Regionsfälle in der Wochenansicht. 16 Datums- und Regionsfälle bestanden
