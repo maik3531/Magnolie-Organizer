@@ -2,7 +2,10 @@
 """Peer-scoped common function preferences; authentication/consent remain caller gates."""
 
 import copy
+import hashlib
 import re
+
+from magnolie_personal_sync import canonical
 
 VERSION = 9
 KIND = "personal_sync.shared_settings"
@@ -20,6 +23,13 @@ DEFAULTS = {"content_mode": "phone_scope", "auto_mode": "manual", "skip_deletion
             "custom_enabled": False, "time_enabled": True, "time_mode": "phone_import"}
 ENUMS = {"content_mode": {"phone_import", "phone_scope", "two_way"}, "time_mode": {"phone_import", "two_way"},
          "auto_mode": {"manual", "wifi", "connection"}}
+
+
+def connection_content_hash(body):
+    """Hash the content registers without coupling time or Custom settings."""
+    settings = validate(body)["settings"]
+    registers = {field: settings.get(field) for field in ("auto_mode", "content_mode", "skip_deletions")}
+    return hashlib.sha256(b"magnolie-personal-connection-settings-v1\0" + canonical(registers)).hexdigest()
 
 
 def supported(local_items, remote_items):

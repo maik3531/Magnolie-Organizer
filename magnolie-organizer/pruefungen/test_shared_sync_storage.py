@@ -161,8 +161,8 @@ def test_runtime_records_rejected_ack_without_changing_retry_policy(tmp_path):
     peer_id = peer["device_id"]
     body = service.store.initialize_shared_settings(peer_id, peer["static_public"], {})
     session = service._shared_session(peer, channel)
-    session["sent"] = copy.deepcopy(body)
     message = service.store.queue(peer_id, shared.KIND, body, phone.DAY_MS)
+    assert service._send_message(channel, peer_id, message)
     service._payload(peer, channel, {"type": "ack", "message_id": message["message_id"],
         "status": "rejected", "error": "not_granted"})
     result = service.shared_settings_runtime(peer_id)
@@ -172,6 +172,52 @@ def test_runtime_records_rejected_ack_without_changing_retry_policy(tmp_path):
     result["last_ack"]["error"] = "changed"
     assert session["last_ack"]["error"] == "not_granted"
     assert service.store.shared_settings(peer_id, peer["static_public"]) == body
+
+
+def test_content_settings_receipt_follows_actual_send_and_exact_content_revision(tmp_path):
+    service, peer, channel = connected_fixture(tmp_path)
+    peer_id, public = peer["device_id"], peer["static_public"]
+    service.store.initialize_shared_settings(peer_id, public, {})
+    body = service.store.change_shared_setting(peer_id, public, "content_mode", "phone_import")
+    session = service._shared_session(peer, channel)
+    digest = shared.connection_content_hash(body)
+
+    def queue(settings):
+        return service.store.queue(peer_id, shared.KIND, settings, phone.DAY_MS)
+
+    def ack(message, source=channel):
+        service._payload(peer, source, {"type": "ack", "message_id": message["message_id"],
+                                        "status": "accepted", "error": "none"})
+
+    unsent = queue(body)
+    ack(unsent)
+    assert session.get("acknowledged_content_settings") is None
+    assert service.store.outbox_message(peer_id, unsent["message_id"]) == unsent
+    assert service._send_message(channel, peer_id, unsent)
+    replacement = SharedChannel()
+    ack(unsent, replacement)
+    assert session.get("acknowledged_content_settings") is None
+    assert service.store.outbox_message(peer_id, unsent["message_id"]) == unsent
+    ack(unsent)
+    assert session["acknowledged_content_settings"] == digest
+    assert service.store.outbox_message(peer_id, unsent["message_id"]) is None
+
+    time = service.store.change_shared_setting(peer_id, public, "time_mode", "two_way")
+    custom = service.store.change_shared_setting(peer_id, public, "custom_enabled", True)
+    assert shared.connection_content_hash(time) == shared.connection_content_hash(custom) == digest
+    prior = queue(custom)
+    assert service._send_message(channel, peer_id, prior)
+    assert session["acknowledged_content_settings"] == digest
+
+    newer = service.store.change_shared_setting(peer_id, public, "content_mode", "phone_import")
+    assert shared.effective(newer) == shared.effective(custom)
+    assert shared.connection_content_hash(newer) != digest
+    current = queue(newer)
+    assert service._send_message(channel, peer_id, current)
+    ack(prior)
+    assert session.get("acknowledged_content_settings") is None
+    ack(current)
+    assert session["acknowledged_content_settings"] == shared.connection_content_hash(newer)
 
 
 def test_runtime_distinguishes_controls_and_strict_merge_rejection(tmp_path):

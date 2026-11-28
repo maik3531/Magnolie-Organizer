@@ -9292,7 +9292,16 @@ class PhoneService:
                 self.store.acknowledge(peer_id, message["message_id"])
                 return False
             channel.send(message)
-            self._shared_session(peer, channel)["sent"] = json.loads(json.dumps(message["body"]))
+            session = self._shared_session(peer, channel)
+            sent = copy.deepcopy(message["body"])
+            content_hash = shared_sync_contract.connection_content_hash(sent)
+            sent_receipt = (message["message_id"], content_hash)
+            if session.get("sent_settings_receipt") != sent_receipt:
+                session.pop("last_ack", None)
+            session["sent"] = sent
+            session["sent_settings_receipt"] = sent_receipt
+            if session.get("acknowledged_content_settings") != content_hash:
+                session.pop("acknowledged_content_settings", None)
             self.store.mark_attempt(peer_id, message["message_id"])
             return True
         if message.get("kind") in time_sync_contract.KINDS:
@@ -10448,12 +10457,24 @@ class PhoneService:
                                                       personal_sync_contract.AUTO_CONNECTION_TRIGGER, channel)
                 return
             queued = self.store.outbox_message(peer["device_id"], payload["message_id"])
-            if (queued and queued.get("kind") == shared_sync_contract.KIND and
-                    self.connections.get(peer["device_id"]) is channel and
-                    (self.store.peer(peer["device_id"]) or {}).get("static_public") == peer["static_public"]):
+            if queued and queued.get("kind") == shared_sync_contract.KIND:
                 with self.lock:
-                    self._shared_session(peer, channel)["last_ack"] = {
-                        "status": payload["status"], "error": payload["error"]}
+                    peer_id = peer["device_id"]
+                    current = self.store.sole_peer(peer_id)
+                    if (not current or current["static_public"] != peer["static_public"]
+                            or self.connections.get(peer_id) is not channel):
+                        return
+                    session = self._shared_session(current, channel)
+                    receipt = session.get("sent_settings_receipt")
+                    if (receipt is None or receipt[0] != payload["message_id"] or queued["body"] != session["sent"]
+                            or self.store.outbox_message(peer_id, payload["message_id"]) != queued):
+                        return
+                    session["last_ack"] = {"status": payload["status"], "error": payload["error"]}
+                    if payload["status"] in {"accepted", "duplicate"} and payload["error"] == "none":
+                        session["acknowledged_content_settings"] = receipt[1]
+                    if session["last_ack"] != {"status": "rejected", "error": "temporary_failure"}:
+                        self.store.acknowledge(peer_id, payload["message_id"])
+                return
             if payload["status"] == "rejected" and payload["error"] == "temporary_failure":
                 return
             success = None

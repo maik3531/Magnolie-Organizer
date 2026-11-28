@@ -17,6 +17,10 @@ aufgeführt.
   ab (`612be537`). 69 Linux- und 146 Notes-Fälle sowie zwei native Windows-
   Testgruppen bestanden. Die Laufzeitfreigabe und gekoppelten Produkttests
   für diese beiden Modi stehen aus.
+  Linux belegt das Settings-ACK über dieselbe Verbindung und die
+  tatsächlich gesendete Nachrichten-ID. Eine neue Inhaltsrevision braucht
+  einen neuen Beleg; Zeit- und Custom-Einstellungen ändern den Inhaltshash
+  nicht. 81 Linux-Fälle bestanden.
   Notes bindet das Format der Verbindungsautomatik für die Handysammlung
   an die tatsächlich gesendeten Versionslisten derselben Verbindung.
   Ein nicht angekündigtes Format bleibt gesperrt; beim eigenen Start
