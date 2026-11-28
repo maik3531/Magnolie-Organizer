@@ -12,7 +12,10 @@ aufgeführt.
   [der Verbindungsvertrag](contracts/personal-connection-content.md) die
   getrennte Aushandlung, das Format und die Import-Richtung. Der bestehende
   Codec bestätigt die Beispielnachricht, den Hash der betroffenen Register
-  und beide leeren Import-Laufrichtungen. Implementierung und gekoppelter Test
+  und beide leeren Import-Laufrichtungen. Linux, Windows und Notes prüfen
+  die Hülle und lehnen sie ohne eigene Aushandlung vor Lauf und Empfangsbeleg
+  ab (`612be537`). 69 Linux- und 146 Notes-Fälle sowie zwei native Windows-
+  Testgruppen bestanden. Die Laufzeitfreigabe und gekoppelten Produkttests
   für diese beiden Modi stehen aus.
   Notes bindet das Format der Verbindungsautomatik für die Handysammlung
   an die tatsächlich gesendeten Versionslisten derselben Verbindung.
