@@ -40,7 +40,14 @@ try {
     ["2008-05-01", "DE", "father-handcart"], ["2026-05-14", "DE", "father-handcart"],
     ["2027-05-06", "DE", "father-handcart"], ["2028-05-25", "DE", "father-handcart"],
     ["2027-05-05", "DE", "none"], ["2027-05-07", "DE", "none"], ["2027-05-06", "AT", "none"],
-    ["2027-05-06", "", "none"]
+    ["2027-05-06", "", "none"],
+    ["1990-06-01", "DE", "none"], ["1990-09-20", "DE", "none"],
+    ["1991-06-01", "DE", "childrens-candies"], ["1991-09-20", "DE", "childrens-candies"],
+    ["2026-06-01", "DE", "childrens-candies"], ["2026-09-20", "DE", "childrens-candies"],
+    ["2027-06-01", "DE", "childrens-candies"], ["2027-09-20", "DE", "childrens-candies"],
+    ["2027-05-31", "DE", "none"], ["2027-06-02", "DE", "none"],
+    ["2027-09-19", "DE", "none"], ["2027-09-21", "DE", "none"], ["2027-11-20", "DE", "none"],
+    ["2027-06-01", "AT", "none"], ["2027-09-20", "ES", "none"], ["2027-06-01", "", "none"]
   ]) assert.equal(appearance.holiday(date, country), expected, date + " " + country);
   for (const [date, country, region, expected] of [
     ["1990-04-30", "DE", "DE-SN", "none"], ["1991-04-30", "DE", "DE-SN", "walpurgis-broom"],
@@ -98,7 +105,10 @@ try {
     assert(rose.querySelector(`[data-motif-part="${part}"]`));
   for (const part of ["cart-body", "side-slats", "wheels", "drawbar"])
     assert(cart.querySelector(`[data-motif-part="${part}"]`));
-  for (const svg of [boots, santa, rocket, glasses, eggs, threeKings, befana, broom, pumpkin, mask, rose, cart]) {
+  const candies = appearance.stamp("childrens-candies");
+  for (const part of ["first-wrapped-candy", "second-wrapped-candy", "third-wrapped-candy"])
+    assert(candies.querySelector(`[data-motif-part="${part}"]`));
+  for (const svg of [boots, santa, rocket, glasses, eggs, threeKings, befana, broom, pumpkin, mask, rose, cart, candies]) {
     assert.equal(svg.getAttribute("aria-hidden"), "true"); assert.equal(svg.getAttribute("focusable"), "false");
     assert.equal(svg.querySelectorAll("image,script,foreignObject,a,animate,animateTransform").length, 0);
     assert(svg.querySelector('path[fill="none"]'), "Outlined detail must not be swallowed by a solid silhouette");

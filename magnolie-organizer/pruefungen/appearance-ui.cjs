@@ -81,7 +81,8 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
           ["2026-10-28", "CZ", "czech-proclamation"], ["2026-10-12", "ES", "spanish-ribbon"],
           ["2026-01-06", "ES", "three-kings"], ["2026-01-06", "IT", "befana-stocking"],
           ["2026-10-31", "DE", "halloween-pumpkin"], ["2026-02-16", "DE", "carnival-mask"],
-          ["2027-05-09", "DE", "mother-rose"], ["2027-05-06", "DE", "father-handcart"]
+          ["2027-05-09", "DE", "mother-rose"], ["2027-05-06", "DE", "father-handcart"],
+          ["2027-06-01", "DE", "childrens-candies"], ["2027-09-20", "DE", "childrens-candies"]
         ]) {
           b.t.zustand().kalender.tag = date;
           await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
@@ -99,7 +100,8 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
             "halloween-pumpkin": ["pumpkin-outline", "stem", "carved-eyes", "carved-mouth"],
             "carnival-mask": ["mask-outline", "eyeholes", "ribbons", "confetti"],
             "mother-rose": ["rose-bloom", "petals", "stem-and-leaves", "heart"],
-            "father-handcart": ["cart-body", "side-slats", "wheels", "drawbar"]
+            "father-handcart": ["cart-body", "side-slats", "wheels", "drawbar"],
+            "childrens-candies": ["first-wrapped-candy", "second-wrapped-candy", "third-wrapped-candy"]
           }[motif];
           if (parts) {
             assert.equal(watermarks()[0].getAttribute("focusable"), "false");
@@ -174,7 +176,8 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
          ["czech-proclamation", "Czech Republic"], ["three-kings", "Spain", " · 01-06"],
          ["befana-stocking", "Italy", " · 01-06"], ["walpurgis-broom", "Saxony", " · 04-30"],
          ["halloween-pumpkin", "Germany", " · 10-31"], ["carnival-mask", "Germany", " · Rosenmontag"],
-         ["mother-rose", "Germany", " · Muttertag"], ["father-handcart", "Germany", " · Vatertag"], ["spanish-ribbon", "Spain"]
+         ["mother-rose", "Germany", " · Muttertag"], ["father-handcart", "Germany", " · Vatertag"],
+         ["childrens-candies", "Germany", " · 06-01 / 09-20"], ["spanish-ribbon", "Spain"]
       ]) {
          assert.equal(holiday.querySelector(`option[value="${motif}"]`)?.textContent, t(country) + dateLabel);
         choose("holiday", motif);

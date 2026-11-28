@@ -132,6 +132,11 @@
       { d: "M41 54L48 56L48 62L46 74L27 68L34 59Z M39 57L33 69M43 58L40 71", fill: "none", "data-motif-part": "broom-bristles" },
       { d: "M19 12V7H24V12M29 13L33 7L36 13M64 28L67 34L73 35L68 39L69 45L64 42L59 45L60 39L55 35L61 34Z", fill: "none", "data-motif-part": "sweets-and-star" }
     ],
+    "childrens-candies": [
+      { d: "M31 16Q39 12 49 16Q55 22 49 28Q39 32 31 28Q25 22 31 16ZM30 19L21 15L22 22L20 29L30 25M50 19L59 15L58 22L60 29L50 25M37 16L34 28M44 16L41 29", transform: "rotate(-14 40 22)", fill: "none", "data-motif-part": "first-wrapped-candy" },
+      { d: "M16 45Q24 42 31 45Q36 50 31 56Q24 59 16 56Q12 50 16 45ZM16 47L7 44L8 50L7 56L16 54M32 47L40 44L39 50L40 56L32 54M20 46L17 55M26 45L23 57", transform: "rotate(23 24 51)", fill: "none", "data-motif-part": "second-wrapped-candy" },
+      { d: "M50 52Q57 49 64 52Q69 57 64 63Q56 66 50 63Q46 57 50 52ZM50 54L41 50L43 57L41 65L50 61M65 54L74 50L72 57L74 65L65 61M55 52L52 63M61 52L58 64", transform: "rotate(-19 57 58)", fill: "none", "data-motif-part": "third-wrapped-candy" }
+    ],
     "mother-rose": [
       { d: "M36 38Q25 37 19 27Q16 20 23 16Q23 9 31 9Q37 3 43 11Q53 11 53 20Q51 31 36 38Z", fill: "none", "data-motif-part": "rose-bloom" },
       { d: "M23 16Q26 26 36 26Q46 26 53 20M31 9Q28 17 36 20Q43 21 43 16Q41 13 37 14", fill: "none", "data-motif-part": "petals" },
@@ -247,7 +252,9 @@
     "it-befana": "befana-stocking",
     "de-sn-hexenbrennen": "walpurgis-broom",
     "de-halloween": "halloween-pumpkin",
-    "de-mothers-day": "mother-rose"
+    "de-mothers-day": "mother-rose",
+    "de-international-childrens-day": "childrens-candies",
+    "de-world-childrens-day": "childrens-candies"
   });
   function culturalFestival({ year, month, day, date }, country, region) {
     if (month === 1 && day === 6) {
@@ -260,6 +267,10 @@
       return "de-halloween";
     if (country === "DE" && year >= 1991 && month === 5 && day >= 8 && day <= 14 && date.getUTCDay() === 0)
       return "de-mothers-day";
+    if (country === "DE" && year >= 1991) {
+      if (month === 6 && day === 1) return "de-international-childrens-day";
+      if (month === 9 && day === 20) return "de-world-childrens-day";
+    }
     return "";
   }
   function holiday(iso, country = "", region = "") {
@@ -420,6 +431,7 @@
       ["three-kings", "Spain", "01-06"], ["befana-stocking", "Italy", "01-06"], ["walpurgis-broom", "Saxony", "04-30"],
       ["halloween-pumpkin", "Germany", "10-31"], ["carnival-mask", "Germany", "Rosenmontag"],
       ["mother-rose", "Germany", "Muttertag"], ["father-handcart", "Germany", "Vatertag"],
+      ["childrens-candies", "Germany", "06-01 / 09-20"],
       ["unity-gate", "Germany"], ["neutrality-parliament", "Austria"], ["swiss-lantern", "Switzerland"], ["french-rosette", "France"], ["kings-crown", "Netherlands"], ["belgian-banner", "Belgium"], ["luxembourg-concert", "Luxembourg"]]);
     const dateRow = document.createElement("label"), date = document.createElement("input"); date.type = "date"; date.className = "feld"; date.value = preview.date;
     date.dataset.appearanceTest = "date"; dateRow.className = "formzeile"; dateRow.append(document.createTextNode(t("Date")), date); section.append(dateRow);

@@ -150,6 +150,10 @@ aufgeführt.
   interaktiven Windows-Desktop.
 
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
+  Bei gewähltem Deutschland erscheinen drei eingewickelte Bonbons am
+  Internationalen Kindertag (1. Juni) und am Weltkindertag (20. September).
+  Beide Termine bestanden Modell-, 40 Desktop-DOM- und GTK-WebKit-
+  Prüfungen; PDF-Text und Seitenraster blieben unverändert.
   Bei gewähltem Deutschland erscheinen zum Muttertag eine Rose mit
   kleinem Herz und zum Vatertag ein Bollerwagen. Beide beweglichen
   Termine, 40 DOM-Läufe in 20 Sprachen und die GTK-WebKit-Anzeige
