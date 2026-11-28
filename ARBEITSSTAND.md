@@ -132,6 +132,16 @@ aufgeführt.
   in #860.
 
 - [#330](https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7242988889):
+  Der manuelle Windows-Mischlauf „Jetzt synchronisieren“ braucht beide
+  lokalen SEND-Freigaben, beide Quellwurzeln und eine gemeinsame bestätigte
+  Vorabfrage auf derselben WLAN-Verbindung (`7afbd831`).
+  Der verschlüsselte Windows-Loopback und ein gekoppelter
+  Windows–Notes-Test mit Android-35-MediaStore-Testprovider bestanden.
+  Foto-RECEIVE allein erzeugte keinen Insert oder Schreibzugriff. Nach der
+  getrennten Video-Freigabe wurden PNG und MP4 je einmal bytegleich geschrieben
+  und veröffentlicht. Beide wurden rückgelesen; beide Windows-Journale erreichten END.
+  Die unveränderte Wiederholung übertrug nichts erneut. Installierte Kopplung,
+  dauerhafte WLAN-Automatik für den Mischlauf und Misch-Wiederaufnahme bleiben offen.
   Windows kann ein manuell gesendetes PC-Original-MP4 nach bestätigtem
   `Saved` auf einer neuen WLAN-Verbindung rücklesen. Es sendet das Video
   dabei nicht erneut. Der Abschluss gehört zum ursprünglichen Journal und
