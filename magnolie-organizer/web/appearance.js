@@ -132,6 +132,18 @@
       { d: "M41 54L48 56L48 62L46 74L27 68L34 59Z M39 57L33 69M43 58L40 71", fill: "none", "data-motif-part": "broom-bristles" },
       { d: "M19 12V7H24V12M29 13L33 7L36 13M64 28L67 34L73 35L68 39L69 45L64 42L59 45L60 39L55 35L61 34Z", fill: "none", "data-motif-part": "sweets-and-star" }
     ],
+    "mother-rose": [
+      { d: "M36 38Q25 37 19 27Q16 20 23 16Q23 9 31 9Q37 3 43 11Q53 11 53 20Q51 31 36 38Z", fill: "none", "data-motif-part": "rose-bloom" },
+      { d: "M23 16Q26 26 36 26Q46 26 53 20M31 9Q28 17 36 20Q43 21 43 16Q41 13 37 14", fill: "none", "data-motif-part": "petals" },
+      { d: "M36 38Q39 57 39 72M38 54Q26 41 16 45Q20 57 38 59M39 62Q50 49 60 51Q56 62 39 65", fill: "none", "data-motif-part": "stem-and-leaves" },
+      { d: "M62 40C57 35 52 32 52 27Q52 21 57 21Q61 21 62 25Q66 18 72 22Q76 25 73 30Q70 35 62 40Z", fill: "none", "data-motif-part": "heart" }
+    ],
+    "father-handcart": [
+      { d: "M9 30H55L50 52H16ZM16 52L13 57H52L50 52", fill: "none", "data-motif-part": "cart-body" },
+      { d: "M12 37H53M14 44H52M24 30L27 51M39 30L39 51", fill: "none", "data-motif-part": "side-slats" },
+      { d: "M29 62A7 7 0 1 1 15 62A7 7 0 1 1 29 62ZM51 62A7 7 0 1 1 37 62A7 7 0 1 1 51 62ZM22 62H22.1M44 62H44.1", fill: "none", "data-motif-part": "wheels" },
+      { d: "M53 51L69 28M65 24L73 30Q77 33 79 29Q80 27 77 25L69 19Q66 17 64 20Q62 22 65 24Z", fill: "none", "data-motif-part": "drawbar" }
+    ],
     "carnival-mask": [
       { d: "M10 28Q24 21 36 32Q40 35 44 32Q56 21 70 28Q72 43 61 53Q52 61 43 52Q40 49 37 52Q28 61 19 53Q8 43 10 28Z", fill: "none", "data-motif-part": "mask-outline" },
       { d: "M17 35Q25 31 34 41Q26 48 19 44Q16 40 17 35ZM63 35Q55 31 46 41Q54 48 61 44Q64 40 63 35Z", fill: "none", "data-motif-part": "eyeholes" },
@@ -234,9 +246,10 @@
     "es-three-kings": "three-kings",
     "it-befana": "befana-stocking",
     "de-sn-hexenbrennen": "walpurgis-broom",
-    "de-halloween": "halloween-pumpkin"
+    "de-halloween": "halloween-pumpkin",
+    "de-mothers-day": "mother-rose"
   });
-  function culturalFestival({ year, month, day }, country, region) {
+  function culturalFestival({ year, month, day, date }, country, region) {
     if (month === 1 && day === 6) {
       if (country === "ES" && year >= 1984) return "es-three-kings";
       if (country === "IT" && year >= 1986) return "it-befana";
@@ -245,6 +258,8 @@
       return "de-sn-hexenbrennen";
     if (country === "DE" && month === 10 && day === 31 && year >= 2000)
       return "de-halloween";
+    if (country === "DE" && year >= 1991 && month === 5 && day >= 8 && day <= 14 && date.getUTCDay() === 0)
+      return "de-mothers-day";
     return "";
   }
   function holiday(iso, country = "", region = "") {
@@ -257,7 +272,10 @@
     const fixed = { "12-6": "boots", "12-24": "santa", "12-31": "rocket", "1-1": "glass" }[key];
     if (fixed) return fixed;
     const daysFromEaster = (value.date.getTime() - easter(value.year).getTime()) / 86400000;
-    if (country === "DE" && value.year >= 1991 && daysFromEaster === -48) return "carnival-mask";
+    if (country === "DE" && value.year >= 1991) {
+      if (daysFromEaster === -48) return "carnival-mask";
+      if (daysFromEaster === 39) return "father-handcart";
+    }
     return daysFromEaster === 0 || daysFromEaster === 1 ? "eggs" : "none";
   }
   function connection(notes, kde) {
@@ -401,6 +419,7 @@
       ["czech-proclamation", "Czech Republic"], ["spanish-ribbon", "Spain"],
       ["three-kings", "Spain", "01-06"], ["befana-stocking", "Italy", "01-06"], ["walpurgis-broom", "Saxony", "04-30"],
       ["halloween-pumpkin", "Germany", "10-31"], ["carnival-mask", "Germany", "Rosenmontag"],
+      ["mother-rose", "Germany", "Muttertag"], ["father-handcart", "Germany", "Vatertag"],
       ["unity-gate", "Germany"], ["neutrality-parliament", "Austria"], ["swiss-lantern", "Switzerland"], ["french-rosette", "France"], ["kings-crown", "Netherlands"], ["belgian-banner", "Belgium"], ["luxembourg-concert", "Luxembourg"]]);
     const dateRow = document.createElement("label"), date = document.createElement("input"); date.type = "date"; date.className = "feld"; date.value = preview.date;
     date.dataset.appearanceTest = "date"; dateRow.className = "formzeile"; dateRow.append(document.createTextNode(t("Date")), date); section.append(dateRow);

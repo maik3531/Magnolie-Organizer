@@ -150,6 +150,10 @@ aufgeführt.
   interaktiven Windows-Desktop.
 
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
+  Bei gewähltem Deutschland erscheinen zum Muttertag eine Rose mit
+  kleinem Herz und zum Vatertag ein Bollerwagen. Beide beweglichen
+  Termine, 40 DOM-Läufe in 20 Sprachen und die GTK-WebKit-Anzeige
+  mit unverändertem PDF-Druck wurden geprüft.
   Bei gewähltem Deutschland zeigt die Wochenansicht am Rosenmontag ab
   1991 eine Faschingsmaske. Der Termin liegt 48 Tage vor Ostersonntag.
   Modellprüfung über mehrere Jahre, 40 DOM-Läufe in 20 Sprachen und

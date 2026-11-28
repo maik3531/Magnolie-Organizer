@@ -67,6 +67,12 @@ kopiert oder als Programmbestandteil übernommen.
   bezeichnet keinen örtlichen Umzug oder arbeitsfreien Tag. Das
   [Virtuelle Fastnachtsmuseum](https://virtuelles-fastnachtsmuseum.de/themenbereiche/datum-und-termine/)
   belegt den Termin und die regionalen Bräuche, darunter den Fasnetmentig.
+- Bei gewähltem Deutschland erscheint ab 1991 am zweiten Sonntag im Mai
+  eine Rose mit einem kleinen Herz zum Muttertag. Der Vatertag erhält einen
+  Bollerwagen an Christi Himmelfahrt, 39 Tage nach Ostersonntag. Die
+  Motive ändern weder Kalendereinträge noch Feiertagsregeln.
+  Quellen: [Bundesfamilienministerium zum Muttertag](https://www.bmbfsfj.bund.de/bmbfsfj/aktuelles/alle-meldungen/muttertag-und-frauenbewegung-in-ost-und-west-155104)
+  und [DPMA zum Vatertag und Bollerwagen](https://www.dpma.de/dpma/veroeffentlichungen/hintergrund/ganzbesonderetage/bollerwagen/).
 - Quellen Italien: [Dekret 387/1947](https://www.gazzettaufficiale.it/eli/id/1947/05/31/047U0387/sg),
   [Festgeschichte des Verteidigungsministeriums](https://www.difesa.it/primopiano/verso-il-2-giugno-la-storia-dello-sfilamento-su-via-dei-fori-imperiali/34716.html),
   [Gesetz 260/1949 mit Verweis auf 54/1977 und 336/2000](https://presidenza.governo.it/ufficio_cerimoniale/normativa/legge_19490527_260.pdf),
