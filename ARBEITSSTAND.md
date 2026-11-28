@@ -209,7 +209,9 @@ aufgeführt.
   unveränderten 2. November in allen 20 Sprachen. Neun Katalogtests,
   die redaktionelle Prüfung beider Editionen und der vollständige Lauf
   mit 170 englischen und 170 deutschen Seiten bestanden.
-  Die Port-Prüfungen für dieses Motiv stehen aus.
+  Die macOS-Quellprojektion übernimmt dasselbe Allerheiligen-SVG
+  bytegleich. 196 Host-Prüfaussagen bestanden; die installierte
+  macOS-Abnahme und die Tablet-Prüfung für dieses Motiv stehen aus.
   Bei gewählten Niederlanden zeigt die Wochenansicht am 5. Dezember ab
   2000 einen Schuh mit Geschenk und Gedicht für Pakjesavond. Der
   6. Dezember bleibt unverändert. Datumsvergleich, 40 DOM-Läufe und

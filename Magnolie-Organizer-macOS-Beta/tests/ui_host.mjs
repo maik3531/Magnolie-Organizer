@@ -294,7 +294,10 @@ try {
     ["NL", "2000-12-05", "pakjesavond-shoe"], ["NL", "2027-12-05", "pakjesavond-shoe"],
     ["NL", "2027-12-06", "boots"], ["BE", "2027-12-05", "none"], ["BE", "2027-07-21", "belgian-banner"],
     ["LU", "2027-06-23", "luxembourg-concert"], ["IT", "2027-06-02", "italian-ballot"],
-    ["PL", "2027-11-11", "polish-banner"], ["LI", "2027-08-15", "liechtenstein-lights"],
+    ["PL", "1950-11-01", "none"], ["PL", "1951-11-01", "polish-memorial-lights"],
+    ["PL", "2027-11-01", "polish-memorial-lights"], ["PL", "2027-11-02", "none"],
+    ["PL", "2027-11-11", "polish-banner"], ["CZ", "2027-11-01", "none"],
+    ["LI", "2027-08-15", "liechtenstein-lights"],
     ["CZ", "2027-10-28", "czech-proclamation"], ["ES", "2027-10-12", "spanish-ribbon"],
     ["ES", "2027-01-06", "three-kings"], ["IT", "2027-01-06", "befana-stocking"],
     ["DE", "2027-01-06", "none"], ["DE", "1994-02-14", "valentine-carnival"],
@@ -304,7 +307,12 @@ try {
     ["DE", "2027-10-31", "halloween-pumpkin"], ["DE", "2027-11-20", "none"]
   ]) {
     if (t.daten().einstellungen.ort.land !== country) change("ort-land", "value", country);
-    watermark(await showDate(date), expected);
+    const svg = watermark(await showDate(date), expected);
+    if (expected === "polish-memorial-lights") {
+      for (const part of ["grave-lantern", "flame", "lantern-glass", "flower-stems", "memorial-flowers"]) {
+        assert.ok(svg.querySelector(`path[data-motif-part="${part}"]`)?.getAttribute("d"), part); assertions++;
+      }
+    }
   }
   const date = "2027-04-30";
   watermark(await showDate(date), "none");
