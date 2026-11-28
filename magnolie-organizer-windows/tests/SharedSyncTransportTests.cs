@@ -105,9 +105,9 @@ internal static class SharedSyncTransportTests
         DesktopPhoneBuild.PrivateMediaSettings && OperatingSystem.IsWindows()
             ? NativeMediaSupportAsync(firstReceive: "pc_mixed_manual", transfer: true, composed: true)
             : Task.CompletedTask;
-    internal static Task NativeOriginalMixedAutomaticAsync() =>
+    internal static Task NativeOriginalMixedAutomaticAsync(bool stop = false) =>
         DesktopPhoneBuild.PrivateMediaSettings && OperatingSystem.IsWindows()
-            ? NativeMediaSupportAsync(firstReceive: "pc_mixed_automatic", transfer: true, composed: true)
+            ? NativeMediaSupportAsync(firstReceive: stop ? "pc_mixed_automatic_stop" : "pc_mixed_automatic", transfer: true, composed: true)
             : Task.CompletedTask;
     internal static Task NativeOriginalPcImageManualAsync() =>
         DesktopPhoneBuild.PrivateMediaSettings && OperatingSystem.IsWindows()
@@ -164,7 +164,7 @@ internal static class SharedSyncTransportTests
             return null;
         }
         using var fixture = new PhoneCameraParentTests.Fixture(filePairingEpoch: new string('a', 64), receive: PublishMetadata,
-             lifetime: transfer ? TimeSpan.FromSeconds(firstReceive is "pc_mixed_manual" or "pc_mixed_automatic" or "pc_image_manual" or "pc_image_automatic" or "pc_image_recovery" or
+             lifetime: transfer ? TimeSpan.FromSeconds(firstReceive is "pc_mixed_manual" or "pc_mixed_automatic" or "pc_mixed_automatic_stop" or "pc_image_manual" or "pc_image_automatic" or "pc_image_recovery" or
                   "pc_video_manual_entry" or "pc_video_recovery" or "pc_video_automatic_entry" ? 240 : 50) : null,
             peerName: useDefaults ? "Magnolie Test " + Guid.NewGuid().ToString("N") : "Controlled original parent");
         var connection = fixture.Connection;
@@ -350,7 +350,8 @@ internal static class SharedSyncTransportTests
             var selected = MediaSyncSettings.Change(MediaSyncSettings.Create(remote), remote, local.Id, "enabled", JsonValue.Create(true)!);
             var pcImages = firstReceive is "pc_image_hello" or "pc_image_manual" or "pc_image_automatic" or "pc_image_recovery";
             var pcVideo = firstReceive is "pc_video_manual_entry" or "pc_video_recovery" or "pc_video_automatic_entry" or "pc_video_automatic_stop" or "pc_video_automatic_off";
-            var pcMixed = firstReceive is "pc_mixed_preflight" or "pc_mixed_manual" or "pc_mixed_automatic";
+            var pcMixedAutomatic = firstReceive is "pc_mixed_automatic" or "pc_mixed_automatic_stop";
+            var pcMixed = firstReceive is "pc_mixed_preflight" or "pc_mixed_manual" || pcMixedAutomatic;
             selected = MediaSyncSettings.Change(selected, remote, local.Id, "direction", JsonValue.Create(pcImages || pcVideo || pcMixed ? "pc_to_phone" : "phone_to_pc")!);
             if (pcImages || pcVideo || pcMixed)
                 selected = MediaSyncSettings.Change(selected, remote, local.Id, "collection_mode", JsonValue.Create("entire_collection")!);
@@ -405,7 +406,7 @@ internal static class SharedSyncTransportTests
                         automatic: firstReceive == "pc_image_automatic" ? composition : null, Control, Ping,
                         firstReceive == "pc_image_recovery" ? Reconnect : null,
                          mixedPreflight: firstReceive == "pc_mixed_preflight", mixedManual: firstReceive == "pc_mixed_manual",
-                         mixedAutomatic: firstReceive == "pc_mixed_automatic" ? composition : null);
+                         mixedAutomatic: pcMixedAutomatic ? composition : null, stopMixedAutomatic: firstReceive == "pc_mixed_automatic_stop");
                     return;
                 }
                 if (pcVideo)
@@ -646,7 +647,7 @@ internal static class SharedSyncTransportTests
         Func<string, JsonObject, Task> control, Func<Task> heartbeat,
         Func<TelefonCoordinator, Dictionary<string, TelefonConnection>,
             Func<Func<Task<JsonObject>>, Func<JsonObject, Task>, TelefonConnection, Task>, Task>? reconnect,
-        bool mixedPreflight = false, bool mixedManual = false, TelefonCoordinator? mixedAutomatic = null)
+        bool mixedPreflight = false, bool mixedManual = false, TelefonCoordinator? mixedAutomatic = null, bool stopMixedAutomatic = false)
     {
         var remote = fixture.Peer.Id;
         using var ownedCoordinator = automatic is null && mixedAutomatic is null
@@ -723,7 +724,7 @@ internal static class SharedSyncTransportTests
                 !fixture.Store.ReceivedMatches(remote, probe), "An image support handshake entered durable storage.");
             if (mixedPreflight) await VerifyMixedPreflight(fixture, settings, read, send, heartbeat);
             if (mixedManual || mixedAutomatic is not null)
-                await VerifyMixedPass(fixture, coordinator, settings, read, send, heartbeat, mixedAutomatic is null ? null : control);
+                await VerifyMixedPass(fixture, coordinator, settings, read, send, heartbeat, mixedAutomatic is null ? null : control, stopMixedAutomatic);
             if (manual) await DeviceFileOriginalImagesTests.VerifyManualAsync(fixture, coordinator, read, send,
                 reconnect: reconnect is null ? null : transfer => reconnect(coordinator, online, transfer));
             if (automatic is not null) await VerifyPcImageAutomaticExport(fixture, automatic, read, send, control, heartbeat);
@@ -735,7 +736,7 @@ internal static class SharedSyncTransportTests
 
     private static async Task VerifyMixedPass(PhoneCameraParentTests.Fixture fixture, TelefonCoordinator coordinator,
         JsonObject settings, Func<Task<JsonObject>> read, Func<JsonObject, Task> send, Func<Task> heartbeat,
-        Func<string, JsonObject, Task>? control)
+        Func<string, JsonObject, Task>? control, bool stopAutomatic)
     {
         var peer = fixture.Peer.Id;
         var offered = coordinator.NativeMediaUiStatus(peer);
@@ -815,11 +816,28 @@ internal static class SharedSyncTransportTests
                 TestAssert.That(!fixture.HasUnexpectedFrame && fixture.Store.NativeMediaSourceHistory(peer).Count == 0 &&
                     !Directory.Exists(Path.Combine(photos, "Backup")) && !Directory.Exists(Path.Combine(videos, "Backup")),
                     "Photo RECEIVE alone retried the request or opened a media source.");
+                if (stopAutomatic)
+                    TestAssert.That(coordinator.StopNativeMediaAutomatic(peer), "STOP could not retire the waiting mixed WLAN choice.");
                 grant = new(new(2, new string('b', 64), false, true), grant.Owner, handlersReady: true);
                 echo = controls.Packet();
                 controls.MarkSent(echo);
                 await send(DeviceFileControlEnvelope.Create(echo, Now()));
-                controls.ObserveRemote(DeviceFileControlEnvelope.Validate(await read().WaitAsync(deadline.Token), Now()), desktop);
+                var newEcho = DeviceFileControlEnvelope.Validate(await read().WaitAsync(deadline.Token), Now());
+                controls.ObserveRemote(newEcho, desktop);
+                if (stopAutomatic)
+                {
+                    TestAssert.That(!newEcho.Grants.SendFiles, "STOP left SEND granted after a fresh phone RECEIVE.");
+                    await control(MediaSyncSettings.Kind, settings);
+                    await heartbeat();
+                    await Tick();
+                    var stopped = coordinator.NativeMediaUiStatus(peer);
+                    TestAssert.That(stopped["automatic_phase"]?.GetValue<string>() == "paused" &&
+                        stopped["automatic"]?.GetValue<bool>() != true && !fixture.HasUnexpectedFrame &&
+                        fixture.Store.NativeMediaSourceHistory(peer).Count == 0 &&
+                        !Directory.Exists(Path.Combine(photos, "Backup")) && !Directory.Exists(Path.Combine(videos, "Backup")),
+                        "A later RECEIVE revision or repeat of the WLAN settings revived the stopped mixed pass.");
+                    return;
+                }
                 pass = Tick();
             }
             var preflight = await read().WaitAsync(deadline.Token);
