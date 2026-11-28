@@ -25,6 +25,10 @@ aufgeführt.
   bevor das ACK die ausstehende Einstellung verbraucht. Der kanonische
   Inhaltshash stimmt mit Linux und dem Vertrag überein. 155 Release-JVM-Fälle
   bestanden.
+  Windows bestätigt den gleichen Inhaltshash erst nach dem geschriebenen
+  Frame und einem passenden ACK des aktuellen Readers. Ungesendete und
+  überholte Nachrichten behalten dabei ihren geschützten Status.
+  Drei native Windows-Testgruppen bestanden (`dbcbe844`).
   Notes bindet das Format der Verbindungsautomatik für die Handysammlung
   an die tatsächlich gesendeten Versionslisten derselben Verbindung.
   Ein nicht angekündigtes Format bleibt gesperrt; beim eigenen Start
