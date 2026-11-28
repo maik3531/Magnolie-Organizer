@@ -1033,7 +1033,6 @@ class NativeTabletInstrumentation : Instrumentation() {
                     input[property] = choice;
                     input.dispatchEvent(new Event('change', {bubbles: true}));
                 }
-                locationChoice('#ort-land', 'value', 'DE');
                 const cases = [];
                 function check(date, expected, parts = []) {
                     const cell = document.querySelector('.wo-tag[data-appearance-date="' + date + '"]');
@@ -1058,16 +1057,24 @@ class NativeTabletInstrumentation : Instrumentation() {
                     }
                     cases.push({date, motif: expected, parts});
                 }
-                for (const [date, expected, parts] of [
-                    ['2027-05-09', 'mother-rose', ['rose-bloom', 'heart']],
-                    ['2027-05-06', 'father-handcart', ['wheels', 'drawbar']],
-                    ['2027-06-01', 'childrens-candies', ['first-wrapped-candy', 'second-wrapped-candy', 'third-wrapped-candy']],
-                    ['2027-09-20', 'childrens-candies'],
-                    ['2027-02-14', 'valentine-hearts', ['first-heart', 'second-heart']],
-                    ['1994-02-14', 'valentine-carnival', ['first-heart', 'second-heart', 'mask-outline']],
-                    ['2027-11-20', null],
-                    ['2027-04-30', null]
+                for (const [country, date, expected, parts] of [
+                    ['NL', '1999-12-05', null],
+                    ['NL', '2000-12-05', 'pakjesavond-shoe', ['shoe', 'gift', 'poem']],
+                    ['NL', '2027-12-05', 'pakjesavond-shoe', ['shoe', 'gift', 'poem']],
+                    ['NL', '2027-12-06', 'boots'],
+                    ['BE', '2027-12-05', null],
+                    ['DE', '2027-05-09', 'mother-rose', ['rose-bloom', 'heart']],
+                    ['DE', '2027-05-06', 'father-handcart', ['wheels', 'drawbar']],
+                    ['DE', '2027-06-01', 'childrens-candies', ['first-wrapped-candy', 'second-wrapped-candy', 'third-wrapped-candy']],
+                    ['DE', '2027-09-20', 'childrens-candies'],
+                    ['DE', '2027-02-14', 'valentine-hearts', ['first-heart', 'second-heart']],
+                    ['DE', '1994-02-14', 'valentine-carnival', ['first-heart', 'second-heart', 'mask-outline']],
+                    ['DE', '2027-11-20', null],
+                    ['DE', '2027-04-30', null]
                 ]) {
+                    if (organizer.daten().einstellungen.ort.land !== country) {
+                        locationChoice('#ort-land', 'value', country);
+                    }
                     organizer.zustand().kalender.tag = date;
                     await organizer.wechsel('aufgaben');
                     await organizer.wechsel('kalender');
@@ -1083,7 +1090,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 return {cases, holidayRecordsUnchanged: true};
             })()
         """.trimIndent())
-        check(proof.getJSONArray("cases").length() == 11)
+        check(proof.getJSONArray("cases").length() == 16)
         pass("native WebView week watermarks and calendar scope", proof)
     }
 

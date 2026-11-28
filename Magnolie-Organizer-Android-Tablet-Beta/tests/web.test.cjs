@@ -608,6 +608,8 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     }
     for(const [country, date, motif] of [
       ['CH','2027-08-01','swiss-lantern'],['NL','2025-04-26','kings-crown'],['CZ','2027-10-28','czech-proclamation'],
+      ['NL','1999-12-05',null],['NL','2000-12-05','pakjesavond-shoe'],['NL','2027-12-05','pakjesavond-shoe'],
+      ['NL','2027-12-06','boots'],['BE','2027-12-05',null],
       ['ES','2027-01-06','three-kings'],['IT','2027-01-06','befana-stocking'],['DE','2027-01-06',null],
       ['DE','2027-02-14','valentine-hearts'],['DE','1994-02-14','valentine-carnival'],['DE','2027-02-08','carnival-mask'],
       ['DE','2027-05-06','father-handcart'],['DE','2027-05-09','mother-rose'],['DE','2027-06-01','childrens-candies'],
