@@ -84,7 +84,7 @@ internal static class DeviceFileMixedPreflightTests
         return Task.CompletedTask;
     }
 
-    private static JsonObject Ready(JsonObject pendingRequest, long now)
+    internal static JsonObject Ready(JsonObject pendingRequest, long now)
     {
         var result = pendingRequest.DeepClone().AsObject();
         result["kind"] = DeviceFileMixedPreflight.ResultKind;

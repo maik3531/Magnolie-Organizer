@@ -10,6 +10,85 @@ internal sealed partial class TelefonConnection
     private NativeFileControlSession? fileControls;
     private NativeFileControlIdentity? fileLocalIdentity;
     private bool fileRouteFaulted;
+    private sealed record MixedPreflightExchange(PendingDeviceFileMixedPreflight Pending, TaskCompletionSource Ready);
+    private MixedPreflightExchange? mixedPreflight;
+
+    // The caller owns the shared pass and checks its book, SEND choices and roots.
+    // A successful round trip is a setup receipt only, never a worker lease.
+    internal async Task ConfirmMixedPcMediaAsync(JsonObject intent, Func<bool> nativeCurrent, CancellationToken token)
+    {
+        var settings = intent.DeepClone().AsObject();
+        var agreement = CapturePrivateMediaAgreement(settings);
+        var photos = CapturePrivatePcImageDiscovery();
+        if (agreement is null || photos is null || !NativePcVideoExportChecked)
+            throw DeviceFileMixedPreflight.Invalid();
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, cancellation);
+        deadline.CancelAfter(TimeSpan.FromMilliseconds(DeviceFileMixedPreflight.LifetimeMs));
+        MixedPreflightExchange? exchange = null;
+        try
+        {
+            await fileControlIo.WaitAsync(deadline.Token);
+            try
+            {
+                var owner = RequireNativeFileControls();
+                var destination = new string('0', 64);
+                var binding = owner.Binding(destination, senderIsLocal: true);
+                var position = owner.RemoteControlWitness();
+                if (binding is null || position is null)
+                    throw DeviceFileMixedPreflight.Invalid();
+                bool Current() => !deadline.IsCancellationRequested && nativeCurrent() && agreement() && photos() &&
+                    NativePcVideoExportChecked && NativeMediaUiMetadataAvailable(videos: true) &&
+                    ReferenceEquals(RequireNativeFileControls(owner), owner) &&
+                    owner.RemoteControlWitness() == position && owner.Binding(destination, senderIsLocal: true) == binding;
+                var pending = new PendingDeviceFileMixedPreflight(settings, binding, Now, () => Environment.TickCount64, Current);
+                var request = pending.Request();
+                var started = Environment.TickCount64;
+                var expires = TelefonProtocolContract.Integer(request["expires_ms"]);
+                lock (fileRouteGate)
+                {
+                    if (disposed || fileRouteFaulted || !ReferenceEquals(fileControls, owner) || mixedPreflight is not null)
+                        throw DeviceFileMixedPreflight.Invalid();
+                    exchange = new(pending, new(TaskCreationOptions.RunContinuationsAsynchronously));
+                    Volatile.Write(ref mixedPreflight, exchange);
+                }
+                if (!await SendNativeMediaSupportFrameAsync(request, () => ReferenceEquals(Volatile.Read(ref mixedPreflight), exchange) &&
+                    Environment.TickCount64 - started < DeviceFileMixedPreflight.LifetimeMs && Now() < expires, deadline.Token))
+                    throw DeviceFileMixedPreflight.Invalid();
+                pending.MarkWritten();
+            }
+            finally { fileControlIo.Release(); }
+
+            await exchange.Ready.Task.WaitAsync(deadline.Token);
+            await fileControlIo.WaitAsync(deadline.Token);
+            try
+            {
+                if (!ReferenceEquals(Volatile.Read(ref mixedPreflight), exchange)) throw DeviceFileMixedPreflight.Invalid();
+                exchange.Pending.Consume();
+            }
+            finally { fileControlIo.Release(); }
+        }
+        finally
+        {
+            if (exchange is not null) Interlocked.CompareExchange(ref mixedPreflight, null, exchange);
+        }
+    }
+
+    private async Task ObserveMixedPcMediaResultAsync(JsonObject result)
+    {
+        var original = Volatile.Read(ref mixedPreflight);
+        if (original is null) return;
+        await fileControlIo.WaitAsync(cancellation);
+        try
+        {
+            if (!ReferenceEquals(Volatile.Read(ref mixedPreflight), original)) return;
+            original.Pending.Observe(result);
+            original.Ready.TrySetResult();
+        }
+        catch (InvalidDataException) { /* Ignore unrelated or invalid replies; no storage and no authorization. */ }
+        finally { fileControlIo.Release(); }
+    }
+
+    private void StopMixedPcMediaPreflight() => Interlocked.Exchange(ref mixedPreflight, null)?.Ready.TrySetCanceled();
 
     internal NativeFileControlSession OpenNativeFileControls(Func<NativeLocalFileGrant?> currentLocal)
     {
@@ -103,6 +182,12 @@ internal sealed partial class TelefonConnection
     private async Task ReceiveNativeFileControlAsync(JsonObject message)
     {
         var kind = message["kind"]?.GetValue<string>();
+        if (kind == DeviceFileMixedPreflight.ResultKind)
+        {
+            await ObserveMixedPcMediaResultAsync(message);
+            return;
+        }
+        if (kind == DeviceFileMixedPreflight.RequestKind) return; // This side only initiates PC export.
         if (kind is DeviceFileAcceptanceEnvelope.Kind or DeviceFileChunkEnvelope.RequestKind or DeviceFileSavedEnvelope.Kind or DevicePublishedReadbackEnvelope.Kind)
         {
             await ReceiveNativeMediaSendAsync(message);
@@ -167,6 +252,7 @@ internal sealed partial class TelefonConnection
         CloseNativeSourceCommands();
         CloseNativeMediaData();
         CloseNativeMediaSend();
+        StopMixedPcMediaPreflight();
         owner?.Dispose();
     }
 }

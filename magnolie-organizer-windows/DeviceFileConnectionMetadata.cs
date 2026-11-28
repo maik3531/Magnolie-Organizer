@@ -188,9 +188,10 @@ internal sealed partial class TelefonConnection
         catch { RetireNativeMediaSupport(); throw; }
     }
 
-    private async Task<bool> SendNativeMediaSupportFrameAsync(JsonObject frame, Func<bool>? attemptCurrent = null)
+    private async Task<bool> SendNativeMediaSupportFrameAsync(JsonObject frame, Func<bool>? attemptCurrent = null,
+        CancellationToken token = default)
     {
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation, token);
         deadline.CancelAfter(TimeSpan.FromSeconds(10));
         await writer.WaitAsync(deadline.Token);
         try

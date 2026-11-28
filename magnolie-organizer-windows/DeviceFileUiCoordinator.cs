@@ -88,7 +88,11 @@ internal sealed partial class TelefonConnection
     internal string NativeMediaSharedUiVersion(JsonObject intent)
         => Convert.ToHexString(SHA256.HashData(TelefonCrypto.Canonical(new JsonObject {
             ["channel"] = nativeMediaUiStartEpoch, ["settings"] = intent.DeepClone() }))).ToLowerInvariant();
-    internal void RevokeNativeMediaUiConsent() => nativeMediaUiAuthority?.Revoke();
+    internal void RevokeNativeMediaUiConsent()
+    {
+        nativeMediaUiAuthority?.Revoke();
+        StopMixedPcMediaPreflight();
+    }
 
     internal Action CaptureNativeDestinationContext()
     {
