@@ -62,6 +62,29 @@ internal static class PersonalSyncContract
     // Capability marker only: existing record formats and Wi-Fi-only runs keep their meaning.
     internal const int AutoConnectionVersion = 8;
     internal const string AutoConnectionTrigger = "auto_connection";
+    internal const string ConnectionDataKind = "personal_sync.connection_data";
+
+    internal static void ValidateConnectionData(JsonObject envelope)
+    {
+        Exact(envelope, "format", "content_mode", "settings_sha256", "kind", "body");
+        Number(envelope, "format", 1, 1);
+        if (String(envelope, "content_mode") is not ("two_way" or "phone_import") ||
+            !Hash(String(envelope, "settings_sha256")) || envelope["body"] is not JsonObject body)
+            throw new InvalidDataException("Invalid connection content envelope.");
+        var kind = String(envelope, "kind");
+        var format = DataFormat(body);
+        switch (kind)
+        {
+            case "personal_sync.request" when format is 3 or 14: ValidateScopedConnectionRequest(body); break;
+            case "personal_sync.report" when format is 3 or 14: ValidateScopedConnectionReport(body); break;
+            case "personal_sync.batch" when format is 3 or 14:
+            case "personal_sync.attachment_request" or "personal_sync.attachment_chunk" or "personal_sync.attachment_result" when format == 2:
+                ValidateBody(kind, body); break;
+            default: throw new InvalidDataException("Invalid connection content kind or format.");
+        }
+        if (TelefonCrypto.Canonical(envelope).Length > 256 * 1024)
+            throw new InvalidDataException("Connection content envelope too large.");
+    }
 
     internal static bool AutoConnectionSupported(JsonObject localItems, JsonObject remoteItems)
     {

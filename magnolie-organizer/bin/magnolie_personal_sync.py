@@ -58,6 +58,9 @@ DESKTOP_FEATURES_KIND = "personal_sync.desktop_features"
 # Capability advertising and fresh-session authorization are separate gates.
 AUTO_CONNECTION_VERSION = 8
 AUTO_CONNECTION_TRIGGER = "auto_connection"
+CONNECTION_DATA_KIND = "personal_sync.connection_data"
+CONNECTION_ATTACHMENT_KINDS = frozenset({"personal_sync.attachment_request", "personal_sync.attachment_chunk",
+                                        "personal_sync.attachment_result"})
 SYNC_TRIGGERS = frozenset({"manual", "auto_wifi", AUTO_CONNECTION_TRIGGER})
 AUTOMATIC_TRIGGERS = frozenset({"auto_wifi", AUTO_CONNECTION_TRIGGER})
 
@@ -558,6 +561,32 @@ def validate_selected_records(request, records, *, complete=False, reply=False):
         if len(target) != 1 or any(record["kind"] == "notebook" and
                 record["id"] != target[0]["value"].get("notebook_id") for record in records):
             raise ValueError("single-item send contains unrelated or missing content")
+
+
+def validate_connection_data(value):
+    """Decode the full/import envelope, without granting a reader or a run."""
+    fields = {"format", "content_mode", "settings_sha256", "kind", "body"}
+    if (not isinstance(value, dict) or set(value) != fields or
+            type(value["format"]) is not int or value["format"] != 1 or
+            value["content_mode"] not in ("two_way", "phone_import") or
+            not isinstance(value["settings_sha256"], str) or not HASH.fullmatch(value["settings_sha256"]) or
+            not isinstance(value["kind"], str) or not isinstance(value["body"], dict)):
+        raise ValueError("invalid connection content envelope")
+    kind, body = value["kind"], value["body"]
+    if kind in CONNECTION_ATTACHMENT_KINDS:
+        formats = (2,)
+    elif kind in ("personal_sync.request", "personal_sync.batch", "personal_sync.report"):
+        formats = (3, 14)
+    else:
+        raise ValueError("invalid connection content kind")
+    if type(body.get("format")) is not int or body["format"] not in formats:
+        raise ValueError("invalid connection content format")
+    if kind in ("personal_sync.request", "personal_sync.report") and body.get("trigger") != AUTO_CONNECTION_TRIGGER:
+        raise ValueError("invalid connection content trigger")
+    validate_body(kind, body)
+    if len(canonical(value)) > MAX_PACKET:
+        raise ValueError("connection content envelope too large")
+    return value
 
 
 def validate_value(kind, value, format=1):

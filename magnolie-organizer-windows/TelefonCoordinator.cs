@@ -2423,6 +2423,17 @@ internal sealed partial class TelefonConnection : IDisposable
             await HandleScopedDataAsync(plain);
             return;
         }
+        if (plain["kind"]?.GetValue<string>() == PersonalSyncContract.ConnectionDataKind)
+        {
+            try { TelefonMessageContract.ValidateMessage(plain, Now(), true); }
+            catch (TelefonMessageException error)
+            {
+                if (!TelefonProtocolContract.IsUuidV4(error.MessageId)) throw;
+                await SendPlainAsync(new JsonObject { ["type"] = "ack", ["message_id"] = error.MessageId,
+                    ["status"] = "rejected", ["error"] = error.Error });
+            }
+            return;
+        }
         if (plain["kind"]?.GetValue<string>() == PhoneContentScope.Kind)
         {
             await HandleContentScopeAsync(plain);

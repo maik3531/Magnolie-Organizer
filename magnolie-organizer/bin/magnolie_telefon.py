@@ -10487,6 +10487,19 @@ class PhoneService:
                 or payload["created_ms"] > received + CLOCK_SKEW_MS):
             raise ValueError("invalid message")
         kind = payload["kind"]
+        if kind == personal_sync_contract.CONNECTION_DATA_KIND:
+            error = "not_granted"  # No full/import connection capability is advertised yet.
+            try:
+                personal_sync_contract.validate_connection_data(payload["body"])
+                if payload["expires_ms"] <= received:
+                    error = "expired"
+                elif payload["expires_ms"] - payload["created_ms"] > (
+                        3_600_000 if payload["body"]["kind"] == "personal_sync.request" else DAY_MS):
+                    error = "invalid_schema"
+            except (ValueError, TypeError, KeyError):
+                error = "invalid_schema"
+            channel.send({"type": "ack", "message_id": payload["message_id"], "status": "rejected", "error": error})
+            return
         if kind == content_scope_contract.DATA_KIND:
             bound_status = None
             reply_frames = []

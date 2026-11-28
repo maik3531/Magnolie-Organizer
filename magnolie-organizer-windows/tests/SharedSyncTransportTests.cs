@@ -1725,6 +1725,22 @@ internal static class SharedSyncTransportTests
             var announcement = Message("capabilities.update", localCaps);
             await connection.SendPlainAsync(announcement);
             TestAssert.That(JsonNode.DeepEquals(announcement, await fixture.Read(received++)), "Local capability did not reach the original reader.");
+            if (!supersedeBeforeAck && !initiate && !nonElectedPeer)
+            {
+                var envelope = new JsonObject { ["format"] = 1, ["content_mode"] = "phone_import",
+                    ["settings_sha256"] = "62ff4324c1c68b6eb1f418ca319b37a154ddd46d21c5a73ee2221f66d6b9a54c",
+                    ["kind"] = "personal_sync.request", ["body"] = request.DeepClone() };
+                var unnegotiated = Message(PersonalSyncContract.ConnectionDataKind, envelope);
+                await Expect(unnegotiated, "rejected", "not_granted");
+                var malformed = envelope.DeepClone().AsObject();
+                malformed["content_mode"] = "phone_scope";
+                var invalid = Message(PersonalSyncContract.ConnectionDataKind, malformed);
+                await Expect(invalid, "rejected", "invalid_schema");
+                TestAssert.That(runs.LoadRun(peer.Id, runId, Now()) is null &&
+                    !store.HasIncomingReceipt(peer.Id, unnegotiated["message_id"]!.GetValue<string>()) &&
+                    !store.HasIncomingReceipt(peer.Id, invalid["message_id"]!.GetValue<string>()),
+                    "Connection content without its own negotiation persisted run or receipt data.");
+            }
             if (supersedeBeforeAck)
             {
                 // Keep the request's ACK waiting after its SQLite commit, then supersede its capability.

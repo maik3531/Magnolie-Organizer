@@ -74,6 +74,39 @@ def test_scoped_request_checks_transport_before_persisting(tmp_path, monkeypatch
         assert service.store.active_auto_run(peer_id) == ""
 
 
+@pytest.mark.parametrize("transport", ["wifi", "bluetooth"])
+def test_full_and_import_connection_frames_do_not_enter_the_old_reader(tmp_path, monkeypatch, transport):
+    service, peer, channel, _, manifest = connection_automation_fixture(tmp_path, monkeypatch, transport)
+    peer_id = peer["device_id"]
+    request = {"format": 3, "run_id": str(uuid.uuid4()), "trigger": "auto_connection", "modules": ["notes", "tasks"]}
+    wrapper = {"format": 1, "content_mode": "phone_import", "kind": "personal_sync.request", "body": request,
+               "settings_sha256": "62ff4324c1c68b6eb1f418ca319b37a154ddd46d21c5a73ee2221f66d6b9a54c"}
+    for body, expected in [
+        (wrapper, "not_granted"),
+        (dict(wrapper, content_mode="two_way"), "not_granted"),
+        (dict(wrapper, content_mode="phone_scope"), "invalid_schema"),
+        (dict(wrapper, settings_sha256=wrapper["settings_sha256"].upper()), "invalid_schema"),
+        (dict(wrapper, format=True), "invalid_schema"),
+        (dict(wrapper, body=dict(request, trigger="auto_wifi")), "invalid_schema"),
+        (dict(wrapper, body=dict(request, format=2)), "invalid_schema"),
+        (dict(wrapper, kind="personal_sync.deletion_proposals"), "invalid_schema"),
+    ]:
+        packet = dict(message(body), kind=personal.CONNECTION_DATA_KIND)
+        service._payload(peer, channel, packet)
+        assert channel.sent[-1] == {"type": "ack", "message_id": packet["message_id"], "status": "rejected",
+                                    "error": expected}
+        assert service.store.personal_run(peer_id, request["run_id"]) == {}
+        assert service.store.dedupe_result(peer_id, packet["message_id"]) is None
+        assert channel not in service.connection_received_starts
+
+    # Neither a syntactically valid extension nor rejected variants consume
+    # the start right on a reader that has negotiated only the scoped contract.
+    packet = dict(message(scope.wrap("personal_sync.request", request, manifest)), kind=scope.DATA_KIND)
+    service._payload(peer, channel, packet)
+    assert channel.sent[-1]["status"] == "accepted"
+    assert service.store.personal_run(peer_id, request["run_id"]) == request
+
+
 def connection_automation_fixture(tmp_path, monkeypatch, transport, gate=None, *, peer_id=None):
     # Inbound fixtures represent the elected phone; GUI start fixtures pass
     # their own peer ID to exercise the desktop's election separately.

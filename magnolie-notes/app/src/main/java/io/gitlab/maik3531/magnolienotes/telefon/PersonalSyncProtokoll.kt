@@ -132,6 +132,27 @@ object PersonalSyncProtokoll {
         try { java.time.LocalDate.parse(value) } catch (_: java.time.DateTimeException) { fail() }
     }
 
+    const val CONNECTION_DATA_KIND = "personal_sync.connection_data"
+
+    fun validateConnectionData(envelope: JsonObject) {
+        TelefonNachrichten.exact(envelope, setOf("format", "content_mode", "settings_sha256", "kind", "body"))
+        if (envelope.integer("format") != 1L || envelope.string("content_mode") !in setOf("two_way", "phone_import") ||
+            !sha.matches(envelope.string("settings_sha256"))) fail()
+        val kind = envelope.string("kind")
+        val body = envelope["body"] as? JsonObject ?: fail()
+        val format = body.integer("format")
+        when (kind) {
+            "personal_sync.request", "personal_sync.report" ->
+                if (format !in setOf(3L, 14L) || body.string("trigger") != PersonalAutoSync.CONNECTION) fail()
+            "personal_sync.batch" -> if (format !in setOf(3L, 14L)) fail()
+            "personal_sync.attachment_request", "personal_sync.attachment_chunk", "personal_sync.attachment_result" ->
+                if (format != 2L) fail()
+            else -> fail()
+        }
+        validate(kind, body)
+        if (TelefonKanonisch.bytes(envelope).size > 256 * 1024) fail()
+    }
+
     fun validate(kind: String, body: JsonObject) {
         when (kind) {
             PersonalDesktopFeatures.KIND -> PersonalDesktopFeatures.validate(body)

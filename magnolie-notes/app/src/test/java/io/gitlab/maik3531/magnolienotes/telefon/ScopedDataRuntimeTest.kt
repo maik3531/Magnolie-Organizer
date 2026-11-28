@@ -2325,8 +2325,28 @@ class ScopedDataRuntimeTest {
                          put("body", request)
                      }
                      // The outer frame bypasses the local encoder only; receive and acknowledgement use the product handler.
-                      val requestMessage = TelefonNachrichten.message(PhoneContentScope.DATA_KIND, wrapped, 60000)
-                      fun requestAck() = sent().single { it["message_id"] == requestMessage["message_id"] }
+                       val requestMessage = TelefonNachrichten.message(PhoneContentScope.DATA_KIND, wrapped, 60000)
+                       fun requestAck() = sent().single { it["message_id"] == requestMessage["message_id"] }
+                       if (mode == "receive-auto-connection") {
+                           for ((contentMode, error) in listOf("two_way" to "not_granted",
+                               "phone_import" to "not_granted", "phone_scope" to "invalid_schema")) {
+                               val envelope = buildJsonObject {
+                                   put("format", 1)
+                                   put("content_mode", contentMode)
+                                   put("settings_sha256", "62ff4324c1c68b6eb1f418ca319b37a154ddd46d21c5a73ee2221f66d6b9a54c")
+                                   put("kind", "personal_sync.request")
+                                   put("body", request)
+                               }
+                               val extension = TelefonNachrichten.message(PersonalSyncProtokoll.CONNECTION_DATA_KIND, envelope, 60_000)
+                               work.receiveMessage(peer, extension, channel, 0)
+                               assertEquals(TelefonNachrichten.ack(extension.string("message_id"), "rejected", error),
+                                   sent().single { it["message_id"] == extension["message_id"] })
+                               assertNull(queue.personalRun(peerId, run))
+                               assertFalse(queue.containsScopedRun(peerId, run))
+                               assertNull(queue.duplicateResult(peerId, extension.string("message_id")))
+                               assertNull(session.receivedConnectionRequestHash)
+                           }
+                       }
                       if (lateAdvertisement) {
                           fun assertWaiting() {
                               work.receiveMessage(peer, requestMessage, channel, 0)

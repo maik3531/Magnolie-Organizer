@@ -4241,6 +4241,25 @@ class TelefonWerk private constructor(private val context: Context, private val 
         val peer = safePeer()?.takeIf { it.device_id == sessionPeer.device_id && it.static_public == sessionPeer.static_public }
             ?: throw TelefonProtokollFehler("Unbekannte Gegenstelle.")
         val kind = runCatching { message.string("kind") }.getOrDefault("")
+        if (kind == PersonalSyncProtokoll.CONNECTION_DATA_KIND) {
+            val id = message.string("message_id").also(TelefonNachrichten::uuid4)
+            val now = System.currentTimeMillis()
+            val error = try {
+                TelefonNachrichten.validateHeader(message, now)
+                val envelope = message.getValue("body").jsonObject
+                PersonalSyncProtokoll.validateConnectionData(envelope)
+                val expires = message.long("expires_ms")
+                val ttl = if (envelope.string("kind") == "personal_sync.request") 3_600_000L else 86_400_000L
+                when {
+                    expires <= now -> "expired"
+                    expires - message.long("created_ms") > ttl -> "invalid_schema"
+                    else -> "not_granted" // The full/import extension has not been negotiated.
+                }
+            } catch (_: TelefonProtokollFehler) { "invalid_schema" }
+            catch (_: NoSuchElementException) { "invalid_schema" }
+            send(TelefonNachrichten.ack(id, "rejected", error))
+            return
+        }
         if (kind == PhoneContentScope.DATA_KIND) {
             var reportAck: Pair<JsonObject, (() -> Unit) -> Unit>? = null
             try {
