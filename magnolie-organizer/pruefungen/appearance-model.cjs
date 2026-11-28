@@ -22,7 +22,11 @@ try {
     ["1983-01-06", "ES", "none"], ["1984-01-06", "ES", "three-kings"],
     ["1985-01-06", "IT", "none"], ["1986-01-06", "IT", "befana-stocking"],
     ["2026-01-05", "ES", "none"], ["2026-01-07", "IT", "none"],
-    ["2026-01-06", "DE", "none"], ["2026-01-06", "", "none"]
+    ["2026-01-06", "DE", "none"], ["2026-01-06", "", "none"],
+    ["1999-10-31", "DE", "none"], ["2000-10-31", "DE", "halloween-pumpkin"],
+    ["2026-10-31", "DE", "halloween-pumpkin"], ["2027-10-31", "DE", "halloween-pumpkin"],
+    ["2026-10-30", "DE", "none"], ["2026-11-01", "DE", "none"],
+    ["2026-10-31", "AT", "none"], ["2026-10-31", "ES", "none"], ["2026-10-31", "", "none"]
   ]) assert.equal(appearance.holiday(date, country), expected, date + " " + country);
   for (const [date, country, region, expected] of [
     ["1990-04-30", "DE", "DE-SN", "none"], ["1991-04-30", "DE", "DE-SN", "walpurgis-broom"],
@@ -69,7 +73,10 @@ try {
   const broom = appearance.stamp("walpurgis-broom");
   for (const part of ["broom-handle", "bound-twigs", "twigs", "sparks"])
     assert(broom.querySelector(`[data-motif-part="${part}"]`));
-  for (const svg of [boots, santa, rocket, glasses, eggs, threeKings, befana, broom]) {
+  const pumpkin = appearance.stamp("halloween-pumpkin");
+  for (const part of ["pumpkin-outline", "stem", "carved-eyes", "carved-mouth"])
+    assert(pumpkin.querySelector(`[data-motif-part="${part}"]`));
+  for (const svg of [boots, santa, rocket, glasses, eggs, threeKings, befana, broom, pumpkin]) {
     assert.equal(svg.getAttribute("aria-hidden"), "true"); assert.equal(svg.getAttribute("focusable"), "false");
     assert.equal(svg.querySelectorAll("image,script,foreignObject,a,animate,animateTransform").length, 0);
     assert(svg.querySelector('path[fill="none"]'), "Outlined detail must not be swallowed by a solid silhouette");

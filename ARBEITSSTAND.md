@@ -145,6 +145,10 @@ aufgeführt.
   interaktiven Windows-Desktop.
 
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
+  Bei gewähltem Deutschland erscheint am 31. Oktober ab 2000 ein
+  geschnitzter Halloween-Kürbis. Das Motiv ändert keine Kalendereinträge.
+  Modell, 40 DOM-Läufe in 20 Sprachen und GTK-WebKit mit unverändertem
+  PDF-Text und Seitenraster bestanden.
   Für das Oberlausitzer Hexenbrennen zeigt die Wochenansicht bei gewähltem
   Sachsen am 30. April ab 1991 einen Reisigbesen. Die echte Regionsauswahl
   und „Alle Bundesländer“ wurden in beiden Desktopquellen geprüft.

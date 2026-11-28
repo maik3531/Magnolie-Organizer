@@ -132,6 +132,12 @@
       { d: "M41 54L48 56L48 62L46 74L27 68L34 59Z M39 57L33 69M43 58L40 71", fill: "none", "data-motif-part": "broom-bristles" },
       { d: "M19 12V7H24V12M29 13L33 7L36 13M64 28L67 34L73 35L68 39L69 45L64 42L59 45L60 39L55 35L61 34Z", fill: "none", "data-motif-part": "sweets-and-star" }
     ],
+    "halloween-pumpkin": [
+      { d: "M40 24C28 15 13 21 9 35C3 53 16 69 31 68Q40 74 49 68C65 69 77 55 72 38C69 24 54 17 40 24ZM26 25C19 34 18 49 22 59M54 25C62 34 62 49 58 59", fill: "none", "data-motif-part": "pumpkin-outline" },
+      { d: "M37 22L38 13Q42 7 50 9L48 14Q43 15 43 22", fill: "none", "data-motif-part": "stem" },
+      { d: "M24 42L31 33L37 43ZM44 43L50 33L57 42Z", fill: "none", "data-motif-part": "carved-eyes" },
+      { d: "M24 51L32 54L32 51L41 54L49 51L49 55L57 51Q53 61 41 62Q30 62 24 51Z", fill: "none", "data-motif-part": "carved-mouth" }
+    ],
     "walpurgis-broom": [
       { d: "M39 43L65 9Q67 7 69 9Q71 10 69 13L44 46", fill: "none", "data-motif-part": "broom-handle" },
       { d: "M38 42L45 47L42 52L35 47Z", fill: "none", "data-motif-part": "bound-twigs" },
@@ -221,7 +227,8 @@
   const culturalMotifs = Object.freeze({
     "es-three-kings": "three-kings",
     "it-befana": "befana-stocking",
-    "de-sn-hexenbrennen": "walpurgis-broom"
+    "de-sn-hexenbrennen": "walpurgis-broom",
+    "de-halloween": "halloween-pumpkin"
   });
   function culturalFestival({ year, month, day }, country, region) {
     if (month === 1 && day === 6) {
@@ -230,6 +237,8 @@
     }
     if (country === "DE" && region === "DE-SN" && month === 4 && day === 30 && year >= 1991)
       return "de-sn-hexenbrennen";
+    if (country === "DE" && month === 10 && day === 31 && year >= 2000)
+      return "de-halloween";
     return "";
   }
   function holiday(iso, country = "", region = "") {
@@ -384,6 +393,7 @@
       ["italian-ballot", "Italy"], ["polish-banner", "Poland"], ["liechtenstein-lights", "Liechtenstein"],
       ["czech-proclamation", "Czech Republic"], ["spanish-ribbon", "Spain"],
       ["three-kings", "Spain", "01-06"], ["befana-stocking", "Italy", "01-06"], ["walpurgis-broom", "Saxony", "04-30"],
+      ["halloween-pumpkin", "Germany", "10-31"],
       ["unity-gate", "Germany"], ["neutrality-parliament", "Austria"], ["swiss-lantern", "Switzerland"], ["french-rosette", "France"], ["kings-crown", "Netherlands"], ["belgian-banner", "Belgium"], ["luxembourg-concert", "Luxembourg"]]);
     const dateRow = document.createElement("label"), date = document.createElement("input"); date.type = "date"; date.className = "feld"; date.value = preview.date;
     date.dataset.appearanceTest = "date"; dateRow.className = "formzeile"; dateRow.append(document.createTextNode(t("Date")), date); section.append(dateRow);

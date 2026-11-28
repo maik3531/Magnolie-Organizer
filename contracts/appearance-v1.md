@@ -55,6 +55,12 @@ kopiert oder als Programmbestandteil übernommen.
   Die Anzeige beginnt mit dem ersten April im wiedergegründeten Freistaat
   Sachsen (1991). Ohne einzelnes Bundesland, bei „Alle Bundesländer“ und in
   anderen Regionen wird aus diesem Brauch kein Motiv abgeleitet.
+- Am 31. Oktober erscheint bei gewähltem Deutschland ein geschnitzter
+  Kürbis für Halloween. Die Anzeige beginnt konservativ im Jahr 2000;
+  das [Landesmuseum Württemberg](https://blog.landesmuseum-stuttgart.de/halloween-vom-trend-zur-tradition/)
+  belegt die Verbreitung seit den 1990er-Jahren. Der Reformationstag am
+  selben Datum und Allerheiligen am 1. November behalten ihre eigenen
+  Kalendereinträge.
 - Quellen Italien: [Dekret 387/1947](https://www.gazzettaufficiale.it/eli/id/1947/05/31/047U0387/sg),
   [Festgeschichte des Verteidigungsministeriums](https://www.difesa.it/primopiano/verso-il-2-giugno-la-storia-dello-sfilamento-su-via-dei-fori-imperiali/34716.html),
   [Gesetz 260/1949 mit Verweis auf 54/1977 und 336/2000](https://presidenza.governo.it/ufficio_cerimoniale/normativa/legge_19490527_260.pdf),
@@ -94,8 +100,7 @@ visuelle Vorschau bietet:
 - Blüte/Kamera/Smartphone und unabhängig Synchronisierungspfeile;
 - automatische/keine/Eiskristall-/Sterndekoration;
 - automatische/keine/einzelne Feiertagsmotive, einschließlich aller zwölf
-  Nationalmotive und der kulturellen Motive für den 6. Januar und 30. April,
-  sowie ein Testdatum;
+  Nationalmotive und der kulturellen Motive sowie ein Testdatum;
 - Zurücksetzen. Sperren, neuer Buchkontext und Abschalten des Entwicklermodus
   verwerfen die Übersteuerung ebenfalls; verspätete alte Bedienelemente greifen
   nicht mehr ein.
