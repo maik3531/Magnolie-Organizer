@@ -190,10 +190,11 @@ aufgeführt.
   6. Dezember bleibt unverändert. Datumsvergleich, 40 DOM-Läufe und
   GTK-WebKit-Anzeige mit unverändertem PDF-Druck bestanden.
   Die Android-Tablet-Quellprojektion übernimmt die Motivdatei bytegleich.
-  Der Tablet-Webtest bestand mit 195 Prüfungen, darunter 20 Motiv- und
-  Regionsfälle in der Wochenansicht. Elf Datums- und Regionsfälle bestanden
-  zusätzlich im Android-WebView auf dem API-35-Emulator. Die Abnahme eines
-  produktionssignierten Pakets auf einem physischen Tablet bleibt offen.
+  Der Tablet-Webtest bestand mit 195 Prüfungen, darunter 25 Motiv- und
+  Regionsfälle in der Wochenansicht. 16 Datums- und Regionsfälle bestanden
+  zusätzlich im Android-WebView auf dem API-35-Emulator, einschließlich der
+  sichtbaren Pakjesavond-Pfade für Schuh, Geschenk und Gedicht. Die Abnahme
+  eines produktionssignierten Pakets auf einem physischen Tablet bleibt offen.
   Die macOS-Quellprojektion übernimmt die Motivdatei bytegleich. Der
   Hosttest der projizierten Wochenansicht bestand mit 176 Prüfaussagen,
   einschließlich Pakjesavond nur für NL ab 2000, unverändertem 6. Dezember,
