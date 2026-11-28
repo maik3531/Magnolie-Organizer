@@ -159,6 +159,10 @@ aufgeführt.
   interaktiven Windows-Desktop.
 
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
+  Bei gewählten Niederlanden zeigt die Wochenansicht am 5. Dezember ab
+  2000 einen Schuh mit Geschenk und Gedicht für Pakjesavond. Der
+  6. Dezember bleibt unverändert. Datumsvergleich, 40 DOM-Läufe und
+  GTK-WebKit-Anzeige mit unverändertem PDF-Druck bestanden.
   Die Android-Tablet-Quellprojektion übernimmt die Motivdatei bytegleich.
   Der Tablet-Webtest bestand mit 195 Prüfungen, darunter 20 Motiv- und
   Regionsfälle in der Wochenansicht. Elf Datums- und Regionsfälle bestanden

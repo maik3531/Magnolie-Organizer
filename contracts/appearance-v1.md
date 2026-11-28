@@ -50,6 +50,12 @@ kopiert oder als Programmbestandteil übernommen.
   [BOE, Real Decreto 2001/1983, Art. 45](https://www.boe.es/eli/es/rd/1983/07/28/2001),
   [italienisches Tourismusportal](https://www.italia.it/it/italia/cosa-fare/storia-ed-eventi-per-la-befana)
   und [italienischer Präsidialerlass 792/1985](https://presidenza.governo.it/USRI/confessioni/norme/85DPR792prn.html).
+- Bei gewählten Niederlanden erscheint am 5. Dezember ab 2000 für Pakjesavond
+  ein Schuh mit Geschenk und Gedicht. Die Jahresgrenze betrifft die Anzeige.
+  Das vorhandene Nikolausmotiv am 6. Dezember bleibt erhalten.
+  [Holland.com](https://www.holland.com/global/tourism/travel-essentials/winter)
+  belegt den Termin; das [niederländische Kenniscentrum Immaterieel Erfgoed](https://www.immaterieelerfgoed.nl/nl/sinterklaas-aanmelden)
+  beschreibt unter anderem Schuhe, Gedichte und den Geschenkabend.
 - Bei ausdrücklich gewähltem Sachsen (`DE-SN`) erscheint am 30. April ein
   Reisigbesen zum [Oberlausitzer Hexenbrennen](https://www.landkreis-bautzen.de/feste-und-brauchtum.php).
   Die Anzeige beginnt mit dem ersten April im wiedergegründeten Freistaat

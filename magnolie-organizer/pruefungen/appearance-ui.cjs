@@ -80,6 +80,7 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
           ["2026-11-11", "PL", "polish-banner"], ["2026-08-15", "LI", "liechtenstein-lights"],
           ["2026-10-28", "CZ", "czech-proclamation"], ["2026-10-12", "ES", "spanish-ribbon"],
           ["2026-01-06", "ES", "three-kings"], ["2026-01-06", "IT", "befana-stocking"],
+          ["2026-12-05", "NL", "pakjesavond-shoe"],
           ["2026-10-31", "DE", "halloween-pumpkin"], ["2026-02-16", "DE", "carnival-mask"],
           ["2027-05-09", "DE", "mother-rose"], ["2027-05-06", "DE", "father-handcart"],
           ["2027-06-01", "DE", "childrens-candies"], ["2027-09-20", "DE", "childrens-candies"],
@@ -98,6 +99,7 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
             "spanish-ribbon": ["banner", "horizontal-bands", "ribbon", "festive-rays"],
             "three-kings": ["first-crown", "middle-crown", "third-crown", "star", "gifts"],
             "befana-stocking": ["stocking", "broom-handle", "broom-bristles", "sweets-and-star"],
+            "pakjesavond-shoe": ["shoe", "shoe-detail", "gift", "poem"],
             "halloween-pumpkin": ["pumpkin-outline", "stem", "carved-eyes", "carved-mouth"],
             "carnival-mask": ["mask-outline", "eyeholes", "ribbons", "confetti"],
             "mother-rose": ["rose-bloom", "petals", "stem-and-leaves", "heart"],
@@ -181,6 +183,7 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
          ["halloween-pumpkin", "Germany", " · 10-31"], ["carnival-mask", "Germany", " · Rosenmontag"],
          ["mother-rose", "Germany", " · Muttertag"], ["father-handcart", "Germany", " · Vatertag"],
          ["childrens-candies", "Germany", " · 06-01 / 09-20"], ["valentine-hearts", "Germany", " · 02-14"],
+         ["pakjesavond-shoe", "Netherlands", " · 12-05"],
          ["spanish-ribbon", "Spain"]
       ]) {
          assert.equal(holiday.querySelector(`option[value="${motif}"]`)?.textContent, t(country) + dateLabel);
