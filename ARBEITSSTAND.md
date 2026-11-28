@@ -154,6 +154,9 @@ aufgeführt.
   1991 eine Faschingsmaske. Der Termin liegt 48 Tage vor Ostersonntag.
   Modellprüfung über mehrere Jahre, 40 DOM-Läufe in 20 Sprachen und
   GTK-WebKit-Anzeige ohne Änderung der PDF-Ausgabe bestanden.
+  Das Handbuch beschreibt Hexenbrennen, Halloween und Rosenmontag in
+  allen 20 Sprachen. Neun Katalogprüfungen sowie die vollständige Prüfung
+  mit 170 englischen und 170 deutschen Seiten bestanden.
   Bei gewähltem Deutschland erscheint am 31. Oktober ab 2000 ein
   geschnitzter Halloween-Kürbis. Das Motiv ändert keine Kalendereinträge.
   Modell, 40 DOM-Läufe in 20 Sprachen und GTK-WebKit mit unverändertem

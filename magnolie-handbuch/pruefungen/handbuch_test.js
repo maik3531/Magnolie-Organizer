@@ -1262,11 +1262,13 @@ try {
   for (const phrase of ["National holiday watermarks", "Luxembourg, Italy, Poland, Liechtenstein, Czechia and Spain",
     "independently of the display language and downloaded holidays", "omitted from print and PDF",
     "On January 6", "three crowns for Día de Reyes in Spain", "stocking and broom for Befana in Italy",
+    "Halloween pumpkin on October 31", "carnival mask on Rose Monday", "Select Saxony to see a broom for Hexenbrennen on April 30",
     "disabled in standard builds", "Reset preview to return to automatic display"])
     assert.ok(englishText.includes(phrase), `English watermark documentation missing: ${phrase}`);
   for (const phrase of ["Wasserzeichen für Nationalfeiertage", "Luxemburg, Italien, Polen, Liechtenstein, Tschechien und Spanien",
     "unabhängig von der Anzeigesprache und abgerufenen Feiertagen", "Druck und PDF",
     "Am 6. Januar", "drei Kronen zum Día de Reyes in Spanien", "Strumpf mit Besen zur Befana in Italien",
+    "am 31. Oktober einen Halloween-Kürbis", "am Rosenmontag eine Faschingsmaske", "Wählen Sie Sachsen, damit am 30. April ein Reisigbesen",
     "in Standardversionen deaktiviert", "Vorschau zurücksetzen"])
     assert.ok(germanText.includes(phrase), `German watermark documentation missing: ${phrase}`);
   const regionalIds = ["settings-language-format-region", "settings-time-week-region"];

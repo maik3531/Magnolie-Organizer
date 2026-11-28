@@ -53,6 +53,10 @@ for (const platform of ["linux", "windows"]) {
     const january = [...motifs.querySelectorAll("p")].find(paragraph => paragraph.textContent.includes("Día de Reyes"));
     assert.ok(january?.textContent.includes("Befana") && january.textContent.includes("6"),
       `${language}/${platform}: missing January 6 motifs`);
+    const germanMotifs = [...motifs.querySelectorAll("p")].find(paragraph => paragraph.textContent.includes("Rosenmontag"));
+    assert.ok(germanMotifs?.textContent.includes("Halloween") && germanMotifs.textContent.includes("Hexenbrennen") &&
+      germanMotifs.textContent.includes("31") && germanMotifs.textContent.includes("30"),
+      `${language}/${platform}: missing German cultural motifs`);
     for (const [id, files] of [
       ["linux-diagnostic-reminder-logs", ["debug.log", "wecker.log"]],
       ["windows-diagnostic-logs", ["webview.log", "bridge.log", "telefon.log", "kde-connect-debug.log"]]
