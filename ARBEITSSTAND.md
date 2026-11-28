@@ -150,6 +150,10 @@ aufgeführt.
   interaktiven Windows-Desktop.
 
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
+  Die macOS-Quellprojektion übernimmt die Motivdatei bytegleich. Der
+  Hosttest der projizierten Wochenansicht bestand mit 166 Prüfaussagen,
+  einschließlich Land, Sachsen, „Alle Bundesländer“ und kombinierter
+  Valentinstags-/Rosenmontagsanzeige. Die installierte macOS-Abnahme ist offen.
   Zum Valentinstag zeigt die Wochenansicht bei gewähltem Deutschland am
   14. Februar zwei Herzen. Fällt Rosenmontag auf denselben Tag, ergänzt
   eine Faschingsmaske das Wasserzeichen. Modell, 40 DOM-Läufe in 20 Sprachen

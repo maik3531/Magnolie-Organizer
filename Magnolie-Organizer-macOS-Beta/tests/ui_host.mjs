@@ -255,4 +255,69 @@ try {
   assert.throws(()=>w.MacBeta.finishNativeRestore(operationID),/stale/); assertions++;
   await tick();
 } finally { restore.close(); }
+
+const appearance = await boot(root, Date.parse("2027-05-09T12:00:00Z"));
+try {
+  const { w, t, messages } = appearance;
+  w.MacBeta.receive("init", {
+    daten: { notizen: [{ id: "motif-fixture", titel: "Synthetic note" }],
+      einstellungen: { allgemein: { handbuchHinweisGezeigt: true },
+        ort: { land: "DE", feiertage: false, ferien: false } } },
+    neu: false, regional: { language: "en", timeZone: "UTC" }
+  });
+  t.baueEinstellungen();
+  w.document.getElementById("einst-tab-ort").click();
+  function change(id, property, value) {
+    const input = w.document.getElementById(id);
+    assert.ok(input, id);
+    input[property] = value;
+    input.dispatchEvent(new w.Event("change", { bubbles: true }));
+  }
+  async function showDate(iso) {
+    t.zustand().kalender.tag = iso;
+    await t.wechsel("aufgaben");
+    await t.wechsel("kalender");
+    const cell = w.document.querySelector(`.wo-tag[data-appearance-date="${iso}"]`);
+    assert.ok(cell, `Missing projected Week cell for ${iso}`); assertions++;
+    return cell;
+  }
+  function watermark(cell, expected) {
+    const svg = cell.querySelector("[data-appearance-watermark]");
+    assert.equal(svg?.dataset.appearanceWatermark ?? "none", expected); assertions++;
+    if (svg) assert.equal(svg.getAttribute("aria-hidden"), "true");
+    return svg;
+  }
+  for (const [country, date, expected] of [
+    ["DE", "2027-10-03", "unity-gate"], ["AT", "2027-10-26", "neutrality-parliament"],
+    ["CH", "2027-08-01", "swiss-lantern"], ["FR", "2027-07-14", "french-rosette"],
+    ["NL", "2025-04-26", "kings-crown"], ["BE", "2027-07-21", "belgian-banner"],
+    ["LU", "2027-06-23", "luxembourg-concert"], ["IT", "2027-06-02", "italian-ballot"],
+    ["PL", "2027-11-11", "polish-banner"], ["LI", "2027-08-15", "liechtenstein-lights"],
+    ["CZ", "2027-10-28", "czech-proclamation"], ["ES", "2027-10-12", "spanish-ribbon"],
+    ["ES", "2027-01-06", "three-kings"], ["IT", "2027-01-06", "befana-stocking"],
+    ["DE", "2027-01-06", "none"], ["DE", "1994-02-14", "valentine-carnival"],
+    ["DE", "2027-02-14", "valentine-hearts"], ["DE", "2027-02-08", "carnival-mask"],
+    ["DE", "2027-05-06", "father-handcart"], ["DE", "2027-05-09", "mother-rose"],
+    ["DE", "2027-06-01", "childrens-candies"], ["DE", "2027-09-20", "childrens-candies"],
+    ["DE", "2027-10-31", "halloween-pumpkin"], ["DE", "2027-11-20", "none"]
+  ]) {
+    if (t.daten().einstellungen.ort.land !== country) change("ort-land", "value", country);
+    watermark(await showDate(date), expected);
+  }
+  const date = "2027-04-30";
+  watermark(await showDate(date), "none");
+  for (const [id, property, value, expected] of [
+    ["ort-region", "value", "DE-SN", "walpurgis-broom"],
+    ["ort-alle-regionen", "checked", true, "none"],
+    ["ort-alle-regionen", "checked", false, "walpurgis-broom"],
+    ["ort-region", "value", "DE-BE", "none"]
+  ]) {
+    change(id, property, value);
+    watermark(w.document.querySelector(`.wo-tag[data-appearance-date="${date}"]`), expected);
+  }
+  assert.equal(t.daten().feiertage.length, 0); assertions++;
+  assert.ok(!messages.some(message => /feiertage_abrufen|tray_darstellung_test/.test(message.cmd))); assertions++;
+  assert.equal(t.daten().notizen[0].titel, "Synthetic note"); assertions++;
+} finally { appearance.close(); }
+
 console.log(`macOS Beta host UI: ${assertions} assertions passed. jsdom/V8 only; NOT macOS or WKWebView validation.`);
