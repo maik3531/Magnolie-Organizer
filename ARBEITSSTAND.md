@@ -150,6 +150,10 @@ aufgeführt.
   interaktiven Windows-Desktop.
 
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
+  Zum Valentinstag zeigt die Wochenansicht bei gewähltem Deutschland am
+  14. Februar zwei Herzen. Fällt Rosenmontag auf denselben Tag, ergänzt
+  eine Faschingsmaske das Wasserzeichen. Modell, 40 DOM-Läufe in 20 Sprachen
+  und GTK-WebKit-Anzeige mit unverändertem PDF-Druck bestanden.
   Bei gewähltem Deutschland erscheinen drei eingewickelte Bonbons am
   Internationalen Kindertag (1. Juni) und am Weltkindertag (20. September).
   Beide Termine bestanden Modell-, 40 Desktop-DOM- und GTK-WebKit-

@@ -80,6 +80,11 @@ kopiert oder als Programmbestandteil übernommen.
   gebräuchlich und behalten getrennte Identitäten. Der internationale Tag der
   Kinderrechte am 20. November ist ein anderer Termin und bekommt dieses
   Motiv nicht ([UNICEF](https://www.unicef.de/informieren/aktuelles/blog/einfach-erklaert/weltkindertag/392588)).
+- Am 14. Februar erscheinen bei gewähltem Deutschland ab 1991 zwei Herzen
+  als Valentinstagsmotiv. Fällt Rosenmontag auf denselben Tag, etwa 1994
+  oder 2056, erscheinen die beiden Herzen und die Faschingsmaske im selben
+  Wasserzeichen. Der [BR](https://www.br.de/nachrichten/wissen/woher-kommt-der-valentinstag-liebe-geschenke-ursprung,Rom7tSn)
+  belegt den Termin und die moderne Verbreitung des Brauchs.
 - Quellen Italien: [Dekret 387/1947](https://www.gazzettaufficiale.it/eli/id/1947/05/31/047U0387/sg),
   [Festgeschichte des Verteidigungsministeriums](https://www.difesa.it/primopiano/verso-il-2-giugno-la-storia-dello-sfilamento-su-via-dei-fori-imperiali/34716.html),
   [Gesetz 260/1949 mit Verweis auf 54/1977 und 336/2000](https://presidenza.governo.it/ufficio_cerimoniale/normativa/legge_19490527_260.pdf),

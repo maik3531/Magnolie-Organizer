@@ -132,6 +132,10 @@
       { d: "M41 54L48 56L48 62L46 74L27 68L34 59Z M39 57L33 69M43 58L40 71", fill: "none", "data-motif-part": "broom-bristles" },
       { d: "M19 12V7H24V12M29 13L33 7L36 13M64 28L67 34L73 35L68 39L69 45L64 42L59 45L60 39L55 35L61 34Z", fill: "none", "data-motif-part": "sweets-and-star" }
     ],
+    "valentine-hearts": [
+      { d: "M29 58C22 52 7 42 7 28C7 16 22 13 29 24C37 12 51 18 51 29C51 41 39 51 29 58Z", fill: "none", "data-motif-part": "first-heart" },
+      { d: "M57 68C51 63 40 55 40 46C40 37 51 34 57 42C63 34 74 38 74 46C74 55 63 63 57 68Z", fill: "none", "data-motif-part": "second-heart" }
+    ],
     "childrens-candies": [
       { d: "M31 16Q39 12 49 16Q55 22 49 28Q39 32 31 28Q25 22 31 16ZM30 19L21 15L22 22L20 29L30 25M50 19L59 15L58 22L60 29L50 25M37 16L34 28M44 16L41 29", transform: "rotate(-14 40 22)", fill: "none", "data-motif-part": "first-wrapped-candy" },
       { d: "M16 45Q24 42 31 45Q36 50 31 56Q24 59 16 56Q12 50 16 45ZM16 47L7 44L8 50L7 56L16 54M32 47L40 44L39 50L40 56L32 54M20 46L17 55M26 45L23 57", transform: "rotate(23 24 51)", fill: "none", "data-motif-part": "second-wrapped-candy" },
@@ -284,7 +288,9 @@
     if (fixed) return fixed;
     const daysFromEaster = (value.date.getTime() - easter(value.year).getTime()) / 86400000;
     if (country === "DE" && value.year >= 1991) {
-      if (daysFromEaster === -48) return "carnival-mask";
+      const valentine = value.month === 2 && value.day === 14;
+      if (daysFromEaster === -48) return valentine ? "valentine-carnival" : "carnival-mask";
+      if (valentine) return "valentine-hearts";
       if (daysFromEaster === 39) return "father-handcart";
     }
     return daysFromEaster === 0 || daysFromEaster === 1 ? "eggs" : "none";
@@ -318,10 +324,14 @@
     svg.dataset.connection = connected; svg.dataset.mode = mode; return svg;
   }
   function stamp(kind) {
-    if (!Object.hasOwn(shapes, kind)) return null;
+    if (kind !== "valentine-carnival" && !Object.hasOwn(shapes, kind)) return null;
+    const parts = kind === "valentine-carnival" ? [
+      ...shapes["valentine-hearts"].map(shape => ({ ...shape, transform: "translate(1 1) scale(.56)" })),
+      ...shapes["carnival-mask"].map(shape => ({ ...shape, transform: "translate(31 32) scale(.60)" }))
+    ] : shapes[kind];
     const svg = element("svg", { viewBox: "0 0 80 80", "aria-hidden": "true", focusable: "false" });
     svg.dataset.appearanceWatermark = kind;
-    for (const shape of shapes[kind]) svg.append(element("path", { fill: "currentColor", stroke: "currentColor", "stroke-width": 2,
+    for (const shape of parts) svg.append(element("path", { fill: "currentColor", stroke: "currentColor", "stroke-width": 2,
       "stroke-linecap": "round", "stroke-linejoin": "round", ...(kind === "rocket" ? { transform: "rotate(20 40 40)" } : {}),
       ...(typeof shape === "string" ? { d: shape } : shape) }));
     return svg;
@@ -432,6 +442,7 @@
       ["halloween-pumpkin", "Germany", "10-31"], ["carnival-mask", "Germany", "Rosenmontag"],
       ["mother-rose", "Germany", "Muttertag"], ["father-handcart", "Germany", "Vatertag"],
       ["childrens-candies", "Germany", "06-01 / 09-20"],
+      ["valentine-hearts", "Germany", "02-14"],
       ["unity-gate", "Germany"], ["neutrality-parliament", "Austria"], ["swiss-lantern", "Switzerland"], ["french-rosette", "France"], ["kings-crown", "Netherlands"], ["belgian-banner", "Belgium"], ["luxembourg-concert", "Luxembourg"]]);
     const dateRow = document.createElement("label"), date = document.createElement("input"); date.type = "date"; date.className = "feld"; date.value = preview.date;
     date.dataset.appearanceTest = "date"; dateRow.className = "formzeile"; dateRow.append(document.createTextNode(t("Date")), date); section.append(dateRow);
