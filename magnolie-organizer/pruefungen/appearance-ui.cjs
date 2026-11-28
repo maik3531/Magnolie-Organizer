@@ -103,6 +103,22 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
           assert.equal(watermarks().length, 0);
         }
         selectCountry("DE");
+        b.t.zustand().kalender.tag = "2026-04-30";
+        await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
+        const broom = () => d.querySelector('.wo-tag[data-appearance-date="2026-04-30"] [data-appearance-watermark="walpurgis-broom"]');
+        const change = (selector, field, value) => {
+          const input = d.querySelector(selector); input[field] = value;
+          input.dispatchEvent(new b.w.Event("change", { bubbles: true }));
+        };
+        assert.equal(broom(), null);
+        change("#ort-region", "value", "DE-SN");
+        assert.ok(broom());
+        change("#ort-alle-regionen", "checked", true);
+        assert.equal(broom(), null);
+        change("#ort-alle-regionen", "checked", false);
+        assert.ok(broom());
+        change("#ort-region", "value", "DE-BE");
+        assert.equal(broom(), null);
       }
       b.t.zustand().kalender.tag = "2026-12-06";
       await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
@@ -150,7 +166,7 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
         ["belgian-banner", "Belgium"], ["luxembourg-concert", "Luxembourg"],
         ["italian-ballot", "Italy"], ["polish-banner", "Poland"], ["liechtenstein-lights", "Liechtenstein"],
          ["czech-proclamation", "Czech Republic"], ["three-kings", "Spain", " · 01-06"],
-         ["befana-stocking", "Italy", " · 01-06"], ["spanish-ribbon", "Spain"]
+         ["befana-stocking", "Italy", " · 01-06"], ["walpurgis-broom", "Saxony", " · 04-30"], ["spanish-ribbon", "Spain"]
       ]) {
          assert.equal(holiday.querySelector(`option[value="${motif}"]`)?.textContent, t(country) + dateLabel);
         choose("holiday", motif);

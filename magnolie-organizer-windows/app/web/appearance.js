@@ -132,6 +132,12 @@
       { d: "M41 54L48 56L48 62L46 74L27 68L34 59Z M39 57L33 69M43 58L40 71", fill: "none", "data-motif-part": "broom-bristles" },
       { d: "M19 12V7H24V12M29 13L33 7L36 13M64 28L67 34L73 35L68 39L69 45L64 42L59 45L60 39L55 35L61 34Z", fill: "none", "data-motif-part": "sweets-and-star" }
     ],
+    "walpurgis-broom": [
+      { d: "M39 43L65 9Q67 7 69 9Q71 10 69 13L44 46", fill: "none", "data-motif-part": "broom-handle" },
+      { d: "M38 42L45 47L42 52L35 47Z", fill: "none", "data-motif-part": "bound-twigs" },
+      { d: "M35 47Q20 51 9 66L30 75Q41 64 42 52M36 51Q26 56 19 70M39 53Q34 63 26 73", fill: "none", "data-motif-part": "twigs" },
+      { d: "M20 35V29M17 32H23M53 61V53M49 57H57M26 18L27 15", fill: "none", "data-motif-part": "sparks" }
+    ],
     "kings-crown": [
       { d: "M16 24L23 52L57 52L64 24L49 36L40 17L31 36Z", fill: "none" },
       { d: "M23 52L24 61Q40 66 56 61L57 52M28 57Q40 60 52 57", fill: "none" },
@@ -211,23 +217,26 @@
     }
     return "";
   }
-  // Cultural motifs for the modern documented January 6 observance, not
-  // statutory days off or inferred personal religion. Earlier eras are not modeled.
+  // Cultural motifs in documented regions and years, independent of days off.
   const culturalMotifs = Object.freeze({
     "es-three-kings": "three-kings",
-    "it-befana": "befana-stocking"
+    "it-befana": "befana-stocking",
+    "de-sn-hexenbrennen": "walpurgis-broom"
   });
-  function culturalFestival(value, country) {
-    if (value.month !== 1 || value.day !== 6) return "";
-    if (country === "ES" && value.year >= 1984) return "es-three-kings";
-    if (country === "IT" && value.year >= 1986) return "it-befana";
+  function culturalFestival({ year, month, day }, country, region) {
+    if (month === 1 && day === 6) {
+      if (country === "ES" && year >= 1984) return "es-three-kings";
+      if (country === "IT" && year >= 1986) return "it-befana";
+    }
+    if (country === "DE" && region === "DE-SN" && month === 4 && day === 30 && year >= 1991)
+      return "de-sn-hexenbrennen";
     return "";
   }
-  function holiday(iso, country = "") {
+  function holiday(iso, country = "", region = "") {
     const value = dateParts(iso); if (!value || !holidayCountries.has(country)) return "none";
     const national = nationalMotifs[nationalFestival(value, country)];
     if (national) return national;
-    const cultural = culturalMotifs[culturalFestival(value, country)];
+    const cultural = culturalMotifs[culturalFestival(value, country, region)];
     if (cultural) return cultural;
     const key = value.month + "-" + value.day;
     const fixed = { "12-6": "boots", "12-24": "santa", "12-31": "rocket", "1-1": "glass" }[key];
@@ -282,7 +291,7 @@
     const svg = element("svg", { viewBox: "0 0 80 80", "aria-hidden": "true", focusable: "false" });
     svg.append(element("path", { d: "M40 5L49 29L75 30L55 47L62 73L40 58L18 73L25 47L5 30L31 29Z", fill: "currentColor" })); return svg;
   }
-  let context = { today: "", country: "", developer: false, locked: true };
+  let context = { today: "", country: "", region: "", developer: false, locked: true };
   const defaults = () => ({ connected: "auto", mode: "auto", sync: false, season: "auto", holiday: "auto", date: "" });
   let preview = defaults(), panel = null, backgroundKey = "", nativeActive = false, nativeSender = null;
   function stopNative() { if (nativeActive) nativeSender?.(null); nativeActive = false; }
@@ -298,7 +307,7 @@
     node.dataset.appearanceDate = iso;
     node.querySelectorAll(":scope > [data-appearance-watermark]").forEach(old => old.remove());
     if (context.locked) return;
-    const kind = simulated() && preview.holiday !== "auto" ? preview.holiday : holiday(iso, context.country);
+    const kind = simulated() && preview.holiday !== "auto" ? preview.holiday : holiday(iso, context.country, context.region);
     const image = stamp(kind);
     if (image) { image.classList.add("magnolie-feiertags-schatten"); node.append(image); }
   }
@@ -339,12 +348,12 @@
       panel.icon.replaceChildren(tray({ connected: preview.connected === "auto" ? "none" : preview.connected,
         mode: preview.mode === "auto" ? "flower" : preview.mode, sync: preview.sync }));
       panel.sample.replaceChildren();
-      const image = stamp(preview.holiday === "auto" ? holiday(date, context.country) : preview.holiday);
+      const image = stamp(preview.holiday === "auto" ? holiday(date, context.country, context.region) : preview.holiday);
       if (image) panel.sample.append(image);
     } else panel = null;
   }
-  function update({ today, country = "", developer, locked }) {
-    context = { today: dateParts(today) ? today : "", country, developer: developer === true, locked: locked !== false };
+  function update({ today, country = "", region = "", developer, locked }) {
+    context = { today: dateParts(today) ? today : "", country, region, developer: developer === true, locked: locked !== false };
     if (!context.developer || context.locked) { stopNative(); nativeSender = null; preview = defaults(); panel = null; }
     apply();
   }
@@ -374,7 +383,7 @@
     select("holiday", "Holiday watermark", [["auto", "Automatic"], ["none", "None"], ["boots", "Boots"], ["santa", "Santa Claus"], ["rocket", "Rocket"], ["glass", "Champagne glass"], ["eggs", "Easter eggs"],
       ["italian-ballot", "Italy"], ["polish-banner", "Poland"], ["liechtenstein-lights", "Liechtenstein"],
       ["czech-proclamation", "Czech Republic"], ["spanish-ribbon", "Spain"],
-      ["three-kings", "Spain", "01-06"], ["befana-stocking", "Italy", "01-06"],
+      ["three-kings", "Spain", "01-06"], ["befana-stocking", "Italy", "01-06"], ["walpurgis-broom", "Saxony", "04-30"],
       ["unity-gate", "Germany"], ["neutrality-parliament", "Austria"], ["swiss-lantern", "Switzerland"], ["french-rosette", "France"], ["kings-crown", "Netherlands"], ["belgian-banner", "Belgium"], ["luxembourg-concert", "Luxembourg"]]);
     const dateRow = document.createElement("label"), date = document.createElement("input"); date.type = "date"; date.className = "feld"; date.value = preview.date;
     date.dataset.appearanceTest = "date"; dateRow.className = "formzeile"; dateRow.append(document.createTextNode(t("Date")), date); section.append(dateRow);

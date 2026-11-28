@@ -50,6 +50,11 @@ kopiert oder als Programmbestandteil übernommen.
   [BOE, Real Decreto 2001/1983, Art. 45](https://www.boe.es/eli/es/rd/1983/07/28/2001),
   [italienisches Tourismusportal](https://www.italia.it/it/italia/cosa-fare/storia-ed-eventi-per-la-befana)
   und [italienischer Präsidialerlass 792/1985](https://presidenza.governo.it/USRI/confessioni/norme/85DPR792prn.html).
+- Bei ausdrücklich gewähltem Sachsen (`DE-SN`) erscheint am 30. April ein
+  Reisigbesen zum [Oberlausitzer Hexenbrennen](https://www.landkreis-bautzen.de/feste-und-brauchtum.php).
+  Die Anzeige beginnt mit dem ersten April im wiedergegründeten Freistaat
+  Sachsen (1991). Ohne einzelnes Bundesland, bei „Alle Bundesländer“ und in
+  anderen Regionen wird aus diesem Brauch kein Motiv abgeleitet.
 - Quellen Italien: [Dekret 387/1947](https://www.gazzettaufficiale.it/eli/id/1947/05/31/047U0387/sg),
   [Festgeschichte des Verteidigungsministeriums](https://www.difesa.it/primopiano/verso-il-2-giugno-la-storia-dello-sfilamento-su-via-dei-fori-imperiali/34716.html),
   [Gesetz 260/1949 mit Verweis auf 54/1977 und 336/2000](https://presidenza.governo.it/ufficio_cerimoniale/normativa/legge_19490527_260.pdf),
@@ -89,7 +94,8 @@ visuelle Vorschau bietet:
 - Blüte/Kamera/Smartphone und unabhängig Synchronisierungspfeile;
 - automatische/keine/Eiskristall-/Sterndekoration;
 - automatische/keine/einzelne Feiertagsmotive, einschließlich aller zwölf
-  Nationalmotive und der beiden Motive für den 6. Januar, sowie ein Testdatum;
+  Nationalmotive und der kulturellen Motive für den 6. Januar und 30. April,
+  sowie ein Testdatum;
 - Zurücksetzen. Sperren, neuer Buchkontext und Abschalten des Entwicklermodus
   verwerfen die Übersteuerung ebenfalls; verspätete alte Bedienelemente greifen
   nicht mehr ein.

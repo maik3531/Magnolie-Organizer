@@ -24,6 +24,13 @@ try {
     ["2026-01-05", "ES", "none"], ["2026-01-07", "IT", "none"],
     ["2026-01-06", "DE", "none"], ["2026-01-06", "", "none"]
   ]) assert.equal(appearance.holiday(date, country), expected, date + " " + country);
+  for (const [date, country, region, expected] of [
+    ["1990-04-30", "DE", "DE-SN", "none"], ["1991-04-30", "DE", "DE-SN", "walpurgis-broom"],
+    ["2026-04-30", "DE", "DE-SN", "walpurgis-broom"], ["2027-04-30", "DE", "DE-SN", "walpurgis-broom"],
+    ["2026-04-29", "DE", "DE-SN", "none"], ["2026-05-01", "DE", "DE-SN", "none"],
+    ["2026-04-30", "DE", "", "none"], ["2026-04-30", "DE", "DE-BE", "none"],
+    ["2026-04-30", "AT", "DE-SN", "none"], ["2026-04-30", "DE", "Sachsen", "none"]
+  ]) assert.equal(appearance.holiday(date, country, region), expected, `${date} ${country} ${region}`);
   for (const kind of ["swiss-lantern", "french-rosette", "kings-crown"]) {
     const svg = appearance.stamp(kind);
     assert.equal(svg.dataset.appearanceWatermark, kind);
@@ -59,7 +66,10 @@ try {
     assert(threeKings.querySelector(`[data-motif-part="${part}"]`));
   for (const part of ["stocking", "broom-handle", "broom-bristles"])
     assert(befana.querySelector(`[data-motif-part="${part}"]`));
-  for (const svg of [boots, santa, rocket, glasses, eggs, threeKings, befana]) {
+  const broom = appearance.stamp("walpurgis-broom");
+  for (const part of ["broom-handle", "bound-twigs", "twigs", "sparks"])
+    assert(broom.querySelector(`[data-motif-part="${part}"]`));
+  for (const svg of [boots, santa, rocket, glasses, eggs, threeKings, befana, broom]) {
     assert.equal(svg.getAttribute("aria-hidden"), "true"); assert.equal(svg.getAttribute("focusable"), "false");
     assert.equal(svg.querySelectorAll("image,script,foreignObject,a,animate,animateTransform").length, 0);
     assert(svg.querySelector('path[fill="none"]'), "Outlined detail must not be swallowed by a solid silhouette");

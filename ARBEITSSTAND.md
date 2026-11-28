@@ -145,6 +145,11 @@ aufgeführt.
   interaktiven Windows-Desktop.
 
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
+  Für das Oberlausitzer Hexenbrennen zeigt die Wochenansicht bei gewähltem
+  Sachsen am 30. April ab 1991 einen Reisigbesen. Die echte Regionsauswahl
+  und „Alle Bundesländer“ wurden in beiden Desktopquellen geprüft.
+  40 DOM-Läufe in 20 Sprachen und GTK-WebKit-Anzeige bei unverändertem
+  PDF-Text und Seitenraster bestanden.
   Am 6. Januar zeigen beide Desktopquellen den Día de Reyes für Spanien
   (ab 1984) und die Befana für Italien (ab 1986). Maßgeblich ist das gewählte
   Feiertagsland. Die externe Probe bestand auf beiden Quellen mit je 200 Fällen,
