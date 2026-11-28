@@ -51,6 +51,12 @@
       { d: "M5 67Q40 58 75 67M11 66L7 57M18 64L17 55M65 64L68 55M72 66L77 59", fill: "none", "data-motif-part": "spring-grass" },
       { d: "M38 63C25 49 21 61 38 65C55 51 59 63 41 65M38 65L30 74M41 65L49 73", fill: "none", "data-motif-part": "ribbon" }
     ],
+    "pakjesavond-shoe": [
+      { d: "M10 35L26 35L27 47Q29 53 37 54L45 57Q49 60 48 65Q47 69 41 69H13Q8 69 8 64Z", fill: "none", "data-motif-part": "shoe" },
+      { d: "M9 63H48M16 41L23 43M17 47L25 49", fill: "none", "data-motif-part": "shoe-detail" },
+      { d: "M40 21H70V47H40ZM37 15H73V22H37ZM54 15V47M56 15C42 13 42 3 49 6Q54 8 55 15C58 5 69 3 68 10Q66 15 56 15Z", fill: "none", "data-motif-part": "gift" },
+      { d: "M54 52L71 55L68 72L51 69ZM57 57L66 59M56 62L65 64", fill: "none", "data-motif-part": "poem" }
+    ],
     "swiss-lantern": [
       { d: "M29 18C29 6 51 6 51 18", fill: "none" },
       { d: "M20 22L40 16L60 22L56 60L40 69L24 60Z", fill: "none" },
@@ -254,6 +260,7 @@
   const culturalMotifs = Object.freeze({
     "es-three-kings": "three-kings",
     "it-befana": "befana-stocking",
+    "nl-pakjesavond": "pakjesavond-shoe",
     "de-sn-hexenbrennen": "walpurgis-broom",
     "de-halloween": "halloween-pumpkin",
     "de-mothers-day": "mother-rose",
@@ -265,6 +272,9 @@
       if (country === "ES" && year >= 1984) return "es-three-kings";
       if (country === "IT" && year >= 1986) return "it-befana";
     }
+    // Modern display range only; Pakjesavond is the Dutch gift evening, not a statutory holiday.
+    if (country === "NL" && year >= 2000 && month === 12 && day === 5)
+      return "nl-pakjesavond";
     if (country === "DE" && region === "DE-SN" && month === 4 && day === 30 && year >= 1991)
       return "de-sn-hexenbrennen";
     if (country === "DE" && month === 10 && day === 31 && year >= 2000)
@@ -438,7 +448,8 @@
     select("holiday", "Holiday watermark", [["auto", "Automatic"], ["none", "None"], ["boots", "Boots"], ["santa", "Santa Claus"], ["rocket", "Rocket"], ["glass", "Champagne glass"], ["eggs", "Easter eggs"],
       ["italian-ballot", "Italy"], ["polish-banner", "Poland"], ["liechtenstein-lights", "Liechtenstein"],
       ["czech-proclamation", "Czech Republic"], ["spanish-ribbon", "Spain"],
-      ["three-kings", "Spain", "01-06"], ["befana-stocking", "Italy", "01-06"], ["walpurgis-broom", "Saxony", "04-30"],
+      ["three-kings", "Spain", "01-06"], ["befana-stocking", "Italy", "01-06"],
+      ["pakjesavond-shoe", "Netherlands", "12-05"], ["walpurgis-broom", "Saxony", "04-30"],
       ["halloween-pumpkin", "Germany", "10-31"], ["carnival-mask", "Germany", "Rosenmontag"],
       ["mother-rose", "Germany", "Muttertag"], ["father-handcart", "Germany", "Vatertag"],
       ["childrens-candies", "Germany", "06-01 / 09-20"],
