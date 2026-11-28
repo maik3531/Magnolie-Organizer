@@ -146,7 +146,7 @@ internal class PersonalNoteSession {
     // content choice and, for phone_scope, the current membership receipts.
     data class SharedWifiStart(val contentMode: String, val modules: Set<String>, val restoreEpoch: String)
     var pendingSharedWifiStart: SharedWifiStart? = null
-    var connectionCapabilityRevision: Long? = null
+    var connectionCapabilitiesSent: JsonObject? = null
     var connectionAutoCommitted = false
     var receivedConnectionRequestHash: String? = null
     val connectionSaveConflicts = linkedMapOf<String, Int>()

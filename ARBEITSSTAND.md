@@ -8,6 +8,11 @@ aufgeführt.
 ## Weitere Abnahme für den Gesamtrelease
 
 - [#128](https://github.com/maik3531/Magnolie-Organizer/issues/128):
+  Notes bindet das Format der Verbindungsautomatik für die Handysammlung
+  an die tatsächlich gesendeten Versionslisten derselben Verbindung.
+  Ein nicht angekündigtes Format bleibt gesperrt; beim eigenen Start
+  wählt Notes das höchste gemeinsam angekündigte Format.
+  177 Release-JVM-Fälle bestanden.
   Notes verbraucht den automatischen Start für die Handysammlung erst
   nach erfolgreicher Speicherung des Auftrags. Nach fehlgeschlagenem
   Schreiben und abgelaufener Vormerkung kann dieselbe Verbindung mit

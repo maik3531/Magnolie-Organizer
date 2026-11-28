@@ -147,6 +147,10 @@ class ScopedDataRuntimeTest {
         exercise("receive-auto-connection-remote-format", 3)
     @Test fun scopedConnectionRejectsLowerFormatMissingFromLocalCapabilities() =
         exercise("receive-auto-connection-local-format", 3)
+    @Test fun scopedConnectionRejectsFormatMissingFromSentCapabilities() =
+        exercise("receive-auto-connection-sent-format", 3)
+    @Test fun scopedConnectionInitiatorChoosesHighestActuallySentFormat() =
+        exercise("start-auto-connection-sent-format", 14)
     @Test fun scopedConnectionRequestRollsBackRunAndScopeWhenItsReceiptFails() = exercise("receive-auto-connection-atomic", 14)
     @Test fun scopedConnectionBatchSavesOnlyOnTheOriginalReader() = exercise("receive-auto-connection-batch", 14)
     @Test fun scopedConnectionBatchOnReplacementReaderLeavesBookAndStagingUntouched() = exercise("receive-auto-connection-batch-replaced", 14)
@@ -780,8 +784,15 @@ class ScopedDataRuntimeTest {
                 }
             }
             val queue = field(TelefonWerk::class.java, "queue").get(work) as TelefonQueue
-            fun queueConnectionAdvertisement(revision: Long) = queue.queue(peerId, "capabilities.update",
-                TelefonNachrichten.capabilities(revision, work.sharedLocalCapabilities()), 60_000)
+            fun queueConnectionAdvertisement(revision: Long): JsonObject {
+                val capabilities = work.sharedLocalCapabilities().toMutableMap()
+                if (mode.endsWith("-sent-format")) {
+                    val tasks = capabilities.getValue("personal_tasks_sync")
+                    capabilities["personal_tasks_sync"] = tasks.copy(versions = tasks.versions - format)
+                }
+                return queue.queue(peerId, "capabilities.update",
+                    TelefonNachrichten.capabilities(revision, capabilities), 60_000)
+            }
             val lateAdvertisement = mode == "receive-auto-connection-advertisement"
             if (connectionAutomation && !lateAdvertisement) queueConnectionAdvertisement(peer.capabilities_revision)
             var local = work.changeSharedSetting(peerId, peer.static_public, "content_mode", JsonPrimitive("phone_scope"))
@@ -844,6 +855,17 @@ class ScopedDataRuntimeTest {
                     }
                     if (mode == "start-auto-connection-outbound-retry") {
                         checkConnectionStartRetry(peer, queue, manifest, pumpConnection, ::ackScope, ::ack)
+                        return@use
+                    }
+                    if (mode == "start-auto-connection-sent-format") {
+                        assertTrue(pumpConnection().isEmpty())
+                        ackScope()
+                        val frame = pumpConnection().single()
+                        val (kind, request) = PhoneContentScope.unwrap(frame.getValue("body").jsonObject, manifest)
+                        assertEquals("personal_sync.request", kind)
+                        assertEquals(PersonalAutoSync.CONNECTION, request.string("trigger"))
+                        assertEquals(3L, request.long("format"))
+                        assertEquals("connection_only", queue.personalRunPolicy(peerId, request.string("run_id")))
                         return@use
                     }
                     checkConnectionInitiator(work, peer, queue, manifest, pumpConnection, ::ackScope, ::ack, { wire ->
@@ -2319,10 +2341,10 @@ class ScopedDataRuntimeTest {
                               val advertisement = queueConnectionAdvertisement(revision)
                               pump.invoke(work, peer, channel, 0L, false)
                               assertEquals(advertisement, sent().single { it["message_id"] == advertisement["message_id"] })
-                              assertEquals(revision, session.connectionCapabilityRevision)
+                               assertEquals(advertisement["body"], session.connectionCapabilitiesSent)
                               queue.acknowledge(peerId, advertisement.string("message_id"))
                           }
-                          assertNull(session.connectionCapabilityRevision)
+                           assertNull(session.connectionCapabilitiesSent)
                           assertWaiting()
                           publish(peer.capabilities_revision - 1)
                           assertWaiting()

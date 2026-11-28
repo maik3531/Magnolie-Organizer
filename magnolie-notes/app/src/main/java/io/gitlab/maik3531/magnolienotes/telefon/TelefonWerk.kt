@@ -1122,11 +1122,11 @@ class TelefonWerk private constructor(private val context: Context, private val 
         // The Organizer orders the same authenticated UUIDs. A tie has no owner.
         if (sharedActor >= peer.device_id || session.connectionAutoCommitted || pendingScopedSync != null ||
             activeChannel !== channel || !sessionTransportAktuell(channel, generation) ||
-            session.connectionCapabilityRevision != peer.capabilities_revision ||
             !PersonalAutoSync.supported(peer, sharedLocalCapabilities()) ||
             !contentScopeControlsReady(peer, session) ||
-            commonValues(peer)?.get("auto_mode") != JsonPrimitive("connection") ||
-            connectionFormats(peer, listOf("notes", "tasks"), sharedLocalCapabilities()).isEmpty()) return
+            commonValues(peer)?.get("auto_mode") != JsonPrimitive("connection")) return
+        val advertised = connectionAdvertisement(peer, session) ?: return
+        if (connectionFormats(peer, listOf("notes", "tasks"), sharedLocalCapabilities(), advertised).isEmpty()) return
         val selection = session.contentScopeSelection ?: return
         val parts = maxOf(1, (selection.notes.size + selection.tasks.size + 255) / 256)
         if (session.contentScopeAccepted != (0 until parts).toSet()) return
@@ -1159,13 +1159,21 @@ class TelefonWerk private constructor(private val context: Context, private val 
             SharedSyncSettings.effective(settings)["content_mode"] == JsonPrimitive("phone_scope")
     }
 
-    private fun connectionFormats(peer: TelefonPeer, modules: List<String>, local: Map<String, TelefonCapability>): List<Int> =
-        listOf(3, 14).filter { format ->
+    private fun connectionAdvertisement(peer: TelefonPeer, session: PersonalNoteSession): JsonObject? =
+        session.connectionCapabilitiesSent?.takeIf { it.long("revision") == peer.capabilities_revision }
+
+    private fun connectionFormats(peer: TelefonPeer, modules: List<String>, local: Map<String, TelefonCapability>,
+                                  advertised: JsonObject): List<Int> {
+        val items = advertised.getValue("items").jsonObject
+        return listOf(3, 14).filter { format ->
             modules.all { module ->
+                val kind = "personal_${module}_sync"
                 val remote = if (module == "tasks") peer.remote_personal_tasks_sync_versions else peer.remote_personal_notes_sync_versions
-                format in remote && local["personal_${module}_sync"]?.versions?.contains(format) == true
+                format in remote && local[kind]?.versions?.contains(format) == true &&
+                    JsonPrimitive(format) in items.getValue(kind).jsonObject.getValue("versions").jsonArray
             }
         }
+    }
 
     private fun connectionRequestAuthority(peer: TelefonPeer, session: PersonalNoteSession?, body: JsonObject): String {
         val channel = checkNotNull(activeChannel)
@@ -1176,18 +1184,20 @@ class TelefonWerk private constructor(private val context: Context, private val 
         check(personalSyncTransmissionAllowed(peer, "personal_sync.request", body))
         val settings = checkNotNull(sharedPreferences.read(sharedBinding(peer)))
         check(SharedSyncSettings.effective(settings)["auto_mode"] == JsonPrimitive("connection"))
+        val advertised = connectionAdvertisement(peer, session)
+            ?: throw java.io.IOException("Connection automation has not been advertised on this reader.")
         val modules = (body.getValue("modules") as JsonArray).map { it.jsonPrimitive.content }
-        check(body.long("format").toInt() in connectionFormats(peer, modules, localCapabilities)) {
+        check(body.long("format").toInt() in connectionFormats(peer, modules, localCapabilities, advertised)) {
             "Personal-Sync-Format wurde nicht ausgehandelt."
         }
-        if (session.connectionCapabilityRevision != peer.capabilities_revision)
-            throw java.io.IOException("Connection automation has not been advertised on this reader.")
         return PersonalSync.hash(buildJsonObject {
             put("session", JsonPrimitive(session.actorSourceEpoch)); put("transport", JsonPrimitive(transport.name))
             put("peer", JsonPrimitive(peer.device_id)); put("peer_key", JsonPrimitive(peer.static_public))
             put("generation", JsonPrimitive(pairingGeneration)); put("lifecycle", JsonPrimitive(lifecycleGeneration))
             val fields = settings.getValue("settings") as JsonObject
             put("content_mode", fields.getValue("content_mode")); put("auto_mode", fields.getValue("auto_mode"))
+            val items = advertised.getValue("items").jsonObject
+            put("advertised_content", JsonArray(listOf(items.getValue("personal_notes_sync"), items.getValue("personal_tasks_sync"))))
             put("controls", JsonArray(listOf(peer.capabilities_revision, peer.grants_revision,
                 peer.remote_capabilities_revision, peer.remote_grants_revision).map(::JsonPrimitive)))
         })
@@ -1699,8 +1709,11 @@ class TelefonWerk private constructor(private val context: Context, private val 
             val prepareSnapshot = {
                 val selection = io.gitlab.maik3531.magnolienotes.daten.PersonalContentSelection(notes, tasks)
                 val modules = listOf("notes", "tasks")
-                val format = if (connectionChannel == null) negotiatedPersonalFormat(peer, modules)
-                    else checkNotNull(connectionFormats(peer, modules, sharedLocalCapabilities()).lastOrNull())
+                val format = if (connectionChannel == null) negotiatedPersonalFormat(peer, modules) else {
+                    val advertised = connectionAdvertisement(peer, session)
+                        ?: throw java.io.IOException("Connection automation has not been advertised on this reader.")
+                    checkNotNull(connectionFormats(peer, modules, sharedLocalCapabilities(), advertised).lastOrNull())
+                }
                 val runId = intent.correlatedRunId ?: UUID.randomUUID().toString()
                 val request = buildJsonObject {
                     put("format", JsonPrimitive(format)); put("run_id", JsonPrimitive(runId)); put("trigger", JsonPrimitive(intent.trigger))
@@ -5419,7 +5432,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
                         capability["available"] == JsonPrimitive(true) &&
                             JsonPrimitive(PersonalAutoSync.VERSION) in capability.getValue("versions").jsonArray
                     }
-                    noteSessions[channel]?.connectionCapabilityRevision = if (supportsConnection) body.long("revision") else null
+                    noteSessions[channel]?.connectionCapabilitiesSent = body.takeIf { supportsConnection }
                 }
                 queue.sent(entry.messageId, queue.attempts(entry.messageId))
             }
