@@ -83,6 +83,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "navigation" -> {launch(); navigation()}
                 "saf" -> saf()
                 "calendar-files" -> calendarFiles()
+                "calendar-watermarks" -> calendarWatermarks()
                 "timezone-interop" -> timezoneInterop()
                 "fault" -> fault()
                 "print" -> printPdf()
@@ -1019,6 +1020,73 @@ class NativeTabletInstrumentation : Instrumentation() {
         raw("Tablet.action('tablet_import','ics')")
         waitFor("calendar ACTION_OPEN_DOCUMENT") {nodes().any {it.packageName?.toString()?.contains("documentsui")==true}}
     }
+    private fun calendarWatermarks() {
+        launch()
+        val proof = scenario("""
+            (async () => {
+                const organizer = OrganizerTest;
+                const holidays = JSON.stringify(organizer.daten().feiertage);
+                organizer.oeffneEinstellungen();
+                document.querySelector('#einst-tab-ort').click();
+                function locationChoice(selector, property, choice) {
+                    const input = document.querySelector(selector);
+                    input[property] = choice;
+                    input.dispatchEvent(new Event('change', {bubbles: true}));
+                }
+                locationChoice('#ort-land', 'value', 'DE');
+                const cases = [];
+                function check(date, expected, parts = []) {
+                    const cell = document.querySelector('.wo-tag[data-appearance-date="' + date + '"]');
+                    if (!cell) throw new Error('Missing week cell for ' + date);
+                    const motifs = [...cell.querySelectorAll('[data-appearance-watermark]')];
+                    const svg = motifs[0];
+                    if (motifs.length !== (expected ? 1 : 0) ||
+                        (svg?.dataset.appearanceWatermark ?? null) !== expected) {
+                        throw new Error('Unexpected watermark for ' + date + ': ' + svg?.dataset.appearanceWatermark);
+                    }
+                    if (svg) {
+                        const rect = svg.getBoundingClientRect();
+                        const style = getComputedStyle(svg);
+                        if (rect.width <= 0 || rect.height <= 0 || Number(style.opacity) <= 0 ||
+                            style.visibility !== 'visible' || svg.getAttribute('aria-hidden') !== 'true') {
+                            throw new Error('Invisible or accessible decoration for ' + date);
+                        }
+                        for (const name of parts) {
+                            const part = svg.querySelector('[data-motif-part="' + name + '"]');
+                            if (!part || part.getTotalLength() <= 0) throw new Error('Missing path: ' + name);
+                        }
+                    }
+                    cases.push({date, motif: expected, parts});
+                }
+                for (const [date, expected, parts] of [
+                    ['2027-05-09', 'mother-rose', ['rose-bloom', 'heart']],
+                    ['2027-05-06', 'father-handcart', ['wheels', 'drawbar']],
+                    ['2027-06-01', 'childrens-candies', ['first-wrapped-candy', 'second-wrapped-candy', 'third-wrapped-candy']],
+                    ['2027-09-20', 'childrens-candies'],
+                    ['2027-02-14', 'valentine-hearts', ['first-heart', 'second-heart']],
+                    ['1994-02-14', 'valentine-carnival', ['first-heart', 'second-heart', 'mask-outline']],
+                    ['2027-11-20', null],
+                    ['2027-04-30', null]
+                ]) {
+                    organizer.zustand().kalender.tag = date;
+                    await organizer.wechsel('aufgaben');
+                    await organizer.wechsel('kalender');
+                    check(date, expected, parts);
+                }
+                locationChoice('#ort-region', 'value', 'DE-SN');
+                check('2027-04-30', 'walpurgis-broom');
+                locationChoice('#ort-alle-regionen', 'checked', true);
+                check('2027-04-30', null);
+                locationChoice('#ort-alle-regionen', 'checked', false);
+                check('2027-04-30', 'walpurgis-broom');
+                if (JSON.stringify(organizer.daten().feiertage) !== holidays) throw new Error('Holiday records changed');
+                return {cases, holidayRecordsUnchanged: true};
+            })()
+        """.trimIndent())
+        check(proof.getJSONArray("cases").length() == 11)
+        pass("native WebView week watermarks and calendar scope", proof)
+    }
+
     private fun calendarFiles() {
         val started=SystemClock.elapsedRealtime()
         launch(); saved()
