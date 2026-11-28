@@ -1120,7 +1120,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
     private fun queueAutomaticConnectionSync(peer: TelefonPeer, channel: TelefonSecureChannel, generation: Long) {
         val session = noteSessions[channel] ?: return
         // The Organizer orders the same authenticated UUIDs. A tie has no owner.
-        if (sharedActor >= peer.device_id || session.connectionAutoEnqueued || pendingScopedSync != null ||
+        if (sharedActor >= peer.device_id || session.connectionAutoCommitted || pendingScopedSync != null ||
             activeChannel !== channel || !sessionTransportAktuell(channel, generation) ||
             session.connectionCapabilityRevision != peer.capabilities_revision ||
             !PersonalAutoSync.supported(peer, sharedLocalCapabilities()) ||
@@ -1130,7 +1130,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
         val selection = session.contentScopeSelection ?: return
         val parts = maxOf(1, (selection.notes.size + selection.tasks.size + 255) / 256)
         if (session.contentScopeAccepted != (0 until parts).toSet()) return
-        session.connectionAutoEnqueued = enqueuePersonalSync(peer, PersonalAutoSync.CONNECTION)
+        enqueuePersonalSync(peer, PersonalAutoSync.CONNECTION)
     }
 
     private fun sharedControlsReady(peer: TelefonPeer, session: PersonalNoteSession?) =
@@ -1738,6 +1738,8 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 val queued = if (intent.actorRun) personalActorJournal.withActive(checkNotNull(personalActorHandles[runId])) { enqueue() }
                     else enqueue()
                 if (queued) {
+                    // An expired intent without a committed request does not consume the reader's start.
+                    if (connectionChannel != null) session.connectionAutoCommitted = true
                     if (intent.actorRun) personalActorBooks[runId] = Ablage.hole(context).bestand.value
                     pendingScopedSync = null
                 }

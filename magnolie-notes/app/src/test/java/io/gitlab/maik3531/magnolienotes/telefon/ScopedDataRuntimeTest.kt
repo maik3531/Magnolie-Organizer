@@ -139,6 +139,8 @@ class ScopedDataRuntimeTest {
     @Test fun scopedConnectionReaderRejectsARepackagedRequest() = exercise("receive-auto-connection-repackaged", 14)
     @Test fun scopedConnectionInitiatorWaitsForTheOriginalRequestAckBeforeItsBatch() =
         exercise("start-auto-connection", 3)
+    @Test fun scopedConnectionInitiatorRetriesExpiredUncommittedStartOnItsOwnReader() =
+        exercise("start-auto-connection-outbound-retry", 14)
     @Test fun scopedConnectionInitiatorSavesTheReplyOriginalBeforeSendingItsResult() =
         exercise("start-auto-connection-attachment", 3)
     @Test fun scopedConnectionRejectsLowerFormatMissingFromPeerAnnouncement() =
@@ -347,6 +349,36 @@ class ScopedDataRuntimeTest {
             val target = PersonalSyncProtokoll.decodeBatch(batch).single { it.kind == "note" && it.id == "return-note" }
             checkConnectionReplyOriginal(peer.device_id, queue, manifest, batch, target, sendDue, receive, ack, failBookWrites, failNextFlush)
         } else checkConnectionReplySave(queue, peer.device_id, run, reply, receive, failBookWrites)
+    }
+
+    private fun checkConnectionStartRetry(peer: TelefonPeer, queue: TelefonQueue, manifest: JsonObject,
+                                          sendDue: () -> List<JsonObject>, ackScope: () -> Unit,
+                                          ack: (String, String, String) -> Unit) {
+        val database = (field(TelefonQueue::class.java, "helper").get(queue) as TelefonDatenbank).writableDatabase
+        fun runCount() = android.database.DatabaseUtils.queryNumEntries(database, "personal_run")
+        assertTrue(sendDue().isEmpty())
+        ackScope()
+        database.execSQL("CREATE TRIGGER connection_start_failure BEFORE INSERT ON outbox " +
+            "WHEN NEW.kind='personal_sync.request' BEGIN SELECT RAISE(ABORT,'synthetic outbound commit failure'); END")
+        try {
+            assertTrue(sendDue().isEmpty())
+            assertEquals(0L, runCount())
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(61))
+            assertTrue(sendDue().isEmpty())
+        } finally {
+            database.execSQL("DROP TRIGGER connection_start_failure")
+        }
+        val frame = sendDue().singleOrNull()
+        assertNotNull("An expired intent without a committed request consumed the reader's start", frame)
+        val (kind, request) = PhoneContentScope.unwrap(requireNotNull(frame).getValue("body").jsonObject, manifest)
+        assertEquals("personal_sync.request", kind)
+        assertEquals(PersonalAutoSync.CONNECTION, request.string("trigger"))
+        assertEquals("connection_only", queue.personalRunPolicy(peer.device_id, request.string("run_id")))
+        assertEquals(1L, runCount())
+        ack(frame.string("message_id"), "rejected", "not_granted")
+        assertEquals("The terminal ACK must retire the run before testing another start", 0L, runCount())
+        repeat(3) { assertTrue("A committed start cannot be repeated on its reader", sendDue().isEmpty()) }
+        assertEquals(0L, runCount())
     }
 
     private fun outboundConnectionTestReply(peerId: String, manifest: JsonObject, batch: JsonObject, task: PersonalSyncRecord): JsonObject {
@@ -806,10 +838,15 @@ class ScopedDataRuntimeTest {
                 val manifest = requireNotNull(session.localContentScope)
                 if (connectionStart) {
                     sent()
-                    checkConnectionInitiator(work, peer, queue, manifest, {
+                    val pumpConnection = {
                         pump.invoke(work, peer, channel, 0L, false)
                         scoped(sent())
-                    }, ::ackScope, ::ack, { wire ->
+                    }
+                    if (mode == "start-auto-connection-outbound-retry") {
+                        checkConnectionStartRetry(peer, queue, manifest, pumpConnection, ::ackScope, ::ack)
+                        return@use
+                    }
+                    checkConnectionInitiator(work, peer, queue, manifest, pumpConnection, ::ackScope, ::ack, { wire ->
                         work.receiveMessage(peer, wire, channel, 0L)
                         sent().single { it["message_id"] == wire["message_id"] }
                     }, failBookWrites, failNextFlush, replyOriginal = mode == "start-auto-connection-attachment")

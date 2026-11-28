@@ -8,6 +8,10 @@ aufgeführt.
 ## Weitere Abnahme für den Gesamtrelease
 
 - [#128](https://github.com/maik3531/Magnolie-Organizer/issues/128):
+  Notes verbraucht den automatischen Start für die Handysammlung erst
+  nach erfolgreicher Speicherung des Auftrags. Nach fehlgeschlagenem
+  Schreiben und abgelaufener Vormerkung kann dieselbe Verbindung mit
+  aktuellen Freigaben genau einmal starten. 175 Release-JVM-Fälle bestanden.
   Notes wartet beim automatischen WLAN-Import und WLAN-Vollabgleich auf
   die bestätigte gemeinsame Einstellung auf derselben Verbindung. Danach
   kann genau ein Lauf für den gewählten Inhalt starten. 168 Release-JVM-Fälle

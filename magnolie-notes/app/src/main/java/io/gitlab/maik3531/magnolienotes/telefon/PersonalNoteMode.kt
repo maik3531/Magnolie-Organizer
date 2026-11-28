@@ -147,7 +147,7 @@ internal class PersonalNoteSession {
     data class SharedWifiStart(val contentMode: String, val modules: Set<String>, val restoreEpoch: String)
     var pendingSharedWifiStart: SharedWifiStart? = null
     var connectionCapabilityRevision: Long? = null
-    var connectionAutoEnqueued = false
+    var connectionAutoCommitted = false
     var receivedConnectionRequestHash: String? = null
     val connectionSaveConflicts = linkedMapOf<String, Int>()
     var localContentScope: JsonObject? = null
