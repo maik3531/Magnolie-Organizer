@@ -2377,6 +2377,11 @@ internal sealed partial class TelefonConnection : IDisposable
             if (await ObserveScopedOriginalAckAsync(id, status, error)) return;
             if (await ObserveScopedConnectionReplyAckAsync(id, status, error)) return;
             var queued = store.OutboxMessage(peer.Id, id!);
+            if (queued?["kind"]?.GetValue<string>() == SharedSyncSettings.Kind)
+            {
+                await ObserveSharedSettingsAckAsync(id, status, error);
+                return;
+            }
             Task? mediaAckHandling = null;
             ObserveNativeMediaAck(id, status, error, queued, ref mediaAckHandling);
             if (mediaAckHandling is not null) await mediaAckHandling;
@@ -2697,11 +2702,8 @@ internal sealed partial class TelefonConnection : IDisposable
             }
             if (kind == SharedSyncSettings.Kind)
             {
-                if (!SharedControlsReady) continue;
-                if (!JsonNode.DeepEquals(body, store.SharedSettings(peer.Id, peer.PublicKey)))
-                { store.CompleteOutbox(peer.Id, item.Id); continue; }
-                await SendPlainAsync(item.Message); sentSharedSettings = body.DeepClone().AsObject();
-                store.MarkAttempt(item.Id, item.Attempts, now); continue;
+                await SendSharedSettingsEntryAsync(item.Id, item.Attempts, now, item.Message, body);
+                continue;
             }
             if (kind == MediaSyncSettings.Kind)
             {

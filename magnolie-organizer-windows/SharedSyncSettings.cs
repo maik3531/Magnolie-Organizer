@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using System.Security.Cryptography;
 
 namespace MagnolieOrganizer.Windows;
 
@@ -19,6 +20,17 @@ internal static class SharedSyncSettings
     private static readonly JsonObject Defaults = new()
     { ["content_mode"] = "phone_scope", ["auto_mode"] = "manual", ["skip_deletions"] = true,
       ["custom_enabled"] = false, ["time_enabled"] = true, ["time_mode"] = "phone_import" };
+
+    internal static string ConnectionContentHash(JsonObject body)
+    {
+        var fields = Validate(body)["settings"]!.AsObject();
+        var registers = new JsonObject { ["auto_mode"] = fields["auto_mode"]?.DeepClone(),
+            ["content_mode"] = fields["content_mode"]?.DeepClone(), ["skip_deletions"] = fields["skip_deletions"]?.DeepClone() };
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        hash.AppendData("magnolie-personal-connection-settings-v1\0"u8);
+        hash.AppendData(TelefonCrypto.Canonical(registers));
+        return Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant();
+    }
 
     internal static bool Supported(JsonObject local, JsonObject remote)
     {

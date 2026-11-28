@@ -5,6 +5,10 @@ namespace MagnolieOrganizer.Windows;
 internal sealed partial class TelefonConnection
 {
     private JsonObject? sentSharedSettings, receivedSharedSettings;
+    private readonly SemaphoreSlim sharedSettingsWire = new(1);
+    private (string Id, string Hash)? sentSharedSettingsReceipt;
+    private string? acknowledgedContentSettings;
+    internal string? AcknowledgedContentSettings => Volatile.Read(ref acknowledgedContentSettings);
     internal Func<JsonObject> SharedLocalCapabilities { get; set; } = () => TelefonProtocolContract.DesktopCapabilities()["items"]!.AsObject();
     internal Func<Task>? SharedPreferencesChanged { get; set; }
 
@@ -47,6 +51,47 @@ internal sealed partial class TelefonConnection
         }
         finally { store.NotePolicyGate.Release(); }
         if (queued) await PumpOutboxAsync();
+    }
+
+    private async Task SendSharedSettingsEntryAsync(string id, int attempts, long now, JsonObject message, JsonObject body)
+    {
+        await sharedSettingsWire.WaitAsync(cancellation);
+        try
+        {
+            if (!SharedControlsReady) return;
+            if (!JsonNode.DeepEquals(body, store.SharedSettings(peer.Id, peer.PublicKey)))
+            {
+                store.CompleteOutbox(peer.Id, id);
+                return;
+            }
+            if (!JsonNode.DeepEquals(message, store.OutboxMessage(peer.Id, id))) return;
+            var hash = SharedSyncSettings.ConnectionContentHash(body);
+            await SendPlainAsync(message);
+            sentSharedSettings = body.DeepClone().AsObject();
+            sentSharedSettingsReceipt = (id, hash);
+            if (acknowledgedContentSettings != hash) Volatile.Write(ref acknowledgedContentSettings, null);
+            store.MarkAttempt(id, attempts, now);
+        }
+        finally { sharedSettingsWire.Release(); }
+    }
+
+    private async Task ObserveSharedSettingsAckAsync(string id, string status, string error)
+    {
+        await sharedSettingsWire.WaitAsync(cancellation);
+        try
+        {
+            if (!SharedControlsReady || CurrentConnectionReader?.Invoke(this) != true ||
+                sentSharedSettingsReceipt is not { } receipt || receipt.Id != id ||
+                store.OutboxMessage(peer.Id, id) is not { } queued ||
+                queued["kind"]?.GetValue<string>() != SharedSyncSettings.Kind ||
+                TelefonProtocolContract.Integer(queued["expires_ms"]) <= Now() ||
+                !JsonNode.DeepEquals(queued["body"], sentSharedSettings)) return;
+            if (status is "accepted" or "duplicate" && error == "none")
+                Volatile.Write(ref acknowledgedContentSettings, receipt.Hash);
+            if (status == "rejected" && error == "temporary_failure") store.RetryOutbox(peer.Id, id, Now(), error);
+            else store.CompleteOutbox(peer.Id, id);
+        }
+        finally { sharedSettingsWire.Release(); }
     }
 
     private async Task HandleSharedSettingsAsync(JsonObject message)

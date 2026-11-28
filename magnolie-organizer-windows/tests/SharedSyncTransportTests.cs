@@ -1654,7 +1654,7 @@ internal static class SharedSyncTransportTests
         var peer = fixture.Peer;
         var connection = fixture.Connection;
         var active = true;
-        connection.CurrentConnectionReader = source => ReferenceEquals(source, connection) && active;
+        connection.CurrentConnectionReader = source => ReferenceEquals(source, connection) && Volatile.Read(ref active);
         var offers = new List<JsonObject>();
         var offerArrived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         connection.ScopedConnectionBatchReady = value => { offers.Add(value); offerArrived.TrySetResult(); return Task.CompletedTask; };
@@ -1686,6 +1686,13 @@ internal static class SharedSyncTransportTests
         var runId = request["run_id"]!.GetValue<string>();
         var frame = Message(PhoneContentScope.DataKind, PhoneContentScope.Wrap("personal_sync.request", request, collection));
         long written = 0, received = 0;
+        var checkSharedAck = !supersedeBeforeAck && !initiate && !nonElectedPeer;
+        JsonObject? sharedSettingsFrame = null;
+        async Task Ack(string id)
+        {
+            await fixture.Send(new JsonObject { ["type"] = "ack", ["message_id"] = id,
+                ["status"] = "accepted", ["error"] = "none" }, written++);
+        }
         async Task<JsonObject> Exchange(JsonObject packet)
         {
             await fixture.Send(packet, written++);
@@ -1693,8 +1700,13 @@ internal static class SharedSyncTransportTests
             {
                 var response = await fixture.Read(received++);
                 if (response["type"]?.GetValue<string>() != "message") return response;
-                await fixture.Send(new JsonObject { ["type"] = "ack", ["message_id"] = response["message_id"]!.DeepClone(),
-                    ["status"] = "accepted", ["error"] = "none" }, written++);
+                if (checkSharedAck && sharedSettingsFrame is null && response["kind"]?.GetValue<string>() == SharedSyncSettings.Kind &&
+                    JsonNode.DeepEquals(response["body"], agreed))
+                {
+                    sharedSettingsFrame = response;
+                    continue;
+                }
+                await Ack(response["message_id"]!.GetValue<string>());
             }
         }
         async Task Expect(JsonObject packet, string status, string error = "none")
@@ -1717,6 +1729,35 @@ internal static class SharedSyncTransportTests
             TestAssert.That(!connection.CanOfferScopedConnectionStart(), "A connection without actually advertised capabilities offered to initiate.");
             var runs = new PersonalSyncStore(store);
             long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            if (checkSharedAck)
+            {
+                async Task FlushAck(string id)
+                {
+                    await Ack(id);
+                    var ping = new JsonObject { ["type"] = "ping", ["ping_id"] = Guid.NewGuid().ToString("D"), ["sent_ms"] = Now() };
+                    var pong = await Exchange(ping);
+                    TestAssert.That(pong["type"]?.GetValue<string>() == "pong" && JsonNode.DeepEquals(ping["ping_id"], pong["ping_id"]),
+                        "Shared settings ACK displaced the active reader.");
+                }
+                var actual = sharedSettingsFrame?["message_id"]?.GetValue<string>()
+                    ?? throw new InvalidDataException("Missing actual shared settings frame.");
+                Volatile.Write(ref active, false);
+                await FlushAck(actual);
+                TestAssert.That(store.OutboxMessage(peer.Id, actual) is not null && connection.AcknowledgedContentSettings is null,
+                    "An inactive reader consumed the previously written settings.");
+                Volatile.Write(ref active, true);
+                await FlushAck(actual);
+                var acknowledged = SharedSyncSettings.ConnectionContentHash(agreed);
+                TestAssert.That(store.OutboxMessage(peer.Id, actual) is null &&
+                    connection.AcknowledgedContentSettings == acknowledged,
+                    "The current reader did not confirm its actual settings write.");
+                var changed = SharedSyncSettings.Change(agreed, desktop.Id, peer.Id, "skip_deletions", JsonValue.Create(false)!);
+                var unsent = store.Enqueue(peer.Id, SharedSyncSettings.Kind, changed, 60_000, Now() + 60_000);
+                await FlushAck(unsent);
+                TestAssert.That(store.OutboxMessage(peer.Id, unsent) is not null && connection.AcknowledgedContentSettings == acknowledged,
+                    "An ACK for an unsent settings message changed proof or consumed an Outbox row.");
+                store.CompleteOutbox(peer.Id, unsent);
+            }
             await Expect(frame, "rejected", "not_granted");
             TestAssert.That(runs.LoadRun(peer.Id, runId, Now()) is null, "Missing local wire announcement persisted a run.");
 

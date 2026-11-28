@@ -14,6 +14,18 @@ internal static class SharedSyncSettingsTests
 
     internal static Task RunAsync()
     {
+        var contractExample = JsonNode.Parse("""
+            {"format":9,"settings":{"auto_mode":{"11111111-1111-4111-8111-111111111111":{"counter":1,"value":"connection"}},
+            "content_mode":{"11111111-1111-4111-8111-111111111111":{"counter":1,"value":"phone_import"}}}}
+            """)!.AsObject();
+        const string expected = "62ff4324c1c68b6eb1f418ca319b37a154ddd46d21c5a73ee2221f66d6b9a54c";
+        var otherScope = SharedSyncSettings.Change(contractExample, A, B, "time_mode", JsonValue.Create("two_way")!);
+        var changedRevision = SharedSyncSettings.Change(contractExample, A, B, "content_mode", JsonValue.Create("two_way")!);
+        TestAssert.That(SharedSyncSettings.ConnectionContentHash(contractExample) == expected &&
+            SharedSyncSettings.ConnectionContentHash(otherScope) == expected &&
+            SharedSyncSettings.ConnectionContentHash(changedRevision) != expected,
+            "The content registers did not match the common connection hash contract.");
+
         var (one, two) = Converge(SharedSyncSettings.Create(A), SharedSyncSettings.Create(B));
         TestAssert.That(SharedSyncSettings.Effective(one)["time_enabled"]!.GetValue<bool>(), "Time tracking was not included by default.");
         var disabled = Converge(SharedSyncSettings.Create(A, new JsonObject { ["time_enabled"] = false }), SharedSyncSettings.Create(B));
