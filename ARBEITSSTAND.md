@@ -8,6 +8,12 @@ aufgeführt.
 ## Weitere Abnahme für den Gesamtrelease
 
 - [#128](https://github.com/maik3531/Magnolie-Organizer/issues/128):
+  Für Vollabgleich und Notes-Import beschreibt
+  [der Verbindungsvertrag](contracts/personal-connection-content.md) die
+  getrennte Aushandlung, das Format und die Import-Richtung. Der bestehende
+  Codec bestätigt die Beispielnachricht, den Hash der betroffenen Register
+  und beide leeren Import-Laufrichtungen. Implementierung und gekoppelter Test
+  für diese beiden Modi stehen aus.
   Notes bindet das Format der Verbindungsautomatik für die Handysammlung
   an die tatsächlich gesendeten Versionslisten derselben Verbindung.
   Ein nicht angekündigtes Format bleibt gesperrt; beim eigenen Start
