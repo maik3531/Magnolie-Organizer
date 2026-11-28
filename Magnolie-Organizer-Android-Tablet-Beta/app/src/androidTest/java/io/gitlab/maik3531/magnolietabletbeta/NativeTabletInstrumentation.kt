@@ -1057,12 +1057,19 @@ class NativeTabletInstrumentation : Instrumentation() {
                     }
                     cases.push({date, motif: expected, parts});
                 }
+                const memorialParts = ['grave-lantern', 'flame', 'lantern-glass', 'flower-stems', 'memorial-flowers'];
                 for (const [country, date, expected, parts] of [
                     ['NL', '1999-12-05', null],
                     ['NL', '2000-12-05', 'pakjesavond-shoe', ['shoe', 'gift', 'poem']],
                     ['NL', '2027-12-05', 'pakjesavond-shoe', ['shoe', 'gift', 'poem']],
                     ['NL', '2027-12-06', 'boots'],
                     ['BE', '2027-12-05', null],
+                    ['PL', '1950-11-01', null],
+                    ['PL', '1951-11-01', 'polish-memorial-lights', memorialParts],
+                    ['PL', '2027-11-01', 'polish-memorial-lights', memorialParts],
+                    ['PL', '2027-11-02', null],
+                    ['PL', '2027-11-11', 'polish-banner'],
+                    ['CZ', '2027-11-01', null],
                     ['DE', '2027-05-09', 'mother-rose', ['rose-bloom', 'heart']],
                     ['DE', '2027-05-06', 'father-handcart', ['wheels', 'drawbar']],
                     ['DE', '2027-06-01', 'childrens-candies', ['first-wrapped-candy', 'second-wrapped-candy', 'third-wrapped-candy']],
@@ -1090,7 +1097,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 return {cases, holidayRecordsUnchanged: true};
             })()
         """.trimIndent())
-        check(proof.getJSONArray("cases").length() == 16)
+        check(proof.getJSONArray("cases").length() == 22)
         pass("native WebView week watermarks and calendar scope", proof)
     }
 
