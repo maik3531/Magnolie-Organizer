@@ -19,7 +19,15 @@ internal object SharedSyncSettings {
         "custom_enabled" to JsonPrimitive(false), "time_enabled" to JsonPrimitive(true),
         "time_mode" to JsonPrimitive("two_way"))
     private val enums = mapOf("content_mode" to setOf("phone_import", "phone_scope", "two_way"),
-        "time_mode" to setOf("phone_import", "two_way"), "auto_mode" to setOf("manual", "wifi", "connection"))
+         "time_mode" to setOf("phone_import", "two_way"), "auto_mode" to setOf("manual", "wifi", "connection"))
+
+    fun connectionContentHash(body: JsonObject): String {
+        validate(body)
+        val settings = body.getValue("settings").jsonObject
+        val registers = listOf("auto_mode", "content_mode", "skip_deletions").associateWith { settings[it] ?: JsonNull }
+        return NativeHex.lower(TelefonKrypto.sha256(
+            "magnolie-personal-connection-settings-v1\u0000".encodeToByteArray(), TelefonKanonisch.bytes(JsonObject(registers))))
+    }
 
     fun supported(peer: TelefonPeer, local: Map<String, TelefonCapability>): Boolean =
         peer.remote_personal_notes_sync_available && peer.remote_personal_tasks_sync_available &&

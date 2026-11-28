@@ -5,6 +5,24 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SharedSyncSettingsTest {
+    @Test fun connectionContentHashMatchesTheContractAndIgnoresOtherModules() {
+        fun register(value: String, counter: Int = 1) = buildJsonObject {
+            put(a, buildJsonObject { put("counter", counter); put("value", value) })
+        }
+        val registers = buildJsonObject {
+            put("auto_mode", register("connection"))
+            put("content_mode", register("phone_import"))
+        }
+        fun hash(settings: JsonObject) = SharedSyncSettings.connectionContentHash(buildJsonObject {
+            put("format", 9)
+            put("settings", settings)
+        })
+        val expected = "62ff4324c1c68b6eb1f418ca319b37a154ddd46d21c5a73ee2221f66d6b9a54c"
+        assertEquals(expected, hash(registers))
+        assertEquals(expected, hash(JsonObject(registers + ("time_mode" to register("phone_import")))))
+        assertNotEquals(expected, hash(JsonObject(registers + ("content_mode" to register("phone_import", 2)))))
+    }
+
     @Test fun timeSyncDefaultsOnButSavedOptOutsRemainOff() {
         assertTrue(SharedSyncSettings.effective(SharedSyncSettings.create(a)).getValue("time_enabled").jsonPrimitive.boolean)
         val disabled = SharedSyncSettings.create(a, mapOf("time_enabled" to JsonPrimitive(false)))

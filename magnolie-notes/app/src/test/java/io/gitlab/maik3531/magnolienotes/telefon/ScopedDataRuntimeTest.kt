@@ -838,8 +838,27 @@ class ScopedDataRuntimeTest {
                     }
                     return result
                 }
-                fun ack(id: String, status: String = "accepted", error: String = "none") =
-                    work.handleSessionAck(peer, TelefonNachrichten.ack(id, status, error), session, 0L, transport)
+                 fun ack(id: String, status: String = "accepted", error: String = "none") =
+                     work.handleSessionAck(peer, TelefonNachrichten.ack(id, status, error), session, 0L, transport)
+                 if (mode == "receive-auto-connection") {
+                     val actual = sent().single { it["kind"] == JsonPrimitive(SharedSyncSettings.KIND) }
+                     val actualId = actual.string("message_id")
+                     val unsent = queue.queue(peerId, SharedSyncSettings.KIND, shared, 60_000)
+                     ack(unsent.string("message_id"))
+                     assertNull(session.acknowledgedContentSettings)
+                     assertEquals(unsent, queue.outboxWireMessage(peerId, unsent.string("message_id")))
+                     queue.acknowledge(peerId, unsent.string("message_id"))
+                     TelefonSecureChannel(pipe.input, ByteArrayOutputStream(), ByteArray(32) { 7 }, ByteArray(32) { 11 },
+                         ByteArray(4) { 12 }, ByteArray(32) { 13 }, ByteArray(4) { 14 }).use { replacement ->
+                         work.handleSessionAck(peer, TelefonNachrichten.ack(actualId, "accepted", "none"), session, 0L,
+                             transport, replacement)
+                     }
+                     assertNull(session.acknowledgedContentSettings)
+                     assertEquals(actual, queue.outboxWireMessage(peerId, actualId))
+                     ack(actualId)
+                     assertEquals(SharedSyncSettings.connectionContentHash(shared), session.acknowledgedContentSettings)
+                     assertNull(queue.outboxWireMessage(peerId, actualId))
+                 }
                 fun ackScope() { session.contentScopeMessages.keys.toList().also { assertTrue(it.isNotEmpty()) }.forEach { ack(it) } }
                 fun scoped(messages: List<JsonObject>) = messages.filter { it["kind"] == JsonPrimitive(PhoneContentScope.DATA_KIND) }
                 if (customWifi) {

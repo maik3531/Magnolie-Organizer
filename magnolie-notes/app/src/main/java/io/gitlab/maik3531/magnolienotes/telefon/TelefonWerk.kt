@@ -5340,8 +5340,11 @@ class TelefonWerk private constructor(private val context: Context, private val 
                     if (body != sharedPreferences.read(sharedBinding(current))) {
                         queue.acknowledge(peer.device_id, entry.messageId); return@forEach
                     }
-                    SharedSyncSettings.validate(body)
-                    channel.send(entry.payload); session!!.sharedSent = body
+                    val digest = SharedSyncSettings.connectionContentHash(body)
+                    channel.send(entry.payload)
+                    session!!.sharedSent = body
+                    session.sharedSentReceipt = entry.messageId to digest
+                    if (session.acknowledgedContentSettings != digest) session.acknowledgedContentSettings = null
                     refreshSharedPreferenceState()
                     queue.sent(entry.messageId, queue.attempts(entry.messageId)); return@forEach
                 }
@@ -5623,7 +5626,24 @@ class TelefonWerk private constructor(private val context: Context, private val 
         if (originalChannel != null && screenDispatch.consumeAck(originalChannel, payload)) return
         if (originalChannel != null && consumeWebcamAck(originalChannel, payload)) return
         val id = payload.string("message_id")
-        if (queue.outboxWireMessage(expected.device_id, id)?.let(PersonalSyncActor::isReservedMessage) == true) return
+        val queuedWire = queue.outboxWireMessage(expected.device_id, id)
+        if (queuedWire?.let(PersonalSyncActor::isReservedMessage) == true) return
+        if (queuedWire?.get("kind") == JsonPrimitive(SharedSyncSettings.KIND)) {
+            val receipt = session.sharedSentReceipt
+            if (receipt?.first != id || queuedWire["body"] != session.sharedSent ||
+                originalChannel == null || noteSessions[originalChannel] !== session ||
+                transport != activeTransport?.first || !sessionTransportAktuell(originalChannel, generation, establishedOnly = false)) return
+            peerEffect(expected, generation) { peer ->
+                val status = payload.string("status")
+                val error = payload.string("error")
+                if (queuedWire.long("expires_ms") <= System.currentTimeMillis()) return@peerEffect
+                if (status in setOf("accepted", "duplicate") && error == "none") {
+                    session.acknowledgedContentSettings = receipt.second
+                }
+                handleAck(peer.device_id, id, status, error)
+            }
+            return
+        }
         val queuedReply = queue.outboxPersonalMessage(expected.device_id, id)
         val runId = (queuedReply?.get("body") as? JsonObject)?.get("run_id") as? JsonPrimitive
         if (queuedReply != null && runId != null &&

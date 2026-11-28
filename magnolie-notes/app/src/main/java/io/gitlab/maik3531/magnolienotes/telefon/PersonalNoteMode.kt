@@ -138,6 +138,8 @@ internal class PersonalNoteSession {
     var timeSnapshot: String? = null
     var sharedSent: JsonObject? = null
     var sharedReceived: JsonObject? = null
+    var sharedSentReceipt: Pair<String, String>? = null
+    var acknowledgedContentSettings: String? = null
     var customSettingsSent: JsonObject? = null
     var customSettingsAcknowledged: JsonObject? = null
     var customSettingsReceived: JsonObject? = null

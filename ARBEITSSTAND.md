@@ -21,6 +21,10 @@ aufgeführt.
   tatsächlich gesendete Nachrichten-ID. Eine neue Inhaltsrevision braucht
   einen neuen Beleg; Zeit- und Custom-Einstellungen ändern den Inhaltshash
   nicht. 81 Linux-Fälle bestanden.
+  Notes prüft dieselbe Nachrichten-ID auf der ursprünglichen Verbindung,
+  bevor das ACK die ausstehende Einstellung verbraucht. Der kanonische
+  Inhaltshash stimmt mit Linux und dem Vertrag überein. 155 Release-JVM-Fälle
+  bestanden.
   Notes bindet das Format der Verbindungsautomatik für die Handysammlung
   an die tatsächlich gesendeten Versionslisten derselben Verbindung.
   Ein nicht angekündigtes Format bleibt gesperrt; beim eigenen Start
