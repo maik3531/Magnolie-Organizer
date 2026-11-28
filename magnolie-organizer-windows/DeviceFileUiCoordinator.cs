@@ -181,7 +181,7 @@ internal sealed partial class TelefonConnection
         }
     }
 
-    internal async Task<bool> PrepareNativeMediaSendUiAsync(Func<NativeBookSaveState?> savedBook, string mediaType, CancellationToken token,
+    internal async Task<DeviceTransferBinding?> PrepareNativeMediaSendUiAsync(Func<NativeBookSaveState?> savedBook, string mediaType, CancellationToken token,
         Func<bool>? originalExport = null, NativeMediaSendConsent? expectedSend = null, bool waitForReceiveEcho = true)
     {
         var saved = savedBook() ?? throw DeviceFileControl.Error("file_media_current_saved_book_required");
@@ -226,10 +226,10 @@ internal sealed partial class TelefonConnection
         {
             deadline.Token.ThrowIfCancellationRequested(); Current();
             await fileControlIo.WaitAsync(deadline.Token);
-            bool ready;
-            try { ready = RequireNativeFileControls().Binding(new string('0', 64), senderIsLocal: true) is not null; }
+            DeviceTransferBinding? binding;
+            try { binding = RequireNativeFileControls().Binding(new string('0', 64), senderIsLocal: true); }
             finally { fileControlIo.Release(); }
-            if (ready || !waitForReceiveEcho) { Current(); return ready; }
+            if (binding is not null || !waitForReceiveEcho) { Current(); return binding; }
             await Task.Delay(100, deadline.Token);
         }
     }
@@ -697,7 +697,9 @@ internal sealed partial class TelefonCoordinator
                 permit.Require();
                 if (!ReferenceEquals(connection, NativeMediaOnlineConnection(peerId)))
                     throw DeviceFileControl.Error("media_shared_controls_unavailable");
-                return store.ChangeNativeMediaSharedSetting(peerId, currentPeer.PublicKey, field, value, version);
+                JsonObject Update() => store.ChangeNativeMediaSharedSetting(peerId, currentPeer.PublicKey, field, value, version);
+                return field == "auto_mode" && JsonNode.DeepEquals(value, JsonValue.Create("wifi"))
+                    ? RememberMixedWifiChoice(peerId, currentPeer.PublicKey, connection, Update) : Update();
             });
             RetireChangedAutomaticExport(peerId, connection);
             permit.Require(); return NativeMediaUiStatus(peerId);

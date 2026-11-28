@@ -17,11 +17,15 @@ internal sealed partial class TelefonCoordinator
         internal JsonObject? ObservedExportIntent;
         internal ArmedExport? AutomaticExport;
         internal bool AwaitingPhoneReceive;
+        internal MixedWifiChoice? PendingMixedWifi;
+        internal DeviceTransferBinding? LastMixedPreflight;
     }
     private readonly ConcurrentDictionary<string, NativeAutomaticMediaState> nativeAutomaticMedia = new(StringComparer.Ordinal);
     private sealed record OriginalExport(string Kind, NativeBookSaveState Book, NativeMediaSendConsent Consent,
         NativeMediaCollectionRoot[] Roots, byte[] PeerKey, Func<bool> Agreement);
     private sealed record ArmedExport(JsonObject Intent, OriginalExport Choice);
+    private sealed record MixedWifiChoice(JsonObject Intent, NativeBookSaveState Book, NativeMediaSendConsent Consent,
+        NativeMediaCollectionRoot[] Roots);
 
     partial void StartNativeMediaAutomatic(CancellationToken token)
         => Track(McpServiceTask(() => NativeMediaAutomaticLoopAsync(token)));
@@ -55,10 +59,12 @@ internal sealed partial class TelefonCoordinator
     {
         if (!nativeAutomaticMedia.TryGetValue(peerId, out var state)) return false;
         CancellationTokenSource? active;
-        bool awaitingReceive;
+        bool awaitingReceive, hadSetup;
         lock (state)
         {
             state.Paused = true;
+            hadSetup = state.PendingMixedWifi is not null || state.AutomaticExport is not null;
+            state.PendingMixedWifi = null;
             state.AutomaticExport = null;
             awaitingReceive = state.AwaitingPhoneReceive;
             state.AwaitingPhoneReceive = false;
@@ -66,7 +72,7 @@ internal sealed partial class TelefonCoordinator
             state.Phase = active is null ? "paused" : "stopping";
         }
         if (awaitingReceive) state.Connection.RevokeNativeMediaUiConsent();
-        if (active is null) return awaitingReceive;
+        if (active is null) return awaitingReceive || hadSetup;
         try { active.Cancel(); } catch (ObjectDisposedException) { return false; }
         return true;
     }
@@ -126,6 +132,33 @@ internal sealed partial class TelefonCoordinator
         await RunNativeMediaInventoryOnceAsync(peerId, intent, token, connection, receive, book, originalBackground: true);
     }
 
+    private JsonObject RememberMixedWifiChoice(string peerId, byte[] peerKey, TelefonConnection connection, Func<JsonObject> update)
+    {
+        var before = store.ReadNativeMediaSharedSettings(peerId, peerKey);
+        if (before is null || connection.CapturePrivatePcMixedExport(before)?.Invoke() != true ||
+            NativeSavedBook() is not { } book) return update();
+        var consent = store.ReadNativeMediaSendConsent(peerId);
+        var roots = OriginalExportRoots(peerId, "mixed");
+        if (!OriginalExportChoicesReady("mixed", consent, roots)) return update();
+        NativeAutomaticMediaState state;
+        lock (gate)
+        {
+            if (!online.TryGetValue(peerId, out var current) || !ReferenceEquals(current, connection))
+                throw DeviceFileControl.Error("file_media_manual_connection_changed");
+            state = nativeAutomaticMedia.AddOrUpdate(peerId, _ => new(connection),
+                (_, currentState) => ReferenceEquals(currentState.Connection, connection) ? currentState : new(connection));
+        }
+        lock (state)
+        {
+            var intent = update();
+            state.PendingMixedWifi = new(intent, book, consent, roots);
+            state.LastMixedPreflight = null;
+            state.Paused = false;
+            state.Phase = "idle";
+            return intent;
+        }
+    }
+
     private void ObserveOriginalAutomaticExport(string peerId, TelefonConnection connection)
     {
         RetireChangedAutomaticExport(peerId, connection);
@@ -134,8 +167,10 @@ internal sealed partial class TelefonCoordinator
         var intent = store.ReadNativeMediaSharedSettings(peerId, peer.PublicKey);
         if (intent is null || MediaSyncSettings.Effective(intent)["auto_mode"]?.GetValue<string>() != "wifi") return;
         var images = MediaSyncSettings.TransferRequestedFor(intent, "images", toPhone: true);
-        var kind = images ? "images" : "video";
-        var agreement = images ? connection.CapturePrivatePcImageExport(intent, automatic: true) : connection.CapturePrivatePcVideoExport(intent);
+        var mixed = images && MediaSyncSettings.TransferRequestedFor(intent, "video", toPhone: true);
+        var kind = mixed ? "mixed" : images ? "images" : "video";
+        var agreement = mixed ? connection.CapturePrivatePcMixedExport(intent, automatic: true)
+            : images ? connection.CapturePrivatePcImageExport(intent, automatic: true) : connection.CapturePrivatePcVideoExport(intent);
         if (agreement is null) return;
         var consent = store.ReadNativeMediaSendConsent(peerId);
         var roots = OriginalExportRoots(peerId, kind);
@@ -150,6 +185,18 @@ internal sealed partial class TelefonCoordinator
         lock (state)
         {
             if (!agreement() || JsonNode.DeepEquals(state.ObservedExportIntent, intent)) return;
+            if (mixed)
+            {
+                // A restored setting or echo alone cannot start mixed WLAN.
+                // Consume the deliberate local timing choice on this reader only.
+                var pending = state.PendingMixedWifi;
+                state.PendingMixedWifi = null;
+                state.ObservedExportIntent = intent;
+                if (!state.Paused && pending is not null && JsonNode.DeepEquals(pending.Intent, intent) &&
+                    pending.Book == book && pending.Consent == consent && pending.Roots.SequenceEqual(roots))
+                    state.AutomaticExport = new(intent, new(kind, pending.Book, consent, roots, peer.PublicKey, agreement));
+                return;
+            }
             var previousTiming = state.ObservedExportIntent?["settings"]?["auto_mode"];
             if (state.Paused && previousTiming is not null && !JsonNode.DeepEquals(previousTiming, intent["settings"]?["auto_mode"]))
             {
@@ -309,7 +356,7 @@ internal sealed partial class TelefonCoordinator
                     if (NativeSavedBook() != originalExport.Book)
                         throw DeviceFileControl.Error("file_media_current_saved_book_required");
                     RequireIntent();
-                    if (mixed)
+                    void RequireMixedRoots()
                     {
                         foreach (var root in originalExport.Roots)
                         {
@@ -317,7 +364,8 @@ internal sealed partial class TelefonCoordinator
                             using var originalRoot = root.OpenNative();
                         }
                     }
-                    var ready = await connection.PrepareNativeMediaSendUiAsync(NativeSavedBook, originalExport.Kind, lifetime.Token,
+                    if (mixed && automaticExport is null) RequireMixedRoots();
+                    var binding = await connection.PrepareNativeMediaSendUiAsync(NativeSavedBook, originalExport.Kind, lifetime.Token,
                         originalExport.Agreement, originalExport.Consent, waitForReceiveEcho: automaticExport is null);
                     if (automaticExport is not null)
                     {
@@ -328,20 +376,48 @@ internal sealed partial class TelefonCoordinator
                         lock (state)
                         {
                             if (state.Paused || !ReferenceEquals(state.AutomaticExport, automaticExport)) return "held";
-                            state.AwaitingPhoneReceive = waitingForPhoneReceive = !ready;
-                            if (!ready) return state.Phase = "waiting_for_phone";
-                            state.AutomaticExport = null;
+                            state.AwaitingPhoneReceive = waitingForPhoneReceive = binding is null ||
+                                mixed && binding == state.LastMixedPreflight;
+                            if (waitingForPhoneReceive) return state.Phase = "waiting_for_phone";
+                            if (mixed) state.LastMixedPreflight = binding;
+                            else state.AutomaticExport = null;
                         }
                     }
                     // The original file worker checks SEND and the selected roots
                     // while preparing, reading and retiring their own descriptors.
                     if (mixed)
                     {
-                        requireMixedAdmission = await connection.ConfirmMixedPcMediaAsync(runIntent!, () =>
+                        try
                         {
+                            requireMixedAdmission = await connection.ConfirmMixedPcMediaAsync(runIntent!, () =>
+                            {
+                                RequireIntent();
+                                return originalExport.Agreement();
+                            }, lifetime.Token);
+                        }
+                        catch (OperationCanceledException) when (automaticExport is not null && !lifetime.IsCancellationRequested &&
+                            originalExport.Agreement())
+                        {
+                            // Aggregate RECEIVE can represent just one media
+                            // kind. A fresh echoed permission revision can now
+                            // try the joint preflight; this binding cannot retry.
                             RequireIntent();
-                            return originalExport.Agreement();
-                        }, lifetime.Token);
+                            lock (state)
+                            {
+                                if (state.Paused || !ReferenceEquals(state.AutomaticExport, automaticExport)) return "held";
+                                state.AwaitingPhoneReceive = waitingForPhoneReceive = true;
+                                return state.Phase = "waiting_for_phone";
+                            }
+                        }
+                        if (automaticExport is not null)
+                        {
+                            lock (state)
+                            {
+                                if (state.Paused || !ReferenceEquals(state.AutomaticExport, automaticExport)) return "held";
+                                state.AutomaticExport = null;
+                            }
+                            RequireMixedRoots();
+                        }
                         RequireIntent();
                         await connection.SynchronizeOriginalPcImageCollectionAsync(runIntent!, permit, RequireIntent, originalExport.Agreement,
                             originalExport.Consent, originalExport.Roots.Where(root => root.MediaType == "images").ToArray(),
