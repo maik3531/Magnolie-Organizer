@@ -154,6 +154,10 @@ aufgeführt.
   14. Februar zwei Herzen. Fällt Rosenmontag auf denselben Tag, ergänzt
   eine Faschingsmaske das Wasserzeichen. Modell, 40 DOM-Läufe in 20 Sprachen
   und GTK-WebKit-Anzeige mit unverändertem PDF-Druck bestanden.
+  Das Handbuch erklärt die Motive für Muttertag, Vatertag, beide Kindertage
+  und Valentinstag samt Rosenmontags-Kombination in 20 Sprachen. Neun Katalog-
+  prüfungen und der vollständige Lauf mit 170 englischen und 170 deutschen
+  Handbuchseiten bestanden.
   Bei gewähltem Deutschland erscheinen drei eingewickelte Bonbons am
   Internationalen Kindertag (1. Juni) und am Weltkindertag (20. September).
   Beide Termine bestanden Modell-, 40 Desktop-DOM- und GTK-WebKit-

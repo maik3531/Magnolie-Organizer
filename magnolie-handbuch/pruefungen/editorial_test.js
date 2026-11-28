@@ -57,6 +57,11 @@ for (const platform of ["linux", "windows"]) {
     assert.ok(germanMotifs?.textContent.includes("Halloween") && germanMotifs.textContent.includes("Hexenbrennen") &&
       germanMotifs.textContent.includes("31") && germanMotifs.textContent.includes("30"),
       `${language}/${platform}: missing German cultural motifs`);
+    const familyMotifs = [...motifs.querySelectorAll("p")].find(paragraph =>
+      /(?:^|[^\d])14(?:[^\d]|$)/.test(paragraph.textContent) &&
+      /(?:^|[^\d])20(?:[^\d]|$)/.test(paragraph.textContent));
+    assert.ok(familyMotifs && /(?:^|[^\d])1(?:[^\d]|$)/.test(familyMotifs.textContent),
+      `${language}/${platform}: missing family-day dates`);
     for (const [id, files] of [
       ["linux-diagnostic-reminder-logs", ["debug.log", "wecker.log"]],
       ["windows-diagnostic-logs", ["webview.log", "bridge.log", "telefon.log", "kde-connect-debug.log"]]
