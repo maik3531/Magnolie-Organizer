@@ -152,8 +152,9 @@ aufgeführt.
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
   Die Android-Tablet-Quellprojektion übernimmt die Motivdatei bytegleich.
   Der Tablet-Webtest bestand mit 195 Prüfungen, darunter 20 Motiv- und
-  Regionsfälle in der Wochenansicht. Android-WebView und installierte
-  Abnahme bleiben offen.
+  Regionsfälle in der Wochenansicht. Elf Datums- und Regionsfälle bestanden
+  zusätzlich im Android-WebView auf dem API-35-Emulator. Die Abnahme eines
+  produktionssignierten Pakets auf einem physischen Tablet bleibt offen.
   Die macOS-Quellprojektion übernimmt die Motivdatei bytegleich. Der
   Hosttest der projizierten Wochenansicht bestand mit 166 Prüfaussagen,
   einschließlich Land, Sachsen, „Alle Bundesländer“ und kombinierter
