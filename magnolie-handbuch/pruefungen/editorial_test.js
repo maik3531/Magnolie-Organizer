@@ -48,6 +48,11 @@ for (const platform of ["linux", "windows"]) {
     const watermarkText = win.MagnolieI18n.gettext(watermarkSource);
     assert.ok(holidays.inhalt.endsWith(watermarkText), `${language}/${platform}: missing watermark section`);
     if (language !== "en") assert.notEqual(watermarkText, watermarkSource, `${language}: untranslated watermark section`);
+    const motifs = win.document.createElement("div");
+    motifs.innerHTML = watermarkText;
+    const january = [...motifs.querySelectorAll("p")].find(paragraph => paragraph.textContent.includes("Día de Reyes"));
+    assert.ok(january?.textContent.includes("Befana") && january.textContent.includes("6"),
+      `${language}/${platform}: missing January 6 motifs`);
     for (const [id, files] of [
       ["linux-diagnostic-reminder-logs", ["debug.log", "wecker.log"]],
       ["windows-diagnostic-logs", ["webview.log", "bridge.log", "telefon.log", "kde-connect-debug.log"]]

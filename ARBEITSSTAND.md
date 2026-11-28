@@ -149,8 +149,10 @@ aufgeführt.
   (ab 1984) und die Befana für Italien (ab 1986). Maßgeblich ist das gewählte
   Feiertagsland. Die externe Probe bestand auf beiden Quellen mit je 200 Fällen,
   zusätzlich die Vorschau in 20 Sprachen. GTK-WebKit zeigte beide Motive;
-  Text und Raster der gedruckten Seiten blieben unverändert. Handbuchnachtrag
-  und Mac-/Tablet-Abnahme bleiben offen.
+  Text und Raster der gedruckten Seiten blieben unverändert. Das Handbuch
+  nennt beide Motive in 20 Sprachen. 170 englische und 170 deutsche Seiten,
+  neun Katalogprüfungen und die redaktionelle Laufzeit bestanden.
+  Die Mac-/Tablet-Abnahme bleibt offen.
   Zwölf nationale Kalenderwasserzeichen sind in den Desktopquellen integriert:
   DE, AT, CH, FR, NL, BE, LU, IT, PL, LI, CZ und ES. Die Wochenansicht folgt
   dem gewählten Feiertagsland und Datum. Italien berücksichtigt die belegten frühen
