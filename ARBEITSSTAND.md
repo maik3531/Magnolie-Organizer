@@ -132,6 +132,17 @@ aufgeführt.
   in #860.
 
 - [#330](https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7242988889):
+  Windows kann den gemeinsamen Foto-/Videolauf einmalig über „Automatisch
+  über WLAN“ starten (`20f38ab3`). Die bewusste Zeitwahl bindet beide
+  SEND-Freigaben und Quellwurzeln an dieselbe Verbindung; der Start wartet auf
+  bestätigte Einstellungen und die gemeinsame Vorabfrage. Im gekoppelten
+  Windows–Notes-Test (Android-35-MediaStore-Testprovider) blieb Foto-RECEIVE
+  allein ohne Schreibzugriff. Nach der getrennten Video-Freigabe wurden beide
+  Originale bytegleich publiziert und rückgelesen, Windows schrieb beide
+  Abschlüsse, der nächste Scheduler-Aufruf übertrug nichts erneut.
+  Zwei Windows-Loopback-Gruppen und die gezielte STOP-Gegenprobe (`2be0d5d6`)
+  bestanden: Eine spätere Freigabe belebte den gestoppten Lauf nicht wieder.
+  Installierte Kopplung und Misch-Wiederaufnahme bleiben offen.
   Der manuelle Windows-Mischlauf „Jetzt synchronisieren“ braucht beide
   lokalen SEND-Freigaben, beide Quellwurzeln und eine gemeinsame bestätigte
   Vorabfrage auf derselben WLAN-Verbindung (`7afbd831`).
@@ -140,8 +151,7 @@ aufgeführt.
   Foto-RECEIVE allein erzeugte keinen Insert oder Schreibzugriff. Nach der
   getrennten Video-Freigabe wurden PNG und MP4 je einmal bytegleich geschrieben
   und veröffentlicht. Beide wurden rückgelesen; beide Windows-Journale erreichten END.
-  Die unveränderte Wiederholung übertrug nichts erneut. Installierte Kopplung,
-  dauerhafte WLAN-Automatik für den Mischlauf und Misch-Wiederaufnahme bleiben offen.
+  Die unveränderte Wiederholung übertrug nichts erneut.
   Windows kann ein manuell gesendetes PC-Original-MP4 nach bestätigtem
   `Saved` auf einer neuen WLAN-Verbindung rücklesen. Es sendet das Video
   dabei nicht erneut. Der Abschluss gehört zum ursprünglichen Journal und
