@@ -83,6 +83,22 @@ internal sealed partial class TelefonConnection
         return agreement is null ? null : () => NativePcVideoExportChecked && agreement();
     }
 
+    internal Func<bool>? CapturePrivatePcMixedExport(JsonObject intent)
+    {
+        var values = MediaSyncSettings.Effective(intent);
+        if (Transport != "wifi" || !OriginalMediaReceiveSelected || !NativePcVideoExportChecked ||
+            !NativeMediaUiMetadataAvailable(videos: true) ||
+            values["collection_mode"]?.GetValue<string>() != "entire_collection" ||
+            values["auto_mode"]?.GetValue<string>() != "manual" ||
+            !MediaSyncSettings.TransferRequestedFor(intent, "images", toPhone: true) ||
+            !MediaSyncSettings.TransferRequestedFor(intent, "video", toPhone: true)) return null;
+        var agreement = CapturePrivateMediaAgreement(intent);
+        var discovery = CapturePrivatePcImageDiscovery();
+        return agreement is not null && discovery is not null
+            ? () => NativePcVideoExportChecked && agreement() && discovery() && NativeMediaUiMetadataAvailable(videos: true)
+            : null;
+    }
+
     internal bool NativeMediaReceiveSettingsReady => OriginalMediaReceiveSelected
         ? store.ReadNativeMediaSharedSettings(peer.Id, peer.PublicKey) is { } intent && CapturePrivateMediaPhoneImport(intent) is not null
         : MediaSharedSettingsReady;

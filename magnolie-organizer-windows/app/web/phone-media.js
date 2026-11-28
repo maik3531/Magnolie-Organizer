@@ -272,7 +272,8 @@
         manualSync.textContent = t(native?.automatic_receive_setup === true ? "Automatically synchronize over Wi-Fi" : "Synchronize now");
         manualSync.disabled = busy || !enabled || !(runtimeReady ||
           (native?.original_manual_receive === true || native?.automatic_receive_setup === true ||
-             native?.private_pc_image_manual_start === true || native?.private_pc_video_manual_start === true) && !twoWayHeld) || (shared
+              native?.private_pc_image_manual_start === true || native?.private_pc_video_manual_start === true ||
+              native?.private_pc_mixed_manual_start === true) && !twoWayHeld) || (shared
           ? native.shared_matched !== true || !/^[a-f0-9]{64}$/.test(native.shared_start_version || "")
           : !selectedAlbum || !catalog || native?.metadata_ready?.[kind] !== true);
       }

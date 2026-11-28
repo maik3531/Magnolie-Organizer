@@ -177,7 +177,8 @@ internal static class DeviceFileOriginalImagesTests
     internal static async Task VerifyTransferAsync(PhoneCameraParentTests.Fixture fixture,
         Func<Task<JsonObject>> read, Func<JsonObject, Task> send, bool video,
         Dictionary<string, byte[]> originals, string root, Task pass, CancellationTokenSource deadline,
-        NativeFileControlSession? agreedControls = null, Func<JsonObject, JsonObject, JsonObject, Task>? afterSaved = null)
+        NativeFileControlSession? agreedControls = null, Func<JsonObject, JsonObject, JsonObject, Task>? afterSaved = null,
+        bool anotherMedium = false)
     {
         var peer = fixture.Peer.Id;
         var kind = video ? "video" : "images";
@@ -298,12 +299,18 @@ internal static class DeviceFileOriginalImagesTests
             await send(DeviceFileSourceSendTests.Message(video ? DevicePublishedReadbackEnvelope.Kind :
                 DevicePublishedBatchReadbackEnvelope.Kind, report, acceptance));
             Console.WriteLine("Original WLAN complete readback sent.");
-            await pass.WaitAsync(deadline.Token);
-            TestAssert.That((pass is not Task<string> result || result.Result == "content_pass") &&
+            if (!anotherMedium) await pass.WaitAsync(deadline.Token);
+            TestAssert.That((anotherMedium || pass is not Task<string> result || result.Result == "content_pass") &&
                 !fixture.Store.ReadNativeMediaReceiveConsent(peer).Granted &&
                 originals.All(pair => File.ReadAllBytes(Path.Combine(root, pair.Key)).SequenceEqual(pair.Value)),
                 "The completed export changed an original or acquired PC RECEIVE.");
             var exchange = DeviceFileSourceSendTests.Exchange(fixture.Store, peer, offer.Manifest.SourceId);
+            while (anotherMedium && exchange["phase"]?.GetValue<string>() != "source_ended")
+            {
+                if (pass.IsCompleted) await pass;
+                await Task.Delay(50, deadline.Token);
+                exchange = DeviceFileSourceSendTests.Exchange(fixture.Store, peer, offer.Manifest.SourceId);
+            }
             var proof = video ? exchange["peer_readback"] : exchange["peer_readback"]?["body"];
             TestAssert.That(exchange["phase"]?.GetValue<string>() == "source_ended" && proof?["readback_sha256"] is not null &&
                 JsonNode.DeepEquals(exchange["source_end"]?["readback_sha256"], proof["readback_sha256"]),
@@ -311,8 +318,11 @@ internal static class DeviceFileOriginalImagesTests
         }
         finally
         {
-            deadline.Cancel();
-            try { await pass.WaitAsync(TimeSpan.FromSeconds(10)); } catch { }
+            if (!anotherMedium)
+            {
+                deadline.Cancel();
+                try { await pass.WaitAsync(TimeSpan.FromSeconds(10)); } catch { }
+            }
         }
     }
 

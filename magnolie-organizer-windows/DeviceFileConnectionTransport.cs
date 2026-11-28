@@ -12,10 +12,11 @@ internal sealed partial class TelefonConnection
     private bool fileRouteFaulted;
     private sealed record MixedPreflightExchange(PendingDeviceFileMixedPreflight Pending, TaskCompletionSource Ready);
     private MixedPreflightExchange? mixedPreflight;
+    private long mixedPreflightGeneration;
 
     // The caller owns the shared pass and checks its book, SEND choices and roots.
     // A successful round trip is a setup receipt only, never a worker lease.
-    internal async Task ConfirmMixedPcMediaAsync(JsonObject intent, Func<bool> nativeCurrent, CancellationToken token)
+    internal async Task<Action> ConfirmMixedPcMediaAsync(JsonObject intent, Func<bool> nativeCurrent, CancellationToken token)
     {
         var settings = intent.DeepClone().AsObject();
         var agreement = CapturePrivateMediaAgreement(settings);
@@ -25,6 +26,7 @@ internal sealed partial class TelefonConnection
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, cancellation);
         deadline.CancelAfter(TimeSpan.FromMilliseconds(DeviceFileMixedPreflight.LifetimeMs));
         MixedPreflightExchange? exchange = null;
+        Action? requireAdmission = null;
         try
         {
             await fileControlIo.WaitAsync(deadline.Token);
@@ -36,8 +38,10 @@ internal sealed partial class TelefonConnection
                 var position = owner.RemoteControlWitness();
                 if (binding is null || position is null)
                     throw DeviceFileMixedPreflight.Invalid();
+                var generation = Volatile.Read(ref mixedPreflightGeneration);
                 bool Current() => !deadline.IsCancellationRequested && nativeCurrent() && agreement() && photos() &&
                     NativePcVideoExportChecked && NativeMediaUiMetadataAvailable(videos: true) &&
+                    Volatile.Read(ref mixedPreflightGeneration) == generation &&
                     ReferenceEquals(RequireNativeFileControls(owner), owner) &&
                     owner.RemoteControlWitness() == position && owner.Binding(destination, senderIsLocal: true) == binding;
                 var pending = new PendingDeviceFileMixedPreflight(settings, binding, Now, () => Environment.TickCount64, Current);
@@ -55,6 +59,16 @@ internal sealed partial class TelefonConnection
                     Environment.TickCount64 - started < DeviceFileMixedPreflight.LifetimeMs && Now() < expires, deadline.Token))
                     throw DeviceFileMixedPreflight.Invalid();
                 pending.MarkWritten();
+                // Deny-only guard usable under the source store's lock. The
+                // file writers independently recheck the positive binding.
+                requireAdmission = () =>
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (disposed || cancellation.IsCancellationRequested || !mediaSupportReaderActive ||
+                        Volatile.Read(ref mixedPreflightGeneration) != generation ||
+                        !ReferenceEquals(Volatile.Read(ref fileControls), owner) || !owner.NativeMetadataPositionUnchanged(position))
+                        throw DeviceFileMixedPreflight.Invalid();
+                };
             }
             finally { fileControlIo.Release(); }
 
@@ -64,6 +78,7 @@ internal sealed partial class TelefonConnection
             {
                 if (!ReferenceEquals(Volatile.Read(ref mixedPreflight), exchange)) throw DeviceFileMixedPreflight.Invalid();
                 exchange.Pending.Consume();
+                return requireAdmission;
             }
             finally { fileControlIo.Release(); }
         }
@@ -88,7 +103,11 @@ internal sealed partial class TelefonConnection
         finally { fileControlIo.Release(); }
     }
 
-    private void StopMixedPcMediaPreflight() => Interlocked.Exchange(ref mixedPreflight, null)?.Ready.TrySetCanceled();
+    private void StopMixedPcMediaPreflight()
+    {
+        Interlocked.Increment(ref mixedPreflightGeneration);
+        Interlocked.Exchange(ref mixedPreflight, null)?.Ready.TrySetCanceled();
+    }
 
     internal NativeFileControlSession OpenNativeFileControls(Func<NativeLocalFileGrant?> currentLocal)
     {

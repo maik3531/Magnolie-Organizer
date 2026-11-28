@@ -47,9 +47,12 @@ internal sealed partial class TelefonConnection
                 throw DeviceFileControl.Error("file_media_native_choice_required");
             var intent = sharedMatched() ? store.ReadNativeMediaSharedSettings(peer.Id, peer.PublicKey) : null;
             var canSend = intent is not null && send.Explicit &&
-                ((originalExportKind == "images" || originalExportKind is null && choice.PhotosEnabled) && send.Photos &&
+                (originalExportKind == "mixed" ? send.Photos && send.Videos &&
+                    MediaSyncSettings.TransferRequestedFor(intent, "images", toPhone: true) &&
+                    MediaSyncSettings.TransferRequestedFor(intent, "video", toPhone: true) :
+                (originalExportKind == "images" || originalExportKind is null && choice.PhotosEnabled) && send.Photos &&
                     MediaSyncSettings.TransferRequestedFor(intent, "images", toPhone: true) ||
-                 (originalExportKind == "video" || originalExportKind is null && choice.VideosEnabled) && send.Videos &&
+                  (originalExportKind == "video" || originalExportKind is null && choice.VideosEnabled) && send.Videos &&
                     MediaSyncSettings.TransferRequestedFor(intent, "video", toPhone: true));
             var canReceive = originalExportKind is null && receive.Granted;
             if (forSending ? !canSend : !canReceive)
@@ -120,7 +123,8 @@ internal sealed partial class TelefonConnection
         var controls = Volatile.Read(ref fileControls);
         var position = controls?.RemoteControlWitness();
         var original = OriginalMediaReceiveSelected && store.ReadNativeMediaSharedSettings(peer.Id, peer.PublicKey) is { } intent
-            ? mediaType == "images" ? CapturePrivatePcImageExport(intent) : CapturePrivatePcVideoExport(intent) : null;
+            ? CapturePrivatePcMixedExport(intent) ??
+                (mediaType == "images" ? CapturePrivatePcImageExport(intent) : CapturePrivatePcVideoExport(intent)) : null;
         void Current()
         {
             cancellation.ThrowIfCancellationRequested();
@@ -182,7 +186,9 @@ internal sealed partial class TelefonConnection
     {
         var saved = savedBook() ?? throw DeviceFileControl.Error("file_media_current_saved_book_required");
         var consent = store.ReadNativeMediaSendConsent(peer.Id);
-        if (!consent.Explicit || !(mediaType == "images" ? consent.Photos : mediaType == "video" && consent.Videos) ||
+        var mixed = mediaType == "mixed";
+        if (!consent.Explicit || !(mixed ? consent.Photos && consent.Videos :
+                mediaType == "images" ? consent.Photos : mediaType == "video" && consent.Videos) ||
             expectedSend is not null && consent != expectedSend)
             throw DeviceFileControl.Error("media_source_local_sending_consent_required");
         var intent = store.ReadNativeMediaSharedSettings(peer.Id, peer.PublicKey);
@@ -192,7 +198,9 @@ internal sealed partial class TelefonConnection
             token.ThrowIfCancellationRequested();
             if (savedBook() != saved || store.ReadNativeMediaSendConsent(peer.Id) != consent || !Matched() ||
                 intent is null || !JsonNode.DeepEquals(store.ReadNativeMediaSharedSettings(peer.Id, peer.PublicKey), intent) ||
-                !MediaSyncSettings.TransferRequestedFor(intent, mediaType, toPhone: true) || !NativeMediaUiMetadataAvailable(videos: mediaType == "video"))
+                !MediaSyncSettings.TransferRequestedFor(intent, mixed ? "images" : mediaType, toPhone: true) ||
+                mixed && !MediaSyncSettings.TransferRequestedFor(intent, "video", toPhone: true) ||
+                !NativeMediaUiMetadataAvailable(videos: mixed || mediaType == "video"))
                 throw DeviceFileControl.Error("media_source_current_sending_owner_required");
         }
         Current();
@@ -503,25 +511,28 @@ internal sealed partial class TelefonCoordinator
             var imageBook = NativeSavedBook();
             var imageSetup = imageBook is not null && intent is not null && connection.CapturePrivatePcImageExport(intent) is not null;
             var videoSetup = imageBook is not null && intent is not null && connection.CapturePrivatePcVideoExport(intent) is not null;
+            var mixedSetup = imageBook is not null && intent is not null && connection.CapturePrivatePcMixedExport(intent) is not null;
             var sendKinds = new JsonArray();
-            if (imageSetup || send.Explicit && send.Photos) sendKinds.Add("images");
-            if (videoSetup || send.Explicit && send.Videos) sendKinds.Add("video");
+            if (imageSetup || mixedSetup || send.Explicit && send.Photos) sendKinds.Add("images");
+            if (videoSetup || mixedSetup || send.Explicit && send.Videos) sendKinds.Add("video");
             if (sendKinds.Count != 0)
             {
                 result["send_consent"] = new JsonObject { ["photos"] = send.Photos, ["videos"] = send.Videos, ["version"] = send.Version };
                 result["send_choice_kinds"] = sendKinds;
             }
-            if (imageSetup || videoSetup)
+            if (imageSetup || videoSetup || mixedSetup)
             {
                 result["collection_sources_supported"] = true;
                 result["collection_sources_version"] = connection.NativeMediaSharedUiVersion(intent!);
-                var roots = OriginalExportRoots(peerId, imageSetup ? "images" : "video");
+                var kind = mixedSetup ? "mixed" : imageSetup ? "images" : "video";
+                var roots = OriginalExportRoots(peerId, kind);
                 result["collection_sources"] = new JsonArray(roots.Select(root => (JsonNode)new JsonObject {
                     ["id"] = root.Id, ["version"] = root.Version, ["media_type"] = root.MediaType, ["display_path"] = root.NativePath }).ToArray());
-                var kind = imageSetup ? "images" : "video";
-                if (send.Explicit && (imageSetup ? send.Photos : send.Videos) && roots.Length > 0)
+                if (OriginalExportChoicesReady(kind, send, roots))
                 {
-                    result[imageSetup ? "private_pc_image_manual_start" : "private_pc_video_manual_start"] = true;
+                    result[kind switch {
+                        "mixed" => "private_pc_mixed_manual_start", "images" => "private_pc_image_manual_start",
+                        _ => "private_pc_video_manual_start" }] = true;
                     result["shared_start_version"] = OriginalExportActionVersion(connection, kind, intent!, send, imageBook!, roots);
                 }
             }
@@ -592,11 +603,21 @@ internal sealed partial class TelefonCoordinator
             ["settings"] = intent.DeepClone(), ["receive"] = consent.Version, ["book"] = book.BookSource });
 
     private NativeMediaCollectionRoot[] OriginalExportRoots(string peerId, string kind) =>
-        store.NativeMediaCollectionRoots(peerId).Where(root => root.MediaType == kind).ToArray();
+        store.NativeMediaCollectionRoots(peerId).Where(root => root.MediaType == kind ||
+            kind == "mixed" && root.MediaType is "images" or "video").ToArray();
+
+    private static bool OriginalExportChoicesReady(string kind, NativeMediaSendConsent consent, NativeMediaCollectionRoot[] roots) =>
+        consent.Explicit && (kind switch {
+            "mixed" => consent.Photos && consent.Videos && roots.Any(root => root.MediaType == "images") &&
+                roots.Any(root => root.MediaType == "video"),
+            "images" => consent.Photos && roots.Length > 0,
+            _ => consent.Videos && roots.Length > 0
+        });
 
     private static string OriginalExportActionVersion(TelefonConnection connection, string kind, JsonObject intent,
         NativeMediaSendConsent consent, NativeBookSaveState book, NativeMediaCollectionRoot[] roots) =>
-        connection.NativeMediaSharedUiVersion(new JsonObject { ["operation"] = kind == "images" ? "original_image_send_action" : "original_video_send_action",
+        connection.NativeMediaSharedUiVersion(new JsonObject { ["operation"] = kind switch {
+            "mixed" => "original_mixed_send_action", "images" => "original_image_send_action", _ => "original_video_send_action" },
             ["settings"] = intent.DeepClone(), ["send"] = consent.Version, ["book"] = book.BookSource,
             ["roots"] = new JsonArray(roots.Select(root => (JsonNode?)JsonValue.Create(root.Version)).ToArray()) });
 
@@ -629,12 +650,13 @@ internal sealed partial class TelefonCoordinator
             if (intent is null || NativeSavedBook() is not { } book)
                 throw DeviceFileControl.Error("file_media_manual_intent_changed");
             var imageExport = connection.CapturePrivatePcImageExport(intent);
-            if ((imageExport ?? connection.CapturePrivatePcVideoExport(intent)) is { } export)
+            var mixedExport = connection.CapturePrivatePcMixedExport(intent);
+            if ((mixedExport ?? imageExport ?? connection.CapturePrivatePcVideoExport(intent)) is { } export)
             {
-                var kind = imageExport is null ? "video" : "images";
+                var kind = mixedExport is not null ? "mixed" : imageExport is null ? "video" : "images";
                 var send = store.ReadNativeMediaSendConsent(request.PeerId);
                 var roots = OriginalExportRoots(request.PeerId, kind);
-                if (!send.Explicit || !(kind == "images" ? send.Photos : send.Videos) || roots.Length == 0 ||
+                if (!OriginalExportChoicesReady(kind, send, roots) ||
                     OriginalExportActionVersion(connection, kind, intent, send, book, roots) != request.Version)
                     throw DeviceFileControl.Error("file_media_manual_choice_required");
                 return Task.Run(() => RunNativeMediaInventoryOnceAsync(request.PeerId, intent, token, connection,
@@ -715,6 +737,7 @@ internal sealed partial class TelefonCoordinator
         var original = intent is null ? null : videos != before.Videos && photos == before.Photos
             ? connection.CapturePrivatePcVideoExport(intent)
             : videos == before.Videos ? connection.CapturePrivatePcImageExport(intent) : null;
+        if (intent is not null) original ??= connection.CapturePrivatePcMixedExport(intent);
         var increasing = photos && !before.Photos || videos && !before.Videos;
         var revokeOriginal = connection.OriginalMediaReceiveSelected && !increasing && (before.Photos != photos || before.Videos != videos);
         if (connection.OriginalMediaReceiveSelected && !revokeOriginal && original is null)

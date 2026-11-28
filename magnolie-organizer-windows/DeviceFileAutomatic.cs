@@ -291,19 +291,32 @@ internal sealed partial class TelefonCoordinator
             var permit = NativeMediaBookPermit.Capture(NativeProducerBook() ?? throw DeviceFileControl.Error("file_media_current_saved_book_required"), NativeSavedBook);
             if (originalExport is not null)
             {
+                var mixed = originalExport.Kind == "mixed";
+                Action? requireMixedAdmission = null;
                 var waitingForPhoneReceive = false;
                 void RequireIntent()
                 {
                     lifetime.Token.ThrowIfCancellationRequested(); permit.Require();
                     if (!JsonNode.DeepEquals(store.ReadNativeMediaSharedSettings(peerId, originalExport.PeerKey), runIntent) ||
-                        automaticExport is not null && Volatile.Read(ref nativeMediaCollectionDialog) != 0)
+                        (mixed || automaticExport is not null) && Volatile.Read(ref nativeMediaCollectionDialog) != 0 ||
+                        mixed && (store.ReadNativeMediaSendConsent(peerId) != originalExport.Consent ||
+                            !OriginalExportRoots(peerId, "mixed").SequenceEqual(originalExport.Roots)))
                         throw DeviceFileControl.Error("media_source_current_sending_owner_required");
+                    requireMixedAdmission?.Invoke();
                 }
                 try
                 {
                     if (NativeSavedBook() != originalExport.Book)
                         throw DeviceFileControl.Error("file_media_current_saved_book_required");
                     RequireIntent();
+                    if (mixed)
+                    {
+                        foreach (var root in originalExport.Roots)
+                        {
+                            RequireIntent();
+                            using var originalRoot = root.OpenNative();
+                        }
+                    }
                     var ready = await connection.PrepareNativeMediaSendUiAsync(NativeSavedBook, originalExport.Kind, lifetime.Token,
                         originalExport.Agreement, originalExport.Consent, waitForReceiveEcho: automaticExport is null);
                     if (automaticExport is not null)
@@ -322,7 +335,23 @@ internal sealed partial class TelefonCoordinator
                     }
                     // The original file worker checks SEND and the selected roots
                     // while preparing, reading and retiring their own descriptors.
-                    if (originalExport.Kind == "images")
+                    if (mixed)
+                    {
+                        requireMixedAdmission = await connection.ConfirmMixedPcMediaAsync(runIntent!, () =>
+                        {
+                            RequireIntent();
+                            return originalExport.Agreement();
+                        }, lifetime.Token);
+                        RequireIntent();
+                        await connection.SynchronizeOriginalPcImageCollectionAsync(runIntent!, permit, RequireIntent, originalExport.Agreement,
+                            originalExport.Consent, originalExport.Roots.Where(root => root.MediaType == "images").ToArray(),
+                            lifetime.Token, allowSavedRecovery: false);
+                        RequireIntent();
+                        await connection.SynchronizeOriginalPcVideoCollectionAsync(runIntent!, permit, RequireIntent, originalExport.Agreement,
+                            originalExport.Consent, originalExport.Roots.Where(root => root.MediaType == "video").ToArray(),
+                            lifetime.Token, allowSavedRecovery: false);
+                    }
+                    else if (originalExport.Kind == "images")
                         await connection.SynchronizeOriginalPcImageCollectionAsync(runIntent!, permit, RequireIntent, originalExport.Agreement,
                             originalExport.Consent, originalExport.Roots, lifetime.Token, allowSavedRecovery: automaticExport is null);
                     else
