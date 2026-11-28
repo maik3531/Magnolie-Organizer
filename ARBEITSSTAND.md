@@ -82,6 +82,11 @@ aufgeführt.
   API-37-Abnahme bleiben unverändert.
 
 - [#395](https://github.com/maik3531/Magnolie-Organizer/issues/395):
+  Der Linux-Tray-Prüfer schreibt fortlaufende JSONL-Messpunkte und
+  unterscheidet Aufwärmphase, Unterbrechung und Abschluss. 14
+  Werkzeugprüfungen und ein isolierter GTK/WebKit-Pilot mit fünf
+  Tray-Zyklen, 35 Messpunkten und unveränderten Buchdaten in 30,554 s
+  bestanden. Der 30-Tage-Lauf und der N100-Nachweis bleiben offen.
   Linux normalisiert gelesene Wiederherstellungsarchive ohne zweite JSON-Kopie.
   Archivbytes und gelesene Daten blieben im Vergleich identisch. 25 Journal-/
   Restore-Fälle, Archiv-Goldenvektor und Archivierung der SMS-Felder bestanden.

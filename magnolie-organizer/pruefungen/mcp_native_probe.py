@@ -28,9 +28,110 @@ import zlib
 import zipfile
 import xml.etree.ElementTree as ET
 
+def tray_soak_options(environment):
+    """Long probes require an explicit opt-in and a fresh persistent evidence file.
+
+    This extends only the isolated, small-book GTK/Tray fixture. It does not add
+    handset transports, reminders, suspend/resume or a complete #395 acceptance.
+    """
+    prefix = "MAGNOLIE_MCP_PROBE_TRAY_SOAK_"
+    seconds = int(environment.get(prefix + "SECONDS", "0"))
+    flag = environment.get(prefix + "LONG_RUN", "0")
+    if flag not in ("0", "1"):
+        raise ValueError("TRAY_SOAK_LONG_RUN must be 0 or 1")
+    long_run = flag == "1"
+    limit = 30 * 24 * 60 * 60 if long_run else 1800
+    if seconds != 0 and not 30 <= seconds <= limit:
+        raise ValueError("Tray duration must be 0 or between 30 and %d seconds" % limit)
+    evidence = environment.get(prefix + "JSONL", "")
+    if long_run and (seconds == 0 or not evidence or not Path(evidence).is_absolute()):
+        raise ValueError("Long tray probes require a duration and an absolute fresh TRAY_SOAK_JSONL file")
+    warmup = int(environment.get(prefix + "WARMUP_SECONDS", str(min(60, seconds // 10))))
+    if warmup < 0 or (seconds and warmup >= seconds) or (not seconds and warmup):
+        raise ValueError("Tray warmup must be nonnegative and shorter than the probe")
+    idle = int(environment.get(prefix + "IDLE_SECONDS", "300" if long_run else "15"))
+    if not 1 <= idle <= 3600:
+        raise ValueError("Tray idle interval must be between 1 and 3600 seconds")
+    return {"seconds": seconds, "long_run": long_run, "jsonl": evidence,
+            "warmup_seconds": warmup, "idle_seconds": idle}
+
+
+class TraySoakEvidence:
+    """Stream every record; retain only fixed-size aggregate/first/last values."""
+    PHASES = ("navigate-notizen", "navigate-adressen", "navigate-aufgaben",
+              "navigate-planer", "tray-hidden", "tray-idle", "tray-restored")
+
+    def __init__(self, options):
+        self.options = dict(options)
+        self.stream = None
+        self.count = 0
+        self.all = {phase: self.empty() for phase in self.PHASES}
+        self.after_warmup = {phase: self.empty() for phase in self.PHASES}
+        self.last_sync = time.monotonic()
+        if options["jsonl"]:
+            # Refuse reuse/symlinks: appending to an old run could fake uptime.
+            fd = os.open(options["jsonl"], os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            self.stream = os.fdopen(fd, "w", encoding="utf-8", buffering=1)
+
+    @staticmethod
+    def empty():
+        return {"count": 0, "first": None, "last": None, "peak_rss_bytes": 0,
+                "peak_process_count": 0, "response_count": 0, "response_sum_ms": 0.0,
+                "response_min_ms": None, "response_max_ms": None}
+
+    @staticmethod
+    def update(group, value):
+        group["count"] += 1
+        if group["first"] is None:
+            group["first"] = dict(value)
+        group["last"] = dict(value)
+        group["peak_rss_bytes"] = max(group["peak_rss_bytes"], value["rss_bytes"])
+        group["peak_process_count"] = max(group["peak_process_count"], value["process_count"])
+        response = value["response_ms"]
+        if response is not None:
+            group["response_count"] += 1
+            group["response_sum_ms"] += response
+            group["response_min_ms"] = response if group["response_min_ms"] is None else min(group["response_min_ms"], response)
+            group["response_max_ms"] = response if group["response_max_ms"] is None else max(group["response_max_ms"], response)
+
+    def write(self, kind, value):
+        record = dict(value, record=kind)
+        if self.stream is not None:
+            self.stream.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n")
+            self.stream.flush()
+            now = time.monotonic()
+            if now - self.last_sync >= 60 or kind in ("start", "result"):
+                os.fsync(self.stream.fileno())
+                self.last_sync = now
+        # Preserve the existing line protocol for short-run consumers/pipes.
+        print("TRAY_SOAK_" + kind.upper() + " " + json.dumps(value, allow_nan=False), flush=True)
+
+    def sample(self, value):
+        phase = value["phase"]
+        if phase not in self.PHASES:
+            raise ValueError("Unknown tray measurement phase: " + str(phase))
+        compact = {key: value[key] for key in ("elapsed_s", "rss_bytes", "cpu_ms", "response_ms")}
+        compact["process_count"] = len(value["processes"])
+        self.update(self.all[phase], compact)
+        if value["elapsed_s"] >= self.options["warmup_seconds"]:
+            self.update(self.after_warmup[phase], compact)
+        self.count += 1
+        self.write("sample", value)
+
+    def summary(self):
+        return {"samples": self.count, "warmup_seconds": self.options["warmup_seconds"],
+                "all_phases": self.all, "after_warmup_phases": self.after_warmup}
+
+    def close(self):
+        if self.stream is not None:
+            self.stream.close()
+            self.stream = None
+
+
 BACKGROUND_PROBE = os.environ.get("MAGNOLIE_MCP_PROBE_BACKGROUND") == "1"
-TRAY_SOAK_SECONDS = int(os.environ.get("MAGNOLIE_MCP_PROBE_TRAY_SOAK_SECONDS", "0"))
-assert TRAY_SOAK_SECONDS == 0 or 30 <= TRAY_SOAK_SECONDS <= 1800
+TRAY_SOAK_OPTIONS = tray_soak_options(os.environ)
+TRAY_SOAK_SECONDS = TRAY_SOAK_OPTIONS["seconds"]
+TRAY_SOAK_STOP = threading.Event()
 LARGE_BOOK_ROWS = int(os.environ.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_ROWS", "0"))
 LARGE_BOOK_STARTUP_ONLY = os.environ.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_STARTUP_ONLY") == "1"
 LARGE_BOOK_SAVE_ONLY = os.environ.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_SAVE_ONLY") == "1"
@@ -591,7 +692,7 @@ def resource_processes(*, detailed=True):
                     rollup = dict(line.split(":", 1) for line in (base / "smaps_rollup").read_text().splitlines() if ":" in line)
                     pss = int(rollup["Pss"].split()[0]) * 1024
                 except PermissionError: pass
-            processes.append({"pid": pid, "name": status["Name"].strip(),
+            processes.append({"pid": pid, "start_ticks": int(stat[19]), "name": status["Name"].strip(),
                 "rss_bytes": int(status.get("VmRSS", "0 kB").split()[0]) * 1024,
                 "rss_peak_bytes": int(status.get("VmHWM", "0 kB").split()[0]) * 1024,
                 "pss_bytes": pss, "cpu_ms": (int(stat[11]) + int(stat[12])) * 1000 / ticks,
@@ -603,27 +704,55 @@ def resource_processes(*, detailed=True):
     return processes
 
 
+def tray_soak_wait(seconds):
+    if TRAY_SOAK_STOP.wait(max(0, seconds)):
+        raise InterruptedError("Tray probe interrupted; this is not a completed duration test")
+
+
+def request_tray_soak_stop(signum, _frame):
+    state["tray_stop_signal"] = signum
+    TRAY_SOAK_STOP.set()
+
+
 def tray_soak():
-    fixture = private_tray_host()
-    samples = []
+    evidence = TraySoakEvidence(TRAY_SOAK_OPTIONS)
+    fixture = None
     started = time.monotonic()
+    cycle = 0
+    completed = False
+    data_unchanged = None
+    failure = None
+
     def resources(phase, response=None):
         processes = resource_processes()
-        sample = {"elapsed_s": round(time.monotonic() - started, 3), "phase": phase,
+        sample = {"elapsed_s": time.monotonic() - started, "phase": phase,
             "response_ms": response, "processes": processes,
             "rss_bytes": sum(p["rss_bytes"] for p in processes),
             "cpu_ms": sum(p["cpu_ms"] for p in processes)}
-        samples.append(sample)
-        print("TRAY_SOAK_SAMPLE " + json.dumps(sample), flush=True)
+        evidence.sample(sample)
+
     try:
+        evidence.write("start", {
+            "started_unix_ns": time.time_ns(), "started_monotonic_s": started,
+            "planned_duration_s": TRAY_SOAK_SECONDS, "pid": os.getpid(),
+            "pid_start_ticks": int(Path("/proc/self/stat").read_text().rsplit(")", 1)[1].split()[19]),
+            "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
+            "probe_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            "options": TRAY_SOAK_OPTIONS,
+            "scope": "small isolated GTK/Tray fixture; not complete issue #395 acceptance",
+            "transports_tested": False, "reminders_tested": False,
+            "suspend_resume_tested": False, "large_book_tested": False,
+            "host_persistence_guaranteed": False,
+            "cpu_counter_scope": "sum of currently live sampled processes; compare matching pid/start_ticks only"})
+        fixture = private_tray_host()
         gui(lambda: window._tray_einstellungen_setzen(dict(fixture["original"], aktiv=True, autostart=False)))
         assert fixture["registered"].wait(5), "Real tray indicator did not register"
         original = javascript("JSON.stringify(OrganizerTest.daten())")
         javascript("(() => { document.querySelector('#deckel').click(); return JSON.stringify(true); })()")
-        time.sleep(2)
-        cycle = 0
-        deadline = started + TRAY_SOAK_SECONDS
-        while time.monotonic() < deadline:
+        tray_soak_wait(2)
+        until = started + TRAY_SOAK_SECONDS
+        while time.monotonic() < until:
+            tray_soak_wait(0)
             for section in ("notizen", "adressen", "aufgaben", "planer"):
                 before = time.monotonic()
                 actual = javascript("(() => { document.querySelector('[data-fokus=\"register:" + section + "\"]').click(); return JSON.stringify(OrganizerTest.zustand().sektion); })()")
@@ -631,17 +760,17 @@ def tray_soak():
                 resources("navigate-" + section, (time.monotonic() - before) * 1000)
             width, height = ((1000, 720), (1440, 900), (1200, 800))[cycle % 3]
             gui(lambda: window.resize(width, height))
-            time.sleep(0.5)
+            tray_soak_wait(0.5)
             before = time.monotonic()
             gui(lambda: window._tray_menu.get_children()[1].activate())
             assert not gui(window.get_visible), "Product tray hide did not hide the window"
             resources("tray-hidden", (time.monotonic() - before) * 1000)
-            time.sleep(max(0, min(15, deadline - time.monotonic())))
+            tray_soak_wait(min(TRAY_SOAK_OPTIONS["idle_seconds"], max(0, until - time.monotonic())))
             resources("tray-idle")
             before = time.monotonic()
             # AppIndicator exports its Gtk menu; it does not implement SNI Activate.
             gui(lambda: window._tray_menu.get_children()[0].activate())
-            time.sleep(0.5)
+            tray_soak_wait(0.5)
             assert gui(window.get_visible), "Actual tray menu did not restore the window"
             assert javascript("JSON.stringify(OrganizerTest.zustand().sektion)") == "planer"
             resources("tray-restored", (time.monotonic() - before) * 1000)
@@ -655,21 +784,42 @@ def tray_soak():
                         for change in differences(before.get(key), after.get(key), path + "/" + key)]
                 return [{"path": path, "before": before, "after": after}]
             print("TRAY_SOAK_DATA_DIFF " + json.dumps(differences(original, final)), flush=True)
-        assert final == original, "Tray/navigation changed book data"
-        state["tray_soak"] = {"duration_s": time.monotonic() - started, "cycles": cycle,
-            "samples": len(samples), "data_unchanged": True,
-            "window_resize_only": True, "synthetic_clicks": True,
-            "physical_display_scaling_tested": False}
+        data_unchanged = final == original
+        assert data_unchanged, "Tray/navigation changed book data"
+        tray_soak_wait(0)
+        completed = True
+    except BaseException as error:
+        failure = {"type": type(error).__name__, "message": str(error)}
+        raise
     finally:
-        def cleanup():
-            window._tray_einstellungen_setzen(fixture["original"])
-            native_bus.unregister_object(fixture["registration"])
-            if fixture.get("owned"):
-                native_bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ReleaseName",
-                    GLib.Variant("(s)", ("org.kde.StatusNotifierWatcher",)), None, Gio.DBusCallFlags.NONE, 5000, None)
-            if fixture["previous_desktop"] is None: os.environ.pop("XDG_CURRENT_DESKTOP", None)
-            else: os.environ["XDG_CURRENT_DESKTOP"] = fixture["previous_desktop"]
-        gui(cleanup)
+        try:
+            if fixture is not None:
+                def cleanup():
+                    window._tray_einstellungen_setzen(fixture["original"])
+                    native_bus.unregister_object(fixture["registration"])
+                    if fixture.get("owned"):
+                        native_bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ReleaseName",
+                            GLib.Variant("(s)", ("org.kde.StatusNotifierWatcher",)), None, Gio.DBusCallFlags.NONE, 5000, None)
+                    if fixture["previous_desktop"] is None: os.environ.pop("XDG_CURRENT_DESKTOP", None)
+                    else: os.environ["XDG_CURRENT_DESKTOP"] = fixture["previous_desktop"]
+                gui(cleanup)
+        except BaseException as error:
+            completed = False
+            failure = {"type": type(error).__name__, "message": "Tray cleanup: " + str(error),
+                       "previous_error": failure}
+            raise
+        finally:
+            result = {"status": "completed" if completed else ("interrupted" if TRAY_SOAK_STOP.is_set() else "failed"),
+                "duration_s": time.monotonic() - started, "planned_duration_s": TRAY_SOAK_SECONDS,
+                "cycles": cycle, "data_unchanged": data_unchanged,
+                "window_resize_only": True, "synthetic_clicks": True,
+                "physical_display_scaling_tested": False,
+                "full_issue_395_acceptance": False, "error": failure, **evidence.summary()}
+            state["tray_soak"] = result
+            try:
+                evidence.write("result", result)
+            finally:
+                evidence.close()
 
 
 def client():
@@ -3388,6 +3538,8 @@ def start_client():
 
 
 def deadline():
+    if TRAY_SOAK_SECONDS:
+        TRAY_SOAK_STOP.set()
     state["error"] = "Native MCP probe exceeded %d seconds" % PROBE_TIMEOUT
     for dialog in product.Gtk.Window.list_toplevels():
         if isinstance(dialog, product.Gtk.Dialog):
@@ -3400,11 +3552,18 @@ def deadline():
     return False
 
 
+previous_tray_signal_handlers = {}
+if TRAY_SOAK_SECONDS:
+    for tray_signal in (signal.SIGINT, signal.SIGTERM):
+        previous_tray_signal_handlers[tray_signal] = signal.getsignal(tray_signal)
+        signal.signal(tray_signal, request_tray_soak_stop)
 product.GLib.timeout_add(50, start_client)
 product.GLib.timeout_add_seconds(PROBE_TIMEOUT, deadline)
 try:
     product.Gtk.main()
 finally:
+    for tray_signal, previous_handler in previous_tray_signal_handlers.items():
+        signal.signal(tray_signal, previous_handler)
     if worker is not None:
         worker.join(timeout=5)
     for process in owned:
@@ -3432,7 +3591,7 @@ finally:
     print("Native MCP fixture state:", json.dumps(state), flush=True)
 assert state["passed"] and state.get("cleanup_verified"), state
 if TRAY_SOAK_SECONDS:
-    print("Native TRAY SOAK PASS: registered product indicator and real Gtk tray menu hide/restore, synthetic navigation, window resizing and bounded resource samples; not a physical tray click/display/DPI or all-day endurance acceptance")
+    print("Native TRAY SOAK PASS: registered product indicator and real Gtk tray menu hide/restore, synthetic navigation, window resizing and streamed resource samples; isolated small-book scope, not full issue #395/month/device acceptance")
 elif LARGE_BOOK_STARTUP_ONLY:
     print("Native large-book GTK/WebKit startup and complete book counts PASS:", LARGE_BOOK_ROWS, "records per area")
 elif LARGE_BOOK_ANNIVERSARIES_ONLY:
