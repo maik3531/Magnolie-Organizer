@@ -188,6 +188,12 @@ aufgeführt.
   interaktiven Windows-Desktop.
 
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
+  Bei gewähltem Polen zeigt die Desktop-Wochenansicht am 1. November ab
+  1951 ein Grablicht mit Blumen für Allerheiligen (Wszystkich Świętych).
+  Der 2. November und die Feiertagsdaten bleiben unverändert. Beide
+  Desktopquellen bestanden je 35.760 Datums-/Ländervergleiche, zusammen
+  40 DOM-Läufe in 20 Sprachen und den GTK-WebKit-/PDF-Vergleich.
+  Handbuch und Port-Prüfungen für dieses Motiv stehen aus.
   Bei gewählten Niederlanden zeigt die Wochenansicht am 5. Dezember ab
   2000 einen Schuh mit Geschenk und Gedicht für Pakjesavond. Der
   6. Dezember bleibt unverändert. Datumsvergleich, 40 DOM-Läufe und

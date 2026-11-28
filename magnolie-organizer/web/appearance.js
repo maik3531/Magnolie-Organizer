@@ -51,6 +51,13 @@
       { d: "M5 67Q40 58 75 67M11 66L7 57M18 64L17 55M65 64L68 55M72 66L77 59", fill: "none", "data-motif-part": "spring-grass" },
       { d: "M38 63C25 49 21 61 38 65C55 51 59 63 41 65M38 65L30 74M41 65L49 73", fill: "none", "data-motif-part": "ribbon" }
     ],
+    "polish-memorial-lights": [
+      { d: "M13 38H35L33 67H15ZM11 34H37V39H11ZM12 67H36V72H12Z", fill: "none", "data-motif-part": "grave-lantern" },
+      { d: "M24 30C17 28 18 22 22 18L25 12Q25 19 29 22Q32 28 24 30Z", fill: "none", "data-motif-part": "flame" },
+      { d: "M18 43H30V63H18Z", fill: "none", "data-motif-part": "lantern-glass" },
+      { d: "M46 49Q54 55 56 69M65 42Q59 55 56 69M54 60Q45 53 43 58Q46 64 54 60M58 61Q68 53 72 57Q70 64 58 61M45 72H70", fill: "none", "data-motif-part": "flower-stems" },
+      { d: "M46 48Q39 46 41 41Q34 38 39 33Q39 26 46 29Q53 25 56 32Q62 36 56 41Q57 48 50 48ZM65 41Q59 39 61 34Q55 30 61 25Q61 19 66 21Q72 18 74 25Q79 29 74 34Q75 40 69 41Z", fill: "none", "data-motif-part": "memorial-flowers" }
+    ],
     "pakjesavond-shoe": [
       { d: "M10 35L26 35L27 47Q29 53 37 54L45 57Q49 60 48 65Q47 69 41 69H13Q8 69 8 64Z", fill: "none", "data-motif-part": "shoe" },
       { d: "M9 63H48M16 41L23 43M17 47L25 49", fill: "none", "data-motif-part": "shoe-detail" },
@@ -261,6 +268,7 @@
     "es-three-kings": "three-kings",
     "it-befana": "befana-stocking",
     "nl-pakjesavond": "pakjesavond-shoe",
+    "pl-all-saints": "polish-memorial-lights",
     "de-sn-hexenbrennen": "walpurgis-broom",
     "de-halloween": "halloween-pumpkin",
     "de-mothers-day": "mother-rose",
@@ -272,6 +280,8 @@
       if (country === "ES" && year >= 1984) return "es-three-kings";
       if (country === "IT" && year >= 1986) return "it-befana";
     }
+    // Poland: 1 November is explicitly listed in the 1951 days-off act; no earlier historical assertion.
+    if (country === "PL" && year >= 1951 && month === 11 && day === 1) return "pl-all-saints";
     // Modern display range only; Pakjesavond is the Dutch gift evening, not a statutory holiday.
     if (country === "NL" && year >= 2000 && month === 12 && day === 5)
       return "nl-pakjesavond";
@@ -449,7 +459,8 @@
       ["italian-ballot", "Italy"], ["polish-banner", "Poland"], ["liechtenstein-lights", "Liechtenstein"],
       ["czech-proclamation", "Czech Republic"], ["spanish-ribbon", "Spain"],
       ["three-kings", "Spain", "01-06"], ["befana-stocking", "Italy", "01-06"],
-      ["pakjesavond-shoe", "Netherlands", "12-05"], ["walpurgis-broom", "Saxony", "04-30"],
+      ["pakjesavond-shoe", "Netherlands", "12-05"], ["polish-memorial-lights", "Poland", "11-01"],
+      ["walpurgis-broom", "Saxony", "04-30"],
       ["halloween-pumpkin", "Germany", "10-31"], ["carnival-mask", "Germany", "Rosenmontag"],
       ["mother-rose", "Germany", "Muttertag"], ["father-handcart", "Germany", "Vatertag"],
       ["childrens-candies", "Germany", "06-01 / 09-20"],
