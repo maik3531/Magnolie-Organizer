@@ -1,0 +1,207 @@
+{
+  "basis": "8ee499806c1be41cf394045ce8bb4b0489bc31dc",
+  "upstream": "a42b397470b265d3f588fe4d8ec59db04e1e9678",
+  "sourceBlobs": [
+    "a439d86a75aa24e4ab2e644b752fd69cb86a732c",
+    "519d22057a52f545e6e5e12de93840d5132fd1fb"
+  ],
+  "baseline": {
+    "checks": [
+      {
+        "name": "76 distinct official non-Prague district keys",
+        "ok": true
+      },
+      {
+        "name": "provider district keys exactly cover official district keys",
+        "ok": true
+      },
+      {
+        "name": "14 top-level administrative regions",
+        "ok": true
+      },
+      {
+        "name": "distinct provider and ISO keys",
+        "ok": true
+      },
+      {
+        "name": "valid parent for every district",
+        "ok": true
+      },
+      {
+        "name": "2027 eight source rows for six weeks (incl. two Prague rows)",
+        "ok": true
+      },
+      {
+        "name": "2027 2027-02-01 exact district membership and inclusive week",
+        "ok": true
+      },
+      {
+        "name": "2027 2027-02-08 exact district membership and inclusive week",
+        "ok": true
+      },
+      {
+        "name": "2027 2027-02-15 exact district membership and inclusive week",
+        "ok": true
+      },
+      {
+        "name": "2027 2027-02-22 exact district membership and inclusive week",
+        "ok": true
+      },
+      {
+        "name": "2027 2027-03-01 exact district membership and inclusive week",
+        "ok": true
+      },
+      {
+        "name": "2027 2027-03-08 exact district membership and inclusive week",
+        "ok": true
+      },
+      {
+        "name": "2027 Praha 1 až 5 dates in comment-only scope",
+        "ok": true
+      },
+      {
+        "name": "2027 Praha 6 až 10 dates in comment-only scope",
+        "ok": true
+      },
+      {
+        "name": "2027 Prague collision explicitly detected",
+        "ok": true
+      },
+      {
+        "name": "2027 every non-Prague district exactly once",
+        "ok": true
+      },
+      {
+        "name": "2028 eight source rows for six weeks (incl. two Prague rows)",
+        "ok": true
+      },
+      {
+        "name": "2028 2028-02-14 exact district membership and inclusive week",
+        "ok": true
+      },
+      {
+        "name": "2028 2028-02-21 exact district membership and inclusive week",
+        "ok": true
+      },
+      {
+        "name": "2028 2028-02-28 exact district membership and inclusive week",
+        "ok": true
+      },
+      {
+        "name": "2028 2028-03-06 exact district membership and inclusive week",
+        "ok": true
+      },
+      {
+        "name": "2028 2028-03-13 exact district membership and inclusive week",
+        "ok": true
+      },
+      {
+        "name": "2028 2028-02-07 exact district membership and inclusive week",
+        "ok": true
+      },
+      {
+        "name": "2028 Praha 1 až 5 dates in comment-only scope",
+        "ok": true
+      },
+      {
+        "name": "2028 Praha 6 až 10 dates in comment-only scope",
+        "ok": true
+      },
+      {
+        "name": "2028 Prague collision explicitly detected",
+        "ok": true
+      },
+      {
+        "name": "2028 every non-Prague district exactly once",
+        "ok": true
+      },
+      {
+        "name": "national 2026-10-29..2026-10-30",
+        "ok": true
+      },
+      {
+        "name": "national 2026-12-23..2027-01-03",
+        "ok": true
+      },
+      {
+        "name": "national 2027-01-29..2027-01-29",
+        "ok": true
+      },
+      {
+        "name": "national 2027-03-25..2027-03-25",
+        "ok": true
+      },
+      {
+        "name": "national 2027-07-01..2027-08-31",
+        "ok": true
+      },
+      {
+        "name": "national 2027-12-23..2028-01-02",
+        "ok": true
+      },
+      {
+        "name": "national 2028-02-04..2028-02-04",
+        "ok": true
+      },
+      {
+        "name": "national 2028-04-13..2028-04-13",
+        "ok": true
+      },
+      {
+        "name": "national 2028-07-01..2028-09-03",
+        "ok": true
+      },
+      {
+        "name": "2027 autumn combined interval explicitly detected",
+        "ok": true
+      }
+    ],
+    "passed": 37,
+    "total": 37,
+    "pragueReleaseReady": false,
+    "sourceOnly": true,
+    "limitations": [
+      "Two school areas share PR; CSV comments are not verified API scope identities.",
+      "October 28 2027 lies inside the provider autumn range but is a public holiday, not one of the two ministry-designated school holiday dates."
+    ]
+  },
+  "negatives": [
+    {
+      "name": "missing district",
+      "detected": true,
+      "failed": [
+        "2027 2027-02-01 exact district membership and inclusive week",
+        "2027 every non-Prague district exactly once"
+      ]
+    },
+    {
+      "name": "incorrect 2027 week end",
+      "detected": true,
+      "failed": [
+        "2027 2027-02-01 exact district membership and inclusive week"
+      ]
+    },
+    {
+      "name": "missing Prague group comment",
+      "detected": true,
+      "failed": [
+        "2027 Praha 1 až 5 dates in comment-only scope"
+      ]
+    },
+    {
+      "name": "missing district subdivision",
+      "detected": true,
+      "failed": [
+        "provider district keys exactly cover official district keys"
+      ]
+    },
+    {
+      "name": "wrong Christmas end",
+      "detected": true,
+      "failed": [
+        "national 2026-12-23..2027-01-03"
+      ]
+    }
+  ],
+  "scope": "Source acceptance only. No live API, product, native, or Git apply test. No product changes."
+}
