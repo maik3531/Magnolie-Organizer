@@ -26,7 +26,12 @@ try {
     ["1999-10-31", "DE", "none"], ["2000-10-31", "DE", "halloween-pumpkin"],
     ["2026-10-31", "DE", "halloween-pumpkin"], ["2027-10-31", "DE", "halloween-pumpkin"],
     ["2026-10-30", "DE", "none"], ["2026-11-01", "DE", "none"],
-    ["2026-10-31", "AT", "none"], ["2026-10-31", "ES", "none"], ["2026-10-31", "", "none"]
+    ["2026-10-31", "AT", "none"], ["2026-10-31", "ES", "none"], ["2026-10-31", "", "none"],
+    ["1990-02-26", "DE", "none"], ["1991-02-11", "DE", "carnival-mask"],
+    ["2025-03-03", "DE", "carnival-mask"], ["2026-02-16", "DE", "carnival-mask"],
+    ["2027-02-08", "DE", "carnival-mask"], ["2028-02-28", "DE", "carnival-mask"],
+    ["2026-02-15", "DE", "none"], ["2026-02-17", "DE", "none"], ["2026-02-18", "DE", "none"],
+    ["2026-02-16", "AT", "none"], ["2026-02-16", "FR", "none"], ["2026-02-16", "", "none"]
   ]) assert.equal(appearance.holiday(date, country), expected, date + " " + country);
   for (const [date, country, region, expected] of [
     ["1990-04-30", "DE", "DE-SN", "none"], ["1991-04-30", "DE", "DE-SN", "walpurgis-broom"],
@@ -76,7 +81,10 @@ try {
   const pumpkin = appearance.stamp("halloween-pumpkin");
   for (const part of ["pumpkin-outline", "stem", "carved-eyes", "carved-mouth"])
     assert(pumpkin.querySelector(`[data-motif-part="${part}"]`));
-  for (const svg of [boots, santa, rocket, glasses, eggs, threeKings, befana, broom, pumpkin]) {
+  const mask = appearance.stamp("carnival-mask");
+  for (const part of ["mask-outline", "eyeholes", "ribbons", "confetti"])
+    assert(mask.querySelector(`[data-motif-part="${part}"]`));
+  for (const svg of [boots, santa, rocket, glasses, eggs, threeKings, befana, broom, pumpkin, mask]) {
     assert.equal(svg.getAttribute("aria-hidden"), "true"); assert.equal(svg.getAttribute("focusable"), "false");
     assert.equal(svg.querySelectorAll("image,script,foreignObject,a,animate,animateTransform").length, 0);
     assert(svg.querySelector('path[fill="none"]'), "Outlined detail must not be swallowed by a solid silhouette");

@@ -145,6 +145,10 @@ aufgeführt.
   interaktiven Windows-Desktop.
 
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
+  Bei gewähltem Deutschland zeigt die Wochenansicht am Rosenmontag ab
+  1991 eine Faschingsmaske. Der Termin liegt 48 Tage vor Ostersonntag.
+  Modellprüfung über mehrere Jahre, 40 DOM-Läufe in 20 Sprachen und
+  GTK-WebKit-Anzeige ohne Änderung der PDF-Ausgabe bestanden.
   Bei gewähltem Deutschland erscheint am 31. Oktober ab 2000 ein
   geschnitzter Halloween-Kürbis. Das Motiv ändert keine Kalendereinträge.
   Modell, 40 DOM-Läufe in 20 Sprachen und GTK-WebKit mit unverändertem

@@ -80,7 +80,7 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
           ["2026-11-11", "PL", "polish-banner"], ["2026-08-15", "LI", "liechtenstein-lights"],
           ["2026-10-28", "CZ", "czech-proclamation"], ["2026-10-12", "ES", "spanish-ribbon"],
           ["2026-01-06", "ES", "three-kings"], ["2026-01-06", "IT", "befana-stocking"],
-          ["2026-10-31", "DE", "halloween-pumpkin"]
+          ["2026-10-31", "DE", "halloween-pumpkin"], ["2026-02-16", "DE", "carnival-mask"]
         ]) {
           b.t.zustand().kalender.tag = date;
           await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
@@ -95,7 +95,8 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
             "spanish-ribbon": ["banner", "horizontal-bands", "ribbon", "festive-rays"],
             "three-kings": ["first-crown", "middle-crown", "third-crown", "star", "gifts"],
             "befana-stocking": ["stocking", "broom-handle", "broom-bristles", "sweets-and-star"],
-            "halloween-pumpkin": ["pumpkin-outline", "stem", "carved-eyes", "carved-mouth"]
+            "halloween-pumpkin": ["pumpkin-outline", "stem", "carved-eyes", "carved-mouth"],
+            "carnival-mask": ["mask-outline", "eyeholes", "ribbons", "confetti"]
           }[motif];
           if (parts) {
             assert.equal(watermarks()[0].getAttribute("focusable"), "false");
@@ -169,7 +170,8 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
         ["italian-ballot", "Italy"], ["polish-banner", "Poland"], ["liechtenstein-lights", "Liechtenstein"],
          ["czech-proclamation", "Czech Republic"], ["three-kings", "Spain", " · 01-06"],
          ["befana-stocking", "Italy", " · 01-06"], ["walpurgis-broom", "Saxony", " · 04-30"],
-         ["halloween-pumpkin", "Germany", " · 10-31"], ["spanish-ribbon", "Spain"]
+         ["halloween-pumpkin", "Germany", " · 10-31"], ["carnival-mask", "Germany", " · Rosenmontag"],
+         ["spanish-ribbon", "Spain"]
       ]) {
          assert.equal(holiday.querySelector(`option[value="${motif}"]`)?.textContent, t(country) + dateLabel);
         choose("holiday", motif);

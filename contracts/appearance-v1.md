@@ -61,6 +61,12 @@ kopiert oder als Programmbestandteil übernommen.
   belegt die Verbreitung seit den 1990er-Jahren. Der Reformationstag am
   selben Datum und Allerheiligen am 1. November behalten ihre eigenen
   Kalendereinträge.
+- Bei gewähltem Deutschland erscheint am Rosenmontag eine Faschingsmaske.
+  Der bewegliche Termin liegt nach dem gregorianischen Kalender 48 Tage vor
+  Ostersonntag. Das Motiv gilt für die heutige Landesauswahl ab 1991 und
+  bezeichnet keinen örtlichen Umzug oder arbeitsfreien Tag. Das
+  [Virtuelle Fastnachtsmuseum](https://virtuelles-fastnachtsmuseum.de/themenbereiche/datum-und-termine/)
+  belegt den Termin und die regionalen Bräuche, darunter den Fasnetmentig.
 - Quellen Italien: [Dekret 387/1947](https://www.gazzettaufficiale.it/eli/id/1947/05/31/047U0387/sg),
   [Festgeschichte des Verteidigungsministeriums](https://www.difesa.it/primopiano/verso-il-2-giugno-la-storia-dello-sfilamento-su-via-dei-fori-imperiali/34716.html),
   [Gesetz 260/1949 mit Verweis auf 54/1977 und 336/2000](https://presidenza.governo.it/ufficio_cerimoniale/normativa/legge_19490527_260.pdf),

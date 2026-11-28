@@ -132,6 +132,12 @@
       { d: "M41 54L48 56L48 62L46 74L27 68L34 59Z M39 57L33 69M43 58L40 71", fill: "none", "data-motif-part": "broom-bristles" },
       { d: "M19 12V7H24V12M29 13L33 7L36 13M64 28L67 34L73 35L68 39L69 45L64 42L59 45L60 39L55 35L61 34Z", fill: "none", "data-motif-part": "sweets-and-star" }
     ],
+    "carnival-mask": [
+      { d: "M10 28Q24 21 36 32Q40 35 44 32Q56 21 70 28Q72 43 61 53Q52 61 43 52Q40 49 37 52Q28 61 19 53Q8 43 10 28Z", fill: "none", "data-motif-part": "mask-outline" },
+      { d: "M17 35Q25 31 34 41Q26 48 19 44Q16 40 17 35ZM63 35Q55 31 46 41Q54 48 61 44Q64 40 63 35Z", fill: "none", "data-motif-part": "eyeholes" },
+      { d: "M15 47Q3 52 12 59Q19 65 9 71M65 47Q77 52 68 59Q61 65 71 71", fill: "none", "data-motif-part": "ribbons" },
+      { d: "M17 14L22 17M32 13L35 9L38 13M48 12L45 17M60 14L66 19M38 67L42 63L46 67L42 71Z", fill: "none", "data-motif-part": "confetti" }
+    ],
     "halloween-pumpkin": [
       { d: "M40 24C28 15 13 21 9 35C3 53 16 69 31 68Q40 74 49 68C65 69 77 55 72 38C69 24 54 17 40 24ZM26 25C19 34 18 49 22 59M54 25C62 34 62 49 58 59", fill: "none", "data-motif-part": "pumpkin-outline" },
       { d: "M37 22L38 13Q42 7 50 9L48 14Q43 15 43 22", fill: "none", "data-motif-part": "stem" },
@@ -250,8 +256,9 @@
     const key = value.month + "-" + value.day;
     const fixed = { "12-6": "boots", "12-24": "santa", "12-31": "rocket", "1-1": "glass" }[key];
     if (fixed) return fixed;
-    const delta = value.date.getTime() - easter(value.year).getTime();
-    return delta === 0 || delta === 86400000 ? "eggs" : "none";
+    const daysFromEaster = (value.date.getTime() - easter(value.year).getTime()) / 86400000;
+    if (country === "DE" && value.year >= 1991 && daysFromEaster === -48) return "carnival-mask";
+    return daysFromEaster === 0 || daysFromEaster === 1 ? "eggs" : "none";
   }
   function connection(notes, kde) {
     return notes === true ? kde === true ? "both" : "notes" : kde === true ? "kde" : "none";
@@ -377,7 +384,7 @@
     function select(key, title, choices) {
       const label = document.createElement("label"), input = document.createElement("select");
       label.className = "formzeile"; label.append(document.createTextNode(t(title))); input.className = "feld"; input.dataset.appearanceTest = key;
-      for (const [value, text, isoMonthDay] of choices) { const option = document.createElement("option"); option.value = value; option.textContent = t(text) + (isoMonthDay ? " · " + isoMonthDay : ""); input.append(option); }
+      for (const [value, text, dateLabel] of choices) { const option = document.createElement("option"); option.value = value; option.textContent = t(text) + (dateLabel ? " · " + dateLabel : ""); input.append(option); }
       input.value = preview[key]; input.addEventListener("change", () => {
         if (!section.isConnected || !context.developer || context.locked || !choices.some(([value]) => value === input.value)) return;
         preview[key] = input.value; changed();
@@ -393,7 +400,7 @@
       ["italian-ballot", "Italy"], ["polish-banner", "Poland"], ["liechtenstein-lights", "Liechtenstein"],
       ["czech-proclamation", "Czech Republic"], ["spanish-ribbon", "Spain"],
       ["three-kings", "Spain", "01-06"], ["befana-stocking", "Italy", "01-06"], ["walpurgis-broom", "Saxony", "04-30"],
-      ["halloween-pumpkin", "Germany", "10-31"],
+      ["halloween-pumpkin", "Germany", "10-31"], ["carnival-mask", "Germany", "Rosenmontag"],
       ["unity-gate", "Germany"], ["neutrality-parliament", "Austria"], ["swiss-lantern", "Switzerland"], ["french-rosette", "France"], ["kings-crown", "Netherlands"], ["belgian-banner", "Belgium"], ["luxembourg-concert", "Luxembourg"]]);
     const dateRow = document.createElement("label"), date = document.createElement("input"); date.type = "date"; date.className = "feld"; date.value = preview.date;
     date.dataset.appearanceTest = "date"; dateRow.className = "formzeile"; dateRow.append(document.createTextNode(t("Date")), date); section.append(dateRow);
