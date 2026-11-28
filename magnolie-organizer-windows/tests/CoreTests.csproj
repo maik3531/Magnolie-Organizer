@@ -123,6 +123,7 @@
     <Compile Include="..\TelefonTrayActivity.cs" Link="TelefonTrayActivity.cs" />
     <Compile Include="..\DeviceFileOfferEnvelope.cs" Link="DeviceFileOfferEnvelope.cs" />
     <Compile Include="..\DeviceFilePublishedReadback.cs" Link="DeviceFilePublishedReadback.cs" />
+    <Compile Include="..\DeviceFileMixedPreflight.cs" Link="DeviceFileMixedPreflight.cs" />
     <Compile Include="..\DeviceFilePublishedBatchReadback.cs" Link="DeviceFilePublishedBatchReadback.cs" />
     <Compile Include="..\DeviceFileMediaPreview.cs" Link="DeviceFileMediaPreview.cs" />
     <Compile Include="..\DeviceFileMediaPreview.Video.cs" Link="DeviceFileMediaPreview.Video.cs" />

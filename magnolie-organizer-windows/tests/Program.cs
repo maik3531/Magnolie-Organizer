@@ -424,6 +424,7 @@ runner.Add("Media backup maintenance / saved book stop and memory ownership", De
 runner.Add("Device file controls / dedicated own-peer / fresh echo / persistent grants", DeviceFileControlTests.RunAsync);
 runner.Add("Media offer envelope / strict context and shared canonical vector", MediaOfferEnvelopeTests.RunAsync);
 runner.Add("Published readback / shared vector and metadata-only authority", DevicePublishedReadbackTests.RunAsync);
+runner.Add("Mixed media preflight / Windows Linux-wire vector and one-use owner", DeviceFileMixedPreflightTests.RunAsync);
 runner.Add("Published readback / complete offer vector and original binding", DevicePublishedReadbackTests.BatchAsync);
 runner.Add("Media source MIME / bounded actual bytes and unknown formats", DeviceFileMediaMimeTests.ByteDerivedMimeAsync);
 runner.Add("Media source MIME / finite WebM probe leaves the sender unchanged", DeviceFileMediaMimeTests.WebmProbeAsync);
