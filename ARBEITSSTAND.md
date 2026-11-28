@@ -150,6 +150,10 @@ aufgeführt.
   interaktiven Windows-Desktop.
 
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
+  Die Android-Tablet-Quellprojektion übernimmt die Motivdatei bytegleich.
+  Der Tablet-Webtest bestand mit 195 Prüfungen, darunter 20 Motiv- und
+  Regionsfälle in der Wochenansicht. Android-WebView und installierte
+  Abnahme bleiben offen.
   Die macOS-Quellprojektion übernimmt die Motivdatei bytegleich. Der
   Hosttest der projizierten Wochenansicht bestand mit 166 Prüfaussagen,
   einschließlich Land, Sachsen, „Alle Bundesländer“ und kombinierter

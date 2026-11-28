@@ -587,6 +587,50 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   dom=await open({holdReady:true});
   callbackForwarding(dom.window,0,'DAV callbacks are ignored before native initialization is acknowledged');
   dom.window.close();
+  dom=await open(); w=dom.window; T=w.OrganizerTest;
+  try {
+    const holidays=JSON.stringify(T.daten().feiertage);
+    const prior=messages.length;
+    T.oeffneEinstellungen();
+    w.document.querySelector('#einst-tab-ort').click();
+    function setLocation(selector, property, value) {
+      const input=w.document.querySelector(selector);
+      assert.ok(input,selector);
+      input[property]=value;
+      input.dispatchEvent(new w.Event('change',{bubbles:true}));
+    }
+    function checkMotif(iso, expected) {
+      const cell=w.document.querySelector(`.wo-tag[data-appearance-date="${iso}"]`);
+      assert.ok(cell,`Missing projected Week cell for ${iso}`);
+      const motifs=[...cell.querySelectorAll('[data-appearance-watermark]')];
+      assert.deepEqual(motifs.map(motif=>motif.dataset.appearanceWatermark),expected ? [expected] : [],iso);
+      assert.ok(motifs.every(motif=>motif.getAttribute('aria-hidden')==='true'));
+    }
+    for(const [country, date, motif] of [
+      ['CH','2027-08-01','swiss-lantern'],['NL','2025-04-26','kings-crown'],['CZ','2027-10-28','czech-proclamation'],
+      ['ES','2027-01-06','three-kings'],['IT','2027-01-06','befana-stocking'],['DE','2027-01-06',null],
+      ['DE','2027-02-14','valentine-hearts'],['DE','1994-02-14','valentine-carnival'],['DE','2027-02-08','carnival-mask'],
+      ['DE','2027-05-06','father-handcart'],['DE','2027-05-09','mother-rose'],['DE','2027-06-01','childrens-candies'],
+      ['DE','2027-09-20','childrens-candies'],['DE','2027-10-31','halloween-pumpkin'],
+      ['DE','2027-11-20',null],['DE','2027-04-30',null]
+    ]) {
+      if(T.daten().einstellungen.ort.land!==country) setLocation('#ort-land','value',country);
+      T.zustand().kalender.tag=date;
+      await T.wechsel('aufgaben'); await T.wechsel('kalender');
+      checkMotif(date,motif);
+    }
+    setLocation('#ort-region','value','DE-SN');
+    checkMotif('2027-04-30','walpurgis-broom');
+    setLocation('#ort-alle-regionen','checked',true);
+    checkMotif('2027-04-30',null);
+    setLocation('#ort-alle-regionen','checked',false);
+    checkMotif('2027-04-30','walpurgis-broom');
+    setLocation('#ort-region','value','DE-BE');
+    checkMotif('2027-04-30',null);
+    assert.equal(JSON.stringify(T.daten().feiertage),holidays);
+    assert.ok(!messages.slice(prior).some(message=>/feiertage_abrufen|tray_darstellung_test/.test(message.cmd)));
+    ok(true,'projected Week motifs follow calendar date and explicit country/state without changing holiday data');
+  } finally { dom.window.close(); }
   await wait();
   assert.equal(browserErrors.length,0,browserErrors.map(e=>String(e)).join('\n'));
   ok(true,'no uncaught browser errors, including teardown');
