@@ -211,7 +211,9 @@ aufgeführt.
   mit 170 englischen und 170 deutschen Seiten bestanden.
   Die macOS-Quellprojektion übernimmt dasselbe Allerheiligen-SVG
   bytegleich. 196 Host-Prüfaussagen bestanden; die installierte
-  macOS-Abnahme und die Tablet-Prüfung für dieses Motiv stehen aus.
+  macOS-Abnahme steht aus. Das Tablet-Debug-APK enthält dieselbe Motivdatei.
+  195 Webprüfungen, 315 Unit-Tests und 22 Datums- und Regionsfälle im
+  Android-WebView (API 35) bestanden. Das physische Tablet bleibt offen.
   Bei gewählten Niederlanden zeigt die Wochenansicht am 5. Dezember ab
   2000 einen Schuh mit Geschenk und Gedicht für Pakjesavond. Der
   6. Dezember bleibt unverändert. Datumsvergleich, 40 DOM-Läufe und
