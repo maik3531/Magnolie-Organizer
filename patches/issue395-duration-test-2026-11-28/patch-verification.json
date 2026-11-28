@@ -1,0 +1,14 @@
+{
+  "base_commit": "71f526dcbaafd43bb9752f820bc8f2dcf83a44bd",
+  "patch_sha256": "2bd4042e5b5c956a0421731643dc640d8f106930f144c48caa172a398132647b",
+  "source_sha256": "ea093cd5f77b4ee749cf1280a9777840b0eecb876927b3913e17f0a8dddd691c",
+  "test_sha256": "21da6ef2e97410e4216b561bd31adf2e0fac7468530ea4b231fd4f8a47424ebb",
+  "forward_apply_check": true,
+  "forward_apply_bytes_identical": true,
+  "reverse_apply_check": true,
+  "reverse_restores_exact_head": true,
+  "new_test_removed_by_reverse": true,
+  "test_command": "python3 magnolie-organizer/pruefungen/test_tray_soak_evidence.py",
+  "native_acceptance": false,
+  "native_blocker_reported_by_parent": "Exec sandbox rejects AF_UNIX socket construction with EPERM"
+}

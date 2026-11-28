@@ -1,0 +1,16 @@
+{
+  "started_utc": "2026-11-28T20:46:28.730131+00:00",
+  "finished_utc": "2026-11-28T20:46:30.549482+00:00",
+  "returncode": 0,
+  "elapsed_seconds": 1.819,
+  "tests": 10,
+  "remaining_live_test_children": [],
+  "product_long_run_started": false,
+  "product_acceptance": "not_assessed",
+  "sha256": {
+    "run_supervisor.py": "e1b729b6a874ba766b300c295a0a4bcd7b78415f549deac4a23bd23978e8a40b",
+    "test_supervisor.py": "867041a38a198a5b084efd691edc400122c29ef3261ddaa29e0142de498449c0",
+    "README.md": "eb0046df5d6fa1d013c0728cfb25a8be2d921c6ae2708bac4d2d54277ecf0cfb",
+    "validation.log": "b36619e563ba02417036dbfadc8079d0361f6aadbe3d8ded9e88e8700fb30edf"
+  }
+}

@@ -1,0 +1,19 @@
+test_complete_scope_records_measured_time_and_no_month_claim (__main__.EvidenceTests.test_complete_scope_records_measured_time_and_no_month_claim) ... ok
+test_data_change_and_cleanup_failure_cannot_report_completion (__main__.EvidenceTests.test_data_change_and_cleanup_failure_cannot_report_completion) ... ok
+test_fresh_file_is_private_and_never_truncates_existing_evidence (__main__.EvidenceTests.test_fresh_file_is_private_and_never_truncates_existing_evidence) ... ok
+test_jsonl_stream_visible_before_close_and_exact_aggregates (__main__.EvidenceTests.test_jsonl_stream_visible_before_close_and_exact_aggregates) ... ok
+test_long_duration_requires_explicit_flag_and_absolute_fresh_path (__main__.EvidenceTests.test_long_duration_requires_explicit_flag_and_absolute_fresh_path) ... ok
+test_measurement_retention_is_bounded_while_file_grows (__main__.EvidenceTests.test_measurement_retention_is_bounded_while_file_grows) ... ok
+test_midrun_interrupt_preserves_partial_evidence_and_cleanup (__main__.EvidenceTests.test_midrun_interrupt_preserves_partial_evidence_and_cleanup) ... ok
+test_resource_snapshot_records_process_start_identity (__main__.EvidenceTests.test_resource_snapshot_records_process_start_identity) ... ok
+test_setup_failure_is_recorded_and_never_passes (__main__.EvidenceTests.test_setup_failure_is_recorded_and_never_passes) ... ok
+test_short_duration_limit_is_unchanged (__main__.EvidenceTests.test_short_duration_limit_is_unchanged) ... ok
+test_signal_requests_abort_without_process_restart (__main__.EvidenceTests.test_signal_requests_abort_without_process_restart) ... ok
+test_start_write_failure_closes_evidence_and_records_failure (__main__.EvidenceTests.test_start_write_failure_closes_evidence_and_records_failure) ... ok
+test_unrecognized_phase_cannot_grow_aggregate_keys (__main__.EvidenceTests.test_unrecognized_phase_cannot_grow_aggregate_keys) ... ok
+test_warmup_and_idle_validation (__main__.EvidenceTests.test_warmup_and_idle_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 2.507s
+
+OK

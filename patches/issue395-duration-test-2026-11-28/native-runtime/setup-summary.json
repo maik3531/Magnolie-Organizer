@@ -1,0 +1,30 @@
+{
+  "recorded_at_utc": "2026-11-28T20:45:39.249148+00:00",
+  "issue": "https://github.com/maik3531/Magnolie-Organizer/issues/395",
+  "source_base": "71f526dcbaafd43bb9752f820bc8f2dcf83a44bd",
+  "operating_system": "Debian GNU/Linux 13 (trixie)",
+  "setup": "rootless official Debian package extraction; no system package installation",
+  "authenticated_apt_sources": [
+    "https://deb.debian.org/debian trixie main",
+    "https://security.debian.org/debian-security trixie-security main"
+  ],
+  "archives": 31,
+  "archive_bytes": 41766576,
+  "package_manifest": "package-manifest.json",
+  "import_preflight": "{\"python\": \"3.13.5\", \"gtk\": [3, 24, 49], \"webkit\": [2, 54, 3], \"appindicator_module\": \"<IntrospectionModule 'AyatanaAppIndicator3' from '/usr/lib/x86_64-linux-gnu/girepository-1.0/AyatanaAppIndicator3-0.1.typelib'>\", \"imports\": {\"OpenSSL\": \"imported\", \"phonenumbers\": \"imported\", \"qrcode\": \"imported\", \"zeroconf\": \"imported\", \"enchant\": \"imported\", \"cairo\": \"imported\", \"gi\": \"imported\", \"PIL\": \"imported\", \"cryptography\": \"imported\"}}\n",
+  "native_display_preflight": "blocked before WebView and before product start",
+  "native_display_log": "dbus[392]: Unable to set up transient service directory: Failed to create directory /home/agent/.local/run/dbus-1: Read-only file system\n\ndbus-daemon[392]: Failed to start message bus: Failed to open socket: Operation not permitted\ndbus-run-session: EOF reading address from bus daemon\n",
+  "independent_blocker_probe": "socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) -> PermissionError: [Errno 1] Operation not permitted (before bind)",
+  "native_product_test_started": false,
+  "long_duration_test_started": false,
+  "security_changes": false,
+  "system_files_modified": false,
+  "followup": "Use a separately available authorized persistent native Linux test host permitting normal Unix IPC; retain WebKit sandbox. Do not claim this setup as a passed runtime or product test.",
+  "native_start": false,
+  "duration_seconds": 0,
+  "sample_count": 0,
+  "cleanup": {
+    "all_started_exec_sessions_exited": true,
+    "remaining_native_preflight_processes_observed": []
+  }
+}

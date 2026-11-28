@@ -1,0 +1,4 @@
+dbus[392]: Unable to set up transient service directory: Failed to create directory /home/agent/.local/run/dbus-1: Read-only file system
+
+dbus-daemon[392]: Failed to start message bus: Failed to open socket: Operation not permitted
+dbus-run-session: EOF reading address from bus daemon

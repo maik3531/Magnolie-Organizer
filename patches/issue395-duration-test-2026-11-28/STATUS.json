@@ -1,0 +1,19 @@
+{
+  "issue": 395,
+  "source_base": "71f526dcbaafd43bb9752f820bc8f2dcf83a44bd",
+  "status": "blocked_native_start",
+  "native_product_started": false,
+  "long_duration_test_started": false,
+  "duration_seconds": 0,
+  "sample_count": 0,
+  "blocking_operation": "socket.socket(AF_UNIX, SOCK_STREAM)",
+  "error": "PermissionError: [Errno 1] Operation not permitted",
+  "measurement_tool_tests_passed": 14,
+  "supervisor_tests_passed": 10,
+  "native_product_acceptance": false,
+  "full_issue_395_acceptance": false,
+  "monitoring_automation_created": false,
+  "product_main_changed": false,
+  "new_issue_created": false,
+  "scope": "test-infrastructure preparation only"
+}

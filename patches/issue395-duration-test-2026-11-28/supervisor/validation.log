@@ -1,0 +1,21 @@
+Started UTC: 2026-11-28T20:46:28.730131+00:00
+Command: python -m unittest -v test_supervisor.py
+
+test_duplicate_active_run (test_supervisor.SupervisorTests.test_duplicate_active_run) ... ok
+test_early_failure (test_supervisor.SupervisorTests.test_early_failure) ... ok
+test_incomplete_previous_start_blocks_new_launch (test_supervisor.SupervisorTests.test_incomplete_previous_start_blocks_new_launch) ... ok
+test_inspector_identity_heartbeat_and_host (test_supervisor.SupervisorTests.test_inspector_identity_heartbeat_and_host) ... ok
+test_invalid_or_missing_state_is_unknown (test_supervisor.SupervisorTests.test_invalid_or_missing_state_is_unknown) ... ok
+test_killed_supervisor_is_interrupted_and_orphan_blocks_duplicate (test_supervisor.SupervisorTests.test_killed_supervisor_is_interrupted_and_orphan_blocks_duplicate) ... ok
+test_start_failure_is_recorded (test_supervisor.SupervisorTests.test_start_failure_is_recorded) ... ok
+test_success_logs_env_and_refused_append (test_supervisor.SupervisorTests.test_success_logs_env_and_refused_append) ... ok
+test_supervisor_signals (test_supervisor.SupervisorTests.test_supervisor_signals) ... ok
+test_timeout_kills_own_group_only (test_supervisor.SupervisorTests.test_timeout_kills_own_group_only) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.752s
+
+OK
+
+Finished UTC: 2026-11-28T20:46:30.549192+00:00
+Return code: 0

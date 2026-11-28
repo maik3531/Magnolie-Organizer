@@ -1,0 +1,188 @@
+[
+  {
+    "file": "gir1.2-ayatanaappindicator3-0.1_0.5.94-1_amd64.deb",
+    "sha256": "1841380501e688fa216e94045f56d4b405cbed6ddf4419511eaf0aacabdcb5f3",
+    "size_bytes": 10196,
+    "metadata": "Package: gir1.2-ayatanaappindicator3-0.1\nVersion: 0.5.94-1\nArchitecture: amd64"
+  },
+  {
+    "file": "gir1.2-javascriptcoregtk-4.1_2.54.3-1~deb13u1_amd64.deb",
+    "sha256": "4f40772fc410dbf0db960b260a261ba37662c723ffe48afc3ed861347ba64952",
+    "size_bytes": 54560,
+    "metadata": "Package: gir1.2-javascriptcoregtk-4.1\nVersion: 2.54.3-1~deb13u1\nArchitecture: amd64"
+  },
+  {
+    "file": "gir1.2-notify-0.7_0.8.6-1_amd64.deb",
+    "sha256": "f41fb607472dae3be0b1fe0f3861a0c38d782b63e98d3a5ab2f232d24a783978",
+    "size_bytes": 7124,
+    "metadata": "Package: gir1.2-notify-0.7\nVersion: 0.8.6-1\nArchitecture: amd64"
+  },
+  {
+    "file": "gir1.2-soup-3.0_3.6.5-3_amd64.deb",
+    "sha256": "d52c5be8f54c526178a18b28611d2c64ddefbc930d0eaa99b19ec2a7b2326f07",
+    "size_bytes": 29684,
+    "metadata": "Package: gir1.2-soup-3.0\nVersion: 3.6.5-3\nArchitecture: amd64"
+  },
+  {
+    "file": "gir1.2-webkit2-4.1_2.54.3-1~deb13u1_amd64.deb",
+    "sha256": "a9f5a629c66e9c68a2eca845dd3ed4111b1e887f1d5563e73a2ac7e227fdd4d4",
+    "size_bytes": 111288,
+    "metadata": "Package: gir1.2-webkit2-4.1\nVersion: 2.54.3-1~deb13u1\nArchitecture: amd64"
+  },
+  {
+    "file": "libayatana-appindicator3-1_0.5.94-1_amd64.deb",
+    "sha256": "bfe87d971606ebaf980999490d6ccc49d02d31e9df3013df82b45a74103df304",
+    "size_bytes": 25216,
+    "metadata": "Package: libayatana-appindicator3-1\nVersion: 0.5.94-1\nArchitecture: amd64"
+  },
+  {
+    "file": "libayatana-ido3-0.4-0_0.10.4-1_amd64.deb",
+    "sha256": "c0c2fd5501ad7d24647c79d18d37210b0109a83ee12a1adc713e7ee488aa182f",
+    "size_bytes": 56028,
+    "metadata": "Package: libayatana-ido3-0.4-0\nVersion: 0.10.4-1\nArchitecture: amd64"
+  },
+  {
+    "file": "libayatana-indicator3-7_0.9.4-1+b1_amd64.deb",
+    "sha256": "fddbdad474290ba668d6c0637dab1bab3224582782833e833e42420fed160b7f",
+    "size_bytes": 32360,
+    "metadata": "Package: libayatana-indicator3-7\nVersion: 0.9.4-1+b1\nArchitecture: amd64"
+  },
+  {
+    "file": "libfakekey0_0.3+git20170516-3_amd64.deb",
+    "sha256": "3de69a0ffa1c5f4e942eefa5f7133625dbde013e83ce1fe9b4093a2b57959067",
+    "size_bytes": 6048,
+    "metadata": "Package: libfakekey0\nVersion: 0.3+git20170516-3\nArchitecture: amd64"
+  },
+  {
+    "file": "libharfbuzz-icu0_10.2.0-1+deb13u1_amd64.deb",
+    "sha256": "0b45d951629e98673c0da73b2bcd0886a467d833bb3b7499892a168f247165d2",
+    "size_bytes": 15452,
+    "metadata": "Package: libharfbuzz-icu0\nVersion: 10.2.0-1+deb13u1\nArchitecture: amd64"
+  },
+  {
+    "file": "libhidapi-hidraw0_0.14.0-1+b2_amd64.deb",
+    "sha256": "89c546cb55be403ce63fe668baff2515979100a30fa07e2b97de186b9c07f01e",
+    "size_bytes": 12664,
+    "metadata": "Package: libhidapi-hidraw0\nVersion: 0.14.0-1+b2\nArchitecture: amd64"
+  },
+  {
+    "file": "libhyphen0_2.8.8-7+b2_amd64.deb",
+    "sha256": "fa9dca7b8cf1381fd52800c44a385c5725a78a88bd705f7c39b1046a5293435e",
+    "size_bytes": 30664,
+    "metadata": "Package: libhyphen0\nVersion: 2.8.8-7+b2\nArchitecture: amd64"
+  },
+  {
+    "file": "libjavascriptcoregtk-4.1-0_2.54.3-1~deb13u1_amd64.deb",
+    "sha256": "1c5e5cb605c23742df9f52f981187b727b6689fe64f89878f5626b9f4d85faf9",
+    "size_bytes": 7777764,
+    "metadata": "Package: libjavascriptcoregtk-4.1-0\nVersion: 2.54.3-1~deb13u1\nArchitecture: amd64"
+  },
+  {
+    "file": "libmanette-0.2-0_0.2.12-1_amd64.deb",
+    "sha256": "98841a467692c46fd1870275113235691ebbfe71a3524f6b2a0fa7e9c33c6e56",
+    "size_bytes": 43752,
+    "metadata": "Package: libmanette-0.2-0\nVersion: 0.2.12-1\nArchitecture: amd64"
+  },
+  {
+    "file": "libnotify4_0.8.6-1_amd64.deb",
+    "sha256": "6f2beb5a20e948247c0c62aba87a7a2cece07c10e09978d1039b3cad2fa16951",
+    "size_bytes": 26648,
+    "metadata": "Package: libnotify4\nVersion: 0.8.6-1\nArchitecture: amd64"
+  },
+  {
+    "file": "libwebkit2gtk-4.1-0_2.54.3-1~deb13u1_amd64.deb",
+    "sha256": "1f501aa1cea716d6f12186351add6a27471579692b44ff8e4428bdd637918c06",
+    "size_bytes": 24930892,
+    "metadata": "Package: libwebkit2gtk-4.1-0\nVersion: 2.54.3-1~deb13u1\nArchitecture: amd64"
+  },
+  {
+    "file": "python3-bcrypt_4.2.0-2.1+b1_amd64.deb",
+    "sha256": "7485d96fc2669e9407056474c61aea5bd83ef5f406b46a1d7500ae17fab0a830",
+    "size_bytes": 210892,
+    "metadata": "Package: python3-bcrypt\nVersion: 4.2.0-2.1+b1\nArchitecture: amd64"
+  },
+  {
+    "file": "python3-cairo_1.27.0-2_amd64.deb",
+    "sha256": "d6e5d25b82d2cd0de18cfe8ee0bc4d3f9d0e33ee27ec1d4347e391fc3e3bf996",
+    "size_bytes": 114228,
+    "metadata": "Package: python3-cairo\nVersion: 1.27.0-2\nArchitecture: amd64"
+  },
+  {
+    "file": "python3-cffi-backend_1.17.1-3_amd64.deb",
+    "sha256": "7cfe53f3eff772127fd22e503876e3dd2b34b4c2a68fe9a524ce214e5bb7927a",
+    "size_bytes": 93396,
+    "metadata": "Package: python3-cffi-backend\nVersion: 1.17.1-3\nArchitecture: amd64"
+  },
+  {
+    "file": "python3-cryptography_43.0.0-3+deb13u1_amd64.deb",
+    "sha256": "edfc3aab6cbc4941aa19798059867696eeae90eb41b6dc2c5197c521da548972",
+    "size_bytes": 942368,
+    "metadata": "Package: python3-cryptography\nVersion: 43.0.0-3+deb13u1\nArchitecture: amd64"
+  },
+  {
+    "file": "python3-enchant_3.3.0~rc1-1_all.deb",
+    "sha256": "aafa1d1be94c18c2064d23a9ece4756cea2cc7e44d362bf8b5b3198eb8652e3b",
+    "size_bytes": 38932,
+    "metadata": "Package: python3-enchant\nVersion: 3.3.0~rc1-1\nArchitecture: all"
+  },
+  {
+    "file": "python3-gi-cairo_3.50.0-4+b1_amd64.deb",
+    "sha256": "1edc99fc6c1d860994e6d54ec4861ed24dcf4518b73a7862087ac4da5e3388c1",
+    "size_bytes": 12868,
+    "metadata": "Package: python3-gi-cairo\nVersion: 3.50.0-4+b1\nArchitecture: amd64"
+  },
+  {
+    "file": "python3-ifaddr_0.2.0-2_all.deb",
+    "sha256": "12c8387c6fec6f18daa3d6f5540e6646481db42f664e1ae6ead6867974a93de5",
+    "size_bytes": 9916,
+    "metadata": "Package: python3-ifaddr\nVersion: 0.2.0-2\nArchitecture: all"
+  },
+  {
+    "file": "python3-openssl_25.0.0-1+deb13u1_all.deb",
+    "sha256": "c5487d811afd22921820e7cb38d2c6bc7e9a2428d9ce34c60738c36e0d7b1fa4",
+    "size_bytes": 52464,
+    "metadata": "Package: python3-openssl\nVersion: 25.0.0-1+deb13u1\nArchitecture: all"
+  },
+  {
+    "file": "python3-phonenumbers_8.12.57-4_all.deb",
+    "sha256": "f2af3ef04ab8baa6d99ff3b67c2cfa35be07189193b6dddd7f53ed9074c54e45",
+    "size_bytes": 1324996,
+    "metadata": "Package: python3-phonenumbers\nVersion: 8.12.57-4\nArchitecture: all"
+  },
+  {
+    "file": "python3-qrcode_8.2-1_all.deb",
+    "sha256": "5bcb2197f8dea91b26217faed8ef0d61f61bfe350996e244d7e22319edd228d8",
+    "size_bytes": 43112,
+    "metadata": "Package: python3-qrcode\nVersion: 8.2-1\nArchitecture: all"
+  },
+  {
+    "file": "python3-zeroconf_0.147.0-1_all.deb",
+    "sha256": "c425dc10bdc560137d8c296ae02d1434d4576632b676a5256ae0141ceee83fbd",
+    "size_bytes": 82232,
+    "metadata": "Package: python3-zeroconf\nVersion: 0.147.0-1\nArchitecture: all"
+  },
+  {
+    "file": "xauth_1%3a1.1.2-1.1_amd64.deb",
+    "sha256": "14687bc8e3af350738f61e5a872bcdd83725694cb09d448d75077abd6249679a",
+    "size_bytes": 35856,
+    "metadata": "Package: xauth\nVersion: 1:1.1.2-1.1\nArchitecture: amd64"
+  },
+  {
+    "file": "xdg-dbus-proxy_0.1.6-1+deb13u3_amd64.deb",
+    "sha256": "29bd2f3e1172640ce40289fadfcb632bc3fed33a6bf342c3976b25ad9026da0f",
+    "size_bytes": 26060,
+    "metadata": "Package: xdg-dbus-proxy\nVersion: 0.1.6-1+deb13u3\nArchitecture: amd64"
+  },
+  {
+    "file": "xserver-common_2%3a21.1.16-1.3+deb13u4_all.deb",
+    "sha256": "94bc0dcceeefabd4f706af19b3424de7f827758d0ebad5c18c52e73365d7f3ab",
+    "size_bytes": 2410256,
+    "metadata": "Package: xserver-common\nVersion: 2:21.1.16-1.3+deb13u4\nArchitecture: all"
+  },
+  {
+    "file": "xvfb_2%3a21.1.16-1.3+deb13u4_amd64.deb",
+    "sha256": "893d87bf159b6de077a929fc796a73c39f837d45310b2076e3eeebebb80552b6",
+    "size_bytes": 3198660,
+    "metadata": "Package: xvfb\nVersion: 2:21.1.16-1.3+deb13u4\nArchitecture: amd64"
+  }
+]
