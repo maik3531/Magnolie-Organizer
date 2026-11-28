@@ -195,9 +195,10 @@ aufgeführt.
   zusätzlich im Android-WebView auf dem API-35-Emulator. Die Abnahme eines
   produktionssignierten Pakets auf einem physischen Tablet bleibt offen.
   Die macOS-Quellprojektion übernimmt die Motivdatei bytegleich. Der
-  Hosttest der projizierten Wochenansicht bestand mit 166 Prüfaussagen,
-  einschließlich Land, Sachsen, „Alle Bundesländer“ und kombinierter
-  Valentinstags-/Rosenmontagsanzeige. Die installierte macOS-Abnahme ist offen.
+  Hosttest der projizierten Wochenansicht bestand mit 176 Prüfaussagen,
+  einschließlich Pakjesavond nur für NL ab 2000, unverändertem 6. Dezember,
+  Sachsen, „Alle Bundesländer“ und kombinierter Valentinstags-/Rosenmontagsanzeige.
+  Die installierte macOS-Abnahme ist offen.
   Zum Valentinstag zeigt die Wochenansicht bei gewähltem Deutschland am
   14. Februar zwei Herzen. Fällt Rosenmontag auf denselben Tag, ergänzt
   eine Faschingsmaske das Wasserzeichen. Modell, 40 DOM-Läufe in 20 Sprachen

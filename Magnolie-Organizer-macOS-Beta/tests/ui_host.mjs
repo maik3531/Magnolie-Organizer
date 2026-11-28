@@ -290,7 +290,9 @@ try {
   for (const [country, date, expected] of [
     ["DE", "2027-10-03", "unity-gate"], ["AT", "2027-10-26", "neutrality-parliament"],
     ["CH", "2027-08-01", "swiss-lantern"], ["FR", "2027-07-14", "french-rosette"],
-    ["NL", "2025-04-26", "kings-crown"], ["BE", "2027-07-21", "belgian-banner"],
+    ["NL", "2025-04-26", "kings-crown"], ["NL", "1999-12-05", "none"],
+    ["NL", "2000-12-05", "pakjesavond-shoe"], ["NL", "2027-12-05", "pakjesavond-shoe"],
+    ["NL", "2027-12-06", "boots"], ["BE", "2027-12-05", "none"], ["BE", "2027-07-21", "belgian-banner"],
     ["LU", "2027-06-23", "luxembourg-concert"], ["IT", "2027-06-02", "italian-ballot"],
     ["PL", "2027-11-11", "polish-banner"], ["LI", "2027-08-15", "liechtenstein-lights"],
     ["CZ", "2027-10-28", "czech-proclamation"], ["ES", "2027-10-12", "spanish-ribbon"],
