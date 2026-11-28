@@ -66,6 +66,10 @@ for (const platform of ["linux", "windows"]) {
     assert.ok(pakjesavond?.textContent.includes("2000") &&
       /(?:^|\D)5(?:\D|$)/.test(pakjesavond.textContent) && /(?:^|\D)6(?:\D|$)/.test(pakjesavond.textContent),
       `${language}/${platform}: missing Pakjesavond boundary or unchanged December 6 guidance`);
+    const allSaints = [...motifs.querySelectorAll("p")].find(paragraph => paragraph.textContent.includes("Wszystkich Świętych"));
+    assert.ok(allSaints?.textContent.includes("1951") &&
+      /(?:^|\D)1(?:\D|$)/.test(allSaints.textContent) && /(?:^|\D)2(?:\D|$)/.test(allSaints.textContent),
+      `${language}/${platform}: missing Polish All Saints date boundary or unchanged November 2 guidance`);
     for (const [id, files] of [
       ["linux-diagnostic-reminder-logs", ["debug.log", "wecker.log"]],
       ["windows-diagnostic-logs", ["webview.log", "bridge.log", "telefon.log", "kde-connect-debug.log"]]

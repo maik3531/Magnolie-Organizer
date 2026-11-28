@@ -205,7 +205,11 @@ aufgeführt.
   Der 2. November und die Feiertagsdaten bleiben unverändert. Beide
   Desktopquellen bestanden je 35.760 Datums-/Ländervergleiche, zusammen
   40 DOM-Läufe in 20 Sprachen und den GTK-WebKit-/PDF-Vergleich.
-  Handbuch und Port-Prüfungen für dieses Motiv stehen aus.
+  Das Handbuch erklärt Allerheiligen bei gewähltem Polen und den
+  unveränderten 2. November in allen 20 Sprachen. Neun Katalogtests,
+  die redaktionelle Prüfung beider Editionen und der vollständige Lauf
+  mit 170 englischen und 170 deutschen Seiten bestanden.
+  Die Port-Prüfungen für dieses Motiv stehen aus.
   Bei gewählten Niederlanden zeigt die Wochenansicht am 5. Dezember ab
   2000 einen Schuh mit Geschenk und Gedicht für Pakjesavond. Der
   6. Dezember bleibt unverändert. Datumsvergleich, 40 DOM-Läufe und
