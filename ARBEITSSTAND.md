@@ -5,6 +5,31 @@ Paket- und Geräteprüfungen sind in [#113](https://github.com/maik3531/Magnolie
 und [#121](https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7215113730)
 aufgeführt.
 
+## Testpatch zur Codex-Übernahme: Notes #849 – 29. November 2026
+
+Arbeitszweig `work/849-notes-mehrpartnertest`, geprüft auf der Main-Basis
+`f3159761264638267c1fb98733254139e47e9f87`. Der Patch ergänzt Tests und
+Prüfdokumentation für den expliziten Fernabgleich im Magnolienbaum.
+
+- 13 neue Mehrpartnerfälle mit echten lokalen TCP/HTTP-Verbindungen und dem
+  produktiven FS1-Reader bestanden. Ein offline früher Partner, sechs langsame
+  Partner und ein später erreichbares Ziel bestätigen die tatsächliche Rotation.
+  Weitere Fälle prüfen getrennte Eintragsfreigaben, Widerruf im Handshake,
+  Ablauf und erneute Authentisierung, erhaltene Paarungen und Postfächer sowie
+  die Ablehnung einer fremden Quittung trotz passender Nachrichtenkennungen.
+- Der gezielt erneut ausgeführte Offline-Release-JVM-Lauf bestand **34/34**
+  Fälle: 13 neue, 13 bestehende Fernabgleichs- und acht Reihenfolgefälle;
+  null Fehler, Fehlschläge oder übersprungene Tests. Gradle 9.6.0,
+  JDK 21.0.13.1, Compile-SDK 37.2, Robolectric 4.14.1 mit SDK 35;
+  reguläres Produktziel 35. Produktquellen und Buildkonfiguration unverändert.
+- [Anleitung, Fälle und Grenzen](magnolie-notes/werkzeuge/FERN-MEHRPARTNERTEST.md)
+  und [maschineller Prüfnachweis mit Quellhashes](magnolie-notes/werkzeuge/FERN-MEHRPARTNERTEST-ERGEBNIS.json).
+- Nächster Schritt ist die Prüfung und Übernahme dieses Testpatchs durch Codex
+  im bestehenden [#849](https://github.com/maik3531/Magnolie-Organizer/issues/849).
+  Die aktive Rechnerauswahl der Telefon-Kopfzeile, echter Bluetooth-Funk,
+  öffentliche Fernwege und ein tatsächlicher Organizer-Buchsave bleiben eigene
+  Abnahmen in demselben Issue. Die Automatik aus #128 wird hier nicht übernommen.
+
 ## Weitere Abnahme für den Gesamtrelease
 
 - [#258](https://github.com/maik3531/Magnolie-Organizer/issues/258): Der
