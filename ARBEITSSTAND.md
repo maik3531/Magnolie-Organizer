@@ -224,7 +224,12 @@ aufgeführt.
   Datums-/Ländervergleiche; 40 Wasserzeichen-DOM- und 110 Setup-Fälle
   bestanden. GTK/WebKit bestätigte sichtbares SVG nach SaveACK und
   Wiederöffnung sowie unveränderten PDF-Text und unveränderte Seitenraster.
-  Handbuch, Mac-/Tablet-Projektion und installierte Abnahme stehen aus.
+  Das Handbuch erklärt die ausdrückliche Kalenderwahl, das Datum und
+  unveränderte gesetzliche Feiertage in allen 20 Sprachen. Neun
+  Katalogtests sowie je 170 englische und deutsche Inhaltsseiten
+  bestanden. Im nativen Druck waren die neuen Absätze in 170 englischen
+  und 192 deutschen PDF-Seiten lesbar; keine Leerblätter.
+  Mac-/Tablet-Projektion und installierte Abnahme stehen aus.
 
   Bei gewähltem Polen zeigt die Desktop-Wochenansicht am 1. November ab
   1951 ein Grablicht mit Blumen für Allerheiligen (Wszystkich Świętych).

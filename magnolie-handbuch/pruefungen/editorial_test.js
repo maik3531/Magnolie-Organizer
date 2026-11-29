@@ -70,6 +70,13 @@ for (const platform of ["linux", "windows"]) {
     assert.ok(allSaints?.textContent.includes("1951") &&
       /(?:^|\D)1(?:\D|$)/.test(allSaints.textContent) && /(?:^|\D)2(?:\D|$)/.test(allSaints.textContent),
       `${language}/${platform}: missing Polish All Saints date boundary or unchanged November 2 guidance`);
+    const muguet = [...motifs.querySelectorAll("p")].find(paragraph => paragraph.textContent.includes("muguet"));
+    assert.ok(muguet?.textContent.includes("2002") && /(?:^|\D)1(?:\D|$)/.test(muguet.textContent),
+      `${language}/${platform}: missing French lily-of-the-valley date or display boundary`);
+    if (language === "en") {
+      assert.match(muguet.textContent, /explicitly select France as the calendar country/);
+      assert.match(muguet.textContent, /does not change public holidays/);
+    }
     for (const [id, files] of [
       ["linux-diagnostic-reminder-logs", ["debug.log", "wecker.log"]],
       ["windows-diagnostic-logs", ["webview.log", "bridge.log", "telefon.log", "kde-connect-debug.log"]]
