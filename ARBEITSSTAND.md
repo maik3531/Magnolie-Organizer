@@ -7,6 +7,13 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
+- [#380](https://github.com/maik3531/Magnolie-Organizer/issues/380): In
+  manuellen Müllserien lassen sich einzelne Termine ausdrücklich auslassen,
+  ersetzen und wiederherstellen. Kommunale Importe behalten ihre eigenen
+  Daten. Beide Desktop-Webprüfungen und der native Linux-Test mit SaveACK,
+  kalter Wiederöffnung und Monatsdruckprojektion bestanden. Der historische
+  Kommune-Fall sowie installierte Windows- und Portabnahmen bleiben offen.
+
 - [#849](https://github.com/maik3531/Magnolie-Organizer/issues/849): Der
   Mehrpartner-Test für Notes prüft Fernabgleich über lokale TCP-Verbindungen.
   Der gebundene Release-JVM-Lauf bestand 34 Fälle, darunter 13 neue

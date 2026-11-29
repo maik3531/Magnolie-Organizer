@@ -9205,6 +9205,9 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
         gruppe.importTyp = S(termin.importTyp).slice(0, 512);
         gruppe.importierteTermine = normalisiereTermine(termin.importierteTermine.slice(0, 10000));
         gruppe.intervallTage = 0;
+      } else {
+        const ausnahmen = muellAusnahmenNormalisieren(termin.muellAusnahmen);
+        if (ausnahmen.length) d.muelltermine[d.muelltermine.length - 1].muellAusnahmen = ausnahmen;
       }
     }
     const schichtIds = new Set();
@@ -12250,6 +12253,94 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     return aktuell;
   }
 
+  function muellGrundterminTrifft(termin, iso) {
+    if (!gueltigesISO(iso) || !gueltigesISO(termin.von) || iso < termin.von) return false;
+    const abstand = tageDiff(termin.von, iso);
+    return termin.intervallTage ? abstand % termin.intervallTage === 0 : abstand === 0;
+  }
+
+  function muellAusnahmenNormalisieren(werte) {
+    const ergebnis = [], gesehen = new Set();
+    if (!Array.isArray(werte)) return ergebnis;
+    for (const wert of werte.slice(0, 1024)) {
+      if (!wert || !gueltigesISO(wert.datum) || gesehen.has(wert.datum) ||
+          !(wert.ersatz === "" || gueltigesISO(wert.ersatz) && wert.ersatz !== wert.datum)) continue;
+      gesehen.add(wert.datum);
+      ergebnis.push({ datum: wert.datum, ersatz: wert.ersatz });
+    }
+    return ergebnis;
+  }
+
+  function muellAusnahmeSetzen(termin, datum, ersatz) {
+    if (Array.isArray(termin.importierteTermine) || !muellGrundterminTrifft(termin, datum) ||
+        !(ersatz === "" || gueltigesISO(ersatz) && ersatz !== datum &&
+          !muellGrundterminTrifft(termin, ersatz))) return false;
+    const werte = muellAusnahmenNormalisieren(termin.muellAusnahmen);
+    if (werte.length >= 1024 || werte.some(wert => wert.datum === datum ||
+        ersatz && wert.ersatz === ersatz)) return false;
+    termin.muellAusnahmen = [...werte, { datum, ersatz }];
+    return true;
+  }
+
+  function muellAusnahmeEntfernen(termin, datum) {
+    if (Array.isArray(termin.importierteTermine)) return false;
+    const werte = muellAusnahmenNormalisieren(termin.muellAusnahmen);
+    const rest = werte.filter(wert => wert.datum !== datum);
+    if (rest.length === werte.length) return false;
+    if (rest.length) termin.muellAusnahmen = rest;
+    else delete termin.muellAusnahmen;
+    return true;
+  }
+
+  function muellAusnahmenBedienung(termin, geaendert) {
+    const details = el("details", "muell-ausnahmen");
+    details.append(el("summary", null, _("Delete this occurrence") + " / " + _("Restore")));
+    const datum = eingabe("date", ""), ersatz = eingabe("date", "");
+    const mitErsatz = eingabe("checkbox", "");
+    ersatz.disabled = true;
+    mitErsatz.addEventListener("change", () => { ersatz.disabled = !mitErsatz.checked; });
+    const status = el("p", "einst-hinweis", "");
+    status.setAttribute("role", "status");
+    const liste = el("div");
+    const aktuell = () => DATEN.muelltermine.includes(termin) && !Array.isArray(termin.importierteTermine);
+    const zeichne = () => {
+      liste.textContent = "";
+      for (const wert of muellAusnahmenNormalisieren(termin.muellAusnahmen)) {
+        const zeile = el("div");
+        zeile.append(el("span", null, datumAnzeige(wert.datum) + (wert.ersatz ? " → " + datumAnzeige(wert.ersatz) : "")),
+          knopf(_("Restore"), "klein", () => {
+            if (!aktuell() || !muellAusnahmeEntfernen(termin, wert.datum)) return;
+            status.textContent = "";
+            zeichne();
+            datum.focus();
+            geaendert();
+          }));
+        liste.append(zeile);
+      }
+    };
+    const speichern = knopf(_("Save"), "klein", () => {
+      if (!aktuell()) return;
+      const tag = datumswert(datum), ziel = mitErsatz.checked ? datumswert(ersatz) : "";
+      if ((mitErsatz.checked && !gueltigesISO(ziel)) || !muellAusnahmeSetzen(termin, tag, ziel)) {
+        status.textContent = _("The data is invalid.");
+        return;
+      }
+      status.textContent = "";
+      setzeDatumswert(datum, "");
+      setzeDatumswert(ersatz, "");
+      mitErsatz.checked = false;
+      ersatz.disabled = true;
+      zeichne();
+      datum.focus();
+      geaendert();
+    });
+    details.append(el("p", "einst-hinweis", _("Later occurrences remain unchanged.")),
+      formZeile(_("Date"), datum), formZeile(_("Create a replacement appointment"), mitErsatz),
+      formZeile(_("Date"), ersatz), speichern, status, liste);
+    zeichne();
+    return details;
+  }
+
   function muelltermineAm(iso) {
     if (!DATEN.einstellungen.kalender.muellkalenderAn || !gueltigesISO(iso)) return [];
     return DATEN.muelltermine.flatMap((termin) => {
@@ -12258,9 +12349,11 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
         return vorkommen.length ? [{ ...termin, hinweis: [...new Set(vorkommen.map(t =>
           [t.zeit, t.ort, t.notiz].filter(Boolean).join(" · ")).filter(Boolean))].join("\n") }] : [];
       }
-      if (iso < termin.von) return [];
-      const abstand = tageDiff(termin.von, iso);
-      return (termin.intervallTage ? abstand % termin.intervallTage === 0 : abstand === 0) ? [termin] : [];
+      const ausnahmen = Array.isArray(termin.muellAusnahmen) ? termin.muellAusnahmen : [];
+      const regulaer = muellGrundterminTrifft(termin, iso) &&
+        !ausnahmen.some(wert => wert.datum === iso);
+      const ersatz = ausnahmen.some(wert => wert.ersatz === iso && muellGrundterminTrifft(termin, wert.datum));
+      return regulaer || ersatz ? [termin] : [];
     });
   }
 
@@ -32485,6 +32578,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           el("span", "bis-wort", _("every")), intervall,
           el("span", "bis-wort", _("days")), farbe, weg);
         liste.append(zeile);
+        if (!Array.isArray(termin.importierteTermine)) liste.append(muellAusnahmenBedienung(termin, () => {
+          planeSpeichern();
+          zeichneAlles();
+        }));
       });
       const plus = knopf("+ " + _("Add waste collection"), "klein", () => {
         wendeMuellDatenAn(null, {});
