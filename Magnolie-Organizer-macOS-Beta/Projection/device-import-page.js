@@ -7,7 +7,7 @@
     }
     const operation = { book: DATEN };
     macOSBetaDevicePending = operation;
-    const controls = () => document.querySelectorAll("#einst-seite-baum [data-macos-device-import]");
+    const controls = () => document.querySelectorAll("#einst-seite-baum [data-macos-device-import], #einst-seite-import [data-macos-device-import]");
     for (const item of controls()) item.disabled = true;
     const finish = () => {
       if (macOSBetaDevicePending !== operation) return;
@@ -39,33 +39,40 @@
     } catch (error) { failed(error); }
   }
 
-  function macOSBetaDeviceImportPage(root) {
+  function macOSBetaImportButton(id, label, action, file = false) {
+    const item = knopf(window.MacBeta.text(label), "", () => macOSBetaDeviceImport(action, file));
+    item.id = id;
+    item.dataset.macosDeviceImport = "true";
+    item.disabled = !!macOSBetaDevicePending || macOSBetaCalendarImportBlocked();
+    return item;
+  }
+
+  function macOSBetaLocalCopySection(prefix) {
     const tr = text => window.MacBeta.text(text);
-    const button = (id, label, action, file = false) => {
-      const item = knopf(tr(label), "", () => macOSBetaDeviceImport(action, file));
-      item.id = id;
-      item.dataset.macosDeviceImport = "true";
-      item.disabled = !!macOSBetaDevicePending || macOSBetaCalendarImportBlocked();
-      return item;
-    };
-    const files = abschnitt(tr("Files from your devices"),
-      tr("Save files received with KDE Connect or AirDrop on this Mac, then select them here."));
-    const fileActions = el("div", "knopfreihe");
-    fileActions.append(
-      button("macos-device-note-files", "Import note files…", macOSBetaStartNoteImport, true),
-      button("macos-device-calendar-file", "Import calendar file (.ics)…", () => starteImport("ics"), true));
-    files.append(fileActions,
-      el("p", "einst-hinweis", tr("TXT and Markdown become text notes. PDF and JPEG/PNG/GIF/WebP files remain attachments. Calendar files use the ICS import.")),
-      el("p", "einst-hinweis", tr("Use KDE Connect in its own app for supported transfers. Direct phone control, pairing and synchronization from Magnolie are not available in this macOS version.")));
     const copies = abschnitt(tr("Local copies from macOS apps"),
       tr("Choose items from Calendar, Contacts, Reminders or Apple Notes. Review the local copies before saving. Changes in Magnolie do not synchronize back."));
     const copyActions = el("div", "knopfreihe");
     copyActions.append(
-      button("macos-device-calendar-copy", "Import macOS calendar appointments", macOSBetaStartCalendarImport),
-      button("macos-device-contact-copy", "Copy macOS contacts", macOSBetaStartContactImport),
-      button("macos-device-reminder-copy", "Copy macOS reminders", macOSBetaStartReminderImport),
-      button("macos-device-apple-notes-copy", "Text copies from Apple Notes", macOSBetaStartAppleNotesImport));
+      macOSBetaImportButton(prefix + "-calendar-copy", "Import macOS calendar appointments", macOSBetaStartCalendarImport),
+      macOSBetaImportButton(prefix + "-contact-copy", "Copy macOS contacts", macOSBetaStartContactImport),
+      macOSBetaImportButton(prefix + "-reminder-copy", "Copy macOS reminders", macOSBetaStartReminderImport),
+      macOSBetaImportButton(prefix + "-apple-notes-copy", "Text copies from Apple Notes", macOSBetaStartAppleNotesImport));
     copies.append(copyActions);
-    root.append(files, copies,
+
+    return copies;
+  }
+
+  function macOSBetaDeviceImportPage(root) {
+    const tr = text => window.MacBeta.text(text);
+    const files = abschnitt(tr("Files from your devices"),
+      tr("Save files received with KDE Connect or AirDrop on this Mac, then select them here."));
+    const fileActions = el("div", "knopfreihe");
+    fileActions.append(
+      macOSBetaImportButton("macos-device-note-files", "Import note files…", macOSBetaStartNoteImport, true),
+      macOSBetaImportButton("macos-device-calendar-file", "Import calendar file (.ics)…", () => starteImport("ics"), true));
+    files.append(fileActions,
+      el("p", "einst-hinweis", tr("TXT and Markdown become text notes. PDF and JPEG/PNG/GIF/WebP files remain attachments. Calendar files use the ICS import.")),
+      el("p", "einst-hinweis", tr("Use KDE Connect in its own app for supported transfers. Direct phone control, pairing and synchronization from Magnolie are not available in this macOS version.")));
+    root.append(files, macOSBetaLocalCopySection("macos-device"),
       el("p", "einst-hinweis", tr("Magnolia tree sharing is not available in this macOS version.")));
   }

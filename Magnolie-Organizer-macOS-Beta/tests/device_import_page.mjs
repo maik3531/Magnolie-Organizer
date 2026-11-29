@@ -32,9 +32,9 @@ async function context(locale = "en") {
   b.w.MacBeta.receive("init", { daten: { termine: [], aufgaben: [], kontakte: [], notizen: [], futureRoot: { keep: true },
     einstellungen: { allgemein: { handbuchHinweisGezeigt: true } } }, neu: false, regional: { language: locale, timeZone: "UTC" } });
   b.t.speichereJetzt(); await b.pump();
-  b.page = () => {
-    b.t.oeffneEinstellungen(); b.w.document.getElementById("einst-tab-baum").click();
-    return b.w.document.getElementById("einst-seite-baum");
+  b.page = (id = "baum") => {
+    b.t.oeffneEinstellungen(); b.w.document.getElementById("einst-tab-" + id).click();
+    return b.w.document.getElementById("einst-seite-" + id);
   };
   b.visible = () => !b.w.document.getElementById("einstellungen-schleier").classList.contains("verborgen");
   b.starts = () => b.messages.filter(message => actionCommands.has(message.cmd));
@@ -166,5 +166,72 @@ for (const [id, request] of actions.slice(0, 2)) {
     equal(JSON.stringify(b.t.daten()), before, "Restore latch preserves existing book and grants");
   } finally { b.close(); }
 }
-console.log(JSON.stringify({ issue: 784, projectedDevicePageChecks: checks, locales: ["en", "de"],
-  existingImportActions: actions.length, syntheticNativeTransport: true, nativeExecution: false }));
+const deviceChecks = checks;
+const locales = ["en", "de", "fr", "es", "it", "nl", "pt", "ru", "cs", "pl", "hsb", "da", "nb",
+  "hi", "zh-cn", "ja", "ar", "uk", "be", "tr"];
+const copyActions = actions.slice(2).map(([id, request]) => [id.replace("-device-", "-import-"), request]);
+const fileActions = [
+  ["Calendar file (.ics/.vcs/.lcs) …", "ics"],
+  ["Lotus Organizer (.or6 / .csv) …", "lotus"],
+  ["Claws Mail XML (.xml) …", "claws"],
+  ["vCard (.vcf), including iPhone/iCloud export …", "vcf"],
+  ["LDIF address book (.ldif) …", "ldif"],
+];
+for (const locale of locales) {
+  const b = await context(locale);
+  try {
+    b.t.oeffneEinstellungen();
+    const count = b.messages.length;
+    const before = JSON.stringify(b.t.daten());
+    const page = b.page("import");
+    const tr = b.w.MagnolieI18n.gettext;
+    equal(b.w.MagnolieI18n.locale(), locale, "Correct catalog is active");
+    equal([...page.querySelectorAll("button")].slice(1, 6).map(button => button.textContent),
+      fileActions.map(([label, art]) => art === "lotus" ? label : tr(label)), "The five existing file actions remain reachable");
+    equal([...page.querySelectorAll("[data-macos-device-import]")].map(button => button.id),
+      copyActions.map(([id]) => id), "Only the four supported Apple copy actions are offered");
+    const archive = page.querySelector("#gesamtarchiv-import");
+    ok(archive.disabled && archive.textContent.endsWith(tr("Unavailable")), "Unavailable archive is explicit");
+    archive.dispatchEvent(new b.w.MouseEvent("click", { bubbles: true }));
+    await tick();
+    equal(b.messages.length, count, "Opening the import page and inactive archive start no native work");
+    equal(JSON.stringify(b.t.daten()), before, "Viewing the new entry points changes no book data");
+  } finally { b.close(); }
+}
+
+for (const [id, request] of copyActions) {
+  const b = await context();
+  try {
+    b.page("import"); b.t.daten().futureRoot.pending = id;
+    const source = b.w.document.getElementById(id);
+    source.click(); await tick();
+    equal(b.starts(), [], "Apple copy on the import page waits for SaveACK");
+    const competitor = b.page("baum").querySelector("[data-macos-device-import]");
+    ok(competitor.disabled, "Both pages share the pending copy guard");
+    competitor.dispatchEvent(new b.w.MouseEvent("click", { bubbles: true }));
+    await b.pump();
+    equal(b.starts(), [request], "Only the first selected native source receives a request");
+  } finally { b.close(); }
+}
+
+for (const [label, art] of fileActions) {
+  const b = await context();
+  try {
+    const page = b.page("import");
+    const button = [...page.querySelectorAll("button")].find(item => item.textContent === label);
+    ok(button, "The classic file picker is accessible: " + art);
+    button.click(); await b.pump();
+    if (["claws", "vcf", "ldif"].includes(art)) {
+      const snapshot = b.messages.findLast(message => message.cmd === "mutations_snapshot");
+      ok(snapshot?.token && snapshot.reason === "pre-contact-import", "Contact file import requests recovery checkpoint");
+      equal(b.messages.filter(message => message.cmd === "import"), [], "Contact picker waits for the checkpoint");
+      b.w.MacBeta.receive("mutationsSnapshot", { ok: true, token: snapshot.token });
+      await tick();
+    }
+    equal(b.messages.filter(message => message.cmd === "import"), [{ cmd: "import", art }],
+      "The classic file picker sends the original request: " + art);
+  } finally { b.close(); }
+}
+
+console.log(JSON.stringify({ projectedDevicePageChecks: deviceChecks, projectedImportPageChecks: checks - deviceChecks,
+  locales, syntheticNativeTransport: true, nativeExecution: false }));

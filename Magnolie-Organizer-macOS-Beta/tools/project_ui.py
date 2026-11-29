@@ -364,6 +364,54 @@ def project(snapshot, target):
     text = replace_once(text, "  function baueSeiteBaum(wurzel) {",
                         device_page + "\n  function baueSeiteBaum(wurzel) {\n"
                         "    macOSBetaDeviceImportPage(wurzel); return;")
+    # #785: only implemented Mac import entry points, not the desktop discovery bridge.
+    # Reuse the existing guarded Apple copy section; do not fake archive support.
+    # BEGIN MAC_IMPORT_ENTRY_785
+    text = replace_once(text, '''  function baueSeiteImport(wurzel) {
+    const imp = abschnitt(_("Import once"),
+      _("One-time imports are additive. They do not keep a source linked and do not delete contacts."));
+    const impReihe = el("div", "knopfreihe");
+    const archivImport = knopf(_("Magnolie complete archive (.magnolie) …"), "", () => {
+      if (!Bruecke.vorhanden) { zettel(_("Complete archive import is available only in the installed application.")); return; }
+      Bruecke.sende({ cmd: "gesamtarchiv_waehlen" });
+    });
+    archivImport.id = "gesamtarchiv-import";
+    impReihe.append(
+      archivImport,
+      knopf(_("Calendar file (.ics/.vcs/.lcs) …"), "", () => starteImport("ics")),
+      knopf("Lotus Organizer (.or6 / .csv) …", "", () => starteImport("lotus")));
+    if (registerAktiv("adressen")) impReihe.append(
+      knopf("Evolution", "", () => starteImport("lokal", false, "evolution")),
+      knopf("Thunderbird", "", () => starteImport("lokal", false, "thunderbird")),
+      knopf(_("Claws Mail XML (.xml) …"), "", () => starteImport("claws")),
+      knopf(_("vCard (.vcf), including iPhone/iCloud export …"), "", () => starteImport("vcf")),
+      knopf(_("LDIF address book (.ldif) …"), "", () => starteImport("ldif")),
+      knopf(_("Magnolie Notes / Android: check for pending import"), "", () =>
+        Bruecke.sende({ cmd: "baum_stand" })));
+    imp.append(impReihe);
+    imp.append(el("p", "einst-hinweis",
+      _("Evolution and Thunderbird are selected explicitly. iPhone contacts require a vCard export from the iPhone or iCloud. KDE Connect, Bluetooth and PBAP are not contact sources.")));
+    wurzel.append(imp);
+  }''',
+                        '''  function baueSeiteImport(wurzel) {
+    const imp = abschnitt(_("Import once"),
+      _("One-time imports are additive. They do not keep a source linked and do not delete contacts."));
+    const impReihe = el("div", "knopfreihe");
+    const archivImport = knopf(_("Magnolie complete archive (.magnolie) …") + " — " + _("Unavailable"), "", () => {});
+    archivImport.disabled = true;
+    archivImport.id = "gesamtarchiv-import";
+    impReihe.append(
+      archivImport,
+      knopf(_("Calendar file (.ics/.vcs/.lcs) …"), "", () => starteImport("ics")),
+      knopf("Lotus Organizer (.or6 / .csv) …", "", () => starteImport("lotus")));
+    if (registerAktiv("adressen")) impReihe.append(
+      knopf(_("Claws Mail XML (.xml) …"), "", () => starteImport("claws")),
+      knopf(_("vCard (.vcf), including iPhone/iCloud export …"), "", () => starteImport("vcf")),
+      knopf(_("LDIF address book (.ldif) …"), "", () => starteImport("ldif")));
+    imp.append(impReihe);
+    wurzel.append(imp, macOSBetaLocalCopySection("macos-import"));
+  }''')
+    # END MAC_IMPORT_ENTRY_785
     text = replace_once(text, '        (einstSeite === s.id ? " aktiv" : ""), _(s.name));',
                         '        (einstSeite === s.id ? " aktiv" : ""), s.id === "baum" ? window.MacBeta.text("Devices and imports") : _(s.name));')
     for function in ["baueSicherungsdateien"]:

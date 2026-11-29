@@ -56,6 +56,16 @@ aufgeführt.
   ARM64 (`8bd88f25`). Installiertes Mac-Bündel, weitere RID-Parameter
   und gezielte Reparatur bereits doppelter Altbestände stehen aus.
 
+- [#785](https://github.com/maik3531/Magnolie-Organizer/issues/785): Die
+  allgemeine Mac-Importseite bietet fünf klassische Dateiimporte und vier
+  lokale Apple-Kopieraktionen an. Das Gesamtarchiv ist als nicht verfügbar
+  gekennzeichnet. Import- und Geräteseite teilen die bisherige Prüfung vor
+  dem Start. Die reproduzierbare Projektion, 35 Mac-Hostgruppen sowie 148
+  Importseiten- und 118 Geräteseitenprüfungen bestanden. Die Oberfläche
+  wurde mit 20 aktiven Sprachkatalogen geprüft; Mac-Zusatztexte können
+  außerhalb Deutsch und Englisch auf Englisch zurückfallen. Reale Picker
+  und Apple-Quellen, lokale Quellenerkennung und Gesamtarchiv stehen aus.
+
 - [#860](https://github.com/maik3531/Magnolie-Organizer/issues/860): Der
   Länderfolgepatch `a4957922` erweitert die Kalenderwahl von 12 auf 39 Länder.
   Die vier amtlichen Kalender haben feste Jahrgänge: US-FED und die vier
