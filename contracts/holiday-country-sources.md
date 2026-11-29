@@ -68,6 +68,18 @@ Selecting US-FED is a deliberate calendar choice. An address, an imported
 `all_regions` flag or a UI-language change cannot grant it. The GB aggregate
 view identifies the constituent countries of regional holidays.
 
+## Data attribution
+
+The UK calendar is derived from [GOV.UK Bank holidays](https://www.gov.uk/bank-holidays).
+Contains public sector information licensed under the
+[Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+Distributions containing the UK catalog must carry this attribution or link to it.
+
+Data retrieved from [OpenHolidays API](https://www.openholidaysapi.org/en/) is
+licensed under the [Open Database Licence (ODbL)](https://www.openholidaysapi.org/en/faq/).
+The 23 additional OpenHolidays countries use that runtime provider. The bundled
+official catalog contains only the four calendars described above.
+
 ## School calendars, half days and working-day exceptions
 
 US, GB and RU have no universally applicable national school calendar in this

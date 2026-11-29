@@ -7,6 +7,17 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
+- [#860](https://github.com/maik3531/Magnolie-Organizer/issues/860): Der
+  Länderfolgepatch `a4957922` erweitert die Kalenderwahl von 12 auf 39 Länder.
+  Die vier amtlichen Kalender haben feste Jahrgänge: US-FED und die vier
+  britischen Landesteile 2026–2028, Russland und Türkei 2026/2027. Türkische
+  Halbtage und belegte Ferienabschnitte bleiben getrennt. Vier CI-Jobs
+  (`46252519616`) bestanden; der optionale Swift-Live-HTTP-Test blieb aus.
+  UK/US-Livedaten bestätigen 82/33 Termine der belegten Jahrgänge.
+  Installierte Abnahme und
+  [Quellenhinweise im Paket](contracts/holiday-country-sources.md#data-attribution)
+  sind noch zu prüfen. Die gehosteten Providerkorrekturen sind separat.
+
 - [#269](https://github.com/maik3531/Magnolie-Organizer/issues/269):
   Bei einem neuen direkten Linux-SSHFS-Mount wird der authentifizierte
   Gerätename als bereinigter Mountquellenname übernommen. Ein echter
