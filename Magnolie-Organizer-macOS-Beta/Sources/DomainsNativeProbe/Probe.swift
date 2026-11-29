@@ -330,9 +330,20 @@ private enum CalendarStage: String {
               OrganizerTest.speichereJetzt();
             }
             const book = OrganizerTest.daten();
-            const visible = OrganizerTest.termineAm('2030-05-10', true);
-            if (visible.length !== 2 || new Set(visible.map(entry => entry.id)).size !== 2 ||
-                book.aufgaben.length !== 2) throw Error('Both separate exceptions must be visible');
+            if (book.aufgaben.length !== 2) throw Error('Both linked tasks must be present');
+            // Native WebKit projects the calendar asynchronously in a worker.
+            const countDistinct = entries => new Set(entries.map(entry => entry.id)).size;
+            const deadline = performance.now() + 12000;
+            let visible = OrganizerTest.termineAm('2030-05-10', true);
+            while ((visible.length !== 2 || countDistinct(visible) !== 2) && performance.now() < deadline) {
+              await new Promise(resolve => setTimeout(resolve, 50));
+              visible = OrganizerTest.termineAm('2030-05-10', true);
+            }
+            if (visible.length !== 2 || countDistinct(visible) !== 2) {
+              throw Error('Expected two separate visible exceptions; rows: ' + visible.length +
+                ', distinct IDs: ' + countDistinct(visible) + ', calendar worker: ' +
+                (document.body.dataset.recurrenceState || 'not started'));
+            }
             for (const original of source.termine.slice(1)) {
               const row = book.termine.find(entry => entry.uid === original.uid);
               if (!row || !visible.some(entry => entry.id === row.id) ||
