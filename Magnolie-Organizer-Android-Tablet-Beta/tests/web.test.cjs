@@ -629,6 +629,78 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
         '.wo-tag[data-appearance-date="2027-05-01"] [data-appearance-watermark="may-lily-of-the-valley"]'));
       assert.deepEqual(JSON.parse(JSON.stringify(reopenedTest.daten().feiertage)),JSON.parse(holidays));
     } finally {reopened.window.close();}
+    // Fixed acceptance vectors from contracts/appearance-v1.md (Refs #853),
+    // including the published Italian 1986 exception; never ask the model
+    // under test to calculate its own expected dates or motifs.
+    const nationalDays = [
+      ['DE','2027-10-03','unity-gate'], ['AT','2027-10-26','neutrality-parliament'],
+      ['CH','2027-08-01','swiss-lantern'], ['FR','2027-07-14','french-rosette'],
+      ['NL','2025-04-26','kings-crown'], ['BE','2027-07-21','belgian-banner'],
+      ['LU','2027-06-23','luxembourg-concert'], ['IT','2027-06-02','italian-ballot'],
+      ['PL','2027-11-11','polish-banner'], ['LI','2027-08-15','liechtenstein-lights'],
+      ['CZ','2027-10-28','czech-proclamation'], ['ES','2027-10-12','spanish-ribbon']
+    ];
+    const nationalBoundaries = [
+      ['DE','1989-10-03',null], ['DE','1990-10-03','unity-gate'],
+      ['AT','1964-10-26',null], ['AT','1965-10-26','neutrality-parliament'],
+      ['CH','1993-08-01',null], ['CH','1994-08-01','swiss-lantern'],
+      ['FR','1879-07-14',null], ['FR','1880-07-14','french-rosette'],
+      ['BE','1889-07-21',null], ['BE','1890-07-21','belgian-banner'],
+      ['LU','1963-06-23',null], ['LU','1964-06-23','luxembourg-concert'],
+      ['LI','1939-08-15',null], ['LI','1940-08-15','liechtenstein-lights'],
+      ['CZ','1992-10-28',null], ['CZ','1993-10-28','czech-proclamation'],
+      ['ES','1981-10-12',null], ['ES','1982-10-12','spanish-ribbon'],
+      ['NL','2013-04-27',null], ['NL','2014-04-26','kings-crown'],
+      ['NL','2014-04-27',null], ['NL','2026-04-26',null], ['NL','2026-04-27','kings-crown'],
+      ['IT','1946-06-02',null], ['IT','1947-06-02','italian-ballot'], ['IT','1948-06-02','italian-ballot'],
+      ['IT','1976-06-02','italian-ballot'], ['IT','1977-06-02',null], ['IT','1977-06-05','italian-ballot'],
+      ['IT','1986-06-01',null], ['IT','1986-06-02','italian-ballot'], ['IT','1987-06-07','italian-ballot'],
+      ['IT','2000-06-02',null], ['IT','2000-06-04','italian-ballot'],
+      ['IT','2001-06-02','italian-ballot'], ['IT','2001-06-03',null],
+      ['PL','1936-11-11',null], ['PL','1937-11-11','polish-banner'], ['PL','1938-11-11','polish-banner'],
+      ['PL','1939-11-11',null], ['PL','1988-11-11',null], ['PL','1989-11-11','polish-banner']
+    ];
+    assert.deepEqual(fs.readFileSync(path.join(web,'appearance.js')),
+      fs.readFileSync(path.join(root,'../magnolie-organizer/web/appearance.js')));
+    assert.equal(new Set(nationalDays.map(([country])=>country)).size,12);
+    let nationalCases = 0;
+    async function checkNational(country, date, expected) {
+      T.oeffneEinstellungen();
+      w.document.querySelector('#einst-tab-ort').click();
+      setLocation('#ort-land','value',country);
+      w.document.querySelector('#einstellungen-zu').click();
+      assert.ok(w.document.querySelector('#einstellungen-schleier').classList.contains('verborgen'));
+      T.zustand().kalender.tag=date;
+      await T.wechsel('aufgaben'); await T.wechsel('kalender');
+      checkMotif(date,expected);
+      if (expected) {
+        const svg=w.document.querySelector(`.wo-tag[data-appearance-date="${date}"] [data-appearance-watermark]`);
+        const paths=[...svg.querySelectorAll('path')];
+        assert.equal(svg.getAttribute('focusable'),'false');
+        assert.ok(paths.length>0 && paths.every(part=>part.getAttribute('d')?.trim()),`${country} ${date}: empty SVG`);
+      }
+      nationalCases++;
+    }
+    // Keep the same German UI for every country, including shared-language
+    // countries. Only the explicit calendar selection may choose the motif.
+    w.MagnolieI18n.setLocale('de');
+    assert.equal(w.document.documentElement.lang,'de','national matrix requires the actual German catalog');
+    for (const [country,date,motif] of nationalDays) {
+      await checkNational(country,date,motif);
+      for (const offset of [-1,1]) {
+        const neighbor=new Date(Date.parse(date+'T12:00:00Z')+offset*86400000).toISOString().slice(0,10);
+        await checkNational(country,neighbor,null);
+      }
+      await checkNational(country==='FR'?'DE':'FR',date,null);
+      await checkNational('',date,null);
+    }
+    for (const vector of nationalBoundaries) await checkNational(...vector);
+    assert.equal(nationalCases,102);
+    assert.equal(JSON.stringify(T.daten().feiertage),holidays);
+    ok(true,'all 12 national motifs: 102 projected Week cases cover neighbors, wrong/missing country and historical boundaries');
+    w.MagnolieI18n.setLocale('en');
+    T.oeffneEinstellungen();
+    w.document.querySelector('#einst-tab-ort').click();
     for(const [country, date, motif] of [
       ['CH','2027-08-01','swiss-lantern'],['NL','2025-04-26','kings-crown'],['CZ','2027-10-28','czech-proclamation'],
       ['NL','1999-12-05',null],['NL','2000-12-05','pakjesavond-shoe'],['NL','2027-12-05','pakjesavond-shoe'],

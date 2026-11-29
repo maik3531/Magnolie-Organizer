@@ -379,6 +379,21 @@ try {
   assert.equal(t.daten().notizen[0].titel, "Synthetic note"); assertions++;
 } finally { appearance.close(); }
 
+// Exercise the same #853 national acceptance matrix that the native WKWebView
+// test uses, without claiming that a host DOM supplies layout or Apple APIs.
+const national = await boot(root, Date.parse("2027-10-03T12:00:00Z"));
+try {
+  national.w.eval(readFileSync(new URL("../Tests/BetaCoreTests/Fixtures/national-watermarks.js", import.meta.url), "utf8"));
+  const result = await national.w.MacNationalWatermarkProbe(false);
+  assert.equal(result.countries, 12); assertions++;
+  assert.equal(result.cases, 102); assertions++;
+  assert.equal(result.measuredCases, 0); assertions++;
+  assert.equal(result.geometry, false); assertions++;
+  assert.ok(!national.messages.some(message => message.cmd === "feiertage" || /tray_darstellung_test/.test(message.cmd))); assertions++;
+  assertions += result.assertions;
+  console.log(`macOS national watermarks: ${result.countries} countries, ${result.cases} cases; host DOM, no native geometry.`);
+} finally { national.close(); }
+
 const czech = await boot(root, Date.parse("2026-11-29T12:00:00Z"));
 try {
   const { w, messages, t } = czech;
