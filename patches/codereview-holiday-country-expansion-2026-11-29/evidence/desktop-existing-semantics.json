@@ -2,8 +2,8 @@
   "sourceRef": "working-tree",
   "sourceCommit": "61e1a3c2826e0ab768abd05073749505c6f1f56a",
   "sourceSha256": {
-    "magnolie-organizer/web/anwendung.js": "5396ba38ae251e5e519a6a6f4ee8b2de02d2bcb2324ba6ce07d0385fe230e383",
-    "magnolie-organizer-windows/app/web/anwendung.js": "ae5cba143b9a9bcdead4269d165ed927612e69abcb745af11c02114c78148fec"
+    "magnolie-organizer/web/anwendung.js": "1e237e402f4f68adabca6cb320bc668bcd7d6730c024e8860843491665868cb7",
+    "magnolie-organizer-windows/app/web/anwendung.js": "742f5c29193e794e2a6c691c2a9ccbfb91507e3d4fda936b88f4455bf3c3b456"
   },
   "node": "v24.22.3",
   "jsdom": "26.1.0",

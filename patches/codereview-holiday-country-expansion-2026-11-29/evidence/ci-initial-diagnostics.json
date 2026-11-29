@@ -1,0 +1,31 @@
+{
+  "initialReviewCommit": "426d8a3d1625ea26734b0f9edc04072c55d9654e",
+  "initialRun": 46250209742,
+  "diagnosticReviewCommit": "90f47f1ec99a19cc4b175878cce69662234b50e1",
+  "diagnosticRun": 46251592213,
+  "initialPatchSHA256": "aaab349a13dec6923d6a770340f3a433e339461c802c88b599908bffda4712fb",
+  "desktopFailure": "The host image lacked msgfmt; the workflow now installs gettext. The unchanged initial product patch passed the desktop job in the diagnostic run.",
+  "windowsArtifact": {
+    "id": 15305743594,
+    "digest": "sha256:3ec156c719ccf002408b368c6ee8394fea66b9e277def31dd3ffc3f084b95f54"
+  },
+  "windowsState": "The actual setup state, consent, atomic persistence and 20 native gettext languages passed before form compilation.",
+  "windowsCompilerErrors": [
+    {
+      "code": "CS0103",
+      "source": "FirstRunSetupForm.cs",
+      "line": 366,
+      "cause": "The compile-only host omitted CountryFlags.",
+      "fix": "Added a compile-only CountryFlags.Image(string?) stub matching the actual Bitmap? return type; the stub throws if executed."
+    },
+    {
+      "code": "CS0019",
+      "source": "FirstRunSetupForm.cs",
+      "line": 765,
+      "cause": "The compile-only ShellLauncher.OpenWebUri stub returned void instead of the actual bool.",
+      "fix": "Matched the actual bool return type; the stub still throws if executed."
+    }
+  ],
+  "diagnosticsFix": "Child pwsh captures Console and PowerShell streams; transcript begins before reference discovery; failed Emit exceptions include actual compiler errors only.",
+  "productFormChangedForHostFailure": false
+}

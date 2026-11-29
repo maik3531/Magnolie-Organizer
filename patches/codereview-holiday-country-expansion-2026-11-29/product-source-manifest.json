@@ -1,7 +1,7 @@
 {
   "baseCommit": "4c93c2fd9d12807fe896c8e3657570bf19dfece7",
   "patch": "product-country-expansion-860.patch",
-  "patchSHA256": "aaab349a13dec6923d6a770340f3a433e339461c802c88b599908bffda4712fb",
+  "patchSHA256": "08280321b5906f19157a8a08068636747b59aaf870a3195c5c96d9f8042922b5",
   "files": [
     {
       "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt",
@@ -137,7 +137,7 @@
     },
     {
       "path": "magnolie-organizer-windows/app/web/anwendung.js",
-      "sha256": "ae5cba143b9a9bcdead4269d165ed927612e69abcb745af11c02114c78148fec"
+      "sha256": "742f5c29193e794e2a6c691c2a9ccbfb91507e3d4fda936b88f4455bf3c3b456"
     },
     {
       "path": "magnolie-organizer-windows/app/web/i18n/ar.js",
@@ -217,7 +217,7 @@
     },
     {
       "path": "magnolie-organizer-windows/tests/holiday-country-expansion.js",
-      "sha256": "1ab6825c37f0c0b90dc4759536f6778aff638bb3eaae423c23f5f166e6bcf5a7"
+      "sha256": "ba179f45d6b188e2ce564808c3b20142cebe1274f43e465ef62433346c264b54"
     },
     {
       "path": "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt",
@@ -240,12 +240,16 @@
       "sha256": "7b92902db394bf0e1dbe2912865157faa9602246a2f39191ea3dd1b85b29fd20"
     },
     {
+      "path": "magnolie-organizer-windows/tests/setup-holidays-form-stubs.cs.txt",
+      "sha256": "c3591cd067579dd51ffcca1932052acc4ff4c4f79ddf88e0212c0014e5c06505"
+    },
+    {
       "path": "magnolie-organizer-windows/tests/setup-holidays-native.cs.txt",
       "sha256": "efb3c0521dd6767e243edbca2011374120771e85315d5fb8df1a8dc7ca80d725"
     },
     {
       "path": "magnolie-organizer-windows/tests/setup-holidays-native.ps1",
-      "sha256": "320cefe9621374f3ab7578aaa7c21d93c324eb7b98fa964ff60388e7d1c68159"
+      "sha256": "260568bc155c91595a33682bedcccfe7913c323910dbfd58a94911db73371bd4"
     },
     {
       "path": "magnolie-organizer-windows/tests/setup-holidays-provider.cs.txt",
@@ -373,7 +377,7 @@
     },
     {
       "path": "magnolie-organizer/web/anwendung.js",
-      "sha256": "5396ba38ae251e5e519a6a6f4ee8b2de02d2bcb2324ba6ce07d0385fe230e383"
+      "sha256": "1e237e402f4f68adabca6cb320bc668bcd7d6730c024e8860843491665868cb7"
     },
     {
       "path": "magnolie-organizer/werkzeuge/appimage_bauen.sh",

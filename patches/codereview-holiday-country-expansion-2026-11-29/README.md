@@ -31,18 +31,18 @@ bleiben über alle vier nativen Adapter und den gemeinsamen Kalenderweg erhalten
 ## Patch und Integration
 
 - Basis: `4c93c2fd9d12807fe896c8e3657570bf19dfece7` — der bereits von Codex übernommene vorige Handoff.
-- [Produktpatch](product-country-expansion-860.patch): **95 Dateien**,
-  SHA-256 `aaab349a13dec6923d6a770340f3a433e339461c802c88b599908bffda4712fb`.
+- [Produktpatch](product-country-expansion-860.patch): **96 Dateien**,
+  SHA-256 `08280321b5906f19157a8a08068636747b59aaf870a3195c5c96d9f8042922b5`.
 - [Dateibindung](product-source-manifest.json): jede resultierende Produktdatei
   hat einen eigenen SHA-256.
-- Der Patch wurde auf dieser Basis angewandt; **alle 95 Ergebnisdateien sind
+- Der Patch wurde auf dieser Basis angewandt; **alle 96 Ergebnisdateien sind
   bytegleich zum geprüften Kandidaten**. Die sechs aktuellen Basis-/Hoständerungen
   einschließlich der korrigierten Anfragejahr-Fixtures bleiben erhalten.
 - Dieser Reviewzweig liefert Patch, Quellen und Prüfer. Produkt-main wird dadurch
   nicht geändert; es werden keine Pakete oder Gerätefreigaben veröffentlicht.
 - Kein neues Issue. Integration und offene Grenzen bleiben in #860.
 
-Die drei amtlichen Kalenderarten sind absichtlich vom bisherigen Onlineadapter
+Die vier amtlich belegten Länderkalender sind vom bisherigen Onlineadapter
 getrennt. Eine Anfrage für ein noch nicht veröffentlichtes Jahr erzeugt keine
 Ersatzdaten und keine Löschbefugnis. Die App nennt Quelle und verfügbare Jahre.
 
@@ -53,6 +53,9 @@ Ersatzdaten und keine Löschbefugnis. Die App nennt Quelle und verfügbare Jahre
 - Native Ersteinrichtung und Kalenderauswahl enthalten dieselben 39 Länder.
   Länderanzeigen folgen der UI-Sprache; amtliche Namen nutzen die tatsächlich
   verfügbaren Sprachfelder mit Englisch-/Quelltextfallback.
+- Fehlende Browser-Sprachdaten, fehlende Intl-Schnittstelle und Fehler beim
+  Ländernamenformatierer fallen auf den vorhandenen übersetzten PO-Katalog zurück.
+  Zehn zusätzliche Fälle reproduzieren und prüfen diese Ausweichwege.
 - Adressregionen werden nicht zu erfundenen Kalenderregionen. Insbesondere erteilt
   eine Adresse keine Zustimmung zum US-Bundesbedienstetenkalender.
 - Bereits importierte örtliche Schulferien bleiben für US/GB/RU sichtbar und
@@ -69,7 +72,7 @@ Ersatzdaten und keine Löschbefugnis. Die App nennt Quelle und verfügbare Jahre
 
 | Bereich | Ergebnis |
 |---|---:|
-| Ganze Linux-/Windows-Desktopskripte mit 20 echten Python-Adapterantworten | **172/172** |
+| Ganze Linux-/Windows-Desktopskripte mit 20 echten Python-Adapterantworten | **182/182** |
 | Bestehende Bedeutungs-/Gebiets-/Exportfälle | **90/90** |
 | Bestehende gemeinsame Ersteinrichtung einschließlich 20 Sprachen | **110/110** |
 | Neue Länder-/PO-/Web-/Native-/gettext-Prüfung | **178/178** |

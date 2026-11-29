@@ -94,6 +94,15 @@ jobs:
       timeout-minutes: 8
       run: "set -euo pipefail\n{\n  sudo apt-get update\n  sudo apt-get install --yes --no-install-recommends gettext\n  msgfmt\
         \ --version\n} 2>&1 | tee \"$PROOF/gettext-install.log\"\n"
+    - name: Generate the actual Linux language catalogs
+      id: catalogassets
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.gettext.outcome == 'success' }}
+      timeout-minutes: 3
+      run: "set -euo pipefail\npython3 - <<'PYTHON' 2>&1 | tee \"$PROOF/linux-catalog-generation.log\"\nimport pathlib, subprocess,\
+        \ sys\nroot = pathlib.Path('magnolie-organizer')\nlocales = (root / 'po/LINGUAS').read_text().split()\nfor locale\
+        \ in locales:\n    subprocess.run([sys.executable, str(root / 'werkzeuge/po_zu_js.py'), locale,\n                \
+        \    str(root / 'po' / (locale + '.po')), str(root / 'web/i18n' / (locale + '.js'))], check=True)\nprint(f'Generated\
+        \ {len(locales)} actual Linux web catalogs from the reviewed PO sources.')\nPYTHON\n"
     - name: Generate canonical desktop timezone assets
       if: ${{ !cancelled() && steps.patch.outcome == 'success' }}
       timeout-minutes: 8
@@ -126,12 +135,13 @@ jobs:
         \ 2>&1 | tee \"$PROOF/holiday-coverage-contract.log\"\n"
     - name: Official source catalog and complete country display paths
       if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.jsdeps.outcome == 'success' && steps.assets.outcome
-        == 'success' && steps.gettext.outcome == 'success' }}
+        == 'success' && steps.catalogassets.outcome == 'success' }}
       timeout-minutes: 10
       run: "set -euo pipefail\npython3 tools/generate_holiday_catalog.py --check 2>&1 | tee \"$PROOF/catalog-generation.log\"\
         \nMAGNOLIE_SETUP_COUNTRY_REPORT=\"$PROOF/setup-country-catalogs.json\" \\\n  python3 magnolie-organizer-windows/tests/setup-country-catalogs.py\
         \ 2>&1 | tee \"$PROOF/setup-country-catalogs.log\"\nMAGNOLIE_HOLIDAY_REPORT=\"$PROOF/holiday-country-expansion.json\"\
         \ \\\n  node --expose-gc magnolie-organizer-windows/tests/holiday-country-expansion.js 2>&1 | tee \"$PROOF/holiday-country-expansion.log\"\
+        \nmkdir -p /tmp/opencode\nnode magnolie-organizer-windows/tests/setup-holidays.js 2>&1 | tee \"$PROOF/setup-holidays.log\"\
         \n"
     - name: Linux actual provider language and coverage tests
       if: ${{ !cancelled() && steps.patch.outcome == 'success' }}

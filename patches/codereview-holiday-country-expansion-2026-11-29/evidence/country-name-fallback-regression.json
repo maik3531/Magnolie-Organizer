@@ -1,0 +1,57 @@
+{
+  "oldPatchSHA256": "aaab349a13dec6923d6a770340f3a433e339461c802c88b599908bffda4712fb",
+  "newPatchSHA256": "08280321b5906f19157a8a08068636747b59aaf870a3195c5c96d9f8042922b5",
+  "before": {
+    "passed": 2,
+    "total": 10,
+    "sourceSHA256": {
+      "magnolie-organizer/web/anwendung.js": "5396ba38ae251e5e519a6a6f4ee8b2de02d2bcb2324ba6ce07d0385fe230e383",
+      "magnolie-organizer-windows/app/web/anwendung.js": "ae5cba143b9a9bcdead4269d165ed927612e69abcb745af11c02114c78148fec",
+      "contracts/holiday-official-catalog.json": "c44feb2f2deaafd3fef12a06694e7ada9c882df555dfd22a472da5655c8a1856"
+    },
+    "failedCases": [
+      {
+        "web": "magnolie-organizer/web",
+        "name": "Country-name fallback: missing API preserves the loaded translation"
+      },
+      {
+        "web": "magnolie-organizer/web",
+        "name": "Country-name fallback: unsupported locale preserves the loaded translation"
+      },
+      {
+        "web": "magnolie-organizer/web",
+        "name": "Country-name fallback: formatter exception preserves the loaded translation"
+      },
+      {
+        "web": "magnolie-organizer/web",
+        "name": "Country-name fallback: country code only preserves the loaded translation"
+      },
+      {
+        "web": "magnolie-organizer-windows/app/web",
+        "name": "Country-name fallback: missing API preserves the loaded translation"
+      },
+      {
+        "web": "magnolie-organizer-windows/app/web",
+        "name": "Country-name fallback: unsupported locale preserves the loaded translation"
+      },
+      {
+        "web": "magnolie-organizer-windows/app/web",
+        "name": "Country-name fallback: formatter exception preserves the loaded translation"
+      },
+      {
+        "web": "magnolie-organizer-windows/app/web",
+        "name": "Country-name fallback: country code only preserves the loaded translation"
+      }
+    ]
+  },
+  "after": {
+    "passed": 10,
+    "total": 10,
+    "sourceSHA256": {
+      "magnolie-organizer/web/anwendung.js": "1e237e402f4f68adabca6cb320bc668bcd7d6730c024e8860843491665868cb7",
+      "magnolie-organizer-windows/app/web/anwendung.js": "742f5c29193e794e2a6c691c2a9ccbfb91507e3d4fda936b88f4455bf3c3b456",
+      "contracts/holiday-official-catalog.json": "c44feb2f2deaafd3fef12a06694e7ada9c882df555dfd22a472da5655c8a1856"
+    }
+  },
+  "scope": "Actual complete Linux/Windows UI with loaded German catalogs; missing API, unsupported locale, formatter exception, country-code fallback and empty name."
+}

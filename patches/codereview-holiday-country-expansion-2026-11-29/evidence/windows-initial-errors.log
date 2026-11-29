@@ -1,0 +1,14 @@
+Excerpt from verified GitHub artifact 15305743594; sha256:3ec156c719ccf002408b368c6ee8394fea66b9e277def31dd3ffc3f084b95f54
+
+1: Starting canonical setup compiler/state/provider host.
+2: Compiled Windows setup state: lifecycle, bound consent, JSON/atomic restart, and 20 native gettext languages passed.
+3: Exception: D:\a\Magnolie-Organizer\Magnolie-Organizer\magnolie-organizer-windows\tests\setup-holidays-native.ps1:29
+4: Line |
+5:   29 |  …  if (-not $result.Success) { throw ($result.Diagnostics -join "`n") }
+6:      |                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+3717:      | D:\a\Magnolie-Organizer\Magnolie-Organizer\magnolie-organizer-windows\FirstRunSetupForm.cs(366,73): error
+3718:      | CS0103: The name 'CountryFlags' does not exist in the current context warning CS1701: Assuming assembly
+3719:      | reference 'System.ComponentModel.Primitives, Version=8.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'
+7929:      | D:\a\Magnolie-Organizer\Magnolie-Organizer\magnolie-organizer-windows\FirstRunSetupForm.cs(765,59): error
+7930:      | CS0019: Operator '??' cannot be applied to operands of type 'Func<string, bool>' and 'method group' warning
+7931:      | CS1701: Assuming assembly reference 'System.ComponentModel.Primitives, Version=8.0.0.0, Culture=neutral,

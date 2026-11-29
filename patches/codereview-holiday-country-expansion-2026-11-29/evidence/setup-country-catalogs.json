@@ -716,8 +716,8 @@
   "sourceSha256": {
     "magnolie-organizer/bin/magnolie_setup_ui.py": "f8949e669851966dc38503a21e3d9e216e2a4428495352dc752e24f5b822d1af",
     "magnolie-organizer-windows/FirstRunSetupForm.cs": "07d4418b5f44a942dc44d0f3ed08d4d7fb26b7322a2e3599fdd2e85f9918a5e0",
-    "magnolie-organizer/web/anwendung.js": "5396ba38ae251e5e519a6a6f4ee8b2de02d2bcb2324ba6ce07d0385fe230e383",
-    "magnolie-organizer-windows/app/web/anwendung.js": "ae5cba143b9a9bcdead4269d165ed927612e69abcb745af11c02114c78148fec",
+    "magnolie-organizer/web/anwendung.js": "1e237e402f4f68adabca6cb320bc668bcd7d6730c024e8860843491665868cb7",
+    "magnolie-organizer-windows/app/web/anwendung.js": "742f5c29193e794e2a6c691c2a9ccbfb91507e3d4fda936b88f4455bf3c3b456",
     "magnolie-organizer-windows/app/native-i18n.json": "95b984b74f1bfd3e8e28450af11a0cb88e4a8051833fdb9c0fb61cc3b0b259ce",
     "magnolie-organizer/po/de.po": "393540cb6b205e24fc563d1f8aedf01853d41c3955a369a21547af1a163bd56f",
     "magnolie-organizer-windows/app/po/de.po": "a63244b2d6d6a00b5a2b8b63cb129235281cea74052ef51af99531beace297ba",

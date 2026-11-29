@@ -2,5 +2,9 @@
   "passed": 110,
   "total": 110,
   "languages": 20,
-  "scope": "Actual full desktop setup-holidays.js on the latest main fixture with generated Linux runtime catalogs"
+  "scope": "Actual full desktop setup-holidays.js on the latest main fixture with generated Linux runtime catalogs",
+  "sourceSHA256": {
+    "magnolie-organizer/web/anwendung.js": "1e237e402f4f68adabca6cb320bc668bcd7d6730c024e8860843491665868cb7",
+    "magnolie-organizer-windows/app/web/anwendung.js": "742f5c29193e794e2a6c691c2a9ccbfb91507e3d4fda936b88f4455bf3c3b456"
+  }
 }

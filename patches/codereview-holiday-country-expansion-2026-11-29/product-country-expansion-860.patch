@@ -9846,7 +9846,7 @@ index a09e193f94aebb594219f71d1ba50e178be414b0..7756883025bf6452d126240dd6c621ee
 +msgid "Additional working days: %(dates)s. Adjust working time separately."
 +msgstr "额外工作日：%(dates)s。请单独调整工作时间。"
 diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
-index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9ca0863fb 100644
+index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..2c44da5e9f1078f7bb13986b3b7d8c616cddf662 100644
 --- a/magnolie-organizer-windows/app/web/anwendung.js
 +++ b/magnolie-organizer-windows/app/web/anwendung.js
 @@ -9086,7 +9086,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
@@ -9893,7 +9893,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
        ort.regionName = treffer ? _(treffer[1]) : ort.region;
        ort.alleRegionen = false;
      }
-@@ -27886,9 +27892,68 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -27886,9 +27892,70 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      { code: "IT", name: msgid("Italy"), regionen: [] },
      { code: "PL", name: msgid("Poland"), regionen: [] },
      { code: "CZ", name: msgid("Czechia"), regionen: [] },
@@ -9944,8 +9944,10 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
 +    if (!land) return "";
 +    try {
 +      const sprache = (window.MagnolieI18n?.locale() || "en").replace("_", "-");
-+      return new Intl.DisplayNames([sprache], { type: "region" }).of(land.code) || _(land.name);
-+    } catch (_) { return _(land.name); }
++      if (!Intl.DisplayNames.supportedLocalesOf([sprache], { localeMatcher: "lookup" }).length) return _(land.name);
++      const name = new Intl.DisplayNames([sprache], { type: "region", localeMatcher: "lookup", fallback: "none" }).of(land.code);
++      return name && name !== land.code ? name : _(land.name);
++    } catch { return _(land.name); }
 +  }
 +
 +  function kalenderQuellenHinweis(land) {
@@ -9963,7 +9965,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
    let feiertageLaufen = false;
    let feiertageAnfrage = null;
    const letzteSchulferienAbrufe = new WeakMap();
-@@ -33165,18 +33230,25 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -33165,18 +33232,25 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
          "which ones apply here."));
  
      const landWahl = auswahlFeld(
@@ -9991,7 +9993,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
        if (!land || !land.regionen.length) return;
        const landesweiterAbruf = schulferienOhneRegion(land.code);
        const wahl = auswahlFeld(
-@@ -33189,7 +33261,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -33189,7 +33263,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
        alleHak.checked = !landesweiterAbruf && !!o.alleRegionen;
        const alleZeile = el("label", "hak hak-eingerueckt");
        alleZeile.append(alleHak, document.createTextNode(
@@ -10000,7 +10002,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
        const wirkung = () => {
          wahl.disabled = alleHak.checked;
        };
-@@ -33209,8 +33281,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -33209,8 +33283,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
          zeichneAlles();
        });
        regionZeile.append(formZeile(
@@ -10011,7 +10013,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
          regionZeile.append(alleZeile, el("p", "einst-hinweis",
            _("Without a selected region, all available public holidays of the country apply. School holidays need a region or the All selection.")));
        }
-@@ -33243,9 +33315,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -33243,9 +33317,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      /* Abruf */
      const jetztJahr = organizerDatumzeitTeile(new Date()).jahr;
      const holen = abschnitt(_("Retrieve public holidays and school holidays"),
@@ -10022,7 +10024,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
  
      const jahrWahl = auswahlFeld([
        [String(jetztJahr), uebersetzt("only %(year)s", { year: jetztJahr })],
-@@ -33267,8 +33337,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -33267,8 +33339,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
        zeichneAlles();
      });
      const ferienZeile = el("label", "hak");
@@ -10035,7 +10037,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
      holen.append(ferienZeile);
  
      const stand = el("p", "sync-status", ortStandText());
-@@ -33315,7 +33387,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -33315,7 +33389,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
        typeof value.ferien !== "boolean" || typeof value.alleRegionen !== "boolean") return null;
      const land = LAENDER.find(item => item.code === value.land);
      if (!land || value.region && !land.regionen.some(item => item[0] === value.region) ||
@@ -10044,7 +10046,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
      const jahre = value.jahre;
      if (!Array.isArray(jahre) || !jahre.length || jahre.length > 3 ||
        !jahre.every(jahr => Number.isInteger(jahr) && jahr >= 1900 && jahr <= 2200) ||
-@@ -33343,7 +33415,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -33343,7 +33417,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      const gespeichert = normalisiereFeiertagsAbrufNachweis(o.abrufNachweis);
      const abruf = letzteSchulferienAbrufe.get(DATEN) || (gespeichert ? { ...gespeichert, daten: DATEN } : null);
      const ortPasst = feiertagsAuswahlPasst(abruf, false);
@@ -10054,7 +10056,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
      if (o.land === "CZ" && !o.region && o.ferien) {
        // Derive unconfirmed years only from Czech cache rows, not global retrieval metadata.
        const jahre = new Set(offen);
-@@ -33368,7 +33441,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -33368,7 +33443,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      const ferien = records.filter(istEchterFerientag).length;
      const informationen = records.length - feier - ferien;
      const auswahl = o.alleRegionen
@@ -10063,7 +10065,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
        : (o.regionName ? " · " + o.regionName : "");
      const teile = [uebersetztMehrzahl(
        "%(count)s public holiday", "%(count)s public holidays", feier)];
-@@ -33389,7 +33462,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -33389,7 +33464,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      return { land: o.land, region: o.alleRegionen ? "" : o.region,
        regionen: o.alleRegionen ? land.regionen : [],
        regionErforderlich: !schulferienOhneRegion(land.code) && land.regionen.length > 0,
@@ -10072,7 +10074,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
    }
  
    function starteFeiertage(jahre) {
-@@ -42512,7 +42585,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -42512,7 +42587,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      if (values.land !== undefined) {
        const country = LAENDER.find(item => item.code === values.land);
        if (values.land && !country) return false;
@@ -10081,7 +10083,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
      }
      const country = LAENDER.find(item => item.code === next.land);
      if (values.region !== undefined) {
-@@ -42523,7 +42596,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -42523,7 +42598,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
        if (values.region) { next.alleRegionen = false; next.motivLand = next.land; }
      }
      if (values.alleRegionen !== undefined) {
@@ -10090,7 +10092,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
        next.alleRegionen = values.alleRegionen; next.setupFerienAbruf = false;
        if (values.alleRegionen) { next.motivLand = next.land; next.motivRegion = ""; }
      }
-@@ -42551,6 +42624,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -42551,6 +42626,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      const region = String(anfrage?.region || "");
      const schulgruppe = hatSchulferiengruppen(country) && region !== "";
      const schulferiengebiete = schulferienOhneRegion(country);
@@ -10099,7 +10101,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
      // Refs #860: every country is bound to the actual requested years.
      if (!land || years.length !== requested.size || years.some(year => !requested.has(year))) return null;
      const targets = new Set(anfrage?.alleRegionen ? (land?.regionen || []).map(item => item[0])
-@@ -42578,7 +42653,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -42578,7 +42655,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
          return false;
        }
        const imGebiet = anfrage.alleRegionen || passtZuScope(item, region);
@@ -10108,7 +10110,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
        if (!zulassen) unpassendeArten.add(art);
        return zulassen;
      });
-@@ -42589,7 +42664,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -42589,7 +42666,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      for (const scope of (Array.isArray(value.abrufbereiche) ? value.abrufbereiche : []).slice(0, 156)) {
        if (!scope || !country || scope.country !== country || !["public-holiday", "school-holiday"].includes(scope.art) ||
            (schulgruppe && scope.art === "public-holiday" ? scope.region !== "" : !targets.has(scope.region)) ||
@@ -10117,7 +10119,7 @@ index 91d33ee98e2069e24d06889f6fbd19ce05e5d321..ed4edc847019dc0d6206cb098a957ec9
        const year = Number(String(scope.von || "").slice(0, 4));
        if (!years.includes(year) || !requested.has(year) || scope.von !== `${year}-01-01` ||
            scope.bis !== `${year}-12-31`) continue;
-@@ -42702,7 +42777,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -42702,7 +42779,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      settings.jahre = [...new Set((settings.jahre || []).map(Number).concat(years))].filter(Number.isInteger).sort((a, b) => a - b);
      const fehlendeJahre = (art, gebiete) => years.filter(year => !gebiete.size ||
        [...gebiete].some(gebiet => !scopeYears.get([country, art, gebiet].join("|"))?.has(year))).sort((a, b) => a - b);
@@ -10956,10 +10958,10 @@ S`M1~kGMRF1KOWAs%o+gUas&(j
 
 diff --git a/magnolie-organizer-windows/tests/holiday-country-expansion.js b/magnolie-organizer-windows/tests/holiday-country-expansion.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..ff20f229e330dcf8732165b98069348d3b257b31
+index 0000000000000000000000000000000000000000..e388f319f7eb7966688b4a00052131e93166fdf3
 --- /dev/null
 +++ b/magnolie-organizer-windows/tests/holiday-country-expansion.js
-@@ -0,0 +1,231 @@
+@@ -0,0 +1,252 @@
 +"use strict";
 +// Refs #860. Actual Python service replies -> both complete desktop scripts ->
 +// normal settings callback, date display, exports, SaveACK and application reopen.
@@ -11055,6 +11057,27 @@ index 0000000000000000000000000000000000000000..ff20f229e330dcf8732165b98069348d
 +    assert.equal(b.t.daten().einstellungen.ort.land, "US", "A language change never selects another holiday country");
 +  } finally { b.close(); }
 +});
++for (const failure of ["missing API", "unsupported locale", "formatter exception", "country code only", "empty country name"])
++  test(`Country-name fallback: ${failure} preserves the loaded translation`, web => {
++    const b = boot(web, [], {land:"US", region:"", ferien:false});
++    const original = b.w.Intl.DisplayNames;
++    try {
++      b.w.eval(fs.readFileSync(path.join(root,web,"i18n/de.js"),"utf8"));
++      b.w.MagnolieI18n.setLocale("de");
++      assert.equal(b.w.MagnolieI18n.gettext("United States"), "Vereinigte Staaten", "Actual German catalog is loaded");
++      b.w.Intl.DisplayNames = failure === "missing API" ? undefined : class {
++        static supportedLocalesOf(locales) { return failure === "unsupported locale" ? [] : locales; }
++        constructor() {
++          if (failure === "unsupported locale" || failure === "formatter exception") throw new Error(failure);
++        }
++        of(code) { return failure === "country code only" ? code : ""; }
++      };
++      settings(b);
++      for (const [country, source] of [["US","United States"],["GB","United Kingdom"],["RU","Russia"],["TR","Türkiye"],["PT","Portugal"],["BY","Belarus"]])
++        assert.equal(b.w.document.querySelector(`#ort-land option[value="${country}"]`).textContent,
++          b.w.MagnolieI18n.gettext(source), "A missing browser name uses the reviewed catalog translation");
++    } finally { b.w.Intl.DisplayNames = original; b.close(); }
++  });
 +for (const [index, sample] of actual.cases.entries()) test(`Actual adapter reply ${index+1}: ${sample.query.land}/${sample.query.region || (sample.query.regionen.length ? "all" : "country")}/school=${sample.query.ferien}`, web => {
 +  const old = {id:"local-school",country:sample.query.land,region:"",regions:[],nationwide:true,
 +    von:"2027-09-01",bis:"2027-09-03",name:"Previously imported local school calendar",art:"school-holiday",providerType:"School",temporalScope:"FullDay",comment:"Keep exact local school data"};
@@ -11570,6 +11593,23 @@ index 0000000000000000000000000000000000000000..8f90d60178ea5b92f9f9299233901e14
 +
 +if __name__ == "__main__":
 +    raise SystemExit(main())
+diff --git a/magnolie-organizer-windows/tests/setup-holidays-form-stubs.cs.txt b/magnolie-organizer-windows/tests/setup-holidays-form-stubs.cs.txt
+index 2f611b976af0d69a9c1dfed312dfd6783f6cad8b..a622a3c64295333ad48401e5e1c7c99cbbaf4ef8 100644
+--- a/magnolie-organizer-windows/tests/setup-holidays-form-stubs.cs.txt
++++ b/magnolie-organizer-windows/tests/setup-holidays-form-stubs.cs.txt
+@@ -11,7 +11,11 @@ namespace MagnolieOrganizer.Windows
+     }
+     internal static class ShellLauncher
+     {
+-        internal static void OpenWebUri(string uri) => throw new NotSupportedException();
++        internal static bool OpenWebUri(string uri) => throw new NotSupportedException();
++    }
++    internal static class CountryFlags
++    {
++        internal static Bitmap? Image(string? value) => throw new NotSupportedException();
+     }
+     internal static class FirstRunPhoneFinish
+     {
 diff --git a/magnolie-organizer-windows/tests/setup-holidays-native.cs.txt b/magnolie-organizer-windows/tests/setup-holidays-native.cs.txt
 index 312259a5c77d7aede860807a5544cfca150a1e44..290bfdecede682bb50e49e21bbaba554e1aafc68 100644
 --- a/magnolie-organizer-windows/tests/setup-holidays-native.cs.txt
@@ -11600,10 +11640,24 @@ index 312259a5c77d7aede860807a5544cfca150a1e44..290bfdecede682bb50e49e21bbaba554
              Console.WriteLine("Compiled Windows setup state: lifecycle, bound consent, JSON/atomic restart, and 20 native gettext languages passed.");
          }
 diff --git a/magnolie-organizer-windows/tests/setup-holidays-native.ps1 b/magnolie-organizer-windows/tests/setup-holidays-native.ps1
-index 5bd97d05e35651927816b4775990f203b05d80ed..64d39ada21558e1bade2239195d7ce6f2c21813c 100644
+index 5bd97d05e35651927816b4775990f203b05d80ed..ee075c6df3edfbc18dfb04287d81a0e48ef25c22 100644
 --- a/magnolie-organizer-windows/tests/setup-holidays-native.ps1
 +++ b/magnolie-organizer-windows/tests/setup-holidays-native.ps1
-@@ -48,13 +48,15 @@ Write-Output 'Canonical WinForms setup and native GUI assertions compiled agains
+@@ -26,7 +26,12 @@ function Compile($sources, $references, $output, $extraSource = '') {
+         ('SetupHolidayProbe' + [Guid]::NewGuid().ToString('N')), [Microsoft.CodeAnalysis.SyntaxTree[]]$trees, $metadata, $options)
+     $stream = [IO.MemoryStream]::new()
+     $result = $compilation.Emit($stream)
+-    if (-not $result.Success) { throw ($result.Diagnostics -join "`n") }
++    if (-not $result.Success) {
++        $errors = @($result.Diagnostics | Where-Object {
++            $_.Severity -eq [Microsoft.CodeAnalysis.DiagnosticSeverity]::Error
++        })
++        throw ($errors -join "`n")
++    }
+     $bytes = $stream.ToArray()
+     if ($output) { [IO.File]::WriteAllBytes($output, $bytes) }
+     else { return [Reflection.Assembly]::Load($bytes) }
+@@ -48,13 +53,15 @@ Write-Output 'Canonical WinForms setup and native GUI assertions compiled agains
  $tree = [Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree]::ParseText([IO.File]::ReadAllText((Join-Path $root 'BridgeDispatcher.cs')))
  $members = @($tree.GetRoot().DescendantNodes() | Where-Object {
      ($_.GetType().Name -eq 'MethodDeclarationSyntax' -and $_.Identifier.ValueText -in @(
@@ -16545,7 +16599,7 @@ index 1d1f16d74755f993d3e7b26818be8e0b1bab7c70..0643261b1bc4d3b65797818e737c8e3b
  sys.path.insert(0, str(bindir))
  import magnolie_personal_sync
 diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
-index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c8872e34518 100644
+index 9f046d69c27c6ead5810e40d76393ee30103533b..0720b09ca76a36dbfdf0e310667cd827ebc32bf3 100644
 --- a/magnolie-organizer/web/anwendung.js
 +++ b/magnolie-organizer/web/anwendung.js
 @@ -9365,7 +9365,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
@@ -16592,7 +16646,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
        ort.regionName = treffer ? _(treffer[1]) : ort.region;
        ort.alleRegionen = false;
      }
-@@ -28195,9 +28201,68 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -28195,9 +28201,70 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      { code: "IT", name: msgid("Italy"), regionen: [] },
      { code: "PL", name: msgid("Poland"), regionen: [] },
      { code: "CZ", name: msgid("Czechia"), regionen: [] },
@@ -16643,8 +16697,10 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
 +    if (!land) return "";
 +    try {
 +      const sprache = (window.MagnolieI18n?.locale() || "en").replace("_", "-");
-+      return new Intl.DisplayNames([sprache], { type: "region" }).of(land.code) || _(land.name);
-+    } catch (_) { return _(land.name); }
++      if (!Intl.DisplayNames.supportedLocalesOf([sprache], { localeMatcher: "lookup" }).length) return _(land.name);
++      const name = new Intl.DisplayNames([sprache], { type: "region", localeMatcher: "lookup", fallback: "none" }).of(land.code);
++      return name && name !== land.code ? name : _(land.name);
++    } catch { return _(land.name); }
 +  }
 +
 +  function kalenderQuellenHinweis(land) {
@@ -16662,7 +16718,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
    let feiertageLaufen = false;
    let feiertageAnfrage = null;
    const letzteSchulferienAbrufe = new WeakMap();
-@@ -34464,18 +34529,25 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -34464,18 +34531,25 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
          "which ones apply here."));
  
      const landWahl = auswahlFeld(
@@ -16690,7 +16746,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
        if (!land || !land.regionen.length) return;
        const landesweiterAbruf = schulferienOhneRegion(land.code);
        const wahl = auswahlFeld(
-@@ -34488,7 +34560,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -34488,7 +34562,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
        alleHak.checked = !landesweiterAbruf && !!o.alleRegionen;
        const alleZeile = el("label", "hak hak-eingerueckt");
        alleZeile.append(alleHak, document.createTextNode(
@@ -16699,7 +16755,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
        const wirkung = () => {
          wahl.disabled = alleHak.checked;
        };
-@@ -34508,8 +34580,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -34508,8 +34582,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
          zeichneAlles();
        });
        regionZeile.append(formZeile(
@@ -16710,7 +16766,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
          regionZeile.append(alleZeile, el("p", "einst-hinweis",
            _("Without a selected region, all available public holidays of the country apply. School holidays need a region or the All selection.")));
        }
-@@ -34542,9 +34614,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -34542,9 +34616,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      /* Abruf */
      const jetztJahr = organizerDatumzeitTeile(new Date()).jahr;
      const holen = abschnitt(_("Retrieve public holidays and school holidays"),
@@ -16721,7 +16777,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
  
      const jahrWahl = auswahlFeld([
        [String(jetztJahr), uebersetzt("only %(year)s", { year: jetztJahr })],
-@@ -34566,8 +34636,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -34566,8 +34638,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
        zeichneAlles();
      });
      const ferienZeile = el("label", "hak");
@@ -16734,7 +16790,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
      holen.append(ferienZeile);
  
      const stand = el("p", "sync-status", ortStandText());
-@@ -34614,7 +34686,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -34614,7 +34688,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
        typeof value.ferien !== "boolean" || typeof value.alleRegionen !== "boolean") return null;
      const land = LAENDER.find(item => item.code === value.land);
      if (!land || value.region && !land.regionen.some(item => item[0] === value.region) ||
@@ -16743,7 +16799,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
      const jahre = value.jahre;
      if (!Array.isArray(jahre) || !jahre.length || jahre.length > 3 ||
        !jahre.every(jahr => Number.isInteger(jahr) && jahr >= 1900 && jahr <= 2200) ||
-@@ -34642,7 +34714,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -34642,7 +34716,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      const gespeichert = normalisiereFeiertagsAbrufNachweis(o.abrufNachweis);
      const abruf = letzteSchulferienAbrufe.get(DATEN) || (gespeichert ? { ...gespeichert, daten: DATEN } : null);
      const ortPasst = feiertagsAuswahlPasst(abruf, false);
@@ -16753,7 +16809,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
      if (o.land === "CZ" && !o.region && o.ferien) {
        // Derive unconfirmed years only from Czech cache rows, not global retrieval metadata.
        const jahre = new Set(offen);
-@@ -34667,7 +34740,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -34667,7 +34742,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      const ferien = records.filter(istEchterFerientag).length;
      const informationen = records.length - feier - ferien;
      const auswahl = o.alleRegionen
@@ -16762,7 +16818,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
        : (o.regionName ? " · " + o.regionName : "");
      const teile = [uebersetztMehrzahl(
        "%(count)s public holiday", "%(count)s public holidays", feier)];
-@@ -34688,7 +34761,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -34688,7 +34763,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      return { land: o.land, region: o.alleRegionen ? "" : o.region,
        regionen: o.alleRegionen ? land.regionen : [],
        regionErforderlich: !schulferienOhneRegion(land.code) && land.regionen.length > 0,
@@ -16771,7 +16827,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
    }
  
    function starteFeiertage(jahre) {
-@@ -43750,7 +43823,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -43750,7 +43825,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      if (values.land !== undefined) {
        const country = LAENDER.find(item => item.code === values.land);
        if (values.land && !country) return false;
@@ -16780,7 +16836,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
      }
      const country = LAENDER.find(item => item.code === next.land);
      if (values.region !== undefined) {
-@@ -43761,7 +43834,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -43761,7 +43836,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
        if (values.region) { next.alleRegionen = false; next.motivLand = next.land; }
      }
      if (values.alleRegionen !== undefined) {
@@ -16789,7 +16845,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
        next.alleRegionen = values.alleRegionen; next.setupFerienAbruf = false;
        if (values.alleRegionen) { next.motivLand = next.land; next.motivRegion = ""; }
      }
-@@ -43789,6 +43862,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -43789,6 +43864,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      const region = String(anfrage?.region || "");
      const schulgruppe = hatSchulferiengruppen(country) && region !== "";
      const schulferiengebiete = schulferienOhneRegion(country);
@@ -16798,7 +16854,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
      // Refs #860: every country is bound to the actual requested years.
      if (!land || years.length !== requested.size || years.some(year => !requested.has(year))) return null;
      const targets = new Set(anfrage?.alleRegionen ? (land?.regionen || []).map(item => item[0])
-@@ -43816,7 +43891,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -43816,7 +43893,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
          return false;
        }
        const imGebiet = anfrage.alleRegionen || passtZuScope(item, region);
@@ -16807,7 +16863,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
        if (!zulassen) unpassendeArten.add(art);
        return zulassen;
      });
-@@ -43827,7 +43902,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -43827,7 +43904,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      for (const scope of (Array.isArray(value.abrufbereiche) ? value.abrufbereiche : []).slice(0, 156)) {
        if (!scope || !country || scope.country !== country || !["public-holiday", "school-holiday"].includes(scope.art) ||
            (schulgruppe && scope.art === "public-holiday" ? scope.region !== "" : !targets.has(scope.region)) ||
@@ -16816,7 +16872,7 @@ index 9f046d69c27c6ead5810e40d76393ee30103533b..f2b0dd01ba2b229e40dacdbf3e426c88
        const year = Number(String(scope.von || "").slice(0, 4));
        if (!years.includes(year) || !requested.has(year) || scope.von !== `${year}-01-01` ||
            scope.bis !== `${year}-12-31`) continue;
-@@ -43940,7 +44015,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+@@ -43940,7 +44017,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
      settings.jahre = [...new Set((settings.jahre || []).map(Number).concat(years))].filter(Number.isInteger).sort((a, b) => a - b);
      const fehlendeJahre = (art, gebiete) => years.filter(year => !gebiete.size ||
        [...gebiete].some(gebiet => !scopeYears.get([country, art, gebiet].join("|"))?.has(year))).sort((a, b) => a - b);

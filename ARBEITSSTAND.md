@@ -6,7 +6,7 @@ Reviewzweig `review/holiday-country-expansion-860-20261129`, Basis `4c93c2fd`.
 Der bisherige Zwölf-Länder-Handoff ist bereits in main; diese Folgearbeit ist ein
 separater anwendbarer Patch für 39 auswählbare Länder, insbesondere US/GB/RU/TR.
 [Patch, Quellen, Grenzen und Prüfnachweise](patches/codereview-holiday-country-expansion-2026-11-29/README.md).
-172 neue vollständige Desktopfälle, 178 Länder-/Sprachprüfungen, 22 neue
+182 neue vollständige Desktopfälle, 178 Länder-/Sprachprüfungen, 22 neue
 Pythonfälle sowie Quellen- und Anwendungsbindung sind geprüft. Vier native
 CI-Jobs sind vorbereitet; deren Ergebnis ist noch abzuwarten. Keine Quellübernahme
 in Produkt-main, kein neues Issue, keine Paket- oder Gerätefreigabe durch diesen
