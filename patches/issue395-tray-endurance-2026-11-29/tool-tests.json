@@ -1,0 +1,26 @@
+{
+  "observed_date": "2026-11-29",
+  "base_commit": "e7175d169afd62c094214363602397866f769608",
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_tray_soak_evidence.py",
+    "test_tray_soak_support.py",
+    "test_tray_soak_report.py"
+  ],
+  "cwd": "magnolie-organizer/pruefungen",
+  "exit_code": 0,
+  "wall_duration_s": 6.029331675999856,
+  "native_gtk_webkit_test": false,
+  "source_sha256": {
+    "mcp_native_probe.py": "474589c191f65748aaa8a54ec89e5fb786ab9574044ac8e7cec872c99b309027",
+    "test_tray_soak_evidence.py": "23e2716b2689b2f2809d7ff304db7e9b107895bf91d0e05f5716fb5dee6240bc",
+    "tray_soak_support.py": "d16c2d53d7ec6359ac0728c7a266b0d9ce6ffc598e959d54208882ec229797b1",
+    "test_tray_soak_support.py": "c68a045eb3342e9241af846effa29653518d17a68c46dba0586e33dd6ab50379",
+    "tray_soak_report.py": "971bdecacef5bdd0eb17d7bf4c0388fd124c0e10df253fda5ea9abbf5dbf1ce0",
+    "test_tray_soak_report.py": "f0e9605565f78eaa8de3977666846f3831d3b5e6c01c1a71c77b759b1410620d"
+  }
+}

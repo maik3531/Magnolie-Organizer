@@ -1,0 +1,2160 @@
+From 177ab46fa24d15b390086f149c9c7bab868f205b Mon Sep 17 00:00:00 2001
+From: maik3531 <154642264+maik3531@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 09:14:49 +0100
+Subject: [PATCH] Extend large-book tray endurance evidence and reporting (Refs
+ #395)
+
+---
+ ARBEITSSTAND.md                               |   7 +
+ .../pruefungen/TRAY-DAUERTEST.md              | 168 ++++++
+ .../pruefungen/mcp_native_probe.py            | 259 +++++++--
+ .../pruefungen/test_tray_soak_evidence.py     | 211 +++++++-
+ .../pruefungen/test_tray_soak_report.py       | 290 ++++++++++
+ .../pruefungen/test_tray_soak_support.py      | 242 +++++++++
+ .../pruefungen/tray_soak_report.py            | 510 ++++++++++++++++++
+ .../pruefungen/tray_soak_support.py           | 173 ++++++
+ 8 files changed, 1795 insertions(+), 65 deletions(-)
+ create mode 100644 magnolie-organizer/pruefungen/TRAY-DAUERTEST.md
+ create mode 100644 magnolie-organizer/pruefungen/test_tray_soak_report.py
+ create mode 100644 magnolie-organizer/pruefungen/test_tray_soak_support.py
+ create mode 100644 magnolie-organizer/pruefungen/tray_soak_report.py
+ create mode 100644 magnolie-organizer/pruefungen/tray_soak_support.py
+
+diff --git a/ARBEITSSTAND.md b/ARBEITSSTAND.md
+index 6e9b5b8e33ea66f110314e66cd1a2b2c3287585e..e8e17d0de00e6fd1b03f5ad9be927b270d44619c 100644
+--- a/ARBEITSSTAND.md
++++ b/ARBEITSSTAND.md
+@@ -112,6 +112,13 @@ aufgeführt.
+   API-37-Abnahme bleiben unverändert.
+ 
+ - [#395](https://github.com/maik3531/Magnolie-Organizer/issues/395):
++  Folgepatch auf `chatgpt/issue395-tray-endurance-20261129`: Der vorhandene
++  Tray-Langmodus lässt sich mit 10.000/50.000 Einträgen je Bereich verbinden.
++  Regelmäßige verborgene Messpunkte, bestätigte Buch-/Quellfingerprints,
++  Rendererabbrucherkennung und eine getrennte JSONL-Auswertung sind ergänzt.
++  57 Werkzeugfälle und der synthetische 250.000er-Fingerprinttest bestehen;
++  der neue kombinierte native Pilot und der Monatslauf sind noch offen.
++  Anleitung und genaue Grenzen: `magnolie-organizer/pruefungen/TRAY-DAUERTEST.md`.
+   Der Linux-Tray-Prüfer schreibt fortlaufende JSONL-Messpunkte und
+   unterscheidet Aufwärmphase, Unterbrechung und Abschluss. 14
+   Werkzeugprüfungen und ein isolierter GTK/WebKit-Pilot mit fünf
+diff --git a/magnolie-organizer/pruefungen/TRAY-DAUERTEST.md b/magnolie-organizer/pruefungen/TRAY-DAUERTEST.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..de84952e16d71c6734bfd648ec004be5c04f7b66
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/TRAY-DAUERTEST.md
+@@ -0,0 +1,168 @@
++# Tray-Dauertest zu #395
++
++## Umfang und Stand
++
++Der vorhandene `mcp_native_probe.py` prüft die Linux-Produktquelle mit echtem
++GTK/WebKit, registriertem AppIndicator und den tatsächlichen Gtk-Menüpfaden
++zum Verbergen und Wiederherstellen. Dieser Folgepatch verbindet den bestehenden
++Langmodus mit dem vorhandenen Großbestands-Generator und erweitert die Belege.
++
++`MAGNOLIE_MCP_PROBE_LARGE_BOOK_ROWS=10000` erzeugt 50.000 Einträge,
++`50000` erzeugt 250.000 Einträge: jeweils gleich viele Termine, Aufgaben,
++Kontakte, Notizen und Jahrestage. Ohne diese Variable bleibt das kleine Testbuch.
++Die generierten Terminserien, Bestandszahlen und genaue Eingabeprüfsumme werden
++mitgeschrieben. Es werden ausschließlich isolierte synthetische Profile erzeugt.
++
++Die 250.000er-GTK-Vollfolge und der frühere kleine 30,554-s-Tray-Pilot sind in
++[#395](https://github.com/maik3531/Magnolie-Organizer/issues/395) dokumentiert.
++Sie ersetzen keinen nativen Pilotlauf **dieses** kombinierten Folgepatchs.
++57 Werkzeugprüfungen und eine zusätzliche 250.000er-Node-Prüfung der
++Inhaltsfingerprints bestehen. Der kombinierte native Pilot ist noch offen:
++In der Entwicklungsumgebung wird bereits `socket(AF_UNIX, SOCK_STREAM)` mit
++`EPERM` abgewiesen; WebKit2 und Xvfb fehlen ebenfalls. Dort keinen Langlauf
++starten und keine Schutzmaßnahmen abschalten.
++
++## Was gemessen und geprüft wird
++
++- Vorbereitungszeit, aktive Messdauer und abschließende Verifikation getrennt.
++  Vor dem aktiven Start müssen alle fünf Bestandszahlen im Renderer stimmen
++  und der normale Speichervorgang erfolgreich bestätigt sein (SaveACK).
++- Kalender, Jahrestage, Notizen, Adressen, Aufgaben und Planer sowie drei
++  Fenstergrößen werden wiederholt durchlaufen. Die Antwortzeit beschreibt
++  synthetische Registerwahl beziehungsweise bestätigte GTK-Sichtbarkeit;
++  sie ist keine Messung der vollständigen Zeichnung oder physischen Eingabe.
++- Während verborgener Phasen werden native Sichtbarkeit und der eigene
++  Prozessbaum regelmäßig geprüft. Es gibt dabei keine JavaScript-Abfragen,
++  die die verborgene Seite künstlich aufwecken. RSS, PSS, CPU-Zähler,
++  Prozessidentität, Threads und Dateideskriptoren stehen in den Rohdaten.
++- Quellmanifest vor dem Laden und nach dem Test, Fingerprint der erzeugten
++  Eingabe, bestätigter Dateistand und vollständiger Rendererinhalt werden
++  gebunden. Die Inhaltsprüfung überträgt höchstens 256 Arrayeinträge pro
++  Abschnitt, jeweils höchstens 1 MiB JSON. Sie exportiert kein vollständiges
++  250.000er-Buch in den Python-Prozess. Einzelne übergroße Metadatenfelder
++  führen zu einem sichtbaren Prüfungsfehler.
++- Rendererabbrüche werden über das offizielle
++  [WebKit-Signal](https://webkitgtk.org/reference/webkit2gtk/stable/signal.WebView.web-process-terminated.html)
++  erkannt. Vor dem absichtlichen Beenden bei der Bereinigung wird der Beobachter
++  entfernt. Es gibt keinen automatischen Neustart, keine Cache-Leerung und
++  keine erzwungene Garbage Collection.
++- Der Abschlussbeleg folgt erst nach der Beendigung des Prüfthreads und der
++  bisherigen privaten Dienst-/Profilbereinigung. Die Messdatei muss dabei
++  noch dieselbe unveränderte Datei sein. Ein abgebrochener Lauf bleibt ein
++  Teilnachweis und wird nicht mit einem neuen Lauf addiert.
++
++Die Datenprüfung erfolgt an ruhenden, bestätigten Buchgrenzen. Die abschnittsweise
++Rendererprüfung ist keine atomare Momentaufnahme bei gleichzeitigen Änderungen.
++Aktive Telefon-/Baumtransporte, Erinnerungen, echte Suspend-/Resume-Ereignisse,
++physische Tray-Klicks, Monitor-/DPI-Wechsel, Windows, N100 und installierte
++Pakete sind weiterhin separate Abnahmen. Die bestehende isolierte Probe hält
++ihre nicht geprüften Transportdienste inaktiv. `full_issue_395_acceptance`
++bleibt deshalb immer `false`, auch nach einem vollständigen 30-Tage-Lauf.
++
++## Parameter
++
++| Variable `MAGNOLIE_MCP_PROBE_TRAY_SOAK_…` | Bedeutung |
++| --- | --- |
++| `SECONDS` | 0 deaktiviert; regulär 30–1800 Sekunden |
++| `LONG_RUN=1` | Erlaubt ausdrücklich bis 2.592.000 aktive Sekunden; verlangt einen absoluten frischen `JSONL`-Pfad |
++| `JSONL` | Fortlaufende Messdatei; bestehende Dateien und Links werden nicht überschrieben |
++| `WARMUP_SECONDS` | Nichtnegative Aufwärmphase innerhalb der aktiven Dauer; Standard maximal 60 Sekunden |
++| `IDLE_SECONDS` | Verborgene Phase pro Zyklus, 1–3600 Sekunden; Standard 15, im Langmodus 300 |
++| `SAMPLE_SECONDS` | Abstand der Messpunkte in der verborgenen Phase, 1 bis `IDLE_SECONDS`; Standard höchstens 60 |
++
++Großbestands-Teilmodi `STARTUP_ONLY`, `SAVE_ONLY`, `ANNIVERSARIES_ONLY`,
++`SAVE_TRACE` und `PHASE_TRACE` dürfen nicht zugleich mit dem Tray-Test laufen.
++Die gesamte Prozessfrist beträgt die aktive Zieldauer plus 600 Sekunden;
++Vorbereitung und Abschlussverifikation haben jeweils eigene 240-Sekunden-Grenzen.
++Ein begonnener letzter Zyklus wird mit mindestens einer Sekunde verborgener
++Phase abgeschlossen. Die tatsächliche Dauer wird gemessen, nicht aus der
++angeforderten Zahl übernommen. Verkürzte letzte Leerlaufphasen werden in der
++Auswertung von vollständigen Leerlaufphasen getrennt.
++
++## Native Durchführung
++
++Auf einem dauerhaft verfügbaren isolierten Linux-Prüfhost den vorhandenen
++GTK-/WebKit-/AppIndicator-Prüfablauf und dieselben Ressourcenbegrenzungen
++verwenden. Genau einen größeren Lauf gleichzeitig starten. Den geprüften
++Quellstand während des gesamten Laufs unverändert lassen; der neue Quellhash
++erfasst auch die Prüfskripte. Den bisherigen Prozesssupervisor aus dem
++[#395-Handoff](https://github.com/maik3531/Magnolie-Organizer/issues/395#issuecomment-7245399354)
++bei Verwendung auf die neue Frist abstimmen, ohne automatische Wiederanläufe.
++
++Zuerst ein kleiner Pilot, danach ein Pilot mit dem beabsichtigten Großbestand.
++Beispiel aus der Repositorywurzel, mit bereits vorhandenen nativen Abhängigkeiten:
++
++```sh
++mkdir -p /tmp/opencode
++mkdir -p "$PWD/tray-results"
++env MAGNOLIE_MCP_PROBE_LARGE_BOOK_ROWS=50000 \
++  MAGNOLIE_MCP_PROBE_TRAY_SOAK_SECONDS=600 \
++  MAGNOLIE_MCP_PROBE_TRAY_SOAK_JSONL="$PWD/tray-results/250k-pilot.jsonl" \
++  MAGNOLIE_MCP_PROBE_TRAY_SOAK_WARMUP_SECONDS=60 \
++  MAGNOLIE_MCP_PROBE_TRAY_SOAK_IDLE_SECONDS=60 \
++  MAGNOLIE_MCP_PROBE_TRAY_SOAK_SAMPLE_SECONDS=15 \
++  xvfb-run -a -s '-screen 0 2560x1440x24 -nolisten tcp' \
++  dbus-run-session -- /usr/bin/python3 -B \
++  magnolie-organizer/pruefungen/mcp_native_probe.py
++
++python3 -B magnolie-organizer/pruefungen/tray_soak_report.py \
++  "$PWD/tray-results/250k-pilot.jsonl" > "$PWD/tray-results/250k-pilot-report.json"
++```
++
++Für den kleinen Pilot `LARGE_BOOK_ROWS` weglassen. Nach bestandenen nativen
++Piloten auf einem unverändert laufenden Host den **frischen** Monatslauf mit
++folgenden Parametern im selben kontrollierten Ablauf starten:
++
++```sh
++env MAGNOLIE_MCP_PROBE_LARGE_BOOK_ROWS=50000 \
++  MAGNOLIE_MCP_PROBE_TRAY_SOAK_SECONDS=2592000 \
++  MAGNOLIE_MCP_PROBE_TRAY_SOAK_LONG_RUN=1 \
++  MAGNOLIE_MCP_PROBE_TRAY_SOAK_JSONL="$PWD/tray-results/250k-30days.jsonl" \
++  MAGNOLIE_MCP_PROBE_TRAY_SOAK_WARMUP_SECONDS=3600 \
++  MAGNOLIE_MCP_PROBE_TRAY_SOAK_IDLE_SECONDS=300 \
++  MAGNOLIE_MCP_PROBE_TRAY_SOAK_SAMPLE_SECONDS=60 \
++  xvfb-run -a -s '-screen 0 2560x1440x24 -nolisten tcp' \
++  dbus-run-session -- /usr/bin/python3 -B \
++  magnolie-organizer/pruefungen/mcp_native_probe.py
++```
++
++Die Befehle sind eine Startanleitung, kein Nachweis ihrer nativen Durchführung.
++Die Prüfumgebung dieses Patches kann die dafür nötige Unix-IPC nicht bereitstellen.
++Weder ein Chat noch ein kurzlebiger Ausführungscontainer garantieren einen
++ununterbrochenen Monat. Bei Unterbrechung die vorhandene Datei aufbewahren;
++einen neuen Lauf unter neuem Namen getrennt beurteilen.
++
++## Auswertung und Rückgabewerte
++
++`tray_soak_report.py` liest genau eine JSONL-Datei in einem Durchgang. Im Speicher
++bleiben feste Phasenaggregate und der vorherige Prozessmesspunkt. Es prüft die
++Folge `start → ready → sample… → result → cleanup`, Prozessidentität, Zeiten,
++Hide/Idle/Restore-Paare und tatsächliche Vorher-/Nachher-Fingerprints.
++
++- **0:** Der aufgezeichnete Teilumfang wurde vollständig abgeschlossen.
++- **1:** Unvollständiger oder fehlgeschlagener Teilumfang, etwa laufende Datei,
++  Abbruch, fehlender Bereinigungsbeleg, Datenänderung oder zu kurze Laufzeit.
++- **2:** Ungültiger Nachweis, etwa abgeschnittene JSON-Zeile, doppelte Schlüssel,
++  rückläufige Zeit, ersetzter Prüfprozess oder zusammengehängte Läufe.
++
++Nach der Aufwärmphase werden erste/letzte/Spitzenwerte und eine beschreibende
++RSS-Steigung getrennt nach vergleichbaren verborgenen Phasen ausgegeben.
++Große Messlücken bleiben sichtbar. CPU-Differenzen werden nur für identische
++PID-/Starttick-Paare gebildet; ein Prozesswechsel macht das Intervall unvollständig.
++Eine steigende oder flache RSS-Kurve allein ist keine Leckdiagnose oder
++Stabilitätsfreigabe. In den Rohdaten bleiben PSS, Threads und Deskriptoren für
++die weitere Ursachenprüfung erhalten.
++
++## Werkzeugregressionen
++
++Aus `magnolie-organizer/pruefungen`:
++
++```sh
++python3 -B -m unittest -v test_tray_soak_evidence.py \
++  test_tray_soak_support.py test_tray_soak_report.py
++```
++
++Die Steuerfälle verwenden kontrollierte GTK-Adapter und eine simulierte Uhr.
++Die Fingerprintfälle führen das tatsächlich erzeugte JavaScript in Node aus.
++Node muss für diese Prüfungen vorhanden sein. Die 22.000-Punkte-Prüfungen testen
++begrenzten Messwerkzeug-/Auswertungsspeicher, keine verstrichene Monatsdauer.
+diff --git a/magnolie-organizer/pruefungen/mcp_native_probe.py b/magnolie-organizer/pruefungen/mcp_native_probe.py
+index aab3a0fd68ad6be7d12f0ec8199b8732eb2de2f6..e1d9dff1aa3d6b7c098a0ebcff46bca987e71f29 100644
+--- a/magnolie-organizer/pruefungen/mcp_native_probe.py
++++ b/magnolie-organizer/pruefungen/mcp_native_probe.py
+@@ -27,11 +27,12 @@ import traceback
+ import zlib
+ import zipfile
+ import xml.etree.ElementTree as ET
++from tray_soak_support import file_fingerprint, source_fingerprint, renderer_fingerprint
+ 
+ def tray_soak_options(environment):
+     """Long probes require an explicit opt-in and a fresh persistent evidence file.
+ 
+-    This extends only the isolated, small-book GTK/Tray fixture. It does not add
++    This extends only the isolated GTK/Tray fixture. It does not add
+     handset transports, reminders, suspend/resume or a complete #395 acceptance.
+     """
+     prefix = "MAGNOLIE_MCP_PROBE_TRAY_SOAK_"
+@@ -52,19 +53,30 @@ def tray_soak_options(environment):
+     idle = int(environment.get(prefix + "IDLE_SECONDS", "300" if long_run else "15"))
+     if not 1 <= idle <= 3600:
+         raise ValueError("Tray idle interval must be between 1 and 3600 seconds")
++    sample_seconds = int(environment.get(prefix + "SAMPLE_SECONDS", str(min(60, idle))))
++    if not 1 <= sample_seconds <= idle:
++        raise ValueError("Tray sample interval must be between 1 second and the idle interval")
++    if seconds:
++        for suffix in ("STARTUP_ONLY", "SAVE_ONLY", "ANNIVERSARIES_ONLY", "SAVE_TRACE", "PHASE_TRACE"):
++            if environment.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_" + suffix) == "1":
++                raise ValueError("Tray duration and separate large-book modes cannot be combined")
+     return {"seconds": seconds, "long_run": long_run, "jsonl": evidence,
+-            "warmup_seconds": warmup, "idle_seconds": idle}
++            "warmup_seconds": warmup, "idle_seconds": idle, "sample_seconds": sample_seconds}
+ 
+ 
+ class TraySoakEvidence:
+     """Stream every record; retain only fixed-size aggregate/first/last values."""
+     PHASES = ("navigate-notizen", "navigate-adressen", "navigate-aufgaben",
+-              "navigate-planer", "tray-hidden", "tray-idle", "tray-restored")
++              "navigate-planer", "navigate-kalender", "navigate-jahrestage",
++              "tray-hidden", "tray-idle-sample", "tray-idle", "tray-restored")
+ 
+     def __init__(self, options):
+         self.options = dict(options)
+         self.stream = None
+         self.count = 0
++        self.run_id = os.urandom(16).hex()
++        self.closed_identity = None
++        self.finalized = False
+         self.all = {phase: self.empty() for phase in self.PHASES}
+         self.after_warmup = {phase: self.empty() for phase in self.PHASES}
+         self.last_sync = time.monotonic()
+@@ -95,12 +107,12 @@ class TraySoakEvidence:
+             group["response_max_ms"] = response if group["response_max_ms"] is None else max(group["response_max_ms"], response)
+ 
+     def write(self, kind, value):
+-        record = dict(value, record=kind)
++        record = dict(value, record=kind, run_id=self.run_id)
+         if self.stream is not None:
+             self.stream.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n")
+             self.stream.flush()
+             now = time.monotonic()
+-            if now - self.last_sync >= 60 or kind in ("start", "result"):
++            if now - self.last_sync >= 60 or kind in ("start", "ready", "result", "cleanup"):
+                 os.fsync(self.stream.fileno())
+                 self.last_sync = now
+         # Preserve the existing line protocol for short-run consumers/pipes.
+@@ -124,26 +136,50 @@ class TraySoakEvidence:
+ 
+     def close(self):
+         if self.stream is not None:
++            self.stream.flush()
++            st = os.fstat(self.stream.fileno())
++            self.closed_identity = (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns)
+             self.stream.close()
+             self.stream = None
+ 
++    def finish_cleanup(self, value):
++        """Only the original, unmodified evidence file may receive final cleanup."""
++        if self.finalized or self.stream is not None:
++            raise ValueError("Tray cleanup receipt may be written once after the result is closed")
++        self.finalized = True
++        if self.options["jsonl"]:
++            fd = os.open(self.options["jsonl"], os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW)
++            try:
++                st = os.fstat(fd)
++                if (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns) != self.closed_identity:
++                    raise ValueError("Tray evidence changed before final cleanup receipt")
++                self.stream = os.fdopen(fd, "w", encoding="utf-8", buffering=1)
++            except BaseException:
++                os.close(fd)
++                raise
++        try:
++            self.write("cleanup", value)
++        finally:
++            self.close()
++
+ 
+ BACKGROUND_PROBE = os.environ.get("MAGNOLIE_MCP_PROBE_BACKGROUND") == "1"
+ TRAY_SOAK_OPTIONS = tray_soak_options(os.environ)
+ TRAY_SOAK_SECONDS = TRAY_SOAK_OPTIONS["seconds"]
+ TRAY_SOAK_STOP = threading.Event()
++TRAY_SOAK_EVIDENCE = None
+ LARGE_BOOK_ROWS = int(os.environ.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_ROWS", "0"))
+ LARGE_BOOK_STARTUP_ONLY = os.environ.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_STARTUP_ONLY") == "1"
+ LARGE_BOOK_SAVE_ONLY = os.environ.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_SAVE_ONLY") == "1"
+ LARGE_BOOK_SAVE_TRACE = os.environ.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_SAVE_TRACE") == "1"
+ LARGE_BOOK_PHASE_TRACE = os.environ.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_PHASE_TRACE") == "1"
+ LARGE_BOOK_ANNIVERSARIES_ONLY = os.environ.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_ANNIVERSARIES_ONLY") == "1"
+-assert LARGE_BOOK_ROWS in (0, 10_000, 50_000) and not (LARGE_BOOK_ROWS and TRAY_SOAK_SECONDS)
++assert LARGE_BOOK_ROWS in (0, 10_000, 50_000)
+ assert sum((LARGE_BOOK_STARTUP_ONLY, LARGE_BOOK_SAVE_ONLY, LARGE_BOOK_ANNIVERSARIES_ONLY)) <= 1
+ assert not (LARGE_BOOK_STARTUP_ONLY or LARGE_BOOK_SAVE_ONLY or LARGE_BOOK_ANNIVERSARIES_ONLY) or LARGE_BOOK_ROWS
+ assert not LARGE_BOOK_SAVE_TRACE or LARGE_BOOK_SAVE_ONLY
+ assert not LARGE_BOOK_PHASE_TRACE or LARGE_BOOK_ROWS
+-PROBE_TIMEOUT = 240 if LARGE_BOOK_ROWS else TRAY_SOAK_SECONDS + 90
++PROBE_TIMEOUT = TRAY_SOAK_SECONDS + 600 if TRAY_SOAK_SECONDS else (240 if LARGE_BOOK_ROWS else 90)
+ if BACKGROUND_PROBE:
+     current_network = os.readlink("/proc/self/ns/net")
+     outer_network = os.environ.get("MAGNOLIE_MCP_PROBE_OUTER_NETNS")
+@@ -157,6 +193,7 @@ if BACKGROUND_PROBE:
+ 
+ sys.dont_write_bytecode = True
+ ROOT = Path(__file__).resolve().parents[1]
++TRAY_SOAK_SOURCE = source_fingerprint(ROOT, Path(__file__)) if TRAY_SOAK_SECONDS else None
+ temporary = tempfile.TemporaryDirectory(prefix="magnolie-mcp-native-", dir="/tmp/opencode")
+ for variable, directory in (("HOME", "home"), ("XDG_CONFIG_HOME", "config"),
+                             ("XDG_DATA_HOME", "data"), ("XDG_CACHE_HOME", "cache"),
+@@ -378,6 +415,12 @@ if LARGE_BOOK_ROWS:
+                          any(line.startswith("RRULE:") for line in item.get("icsRoundtrip", ()))
+                          for item in book["termine"])}
+     del book
++elif TRAY_SOAK_SECONDS:
++    fixture_data = json.loads(data_file.read_text())
++    state_fixture = {**file_fingerprint(data_file),
++                     "counts": {key: len(fixture_data.get(key, [])) for key in
++                                ("termine", "aufgaben", "kontakte", "notizen", "jahrestage")}}
++    del fixture_data
+ loader = importlib.machinery.SourceFileLoader("magnolie_mcp_native_product", str(ROOT / "bin/magnolie-organizer"))
+ spec = importlib.util.spec_from_loader(loader.name, loader)
+ product = importlib.util.module_from_spec(spec)
+@@ -467,7 +510,7 @@ if os.environ.get("MAGNOLIE_MCP_PROBE_TREE_ONLY") == "1":
+             "kontakt": {"vorname": "OwnedTree", "nachname": "Contact", "notiz": "Owned contact body", "telefone": [], "emailEintraege": [], "anschriften": []}}}
+     product.baum_eingang_schreiben([tree_fixture, tree_contact_fixture])
+ window_started = time.monotonic()
+-if LARGE_BOOK_ROWS:
++if LARGE_BOOK_ROWS and not TRAY_SOAK_SECONDS:
+     product.debug_einrichten()
+ window = product.Fenster(str(ROOT / "web"))
+ # This fixture proves the book/MCP/save path, not handset or tree transport.
+@@ -715,84 +758,188 @@ def request_tray_soak_stop(signum, _frame):
+ 
+ 
+ def tray_soak():
+-    evidence = TraySoakEvidence(TRAY_SOAK_OPTIONS)
++    global TRAY_SOAK_EVIDENCE
++    evidence = TRAY_SOAK_EVIDENCE = TraySoakEvidence(TRAY_SOAK_OPTIONS)
+     fixture = None
+-    started = time.monotonic()
++    prepared = time.monotonic()
++    started = finished = None
+     cycle = 0
+     completed = False
+-    data_unchanged = None
++    data_unchanged = disk_unchanged = source_unchanged = None
++    renderer_after = disk_after = source_after = None
++    renderer_terminations = []
++    termination_handler = None
+     failure = None
++    sections = ("kalender", "jahrestage", "notizen", "adressen", "aufgaben", "planer")
++
++    def check_running():
++        if renderer_terminations:
++            raise RuntimeError("WebKit renderer terminated during tray probe: " + str(renderer_terminations[0]))
++        tray_soak_wait(0)
++
++    def wait(seconds):
++        try:
++            tray_soak_wait(seconds)
++        finally:
++            check_running()
+ 
+-    def resources(phase, response=None):
++    def renderer_terminated(_view, reason):
++        if not renderer_terminations:
++            renderer_terminations.append({"reason": str(reason),
++                "elapsed_s": None if started is None else time.monotonic() - started})
++        TRAY_SOAK_STOP.set()
++
++    def timed_check(deadline):
++        check_running()
++        if time.monotonic() >= deadline:
++            raise TimeoutError("Tray preparation or final verification exceeded 240 seconds")
++
++    def saved_baseline(deadline):
++        # Use the product's real acknowledgement, including pending startup saves.
++        # No cache clearing, data reset or forced garbage collection is performed.
++        javascript("""(() => {
++          window.magnolieTraySave = {status: 'pending'};
++          OrganizerTest.nachDauerhaftemSpeichern(
++            () => { window.magnolieTraySave = {status: 'saved'}; },
++            error => { window.magnolieTraySave = {status: 'failed', error: String(error)}; });
++          return JSON.stringify(true);
++        })()""")
++        while True:
++            timed_check(deadline)
++            result = javascript("JSON.stringify(window.magnolieTraySave)")
++            if result["status"] == "saved":
++                return
++            if result["status"] != "pending":
++                raise RuntimeError("Tray baseline SaveACK failed: " + str(result))
++            wait(0.1)
++
++    def navigate(section):
++        before = time.monotonic()
++        actual = javascript("(() => { document.querySelector('[data-fokus=\"register:" + section + "\"]').click(); return JSON.stringify(OrganizerTest.zustand().sektion); })()")
++        assert actual == section, (section, actual)
++        return (time.monotonic() - before) * 1000
++
++    def resources(phase, response=None, hidden_since=None, visible=None):
++        check_running()
+         processes = resource_processes()
+         sample = {"elapsed_s": time.monotonic() - started, "phase": phase,
+-            "response_ms": response, "processes": processes,
++            "response_ms": response, "processes": processes, "cycle": cycle,
++            "hidden_elapsed_s": None if hidden_since is None else time.monotonic() - hidden_since,
+             "rss_bytes": sum(p["rss_bytes"] for p in processes),
+             "cpu_ms": sum(p["cpu_ms"] for p in processes)}
++        if visible is not None:
++            sample["window_visible"] = visible
+         evidence.sample(sample)
+ 
+     try:
+         evidence.write("start", {
+-            "started_unix_ns": time.time_ns(), "started_monotonic_s": started,
++            "schema_version": 2, "started_unix_ns": time.time_ns(),
++            "preparation_monotonic_s": prepared,
+             "planned_duration_s": TRAY_SOAK_SECONDS, "pid": os.getpid(),
+             "pid_start_ticks": int(Path("/proc/self/stat").read_text().rsplit(")", 1)[1].split()[19]),
+             "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
+             "probe_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+             "options": TRAY_SOAK_OPTIONS,
+-            "scope": "small isolated GTK/Tray fixture; not complete issue #395 acceptance",
++            "scope": "isolated source GTK/Tray fixture; not complete issue #395 acceptance",
+             "transports_tested": False, "reminders_tested": False,
+-            "suspend_resume_tested": False, "large_book_tested": False,
++            "suspend_resume_tested": False, "large_book_tested": bool(LARGE_BOOK_ROWS),
+             "host_persistence_guaranteed": False,
++            "response_scope": "synthetic section selection and GTK visibility acknowledgement; not paint latency",
+             "cpu_counter_scope": "sum of currently live sampled processes; compare matching pid/start_ticks only"})
++        termination_handler = gui(lambda: window.ansicht.connect("web-process-terminated", renderer_terminated))
++        prepare_deadline = prepared + 240
++        # The native MCP server exists before App.init finishes. Verify the actual
++        # live fixture, without exporting its entire normalized 250k-entry book.
++        count_script = "JSON.stringify(Object.fromEntries(" + json.dumps(list(state_fixture["counts"])) + ".map(key => [key, (OrganizerTest.daten()[key] || []).length])))"
++        while True:
++            timed_check(prepare_deadline)
++            counts = javascript(count_script)
++            if counts == state_fixture["counts"]:
++                break
++            wait(0.1)
+         fixture = private_tray_host()
+         gui(lambda: window._tray_einstellungen_setzen(dict(fixture["original"], aktiv=True, autostart=False)))
+         assert fixture["registered"].wait(5), "Real tray indicator did not register"
+-        original = javascript("JSON.stringify(OrganizerTest.daten())")
+         javascript("(() => { document.querySelector('#deckel').click(); return JSON.stringify(true); })()")
+-        tray_soak_wait(2)
++        wait(2)
++        # Initialize the same views once before establishing an acknowledged
++        # baseline; lazy view settings must not look like unexplained data loss.
++        for section in sections:
++            navigate(section)
++        saved_baseline(prepare_deadline)
++        original = renderer_fingerprint(javascript, lambda: timed_check(prepare_deadline))
++        assert all(original["counts"].get(key) == count for key, count in state_fixture["counts"].items()), original["counts"]
++        disk_before = file_fingerprint(data_file)
++        source_before = source_fingerprint(ROOT, Path(__file__))
++        assert source_before == TRAY_SOAK_SOURCE, "Product sources changed during preparation"
++        timed_check(prepare_deadline)
++        started = time.monotonic()
++        evidence.write("ready", {"started_monotonic_s": started,
++            "preparation_s": started - prepared, "fixture": state_fixture,
++            "source": source_before, "renderer": original, "disk": disk_before})
+         until = started + TRAY_SOAK_SECONDS
+         while time.monotonic() < until:
+-            tray_soak_wait(0)
+-            for section in ("notizen", "adressen", "aufgaben", "planer"):
+-                before = time.monotonic()
+-                actual = javascript("(() => { document.querySelector('[data-fokus=\"register:" + section + "\"]').click(); return JSON.stringify(OrganizerTest.zustand().sektion); })()")
+-                assert actual == section, (section, actual)
+-                resources("navigate-" + section, (time.monotonic() - before) * 1000)
++            check_running()
++            for section in sections:
++                resources("navigate-" + section, navigate(section))
+             width, height = ((1000, 720), (1440, 900), (1200, 800))[cycle % 3]
+             gui(lambda: window.resize(width, height))
+-            tray_soak_wait(0.5)
++            wait(0.5)
+             before = time.monotonic()
+             gui(lambda: window._tray_menu.get_children()[1].activate())
+             assert not gui(window.get_visible), "Product tray hide did not hide the window"
+-            resources("tray-hidden", (time.monotonic() - before) * 1000)
+-            tray_soak_wait(min(TRAY_SOAK_OPTIONS["idle_seconds"], max(0, until - time.monotonic())))
+-            resources("tray-idle")
++            hidden_since = time.monotonic()
++            resources("tray-hidden", (hidden_since - before) * 1000, hidden_since, False)
++            # Complete the final hide/idle/restore cycle even if slow navigation
++            # consumed the remaining budget. Its minimum idle adds at most 1 s.
++            idle_until = hidden_since + min(TRAY_SOAK_OPTIONS["idle_seconds"], max(1, until - hidden_since))
++            while time.monotonic() < idle_until:
++                wait(min(TRAY_SOAK_OPTIONS["sample_seconds"], max(0, idle_until - time.monotonic())))
++                # Read only native visibility and process resources. Do not evaluate
++                # JavaScript or interact with a hidden page to keep its timers awake.
++                visible = gui(window.get_visible)
++                assert not visible, "Product window became visible during tray idle"
++                if time.monotonic() < idle_until:
++                    resources("tray-idle-sample", hidden_since=hidden_since, visible=visible)
++            # Sampling itself takes time and may cross idle_until. Always write
++            # an explicit endpoint instead of losing it at that boundary.
++            visible = gui(window.get_visible)
++            assert not visible, "Product window became visible at the end of tray idle"
++            resources("tray-idle", hidden_since=hidden_since, visible=visible)
+             before = time.monotonic()
+-            # AppIndicator exports its Gtk menu; it does not implement SNI Activate.
+             gui(lambda: window._tray_menu.get_children()[0].activate())
+-            tray_soak_wait(0.5)
+             assert gui(window.get_visible), "Actual tray menu did not restore the window"
++            response = (time.monotonic() - before) * 1000
++            wait(0.5)
+             assert javascript("JSON.stringify(OrganizerTest.zustand().sektion)") == "planer"
+-            resources("tray-restored", (time.monotonic() - before) * 1000)
++            resources("tray-restored", response, visible=True)
+             cycle += 1
+-        final = javascript("JSON.stringify(OrganizerTest.daten())")
+-        if final != original:
+-            def differences(before, after, path=""):
+-                if before == after: return []
+-                if isinstance(before, dict) and isinstance(after, dict):
+-                    return [change for key in sorted(before.keys() | after.keys())
+-                        for change in differences(before.get(key), after.get(key), path + "/" + key)]
+-                return [{"path": path, "before": before, "after": after}]
+-            print("TRAY_SOAK_DATA_DIFF " + json.dumps(differences(original, final)), flush=True)
+-        data_unchanged = final == original
+-        assert data_unchanged, "Tray/navigation changed book data"
+-        tray_soak_wait(0)
++        # Freeze active duration before final SaveACK, fingerprints and cleanup.
++        finished = time.monotonic()
++        verify_deadline = finished + 240
++        saved_baseline(verify_deadline)
++        renderer_after = renderer_fingerprint(javascript, lambda: timed_check(verify_deadline))
++        data_unchanged = renderer_after == original
++        disk_after = file_fingerprint(data_file)
++        disk_unchanged = disk_after == disk_before
++        source_after = {"sha256": source_fingerprint(ROOT, Path(__file__))["sha256"]}
++        source_unchanged = source_after["sha256"] == source_before["sha256"]
++        assert cycle and evidence.all["tray-idle"]["count"], "No completed tray idle cycle was measured"
++        assert data_unchanged, "Tray/navigation changed live book content or counts"
++        assert disk_unchanged, "Tray/navigation changed the acknowledged book file"
++        assert source_unchanged, "Product sources changed during tray probe"
++        timed_check(verify_deadline)
+         completed = True
+     except BaseException as error:
+         failure = {"type": type(error).__name__, "message": str(error)}
+         raise
+     finally:
++        if started is not None and finished is None:
++            finished = time.monotonic()
++        verification_finished = time.monotonic()
+         try:
++            if termination_handler is not None:
++                gui(lambda: window.ansicht.disconnect(termination_handler))
+             if fixture is not None:
+                 def cleanup():
+                     window._tray_einstellungen_setzen(fixture["original"])
+@@ -803,15 +950,24 @@ def tray_soak():
+                     if fixture["previous_desktop"] is None: os.environ.pop("XDG_CURRENT_DESKTOP", None)
+                     else: os.environ["XDG_CURRENT_DESKTOP"] = fixture["previous_desktop"]
+                 gui(cleanup)
++            if completed and renderer_terminations:
++                raise RuntimeError("WebKit renderer terminated before tray cleanup finished")
+         except BaseException as error:
+             completed = False
+             failure = {"type": type(error).__name__, "message": "Tray cleanup: " + str(error),
+                        "previous_error": failure}
+             raise
+         finally:
+-            result = {"status": "completed" if completed else ("interrupted" if TRAY_SOAK_STOP.is_set() else "failed"),
+-                "duration_s": time.monotonic() - started, "planned_duration_s": TRAY_SOAK_SECONDS,
++            result = {"status": "completed" if completed else ("interrupted" if TRAY_SOAK_STOP.is_set() and not renderer_terminations else "failed"),
++                "duration_s": 0 if started is None else finished - started,
++                "planned_duration_s": TRAY_SOAK_SECONDS,
++                "preparation_s": (started or verification_finished) - prepared,
++                "verification_s": 0 if finished is None else verification_finished - finished,
++                "tray_cleanup_s": time.monotonic() - verification_finished,
+                 "cycles": cycle, "data_unchanged": data_unchanged,
++                "disk_unchanged": disk_unchanged, "source_unchanged": source_unchanged,
++                "renderer_after": renderer_after, "disk_after": disk_after, "source_after": source_after,
++                "renderer_terminations": renderer_terminations,
+                 "window_resize_only": True, "synthetic_clicks": True,
+                 "physical_display_scaling_tested": False,
+                 "full_issue_395_acceptance": False, "error": failure, **evidence.summary()}
+@@ -3575,8 +3731,10 @@ finally:
+                 process.kill()
+                 process.wait(timeout=3)
+     try:
++        if TRAY_SOAK_SECONDS and worker is not None and worker.is_alive():
++            raise RuntimeError("Tray worker did not stop; retaining its isolated profile")
+         stop_private_secret_service()
+-        if LARGE_BOOK_ROWS:
++        if LARGE_BOOK_ROWS and not TRAY_SOAK_SECONDS:
+             debug = Path(product.debug_pfad())
+             if debug.is_file():
+                 for line in debug.read_text().splitlines():
+@@ -3588,10 +3746,17 @@ finally:
+         temporary._finalizer.detach()  # Do not traverse a tree whose services/mount did not stop.
+         state["passed"] = False
+         state["error"] = (state.get("error") or "") + "\nPrivate service/temporary cleanup:\n" + traceback.format_exc(limit=4)
++    if TRAY_SOAK_EVIDENCE is not None:
++        try:
++            TRAY_SOAK_EVIDENCE.finish_cleanup({"passed": bool(state["passed"]),
++                "cleanup_verified": bool(state.get("cleanup_verified")), "error": state.get("error")})
++        except BaseException:
++            state["passed"] = False
++            state["error"] = (state.get("error") or "") + "\nFinal tray cleanup receipt:\n" + traceback.format_exc(limit=3)
+     print("Native MCP fixture state:", json.dumps(state), flush=True)
+ assert state["passed"] and state.get("cleanup_verified"), state
+ if TRAY_SOAK_SECONDS:
+-    print("Native TRAY SOAK PASS: registered product indicator and real Gtk tray menu hide/restore, synthetic navigation, window resizing and streamed resource samples; isolated small-book scope, not full issue #395/month/device acceptance")
++    print("Native TRAY SOAK PASS: registered product indicator and real Gtk tray menu hide/restore, synthetic navigation, window resizing, acknowledged data fingerprints and streamed resource samples; isolated source fixture, not full issue #395/month/device acceptance")
+ elif LARGE_BOOK_STARTUP_ONLY:
+     print("Native large-book GTK/WebKit startup and complete book counts PASS:", LARGE_BOOK_ROWS, "records per area")
+ elif LARGE_BOOK_ANNIVERSARIES_ONLY:
+diff --git a/magnolie-organizer/pruefungen/test_tray_soak_evidence.py b/magnolie-organizer/pruefungen/test_tray_soak_evidence.py
+index 796b270fb624a4df6970f48496552010aee4b32c..1bba8375636bd331910f49b0ac12c98fcd1f87c0 100644
+--- a/magnolie-organizer/pruefungen/test_tray_soak_evidence.py
++++ b/magnolie-organizer/pruefungen/test_tray_soak_evidence.py
+@@ -78,6 +78,31 @@ class EvidenceTests(unittest.TestCase):
+             with self.assertRaises(ValueError):
+                 self.options(**kwargs)
+ 
++    def test_sample_interval_is_bounded_by_idle_interval(self):
++        self.assertEqual(self.options()['sample_seconds'], 15)
++        self.assertEqual(self.options('30', LONG_RUN='1', JSONL=str(self.path))['sample_seconds'], 60)
++        for value in ('0', '-1', '16'):
++            with self.assertRaises(ValueError):
++                self.options(SAMPLE_SECONDS=value)
++
++    def test_large_book_tray_rejects_silently_skipped_submodes(self):
++        for suffix in ('STARTUP_ONLY', 'SAVE_ONLY', 'ANNIVERSARIES_ONLY', 'SAVE_TRACE', 'PHASE_TRACE'):
++            environment = env()
++            environment['MAGNOLIE_MCP_PROBE_LARGE_BOOK_ROWS'] = '50000'
++            self.assertEqual(self.ns['tray_soak_options'](environment)['seconds'], 30)
++            environment['MAGNOLIE_MCP_PROBE_LARGE_BOOK_' + suffix] = '1'
++            with self.subTest(suffix=suffix), self.assertRaises(ValueError):
++                self.ns['tray_soak_options'](environment)
++
++    def test_large_tray_duration_is_not_cut_off_at_240_seconds(self):
++        tree = ast.parse(SOURCE.read_text())
++        assignment = next(node for node in tree.body if isinstance(node, ast.Assign)
++                          and any(isinstance(t, ast.Name) and t.id == 'PROBE_TIMEOUT' for t in node.targets))
++        for seconds in (30, 2592000):
++            ns = {'TRAY_SOAK_SECONDS': seconds, 'LARGE_BOOK_ROWS': 50000}
++            exec(compile(ast.Module(body=[assignment], type_ignores=[]), str(SOURCE), 'exec'), ns)
++            self.assertGreaterEqual(ns['PROBE_TIMEOUT'], seconds + 480)
++
+     def test_fresh_file_is_private_and_never_truncates_existing_evidence(self):
+         evidence = self.ns['TraySoakEvidence'](self.options(JSONL=str(self.path)))
+         evidence.write('start', {'planned_duration_s': 30})
+@@ -118,7 +143,7 @@ class EvidenceTests(unittest.TestCase):
+         with self.assertRaises(ValueError):
+             evidence.sample(sample(5, phase='unexpected'))
+         self.assertEqual(evidence.summary()['samples'], 0)
+-        self.assertEqual(len(evidence.all), 7)
++        self.assertEqual(len(evidence.all), 10)
+ 
+     def test_measurement_retention_is_bounded_while_file_grows(self):
+         evidence = self.ns['TraySoakEvidence'](self.options(JSONL=str(self.path)))
+@@ -134,9 +159,9 @@ class EvidenceTests(unittest.TestCase):
+             self.assertLess(after_current - before_current, 100_000)
+             self.assertGreater(self.path.stat().st_size, before_bytes * 8)
+             self.assertEqual(evidence.summary()['samples'], 22000)
+-            self.assertEqual(len(evidence.all), 7)
+-            self.assertEqual(len(evidence.after_warmup), 7)
+-            self.assertLess(len(json.dumps(evidence.summary())), 8000)
++            self.assertEqual(len(evidence.all), 10)
++            self.assertEqual(len(evidence.after_warmup), 10)
++            self.assertLess(len(json.dumps(evidence.summary())), 10000)
+         finally:
+             tracemalloc.stop()
+             evidence.close()
+@@ -151,14 +176,19 @@ class EvidenceTests(unittest.TestCase):
+             self.ns['tray_soak_wait'](300)
+         self.assertLess(time.monotonic() - started, .1)
+ 
+-    def setup_fake_tray(self, failure=None):
+-        # Synthetic clocks/adapters test recorder status and cleanup, never GTK or uptime.
++    def setup_fake_tray(self, failure=None, **options):
++        # Controlled clocks/adapters prove recorder control flow, never GTK/uptime.
+         clock = {'now': 1000.0}
+         stop = threading.Event()
+-        self.ns.update(TRAY_SOAK_OPTIONS=self.options(JSONL=str(self.path)), TRAY_SOAK_SECONDS=30,
+-                       TRAY_SOAK_STOP=stop, state={},
+-                       time=types.SimpleNamespace(monotonic=lambda: clock['now'], time_ns=lambda: 1))
+-        visible = {'value': True, 'settings': 0, 'cleanup': False}
++        counts = {key: 50_000 for key in ('termine', 'aufgaben', 'kontakte', 'notizen', 'jahrestage')}
++        source = {'sha256': 'a' * 64, 'files': [], 'scope': 'controlled fixture'}
++        self.ns.update(TRAY_SOAK_OPTIONS=self.options(JSONL=str(self.path), **options), TRAY_SOAK_SECONDS=30,
++                       TRAY_SOAK_STOP=stop, state={}, LARGE_BOOK_ROWS=50_000, ROOT=Path(self.tmp.name),
++                       TRAY_SOAK_SOURCE=source, state_fixture={'counts': counts, 'bytes': 123, 'sha256': 'd' * 64},
++                       time=types.SimpleNamespace(monotonic=lambda: clock['now'], time_ns=lambda: 1),
++                       data_file=Path(self.tmp.name) / 'data.json')
++        visible = {'value': True, 'settings': 0, 'cleanup': False, 'disconnected': False,
++                   'hidden_js_calls': 0, 'save_calls': 0, 'count_reads': 0, 'clock': clock}
+         def settings(value):
+             visible['settings'] += 1
+             if visible['settings'] > 1 and failure == 'cleanup':
+@@ -166,8 +196,14 @@ class EvidenceTests(unittest.TestCase):
+         menu = types.SimpleNamespace(get_children=lambda: [
+             types.SimpleNamespace(activate=lambda: visible.update(value=True)),
+             types.SimpleNamespace(activate=lambda: visible.update(value=False))])
++        def connect(name, callback):
++            self.assertEqual(name, 'web-process-terminated')
++            visible['termination_callback'] = callback
++            return 19
+         self.ns['window'] = types.SimpleNamespace(_tray_einstellungen_setzen=settings,
+-            _tray_menu=menu, get_visible=lambda: visible['value'], resize=lambda w, h: None)
++            _tray_menu=menu, get_visible=lambda: visible['value'], resize=lambda w, h: None,
++            ansicht=types.SimpleNamespace(connect=connect,
++                disconnect=lambda identifier: visible.update(disconnected=identifier == 19)))
+         self.ns['native_bus'] = types.SimpleNamespace(unregister_object=lambda value: visible.update(cleanup=True))
+         self.ns['gui'] = lambda action: action()
+         def fixture():
+@@ -177,15 +213,45 @@ class EvidenceTests(unittest.TestCase):
+             return {'original': {}, 'registered': ready, 'registration': 1,
+                     'previous_desktop': os.environ.get('XDG_CURRENT_DESKTOP'), 'owned': False}
+         self.ns['private_tray_host'] = fixture
+-        self.ns['resource_processes'] = lambda: [{'pid': 100, 'rss_bytes': 50, 'cpu_ms': 5}]
+-        reads = {'count': 0}
++        ticks = int(Path('/proc/self/stat').read_text().rsplit(')', 1)[1].split()[19])
++        self.ns['resource_processes'] = lambda: [{'pid': os.getpid(), 'start_ticks': ticks,
++            'name': 'controlled-probe', 'rss_bytes': 50, 'cpu_ms': clock['now'], 'threads': 1, 'fds': 3, 'pss_bytes': 40}]
++        reads = {'renderer': 0, 'disk': 0, 'source': 0}
++        def fingerprint(_javascript, check):
++            check()
++            reads['renderer'] += 1
++            return {'counts': dict(counts), 'sha256': ('c' if failure == 'data' and reads['renderer'] == 2 else 'b') * 64,
++                    'chunk_rows': 256}
++        self.ns['renderer_fingerprint'] = fingerprint
++        def disk(_path):
++            self.assertGreater(visible['save_calls'], 0, 'disk baseline must follow SaveACK')
++            reads['disk'] += 1
++            return {'bytes': 123, 'sha256': ('c' if failure == 'disk' and reads['disk'] == 2 else 'd') * 64}
++        self.ns['file_fingerprint'] = disk
++        def sources(_root, _probe):
++            reads['source'] += 1
++            return dict(source, sha256=('c' if failure == 'source' and reads['source'] == 2 else 'a') * 64)
++        self.ns['source_fingerprint'] = sources
+         def javascript(script):
+-            if 'daten()' in script:
+-                reads['count'] += 1
+-                return {'same': not (failure == 'data' and reads['count'] == 2)}
+-            for section in ('notizen', 'adressen', 'aufgaben', 'planer'):
++            if not visible['value']:
++                visible['hidden_js_calls'] += 1
++            clock['now'] += .01
++            if 'Object.fromEntries' in script:
++                visible['count_reads'] += 1
++                if failure == 'counts':
++                    return dict(counts, notizen=49_999)
++                return dict(counts)
++            if 'nachDauerhaftemSpeichern' in script:
++                visible['save_calls'] += 1
++                # Model a genuinely delayed preparation save, excluded from uptime.
++                clock['now'] += 17 if visible['save_calls'] == 1 else 5
++                return True
++            if 'window.magnolieTraySave' in script:
++                return {'status': 'failed' if failure == 'save' else 'saved'}
++            for section in ('kalender', 'jahrestage', 'notizen', 'adressen', 'aufgaben', 'planer'):
+                 if 'register:' + section in script:
+-                    if failure == 'interrupt': stop.set()
++                    if failure == 'interrupt' and self.ns['TRAY_SOAK_EVIDENCE'].count:
++                        stop.set()
+                     return section
+             return 'planer'
+         self.ns['javascript'] = javascript
+@@ -193,6 +259,11 @@ class EvidenceTests(unittest.TestCase):
+             if stop.is_set():
+                 raise InterruptedError('controlled signal')
+             clock['now'] += max(0, seconds)
++            if seconds > 0 and not visible['value']:
++                if failure == 'visible':
++                    visible['value'] = True
++                if failure == 'renderer':
++                    visible['termination_callback'](None, 'controlled renderer crash')
+         self.ns['tray_soak_wait'] = wait
+         return visible
+ 
+@@ -209,6 +280,110 @@ class EvidenceTests(unittest.TestCase):
+         self.assertTrue(visible['cleanup'])
+         self.assertEqual(result['samples'], sum(r['record'] == 'sample' for r in records))
+ 
++    def test_preparation_and_final_save_are_not_counted_as_active_uptime(self):
++        visible = self.setup_fake_tray()
++        self.ns['tray_soak']()
++        records = [json.loads(line) for line in self.path.read_text().splitlines()]
++        ready = next(r for r in records if r['record'] == 'ready')
++        result = records[-1]
++        self.assertGreaterEqual(ready['preparation_s'], 19)
++        self.assertGreaterEqual(result['verification_s'], 5)
++        self.assertGreaterEqual(result['duration_s'], 30)
++        self.assertLess(result['duration_s'], 32)
++        self.assertEqual(visible['save_calls'], 2)
++        self.assertTrue(result['disk_unchanged'])
++        self.assertTrue(result['source_unchanged'])
++        self.assertTrue(visible['disconnected'])
++
++    def test_periodic_hidden_sampling_does_not_evaluate_javascript(self):
++        visible = self.setup_fake_tray(IDLE_SECONDS='15', SAMPLE_SECONDS='3')
++        self.ns['tray_soak']()
++        records = [json.loads(line) for line in self.path.read_text().splitlines()]
++        middle = [r for r in records if r.get('phase') == 'tray-idle-sample']
++        self.assertGreaterEqual(len(middle), 4)
++        self.assertTrue(all(r['window_visible'] is False and r['hidden_elapsed_s'] > 0 for r in middle))
++        self.assertEqual(visible['hidden_js_calls'], 0)
++
++    def test_idle_endpoint_survives_resource_sampling_crossing_deadline(self):
++        visible = self.setup_fake_tray(IDLE_SECONDS='5', SAMPLE_SECONDS='3')
++        original = self.ns['resource_processes']
++        def slow_snapshot():
++            if not visible['value']:
++                visible['clock']['now'] += 4
++            return original()
++        self.ns['resource_processes'] = slow_snapshot
++        self.ns['tray_soak']()
++        records = [json.loads(line) for line in self.path.read_text().splitlines()]
++        hidden = [r['cycle'] for r in records if r.get('phase') == 'tray-hidden']
++        ended = [r['cycle'] for r in records if r.get('phase') == 'tray-idle']
++        self.assertEqual(ended, hidden)
++
++    def test_renderer_exit_is_failure_and_observer_disconnects(self):
++        visible = self.setup_fake_tray('renderer')
++        with self.assertRaisesRegex(RuntimeError, 'renderer terminated'):
++            self.ns['tray_soak']()
++        result = json.loads(self.path.read_text().splitlines()[-1])
++        self.assertEqual(result['status'], 'failed')
++        self.assertEqual(len(result['renderer_terminations']), 1)
++        self.assertTrue(visible['disconnected'])
++        self.assertTrue(visible['cleanup'])
++
++    def test_data_file_source_visibility_or_save_error_cannot_complete(self):
++        for failure in ('disk', 'source', 'visible', 'save'):
++            with self.subTest(failure=failure):
++                self.path = Path(self.tmp.name) / (failure + '.jsonl')
++                self.setup_fake_tray(failure)
++                with self.assertRaises((AssertionError, RuntimeError)):
++                    self.ns['tray_soak']()
++                result = json.loads(self.path.read_text().splitlines()[-1])
++                self.assertEqual(result['status'], 'failed')
++
++    def test_wrong_live_counts_do_not_start_active_duration(self):
++        self.setup_fake_tray('counts')
++        with self.assertRaises(TimeoutError):
++            self.ns['tray_soak']()
++        records = [json.loads(line) for line in self.path.read_text().splitlines()]
++        self.assertNotIn('ready', [r['record'] for r in records])
++        self.assertEqual(records[-1]['duration_s'], 0)
++        self.assertEqual(records[-1]['samples'], 0)
++
++    def test_cleanup_receipt_is_required_by_streaming_report(self):
++        from tray_soak_report import report_file
++        self.setup_fake_tray(SAMPLE_SECONDS='3')
++        self.ns['tray_soak']()
++        incomplete = report_file(self.path)
++        self.assertNotEqual(incomplete['evidence_status'], 'completed')
++        evidence = self.ns['TRAY_SOAK_EVIDENCE']
++        evidence.finish_cleanup({'passed': True, 'cleanup_verified': True})
++        report = report_file(self.path)
++        self.assertEqual(report['evidence_status'], 'completed', report)
++        self.assertFalse(report['full_issue_395_acceptance'])
++        with self.assertRaises(ValueError):
++            evidence.finish_cleanup({'passed': True, 'cleanup_verified': True})
++
++    def test_cleanup_receipt_refuses_replaced_or_modified_evidence(self):
++        for action in ('replace', 'append', 'symlink'):
++            with self.subTest(action=action):
++                self.path = Path(self.tmp.name) / (action + '.jsonl')
++                evidence = self.ns['TraySoakEvidence'](self.options(JSONL=str(self.path)))
++                evidence.write('result', {'status': 'failed'})
++                evidence.close()
++                if action == 'append':
++                    with self.path.open('a') as target:
++                        target.write('{}\n')
++                else:
++                    other = self.path.with_suffix('.other')
++                    other.write_text('different evidence\n')
++                    if action == 'replace':
++                        other.replace(self.path)
++                    else:
++                        self.path.unlink()
++                        self.path.symlink_to(other)
++                before = self.path.read_bytes()
++                with self.assertRaises((OSError, ValueError)):
++                    evidence.finish_cleanup({'passed': True, 'cleanup_verified': True})
++                self.assertEqual(self.path.read_bytes(), before)
++
+     def test_start_write_failure_closes_evidence_and_records_failure(self):
+         self.setup_fake_tray()
+         base = self.ns['TraySoakEvidence']
+diff --git a/magnolie-organizer/pruefungen/test_tray_soak_report.py b/magnolie-organizer/pruefungen/test_tray_soak_report.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..1980b38031b2238771711aa82735352a07ca1161
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_tray_soak_report.py
+@@ -0,0 +1,290 @@
++"""Synthetic evidence-reader tests, not native GTK or month-long acceptance."""
++import json
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import tracemalloc
++import unittest
++
++from tray_soak_report import Analysis, DOMAINS, analyze, report_file
++
++
++RUN = "a" * 32
++SHA = "b" * 64
++COUNTS = {key: 10_000 for key in DOMAINS}
++
++
++def process(pid=123, ticks=456, cpu=0, rss=100):
++    return {"pid": pid, "start_ticks": ticks, "cpu_ms": cpu, "rss_bytes": rss,
++            "name": "synthetic-owned", "threads": 1, "fds": 4, "pss_bytes": rss}
++
++
++def sample(elapsed, phase, *, cycle=0, hidden=None, visible=None, processes=None):
++    processes = processes or [process(cpu=elapsed * 10, rss=100 + int(elapsed * 2))]
++    return {
++        "record": "sample", "run_id": RUN, "elapsed_s": elapsed, "phase": phase,
++        "cycle": cycle, "hidden_elapsed_s": hidden, "window_visible": visible,
++        "processes": processes, "rss_bytes": sum(p["rss_bytes"] for p in processes),
++        "cpu_ms": sum(p["cpu_ms"] for p in processes), "response_ms": None,
++    }
++
++
++def book():
++    return {"sha256": SHA, "counts": dict(COUNTS), "chunk_rows": 256}
++
++
++def fixture_records():
++    return [
++        {"record": "start", "run_id": RUN, "schema_version": 2,
++         "planned_duration_s": 30, "pid": 123, "pid_start_ticks": 456,
++         "boot_id": "synthetic-boot", "probe_sha256": SHA,
++         "options": {"warmup_seconds": 5, "sample_seconds": 5, "idle_seconds": 25}},
++        {"record": "ready", "run_id": RUN, "started_monotonic_s": 1000,
++         "preparation_s": 90, "fixture": dict(book(), bytes=1000),
++         "source": {"sha256": SHA, "files": [{"path": "synthetic"}]},
++         "renderer": book(), "disk": {"sha256": SHA, "bytes": 2000}},
++        sample(0, "navigate-notizen"),
++        sample(5, "tray-hidden", hidden=0, visible=False),
++        sample(10, "tray-idle-sample", hidden=5, visible=False),
++        sample(20, "tray-idle-sample", hidden=15, visible=False),
++        sample(29.5, "tray-idle", hidden=24.5, visible=False),
++        sample(30, "tray-restored", visible=True),
++        {"record": "result", "run_id": RUN, "status": "completed", "duration_s": 30,
++         "planned_duration_s": 30, "cycles": 1, "data_unchanged": True,
++         "source_unchanged": True, "disk_unchanged": True, "renderer_terminations": [],
++         "full_issue_395_acceptance": False, "error": None,
++         "source_after": {"sha256": SHA}, "renderer_after": book(),
++         "disk_after": {"sha256": SHA, "bytes": 2000}},
++        {"record": "cleanup", "run_id": RUN, "passed": True, "cleanup_verified": True},
++    ]
++
++
++def lines(records):
++    return (json.dumps(record, allow_nan=False) + "\n" for record in records)
++
++
++class ReportTests(unittest.TestCase):
++    def test_real_recorder_schema_roundtrip_with_controlled_driver(self):
++        # Exercise recorder/report integration, using the explicitly synthetic
++        # GTK adapters and clock from the existing driver-instrumentation tests.
++        import test_tray_soak_evidence as evidence_tests
++        case = evidence_tests.EvidenceTests()
++        case.setUp()
++        try:
++            case.setup_fake_tray()
++            case.ns['tray_soak']()
++            self.assertFalse(report_file(case.path)["recorded_scope_completed"])
++            case.ns['TRAY_SOAK_EVIDENCE'].finish_cleanup({"passed": True, "cleanup_verified": True})
++            report = report_file(case.path)
++            self.assertTrue(report["recorded_scope_completed"], report["problems"])
++            self.assertFalse(report["full_issue_395_acceptance"])
++            self.assertGreaterEqual(report["duration"]["reported_active_s"], 30)
++        finally:
++            case.tearDown()
++
++    def test_complete_run_separates_active_time_and_descriptive_trends(self):
++        result = analyze(lines(fixture_records()))
++        self.assertEqual(result["evidence_status"], "completed", result["problems"])
++        self.assertTrue(result["recorded_scope_completed"])
++        self.assertFalse(result["full_issue_395_acceptance"])
++        self.assertEqual(result["duration"]["reported_active_s"], 30)
++        self.assertEqual(result["ready"]["preparation_s"], 90)
++        self.assertFalse(result["duration"]["preparation_and_cleanup_count_towards_active_duration"])
++        trend = result["idle_after_warmup"]["tray-idle-sample"]
++        self.assertEqual(trend["samples"], 2)
++        self.assertAlmostEqual(trend["observed_rss_slope_bytes_per_second"], 2)
++        self.assertEqual(trend["hidden_elapsed_min_s"], 5)
++        self.assertEqual(trend["hidden_elapsed_max_s"], 15)
++        self.assertEqual(result["idle_after_warmup"]["tray-idle"]["samples"], 0)
++        self.assertEqual(result["idle_after_warmup"]["tray-idle-shortened"]["samples"], 1)
++        self.assertEqual(result["duration"]["max_hidden_sample_gap_s"], 10)
++        self.assertEqual(result["duration"]["completed_hidden_intervals_s"], 24.5)
++        self.assertEqual(result["cpu"]["complete_intervals"], 5)
++        self.assertAlmostEqual(result["cpu"]["mean_percent_complete_intervals"], 1)
++
++    def test_missing_cleanup_is_not_a_completed_run(self):
++        result = analyze(lines(fixture_records()[:-1]))
++        self.assertEqual(result["evidence_status"], "failed")
++        self.assertFalse(result["recorded_scope_completed"])
++        self.assertTrue(any("cleanup" in problem for problem in result["problems"]))
++
++    def test_live_partial_file_reports_no_success(self):
++        result = analyze(lines(fixture_records()[:5]))
++        self.assertEqual(result["evidence_status"], "incomplete")
++        self.assertEqual(result["samples"], 3)
++        self.assertFalse(result["recorded_scope_completed"])
++        self.assertIsNone(result["duration"]["reported_active_s"])
++
++    def test_preparation_failure_without_ready_is_reported_as_failed(self):
++        records = fixture_records()
++        result_record = dict(records[-2], status="failed", duration_s=0, cycles=0,
++                             error={"type": "RuntimeError", "message": "synthetic setup failure"})
++        result = analyze(lines([records[0], result_record,
++                                dict(records[-1], passed=False, cleanup_verified=True)]))
++        self.assertEqual(result["evidence_status"], "failed")
++        self.assertEqual(result["samples"], 0)
++        self.assertFalse(result["recorded_scope_completed"])
++
++    def test_forged_duration_cannot_replace_elapsed_samples(self):
++        records = fixture_records()
++        records[0]["planned_duration_s"] = 2592000
++        records[-2].update(planned_duration_s=2592000, duration_s=2592000)
++        result = analyze(lines(records))
++        self.assertEqual(result["evidence_status"], "failed")
++        self.assertIn("planned duration is not covered by active samples", result["problems"])
++
++    def test_multiple_starts_and_concatenated_runs_are_rejected(self):
++        for records in (fixture_records() + fixture_records(),
++                        fixture_records()[:3] + [fixture_records()[0]]):
++            with self.subTest(count=len(records)):
++                result = analyze(lines(records))
++                self.assertEqual(result["evidence_status"], "invalid")
++                self.assertFalse(result["recorded_scope_completed"])
++
++    def test_mixed_run_identity_is_rejected(self):
++        records = fixture_records()
++        records[4]["run_id"] = "different-run"
++        result = analyze(lines(records))
++        self.assertEqual(result["evidence_status"], "invalid")
++        self.assertIn("run_id changed", result["problems"][0])
++
++    def test_time_order_and_root_process_identity_are_enforced(self):
++        for mutation, expected in (("time", "went backwards"), ("pid", "identity is absent"),
++                                    ("ticks", "identity is absent")):
++            records = fixture_records()
++            if mutation == "time":
++                records[5]["elapsed_s"] = 9
++            elif mutation == "pid":
++                records[5]["processes"][0]["pid"] = 999
++            else:
++                records[5]["processes"][0]["start_ticks"] = 999
++            with self.subTest(mutation=mutation):
++                result = analyze(lines(records))
++                self.assertEqual(result["evidence_status"], "invalid")
++                self.assertIn(expected, result["problems"][0])
++
++    def test_same_pid_new_start_ticks_is_churn_not_counter_subtraction(self):
++        records = fixture_records()
++        records[3] = sample(5, "tray-hidden", hidden=0, visible=False,
++                            processes=[process(cpu=50, rss=100), process(456, 100, cpu=900, rss=50)])
++        records[4] = sample(10, "tray-idle-sample", hidden=5, visible=False,
++                            processes=[process(cpu=100, rss=100), process(456, 200, cpu=1, rss=50)])
++        result = analyze(lines(records))
++        self.assertEqual(result["evidence_status"], "completed", result["problems"])
++        self.assertEqual(result["cpu"]["incomplete_intervals"], 3)
++        self.assertEqual(result["cpu"]["joined_identities"], 2)
++        self.assertEqual(result["cpu"]["left_identities"], 2)
++        self.assertEqual(result["cpu"]["counter_regressions"], 0)
++        self.assertGreaterEqual(result["cpu"]["matched_identity_cpu_ms"], 0)
++
++    def test_counter_regression_makes_interval_incomplete_not_zero_cpu(self):
++        records = fixture_records()
++        records[4]["processes"][0]["cpu_ms"] = 0
++        records[4]["cpu_ms"] = 0
++        result = analyze(lines(records))
++        self.assertEqual(result["evidence_status"], "completed", result["problems"])
++        self.assertEqual(result["cpu"]["counter_regressions"], 1)
++        self.assertEqual(result["cpu"]["incomplete_intervals"], 1)
++
++    def test_source_renderer_and_persisted_fingerprints_are_compared(self):
++        for key in ("source_after", "renderer_after", "disk_after"):
++            records = fixture_records()
++            records[-2][key]["sha256"] = "c" * 64
++            with self.subTest(key=key):
++                result = analyze(lines(records))
++                self.assertEqual(result["evidence_status"], "failed")
++                self.assertTrue(any("fingerprint" in value and "changed" in value for value in result["problems"]))
++
++    def test_fixture_counts_and_final_flags_do_not_replace_hashes(self):
++        records = fixture_records()
++        records[1]["renderer"]["counts"]["kontakte"] -= 1
++        self.assertEqual(analyze(lines(records))["evidence_status"], "invalid")
++        records = fixture_records()
++        del records[-2]["renderer_after"]
++        self.assertEqual(analyze(lines(records))["evidence_status"], "invalid")
++
++    def test_renderer_crash_or_failed_cleanup_prevents_completion(self):
++        for kind in ("crash", "cleanup"):
++            records = fixture_records()
++            if kind == "crash":
++                records[-2]["renderer_terminations"] = [{"reason": "synthetic crash"}]
++            else:
++                records[-1]["cleanup_verified"] = False
++            with self.subTest(kind=kind):
++                self.assertEqual(analyze(lines(records))["evidence_status"], "failed")
++
++    def test_idle_requires_hidden_confirmation_and_matching_restore(self):
++        for kind in ("visible", "no-endpoint", "no-hide", "zero-idle"):
++            records = fixture_records()
++            if kind == "visible":
++                records[4]["window_visible"] = True
++            elif kind == "no-endpoint":
++                del records[6]
++            elif kind == "no-hide":
++                del records[3]
++            else:
++                records[6]["hidden_elapsed_s"] = 0
++            with self.subTest(kind=kind):
++                result = analyze(lines(records))
++                self.assertNotEqual(result["evidence_status"], "completed")
++
++    def test_nonfinite_duplicate_keys_and_truncated_lines_are_invalid(self):
++        for suffix in ('{"record":"sample","elapsed_s":NaN}\n',
++                       '{"record":"sample","elapsed_s":1e999}\n',
++                       '{"record":"sample","record":"result"}\n',
++                       '{"record":"sample"'):
++            with self.subTest(suffix=suffix):
++                result = analyze([*lines(fixture_records()[:2]), suffix])
++                self.assertEqual(result["evidence_status"], "invalid")
++
++    def test_wrong_aggregate_and_short_result_are_invalid(self):
++        for kind in ("rss", "cpu", "duration"):
++            records = fixture_records()
++            if kind == "duration":
++                records[-2]["duration_s"] = 29
++            else:
++                records[4]["rss_bytes" if kind == "rss" else "cpu_ms"] += 1
++            with self.subTest(kind=kind):
++                self.assertEqual(analyze(lines(records))["evidence_status"], "invalid")
++
++    def test_streaming_retention_does_not_grow_with_sample_count(self):
++        analysis = Analysis()
++        for record in fixture_records()[:4]:
++            analysis.feed(record)
++        tracemalloc.start()
++        try:
++            for index in range(2000):
++                elapsed = index + 10
++                analysis.feed(sample(elapsed, "tray-idle-sample", hidden=elapsed - 5, visible=False))
++            initial, _ = tracemalloc.get_traced_memory()
++            for index in range(2000, 22000):
++                elapsed = index + 10
++                analysis.feed(sample(elapsed, "tray-idle-sample", hidden=elapsed - 5, visible=False))
++            current, _ = tracemalloc.get_traced_memory()
++            self.assertLess(current - initial, 100_000)
++            self.assertEqual(len(analysis.previous_processes), 1)
++            self.assertEqual(len(analysis.idle), 3)
++            self.assertEqual(analysis.samples, 22002)
++        finally:
++            tracemalloc.stop()
++
++    def test_cli_returns_distinct_completed_partial_and_invalid_codes(self):
++        script = Path(__file__).with_name("tray_soak_report.py")
++        with tempfile.TemporaryDirectory() as directory:
++            path = Path(directory) / "run.jsonl"
++            for records, expected in ((fixture_records(), 0), (fixture_records()[:5], 1)):
++                path.write_text("".join(lines(records)), encoding="utf-8")
++                result = subprocess.run([sys.executable, str(script), str(path)],
++                                        capture_output=True, text=True, check=False)
++                self.assertEqual(result.returncode, expected, result.stderr)
++                self.assertFalse(json.loads(result.stdout)["full_issue_395_acceptance"])
++            path.write_text("{truncated", encoding="utf-8")
++            result = subprocess.run([sys.executable, str(script), str(path)],
++                                    capture_output=True, text=True, check=False)
++            self.assertEqual(result.returncode, 2)
++            self.assertEqual(report_file(path)["evidence_status"], "invalid")
++
++
++if __name__ == "__main__":
++    unittest.main(verbosity=2)
+diff --git a/magnolie-organizer/pruefungen/test_tray_soak_support.py b/magnolie-organizer/pruefungen/test_tray_soak_support.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..68bda75a4a7c1ac4c0ee827353bf3d31b03b4247
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_tray_soak_support.py
+@@ -0,0 +1,242 @@
++"""Evidence helper regressions, including real generated JS; no GTK acceptance."""
++
++import hashlib
++import json
++import os
++from pathlib import Path
++import select
++import shutil
++import subprocess
++import tempfile
++import unittest
++from unittest.mock import patch
++
++import tray_soak_support as support
++
++
++class NodeBook:
++    """Keep only a synthetic book in a child Node VM, behind the real JS callback."""
++    SCRIPT = r"""
++const vm = require('node:vm');
++const readline = require('node:readline');
++const context = vm.createContext({});
++readline.createInterface({input: process.stdin}).on('line', line => {
++  try {
++    const script = JSON.parse(line);
++    const value = vm.runInContext(script, context, {timeout: 2000});
++    process.stdout.write(JSON.stringify({value: JSON.parse(value)}) + '\n');
++  } catch (error) {
++    process.stdout.write(JSON.stringify({error: String(error)}) + '\n');
++  }
++});
++"""
++
++    def __init__(self, book):
++        self.process = subprocess.Popen([shutil.which("node"), "-e", self.SCRIPT],
++                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
++                                        stderr=subprocess.PIPE, text=True)
++        self.max_reply_bytes = 0
++        self.scripts = []
++        self("globalThis.book = " + json.dumps(book, ensure_ascii=True) +
++             "; globalThis.OrganizerTest = {daten: () => book}; JSON.stringify(true)")
++
++    def __call__(self, script):
++        self.scripts.append(script)
++        self.process.stdin.write(json.dumps(script) + "\n")
++        self.process.stdin.flush()
++        if not select.select([self.process.stdout], [], [], 5)[0]:
++            raise RuntimeError("Synthetic Node callback timed out")
++        line = self.process.stdout.readline()
++        self.max_reply_bytes = max(self.max_reply_bytes, len(line.encode("utf-8")))
++        reply = json.loads(line)
++        if "error" in reply:
++            raise RuntimeError(reply["error"])
++        return reply["value"]
++
++    def close(self):
++        self.process.stdin.close()
++        try:
++            self.process.wait(timeout=5)
++        except subprocess.TimeoutExpired:
++            self.process.kill()
++            self.process.wait(timeout=5)
++        self.process.stdout.close()
++        self.process.stderr.close()
++
++
++class FileEvidenceTests(unittest.TestCase):
++    def setUp(self):
++        self.temporary = tempfile.TemporaryDirectory()
++        self.root = Path(self.temporary.name)
++        self.path = self.root / "book.json"
++
++    def tearDown(self):
++        self.temporary.cleanup()
++
++    def test_stream_hash_matches_bytes_without_whole_file_read(self):
++        data = b"owned-fixture" * 30000
++        self.path.write_bytes(data)
++        real_read = os.read
++        reads = []
++        def bounded(descriptor, size):
++            reads.append(size)
++            return real_read(descriptor, size)
++        with patch.object(support.os, "read", side_effect=bounded):
++            result = support.file_fingerprint(self.path)
++        self.assertEqual(result, {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
++        self.assertGreater(len(reads), 2)
++        self.assertLessEqual(max(reads), 128 * 1024)
++
++    def test_link_and_directory_are_not_fingerprint_inputs(self):
++        self.path.write_bytes(b"fixture")
++        link = self.root / "linked.json"
++        link.symlink_to(self.path)
++        with self.assertRaises(OSError):
++            support.file_fingerprint(link)
++        with self.assertRaises(ValueError):
++            support.file_fingerprint(self.root)
++
++    def test_in_place_mutation_and_replacement_are_rejected(self):
++        for replacement in (False, True):
++            with self.subTest(replacement=replacement):
++                self.path.write_bytes(b"a" * 300000)
++                real_read, changed = os.read, []
++                def mutate(descriptor, size):
++                    block = real_read(descriptor, size)
++                    if not changed:
++                        changed.append(True)
++                        if replacement:
++                            other = self.root / "new.json"
++                            other.write_bytes(b"a" * 300000)
++                            other.replace(self.path)
++                        else:
++                            self.path.write_bytes(b"b" * 300000)
++                    return block
++                with patch.object(support.os, "read", side_effect=mutate):
++                    with self.assertRaisesRegex(RuntimeError, "changed while reading"):
++                        support.file_fingerprint(self.path)
++
++    def sources(self):
++        for name in ("bin", "web", "pruefungen"):
++            (self.root / name).mkdir()
++        for name, data in (("bin/product.py", b"product"), ("web/app.js", b"web"),
++                           ("pruefungen/mcp_native_probe.py", b"probe"),
++                           ("pruefungen/tray_soak_support.py", b"helper")):
++            (self.root / name).write_bytes(data)
++        return self.root / "pruefungen/mcp_native_probe.py"
++
++    def test_source_manifest_binds_paths_bytes_and_helpers_but_not_bytecode(self):
++        probe = self.sources()
++        first = support.source_fingerprint(self.root, probe)
++        self.assertEqual([item["path"] for item in first["files"]],
++                         ["bin/product.py", "pruefungen/mcp_native_probe.py",
++                          "pruefungen/tray_soak_support.py", "web/app.js"])
++        cache = self.root / "bin/__pycache__"
++        cache.mkdir(); (cache / "product.pyc").write_bytes(b"cache")
++        (self.root / "web/ignored.pyc").write_bytes(b"cache")
++        self.assertEqual(first, support.source_fingerprint(self.root, probe))
++        (self.root / "bin/product.py").write_bytes(b"changed")
++        self.assertNotEqual(first["sha256"], support.source_fingerprint(self.root, probe)["sha256"])
++
++    def test_source_addition_during_scan_is_not_accepted_as_one_snapshot(self):
++        probe = self.sources()
++        original = support.file_fingerprint
++        changed = []
++        def add_file(path):
++            result = original(path)
++            if not changed:
++                changed.append(True)
++                (self.root / "web/added.js").write_bytes(b"new")
++            return result
++        with patch.object(support, "file_fingerprint", side_effect=add_file):
++            with self.assertRaisesRegex(RuntimeError, "source changed"):
++                support.source_fingerprint(self.root, probe)
++
++
++@unittest.skipUnless(shutil.which("node"), "Node is required to exercise generated renderer JavaScript")
++class RendererEvidenceTests(unittest.TestCase):
++    def setUp(self):
++        self.book = {"termine": [], "aufgaben": [], "kontakte": [], "jahrestage": [],
++                     "notizen": [{"id": str(i), "text": "Ä🌸中文\\\"\n\u0000" + str(i)} for i in range(1100)],
++                     "einstellungen": {"locale": "de", "flags": [False, True, None]}, "version": 6}
++        self.node = NodeBook(self.book)
++
++    def tearDown(self):
++        self.node.close()
++
++    def test_real_js_hashes_all_rows_in_bounded_chunks_independent_of_chunk_size(self):
++        result = support.renderer_fingerprint(self.node, chunk_rows=17)
++        other = support.renderer_fingerprint(self.node, chunk_rows=256)
++        self.assertEqual(result["sha256"], other["sha256"])
++        self.assertEqual(result["counts"], {name: len(value) for name, value in self.book.items() if isinstance(value, list)})
++        self.assertLess(self.node.max_reply_bytes, 100000)
++        self.assertFalse(any("JSON.stringify(OrganizerTest.daten())" in script for script in self.node.scripts))
++
++    def test_last_row_order_and_metadata_changes_are_observable(self):
++        original = support.renderer_fingerprint(self.node)["sha256"]
++        for script in ("book.notizen[1099].text += 'changed'", "book.notizen.reverse()",
++                       "book.einstellungen.locale = 'en'", "book.added = {value: true}"):
++            with self.subTest(script=script):
++                self.node(script + "; JSON.stringify(true)")
++                current = support.renderer_fingerprint(self.node)["sha256"]
++                self.assertNotEqual(current, original)
++                original = current
++
++    def test_missing_book_and_non_json_values_are_rejected(self):
++        self.node("book = null; JSON.stringify(true)")
++        with self.assertRaisesRegex(RuntimeError, "unavailable"):
++            support.renderer_fingerprint(self.node)
++        self.node("book = {bad: undefined}; JSON.stringify(true)")
++        with self.assertRaisesRegex(RuntimeError, "JSON limit"):
++            support.renderer_fingerprint(self.node)
++
++    def test_empty_book_and_empty_arrays_have_distinct_complete_hashes(self):
++        self.node("book = {}; JSON.stringify(true)")
++        empty = support.renderer_fingerprint(self.node)
++        self.node("book = {notizen: []}; JSON.stringify(true)")
++        array = support.renderer_fingerprint(self.node)
++        self.assertNotEqual(empty["sha256"], array["sha256"])
++        self.assertEqual(array["counts"], {"notizen": 0})
++
++    def test_growing_array_during_scan_is_rejected(self):
++        changed = []
++        def callback(script):
++            result = self.node(script)
++            if ".slice(" in script and not changed:
++                changed.append(True)
++                self.node("book.notizen.push({id:'added'}); JSON.stringify(true)")
++            return result
++        with self.assertRaisesRegex(RuntimeError, "shape changed"):
++            support.renderer_fingerprint(callback, chunk_rows=17)
++
++    def test_descriptor_change_after_last_chunk_is_rejected(self):
++        descriptor_calls = []
++        def callback(script):
++            if "const keys = Object.keys(book).sort()" in script:
++                descriptor_calls.append(True)
++                if len(descriptor_calls) == 2:
++                    self.node("book.added = 1; JSON.stringify(true)")
++            return self.node(script)
++        with self.assertRaisesRegex(RuntimeError, "shape changed"):
++            support.renderer_fingerprint(callback)
++
++    def test_oversized_metadata_and_utf8_chunk_are_rejected(self):
++        for value, message in (("'a'.repeat(1048576)", "JSON limit"),
++                               ("'中'.repeat(400000)", "UTF-8 limit")):
++            with self.subTest(value=value):
++                self.node("book = {metadata:" + value + "}; JSON.stringify(true)")
++                with self.assertRaisesRegex((RuntimeError, ValueError), message):
++                    support.renderer_fingerprint(self.node)
++
++    def test_cancellation_and_invalid_chunk_size_stop_before_scan(self):
++        def interrupted():
++            raise InterruptedError("synthetic interruption")
++        with self.assertRaises(InterruptedError):
++            support.renderer_fingerprint(self.node, check=interrupted)
++        for value in (0, -1, 1025, True, 3.5):
++            with self.subTest(value=value), self.assertRaises(ValueError):
++                support.renderer_fingerprint(self.node, chunk_rows=value)
++
++
++if __name__ == "__main__":
++    unittest.main(verbosity=2)
+diff --git a/magnolie-organizer/pruefungen/tray_soak_report.py b/magnolie-organizer/pruefungen/tray_soak_report.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..54ed0054acb24c2b17412cc7f556bc058088f45c
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/tray_soak_report.py
+@@ -0,0 +1,510 @@
++#!/usr/bin/env python3
++"""Read one v2 tray JSONL run with bounded memory; never certify issue #395.
++
++The report describes the observed source-fixture run. A completed recorder is
++not evidence that memory is stable, that an installed package was tested, or
++that transports, reminders and suspend/resume worked. A partial live file is
++reportable, but exits nonzero. Separate files/runs are never joined.
++"""
++import argparse
++import json
++import math
++from pathlib import Path
++import re
++import sys
++
++
++PHASES = (
++    "navigate-notizen", "navigate-adressen", "navigate-aufgaben",
++    "navigate-planer", "navigate-kalender", "navigate-jahrestage",
++    "tray-hidden", "tray-idle-sample", "tray-idle", "tray-restored",
++)
++IDLE_PHASES = ("tray-idle-sample", "tray-idle")
++IDLE_GROUPS = (*IDLE_PHASES, "tray-idle-shortened")
++DOMAINS = ("termine", "aufgaben", "kontakte", "notizen", "jahrestage")
++MAX_LINE_CHARS = 8 * 1024 * 1024
++MAX_PROCESSES = 4096
++
++
++class EvidenceError(ValueError):
++    """The evidence cannot describe one internally consistent run."""
++
++
++def _number(value, label, minimum=0):
++    if isinstance(value, bool) or not isinstance(value, (int, float)):
++        raise EvidenceError(label + " must be a finite number")
++    if value > 2**63 - 1 or value < minimum or not math.isfinite(value):
++        raise EvidenceError(label + " is out of range")
++    return value
++
++
++def _integer(value, label, minimum=0):
++    if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= 2**63 - 1:
++        raise EvidenceError(label + " must be an integer >= " + str(minimum))
++    return value
++
++
++def _sha(value, label):
++    if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
++        raise EvidenceError(label + " must be a SHA-256 hex digest")
++    return value
++
++
++def _fingerprint(value, label, *, counts=False, size=False):
++    if not isinstance(value, dict):
++        raise EvidenceError(label + " fingerprint is missing")
++    result = {"sha256": _sha(value.get("sha256"), label + ".sha256")}
++    if size:
++        result["bytes"] = _integer(value.get("bytes"), label + ".bytes")
++    if counts:
++        if not isinstance(value.get("counts"), dict):
++            raise EvidenceError(label + ".counts is missing")
++        result["counts"] = {
++            key: _integer(count, label + ".counts." + key)
++            for key, count in value["counts"].items()
++        }
++        if any(key not in result["counts"] for key in DOMAINS):
++            raise EvidenceError(label + ".counts omits a fixture domain")
++    return result
++
++
++class PhaseStatistics:
++    """Online least squares with fixed state and no retained sample list."""
++    def __init__(self):
++        self.count = 0
++        self.first = self.last = None
++        self.peak = 0
++        self.mean_x = self.mean_y = self.xx = self.xy = 0.0
++        self.hidden_min = self.hidden_max = None
++
++    def add(self, elapsed, rss, hidden):
++        self.count += 1
++        value = {"elapsed_s": elapsed, "rss_bytes": rss,
++                 "hidden_elapsed_s": hidden}
++        if self.first is None:
++            self.first = value
++        self.last = value
++        self.peak = max(self.peak, rss)
++        dx = elapsed - self.mean_x
++        dy = rss - self.mean_y
++        self.mean_x += dx / self.count
++        self.mean_y += dy / self.count
++        self.xx += dx * (elapsed - self.mean_x)
++        self.xy += dx * (rss - self.mean_y)
++        if hidden is not None:
++            self.hidden_min = hidden if self.hidden_min is None else min(self.hidden_min, hidden)
++            self.hidden_max = hidden if self.hidden_max is None else max(self.hidden_max, hidden)
++
++    def report(self):
++        slope = self.xy / self.xx if self.count >= 2 and self.xx > 0 else None
++        return {
++            "samples": self.count, "first": self.first, "last": self.last,
++            "peak_rss_bytes": self.peak if self.count else None,
++            "mean_rss_bytes": self.mean_y if self.count else None,
++            "rss_change_bytes": self.last["rss_bytes"] - self.first["rss_bytes"] if self.count else None,
++            "observed_rss_slope_bytes_per_second": slope,
++            "hidden_elapsed_min_s": self.hidden_min,
++            "hidden_elapsed_max_s": self.hidden_max,
++            "interpretation": "descriptive samples, not a memory-leak or stability verdict",
++        }
++
++
++class Analysis:
++    def __init__(self):
++        self.start = self.ready = self.result = self.cleanup = None
++        self.stage = "empty"
++        self.error = None
++        self.lines = self.samples = self.restored_cycles = 0
++        self.first_elapsed = self.last_elapsed = None
++        self.max_gap = self.max_hidden_gap = 0.0
++        self.previous_processes = None
++        self.previous_elapsed = None
++        self.cpu_complete_intervals = self.cpu_incomplete_intervals = 0
++        self.cpu_complete_ms = self.cpu_complete_s = self.cpu_matched_ms = 0.0
++        self.cpu_peak_percent = None
++        self.cpu_counter_regressions = 0
++        self.process_joins = self.process_leaves = 0
++        self.hidden_cycle = None
++        self.hidden_previous = None
++        self.hidden_endpoint = False
++        self.last_hidden_elapsed = 0.0
++        self.hidden_seconds = 0.0
++        self.positive_hidden_endpoints = 0
++        self.last_cycle = -1
++        self.phase_counts = {phase: 0 for phase in PHASES}
++        self.idle = {phase: PhaseStatistics() for phase in IDLE_GROUPS}
++
++    def feed(self, record):
++        if not isinstance(record, dict):
++            raise EvidenceError("JSONL record must be an object")
++        kind = record.get("record")
++        if self.start is not None and record.get("run_id", self.start["run_id"]) != self.start["run_id"]:
++            raise EvidenceError("run_id changed; do not join separate runs")
++        if self.stage == "cleanup":
++            raise EvidenceError("records after final cleanup; do not concatenate runs")
++        if kind == "start":
++            self._start(record)
++        elif kind == "ready":
++            self._ready(record)
++        elif kind == "sample":
++            self._sample(record)
++        elif kind == "result":
++            self._result(record)
++        elif kind == "cleanup":
++            self._cleanup(record)
++        else:
++            raise EvidenceError("unknown JSONL record kind")
++
++    def _start(self, value):
++        if self.stage != "empty":
++            raise EvidenceError("multiple starts; do not join separate runs")
++        if value.get("schema_version") != 2:
++            raise EvidenceError("unsupported schema_version; expected 2")
++        if not isinstance(value.get("run_id"), str) or not value["run_id"]:
++            raise EvidenceError("run_id is missing")
++        target = _number(value.get("planned_duration_s"), "planned_duration_s", 30)
++        if target > 30 * 24 * 60 * 60:
++            raise EvidenceError("planned_duration_s exceeds the 30-day scope")
++        _integer(value.get("pid"), "pid", 1)
++        _integer(value.get("pid_start_ticks"), "pid_start_ticks", 1)
++        if not isinstance(value.get("boot_id"), str) or not value["boot_id"]:
++            raise EvidenceError("boot_id is missing")
++        _sha(value.get("probe_sha256"), "probe_sha256")
++        options = value.get("options")
++        if not isinstance(options, dict):
++            raise EvidenceError("start.options is missing")
++        warmup = _number(options.get("warmup_seconds"), "warmup_seconds")
++        if warmup >= target:
++            raise EvidenceError("warmup consumes the whole planned run")
++        _number(options.get("sample_seconds"), "sample_seconds", 1)
++        _number(options.get("idle_seconds"), "idle_seconds", 1)
++        self.start = {key: value[key] for key in (
++            "schema_version", "run_id", "planned_duration_s", "pid", "pid_start_ticks",
++            "boot_id", "probe_sha256", "options",
++        )}
++        self.stage = "start"
++
++    def _ready(self, value):
++        if self.stage != "start":
++            raise EvidenceError("ready must occur once after start and before samples")
++        _number(value.get("started_monotonic_s"), "started_monotonic_s")
++        _number(value.get("preparation_s"), "preparation_s")
++        fixture = _fingerprint(value.get("fixture"), "fixture", counts=True, size=True)
++        source = _fingerprint(value.get("source"), "source")
++        renderer = _fingerprint(value.get("renderer"), "renderer", counts=True)
++        disk = _fingerprint(value.get("disk"), "disk", size=True)
++        if any(fixture["counts"][key] != renderer["counts"][key] for key in DOMAINS):
++            raise EvidenceError("live renderer counts differ from the generated fixture")
++        self.ready = {
++            "started_monotonic_s": value["started_monotonic_s"],
++            "preparation_s": value["preparation_s"],
++            "fixture": fixture, "source": source, "renderer": renderer, "disk": disk,
++        }
++        self.stage = "samples"
++
++    def _sample(self, value):
++        if self.stage != "samples":
++            raise EvidenceError("sample outside the active ready/result interval")
++        elapsed = _number(value.get("elapsed_s"), "sample.elapsed_s")
++        if self.last_elapsed is not None and elapsed < self.last_elapsed:
++            raise EvidenceError("sample time went backwards")
++        phase = value.get("phase")
++        if phase not in self.phase_counts:
++            raise EvidenceError("unknown measurement phase")
++        rss = _integer(value.get("rss_bytes"), "sample.rss_bytes")
++        if value.get("response_ms") is not None:
++            _number(value["response_ms"], "sample.response_ms")
++        cycle = _integer(value.get("cycle"), "sample.cycle")
++        if cycle < self.last_cycle:
++            raise EvidenceError("tray cycle went backwards")
++        processes = value.get("processes")
++        if not isinstance(processes, list) or not 1 <= len(processes) <= MAX_PROCESSES:
++            raise EvidenceError("sample process list is absent or unbounded")
++        current = {}
++        pids = set()
++        for process in processes:
++            if not isinstance(process, dict):
++                raise EvidenceError("process entry is not an object")
++            identity = (
++                _integer(process.get("pid"), "process.pid", 1),
++                _integer(process.get("start_ticks"), "process.start_ticks", 1),
++            )
++            if identity[0] in pids:
++                raise EvidenceError("duplicate PID in one snapshot")
++            pids.add(identity[0])
++            current[identity] = {
++                "cpu_ms": _number(process.get("cpu_ms"), "process.cpu_ms"),
++                "rss_bytes": _integer(process.get("rss_bytes"), "process.rss_bytes"),
++            }
++        identity = (self.start["pid"], self.start["pid_start_ticks"])
++        if identity not in current:
++            raise EvidenceError("original probe process identity is absent or replaced")
++        if sum(item["rss_bytes"] for item in current.values()) != rss:
++            raise EvidenceError("sample RSS does not equal its process snapshot")
++        counter = _number(value.get("cpu_ms"), "sample.cpu_ms")
++        if not math.isclose(sum(item["cpu_ms"] for item in current.values()), counter, rel_tol=1e-9, abs_tol=1e-6):
++            raise EvidenceError("sample CPU counter does not equal its process snapshot")
++
++        hidden = value.get("hidden_elapsed_s")
++        if phase == "tray-hidden":
++            if self.hidden_cycle is not None:
++                raise EvidenceError("tray hidden twice without a restore")
++            if value.get("window_visible") is not False:
++                raise EvidenceError("tray hide has no hidden-window confirmation")
++            self.hidden_cycle = cycle
++            self.hidden_previous = elapsed
++            self.hidden_endpoint = False
++            self.last_hidden_elapsed = 0.0
++        elif phase in IDLE_PHASES:
++            hidden = _number(hidden, "sample.hidden_elapsed_s")
++            if hidden > elapsed or hidden < self.last_hidden_elapsed or self.hidden_cycle != cycle or self.hidden_endpoint:
++                raise EvidenceError("idle sample is not inside the recorded hidden cycle")
++            if value.get("window_visible") is not False:
++                raise EvidenceError("idle sample has no hidden-window confirmation")
++            self.max_hidden_gap = max(self.max_hidden_gap, elapsed - self.hidden_previous)
++            self.hidden_previous = elapsed
++            self.last_hidden_elapsed = hidden
++            if phase == "tray-idle":
++                self.hidden_endpoint = True
++                self.hidden_seconds += hidden
++                self.positive_hidden_endpoints += hidden > 0
++        elif phase == "tray-restored":
++            if self.hidden_cycle != cycle or not self.hidden_endpoint:
++                raise EvidenceError("restore has no matching hidden interval endpoint")
++            if value.get("window_visible") is not True:
++                raise EvidenceError("restore has no visible-window confirmation")
++            self.hidden_cycle = self.hidden_previous = None
++            self.hidden_endpoint = False
++            self.restored_cycles += 1
++        elif self.hidden_cycle is not None:
++            raise EvidenceError("navigation recorded while the window is hidden")
++
++        self._cpu_interval(current, elapsed)
++        self.previous_processes = current
++        self.previous_elapsed = elapsed
++        self.samples += 1
++        self.phase_counts[phase] += 1
++        if self.first_elapsed is None:
++            self.first_elapsed = elapsed
++        if self.last_elapsed is not None:
++            self.max_gap = max(self.max_gap, elapsed - self.last_elapsed)
++        self.last_elapsed = elapsed
++        self.last_cycle = cycle
++        if phase in IDLE_PHASES and elapsed >= self.start["options"]["warmup_seconds"]:
++            group = "tray-idle-shortened" if phase == "tray-idle" and hidden < self.start["options"]["idle_seconds"] else phase
++            self.idle[group].add(elapsed, rss, hidden)
++
++    def _cpu_interval(self, current, elapsed):
++        before = self.previous_processes
++        if before is None:
++            return
++        added = current.keys() - before.keys()
++        removed = before.keys() - current.keys()
++        self.process_joins += len(added)
++        self.process_leaves += len(removed)
++        delta = elapsed - self.previous_elapsed
++        matched_ms = 0.0
++        regressed = False
++        for identity in current.keys() & before.keys():
++            change = current[identity]["cpu_ms"] - before[identity]["cpu_ms"]
++            if change < 0:
++                self.cpu_counter_regressions += 1
++                regressed = True
++            else:
++                matched_ms += change
++        self.cpu_matched_ms += matched_ms
++        if added or removed or regressed or delta <= 0:
++            self.cpu_incomplete_intervals += 1
++            return
++        self.cpu_complete_intervals += 1
++        self.cpu_complete_ms += matched_ms
++        self.cpu_complete_s += delta
++        percent = matched_ms / (delta * 10)
++        self.cpu_peak_percent = percent if self.cpu_peak_percent is None else max(self.cpu_peak_percent, percent)
++
++    def _result(self, value):
++        if self.stage not in ("start", "samples"):
++            raise EvidenceError("result must occur once after start/active samples")
++        if value.get("status") not in ("completed", "failed", "interrupted"):
++            raise EvidenceError("unknown result status")
++        duration = _number(value.get("duration_s"), "result.duration_s")
++        if value.get("planned_duration_s") != self.start["planned_duration_s"]:
++            raise EvidenceError("planned duration changed during the run")
++        if self.last_elapsed is not None and duration + 1e-6 < self.last_elapsed:
++            raise EvidenceError("result duration is shorter than the last active sample")
++        if value.get("full_issue_395_acceptance") is not False:
++            raise EvidenceError("recorder must not assert full issue #395 acceptance")
++        self.result = dict(value)
++        self.stage = "result"
++
++    def _cleanup(self, value):
++        if self.stage != "result":
++            raise EvidenceError("cleanup must occur once after result")
++        if not isinstance(value.get("passed"), bool) or not isinstance(value.get("cleanup_verified"), bool):
++            raise EvidenceError("cleanup receipt lacks boolean outcome fields")
++        self.cleanup = {"passed": value["passed"], "cleanup_verified": value["cleanup_verified"]}
++        self.stage = "cleanup"
++
++    def finish(self):
++        problems = []
++        if self.error:
++            problems.append(self.error)
++        if self.start is None:
++            problems.append("start receipt is missing")
++        if self.ready is None:
++            problems.append("active run never became ready")
++        if self.result is None:
++            problems.append("result receipt is missing; the run may still be active or truncated")
++        elif self.result["status"] != "completed":
++            problems.append("recorder reported " + self.result["status"])
++        else:
++            try:
++                problems.extend(self._completion_problems())
++            except EvidenceError as error:
++                problems.append(str(error))
++                self.error = self.error or str(error)
++        if self.cleanup is None:
++            problems.append("final process/profile cleanup receipt is missing")
++        elif not self.cleanup["passed"] or not self.cleanup["cleanup_verified"]:
++            problems.append("final process/profile cleanup was not verified as successful")
++        status = "completed"
++        if self.error:
++            status = "invalid"
++        elif problems:
++            status = "failed" if self.result is not None else "incomplete"
++        complete_cpu_percent = self.cpu_complete_ms / (self.cpu_complete_s * 10) if self.cpu_complete_s > 0 else None
++        return {
++            "schema_version": 2, "evidence_status": status,
++            "recorded_scope_completed": status == "completed",
++            "full_issue_395_acceptance": False,
++            "memory_stability_verdict": "not established by this report",
++            "limits": [
++                "One source-fixture run; not installed-package or reference-device acceptance.",
++                "Sampled RSS is not a leak diagnosis; phase and hidden-time differences matter.",
++                "Full idle endpoints and shortened final idle endpoints are reported separately.",
++                "Process membership can change normally; incomplete CPU intervals are not zero usage.",
++                "No claim for transports, reminders, real suspend/resume or physical tray input.",
++            ],
++            "problems": problems, "lines_read": self.lines,
++            "run": self.start, "ready": self.ready,
++            "recorded_result": {key: self.result.get(key) for key in (
++                "status", "error", "data_unchanged", "source_unchanged", "disk_unchanged",
++                "renderer_terminations",
++            )} if self.result else None,
++            "duration": {
++                "planned_s": self.start["planned_duration_s"] if self.start else None,
++                "reported_active_s": self.result.get("duration_s") if self.result else None,
++                "first_sample_s": self.first_elapsed, "last_sample_s": self.last_elapsed,
++                "observed_sample_span_s": self.last_elapsed - self.first_elapsed if self.samples else 0,
++                "max_sample_gap_s": self.max_gap,
++                "max_hidden_sample_gap_s": self.max_hidden_gap,
++                "completed_hidden_intervals_s": self.hidden_seconds,
++                "preparation_and_cleanup_count_towards_active_duration": False,
++            },
++            "samples": self.samples, "restored_cycles": self.restored_cycles,
++            "phase_counts": self.phase_counts,
++            "idle_after_warmup": {phase: aggregate.report() for phase, aggregate in self.idle.items()},
++            "cpu": {
++                "unit": "percent of one CPU core; values above 100 are valid",
++                "complete_intervals": self.cpu_complete_intervals,
++                "incomplete_intervals": self.cpu_incomplete_intervals,
++                "complete_interval_seconds": self.cpu_complete_s,
++                "complete_interval_cpu_ms": self.cpu_complete_ms,
++                "matched_identity_cpu_ms": self.cpu_matched_ms,
++                "mean_percent_complete_intervals": complete_cpu_percent,
++                "peak_percent_complete_intervals": self.cpu_peak_percent,
++                "counter_regressions": self.cpu_counter_regressions,
++                "joined_identities": self.process_joins, "left_identities": self.process_leaves,
++            },
++            "cleanup": self.cleanup,
++        }
++
++    def _completion_problems(self):
++        problems = []
++        if self.ready is None:
++            return ["completed result has no ready receipt"]
++        target = self.start["planned_duration_s"]
++        if self.result["duration_s"] < target or self.last_elapsed is None or self.last_elapsed < target:
++            problems.append("planned duration is not covered by active samples")
++        if self.restored_cycles < 1 or self.hidden_cycle is not None or not self.positive_hidden_endpoints:
++            problems.append("no completed hide/idle/restore cycle at the end of the run")
++        cycles = _integer(self.result.get("cycles"), "result.cycles")
++        if cycles != self.restored_cycles:
++            problems.append("result cycle count differs from sampled restores")
++        for key in ("data_unchanged", "source_unchanged", "disk_unchanged"):
++            if self.result.get(key) is not True:
++                problems.append(key + " is not confirmed")
++        if self.result.get("renderer_terminations") != []:
++            problems.append("renderer termination evidence is nonempty or missing")
++        if self.result.get("error") is not None:
++            problems.append("completed result contains an error")
++        final_source = _fingerprint(self.result.get("source_after"), "source_after")
++        final_renderer = _fingerprint(self.result.get("renderer_after"), "renderer_after", counts=True)
++        final_disk = _fingerprint(self.result.get("disk_after"), "disk_after", size=True)
++        if final_source != self.ready["source"]:
++            problems.append("product/probe source fingerprint changed")
++        if final_renderer != self.ready["renderer"]:
++            problems.append("renderer fingerprint/counts changed")
++        if final_disk != self.ready["disk"]:
++            problems.append("persisted book fingerprint/size changed")
++        return problems
++
++
++def _reject_constant(value):
++    raise EvidenceError("non-finite JSON constant " + value)
++
++
++def _finite_float(value):
++    result = float(value)
++    if not math.isfinite(result):
++        raise EvidenceError("non-finite JSON number")
++    return result
++
++
++def _unique_object(pairs):
++    result = {}
++    for key, value in pairs:
++        if key in result:
++            raise EvidenceError("duplicate JSON object key")
++        result[key] = value
++    return result
++
++
++def analyze(lines):
++    """Consume complete JSONL lines once; memory is independent of run length."""
++    analysis = Analysis()
++    try:
++        for index, line in enumerate(lines, 1):
++            analysis.lines = index
++            if len(line) > MAX_LINE_CHARS:
++                raise EvidenceError("JSONL line exceeds the bounded record limit")
++            if not line.endswith("\n"):
++                raise EvidenceError("truncated final JSONL line")
++            value = json.loads(line, parse_constant=_reject_constant, parse_float=_finite_float,
++                               object_pairs_hook=_unique_object)
++            analysis.feed(value)
++    except (EvidenceError, ValueError, TypeError, KeyError, OSError, UnicodeError, RecursionError) as error:
++        analysis.error = "line %d: %s" % (analysis.lines, str(error))
++    return analysis.finish()
++
++
++def report_file(path):
++    with Path(path).open("r", encoding="utf-8") as source:
++        return analyze(iter(lambda: source.readline(MAX_LINE_CHARS + 1), ""))
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("jsonl", type=Path, help="One schema-v2 tray run; never a concatenation")
++    arguments = parser.parse_args(argv)
++    try:
++        report = report_file(arguments.jsonl)
++    except (OSError, UnicodeError) as error:
++        report = {"evidence_status": "invalid", "recorded_scope_completed": False,
++                  "full_issue_395_acceptance": False, "problems": [str(error)]}
++    print(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2))
++    return 0 if report["evidence_status"] == "completed" else 2 if report["evidence_status"] == "invalid" else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/magnolie-organizer/pruefungen/tray_soak_support.py b/magnolie-organizer/pruefungen/tray_soak_support.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..3f7afef2aa4f6fb0c34ccd7dcf91b37a5211f5fc
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/tray_soak_support.py
+@@ -0,0 +1,173 @@
++"""Bounded evidence helpers for the isolated Linux tray probe, not product code.
++
++Renderer fingerprints require a quiescent book at the call boundary. They read
++all JSON fields but transfer at most one bounded array slice or metadata value
++at a time; they do not retain a second complete normalized book in Python.
++"""
++
++import hashlib
++import json
++import os
++from pathlib import Path
++import stat
++
++
++_READ_BYTES = 128 * 1024
++_MAX_JSON_BYTES = 1024 * 1024
++_MAX_FIELDS = 1024
++
++
++def _identity(value):
++    return (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns,
++            value.st_ctime_ns)
++
++
++def file_fingerprint(path):
++    """Hash a regular file without following links or accepting a moving file."""
++    path = Path(path)
++    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
++    descriptor = os.open(path, flags)
++    try:
++        before = os.fstat(descriptor)
++        if not stat.S_ISREG(before.st_mode):
++            raise ValueError("Fingerprint input is not a regular file: " + str(path))
++        digest = hashlib.sha256()
++        size = 0
++        while True:
++            block = os.read(descriptor, _READ_BYTES)
++            if not block:
++                break
++            digest.update(block)
++            size += len(block)
++        after = os.fstat(descriptor)
++        named = path.stat(follow_symlinks=False)
++        if (not stat.S_ISREG(named.st_mode) or _identity(before) != _identity(after)
++                or _identity(before) != _identity(named) or size != before.st_size):
++            raise RuntimeError("Fingerprint input changed while reading: " + str(path))
++        return {"bytes": size, "sha256": digest.hexdigest()}
++    finally:
++        os.close(descriptor)
++
++
++def _source_paths(root, probe_path):
++    paths = []
++    for name in ("bin", "web"):
++        directory = root / name
++        if directory.is_symlink() or not directory.is_dir():
++            raise ValueError("Source directory is missing or a link: " + str(directory))
++        for parent, directories, files in os.walk(directory, followlinks=False):
++            directories[:] = sorted(value for value in directories if value != "__pycache__")
++            if any((Path(parent) / value).is_symlink() for value in directories):
++                raise ValueError("Source tree contains a linked directory")
++            paths.extend(Path(parent) / name for name in files
++                         if not name.endswith((".pyc", ".pyo")))
++    paths.extend((probe_path, probe_path.with_name("tray_soak_support.py")))
++    for path in paths:
++        if not path.is_relative_to(root):
++            raise ValueError("Probe/helper must be inside the product source root")
++    return sorted(set(paths), key=lambda path: path.relative_to(root).as_posix())
++
++
++def source_fingerprint(root, probe_path):
++    """Bind bin/web and the two runtime probe files, independently of Git state."""
++    root = Path(root).absolute()
++    probe_path = Path(probe_path).absolute()
++    paths = _source_paths(root, probe_path)
++    identities = {path: _identity(path.stat(follow_symlinks=False)) for path in paths}
++    files = [{"path": path.relative_to(root).as_posix(), **file_fingerprint(path)}
++             for path in paths]
++    if paths != _source_paths(root, probe_path) or any(
++            _identity(path.stat(follow_symlinks=False)) != identities[path] for path in paths):
++        raise RuntimeError("Product source changed while building its fingerprint")
++    payload = json.dumps(files, ensure_ascii=True, separators=(",", ":")).encode("ascii")
++    return {"sha256": hashlib.sha256(payload).hexdigest(), "files": files,
++            "scope": "product bin and web trees; probe and tray_soak_support.py; no bytecode caches"}
++
++
++def renderer_fingerprint(javascript, check=lambda: None, chunk_rows=256):
++    """Return every array count plus a complete bounded JSON-content digest.
++
++    JSON property order within a record is intentionally retained. Array order,
++    metadata and all top-level keys participate in the digest. The hash is
++    independent of chunk size. A changed shape during the scan is rejected;
++    this is not an atomic snapshot in the presence of concurrent edits.
++    """
++    if type(chunk_rows) is not int or not 1 <= chunk_rows <= 1024:
++        raise ValueError("Renderer fingerprint chunk_rows must be between 1 and 1024")
++    descriptor_script = """(() => {
++      const book = OrganizerTest.daten();
++      if (!book || typeof book !== 'object' || Array.isArray(book))
++        throw new Error('Renderer book is unavailable');
++      const keys = Object.keys(book).sort();
++      if (keys.length > %d) throw new Error('Too many renderer book fields');
++      return JSON.stringify(keys.map(key => [key,
++        Array.isArray(book[key]) ? book[key].length : null]));
++    })()""" % _MAX_FIELDS
++
++    def describe():
++        check()
++        value = javascript(descriptor_script)
++        if (not isinstance(value, list) or len(value) > _MAX_FIELDS
++                or any(not isinstance(item, list) or len(item) != 2
++                       or not isinstance(item[0], str)
++                       or (item[1] is not None and (type(item[1]) is not int or item[1] < 0))
++                       for item in value)):
++            raise ValueError("Invalid renderer book descriptor")
++        names = [item[0] for item in value]
++        if len(set(names)) != len(names):
++            raise ValueError("Duplicate renderer book fields")
++        return value
++
++    original = describe()
++    digest = hashlib.sha256(b"magnolie-tray-renderer-json-v1\0")
++    counts = {}
++
++    def frame(value):
++        digest.update(str(len(value)).encode("ascii") + b":" + value + b"\0")
++
++    def serialized(key, length, start=None, end=None):
++        key_json = json.dumps(key, ensure_ascii=True)
++        if length is None:
++            selection = "book[%s]" % key_json
++            shape = "Array.isArray(book[%s])" % key_json
++        else:
++            selection = "book[%s].slice(%d, %d)" % (key_json, start, end)
++            shape = "!Array.isArray(book[%s]) || book[%s].length !== %d" % (key_json, key_json, length)
++        script = """(() => {
++          const book = OrganizerTest.daten();
++          if (!Object.prototype.hasOwnProperty.call(book, %s) || %s)
++            throw new Error('Renderer book shape changed while fingerprinting');
++          const text = JSON.stringify(%s);
++          if (typeof text !== 'string' || text.length > %d)
++            throw new Error('Renderer fingerprint chunk exceeds its JSON limit');
++          return JSON.stringify(text);
++        })()""" % (key_json, shape, selection, _MAX_JSON_BYTES)
++        check()
++        text = javascript(script)
++        if not isinstance(text, str):
++            raise ValueError("Renderer fingerprint did not return serialized JSON")
++        encoded = text.encode("utf-8")
++        if len(encoded) > _MAX_JSON_BYTES or b"\0" in encoded:
++            raise ValueError("Renderer fingerprint chunk exceeds its UTF-8 limit")
++        return encoded
++
++    for key, length in original:
++        frame(json.dumps([key, "array" if length is not None else "value", length],
++                         ensure_ascii=True, separators=(",", ":")).encode("ascii"))
++        if length is None:
++            frame(serialized(key, None))
++            continue
++        counts[key] = length
++        digest.update(b"[")
++        for start in range(0, length, chunk_rows):
++            value = serialized(key, length, start, min(start + chunk_rows, length))
++            if not value.startswith(b"[") or not value.endswith(b"]"):
++                raise ValueError("Renderer array chunk is not a JSON array")
++            if start:
++                digest.update(b",")
++            digest.update(value[1:-1])
++        digest.update(b"]\0")
++    if describe() != original:
++        raise RuntimeError("Renderer book shape changed while fingerprinting")
++    check()
++    return {"sha256": digest.hexdigest(), "counts": counts, "chunk_rows": chunk_rows}

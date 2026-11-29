@@ -1,0 +1,20 @@
+{
+  "observed_date": "2026-11-29",
+  "native_probe_started": false,
+  "native_elapsed_seconds": 0,
+  "native_organizer_samples": 0,
+  "runtime_observation": {
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "python": "3.13.5",
+    "DISPLAY": null,
+    "Xvfb": null,
+    "dbus-run-session": "/usr/bin/dbus-run-session",
+    "gi": true,
+    "Gtk_3_0": true,
+    "WebKit2_4_1": false,
+    "AyatanaAppIndicator3_0_1": false
+  },
+  "blocking_operation": "socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)",
+  "observed_exception": "PermissionError(1, Operation not permitted)",
+  "observation_note": "Capability check performed once earlier in this turn before development; no repeated native launches or bypasses. This is a host restriction, not an Organizer defect."
+}

@@ -1,0 +1,33 @@
+{
+  "issue": 395,
+  "date": "2026-11-29",
+  "base_commit": "e7175d169afd62c094214363602397866f769608",
+  "source_commit": "177ab46fa24d15b390086f149c9c7bab868f205b",
+  "branch": "chatgpt/issue395-tray-endurance-20261129",
+  "patch_file": "issue395-tray-endurance.patch",
+  "patch_sha256": "cd414ce6385c2062b074c94be3b526918b47157578712266296a774acc869b0c",
+  "instrumentation_tests": {
+    "passed": 57,
+    "failed": 0,
+    "native": false
+  },
+  "synthetic_helper_scale": {
+    "entries": 250000,
+    "passed": true,
+    "max_rows_per_chunk": 256,
+    "full_book_transfer": false
+  },
+  "native_followup": {
+    "started": false,
+    "elapsed_seconds": 0,
+    "samples": 0,
+    "blocker": "Unix domain socket creation denied (EPERM); WebKit2 and Xvfb unavailable",
+    "new_small_pilot": "pending",
+    "new_large_pilot": "pending",
+    "continuous_30_days": "pending"
+  },
+  "full_issue_395_acceptance": false,
+  "active_test_reservation": false,
+  "product_behavior_changed": false,
+  "main_updated": false
+}

@@ -1,0 +1,1016 @@
+{
+  "sha256": "4484c445b024d245c7da80757c479bb9057662a61c89d87eb841e4c289af7cb4",
+  "files": [
+    {
+      "path": "bin/magnolie-organizer",
+      "bytes": 1630250,
+      "sha256": "56e4686fec9724d7afd96ff18fb06fb573088f1258216c96bb61db6c2c4242f5"
+    },
+    {
+      "path": "bin/magnolie_akonadi.py",
+      "bytes": 21398,
+      "sha256": "7de448ac5b51834b11bdfa16c451c7a990fcdae1503ff19232c1d850d8e768b1"
+    },
+    {
+      "path": "bin/magnolie_anruf_audio.py",
+      "bytes": 44901,
+      "sha256": "48c5bb742f2a2df1c2696d66f8403b39263ef9f4fc1be175818ad00deb65aa4d"
+    },
+    {
+      "path": "bin/magnolie_appimage_lifecycle.py",
+      "bytes": 7819,
+      "sha256": "6796f5e1262637e12093e4464304617c1f50b56f711426970b7a2b13d910f3d4"
+    },
+    {
+      "path": "bin/magnolie_asset.py",
+      "bytes": 1952,
+      "sha256": "4f8509e0350fc63e24ff57bbbd589d788ada06b34d70b08343177bb05a4d9323"
+    },
+    {
+      "path": "bin/magnolie_calendar_dedup.py",
+      "bytes": 16992,
+      "sha256": "5eefa22614a47b5198b46b0fecf51169f6f0fed3be7856f11359ecf4e37c02ba"
+    },
+    {
+      "path": "bin/magnolie_call_actors.py",
+      "bytes": 11332,
+      "sha256": "b2f94c00022a16e4c472b79c6686833b154c059a90c51003d7867abea1198153"
+    },
+    {
+      "path": "bin/magnolie_catalog_membership.py",
+      "bytes": 13016,
+      "sha256": "4489d373885ef51d8d3a8770cf31280b8dc0e30cf9bd14d49614fe76e979e90f"
+    },
+    {
+      "path": "bin/magnolie_cloud_backup.py",
+      "bytes": 5627,
+      "sha256": "c5fe677d8ff5ecbba091d1c59fd87e8734b77a6d95c1b1c6af23ea587df17ebf"
+    },
+    {
+      "path": "bin/magnolie_contact_book_save_chain.py",
+      "bytes": 10261,
+      "sha256": "0082f86b53531f19fb6841fb0980a50e3c4538facf8df18c1b31ee8e62c0e705"
+    },
+    {
+      "path": "bin/magnolie_contact_notes_consent.py",
+      "bytes": 31380,
+      "sha256": "9e0aa0c76db225a183b9ce3257909f7fa5e1ae9209a85b47ef8458cec03e4a4b"
+    },
+    {
+      "path": "bin/magnolie_contact_notes_controller.py",
+      "bytes": 36148,
+      "sha256": "d1064bfee79c8cbbf6d3beb1f541b5d7ca6cac70cf1adf67dbad720e011e1fe0"
+    },
+    {
+      "path": "bin/magnolie_contact_notes_key.py",
+      "bytes": 3898,
+      "sha256": "dab95252515f0f9a64f8b64224c34c314394488d73c17367368ad42646283045"
+    },
+    {
+      "path": "bin/magnolie_contact_notes_requests.py",
+      "bytes": 32633,
+      "sha256": "5638a6e1cfd71f0211bb4eb80d1f3cbf4334c608c16af2f469e8f8d6e2491fd2"
+    },
+    {
+      "path": "bin/magnolie_contact_notes_return.py",
+      "bytes": 52501,
+      "sha256": "ff3ea0653c1a89a7a06e2c998bbaa9cd81bd37795671676fd98ced9be1fc460d"
+    },
+    {
+      "path": "bin/magnolie_contact_notes_session.py",
+      "bytes": 4616,
+      "sha256": "97e05e4f2fb27b83bf218685ccb0d83267b4ed6f3c5dc65b9b26917a096807fa"
+    },
+    {
+      "path": "bin/magnolie_contact_notes_setup.py",
+      "bytes": 14224,
+      "sha256": "237208dda19a28eb3c83c2cf02bc2d86bce633bcdb43a2d7c594491c91c81652"
+    },
+    {
+      "path": "bin/magnolie_contact_notes_setup_run.py",
+      "bytes": 10612,
+      "sha256": "2fc0d278af1bee25680c586cf46eceb91daae485a02f282966dcf87d9c14b6ae"
+    },
+    {
+      "path": "bin/magnolie_contact_notes_ui.py",
+      "bytes": 7024,
+      "sha256": "1e6e6a6883053285f1bd98838ec1022e3ca11d1c39a943fa61b7df46427ebb78"
+    },
+    {
+      "path": "bin/magnolie_contact_source_authority.py",
+      "bytes": 16611,
+      "sha256": "78715ef1ca0b3ebb9d4cefea0334d69a07bfa126a7f7ad9cff7f183128d988b3"
+    },
+    {
+      "path": "bin/magnolie_contact_source_book.py",
+      "bytes": 11716,
+      "sha256": "a11899d355da2ca65b9f8611291229a36fa53acf33011e9ef8cf93540a7e7bf5"
+    },
+    {
+      "path": "bin/magnolie_contact_source_dav.py",
+      "bytes": 16763,
+      "sha256": "5279191670d96af89a8b36663763357dd58dd4dff0478ec0dc13d08ea708297c"
+    },
+    {
+      "path": "bin/magnolie_content_scope.py",
+      "bytes": 15017,
+      "sha256": "468e39f8d85859ea211cc259a85cdd0b3b07c0228360f1bb311c305008021ece"
+    },
+    {
+      "path": "bin/magnolie_country_flags.py",
+      "bytes": 2235,
+      "sha256": "bfeaa71afec7d82bbe16e6cbb321da4b4aa5a453f4f2a048bd20551152b5548c"
+    },
+    {
+      "path": "bin/magnolie_crash.py",
+      "bytes": 12629,
+      "sha256": "4ff3b2a06888953f03375ad87277fadd223841aa17067a577c44492f40c4a10f"
+    },
+    {
+      "path": "bin/magnolie_cycle.py",
+      "bytes": 12131,
+      "sha256": "fb9bf1d4a19e5e33d06ce1518b2a02746b3765f3ef2e551aff497f4b3ff1c110"
+    },
+    {
+      "path": "bin/magnolie_desktop_screen_admission.py",
+      "bytes": 8183,
+      "sha256": "04e6bb1298bf75996d8944c7f622b44925109203af6408e00690c5f40b290996"
+    },
+    {
+      "path": "bin/magnolie_desktop_screen_attempt.py",
+      "bytes": 7843,
+      "sha256": "c403e55c79f2dd03ea6909731f2a6d6db2cd9788c860295419fa09553d051ab5"
+    },
+    {
+      "path": "bin/magnolie_desktop_screen_capture.py",
+      "bytes": 10157,
+      "sha256": "65afe245669e88fc6b3c802e8dd67a4596e3610f289664e201bff4b6c77b4af0"
+    },
+    {
+      "path": "bin/magnolie_desktop_screen_cast.py",
+      "bytes": 17359,
+      "sha256": "fba5582f69d67a8c3676e811173cbba0c4e34c169c0fd23fb022051f4ddf6873"
+    },
+    {
+      "path": "bin/magnolie_desktop_screen_control.py",
+      "bytes": 13030,
+      "sha256": "ecfb8e3d9442bfc57b50fb8a81e14974154d47a5b95997b5c2e11e042b248338"
+    },
+    {
+      "path": "bin/magnolie_desktop_screen_dispatch.py",
+      "bytes": 5238,
+      "sha256": "7e0ef2c2f1a6087609727226a7e72c5a11a029bbcd9f6efff8b71f3f62e682d1"
+    },
+    {
+      "path": "bin/magnolie_desktop_screen_encode.py",
+      "bytes": 4229,
+      "sha256": "a0d0d8ea58300c7e11ae2401fdec37cb8d456b247de5dd5b9a86461f40f93742"
+    },
+    {
+      "path": "bin/magnolie_desktop_screen_observer.py",
+      "bytes": 4492,
+      "sha256": "8a5ad1f125a127c433708f7ae14c60dd0ff63c75ee7645202fe1af528a48bdf3"
+    },
+    {
+      "path": "bin/magnolie_desktop_screen_output.py",
+      "bytes": 7902,
+      "sha256": "6b700c8d46d9f033a865d2c134803b0591a8b109f7944510c9f38d141c772594"
+    },
+    {
+      "path": "bin/magnolie_desktop_screen_portal.py",
+      "bytes": 3102,
+      "sha256": "0238dd405b8255dca5dd4b6c537434e9af758085338899c7a566e3f89369d814"
+    },
+    {
+      "path": "bin/magnolie_desktop_screen_run.py",
+      "bytes": 7655,
+      "sha256": "54a22279aa61512069e73021fce2cae40527d521b39dd5d7a5ae9da314339771"
+    },
+    {
+      "path": "bin/magnolie_desktop_screen_send.py",
+      "bytes": 9431,
+      "sha256": "07e55fbf618259e9e2f9ccdb8e9947f6c8674aed80d03c5f2ee9e0b3462c1929"
+    },
+    {
+      "path": "bin/magnolie_digitizer.py",
+      "bytes": 7268,
+      "sha256": "96058bebc7274784b9c96107a52182ddc66afc3c793985c79a92c1883053e888"
+    },
+    {
+      "path": "bin/magnolie_drawing_svg.py",
+      "bytes": 2462,
+      "sha256": "d2f50fb089cabe6d29ba0556a22eae3ab1d04c8dc5290270112ea53e9bed2dda"
+    },
+    {
+      "path": "bin/magnolie_file_accept_message.py",
+      "bytes": 2638,
+      "sha256": "58a3e377cb6962a59a38145730962ec1f84c9f6af6acb006adab47a238a3fdba"
+    },
+    {
+      "path": "bin/magnolie_file_acceptance.py",
+      "bytes": 7332,
+      "sha256": "fdd8c2d8dcf3c40649fe0b2451bd0b0b0f7bfb0d733aabe8908db91ef6bd3587"
+    },
+    {
+      "path": "bin/magnolie_file_chunk_message.py",
+      "bytes": 4550,
+      "sha256": "08cb5bb48f4a3340f70ff6019bf0a8a58a5d021caae3d9f06e303fbfa3c54b01"
+    },
+    {
+      "path": "bin/magnolie_file_control.py",
+      "bytes": 17180,
+      "sha256": "fa2b07028126c17914113e8680724648e93ace63354f12dc64232a2efa53170a"
+    },
+    {
+      "path": "bin/magnolie_file_desktop_connection.py",
+      "bytes": 326523,
+      "sha256": "d6402c31bc8ab10adeede59405836f38f9587b1dcaf4b2a5717dfeee5ef51746"
+    },
+    {
+      "path": "bin/magnolie_file_media.py",
+      "bytes": 5908,
+      "sha256": "7098af1c5ebe750c9df92f61c81aa5c645d2bf445a92663c2fdd9ffe43cc7b1f"
+    },
+    {
+      "path": "bin/magnolie_file_media_history.py",
+      "bytes": 6271,
+      "sha256": "2bdc13695472172e403ce02ece90e63bf598a803d0bee057d2790d05e0a3e9a2"
+    },
+    {
+      "path": "bin/magnolie_file_native_authority.py",
+      "bytes": 7411,
+      "sha256": "1440bf3745068fb50556aefbe3c77e2d26fcda9e1b5687815ebce73a74749411"
+    },
+    {
+      "path": "bin/magnolie_file_offer.py",
+      "bytes": 2721,
+      "sha256": "e95cab9ca9a6c8d9229671c486c54eab583642479b00888f939851a127c06b4f"
+    },
+    {
+      "path": "bin/magnolie_file_protection.py",
+      "bytes": 13258,
+      "sha256": "b0cb964705fcd874bc07e96e1c2a88e3281236569af031def41548485cbeb5fb"
+    },
+    {
+      "path": "bin/magnolie_file_publish.py",
+      "bytes": 26155,
+      "sha256": "57374aeb8b0310eabbf3fdf467e17ee6187e264185a51481dd1a882a2543c262"
+    },
+    {
+      "path": "bin/magnolie_file_published_batch_readback.py",
+      "bytes": 5925,
+      "sha256": "9de3d31013ed1be263de8cfe9f234863c07b8a6d552fad53e027bfbb9b720854"
+    },
+    {
+      "path": "bin/magnolie_file_published_readback.py",
+      "bytes": 4238,
+      "sha256": "5b7875ae3a37321cbcb7b9795fd1234caee345cebc87bf1dbe90121da518fbac"
+    },
+    {
+      "path": "bin/magnolie_file_receipt.py",
+      "bytes": 3754,
+      "sha256": "a435c29183fe8da7acda9db8e6835f6f7364569d21179e66c3dfdc0d2414bd79"
+    },
+    {
+      "path": "bin/magnolie_file_receive.py",
+      "bytes": 18934,
+      "sha256": "d924aa2ca5be5e5a19d7343f907db30d51d442c7c5fae8c1f43ea23d0b34ba54"
+    },
+    {
+      "path": "bin/magnolie_file_saved_message.py",
+      "bytes": 4522,
+      "sha256": "83550943bd2097706b034e0a4292fc0c29c70d0affaab0a74a9a9e43c6bfd498"
+    },
+    {
+      "path": "bin/magnolie_file_sources.py",
+      "bytes": 33897,
+      "sha256": "e3f9246d094ba8037d636e3e517bb03b936bddd48333c47628c12f8d1cb0a432"
+    },
+    {
+      "path": "bin/magnolie_file_transfer.py",
+      "bytes": 32796,
+      "sha256": "0cc2e25669721dd5af947c9c3b41d84749a40e111c36630323d04ab14bdd91cf"
+    },
+    {
+      "path": "bin/magnolie_hintergrund.py",
+      "bytes": 224339,
+      "sha256": "a2197b00f2165e2884bb0b03fd136d8d07ad8a3ed427edb8a3abfde020f41172"
+    },
+    {
+      "path": "bin/magnolie_job_catalog_witness.py",
+      "bytes": 1866,
+      "sha256": "3288086dcb97187bd20e0f01785c2570baec266046bcb40a8f80676882cfbb39"
+    },
+    {
+      "path": "bin/magnolie_kde_filesystem.py",
+      "bytes": 9648,
+      "sha256": "a4217bc7665a885baadd6b6e6e547c05bf1de8d1ba00acfe7a6d7ef57b1add15"
+    },
+    {
+      "path": "bin/magnolie_kde_input.py",
+      "bytes": 5372,
+      "sha256": "d1127a0df9a533ef4f422ccee175bbf8e0b997f1de2cca897aecc34a2ca2897d"
+    },
+    {
+      "path": "bin/magnolie_kde_input_x11.py",
+      "bytes": 9823,
+      "sha256": "6317ae2850dbeb128d22106a60f499919f024f28eb2ab7d35bb7bd1ea9068f68"
+    },
+    {
+      "path": "bin/magnolie_kde_media.py",
+      "bytes": 5013,
+      "sha256": "55aa63874a29067f45090205ba77e121e639aa3e0869b089150bfb436050f1b4"
+    },
+    {
+      "path": "bin/magnolie_kde_mpris.py",
+      "bytes": 27085,
+      "sha256": "9ad32ddac01f8e37931e04b7b84b8d2297c4903ebc6f68ec6f4cdb2096e76108"
+    },
+    {
+      "path": "bin/magnolie_kde_transfer.py",
+      "bytes": 4848,
+      "sha256": "9e6a8ccbcd0aed26199814f22f6d60a9f440ac3a20ab3717f3a22b9513325802"
+    },
+    {
+      "path": "bin/magnolie_kde_volume.py",
+      "bytes": 6151,
+      "sha256": "54b0cbf40fefd0a3f0883fbcac1a31fb3b04ab068bdeaf06757a8862c34c4761"
+    },
+    {
+      "path": "bin/magnolie_kdeconnect.py",
+      "bytes": 226846,
+      "sha256": "644b69a3f6c84da27427c30090593e4de063b659fdf68ac54d41dc4a4ba78417"
+    },
+    {
+      "path": "bin/magnolie_mcp.py",
+      "bytes": 12367,
+      "sha256": "bbc81d4122d315d190e43b0ed9a88d57016f395a788974711e0a296e1de9d096"
+    },
+    {
+      "path": "bin/magnolie_media_backup_codec.py",
+      "bytes": 13957,
+      "sha256": "afbc3a0fef4645c03381829e85f8f55d60d03028988aee6c1f072d6b048f923b"
+    },
+    {
+      "path": "bin/magnolie_media_backup_idle.py",
+      "bytes": 7298,
+      "sha256": "d4ed976d6a6259fad7ad960f071db72fa680f15d8abd4f8687e1769ff6547244"
+    },
+    {
+      "path": "bin/magnolie_media_backups.py",
+      "bytes": 97930,
+      "sha256": "e3c8bbfe7c49f6987310434fef886d4df1258c84a15acabf5de2f96b737cd41d"
+    },
+    {
+      "path": "bin/magnolie_media_mime.py",
+      "bytes": 15815,
+      "sha256": "9c403178c834fa2bc9885267548bed55ba1758b92dd395d87e10eb3083d72b6d"
+    },
+    {
+      "path": "bin/magnolie_media_mixed_preflight.py",
+      "bytes": 8763,
+      "sha256": "45daf9dc1ec7f070d48fd25cd12cd8acdf09368d70758406bdac1eec83e38537"
+    },
+    {
+      "path": "bin/magnolie_media_offer.py",
+      "bytes": 5689,
+      "sha256": "3b15686ddd2180a6715df0cfae585d696ba4e12aca6663abea5886475ea19276"
+    },
+    {
+      "path": "bin/magnolie_media_preview.py",
+      "bytes": 6623,
+      "sha256": "ab2c46bdd6fbd2560e12f16a4c9129f8389ca90ae9c78860a543fb1d30e3f44a"
+    },
+    {
+      "path": "bin/magnolie_media_relocation_anchor.py",
+      "bytes": 6111,
+      "sha256": "81a00668391239eaa0a3caa4331b023050271e528319bc0a2f3ccfc2568477c4"
+    },
+    {
+      "path": "bin/magnolie_media_relocation_journal.py",
+      "bytes": 26969,
+      "sha256": "3f50abeec9d66c631e3a00045e0d37d828055531361c2ebd02e6fed979702fcf"
+    },
+    {
+      "path": "bin/magnolie_media_relocation_owner.py",
+      "bytes": 48260,
+      "sha256": "dfd316b56a46c282c233ca67f1570ff45238f136f188db1cb19683973faeea32"
+    },
+    {
+      "path": "bin/magnolie_media_relocation_record.py",
+      "bytes": 36512,
+      "sha256": "426d5c1f59eb6db7cdd8cbfca5028e9cab79addf8a968d74070fcf56a1aa0ce4"
+    },
+    {
+      "path": "bin/magnolie_media_retention.py",
+      "bytes": 16520,
+      "sha256": "2ae948431f0cefdeba490c67a9faaa728d5f9617ca47a12cddc3290540b949de"
+    },
+    {
+      "path": "bin/magnolie_media_saved_readback.py",
+      "bytes": 10037,
+      "sha256": "1270858255c4574a80b369b8210f7d45ff90f22aeec797a0960ff8decb18685f"
+    },
+    {
+      "path": "bin/magnolie_media_saved_recovery_proof.py",
+      "bytes": 4762,
+      "sha256": "71d4a795782292a68e8126ba4567584bf510f2f3969b9a5659c8ec0239bf9b90"
+    },
+    {
+      "path": "bin/magnolie_media_saved_source_end.py",
+      "bytes": 10939,
+      "sha256": "285fbb57d778fc2032676f233bba25743f0409907836114969785545ff9d5037"
+    },
+    {
+      "path": "bin/magnolie_media_source.py",
+      "bytes": 20120,
+      "sha256": "9703456213cd92f7af884a1b06a1105dc16714a08c11693433fabeef58c12d6a"
+    },
+    {
+      "path": "bin/magnolie_media_source_backup.py",
+      "bytes": 19009,
+      "sha256": "3a251a52d8950c5e0ad8d0e6ea40bac0a774e079bc1e55ca7faf44f6b113f9cd"
+    },
+    {
+      "path": "bin/magnolie_media_source_batch.py",
+      "bytes": 15047,
+      "sha256": "e898da4364f7a84eeddb5ddef00cf939b7b8cff918864dcc5626f5dfc50d8e25"
+    },
+    {
+      "path": "bin/magnolie_media_source_batch_cache.py",
+      "bytes": 25407,
+      "sha256": "8111113d2c385293d51effffad9f9f1f11d762bc534d17bf14adb06fac4ef391"
+    },
+    {
+      "path": "bin/magnolie_media_source_cache.py",
+      "bytes": 14513,
+      "sha256": "5ce1d7410425eb3889b0dc9e96fc39bc5e77e3b80f930ea9921c5e0b2b2316d2"
+    },
+    {
+      "path": "bin/magnolie_media_source_catalog.py",
+      "bytes": 13176,
+      "sha256": "68ece16fe574d4f7aed92db14e3f15ffdded7c34a17f45ffccfd3f89798ce148"
+    },
+    {
+      "path": "bin/magnolie_media_source_choice.py",
+      "bytes": 6733,
+      "sha256": "beb0ce7480cf5ed7fd64a4b0b990c547a2eaf70a6d0c6c1772845c65142f7b8a"
+    },
+    {
+      "path": "bin/magnolie_media_source_collection.py",
+      "bytes": 14901,
+      "sha256": "5a296d758c4b5d08e3980f806e4eb5cb49a13ba77f9dcfb85a879f322caa5526"
+    },
+    {
+      "path": "bin/magnolie_media_source_collection_pass.py",
+      "bytes": 9664,
+      "sha256": "898cd39836d1442555f1da703d9d01726d94958cabbb00d22464db4de9e913c7"
+    },
+    {
+      "path": "bin/magnolie_media_source_exchange.py",
+      "bytes": 19095,
+      "sha256": "ecb923da0f34a68f7895107bedd3d10dfad8d22f69422d5769318c3e7db5d455"
+    },
+    {
+      "path": "bin/magnolie_media_source_jobs.py",
+      "bytes": 22957,
+      "sha256": "3ecdb56877ba8de8c9b39d43716d447ad30ba1d9fa73d64e0cf01d05199e6259"
+    },
+    {
+      "path": "bin/magnolie_media_source_lineage.py",
+      "bytes": 5628,
+      "sha256": "bd97d265a80a892715f08f61ae3f7fb8cd00c75fe3cccb1aeea2aa8dfc74fb19"
+    },
+    {
+      "path": "bin/magnolie_media_source_pc.py",
+      "bytes": 17029,
+      "sha256": "23d703903802319cfe78f494736433eedb6f773b23cf02d7623e10a47b0a5c1b"
+    },
+    {
+      "path": "bin/magnolie_media_source_pc_history.py",
+      "bytes": 7785,
+      "sha256": "c046ceb2b55e034ed23fb18d8cc44894357b70f1aa784d561265159e0ee90964"
+    },
+    {
+      "path": "bin/magnolie_media_source_planning.py",
+      "bytes": 4082,
+      "sha256": "f88aef6aa0f3af825c3f6aeaab83a4aa319ce373ed6e0e8c0b7938adebfcb547"
+    },
+    {
+      "path": "bin/magnolie_media_source_reader.py",
+      "bytes": 13440,
+      "sha256": "7abf593c7497bd05a23e0d57144c75babf1cee510a4cd1169b6b6f89873a103b"
+    },
+    {
+      "path": "bin/magnolie_media_source_recovery.py",
+      "bytes": 24624,
+      "sha256": "1e49ff64e9f510bd7dfa6eb6b4fe1366402ca7d5ebdfe29eb64ec5ad5bfc0502"
+    },
+    {
+      "path": "bin/magnolie_media_source_reprepare.py",
+      "bytes": 7174,
+      "sha256": "3908dc657f9f2fd598e3defb07ef82394f617b5d514252589a2cd0c02e33775d"
+    },
+    {
+      "path": "bin/magnolie_media_source_retirement.py",
+      "bytes": 54619,
+      "sha256": "7afbb2aa0e1ca54eddcb26aa4cb87ac3a08b49e6581725f972b022faf123f5db"
+    },
+    {
+      "path": "bin/magnolie_media_source_retry.py",
+      "bytes": 13915,
+      "sha256": "da2301b5fe5da76a79cad177ddc8feaca054a3205bb911550d27100d6cdcb825"
+    },
+    {
+      "path": "bin/magnolie_media_source_roots.py",
+      "bytes": 17810,
+      "sha256": "cda8f8f16754160d303e7997fa65890dbc508790f8ff7ff5d912a7185ff73a1e"
+    },
+    {
+      "path": "bin/magnolie_media_source_sender.py",
+      "bytes": 29599,
+      "sha256": "52b09d19a685152376fd4619db2dd3cdde918ad0a867a697bc1e976e4d446da1"
+    },
+    {
+      "path": "bin/magnolie_media_source_worker.py",
+      "bytes": 16793,
+      "sha256": "61caf006e5a3d809528b6b712ca7a58e5e80053d1e401db5c25e868320098bcc"
+    },
+    {
+      "path": "bin/magnolie_media_storage_bootstrap.py",
+      "bytes": 7372,
+      "sha256": "6b81a4fe8f46a5c9816fc5d608d5e23fb3987e1bc1804f569d45dbbee8d1da63"
+    },
+    {
+      "path": "bin/magnolie_media_support.py",
+      "bytes": 5635,
+      "sha256": "289a1b54c1064810cc71229fe6a9cbd703a5315ebe675d8d521f7d77e7a65999"
+    },
+    {
+      "path": "bin/magnolie_media_sync.py",
+      "bytes": 12769,
+      "sha256": "7f2ffa38e01f753eeeeb04d10e6fb1047d5e19e55d727a0585739110369539a6"
+    },
+    {
+      "path": "bin/magnolie_media_transport.py",
+      "bytes": 8926,
+      "sha256": "973bf1e550f0a972c91fc174a61d72fdad5f6c769cf76af853a530bf1338444d"
+    },
+    {
+      "path": "bin/magnolie_media_trash.py",
+      "bytes": 46401,
+      "sha256": "db917a04db51a621b01500c2214b98038b59693d760d938e26fa019de76d995b"
+    },
+    {
+      "path": "bin/magnolie_media_trash_ui.py",
+      "bytes": 9953,
+      "sha256": "ca891f868c0ad45010c8ae427a4a3e18e3844bc22adf695193a627561da7c62e"
+    },
+    {
+      "path": "bin/magnolie_native_book_json.py",
+      "bytes": 2445,
+      "sha256": "0dc65aacfaad4d5320afe6556ed66f56a9e120cfe796e13dde20323f39f4f32c"
+    },
+    {
+      "path": "bin/magnolie_nextcloud.py",
+      "bytes": 54657,
+      "sha256": "8c3cac6032aa30fba04dd2719cd296cf4ab1df6c69a6a7e403db0aebdf8df726"
+    },
+    {
+      "path": "bin/magnolie_office_profile.py",
+      "bytes": 3272,
+      "sha256": "097a148dc2d967f1cf47652f125820b426895faff0724659c708ddd7cb9b3e43"
+    },
+    {
+      "path": "bin/magnolie_optional_phone.py",
+      "bytes": 4332,
+      "sha256": "7972336de7545871f07347fa68ae7cc19184acfd5aa2d7fd65ec8670215fea62"
+    },
+    {
+      "path": "bin/magnolie_or6.py",
+      "bytes": 48746,
+      "sha256": "e4576a8b1df12d064e5645e43beadfac7c390e6fc7f68e0c9bea9ab1e4ab58ac"
+    },
+    {
+      "path": "bin/magnolie_own_profile.py",
+      "bytes": 1712,
+      "sha256": "97cad4979232bf0e7f6fe8c93acca872a2b1310b2d13f7db12e4aaf084534817"
+    },
+    {
+      "path": "bin/magnolie_pdf.py",
+      "bytes": 1765,
+      "sha256": "d36878571b3e178ed15b9f74599aab037b2551ab4bcdc8c60485a2d4ac1c8ee7"
+    },
+    {
+      "path": "bin/magnolie_personal_actor.py",
+      "bytes": 15719,
+      "sha256": "f91762ab7d887d17d0deb3ed602dfa1713bdf4dbdbefdf5cc22d34b4dd041d87"
+    },
+    {
+      "path": "bin/magnolie_personal_actor_completion.py",
+      "bytes": 9369,
+      "sha256": "1855165ce98adcf3c195294bcf1bc38e09812fdae631d26518f550f3d3a67645"
+    },
+    {
+      "path": "bin/magnolie_personal_actor_decision_review.py",
+      "bytes": 13629,
+      "sha256": "67e2fb06ef80d5c201f3e84faf8c225af2a76337c954e89cf732d9c35df0d6f8"
+    },
+    {
+      "path": "bin/magnolie_personal_actor_producer.py",
+      "bytes": 6874,
+      "sha256": "2364169c6213bcb59b8b6c05abe83e40d0eeae1d901b0f171db67a8839bcc407"
+    },
+    {
+      "path": "bin/magnolie_personal_actor_projection.py",
+      "bytes": 10753,
+      "sha256": "097555984de8501f11c375e3b2711eae4fed33b2ed4d58c425c7ee80243120bf"
+    },
+    {
+      "path": "bin/magnolie_personal_actor_report_owner.py",
+      "bytes": 9629,
+      "sha256": "4497bf35e83a737040deb2089eda71d666fd7cec7eb09686cdcfee56f185c4a7"
+    },
+    {
+      "path": "bin/magnolie_personal_actor_restore_candidate.py",
+      "bytes": 8126,
+      "sha256": "c3c0892c800e579a2beae853f6d71204febc3c77b1912151f7aee76b7568c901"
+    },
+    {
+      "path": "bin/magnolie_personal_actor_restore_source.py",
+      "bytes": 5815,
+      "sha256": "3aec0d9896d1969d7a7178a086ba53e0be23f9d9a32c3e62315091dde5d122e8"
+    },
+    {
+      "path": "bin/magnolie_personal_actor_store.py",
+      "bytes": 42098,
+      "sha256": "bab6d7e7fd133d44917d53e077f7de500950ecb21d618daf8f71105b619261d5"
+    },
+    {
+      "path": "bin/magnolie_personal_actor_target_evidence.py",
+      "bytes": 11820,
+      "sha256": "a921a9706fc8c67b593475bf9a3a24d0fb0e7469252d1b6f6cc9ed242f59aefc"
+    },
+    {
+      "path": "bin/magnolie_personal_actor_target_review.py",
+      "bytes": 9815,
+      "sha256": "aa6db880a9d0871cd2fc916b6e40029a0ef3b9a090bafb8b594177f4a7a55cc1"
+    },
+    {
+      "path": "bin/magnolie_personal_actor_writer.py",
+      "bytes": 857,
+      "sha256": "11b4efcd480111bd6aae1b32367c55cbda54a507a53975d1e25ca7a72c0fa996"
+    },
+    {
+      "path": "bin/magnolie_personal_sync.py",
+      "bytes": 44045,
+      "sha256": "6d261e12f87a2cd8dc1e26f9766350dbf718e878b6607521883039cb9e2daf41"
+    },
+    {
+      "path": "bin/magnolie_phone_ack.py",
+      "bytes": 965,
+      "sha256": "574a1bf2fc8a3702ddc73e81d1d7cf4077f1e4c15b7b3ece4fd717bc7dab10ee"
+    },
+    {
+      "path": "bin/magnolie_phone_camera_control.py",
+      "bytes": 2559,
+      "sha256": "6abd6b38f8fe6bfb0e9ffeab5a9e8fac5effd6f2dd63ef7c8abf6a04c203198d"
+    },
+    {
+      "path": "bin/magnolie_phone_camera_exchange.py",
+      "bytes": 8040,
+      "sha256": "3526a64d464f8ef582d2b03af8366be4a59b7fa74b8dc6fbf1a21c117d55f02b"
+    },
+    {
+      "path": "bin/magnolie_phone_camera_install.py",
+      "bytes": 4381,
+      "sha256": "25ff6a3c315c8fb0b38be9c34212907ebfacfc3cdda9e80ed76d8e3d03cee703"
+    },
+    {
+      "path": "bin/magnolie_phone_camera_install_root.py",
+      "bytes": 7877,
+      "sha256": "89283ca45c8fd45864a4b0ba57df20648a9d818cf9984e446089fa61c4a263c7"
+    },
+    {
+      "path": "bin/magnolie_phone_camera_provider.py",
+      "bytes": 4650,
+      "sha256": "3116286a5bc279aa7f86442459870b8fad1f443ce7e364dcfa117835e52ec2b0"
+    },
+    {
+      "path": "bin/magnolie_phone_camera_pulse.py",
+      "bytes": 12321,
+      "sha256": "df415a82706b2cf50355b51d2bc15ee0daf15a5edd20aa61ba186311f7985fdc"
+    },
+    {
+      "path": "bin/magnolie_phone_camera_receiver.py",
+      "bytes": 4282,
+      "sha256": "5e8ffdcc716d45704c3e21551eb26f9f2ade9ffe41c61ca9a99d102e71f74e77"
+    },
+    {
+      "path": "bin/magnolie_phone_camera_runtime.py",
+      "bytes": 11459,
+      "sha256": "aedffef6ebfd23320135f93df5a15ff162b3b5d089040fe339ceeda7d1a4200f"
+    },
+    {
+      "path": "bin/magnolie_phone_camera_setup.py",
+      "bytes": 8761,
+      "sha256": "f1788d2d07ab0c3d8079264c2c326df28189f0786dc67ff2ef4d175616ab14e7"
+    },
+    {
+      "path": "bin/magnolie_phone_camera_transport.py",
+      "bytes": 5982,
+      "sha256": "ddfa3d1e94bf091ffd582791430e955d1f5684d72bb68c2b36e92e41795befe4"
+    },
+    {
+      "path": "bin/magnolie_phone_camera_ui.py",
+      "bytes": 13820,
+      "sha256": "61f5c91f4d06c3fea5c97f7689feb6d84f67f6ed7234ea241c5f11fdf6dccbeb"
+    },
+    {
+      "path": "bin/magnolie_phone_contacts.py",
+      "bytes": 19180,
+      "sha256": "172dd70917a74dbb71103860a1b1146f7962dfb86b52169791e126ead1944726"
+    },
+    {
+      "path": "bin/magnolie_phone_region.py",
+      "bytes": 6285,
+      "sha256": "b030f47e785295e199749e86bc42208eb709fceaa7ce4e59a3556d47fb289411"
+    },
+    {
+      "path": "bin/magnolie_phone_screen_control.py",
+      "bytes": 21295,
+      "sha256": "62deb2d040ce22fba58940f0d5b7168dfe5387665e8060a71e2d7d6ccbf3b184"
+    },
+    {
+      "path": "bin/magnolie_phone_screen_local.py",
+      "bytes": 21979,
+      "sha256": "10c0fb6733bad892af6f9f945fbea4ea09748844154095d130e257983d7a9461"
+    },
+    {
+      "path": "bin/magnolie_phone_screen_transport.py",
+      "bytes": 12398,
+      "sha256": "a332ba39bb2dccf475c69f34a84aeb054476d141ad48ba5b2be977c677cee20f"
+    },
+    {
+      "path": "bin/magnolie_phone_screen_window.py",
+      "bytes": 13833,
+      "sha256": "005ce1659b6bf66e579136a03c040e7d5dede6a494e8afea03f17f2c13e2abb5"
+    },
+    {
+      "path": "bin/magnolie_phone_webcam.py",
+      "bytes": 15248,
+      "sha256": "2f4369aa99c5de1b8cbd0513e300fa339f9dff4bc7f72fe0add46db7d02c14ab"
+    },
+    {
+      "path": "bin/magnolie_photo_destination.py",
+      "bytes": 17569,
+      "sha256": "55b5eb60edd89746247e751a816e0f387ecc26d36a6b10ccef1562f2766db5e0"
+    },
+    {
+      "path": "bin/magnolie_photo_destination_choice.py",
+      "bytes": 13912,
+      "sha256": "c7e51d38ed4cf3ca1fd73a1fc44c8bd914e30ff1a7e1f9477e78c174ccc08ba5"
+    },
+    {
+      "path": "bin/magnolie_photo_mapping_receipt.py",
+      "bytes": 6653,
+      "sha256": "85e35462592821b8ea3dc633ae3d6153922872d9841b5e56bd730cbad810889c"
+    },
+    {
+      "path": "bin/magnolie_photo_mapping_witness.py",
+      "bytes": 2359,
+      "sha256": "19c43bd334e37ffe5c9a5b4ca7dfa8d3599bbdf06ca5dd8944fec6647f37decc"
+    },
+    {
+      "path": "bin/magnolie_photo_mappings.py",
+      "bytes": 42523,
+      "sha256": "d4eaf18f4c3ec5a88490e53fd1cf8b3309ba2a120849437f95702f586594bc92"
+    },
+    {
+      "path": "bin/magnolie_photo_metadata.py",
+      "bytes": 4326,
+      "sha256": "8bb23e5150e0fffad79bb3e13eac3fb70a14cde2eb1a16f1f76fc013eaab3716"
+    },
+    {
+      "path": "bin/magnolie_photo_plan.py",
+      "bytes": 7851,
+      "sha256": "2c00db88c14c9672629fdb3fde07a0021b1951d38a1dd7bd0fd011c0254b4e2f"
+    },
+    {
+      "path": "bin/magnolie_photo_preferences.py",
+      "bytes": 56800,
+      "sha256": "c2b4787f37d4749436790b4d1f656721543357717062113666c869c15c96700d"
+    },
+    {
+      "path": "bin/magnolie_photo_relocation_dialog.py",
+      "bytes": 5869,
+      "sha256": "acdc6c0e2cd08176dcaf305f320fca0c6843d8bc5e7e3eed412e5355c85637f3"
+    },
+    {
+      "path": "bin/magnolie_photo_review.py",
+      "bytes": 712,
+      "sha256": "bc452d83f9d69eee053dd7494193eefd845d04eb30e9891aa37e3daf83e2cf25"
+    },
+    {
+      "path": "bin/magnolie_photo_schedule.py",
+      "bytes": 5875,
+      "sha256": "fe8111b280668a9193839698664e40e66eb86f55aabd97c5b648363c88c0a8e8"
+    },
+    {
+      "path": "bin/magnolie_photo_target.py",
+      "bytes": 5947,
+      "sha256": "120a6ce90b466517d8dcd86de953d6471f1cc3257ef41f6f4308521a0552a940"
+    },
+    {
+      "path": "bin/magnolie_publication_journal.py",
+      "bytes": 16029,
+      "sha256": "02f722b527e9a088f8a0f762c26dc81806b85594180ddc9f1977528294329dc3"
+    },
+    {
+      "path": "bin/magnolie_recurrence.py",
+      "bytes": 49332,
+      "sha256": "493908af65eb512fee92f312bbcb021d8fd3b4d46ae012a67cbd00d0026d5867"
+    },
+    {
+      "path": "bin/magnolie_setup_state.py",
+      "bytes": 56299,
+      "sha256": "96400b61658647a544dba982ed20f6768d99346bec3b158605034970bcf86446"
+    },
+    {
+      "path": "bin/magnolie_setup_ui.py",
+      "bytes": 68755,
+      "sha256": "983a2dfdfebe7a3e5fc1115514969935328969ad8593432cb9ad291afa9fdaaf"
+    },
+    {
+      "path": "bin/magnolie_shared_sync.py",
+      "bytes": 7867,
+      "sha256": "008e9429d0937d95e683880d4bcf5f9b5b206d22bd3f64dd415392ee9ea23aec"
+    },
+    {
+      "path": "bin/magnolie_social_profiles.py",
+      "bytes": 4375,
+      "sha256": "ea965d543a4eb82ef097caf2d347213de498b62537ac4e5dc311909dc3ee2aa3"
+    },
+    {
+      "path": "bin/magnolie_telefon.py",
+      "bytes": 760939,
+      "sha256": "badf9fd5c88f665fc835ceec7bb92472572529e23449c8d6b1bbd993efc698f4"
+    },
+    {
+      "path": "bin/magnolie_time_control.py",
+      "bytes": 4718,
+      "sha256": "06331dd860441f85a51bab1cc6adb2275cc923a7774c577900087a3b39cf4bf4"
+    },
+    {
+      "path": "bin/magnolie_time_sync.py",
+      "bytes": 11847,
+      "sha256": "e16d03d6942b08b39c0a7bd2901d2c689d1fee6d9c5aeea671387b6c3e6d4ac9"
+    },
+    {
+      "path": "bin/magnolie_timezone.py",
+      "bytes": 8564,
+      "sha256": "8d576074b6f65df49f67416ee391ddadbe8300f6b1f7f5418d0b1841fd4fc4bd"
+    },
+    {
+      "path": "bin/magnolie_transfer_job_catalog.py",
+      "bytes": 36855,
+      "sha256": "f10ec08f48e3d9952823dfa5f9402b3a9184b1820c68307c180f0e6f4e407e48"
+    },
+    {
+      "path": "bin/magnolie_transfer_job_index.py",
+      "bytes": 33756,
+      "sha256": "5ecc2df843c2278ad31a4d723f3c87815191e9e83b8f7e20c3c3afc017b57409"
+    },
+    {
+      "path": "bin/magnolie_versand.py",
+      "bytes": 17234,
+      "sha256": "ef0b10ddcf796a2a5deca5019e11af335fd0162d72d34de66e25efb0d497d3c3"
+    },
+    {
+      "path": "bin/magnolie_wayland_output_observer.c",
+      "bytes": 6097,
+      "sha256": "cab3eb75656015c4f68b85893800fde72cf85e6d24b1d1acd94275e6373219a0"
+    },
+    {
+      "path": "pruefungen/mcp_native_probe.py",
+      "bytes": 315613,
+      "sha256": "474589c191f65748aaa8a54ec89e5fb786ab9574044ac8e7cec872c99b309027"
+    },
+    {
+      "path": "pruefungen/tray_soak_support.py",
+      "bytes": 7941,
+      "sha256": "d16c2d53d7ec6359ac0728c7a266b0d9ce6ffc598e959d54208882ec229797b1"
+    },
+    {
+      "path": "web/anwendung.js",
+      "bytes": 2927115,
+      "sha256": "6133088b0ba0f3333ece8a13947640df9ec0631bc16a94ad083e4b00a077de6c"
+    },
+    {
+      "path": "web/appearance.js",
+      "bytes": 41587,
+      "sha256": "d93ffc58ac4bbc1ec08a2d761400efc12345ace3484ce6093bf0c40786a50da8"
+    },
+    {
+      "path": "web/contact-group-aliases.js",
+      "bytes": 3454,
+      "sha256": "5705c6530819766533e3ad92b7cbb9b75253068023a6259c511ba03f8a4202a5"
+    },
+    {
+      "path": "web/country-flags-LICENSE.txt",
+      "bytes": 1281,
+      "sha256": "ce5053bd75486d4ab9689b943e9853d4dc6e07a4b4c204567d959419b662e7a2"
+    },
+    {
+      "path": "web/country-flags.png",
+      "bytes": 282872,
+      "sha256": "fd07f978ab0092e7dbe708f98d9505bf6a563f01bf8bca4cc667413379fb77e9"
+    },
+    {
+      "path": "web/i18n-en.js",
+      "bytes": 74,
+      "sha256": "ad84f1d51f4630c1d957b0825fe67e18cd7723c91ea47b91d3f8afac9b8a393f"
+    },
+    {
+      "path": "web/i18n-markers.js",
+      "bytes": 3277,
+      "sha256": "b131e754a7ef1c48ed7c5a4653257e3d92f267649ec85716704fff41c83c5b48"
+    },
+    {
+      "path": "web/i18n-start.js",
+      "bytes": 87,
+      "sha256": "29e904c052904fcbf499694237ed0d7cd953a677a61fecfed5de6a0009109f02"
+    },
+    {
+      "path": "web/i18n.js",
+      "bytes": 8326,
+      "sha256": "3337cf3bd52f5c7b15440385f81929662c5b403e83b1268cb448fc7db7b59593"
+    },
+    {
+      "path": "web/index.html",
+      "bytes": 7311,
+      "sha256": "24e3806b8a057693e289ac94ebb879f851c317a27064b0bc307db10da0829ea0"
+    },
+    {
+      "path": "web/kaffee-qr.mga",
+      "bytes": 7828,
+      "sha256": "64cd1c64d5b9e981b802c72ec06acc3e6148161029b8e34f201ec457cc736c83"
+    },
+    {
+      "path": "web/mcp-protocol.js",
+      "bytes": 10232,
+      "sha256": "e142ac6258fc3445c97ef4608ae8054f74ed1f632ef496f879035f69ff8038a1"
+    },
+    {
+      "path": "web/phone-metadata-LICENSE.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "web/phone-metadata-NOTICE.txt",
+      "bytes": 851,
+      "sha256": "8f84b1e30a1cece0af9d98664b78b145bd9df1f1aad0a80f7a7a2eb2dbe75424"
+    },
+    {
+      "path": "web/qr-decoder-LICENSE.txt",
+      "bytes": 11357,
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    {
+      "path": "web/qr-decoder.js",
+      "bytes": 256885,
+      "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859"
+    },
+    {
+      "path": "web/qr-dialog.css",
+      "bytes": 1198,
+      "sha256": "bf51e253a1c0a31ce2c88884aeaf69baa759c45d593097739ce2e11c1b7083f1"
+    },
+    {
+      "path": "web/qr-dialog.js",
+      "bytes": 5893,
+      "sha256": "b885d1238bb01989bf35f16f19f35ebc0b968b6c707d525b11e02a24cc267628"
+    },
+    {
+      "path": "web/schriften/Z003-LIZENZ.txt",
+      "bytes": 52517,
+      "sha256": "1315a62758a603a3e6e87a79b8389563789c59c1740b9db8bc2b20e2e2145458"
+    },
+    {
+      "path": "web/schriften/Z003-MediumItalic.otf",
+      "bytes": 114052,
+      "sha256": "a04947e59fc9339ea3c4b34c31fd46764f22af7512afc2c074ce190e79ed7a09"
+    },
+    {
+      "path": "web/stil.css",
+      "bytes": 186932,
+      "sha256": "c3b9d823c3e9dcf770b5353d0277697c8b2adb7e35caab074d14cc863368be36"
+    },
+    {
+      "path": "web/zeichenblatt.js",
+      "bytes": 43898,
+      "sha256": "34f34085925a2b55d451e8ae35e7d70c585c3ea6e9276166e9ed5f44623ec19b"
+    }
+  ],
+  "scope": "product bin and web trees; probe and tray_soak_support.py; no bytecode caches"
+}

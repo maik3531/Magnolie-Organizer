@@ -1,0 +1,7 @@
+{
+  "tested_source_tree": "9d3272c4209e70b59356a11b4ceeca5d8ec5b65d",
+  "published_source_commit": "177ab46fa24d15b390086f149c9c7bab868f205b",
+  "published_source_tree": "9d3272c4209e70b59356a11b4ceeca5d8ec5b65d",
+  "tree_byte_identity_confirmed": true,
+  "note": "GitHub publication preserves the exact tested Git tree; only commit metadata differs from the local preparation commit."
+}

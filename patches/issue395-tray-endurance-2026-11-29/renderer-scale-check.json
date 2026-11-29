@@ -1,0 +1,120 @@
+{
+  "kind": "synthetic_renderer_fingerprint_scale_check",
+  "schema_version": 1,
+  "native_gtk_webkit_test": false,
+  "organizer_normalization_test": false,
+  "duration_acceptance": false,
+  "fixture": {
+    "rows_per_domain": 50000,
+    "total_rows": 250000,
+    "domains": [
+      "termine",
+      "aufgaben",
+      "kontakte",
+      "notizen",
+      "jahrestage"
+    ],
+    "storage": "ephemeral child Node VM only"
+  },
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "node": "v24.22.3"
+  },
+  "sources": {
+    "tray_soak_support.py": {
+      "bytes": 7941,
+      "sha256": "d16c2d53d7ec6359ac0728c7a266b0d9ce6ffc598e959d54208882ec229797b1"
+    },
+    "test_tray_soak_support.py": {
+      "bytes": 11030,
+      "sha256": "c68a045eb3342e9241af846effa29653518d17a68c46dba0586e33dd6ab50379"
+    }
+  },
+  "runner_sha256": "08b325029c8436ec3de70e3a21279b5c8a3eddefe66a929e2a7e7fe2d92e2183",
+  "passes": [
+    {
+      "name": "first",
+      "elapsed_s": 2.4899989179998556,
+      "fingerprint": {
+        "sha256": "424a6cdbd8baca13b25dedcd0c248971deea78e89824403a5ae1187e2e190186",
+        "counts": {
+          "aufgaben": 50000,
+          "jahrestage": 50000,
+          "kontakte": 50000,
+          "notizen": 50000,
+          "termine": 50000
+        },
+        "chunk_rows": 256
+      },
+      "javascript_calls": 984,
+      "array_chunk_calls": 980,
+      "largest_actual_chunk_rows": 256,
+      "largest_serialized_chunk_bytes": 47361,
+      "largest_callback_reply_bytes": 51470,
+      "reconstructed_fixture_json_bytes": 33850182,
+      "retained_script_history": 0,
+      "python_traced_before_bytes": 48,
+      "python_traced_current_bytes": 22369,
+      "python_traced_peak_bytes": 485627
+    },
+    {
+      "name": "unchanged_repeat",
+      "elapsed_s": 2.0571615419999034,
+      "fingerprint": {
+        "sha256": "424a6cdbd8baca13b25dedcd0c248971deea78e89824403a5ae1187e2e190186",
+        "counts": {
+          "aufgaben": 50000,
+          "jahrestage": 50000,
+          "kontakte": 50000,
+          "notizen": 50000,
+          "termine": 50000
+        },
+        "chunk_rows": 256
+      },
+      "javascript_calls": 984,
+      "array_chunk_calls": 980,
+      "largest_actual_chunk_rows": 256,
+      "largest_serialized_chunk_bytes": 47361,
+      "largest_callback_reply_bytes": 51470,
+      "reconstructed_fixture_json_bytes": 33850182,
+      "retained_script_history": 0,
+      "python_traced_before_bytes": 21694,
+      "python_traced_current_bytes": 24507,
+      "python_traced_peak_bytes": 488237
+    },
+    {
+      "name": "last_record_changed",
+      "elapsed_s": 2.0377203570001257,
+      "fingerprint": {
+        "sha256": "d30a45d8c3c40ed82f299c2c1e7c881fca5abfd60bdc7021df8150e7f7b9d13c",
+        "counts": {
+          "aufgaben": 50000,
+          "jahrestage": 50000,
+          "kontakte": 50000,
+          "notizen": 50000,
+          "termine": 50000
+        },
+        "chunk_rows": 256
+      },
+      "javascript_calls": 984,
+      "array_chunk_calls": 980,
+      "largest_actual_chunk_rows": 256,
+      "largest_serialized_chunk_bytes": 47361,
+      "largest_callback_reply_bytes": 51470,
+      "reconstructed_fixture_json_bytes": 33850201,
+      "retained_script_history": 0,
+      "python_traced_before_bytes": 23300,
+      "python_traced_current_bytes": 26101,
+      "python_traced_peak_bytes": 489831
+    }
+  ],
+  "passed": true,
+  "fixture_creation_s": 0.2322816779999357,
+  "unchanged_hash_matches": true,
+  "last_record_change_detected": true,
+  "python_max_rss_kib": 21060,
+  "node_vm_peak_rss_kib": 205468,
+  "node_process_exited": true,
+  "wall_duration_s": 6.849883290999969
+}
