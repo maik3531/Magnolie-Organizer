@@ -22,9 +22,15 @@ Die vollständige [Fortsetzungsspezifikation mit Nutzerregeln](https://github.co
 ist im Issue gesichert. Lokal bestanden die Python-Matrix (13/13), globale
 Websuite (240/240), kulturelle Motive (110/110), bestehenden Cache-/Semantik-/
 Coverage-/MCP-Suiten (184/90/40/32) sowie die exakte Mac-/Tablet-Projektion.
-Die vier nativen
-CI-Jobs werden mit dem bytegebundenen Produktpatch gestartet. Der endgültige
-Prüfstand wird vor Übergabe in `proof/VERIFICATION.md` und hier ergänzt.
+Der erste native CI-Lauf `46307414596` bestand Desktop/C#, Kotlin und Swift;
+der isolierte Windows-Formhost fehlte die neue Zeitzonenabhängigkeit. Der
+aktualisierte Patch enthält nun den ehrlichen Quellenextrakt dieser Methoden
+und die gezielte Handbuchkorrektur in allen 20 Sprachen. Seine 125 Produktdateien
+wurden vollständig gegen das SHA-256-Manifest geprüft; Anwendung und Rücknahme
+stellen die saubere Basis wieder her. Der neue native Lauf auf diesen
+Patchbytes ist noch offen; die tatsächlichen Ergebnisse werden in
+`proof/VERIFICATION.md` ergänzt. Die ursprüngliche Patchfassung nicht zusätzlich
+anwenden.
 Installierte GUI-/Geräte-/Paketabnahmen sowie die bestehenden gehosteten
 Anbieterarbeiten bleiben gesondert. Der folgende Standard-Arbeitsstand bleibt
 als Basis erhalten.

@@ -3,7 +3,7 @@
   "issue": 860,
   "baseCommit": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
   "patch": "product-global-expansion-860.patch",
-  "patchSHA256": "1a5188250a8eebc91815b3be763d3a98767f8789711c4f3dee750e81f1fd7de2",
+  "patchSHA256": "8fe7a7ca6e97d04527497ab473057d6db566580864169d962e384cea0eeeb6da",
   "files": [
     {
       "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt",
@@ -84,6 +84,116 @@
       "path": "contracts/holiday-official-catalog.json",
       "sha256": "c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2",
       "bytes": 1552305
+    },
+    {
+      "path": "magnolie-handbuch/po/ar.po",
+      "sha256": "457052422bb5eaa528dd27bec1567d58665abc13183f46a90d18c47381da7c34",
+      "bytes": 1378077
+    },
+    {
+      "path": "magnolie-handbuch/po/be.po",
+      "sha256": "3ba3efa34e98dfd95d56fbf3b82164490f589916afca30272163a0da1f6c15ea",
+      "bytes": 1511710
+    },
+    {
+      "path": "magnolie-handbuch/po/cs.po",
+      "sha256": "4d21c99cf4d89c2867ab3b5795a5ccb0cca07978d765cf9f93d6d18d8d026601",
+      "bytes": 1235066
+    },
+    {
+      "path": "magnolie-handbuch/po/da.po",
+      "sha256": "e32ce843d599e08ecc94cbaf8e078daed7a312e5c3164639814bafe161b92869",
+      "bytes": 1206948
+    },
+    {
+      "path": "magnolie-handbuch/po/de.po",
+      "sha256": "2c4a24429913d65544c51a139bca472a397725ad09acf06a841f4dfdbe3c90cc",
+      "bytes": 1336632
+    },
+    {
+      "path": "magnolie-handbuch/po/es.po",
+      "sha256": "d35183b9d328666c3cd1437358c7958cd48a899e2598afcaccfeaff506e76e6b",
+      "bytes": 1240900
+    },
+    {
+      "path": "magnolie-handbuch/po/fr.po",
+      "sha256": "af4c8ed535dbfae027328dc570a2378ecd78be567046f0f01d4e6a2b77d3d946",
+      "bytes": 1299213
+    },
+    {
+      "path": "magnolie-handbuch/po/hi.po",
+      "sha256": "fa8b3010b7b95afa3aa662e281c69450b338f5953ca8aef47a946c4f0b470f4d",
+      "bytes": 1711929
+    },
+    {
+      "path": "magnolie-handbuch/po/hsb.po",
+      "sha256": "66d8ec962d3badfc2e9553e7ff13db566bb3aeaec114288c9b9f0520e2a8576f",
+      "bytes": 1205468
+    },
+    {
+      "path": "magnolie-handbuch/po/it.po",
+      "sha256": "0f6fafdbc18b63b972548e1d597dd60822831e50628a1510aaedbaeca14d62a2",
+      "bytes": 1244107
+    },
+    {
+      "path": "magnolie-handbuch/po/ja.po",
+      "sha256": "9613c259c3afd175dbfc14a4312f4f76c85fb013f2664752d510717a4a9df7a7",
+      "bytes": 1290569
+    },
+    {
+      "path": "magnolie-handbuch/po/magnolie-handbuch.pot",
+      "sha256": "2a35e122fcce6921d7d82c2f6cc8451dae09067f02ad0f2110a9ace371e838e2",
+      "bytes": 465190
+    },
+    {
+      "path": "magnolie-handbuch/po/nb.po",
+      "sha256": "5e6adb1c02834ee14b03df925be3694a3af492fa438f9c513fbcbc6092f6ed13",
+      "bytes": 1206626
+    },
+    {
+      "path": "magnolie-handbuch/po/nl.po",
+      "sha256": "b1a1874eacff42877dd7a9cbec69a0b208a4a05030f515e4d3f8910927ea072e",
+      "bytes": 1233914
+    },
+    {
+      "path": "magnolie-handbuch/po/pl.po",
+      "sha256": "2320f10f8d34394f05c90f2347403e24808fd5ae3508b2f2f8f779685e367cc4",
+      "bytes": 1217298
+    },
+    {
+      "path": "magnolie-handbuch/po/pt.po",
+      "sha256": "74159d3f1eadd597da32c3ec639ede2e0c55f459d4ec7ff0d66d9ad15dafa01d",
+      "bytes": 1245633
+    },
+    {
+      "path": "magnolie-handbuch/po/ru.po",
+      "sha256": "2a44fb5e3c21c78d5e3465b96b5cc54dee0a9e7effe6634a18a5f60d3a67b320",
+      "bytes": 1527966
+    },
+    {
+      "path": "magnolie-handbuch/po/tr.po",
+      "sha256": "a44fa4f39672017d011913c0a392c30889c7f2abe53ac4788722bf2e9e614af7",
+      "bytes": 1254110
+    },
+    {
+      "path": "magnolie-handbuch/po/uk.po",
+      "sha256": "12e97ed1ab065e48c7c8f986262aa71a21842e2bf657a67dd1387731f8971f87",
+      "bytes": 1554724
+    },
+    {
+      "path": "magnolie-handbuch/po/zh_CN.po",
+      "sha256": "93973325a35e81faa0e225caee912f69551337707c0d728dd0b1d7d7a382cf0e",
+      "bytes": 1157819
+    },
+    {
+      "path": "magnolie-handbuch/web/i18n-markers.js",
+      "sha256": "bc725369683d6b470efa60424f2292ec1c5f4e2f69344ddf6443c957e428c572",
+      "bytes": 433526
+    },
+    {
+      "path": "magnolie-handbuch/web/inhalt.js",
+      "sha256": "b321b8ed02199a429d754cbe8caee2bbaac5403a71d04580d195b1f95d27fec4",
+      "bytes": 1469293
     },
     {
       "path": "magnolie-organizer-windows/FirstRunSetupForm.cs",
@@ -364,6 +474,11 @@
       "path": "magnolie-organizer-windows/tests/setup-country-catalogs.py",
       "sha256": "50eeff6d0fbc86d7638adc65ca49e973a955d8b58343b70acd4165ad7579b806",
       "bytes": 10535
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/setup-holidays-native.ps1",
+      "sha256": "fbeb4f0bc2986650be7736dd09fa218eda04c6b9732b39a84085a5cf8af76246",
+      "bytes": 8477
     },
     {
       "path": "magnolie-organizer/bin/magnolie_holiday_catalog.py",

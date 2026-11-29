@@ -129,7 +129,7 @@ jobs:
         set -euo pipefail
         {
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends gettext
+          sudo apt-get install --yes --no-install-recommends gettext python3-pyzbar
           msgfmt --version
         } 2>&1 | tee "$PROOF/gettext-install.log"
     - name: Generate the actual Linux language catalogs
@@ -214,6 +214,51 @@ jobs:
           node --expose-gc magnolie-organizer-windows/tests/holiday-cultural-motifs.js 2>&1 | tee "$PROOF/holiday-cultural-motifs.log"
         node --expose-gc magnolie-organizer/pruefungen/appearance-model.cjs 2>&1 | tee "$PROOF/appearance-model.log"
         node --expose-gc magnolie-organizer/pruefungen/appearance-national-de-at.cjs 2>&1 | tee "$PROOF/appearance-national-de-at.log"
+    - name: Rebuild and check the affected handbook catalogs
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.gettext.outcome == 'success' && steps.jsdeps.outcome == 'success' }}
+      timeout-minutes: 8
+      run: |
+        set -euo pipefail
+        # Same QR/image/catalog prerequisites as the handbook's existing build checks.
+        python3 -m pip install --disable-pip-version-check qrcode pillow pyzbar cryptography pytest \
+          2>&1 | tee "$PROOF/handbook-test-dependencies.log"
+        python3 -m pip list --format=json > "$PROOF/handbook-python-dependencies.json"
+        python3 -B - <<'PYTHON' 2>&1 | tee "$PROOF/handbook-catalogs.log"
+        import hashlib, json, os, pathlib, subprocess, sys
+        root = pathlib.Path('magnolie-handbuch')
+        sys.path.insert(0, str(root / 'werkzeuge'))
+        from katalog_pruefen import entries
+        from pot_erzeugen import handbook_messages
+        template = root / 'po/magnolie-handbuch.pot'
+        keys = entries(template.read_text())
+        assert set(handbook_messages()) <= keys.keys(), 'Handbook source missing from POT'
+        generated = []
+        for locale in (root / 'po/LINGUAS').read_text().split():
+            po = root / 'po' / (locale + '.po')
+            actual = entries(po.read_text())
+            assert actual.keys() == keys.keys(), locale
+            assert all(text.strip() for text in actual.values()), locale
+            subprocess.run([sys.executable, str(root / 'werkzeuge/katalog_pruefen.py'), str(template), str(po)], check=True)
+            mo = root / 'locale' / locale / 'LC_MESSAGES/magnolie-handbuch.mo'
+            mo.parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run(['msgfmt', '--check', '--check-format', '-o', str(mo), str(po)], check=True)
+            js = root / 'web/i18n' / (locale + '.js')
+            js.parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run([sys.executable, str(root / 'werkzeuge/po_zu_js.py'), locale, str(po), str(js)], check=True)
+            generated.append({'locale': locale, 'messages': len(actual),
+                              'poSHA256': hashlib.sha256(po.read_bytes()).hexdigest(),
+                              'jsSHA256': hashlib.sha256(js.read_bytes()).hexdigest(),
+                              'moSHA256': hashlib.sha256(mo.read_bytes()).hexdigest()})
+        subprocess.run([sys.executable, str(root / 'werkzeuge/po_zu_js.py'), 'en',
+                        str(root / 'po/english/protected.po'), str(root / 'web/i18n/en.js')], check=True)
+        result = {'ok': True, 'uiLanguagesIncludingEnglish': len(generated) + 1,
+                  'templateMessages': len(keys), 'generatedCatalogs': generated}
+        pathlib.Path(os.environ['PROOF'], 'handbook-catalogs.json').write_text(json.dumps(result, indent=2) + '\n')
+        print(json.dumps({'ok': True, 'uiLanguagesIncludingEnglish': len(generated) + 1, 'templateMessages': len(keys)}))
+        PYTHON
+        python3 -B -m pytest -q magnolie-handbuch/pruefungen/katalog_test.py \
+          2>&1 | tee "$PROOF/handbook-pytest.log"
+        node magnolie-handbuch/pruefungen/handbuch_test.js 2>&1 | tee "$PROOF/handbook-web.log"
     - name: Linux actual provider language and coverage tests
       if: ${{ !cancelled() && steps.patch.outcome == 'success' }}
       timeout-minutes: 8
@@ -529,6 +574,20 @@ jobs:
             Tee-Object -FilePath (Join-Path $env:PROOF 'windows-setup-native.log')
           if ($LASTEXITCODE -ne 0) { throw "Native setup host failed with exit code $LASTEXITCODE" }
         } finally {
+          # Preserve the exact source slice used by the isolated Form compiler,
+          # including diagnostics when compilation or later assertions fail.
+          $bindingRoot = Join-Path $env:RUNNER_TEMP 'holiday-expansion-setup-host'
+          foreach ($name in @('setup-timezone-source-bindings.json', 'setup-timezone-source.cs')) {
+            $file = Join-Path $bindingRoot $name
+            if (Test-Path -LiteralPath $file -PathType Leaf) {
+              Copy-Item -LiteralPath $file -Destination (Join-Path $env:PROOF $name) -Force
+              if ($name -eq 'setup-timezone-source-bindings.json') {
+                Write-Output 'SETUP_TIMEZONE_SOURCE_BINDINGS_BEGIN'
+                Get-Content -LiteralPath $file -Raw
+                Write-Output 'SETUP_TIMEZONE_SOURCE_BINDINGS_END'
+              }
+            }
+          }
           Stop-Transcript
         }
       timeout-minutes: 8

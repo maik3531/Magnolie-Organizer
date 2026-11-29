@@ -8,6 +8,10 @@ angewandt; dieser Zweig führt keine Produktänderung nach `main` zusammen und
 veröffentlicht kein installierbares Paket. Zuständige Aufgabe bleibt
 [Issue #860](https://github.com/maik3531/Magnolie-Organizer/issues/860).
 
+Die aktualisierte Fassung ersetzt den ersten Reviewpatch mit SHA-256
+`1a5188250a8eebc91815b3be763d3a98767f8789711c4f3dee750e81f1fd7de2`.
+Beide Fassungen verwenden dieselbe Produktbasis; nicht nacheinander anwenden.
+
 ## Umfang und konkretes Verhalten
 
 Die Länderwahl wächst von **39 auf 71 Länder**. Zu den 35 bestehenden
@@ -130,6 +134,23 @@ Der Workflow `.github/workflows/holiday-global-860.yml` verwendet die bestehende
 Python-/C#-/Swift-/Kotlin-Prüfpfade und die vollständigen Desktop-Webskripte.
 Compiler- und Serviceprüfungen ersetzen keine installierte GUI-, Geräte- oder
 Paketabnahme. Der optionale Swift-Live-HTTP-Test bleibt ausdrücklich separat.
+
+## Ergänzungen bei der Chatfortsetzung
+
+Der erste native Lauf ist mit seinen tatsächlichen Ergebnissen in
+[`proof/ci/46307414596`](proof/ci/46307414596/ci-summary-46307414596.json)
+archiviert. Der Windows-Setup-Prüfhost berücksichtigt jetzt die inzwischen
+benötigten Originalmethoden `ZoneId` und `SystemZone`: Roslyn extrahiert die
+exakten Methoden aus `TimeZoneManagement.cs`, prüft ihre Grenzen und bindet
+Originaldatei, Methoden und kompilierten Quellauszug mit SHA-256. Die
+Zeitzonen-Produktimplementierung bleibt unverändert.
+
+Die Handbuchkorrektur erläutert die eingebetteten amtlichen Kalender und die
+weiterhin netzgestützten OpenHolidays-Bereiche, die ausdrückliche Gebiets- bzw.
+Schul-/Arbeitgeberwahl, unvollständige Jahrgänge und die davon getrennten
+Festidentitäten. Die englische Quelle, 19 Übersetzungskataloge und
+Extraktionsvorlagen werden gemeinsam übergeben. Die regulär erzeugten
+Web-/gettext-Kataloge werden aus diesen Quellen geprüft.
 
 ## Quellen und öffentliche Nachweise
 

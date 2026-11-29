@@ -1,0 +1,16 @@
+Holiday cache: 184/184 cases passed (full desktop scripts, controlled native responses).
+Holiday semantics: 90/90 cases passed (full desktop scripts, controlled native responses, save/reopen, GUI and export).
+Holiday MCP: 32/32 actual-protocol/SaveACK cases passed.
+Holiday coverage contract: 40/40 checks passed.
+{"ok": true, "countries": 36, "entries": 1307, "generatedFiles": 10, "checkOnly": true}
+Native country/catalog contract: 210/210 passed.
+{"ok":true,"passed":182,"total":182,"actualNativeResponses":20}
+Setup holidays: 110 cross-desktop cases passed; 20 languages.
+{"ok":true,"passed":240,"total":240,"actualNativeResponses":254,"explicitOfficialScopes":91}
+{"ok":true,"passed":16,"scopes":["DE-SN","DE-NI"]}
+{"ok":true,"passed":110,"total":110,"newCountries":32}
+Appearance model PASS: actual-boolean color matrix, seasonal boundaries, Gregorian Easter, 24 isolated icon variants and passive original vector shapes.
+Ran 83 tests in 34.248s
+OK
+{"total":101,"passed":101,"failed":0,"runtime":"8.0.34","scope":"actual C# methods / offline HTTP / Linux source host"}
+{"total":90,"passed":90,"failed":0,"runtime":"8.0.34","scope":"actual C# methods and full parser / offline HTTP / host runtime"}
