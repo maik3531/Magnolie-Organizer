@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using MagnolieOrganizer.Windows;
 
@@ -204,9 +205,11 @@ internal static class DeviceFileCollectionSourceTests
     internal static Task WindowsWholeImageSenderAsync() => WindowsWholeImageSenderAsync(omitReadbackMember: false);
     internal static Task WindowsWholeImageSenderSubsetAsync() => WindowsWholeImageSenderAsync(omitReadbackMember: true);
     internal static Task WindowsPlannedImageEndInterruptedAsync() =>
-        WindowsWholeImageSenderAsync(omitReadbackMember: false, interruptAfterPlan: true);
+        WindowsWholeImageSenderAsync(omitReadbackMember: false, interruption: "source_batch_end_planned");
+    internal static Task WindowsDrainedImageEndInterruptedAsync() =>
+        WindowsWholeImageSenderAsync(omitReadbackMember: false, interruption: "source_batch_end_drain_committed");
 
-    private static async Task WindowsWholeImageSenderAsync(bool omitReadbackMember, bool interruptAfterPlan = false)
+    private static async Task WindowsWholeImageSenderAsync(bool omitReadbackMember, string? interruption = null)
     {
         if (!OperatingSystem.IsWindows()) return;
         using var f = await Fixture();
@@ -214,7 +217,13 @@ internal static class DeviceFileCollectionSourceTests
         var second = DeviceFileSourceSendTests.PaddedPng(length: 256);
         var selected = Select(f, first);
         File.WriteAllBytes(Path.Combine(selected.NativePath, "second.png"), second);
-        var host = new PersonalActorNativeSaveHost(Path.Combine(f.Native.Paths.Root, "image-batch-book"), Book);
+        var bookRoot = Path.Combine(f.Native.Paths.Root, "image-batch-book");
+        var host = new PersonalActorNativeSaveHost(bookRoot, Book);
+        if (interruption is not null && DesktopPhoneBuild.PrivateMediaSettings)
+        {
+            var saved = await host.SaveBridgeEnvelopeAsync(new JsonObject { ["cmd"] = "speichern", ["id"] = 1, ["text"] = Book });
+            TestAssert.That(saved["ok"]?.GetValue<bool>() is true, "The image batch has no durable media-book write.");
+        }
         var book = NativeMediaBookPermit.Capture(host.Snapshot()!, host.Saved);
         using var root = selected.OpenNative();
         var files = root.InventoryCollection(book.Require, CancellationToken.None).Members;
@@ -231,15 +240,16 @@ internal static class DeviceFileCollectionSourceTests
             boundary: name => Console.WriteLine($"Batch backup {name}: {backupClock.ElapsedMilliseconds} ms."));
         Console.WriteLine("Original batch backups saved.");
         var boundaries = new List<string>();
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(65));
+        // The native backup/SQLite checks still run after the wire reader is drained.
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(105));
         DeviceFileConnectionRunsTests.Clear(f);
         var send = connection.SendConnectedMediaBatchToSourceEndAsync(prepared, output, backups, () => true, () => true,
             deadline.Token, name =>
             {
                 boundaries.Add(name);
                 Console.WriteLine($"Batch END {name}: {backupClock.ElapsedMilliseconds} ms.");
-                if (interruptAfterPlan && name == "source_batch_end_planned")
-                    throw new IOException("Synthetic interruption after durable retirement intent.");
+                if (name == interruption)
+                    throw new IOException("Synthetic interruption at a durable retirement boundary.");
             });
         try
         {
@@ -302,33 +312,85 @@ internal static class DeviceFileCollectionSourceTests
             }
             await connection.HandlePlainAsync(readback);
             Console.WriteLine("Original batch complete readback processed.");
-            if (interruptAfterPlan)
+            if (interruption is not null)
             {
                 await DeviceFileConnectionSourcesTests.FailsAsync<IOException>(send.WaitAsync(deadline.Token),
                     "The interrupted source plan returned a successful END.");
+                var durableDrain = interruption == "source_batch_end_drain_committed";
+                if (durableDrain) prepared.RequireIoEnded();
                 var history = DeviceFileSourceSendTests.Exchange(f, prepared.JobId);
                 TestAssert.That(history["phase"]?.GetValue<string>() == "end_planned" &&
                     history["source_end"] is null && JsonNode.DeepEquals(history["peer_readback"], readback) &&
                     history["peer_saved"]!["body"]!["receipts"]!.AsArray().Count == 2 &&
                     history["source_retirement"]!["backups"]!.AsObject().Count == 2 &&
-                    boundaries.SequenceEqual(new[] { "source_batch_end_planned" }),
+                    (history["source_drain"] is not null) == durableDrain &&
+                    boundaries.Last() == interruption,
                     "Interrupted END lost durable Saved/readback/backup evidence or manufactured a completion.");
                 TestAssert.That(File.ReadAllBytes(Path.Combine(selected.NativePath, "new-pc.png")).SequenceEqual(first) &&
                     File.ReadAllBytes(Path.Combine(selected.NativePath, "second.png")).SequenceEqual(second),
                     "Interrupting END rewrote an original.");
                 var streamLength = f.Native.Stream.Length;
-                using var retry = connection.OpenNativeCollectionMediaBatch("images", selected.Id, selected.Version, files, token, book);
-                TestAssert.Throws<InvalidDataException>(() => retry.RecoverSavedCache(),
-                    "The before-readback recovery path accepted a completed readback.");
+                using (var retry = connection.OpenNativeCollectionMediaBatch("images", selected.Id, selected.Version, files, token, book))
+                    TestAssert.Throws<InvalidDataException>(() => retry.RecoverSavedCache(),
+                        "The before-readback recovery path accepted a completed readback.");
                 TestAssert.That(f.Native.Stream.Length == streamLength &&
                     JsonNode.DeepEquals(history, DeviceFileSourceSendTests.Exchange(f, prepared.JobId)),
                     "Routing to the wrong recovery path emitted a frame or changed the preserved intent.");
+                if (DesktopPhoneBuild.PrivateMediaSettings)
+                {
+                    var store = f.Native.Store;
+                    var peer = f.Native.Peer.Id;
+                    var expected = DeviceFileSourceSendTests.ExchangeCipher(store, prepared.JobId);
+                    var exchangeVersion = Convert.ToHexString(SHA256.HashData(expected)).ToLowerInvariant();
+                    if (durableDrain)
+                    {
+                        TestAssert.That(f.Native.Stream.Length == streamLength &&
+                            DeviceFileSourceSendTests.ExchangeCipher(store, prepared.JobId).SequenceEqual(expected),
+                            "The interrupted sender changed the exchange or emitted another frame.");
+                        connection.Dispose();
+                        var reopened = new PersonalActorNativeSaveHost(bookRoot, Book, reopen: true);
+                        await FinishReopenedPhotoEnd(f, prepared.JobId, expected, reopened, history);
+                        TestAssert.That(File.ReadAllBytes(Path.Combine(selected.NativePath, "new-pc.png")).SequenceEqual(first) &&
+                            File.ReadAllBytes(Path.Combine(selected.NativePath, "second.png")).SequenceEqual(second),
+                            "Reopened END rewrote an original.");
+                        return;
+                    }
+                    var encryption = new EncryptionService();
+                    encryption.Unlock(File.ReadAllText(host.DataPath), PersonalActorNativeSaveHost.Password);
+                    using var heldBook = NativeMediaBookReceipt.ReopenLease.OpenConfirmed(host.DataPath, encryption, book.Version)
+                        ?? throw new InvalidOperationException("The interrupted run's media book was not reopenable.");
+                    var sendChoice = store.ReadNativeMediaSendConsent(peer);
+                    store.CheckPendingPhotoRetirement(peer, prepared.JobId, exchangeVersion, sendChoice, heldBook);
+                    TestAssert.Throws<InvalidDataException>(() =>
+                        store.CheckPendingPhotoRetirement(peer, prepared.JobId, new string('0', 64), sendChoice, heldBook),
+                        "A mismatched exchange version inherited the pending record.");
+                    var originalBackup = Directory.GetFiles(Path.Combine(outputPath, "Backup"), "object-*.raw").First();
+                    var missingBackup = originalBackup + ".held";
+                    File.Move(originalBackup, missingBackup);
+                    try
+                    {
+                        var held = false;
+                        try { store.CheckPendingPhotoRetirement(peer, prepared.JobId, exchangeVersion, sendChoice, heldBook); }
+                        catch (Exception error) when (error is IOException or InvalidDataException or System.ComponentModel.Win32Exception)
+                        { held = true; }
+                        TestAssert.That(held && !File.Exists(originalBackup), "Missing original backup was accepted or recreated.");
+                    }
+                    finally { File.Move(missingBackup, originalBackup); }
+                    store.ChangeNativeMediaSendConsent(peer, sendChoice.Version, photos: false, videos: sendChoice.Videos);
+                    TestAssert.Throws<InvalidDataException>(() =>
+                        store.CheckPendingPhotoRetirement(peer, prepared.JobId, exchangeVersion, sendChoice, heldBook),
+                        "Revoked local SEND inherited the pending record.");
+                    TestAssert.That(f.Native.Stream.Length == streamLength &&
+                        DeviceFileSourceSendTests.ExchangeCipher(store, prepared.JobId).SequenceEqual(expected),
+                        "The read-only retirement check emitted a frame or changed the protected exchange.");
+                }
                 return;
             }
             var result = await send.WaitAsync(deadline.Token);
             prepared.RequireIoEnded();
             TestAssert.That(result.Saved.Members.Count == 2 && boundaries.SequenceEqual(new[] {
-                "source_batch_end_planned", "source_batch_end_backups_held", "source_batch_end_originals_drained", "source_batch_end_committed" }),
+                "source_batch_end_planned", "source_batch_end_backups_held", "source_batch_end_originals_drained",
+                "source_batch_end_drain_committed", "source_batch_end_committed" }),
                 "The complete receipt missed native output, backup, and original END.");
             TestAssert.That(File.ReadAllBytes(Path.Combine(selected.NativePath, "new-pc.png")).SequenceEqual(first) &&
                 File.ReadAllBytes(Path.Combine(selected.NativePath, "second.png")).SequenceEqual(second), "Source originals were rewritten.");
@@ -338,6 +400,142 @@ internal static class DeviceFileCollectionSourceTests
             deadline.Cancel();
             try { await send.WaitAsync(TimeSpan.FromSeconds(10)); } catch { }
         }
+    }
+
+    private static async Task FinishReopenedPhotoEnd(DeviceFileReceiveJobTests.Fixture f, string job,
+        byte[] originalCipher, PersonalActorNativeSaveHost reopened, JsonObject original)
+    {
+        var store = f.Native.Store;
+        var peer = f.Native.Peer;
+        var intent = store.ReadNativeMediaSharedSettings(peer.Id, peer.PublicKey)!;
+        using var stream = new DeviceFileConnectionMetadataTests.ProbeStream();
+        using var fresh = f.Native.NewConnection(stream);
+        fresh.NativeMediaSupportChecked = fresh.NativePcImageBatchChecked = true;
+        // Exercise the real Hello, ACK, settings and FileControl handlers
+        // behind a simulated read-loop boundary.
+        typeof(TelefonConnection).GetMethod("SetNativeMediaSupportReader", System.Reflection.BindingFlags.Instance |
+            System.Reflection.BindingFlags.NonPublic)!.Invoke(fresh, [true]);
+
+        using var coordinator = new TelefonCoordinator(f.Native.Paths, (_, _) => Task.CompletedTask, dataStore: store, localOnly: true);
+        coordinator.NativeSavedBook = reopened.Saved;
+        coordinator.NativeProducerBook = reopened.Snapshot;
+        var opens = 0;
+        Task<JsonObject>? ordinarySave = null;
+        var freshBookSource = reopened.Source();
+        coordinator.NativeReopenedPhotoBook = () => reopened.NativeReopenedPhotoBook() is { } book
+            ? book with { Open = () =>
+            {
+                var number = Interlocked.Increment(ref opens);
+                var writerAvailable = MutationGate.Global.Wait(0);
+                if (writerAvailable) MutationGate.Global.Release();
+                TestAssert.That(!writerAvailable && reopened.Saved() is null,
+                    "Opening the recovered book bypassed the writer gate or revived the old save owner.");
+                var lease = book.Open();
+                if (number == 2 && lease is not null)
+                {
+                    ordinarySave = reopened.SaveBridgeEnvelopeAsync(new JsonObject { ["cmd"] = "speichern", ["id"] = 1, ["text"] = Book });
+                    if (ordinarySave.IsCompleted)
+                    {
+                        lease.Dispose();
+                        throw new InvalidOperationException("Ordinary Save finished while the END handles were still held.");
+                    }
+                }
+                return lease;
+            } } : null;
+        var online = (Dictionary<string, TelefonConnection>)typeof(TelefonCoordinator).GetField("online",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(coordinator)!;
+        online.Add(peer.Id, fresh);
+        TestAssert.That(coordinator.NativeMediaUiStatus(peer.Id)["shared_start_version"] is null && opens == 0,
+            "A fresh connection exposed END before its own negotiated receipts.");
+
+        var saved = store.LoadPeers().Single(value => value.Id == peer.Id);
+        await fresh.HandlePlainAsync(f.Native.Message("capabilities.update", saved.CapabilityRevision + 1));
+        await fresh.HandlePlainAsync(f.Native.Message("grants.update", saved.GrantRevision + 1));
+        await fresh.HandlePlainAsync(f.Native.Message("personal_sync.settings"));
+
+        JsonObject Message(string kind, JsonObject body)
+        {
+            var now = Now();
+            return new() { ["type"] = "message", ["v"] = 1, ["message_id"] = Guid.NewGuid().ToString("D"),
+                ["kind"] = kind, ["created_ms"] = now, ["expires_ms"] = now + 10_000, ["body"] = body.DeepClone() };
+        }
+
+        JsonObject Last(string kind) => DeviceFileConnectionTransportTests.OpenFrames(stream.ToArray())
+            .Last(frame => frame["kind"]?.GetValue<string>() == kind);
+        Task Ack(JsonObject frame) => fresh.HandlePlainAsync(new JsonObject { ["type"] = "ack",
+            ["message_id"] = frame["message_id"]!.DeepClone(), ["status"] = "accepted", ["error"] = "none" });
+        async Task Hello(string feature)
+        {
+            await fresh.HandlePlainAsync(Message("media_support.hello", new JsonObject { ["format"] = 1, ["feature"] = feature }));
+            var reply = Last("media_support.hello");
+            TestAssert.That(reply["body"]!["feature"]!.GetValue<string>() == feature, "Fresh photo Hello reply mismatched.");
+            await Ack(reply);
+        }
+
+        await Hello("shared_settings");
+        await Ack(Last(MediaSyncSettings.Kind));
+        await fresh.HandlePlainAsync(Message(MediaSyncSettings.Kind, intent));
+        await Hello("pc_image_batch_v3");
+        TestAssert.That(fresh.CapturePrivatePcImageExport(intent)?.Invoke() == true, "Fresh photo scope failed to negotiate.");
+
+        var frameCount = DeviceFileConnectionTransportTests.OpenFrames(stream.ToArray()).Count;
+        var view = coordinator.NativeMediaUiStatus(peer.Id);
+        var version = view["shared_start_version"]?.GetValue<string>();
+        TestAssert.That(DeviceFileControl.Hash(version ?? "") && view["private_pc_image_manual_start"]?.GetValue<bool>() == true &&
+            DeviceFileSourceSendTests.ExchangeCipher(store, job).SequenceEqual(originalCipher) &&
+            DeviceFileConnectionTransportTests.OpenFrames(stream.ToArray()).Count == frameCount && opens == 0 && reopened.Saved() is null,
+            "Viewing the reopened book started work or required an actor Save.");
+        NativeMediaUiRequest Request(string currentVersion) => NativeMediaUiRequest.Parse(new()
+        {
+            ["cmd"] = "telefon_medien", ["requestId"] = "photo-end-1", ["device_id"] = peer.Id,
+            ["action"] = "sync_shared", ["version"] = currentVersion
+        });
+        TestAssert.Throws<InvalidDataException>(() => coordinator.RunNativeMediaUiSharedAsync(Request(new string('0', 64)), CancellationToken.None),
+            "A stale status version reopened the original book.");
+        TestAssert.That(opens == 0 && DeviceFileConnectionTransportTests.OpenFrames(stream.ToArray()).Count == frameCount,
+            "A stale status version opened files or sent controls.");
+
+        using var phone = new NativeFileControlSession(
+            new(peer.Id, Convert.ToHexString(SHA256.HashData(peer.PublicKey)).ToLowerInvariant()),
+            () => f.RemotePeer, () => f.RemoteLocal);
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        var replies = new List<string>();
+        var pass = coordinator.DispatchNativeMediaUiSharedAsync(Request(version!), value =>
+        {
+            replies.Add(JsonSerializer.SerializeToNode(value)!["state"]!.GetValue<string>());
+            return Task.CompletedTask;
+        }, stop.Token);
+        var first = await DeviceFileConnectionReceiveTests.Outbound(stream, DeviceFileControl.Kind);
+        var offered = DeviceFileControlEnvelope.Validate(first, Now());
+        TestAssert.That(offered.Grants.SendFiles && !offered.Grants.ReceiveFiles && opens == 1 &&
+            DeviceFileSourceSendTests.ExchangeCipher(store, job).SequenceEqual(originalCipher),
+            "END occurred without the phone's typed grant or requested unrelated RECEIVE.");
+        TestAssert.That(MutationGate.Global.Wait(0), "Waiting for the phone held the normal writer gate.");
+        MutationGate.Global.Release();
+        phone.ObserveRemote(offered, f.RemotePeer);
+        var reply = phone.Packet();
+        phone.MarkSent(reply);
+        await fresh.HandlePlainAsync(DeviceFileControlEnvelope.Create(reply, Now()));
+        TestAssert.That(await pass == "content_pass" && replies.SequenceEqual(new[] { "running", "content_pass" }) && opens == 2,
+            "The normal manual entry did not finish under reopened media-only authority.");
+        var savedAfterEnd = await (ordinarySave ?? throw new InvalidOperationException("The competing Save did not start."));
+        TestAssert.That(savedAfterEnd["ok"]?.GetValue<bool>() == true &&
+            reopened.Saved() is { Sequence: 1 } newSave && newSave.BookSource == freshBookSource,
+            "Ordinary Save did not receive SaveACK under the fresh actor after local END.");
+        var ended = DeviceFileSourceSendTests.Exchange(f, job);
+        TestAssert.That(ended["phase"]?.GetValue<string>() == "source_ended" &&
+            ended["source_end"]?["job_id"]?.GetValue<string>() == job &&
+            JsonNode.DeepEquals(ended["peer_readback"], original["peer_readback"]) &&
+            JsonNode.DeepEquals(ended["source_drain"], original["source_drain"]) &&
+            JsonNode.DeepEquals(ended["source_retirement"], original["source_retirement"]),
+            "Reopening did not complete the exact original plan and Readback.");
+        var completedCipher = DeviceFileSourceSendTests.ExchangeCipher(store, job);
+        TestAssert.Throws<InvalidDataException>(() => coordinator.RunNativeMediaUiSharedAsync(Request(version!), CancellationToken.None),
+            "A consumed manual action accepted a second END.");
+        var sent = DeviceFileConnectionTransportTests.OpenFrames(stream.ToArray()).Skip(frameCount).ToArray();
+        TestAssert.That(sent.Length == 2 && sent.All(frame => frame["kind"]?.GetValue<string>() == DeviceFileControl.Kind) &&
+            DeviceFileSourceSendTests.ExchangeCipher(store, job).SequenceEqual(completedCipher),
+            "Local END re-sent a frame or changed the committed record on replay.");
     }
 
     internal static async Task WindowsCollectionProducerAsync()

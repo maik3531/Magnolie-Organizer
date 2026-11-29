@@ -1,4 +1,6 @@
 using MagnolieOrganizer.Windows.Tests;
+if (args.Length == 1 && args[0] == "--notes-connection-interop-host")
+    return await NotesConnectionInteropHost.RunAsync();
 if (args.Length == 1 && args[0] == "--phone-camera-combined-journal-binding")
 {
     await PhoneCameraCombinedSetupWireTests.JournalTransactionAndPlanGuardAsync();
@@ -236,6 +238,10 @@ if (OperatingSystem.IsWindows())
     runner.Add("Phone webcam audio setup / actual wrong original parent birth-time rejected before preparation", PhoneCameraAudioSetupTests.OriginalParentStartMismatchAsync);
 if (OperatingSystem.IsWindows())
     runner.Add("Phone webcam audio bootstrap / protected managed inputs and apphost gate only", PhoneCameraAudioBootstrapTests.ProtectedManagedInputsAsync);
+#if MAGNOLIE_PRIVATE_MEDIA_SETTINGS
+if (OperatingSystem.IsWindows())
+    runner.Add("Media book receipt / native save, reopen, same-byte and torn writer", NativeMediaBookReceiptTests.RealWriterAndReopenAsync);
+#endif
 if (OperatingSystem.IsWindows())
     runner.Add("Phone webcam audio staging / in-memory protected ACL policy only", PhoneCameraAudioStagingTests.ProtectedAclPolicyAsync);
 if (Environment.GetEnvironmentVariable("MAGNOLIE_CABLE_PACKAGE_FIXTURE") is not null)
@@ -274,6 +280,55 @@ runner.Add("Shared preference storage / encryption / binding / restore", SharedS
 runner.Add("Shared preference transport / fresh controls / replay / reconnect", SharedSyncTransportTests.RunAsync);
 runner.Add("Shared preference election / reject non-elected incoming connection request", SharedSyncTransportTests.RejectsNonElectedConnectionRequestAsync);
 runner.Add("Shared preference admission / one committed request before actual ACK", SharedSyncTransportTests.RejectsSecondConnectionRequestAfterUnsentAckAsync);
+runner.Add("Connection content start / WLAN full / phone elected", () => SharedSyncTransportTests.ConnectionContentStartAsync("wifi", false));
+runner.Add("Connection content start / Bluetooth import / Windows elected", () => SharedSyncTransportTests.ConnectionContentStartAsync("bluetooth", true));
+runner.Add("Connection content outgoing plan / WLAN full with native original", () =>
+    SharedSyncTransportTests.ConnectionContentStartAsync("wifi", true, initialPlan: true));
+runner.Add("Connection content outgoing plan / Bluetooth import with tasks", () =>
+    SharedSyncTransportTests.ConnectionContentStartAsync("bluetooth", true, replyTask: true, initialPlan: true));
+runner.Add("Connection content outgoing plan / Bluetooth canonical empty import", () =>
+    SharedSyncTransportTests.ConnectionContentStartAsync("bluetooth", true, initialPlan: true));
+runner.Add("Connection content initial batches / WLAN full", () => SharedSyncTransportTests.ConnectionContentStartAsync("wifi", false, initialBatches: true));
+runner.Add("Connection content initial batches / Bluetooth import", () => SharedSyncTransportTests.ConnectionContentStartAsync("bluetooth", false, initialBatches: true));
+runner.Add("Connection content original window / WLAN full", () => SharedSyncTransportTests.ConnectionContentStartAsync("wifi", false, initialBatches: true, originalWindow: true));
+runner.Add("Connection content original window / Bluetooth import", () => SharedSyncTransportTests.ConnectionContentStartAsync("bluetooth", false, initialBatches: true, originalWindow: true));
+runner.Add("Connection content original bytes / WLAN full", () => SharedSyncTransportTests.ConnectionContentStartAsync("wifi", false, initialBatches: true, originalWindow: true, originalBytes: true));
+runner.Add("Connection content original bytes / Bluetooth import", () => SharedSyncTransportTests.ConnectionContentStartAsync("bluetooth", false, initialBatches: true, originalWindow: true, originalBytes: true));
+runner.Add("Connection content native book / WLAN full", () => SharedSyncTransportTests.ConnectionContentStartAsync("wifi", false, initialBatches: true, originalWindow: true, originalBytes: true, nativeBook: true));
+runner.Add("Connection content native book / Bluetooth import", () => SharedSyncTransportTests.ConnectionContentStartAsync("bluetooth", false, initialBatches: true, originalWindow: true, originalBytes: true, nativeBook: true));
+runner.Add("Connection content native book / reopened primary to first writer", () => SharedSyncTransportTests.ConnectionContentStartAsync(
+    "wifi", false, initialBatches: true, originalWindow: true, originalBytes: true, nativeBook: true, openNative: true));
+runner.Add("Connection content native book / canonical empty leg", () => SharedSyncTransportTests.ConnectionContentStartAsync("wifi", false, emptyBook: true));
+runner.Add("Connection content native book / empty import with a local task projection", () =>
+    SharedSyncTransportTests.ConnectionContentStartAsync("bluetooth", false, emptyBook: true, replyTask: true));
+runner.Add("Connection content original result / WLAN full", () => SharedSyncTransportTests.ConnectionContentStartAsync(
+    "wifi", false, initialBatches: true, originalWindow: true, originalBytes: true, nativeBook: true, originalResult: true));
+runner.Add("Connection content original result / Bluetooth import", () => SharedSyncTransportTests.ConnectionContentStartAsync(
+    "bluetooth", false, initialBatches: true, originalWindow: true, originalBytes: true, nativeBook: true, originalResult: true));
+runner.Add("Connection content reply batches / WLAN full", () => SharedSyncTransportTests.ConnectionContentStartAsync(
+    "wifi", false, initialBatches: true, originalWindow: true, originalBytes: true, nativeBook: true, originalResult: true, replyBatches: true));
+runner.Add("Connection content reply batches / Bluetooth import", () => SharedSyncTransportTests.ConnectionContentStartAsync(
+    "bluetooth", false, initialBatches: true, originalWindow: true, originalBytes: true, nativeBook: true, originalResult: true, replyBatches: true));
+runner.Add("Connection content reply batches / Bluetooth import with tasks", () => SharedSyncTransportTests.ConnectionContentStartAsync(
+    "bluetooth", false, initialBatches: true, originalWindow: true, originalBytes: true, nativeBook: true, originalResult: true, replyBatches: true, replyTask: true));
+runner.Add("Connection content reply wire / WLAN full in two batches", () => SharedSyncTransportTests.ConnectionContentStartAsync(
+    "wifi", false, initialBatches: true, originalWindow: true, originalBytes: true, nativeBook: true, originalResult: true, replyBatches: true, replySend: true));
+runner.Add("Connection content reply wire / Bluetooth empty import", () => SharedSyncTransportTests.ConnectionContentStartAsync(
+    "bluetooth", false, initialBatches: true, originalWindow: true, originalBytes: true, nativeBook: true, originalResult: true, replyBatches: true, replySend: true));
+runner.Add("Connection content reply wire / Bluetooth import with tasks", () => SharedSyncTransportTests.ConnectionContentStartAsync(
+    "bluetooth", false, initialBatches: true, originalWindow: true, originalBytes: true, nativeBook: true, originalResult: true, replyBatches: true, replyTask: true, replySend: true));
+runner.Add("Connection content reply originals / WLAN full in eight plus one chunks", () => SharedSyncTransportTests.ConnectionContentStartAsync(
+    "wifi", false, initialBatches: true, originalWindow: true, originalBytes: true, nativeBook: true, originalResult: true,
+    replyBatches: true, replySend: true, replyOriginals: true));
+runner.Add("Connection content reply originals / Bluetooth import denied", () => SharedSyncTransportTests.ConnectionContentStartAsync(
+    "bluetooth", false, initialBatches: true, originalWindow: true, originalBytes: true, nativeBook: true, originalResult: true,
+    replyBatches: true, replySend: true, replyOriginals: true));
+runner.Add("Connection content reply projection / WLAN full", () => SharedSyncTransportTests.ConnectionContentStartAsync(
+    "wifi", false, initialBatches: true, originalWindow: true, originalBytes: true, nativeBook: true, originalResult: true,
+    replyBatches: true, replySend: true, replyProjection: true));
+runner.Add("Connection content reply projection / Bluetooth import tasks", () => SharedSyncTransportTests.ConnectionContentStartAsync(
+    "bluetooth", false, initialBatches: true, originalWindow: true, originalBytes: true, nativeBook: true, originalResult: true,
+    replyBatches: true, replySend: true, replyTask: true, replyProjection: true));
 runner.Add("Media support draft / legacy encrypted receive and continuing heartbeat", SharedSyncTransportTests.LegacyMediaSupportAsync);
 runner.Add("Media support draft / original Windows WLAN reader and withdrawal", SharedSyncTransportTests.NativeMediaSupportAsync);
 runner.Add("Phone content scope / subset updates / removal / bounded manifests", PhoneContentScopeTests.RunAsync);
@@ -520,6 +575,7 @@ if (OperatingSystem.IsWindows())
     runner.Add("Collection producer / Windows complete image batch Saved readback and END", DeviceFileCollectionSourceTests.WindowsWholeImageSenderAsync);
     runner.Add("Collection producer / Windows incomplete batch readback holds original END", DeviceFileCollectionSourceTests.WindowsWholeImageSenderSubsetAsync);
     runner.Add("Collection producer / Windows interruption after planned image END retains evidence", DeviceFileCollectionSourceTests.WindowsPlannedImageEndInterruptedAsync);
+    runner.Add("Collection producer / Windows interruption after durable image drain retains evidence", DeviceFileCollectionSourceTests.WindowsDrainedImageEndInterruptedAsync);
     runner.Add("Collection producer / Windows automatic gate original catalog and content guards", DeviceFileCollectionSourceTests.WindowsCollectionProducerGuardsAsync);
     runner.Add("Collection producer / Windows actual changed successor exact previous publication and END", DeviceFileCollectionSourceTests.WindowsCollectionProducerSuccessorAsync);
     runner.Add("Collection producer / Windows late edits and additions after genuine individual END hold whole pass", DeviceFileCollectionSourceTests.WindowsCollectionProducerLateInventoryAsync);

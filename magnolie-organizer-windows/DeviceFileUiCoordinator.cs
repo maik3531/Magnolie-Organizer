@@ -35,6 +35,7 @@ internal sealed partial class TelefonConnection
         private NativeMediaReceiveConsent? receiving;
         private string? bookSource;
         private bool revoked;
+        private Func<bool>? reopenedPhotoBook;
 
         internal void Choose(bool forSending = false, string? originalExportKind = null)
         {
@@ -59,10 +60,31 @@ internal sealed partial class TelefonConnection
                 throw DeviceFileControl.Error(forSending ? "media_source_local_sending_consent_required" : "file_media_local_receive_consent_required");
             lock (gate)
             {
-                if (grants is not null && !revoked && preferences == choice && sending == send && receiving == receive &&
+                if (grants is not null && !revoked && reopenedPhotoBook is null && preferences == choice && sending == send && receiving == receive &&
                     grants.SendFiles == canSend && grants.ReceiveFiles == canReceive && bookSource == saved.BookSource) return;
                 grants = new((grants?.Revision ?? 0) + 1, Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant(), sendFiles: canSend, receiveFiles: canReceive);
-                preferences = choice; sending = send; receiving = receive; bookSource = saved.BookSource; revoked = false;
+                preferences = choice; sending = send; receiving = receive; bookSource = saved.BookSource; reopenedPhotoBook = null; revoked = false;
+            }
+        }
+
+        internal void ChooseReopenedPhotoBook(Func<bool> bookCurrent)
+        {
+            lock (gate)
+            {
+                grants = new((grants?.Revision ?? 0) + 1,
+                    Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant(), sendFiles: true);
+                reopenedPhotoBook = bookCurrent;
+                revoked = false;
+            }
+        }
+
+        internal void ReleaseReopenedPhotoBook(Func<bool> bookCurrent)
+        {
+            lock (gate)
+            {
+                if (!ReferenceEquals(reopenedPhotoBook, bookCurrent)) return;
+                reopenedPhotoBook = null;
+                revoked = true;
             }
         }
 
@@ -74,10 +96,13 @@ internal sealed partial class TelefonConnection
             // explicit UI preference changes revoke this memory owner below.
             NativeBookSaveState? saved = null;
             try { saved = savedBook(); } catch { }
+            Func<bool>? reopened;
+            lock (gate) reopened = reopenedPhotoBook;
+            var reopenedCurrent = reopened?.Invoke();
             lock (gate)
             {
-                if (grants is null) return null;
-                if (saved?.BookSource != bookSource) revoked = true;
+                if (grants is null || !ReferenceEquals(reopened, reopenedPhotoBook)) return null;
+                if (reopenedCurrent.HasValue ? !reopenedCurrent.Value : saved?.BookSource != bookSource) revoked = true;
                 if (revoked && (grants.SendFiles || grants.ReceiveFiles))
                     grants = new(grants.Revision + 1, Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant());
                 return new(grants, owner, handlersReady: true);
@@ -220,18 +245,74 @@ internal sealed partial class TelefonConnection
             if (open) _ = OpenNativeFileControls(authority.Current);
             await SendNativeFileControlsAsync();
         }
+        return await AwaitNativeMediaSendBindingAsync(Current, waitForReceiveEcho, token);
+    }
+
+    private async Task<DeviceTransferBinding?> AwaitNativeMediaSendBindingAsync(Action current, bool waitForReceiveEcho, CancellationToken token)
+    {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, cancellation);
         deadline.CancelAfter(TimeSpan.FromSeconds(60));
         while (true)
         {
-            deadline.Token.ThrowIfCancellationRequested(); Current();
+            deadline.Token.ThrowIfCancellationRequested(); current();
             await fileControlIo.WaitAsync(deadline.Token);
             DeviceTransferBinding? binding;
             try { binding = RequireNativeFileControls().Binding(new string('0', 64), senderIsLocal: true); }
             finally { fileControlIo.Release(); }
-            if (binding is not null || !waitForReceiveEcho) { Current(); return binding; }
+            if (binding is not null || !waitForReceiveEcho) { current(); return binding; }
             await Task.Delay(100, deadline.Token);
         }
+    }
+
+    internal async Task ReopenPhotoEndFromUiAsync(TelefonStore.PendingPhotoEnd pending, NativePhotoEndBook reopened, JsonObject intent,
+        NativeMediaSendConsent send, Func<NativeBookSaveState?> savedBook, Func<bool> agreement, Action requireSelected, CancellationToken token)
+    {
+        bool BookCurrent() => !token.IsCancellationRequested && reopened.IsCurrent();
+        void Current()
+        {
+            token.ThrowIfCancellationRequested();
+            requireSelected();
+            if (!BookCurrent() || !agreement() || store.ReadNativeMediaSendConsent(peer.Id) != send ||
+                !JsonNode.DeepEquals(intent, store.ReadNativeMediaSharedSettings(peer.Id, peer.PublicKey)))
+                throw DeviceFileControl.Error("media_source_batch_pending_photo_book_changed");
+        }
+
+        async Task WithBook(Func<NativeMediaBookReceipt.ReopenLease, Task> use)
+        {
+            await MutationGate.Global.WaitAsync(token);
+            try
+            {
+                Current();
+                using var book = reopened.Open() ?? throw DeviceFileControl.Error("media_source_batch_pending_photo_book_changed");
+                book.Require(reopened.Version);
+                await use(book);
+            }
+            finally { MutationGate.Global.Release(); }
+        }
+
+        // Prove the profile before issuing SEND. Neither the writer gate nor
+        // the file handles are held while waiting for the phone's echo.
+        await WithBook(_ => Task.CompletedTask);
+        NativeMediaUiAuthority authority;
+        lock (fileRouteGate)
+        {
+            if (fileControls is not null && nativeMediaUiAuthority is null)
+                throw DeviceFileControl.Error("file_media_native_owner_busy");
+            authority = nativeMediaUiAuthority ??= new(store, peer, savedBook, () => PrivateMediaSettingsMatched);
+        }
+        Func<bool> bookCurrent = BookCurrent;
+        authority.ChooseReopenedPhotoBook(bookCurrent);
+        try
+        {
+            Current();
+            bool open; lock (fileRouteGate) open = fileControls is null;
+            if (open) _ = OpenNativeFileControls(authority.Current);
+            await SendNativeFileControlsAsync();
+            await AwaitNativeMediaSendBindingAsync(Current, waitForReceiveEcho: true, token);
+            await WithBook(book =>
+                FinishReopenedPhotoEndAsync(pending.JobId, pending.ExchangeVersion, intent, send, book, requireSelected, token));
+        }
+        finally { authority.ReleaseReopenedPhotoBook(bookCurrent); }
     }
 
     internal void RequireKnownNativeMediaAlbum(string version, string catalog, string album, string mediaType)
@@ -263,6 +344,32 @@ internal sealed partial class TelefonConnection
 
 internal sealed partial class TelefonCoordinator
 {
+    internal Func<NativePhotoEndBook?> NativeReopenedPhotoBook { private get; set; } = () => null;
+    private sealed record ReopenedPhotoEndChoice(TelefonStore.PendingPhotoEnd Pending, NativePhotoEndBook Book,
+        NativeMediaSendConsent Send, Func<bool> Agreement);
+
+    private ReopenedPhotoEndChoice? SelectReopenedPhotoEnd(TelefonConnection connection, string peerId, JsonObject intent,
+        NativeMediaSendConsent send)
+    {
+        if (!DesktopPhoneBuild.PrivateMediaSettings || !send.Explicit || !send.Photos ||
+            connection.CapturePrivatePcImageExport(intent) is not { } agreement) return null;
+        try
+        {
+            if (NativeReopenedPhotoBook() is not { } book) return null;
+            var pending = store.FindReopenedPhotoEnd(peerId, book, send, intent);
+            return pending is not null && agreement() ? new(pending, book, send, agreement) : null;
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or CryptographicException or
+            UnauthorizedAccessException or FormatException or System.Text.Json.JsonException or System.ComponentModel.Win32Exception)
+        {
+            return null;
+        }
+    }
+
+    private static string ReopenedPhotoEndActionVersion(TelefonConnection connection, JsonObject intent, ReopenedPhotoEndChoice choice) =>
+        connection.NativeMediaSharedUiVersion(new JsonObject { ["operation"] = "original_image_end_action",
+            ["settings"] = intent.DeepClone(), ["job"] = choice.Pending.JobId, ["exchange"] = choice.Pending.ExchangeVersion,
+            ["book"] = choice.Book.Version, ["send"] = choice.Send.Version });
     private int nativeMediaCollectionDialog;
 
     private string NativeDestinationChoiceVersion(string peerId, string mediaType, TelefonConnection connection)
@@ -536,6 +643,11 @@ internal sealed partial class TelefonCoordinator
                     result["shared_start_version"] = OriginalExportActionVersion(connection, kind, intent!, send, imageBook!, roots);
                 }
             }
+            else if (imageBook is null && intent is not null && SelectReopenedPhotoEnd(connection, peerId, intent, send) is { } reopened)
+            {
+                result["private_pc_image_manual_start"] = true;
+                result["shared_start_version"] = ReopenedPhotoEndActionVersion(connection, intent, reopened);
+            }
             if (intent is not null && NativeSavedBook() is { } book &&
                 (receive.Granted || receive.CanInitializeFirstReceive(preference)))
             {
@@ -647,8 +759,15 @@ internal sealed partial class TelefonCoordinator
         var intent = store.ReadNativeMediaSharedSettings(request.PeerId, peer.PublicKey);
         if (connection.OriginalMediaReceiveSelected)
         {
-            if (intent is null || NativeSavedBook() is not { } book)
+            if (intent is null)
                 throw DeviceFileControl.Error("file_media_manual_intent_changed");
+            if (NativeSavedBook() is not { } book)
+            {
+                var recovered = SelectReopenedPhotoEnd(connection, request.PeerId, intent, store.ReadNativeMediaSendConsent(request.PeerId));
+                if (recovered is null || ReopenedPhotoEndActionVersion(connection, intent, recovered) != request.Version)
+                    throw DeviceFileControl.Error("file_media_manual_choice_required");
+                return Task.Run(() => RunNativeMediaInventoryOnceAsync(request.PeerId, intent, token, connection, reopenedPhotoEnd: recovered), token);
+            }
             var imageExport = connection.CapturePrivatePcImageExport(intent);
             var mixedExport = connection.CapturePrivatePcMixedExport(intent);
             if ((mixedExport ?? imageExport ?? connection.CapturePrivatePcVideoExport(intent)) is { } export)

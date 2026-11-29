@@ -16,9 +16,12 @@ internal sealed class NativeMediaBookPermit
         get
         {
             Require();
-            return DeviceFileControl.Digest("magnolie-media-source-book-v1\0", new JsonArray(expected.BookSource, expected.Sequence, expected.Sha256));
+            return VersionOf(expected);
         }
     }
+
+    internal static string VersionOf(NativeBookSaveState saved) =>
+        DeviceFileControl.Digest("magnolie-media-source-book-v1\0", new JsonArray(saved.BookSource, saved.Sequence, saved.Sha256));
 
     private NativeMediaBookPermit(NativeActorBookSnapshot snapshot, Func<NativeBookSaveState?> currentSaved)
     {

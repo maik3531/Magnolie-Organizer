@@ -124,7 +124,7 @@ internal sealed partial class TelefonConnection
 
     private (string Authority, JsonObject Reference, int Format, JsonObject Request) BuildScopedConnectionStart()
     {
-        if (scopedConnectionStarted || Volatile.Read(ref acknowledgedConnectionRequest) is not null ||
+        if (scopedConnectionStarted || outgoingConnectionContentStart is not null || Volatile.Read(ref acknowledgedConnectionRequest) is not null ||
             AuthenticatedLocalId is not { } localId || StringComparer.Ordinal.Compare(localId, peer.Id) >= 0)
             throw new InvalidOperationException("This reader is not the elected connection initiator.");
         if (Volatile.Read(ref sentConnectionCapabilities) is not { } sent ||

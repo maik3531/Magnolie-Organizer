@@ -17,12 +17,15 @@ internal static class DeviceFileConnectionReceiveTests
         await f.Native.Connection.HandlePlainAsync(result); await pending;
         DeviceFileConnectionRunsTests.Clear(f); return run;
     }
-    internal static async Task<JsonObject> Outbound(DeviceFileReceiveJobTests.Fixture f, string kind, int occurrence = 0)
+    internal static Task<JsonObject> Outbound(DeviceFileReceiveJobTests.Fixture f, string kind, int occurrence = 0) =>
+        Outbound(f.Native.Stream, kind, occurrence);
+
+    internal static async Task<JsonObject> Outbound(MemoryStream stream, string kind, int occurrence = 0)
     {
         var deadline = Environment.TickCount64 + 10000;
         while (Environment.TickCount64 < deadline)
         {
-            var bytes = f.Native.Stream.ToArray(); var end = 0;
+            var bytes = stream.ToArray(); var end = 0;
             while (bytes.Length - end >= 4)
             {
                 var length = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(end, 4));

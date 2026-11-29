@@ -5,6 +5,7 @@
   <UsingTask TaskName="GenerateHistoricalNativeSaveHost" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
       <Source ParameterType="System.String" Required="true" />
+      <SyncSource ParameterType="System.String" Required="true" />
       <Output ParameterType="System.String" Required="true" />
     </ParameterGroup>
     <Task>
@@ -14,6 +15,19 @@
         var end = start < 0 ? -1 : source.IndexOf("    private async Task UnlockAsync(", start, System.StringComparison.Ordinal);
         if (start < 0 || end <= start) throw new System.InvalidOperationException("Actual native SaveAsync source boundary changed");
         var body = source.Substring(start, end - start).Replace("private async Task SaveAsync(", "internal async Task SaveAsync(");
+        var stateStart = source.IndexOf("    internal NativeBookSaveState? NativeConnectionContentBook()", System.StringComparison.Ordinal);
+        var photoStart = stateStart < 0 ? -1 : source.IndexOf("    internal NativePhotoEndBook? NativeReopenedPhotoBook()", stateStart, System.StringComparison.Ordinal);
+        var stateEnd = photoStart < 0 ? -1 : source.IndexOf("    private int failedUnlocks;", photoStart, System.StringComparison.Ordinal);
+        var readStart = source.IndexOf("    private string? ReadConnectionContentOpenedPrimary()", System.StringComparison.Ordinal);
+        var readEnd = source.IndexOf("    private async Task InitializeWithPlainTextAsync(", System.StringComparison.Ordinal);
+        if (stateStart < 0 || photoStart <= stateStart || stateEnd <= photoStart || readStart < 0 || readEnd <= readStart)
+            throw new System.InvalidOperationException("Actual native primary opener or media reopen source boundary changed");
+        body += source.Substring(stateStart, stateEnd - stateStart) + source.Substring(readStart, readEnd - readStart);
+        var sync = System.IO.File.ReadAllText(SyncSource);
+        var replyStart = sync.IndexOf("    private async Task QueueConnectionContentProjectionAsync(", System.StringComparison.Ordinal);
+        var replyEnd = replyStart < 0 ? -1 : sync.IndexOf("    private async Task PrepareScopedConnectionStartAsync(", replyStart, System.StringComparison.Ordinal);
+        if (replyStart < 0 || replyEnd <= replyStart) throw new System.InvalidOperationException("Actual native connection reply source boundary changed");
+        body += sync.Substring(replyStart, replyEnd - replyStart).Replace("private async Task QueueConnectionContentProjectionAsync(", "internal async Task QueueConnectionContentProjectionAsync(");
         var generated = "#nullable enable\nusing System.Text.Json;\nusing System.Text.Json.Nodes;\nnamespace MagnolieOrganizer.Windows.Tests;\ninternal sealed partial class PersonalActorNativeSaveHost {\n" + body + "\n}\n";
         System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Output));
         if (!System.IO.File.Exists(Output) || System.IO.File.ReadAllText(Output) != generated) System.IO.File.WriteAllText(Output, generated);
@@ -21,7 +35,7 @@
     </Task>
   </UsingTask>
   <Target Name="GenerateHistoricalNativeSaveHostSource" BeforeTargets="CoreCompile">
-    <GenerateHistoricalNativeSaveHost Source="$(MSBuildProjectDirectory)/../BridgeDispatcher.cs" Output="$(MSBuildProjectDirectory)/$(IntermediateOutputPath)HistoricalNativeSaveHost.g.cs" />
+    <GenerateHistoricalNativeSaveHost Source="$(MSBuildProjectDirectory)/../BridgeDispatcher.cs" SyncSource="$(MSBuildProjectDirectory)/../BridgeDispatcher.Sync.cs" Output="$(MSBuildProjectDirectory)/$(IntermediateOutputPath)HistoricalNativeSaveHost.g.cs" />
     <ItemGroup><Compile Include="$(IntermediateOutputPath)HistoricalNativeSaveHost.g.cs" /></ItemGroup>
   </Target>
   <PropertyGroup>
@@ -200,6 +214,7 @@
     <Compile Include="..\PersonalActorPostDataReview.cs" Link="PersonalActorPostDataReview.cs" />
     <Compile Include="..\PersonalActorReportOwner.cs" Link="PersonalActorReportOwner.cs" />
     <Compile Include="..\NativeBookOwnerScope.cs" Link="NativeBookOwnerScope.cs" />
+    <Compile Include="..\NativeMediaBookReceipt.cs" Link="NativeMediaBookReceipt.cs" />
     <Compile Include="..\PersonalActorOutgoingProducer.cs" Link="PersonalActorOutgoingProducer.cs" />
     <Compile Include="..\PersonalActorOutgoingTargetEvidence.cs" Link="PersonalActorOutgoingTargetEvidence.cs" />
     <Compile Include="..\PersonalActorIncomingLiveTargetObservation.cs" Link="PersonalActorIncomingLiveTargetObservation.cs" />
@@ -328,6 +343,8 @@
     <Compile Include="..\PersonalSyncStore.ConnectionOriginalResults.cs" Link="PersonalSyncStore.ConnectionOriginalResults.cs" />
     <Compile Include="..\PersonalSyncStore.ConnectionReplyOriginals.cs" Link="PersonalSyncStore.ConnectionReplyOriginals.cs" />
     <Compile Include="..\PersonalSyncStore.ConnectionStart.cs" Link="PersonalSyncStore.ConnectionStart.cs" />
+    <Compile Include="..\PersonalSyncStore.ConnectionContent.cs" Link="PersonalSyncStore.ConnectionContent.cs" />
+    <Compile Include="..\PersonalSyncStore.ConnectionContentReply.cs" Link="PersonalSyncStore.ConnectionContentReply.cs" />
     <Compile Include="..\PersonalSyncStore.ConnectionReport.cs" Link="PersonalSyncStore.ConnectionReport.cs" />
     <Compile Include="..\TelefonProtocolContract.cs" Link="TelefonProtocolContract.cs" />
     <Compile Include="..\TelefonStore.cs" Link="TelefonStore.cs" />
@@ -337,6 +354,7 @@
     <Compile Include="..\TelefonConnection.Shared.cs" Link="TelefonConnection.Shared.cs" />
     <Compile Include="..\TelefonConnection.Scope.cs" Link="TelefonConnection.Scope.cs" />
     <Compile Include="..\TelefonConnection.ScopeStart.cs" Link="TelefonConnection.ScopeStart.cs" />
+    <Compile Include="..\TelefonConnection.ConnectionContent.cs" Link="TelefonConnection.ConnectionContent.cs" />
     <Compile Include="..\TelefonCoordinator.Time.cs" Link="TelefonCoordinator.Time.cs" />
     <Compile Include="..\TelefonCoordinator.cs" Link="TelefonCoordinator.cs" />
     <Compile Include="..\TelefonCoordinator.Mcp.cs" Link="TelefonCoordinator.Mcp.cs" />

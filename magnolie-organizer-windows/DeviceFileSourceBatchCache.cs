@@ -11,14 +11,24 @@ internal sealed partial class TelefonStore
     private static readonly object batchNativeIoGate = new();
     private static readonly Dictionary<string, NativePreparedMediaBatch> batchNativeIoOwners = new(StringComparer.Ordinal);
 
+    private static string BatchNativeIoKey(string peerId, string jobId, string bookVersion) =>
+        DeviceFileControl.Digest("magnolie-native-source-batch-io-v1\0", new JsonArray(peerId, jobId, bookVersion));
+
     private static string AcquireBatchNativeIo(string peerId, string jobId, string bookVersion, NativePreparedMediaBatch owner)
     {
-        var key = DeviceFileControl.Digest("magnolie-native-source-batch-io-v1\0", new JsonArray(peerId, jobId, bookVersion));
+        var key = BatchNativeIoKey(peerId, jobId, bookVersion);
         lock (batchNativeIoGate)
         {
             if (!batchNativeIoOwners.TryAdd(key, owner)) throw DeviceFileControl.Error("media_source_batch_original_io_pending");
         }
         return key;
+    }
+
+    private static void RequireBatchNativeIoReleased(string peerId, string jobId, string bookVersion)
+    {
+        lock (batchNativeIoGate)
+            if (batchNativeIoOwners.ContainsKey(BatchNativeIoKey(peerId, jobId, bookVersion)))
+                throw DeviceFileControl.Error("media_source_batch_original_io_pending");
     }
 
     private static void ReleaseBatchNativeIo(string key, NativePreparedMediaBatch owner)

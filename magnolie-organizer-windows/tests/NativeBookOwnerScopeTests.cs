@@ -40,7 +40,36 @@ internal static class NativeBookOwnerScopeTests
         TestAssert.That(owner.Current("profile-b", false) is null && owner.Current("profile-b", true) != restored,
             "Lost native book availability recovered old source authority.");
         FreshProducerSnapshot();
+        OpenedConnectionBaseline();
         return Task.CompletedTask;
+    }
+
+    private static void OpenedConnectionBaseline()
+    {
+        const string path = "connection-opened";
+        const string text = """{"notizen":[]}""";
+        var hash = BaumSyncSnapshot.Hash(text);
+        var owner = new NativeBookOwnerScope();
+        owner.SetReady(true);
+        owner.RecordConnectionOpen(path, true, hash);
+        NativeBookSaveState? Read() => owner.ConnectionContentState(path, true);
+        var opened = Read();
+        TestAssert.That(opened is { Sequence: 0 } && opened.Sha256 == hash && owner.SaveState(path, true)?.Sha256 == "" &&
+            NativeActorBookSnapshot.Capture(Read, () => text) is null &&
+            NativeActorBookSnapshot.Capture(Read, () => text, allowConnectionOpen: true)?.SavedBook == opened,
+            "A newly opened primary acquired writer authority or no connection baseline.");
+        owner.InvalidateSaved();
+        TestAssert.That(Read() is null, "An in-flight or failed writer kept the opened proof.");
+        var saved = owner.RecordSaved(path, true, hash);
+        TestAssert.That(saved is { Sequence: 1 } && saved.BookSource == opened!.BookSource && Read() == saved && Read() != opened,
+            "Actual saved bytes did not supersede the opened proof with their first writer sequence.");
+        owner.SetReady(false); owner.SetReady(true);
+        TestAssert.That(Read() is null, "Lock/unlock restored the prior baseline automatically.");
+        owner.RecordConnectionOpen(path, true, hash);
+        TestAssert.That(Read() is { Sequence: 0 } reopened && reopened.BookSource != opened!.BookSource,
+            "A reopened primary inherited its prior connection owner.");
+        owner.Invalidate();
+        TestAssert.That(Read() is null, "Restore kept a connection baseline from the displaced profile.");
     }
 
     private static void FreshProducerSnapshot()

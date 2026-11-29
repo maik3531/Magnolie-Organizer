@@ -59,10 +59,11 @@ internal sealed partial class PersonalSyncStore
     }
 
     private JsonObject StageOutgoingOriginalWindow(SqliteConnection db, SqliteTransaction transaction, string peerId, string runId,
-        string aggregate, JsonArray hashes, JsonObject plan, JsonObject envelope, long now, long expiry, bool reply)
+        string aggregate, JsonArray hashes, JsonObject plan, JsonObject envelope, long now, long expiry, bool reply,
+        bool connectionContent = false, long? boundDeadline = null)
     {
         var body = envelope["body"]!["body"]!.AsObject();
-        var windowExpiry = Math.Min(expiry, TelefonProtocolContract.Integer(envelope["expires_ms"]));
+        var windowExpiry = Math.Min(boundDeadline ?? expiry, TelefonProtocolContract.Integer(envelope["expires_ms"]));
         var frames = new JsonArray();
         var capacity = Scalar(db, transaction, "SELECT COALESCE(SUM(length(payload)),0) FROM outbox");
         using var insert = db.CreateCommand(); insert.Transaction = transaction;
@@ -72,7 +73,8 @@ internal sealed partial class PersonalSyncStore
             """;
         var id = insert.Parameters.Add("$id", SqliteType.Text);
         var payload = insert.Parameters.Add("$payload", SqliteType.Blob);
-        insert.Parameters.AddWithValue("$peer", peerId); insert.Parameters.AddWithValue("$kind", PhoneContentScope.DataKind);
+        var kind = connectionContent ? PersonalSyncContract.ConnectionDataKind : PhoneContentScope.DataKind;
+        insert.Parameters.AddWithValue("$peer", peerId); insert.Parameters.AddWithValue("$kind", kind);
         insert.Parameters.AddWithValue("$now", now); insert.Parameters.AddWithValue("$expires", windowExpiry);
         foreach (var want in body["wants"]!.AsArray().OfType<JsonObject>())
         {
@@ -94,21 +96,14 @@ internal sealed partial class PersonalSyncStore
                     try
                     {
                         var messageId = Guid.NewGuid().ToString("D");
-                        var frame = new JsonObject
-                        {
-                            ["type"] = "message", ["v"] = 1, ["kind"] = PhoneContentScope.DataKind, ["message_id"] = messageId,
-                            ["created_ms"] = now, ["expires_ms"] = windowExpiry,
-                            ["body"] = PhoneContentScope.ValidateData(new JsonObject
-                            {
-                                ["format"] = PhoneContentScope.Version, ["scope"] = plan["scope"]!.DeepClone(),
-                                ["kind"] = "personal_sync.attachment_chunk", ["body"] = new JsonObject
-                                {
-                                    ["format"] = 2, ["run_id"] = runId, ["reply"] = reply, ["records_hash"] = aggregate,
-                                    ["sha256"] = hash, ["index"] = index, ["data"] = Convert.ToBase64String(raw)
-                                }
-                            })
-                        };
-                        TelefonMessageContract.ValidateMessage(frame, now, false);
+                        var wrapper = connectionContent ? envelope["body"]!.DeepClone().AsObject() :
+                            new JsonObject { ["format"] = PhoneContentScope.Version, ["scope"] = plan["scope"]!.DeepClone() };
+                        wrapper["kind"] = "personal_sync.attachment_chunk";
+                        wrapper["body"] = new JsonObject { ["format"] = 2, ["run_id"] = runId, ["reply"] = reply,
+                            ["records_hash"] = aggregate, ["sha256"] = hash, ["index"] = index, ["data"] = Convert.ToBase64String(raw) };
+                        var frame = new JsonObject { ["type"] = "message", ["v"] = 1, ["kind"] = kind, ["message_id"] = messageId,
+                            ["created_ms"] = now, ["expires_ms"] = windowExpiry, ["body"] = wrapper };
+                        TelefonMessageContract.ValidateMessage(frame, now, false, connectionContent: connectionContent);
                         var encrypted = Store.Seal("outbox", messageId, TelefonCrypto.Canonical(frame));
                         capacity = checked(capacity + encrypted.Length);
                         if (capacity > TelefonStore.OutboxLimitBytes) throw new InvalidOperationException("queue_full");

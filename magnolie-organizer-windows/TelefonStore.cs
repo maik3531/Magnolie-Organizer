@@ -93,6 +93,18 @@ internal sealed partial class TelefonStore
         }
     }
 
+    internal string ConnectionContentRestoreEpoch()
+    {
+        using var db = OpenDatabase(); db.Open(); using var command = db.CreateCommand();
+        command.CommandText = "SELECT value FROM meta WHERE key='restore_epoch'";
+        return command.ExecuteScalar() is byte[] value ? Encoding.UTF8.GetString(value) : "";
+    }
+
+    internal T CommitConnectionContent<T>(Func<T> action)
+    {
+        lock (gate) return action();
+    }
+
     internal void CompleteRestore(string epoch, string? token = null, bool releaseFence = true)
     {
         lock (gate)

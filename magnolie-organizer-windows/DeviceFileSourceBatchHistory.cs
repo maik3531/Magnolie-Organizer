@@ -18,9 +18,144 @@ internal sealed partial class TelefonStore
         return result;
     }
 
-    private JsonObject ValidatedPendingBatchRetirement(SqliteConnection db, SqliteTransaction transaction, NativeMediaPreferenceScope scope,
-        List<(string JobId, byte[] Cipher, JsonObject Body)> records, string jobId, string exchangeVersion) =>
-        new BatchHistory(this, db, transaction, scope, records).PendingRetirement(jobId, exchangeVersion);
+    internal sealed record PendingPhotoEnd(string JobId, string ExchangeVersion);
+
+    internal PendingPhotoEnd? FindReopenedPhotoEnd(string peerId, NativePhotoEndBook book, NativeMediaSendConsent send, JsonObject intent)
+    {
+        if (!DeviceFileControl.Hash(book.Version) || !send.Explicit || !send.Photos || !book.IsCurrent()) return null;
+        lock (gate)
+        {
+            RequireNativeMediaStorageKey();
+            var scope = MediaPreferenceScope(peerId);
+            using var db = OpenNativeMediaDatabase(); db.Open();
+            using var transaction = db.BeginTransaction(deferred: true);
+            if (ReadMediaSendConsent(db, transaction, scope) != send) return null;
+            var records = SourceRecords(db, transaction, scope, verifyChunkMembership: false);
+            var roots = ReadCollectionRoots(db, transaction, scope);
+            var result = new BatchHistory(this, db, transaction, scope, records).FindDrainedPhotos(book.Version, intent, roots);
+            transaction.Commit();
+            return book.IsCurrent() && MediaPreferenceScope(peerId) == scope ? result : null;
+        }
+    }
+
+    // Read-only: no reopening of source media and no END authority.
+    internal void CheckPendingPhotoRetirement(string peerId, string jobId, string exchangeVersion,
+        NativeMediaSendConsent send, NativeMediaBookReceipt.ReopenLease book) =>
+        VerifyPendingPhotoRetirement(peerId, jobId, exchangeVersion, send, book, authority: null);
+
+    internal void FinishPendingPhotoRetirement(string peerId, string jobId, string exchangeVersion,
+        NativeMediaSendConsent send, NativeMediaBookReceipt.ReopenLease book, TelefonConnection.PendingPhotoEndAuthority authority)
+    {
+        ArgumentNullException.ThrowIfNull(authority);
+        VerifyPendingPhotoRetirement(peerId, jobId, exchangeVersion, send, book, authority);
+    }
+
+    private void VerifyPendingPhotoRetirement(string peerId, string jobId, string exchangeVersion,
+        NativeMediaSendConsent send, NativeMediaBookReceipt.ReopenLease book, TelefonConnection.PendingPhotoEndAuthority? authority)
+    {
+        if (!DeviceFileControl.Hash(exchangeVersion) || !send.Explicit || !send.Photos)
+            throw DeviceFileControl.Error("media_source_batch_pending_photo_book_required");
+        lock (gate)
+        {
+            RequireNativeMediaStorageKey();
+            var scope = MediaPreferenceScope(peerId);
+            PendingPhotoRetirement plan;
+            using (var read = OpenNativeMediaDatabase())
+            {
+                read.Open();
+                using var snapshot = read.BeginTransaction(deferred: true);
+                RequireSend(read, snapshot);
+                plan = ReadPlan(read, snapshot);
+                snapshot.Commit();
+            }
+            Current();
+            RequireAuthority();
+            using var catalog = new MediaBackupCatalog(this, plan.Parent, Current, create: false);
+            catalog.VerifyPreparedBatchMap(plan.Backups, plan.Provenance, finish: requireHeld =>
+            {
+                using var db = OpenNativeMediaDatabase();
+                db.Open();
+                using var transaction = db.BeginTransaction(deferred: true);
+                RequireSend(db, transaction);
+                var confirmed = ReadPlan(db, transaction); // Rechecks all protected cache ciphers.
+                if (confirmed.BookVersion != plan.BookVersion || confirmed.Parent != plan.Parent)
+                    throw DeviceFileControl.Error("media_source_batch_pending_photo_book_changed");
+                catalog.RequireOriginalBatchAnchor(db, transaction);
+                if (authority is not null)
+                    WriteReopenedPhotoEnd(db, transaction, peerId, jobId, exchangeVersion, confirmed.Exchange);
+                requireHeld();
+                RequireAuthority();
+                transaction.Commit();
+            });
+
+            void Current()
+            {
+                if (MediaPreferenceScope(peerId) != scope || ReadNativeMediaSendConsent(peerId) != send)
+                    throw DeviceFileControl.Error("media_source_batch_pending_photo_book_changed");
+                book.Require(plan.BookVersion);
+            }
+
+            void RequireAuthority()
+            {
+                if (authority is not null)
+                {
+                    RequireBatchNativeIoReleased(peerId, jobId, plan.BookVersion);
+                    authority.Require(peerId, plan.Settings, plan.Exchange);
+                }
+            }
+
+            void RequireSend(SqliteConnection db, SqliteTransaction transaction)
+            {
+                if (ReadMediaSendConsent(db, transaction, scope) != send)
+                    throw DeviceFileControl.Error("media_source_local_sending_consent_required");
+            }
+
+            PendingPhotoRetirement ReadPlan(SqliteConnection db, SqliteTransaction transaction)
+            {
+                var original = new BatchHistory(this, db, transaction, scope, SourceRecords(db, transaction, scope))
+                    .PendingPhotoRetirementPlan(jobId, exchangeVersion);
+                if (authority is not null && !ReadCollectionRoots(db, transaction, scope).Any(root =>
+                    root.MediaType == "images" && root.Id == original.RootId && root.Version == original.RootVersion))
+                    throw DeviceFileControl.Error("media_source_batch_original_collection_root_required");
+                return original;
+            }
+        }
+    }
+
+    private void WriteReopenedPhotoEnd(SqliteConnection db, SqliteTransaction transaction, string peerId,
+        string jobId, string exchangeVersion, JsonObject exchange)
+    {
+        using var command = db.CreateCommand();
+        command.Transaction = transaction;
+        command.Parameters.AddWithValue("$peer", peerId);
+        command.Parameters.AddWithValue("$job", jobId);
+        const string read = "SELECT value FROM native_media_source_exchanges WHERE peer_id=$peer AND job_id=$job";
+        command.CommandText = read;
+        if (command.ExecuteScalar() is not byte[] original || SourceDigest(original) != exchangeVersion)
+            throw DeviceFileControl.Error("media_source_exchange_changed");
+
+        var plain = TelefonCrypto.Canonical(BatchRetirementEnd(jobId, exchange));
+        byte[] cipher;
+        try
+        {
+            if (plain.Length > NativeBatchSourceRecordLimit)
+                throw DeviceFileControl.Error("media_source_exchange_bound");
+            cipher = Seal("native_media_source_exchange", peerId + "/" + jobId, plain);
+        }
+        finally { CryptographicOperations.ZeroMemory(plain); }
+
+        command.CommandText = "UPDATE native_media_source_exchanges SET value=$next WHERE peer_id=$peer AND job_id=$job AND value=$original";
+        command.Parameters.AddWithValue("$next", cipher);
+        command.Parameters.AddWithValue("$original", original);
+        if (command.ExecuteNonQuery() != 1) throw DeviceFileControl.Error("media_source_exchange_changed");
+        command.CommandText = read;
+        if (command.ExecuteScalar() is not byte[] written || !written.AsSpan().SequenceEqual(cipher))
+            throw DeviceFileControl.Error("media_source_exchange_readback_failed");
+    }
+
+    private sealed record PendingPhotoRetirement(string BookVersion, NativeMediaBackupParent Parent,
+        Dictionary<string, NativeMediaBackupVersion> Backups, Dictionary<string, JsonObject> Provenance,
+        string RootId, string RootVersion, JsonObject Settings, JsonObject Exchange);
 
     internal sealed record PendingSavedPhotoBatch(JsonObject Job, string JobVersion, JsonObject Exchange,
         string ExchangeVersion, RemoteSavedConfirmation Saved);
@@ -37,13 +172,48 @@ internal sealed partial class TelefonStore
         private readonly HashSet<string> checkedGraphs = new(StringComparer.Ordinal);
         private static string Text(JsonNode value, string key) => TelefonMessagingContract.String(value.AsObject(), key);
         private static long Number(JsonNode? value) => TelefonProtocolContract.Integer(value);
+
+        internal PendingPhotoEnd? FindDrainedPhotos(string bookVersion, JsonObject intent, IReadOnlyList<NativeMediaCollectionRoot> roots)
+        {
+            PendingPhotoEnd? selected = null;
+            foreach (var record in records)
+            {
+                var provenance = record.Body["provenance"]!;
+                if (Number(record.Body["format"]) != 5 || Text(record.Body, "phase") != "ready" ||
+                    Text(provenance, "media_type") != "images" || Text(provenance, "book_version") != bookVersion ||
+                    !JsonNode.DeepEquals(provenance["settings"], intent) ||
+                    !roots.Any(root => root.MediaType == "images" && root.Id == Text(provenance, "collection_root") &&
+                        root.Version == Text(provenance, "collection_version"))) continue;
+                var exchange = TryExchange(record.JobId, batch: true);
+                if (exchange is not { } row || Text(row.Body, "phase") != "end_planned" || row.Body["source_drain"] is not JsonValue drain ||
+                    !row.Body.ContainsKey("reader_id") || !DeviceFileControl.Hash(Text(row.Body, "reader_id")) ||
+                    row.Body["source_retirement"] is not JsonObject || row.Body["peer_readback"] is not JsonObject ||
+                    Text(row.Body, "cache_version") != SourceDigest(record.Cipher) ||
+                    drain.GetValue<string>() != BatchRetirementDrainDigest(row.Body)) continue;
+                if (selected is not null) return null; // More than one eligible plan needs explicit disambiguation.
+                selected = new(record.JobId, row.Version);
+            }
+            return selected;
+        }
         private static InvalidDataException Error() => DeviceFileControl.Error("media_source_batch_completed_previous_required");
 
-        internal JsonObject PendingRetirement(string jobId, string exchangeVersion)
+        internal PendingPhotoRetirement PendingPhotoRetirementPlan(string jobId, string exchangeVersion)
         {
             var root = ValidateRoot(jobId, allowPlanned: true);
-            if (root.Ended || root.ExchangeVersion != exchangeVersion) throw Error();
-            return root.Exchange.DeepClone().AsObject();
+            var provenance = root.Body["provenance"]!;
+            if (root.Ended || root.ExchangeVersion != exchangeVersion || Text(provenance, "media_type") != "images") throw Error();
+            var plan = root.Exchange["source_retirement"]!;
+            var selected = new Dictionary<string, NativeMediaBackupVersion>(StringComparer.Ordinal);
+            var expected = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+            foreach (var file in root.Manifest.Files)
+            {
+                var value = plan["backups"]![file.Id]!;
+                selected.Add(file.Id, new(Text(value, "id"), Text(value, "object_key"), Number(value["saved_ms"]),
+                    Text(value, "name"), Text(value, "record_sha256")));
+                expected.Add(file.Id, BatchBackupProvenance(root.Body, root.Version, root.Manifest, file));
+            }
+            return new(Text(provenance, "book_version"), NativeMediaBackupParent.Parse(plan["storage_parent"]!), selected, expected,
+                Text(provenance, "collection_root"), Text(provenance, "collection_version"), provenance["settings"]!.AsObject(), root.Exchange);
         }
 
         internal PendingSavedPhotoBatch? FindSavedPhotos(JsonObject origins)
@@ -82,15 +252,18 @@ internal sealed partial class TelefonStore
             return pending;
         }
 
-        private (JsonObject Body, string Version) Exchange(string job, bool batch)
+        private (JsonObject Body, string Version) Exchange(string job, bool batch) => TryExchange(job, batch) ?? throw Error();
+
+        private (JsonObject Body, string Version)? TryExchange(string job, bool batch)
         {
             using var read = db.CreateCommand(); read.Transaction = transaction;
             read.CommandText = "SELECT 1 FROM sqlite_master WHERE type='table' AND name='native_media_source_exchanges'";
-            if (read.ExecuteScalar() is null) throw Error();
+            if (read.ExecuteScalar() is null) return null;
             read.CommandText = "SELECT length(value),value FROM native_media_source_exchanges WHERE peer_id=$peer AND job_id=$job";
             read.Parameters.AddWithValue("$peer", scope.PeerId); read.Parameters.AddWithValue("$job", job);
             using var row = read.ExecuteReader();
-            if (!row.Read() || row.GetInt64(0) is < 29 || row.GetInt64(0) > (batch ? 1048576 : 32768) + 28) throw Error();
+            if (!row.Read()) return null;
+            if (row.GetInt64(0) is < 29 || row.GetInt64(0) > (batch ? 1048576 : 32768) + 28) throw Error();
             var cipher = (byte[])row[1]; var clear = store.Open("native_media_source_exchange", scope.PeerId + "/" + job, cipher);
             try { return (JsonNode.Parse(clear)!.AsObject(), SourceDigest(cipher)); }
             finally { CryptographicOperations.ZeroMemory(clear); }
@@ -207,6 +380,7 @@ internal sealed partial class TelefonStore
                     fields = fields.Append("reader_id").ToArray();
                 }
                 if (body.ContainsKey("recovery")) fields = fields.Append("recovery").ToArray();
+                if (body.ContainsKey("source_drain")) fields = fields.Append("source_drain").ToArray();
                 TelefonProtocolContract.ExactObject(body, ended ? fields.Append("source_end").ToArray() : fields);
                 var version = SourceDigest(source.Cipher);
                 if (!ended && (!allowPlanned || Text(body, "phase") != "end_planned")) throw Error();
@@ -254,6 +428,8 @@ internal sealed partial class TelefonStore
                         ["previous_publication_sha256"] = previous?["publication_sha256"]?.DeepClone() })) throw Error();
                 }
                 ValidateEnd(source.Body, manifest, version, body, observed.Body, planned: !ended);
+                if (body.ContainsKey("source_drain") &&
+                    (!body.ContainsKey("reader_id") || Text(body, "source_drain") != BatchRetirementDrainDigest(body))) throw Error();
                 VerifyCiphers(job, source.Body, manifest);
                 var result = new Root(source.Body, manifest, version, exchangeVersion, publications, body, ended); complete.Add(job, result); return result;
             }

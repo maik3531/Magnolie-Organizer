@@ -125,6 +125,8 @@ internal sealed partial class TelefonStore
             draining = true; cache.DrainForRetirement(this); drained = true; draining = false;
             Current(); boundary?.Invoke("source_batch_end_originals_drained"); Current();
             cache.VerifyRetirementCiphers(this, ended: true); Current();
+            run.Exchange.RecordRetirementDrain(this);
+            boundary?.Invoke("source_batch_end_drain_committed"); Current();
             run.Exchange.FinishRetirement(this); ended = true;
             boundary?.Invoke("source_batch_end_committed"); Current();
         }

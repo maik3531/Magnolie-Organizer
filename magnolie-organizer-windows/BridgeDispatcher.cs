@@ -40,6 +40,30 @@ internal sealed partial class BridgeDispatcher : IDisposable
     }
     internal NativeActorBookSnapshot? NativeActorBook() =>
         NativeActorBookSnapshot.Capture(NativeActorSavedBook, () => currentPlainTextAvailable && !restoreInProgress && !disposed ? currentPlainText : null);
+    internal NativeBookSaveState? NativeConnectionContentBook()
+    {
+        var state = actorBookOwner.ConnectionContentState(Path.GetFullPath(paths.Data), currentPlainTextAvailable && !restoreInProgress && !disposed);
+        return state is not null && state.Sha256 == BaumSyncSnapshot.Hash(currentPlainText) ? state : null;
+    }
+    private NativeActorBookSnapshot? NativeConnectionContentSnapshot() =>
+        NativeActorBookSnapshot.Capture(NativeConnectionContentBook,
+            () => currentPlainTextAvailable && !restoreInProgress && !disposed ? currentPlainText : null, allowConnectionOpen: true);
+
+    internal NativePhotoEndBook? NativeReopenedPhotoBook()
+    {
+        if (!OperatingSystem.IsWindows() || !DesktopPhoneBuild.PrivateMediaSettings ||
+            !currentPlainTextAvailable || restoreInProgress || disposed ||
+            encryption.Session is not { } session || NativeActorBookSource() is not { } source || NativeActorSavedBook() is not null)
+            return null;
+        var plain = currentPlainText;
+        var version = NativeMediaBookReceipt.PendingBookVersion(paths.Data);
+        if (version is null) return null;
+        bool Current() => ReferenceEquals(currentPlainText, plain) && ReferenceEquals(encryption.Session, session) &&
+            NativeActorBookSource() == source && NativeActorSavedBook() is null;
+        return Current() ? new(version, Current, () => OperatingSystem.IsWindows() && Current()
+            ? NativeMediaBookReceipt.ReopenLease.OpenConfirmed(paths.Data, encryption, version, plain, Current) : null) : null;
+    }
+
     private int failedUnlocks;
     private long unlockBlockedUntil;
     private readonly ReminderScheduler reminders;
@@ -474,6 +498,8 @@ internal sealed partial class BridgeDispatcher : IDisposable
                     case "personal_sync_attachment_index": await IndexPersonalSyncAttachmentsAsync(message); break;
                     case "telefon_personal_sync_commit": await CommitPersonalSyncAsync(message); break;
                     case "telefon_personal_connection_reply": await QueueScopedConnectionReplyAsync(message); break;
+                    case "telefon_personal_connection_content_reply": await QueueConnectionContentProjectionAsync(message, initial: false); break;
+                    case "telefon_personal_connection_content_initial": await QueueConnectionContentProjectionAsync(message, initial: true); break;
                     case "telefon_personal_connection_prepare": await PrepareScopedConnectionStartAsync(message); break;
                     case "telefon_personal_connection_start": await StageScopedConnectionStartAsync(message); break;
                     case "kde_sms_senden": await SendKdeSmsAsync(message); break;
@@ -699,16 +725,31 @@ internal sealed partial class BridgeDispatcher : IDisposable
             });
             return;
         }
+        currentEnvelope = "";
         currentPlainText = text ?? "{}";
         UpdateReminderRuntime(currentPlainText);
-        await InitializeWithPlainTextAsync(currentPlainText, text is null);
+        var opened = ReadConnectionContentOpenedPrimary();
+        await InitializeWithPlainTextAsync(currentPlainText, text is null, opened);
         // Only the real initialization response enables writes, never a UI timeout.
         currentPlainTextAvailable = true;
+        if (opened is not null) actorBookOwner.RecordConnectionOpen(Path.GetFullPath(paths.Data), !restoreInProgress && !disposed, opened);
         cloudWorker.UpdateSnapshot(currentPlainText);
         _ = QueueBackground(ResumeOptionalServicesAsync);
     }
 
-    private async Task InitializeWithPlainTextAsync(string text, bool isNew = false)
+    private string? ReadConnectionContentOpenedPrimary()
+    {
+        try
+        {
+            var raw = currentEnvelope.Length == 0 ? currentPlainText : currentEnvelope;
+            if (restoreInProgress || disposed || store.Read(paths.Data) != raw) return null;
+            using var document = JsonDocument.Parse(currentPlainText);
+            return document.RootElement.ValueKind == JsonValueKind.Object ? BaumSyncSnapshot.Hash(currentPlainText) : null;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { return null; }
+    }
+
+    private async Task InitializeWithPlainTextAsync(string text, bool isNew = false, string? connectionOpenedSha256 = null)
     {
         JsonNode data;
         try { data = JsonNode.Parse(text) ?? new JsonObject(); }
@@ -718,6 +759,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
             gesperrt = false,
             kennwort = encryption.Session is not null,
             daten = data,
+            connectionOpenedSha256,
             neu = isNew,
             echterErststart = isNew,
             migriert = false,
@@ -981,9 +1023,15 @@ internal sealed partial class BridgeDispatcher : IDisposable
             if (epoch.Length != 0 && Text(document.RootElement, "syncEpoch") != epoch)
                 throw new JsonException(T("The save request is invalid."));
             var connectionSave = message.TryGetProperty("personalConnectionLauf", out var connectionClaim);
+            var connectionReplyProjection = connectionSave && connectionClaim.ValueKind == JsonValueKind.Object &&
+                connectionClaim.TryGetProperty("replyProjection", out var projection) && projection.ValueKind == JsonValueKind.True;
+            var connectionInitialProjection = connectionSave && connectionClaim.ValueKind == JsonValueKind.Object &&
+                connectionClaim.TryGetProperty("initialProjection", out var initialProjection) && initialProjection.ValueKind == JsonValueKind.True;
             if (connectionSave && (connectionClaim.ValueKind != JsonValueKind.Object ||
                 !connectionClaim.EnumerateObject().Select(value => value.Name).Order(StringComparer.Ordinal)
-                    .SequenceEqual(new[] { "before", "messageId", "peer", "token" }) ||
+                    .SequenceEqual(connectionInitialProjection ? ["before", "initialProjection", "messageId", "peer", "token"] :
+                        connectionReplyProjection ? ["before", "messageId", "peer", "replyProjection", "token"] :
+                        ["before", "messageId", "peer", "token"]) ||
                 historical is not null || notesBootstrap is not null || notesCompletion is not null ||
                 originalContactWrite is not null || contactPlan is not null || treeProof is not null || coveredBySync || coveredByTree))
                 throw new InvalidOperationException("connection_batch_mixed_native_save_not_ready");
@@ -1017,16 +1065,22 @@ internal sealed partial class BridgeDispatcher : IDisposable
                 historicalWriteStarted = historical is not null;
                 if (!coveredBySync && !coveredByTree && changed)
                     CreateSnapshot(SnapshotReason.PreChange);
+                NativeMediaBookFiles? mediaFiles = null;
                 if (encryption.Session is not null)
                 {
                     var envelope = encryption.EncryptData(payload);
-                    store.WriteRecoverableJson(paths.Data, envelope);
+                    store.WriteRecoverableJson(paths.Data, envelope, confirmMediaFiles: DesktopPhoneBuild.PrivateMediaSettings
+                        ? committed => mediaFiles = committed : null);
                     currentEnvelope = envelope;
                 }
                 else store.WriteRecoverableJson(paths.Data, payload);
                 currentPlainText = payload;
                 currentPlainTextAvailable = true;
-                actorBookOwner.RecordSaved(Path.GetFullPath(paths.Data), !restoreInProgress && !disposed, BaumSyncSnapshot.Hash(payload));
+                var actualSave = actorBookOwner.RecordSaved(Path.GetFullPath(paths.Data), !restoreInProgress && !disposed, BaumSyncSnapshot.Hash(payload));
+                if (OperatingSystem.IsWindows() && mediaFiles is not null && actualSave is not null)
+                    try { NativeMediaBookReceipt.Record(paths.Data, mediaFiles, actualSave, currentEnvelope); }
+                    catch (Exception failure) when (failure is IOException or InvalidDataException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
+                    { } // A missing local media receipt must not turn a committed user Save into a failure.
                 // Complete the private known-book chain before a source result's
                 // post-writer guard. This is not a wire ACK or a saved-witness issuer.
                 if (notesConsent is not null && notesConsentWrite is not null && !notesConsentError)
@@ -1048,7 +1102,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
                             NativeWrite(payload);
                             if (store.Read(paths.Data) != (currentEnvelope.Length != 0 ? currentEnvelope : payload))
                                 throw new IOException("connection_batch_saved_bytes_unconfirmed");
-                        }, backgroundLifetime.Token);
+                        }, backgroundLifetime.Token, connectionReplyProjection, connectionInitialProjection);
                 }
                 catch
                 {
@@ -1171,7 +1225,9 @@ internal sealed partial class BridgeDispatcher : IDisposable
                 currentEnvelope = encryption.Enable(currentPlainText, password);
                 store.WriteRecoverableJson(paths.Data, currentEnvelope);
             }
-            await InitializeWithPlainTextAsync(currentPlainText);
+            var opened = ReadConnectionContentOpenedPrimary();
+            await InitializeWithPlainTextAsync(currentPlainText, connectionOpenedSha256: opened);
+            if (opened is not null) actorBookOwner.RecordConnectionOpen(Path.GetFullPath(paths.Data), !restoreInProgress && !disposed, opened);
             cloudWorker.UpdateSnapshot(currentPlainText);
             _ = QueueBackground(ResumeOptionalServicesAsync);
         }

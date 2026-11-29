@@ -1711,9 +1711,12 @@ internal sealed partial class TelefonCoordinator : IDisposable
                 async () => { await ReportStatusAsync(); await ReplayPersonalSyncAsync(); }, RejectContactRead, AcceptDeveloperRead, AcceptMcpStatusRead)
                 { AuthenticatedLocalId = identity.Id,
                      SharedLocalCapabilities = () => SharedLocalCapabilities(), SharedPreferencesChanged = () => ApplyCommonPreferencesAsync(peer.Id),
-                    CurrentConnectionReader = source => { lock (gate) return online.TryGetValue(peer.Id, out var active) && ReferenceEquals(active, source); },
-                    ConnectionReplyBook = () => NativeSavedBook(),
+                     CurrentConnectionReader = source => { lock (gate) return online.TryGetValue(peer.Id, out var active) && ReferenceEquals(active, source); },
+                     CommitOnConnectionContentReader = action => { lock (gate) return action(); },
+                     ConnectionReplyBook = () => NativeSavedBook(),
+                     ConnectionContentBook = CurrentNativeConnectionContentBook,
                     ScopedConnectionBatchReady = value => emit("App.personalSyncConnectionBatch", value),
+                    ConnectionContentInitialProjectionReady = value => emit("App.personalSyncConnectionInitialProjection", value),
                     TraySyncActivity = TraySyncActivity,
                     CollectionChanged = async value =>
                     {
@@ -2226,7 +2229,17 @@ internal sealed partial class TelefonConnection : IDisposable
         {
             while (!cancellation.IsCancellationRequested)
             {
-                await PumpOutboxAsync(); read ??= TelefonCoordinator.ReadFrameAsync(stream, 1_048_576, cancellation);
+                await PumpOutboxAsync();
+                await TrySendConnectionContentStartAsync();
+                await TryOfferConnectionContentInitialProjectionAsync();
+                await TrySendConnectionContentOriginalWindowAsync();
+                await TryOfferConnectionContentBookAsync();
+                await TrySendConnectionContentOriginalResultAsync();
+                TryStageConnectionContentReplyProjection();
+                await TrySendConnectionContentBatchAsync();
+                await TrySendConnectionContentOutgoingChunkAsync();
+                await TrySendConnectionContentReplyReportAsync();
+                read ??= TelefonCoordinator.ReadFrameAsync(stream, 1_048_576, cancellation);
                 var completed = await Task.WhenAny(read, Task.Delay(1_000, cancellation)); var now = Now();
                 CheckNativeWebcamOwner();
                 if (completed == read)
@@ -2373,6 +2386,12 @@ internal sealed partial class TelefonConnection : IDisposable
             TelefonProtocolContract.ValidateAck(plain); var id = plain["message_id"]!.GetValue<string>(); var status = plain["status"]!.GetValue<string>(); var error = plain["error"]!.GetValue<string>();
             if (ConsumeWebcamAck(plain)) return;
             if (ConsumeScreenAck(id, status)) return;
+            if (ObserveConnectionContentStartAck(id, status, error)) return;
+            if (ObserveConnectionContentOriginalWindowAck(id, status, error)) return;
+            if (ObserveConnectionContentOriginalResultAck(id, status, error)) return;
+            if (ObserveConnectionContentBatchAck(id, status, error)) return;
+            if (ObserveConnectionContentOutgoingChunkAck(id, status, error)) return;
+            if (ObserveConnectionContentReplyReportAck(id, status, error)) return;
             if (await ObserveScopedConnectionStartAckAsync(id, status, error)) return;
             if (await ObserveScopedOriginalAckAsync(id, status, error)) return;
             if (await ObserveScopedConnectionReplyAckAsync(id, status, error)) return;
@@ -2430,13 +2449,7 @@ internal sealed partial class TelefonConnection : IDisposable
         }
         if (plain["kind"]?.GetValue<string>() == PersonalSyncContract.ConnectionDataKind)
         {
-            try { TelefonMessageContract.ValidateMessage(plain, Now(), true); }
-            catch (TelefonMessageException error)
-            {
-                if (!TelefonProtocolContract.IsUuidV4(error.MessageId)) throw;
-                await SendPlainAsync(new JsonObject { ["type"] = "ack", ["message_id"] = error.MessageId,
-                    ["status"] = "rejected", ["error"] = error.Error });
-            }
+            await HandleConnectionContentAsync(plain);
             return;
         }
         if (plain["kind"]?.GetValue<string>() == PhoneContentScope.Kind)
@@ -2798,12 +2811,18 @@ internal sealed partial class TelefonConnection : IDisposable
             requireCurrent?.Invoke();
             try
             {
+                if (value["kind"]?.GetValue<string>() == "capabilities.update" && value["body"]?["items"] is JsonObject items &&
+                    ConnectionContentModules.Any(module =>
+                        HasConnectionVersion(items, $"personal_{module}_sync", PersonalSyncContract.ConnectionContentVersion)))
+                    connectionContentRestoreEpoch ??= store.ConnectionContentRestoreEpoch();
                 var envelope = Seal(value);
                 using var syncActivity = TraySyncFrames.IsData(value) ? TraySyncActivity?.Enter() : null;
                 await TelefonCoordinator.WriteFrameAsync(stream, envelope, deadline.Token);
                 RememberNativeWebcamCapabilities(value);
                 if (value["kind"]?.GetValue<string>() == "capabilities.update" && value["body"] is JsonObject capabilities)
                     Volatile.Write(ref sentConnectionCapabilities, capabilities.DeepClone().AsObject());
+                if (value["kind"]?.GetValue<string>() == "grants.update" && value["body"] is JsonObject grants)
+                    Volatile.Write(ref sentConnectionGrants, grants.DeepClone().AsObject());
                 lastSentMs = Now();
             }
             catch { stream.Dispose(); throw; }

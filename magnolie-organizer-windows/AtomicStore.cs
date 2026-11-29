@@ -2,6 +2,8 @@ using System.Text;
 using System.Text.Json;
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace MagnolieOrganizer.Windows;
 
@@ -31,16 +33,19 @@ internal sealed class AtomicStore
         lock (Gate(path)) WriteFile(path, content);
     }
 
-    internal void WriteRecoverableJson(string path, string content, long maxBytes = MaxDataBytes)
+    internal void WriteRecoverableJson(string path, string content, long maxBytes = MaxDataBytes,
+        Action<NativeMediaBookFiles>? confirmMediaFiles = null)
     {
         ValidateJsonObject(content);
         ValidateSize(content, maxBytes);
         lock (Gate(path))
         {
-            WriteFile(path, content);
+            var primary = WriteFile(path, content, confirmMediaFiles is not null);
             checkpoint?.Invoke(WriteStage.PrimaryReplaced);
-            WriteFile(BackupPath(path), content);
+            var backup = WriteFile(BackupPath(path), content, confirmMediaFiles is not null);
             checkpoint?.Invoke(WriteStage.BackupReplaced);
+            if (primary is not null && backup is not null)
+                confirmMediaFiles?.Invoke(new(primary.Value, backup.Value));
         }
     }
 
@@ -63,7 +68,7 @@ internal sealed class AtomicStore
 
     internal static string BackupPath(string path) => path + ".bak";
 
-    private void WriteFile(string path, string content)
+    private WindowsBookFileIdentity? WriteFile(string path, string content, bool mediaIdentity = false)
     {
         ArgumentNullException.ThrowIfNull(content);
 
@@ -74,18 +79,21 @@ internal sealed class AtomicStore
         if (File.Exists(path)) RejectReparsePoint(path);
 
         var temporary = Path.Combine(directory, $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.tmp");
+        WindowsBookFileIdentity? identity = null;
         try
         {
-            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write,
+            using (var stream = new FileStream(temporary, FileMode.CreateNew, mediaIdentity ? FileAccess.ReadWrite : FileAccess.Write,
                        FileShare.None, 64 * 1024, FileOptions.WriteThrough))
             using (var writer = new StreamWriter(stream, new UTF8Encoding(false)))
             {
                 writer.Write(content);
                 writer.Flush();
                 stream.Flush(true);
+                if (mediaIdentity) identity = WindowsBookFileIdentity.Read(stream.SafeFileHandle);
             }
             checkpoint?.Invoke(WriteStage.TemporaryFlushed);
             File.Move(temporary, path, true);
+            return identity;
         }
         finally
         {
@@ -138,13 +146,13 @@ internal sealed class AtomicStore
         return target;
     }
 
-    private static void RejectReparsePoint(string path)
+    internal static void RejectReparsePoint(string path)
     {
         if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Verknüpfte Dateien werden aus Sicherheitsgründen nicht geöffnet.");
     }
 
-    private static void RejectReparseDirectories(string directory)
+    internal static void RejectReparseDirectories(string directory)
     {
         for (var current = new DirectoryInfo(Path.GetFullPath(directory)); current is not null; current = current.Parent)
         {
@@ -153,3 +161,23 @@ internal sealed class AtomicStore
         }
     }
 }
+
+[StructLayout(LayoutKind.Sequential)]
+internal readonly record struct WindowsBookFileIdentity(ulong Volume, ulong Low, ulong High)
+{
+    internal static WindowsBookFileIdentity? Read(SafeFileHandle handle)
+    {
+        if (!OperatingSystem.IsWindows() ||
+            !GetFileInformationByHandleEx(handle, 18, out var identity, (uint)Marshal.SizeOf<WindowsBookFileIdentity>()) ||
+            identity.Low == 0 && identity.High == 0)
+            return null;
+        return identity;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetFileInformationByHandleEx(SafeFileHandle handle, int infoClass,
+        out WindowsBookFileIdentity info, uint size);
+}
+
+internal sealed record NativeMediaBookFiles(WindowsBookFileIdentity Primary, WindowsBookFileIdentity Backup);

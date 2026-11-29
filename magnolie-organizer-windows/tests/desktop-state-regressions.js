@@ -941,6 +941,190 @@ async function run(web) {
     assert(!JSON.stringify(reply).includes(original), "Reply bytes must be obtained from the native saved book");
   });
 
+  if (web === windows) for (const [mode, transport, format, tasks, opened, incomingReply = false] of [
+    ["two_way", "wifi", 14, false, false], ["phone_import", "bluetooth", 3, false, false],
+    ["phone_import", "bluetooth", 3, true, false], ["two_way", "wifi", 14, false, true],
+    ["two_way", "wifi", 14, false, false, true], ["phone_import", "bluetooth", 3, true, false, true]
+  ]) {
+    await test(`connection ${mode} (tasks: ${tasks}, opened: ${opened}, reply: ${incomingReply}) requires the exact SaveACK`, async b => {
+      const peer = "22222222-2222-4222-8222-222222222222", fingerprint = "ab".repeat(32);
+      const status = value => b.w.App.telefonStand({ enabled: true, peers: [{ device_id: peer, fingerprint,
+        state: `online_${transport}`, transport, shared_sync: { supported: true, ready: true,
+          values: { auto_mode: "connection", content_mode: value, skip_deletions: false } } }] });
+      status(mode);
+      const digest = value => require("node:crypto").createHash("sha256").update(value).digest("hex");
+      const acknowledge = (save, hash = digest(save.text)) => b.w.App.gespeichert(
+        { id: save.id, ok: true, committed: true, standSha256: hash });
+      const bytes = Buffer.from("%PDF-1.4\nVerified connection original\n%%EOF\n");
+      const hash = digest(bytes);
+      const original = "data:application/pdf;base64," + bytes.toString("base64");
+      const value = { title: "Connection original", text: "", html: "", notebook_id: "new-book", symbol: "",
+        created_ms: 1, modified_ms: 2, attachments: [
+          { attachment_id: "verified-file", name: "Original.pdf", kind: "pdf", mime: "application/pdf", size: bytes.length, sha256: hash }
+        ] };
+      if (format === 14) value.origin_app = "notes";
+      const makeRecord = async (kind, id, value) => ({ kind, id, state: "live", value, hash: await b.t.personalSyncHash(value),
+        modified_ms: 2, clock: [{ actor_id: peer, counter: 1 }] });
+      const records = [
+        await makeRecord("note", "verified-note", value),
+        await makeRecord("notebook", "new-book", { name: "Incoming notebook", modified_ms: 2 })
+      ];
+      b.t.daten().notizen.push({ id: "local-note", titel: "Independent local note", text: "", html: "", anhaenge: [] });
+      b.t.daten().aufgaben.push({ id: "local-task", titel: "Independent local task" });
+      b.t.speichereJetzt();
+      const baseline = b.saves().at(-1);
+      acknowledge(baseline);
+      const openedHash = digest(JSON.stringify(JSON.parse(baseline.text), null, 2));
+      if (opened) {
+        b.w.App.init({ daten: JSON.parse(baseline.text), connectionOpenedSha256: openedHash, neu: false });
+        status(mode);
+      }
+      const offer = { device_id: peer, content_scope_fingerprint: fingerprint, transport, connection_content_mode: mode,
+        connection_book_sha256: opened ? openedHash : digest(baseline.text), connection_book_opened: opened,
+        expires_ms: Date.now() + 60000, pending_message_id: "full-message",
+        commit_token: "full-token", body: { format, run_id: "11111111-1111-4111-8111-111111111111",
+          requested_modules: tasks ? ["notes", "tasks"] : ["notes"],
+          records, reply: incomingReply, attachment_data: { [hash]: original } } };
+      const protectedSaves = () => b.saves().filter(save => save.personalConnectionLauf);
+      const waitFor = async count => {
+        const end = Date.now() + 1500;
+        while (protectedSaves().length < count && Date.now() < end) await tick();
+        assert.equal(protectedSaves().length, count);
+        return protectedSaves().at(-1);
+      };
+      b.w.App.personalSyncConnectionBatch({ ...offer, connection_book_sha256: "0".repeat(64) });
+      b.w.App.personalSyncConnectionBatch({ ...offer, connection_empty: true, body: { ...offer.body, reply: true, records: [] } });
+      await tick();
+      assert.equal(protectedSaves().length, 0);
+      b.w.App.personalSyncConnectionBatch(offer);
+      const refused = await waitFor(1);
+      const replies = () => b.messages.filter(message => message.cmd === "telefon_personal_connection_content_reply");
+      assert.equal(b.t.daten().notizen.length, 1);
+      acknowledge(refused, "f".repeat(64));
+      await tick();
+      assert.equal(b.t.daten().notizen.length, 1);
+      assert.equal(replies().length, 0);
+      b.w.App.personalSyncConnectionBatch(offer);
+      const save = await waitFor(2);
+      assert.equal(save.personalConnectionLauf.before, offer.connection_book_sha256);
+      if (opened) assert.equal(b.saves().filter(save => !save.personalConnectionLauf).length, 1,
+        "Opening a file must not trigger a baseline write before the protected SaveACK.");
+      const savedBook = JSON.parse(save.text);
+      assert.equal(savedBook.notizen.find(note => note.titel === "Connection original").anhaenge[0].daten, original);
+      assert(savedBook.notizen.some(note => note.id === "local-note"));
+      assert(savedBook.notizbuecher.some(book => book.name === "Incoming notebook"));
+      assert.equal(b.t.daten().notizen.length, 1);
+      assert.equal(replies().length, 0);
+      acknowledge(save);
+      await tick();
+      assert.equal(b.t.daten().notizen.length, 2);
+      assert.equal(b.t.daten().notizen.find(note => note.titel === "Connection original").anhaenge[0].daten, original);
+      assert(!b.messages.some(message => ["telefon_personal_connection_reply", "telefon_personal_sync_commit"].includes(message.cmd)));
+      if (incomingReply) {
+        assert.equal(replies().length, 0, "Applying the final leg must not send another batch.");
+        return;
+      }
+      assert.equal(replies().length, 1);
+      const reply = replies()[0];
+      assert.equal(reply.sha256, digest(save.text));
+      assert.equal(reply.token, offer.commit_token);
+      assert.equal(reply.messageId, offer.pending_message_id);
+      assert(!JSON.stringify(reply).includes(original), "Reply must not carry the original bytes back through the renderer bridge.");
+      const rows = reply.batches.flatMap(batch => batch.records);
+      for (const row of rows) {
+        const meta = savedBook.personalSync.entities[row.kind + "\u0000" + row.id];
+        assert.equal(meta.hash, row.hash);
+        assert.equal(JSON.stringify(meta.clock), JSON.stringify(row.clock));
+      }
+      if (mode === "two_way") {
+        assert(rows.some(row => row.kind === "note" && row.id === "local-note"));
+        assert.equal(rows.find(row => row.value.title === "Connection original").value.attachments[0].sha256, hash);
+        assert(rows.every(row => row.kind !== "task"));
+      } else {
+        assert(rows.every(row => row.kind === "task"));
+        assert.deepEqual(Array.from(rows, row => row.id), tasks ? ["local-task"] : []);
+        assert.equal(reply.batches.length, 1);
+        assert.equal(reply.batches[0].last, true);
+        assert.equal(reply.batches[0].sequence, 0);
+      }
+    });
+  }
+
+  if (web === windows) for (const [state, initial = false] of [
+    ["no tasks"], ["new task"], ["saved task"], ["opened empty"],
+    ["no tasks", true], ["new task", true], ["saved task", true], ["opened empty", true], ["new original", true]
+  ]) {
+    await test(`connection ${initial ? "initial" : "empty incoming"} projection from the ${state} source`, async b => {
+      const peer = "22222222-2222-4222-8222-222222222222", fingerprint = "ab".repeat(32);
+      const original = state === "new original";
+      const mode = original ? "two_way" : "phone_import", transport = original ? "wifi" : "bluetooth";
+      const bytes = Buffer.from("%PDF-1.4\nInitial original\n%%EOF\n");
+      const data = "data:application/pdf;base64," + bytes.toString("base64");
+      b.w.App.telefonStand({ enabled: true, peers: [{ device_id: peer, fingerprint, transport,
+        state: `online_${transport}`, shared_sync: { supported: true, ready: true,
+          values: { auto_mode: "connection", content_mode: mode, skip_deletions: false } } }] });
+      b.t.daten().notizen.push({ id: "local-note", titel: "Keep", text: "", html: "", anhaenge: original
+        ? [{ id: "initial-file", name: "Original.pdf", art: "pdf", daten: data }] : [] });
+      const noTasks = state === "no tasks" || state === "opened empty";
+      if (!noTasks) b.t.daten().aufgaben.push({ id: "reply-task", titel: "Shared task" });
+      if (state === "saved task")
+        await b.t.personalSyncSnapshotAusBestand(b.t.daten(), ["tasks"], 3, peer, { replySource: true, independentRemovals: true });
+      const digest = text => require("node:crypto").createHash("sha256").update(text).digest("hex");
+      const acknowledge = save => b.w.App.gespeichert({ id: save.id, ok: true, committed: true, standSha256: digest(save.text) });
+      b.t.speichereJetzt();
+      const before = b.saves().at(-1);
+      acknowledge(before);
+      const opened = state === "opened empty";
+      const sourceHash = opened ? digest(JSON.stringify(JSON.parse(before.text), null, 2)) : digest(before.text);
+      if (opened) b.w.App.init({ daten: JSON.parse(before.text), connectionOpenedSha256: sourceHash, neu: false });
+      const connectionSaves = () => b.saves().filter(save => save.personalConnectionLauf);
+      const command = initial ? "telefon_personal_connection_content_initial" : "telefon_personal_connection_content_reply";
+      const replies = () => b.messages.filter(message => message.cmd === command);
+      const waitFor = async (observe, count) => {
+        const deadline = Date.now() + 1500;
+        while (observe().length < count && Date.now() < deadline) await tick();
+        assert.equal(observe().length, count);
+        return observe().at(-1);
+      };
+      const offer = { device_id: peer, content_scope_fingerprint: fingerprint, transport,
+        connection_content_mode: mode, connection_book_sha256: sourceHash, connection_empty: !initial, connection_book_opened: opened,
+        pending_message_id: "canonical-empty", commit_token: "empty-token", expires_ms: Date.now() + 60_000,
+        body: { format: original ? 14 : 3, run_id: "11111111-1111-4111-8111-111111111111",
+          requested_modules: original ? ["notes"] : ["notes", "tasks"], ...(initial ? {} : { records: [] }) } };
+      const deliver = initial ? value => b.w.App.personalSyncConnectionInitialProjection(value) : value => b.w.App.personalSyncConnectionBatch(value);
+      deliver({ ...offer, connection_book_sha256: "0".repeat(64) });
+      await tick();
+      assert.equal(replies().length, 0);
+      deliver(offer);
+      let source = before;
+      const needsSave = original || state === "new task";
+      if (needsSave) {
+        source = await waitFor(connectionSaves, 1);
+        assert.equal(source.personalConnectionLauf[initial ? "initialProjection" : "replyProjection"], true);
+        assert.equal(source.personalConnectionLauf.before, offer.connection_book_sha256);
+        assert.equal(replies().length, 0);
+        const candidate = JSON.parse(source.text);
+        assert.deepEqual(candidate.personalSync.applied_batches, JSON.parse(before.text).personalSync.applied_batches);
+        if (original) assert.equal(candidate.notizen[0].anhaenge[0].daten, data);
+        else assert.deepEqual(candidate.notizen, JSON.parse(before.text).notizen);
+        acknowledge(source);
+      }
+      const reply = await waitFor(replies, 1);
+      assert.equal(reply.sha256, opened ? sourceHash : digest(source.text));
+      const records = reply.batches.flatMap(batch => batch.records);
+      assert(reply.batches.every(batch => batch.reply === !initial));
+      if (original) {
+        assert(records.every(row => row.kind !== "task"));
+        assert.equal(records.find(row => row.kind === "note" && row.id === "local-note").value.attachments[0].sha256, digest(bytes));
+        assert(!JSON.stringify(reply).includes(data));
+      } else {
+        assert.deepEqual(Array.from(records, row => [row.kind, row.id]), noTasks ? [] : [["task", "reply-task"]]);
+      }
+      assert.equal(connectionSaves().length, needsSave ? 1 : 0);
+      assert.equal(b.t.daten().personalSync.applied_batches.includes(offer.commit_token), false);
+    });
+  }
+
   if (web === windows) await test("elected connection start waits for its scoped plan and confirmed book", async b => {
     const peer = "22222222-2222-4222-8222-222222222222", fingerprint = "ab".repeat(32);
     const report = ready => b.w.App.telefonStand({ enabled: true, peers: [{ device_id: peer, fingerprint,

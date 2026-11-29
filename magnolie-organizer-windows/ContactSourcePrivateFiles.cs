@@ -13,7 +13,7 @@ namespace MagnolieOrganizer.Windows;
 // available solely through the explicit controlled-test constructor switch.
 internal sealed class ContactSourcePrivateFiles
 {
-    internal enum Layout { Consent, NotesReturnJournal, ExistingPhoneStorageKey }
+    internal enum Layout { Consent, NotesReturnJournal, ExistingPhoneStorageKey, MediaBookReceipt }
     private readonly string root;
     private readonly AtomicStore files;
     private readonly Layout layout;
@@ -26,7 +26,7 @@ internal sealed class ContactSourcePrivateFiles
         if (!Path.IsPathFullyQualified(nativeRoot)) throw new ArgumentException("contact_approval_native_root_required");
         root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(nativeRoot));
         this.files = files ?? new AtomicStore();
-        if (layout is not (Layout.Consent or Layout.NotesReturnJournal or Layout.ExistingPhoneStorageKey)) throw new ArgumentOutOfRangeException(nameof(layout));
+        if (!Enum.IsDefined(layout)) throw new ArgumentOutOfRangeException(nameof(layout));
         this.layout = layout;
     }
 
@@ -45,9 +45,14 @@ internal sealed class ContactSourcePrivateFiles
         RequirePrivate(new DirectoryInfo(root));
         var lockPath = Path.Combine(root, ".lock");
         var existed = CheckLeaf(lockPath);
-        if (!create && !existed && !(layout == Layout.Consent ? Names : new HashSet<string>(StringComparer.Ordinal) {
-                    layout == Layout.ExistingPhoneStorageKey ? "storage.key" : ".journal-key" })
-                .Any(name => CheckLeaf(Path.Combine(root, name)))) return null;
+        IEnumerable<string> leaves = layout switch
+        {
+            Layout.Consent => Names,
+            Layout.ExistingPhoneStorageKey => ["storage.key"],
+            Layout.MediaBookReceipt => [NativeMediaBookReceipt.Leaf],
+            _ => [".journal-key"]
+        };
+        if (!create && !existed && !leaves.Any(name => CheckLeaf(Path.Combine(root, name)))) return null;
         FileStream? locked = null;
         try
         {
@@ -184,9 +189,15 @@ internal sealed class ContactSourcePrivateFiles
         internal Session(string root, FileStream locked, AtomicStore files, Layout layout = Layout.Consent, bool rootCreated = false)
         { this.root = root; this.locked = locked; this.files = files; this.layout = layout; RootCreated = rootCreated; }
 
-        private bool Allowed(string name) => layout == Layout.ExistingPhoneStorageKey ? name == "storage.key" : layout == Layout.Consent ? Names.Contains(name) : name == ".journal-key" ||
-            name.Length == 71 && (name[0] is 'p' or 'r' or 'a') && name[1] == '-' && name[66..] == ".json" &&
-            name[2..66].All(value => value is >= '0' and <= '9' or >= 'a' and <= 'f');
+        private bool Allowed(string name) => layout switch
+        {
+            Layout.Consent => Names.Contains(name),
+            Layout.ExistingPhoneStorageKey => name == "storage.key",
+            Layout.MediaBookReceipt => name == NativeMediaBookReceipt.Leaf,
+            _ => name == ".journal-key" ||
+                name.Length == 71 && (name[0] is 'p' or 'r' or 'a') && name[1] == '-' && name[66..] == ".json" &&
+                name[2..66].All(value => value is >= '0' and <= '9' or >= 'a' and <= 'f')
+        };
 
         private string Child(string name)
         {

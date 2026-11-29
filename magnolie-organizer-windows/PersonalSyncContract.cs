@@ -61,6 +61,7 @@ internal static class PersonalSyncContract
 
     // Capability marker only: existing record formats and Wi-Fi-only runs keep their meaning.
     internal const int AutoConnectionVersion = 8;
+    internal const int ConnectionContentVersion = 15;
     internal const string AutoConnectionTrigger = "auto_connection";
     internal const string ConnectionDataKind = "personal_sync.connection_data";
 

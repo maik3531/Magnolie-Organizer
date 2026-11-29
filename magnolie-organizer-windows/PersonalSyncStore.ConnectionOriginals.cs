@@ -262,31 +262,38 @@ internal sealed partial class PersonalSyncStore
     }
 
     private static HashSet<int> ReadScopedOriginalIndices(SqliteConnection db, SqliteTransaction transaction, PersonalSyncStagedBatch batch,
-        string hash)
+        string hash) => ReadIncomingOriginalIndices(db, transaction, batch.PeerId, batch.RunId, batch.Reply, batch.RecordsHash, hash);
+
+    private static HashSet<int> ReadIncomingOriginalIndices(SqliteConnection db, SqliteTransaction transaction,
+        string peerId, string runId, bool reply, string recordsHash, string hash)
     {
-        using var command = ScopedOriginalChunks(db, transaction, batch, hash, "chunk_index");
+        using var command = IncomingOriginalChunks(db, transaction, peerId, runId, reply, recordsHash, hash, "chunk_index");
         using var rows = command.ExecuteReader();
         var indices = new HashSet<int>();
         while (rows.Read()) indices.Add(rows.GetInt32(0));
         return indices;
     }
 
-    private static SqliteCommand ScopedOriginalChunks(SqliteConnection db, SqliteTransaction transaction, PersonalSyncStagedBatch batch,
-        string hash, string columns)
+    private static SqliteCommand IncomingOriginalChunks(SqliteConnection db, SqliteTransaction transaction,
+        string peerId, string runId, bool reply, string recordsHash, string hash, string columns)
     {
         var command = db.CreateCommand(); command.Transaction = transaction;
         command.CommandText = $"SELECT {columns} FROM personal_attachment_chunk " +
             "WHERE peer_id=$peer AND run_id=$run AND reply=$reply AND records_hash=$records AND sha256=$hash AND direction='incoming' ORDER BY chunk_index";
-        Parameters(command, batch.PeerId, batch.RunId, batch.Reply);
-        command.Parameters.AddWithValue("$records", batch.RecordsHash); command.Parameters.AddWithValue("$hash", hash);
+        Parameters(command, peerId, runId, reply);
+        command.Parameters.AddWithValue("$records", recordsHash); command.Parameters.AddWithValue("$hash", hash);
         return command;
     }
 
     private void VerifyScopedOriginal(SqliteConnection db, SqliteTransaction transaction, PersonalSyncStagedBatch batch,
-        JsonObject descriptor, int total, Stream? output = null)
+        JsonObject descriptor, int total, Stream? output = null) =>
+        VerifyIncomingOriginal(db, transaction, batch.PeerId, batch.RunId, batch.Reply, batch.RecordsHash, descriptor, total, output);
+
+    private void VerifyIncomingOriginal(SqliteConnection db, SqliteTransaction transaction, string peerId, string runId,
+        bool reply, string recordsHash, JsonObject descriptor, int total, Stream? output = null)
     {
         var hash = descriptor["sha256"]!.GetValue<string>();
-        using var command = ScopedOriginalChunks(db, transaction, batch, hash, "chunk_index,payload");
+        using var command = IncomingOriginalChunks(db, transaction, peerId, runId, reply, recordsHash, hash, "chunk_index,payload");
         using var rows = command.ExecuteReader();
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var size = 0L;
@@ -294,7 +301,7 @@ internal sealed partial class PersonalSyncStore
         while (rows.Read())
         {
             if (rows.GetInt32(0) != index) throw new InvalidDataException("Noncontiguous original chunks.");
-            var primary = ChunkPrimary(batch.PeerId, batch.RunId, batch.Reply, batch.RecordsHash, hash, "incoming", index);
+            var primary = ChunkPrimary(peerId, runId, reply, recordsHash, hash, "incoming", index);
             var bytes = Store.Open("personal_attachment_chunk", primary, (byte[])rows[1]);
             try
             {

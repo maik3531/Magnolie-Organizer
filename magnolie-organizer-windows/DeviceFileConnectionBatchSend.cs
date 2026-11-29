@@ -66,6 +66,61 @@ internal sealed partial class TelefonConnection
     private NativeMediaBatchSendRun? nativeMediaBatchSend;
     private TelefonStore.NativeBatchSourceRetirement? nativeBatchRetirement;
 
+    // This authority is issued only by the fresh reader. It cannot submit any wire frame or reconstruct an old sender.
+    internal sealed class PendingPhotoEndAuthority
+    {
+        private readonly TelefonConnection connection;
+        private readonly JsonObject intent;
+        private readonly Action current;
+
+        private PendingPhotoEndAuthority(TelefonConnection connection, JsonObject intent, Action current)
+        { this.connection = connection; this.intent = intent; this.current = current; }
+
+        internal static PendingPhotoEndAuthority Capture(TelefonConnection connection, JsonObject intent,
+            Action requireSelectedConnection, CancellationToken token)
+        {
+            var settings = intent.DeepClone().AsObject();
+            var automatic = MediaSyncSettings.Effective(settings)["auto_mode"]?.GetValue<string>() == "wifi";
+            var agreement = connection.CapturePrivatePcImageExport(settings, automatic) ??
+                throw DeviceFileControl.Error("media_source_batch_fresh_photo_agreement_required");
+            var controls = connection.RequireNativeFileControls();
+            var sending = controls.CaptureSendingControlWitness() ??
+                throw DeviceFileControl.Error("media_source_positive_sending_grant_required");
+            void Current()
+            {
+                token.ThrowIfCancellationRequested();
+                requireSelectedConnection();
+                if (!ReferenceEquals(Volatile.Read(ref connection.fileControls), controls) ||
+                    !sending() || !agreement() || !JsonNode.DeepEquals(settings,
+                        connection.store.ReadNativeMediaSharedSettings(connection.peer.Id, connection.peer.PublicKey)))
+                    throw DeviceFileControl.Error("media_source_batch_fresh_photo_agreement_required");
+            }
+            Current();
+            return new(connection, settings, Current);
+        }
+
+        internal void Require(string peerId, JsonObject settings, JsonObject exchange)
+        {
+            current();
+            if (connection.peer.Id != peerId || !JsonNode.DeepEquals(settings, intent) ||
+                exchange["source_drain"] is null || exchange["reader_id"]?.GetValue<string>() == connection.nativeBatchReader ||
+                exchange["recovery"]?["reader_id"]?.GetValue<string>() == connection.nativeBatchReader)
+                throw DeviceFileControl.Error("media_source_batch_original_drain_and_fresh_reader_required");
+        }
+    }
+
+    internal async Task FinishReopenedPhotoEndAsync(string jobId, string exchangeVersion, JsonObject intent,
+        NativeMediaSendConsent send, NativeMediaBookReceipt.ReopenLease book, Action requireSelectedConnection, CancellationToken token)
+    {
+        await fileControlIo.WaitAsync(token);
+        try
+        {
+            var authority = PendingPhotoEndAuthority.Capture(this, intent, requireSelectedConnection, token);
+            store.FinishPendingPhotoRetirement(peer.Id, jobId, exchangeVersion, send, book, authority);
+        }
+        finally { fileControlIo.Release(); }
+    }
+
     internal void RequireNativeBatchRetirementLane(TelefonStore.NativeBatchSourceRetirement owner)
     {
         lock (fileRouteGate)

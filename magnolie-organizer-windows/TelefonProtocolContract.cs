@@ -125,7 +125,7 @@ internal static class TelefonMessageContract
         TimeSyncContract.Settings, TimeSyncContract.Request, TimeSyncContract.Batch, TimeControlContract.RequestKind, TimeControlContract.ReportKind,
         SharedSyncSettings.Kind, SharedSyncSettings.StartKind, PhoneContentScope.Kind, PhoneContentScope.DataKind, PersonalSyncContract.ConnectionDataKind,
         MediaSyncSettings.Kind, MediaSyncSettings.StartKind, MediaSyncSettings.ResultKind };
-    internal static void ValidateMessage(JsonObject message, long now, bool receiving)
+    internal static void ValidateMessage(JsonObject message, long now, bool receiving, bool connectionContent = false)
     {
         var id = "00000000-0000-0000-0000-000000000000";
         try
@@ -158,7 +158,8 @@ internal static class TelefonMessageContract
                 PersonalSyncContract.ValidateConnectionData(body);
                 Maximum(ttl, body["kind"]!.GetValue<string>() == "personal_sync.request" ? 3_600_000 : 86_400_000);
                 if (expires <= now && receiving) throw new TelefonMessageException(id, "expired");
-                throw new TelefonMessageException(id, "not_granted"); // Until the extension is negotiated by the original reader.
+                if (!connectionContent) throw new TelefonMessageException(id, "not_granted");
+                if (created > now && receiving) throw new TelefonMessageException(id, "invalid_schema");
             }
             else if (TimeSyncContract.IsKind(kind)) { Maximum(ttl, 86_400_000); TimeSyncContract.Validate(kind, body, !receiving); }
             else if (kind is TimeControlContract.RequestKind or TimeControlContract.ReportKind) {

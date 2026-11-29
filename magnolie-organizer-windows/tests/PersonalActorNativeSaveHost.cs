@@ -88,12 +88,19 @@ internal sealed partial class PersonalActorNativeSaveHost
     internal bool Available => currentPlainTextAvailable;
     internal IReadOnlyList<(string Callback, JsonObject Value)> Responses => form.Values;
     internal string? Source() => actorBookOwner.Current(Path.GetFullPath(paths.Data), currentPlainTextAvailable && !restoreInProgress && !disposed);
+    private string? NativeActorBookSource() => Source();
     internal NativeBookSaveState? Saved()
     {
         var saved = actorBookOwner.SaveState(Path.GetFullPath(paths.Data), currentPlainTextAvailable && !restoreInProgress && !disposed);
         return saved is not null && saved.Sha256 == BaumSyncSnapshot.Hash(currentPlainText) ? saved : null;
     }
     internal NativeActorBookSnapshot? Snapshot() => NativeActorBookSnapshot.Capture(Saved, () => currentPlainTextAvailable ? currentPlainText : null);
+    internal NativeBookSaveState? OpenConnectionContentBook()
+    {
+        if (ReadConnectionContentOpenedPrimary() is { } opened)
+            actorBookOwner.RecordConnectionOpen(Path.GetFullPath(paths.Data), currentPlainTextAvailable, opened);
+        return NativeConnectionContentBook();
+    }
     private NativeActorBookSnapshot? NativeActorBook() => Snapshot();
     internal ContactSourcePrimaryBook Primary() => ContactSourcePrimaryBook.Capture(paths.Data, store, encryption,
         () => currentPlainTextAvailable && !restoreInProgress && !disposed);

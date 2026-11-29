@@ -180,7 +180,8 @@ internal sealed partial class TelefonStore
         }
     }
 
-    private List<(string JobId, byte[] Cipher, JsonObject Body)> SourceRecords(SqliteConnection db, SqliteTransaction? transaction, NativeMediaPreferenceScope scope)
+    private List<(string JobId, byte[] Cipher, JsonObject Body)> SourceRecords(SqliteConnection db, SqliteTransaction? transaction,
+        NativeMediaPreferenceScope scope, bool verifyChunkMembership = true)
     {
         using var read = db.CreateCommand(); read.Transaction = transaction;
         read.CommandText = "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('native_media_source_jobs','native_media_source_chunks')";
@@ -198,6 +199,7 @@ internal sealed partial class TelefonStore
             result.Add((id, cipher, ReadSourceRecord(cipher, scope.PeerId, id, scope)));
         }
         rows.Close();
+        if (!verifyChunkMembership) return result; // Passive discovery never examines cached payloads.
         read.CommandText = "SELECT count(*) FROM native_media_source_chunks AS chunks WHERE peer_id=$peer AND NOT EXISTS " +
             "(SELECT 1 FROM native_media_source_jobs AS jobs WHERE jobs.peer_id=chunks.peer_id AND jobs.job_id=chunks.job_id)";
         if (Convert.ToInt64(read.ExecuteScalar()) != 0) throw DeviceFileControl.Error("media_source_cache_original_record_required");

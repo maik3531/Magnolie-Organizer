@@ -54,13 +54,18 @@ internal static class DeviceFileSourceSendTests
 
     internal static JsonObject Exchange(TelefonStore store, string peerId, string jobId)
     {
-        using var db = store.OpenDatabase(); db.Open(); using var read = db.CreateCommand();
-        read.CommandText = "SELECT value FROM native_media_source_exchanges WHERE job_id=$job"; read.Parameters.AddWithValue("$job", jobId);
-        var cipher = (byte[])read.ExecuteScalar()!;
+        var cipher = ExchangeCipher(store, jobId);
         var open = typeof(TelefonStore).GetMethod("Open", BindingFlags.Instance | BindingFlags.NonPublic, null,
             [typeof(string), typeof(string), typeof(byte[])], null)!;
         var plain = (byte[])open.Invoke(store, ["native_media_source_exchange", peerId + "/" + jobId, cipher])!;
         try { return JsonNode.Parse(plain)!.AsObject(); } finally { CryptographicOperations.ZeroMemory(plain); }
+    }
+
+    internal static byte[] ExchangeCipher(TelefonStore store, string jobId)
+    {
+        using var db = store.OpenDatabase(); db.Open(); using var read = db.CreateCommand();
+        read.CommandText = "SELECT value FROM native_media_source_exchanges WHERE job_id=$job"; read.Parameters.AddWithValue("$job", jobId);
+        return (byte[])read.ExecuteScalar()!;
     }
     private static async Task Failed(Task task)
     {

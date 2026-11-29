@@ -13,6 +13,7 @@ internal sealed class NativeBookOwnerScope
     private string? source;
     private long saveSequence;
     private string savedHash = "";
+    private string openedHash = "";
 
     internal void SetReady(bool value)
     {
@@ -23,13 +24,13 @@ internal sealed class NativeBookOwnerScope
     { lock (gate) Reset(); }
 
     private void Reset()
-    { source = null; binding = ""; saveSequence = 0; savedHash = ""; }
+    { source = null; binding = ""; saveSequence = 0; savedHash = ""; openedHash = ""; }
 
     // The writer may replace the primary file and still fail before confirming
     // its durability. Invalidate the OLD saved witness before touching storage,
     // while preserving book identity and the monotonic successful-save sequence.
     internal void InvalidateSaved()
-    { lock (gate) savedHash = ""; }
+    { lock (gate) { savedHash = ""; openedHash = ""; } }
 
     internal string? Current(string nativeBinding, bool nativeAvailable)
     {
@@ -64,6 +65,27 @@ internal sealed class NativeBookOwnerScope
             return current is null ? null : new(current, saveSequence, savedHash);
         }
     }
+
+    internal void RecordConnectionOpen(string nativeBinding, bool nativeAvailable, string sha256)
+    {
+        lock (gate)
+        {
+            if (Current(nativeBinding, nativeAvailable) is not null && saveSequence == 0 && openedHash.Length == 0)
+                openedHash = sha256;
+        }
+    }
+
+    // Sequence zero is a readback of a fresh primary, visible only to a new
+    // full/import connection. It is not a successful writer or recovery receipt.
+    internal NativeBookSaveState? ConnectionContentState(string nativeBinding, bool nativeAvailable)
+    {
+        lock (gate)
+        {
+            var current = Current(nativeBinding, nativeAvailable);
+            var hash = saveSequence == 0 ? openedHash : savedHash;
+            return current is null || hash.Length == 0 ? null : new(current, saveSequence, hash);
+        }
+    }
 }
 
 internal sealed record NativeBookSaveState(string BookSource, long Sequence, string Sha256);
@@ -79,12 +101,13 @@ internal sealed class NativeActorBookSnapshot
     private NativeActorBookSnapshot(NativeBookSaveState savedBook, string text)
     { SavedBook = savedBook; Text = text; }
 
-    internal static NativeActorBookSnapshot? Capture(Func<NativeBookSaveState?> currentSavedBook, Func<string?> currentPlainText)
+    internal static NativeActorBookSnapshot? Capture(Func<NativeBookSaveState?> currentSavedBook, Func<string?> currentPlainText,
+        bool allowConnectionOpen = false)
     {
         ArgumentNullException.ThrowIfNull(currentSavedBook);
         ArgumentNullException.ThrowIfNull(currentPlainText);
         var before = currentSavedBook();
-        if (before is null || before.Sequence <= 0 || !Hex(before.BookSource) || !Hex(before.Sha256)) return null;
+        if (before is null || before.Sequence < (allowConnectionOpen ? 0 : 1) || !Hex(before.BookSource) || !Hex(before.Sha256)) return null;
         var text = currentPlainText();
         if (text is null || text.Length > 256L * 1024 * 1024) return null;
         var bytes = Encoding.UTF8.GetBytes(text);

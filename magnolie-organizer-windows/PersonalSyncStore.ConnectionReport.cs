@@ -74,4 +74,76 @@ internal sealed partial class PersonalSyncStore
 
     private static string ScopedReportReceiptKey(string peerId, JsonObject envelope) =>
         $"personal_report:{peerId}:{envelope["body"]!["body"]!["run_id"]!.GetValue<string>()}:connection_received_report";
+
+    internal bool RecordConnectionContentIncomingReport(string peerId, JsonObject start, string authority,
+        NativeBookSaveState initialBook, NativeBookSaveState replyBook, JsonObject frame, string transport, long now,
+        bool? ackWritten, Func<string> requireCurrent) => store.CommitConnectionContent(() =>
+    {
+        using var db = store.OpenDatabase(); db.Open(); using var tx = db.BeginTransaction(deferred: ackWritten is null);
+        var (key, run, plan) = ReadConnectionContentOutgoingPlan(db, tx, peerId, start, authority, initialBook, now, requireCurrent, reply: false);
+        var request = start["body"]!.AsObject();
+        var wrapper = frame["body"]!.AsObject();
+        var report = wrapper["body"]!.AsObject();
+        var runId = request["body"]!["run_id"]!.GetValue<string>();
+        var created = TelefonProtocolContract.Integer(frame["created_ms"]);
+        var expires = TelefonProtocolContract.Integer(frame["expires_ms"]);
+        if (wrapper["kind"]?.GetValue<string>() != "personal_sync.report" ||
+            !JsonNode.DeepEquals(wrapper["settings_sha256"], request["settings_sha256"]) ||
+            !JsonNode.DeepEquals(wrapper["content_mode"], request["content_mode"]) ||
+            report["run_id"]?.GetValue<string>() != runId || !JsonNode.DeepEquals(report["format"], request["body"]!["format"]) ||
+            report["trigger"]?.GetValue<string>() != PersonalSyncContract.AutoConnectionTrigger ||
+            report["transport"]?.GetValue<string>() != transport || report["state"]?.GetValue<string>() != "complete" ||
+            report["error"]?.GetValue<string>() != "none" || created > now || expires <= now || expires - created > 3_600_000 ||
+            TelefonProtocolContract.Integer(report["finished_ms"]) > created)
+            throw new InvalidOperationException("The Notes report does not match the original connection request.");
+        if (run["content_reply_save"] is not JsonObject save)
+            throw new TimeoutException("The Notes report is waiting for the native reply book.");
+        if (!JsonNode.DeepEquals(save["before"], SavedBookReceipt(initialBook)) || !JsonNode.DeepEquals(save["after"], SavedBookReceipt(replyBook)))
+            throw new InvalidOperationException("The Notes report no longer owns its native books.");
+        var input = ReadConnectionContentBookInput(db, tx, peerId, start, run, authority, now, requireCurrent, includeData: false);
+        if (input is null || save["message_id"]?.GetValue<string>() != input.Batch.PendingMessageId ||
+            save["commit_token"]?.GetValue<string>() != input.Batch.CommitToken ||
+            save["records_hash"]?.GetValue<string>() != input.Batch.RecordsHash ||
+            save["empty"]?.GetValue<bool>() != (input.Batch.Records.Count == 0) ||
+            !ConnectionContentOutgoingLegComplete(db, tx, peerId, runId, plan, now, reply: false) ||
+            !ConnectionContentIncomingResultsComplete(run, input, now))
+            throw new TimeoutException("The Notes report is waiting for exact batch and original receipts.");
+        var sentOriginals = ScopedOriginalDescriptors(input.Batch.Records).Select(row => row["sha256"]!.GetValue<string>())
+            .Distinct(StringComparer.Ordinal).Count();
+        var receivedOriginals = plan["original_sizes"]!.AsObject();
+        var attachments = new JsonObject { ["declared"] = sentOriginals, ["requested"] = receivedOriginals.Count,
+            ["sent"] = sentOriginals, ["received"] = receivedOriginals.Count, ["reused"] = 0, ["preserved"] = 0, ["failed"] = 0,
+            ["bytes"] = receivedOriginals.Sum(item => TelefonProtocolContract.Integer(item.Value)) };
+        var deletions = new JsonObject { ["pending"] = 0, ["deleted"] = 0, ["restored"] = 0, ["conflicts"] = 0, ["blocked"] = 0,
+            ["trash"] = new JsonObject { ["notes"] = 0, ["tasks"] = 0, ["notebooks"] = 0, ["attachments"] = 0 } };
+        if (!JsonNode.DeepEquals(report["sent"], CountRecords(input.Batch.Records)) ||
+            !JsonNode.DeepEquals(report["received"], plan["sent"]) || !JsonNode.DeepEquals(report["attachments"], attachments) ||
+            !JsonNode.DeepEquals(report["deletions"], deletions) || TelefonProtocolContract.Integer(report["attachments_omitted"]) != 0 ||
+            TelefonProtocolContract.Integer(report["oversized_skipped"]) != 0)
+            throw new InvalidDataException("The Notes report counts do not match the authenticated legs.");
+
+        var id = frame["message_id"]!.GetValue<string>();
+        if (run["content_received_report"] is JsonObject receipt)
+        {
+            if (receipt["message_id"]?.GetValue<string>() != id ||
+                !JsonNode.DeepEquals(ReadConnectionReceipt(db, tx, peerId, id, now, PersonalSyncContract.ConnectionDataKind, pendingBatch: true), frame))
+                throw new InvalidDataException("A different report was already admitted for this connection.");
+            if (ackWritten is null or false) return true;
+            if (receipt["ack_written"]?.GetValue<bool>() == true) return false;
+            if (!ConfirmConnectionContentReceipt(db, tx, peerId, frame, now))
+                throw new InvalidOperationException("The staged report receipt is no longer current.");
+            receipt["ack_written"] = true;
+        }
+        else
+        {
+            if (ackWritten != false) throw new InvalidOperationException("The report has no exact staged receipt.");
+            WriteConnectionReceipt(db, tx, peerId, frame, now, "staged");
+            run["content_received_report"] = new JsonObject { ["message_id"] = id, ["ack_written"] = false };
+            run["expires_ms"] = Math.Min(TelefonProtocolContract.Integer(run["expires_ms"]), expires);
+        }
+        WriteMeta(key, "personal_run", run, true, (db, tx));
+        if (requireCurrent() != authority) throw new InvalidOperationException("The Notes report lost its reader or saved book.");
+        tx.Commit();
+        return ackWritten == true;
+    });
 }

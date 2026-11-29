@@ -96,7 +96,9 @@ internal sealed partial class MainForm : Form
         coordinator.TraySyncActivity.Changed += QueueTrayAppearanceRefresh;
         coordinator.NativeBookSource = () => dispatcher?.NativeActorBookSource();
         coordinator.NativeSavedBook = () => dispatcher?.NativeActorSavedBook();
+        coordinator.NativeConnectionContentBook = () => dispatcher?.NativeConnectionContentBook();
         coordinator.NativeProducerBook = () => dispatcher?.NativeActorBook();
+        coordinator.NativeReopenedPhotoBook = () => dispatcher?.NativeReopenedPhotoBook();
         QueueTrayAppearanceRefresh();
     }
 

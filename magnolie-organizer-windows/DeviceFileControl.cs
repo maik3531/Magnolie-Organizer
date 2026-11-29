@@ -330,6 +330,27 @@ internal sealed class NativeFileControlSession : IDisposable
             original is { } position && observed.SessionEpoch == position.SessionEpoch && observed.Sequence == position.Sequence);
     }
 
+    // Capture outside the store. The recheck calls only the no-store native
+    // local provider and reads the same remote packet without a session lock.
+    internal Func<bool>? CaptureSendingControlWitness()
+    {
+        lock (gate)
+        {
+            var agreed = Agreed();
+            if (agreed is null) return null;
+            var (_, state, observed) = agreed.Value;
+            if (!state.Grants.SendFiles || !observed.Grants.ReceiveFiles) return null;
+
+            return () =>
+            {
+                var current = currentLocal();
+                return !Volatile.Read(ref faulted) && ReferenceEquals(Volatile.Read(ref remote), observed) &&
+                    current is { HandlersReady: true, PolicyReady: true } && ReferenceEquals(current.Owner, state.Owner) &&
+                    current.Grants.Same(state.Grants);
+            };
+        }
+    }
+
     internal bool ReceiverCommandCurrent(NativeReceiverCommandTicket? ticket)
     {
         lock (gate)

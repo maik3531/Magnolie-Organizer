@@ -1444,6 +1444,25 @@ internal sealed partial class BridgeDispatcher
         finally { MutationGate.Global.Release(); }
     }
 
+    private async Task QueueConnectionContentProjectionAsync(JsonElement message, bool initial)
+    {
+        await MutationGate.Global.WaitAsync(backgroundLifetime.Token);
+        try
+        {
+            if (NativeConnectionContentSnapshot() is not { } snapshot || snapshot.SavedBook.Sha256 != Text(message, "sha256") ||
+                store.Read(paths.Data) != (currentEnvelope.Length != 0 ? currentEnvelope : currentPlainText))
+                throw new InvalidOperationException("The connection projection no longer names the saved document.");
+            if (!message.TryGetProperty("batches", out var batchList) || batchList.ValueKind != JsonValueKind.Array)
+                throw new InvalidDataException("Missing connection projection batches.");
+            var batches = JsonNode.Parse(batchList.GetRawText())!.AsArray()
+                .Select(value => value as JsonObject ?? throw new InvalidDataException("Invalid connection projection batch.")).ToArray();
+            await telefon.QueueConnectionContentProjectionAsync(Text(message, "kennung"), Text(message, "messageId"),
+                Text(message, "token"), snapshot, batches, initial ? 0 : Integer(message, "conflicts"),
+                initial ? 0 : Integer(message, "oversized"), backgroundLifetime.Token, initial);
+        }
+        finally { MutationGate.Global.Release(); }
+    }
+
     private async Task PrepareScopedConnectionStartAsync(JsonElement message)
     {
         var requestId = Text(message, "requestId");

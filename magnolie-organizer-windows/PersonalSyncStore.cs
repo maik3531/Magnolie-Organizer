@@ -150,30 +150,36 @@ internal sealed partial class PersonalSyncStore(TelefonStore store)
         return false;
     }
 
-    private void WriteConnectionReceipt(SqliteConnection db, SqliteTransaction transaction, string peerId, JsonObject envelope, long now)
+    private void WriteConnectionReceipt(SqliteConnection db, SqliteTransaction transaction, string peerId, JsonObject envelope, long now,
+        string state = "processed")
     {
         var id = envelope["message_id"]!.GetValue<string>();
         using var receipt = db.CreateCommand(); receipt.Transaction = transaction;
-        receipt.CommandText = "INSERT INTO inbox VALUES($id,$peer,$kind,$now,$expires,$payload,'processed'); " +
+        receipt.CommandText = "INSERT INTO inbox VALUES($id,$peer,$kind,$now,$expires,$payload,$state); " +
             "INSERT INTO dedupe VALUES($id,$peer,'accepted','none',$now)";
         receipt.Parameters.AddWithValue("$id", id); receipt.Parameters.AddWithValue("$peer", peerId);
-        receipt.Parameters.AddWithValue("$kind", PhoneContentScope.DataKind);
+        receipt.Parameters.AddWithValue("$kind", envelope["kind"]!.GetValue<string>());
+        receipt.Parameters.AddWithValue("$state", state);
         receipt.Parameters.AddWithValue("$now", now);
         receipt.Parameters.AddWithValue("$expires", TelefonProtocolContract.Integer(envelope["expires_ms"]));
         receipt.Parameters.AddWithValue("$payload", store.Seal("inbox", peerId + id, TelefonCrypto.Canonical(envelope)));
         receipt.ExecuteNonQuery();
     }
 
-    private JsonObject? ReadConnectionReceipt(SqliteConnection db, SqliteTransaction transaction, string peerId, string id, long now)
+    private JsonObject? ReadConnectionReceipt(SqliteConnection db, SqliteTransaction transaction, string peerId, string id, long now,
+        string kind = PhoneContentScope.DataKind, bool pendingBatch = false, bool acknowledgedBatch = false)
     {
         using var receipt = db.CreateCommand(); receipt.Transaction = transaction;
         receipt.CommandText = """
             SELECT i.payload FROM inbox i JOIN dedupe d ON i.peer_id=d.peer_id AND i.message_id=d.message_id
-            WHERE i.peer_id=$peer AND i.message_id=$id AND i.kind=$kind AND i.state='processed' AND i.expires_ms>$now
+            WHERE i.peer_id=$peer AND i.message_id=$id AND i.kind=$kind AND i.expires_ms>$now AND
+                (i.state=$state OR ($pending=1 AND i.state='staged'))
                 AND d.result='accepted' AND d.error='none'
             """;
         receipt.Parameters.AddWithValue("$peer", peerId); receipt.Parameters.AddWithValue("$id", id);
-        receipt.Parameters.AddWithValue("$kind", PhoneContentScope.DataKind); receipt.Parameters.AddWithValue("$now", now);
+        receipt.Parameters.AddWithValue("$kind", kind); receipt.Parameters.AddWithValue("$now", now);
+        receipt.Parameters.AddWithValue("$state", pendingBatch || acknowledgedBatch ? "staged_ack_written" : "processed");
+        receipt.Parameters.AddWithValue("$pending", pendingBatch && !acknowledgedBatch);
         return receipt.ExecuteScalar() is byte[] payload ? JsonNode.Parse(store.Open("inbox", peerId + id, payload))!.AsObject() : null;
     }
 
@@ -261,7 +267,8 @@ internal sealed partial class PersonalSyncStore(TelefonStore store)
     }
 
     private PersonalSyncStagedBatch? StageBatch(string peerId, JsonObject message, string transport, long now,
-        (JsonObject Envelope, JsonObject Manifest, string Authority, Func<string> CurrentAuthority)? scope, out bool duplicate)
+        (JsonObject Envelope, JsonObject? Manifest, string Authority, Func<string> CurrentAuthority)? scope, out bool duplicate,
+        NativeBookSaveState? initialBook = null)
     {
         duplicate = false;
         if (store.RestoreFenced) throw new InvalidOperationException("restore_unavailable");
@@ -274,9 +281,16 @@ internal sealed partial class PersonalSyncStore(TelefonStore store)
         var reply = body["reply"]!.GetValue<bool>(); var sequence = checked((int)TelefonProtocolContract.Integer(body["sequence"])); if (sequence >= 4096) throw new InvalidDataException("Zu viele Personal-Sync-Batches.");
         var primary = BatchPrimary(peerId, runId, reply, sequence); var payload = store.Seal("personal_batch", primary, TelefonCrypto.Canonical(message));
         using var connection = store.OpenDatabase(); connection.Open(); using var transaction = connection.BeginTransaction();
+        var connectionContent = scope is { Manifest: null };
         void RequireCurrentConnection()
         {
             if (scope is not { } bound) return;
+            if (connectionContent)
+            {
+                RequireConnectionContentIncomingBatch(connection, transaction, peerId, bound.Envelope, bound.Authority, now,
+                    bound.CurrentAuthority, initialBook);
+                return;
+            }
             var stored = ReadMeta(RunKey(peerId, runId), "personal_run", (connection, transaction));
             var binding = ReadMeta($"personal_scope:{peerId}:{runId}", "personal_scope", (connection, transaction));
             if (store.RestoreFenced || bound.CurrentAuthority() != bound.Authority || transport is not ("wifi" or "bluetooth") ||
@@ -309,7 +323,8 @@ internal sealed partial class PersonalSyncStore(TelefonStore store)
                 if (scope is { } bound)
                 {
                     if (!JsonNode.DeepEquals(ReadConnectionReceipt(connection, transaction, peerId,
-                        message["message_id"]!.GetValue<string>(), now), bound.Envelope))
+                        message["message_id"]!.GetValue<string>(), now,
+                        bound.Envelope["kind"]!.GetValue<string>(), pendingBatch: connectionContent), bound.Envelope))
                         throw new InvalidDataException("Conflicting connection batch receipt.");
                     RequireCurrentConnection();
                     duplicate = true;
@@ -321,6 +336,8 @@ internal sealed partial class PersonalSyncStore(TelefonStore store)
                 return CompleteBatch(connection, peerId, runId, reply, token);
             }
         }
+        if (connectionContent && scope is { } incomingContent)
+            RecordConnectionContentIncomingSequence(connection, transaction, peerId, incomingContent.Envelope, sequence);
         using (var limits = connection.CreateCommand())
         {
             limits.Transaction = transaction;
@@ -343,13 +360,13 @@ internal sealed partial class PersonalSyncStore(TelefonStore store)
         if (complete?.Records.Count > 100_000) throw new InvalidDataException("Personal-Sync-Lauf ist zu groß.");
         if (scope is { } accepted)
         {
-            if (complete is not null)
+            if (complete is not null && accepted.Manifest is { } manifest)
             {
                 var records = complete.Records.OfType<JsonObject>().ToArray();
-                if (PhoneContentScope.FilterRecords(records, accepted.Manifest).Count != records.Length)
+                if (PhoneContentScope.FilterRecords(records, manifest).Count != records.Length)
                     throw new InvalidOperationException("The completed connection batch contains a notebook outside the requested scope.");
             }
-            WriteConnectionReceipt(connection, transaction, peerId, accepted.Envelope, now);
+            WriteConnectionReceipt(connection, transaction, peerId, accepted.Envelope, now, connectionContent ? "staged" : "processed");
             RequireCurrentConnection();
         }
         transaction.Commit(); return complete;
@@ -950,7 +967,7 @@ internal sealed partial class PersonalSyncStore(TelefonStore store)
 
     private PersonalSyncStagedBatch? CompleteBatch(SqliteConnection connection, string peerId, string runId, bool reply, string token,
         SqliteTransaction? transaction = null, (JsonObject Reference, long Now, Func<string, bool> AcknowledgementWritten)? protectedSave = null,
-        long? scopedNow = null)
+        long? scopedNow = null, JsonObject? acknowledgedConnectionContent = null)
     {
         var rows = new List<(int Sequence, bool Last, string MessageId, byte[] Payload)>(); using var command = connection.CreateCommand();
         command.Transaction = transaction; command.CommandText = "SELECT sequence,last,message_id,payload,commit_token FROM personal_batch WHERE peer_id=$peer AND run_id=$run AND reply=$reply ORDER BY sequence";
@@ -958,7 +975,7 @@ internal sealed partial class PersonalSyncStore(TelefonStore store)
         using (var reader = command.ExecuteReader())
             while (reader.Read())
             {
-                if (protectedSave.HasValue && reader.GetString(4) != token)
+                if ((protectedSave.HasValue || acknowledgedConnectionContent is not null) && reader.GetString(4) != token)
                     throw new InvalidOperationException("The scoped batch does not own the native commit token.");
                 rows.Add((reader.GetInt32(0), reader.GetBoolean(1), reader.GetString(2), (byte[])reader[3]));
             }
@@ -982,6 +999,18 @@ internal sealed partial class PersonalSyncStore(TelefonStore store)
                 if (!proof.AcknowledgementWritten(row.MessageId) ||
                     !JsonNode.DeepEquals(ReadConnectionReceipt(connection, transaction!, peerId, row.MessageId, proof.Now), wrapped))
                     throw new InvalidOperationException("An exact scoped batch receipt is missing.");
+            }
+            if (acknowledgedConnectionContent is not null)
+            {
+                var wrapped = message.DeepClone().AsObject();
+                wrapped["kind"] = PersonalSyncContract.ConnectionDataKind;
+                var content = acknowledgedConnectionContent.DeepClone().AsObject();
+                content["kind"] = "personal_sync.batch";
+                content["body"] = body.DeepClone();
+                wrapped["body"] = content;
+                if (!JsonNode.DeepEquals(ReadConnectionReceipt(connection, transaction!, peerId, row.MessageId, scopedNow!.Value,
+                    PersonalSyncContract.ConnectionDataKind, acknowledgedBatch: true), wrapped))
+                    return null;
             }
             PersonalSyncContract.ValidateBody("personal_sync.batch", body);
             if (body["format"]!.GetValue<int>() != format) throw new InvalidDataException("Widersprüchlicher Personal-Sync-Lauf.");
@@ -1076,7 +1105,25 @@ internal sealed partial class PersonalSyncStore(TelefonStore store)
     private static void DeleteRun(SqliteConnection connection, SqliteTransaction transaction, string table, string peerId, string runId) { using var command = connection.CreateCommand(); command.Transaction = transaction; command.CommandText = $"DELETE FROM {table} WHERE peer_id=$peer AND run_id=$run"; command.Parameters.AddWithValue("$peer", peerId); command.Parameters.AddWithValue("$run", runId); command.ExecuteNonQuery(); }
     private void PurgeWireRuns(SqliteConnection connection, SqliteTransaction transaction, string table, string peerId, IReadOnlySet<string> runs)
     {
-        using var read = connection.CreateCommand(); read.Transaction = transaction; read.CommandText = $"SELECT message_id,payload FROM {table} WHERE peer_id=$peer"; read.Parameters.AddWithValue("$peer", peerId); var remove = new List<string>(); using (var reader = read.ExecuteReader()) while (reader.Read()) { var id = reader.GetString(0); try { var primary = table == "inbox" ? peerId + id : id; var message = JsonNode.Parse(store.Open(table == "personal_domain" ? "personal_domain" : table, primary, (byte[])reader[1])) as JsonObject; if (message?["body"]?["run_id"]?.GetValue<string>() is string run && runs.Contains(run)) remove.Add(id); } catch { remove.Add(id); } }
+        using var read = connection.CreateCommand();
+        read.Transaction = transaction;
+        read.CommandText = $"SELECT message_id,payload FROM {table} WHERE peer_id=$peer";
+        read.Parameters.AddWithValue("$peer", peerId);
+        var remove = new List<string>();
+        using (var reader = read.ExecuteReader())
+            while (reader.Read())
+            {
+                var id = reader.GetString(0);
+                try
+                {
+                    var primary = table == "inbox" ? peerId + id : id;
+                    var message = JsonNode.Parse(store.Open(table, primary, (byte[])reader[1])) as JsonObject;
+                    var body = message?["body"];
+                    if (message?["kind"]?.GetValue<string>() == PersonalSyncContract.ConnectionDataKind) body = body?["body"];
+                    if (body?["run_id"]?.GetValue<string>() is string run && runs.Contains(run)) remove.Add(id);
+                }
+                catch { remove.Add(id); }
+            }
         foreach (var id in remove) { using var delete = connection.CreateCommand(); delete.Transaction = transaction; delete.CommandText = $"DELETE FROM {table} WHERE peer_id=$peer AND message_id=$id"; delete.Parameters.AddWithValue("$peer", peerId); delete.Parameters.AddWithValue("$id", id); delete.ExecuteNonQuery(); if (table == "inbox") { using var dedupe = connection.CreateCommand(); dedupe.Transaction = transaction; dedupe.CommandText = "DELETE FROM dedupe WHERE peer_id=$peer AND message_id=$id"; dedupe.Parameters.AddWithValue("$peer", peerId); dedupe.Parameters.AddWithValue("$id", id); dedupe.ExecuteNonQuery(); } }
     }
     private static void Parameters(SqliteCommand command, string peerId, string runId, bool reply) { command.Parameters.AddWithValue("$peer", peerId); command.Parameters.AddWithValue("$run", runId); command.Parameters.AddWithValue("$reply", reply); }

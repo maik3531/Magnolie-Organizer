@@ -5,6 +5,25 @@ namespace MagnolieOrganizer.Windows;
 
 internal sealed partial class TelefonStore
 {
+    private static JsonObject BatchRetirementEnd(string jobId, JsonObject exchange)
+    {
+        var next = exchange.DeepClone().AsObject();
+        next["phase"] = "source_ended";
+        next["source_end"] = new JsonObject { ["format"] = 2, ["job_id"] = jobId,
+            ["cache_version"] = exchange["cache_version"]!.DeepClone(), ["nonce"] = exchange["nonce"]!.DeepClone(),
+            ["retirement_sha256"] = DeviceFileControl.Digest("magnolie-native-source-batch-retirement-v1\0", exchange["source_retirement"]!),
+            ["readback_sha256"] = exchange["peer_readback"]!["body"]!["readback_sha256"]!.DeepClone() };
+        return next;
+    }
+
+    private static string BatchRetirementDrainDigest(JsonObject exchange) =>
+        DeviceFileControl.Digest("magnolie-native-source-batch-drain-v1\0", new JsonObject
+        {
+            ["reader_id"] = exchange["reader_id"]!.DeepClone(),
+            ["retirement"] = exchange["source_retirement"]!.DeepClone(),
+            ["recovery_reader_id"] = exchange["recovery"]?["reader_id"]?.DeepClone(),
+        });
+
     // Refs #330. One original root journal, explicitly format2. Uses the same
     // protected table/CAS and serial writer as legacy, but no single-file END.
     internal sealed class NativeMediaBatchSourceExchange
@@ -156,17 +175,24 @@ internal sealed partial class TelefonStore
             var next = body.DeepClone().AsObject(); next["phase"] = "end_planned"; next["source_retirement"] = plan.DeepClone(); Write(next);
         }
 
+        internal void RecordRetirementDrain(NativeBatchSourceRetirement owner)
+        {
+            owner.Current();
+            if (!owner.PermitsTerminalWrite(this) || Phase != "end_planned" || !AllChunksSent ||
+                body["pending_chunk"] is not null || body.ContainsKey("source_drain"))
+                throw DeviceFileControl.Error("media_source_batch_actual_output_drain_required");
+            var next = body.DeepClone().AsObject();
+            next["source_drain"] = BatchRetirementDrainDigest(body);
+            Write(next, owner);
+        }
+
         internal void FinishRetirement(NativeBatchSourceRetirement owner)
         {
             owner.Current();
-            if (!owner.PermitsTerminalWrite(this) || Phase != "end_planned" || !AllChunksSent || body["pending_chunk"] is not null || body["source_end"] is not null)
+            if (!owner.PermitsTerminalWrite(this) || Phase != "end_planned" || !AllChunksSent || body["pending_chunk"] is not null ||
+                body["source_end"] is not null || body["source_drain"]?.GetValue<string>() != BatchRetirementDrainDigest(body))
                 throw DeviceFileControl.Error("media_source_batch_original_retirement_owner_required");
-            var next = body.DeepClone().AsObject(); next["phase"] = "source_ended";
-            next["source_end"] = new JsonObject { ["format"] = 2, ["job_id"] = cache.JobId,
-                ["cache_version"] = body["cache_version"]!.DeepClone(), ["nonce"] = body["nonce"]!.DeepClone(),
-                ["retirement_sha256"] = DeviceFileControl.Digest("magnolie-native-source-batch-retirement-v1\0", body["source_retirement"]!),
-                ["readback_sha256"] = body["peer_readback"]!["body"]!["readback_sha256"]!.DeepClone() };
-            Write(next, owner);
+            Write(BatchRetirementEnd(cache.JobId, body), owner);
         }
     }
 }

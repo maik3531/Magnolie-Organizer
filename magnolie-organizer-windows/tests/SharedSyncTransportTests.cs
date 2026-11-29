@@ -1625,6 +1625,1605 @@ internal static class SharedSyncTransportTests
     internal static Task RejectsSecondConnectionRequestAfterUnsentAckAsync() =>
         ScopedConnectionRequestAsync("bluetooth", supersedeBeforeAck: true);
 
+    internal static async Task ConnectionContentStartAsync(string transport, bool initiate, bool initialBatches = false,
+        bool originalWindow = false, bool originalBytes = false, bool nativeBook = false, bool emptyBook = false,
+        bool originalResult = false, bool replyBatches = false, bool replyTask = false, bool replySend = false, bool replyOriginals = false,
+        bool replyProjection = false, bool openNative = false, bool initialPlan = false)
+    {
+        var localId = initiate ? "00000000-0000-4000-8000-000000000000" : "ffffffff-ffff-4fff-bfff-ffffffffffff";
+        using var fixture = new PhoneCameraParentTests.Fixture(transport, receive: (store, peer, frame) =>
+        {
+            var body = frame["body"]!.AsObject();
+            switch (frame["kind"]!.GetValue<string>())
+            {
+                case "capabilities.update":
+                    store.UpdatePeerProtocol(peer.Id, TelefonProtocolContract.Integer(body["revision"]), body["items"]!.AsObject(), 0, null);
+                    break;
+                case "grants.update":
+                    store.UpdatePeerProtocol(peer.Id, 0, null, TelefonProtocolContract.Integer(body["revision"]), body["grants"]!.AsObject());
+                    break;
+                case "personal_sync.settings":
+                    store.SetPersonalSettings(peer.Id, remoteOwnDevice: body["own_device"]!.GetValue<bool>());
+                    break;
+                default: throw new InvalidOperationException("Connection content entered the ordinary receiver.");
+            }
+            return Task.FromResult<TelefonAck?>(null);
+        }, lifetime: TimeSpan.FromSeconds(25), authenticatedLocalId: localId);
+        var store = fixture.Store;
+        var peer = fixture.Peer;
+        var connection = fixture.Connection;
+        var active = true;
+        connection.CurrentConnectionReader = owner => ReferenceEquals(owner, connection) && Volatile.Read(ref active);
+        store.SavePeers([peer]);
+        store.SetPersonalSettings(peer.Id, ownDevice: true, remoteOwnDevice: true);
+        store.SetLocalGrant("personal_notes_sync", true);
+        var identity = store.LoadOrCreateIdentity() with { Id = localId };
+        typeof(TelefonStore).GetMethod("SaveIdentity", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(store, [identity]);
+        CryptographicOperations.ZeroMemory(identity.PrivateKey);
+        var importing = transport == "bluetooth";
+        var mode = importing ? "phone_import" : "two_way";
+        store.ChangeSharedSetting(peer.Id, peer.PublicKey, "content_mode", JsonValue.Create(mode)!);
+        var choice = store.ChangeSharedSetting(peer.Id, peer.PublicKey, "auto_mode", JsonValue.Create("connection")!);
+        var caps = TelefonProtocolContract.DesktopCapabilities();
+        var versions = caps["items"]!["personal_notes_sync"]!["versions"]!.AsArray();
+        foreach (var marker in new[] { PersonalSyncContract.AutoConnectionVersion, PersonalSyncContract.ConnectionContentVersion })
+            TestAssert.That(!versions.Any(value => TelefonProtocolContract.Integer(value) == marker), "Private marker is advertised.");
+        caps["items"]!["personal_notes_sync"]!["versions"] = new JsonArray(versions.Select(TelefonProtocolContract.Integer)
+            .Concat(new long[] { 8, 15 }).Where(version => !importing || version != 14).Order()
+            .Select(version => (JsonNode?)JsonValue.Create((int)version)).ToArray());
+        if (replyTask)
+        {
+            var taskVersions = caps["items"]!["personal_tasks_sync"]!["versions"]!.AsArray();
+            caps["items"]!["personal_tasks_sync"]!["versions"] = new JsonArray(taskVersions.Select(TelefonProtocolContract.Integer)
+                .Concat(new long[] { 8, 15 }).Order().Select(version => (JsonNode?)JsonValue.Create((int)version)).ToArray());
+        }
+        caps["revision"] = store.NextOwnRevision("capabilities");
+        connection.SharedLocalCapabilities = () => caps["items"]!.AsObject();
+        var grants = new JsonObject { ["revision"] = store.NextOwnRevision("grants"), ["grants"] = store.LocalGrants() };
+        long tx = 0, rx = 0;
+        var digest = SharedSyncSettings.ConnectionContentHash(choice);
+        var request = new JsonObject { ["format"] = importing ? 3 : 14, ["run_id"] = Guid.NewGuid().ToString("D"),
+            ["trigger"] = PersonalSyncContract.AutoConnectionTrigger,
+            ["modules"] = replyTask ? new JsonArray("notes", "tasks") : new JsonArray("notes") };
+        var original = originalBytes ? ConnectionWindowOriginal() : null;
+        var originalHash = original is null ? new string('a', 64) : Convert.ToHexString(SHA256.HashData(original)).ToLowerInvariant();
+        JsonObject RequestFrame() => Message(PersonalSyncContract.ConnectionDataKind, new JsonObject { ["format"] = 1,
+            ["settings_sha256"] = digest, ["content_mode"] = mode, ["kind"] = "personal_sync.request", ["body"] = request.DeepClone() });
+        var incoming = RequestFrame();
+        async Task Ack(JsonObject frame) => await fixture.Send(new JsonObject { ["type"] = "ack",
+            ["message_id"] = frame["message_id"]!.DeepClone(), ["status"] = "accepted", ["error"] = "none" }, tx++);
+        JsonObject? actualSettings = null;
+        var windows = new List<JsonObject>();
+        var results = new List<JsonObject>();
+        var initialFrames = new List<JsonObject>();
+        var replyFrames = new List<JsonObject>();
+        var replyChunks = new List<JsonObject>();
+        var reports = new List<JsonObject>();
+        var successes = new List<JsonObject>();
+        connection.PersonalSuccessConfirmed = (_, report) => successes.Add(report);
+        async Task<JsonObject> ReadProtocol()
+        {
+            while (true)
+            {
+                var output = await fixture.Read(rx++, maximum: replyOriginals || initialPlan ? 1_048_576 : 8192);
+                var kind = output["kind"]?.GetValue<string>();
+                if (kind == SharedSyncSettings.Kind)
+                    actualSettings = output;
+                else if (kind == PersonalSyncContract.ConnectionDataKind &&
+                    output["body"]?["kind"]?.GetValue<string>() == "personal_sync.attachment_request")
+                    windows.Add(output);
+                else if (kind == PersonalSyncContract.ConnectionDataKind &&
+                    output["body"]?["kind"]?.GetValue<string>() == "personal_sync.attachment_result")
+                    results.Add(output);
+                else if (kind == PersonalSyncContract.ConnectionDataKind &&
+                    output["body"]?["kind"]?.GetValue<string>() == "personal_sync.batch")
+                    (output["body"]?["body"]?["reply"]?.GetValue<bool>() == true ? replyFrames : initialFrames).Add(output);
+                else if (kind == PersonalSyncContract.ConnectionDataKind &&
+                    output["body"]?["kind"]?.GetValue<string>() == "personal_sync.attachment_chunk")
+                    replyChunks.Add(output);
+                else if (kind == PersonalSyncContract.ConnectionDataKind &&
+                    output["body"]?["kind"]?.GetValue<string>() == "personal_sync.report")
+                    reports.Add(output);
+                else if (kind is null or "capabilities.update" or "grants.update" or PersonalSyncContract.ConnectionDataKind)
+                    return output;
+                else
+                    await Ack(output);
+            }
+        }
+        async Task Exchange(JsonObject frame, string status, string error = "none")
+        {
+            await fixture.Send(frame, tx++);
+            var output = await ReadProtocol();
+            TestAssert.That(JsonNode.DeepEquals(output["message_id"], frame["message_id"]) &&
+                output["status"]?.GetValue<string>() == status && output["error"]?.GetValue<string>() == error,
+                $"Unexpected connection content receipt: {output}");
+        }
+        async Task Barrier()
+        {
+            var ping = new JsonObject { ["type"] = "ping", ["ping_id"] = Guid.NewGuid().ToString("D"),
+                ["sent_ms"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() };
+            await fixture.Send(ping, tx++);
+            var pong = await ReadProtocol();
+            TestAssert.That(pong["type"]?.GetValue<string>() == "pong" && JsonNode.DeepEquals(pong["ping_id"], ping["ping_id"]),
+                "An independent heartbeat was displaced.");
+        }
+        var processing = connection.RunAsync();
+        await Exchange(Message("capabilities.update", caps), "accepted");
+        await Exchange(Message("grants.update", grants), "accepted");
+        await Exchange(Message("personal_sync.settings", new JsonObject { ["format"] = 1, ["own_device"] = true }), "accepted");
+        await Exchange(Message(SharedSyncSettings.Kind, choice), "accepted");
+        await Exchange(incoming, "rejected", "not_granted");
+        var ownCaps = Message("capabilities.update", caps);
+        await connection.SendPlainAsync(ownCaps);
+        TestAssert.That(JsonNode.DeepEquals(await ReadProtocol(), ownCaps), "Missing local capability.");
+        await Exchange(incoming, "rejected", "not_granted");
+        var ownGrants = Message("grants.update", grants);
+        await connection.SendPlainAsync(ownGrants);
+        TestAssert.That(JsonNode.DeepEquals(await ReadProtocol(), ownGrants), "Missing local grants.");
+        await Exchange(incoming, "rejected", "not_granted");
+        await Ack(actualSettings ?? throw new InvalidDataException("Missing exact local Settings frame."));
+        var runs = new PersonalSyncStore(store);
+        var accepted = incoming;
+        if (initiate)
+        {
+            accepted = await ReadProtocol();
+            TestAssert.That(accepted["kind"]?.GetValue<string>() == PersonalSyncContract.ConnectionDataKind &&
+                JsonNode.DeepEquals(accepted["body"]?["settings_sha256"], JsonValue.Create(digest)) &&
+                JsonNode.DeepEquals(accepted["body"]?["body"]?["format"], JsonValue.Create(importing ? 3 : 14)),
+                "Incorrect automatic Windows start.");
+            if (initialPlan)
+                await VerifyWindowsConnectionInitialPlan(fixture, accepted, importing, replyTask, initialFrames,
+                    new ReplyProgressFixture(Exchange, replyChunks, reports, successes, true), windows, results, Barrier, Ack,
+                    isActive => Volatile.Write(ref active, isActive));
+            else await Ack(accepted);
+            await Exchange(incoming, "rejected", "not_granted");
+        }
+        else
+        {
+            using (var db = store.OpenDatabase())
+            {
+                db.Open(); using var trigger = db.CreateCommand();
+                trigger.CommandText = "CREATE TRIGGER fail_content_start BEFORE INSERT ON inbox WHEN NEW.kind='personal_sync.connection_data' " +
+                    "BEGIN SELECT RAISE(ABORT,'synthetic request ledger failure'); END";
+                trigger.ExecuteNonQuery();
+                try
+                {
+                    await Exchange(incoming, "rejected", "temporary_failure");
+                    TestAssert.That(!store.HasIncomingReceipt(peer.Id, incoming["message_id"]!.GetValue<string>()) &&
+                        runs.LoadRun(peer.Id, request["run_id"]!.GetValue<string>(), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) is null,
+                        "A failed admission consumed the start.");
+                }
+                finally { trigger.CommandText = "DROP TRIGGER fail_content_start"; trigger.ExecuteNonQuery(); }
+            }
+            if (initialBatches)
+            {
+                var firstWindow = await VerifyConnectionContentInitialBatches(store, peer, incoming, request, Exchange,
+                    originalWindow, original?.Length ?? 8 * PersonalSyncContract.ChunkRaw + 31, originalHash);
+                await Barrier();
+                if (originalWindow)
+                {
+                    var acknowledged = firstWindow ?? throw new InvalidDataException("Missing original window receipt.");
+                    TestAssert.That(!acknowledged(), "An original window was acknowledged before its ACK.");
+                    TestAssert.That(windows.Count == 1, "Expected one window after every exact batch ACK.");
+                    var window = windows.Single();
+                    var windowId = window["message_id"]!.GetValue<string>();
+                    var payload = window["body"]!["body"]!.AsObject();
+                    var want = payload["wants"]!.AsArray().Single()!.AsObject();
+                    TestAssert.That(payload["format"]?.GetValue<int>() == 2 && payload["reply"]?.GetValue<bool>() == false &&
+                        want["sha256"]?.GetValue<string>() == originalHash &&
+                        JsonNode.DeepEquals(want["ranges"], new JsonArray(new JsonArray(0, 8))) &&
+                        store.OutboxMessage(peer.Id, windowId) is null,
+                        "Original window did not use the manifest, eight-piece limit, and dedicated route.");
+                    await Ack(new JsonObject { ["message_id"] = Guid.NewGuid().ToString("D") });
+                    await Barrier();
+                    TestAssert.That(!acknowledged(), "Unrelated ACK confirmed the original window.");
+                    Volatile.Write(ref active, false);
+                    await Ack(window);
+                    await Barrier();
+                    TestAssert.That(!acknowledged(), "Inactive reader confirmed the original window.");
+                    Volatile.Write(ref active, true);
+                    typeof(TelefonConnection).GetField("nextContentWindowAttempt", System.Reflection.BindingFlags.NonPublic |
+                        System.Reflection.BindingFlags.Instance)!.SetValue(connection, 0L);
+                    await Barrier(); await Barrier();
+                    TestAssert.That(windows.Count == 2 && JsonNode.DeepEquals(windows[1], window), "Original window retry was not exact.");
+                    if (original is not null)
+                        await Exchange(ConnectionOriginalChunk(window, original, 0), "rejected", "not_granted");
+                    await Ack(window);
+                    await Barrier();
+                    TestAssert.That(acknowledged(), "Exact original window ACK did not become durable.");
+                    if (nativeBook)
+                        TestAssert.That(connection.PrepareConnectionContentBook(new NativeBookSaveState("unavailable", 1, new string('a', 64))) is null,
+                            "Book offer appeared before all original bytes were verified.");
+                    if (original is not null)
+                        await VerifyConnectionContentOriginalBytes(store, peer, original, window, windows, Exchange, Barrier, Ack);
+                    if (nativeBook && original is not null)
+                        await VerifyConnectionContentNativeBook(fixture, original, activeReader => Volatile.Write(ref active, activeReader),
+                            originalResult, results, Barrier, Ack, replyBatches, replyTask, replySend ? replyFrames : null,
+                            replySend ? new ReplyProgressFixture(Exchange, replyChunks, reports, successes, replyOriginals, replyProjection) : null, openNative);
+                }
+                else
+                    TestAssert.That(windows.Count == 0, "A batch group without originals requested a window.");
+            }
+            else
+                await Exchange(incoming, "accepted");
+            if (emptyBook)
+            {
+                var wrapper = incoming["body"]!.DeepClone().AsObject();
+                wrapper["kind"] = "personal_sync.batch";
+                wrapper["body"] = new JsonObject { ["format"] = request["format"]!.DeepClone(), ["run_id"] = request["run_id"]!.DeepClone(),
+                    ["batch_id"] = Guid.NewGuid().ToString("D"), ["sequence"] = 0, ["last"] = true, ["reply"] = false,
+                    ["records_hash"] = PersonalSyncContract.RecordsHash(new JsonArray()), ["records"] = new JsonArray() };
+                await Exchange(Message(PersonalSyncContract.ConnectionDataKind, wrapper), "accepted");
+                await Barrier();
+                await VerifyEmptyConnectionContentReply(fixture, wrapper["body"]!.AsObject(), replyTask, replyFrames,
+                    new ReplyProgressFixture(Exchange, replyChunks, reports, successes, false), Barrier, Ack);
+                TestAssert.That(windows.Count == 0 && results.Count == 0, "The canonical empty leg requested originals or emitted a result.");
+            }
+            await Exchange(incoming, "duplicate");
+            await Exchange(RequestFrame(), "rejected", "not_granted");
+            Volatile.Write(ref active, false);
+            await Exchange(incoming, "rejected", "not_granted");
+            Volatile.Write(ref active, true);
+        }
+        var runId = accepted["body"]!["body"]!["run_id"]!.GetValue<string>();
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        TestAssert.That(runs.LoadRun(peer.Id, runId, now)?.Policy == "connection_only" &&
+            runs.ScopedRunReference(peer.Id, peer.PublicKey, runId, now) is null && store.OutboxMessage(peer.Id, accepted["message_id"]!.GetValue<string>()) is null,
+            "Connection content escaped the dedicated run.");
+        using (var db = store.OpenDatabase())
+        {
+            db.Open(); using var cmd = db.CreateCommand();
+            var key = $"personal_run:{peer.Id}:{runId}";
+            cmd.CommandText = "SELECT value FROM meta WHERE key=$key";
+            cmd.Parameters.AddWithValue("$key", key);
+            var marker = JsonNode.Parse(store.Open("personal_run", key, (byte[])cmd.ExecuteScalar()!))!.AsObject();
+            TestAssert.That(marker["content_start_confirmed"]?.GetValue<bool>() == true, "Original ACK was not durably confirmed.");
+        }
+        await fixture.Send(new JsonObject { ["type"] = "close", ["reason"] = "normal" }, tx++);
+        await processing;
+        if (initialBatches)
+        {
+            runs.PurgeModules(peer.Id, new HashSet<string>(StringComparer.Ordinal) { "notes" });
+            using var db = store.OpenDatabase(); db.Open(); using var cmd = db.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM inbox WHERE peer_id=$peer AND kind='personal_sync.connection_data'";
+            cmd.Parameters.AddWithValue("$peer", peer.Id);
+            TestAssert.That(runs.LoadRun(peer.Id, runId, now) is null &&
+                !store.HasIncomingReceipt(peer.Id, incoming["message_id"]!.GetValue<string>()) && (long)cmd.ExecuteScalar()! == 0,
+                "Revocation left protected connection content in the inbox.");
+        }
+    }
+
+    private static async Task VerifyWindowsConnectionInitialPlan(PhoneCameraParentTests.Fixture fixture, JsonObject requestFrame,
+        bool importing, bool selectedTask, List<JsonObject> sent, ReplyProgressFixture originals, List<JsonObject> windows, List<JsonObject> results,
+        Func<Task> barrier, Func<JsonObject, Task> acknowledge,
+        Action<bool> setOriginalReaderActive)
+    {
+        var (store, peer, connection) = (fixture.Store, fixture.Peer, fixture.Connection);
+        var request = requestFrame["body"]!["body"]!.AsObject();
+        var runId = request["run_id"]!.GetValue<string>();
+        var actor = connection.AuthenticatedLocalId!;
+        var original = ConnectionWindowOriginal();
+        var hash = Convert.ToHexString(SHA256.HashData(original)).ToLowerInvariant();
+        var value = new JsonObject { ["title"] = "Outgoing original", ["text"] = "", ["html"] = "", ["notebook_id"] = "",
+            ["symbol"] = "", ["created_ms"] = 1, ["modified_ms"] = 1, ["attachments"] = new JsonArray(new JsonObject {
+                ["attachment_id"] = "original", ["name"] = "Original.png", ["kind"] = "image", ["mime"] = "image/png",
+                ["size"] = original.Length, ["sha256"] = hash }) };
+        if (!importing) value["origin_app"] = "organizer";
+        var note = new JsonObject { ["kind"] = "note", ["id"] = "initial-note", ["state"] = "live", ["value"] = value,
+            ["clock"] = new JsonArray(new JsonObject { ["actor_id"] = actor, ["counter"] = 1 }), ["modified_ms"] = 1,
+            ["hash"] = PersonalSyncContract.ProjectionHash(value) };
+        var batch = ConnectionContentReplyFixture(request, empty: true);
+        batch["reply"] = false;
+        if (!importing)
+        {
+            var second = note.DeepClone().AsObject();
+            second["id"] = "initial-note-z";
+            second["value"]!["title"] = "Second note";
+            second["value"]!["attachments"] = new JsonArray();
+            second["hash"] = PersonalSyncContract.ProjectionHash(second["value"]!.AsObject());
+            var rows = new JsonArray(note.DeepClone(), second);
+            batch["records"] = rows;
+            batch["records_hash"] = PersonalSyncContract.RecordsHash(rows);
+        }
+        if (selectedTask) AddConnectionContentReplyTask(batch, actor);
+
+        var entities = new JsonObject();
+        foreach (var row in batch["records"]!.AsArray().OfType<JsonObject>())
+            entities[$"{row["kind"]!.GetValue<string>()}\0{row["id"]!.GetValue<string>()}"] = new JsonObject { ["state"] = "live",
+                ["hash"] = row["hash"]!.DeepClone(), ["clock"] = row["clock"]!.DeepClone(), ["modified_ms"] = row["modified_ms"]!.DeepClone() };
+        var data = "data:image/png;base64," + Convert.ToBase64String(original);
+        var book = new JsonObject { ["personalSync"] = new JsonObject { ["actor_id"] = actor, ["counter"] = 1, ["entities"] = entities },
+            ["notizen"] = new JsonArray(new JsonObject { ["id"] = "initial-note", ["titel"] = "Outgoing original",
+                ["anhaenge"] = new JsonArray(new JsonObject { ["id"] = "original", ["name"] = "Original.png", ["art"] = "image", ["daten"] = data }) },
+                new JsonObject { ["id"] = "initial-note-z", ["titel"] = "Second note" }),
+            ["aufgaben"] = new JsonArray(new JsonObject { ["id"] = "reply-task", ["titel"] = "Shared task" }) };
+        var root = Path.Combine(Path.GetDirectoryName(fixture.Paths.Data)!, "initial-plan-book");
+        var initialBook = book.DeepClone().AsObject();
+        if (!importing) initialBook["personalSync"]!["entities"]!.AsObject().Remove("note\0initial-note");
+        var native = new PersonalActorNativeSaveHost(root, initialBook.ToJsonString());
+        var snapshot = native.Snapshot() ?? throw new InvalidDataException("Missing initial plan book.");
+        connection.ConnectionContentBook = native.NativeConnectionContentBook;
+        var offered = new TaskCompletionSource<JsonObject>(TaskCreationOptions.RunContinuationsAsynchronously);
+        connection.ConnectionContentInitialProjectionReady = value => { offered.TrySetResult(value); return Task.CompletedTask; };
+        IReadOnlyList<string> Stage(JsonObject planned) => connection.StageConnectionContentInitialPlan(snapshot, [planned]);
+        TestAssert.Throws<InvalidOperationException>(() => Stage(batch), "Initial batch staged before its Request ACK.");
+        await acknowledge(new JsonObject { ["message_id"] = Guid.NewGuid().ToString("D") });
+        await barrier();
+        TestAssert.Throws<InvalidOperationException>(() => Stage(batch), "A foreign ACK released the initial batch.");
+        TestAssert.That(!offered.Task.IsCompleted, "The renderer got a projection before the exact request ACK.");
+        await acknowledge(requestFrame);
+        await barrier();
+        var offer = await offered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        TestAssert.That(JsonNode.DeepEquals(offer["pending_message_id"], requestFrame["message_id"]) &&
+            JsonNode.DeepEquals(offer["body"]?["requested_modules"], request["modules"]) &&
+            offer["connection_book_sha256"]?.GetValue<string>() == snapshot.SavedBook.Sha256,
+            "The renderer got a projection for a different request or book.");
+        setOriginalReaderActive(false);
+        TestAssert.Throws<InvalidOperationException>(() => Stage(batch), "Inactive reader staged the initial batch.");
+        setOriginalReaderActive(true);
+        var wrong = batch.DeepClone().AsObject();
+        wrong["reply"] = true;
+        TestAssert.Throws<InvalidDataException>(() => Stage(wrong), "An initial batch accepted reply=true.");
+        var outside = batch.DeepClone().AsObject();
+        if (importing)
+        {
+            outside["records"]!.AsArray().Insert(0, note.DeepClone());
+            outside["records_hash"] = PersonalSyncContract.RecordsHash(outside["records"]!.AsArray());
+        }
+        else AddConnectionContentReplyTask(outside, actor);
+        TestAssert.Throws<InvalidOperationException>(() => Stage(outside), "Initial batch escaped its selected direction or modules.");
+        var batches = importing ? [batch] : batch["records"]!.AsArray().Select((record, index) =>
+        {
+            var chunk = batch.DeepClone().AsObject();
+            chunk["batch_id"] = Guid.NewGuid().ToString("D");
+            chunk["sequence"] = index;
+            chunk["last"] = index == 1;
+            chunk["records"] = new JsonArray(record!.DeepClone());
+            return chunk;
+        }).ToArray();
+        IReadOnlyList<string> StageExact() => connection.StageConnectionContentInitialPlan(snapshot, batches);
+
+        await SubmitWindowsConnectionInitialProjection(fixture, native, offer, book, batches, importing, setOriginalReaderActive);
+        snapshot = native.Snapshot() ?? throw new InvalidDataException("Missing saved initial projection.");
+        IReadOnlyList<string> ids = ConnectionContentRunMarker(store, peer.Id, runId)["content_outgoing_batches"]!["message_ids"]!.AsArray()
+            .Select(value => value!.GetValue<string>()).ToArray();
+        var id = ids[0];
+        TestAssert.That(ids.Count == batches.Length && StageExact().SequenceEqual(ids), "Exact initial plan retry changed its message ID.");
+        var newSequence = snapshot.SavedBook with { Sequence = snapshot.SavedBook.Sequence + 1 };
+        connection.ConnectionContentBook = () => newSequence;
+        var newSnapshot = NativeActorBookSnapshot.Capture(() => newSequence, () => snapshot.Text)!;
+        TestAssert.Throws<InvalidOperationException>(() => connection.StageConnectionContentInitialPlan(newSnapshot, batches),
+            "Replaying the initial batch adopted a same-byte book with a new sequence.");
+        connection.ConnectionContentBook = native.NativeConnectionContentBook;
+        using var db = store.OpenDatabase(); db.Open(); using var command = db.CreateCommand();
+        command.CommandText = "SELECT payload FROM outbox WHERE peer_id=$peer AND message_id=$id AND transport_policy='connection_only'";
+        command.Parameters.AddWithValue("$peer", peer.Id);
+        command.Parameters.AddWithValue("$id", id);
+        var encrypted = command.ExecuteScalar() as byte[] ?? throw new InvalidDataException("The initial frame was not committed.");
+        var frame = JsonNode.Parse(store.Open("outbox", id, encrypted))!.AsObject();
+        TestAssert.That(frame["kind"]?.GetValue<string>() == PersonalSyncContract.ConnectionDataKind &&
+            frame["body"]?["kind"]?.GetValue<string>() == "personal_sync.batch" && JsonNode.DeepEquals(frame["body"]?["body"], batches[0]) &&
+            store.OutboxMessage(peer.Id, id) is null &&
+            store.Due(peer.Id, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), transport: connection.Transport).All(row => row.Id != id),
+            "The initial frame escaped its dedicated queue or differed from the plan.");
+        var plan = ConnectionContentRunMarker(store, peer.Id, runId)["content_outgoing_batches"]!.AsObject();
+        TestAssert.That(plan["acknowledged_count"]?.GetValue<int>() == 0 && plan["original_sizes"]!.AsObject().Count == (importing ? 0 : 1),
+            "Initial plan has an unexpected original or premature ACK.");
+        if (!importing)
+        {
+            command.CommandText = "SELECT payload FROM personal_attachment_chunk WHERE peer_id=$peer AND reply=0 AND direction='outgoing' AND chunk_index=0";
+            var chunk = command.ExecuteScalar() as byte[] ?? throw new InvalidDataException("Missing planned original chunk.");
+            var recordsHash = batch["records_hash"]!.GetValue<string>();
+            TestAssert.That(store.Open("personal_attachment_chunk", $"{peer.Id}:{runId}:0:outgoing:{recordsHash}:{hash}:0", chunk)
+                .AsSpan().SequenceEqual(original.AsSpan(0, PersonalSyncContract.ChunkRaw)), "The private initial plan changed the original bytes.");
+        }
+        var window = ReplyOriginalWindow(frame, batch, hash, 0, 8);
+        window["expires_ms"] = Math.Min(TelefonProtocolContract.Integer(window["expires_ms"]), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + 45_000);
+        var incoming = ConnectionContentReplyFixture(request, empty: true);
+        if (!importing || selectedTask)
+        {
+            incoming["records"]!.AsArray().Add(note.DeepClone());
+            incoming["records_hash"] = PersonalSyncContract.RecordsHash(incoming["records"]!.AsArray());
+        }
+        var answer = ConnectionContentReplyFrame(requestFrame, incoming);
+        await VerifyWindowsConnectionInitialSend(store, peer, connection, runId, ids, batches, sent, frame, originals, window,
+            answer, barrier, acknowledge, setOriginalReaderActive);
+        await VerifyConnectionContentOutgoingOriginals(store, peer, connection, originals, frame, batch, original, hash, window,
+            barrier, acknowledge, setOriginalReaderActive, answer);
+        await VerifyWindowsConnectionReplyAdmission(store, peer, connection, originals.Exchange, requestFrame, answer,
+            snapshot.SavedBook, native, windows, barrier, setOriginalReaderActive);
+        if (incoming["records"]!.AsArray().Count == 0)
+            TestAssert.That(windows.Count == 0, "An empty reply requested original bytes.");
+        else
+            await VerifyWindowsConnectionIncomingOriginals(store, peer, connection, originals, windows, answer, original,
+                snapshot.SavedBook, native, barrier, acknowledge, setOriginalReaderActive);
+        await VerifyWindowsConnectionReplyBook(fixture, native, snapshot.SavedBook, requestFrame, incoming, original, results,
+            originals, barrier, acknowledge, setOriginalReaderActive);
+    }
+
+    private static async Task SubmitWindowsConnectionInitialProjection(PhoneCameraParentTests.Fixture fixture,
+        PersonalActorNativeSaveHost native, JsonObject offer, JsonObject candidate, IReadOnlyList<JsonObject> batches, bool unchanged,
+        Action<bool> setOriginalReaderActive)
+    {
+        var (store, peer, connection) = (fixture.Store, fixture.Peer, fixture.Connection);
+        using var coordinator = new TelefonCoordinator(fixture.Paths, (_, _) => Task.CompletedTask, dataStore: store,
+            foregroundEnabled: true, localOnly: true);
+        var online = (Dictionary<string, TelefonConnection>)typeof(TelefonCoordinator)
+            .GetField("online", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(coordinator)!;
+        online.Add(peer.Id, connection);
+        native.ConnectionCoordinator = coordinator;
+        coordinator.NativeConnectionContentBook = native.NativeConnectionContentBook;
+        var before = native.NativeConnectionContentBook()!;
+        var originalFile = File.ReadAllBytes(native.DataPath);
+        var token = offer["commit_token"]!.GetValue<string>();
+        var messageId = offer["pending_message_id"]!.GetValue<string>();
+        var id = 0;
+        async Task<JsonObject> Save(JsonObject document) => await native.SaveBridgeEnvelopeAsync(new JsonObject {
+            ["cmd"] = "speichern", ["id"] = ++id, ["text"] = document.ToJsonString(),
+            ["personalConnectionLauf"] = new JsonObject { ["before"] = before.Sha256, ["peer"] = peer.Id,
+                ["messageId"] = messageId, ["token"] = token, ["initialProjection"] = true }
+        });
+        if (!unchanged)
+        {
+            var wrong = candidate.DeepClone().AsObject();
+            wrong["aufgaben"]![0]!["titel"] = "Unrelated task edit";
+            TestAssert.That((await Save(wrong))["ok"]?.GetValue<bool>() == false, "The projection changed an unrelated task.");
+            setOriginalReaderActive(false);
+            TestAssert.That((await Save(candidate))["ok"]?.GetValue<bool>() == false &&
+                originalFile.AsSpan().SequenceEqual(File.ReadAllBytes(native.DataPath)), "A stale reader changed the projection book.");
+            setOriginalReaderActive(true);
+            TestAssert.That((await Save(candidate))["ok"]?.GetValue<bool>() == true, "The protected initial projection save failed.");
+        }
+        var after = native.NativeConnectionContentBook()!;
+        async Task Submit(string hash, string authority)
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(new JsonObject { ["cmd"] = "telefon_personal_connection_content_initial",
+                ["kennung"] = peer.Id, ["messageId"] = messageId, ["token"] = authority, ["sha256"] = hash,
+                ["batches"] = new JsonArray(batches.Select(batch => batch.DeepClone()).ToArray()) }.ToJsonString());
+            await native.QueueConnectionContentProjectionAsync(document.RootElement, initial: true);
+        }
+        if (!unchanged)
+            await TestAssert.ThrowsAsync<InvalidOperationException>(() => Submit(before.Sha256, token), "A stale pre-save SHA released the projection.");
+        await TestAssert.ThrowsAsync<InvalidOperationException>(() => Submit(after.Sha256, new string('a', 64)), "A different token staged the projection.");
+        var runId = batches[0]["run_id"]!.GetValue<string>();
+        using var db = store.OpenDatabase(); db.Open(); using var command = db.CreateCommand();
+        command.CommandText = "CREATE TRIGGER fail_content_initial_plan BEFORE INSERT ON outbox WHEN NEW.kind='personal_sync.connection_data' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic initial plan failure'); END";
+        command.ExecuteNonQuery();
+        try
+        {
+            await TestAssert.ThrowsAsync<Microsoft.Data.Sqlite.SqliteException>(() => Submit(after.Sha256, token), "Expected initial-stage rollback.");
+            TestAssert.That(ConnectionContentRunMarker(store, peer.Id, runId)["content_outgoing_batches"] is null,
+                "An uncommitted start plan left a receipt.");
+            command.CommandText = "SELECT COUNT(*) FROM personal_attachment_transfer WHERE direction='outgoing'";
+            TestAssert.That((long)command.ExecuteScalar()! == 0, "An uncommitted start plan left original data.");
+        }
+        finally { command.CommandText = "DROP TRIGGER fail_content_initial_plan"; command.ExecuteNonQuery(); }
+        await Submit(after.Sha256, token);
+        TestAssert.That(after.BookSource == before.BookSource && after.Sequence == before.Sequence + (unchanged ? 0 : 1) &&
+            originalFile.AsSpan().SequenceEqual(File.ReadAllBytes(native.DataPath)) == unchanged,
+            "No-write or the exact next native projection writer sequence was not preserved.");
+        online.Remove(peer.Id);
+    }
+
+    private static async Task VerifyWindowsConnectionInitialSend(TelefonStore store, TelefonPeer peer, TelefonConnection connection,
+        string runId, IReadOnlyList<string> ids, IReadOnlyList<JsonObject> batches, List<JsonObject> sent, JsonObject first,
+        ReplyProgressFixture originals, JsonObject window, JsonObject answer, Func<Task> barrier, Func<JsonObject, Task> acknowledge,
+        Action<bool> setOriginalReaderActive)
+    {
+        int Confirmed() => ConnectionContentRunMarker(store, peer.Id, runId)["content_outgoing_batches"]!["acknowledged_count"]!.GetValue<int>();
+        await barrier(); await barrier();
+        TestAssert.That(sent.Count == 1 && JsonNode.DeepEquals(sent[0], first) && Confirmed() == 0,
+            "The regular reader did not send exactly the first original frame.");
+        await originals.Exchange(window, "rejected", connection.Transport == "wifi" ? "temporary_failure" : "not_granted");
+        await originals.Exchange(answer, "rejected", "temporary_failure");
+        if (ids.Count > 1)
+            await acknowledge(new JsonObject { ["message_id"] = ids[1] });
+        await barrier();
+        setOriginalReaderActive(false);
+        await acknowledge(first);
+        await barrier();
+        setOriginalReaderActive(true);
+        TestAssert.That(sent.Count == 1 && Confirmed() == 0, "An unsent or foreign-reader ACK advanced the initial leg.");
+        using var db = store.OpenDatabase(); db.Open(); using var trigger = db.CreateCommand();
+        trigger.CommandText = $"CREATE TRIGGER fail_initial_frame_ack BEFORE INSERT ON meta WHEN NEW.key='personal_run:{peer.Id}:{runId}' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic initial ACK receipt failure'); END";
+        trigger.ExecuteNonQuery();
+        try
+        {
+            await acknowledge(first);
+            await barrier();
+            TestAssert.That(Confirmed() == 0 && sent.Count == 1, "An uncommitted initial ACK released another frame.");
+        }
+        finally { trigger.CommandText = "DROP TRIGGER fail_initial_frame_ack"; trigger.ExecuteNonQuery(); }
+        typeof(TelefonConnection).GetField("nextConnectionContentBatchAttempt", System.Reflection.BindingFlags.NonPublic |
+            System.Reflection.BindingFlags.Instance)!.SetValue(connection, 0L);
+        await barrier(); await barrier();
+        TestAssert.That(sent.Count == 2 && JsonNode.DeepEquals(sent[1], first), "The initial retry changed its written frame.");
+        await acknowledge(first);
+        await barrier(); await barrier();
+        for (var sequence = 1; sequence < ids.Count; sequence++)
+        {
+            var chunk = sent[sequence + 1];
+            TestAssert.That(Confirmed() == sequence && chunk["message_id"]?.GetValue<string>() == ids[sequence] &&
+                JsonNode.DeepEquals(chunk["body"]?["body"], batches[sequence]), "The exact next initial frame was not released.");
+            await acknowledge(chunk);
+            await barrier(); await barrier();
+        }
+        TestAssert.That(Confirmed() == ids.Count && sent.Count == ids.Count + 1, "The regular initial leg did not finish once in order.");
+    }
+
+    private static JsonObject ConnectionContentReplyFrame(JsonObject start, JsonObject batch)
+    {
+        var wrapper = start["body"]!.DeepClone().AsObject();
+        wrapper["kind"] = "personal_sync.batch";
+        wrapper["body"] = batch.DeepClone();
+        return Message(PersonalSyncContract.ConnectionDataKind, wrapper);
+    }
+
+    private static async Task VerifyWindowsConnectionReplyAdmission(TelefonStore store, TelefonPeer peer, TelefonConnection connection,
+        Func<JsonObject, string, string, Task> exchange, JsonObject start, JsonObject reply, NativeBookSaveState book,
+        PersonalActorNativeSaveHost native, List<JsonObject> windows, Func<Task> barrier, Action<bool> setOriginalReaderActive)
+    {
+        var body = reply["body"]!["body"]!.AsObject();
+        var runId = body["run_id"]!.GetValue<string>();
+        var id = reply["message_id"]!.GetValue<string>();
+        var wrong = reply.DeepClone().AsObject();
+        wrong["body"]!["body"]!["reply"] = false;
+        await exchange(wrong, "rejected", "not_granted");
+        setOriginalReaderActive(false);
+        await exchange(reply, "rejected", "not_granted");
+        setOriginalReaderActive(true);
+        connection.ConnectionContentBook = () => book with { Sequence = book.Sequence + 1 };
+        await exchange(reply, "rejected", "not_granted");
+        connection.ConnectionContentBook = native.NativeConnectionContentBook;
+        if (start["body"]?["body"]?["modules"] is JsonArray { Count: 1 })
+        {
+            var outside = ConnectionContentReplyFixture(body, empty: true);
+            AddConnectionContentReplyTask(outside, peer.Id);
+            await exchange(ConnectionContentReplyFrame(start, outside), "rejected", "not_granted");
+        }
+        using var db = store.OpenDatabase(); db.Open(); using var command = db.CreateCommand();
+        command.Parameters.AddWithValue("$id", id);
+        string? Receipt()
+        {
+            command.CommandText = "SELECT state FROM inbox WHERE message_id=$id";
+            return command.ExecuteScalar() as string;
+        }
+        command.CommandText = $"CREATE TRIGGER fail_reply_batch_stage BEFORE INSERT ON inbox WHEN NEW.message_id='{id}' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic received reply batch failure'); END";
+        command.ExecuteNonQuery();
+        try
+        {
+            await exchange(reply, "rejected", "temporary_failure");
+            TestAssert.That(Receipt() is null && ConnectionContentRunMarker(store, peer.Id, runId)["content_batch_final_sequence"] is null,
+                "A rolled-back reply changed the run or left an inbox receipt.");
+        }
+        finally { command.CommandText = "DROP TRIGGER fail_reply_batch_stage"; command.ExecuteNonQuery(); }
+        command.CommandText = $"CREATE TRIGGER fail_reply_batch_ack BEFORE UPDATE ON inbox WHEN NEW.message_id='{id}' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic received reply ACK failure'); END";
+        command.ExecuteNonQuery();
+        try
+        {
+            await exchange(reply, "accepted", "none");
+            await barrier();
+            TestAssert.That(Receipt() == "staged" && windows.Count == 0, "A rolled-back ACK released the original window.");
+        }
+        finally { command.CommandText = "DROP TRIGGER fail_reply_batch_ack"; command.ExecuteNonQuery(); }
+        await exchange(reply, "duplicate", "none");
+        await barrier();
+        var run = ConnectionContentRunMarker(store, peer.Id, runId);
+        var plan = run["content_outgoing_batches"]!.AsObject();
+        var deadline = Math.Min(TelefonProtocolContract.Integer(reply["expires_ms"]),
+            TelefonProtocolContract.Integer(plan["outgoing_original_deadline"] ?? plan["expires_ms"]));
+        TestAssert.That(Receipt() == "staged_ack_written" && run["content_batch_final_sequence"]?.GetValue<int>() == 0 &&
+            run["content_batch_record_count"]?.GetValue<int>() == body["records"]!.AsArray().Count &&
+            TelefonProtocolContract.Integer(run["expires_ms"]) == deadline &&
+            run["content_initial_save"] is null && native.NativeConnectionContentBook() == book,
+            "The reply lacked its durable ACK/shortest deadline or changed the book during admission.");
+    }
+
+    private static async Task VerifyWindowsConnectionIncomingOriginals(TelefonStore store, TelefonPeer peer, TelefonConnection connection,
+        ReplyProgressFixture fixture, List<JsonObject> windows, JsonObject answer, byte[] original, NativeBookSaveState book,
+        PersonalActorNativeSaveHost native, Func<Task> barrier, Func<JsonObject, Task> acknowledge, Action<bool> setOriginalReaderActive)
+    {
+        var runId = answer["body"]!["body"]!["run_id"]!.GetValue<string>();
+        var window = windows.Single();
+        var pulled = window["body"]!["body"]!.AsObject();
+        var deadline = TelefonProtocolContract.Integer(ConnectionContentRunMarker(store, peer.Id, runId)["expires_ms"]);
+        TestAssert.That(pulled["reply"]?.GetValue<bool>() == true &&
+            JsonNode.DeepEquals(pulled["records_hash"], answer["body"]!["body"]!["records_hash"]) &&
+            TelefonProtocolContract.Integer(window["expires_ms"]) == deadline &&
+            JsonNode.DeepEquals(pulled["wants"]![0]!["ranges"], new JsonArray(new JsonArray(0, 8))),
+            "The reply pull did not match the exact response and shortest deadline.");
+        var chunk = ConnectionOriginalChunk(window, original, 0);
+        await fixture.Exchange(chunk, "rejected", "not_granted");
+        TestAssert.That(connection.PrepareConnectionContentBook(book) is null, "Incomplete reply original was offered to the writer.");
+        setOriginalReaderActive(false);
+        await acknowledge(window);
+        await barrier();
+        setOriginalReaderActive(true);
+        await fixture.Exchange(chunk, "rejected", "not_granted");
+        await acknowledge(window);
+        await barrier();
+        var wrong = chunk.DeepClone().AsObject();
+        wrong["body"]!["body"]!["reply"] = false;
+        await fixture.Exchange(wrong, "rejected", "not_granted");
+        connection.ConnectionContentBook = () => book with { Sequence = book.Sequence + 1 };
+        await fixture.Exchange(chunk, "rejected", "not_granted");
+        connection.ConnectionContentBook = native.NativeConnectionContentBook;
+        await VerifyConnectionContentOriginalBytes(store, peer, original, window, windows, fixture.Exchange, barrier, acknowledge);
+        TestAssert.That(native.NativeConnectionContentBook() == book && fixture.Reports.Count == 0,
+            "Original byte verification invoked the native writer or report.");
+    }
+
+    private static async Task VerifyWindowsConnectionReplyBook(PhoneCameraParentTests.Fixture fixture, PersonalActorNativeSaveHost native,
+        NativeBookSaveState before, JsonObject start, JsonObject batch, byte[] original, List<JsonObject> results,
+        ReplyProgressFixture progress, Func<Task> barrier, Func<JsonObject, Task> acknowledge, Action<bool> setOriginalReaderActive)
+    {
+        var (store, peer, connection) = (fixture.Store, fixture.Peer, fixture.Connection);
+        var runId = batch["run_id"]!.GetValue<string>();
+        JsonObject Run() => ConnectionContentRunMarker(store, peer.Id, runId);
+        var oldPlan = Run()["content_outgoing_batches"]!.DeepClone();
+        var report = NotesConnectionContentReport(start, batch, oldPlan.AsObject(), connection.Transport);
+        var noReplyRecords = batch["records"] is JsonArray { Count: 0 };
+        if (!noReplyRecords)
+            await progress.Exchange(report, "rejected", "temporary_failure");
+        var diskBefore = File.ReadAllBytes(native.DataPath);
+        var offered = new TaskCompletionSource<JsonObject>(TaskCreationOptions.RunContinuationsAsynchronously);
+        connection.ScopedConnectionBatchReady = value => { offered.TrySetResult(value); return Task.CompletedTask; };
+        if (noReplyRecords)
+        {
+            await barrier(); await barrier();
+            var save = Run()["content_reply_save"];
+            TestAssert.That(save?["empty"]?.GetValue<bool>() == true && JsonNode.DeepEquals(save["before"], save["after"]) &&
+                native.NativeConnectionContentBook() == before && diskBefore.AsSpan().SequenceEqual(File.ReadAllBytes(native.DataPath)) &&
+                !offered.Task.IsCompleted && results.Count == 0 && Run()["content_reply_results"] is null &&
+                JsonNode.DeepEquals(oldPlan, Run()["content_outgoing_batches"]),
+                "The empty end leg rewrote the source or reached the renderer.");
+            await VerifyWindowsConnectionIncomingReport(store, peer, connection, before, report, progress, barrier, setOriginalReaderActive);
+            return;
+        }
+        var offer = await offered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var body = offer["body"]!.AsObject();
+        var token = offer["commit_token"]!.GetValue<string>();
+        var messageId = offer["pending_message_id"]!.GetValue<string>();
+        var data = body["attachment_data"]!.AsObject().Single().Value!.GetValue<string>();
+        TestAssert.That(body["reply"]?.GetValue<bool>() == true && offer["connection_book_sha256"]?.GetValue<string>() == before.Sha256 &&
+            JsonNode.DeepEquals(body["records"], batch["records"]) && Convert.FromBase64String(data.Split(',', 2)[1]).AsSpan().SequenceEqual(original),
+            "No protected reply offer with the exact original bytes was delivered.");
+        using var coordinator = new TelefonCoordinator(fixture.Paths, (_, _) => Task.CompletedTask, dataStore: store,
+            foregroundEnabled: true, localOnly: true);
+        var online = (Dictionary<string, TelefonConnection>)typeof(TelefonCoordinator)
+            .GetField("online", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(coordinator)!;
+        online.Add(peer.Id, connection);
+        native.ConnectionCoordinator = coordinator;
+        coordinator.NativeSavedBook = native.Saved;
+        coordinator.NativeConnectionContentBook = native.NativeConnectionContentBook;
+        var candidate = JsonNode.Parse(native.CurrentNativeText!)!.AsObject();
+        candidate["personalSync"]!["applied_batches"] = new JsonArray(token);
+        var note = candidate["notizen"]!.AsArray().OfType<JsonObject>().Single(row => row["id"]?.GetValue<string>() == "initial-note");
+        note["anhaenge"]![0]!["daten"] = data;
+        var id = 1;
+        Task<JsonObject> Save(JsonObject document) => native.SaveBridgeEnvelopeAsync(new JsonObject {
+            ["cmd"] = "speichern", ["id"] = id++, ["text"] = document.ToJsonString(),
+            ["personalConnectionLauf"] = new JsonObject { ["before"] = before.Sha256, ["peer"] = peer.Id,
+                ["messageId"] = messageId, ["token"] = token }
+        });
+        var changed = candidate.DeepClone().AsObject();
+        changed["notizen"]![0]!["anhaenge"]![0]!["name"] = "Wrong.png";
+        TestAssert.That((await Save(changed))["ok"]?.GetValue<bool>() == false, "A different original name was persisted.");
+        setOriginalReaderActive(false);
+        TestAssert.That((await Save(candidate))["ok"]?.GetValue<bool>() == false &&
+            diskBefore.AsSpan().SequenceEqual(File.ReadAllBytes(native.DataPath)), "A foreign reader changed the saved book.");
+        setOriginalReaderActive(true);
+        await barrier();
+        TestAssert.That(results.Count == 0, "The reply original was confirmed before the protected writer.");
+        TestAssert.That((await Save(candidate))["ok"]?.GetValue<bool>() == true, "The protected reply writer failed.");
+        var saved = native.NativeConnectionContentBook()!;
+        var receipt = Run()["content_reply_save"];
+        var reopened = new PersonalActorNativeSaveHost(Path.GetDirectoryName(native.DataPath)!, "", reopen: true);
+        TestAssert.That(saved.Sequence == before.Sequence + 1 && saved.BookSource == before.BookSource &&
+            receipt?["commit_token"]?.GetValue<string>() == token && receipt["before"]?["sha256"]?.GetValue<string>() == before.Sha256 &&
+            receipt["after"]?["sha256"]?.GetValue<string>() == saved.Sha256 && Run()["content_initial_save"] is null &&
+            JsonNode.DeepEquals(oldPlan, Run()["content_outgoing_batches"]) && reopened.CurrentNativeText == candidate.ToJsonString(),
+            "The native writer did not persist an independent reply receipt or preserve the initial plan.");
+        await progress.Exchange(report, "rejected", "temporary_failure");
+        await VerifyConnectionContentOriginalResult(store, peer, connection, saved, runId,
+            original, results, barrier, acknowledge, setOriginalReaderActive, reply: true);
+        await VerifyWindowsConnectionIncomingReport(store, peer, connection, saved, report, progress, barrier, setOriginalReaderActive);
+        TestAssert.That(JsonNode.DeepEquals(oldPlan, Run()["content_outgoing_batches"]) && Run()["content_initial_results"] is null,
+            "Confirming a reply original rewrote its acknowledged initial leg.");
+        online.Remove(peer.Id);
+    }
+
+    private static JsonObject NotesConnectionContentReport(JsonObject start, JsonObject batch, JsonObject initialPlan, string transport)
+    {
+        var wrapper = start["body"]!.DeepClone().AsObject();
+        var records = batch["records"]!.AsArray();
+        var hasOriginal = records.Any(row => row?["value"]?["attachments"] is JsonArray { Count: > 0 });
+        var receivedOriginals = initialPlan["original_sizes"]!.AsObject();
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        wrapper["kind"] = "personal_sync.report";
+        wrapper["body"] = new JsonObject {
+            ["format"] = batch["format"]!.DeepClone(), ["run_id"] = batch["run_id"]!.DeepClone(),
+            ["state"] = "complete", ["trigger"] = PersonalSyncContract.AutoConnectionTrigger, ["transport"] = transport,
+            ["sent"] = new JsonObject { ["notes"] = records.Count(row => row?["kind"]?.GetValue<string>() == "note"),
+                ["tasks"] = 0, ["notebooks"] = 0 },
+            ["received"] = initialPlan["sent"]!.DeepClone(), ["conflicts"] = 0, ["attachments_omitted"] = 0, ["oversized_skipped"] = 0,
+            ["started_ms"] = start["created_ms"]!.DeepClone(), ["finished_ms"] = now, ["error"] = "none",
+            ["attachments"] = new JsonObject { ["declared"] = hasOriginal ? 1 : 0, ["requested"] = receivedOriginals.Count,
+                ["sent"] = hasOriginal ? 1 : 0, ["received"] = receivedOriginals.Count, ["reused"] = 0, ["preserved"] = 0, ["failed"] = 0,
+                ["bytes"] = receivedOriginals.Sum(item => TelefonProtocolContract.Integer(item.Value)) },
+            ["deletions"] = new JsonObject { ["pending"] = 0, ["deleted"] = 0, ["restored"] = 0, ["conflicts"] = 0, ["blocked"] = 0,
+                ["trash"] = new JsonObject { ["notes"] = 0, ["tasks"] = 0, ["notebooks"] = 0, ["attachments"] = 0 } }
+        };
+        var frame = Message(PersonalSyncContract.ConnectionDataKind, wrapper);
+        frame["expires_ms"] = now + 30_000;
+        return frame;
+    }
+
+    private static async Task VerifyWindowsConnectionIncomingReport(TelefonStore store, TelefonPeer peer,
+        TelefonConnection connection, NativeBookSaveState book, JsonObject report, ReplyProgressFixture progress,
+        Func<Task> barrier, Action<bool> setOriginalReaderActive)
+    {
+        var id = report["message_id"]!.GetValue<string>();
+        var body = report["body"]!["body"]!.AsObject();
+        var runId = body["run_id"]!.GetValue<string>();
+        JsonObject Run() => ConnectionContentRunMarker(store, peer.Id, runId);
+        var originalExpiry = TelefonProtocolContract.Integer(Run()["expires_ms"]);
+        var wrong = report.DeepClone().AsObject();
+        wrong["body"]!["body"]!["transport"] = connection.Transport == "wifi" ? "bluetooth" : "wifi";
+        await progress.Exchange(wrong, "rejected", "not_granted");
+        wrong = report.DeepClone().AsObject();
+        wrong["body"]!["body"]!["attachments"]!["received"] = 2;
+        await progress.Exchange(wrong, "rejected", "invalid_schema");
+        setOriginalReaderActive(false);
+        await progress.Exchange(report, "rejected", "not_granted");
+        setOriginalReaderActive(true);
+        var currentBook = connection.ConnectionContentBook;
+        connection.ConnectionContentBook = () => book with { Sequence = book.Sequence + 1 };
+        await progress.Exchange(report, "rejected", "not_granted");
+        connection.ConnectionContentBook = currentBook;
+        TestAssert.That(Run()["content_received_report"] is null && progress.Successes.Count == 0, "A rejected report completed the run.");
+
+        using var db = store.OpenDatabase(); db.Open(); using var command = db.CreateCommand();
+        command.CommandText = $"CREATE TRIGGER fail_content_report_ack BEFORE UPDATE ON inbox WHEN NEW.message_id='{id}' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic incoming report ACK failure'); END";
+        command.ExecuteNonQuery();
+        try
+        {
+            await progress.Exchange(report, "accepted", "none");
+            await barrier();
+            TestAssert.That(Run()["content_received_report"]?["ack_written"]?.GetValue<bool>() == false && progress.Successes.Count == 0,
+                "A rolled-back report ACK completed the run.");
+        }
+        finally { command.CommandText = "DROP TRIGGER fail_content_report_ack"; command.ExecuteNonQuery(); }
+        wrong = report.DeepClone().AsObject();
+        wrong["body"]!["body"]!["conflicts"] = 1;
+        await progress.Exchange(wrong, "rejected", "invalid_schema");
+        await progress.Exchange(report, "duplicate", "none");
+        await barrier();
+        await progress.Exchange(report, "duplicate", "none");
+        await barrier();
+        var run = Run();
+        TestAssert.That(run["content_received_report"]?["ack_written"]?.GetValue<bool>() == true &&
+            TelefonProtocolContract.Integer(run["expires_ms"]) == Math.Min(originalExpiry, TelefonProtocolContract.Integer(report["expires_ms"])) &&
+            JsonNode.DeepEquals(progress.Successes.Single(), body) && progress.Reports.Count == 0,
+            "An exact report ACK did not complete the run once at its shortest deadline.");
+    }
+
+    private static async Task VerifyEmptyConnectionContentReply(PhoneCameraParentTests.Fixture fixture, JsonObject incoming, bool replyTask,
+        List<JsonObject> replyFrames, ReplyProgressFixture progress, Func<Task> barrier, Func<JsonObject, Task> acknowledge)
+    {
+        var (store, peer, connection) = (fixture.Store, fixture.Peer, fixture.Connection);
+        var runId = incoming["run_id"]!.GetValue<string>();
+        var book = JsonNode.Parse("""
+            {"personalSync":{"applied_batches":[],"counter":0,"entities":{}},"notizen":[],"aufgaben":[]}
+            """)!.AsObject();
+        if (replyTask)
+        {
+            book["notizen"]!.AsArray().Add(new JsonObject { ["id"] = "keep", ["titel"] = "Keep" });
+            book["aufgaben"]!.AsArray().Add(new JsonObject { ["id"] = "reply-task", ["titel"] = "Shared task" });
+        }
+        var root = Path.Combine(Path.GetDirectoryName(fixture.Paths.Data)!, "empty-book-fixture");
+        using var coordinator = new TelefonCoordinator(fixture.Paths, (_, _) => Task.CompletedTask, dataStore: store,
+            foregroundEnabled: true, localOnly: true);
+        var online = (Dictionary<string, TelefonConnection>)typeof(TelefonCoordinator)
+            .GetField("online", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(coordinator)!;
+        online.Add(peer.Id, connection);
+        var previousOwner = new PersonalActorNativeSaveHost(root, book.ToJsonString()).Saved();
+        var native = new PersonalActorNativeSaveHost(root, "", reopen: true) { ConnectionCoordinator = coordinator };
+        var before = native.OpenConnectionContentBook() ?? throw new InvalidDataException("Missing newly opened primary.");
+        TestAssert.That(before.Sequence == 0 && native.Saved() is null && before.BookSource != previousOwner?.BookSource,
+            "Reopening the primary fabricated a writer or reused the old owner.");
+        var diskBefore = File.ReadAllBytes(native.DataPath);
+        coordinator.NativeSavedBook = native.Saved;
+        coordinator.NativeConnectionContentBook = native.NativeConnectionContentBook;
+        var offered = new TaskCompletionSource<JsonObject>(TaskCreationOptions.RunContinuationsAsynchronously);
+        connection.ScopedConnectionBatchReady = offer => { offered.TrySetResult(offer); return Task.CompletedTask; };
+        connection.ConnectionReplyBook = native.NativeConnectionContentBook;
+        var offer = await offered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        TestAssert.That(offer["connection_empty"]?.GetValue<bool>() == true &&
+            offer["connection_book_opened"]?.GetValue<bool>() == true &&
+            offer["connection_book_sha256"]?.GetValue<string>() == before.Sha256 &&
+            offer["body"]?["records"] is JsonArray { Count: 0 } &&
+            native.NativeConnectionContentBook() == before && diskBefore.AsSpan().SequenceEqual(File.ReadAllBytes(native.DataPath)),
+            "The empty incoming leg did not offer its original untouched source.");
+        JsonNode? Receipt() => ConnectionContentBookReceipt(store, peer.Id, runId);
+        TestAssert.That(Receipt()?["empty"]?.GetValue<bool>() == true && JsonNode.DeepEquals(Receipt()?["before"], Receipt()?["after"]),
+            "The empty leg lacks a separate no-write receipt.");
+        var messageId = offer["pending_message_id"]!.GetValue<string>();
+        var token = offer["commit_token"]!.GetValue<string>();
+        var reply = ConnectionContentReplyFixture(incoming, empty: true);
+        var source = before;
+        if (replyTask)
+        {
+            AddConnectionContentReplyTask(reply, connection.AuthenticatedLocalId!);
+            var entity = reply["records"]![0]!.AsObject();
+            var candidate = book.DeepClone().AsObject();
+            var sync = candidate["personalSync"]!.AsObject();
+            sync["actor_id"] = connection.AuthenticatedLocalId;
+            sync["counter"] = 1;
+            sync["entities"]!["task\0reply-task"] = new JsonObject { ["state"] = "live", ["hash"] = entity["hash"]!.DeepClone(),
+                ["clock"] = entity["clock"]!.DeepClone(), ["modified_ms"] = 1 };
+            candidate["aufgaben"]![0]!["personalGeaendert"] = 1;
+            var saveId = 1;
+            Task<JsonObject> Save(JsonObject content, string claim, bool projection = true) => native.SaveBridgeEnvelopeAsync(new JsonObject {
+                ["cmd"] = "speichern", ["id"] = saveId++, ["text"] = content.ToJsonString(),
+                ["personalConnectionLauf"] = new JsonObject { ["before"] = before.Sha256, ["peer"] = peer.Id,
+                    ["messageId"] = messageId, ["token"] = claim, ["replyProjection"] = projection }
+            });
+            var changedContent = candidate.DeepClone().AsObject();
+            changedContent["aufgaben"]![0]!["titel"] = "Changed task";
+            TestAssert.That((await Save(changedContent, token))["ok"]?.GetValue<bool>() == false &&
+                (await Save(candidate, token + "-other"))["ok"]?.GetValue<bool>() == false &&
+                (await Save(candidate, token, projection: false))["ok"]?.GetValue<bool>() == false &&
+                native.NativeConnectionContentBook() == before && diskBefore.AsSpan().SequenceEqual(File.ReadAllBytes(native.DataPath)),
+                "An invalid projection claim changed the native file.");
+            TestAssert.That((await Save(candidate, token))["ok"]?.GetValue<bool>() == true, "Projection-only native SaveACK did not succeed.");
+            source = native.Saved() ?? throw new InvalidDataException("Missing projected saved book.");
+            TestAssert.That(source.Sequence == before.Sequence + 1 && Receipt()?["reply_source"]?["sha256"]?.GetValue<string>() == source.Sha256 &&
+                JsonNode.DeepEquals(Receipt()?["before"], Receipt()?["after"]) &&
+                new PersonalActorNativeSaveHost(root, "", reopen: true).CurrentNativeText == candidate.ToJsonString(),
+                "The projection source lost its separate native sequence or no-write input receipt.");
+        }
+        await VerifyConnectionContentReplyProjectionAsync(native, peer.Id, messageId, token, source, reply, barrier);
+        await barrier(); await barrier();
+        var sent = replyFrames.Single();
+        TestAssert.That(JsonNode.DeepEquals(sent["body"]?["body"], reply) && progress.Reports.Count == 0,
+            "The original reader did not send the canonical reply or skipped its batch acknowledgement.");
+        await acknowledge(sent);
+        await barrier(); await barrier();
+        await VerifyConnectionContentReplyReport(store, peer, connection, native, source, progress, reply, 0, barrier, acknowledge, receivedNotes: 0);
+        TestAssert.That(native.NativeConnectionContentBook() == source &&
+            (replyTask || diskBefore.AsSpan().SequenceEqual(File.ReadAllBytes(native.DataPath))),
+            "Completing the empty incoming leg changed the saved source.");
+        online.Remove(peer.Id);
+    }
+
+    private static async Task<Func<bool>?> VerifyConnectionContentInitialBatches(TelefonStore store, TelefonPeer peer,
+        JsonObject requestFrame, JsonObject request, Func<JsonObject, string, string, Task> exchange, bool originalWindow,
+        int originalSize, string originalHash)
+    {
+        var runId = request["run_id"]!.GetValue<string>();
+        var envelope = requestFrame["body"]!.AsObject();
+        var format = request["format"]!.GetValue<int>();
+        JsonObject Note(string id)
+        {
+            var value = new JsonObject { ["title"] = id, ["text"] = "", ["html"] = "", ["notebook_id"] = "",
+                ["symbol"] = "", ["created_ms"] = 1, ["modified_ms"] = 1, ["attachments"] = new JsonArray() };
+            if (originalWindow && id == "a")
+                value["attachments"] = new JsonArray(new JsonObject { ["attachment_id"] = "original", ["name"] = "Original.png",
+                    ["kind"] = "image", ["mime"] = "image/png", ["size"] = originalSize, ["sha256"] = originalHash });
+            if (format == 14) value["origin_app"] = "notes";
+            return new JsonObject { ["kind"] = "note", ["id"] = id, ["state"] = "live", ["value"] = value,
+                ["clock"] = new JsonArray(new JsonObject { ["actor_id"] = peer.Id, ["counter"] = 1 }),
+                ["modified_ms"] = 1, ["hash"] = PersonalSyncContract.ProjectionHash(value) };
+        }
+        var first = Note("a");
+        var last = Note("b");
+        var hash = PersonalSyncContract.RecordsHash(new JsonArray(first.DeepClone(), last.DeepClone()));
+        JsonObject Batch(int sequence, bool final, JsonObject? row, bool reply = false, string? recordsHash = null)
+        {
+            var wrapped = envelope.DeepClone().AsObject();
+            wrapped["kind"] = "personal_sync.batch";
+            wrapped["body"] = new JsonObject { ["format"] = format, ["run_id"] = runId, ["batch_id"] = Guid.NewGuid().ToString("D"),
+                ["sequence"] = sequence, ["last"] = final, ["reply"] = reply, ["records_hash"] = recordsHash ?? hash,
+                ["records"] = row is null ? new JsonArray() : new JsonArray(row.DeepClone()) };
+            return Message(PersonalSyncContract.ConnectionDataKind, wrapped);
+        }
+        var initial = Batch(0, false, first);
+        var final = Batch(1, true, last);
+        final["expires_ms"] = TelefonProtocolContract.Integer(final["created_ms"]) + 20_000;
+        using var db = store.OpenDatabase(); db.Open();
+        void Sql(string sql) { using var cmd = db.CreateCommand(); cmd.CommandText = sql; cmd.ExecuteNonQuery(); }
+        string? State(JsonObject frame)
+        {
+            using var cmd = db.CreateCommand();
+            cmd.CommandText = "SELECT state FROM inbox WHERE peer_id=$peer AND kind='personal_sync.connection_data' AND message_id=$id";
+            cmd.Parameters.AddWithValue("$peer", peer.Id);
+            cmd.Parameters.AddWithValue("$id", frame["message_id"]!.GetValue<string>());
+            return cmd.ExecuteScalar() as string;
+        }
+        var runs = new PersonalSyncStore(store);
+        long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        JsonObject? Window(Microsoft.Data.Sqlite.SqliteConnection connection)
+        {
+            using var cmd = connection.CreateCommand();
+            var key = $"personal_run:{peer.Id}:{runId}";
+            cmd.CommandText = "SELECT value FROM meta WHERE key=$key";
+            cmd.Parameters.AddWithValue("$key", key);
+            return cmd.ExecuteScalar() is byte[] raw
+                ? JsonNode.Parse(store.Open("personal_run", key, raw))?["content_original_window"] as JsonObject : null;
+        }
+        await exchange(initial, "rejected", "not_granted");
+        Sql($"CREATE TRIGGER fail_start_ack BEFORE INSERT ON meta WHEN NEW.key='personal_run:{peer.Id}:{runId}' " +
+            "AND EXISTS(SELECT 1 FROM meta WHERE key=NEW.key) BEGIN SELECT RAISE(ABORT,'synthetic ACK receipt failure'); END");
+        try
+        {
+            await exchange(requestFrame, "accepted", "none");
+            await exchange(initial, "rejected", "not_granted");
+            TestAssert.That(State(initial) is null, "A batch was staged without the durable request ACK.");
+        }
+        finally { Sql("DROP TRIGGER fail_start_ack"); }
+        await exchange(requestFrame, "duplicate", "none");
+        await exchange(Batch(0, false, first, reply: true), "rejected", "not_granted");
+        await exchange(Batch(0, false, null), "rejected", "invalid_schema");
+        Sql("CREATE TRIGGER fail_content_batch_ack BEFORE UPDATE OF state ON inbox WHEN NEW.state='staged_ack_written' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic batch ACK receipt failure'); END");
+        try
+        {
+            await exchange(initial, "accepted", "none");
+            await exchange(Batch(0, false, first, reply: true), "rejected", "not_granted");
+            TestAssert.That(State(initial) == "staged", "The failed ACK receipt became durable.");
+        }
+        finally { Sql("DROP TRIGGER fail_content_batch_ack"); }
+        if (!originalWindow) await exchange(initial, "duplicate", "none");
+        await exchange(Batch(1, true, last, recordsHash: new string('f', 64)), "rejected", "invalid_schema");
+        await exchange(final, "accepted", "none");
+        await exchange(Batch(2, true, last), "rejected", "invalid_schema");
+        TestAssert.That(Window(db) is null, "An original window started without a confirmed batch group.");
+        await exchange(initial, "duplicate", "none");
+        await exchange(Batch(1, true, last, reply: true), "rejected", "not_granted");
+        TestAssert.That(State(initial) == "staged_ack_written" && State(final) == "staged_ack_written" &&
+            runs.ReadyBatches(Now()).Count == 0 && runs.LoadRun(peer.Id, runId, Now())?.ExpiresMs == TelefonProtocolContract.Integer(final["expires_ms"]),
+            "The batch group lost the exact ACK, minimum deadline, or normal pending-queue fence.");
+        if (!originalWindow) return null;
+        var durable = Window(db) ?? throw new InvalidDataException("The original window was not staged.");
+        TestAssert.That(durable["written"]?.GetValue<bool>() == true &&
+            TelefonProtocolContract.Integer(durable["frame"]?["expires_ms"]) == TelefonProtocolContract.Integer(final["expires_ms"]),
+            "The original window was not written or did not inherit the shortest deadline.");
+        return () =>
+        {
+            using var connection = store.OpenDatabase(); connection.Open();
+            return Window(connection)?["ack_received"]?.GetValue<bool>() == true;
+        };
+    }
+
+    private static byte[] ConnectionWindowOriginal()
+    {
+        var minimal = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC");
+        var textLength = 8 * PersonalSyncContract.ChunkRaw;
+        var chunk = new byte[textLength + 12];
+        BinaryPrimitives.WriteInt32BigEndian(chunk.AsSpan(0, 4), textLength);
+        "tEXtComment\0"u8.CopyTo(chunk.AsSpan(4));
+        chunk.AsSpan(16, textLength - 8).Fill((byte)'a');
+        var crc = uint.MaxValue;
+        foreach (var b in chunk.AsSpan(4, textLength + 4))
+        {
+            crc ^= b;
+            for (var bit = 0; bit < 8; bit++)
+                crc = (crc >> 1) ^ ((crc & 1) == 0 ? 0u : 0xEDB88320u);
+        }
+        BinaryPrimitives.WriteUInt32BigEndian(chunk.AsSpan(textLength + 8), ~crc);
+        return [.. minimal[..^12], .. chunk, .. minimal[^12..]];
+    }
+
+    private static async Task VerifyConnectionContentNativeBook(PhoneCameraParentTests.Fixture fixture, byte[] original,
+        Action<bool> setOriginalReaderActive, bool originalResult, List<JsonObject> results,
+        Func<Task> barrier, Func<JsonObject, Task> acknowledge, bool replyBatches, bool replyTask, List<JsonObject>? replyFrames,
+        ReplyProgressFixture? progress, bool openNative)
+    {
+        var peer = fixture.Peer;
+        var connection = fixture.Connection;
+        var store = fixture.Store;
+        var baseBook = new JsonObject {
+            ["personalSync"] = new JsonObject { ["applied_batches"] = new JsonArray() },
+            ["notizen"] = new JsonArray(new JsonObject { ["id"] = "local", ["titel"] = "Unchanged local note" })
+        };
+        if (replyTask) baseBook["aufgaben"] = new JsonArray(new JsonObject { ["id"] = "reply-task", ["titel"] = "Shared task" });
+        var nativeRoot = Path.Combine(Path.GetDirectoryName(fixture.Paths.Data)!, "connection-book-fixture");
+        using var coordinator = new TelefonCoordinator(fixture.Paths, (_, _) => Task.CompletedTask, dataStore: store,
+            foregroundEnabled: true, localOnly: true);
+        var online = (Dictionary<string, TelefonConnection>)typeof(TelefonCoordinator)
+            .GetField("online", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(coordinator)!;
+        online.Add(peer.Id, connection);
+        var native = new PersonalActorNativeSaveHost(nativeRoot, baseBook.ToJsonString()) { ConnectionCoordinator = coordinator };
+        if (openNative)
+        {
+            native = new PersonalActorNativeSaveHost(nativeRoot, "", reopen: true) { ConnectionCoordinator = coordinator };
+            TestAssert.That(native.Saved() is null && native.OpenConnectionContentBook()?.Sequence == 0,
+                "The reopened primary did not provide a distinct readback baseline.");
+        }
+        coordinator.NativeSavedBook = native.Saved;
+        coordinator.NativeConnectionContentBook = native.NativeConnectionContentBook;
+        connection.ConnectionReplyBook = native.NativeConnectionContentBook;
+        var before = native.NativeConnectionContentBook() ?? throw new InvalidDataException("Missing initial book.");
+        var offered = new TaskCompletionSource<JsonObject>(TaskCreationOptions.RunContinuationsAsynchronously);
+        connection.ScopedConnectionBatchReady = value => { offered.TrySetResult(value); return Task.CompletedTask; };
+        var offer = await offered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        TestAssert.That(offer["content_scope"] is null && offer["connection_book_sha256"]?.GetValue<string>() == before.Sha256 &&
+            offer["connection_book_opened"]?.GetValue<bool>() == openNative &&
+            offer["connection_content_mode"]?.GetValue<string>() == (connection.Transport == "wifi" ? "two_way" : "phone_import"),
+            "The regular reader did not deliver the protected full/import book claim.");
+        var body = offer["body"]!.AsObject();
+        var messageId = offer["pending_message_id"]!.GetValue<string>();
+        var token = offer["commit_token"]!.GetValue<string>();
+        var data = body["attachment_data"]!.AsObject().Single().Value!.GetValue<string>();
+        TestAssert.That(Convert.FromBase64String(data[(data.IndexOf(',') + 1)..]).AsSpan().SequenceEqual(original),
+            "The native input does not contain the verified original.");
+        var candidate = baseBook.DeepClone().AsObject();
+        candidate["personalSync"]!["applied_batches"]!.AsArray().Add(token);
+        candidate["notizen"]!.AsArray().Add(new JsonObject { ["id"] = "a", ["titel"] = "a",
+            ["anhaenge"] = new JsonArray(new JsonObject { ["id"] = "original", ["name"] = "Original.png", ["art"] = "image", ["daten"] = data })
+        });
+        candidate["notizen"]!.AsArray().Add(new JsonObject { ["id"] = "b", ["titel"] = "b" });
+        var reply = ConnectionContentReplyFixture(body, connection.Transport == "bluetooth");
+        if (replyTask) AddConnectionContentReplyTask(reply, connection.AuthenticatedLocalId!);
+        if (progress?.TestProjection == true)
+        {
+            var entities = new JsonObject();
+            foreach (var row in reply["records"]!.AsArray().OfType<JsonObject>())
+                entities[row["kind"]!.GetValue<string>() + "\0" + row["id"]!.GetValue<string>()] = new JsonObject {
+                    ["hash"] = row["hash"]!.DeepClone(), ["state"] = "live", ["clock"] = row["clock"]!.DeepClone(),
+                    ["modified_ms"] = row["modified_ms"]!.DeepClone() };
+            candidate["personalSync"]!["entities"] = entities;
+        }
+        var id = 1;
+        Task<JsonObject> Save(JsonObject value, string marker) => native.SaveBridgeEnvelopeAsync(new JsonObject {
+            ["cmd"] = "speichern", ["id"] = id++, ["text"] = value.ToJsonString(),
+            ["personalConnectionLauf"] = new JsonObject { ["before"] = before.Sha256, ["peer"] = peer.Id,
+                ["messageId"] = messageId, ["token"] = marker }
+        });
+        var diskBefore = File.ReadAllBytes(native.DataPath);
+        var bad = candidate.DeepClone().AsObject();
+        bad["notizen"]![1]!["anhaenge"]![0]!["name"] = "Different.png";
+        TestAssert.That((await Save(bad, token))["ok"]?.GetValue<bool>() == false, "A changed original was saved.");
+        setOriginalReaderActive(false);
+        TestAssert.That((await Save(candidate, token))["ok"]?.GetValue<bool>() == false, "Inactive reader saved the book.");
+        setOriginalReaderActive(true);
+        TestAssert.That(native.NativeConnectionContentBook() == before && diskBefore.AsSpan().SequenceEqual(File.ReadAllBytes(native.DataPath)),
+            "Rejected saves changed the native book or its writer sequence.");
+        await barrier();
+        TestAssert.That(results.Count == 0, "An original result was offered before native save.");
+        TestAssert.That((await Save(candidate, token))["ok"]?.GetValue<bool>() == true, "Actual native save failed.");
+        var after = native.Saved() ?? throw new InvalidDataException("Missing resulting saved book.");
+        TestAssert.That(after.BookSource == before.BookSource && after.Sequence == before.Sequence + 1 &&
+            after.Sha256 == BaumSyncSnapshot.Hash(candidate.ToJsonString()), "The book did not advance exactly one native sequence.");
+        var receipt = ConnectionContentBookReceipt(store, peer.Id, body["run_id"]!.GetValue<string>());
+        TestAssert.That(receipt?["after"]?["sha256"]?.GetValue<string>() == after.Sha256 &&
+            receipt["commit_token"]?.GetValue<string>() == token, "Missing exact durable save receipt.");
+        var reopened = new PersonalActorNativeSaveHost(nativeRoot, "", reopen: true);
+        TestAssert.That(reopened.CurrentNativeText == candidate.ToJsonString() && !diskBefore.AsSpan().SequenceEqual(File.ReadAllBytes(native.DataPath)),
+            "Reopened encrypted book differs from the confirmed original-preserving candidate.");
+        if (progress?.TestProjection == true)
+        {
+            await VerifyConnectionContentReplyProjectionAsync(native, peer.Id, messageId, token, after, reply, barrier);
+            TestAssert.That(replyFrames!.Count == 0 &&
+                ConnectionContentRunMarker(store, peer.Id, body["run_id"]!.GetValue<string>())["content_reply_batches"] is null,
+                "The queued renderer projection escaped before original results were acknowledged.");
+        }
+        else if (replyBatches)
+            TestAssert.Throws<InvalidOperationException>(() => connection.StageConnectionContentReply(native.Snapshot()!, [reply]),
+                "Reply staged before the original result ACK.");
+        if (originalResult)
+            await VerifyConnectionContentOriginalResult(store, peer, connection, after, body["run_id"]!.GetValue<string>(),
+                original, results, barrier, acknowledge, setOriginalReaderActive);
+        if (progress?.TestProjection == true)
+        {
+            await barrier(); await barrier();
+            TestAssert.That(replyFrames!.Count == 1 && JsonNode.DeepEquals(replyFrames[0]["body"]?["body"], reply),
+                "The original reader did not automatically stage and send the confirmed reply projection.");
+        }
+        else if (replyBatches)
+        {
+            var plan = replyFrames is not null && connection.Transport == "wifi"
+                ? reply["records"]!.AsArray().Select((record, sequence) =>
+                {
+                    var separate = reply.DeepClone().AsObject();
+                    separate["batch_id"] = Guid.NewGuid().ToString("D");
+                    separate["sequence"] = sequence;
+                    separate["last"] = sequence == reply["records"]!.AsArray().Count - 1;
+                    separate["records"] = new JsonArray(record!.DeepClone());
+                    return separate;
+                }).ToArray() : [reply];
+            var ids = VerifyConnectionContentReplyStage(store, peer, connection, native.Snapshot()!, body, plan, setOriginalReaderActive);
+            if (replyFrames is not null)
+                await VerifyConnectionContentReplyWire(store, peer, connection, after, native, body["run_id"]!.GetValue<string>(),
+                    ids, replyFrames, barrier, acknowledge, setOriginalReaderActive, progress!, original, reply);
+        }
+        online.Remove(peer.Id);  // Fixture still drives this original connection until its normal close.
+    }
+
+    private static void AddConnectionContentReplyTask(JsonObject reply, string actorId)
+    {
+        var value = new JsonObject { ["title"] = "Shared task", ["note"] = "", ["due"] = "", ["priority"] = 2,
+            ["completed"] = false, ["remind"] = false, ["lead_days"] = 0, ["reminder_minute"] = 480,
+            ["uid"] = "", ["parent_uid"] = "", ["order"] = 0, ["created_ms"] = 1, ["modified_ms"] = 1 };
+        if (reply["format"]?.GetValue<int>() == 14) value["origin_app"] = "organizer";
+        var rows = reply["records"]!.AsArray();
+        rows.Add(new JsonObject { ["kind"] = "task", ["id"] = "reply-task", ["state"] = "live", ["value"] = value,
+            ["clock"] = new JsonArray(new JsonObject { ["actor_id"] = actorId, ["counter"] = 1 }),
+            ["modified_ms"] = 1, ["hash"] = PersonalSyncContract.ProjectionHash(value) });
+        reply["records_hash"] = PersonalSyncContract.RecordsHash(rows);
+    }
+
+    private static async Task VerifyConnectionContentReplyProjectionAsync(PersonalActorNativeSaveHost native, string peerId,
+        string messageId, string token, NativeBookSaveState saved, JsonObject batch, Func<Task> barrier)
+    {
+        async Task Send(JsonObject reply, string sha256, string claim)
+        {
+            using var document = BridgeDispatcherContract.Parse(new JsonObject {
+                ["cmd"] = "telefon_personal_connection_content_reply", ["kennung"] = peerId, ["sha256"] = sha256,
+                ["messageId"] = messageId, ["token"] = claim, ["batches"] = new JsonArray(reply.DeepClone()),
+                ["conflicts"] = 0, ["oversized"] = 0 }.ToJsonString());
+            await native.QueueConnectionContentProjectionAsync(document.RootElement, initial: false);
+        }
+        await TestAssert.ThrowsAsync<InvalidOperationException>(() => Send(batch, new string('0', 64), token),
+            "A different native book was accepted for the reply.");
+        await TestAssert.ThrowsAsync<InvalidOperationException>(() => Send(batch, saved.Sha256, token + "-other"),
+            "A different protected batch token was accepted.");
+        var forged = batch.DeepClone().AsObject();
+        var records = forged["records"]!.AsArray();
+        if (records.Count > 0)
+        {
+            records[0]!["clock"]![0]!["counter"] = 2;
+            forged["records_hash"] = PersonalSyncContract.RecordsHash(records);
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => Send(forged, saved.Sha256, token),
+                "A reply clock absent from the saved book was accepted.");
+        }
+        await Send(batch, saved.Sha256, token);
+        await barrier();
+    }
+
+    private static JsonObject ConnectionContentReplyFixture(JsonObject incoming, bool empty)
+    {
+        var rows = empty ? new JsonArray() : incoming["records"]!.DeepClone().AsArray();
+        return new JsonObject { ["format"] = incoming["format"]!.DeepClone(), ["run_id"] = incoming["run_id"]!.DeepClone(),
+            ["batch_id"] = Guid.NewGuid().ToString("D"), ["sequence"] = 0, ["last"] = true, ["reply"] = true,
+            ["records_hash"] = PersonalSyncContract.RecordsHash(rows), ["records"] = rows };
+    }
+
+    private static IReadOnlyList<string> VerifyConnectionContentReplyStage(TelefonStore store, TelefonPeer peer, TelefonConnection connection,
+        NativeActorBookSnapshot snapshot, JsonObject original, IReadOnlyList<JsonObject> plan, Action<bool> setOriginalReaderActive)
+    {
+        var reply = plan[0];
+        var runId = reply["run_id"]!.GetValue<string>();
+        var importing = connection.Transport == "bluetooth";
+        if (importing)
+            TestAssert.Throws<InvalidOperationException>(() => connection.StageConnectionContentReply(snapshot,
+                [ConnectionContentReplyFixture(original, false)]), "Import accepted a Notes record in the Organizer reply.");
+        setOriginalReaderActive(false);
+        TestAssert.Throws<InvalidOperationException>(() => connection.StageConnectionContentReply(snapshot, plan),
+            "The inactive reader staged a reply.");
+        setOriginalReaderActive(true);
+        using var db = store.OpenDatabase(); db.Open(); using var command = db.CreateCommand();
+        command.CommandText = "CREATE TRIGGER fail_content_reply BEFORE INSERT ON outbox WHEN NEW.kind='personal_sync.connection_data' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic reply batch failure'); END";
+        command.ExecuteNonQuery();
+        try
+        {
+            TestAssert.Throws<Microsoft.Data.Sqlite.SqliteException>(() => connection.StageConnectionContentReply(snapshot, plan),
+                "The synthetic outgoing batch failure was not propagated.");
+            TestAssert.That(ConnectionContentRunMarker(store, peer.Id, runId)["content_reply_batches"] is null,
+                "A failed reply partially committed.");
+            command.CommandText = "SELECT COUNT(*) FROM personal_attachment_transfer WHERE direction='outgoing'";
+            TestAssert.That((long)command.ExecuteScalar()! == 0, "A failed reply left original data.");
+        }
+        finally { command.CommandText = "DROP TRIGGER fail_content_reply"; command.ExecuteNonQuery(); }
+        var ids = connection.StageConnectionContentReply(snapshot, plan);
+        var id = ids[0];
+        TestAssert.That(ids.Count == plan.Count && connection.StageConnectionContentReply(snapshot, plan).SequenceEqual(ids),
+            "Exact reply retry changed its IDs.");
+        command.CommandText = "SELECT payload FROM outbox WHERE peer_id=$peer AND message_id=$id AND transport_policy='connection_only'";
+        command.Parameters.AddWithValue("$peer", peer.Id);
+        command.Parameters.AddWithValue("$id", id);
+        var encrypted = command.ExecuteScalar() as byte[] ?? throw new InvalidDataException("The typed reply was not staged.");
+        var saved = JsonNode.Parse(store.Open("outbox", id, encrypted))!.AsObject();
+        TestAssert.That(saved["kind"]?.GetValue<string>() == PersonalSyncContract.ConnectionDataKind &&
+            saved["body"]?["kind"]?.GetValue<string>() == "personal_sync.batch" &&
+            JsonNode.DeepEquals(saved["body"]?["body"], reply) &&
+            store.OutboxMessage(peer.Id, id) is null &&
+            store.Due(peer.Id, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), transport: connection.Transport)
+                .All(item => item.Id != id), "The reply escaped the original-reader queue.");
+        var marker = ConnectionContentRunMarker(store, peer.Id, runId)["content_reply_batches"]!.AsObject();
+        TestAssert.That(marker["original_sizes"]!.AsObject().Count == (importing ? 0 : 1) &&
+            marker["acknowledged_count"]?.GetValue<int>() == 0, "Unexpected original manifest or fabricated batch ACK.");
+        return ids;
+    }
+
+    private static async Task VerifyConnectionContentReplyWire(TelefonStore store, TelefonPeer peer, TelefonConnection connection,
+        NativeBookSaveState saved, PersonalActorNativeSaveHost native, string runId, IReadOnlyList<string> ids, List<JsonObject> frames,
+        Func<Task> barrier, Func<JsonObject, Task> acknowledge, Action<bool> setOriginalReaderActive,
+        ReplyProgressFixture progress, byte[] original, JsonObject reply)
+    {
+        int Count() => ConnectionContentRunMarker(store, peer.Id, runId)["content_reply_batches"]!["acknowledged_count"]!.GetValue<int>();
+        await barrier(); await barrier();
+        var first = frames.Single();
+        TestAssert.That(first["message_id"]?.GetValue<string>() == ids[0] && Count() == 0, "The first frame escaped sequence zero.");
+        var hash = Convert.ToHexString(SHA256.HashData(original)).ToLowerInvariant();
+        var importing = connection.Transport == "bluetooth";
+        var window = ReplyOriginalWindow(first, reply, hash, 0, 8);
+        if (progress.TestOriginals)
+            await progress.Exchange(window, "rejected", importing ? "not_granted" : "temporary_failure");
+        if (ids.Count > 1)
+        {
+            await acknowledge(new JsonObject { ["message_id"] = ids[1] });
+            await barrier();
+        }
+        setOriginalReaderActive(false);
+        await acknowledge(first);
+        await barrier();
+        setOriginalReaderActive(true);
+        connection.ConnectionReplyBook = () => saved with { Sequence = saved.Sequence + 1 };
+        await acknowledge(first);
+        await barrier();
+        connection.ConnectionReplyBook = native.NativeConnectionContentBook;
+        TestAssert.That(Count() == 0 && frames.Count == 1 && progress.Reports.Count == 0,
+            "Unsent, foreign, or stale-book ACK advanced the reply.");
+        using (var db = store.OpenDatabase())
+        {
+            db.Open(); using var trigger = db.CreateCommand();
+            trigger.CommandText = $"CREATE TRIGGER fail_content_reply_ack BEFORE INSERT ON meta WHEN NEW.key='personal_run:{peer.Id}:{runId}' " +
+                "BEGIN SELECT RAISE(ABORT,'synthetic reply ACK receipt failure'); END";
+            trigger.ExecuteNonQuery();
+            try
+            {
+                await acknowledge(first);
+                await barrier();
+                TestAssert.That(Count() == 0 && frames.Count == 1, "An uncommitted ACK advanced the reply.");
+            }
+            finally { trigger.CommandText = "DROP TRIGGER fail_content_reply_ack"; trigger.ExecuteNonQuery(); }
+        }
+        typeof(TelefonConnection).GetField("nextConnectionContentBatchAttempt", System.Reflection.BindingFlags.NonPublic |
+            System.Reflection.BindingFlags.Instance)!.SetValue(connection, 0L);
+        await barrier(); await barrier();
+        TestAssert.That(frames.Count == 2 && JsonNode.DeepEquals(frames[1], first), "Retry produced another reply frame.");
+        await acknowledge(first);
+        await barrier(); await barrier();
+        if (ids.Count > 1)
+        {
+            var second = frames[2];
+            TestAssert.That(frames.Count == 3 && Count() == 1 && second["message_id"]?.GetValue<string>() == ids[1] &&
+                second["body"]?["body"]?["last"]?.GetValue<bool>() == true, "The ACK did not release the exact final batch.");
+            await acknowledge(second);
+            await barrier();
+        }
+        TestAssert.That(Count() == ids.Count && frames.Count == ids.Count + 1, "Reply was not acknowledged exactly once in order.");
+        if (progress.TestOriginals)
+            await VerifyConnectionContentOutgoingOriginals(store, peer, connection, progress, first, reply, original, hash,
+                window, barrier, acknowledge, setOriginalReaderActive);
+        await barrier(); await barrier();
+        if (importing || progress.TestOriginals)
+            await VerifyConnectionContentReplyReport(store, peer, connection, native, saved, progress, reply, original.Length, barrier, acknowledge);
+        else
+            TestAssert.That(progress.Reports.Count == 0 && progress.Successes.Count == 0, "A reply original awaiting results allowed a report.");
+    }
+
+    private sealed record ReplyProgressFixture(Func<JsonObject, string, string, Task> Exchange, List<JsonObject> Chunks,
+        List<JsonObject> Reports, List<JsonObject> Successes, bool TestOriginals, bool TestProjection = false);
+
+    private static JsonObject ReplyOriginalControl(JsonObject batchFrame, JsonObject batch, string kind, JsonObject body)
+    {
+        var frame = batchFrame.DeepClone().AsObject();
+        var envelope = frame["body"]!.AsObject();
+        frame["message_id"] = Guid.NewGuid().ToString("D");
+        envelope["kind"] = kind;
+        body["format"] = 2;
+        body["reply"] = batch["reply"]!.DeepClone();
+        body["run_id"] = batch["run_id"]!.DeepClone();
+        body["records_hash"] = batch["records_hash"]!.DeepClone();
+        envelope["body"] = body;
+        return frame;
+    }
+
+    private static JsonObject ReplyOriginalWindow(JsonObject frame, JsonObject batch, string hash, int start, int end) =>
+        ReplyOriginalControl(frame, batch, "personal_sync.attachment_request", new JsonObject { ["wants"] =
+            new JsonArray(new JsonObject { ["sha256"] = hash, ["ranges"] = new JsonArray(new JsonArray(start, end)) }) });
+
+    private static async Task VerifyConnectionContentOutgoingOriginals(TelefonStore store, TelefonPeer peer, TelefonConnection connection,
+        ReplyProgressFixture fixture, JsonObject frame, JsonObject batch, byte[] original, string hash, JsonObject first,
+        Func<Task> barrier, Func<JsonObject, Task> acknowledge, Action<bool> setOriginalReaderActive, JsonObject? replyBatch = null)
+    {
+        var runId = batch["run_id"]!.GetValue<string>();
+        var reply = batch["reply"]!.GetValue<bool>();
+        var planKey = reply ? "content_reply_batches" : "content_outgoing_batches";
+        JsonNode Plan() => ConnectionContentRunMarker(store, peer.Id, runId)[planKey]!;
+        var result = ReplyOriginalControl(frame, batch, "personal_sync.attachment_result",
+            new JsonObject { ["sha256"] = hash, ["state"] = "complete", ["error"] = "none" });
+        var importing = connection.Transport == "bluetooth";
+        if (importing)
+        {
+            await fixture.Exchange(first, "rejected", "not_granted");
+            await fixture.Exchange(result, "rejected", "not_granted");
+            TestAssert.That(fixture.Chunks.Count == 0 && Plan()["outgoing_results"] is null, "Import exposed reverse originals.");
+            return;
+        }
+        var wrongLeg = ReplyOriginalWindow(frame, batch, hash, 0, 8);
+        wrongLeg["body"]!["body"]!["reply"] = !reply;
+        await fixture.Exchange(wrongLeg, "rejected", "not_granted");
+        await fixture.Exchange(result, "rejected", "temporary_failure");
+        if (replyBatch is not null) await fixture.Exchange(replyBatch, "rejected", "temporary_failure");
+        await fixture.Exchange(ReplyOriginalWindow(frame, batch, hash, 0, 9), "rejected", "not_granted");
+        await fixture.Exchange(ReplyOriginalWindow(frame, batch, new string('a', 64), 0, 1), "rejected", "not_granted");
+        using var db = store.OpenDatabase(); db.Open(); using var trigger = db.CreateCommand();
+        var id = first["message_id"]!.GetValue<string>();
+        trigger.CommandText = $"CREATE TRIGGER fail_reply_window_ack BEFORE UPDATE ON inbox WHEN NEW.message_id='{id}' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic window ACK receipt failure'); END";
+        trigger.ExecuteNonQuery();
+        try
+        {
+            await fixture.Exchange(first, "accepted", "none");
+            await barrier();
+            TestAssert.That(fixture.Chunks.Count == 0, "Chunks escaped without a durable request ACK.");
+        }
+        finally { trigger.CommandText = "DROP TRIGGER fail_reply_window_ack"; trigger.ExecuteNonQuery(); }
+        await fixture.Exchange(first, "duplicate", "none");
+        await barrier();
+        var chunk = fixture.Chunks.Single();
+        setOriginalReaderActive(false);
+        await acknowledge(chunk);
+        await barrier();
+        setOriginalReaderActive(true);
+        TestAssert.That(Plan()["outgoing_acked_chunks"] is null, "An inactive reader acknowledged the chunk.");
+        await fixture.Exchange(ReplyOriginalWindow(frame, batch, hash, 8, 9), "rejected", "temporary_failure");
+        using var reconstructed = new MemoryStream();
+        for (var index = 0; index < 9; index++)
+        {
+            if (index == 8)
+            {
+                await fixture.Exchange(result, "rejected", "temporary_failure");
+                await fixture.Exchange(ReplyOriginalWindow(frame, batch, hash, 8, 9), "accepted", "none");
+                await barrier();
+            }
+            TestAssert.That(fixture.Chunks.Count == index + 1, "Unacknowledged or missing original chunk.");
+            var piece = fixture.Chunks[index];
+            var body = piece["body"]!["body"]!.AsObject();
+            TestAssert.That(body["index"]?.GetValue<int>() == index && body["sha256"]?.GetValue<string>() == hash &&
+                body["reply"]?.GetValue<bool>() == reply && JsonNode.DeepEquals(piece["expires_ms"], first["expires_ms"]),
+                "An original chunk crossed its bound leg, window or deadline.");
+            reconstructed.Write(Convert.FromBase64String(body["data"]!.GetValue<string>()));
+            await acknowledge(piece);
+            await barrier(); await barrier();
+        }
+        TestAssert.That(reconstructed.ToArray().AsSpan().SequenceEqual(original), "Reply original bytes changed.");
+        var resultId = result["message_id"]!.GetValue<string>();
+        trigger.CommandText = $"CREATE TRIGGER fail_reply_result_ack BEFORE UPDATE ON inbox WHEN NEW.message_id='{resultId}' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic result ACK receipt failure'); END";
+        trigger.ExecuteNonQuery();
+        string ResultReceipt()
+        {
+            using var query = db.CreateCommand();
+            query.CommandText = "SELECT state FROM inbox WHERE peer_id=$peer AND message_id=$id";
+            query.Parameters.AddWithValue("$peer", peer.Id);
+            query.Parameters.AddWithValue("$id", resultId);
+            return (string)query.ExecuteScalar()!;
+        }
+        try
+        {
+            await fixture.Exchange(result, "accepted", "none");
+            await barrier();
+            TestAssert.That(ResultReceipt() == "staged" && fixture.Reports.Count == 0, "A failed Result ACK receipt released a report.");
+            if (replyBatch is not null) await fixture.Exchange(replyBatch, "rejected", "temporary_failure");
+        }
+        finally { trigger.CommandText = "DROP TRIGGER fail_reply_result_ack"; trigger.ExecuteNonQuery(); }
+        await fixture.Exchange(result, "duplicate", "none");
+        await barrier();
+        TestAssert.That(Plan()["outgoing_window"] is null && Plan()["outgoing_acked_chunks"]?[hash]?.GetValue<long>() == 511 &&
+            Plan()["outgoing_results"]?[hash]?.GetValue<string>() == resultId && ResultReceipt() == "staged_ack_written",
+            "Written chunks and the exact result did not become durable.");
+        await fixture.Exchange(ReplyOriginalWindow(frame, batch, hash, 0, 1), "rejected", "not_granted");
+    }
+
+    private static async Task VerifyConnectionContentReplyReport(TelefonStore store, TelefonPeer peer, TelefonConnection connection,
+        PersonalActorNativeSaveHost native, NativeBookSaveState saved, ReplyProgressFixture fixture, JsonObject batch, int bytes,
+        Func<Task> barrier, Func<JsonObject, Task> acknowledge, int receivedNotes = 2)
+    {
+        var runId = batch["run_id"]!.GetValue<string>();
+        JsonNode Plan() => ConnectionContentRunMarker(store, peer.Id, runId)["content_reply_batches"]!;
+        bool Confirmed() => Plan()["report_acknowledged"]?.GetValue<bool>() == true;
+        var frame = fixture.Reports.Single();
+        var report = frame["body"]!["body"]!.AsObject();
+        var importing = connection.Transport == "bluetooth";
+        var tasks = batch["records"]!.AsArray().Count(row => row?["kind"]?.GetValue<string>() == "task");
+        var notes = batch["records"]!.AsArray().Count(row => row?["kind"]?.GetValue<string>() == "note");
+        TestAssert.That(JsonNode.DeepEquals(report["format"], batch["format"]) && report["run_id"]?.GetValue<string>() == runId &&
+            report["state"]?.GetValue<string>() == "complete" && report["transport"]?.GetValue<string>() == connection.Transport &&
+            report["trigger"]?.GetValue<string>() == PersonalSyncContract.AutoConnectionTrigger &&
+            report["sent"]?["tasks"]?.GetValue<int>() == tasks && report["sent"]?["notes"]?.GetValue<int>() == notes &&
+            report["received"]?["notes"]?.GetValue<int>() == receivedNotes &&
+            report["attachments"]?["bytes"]?.GetValue<long>() == bytes * (importing ? 1L : 2L),
+            $"The report does not match the acknowledged data: {report}");
+        TestAssert.That(Plan()["report_written"]?.GetValue<bool>() == true && !Confirmed() && fixture.Successes.Count == 0,
+            "The report was completed without its ACK.");
+        await acknowledge(new JsonObject { ["message_id"] = Guid.NewGuid().ToString("D") });
+        connection.ConnectionReplyBook = () => saved with { Sequence = saved.Sequence + 1 };
+        await acknowledge(frame);
+        await barrier();
+        TestAssert.That(!Confirmed() && fixture.Successes.Count == 0, "A foreign or stale-book report ACK completed the run.");
+        connection.ConnectionReplyBook = native.NativeConnectionContentBook;
+        using var db = store.OpenDatabase(); db.Open(); using var trigger = db.CreateCommand();
+        trigger.CommandText = $"CREATE TRIGGER fail_content_report_ack BEFORE INSERT ON meta WHEN NEW.key='personal_run:{peer.Id}:{runId}' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic report ACK receipt failure'); END";
+        trigger.ExecuteNonQuery();
+        try
+        {
+            await acknowledge(frame);
+            await barrier();
+            TestAssert.That(!Confirmed() && fixture.Successes.Count == 0, "An uncommitted report ACK announced success.");
+        }
+        finally { trigger.CommandText = "DROP TRIGGER fail_content_report_ack"; trigger.ExecuteNonQuery(); }
+        typeof(TelefonConnection).GetField("nextConnectionContentReplyReportAttempt", System.Reflection.BindingFlags.NonPublic |
+            System.Reflection.BindingFlags.Instance)!.SetValue(connection, 0L);
+        await barrier(); await barrier();
+        TestAssert.That(fixture.Reports.Count == 2 && JsonNode.DeepEquals(fixture.Reports[1], frame), "Report replay changed its frame.");
+        await acknowledge(frame);
+        await barrier();
+        await acknowledge(frame);
+        await barrier();
+        TestAssert.That(Confirmed() && fixture.Successes.Count == 1 && JsonNode.DeepEquals(fixture.Successes[0], report),
+            "Only the exact durable report ACK may complete the run, once.");
+    }
+
+    private static JsonNode? ConnectionContentBookReceipt(TelefonStore store, string peerId, string runId)
+        => ConnectionContentRunMarker(store, peerId, runId)["content_initial_save"];
+
+    private static JsonObject ConnectionContentRunMarker(TelefonStore store, string peerId, string runId)
+    {
+        using var db = store.OpenDatabase(); db.Open(); using var query = db.CreateCommand();
+        var key = $"personal_run:{peerId}:{runId}";
+        query.CommandText = "SELECT value FROM meta WHERE key=$key";
+        query.Parameters.AddWithValue("$key", key);
+        return JsonNode.Parse(store.Open("personal_run", key, (byte[])query.ExecuteScalar()!))!.AsObject();
+    }
+
+    private static async Task VerifyConnectionContentOriginalResult(TelefonStore store, TelefonPeer peer,
+        TelefonConnection connection, NativeBookSaveState saved, string runId, byte[] original,
+        List<JsonObject> results, Func<Task> barrier, Func<JsonObject, Task> acknowledge, Action<bool> setOriginalReaderActive, bool reply = false)
+    {
+        await barrier(); await barrier();
+        var frame = results.Single();
+        var hash = Convert.ToHexString(SHA256.HashData(original)).ToLowerInvariant();
+        var body = frame["body"]!["body"]!.AsObject();
+        TestAssert.That(body["format"]?.GetValue<int>() == 2 && body["run_id"]?.GetValue<string>() == runId &&
+            body["reply"]?.GetValue<bool>() == reply && body["state"]?.GetValue<string>() == "complete" &&
+            body["sha256"]?.GetValue<string>() == hash && store.OutboxMessage(peer.Id, frame["message_id"]!.GetValue<string>()) is null,
+            "The result does not describe the saved original.");
+        var resultKey = reply ? "content_reply_results" : "content_initial_results";
+        JsonNode? Receipt() => ConnectionContentRunMarker(store, peer.Id, runId)[resultKey]?[hash];
+        bool Confirmed() => Receipt()?["ack_received"]?.GetValue<bool>() == true;
+        TestAssert.That(Receipt()?["written"]?.GetValue<bool>() == true && !Confirmed(), "Missing write proof or fabricated result ACK.");
+        await acknowledge(new JsonObject { ["message_id"] = Guid.NewGuid().ToString("D") });
+        await barrier();
+        setOriginalReaderActive(false);
+        await acknowledge(frame);
+        await barrier();
+        setOriginalReaderActive(true);
+        var currentBook = connection.ConnectionContentBook;
+        connection.ConnectionContentBook = () => saved with { Sequence = saved.Sequence + 1 };
+        await acknowledge(frame);
+        await barrier();
+        TestAssert.That(!Confirmed(), "A different reader or same-byte write confirmed a stale result.");
+        connection.ConnectionContentBook = currentBook;
+        using (var db = store.OpenDatabase())
+        {
+            db.Open(); using var trigger = db.CreateCommand();
+            trigger.CommandText = $"CREATE TRIGGER fail_content_result_ack BEFORE INSERT ON meta WHEN NEW.key='personal_run:{peer.Id}:{runId}' " +
+                "BEGIN SELECT RAISE(ABORT,'synthetic result receipt failure'); END";
+            trigger.ExecuteNonQuery();
+            try
+            {
+                await acknowledge(frame);
+                await barrier();
+                TestAssert.That(!Confirmed(), "A failed SQLite result ACK was announced as durable.");
+            }
+            finally { trigger.CommandText = "DROP TRIGGER fail_content_result_ack"; trigger.ExecuteNonQuery(); }
+        }
+        typeof(TelefonConnection).GetField("nextConnectionContentResultAttempt", System.Reflection.BindingFlags.NonPublic |
+            System.Reflection.BindingFlags.Instance)!.SetValue(connection, 0L);
+        await barrier(); await barrier();
+        TestAssert.That(results.Count == 2 && JsonNode.DeepEquals(results[1], frame), "Original result retry changed its frame.");
+        await acknowledge(frame);
+        await barrier();
+        TestAssert.That(Confirmed() && results.Count == 2, "The exact ACK did not complete the saved original.");
+    }
+
+    private static JsonObject ConnectionOriginalChunk(JsonObject window, byte[] original, int index, bool corrupt = false)
+    {
+        var envelope = window["body"]!.DeepClone().AsObject();
+        var pull = envelope["body"]!.AsObject();
+        var offset = index * PersonalSyncContract.ChunkRaw;
+        var length = Math.Min(PersonalSyncContract.ChunkRaw, original.Length - offset);
+        var bytes = original.AsSpan(offset, length).ToArray();
+        if (corrupt) bytes[^1] ^= 1;
+        envelope["kind"] = "personal_sync.attachment_chunk";
+        envelope["body"] = new JsonObject { ["format"] = 2, ["run_id"] = pull["run_id"]!.DeepClone(),
+            ["reply"] = pull["reply"]!.DeepClone(), ["records_hash"] = pull["records_hash"]!.DeepClone(), ["index"] = index,
+            ["sha256"] = pull["wants"]![0]!["sha256"]!.DeepClone(), ["data"] = Convert.ToBase64String(bytes) };
+        var frame = Message(PersonalSyncContract.ConnectionDataKind, envelope);
+        frame["expires_ms"] = window["expires_ms"]!.DeepClone();
+        return frame;
+    }
+
+    private static async Task VerifyConnectionContentOriginalBytes(TelefonStore store, TelefonPeer peer, byte[] original,
+        JsonObject firstWindow, List<JsonObject> windows, Func<JsonObject, string, string, Task> exchange,
+        Func<Task> barrier, Func<JsonObject, Task> acknowledge)
+    {
+        using var db = store.OpenDatabase(); db.Open();
+        var windowCount = windows.Count;
+        void Sql(string statement) { using var cmd = db.CreateCommand(); cmd.CommandText = statement; cmd.ExecuteNonQuery(); }
+        int Chunks()
+        {
+            using var cmd = db.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM personal_attachment_chunk WHERE direction='incoming'";
+            return Convert.ToInt32(cmd.ExecuteScalar());
+        }
+        bool Complete()
+        {
+            using var cmd = db.CreateCommand();
+            cmd.CommandText = "SELECT complete FROM personal_attachment_transfer WHERE direction='incoming'";
+            return Convert.ToInt64(cmd.ExecuteScalar()) == 1;
+        }
+
+        await exchange(ConnectionOriginalChunk(firstWindow, original, 8), "rejected", "not_granted");
+        TestAssert.That(Chunks() == 0, "An out-of-window piece was stored.");
+        var first = ConnectionOriginalChunk(firstWindow, original, 0);
+        var firstId = first["message_id"]!.GetValue<string>();
+        Sql($"CREATE TRIGGER fail_chunk_ack BEFORE UPDATE OF state ON inbox WHEN NEW.message_id='{firstId}' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic piece ACK receipt failure'); END");
+        try
+        {
+            await exchange(first, "accepted", "none");
+            await exchange(ConnectionOriginalChunk(firstWindow, original, 0), "rejected", "invalid_schema");
+            for (var index = 1; index < 8; index++)
+                await exchange(ConnectionOriginalChunk(firstWindow, original, index), "accepted", "none");
+            await barrier();
+            TestAssert.That(windows.Count == windowCount && Chunks() == 8 && !Complete(),
+                "Window advanced before all chunk ACKs or marked an incomplete original complete.");
+        }
+        finally { Sql("DROP TRIGGER fail_chunk_ack"); }
+        await exchange(first, "duplicate", "none");
+        await barrier();
+        TestAssert.That(windows.Count == windowCount + 1, "No follow-on window after exact chunk replay.");
+        var tail = windows[^1];
+        TestAssert.That(JsonNode.DeepEquals(tail["body"]?["body"]?["wants"]?[0]?["ranges"], new JsonArray(new JsonArray(8, 9))),
+            "The follow-on window requested the wrong piece.");
+        await acknowledge(tail);
+        await barrier();
+        await exchange(ConnectionOriginalChunk(tail, original, 8, corrupt: true), "rejected", "invalid_schema");
+        TestAssert.That(Chunks() == 8 && !Complete(), "Invalid original was accepted or left data.");
+        await exchange(ConnectionOriginalChunk(tail, original, 8), "accepted", "none");
+        await barrier();
+        await exchange(first, "duplicate", "none");
+        TestAssert.That(Chunks() == 9 && Complete() && windows.Count == windowCount + 1, "Verified original did not complete exactly once.");
+        var window = tail["body"]!["body"]!.AsObject();
+        var runId = window["run_id"]!.GetValue<string>();
+        var recordsHash = window["records_hash"]!.GetValue<string>();
+        var hash = window["wants"]![0]!["sha256"]!.GetValue<string>();
+        var leg = window["reply"]!.GetValue<bool>() ? 1 : 0;
+        using var query = db.CreateCommand();
+        query.CommandText = "SELECT chunk_index,payload FROM personal_attachment_chunk WHERE direction='incoming' AND reply=$reply ORDER BY chunk_index";
+        query.Parameters.AddWithValue("$reply", leg);
+        using var rows = query.ExecuteReader();
+        using var copy = new MemoryStream();
+        while (rows.Read())
+            copy.Write(store.Open("personal_attachment_chunk", $"{peer.Id}:{runId}:{leg}:incoming:{recordsHash}:{hash}:{rows.GetInt32(0)}", (byte[])rows[1]));
+        TestAssert.That(copy.ToArray().AsSpan().SequenceEqual(original), "Stored original bytes changed.");
+    }
+
     private static async Task ScopedConnectionRequestAsync(string transport, bool originals = false, bool initiate = false,
         bool nonElectedPeer = false, bool supersedeBeforeAck = false)
     {

@@ -264,7 +264,7 @@ internal sealed partial class TelefonCoordinator
     private async Task<string> RunNativeMediaInventoryOnceAsync(string peerId, JsonObject? manualIntent, CancellationToken token,
         TelefonConnection? expectedConnection = null, NativeMediaReceiveConsent? originalReceive = null, NativeBookSaveState? originalBook = null,
         bool originalAutomaticSetup = false, bool originalBackground = false, OriginalExport? originalExport = null,
-        ArmedExport? automaticExport = null)
+        ArmedExport? automaticExport = null, ReopenedPhotoEndChoice? reopenedPhotoEnd = null)
     {
         var manual = manualIntent is not null && !originalBackground;
         JsonObject? runIntent = manualIntent;
@@ -282,12 +282,13 @@ internal sealed partial class TelefonCoordinator
         void Intent()
         {
             if (runIntent is not null && (!ReferenceEquals(NativeMediaOnlineConnection(peerId), connection) ||
-                 !(originalExport?.Agreement() ?? original?.Invoke() ?? connection.MediaSharedSettingsReady) ||
+                 !(reopenedPhotoEnd?.Agreement() ?? originalExport?.Agreement() ?? original?.Invoke() ?? connection.MediaSharedSettingsReady) ||
                 !JsonNode.DeepEquals(store.ReadNativeMediaSharedSettings(peerId, store.LoadPeers().Single(value => value.Id == peerId).PublicKey), runIntent)))
                 throw DeviceFileControl.Error(manual ? "file_media_manual_intent_changed" : "file_media_original_shared_intent_changed");
         }
         Intent();
-        if (original is null && originalExport is null && (connection.MediaSharedControlsReady || store.HasNativeMediaSharedSettings(peerId)))
+        if (original is null && originalExport is null && reopenedPhotoEnd is null &&
+            (connection.MediaSharedControlsReady || store.HasNativeMediaSharedSettings(peerId)))
         {
             // Pin the full original registers for automatic roots too. Equal
             // projected local preferences do not make a later shared ACK the
@@ -301,7 +302,8 @@ internal sealed partial class TelefonCoordinator
             Intent();
         }
         var preferences = store.ReadNativeMediaPreferences(peerId);
-        if (original is null && originalExport is null && ((!manual && !preferences.AutomaticWifi) || !preferences.PhotosEnabled && !preferences.VideosEnabled))
+        if (original is null && originalExport is null && reopenedPhotoEnd is null &&
+            ((!manual && !preferences.AutomaticWifi) || !preferences.PhotosEnabled && !preferences.VideosEnabled))
         {
             if (manual) throw DeviceFileControl.Error("file_media_manual_choice_required");
             return "held";
@@ -335,6 +337,13 @@ internal sealed partial class TelefonCoordinator
                 state.Active = lifetime; state.Phase = "running";
             }
             activity = TraySyncActivity.Enter();
+            if (reopenedPhotoEnd is not null)
+            {
+                await connection.ReopenPhotoEndFromUiAsync(reopenedPhotoEnd.Pending, reopenedPhotoEnd.Book, runIntent!,
+                    reopenedPhotoEnd.Send, NativeSavedBook, reopenedPhotoEnd.Agreement, Intent, lifetime.Token);
+                lock (state) state.Phase = "content_pass";
+                return "content_pass";
+            }
             var permit = NativeMediaBookPermit.Capture(NativeProducerBook() ?? throw DeviceFileControl.Error("file_media_current_saved_book_required"), NativeSavedBook);
             if (originalExport is not null)
             {

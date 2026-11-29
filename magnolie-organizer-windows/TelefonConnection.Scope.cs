@@ -391,7 +391,7 @@ internal sealed partial class TelefonConnection
                         if (AuthenticatedLocalId is not { } localId || StringComparer.Ordinal.Compare(peer.Id, localId) >= 0)
                             throw new InvalidOperationException("The peer is not the elected connection initiator.");
                         var requestHash = SHA256.HashData(TelefonCrypto.Canonical(message));
-                        if (scopedConnectionStarted ||
+                        if (scopedConnectionStarted || incomingConnectionContentStart is not null ||
                             receivedConnectionRequestHash is { } previous && !previous.AsSpan().SequenceEqual(requestHash))
                             throw new InvalidOperationException("The original reader already admitted a connection request.");
                         var reference = wrapped["scope"]!.AsObject();
@@ -651,7 +651,8 @@ internal sealed partial class TelefonCoordinator
     // The bridge holds the document mutation gate. Hold the policy and online
     // reader gates across the synchronous native write; never await GUI or wire I/O here.
     internal async Task WriteScopedConnectionBatchAsync(string peerId, string messageId, string token, string before,
-        JsonObject? previous, JsonObject candidate, string text, Action<string> writer, CancellationToken cancellation)
+        JsonObject? previous, JsonObject candidate, string text, Action<string> writer, CancellationToken cancellation,
+        bool replyProjection = false, bool initialProjection = false)
     {
         await store.NotePolicyGate.WaitAsync(cancellation).ConfigureAwait(false);
         try
@@ -660,9 +661,26 @@ internal sealed partial class TelefonCoordinator
             {
                 cancellation.ThrowIfCancellationRequested();
                 if (disposed || !Enabled || store.RestoreFenced || !online.TryGetValue(peerId, out var reader) ||
-                    NativeSavedBook() is not { } book || book.Sha256 != before || previous is null ||
-                    ContainsAppliedScopedBatch(previous, token) || !ContainsAppliedScopedBatch(candidate, token))
+                    previous is null || ContainsAppliedScopedBatch(previous, token) ||
+                    ContainsAppliedScopedBatch(candidate, token) == (replyProjection || initialProjection))
                     throw new InvalidOperationException("The native connection batch or saved book is unavailable.");
+                if (replyProjection || initialProjection)
+                {
+                    if (CurrentNativeConnectionContentBook() is not { } source || source.Sha256 != before)
+                        throw new InvalidOperationException("The native connection projection source is unavailable.");
+                    if (initialProjection)
+                        reader.WriteConnectionContentInitialProjection(messageId, token, source, previous, candidate, text, writer,
+                            CurrentNativeConnectionContentBook);
+                    else
+                        reader.WriteEmptyConnectionContentReplySource(messageId, token, source, previous, candidate, text, writer,
+                            CurrentNativeConnectionContentBook);
+                    return;
+                }
+                if (CurrentNativeConnectionContentBook() is { } contentBook && contentBook.Sha256 == before &&
+                    reader.WriteConnectionContentBook(messageId, token, contentBook, candidate, text, writer, CurrentNativeConnectionContentBook))
+                    return;
+                if (NativeSavedBook() is not { } book || book.Sha256 != before)
+                    throw new InvalidOperationException("The native scoped connection batch book is unavailable.");
                 var hasOriginals = reader.RequireScopedConnectionBatchForSave(messageId, token, candidate);
                 if (NativeSavedBook() != book)
                     throw new InvalidOperationException("The connection batch book changed before the native write.");
@@ -689,6 +707,24 @@ internal sealed partial class TelefonCoordinator
                 if (disposed || !Enabled || store.RestoreFenced || !online.TryGetValue(peerId, out var reader))
                     throw new InvalidOperationException("The original connection reader is unavailable.");
                 reader.QueueScopedConnectionReply(messageId, token, batches, conflicts, oversized, NativeSavedBook, savedText);
+            }
+        }
+        finally { store.NotePolicyGate.Release(); }
+    }
+
+    internal async Task QueueConnectionContentProjectionAsync(string peerId, string messageId, string token, NativeActorBookSnapshot snapshot,
+        IReadOnlyList<JsonObject> batches, int conflicts, int oversized, CancellationToken cancellation, bool initial)
+    {
+        await store.NotePolicyGate.WaitAsync(cancellation).ConfigureAwait(false);
+        try
+        {
+            lock (gate)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                if (disposed || !Enabled || store.RestoreFenced || !online.TryGetValue(peerId, out var reader))
+                    throw new InvalidOperationException("The original connection reader is unavailable.");
+                if (initial) reader.QueueConnectionContentInitialProjection(messageId, token, snapshot, batches);
+                else reader.QueueConnectionContentReplyProjection(messageId, token, snapshot, batches, conflicts, oversized);
             }
         }
         finally { store.NotePolicyGate.Release(); }
