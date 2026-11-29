@@ -1,0 +1,14 @@
+diff --git a/src/fr/holidays/holidays.school.co.csv b/src/fr/holidays/holidays.school.co.csv
+--- a/src/fr/holidays/holidays.school.co.csv
++++ b/src/fr/holidays/holidays.school.co.csv
+@@ -38,3 +38,10 @@
+ 86d4d58b-76cf-4258-992c-ea51cac6b971;FR;2026-02-15;2026-03-01;School;Regional;FR Vacances d'hiver,DE Winterferien,EN Winter Holidays;CO
+ 717ae719-7db5-499c-a666-9bec72101f8f;FR;2026-04-12;2026-04-26;School;Regional;FR Vacances de printemps,DE Frühjahrsferien,EN Spring Holidays;CO
+ 34846635-8546-4a59-be73-5b2592d692ec;FR;2026-07-04;;EndOfLessons;Regional;FR Fin des cours,DE Unterrichtsende,EN End of lessons;CO
++d73d6af7-f884-4b9f-9b19-ae8659156a3f;FR;2026-07-05;2026-09-02;School;Regional;FR Vacances d'été,DE Sommerferien,EN Summer Holidays;CO
++cb809f72-b4e1-4b73-9843-d4bc4715f99d;FR;2026-10-18;2026-11-01;School;Regional;FR Vacances de la Toussaint,DE Allerheiligenferien,EN All Saints Holidays;CO
++ca4ba8d6-9d83-4bae-b717-d092fe4a1067;FR;2026-12-20;2027-01-03;School;Regional;FR Vacances de Noël,DE Weihnachtsferien,EN Christmas Holidays;CO
++8e9daf64-719c-4d13-8662-853792fe5aae;FR;2027-02-14;2027-02-28;School;Regional;FR Vacances d'hiver,DE Winterferien,EN Winter Holidays;CO
++db886fed-1157-4550-973a-f9b0191377ab;FR;2027-04-11;2027-04-25;School;Regional;FR Vacances de printemps,DE Frühjahrsferien,EN Spring Holidays;CO
++e33a0282-aa96-4bb9-bc88-55bc2452297f;FR;2027-05-06;2027-05-09;School;Regional;FR Pont de l'Ascension,DE Brückentage zu Christi Himmelfahrt,EN Ascension Bridge;CO
++a589cdd9-294d-4428-8da5-6f3e09732ef2;FR;2027-07-03;;EndOfLessons;Regional;FR Fin des cours,DE Unterrichtsende,EN End of lessons;CO
