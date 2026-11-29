@@ -112,6 +112,13 @@ aufgeführt.
   API-37-Abnahme bleiben unverändert.
 
 - [#395](https://github.com/maik3531/Magnolie-Organizer/issues/395):
+  Folgepatch auf `chatgpt/issue395-tray-endurance-20261129`: Der vorhandene
+  Tray-Langmodus lässt sich mit 10.000/50.000 Einträgen je Bereich verbinden.
+  Regelmäßige verborgene Messpunkte, bestätigte Buch-/Quellfingerprints,
+  Rendererabbrucherkennung und eine getrennte JSONL-Auswertung sind ergänzt.
+  57 Werkzeugfälle und der synthetische 250.000er-Fingerprinttest bestehen;
+  der neue kombinierte native Pilot und der Monatslauf sind noch offen.
+  Anleitung und genaue Grenzen: `magnolie-organizer/pruefungen/TRAY-DAUERTEST.md`.
   Der Linux-Tray-Prüfer schreibt fortlaufende JSONL-Messpunkte und
   unterscheidet Aufwärmphase, Unterbrechung und Abschluss. 14
   Werkzeugprüfungen und ein isolierter GTK/WebKit-Pilot mit fünf

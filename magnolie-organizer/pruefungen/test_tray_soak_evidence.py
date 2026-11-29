@@ -78,6 +78,31 @@ class EvidenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.options(**kwargs)
 
+    def test_sample_interval_is_bounded_by_idle_interval(self):
+        self.assertEqual(self.options()['sample_seconds'], 15)
+        self.assertEqual(self.options('30', LONG_RUN='1', JSONL=str(self.path))['sample_seconds'], 60)
+        for value in ('0', '-1', '16'):
+            with self.assertRaises(ValueError):
+                self.options(SAMPLE_SECONDS=value)
+
+    def test_large_book_tray_rejects_silently_skipped_submodes(self):
+        for suffix in ('STARTUP_ONLY', 'SAVE_ONLY', 'ANNIVERSARIES_ONLY', 'SAVE_TRACE', 'PHASE_TRACE'):
+            environment = env()
+            environment['MAGNOLIE_MCP_PROBE_LARGE_BOOK_ROWS'] = '50000'
+            self.assertEqual(self.ns['tray_soak_options'](environment)['seconds'], 30)
+            environment['MAGNOLIE_MCP_PROBE_LARGE_BOOK_' + suffix] = '1'
+            with self.subTest(suffix=suffix), self.assertRaises(ValueError):
+                self.ns['tray_soak_options'](environment)
+
+    def test_large_tray_duration_is_not_cut_off_at_240_seconds(self):
+        tree = ast.parse(SOURCE.read_text())
+        assignment = next(node for node in tree.body if isinstance(node, ast.Assign)
+                          and any(isinstance(t, ast.Name) and t.id == 'PROBE_TIMEOUT' for t in node.targets))
+        for seconds in (30, 2592000):
+            ns = {'TRAY_SOAK_SECONDS': seconds, 'LARGE_BOOK_ROWS': 50000}
+            exec(compile(ast.Module(body=[assignment], type_ignores=[]), str(SOURCE), 'exec'), ns)
+            self.assertGreaterEqual(ns['PROBE_TIMEOUT'], seconds + 480)
+
     def test_fresh_file_is_private_and_never_truncates_existing_evidence(self):
         evidence = self.ns['TraySoakEvidence'](self.options(JSONL=str(self.path)))
         evidence.write('start', {'planned_duration_s': 30})
@@ -118,7 +143,7 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evidence.sample(sample(5, phase='unexpected'))
         self.assertEqual(evidence.summary()['samples'], 0)
-        self.assertEqual(len(evidence.all), 7)
+        self.assertEqual(len(evidence.all), 10)
 
     def test_measurement_retention_is_bounded_while_file_grows(self):
         evidence = self.ns['TraySoakEvidence'](self.options(JSONL=str(self.path)))
@@ -134,9 +159,9 @@ class EvidenceTests(unittest.TestCase):
             self.assertLess(after_current - before_current, 100_000)
             self.assertGreater(self.path.stat().st_size, before_bytes * 8)
             self.assertEqual(evidence.summary()['samples'], 22000)
-            self.assertEqual(len(evidence.all), 7)
-            self.assertEqual(len(evidence.after_warmup), 7)
-            self.assertLess(len(json.dumps(evidence.summary())), 8000)
+            self.assertEqual(len(evidence.all), 10)
+            self.assertEqual(len(evidence.after_warmup), 10)
+            self.assertLess(len(json.dumps(evidence.summary())), 10000)
         finally:
             tracemalloc.stop()
             evidence.close()
@@ -151,14 +176,19 @@ class EvidenceTests(unittest.TestCase):
             self.ns['tray_soak_wait'](300)
         self.assertLess(time.monotonic() - started, .1)
 
-    def setup_fake_tray(self, failure=None):
-        # Synthetic clocks/adapters test recorder status and cleanup, never GTK or uptime.
+    def setup_fake_tray(self, failure=None, **options):
+        # Controlled clocks/adapters prove recorder control flow, never GTK/uptime.
         clock = {'now': 1000.0}
         stop = threading.Event()
-        self.ns.update(TRAY_SOAK_OPTIONS=self.options(JSONL=str(self.path)), TRAY_SOAK_SECONDS=30,
-                       TRAY_SOAK_STOP=stop, state={},
-                       time=types.SimpleNamespace(monotonic=lambda: clock['now'], time_ns=lambda: 1))
-        visible = {'value': True, 'settings': 0, 'cleanup': False}
+        counts = {key: 50_000 for key in ('termine', 'aufgaben', 'kontakte', 'notizen', 'jahrestage')}
+        source = {'sha256': 'a' * 64, 'files': [], 'scope': 'controlled fixture'}
+        self.ns.update(TRAY_SOAK_OPTIONS=self.options(JSONL=str(self.path), **options), TRAY_SOAK_SECONDS=30,
+                       TRAY_SOAK_STOP=stop, state={}, LARGE_BOOK_ROWS=50_000, ROOT=Path(self.tmp.name),
+                       TRAY_SOAK_SOURCE=source, state_fixture={'counts': counts, 'bytes': 123, 'sha256': 'd' * 64},
+                       time=types.SimpleNamespace(monotonic=lambda: clock['now'], time_ns=lambda: 1),
+                       data_file=Path(self.tmp.name) / 'data.json')
+        visible = {'value': True, 'settings': 0, 'cleanup': False, 'disconnected': False,
+                   'hidden_js_calls': 0, 'save_calls': 0, 'count_reads': 0, 'clock': clock}
         def settings(value):
             visible['settings'] += 1
             if visible['settings'] > 1 and failure == 'cleanup':
@@ -166,8 +196,14 @@ class EvidenceTests(unittest.TestCase):
         menu = types.SimpleNamespace(get_children=lambda: [
             types.SimpleNamespace(activate=lambda: visible.update(value=True)),
             types.SimpleNamespace(activate=lambda: visible.update(value=False))])
+        def connect(name, callback):
+            self.assertEqual(name, 'web-process-terminated')
+            visible['termination_callback'] = callback
+            return 19
         self.ns['window'] = types.SimpleNamespace(_tray_einstellungen_setzen=settings,
-            _tray_menu=menu, get_visible=lambda: visible['value'], resize=lambda w, h: None)
+            _tray_menu=menu, get_visible=lambda: visible['value'], resize=lambda w, h: None,
+            ansicht=types.SimpleNamespace(connect=connect,
+                disconnect=lambda identifier: visible.update(disconnected=identifier == 19)))
         self.ns['native_bus'] = types.SimpleNamespace(unregister_object=lambda value: visible.update(cleanup=True))
         self.ns['gui'] = lambda action: action()
         def fixture():
@@ -177,15 +213,45 @@ class EvidenceTests(unittest.TestCase):
             return {'original': {}, 'registered': ready, 'registration': 1,
                     'previous_desktop': os.environ.get('XDG_CURRENT_DESKTOP'), 'owned': False}
         self.ns['private_tray_host'] = fixture
-        self.ns['resource_processes'] = lambda: [{'pid': 100, 'rss_bytes': 50, 'cpu_ms': 5}]
-        reads = {'count': 0}
+        ticks = int(Path('/proc/self/stat').read_text().rsplit(')', 1)[1].split()[19])
+        self.ns['resource_processes'] = lambda: [{'pid': os.getpid(), 'start_ticks': ticks,
+            'name': 'controlled-probe', 'rss_bytes': 50, 'cpu_ms': clock['now'], 'threads': 1, 'fds': 3, 'pss_bytes': 40}]
+        reads = {'renderer': 0, 'disk': 0, 'source': 0}
+        def fingerprint(_javascript, check):
+            check()
+            reads['renderer'] += 1
+            return {'counts': dict(counts), 'sha256': ('c' if failure == 'data' and reads['renderer'] == 2 else 'b') * 64,
+                    'chunk_rows': 256}
+        self.ns['renderer_fingerprint'] = fingerprint
+        def disk(_path):
+            self.assertGreater(visible['save_calls'], 0, 'disk baseline must follow SaveACK')
+            reads['disk'] += 1
+            return {'bytes': 123, 'sha256': ('c' if failure == 'disk' and reads['disk'] == 2 else 'd') * 64}
+        self.ns['file_fingerprint'] = disk
+        def sources(_root, _probe):
+            reads['source'] += 1
+            return dict(source, sha256=('c' if failure == 'source' and reads['source'] == 2 else 'a') * 64)
+        self.ns['source_fingerprint'] = sources
         def javascript(script):
-            if 'daten()' in script:
-                reads['count'] += 1
-                return {'same': not (failure == 'data' and reads['count'] == 2)}
-            for section in ('notizen', 'adressen', 'aufgaben', 'planer'):
+            if not visible['value']:
+                visible['hidden_js_calls'] += 1
+            clock['now'] += .01
+            if 'Object.fromEntries' in script:
+                visible['count_reads'] += 1
+                if failure == 'counts':
+                    return dict(counts, notizen=49_999)
+                return dict(counts)
+            if 'nachDauerhaftemSpeichern' in script:
+                visible['save_calls'] += 1
+                # Model a genuinely delayed preparation save, excluded from uptime.
+                clock['now'] += 17 if visible['save_calls'] == 1 else 5
+                return True
+            if 'window.magnolieTraySave' in script:
+                return {'status': 'failed' if failure == 'save' else 'saved'}
+            for section in ('kalender', 'jahrestage', 'notizen', 'adressen', 'aufgaben', 'planer'):
                 if 'register:' + section in script:
-                    if failure == 'interrupt': stop.set()
+                    if failure == 'interrupt' and self.ns['TRAY_SOAK_EVIDENCE'].count:
+                        stop.set()
                     return section
             return 'planer'
         self.ns['javascript'] = javascript
@@ -193,6 +259,11 @@ class EvidenceTests(unittest.TestCase):
             if stop.is_set():
                 raise InterruptedError('controlled signal')
             clock['now'] += max(0, seconds)
+            if seconds > 0 and not visible['value']:
+                if failure == 'visible':
+                    visible['value'] = True
+                if failure == 'renderer':
+                    visible['termination_callback'](None, 'controlled renderer crash')
         self.ns['tray_soak_wait'] = wait
         return visible
 
@@ -208,6 +279,110 @@ class EvidenceTests(unittest.TestCase):
         self.assertFalse(result['full_issue_395_acceptance'])
         self.assertTrue(visible['cleanup'])
         self.assertEqual(result['samples'], sum(r['record'] == 'sample' for r in records))
+
+    def test_preparation_and_final_save_are_not_counted_as_active_uptime(self):
+        visible = self.setup_fake_tray()
+        self.ns['tray_soak']()
+        records = [json.loads(line) for line in self.path.read_text().splitlines()]
+        ready = next(r for r in records if r['record'] == 'ready')
+        result = records[-1]
+        self.assertGreaterEqual(ready['preparation_s'], 19)
+        self.assertGreaterEqual(result['verification_s'], 5)
+        self.assertGreaterEqual(result['duration_s'], 30)
+        self.assertLess(result['duration_s'], 32)
+        self.assertEqual(visible['save_calls'], 2)
+        self.assertTrue(result['disk_unchanged'])
+        self.assertTrue(result['source_unchanged'])
+        self.assertTrue(visible['disconnected'])
+
+    def test_periodic_hidden_sampling_does_not_evaluate_javascript(self):
+        visible = self.setup_fake_tray(IDLE_SECONDS='15', SAMPLE_SECONDS='3')
+        self.ns['tray_soak']()
+        records = [json.loads(line) for line in self.path.read_text().splitlines()]
+        middle = [r for r in records if r.get('phase') == 'tray-idle-sample']
+        self.assertGreaterEqual(len(middle), 4)
+        self.assertTrue(all(r['window_visible'] is False and r['hidden_elapsed_s'] > 0 for r in middle))
+        self.assertEqual(visible['hidden_js_calls'], 0)
+
+    def test_idle_endpoint_survives_resource_sampling_crossing_deadline(self):
+        visible = self.setup_fake_tray(IDLE_SECONDS='5', SAMPLE_SECONDS='3')
+        original = self.ns['resource_processes']
+        def slow_snapshot():
+            if not visible['value']:
+                visible['clock']['now'] += 4
+            return original()
+        self.ns['resource_processes'] = slow_snapshot
+        self.ns['tray_soak']()
+        records = [json.loads(line) for line in self.path.read_text().splitlines()]
+        hidden = [r['cycle'] for r in records if r.get('phase') == 'tray-hidden']
+        ended = [r['cycle'] for r in records if r.get('phase') == 'tray-idle']
+        self.assertEqual(ended, hidden)
+
+    def test_renderer_exit_is_failure_and_observer_disconnects(self):
+        visible = self.setup_fake_tray('renderer')
+        with self.assertRaisesRegex(RuntimeError, 'renderer terminated'):
+            self.ns['tray_soak']()
+        result = json.loads(self.path.read_text().splitlines()[-1])
+        self.assertEqual(result['status'], 'failed')
+        self.assertEqual(len(result['renderer_terminations']), 1)
+        self.assertTrue(visible['disconnected'])
+        self.assertTrue(visible['cleanup'])
+
+    def test_data_file_source_visibility_or_save_error_cannot_complete(self):
+        for failure in ('disk', 'source', 'visible', 'save'):
+            with self.subTest(failure=failure):
+                self.path = Path(self.tmp.name) / (failure + '.jsonl')
+                self.setup_fake_tray(failure)
+                with self.assertRaises((AssertionError, RuntimeError)):
+                    self.ns['tray_soak']()
+                result = json.loads(self.path.read_text().splitlines()[-1])
+                self.assertEqual(result['status'], 'failed')
+
+    def test_wrong_live_counts_do_not_start_active_duration(self):
+        self.setup_fake_tray('counts')
+        with self.assertRaises(TimeoutError):
+            self.ns['tray_soak']()
+        records = [json.loads(line) for line in self.path.read_text().splitlines()]
+        self.assertNotIn('ready', [r['record'] for r in records])
+        self.assertEqual(records[-1]['duration_s'], 0)
+        self.assertEqual(records[-1]['samples'], 0)
+
+    def test_cleanup_receipt_is_required_by_streaming_report(self):
+        from tray_soak_report import report_file
+        self.setup_fake_tray(SAMPLE_SECONDS='3')
+        self.ns['tray_soak']()
+        incomplete = report_file(self.path)
+        self.assertNotEqual(incomplete['evidence_status'], 'completed')
+        evidence = self.ns['TRAY_SOAK_EVIDENCE']
+        evidence.finish_cleanup({'passed': True, 'cleanup_verified': True})
+        report = report_file(self.path)
+        self.assertEqual(report['evidence_status'], 'completed', report)
+        self.assertFalse(report['full_issue_395_acceptance'])
+        with self.assertRaises(ValueError):
+            evidence.finish_cleanup({'passed': True, 'cleanup_verified': True})
+
+    def test_cleanup_receipt_refuses_replaced_or_modified_evidence(self):
+        for action in ('replace', 'append', 'symlink'):
+            with self.subTest(action=action):
+                self.path = Path(self.tmp.name) / (action + '.jsonl')
+                evidence = self.ns['TraySoakEvidence'](self.options(JSONL=str(self.path)))
+                evidence.write('result', {'status': 'failed'})
+                evidence.close()
+                if action == 'append':
+                    with self.path.open('a') as target:
+                        target.write('{}\n')
+                else:
+                    other = self.path.with_suffix('.other')
+                    other.write_text('different evidence\n')
+                    if action == 'replace':
+                        other.replace(self.path)
+                    else:
+                        self.path.unlink()
+                        self.path.symlink_to(other)
+                before = self.path.read_bytes()
+                with self.assertRaises((OSError, ValueError)):
+                    evidence.finish_cleanup({'passed': True, 'cleanup_verified': True})
+                self.assertEqual(self.path.read_bytes(), before)
 
     def test_start_write_failure_closes_evidence_and_records_failure(self):
         self.setup_fake_tray()
