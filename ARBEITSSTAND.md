@@ -7,6 +7,22 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
+- [#864](https://github.com/maik3531/Magnolie-Organizer/issues/864):
+  Reviewübergabe `review/openholidays-198-polish-864-20261129` passt den
+  vorhandenen Polen-Quelldatenpatch an OpenHolidays PR #198 (`cb36f3b2`) an.
+  Fünf Regionsfelder korrigieren zwei Winterzuordnungen 2027 und sechs 2028;
+  alle 58 IDs und sämtliche nationalen PR-Zeilen bleiben erhalten.
+  Der ergänzte Prüfer besteht 182/182 Anforderungen, zwölf Negativmutationen
+  werden erkannt. Folgepatch auf dem PR und alternative Gesamtanwendung auf
+  Anbieter-`develop` ergeben bytegleich dieselbe CSV; beide Rücknahmen sind
+  über 172 Quelldateien, darunter 166 CSVs, byteidentisch geprüft.
+  [Patch, Quellen und Reproduktion](patches/codereview-polish-source-2026-11-28/README.md).
+  Der gebundene Liveabruf vom 29.11.2026, 20:28 MEZ, liefert weiter die alten
+  Fehler 2026/27 und keine Ferien 2027/28. Anbieterübernahme, regulärer Import
+  des neuen Ergebnisses und gehostete Gegenprüfung bleiben offen; die
+  Produkt-/Cachefreigabe bleibt #860/#865. Kein Produkt-main-Merge durch
+  diese gesonderte Reviewübergabe.
+
 - [#873](https://github.com/maik3531/Magnolie-Organizer/issues/873): Linux
   und Windows behalten angebotene SFTP-Speicherpfade und Namen in
   unveränderlichen Metadaten; der bisherige Mountpfad bleibt gleich.

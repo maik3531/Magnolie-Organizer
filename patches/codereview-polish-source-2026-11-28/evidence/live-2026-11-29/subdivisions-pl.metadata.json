@@ -1,0 +1,11 @@
+{
+  "name": "subdivisions-pl",
+  "url": "https://openholidaysapi.org/Subdivisions?countryIsoCode=PL",
+  "retrieved_utc": "2026-11-29T19:28:22.148067+00:00",
+  "http_status": 200,
+  "success": true,
+  "content_type": "application/json; charset=utf-8",
+  "sha256": "7a960391604f163a0ef2d25f7758490b4a943232ba421eee22f5699e2d3c1f7e",
+  "bytes": 5383,
+  "records": 16
+}

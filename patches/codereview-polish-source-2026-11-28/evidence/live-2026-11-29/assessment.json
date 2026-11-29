@@ -1,0 +1,264 @@
+{
+  "assessment": "Observed API state only; source PR/merge state cannot be deduced from API output. API snapshot still contains known old defects and no 2028 school holidays.",
+  "official_source_urls": [
+    "https://www.gov.pl/web/edukacja/ministerstwo-edukacji-narodowej-oglosilo-kalendarz-roku-szkolnego-20262027",
+    "https://www.gov.pl/web/edukacja/terminy-ferii-zimowych-w-roku-szkolnym-20272028"
+  ],
+  "region_count": 16,
+  "correct_winter_2027_regions": 14,
+  "regions": [
+    {
+      "code": "PL-DS",
+      "name_pl": "Dolnośląskie",
+      "expected_winter_2027": [
+        "2027-01-18",
+        "2027-01-31"
+      ],
+      "actual_winter_2027": [
+        [
+          "2027-01-18",
+          "2027-01-31"
+        ]
+      ],
+      "status": "correct"
+    },
+    {
+      "code": "PL-KP",
+      "name_pl": "Kujawsko-pomorskie",
+      "expected_winter_2027": [
+        "2027-02-15",
+        "2027-02-28"
+      ],
+      "actual_winter_2027": [
+        [
+          "2027-02-15",
+          "2027-02-28"
+        ]
+      ],
+      "status": "correct"
+    },
+    {
+      "code": "PL-LB",
+      "name_pl": "Lubelskie",
+      "expected_winter_2027": [
+        "2027-02-01",
+        "2027-02-14"
+      ],
+      "actual_winter_2027": [],
+      "status": "missing"
+    },
+    {
+      "code": "PL-LD",
+      "name_pl": "Łódzkie",
+      "expected_winter_2027": [
+        "2027-01-18",
+        "2027-01-31"
+      ],
+      "actual_winter_2027": [
+        [
+          "2027-01-18",
+          "2027-01-31"
+        ]
+      ],
+      "status": "correct"
+    },
+    {
+      "code": "PL-LU",
+      "name_pl": "Lubuskie",
+      "expected_winter_2027": [
+        "2027-02-15",
+        "2027-02-28"
+      ],
+      "actual_winter_2027": [
+        [
+          "2027-02-01",
+          "2027-02-14"
+        ]
+      ],
+      "status": "incorrect"
+    },
+    {
+      "code": "PL-MA",
+      "name_pl": "Małopolskie",
+      "expected_winter_2027": [
+        "2027-02-15",
+        "2027-02-28"
+      ],
+      "actual_winter_2027": [
+        [
+          "2027-02-15",
+          "2027-02-28"
+        ]
+      ],
+      "status": "correct"
+    },
+    {
+      "code": "PL-MZ",
+      "name_pl": "Mazowieckie",
+      "expected_winter_2027": [
+        "2027-02-01",
+        "2027-02-14"
+      ],
+      "actual_winter_2027": [
+        [
+          "2027-02-01",
+          "2027-02-14"
+        ]
+      ],
+      "status": "correct"
+    },
+    {
+      "code": "PL-OP",
+      "name_pl": "Opolskie",
+      "expected_winter_2027": [
+        "2027-01-18",
+        "2027-01-31"
+      ],
+      "actual_winter_2027": [
+        [
+          "2027-01-18",
+          "2027-01-31"
+        ]
+      ],
+      "status": "correct"
+    },
+    {
+      "code": "PL-PD",
+      "name_pl": "Podkarpackie",
+      "expected_winter_2027": [
+        "2027-01-18",
+        "2027-01-31"
+      ],
+      "actual_winter_2027": [
+        [
+          "2027-01-18",
+          "2027-01-31"
+        ]
+      ],
+      "status": "correct"
+    },
+    {
+      "code": "PL-PK",
+      "name_pl": "Podlaskie",
+      "expected_winter_2027": [
+        "2027-01-18",
+        "2027-01-31"
+      ],
+      "actual_winter_2027": [
+        [
+          "2027-01-18",
+          "2027-01-31"
+        ]
+      ],
+      "status": "correct"
+    },
+    {
+      "code": "PL-PM",
+      "name_pl": "Pomorskie",
+      "expected_winter_2027": [
+        "2027-02-01",
+        "2027-02-14"
+      ],
+      "actual_winter_2027": [
+        [
+          "2027-02-01",
+          "2027-02-14"
+        ]
+      ],
+      "status": "correct"
+    },
+    {
+      "code": "PL-SK",
+      "name_pl": "Śląskie",
+      "expected_winter_2027": [
+        "2027-01-18",
+        "2027-01-31"
+      ],
+      "actual_winter_2027": [
+        [
+          "2027-01-18",
+          "2027-01-31"
+        ]
+      ],
+      "status": "correct"
+    },
+    {
+      "code": "PL-SL",
+      "name_pl": "Świętokrzyskie",
+      "expected_winter_2027": [
+        "2027-02-01",
+        "2027-02-14"
+      ],
+      "actual_winter_2027": [
+        [
+          "2027-02-01",
+          "2027-02-14"
+        ]
+      ],
+      "status": "correct"
+    },
+    {
+      "code": "PL-WN",
+      "name_pl": "Warmińsko-mazurskie",
+      "expected_winter_2027": [
+        "2027-02-15",
+        "2027-02-28"
+      ],
+      "actual_winter_2027": [
+        [
+          "2027-02-15",
+          "2027-02-28"
+        ]
+      ],
+      "status": "correct"
+    },
+    {
+      "code": "PL-WP",
+      "name_pl": "Wielkopolskie",
+      "expected_winter_2027": [
+        "2027-02-15",
+        "2027-02-28"
+      ],
+      "actual_winter_2027": [
+        [
+          "2027-02-15",
+          "2027-02-28"
+        ]
+      ],
+      "status": "correct"
+    },
+    {
+      "code": "PL-ZP",
+      "name_pl": "Zachodniopomorskie",
+      "expected_winter_2027": [
+        "2027-02-15",
+        "2027-02-28"
+      ],
+      "actual_winter_2027": [
+        [
+          "2027-02-15",
+          "2027-02-28"
+        ]
+      ],
+      "status": "correct"
+    }
+  ],
+  "missing_nationwide_2026_2027": [
+    {
+      "name_en": "Christmas Holidays",
+      "start": "2026-12-23",
+      "end": "2026-12-31"
+    },
+    {
+      "name_en": "Easter Holidays",
+      "start": "2027-03-25",
+      "end": "2027-03-30"
+    },
+    {
+      "name_en": "Summer Holidays",
+      "start": "2027-06-26",
+      "end": "2027-08-31"
+    }
+  ],
+  "school_holiday_records_2027_2028": 0
+}

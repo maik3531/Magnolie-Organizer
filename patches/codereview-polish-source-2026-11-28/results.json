@@ -1,0 +1,1278 @@
+{
+  "schema": 1,
+  "execution": "Actual Node checker and git apply on complete local provider snapshots; offline and independent of the hosted API",
+  "runtime": {
+    "node": "v24.22.3",
+    "python": "3.12.14",
+    "git": "git version 2.56.1"
+  },
+  "source_audits": {
+    "develop.csv": {
+      "total": 182,
+      "passed": 52,
+      "failed": [
+        {
+          "name": "2027 winter PL-06",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2027 winter PL-08",
+          "ok": false,
+          "actual": [
+            [
+              "2027-02-01",
+              "2027-02-14"
+            ]
+          ]
+        },
+        {
+          "name": "2028 winter PL-02",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2028 winter PL-04",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2028 winter PL-06",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2028 winter PL-08",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2028 winter PL-10",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2028 winter PL-12",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2028 winter PL-14",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2028 winter PL-16",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2028 winter PL-18",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2028 winter PL-20",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2028 winter PL-22",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2028 winter PL-24",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2028 winter PL-26",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2028 winter PL-28",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2028 winter PL-30",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2028 winter PL-32",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "national 2026-12-23 PL-02",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-04",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-06",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-08",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-10",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-12",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-14",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-16",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-18",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-20",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-22",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-24",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-26",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-28",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-30",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-32",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-02",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-04",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-06",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-08",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-10",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-12",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-14",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-16",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-18",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-20",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-22",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-24",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-26",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-28",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-30",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-32",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-02",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-04",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-06",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-08",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-10",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-12",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-14",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-16",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-18",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-20",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-22",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-24",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-26",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-28",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-30",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-32",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-02",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-04",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-06",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-08",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-10",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-12",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-14",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-16",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-18",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-20",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-22",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-24",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-26",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-28",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-30",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-12-23 PL-32",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-02",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-04",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-06",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-08",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-10",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-12",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-14",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-16",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-18",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-20",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-22",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-24",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-26",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-28",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-30",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-04-13 PL-32",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-02",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-04",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-06",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-08",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-10",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-12",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-14",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-16",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-18",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-20",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-22",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-24",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-26",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-28",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-30",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-06-24 PL-32",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-02",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-04",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-06",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-08",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-10",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-12",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-14",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-16",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-18",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-20",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-22",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-24",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-26",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-28",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-30",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2028-12-23 PL-32",
+          "ok": false,
+          "actual": 0
+        }
+      ]
+    },
+    "pr198.csv": {
+      "total": 182,
+      "passed": 174,
+      "failed": [
+        {
+          "name": "2027 winter PL-06",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2027 winter PL-08",
+          "ok": false,
+          "actual": [
+            [
+              "2027-02-01",
+              "2027-02-14"
+            ]
+          ]
+        },
+        {
+          "name": "2028 winter PL-06",
+          "ok": false,
+          "actual": [
+            [
+              "2028-01-17",
+              "2028-01-30"
+            ]
+          ]
+        },
+        {
+          "name": "2028 winter PL-08",
+          "ok": false,
+          "actual": [
+            [
+              "2028-02-14",
+              "2028-02-27"
+            ]
+          ]
+        },
+        {
+          "name": "2028 winter PL-18",
+          "ok": false,
+          "actual": [
+            [
+              "2028-01-17",
+              "2028-01-30"
+            ]
+          ]
+        },
+        {
+          "name": "2028 winter PL-20",
+          "ok": false,
+          "actual": [
+            [
+              "2028-01-31",
+              "2028-02-13"
+            ]
+          ]
+        },
+        {
+          "name": "2028 winter PL-24",
+          "ok": false,
+          "actual": [
+            [
+              "2028-01-17",
+              "2028-01-30"
+            ]
+          ]
+        },
+        {
+          "name": "2028 winter PL-26",
+          "ok": false,
+          "actual": [
+            [
+              "2028-02-14",
+              "2028-02-27"
+            ]
+          ]
+        }
+      ]
+    },
+    "corrected.csv": {
+      "total": 182,
+      "passed": 182,
+      "failed": []
+    }
+  },
+  "historical_83_check_comparison": {
+    "develop.csv": {
+      "total": 83,
+      "passed": 33,
+      "failed": [
+        {
+          "name": "2027 winter PL-06",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2027 winter PL-08",
+          "ok": false,
+          "actual": [
+            [
+              "2027-02-01",
+              "2027-02-14"
+            ]
+          ]
+        },
+        {
+          "name": "national 2026-12-23 PL-02",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-04",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-06",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-08",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-10",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-12",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-14",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-16",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-18",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-20",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-22",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-24",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-26",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-28",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-30",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2026-12-23 PL-32",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-02",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-04",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-06",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-08",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-10",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-12",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-14",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-16",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-18",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-20",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-22",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-24",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-26",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-28",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-30",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-03-25 PL-32",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-02",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-04",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-06",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-08",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-10",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-12",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-14",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-16",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-18",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-20",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-22",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-24",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-26",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-28",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-30",
+          "ok": false,
+          "actual": 0
+        },
+        {
+          "name": "national 2027-06-26 PL-32",
+          "ok": false,
+          "actual": 0
+        }
+      ]
+    },
+    "pr198.csv": {
+      "total": 83,
+      "passed": 81,
+      "failed": [
+        {
+          "name": "2027 winter PL-06",
+          "ok": false,
+          "actual": []
+        },
+        {
+          "name": "2027 winter PL-08",
+          "ok": false,
+          "actual": [
+            [
+              "2027-02-01",
+              "2027-02-14"
+            ]
+          ]
+        }
+      ]
+    },
+    "corrected.csv": {
+      "total": 83,
+      "passed": 83,
+      "failed": []
+    }
+  },
+  "preservation": {
+    "same_58_row_ids_in_same_order": true,
+    "changed_fields": "Only Subdivisions in five existing winter rows",
+    "all_national_rows_byte_identical_to_pr198": true,
+    "legacy_patch_rejected_until_reversed": true,
+    "legacy_reverse_then_combined_converges": true
+  },
+  "applications": [
+    {
+      "basis": "cb36f3b241cc91b5b76af0408e14d3d5694a1220",
+      "patch": "openholidays-pl-864.patch",
+      "forward": true,
+      "reverse_byte_identical": true,
+      "duplicate_application_rejected": true,
+      "wrong_variant_rejected": true,
+      "changed_files": [
+        "src/pl/holidays/holidays.school.csv"
+      ],
+      "source_files_compared": 172,
+      "csv_files_compared": 166,
+      "public_holiday_files_unchanged": 36,
+      "holiday_uuids_before": 14071,
+      "holiday_uuids_after": 14071,
+      "checks": {
+        "passed": 182,
+        "total": 182
+      }
+    },
+    {
+      "basis": "a42b397470b265d3f588fe4d8ec59db04e1e9678",
+      "patch": "openholidays-pl-develop-864.patch",
+      "forward": true,
+      "reverse_byte_identical": true,
+      "duplicate_application_rejected": true,
+      "wrong_variant_rejected": true,
+      "changed_files": [
+        "src/pl/holidays/holidays.school.csv"
+      ],
+      "source_files_compared": 172,
+      "csv_files_compared": 166,
+      "public_holiday_files_unchanged": 36,
+      "holiday_uuids_before": 14061,
+      "holiday_uuids_after": 14071,
+      "checks": {
+        "passed": 182,
+        "total": 182
+      }
+    }
+  ],
+  "negative_mutations": [
+    {
+      "name": "2028 swapped LB/LU",
+      "detected": true,
+      "failed_checks": [
+        "2028 winter PL-06",
+        "2028 winter PL-08"
+      ]
+    },
+    {
+      "name": "2028 swapped PD/PK",
+      "detected": true,
+      "failed_checks": [
+        "2028 winter PL-18",
+        "2028 winter PL-20"
+      ]
+    },
+    {
+      "name": "2028 swapped SK/SL",
+      "detected": true,
+      "failed_checks": [
+        "2028 winter PL-24",
+        "2028 winter PL-26"
+      ]
+    },
+    {
+      "name": "2027 Lubelskie replaced by Lubuskie",
+      "detected": true,
+      "failed_checks": [
+        "2027 winter PL-06",
+        "2027 winter PL-08"
+      ]
+    },
+    {
+      "name": "2027 Lubuskie omitted",
+      "detected": true,
+      "failed_checks": [
+        "2027 winter PL-08"
+      ]
+    },
+    {
+      "name": "inclusive end shortened",
+      "detected": true,
+      "failed_checks": [
+        "2027 winter PL-06",
+        "2027 winter PL-14",
+        "2027 winter PL-22",
+        "2027 winter PL-26"
+      ]
+    },
+    {
+      "name": "school break mislabeled Public",
+      "detected": true,
+      "failed_checks": [
+        "School country/scopes/inclusive dates",
+        "national 2026-12-23 PL-02",
+        "national 2026-12-23 PL-04",
+        "national 2026-12-23 PL-06",
+        "national 2026-12-23 PL-08",
+        "national 2026-12-23 PL-10",
+        "national 2026-12-23 PL-12",
+        "national 2026-12-23 PL-14",
+        "national 2026-12-23 PL-16",
+        "national 2026-12-23 PL-18",
+        "national 2026-12-23 PL-20",
+        "national 2026-12-23 PL-22",
+        "national 2026-12-23 PL-24",
+        "national 2026-12-23 PL-26",
+        "national 2026-12-23 PL-28",
+        "national 2026-12-23 PL-30",
+        "national 2026-12-23 PL-32"
+      ]
+    },
+    {
+      "name": "unknown region code",
+      "detected": true,
+      "failed_checks": [
+        "known distinct provider codes",
+        "2027 winter PL-08"
+      ]
+    },
+    {
+      "name": "national interval removed",
+      "detected": true,
+      "failed_checks": [
+        "national 2026-12-23 PL-02",
+        "national 2026-12-23 PL-04",
+        "national 2026-12-23 PL-06",
+        "national 2026-12-23 PL-08",
+        "national 2026-12-23 PL-10",
+        "national 2026-12-23 PL-12",
+        "national 2026-12-23 PL-14",
+        "national 2026-12-23 PL-16",
+        "national 2026-12-23 PL-18",
+        "national 2026-12-23 PL-20",
+        "national 2026-12-23 PL-22",
+        "national 2026-12-23 PL-24",
+        "national 2026-12-23 PL-26",
+        "national 2026-12-23 PL-28",
+        "national 2026-12-23 PL-30",
+        "national 2026-12-23 PL-32"
+      ]
+    },
+    {
+      "name": "duplicate national interval with old proposal UUID",
+      "detected": true,
+      "failed_checks": [
+        "national 2026-12-23 PL-02",
+        "national 2026-12-23 PL-04",
+        "national 2026-12-23 PL-06",
+        "national 2026-12-23 PL-08",
+        "national 2026-12-23 PL-10",
+        "national 2026-12-23 PL-12",
+        "national 2026-12-23 PL-14",
+        "national 2026-12-23 PL-16",
+        "national 2026-12-23 PL-18",
+        "national 2026-12-23 PL-20",
+        "national 2026-12-23 PL-22",
+        "national 2026-12-23 PL-24",
+        "national 2026-12-23 PL-26",
+        "national 2026-12-23 PL-28",
+        "national 2026-12-23 PL-30",
+        "national 2026-12-23 PL-32"
+      ]
+    },
+    {
+      "name": "duplicate UUID",
+      "detected": true,
+      "failed_checks": [
+        "unique valid IDs",
+        "national 2026-12-23 PL-02",
+        "national 2026-12-23 PL-04",
+        "national 2026-12-23 PL-06",
+        "national 2026-12-23 PL-08",
+        "national 2026-12-23 PL-10",
+        "national 2026-12-23 PL-12",
+        "national 2026-12-23 PL-14",
+        "national 2026-12-23 PL-16",
+        "national 2026-12-23 PL-18",
+        "national 2026-12-23 PL-20",
+        "national 2026-12-23 PL-22",
+        "national 2026-12-23 PL-24",
+        "national 2026-12-23 PL-26",
+        "national 2026-12-23 PL-28",
+        "national 2026-12-23 PL-30",
+        "national 2026-12-23 PL-32"
+      ]
+    },
+    {
+      "name": "ISO mapping swapped while short names stay unique",
+      "detected": true,
+      "failed_checks": [
+        "mapping PL-06",
+        "mapping PL-08"
+      ]
+    }
+  ],
+  "saved_live_observation": {
+    "saved_response_hashes_verified": true,
+    "region_count": 16,
+    "winter_2027_correct_regions": 14,
+    "winter_2027_wrong_regions": [
+      "PL-06",
+      "PL-08"
+    ],
+    "missing_national_intervals_2026_27": [
+      [
+        "2026-12-23",
+        "2026-12-31"
+      ],
+      [
+        "2027-03-25",
+        "2027-03-30"
+      ],
+      [
+        "2027-06-26",
+        "2027-08-31"
+      ]
+    ],
+    "school_rows_2027_28": 0,
+    "note": "Recheck of saved public responses; no new network request or deployment inference"
+  }
+}

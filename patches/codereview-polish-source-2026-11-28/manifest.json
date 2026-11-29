@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "observed_on": "2026-11-29",
+  "issue": "https://github.com/maik3531/Magnolie-Organizer/issues/864",
+  "data_repository": "https://github.com/openpotato/openholidaysapi.data",
+  "upstream_pr": "https://github.com/openpotato/openholidaysapi.data/pull/198",
+  "develop_commit": "a42b397470b265d3f588fe4d8ec59db04e1e9678",
+  "pr198_commit": "cb36f3b241cc91b5b76af0408e14d3d5694a1220",
+  "legacy_handoff_commit": "829f8734931137eb7fb56101c1f7a5dab5a290e0",
+  "magnolie_review_base": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+  "csv_path": "src/pl/holidays/holidays.school.csv",
+  "subdivisions_path": "src/pl/subdivisions.csv",
+  "files": {
+    "OPENHOLIDAYS-DATA-LICENSE.txt": {
+      "bytes": 25278,
+      "sha256": "9c6638f084d380c09bc689eec94320af86cac5d362a8bb2e6b793f3fca3d6a44",
+      "git_blob": "e6e27e4e6a4414bb94df240f952c71f7e3ed21f2"
+    },
+    "README.md": {
+      "bytes": 11619,
+      "sha256": "063ade7246831851095c40814ca080ff91dde5c372937b6014d0fea7f34a06d1",
+      "git_blob": "a0da239f0baeb5408db4eadaa3d6c93b7ded66f1"
+    },
+    "evidence/live-2026-11-29/assessment.json": {
+      "bytes": 5377,
+      "sha256": "48a8937044c674070138b1cfb9bbf5d7edf660a4883b1229380d5740bdf501eb",
+      "git_blob": "7f2519ccebf928d155e5241f31d7d3b2338f23f1"
+    },
+    "evidence/live-2026-11-29/manifest.json": {
+      "bytes": 1289,
+      "sha256": "a436470f0245ad9b4e1209698cd27af5eacf40bc1e403055e457d70311cb4086",
+      "git_blob": "09cabb7f0e4b0ae4e6a673a014a230170cdef68f"
+    },
+    "evidence/live-2026-11-29/school-2026-2027.json": {
+      "bytes": 1264,
+      "sha256": "10e5d03b3cd3194a16e5b34bb356df66bd03b628c5c6c35b644ae800cdd655c9",
+      "git_blob": "827b2783b033be7ff19af781dce14bfd8f533ce0"
+    },
+    "evidence/live-2026-11-29/school-2026-2027.metadata.json": {
+      "bytes": 427,
+      "sha256": "9913d08c50eef1bea0543cc2fd464cdaeb781a51bca910c56058c564f478eeee",
+      "git_blob": "d610a93883a93f1c861d5ffaac1fe8ea7f9b9d51"
+    },
+    "evidence/live-2026-11-29/school-2027-2028.json": {
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "git_blob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    "evidence/live-2026-11-29/school-2027-2028.metadata.json": {
+      "bytes": 424,
+      "sha256": "57d2b04c3f7c65563140ce0437e47f260ccd60f017dafeef0d85141e35436c14",
+      "git_blob": "4b7aa07753ebb1d318f3674a847390d26bed723b"
+    },
+    "evidence/live-2026-11-29/subdivisions-pl.json": {
+      "bytes": 5383,
+      "sha256": "7a960391604f163a0ef2d25f7758490b4a943232ba421eee22f5699e2d3c1f7e",
+      "git_blob": "368348e7f6f76162207f8c4d1c7cf2cc6b8371a3"
+    },
+    "evidence/live-2026-11-29/subdivisions-pl.metadata.json": {
+      "bytes": 366,
+      "sha256": "db521c8a3e5a73fc2c5e9e99dea25f8721981ab1656372bb1188948624a7f6dd",
+      "git_blob": "ee1d1b534f1da541b34a3aeca2e7862897443860"
+    },
+    "fixtures/corrected.csv": {
+      "bytes": 9748,
+      "sha256": "ef8dd90b54be250458c53ba60e4d2a338a9dd1657757b3bc7b6d679c8a8e8cf9",
+      "git_blob": "fc67b05e21de96a6b91c0d59bfd3d20b419d7ec8"
+    },
+    "fixtures/develop.csv": {
+      "bytes": 7968,
+      "sha256": "551bbe8f35eb9657e0dff20372fbc5d2d9eaa551a272fc0eed9af63c4fb456ba",
+      "git_blob": "5e100014d14874260146bcb3b439998254574b47"
+    },
+    "fixtures/pr198.csv": {
+      "bytes": 9745,
+      "sha256": "a9e3156d18332d5d3a684c369b7e855bedeb1fd59e87e16ee47e76299a07be86",
+      "git_blob": "6c25c4df4e6c5f9583634359ddba7b46eebfaa77"
+    },
+    "fixtures/subdivisions.csv": {
+      "bytes": 1864,
+      "sha256": "d810c0831c86bb56065c72b17ee0850839fbb6362d0b55feb5f0bf308f84f318",
+      "git_blob": "c178158f3d5a9aa6b8f1efc51c13c9ff7947f9a5"
+    },
+    "historical/README-v1.md": {
+      "bytes": 4234,
+      "sha256": "d63628654ee2e90c8a5f858b9eafa9f4df444f0a67fd54bd6e4c01ea4e25b31e",
+      "git_blob": "0b4bc51a1b69571edcafb68d43c23d8054840aa7"
+    },
+    "historical/openholidays-pl-864-v1.patch": {
+      "bytes": 1869,
+      "sha256": "320006c68c7b863256fae6193cfc5c5eedd81e7fe36194eab64f0f97578794a4",
+      "git_blob": "1378afeff65bd501dc1e181b65132a0c795aeace"
+    },
+    "historical/probe-v1.cjs": {
+      "bytes": 2722,
+      "sha256": "7f5728f3d86f4cfacf97428bcf0fa00cfbdaeed7fdddbc950819dc2049a5118e",
+      "git_blob": "dde7098ff97f284a3ee0eabbefe7cfe0dc2570d2"
+    },
+    "historical/results-v1.json": {
+      "bytes": 26623,
+      "sha256": "6c1c09509698e784b48445d70aa9a092cc76d9f5ecc0152b45ceed639980a186",
+      "git_blob": "6da741ef4e74d426ed6f5b5c145d5dbb0b4bb190"
+    },
+    "openholidays-pl-864.patch": {
+      "bytes": 3505,
+      "sha256": "0f92ebd72f1bfc91817eb17bfbce79288da20f399d549a50334ab7952cf5be1e",
+      "git_blob": "d1eae58746e4cf84d9463199d2dac85b7b4e60f7"
+    },
+    "openholidays-pl-develop-864.patch": {
+      "bytes": 3406,
+      "sha256": "a86846ff75074d1d303c862f0a89c03176f0570fa446a2d294796d82d4a79315",
+      "git_blob": "d56e662568236a1c3000a70747f6cc8c8cdfe52d"
+    },
+    "probe.cjs": {
+      "bytes": 7058,
+      "sha256": "535443d2dd48371b5639e2a39c042d7f1b123dee43c5c2150cf47f61d43ced35",
+      "git_blob": "eb286748e949216dfe8ac9024f45736ea3adcac6"
+    },
+    "verify.py": {
+      "bytes": 14824,
+      "sha256": "74f6242220b09e794fa97f85ad6e75d1c8c412eb8e87bd1dd09a0c7092bd54ad",
+      "git_blob": "48d4013d79fb8cfa6614dc755f59045bf1d4dc5f"
+    }
+  },
+  "changed_region_rows": [
+    {
+      "id": "a62f0be9-d5ec-4472-b80b-36282d2156c0",
+      "before": "MZ,PM,SL,LU",
+      "after": "MZ,PM,SL,LB"
+    },
+    {
+      "id": "313c8bfc-d2e8-4495-8f24-881fa771c7ec",
+      "before": "KP,MA,WN,WP,ZP",
+      "after": "KP,LU,MA,WN,WP,ZP"
+    },
+    {
+      "id": "25f24f99-e38c-4539-9c91-5a64f92c8fb4",
+      "before": "PD,KP,SK,WP,ZP,LB,PM",
+      "after": "PK,KP,SL,WP,ZP,LU,PM"
+    },
+    {
+      "id": "370674b6-d174-4552-827a-a402f21e23cc",
+      "before": "MZ,WN,LD,PK",
+      "after": "MZ,WN,LD,PD"
+    },
+    {
+      "id": "e2133bd5-b8fd-43d3-9b36-65fd7af07237",
+      "before": "OP,LU,MA,SL,DS",
+      "after": "OP,LB,MA,SK,DS"
+    }
+  ],
+  "rules": [
+    {
+      "input": "fixtures/pr198.csv",
+      "patch": "openholidays-pl-864.patch",
+      "output": "fixtures/corrected.csv"
+    },
+    {
+      "input": "fixtures/develop.csv",
+      "patch": "openholidays-pl-develop-864.patch",
+      "output": "fixtures/corrected.csv"
+    }
+  ]
+}

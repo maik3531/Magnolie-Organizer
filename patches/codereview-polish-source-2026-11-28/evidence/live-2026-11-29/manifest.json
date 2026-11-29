@@ -1,0 +1,35 @@
+[
+  {
+    "name": "subdivisions-pl",
+    "url": "https://openholidaysapi.org/Subdivisions?countryIsoCode=PL",
+    "retrieved_utc": "2026-11-29T19:28:22.148067+00:00",
+    "http_status": 200,
+    "success": true,
+    "content_type": "application/json; charset=utf-8",
+    "sha256": "7a960391604f163a0ef2d25f7758490b4a943232ba421eee22f5699e2d3c1f7e",
+    "bytes": 5383,
+    "records": 16
+  },
+  {
+    "name": "school-2026-2027",
+    "url": "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=PL&validFrom=2026-09-01&validTo=2027-08-31&languageIsoCode=EN",
+    "retrieved_utc": "2026-11-29T19:28:22.148794+00:00",
+    "http_status": 200,
+    "success": true,
+    "content_type": "application/json; charset=utf-8",
+    "sha256": "10e5d03b3cd3194a16e5b34bb356df66bd03b628c5c6c35b644ae800cdd655c9",
+    "bytes": 1264,
+    "records": 3
+  },
+  {
+    "name": "school-2027-2028",
+    "url": "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=PL&validFrom=2027-09-01&validTo=2028-08-31&languageIsoCode=EN",
+    "retrieved_utc": "2026-11-29T19:28:22.149272+00:00",
+    "http_status": 200,
+    "success": true,
+    "content_type": "application/json; charset=utf-8",
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "bytes": 2,
+    "records": 0
+  }
+]

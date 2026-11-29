@@ -1,0 +1,11 @@
+{
+  "name": "school-2027-2028",
+  "url": "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=PL&validFrom=2027-09-01&validTo=2028-08-31&languageIsoCode=EN",
+  "retrieved_utc": "2026-11-29T19:28:22.149272+00:00",
+  "http_status": 200,
+  "success": true,
+  "content_type": "application/json; charset=utf-8",
+  "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "bytes": 2,
+  "records": 0
+}
