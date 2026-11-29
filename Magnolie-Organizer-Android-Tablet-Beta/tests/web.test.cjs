@@ -658,6 +658,18 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     checkMotif('2027-04-30',null);
     setLocation('#ort-region','value','DE-SN');
     checkMotif('2027-04-30','walpurgis-broom');
+    for (const [country,date,flames,expected] of [
+      ['DE','2026-11-29',1,['advent']], ['DE','2026-12-06',2,['advent','boots']],
+      ['DE','2026-12-13',3,['advent']], ['DE','2026-12-20',4,['advent']],
+      ['AT','2028-12-24',4,['advent','santa']], ['FR','2026-12-06',0,['boots']]
+    ]) {
+      setLocation('#ort-land','value',country);
+      T.zustand().kalender.tag=date;
+      await T.wechsel('aufgaben'); await T.wechsel('kalender');
+      const cell=w.document.querySelector(`.wo-tag[data-appearance-date="${date}"]`);
+      assert.deepEqual([...cell.querySelectorAll('[data-appearance-watermark]')].map(icon=>icon.dataset.appearanceWatermark),expected);
+      assert.equal(cell.querySelectorAll('[data-motif-part="advent-flame"]').length,flames);
+    }
     assert.equal(JSON.stringify(T.daten().feiertage),holidays);
     assert.ok(!messages.slice(prior).some(message=>message.cmd==='feiertage'||/tray_darstellung_test/.test(message.cmd)));
     ok(true,'projected Week motifs follow calendar date and explicit country/state without changing holiday data');

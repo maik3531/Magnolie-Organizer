@@ -1132,11 +1132,43 @@ class NativeTabletInstrumentation : Instrumentation() {
                 check('2027-04-30', null);
                 locationChoice('#ort-region', 'value', 'DE-SN');
                 check('2027-04-30', 'walpurgis-broom');
+                const advent = [];
+                for (const [country, date, candles, expected] of [
+                    ['DE', '2026-11-29', 1, ['advent']],
+                    ['DE', '2026-12-06', 2, ['advent', 'boots']],
+                    ['DE', '2026-12-13', 3, ['advent']],
+                    ['DE', '2026-12-20', 4, ['advent']],
+                    ['AT', '2028-12-24', 4, ['advent', 'santa']],
+                    ['FR', '2026-12-06', 0, ['boots']],
+                    ['', '2026-12-06', 0, []]
+                ]) {
+                    locationChoice('#ort-land', 'value', country);
+                    organizer.zustand().kalender.tag = date;
+                    await organizer.wechsel('aufgaben');
+                    await organizer.wechsel('kalender');
+                    const cell = document.querySelector('.wo-tag[data-appearance-date="' + date + '"]');
+                    const icons = [...cell.querySelectorAll('[data-appearance-watermark]')];
+                    const flames = [...cell.querySelectorAll('[data-motif-part="advent-flame"]')];
+                    if (String(icons.map(icon => icon.dataset.appearanceWatermark)) !== String(expected) ||
+                        flames.length !== candles || flames.some(flame => flame.getTotalLength() <= 0))
+                        throw new Error('Wrong Advent motifs for ' + country + ' ' + date);
+                    let gap = null;
+                    if (icons.length === 2) {
+                        const left = icons[0].getBoundingClientRect(), right = icons[1].getBoundingClientRect();
+                        gap = right.left - left.right;
+                        const style = getComputedStyle(icons[0].ownerSVGElement);
+                        if (left.width <= 0 || right.width <= 0 || gap <= 0 ||
+                            Number(style.opacity) <= 0 || style.visibility !== 'visible')
+                            throw new Error('Advent and the other motif overlap or are invisible on ' + date);
+                    }
+                    advent.push({country, date, candles, motifs: expected, gap});
+                }
                 if (JSON.stringify(organizer.daten().feiertage) !== holidays) throw new Error('Holiday records changed');
-                return {cases, holidayRecordsUnchanged: true};
+                return {cases, advent, holidayRecordsUnchanged: true};
             })()
         """.trimIndent())
         check(proof.getJSONArray("cases").length() == 29)
+        check(proof.getJSONArray("advent").length() == 7)
         proof.put("addressAloneSuppressed", true).put("nativeConfirmedSelectionReopened", true)
         pass("native WebView week watermarks and calendar scope", proof)
     }

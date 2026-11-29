@@ -237,7 +237,10 @@ aufgeführt.
   und die GTK/WebKit-Probe mit getrennten SVG-Flächen und unverändertem
   PDF-Text und Seitenraster. Die macOS-Quellprojektion bestand 253
   Host-Prüfaussagen, einschließlich Kerzenzahl und Anordnung der Motive
-  im Kalender-DOM. Tablet und installierte Abnahmen sind offen.
+  im Kalender-DOM. Das Tablet bestand 195 Webprüfungen und 36 Fälle
+  im API-35-WebView. Die kombinierten Motive hatten dort rund 22 bzw.
+  26 Pixel Abstand; Feiertagsdaten blieben unverändert. Die installierte
+  macOS-Abnahme und die Abnahme auf einem physischen Tablet stehen aus.
 
   Bei ausdrücklich gewähltem Frankreich zeigt die Desktop-Wochenansicht
   am 1. Mai ab 2002 ein Maiglöckchen. Anschrift, Sprache und Ferienabruf
