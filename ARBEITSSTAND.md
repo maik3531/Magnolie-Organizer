@@ -11,8 +11,11 @@ aufgeführt.
   und Windows behalten angebotene SFTP-Speicherpfade und Namen in
   unveränderlichen Metadaten; der bisherige Mountpfad bleibt gleich.
   45 Linux-Fälle und die native Windows-KDE-Testgruppe bestanden.
-  Die Zuordnung zu einem tatsächlichen Volume, Speicherwerte und
-  eigene Einträge in Nemo und Explorer stehen aus.
+  Isolierte Nemo-Probe: Die Datei im echten SSHFS-Mount ließ sich öffnen.
+  Nemo zeigte keinen eigenen aushängbaren Datenträgereintrag. Ohne
+  SFTP-Kapazitätsantwort meldete SSHFS einen synthetischen Wert.
+  Eigene Nemo-/Explorer-Einträge und nachgewiesene Telefon-Volume-Werte
+  stehen aus.
 
 - [#380](https://github.com/maik3531/Magnolie-Organizer/issues/380): In
   manuellen Müllserien lassen sich einzelne Termine ausdrücklich auslassen,
@@ -39,8 +42,19 @@ aufgeführt.
   „Manuell“ verwendet die passende Übersetzung, und das Handbuch erklärt
   die neue Bedienung in 20 Sprachen. Neun Katalogtests, die
   Handbuch-Webprüfung und native A4-PDFs auf Deutsch und Englisch
-  bestanden. Ersteinrichtung, Ports und installierte Windows-Abnahme
-  stehen aus.
+  bestanden. Die Linux- und Windows-Willkommensseiten zeigen die aktuell
+  geltende System- oder manuelle Zone an (`dd0afe10`, `60959100`). Fünf
+  GTK- und vier WinForms-Abläufe prüften Sprachwechsel und unveränderte
+  Einstellungen. Eine bewusste Neuauswahl im Assistenten, Ports und
+  installierte Windows-Abnahme stehen aus.
+
+- [#465](https://github.com/maik3531/Magnolie-Organizer/issues/465): Zwei
+  ICS-Ausnahmen zur selben Zielzeit bleiben nach nativem SaveACK und
+  erneutem Öffnen in einem neuen Prozess getrennt. Der vollständige
+  Vergleich der Termin- und Aufgabenzeilen bestand im Tablet-Emulator
+  (API 35, `7211b35c0`) und in WKWebView/AtomicStore auf macOS 15.8.2
+  ARM64 (`8bd88f25`). Installiertes Mac-Bündel, weitere RID-Parameter
+  und gezielte Reparatur bereits doppelter Altbestände stehen aus.
 
 - [#860](https://github.com/maik3531/Magnolie-Organizer/issues/860): Der
   Länderfolgepatch `a4957922` erweitert die Kalenderwahl von 12 auf 39 Länder.
@@ -483,8 +497,9 @@ aufgeführt.
   94 Einrichtungs-DOM-Fälle in 20 Sprachen bestanden. Beide Desktopskripte
   verarbeiteten acht echte Anbieterantwortsätze (sechs Gruppen, beide
   Länder ohne Gruppenfilter). Die in den Adressschritt eingetragene
-  Region gilt dabei nicht als eigene Schulferienwahl. Der Desktop-Assistent
-  hat dafür eine separate, zunächst leere Auswahl. Land- oder Gebietswechsel
+  Region gilt dabei nicht als eigene Schulferienwahl. Der Prüfsatz bestätigt
+  `schoolHolidayAreaExplicit=false` für DE, US und C (`37f35494`).
+  Der Desktop-Assistent hat eine separate, zunächst leere Auswahl. Land- oder Gebietswechsel
   widerrufen die Zustimmung; der Abruf beginnt erst nach bestätigter
   Speicherung. 106 Einrichtungs-DOM-Fälle, der native Windows-Bau mit
   Kerngruppe sowie GTK- und WinForms-Dialogprüfungen in 20 Sprachen bestanden.
