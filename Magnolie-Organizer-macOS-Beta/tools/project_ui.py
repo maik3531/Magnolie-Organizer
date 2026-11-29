@@ -14,6 +14,7 @@ REPO = BETA.parent
 LINUX = REPO / "magnolie-organizer"
 FREEZE = BETA / "SourceFreeze.json"
 GENERATED = BETA / "Generated"
+CALENDAR_NOTICE = "magnolie-organizer-windows/app/web/calendar-data-NOTICE.txt"
 
 
 def digest(data):
@@ -38,7 +39,7 @@ def inputs():
             if file.is_file():
                 files.append(file)
     files += [LINUX / "bin/magnolie-organizer", REPO / ("LICENSE.md" if (REPO / "LICENSE.md").is_file() else "LICENSING.md"), REPO / "PROTECTED-ASSETS-LICENSE.txt",
-              REPO / "magnolie-organizer-windows/LICENSE",
+              REPO / "magnolie-organizer-windows/LICENSE", REPO / CALENDAR_NOTICE,
               REPO / "magnolie-organizer-windows/BridgeDispatcherContract.cs",
               REPO / "magnolie-organizer-windows/EncryptionService.cs",
               REPO / "magnolie-handbuch/web/mobile-downloads.json",
@@ -892,7 +893,8 @@ def project(snapshot, target):
     # Keep the payload name stable and support the pinned pre-rename desktop tree.
     notice = "LICENSE.md" if "LICENSE.md" in snapshot else "LICENSING.md"
     for source, name in [(notice, "LICENSE.md"), ("PROTECTED-ASSETS-LICENSE.txt", "PROTECTED-ASSETS-LICENSE.txt"),
-                         ("magnolie-organizer-windows/LICENSE", "GPL-3.0.txt")]:
+                         ("magnolie-organizer-windows/LICENSE", "GPL-3.0.txt"),
+                         (CALENDAR_NOTICE, Path(CALENDAR_NOTICE).name)]:
         (licenses / name).write_bytes(snapshot[source])
 
 

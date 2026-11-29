@@ -49,6 +49,10 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   for (const license of ['DejaVu-LIZENZ.txt','Noto-LIZENZ.txt','Z003-LIZENZ.txt'])
     assert.ok(read('schriften/'+license).length>100);
   ok(true,'desktop font families, faces and licenses use the live bundled Windows bytes');
+  const calendarNotice = 'calendar-data-NOTICE.txt';
+  assert.deepEqual(fs.readFileSync(path.join(web,calendarNotice)),
+    fs.readFileSync(path.join(root,'../magnolie-organizer-windows/app/web',calendarNotice)));
+  ok(true,'calendar data attribution uses the canonical notice bytes');
   let disk=null, messages=[], failSave=false;
   let accountChanges=0, credential='', accountCounter=1, discoveryError='';
   let account={kontoArt:'nextcloud',davAktiv:false,briefkastenAktiv:false,url:'',benutzer:'',

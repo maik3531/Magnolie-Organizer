@@ -7,6 +7,7 @@ const root = path.resolve(__dirname, '..');
 const parent = path.dirname(root);
 const desktop = path.join(parent, 'magnolie-organizer/web');
 const windowsWeb = path.join(parent, 'magnolie-organizer-windows/app/web');
+const calendarNotice = 'calendar-data-NOTICE.txt';
 const out = path.join(root, 'app/build/generated/projection');
 const sha = b => createHash('sha256').update(b).digest('hex');
 function walk(dir) {
@@ -21,7 +22,8 @@ const desktopTimezoneOutputs = new Set([
   'normative-timezones.js', 'timezones/LICENSE-tzdb.txt', 'timezones/provenance.json', 'timezones/tzdb-2026egtz.json'
 ].map(name => path.join(desktop,name)));
 const inputs = [...walk(desktop).filter(file => !desktopTimezoneOutputs.has(file)),
-  ...walk(path.join(windowsWeb,'schriften')), path.join(windowsWeb,'stil.css'), ...walk(path.join(root, 'web')),
+  ...walk(path.join(windowsWeb,'schriften')), path.join(windowsWeb,'stil.css'),
+  path.join(windowsWeb,calendarNotice), ...walk(path.join(root, 'web')),
   ...walk(path.join(parent,'port-adapters')),
   path.join(windowsWeb,'anwendung.js'), ...walk(path.join(windowsWeb,'i18n')),
   ...walk(path.join(root, 'app/src')), ...walk(path.join(root, 'tests')),
@@ -75,6 +77,7 @@ vm.runInNewContext(timezoneInput('projection-assets.cjs').toString(),timezoneBui
 const timezoneAssets=timezoneBuilder.module.exports(timezoneInput);
 const generated = new Map();
 for (const [p,b] of buffers) if (p.startsWith(desktop + path.sep)) generated.set('assets/web/'+path.relative(desktop,p),b);
+generated.set('assets/web/'+calendarNotice,buffers.get(path.join(windowsWeb,calendarNotice)));
 // Finalized strokes share Undo/Redo/reopen/export rendering without changing
 // the canonical Linux/Windows source or the live pointer-motion path.
 const drawingPatch = JSON.parse(buffers.get(path.join(parent,'port-adapters/drawing-finish-patch.json')));

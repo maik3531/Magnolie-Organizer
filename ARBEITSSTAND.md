@@ -87,8 +87,9 @@ aufgeführt.
   unter `/usr/share/doc/magnolie-organizer/copyright` ab; die installierte
   Prüfroutine kontrolliert beide. Die Windows-Bauausgabe enthält die Hinweise
   unter `web/calendar-data-NOTICE.txt`; das Release-Audit weist fehlende oder
-  veraltete Kopien ab. Die Paketabnahme auf finalen Bytes, Quellenhinweise
-  der Ports und gehostete Providerkorrekturen bleiben offen.
+  veraltete Kopien ab. Mac und Tablet übernehmen dieselben Hinweisbytes in
+  die geprüfte Lizenz- bzw. Web-Projektion. Die Paketabnahme auf finalen
+  Bytes und gehostete Providerkorrekturen bleiben offen.
 
 - [#269](https://github.com/maik3531/Magnolie-Organizer/issues/269):
   Bei einem neuen direkten Linux-SSHFS-Mount wird der authentifizierte

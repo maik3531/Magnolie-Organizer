@@ -182,6 +182,8 @@ class ProjectionTests(unittest.TestCase):
                              self.snapshot["PROTECTED-ASSETS-LICENSE.txt"])
             self.assertEqual((a / "Licenses/GPL-3.0.txt").read_bytes(),
                              self.snapshot["magnolie-organizer-windows/LICENSE"])
+            self.assertEqual((a / "Licenses/calendar-data-NOTICE.txt").read_bytes(),
+                             self.snapshot["magnolie-organizer-windows/app/web/calendar-data-NOTICE.txt"])
             self.assertEqual((a / "web/kaffee-qr.mga").read_bytes(), self.snapshot[original + "kaffee-qr.mga"])
             self.assertTrue(list((a / "web/schriften").rglob("*.otf")))
             symbols = projection.LINUX.relative_to(projection.REPO).as_posix() + "/symbole/"
