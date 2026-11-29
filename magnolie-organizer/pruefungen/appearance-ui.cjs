@@ -6,8 +6,8 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
 (async () => {
   const locales = ["en", ...fs.readdirSync(path.resolve(__dirname, "../web/i18n")).filter(name => name.endsWith(".js")).map(name => name.slice(0, -3))];
   for (const web of harness.exports.roots) for (const locale of locales) {
-    const data = { notizen: [{ id: "keep", titel: "Unchanged", text: "Original" }],
-      einstellungen: { allgemein: { entwicklermodus: true }, ort: { land: "DE" } } };
+      const data = { notizen: [{ id: "keep", titel: "Unchanged", text: "Original" }],
+      einstellungen: { allgemein: { entwicklermodus: true }, ort: { land: "DE", motivLand: "DE" } } };
     const b = await harness.exports.boot(web, data);
     try {
       const d = b.w.document;
@@ -134,9 +134,11 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
         change("#ort-alle-regionen", "checked", true);
         assert.equal(broom(), null);
         change("#ort-alle-regionen", "checked", false);
-        assert.ok(broom());
+        assert.equal(broom(), null);
         change("#ort-region", "value", "DE-BE");
         assert.equal(broom(), null);
+        change("#ort-region", "value", "DE-SN");
+        assert.ok(broom());
       }
       b.t.zustand().kalender.tag = "2026-12-06";
       await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
