@@ -1171,6 +1171,83 @@ class NativeTabletInstrumentation : Instrumentation() {
         check(proof.getJSONArray("advent").length() == 7)
         proof.put("addressAloneSuppressed", true).put("nativeConfirmedSelectionReopened", true)
         pass("native WebView week watermarks and calendar scope", proof)
+        czechSchoolCalendar()
+    }
+
+    private fun czechSchoolCalendar() {
+        val submitted = scenario("""
+            (() => {
+                const organizer = OrganizerTest;
+                organizer.oeffneEinstellungen();
+                document.querySelector('#einst-tab-ort').click();
+                function change(selector, property, value) {
+                    const input = document.querySelector(selector);
+                    input[property] = value;
+                    input.dispatchEvent(new Event('change', {bubbles: true}));
+                }
+                change('#ort-land', 'value', 'CZ');
+                change('#ort-ferien', 'checked', true);
+                if (document.querySelector('#ort-region')) throw new Error('Unexpected Czech district selector');
+                function reply(feiertage, abrufbereiche = []) {
+                    const period = document.querySelector('#ort-jahre');
+                    const choice = [...period.options].find(option => {
+                        const [year, extra = '0'] = option.value.split('+').map(Number);
+                        return year <= 2027 && 2027 <= year + Number(extra);
+                    });
+                    if (!choice) throw new Error('No 2027 school holiday period');
+                    period.value = choice.value;
+                    const bridge = window.webkit.messageHandlers.bridge;
+                    const post = bridge.postMessage;
+                    let request;
+                    bridge.postMessage = text => {
+                        const message = JSON.parse(text);
+                        if (message.cmd === 'feiertage') request = message;
+                        else post(text);
+                    };
+                    try { document.querySelector('#ort-abrufen').click(); }
+                    finally { bridge.postMessage = post; }
+                    if (request?.land !== 'CZ' || request.region !== '' || request.ferien !== true || !request.jahre.includes(2027))
+                        throw new Error('Missing Czech country request: ' + JSON.stringify(request));
+                    Tablet.receive({callback:'feiertageErgebnis', payload:{jahre:request.jahre, feiertage, abrufbereiche}});
+                }
+                const holiday = (name, von, bis, art, nationwide, region = '') =>
+                    ({name, von, bis, art, nationwide, region, regions:region ? [region] : [], country:'CZ'});
+                reply([holiday('Saved district', '2027-02-08', '2027-02-14', 'school-holiday', false, 'CZ-PR')]);
+                const scope = art => ({country:'CZ', region:'', art, von:'2027-01-01', bis:'2027-12-31'});
+                reply([
+                    holiday('Incoming district', '2027-02-22', '2027-02-28', 'school-holiday', false, 'CZ-PR'),
+                    holiday('Summer break', '2027-07-01', '2027-08-31', 'school-holiday', true),
+                    holiday('National holiday', '2027-10-28', '2027-10-28', 'public-holiday', true)
+                ], [scope('public-holiday'), scope('school-holiday')]);
+                return {country:organizer.daten().einstellungen.ort.land};
+            })()
+        """.trimIndent())
+        check(submitted.getString("country") == "CZ")
+        saved()
+        val stored = vault().read()!!.getJSONObject("data").getJSONArray("feiertage")
+        val districts = (0 until stored.length()).map { stored.getJSONObject(it) }.filter { it.optString("country") == "CZ" &&
+            it.optJSONArray("regions")?.optString(0) == "CZ-PR" }
+        check(districts.map { it.getString("name") }.toSet() == setOf("Saved district", "Incoming district"))
+        reloadVerified()
+        val proof = scenario("""
+            (() => {
+                const organizer = OrganizerTest;
+                organizer.oeffneEinstellungen();
+                document.querySelector('#einst-tab-ort').click();
+                const names = iso => organizer.feiertageAm(iso, true).map(entry => entry.name);
+                return {country:organizer.daten().einstellungen.ort.land,
+                    districtSelector:!!document.querySelector('#ort-region'),
+                    unconfirmed:/coverage could not be confirmed for 2027/.test(document.querySelector('#ort-stand').textContent),
+                    first:names('2027-02-08'), second:names('2027-02-22'),
+                    summer:names('2027-07-01'), statutory:names('2027-10-28')};
+            })()
+        """.trimIndent())
+        check(proof.getString("country") == "CZ" && !proof.getBoolean("districtSelector") && proof.getBoolean("unconfirmed"))
+        check(proof.getJSONArray("first").length() == 0 && proof.getJSONArray("second").length() == 0)
+        check(proof.getJSONArray("summer").getString(0) == "Summer break" &&
+            proof.getJSONArray("statutory").getString(0) == "National holiday")
+        pass("native WebView Czech country keeps district cache without displaying district holidays",
+            proof.put("savedDistrictRows", districts.size))
     }
 
     private fun calendarFiles() {

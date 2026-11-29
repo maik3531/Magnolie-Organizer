@@ -190,7 +190,8 @@ class HolidayService(
             if (response.body.size > RESPONSE_BYTES || receivedBytes > TOTAL_BYTES) throw HolidayException("holiday_response_too_large")
             val rows = parse(response.body) { remainingMillis() }
             if (rows.length() > 10_000) throw HolidayException("holiday_response_too_large")
-            var complete = true
+            // #860: an unfiltered Czech school response cannot certify every district.
+            var complete = !(query.country == "CZ" && region == null && kind == "school-holiday")
             val observedGroups = mutableSetOf<String>()
             for (index in 0 until rows.length()) {
                 remainingMillis()

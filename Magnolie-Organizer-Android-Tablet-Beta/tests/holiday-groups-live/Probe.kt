@@ -56,6 +56,29 @@ fun main(args: Array<String>) {
             polish.coverage.filter { it.kind == "school-holiday" }.map { it.start } == listOf("2028-01-01") &&
             polish.coverage.filter { it.kind == "public-holiday" }.map { it.start } == listOf("2026-01-01", "2027-01-01", "2028-01-01")
     }
+    val (czech, czechRequests) = run("CZ", emptyList()) { endpoint, _ ->
+        if (endpoint == "PublicHolidays")
+            listOf(row(nationwide = true, name = "National holiday", start = "2026-10-28", end = "2026-10-28"))
+        else listOf(
+            row(subdivisions = listOf("CZ-PR"), name = "Prague first district", start = "2026-02-23", end = "2026-03-01"),
+            row(subdivisions = listOf("CZ-PR"), name = "Prague other district", start = "2026-03-02", end = "2026-03-08"),
+            row(nationwide = true, name = "Summer", start = "2026-07-01", end = "2026-08-31")
+        )
+    }
+    checkCase("Czech country uses unfiltered requests") {
+        czechRequests.size == 2 && czechRequests.all { "subdivisionCode" !in it.second && "groupCode" !in it.second }
+    }
+    checkCase("Czech country retains both Prague rows with district scope") {
+        czech.entries.count { it.regions == listOf("CZ-PR") && !it.nationwide } == 2
+    }
+    checkCase("Czech country retains national school and public rows") {
+        czech.entries.filter { it.nationwide }.map { it.kind }.toSet() == setOf("school-holiday", "public-holiday")
+    }
+    checkCase("Czech country certifies only public coverage") { czech.coverage.map { it.kind } == listOf("public-holiday") }
+    val (emptyCzech, _) = run("CZ", emptyList()) { _, _ -> emptyList() }
+    checkCase("Empty Czech response does not certify school coverage") {
+        emptyCzech.coverage.map { it.kind } == listOf("public-holiday")
+    }
     // Refs #857: exact bytes captured from the country and group endpoints.
     val fixtures = Path.of(args.single())
     for ((country,codes) in byCountry) for (selected in listOf("") + codes) {

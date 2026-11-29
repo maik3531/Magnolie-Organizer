@@ -156,6 +156,12 @@ aufgeführt.
   Cachezeilen und meldet die unbestätigte Abdeckung auch nach dem
   Wiederöffnen. 104 Swift- und 271 Oberflächen-Hostprüfungen bestanden;
   die installierte WKWebView-Prüfung steht aus.
+  Die eigenständige Android-Tablet-Ausgabe hält dieselbe Grenze:
+  315 JUnit- und 118 Kotlin-Anbieterprüfungen bestanden. In der
+  API-35-Emulation blieben zwei regionale Einträge im verschlüsselten
+  Buch erhalten. Nach dem Wiederöffnen zeigte die Landesansicht
+  nur landesweite Schulferien und gesetzliche Feiertage und meldete
+  die unbestätigte Abdeckung. Die physische Tablet-Abnahme steht aus.
   Separate OpenHolidays-Quellenprüfungen für das Schuljahr 2026/27
   bestätigten den lokalen Anbieterimport für
   [Guadeloupe, Saint-Barthélemy und Saint-Martin](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7251942045)
