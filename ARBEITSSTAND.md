@@ -7,6 +7,15 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
+- [#258](https://github.com/maik3531/Magnolie-Organizer/issues/258): Der
+  Desktop-Zeitzonendialog zeigt Aktivierung, Modus und manuelle Zone
+  direkt; Quellen, Ersatz und Sonderbereiche sind unter „Erweitert“
+  eingeklappt. Vier neu gezeichnete Felder behalten den Tastaturfokus.
+  Linux-/Windows-Webtests sowie Leertaste, SaveACK und kalte Wiederöffnung
+  unter Mint 22.3/WebKitGTK 2.52.6 bestanden. Vorhandene IANA-/iCalendar-
+  Semantik und gespeicherte Termine bleiben unverändert. Ersteinrichtung,
+  Handbuch, Ports und installierte Windows-Abnahme stehen aus.
+
 - [#860](https://github.com/maik3531/Magnolie-Organizer/issues/860): Der
   Länderfolgepatch `a4957922` erweitert die Kalenderwahl von 12 auf 39 Länder.
   Die vier amtlichen Kalender haben feste Jahrgänge: US-FED und die vier

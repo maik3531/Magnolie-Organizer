@@ -32967,7 +32967,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         const master = eingabe("checkbox", ""); master.id = "zeitzonen-aktiv"; master.checked = draft.enabled;
         const masterLabel = el("label", "hak"); masterLabel.append(master, document.createTextNode(" " + _("Enable")));
         const scope = auswahlFeld([["own", _("Own time zone")], ["contacts", _("Contacts")], ["calendar", _("Calendar")], ["tasks", _("Tasks")], ["sync", _("Synchronization")]], "own"); scope.id = "zeitzonen-bereich";
+        const normal = el("div"); normal.id = "zeitzonen-normal";
+        const advanced = el("details"); advanced.id = "zeitzonen-erweitert";
         const details = el("div"), information = el("p", "einst-hinweis");
+        advanced.append(el("summary", null, _("Advanced")), formZeile(_("Apply to"), scope), details);
         const close = () => { controller.abort(); beendeModal(veil); veil.remove(); };
         let save;
         const available = () => status.time_zone_management_supported && status.time_zone_detection_available;
@@ -32993,15 +32996,20 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           const box = el("div"); box.dataset.labelTarget = select.id; box.append(search, select); return box;
         };
         const draw = () => {
-          details.replaceChildren(); draft.enabled = master.checked;
+          const focused = document.activeElement;
+          const focusId = focused && (normal.contains(focused) || details.contains(focused)) ? focused.id : "";
+          normal.replaceChildren(); details.replaceChildren(); draft.enabled = master.checked;
+          const mode = auswahlFeld([["manual", _("Manual")], ["automatic", _("Automatic")]], draft.mode); mode.id = "zeitzonen-modus"; mode.disabled = !master.checked;
+          mode.addEventListener("change", () => { draft.mode = mode.value; candidateInfo = null; draw(); }); normal.append(formZeile(_("Settings"), mode));
+          if (draft.mode === "manual") {
+            normal.append(formZeile(_("Time zone"), picker(draft.manual, "zeitzonen-manuell", value => { draft.manual = value; candidateInfo = null; draw(); })));
+          }
           if (scope.value === "own") {
-            const mode = auswahlFeld([["manual", _("Manual")], ["automatic", _("Automatic")]], draft.mode); mode.id = "zeitzonen-modus"; mode.disabled = !master.checked;
-            mode.addEventListener("change", () => { draft.mode = mode.value; candidateInfo = null; draw(); }); details.append(formZeile(_("Settings"), mode));
             if (draft.mode === "automatic") {
               const source = auswahlFeld([["auto", _("Automatic") + " (" + _("Phone") + " → GPS → IP → " + _("System setting") + ")"], ["phone", _("Phone")], ["gps", "GPS"], ["ip", "IP"], ["system", _("System setting")]], draft.source);
               source.id = "zeitzonen-quelle"; source.disabled = !master.checked; source.addEventListener("change", () => { draft.source = source.value; candidateInfo = null; draw(); }); details.append(formZeile(_("Source"), source));
+              details.append(formZeile(_("Manual fallback"), picker(draft.manual, "zeitzonen-manuell", value => { draft.manual = value; candidateInfo = null; draw(); })));
             }
-            details.append(formZeile(draft.mode === "automatic" ? _("Manual fallback") : _("Time zone"), picker(draft.manual, "zeitzonen-manuell", value => { draft.manual = value; candidateInfo = null; draw(); })));
             const detect = knopf(_("Detect now"), "", async () => {
               pending = true; showInfo(); detect.disabled = true;
               try {
@@ -33050,6 +33058,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
             }
           }
           showInfo();
+          if (focusId) document.getElementById(focusId)?.focus({ preventScroll: true });
         };
         save = knopf(_("Save"), "haupt", async () => {
           pending = true; showInfo();
@@ -33073,7 +33082,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         }); save.id = "zeitzonen-speichern";
         master.addEventListener("change", () => { candidateInfo = null; draw(); }); scope.addEventListener("change", draw);
         const buttons = el("div", "dialog-knoepfe"); buttons.append(knopf(_("Cancel"), "", close), save);
-        dialog.append(title, masterLabel, formZeile(_("Apply to"), scope), details, information, buttons); veil.append(dialog); document.body.append(veil); draw();
+        dialog.append(title, masterLabel, normal, information, advanced, buttons); veil.append(dialog); document.body.append(veil); draw();
         registriereModal(veil, dialog, { anfang: master, schliessen: close });
       } catch (error) { controller.abort(); zettel(_("The regional settings could not be saved.")); }
       finally { zeitzonenDialogLaedt = false; }

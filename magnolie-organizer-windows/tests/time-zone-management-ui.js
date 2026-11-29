@@ -35,7 +35,11 @@ const watchdog = setTimeout(() => { console.error("Time-zone management UI timed
         }
       };
       const field = id => { const value = b.w.document.getElementById(id); assert.ok(value, id); return value; };
-      const choose = (id, value) => { const select = field(id); select.value = value; assert.equal(select.value, value); select.dispatchEvent(new b.w.Event("change", { bubbles: true })); };
+      const choose = (id, value) => {
+        const select = field(id); select.focus(); select.value = value;
+        assert.equal(select.value, value);
+        select.dispatchEvent(new b.w.Event("change", { bubbles: true }));
+      };
       const enabled = () => { field("zeitzonen-aktiv").checked = true; field("zeitzonen-aktiv").dispatchEvent(new b.w.Event("change", { bubbles: true })); };
       async function until(condition, label = "Expected UI state") { for (let index = 0; index < 500 && !condition(); index++) await tick(); assert.ok(condition(), label + ": " + (b.w.document.querySelector("#zettel")?.textContent || "")); }
       async function open() {
@@ -45,20 +49,29 @@ const watchdog = setTimeout(() => { console.error("Time-zone management UI timed
       const cancel = () => field("zeitzonenverwaltung").dispatchEvent(new b.w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       const before = JSON.stringify(b.t.daten());
       await open();
+      assert.equal(field("zeitzonen-erweitert").tagName, "DETAILS");
+      assert.equal(field("zeitzonen-erweitert").open, false);
       assert.equal(field("zeitzonen-aktiv").checked, false); assert.equal(field("zeitzonen-manuell").disabled, true); assert.equal(field("zeitzonen-erkennen").disabled, true);
       assert.equal(field("zeitzonenverwaltung").querySelector('label[for="zeitzonen-manuell"]').control, field("zeitzonen-manuell"), "Zone picker label must address the actual control");
       enabled();
       const zone = field("zeitzonen-manuell");
       assert.ok(Array.from(zone.options).find(option => option.value === "America/New_York").textContent.includes("New York"));
+      field("zeitzonen-erweitert").open = true;
       choose("zeitzonen-bereich", "contacts"); choose("zeitzonen-kontakt", contact.id);
       await until(() => b.w.document.getElementById("zeitzonen-kontakt-zone"));
       assert.equal(field("zeitzonen-kontakt-zone").value, "", "A US country value must not invent one contact zone");
       choose("zeitzonen-kontakt-zone", "America/New_York");
       choose("zeitzonen-bereich", "calendar"); choose("zeitzonen-kalender", "contact");
+      assert.equal(b.w.document.activeElement.id, "zeitzonen-kalender");
       choose("zeitzonen-bereich", "tasks"); choose("zeitzonen-aufgaben", "source");
       assert.equal(JSON.stringify(b.t.daten()), before); assert.equal(writes, 0); assert.equal(detections, 0);
       cancel(); assert.equal(b.w.document.getElementById("zeitzonenverwaltung"), null); assert.equal(JSON.stringify(b.t.daten()), before);
-      await open(); enabled(); choose("zeitzonen-modus", "automatic"); choose("zeitzonen-quelle", "ip"); choose("zeitzonen-manuell", "America/New_York");
+      await open(); enabled(); choose("zeitzonen-modus", "automatic");
+      assert.equal(b.w.document.activeElement.id, "zeitzonen-modus");
+      assert.equal(field("zeitzonen-erweitert").open, false);
+      field("zeitzonen-erweitert").open = true;
+      choose("zeitzonen-quelle", "ip"); choose("zeitzonen-manuell", "America/New_York");
+      assert.equal(b.w.document.activeElement.id, "zeitzonen-manuell");
       assert.equal(field("zeitzonen-erkennen").disabled, true, "An unsaved automatic draft cannot query a location source");
       choose("zeitzonen-bereich", "contacts"); choose("zeitzonen-kontakt", contact.id);
       await until(() => b.w.document.getElementById("zeitzonen-kontakt-zone")); choose("zeitzonen-kontakt-zone", "America/New_York");
