@@ -7,6 +7,14 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
+- [#849](https://github.com/maik3531/Magnolie-Organizer/issues/849): Der
+  Mehrpartner-Test für Notes prüft Fernabgleich über lokale TCP-Verbindungen.
+  Der gebundene Release-JVM-Lauf bestand 34 Fälle, darunter 13 neue
+  Gegenproben für Partnerrotation, Widerruf, getrennte Warteschlangen und
+  Quittungen. Produkttransport unverändert. Echte Bluetooth-Paarungen,
+  Rechnerwechsel, Fernwege über getrennte Netze und SaveACK am
+  jeweiligen Organizer bleiben gesondert abzunehmen.
+
 - [#258](https://github.com/maik3531/Magnolie-Organizer/issues/258): Der
   Desktop-Zeitzonendialog zeigt Aktivierung, Modus und manuelle Zone
   direkt; Quellen, Ersatz und Sonderbereiche sind unter „Erweitert“
