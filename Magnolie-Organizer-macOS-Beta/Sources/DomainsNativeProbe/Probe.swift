@@ -5,14 +5,21 @@ import WebKit
 import CoreGraphics
 import BetaCore
 
+private enum CalendarStage: String {
+    case save = "calendar-save"
+    case reopen = "calendar-reopen"
+}
+
 /// Shared forms and actual WebKit/AppKit input, backed by a disposable real
 /// AtomicStore. This does not automate the production Host's permission dialogs.
 @MainActor private final class Probe: NSObject, NSApplicationDelegate, WKScriptMessageHandler {
     private let uiRoot: URL, harnessURL: URL, directory: URL
+    private let calendarStage: CalendarStage?
     private var phase = "starting"
     private var proof: [String: Any] = ["ok": false, "productionHostDialogsTested": false]
-    init(uiRoot: URL, harnessURL: URL, directory: URL) {
+    init(uiRoot: URL, harnessURL: URL, directory: URL, calendarStage: CalendarStage?) {
         self.uiRoot = uiRoot; self.harnessURL = harnessURL; self.directory = directory
+        self.calendarStage = calendarStage
     }
     func applicationDidFinishLaunching(_ notification: Notification) {
         Task { do { try await run(); finish(nil) } catch {
@@ -187,7 +194,22 @@ import BetaCore
         mark("initializing")
         let profile = directory.appendingPathComponent("profile", isDirectory: true)
         store = try AtomicStore(directory: profile)
-        initialDocument = try store.load() ?? seed // exactly once per store lease
+        let documentAtOpen = try store.load() // exactly once per store lease
+        initialDocument = documentAtOpen ?? seed
+        let calendarReceipt = directory.appendingPathComponent("calendar-save.json")
+        var expectedCalendarRows: String?
+        if calendarStage == .save {
+            try require(documentAtOpen == nil && !FileManager.default.fileExists(atPath: calendarReceipt.path),
+                        "Calendar save requires a fresh test profile.")
+        } else if calendarStage == .reopen {
+            let saved = try Document.object(String(contentsOf: calendarReceipt, encoding: .utf8))
+            let savePID = try unwrap(saved["pid"] as? Int)
+            try require(savePID > 0 && savePID != Int(ProcessInfo.processInfo.processIdentifier),
+                        "Calendar reopen requires a different process.")
+            let expected = try unwrap(saved["rows"] as? String)
+            try require(try calendarRows(unwrap(documentAtOpen)) == expected, "Native reload changed the committed rows.")
+            expectedCalendarRows = expected
+        }
         let configuration = WKWebViewConfiguration(); configuration.websiteDataStore = .nonPersistent()
         configuration.userContentController.add(self, name: "domainsTest")
         configuration.userContentController.addUserScript(WKUserScript(source: "window.__MAGNOLIE_BRUECKE__='domainsTest';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -199,6 +221,10 @@ import BetaCore
         mark("loading")
         web.loadFileURL(uiRoot.appendingPathComponent("web/index.html"), allowingReadAccessTo: uiRoot)
         _ = try await settle()
+        if let calendarStage {
+            try await calendarOccurrence(calendarStage, receipt: calendarReceipt, expected: expectedCalendarRows)
+            return
+        }
         let harness = try String(contentsOf: harnessURL, encoding: .utf8)
         _ = try await javascript(harness + "\nreturn true;")
         mark("book-cover-target")
@@ -267,13 +293,95 @@ import BetaCore
         mark("completed")
         print("Mac native domain acceptance: " + (try Document.encode(proof)))
     }
+
+    private func calendarRows(_ document: String) throws -> String {
+        let book = try Document.object(document)
+        return try Document.encode([
+            "termine": unwrap(book["termine"] as? [[String: Any]]),
+            "aufgaben": unwrap(book["aufgaben"] as? [[String: Any]])
+        ])
+    }
+
+    private func calendarOccurrence(_ stage: CalendarStage, receipt: URL, expected: String?) async throws {
+        mark(stage.rawValue)
+        let fixture = try Document.object(String(contentsOf: harnessURL, encoding: .utf8))
+        let cases = try unwrap(fixture["cases"] as? [[String: Any]])
+        let selected = try unwrap(cases.first { $0["name"] as? String == "distinct-rids" })
+        let source = try unwrap(selected["document"] as? [String: Any])
+        _ = try await javascript("""
+            if (save) {
+              await App.importErgebnis(source);
+              const book = OrganizerTest.daten();
+              const exceptions = book.termine.filter(entry => entry.datum === '2030-05-10');
+              if (book.termine.length !== 3 || exceptions.length !== 2 || book.aufgaben.length !== 0) {
+                throw Error('Unexpected imported rows');
+              }
+              const tasks = OrganizerTest.normalisiere({aufgaben: exceptions.map((entry, index) => ({
+                id: 'retained-task-local-' + index, uid: 'retained-task-uid-' + index,
+                titel: 'Retained linked task ' + index, faellig: '2030-05-10', vonTermin: entry.id,
+                angelegt: Date.UTC(2030, 4, 1), prio: 2
+              }))}).aufgaben;
+              book.aufgaben.push(...tasks);
+              exceptions.forEach((entry, index) => {
+                entry.aufgaben = [tasks[index].id];
+                entry.futureIdentity = {marker: 'retained-' + index};
+              });
+              OrganizerTest.planeSpeichern();
+              OrganizerTest.speichereJetzt();
+            }
+            const book = OrganizerTest.daten();
+            if (book.aufgaben.length !== 2) throw Error('Both linked tasks must be present');
+            // Native WebKit projects the calendar asynchronously in a worker.
+            const countDistinct = entries => new Set(entries.map(entry => entry.id)).size;
+            const deadline = performance.now() + 12000;
+            let visible = OrganizerTest.termineAm('2030-05-10', true);
+            while ((visible.length !== 2 || countDistinct(visible) !== 2) && performance.now() < deadline) {
+              await new Promise(resolve => setTimeout(resolve, 50));
+              visible = OrganizerTest.termineAm('2030-05-10', true);
+            }
+            if (visible.length !== 2 || countDistinct(visible) !== 2) {
+              throw Error('Expected two separate visible exceptions; rows: ' + visible.length +
+                ', distinct IDs: ' + countDistinct(visible) + ', calendar worker: ' +
+                (document.body.dataset.recurrenceState || 'not started'));
+            }
+            for (const original of source.termine.slice(1)) {
+              const row = book.termine.find(entry => entry.uid === original.uid);
+              if (!row || !visible.some(entry => entry.id === row.id) ||
+                  row.icsQuelleId !== original.icsQuelleId || row.icsSerienUid !== original.icsSerienUid ||
+                  JSON.stringify(row.icsRoundtrip) !== JSON.stringify(original.icsRoundtrip) ||
+                  !row.futureIdentity?.marker) throw Error('An occurrence changed its provenance or unknown fields');
+              const task = book.aufgaben.find(task => task.vonTermin === row.id);
+              if (!task || row.aufgaben.length !== 1 || row.aufgaben[0] !== task.id) {
+                throw Error('The local task reference did not survive');
+              }
+            }
+            return true;
+            """, arguments: ["source": source, "save": stage == .save])
+        let durable = try await settle()
+        let savedRows = try calendarRows(durable)
+        let pid = ProcessInfo.processInfo.processIdentifier
+        if stage == .save {
+            try require(savedCount >= 2, "The imported calendar must receive a new native SaveACK.")
+            let rows = try Document.encode(["pid": pid, "rows": savedRows])
+            try Data(rows.utf8).write(to: receipt, options: .withoutOverwriting)
+        } else {
+            try require(savedRows == expected, "Strict WebKit reopen changed a calendar occurrence or linked task.")
+        }
+        proof.merge(["stage": stage.rawValue, "pid": pid, "visibleOccurrenceCount": 2, "linkedTaskCount": 2,
+                     "nativeDurableSaves": savedCount, "strictReopen": stage == .reopen]) { _, value in value }
+        mark("completed")
+    }
 }
 
 @main private struct Entry {
     @MainActor static func main() {
-        guard CommandLine.arguments.count == 4 else { exit(2) }
-        let probe = Probe(uiRoot: URL(fileURLWithPath: CommandLine.arguments[1]),
-                          harnessURL: URL(fileURLWithPath: CommandLine.arguments[2]), directory: URL(fileURLWithPath: CommandLine.arguments[3]))
+        let arguments = CommandLine.arguments
+        guard arguments.count == 4 || arguments.count == 5 else { exit(2) }
+        let stage = arguments.count == 5 ? CalendarStage(rawValue: arguments[4]) : nil
+        guard arguments.count == 4 || stage != nil else { exit(2) }
+        let probe = Probe(uiRoot: URL(fileURLWithPath: arguments[1]),
+                          harnessURL: URL(fileURLWithPath: arguments[2]), directory: URL(fileURLWithPath: arguments[3]),
+                          calendarStage: stage)
         let app = NSApplication.shared
         app.setActivationPolicy(.regular); app.delegate = probe
         withExtendedLifetime(probe) { app.run() }
