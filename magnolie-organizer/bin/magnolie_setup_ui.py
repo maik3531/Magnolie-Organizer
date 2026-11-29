@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 import threading
 
+from magnolie_timezone import system_zone, zone_id
+
 
 LANGUAGES = (
     ("system", "System"), ("de", "Deutsch"), ("en", "English"),
@@ -514,6 +516,21 @@ def run_setup(Gtk, Gdk, translate, write_state, script_directory,
         language_box.append(code, name)
     language_box.set_active_id(language)
     welcome.pack_start(language_box, False, False, 0)
+
+    configured_zone = zone_id(_read_locale().get("timeZone", "system"), system=True)
+    zone_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    zone_row.set_name("setup-time-zone")
+    zone_row.pack_start(label(N_("Time zone")), False, False, 0)
+    if configured_zone == "system":
+        zone_row.pack_start(label(N_("System setting"), "setup-note"), False, False, 0)
+        configured_zone = system_zone()
+    if configured_zone:
+        zone_value = Gtk.Label(label=configured_zone, xalign=0)
+        zone_row.pack_start(zone_value, False, False, 0)
+    else:
+        zone_row.pack_start(label(N_("Unavailable"), "setup-note"), False, False, 0)
+    welcome.pack_start(zone_row, False, False, 0)
+
     preview = label(
         N_("In this assistant you can prepare:\n• your address for routes and weather\n• synchronization and imports\n• phone connections\n• registers and a custom tab\n• backups, autostart and tray"),
         "setup-list")
