@@ -1,0 +1,27 @@
+{
+  "base": "ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0",
+  "patches": [
+    {
+      "file": "01-macos-occurrence-oracle.patch",
+      "sha256": "af2dabe1b5291d8ca454e2b87b6545bdb4984e5bcd4104d490e06da5fa1cf1ea",
+      "bytes": 3324,
+      "check": 0
+    },
+    {
+      "file": "02-mcp-coverage.patch",
+      "sha256": "dc9dfcdb0e45842ae1619cb4baaa37fb17a54807e194ac9a8e1f651e4b126612",
+      "bytes": 3587,
+      "check": 0
+    }
+  ],
+  "result_tree": "8a11927faa75bb38fda84a8b2a82a9b0de409223",
+  "published_integration_tree": "8a11927faa75bb38fda84a8b2a82a9b0de409223",
+  "exact_match": true,
+  "source_commits": {
+    "base": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+    "branch": "review/open-issue-patch-audit-20261129",
+    "mac_test": "6a7f13bb890b719cd7a5e63f1ef0364bbf49f9a0",
+    "mcp_docs": "8f4a91efad47e1c63fec0b5db903b3945b3ca18b"
+  },
+  "independent_review": "Both follow-ups independently reviewed; no open blocker. No product runtime changes."
+}

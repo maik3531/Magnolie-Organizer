@@ -1,0 +1,198 @@
+{
+  "number": 395,
+  "canonical_patch_count_delta": 1,
+  "canonical_patch_count_after": 81,
+  "patch_url": "https://github.com/maik3531/Magnolie-Organizer/blob/67f7d3e4b4a1dc76703cce6811e3c4775f23d96b/patches/issue395-tray-endurance-2026-11-29/issue395-tray-endurance.patch",
+  "source_commit": "177ab46fa24d15b390086f149c9c7bab868f205b",
+  "artifact_commit": "67f7d3e4b4a1dc76703cce6811e3c4775f23d96b",
+  "patch_base": "e7175d169afd62c094214363602397866f769608",
+  "sha256": "cd414ce6385c2062b074c94be3b526918b47157578712266296a774acc869b0c",
+  "expected_sha256_match": true,
+  "git_blob": "65a9a52007833e485bc4ede38ed057dc6ee84069",
+  "bytes": 114439,
+  "file_count": 8,
+  "parse": {
+    "exit_code": 0,
+    "status": "passed",
+    "numstat": "7\t0\tARBEITSSTAND.md\n168\t0\tmagnolie-organizer/pruefungen/TRAY-DAUERTEST.md\n212\t47\tmagnolie-organizer/pruefungen/mcp_native_probe.py\n193\t18\tmagnolie-organizer/pruefungen/test_tray_soak_evidence.py\n290\t0\tmagnolie-organizer/pruefungen/test_tray_soak_report.py\n242\t0\tmagnolie-organizer/pruefungen/test_tray_soak_support.py\n510\t0\tmagnolie-organizer/pruefungen/tray_soak_report.py\n173\t0\tmagnolie-organizer/pruefungen/tray_soak_support.py\n"
+  },
+  "application": {
+    "basis": "e7175d169afd62c094214363602397866f769608",
+    "method": "git apply --cached in temporärem isoliertem Index des eigenen Worktrees",
+    "forward_check": "passed",
+    "reverse_check": "passed",
+    "base_tree_restored": true,
+    "current_recommendation": "Bereits integriert; nicht erneut anwenden. Kein aktueller Vollpatch-Apply gegen ce3c79ef nötig oder behauptet."
+  },
+  "integration": {
+    "commit": "ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0",
+    "commit_url": "https://github.com/maik3531/Magnolie-Organizer/commit/ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0",
+    "handoff_comment": "https://github.com/maik3531/Magnolie-Organizer/issues/395#issuecomment-7253010258",
+    "adoption_comment": "https://github.com/maik3531/Magnolie-Organizer/issues/395#issuecomment-7253101459",
+    "python_files_exact": 6,
+    "documentation_files_updated": 2,
+    "files": [
+      {
+        "path": "ARBEITSSTAND.md",
+        "sha": "2e2963b6d6fa6dedc6e5517b3327034cc0cdfabb",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/blob/ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0/ARBEITSSTAND.md",
+        "patch_result_blob": "e8e17d0de00e6fd1b03f5ad9be927b270d44619c",
+        "exact_integrated_blob_match": false
+      },
+      {
+        "path": "magnolie-organizer/pruefungen/TRAY-DAUERTEST.md",
+        "sha": "3fce67c645d3a585d824a236e87cf7fbcbbf55ad",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/blob/ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0/magnolie-organizer/pruefungen/TRAY-DAUERTEST.md",
+        "patch_result_blob": "de84952e16d71c6734bfd648ec004be5c04f7b66",
+        "exact_integrated_blob_match": false
+      },
+      {
+        "path": "magnolie-organizer/pruefungen/mcp_native_probe.py",
+        "sha": "e1d9dff1aa3d6b7c098a0ebcff46bca987e71f29",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/blob/ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0/magnolie-organizer/pruefungen/mcp_native_probe.py",
+        "patch_result_blob": "e1d9dff1aa3d6b7c098a0ebcff46bca987e71f29",
+        "exact_integrated_blob_match": true
+      },
+      {
+        "path": "magnolie-organizer/pruefungen/test_tray_soak_evidence.py",
+        "sha": "1bba8375636bd331910f49b0ac12c98fcd1f87c0",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/blob/ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0/magnolie-organizer/pruefungen/test_tray_soak_evidence.py",
+        "patch_result_blob": "1bba8375636bd331910f49b0ac12c98fcd1f87c0",
+        "exact_integrated_blob_match": true
+      },
+      {
+        "path": "magnolie-organizer/pruefungen/test_tray_soak_report.py",
+        "sha": "1980b38031b2238771711aa82735352a07ca1161",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/blob/ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0/magnolie-organizer/pruefungen/test_tray_soak_report.py",
+        "patch_result_blob": "1980b38031b2238771711aa82735352a07ca1161",
+        "exact_integrated_blob_match": true
+      },
+      {
+        "path": "magnolie-organizer/pruefungen/test_tray_soak_support.py",
+        "sha": "68bda75a4a7c1ac4c0ee827353bf3d31b03b4247",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/blob/ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0/magnolie-organizer/pruefungen/test_tray_soak_support.py",
+        "patch_result_blob": "68bda75a4a7c1ac4c0ee827353bf3d31b03b4247",
+        "exact_integrated_blob_match": true
+      },
+      {
+        "path": "magnolie-organizer/pruefungen/tray_soak_report.py",
+        "sha": "54ed0054acb24c2b17412cc7f556bc058088f45c",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/blob/ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0/magnolie-organizer/pruefungen/tray_soak_report.py",
+        "patch_result_blob": "54ed0054acb24c2b17412cc7f556bc058088f45c",
+        "exact_integrated_blob_match": true
+      },
+      {
+        "path": "magnolie-organizer/pruefungen/tray_soak_support.py",
+        "sha": "3f7afef2aa4f6fb0c34ccd7dcf91b37a5211f5fc",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/blob/ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0/magnolie-organizer/pruefungen/tray_soak_support.py",
+        "patch_result_blob": "3f7afef2aa4f6fb0c34ccd7dcf91b37a5211f5fc",
+        "exact_integrated_blob_match": true
+      }
+    ],
+    "documentation_changes": {
+      "ARBEITSSTAND.md": {
+        "source_blob": "e8e17d0de00e6fd1b03f5ad9be927b270d44619c",
+        "integrated_blob": "2e2963b6d6fa6dedc6e5517b3327034cc0cdfabb",
+        "added": [
+          "  Der Tray-Langmodus lässt sich mit 10.000 oder 50.000 Einträgen je Bereich",
+          "  verbinden.",
+          "  57 Werkzeugfälle und drei isolierte native Piloten bestanden, davon zwei",
+          "  mit 50.000 bzw. 250.000 Gesamteinträgen. Quellen, Renderer und Buchdatei",
+          "  blieben unverändert; für jeden Lauf liegt ein Bereinigungsbeleg vor.",
+          "  N100, Windows und der kontinuierliche 30-Tage-Lauf bleiben offen.",
+          "  [Anleitung und Grenzen](magnolie-organizer/pruefungen/TRAY-DAUERTEST.md)."
+        ],
+        "removed": [
+          "  Folgepatch auf `chatgpt/issue395-tray-endurance-20261129`: Der vorhandene",
+          "  Tray-Langmodus lässt sich mit 10.000/50.000 Einträgen je Bereich verbinden.",
+          "  57 Werkzeugfälle und der synthetische 250.000er-Fingerprinttest bestehen;",
+          "  der neue kombinierte native Pilot und der Monatslauf sind noch offen.",
+          "  Anleitung und genaue Grenzen: `magnolie-organizer/pruefungen/TRAY-DAUERTEST.md`."
+        ]
+      },
+      "magnolie-organizer/pruefungen/TRAY-DAUERTEST.md": {
+        "source_blob": "de84952e16d71c6734bfd648ec004be5c04f7b66",
+        "integrated_blob": "3fce67c645d3a585d824a236e87cf7fbcbbf55ad",
+        "added": [
+          "57 Werkzeugprüfungen und drei getrennte native Piloten auf Mint 22.3 mit",
+          "GTK 3.24.41 und WebKitGTK 2.52.6 bestanden:",
+          "| Testbuch | Aktive Dauer | Hide/Restore-Zyklen | Messpunkte (davon verborgene Zwischenpunkte) |",
+          "| --- | ---: | ---: | ---: |",
+          "| Klein | 30,553 s | 5 | 65 (20) |",
+          "| 50.000 Einträge | 30,569 s | 5 | 63 (18) |",
+          "| 250.000 Einträge | 30,147 s | 4 | 52 (16) |",
+          "In allen drei Läufen stimmten Quellen, Buchdatei und Renderer-Daten vor und",
+          "nach der Messung überein. Die Bereinigung wurde bestätigt. Der",
+          "[Monatslauf sowie N100 und Windows](https://github.com/maik3531/Magnolie-Organizer/issues/395)",
+          "bleiben offen.",
+          "Der Monatslauf benötigt einen Host mit Unix-IPC und durchgehender",
+          "Verfügbarkeit. Bei Unterbrechung die vorhandene Datei aufbewahren;"
+        ],
+        "removed": [
+          "Die 250.000er-GTK-Vollfolge und der frühere kleine 30,554-s-Tray-Pilot sind in",
+          "[#395](https://github.com/maik3531/Magnolie-Organizer/issues/395) dokumentiert.",
+          "Sie ersetzen keinen nativen Pilotlauf **dieses** kombinierten Folgepatchs.",
+          "57 Werkzeugprüfungen und eine zusätzliche 250.000er-Node-Prüfung der",
+          "Inhaltsfingerprints bestehen. Der kombinierte native Pilot ist noch offen:",
+          "In der Entwicklungsumgebung wird bereits `socket(AF_UNIX, SOCK_STREAM)` mit",
+          "`EPERM` abgewiesen; WebKit2 und Xvfb fehlen ebenfalls. Dort keinen Langlauf",
+          "starten und keine Schutzmaßnahmen abschalten.",
+          "Die Befehle sind eine Startanleitung, kein Nachweis ihrer nativen Durchführung.",
+          "Die Prüfumgebung dieses Patches kann die dafür nötige Unix-IPC nicht bereitstellen.",
+          "Weder ein Chat noch ein kurzlebiger Ausführungscontainer garantieren einen",
+          "ununterbrochenen Monat. Bei Unterbrechung die vorhandene Datei aufbewahren;"
+        ]
+      }
+    }
+  },
+  "native_evidence": {
+    "source": "Codex-Übernahmekommentar und Anleitung am Integrationscommit; in diesem Audit nicht neu ausgeführt",
+    "tool_cases_reported": 57,
+    "pilots": [
+      {
+        "entries": "klein",
+        "active_seconds": 30.553,
+        "cycles": 5,
+        "samples": 65,
+        "hidden_samples": 20
+      },
+      {
+        "entries": 50000,
+        "active_seconds": 30.569,
+        "cycles": 5,
+        "samples": 63,
+        "hidden_samples": 18
+      },
+      {
+        "entries": 250000,
+        "active_seconds": 30.147,
+        "cycles": 4,
+        "samples": 52,
+        "hidden_samples": 16
+      }
+    ],
+    "large_pilot_peak_cgroup_gib_reported": 4.7,
+    "continuous_month_proven": false,
+    "full_issue_395_acceptance": false
+  },
+  "local_patch_path": "<audit-workspace>/notes-patch-checks/395-tray-endurance-late.patch",
+  "local_application_check": "<audit-workspace>/notes-patch-checks/395-late-application-check.json",
+  "issue_review": {
+    "number": 395,
+    "category": "native_acceptance_only",
+    "current_state": "Neuer Tray-Großbestands-/Langmodus samt Auswertung in main ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0 übernommen. Die sechs Python-Dateien entsprechen exakt dem geprüften Handoff; Anleitung und Arbeitsstand wurden um drei native Kurzpiloten fortgeschrieben.",
+    "patch_assessment": "Der während des Audits hinzugekommene direkte Patch ist vollständig und syntaktisch gültig, auf seiner Basis vorwärts und rückwärts geprüft und inzwischen integriert. Nicht erneut einspielen. Zusätzlicher kanonischer Patchstand: +1 (Gesamtregister damit 81 statt 80).",
+    "evidence": [
+      "https://github.com/maik3531/Magnolie-Organizer/issues/395#issuecomment-7253010258",
+      "https://github.com/maik3531/Magnolie-Organizer/issues/395#issuecomment-7253101459",
+      "https://github.com/maik3531/Magnolie-Organizer/commit/ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0"
+    ],
+    "tests": [
+      "Neu in diesem Nachtrag: exakte Patch-SHA-256 und Gitblob, Parse für 8 Dateien, isolierte Index-Anwendung/Rücknahme auf e7175d1 mit identischer wiederhergestellter Basis, Vergleich der sechs Python-Ergebnisblobs mit frisch abgerufenem Integrationscommit.",
+      "Nicht erneut ausgeführt: 57 Werkzeugfälle und drei native Mint-22.3-Piloten (klein 30,553 s; 50.000 gesamt 30,569 s; 250.000 gesamt 30,147 s), belegt durch Übernahmekommentar und fortgeschriebene Anleitung."
+    ],
+    "remaining": "30 ununterbrochene aktive Tage benötigen einen dauerhaft verfügbaren isolierten Host; kein laufender Monatsversuch belegt. N100, Windows, Paketabnahme, Speicherstabilität und die im Prüfumfang ausgeschlossenen Transport-/Erinnerungs-/Suspend-/physischen Tray-/Monitorpfade bleiben getrennte Abnahmen.",
+    "recommendation": "Patch als inzwischen übernommen kennzeichnen. Auf main fortsetzen; die Kurzpiloten nicht als Monats- oder Gesamtfreigabe ausgeben. Keine erneute Codeübernahme und keine wiederholten Werkzeugtests nur wegen des neuen Audit-Eintrags.",
+    "active_work": "Handoff-Entwicklung abgeschlossen; Codex-Übernahme durch Kommentar 7253101459 vom 29.11.2026 08:26:01 UTC belegt. Kein eigener Dauerlauf reserviert oder aktiv."
+  }
+}

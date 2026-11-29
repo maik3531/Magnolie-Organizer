@@ -1,0 +1,1843 @@
+{
+  "schema": 1,
+  "initial_main": "e7175d169afd62c094214363602397866f769608",
+  "final_main_delta_checked": "ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0",
+  "initial_open_issues": 77,
+  "initial_comments": 1193,
+  "new_substantive_comments_reconciled": 8,
+  "categories": {
+    "diagnosis_remaining": 4,
+    "implementation_remaining": 35,
+    "external_or_historical": 5,
+    "integration_acceptance": 1,
+    "patch_ready": 4,
+    "native_acceptance_only": 25,
+    "non_code_work": 1,
+    "external_dependency": 2
+  },
+  "issues": [
+    {
+      "number": 53,
+      "category": "diagnosis_remaining",
+      "current_state": "Der DEB-/TuxedoOS-Absturz bleibt ein historisch gemeldeter, hardwareabhängiger Befund.",
+      "patch_assessment": "Kein offener fertiger Quellpatch. Der aktuelle optionale Grafik-Kompatibilitätsweg wird nur bei MAGNOLIE_GRAPHICS_COMPAT aktiviert; keine pauschale Rendererabschaltung.",
+      "evidence": [
+        "magnolie-organizer/bin/magnolie-organizer",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/53#issuecomment-5891005232"
+      ],
+      "tests": [],
+      "remaining": "Symbolisierter physischer GPU-/Abortnachweis und anschließend identischer korrigierter Paketpfad.",
+      "recommendation": "Nicht aus dem alten VM-Erfolg einen Hardwarefix ableiten; vorhandene Diagnosegrenze beibehalten.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/53",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "TuxedoOS: Absturzmeldungen und längere Hänger mit Organizer-DEBs 2.0.19/2.0.23"
+    },
+    {
+      "number": 64,
+      "title": "Google-Tasks- und Microsoft/EAS-Aufgabenadapter anbinden – Folge #39",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "VTODO-Quellwahl besteht; die aktuelle verwaltete Bridge meldet Google Tasks und EAS-Aufgaben ausdrücklich als unavailable.",
+      "patch_assessment": "Kein vollständiger Patch für die beiden geforderten Aufgabenadapter vorhanden. Alte VTODO-Zuordnung nicht erneut implementieren.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/64",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie-organizer",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/app/thunderbird/api.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/app/account-bridge/tbsync-managed.mjs"
+      ],
+      "tests": [
+        "Aktuelle Capabilityprojektion statisch geprüft.",
+        "managed-account-adapter.js und managed-source-folders.js bestanden; sie prüfen keine Google-/EAS-Aufgabendaten."
+      ],
+      "remaining": "Provider-eigene, erlaubte Aufgaben-Datenwege, Persistenz, bidirektionale Änderungen und Löschungen; echte Anbieterprüfung.",
+      "recommendation": "Als Implementierungsrest führen; vorhandenen VTODO-Teil belassen und nur neue providergebundene Aufgabenpfade entwickeln.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-09-29T08:27:12Z",
+      "thread_comments_reviewed": 0,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/64",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 75,
+      "title": "Wunsch: Doppelte Erinnerungen anderer Programme optional zugunsten von Magnolie unterdrücken",
+      "category": "external_or_historical",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Die vorhandenen Reminder erzeugen eigene Meldungen und berücksichtigen eigene Gruppenausschlüsse; ein belegter universeller Unterdrückungspfad fremder Reminder liegt nicht vor.",
+      "patch_assessment": "Kein Quellpatch enthalten; die technische Machbarkeit ist noch Teil des Auftrags.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/75",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie-organizer",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/ReminderScheduler.cs"
+      ],
+      "tests": [
+        "Thread und native Reminder-Einstiege statisch geprüft."
+      ],
+      "remaining": "Unterstützte fremde Quell-/Benachrichtigungsschnittstelle und eindeutige Ereignisidentität zuerst nachweisen; Rücknahme bei Magnolie-Ausfall.",
+      "recommendation": "Keine kosmetische Option als Erledigung anbieten. Einen belegten konkreten Provideranschluss auswählen, danach kleinen Patch samt Wiederherstellungstest liefern.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-10-08T19:26:46Z",
+      "thread_comments_reviewed": 0,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/75",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 113,
+      "category": "integration_acceptance",
+      "current_state": "Leitissue für den Gesamtkandidaten; zahlreiche historische Patchserien sind bereits durch Übernahmen/neuere Übergaben ersetzt.",
+      "patch_assessment": "34 direkte Patchdateien des Root-Umfangs syntaktisch gelesen; historische Serien nicht erneut als Gesamtpatch anwenden. Vollständige 77-Issue-Matrix folgt als maßgebliche aktuelle Übergabe.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7228548201",
+        "ARBEITSSTAND.md"
+      ],
+      "tests": [],
+      "remaining": "Endgültige Paket-/Geräteabnahmen sowie konkrete offene Fachumfänge; keine pauschale Releasefreigabe.",
+      "recommendation": "Neue enge Test-/Dokumentationspatches verwenden; bestehende fertige Quellstände erhalten.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/113",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Nächster Gesamtkandidat: Restpunkte, private Testlieferung und Paketabnahme"
+    },
+    {
+      "number": 121,
+      "category": "patch_ready",
+      "current_state": "Die Mac-/Tablet-Grundserien sind im aktuellen Quellbaum vorhanden. Der Gesamtauftrag enthält weiterhin echte Integrations- und native Abnahmereste.",
+      "patch_assessment": "24 Mac-Originalpatches samt komprimiertem Patch sind gegen ihr Manifest bytegenau geprüft. 9 vollständige Tablet-Kommentarlieferungen mit 8 unterschiedlichen Patchinhalten sind rekonstruierbar und hashgleich. Alter Patchindex ist historische Wiederherstellung, keine erneute Übernahmeliste. Ein zusätzlicher enger Mac-Prüffix ist als d91913d9 vorbereitet. Öffentliche Übernahme: Commit 6a7f13bb890b719cd7a5e63f1ef0364bbf49f9a0 beziehungsweise 01-macos-occurrence-oracle.patch; d91913d9 bezeichnet ausschließlich den ursprünglichen identischen Prüffix auf der Testbasis.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/tests/test_host.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/contracts/macos-issue-publication-2026-11-26/manifest.json",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7209209612",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7234950643",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7243357820"
+      ],
+      "tests": [
+        "Aktuelle Tablet-Projektion und --check erfolgreich.",
+        "195 Tablet-Webprüfungen und 46 Systemimport-/Anhangsprüfungen bestanden.",
+        "Mac-Basislauf: 34/35 Hostgruppen bestanden; konkrete veraltete Erwartung im Ausnahmeidentitätstest reproduziert.",
+        "Neuer enger Prüffix: gezielte Hostgruppe einschließlich 29 Mac-UI-Prüfungen sowie vollständige Mac-Suite 35/35 auf e7175d1 plus d91913d9 bestanden."
+      ],
+      "remaining": "40/40 vertrauenswürdige Touchwechsel, physische IME/TalkBack/Stifteingabe, Mac-Picker/TCC/Provider/Geräte sowie die separaten funktionalen Restissues und Produktionssignierung bleiben offen. Die inzwischen belegte API-35-Storage-, Druck- und Rechteentzugsmatrix nicht erneut als fehlend führen.",
+      "recommendation": "Nur den neuen Prüffolgepatch übernehmen; historische Gesamtserien nicht erneut anwenden. Für echte Restarbeiten jeweils das fachliche Einzelissue verwenden. Den veröffentlichten Commit 6a7f13bb beziehungsweise 01-macos-occurrence-oracle.patch nur einmal übernehmen.",
+      "active_work": "Kein aktueller unabgeschlossener Codex-Bearbeitungsvermerk im gelesenen Thread.",
+      "reviewed_base": "e7175d169afd62c094214363602397866f769608",
+      "native_tests_run_in_this_audit": false,
+      "latest_main_observed": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+      "latest_main_delta": "Während des Audits wurde main auf 89c823670e0f15807eb9426625c1fb2dbd740f0d fortgeschrieben: genau ein Commit mit fünf Prüffiles aus #853, ohne Produktcode oder test_host.py zu ändern. Die hier neu ausgeführten Prüfungen beziehen sich weiter auf e7175d1; die grüne Mac-Suite auf e7175d1 plus d91913d9. Der neuere native #853-Beleg stammt aus dem dortigen Codex-Abschluss, nicht aus dieser Prüfung.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/121",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Nach Gesamtabnahme: macOS- und Android-Organizer auf Funktions- und Darstellungsparität bringen"
+    },
+    {
+      "number": 128,
+      "title": "Notes: automatischen Abgleich auf freigegebene aktive Transporte erweitern",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Acht verlinkte ältere Einzelpatches sind durch aktuelle Produktlösungen ersetzt; die laufende Voll-/Import- und Verbindungsautomatik bleibt ein eigenständiger, noch nicht freigegebener Rest.",
+      "patch_assessment": "Alle acht Artefakte erneut geladen, gehasht und mit git apply --numstat/--check/-R geprüft. Keines ist auf der heutigen Basis direkt einzuspielen. linux-128-grouped-attachment-manifest.patch ist darüber hinaus syntaktisch beschädigt (Hunk vor Zeile 22); sein exakter Gitblob e61bd39a… ist belegt. Die gültige Lösung steht bereits in 6e2550d1, ergänzt in fbce472e. Ersatzzuordnung aller acht Patches steht in review-notes-patches.json.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_telefon.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/pruefungen/test_personal_attachment_manifest.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/pruefungen/test_personal_sync.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/pruefungen/test_telefon_outbox_actor_fairness.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/TelefonWerk.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/TelefonDatenbank.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/BridgeDispatcher.Sync.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/128#issuecomment-7235367704",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/128#issuecomment-7235390657",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/128#issuecomment-7235444303",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/128#issuecomment-7235493381",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/128#issuecomment-7235531591",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/128#issuecomment-7235555516",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/128#issuecomment-7235705633",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/128#issuecomment-7244280576",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/128#issuecomment-7252915289"
+      ],
+      "tests": [
+        "NEU: 37/37 Python-Produkt-/Store-Regressionen auf e7175d1 bestanden: Anhangsmanifest, atomarer Initiallauf bei INSERT-Fehler, Actor-Postfachfortschritt. Python 3.12.14, pytest 9.2.0; Netzwerk/Gegenstellen im Harness kontrolliert.",
+        "Notes-/Windows-Ersatzpfade im aktuellen Quellstand bestätigt; deren zitierte 134/139 Release-JVM- und native Windows-Gruppen sind historische Codex-Belege, kein neuer Lauf dieses Audits."
+      ],
+      "remaining": "Codex arbeitet am vollständigen Voll-/Import-Vertrag einschließlich leerem Lauf, Rückantwort/Report, ursprünglichem Writer und Linux-GUI-/Daemon-Broker; installierte Paare und Funk bleiben offen. Im Thread privat gesicherte neuere Commits sind nicht ohne Nachweis Teil des öffentlichen e7175d1.",
+      "recommendation": "Alte acht Patchdateien als überholt kennzeichnen und nicht erneut reparieren/einspielen. Aktuellen Codex-Owner weiterarbeiten lassen; nächsten Übergabestand mit dessen genauem öffentlichen Quellstand und Prüfgrenzen abgleichen.",
+      "active_work": "Aktiv: letzter sichtbarer Bearbeitungsvermerk 29.11.2026 08:06:28 UTC, Ergebnis 08:08:47 UTC (7252915289); lokale Linux-Originalbestätigung privat e5b26e20. Keine parallele Implementierung vorgenommen.",
+      "comments_reviewed": 261,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/128",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 146,
+      "title": "Eigenprofil: automatische Quelle, bestätigte Eigenidentität und optionale medizinische Angaben vervollständigen",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Separate Eigenprofilkarte und öffentliche Android-Profilabfragen sind implementiert. Medizinische MIME-Namen sind ausdrücklich nur Metadaten; Windows-Geburtstagsansprache bleibt generisch.",
+      "patch_assessment": "Die historischen Karten-/Profilreaderfixes sind im aktuellen Quellstand vorhanden; keine neue vollständige Lieferung für automatische blockierte Samsung-Quelle oder persönliche Geburtstagsidentität.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/146",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/web/anwendung.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/ReminderScheduler.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/ContactReadAndroid.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/146#issuecomment-6133017029",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/146#issuecomment-6132227146"
+      ],
+      "tests": [
+        "Reader-Guards IS_USER_PROFILE sowie capability-only-Kommentar und AnniversaryNotice statisch abgeglichen."
+      ],
+      "remaining": "Öffentlich zugängliche OEM-Quelle; bestätigte quellenübergreifende Eigenidentität; persönliche Geburtstagsmeldung; separat optionale medizinische Felder.",
+      "recommendation": "Erledigte Profil-UI nicht nachbauen. OEM-Zugriffsblocker und noch implementierbare Eigenidentität getrennt abarbeiten; kein VCF-Ersatz gegen Nutzerwunsch.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-27T18:01:24Z",
+      "thread_comments_reviewed": 11,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/146",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 153,
+      "title": "KDE Connect: Ferneingabe, Präsentationsmodus und konfigurierte Befehle abschließen",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Maus-/Tastaturempfang und Besitz-/Widerrufslogik vorhanden. Presenter-Paketkonstante/Parser ist kein produktiver Paketdispatch; Runcommand-Laden/ID-Auslösen fehlt weiter.",
+      "patch_assessment": "Kein vollständiger übernehmbarer Implementierungspatch im offenen Thread. Der aktuelle Quellenbestand bestätigt getrennte bereits vorhandene Ferneingabe und noch offene Presenter-/Befehlsaktionen.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_kdeconnect.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_hintergrund.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/KdeInputState.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/153#issuecomment-6114310038"
+      ],
+      "tests": [
+        "Aktuellen Linux-Identity-/Dispatchpfad und Windows-KdeInputState gelesen: Digitizer/Input vorhanden, Presenter-Konstante allein kein aktiver Anschluss. Kein neuer nativer Eingabetest."
+      ],
+      "remaining": "Konfigurierte KDE-Befehls-IDs, Presenter-Capability/Dispatch, Lebenszyklus und GUI/Handbuch ergänzen; vorhandene Linux/Wayland/Windows-Systemrechte und isolierte Eingabeziele nativ prüfen.",
+      "recommendation": "Ferneingabe nicht erneut bauen. Presenter und Runcommand als zwei eng abgegrenzte noch fehlende Anschlüsse behandeln; kein universeller Shellersatz.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 1,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/153",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 156,
+      "title": "Native Online-Konten: Providerfähigkeiten und Google-Rückabgleich tatsächlich prüfen",
+      "category": "native_acceptance_only",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "EDS-SourceRegistry und echte EDS/Akonadi-Schreibfunktionen sind vorhanden; historische positive Adapterläufe sind nicht automatisch der ursprüngliche Google-Fall.",
+      "patch_assessment": "Kein zusätzlich anzuwendender Patch und kein neuer bestätigter Adapterfehler im Issue.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/156",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie-organizer"
+      ],
+      "tests": [
+        "SourceRegistry.new_sync, eds_event_anlegen und eds_event_aendern statisch bestätigt."
+      ],
+      "remaining": "Konkrete installierte Anbieterquellen, Rechte, Save/Sync/Provider-Rücklesen; ursprünglicher Google-Rücksyncbericht bleibt unbestätigt.",
+      "recommendation": "Vorhandene Providerimplementierung weiterverwenden und ausschließlich konkrete native Matrixreste nachweisen; nur bei reproduziertem neuen Fehler patchen.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-27T18:01:29Z",
+      "thread_comments_reviewed": 0,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/156",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 161,
+      "title": "Schulferien: keine täglichen Erinnerungen, optional einmal pro Zeitraum",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Native Feiertagsobjekte sind getrennt von Terminen; der Reminder-Terminscope besitzt noch keinen durchgehenden quellengebundenen Ferienzeitraumvertrag.",
+      "patch_assessment": "Kein Patch im Issue. Die Kalenderanzeige allein erfüllt weder optionale Einmalmeldung noch Quellenbindung importierter Ferien.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/161",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie-organizer",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/ReminderScheduler.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/web/anwendung.js"
+      ],
+      "tests": [
+        "erinnerungsdaten_auswaehlen und faellige_erinnerungen sowie Windows-Reminder statisch gelesen."
+      ],
+      "remaining": "Default ohne Ferienerinnerung und optionale exakt einmalige Zeitraumbenachrichtigung für tatsächlich bestätigte Ferienquellen, auch nach Restart.",
+      "recommendation": "Kleine gemeinsame Quellen-/Zeitraumdefinition vor Scheduleränderung festlegen. Keine Ferienerkennung allein über Titeltext oder das Abschalten normaler Termine.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-10-12T11:58:38Z",
+      "thread_comments_reviewed": 0,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/161",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 168,
+      "title": "KDE-Kopplung: Zeichenblatt bei erster und erneuter Kopplung automatisch bereitstellen",
+      "category": "native_acceptance_only",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Organizer annonciert Digitizer-Session/Event bereits. Der gemeldete Unterschied erster/erneuter Kopplung zwischen Windows und Linux ist noch nicht nativ eingegrenzt.",
+      "patch_assessment": "Kein neuer konkreter Patch im Thread. Vor einem Fix tatsächliche Linux-Identity/Plugin-Initialisierung mit Windows vergleichen; der historische Android-Default erklärt den späteren Nutzervergleich nicht vollständig.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_kdeconnect.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/KdeInputState.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/168#issuecomment-6145370122",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/168#issuecomment-6461548726"
+      ],
+      "tests": [
+        "Quellprüfung: Linux-Identity enthält DIGITIZER_SESSION und DIGITIZER_EVENT, eingehender Dispatch und aktuelle Verbindungs-/Berechtigungsprüfung existieren. Keine frische Geräte-/Kopplungsprobe."
+      ],
+      "remaining": "Erstkopplung/Wiederkopplung auf den konkret verwendeten KDE-Connect-Versionen mit unveränderten persönlichen Paarungen prüfen; tatsächlichen Linux-/Windows-Unterschied belegen.",
+      "recommendation": "Zuerst Identity-/Capability-Nachweis am bestehenden Testpaar; keine erfundene Fernaktivierung des Android-Plugins und kein pauschaler Desktopfix ohne Reproduktion.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 2,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/168",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 192,
+      "title": "MCP: verbleibende Telefon-/KDE-Kommunikation, Empfangsvorgaben und Geräteaktionen anbinden",
+      "category": "patch_ready",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Call-Tools sind bereits vorhanden. Zusätzlich sind Kommunikationspräferenzen lesbar und die lokale SMS-Anzeigedauer änderbar; die alte Coverage-Übersicht grenzt dies noch unvollständig ab.",
+      "patch_assessment": "Alter Patch 02-192-correct-mcp-coverage.patch ist bereits in a7853a28 übernommen und gegen e7175d1 nicht erneut anwendbar. Neuer enger Dokumentationspatch 192-194-mcp-coverage-current.patch stellt die zwei bereits vorhandenen Präferenztools dar und präzisiert die weiterhin offenen Änderungen.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/contracts/mcp-coverage.md",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/contracts/mcp.md",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/web/anwendung.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/app/web/anwendung.js",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7228326297",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7233982667"
+      ],
+      "tests": [
+        "NEU: Dokumentationsdiff whitespace-fehlerfrei und auf e7175d1 mit git apply --check anwendbar. Toolnamen und Semantik gegen beide tatsächlichen Kataloge und den aktuellen MCP-Vertrag geprüft.",
+        "Patch verändert keinen produktiven Handler; keine neue native Telefon-/SMS-Abnahme behauptet."
+      ],
+      "remaining": "Routingänderungen und übrige Benachrichtigungsvorgaben, SMS-Senden/Verlauf/Planung sowie noch nicht angeschlossene KDE-Aktionen bleiben Implementierungsreste; reale Geräteabnahme getrennt.",
+      "recommendation": "Nur den neuen 3.587-Byte-Dokumentationspatch verwenden; alte Call-Korrektur nicht erneut anwenden. Bereits existierende Read-/SMS-Dauer-Tools nicht noch einmal implementieren.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 5,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/192",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 194,
+      "title": "MCP: verbleibende Produktwerkzeuge und Einstellungen verbinden – Rest #170",
+      "category": "patch_ready",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Der lesende native Medienstatus ist seit 6ebaaaed verbunden; übrige Utilities und echte Kontakt-/Profil-/Medientransfers bleiben gesondert.",
+      "patch_assessment": "Kein alter direkter Patch in diesem Thread. Derselbe neue Dokumentationspatch wie #192 ergänzt organizer_phone_media_status_read und seine echten Grenzen in der Coverage-Liste.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/contracts/mcp-coverage.md",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/contracts/mcp.md",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/web/anwendung.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/app/web/anwendung.js",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-6928754174"
+      ],
+      "tests": [
+        "NEU: Drei dokumentierte Toolnamen jeweils im Vertrag und in beiden Desktopkatalogen vorhanden; Inhalte gegen tatsächliche Projektionen geprüft. Patchanwendung und Whitespace geprüft."
+      ],
+      "remaining": "Kontaktduplikat-Assistent, Wetter-/Medikamentensuche, Diagnostikvorgaben, Thunderbird-Setup und übrige Support-/Transferaktionen pro tatsächlichem Handler weiter abgleichen.",
+      "recommendation": "Neuen gemeinsamen Dokumentationspatch nur einmal übernehmen. Read-only-Medienstatus nicht als fertig implementierten Transfer oder native Gerätefreigabe behandeln.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 2,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/194",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 242,
+      "category": "native_acceptance_only",
+      "current_state": "Implementierte ältere Kontakt-/KDE-/Konto-/Medienkorrekturen sind vorhanden; Issue verfolgt ausdrücklich finale persönliche Livepfade.",
+      "patch_assessment": "Kein eigenständiger noch einzuspielender Patch im offenen Issue.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/242"
+      ],
+      "tests": [],
+      "remaining": "Identische finale Paket-/APK-Bytes mit den benannten Konten/Geräten und Quellen passend prüfen.",
+      "recommendation": "Bestehende Fachprüfungen wiederverwenden; kein erneuter Sammelfix.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/242",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Korrekturkandidat: verbleibende persönliche Live- und Finalpaketnachweise – Rest implementierter Fixes"
+    },
+    {
+      "number": 243,
+      "title": "OR6: verbleibende Overrides, Metadaten und Originalkontexte – Rest #222",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Direkte OR6-Reader enthalten verifizierte Kalender-Slots, Inhaltsausnahmen und sichere Blockierung unbekannter Meeting-/Busy-Felder.",
+      "patch_assessment": "Kein neuer vollständiger Patch für noch unbekannte Formate; Ausgangsliste nennt verschobene Vorkommen noch allgemein, spätere Kommentare und aktueller Code belegen den engen #614/#616-Teil bereits.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/243",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie-organizer",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_or6.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/pruefungen/test_or6_appointment_overrides.py",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/243#issuecomment-6867933825"
+      ],
+      "tests": [
+        "11/11 OR6-Ausnahmeprüfungen auf aktueller Basis bestanden."
+      ],
+      "remaining": "Unabhängige synthetische Sollbelege zu verbleibenden Meeting-/Container-/Metadatenvarianten, Anhängen und Formatierung.",
+      "recommendation": "Nicht erneut bekannte verschobene Slots reparieren; genau die zurückgehaltenen unbekannten Felder separat belegen. #611/#615-Guards erhalten.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-13T23:53:10Z",
+      "thread_comments_reviewed": 2,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/243",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 245,
+      "title": "Bildschirm: Spiegelung und echten Zweitmonitor auf Telefon oder Tablet ergänzen",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Handybild-Viewer, getrennte Screenkanäle und private Desktop-Sendebausteine vorhanden. Der zusätzliche KWin-Ausgang besitzt vorbereitete Bindungs-/Entfernungsprüfer, aber keinen allgemein abgenommenen Produktanschluss.",
+      "patch_assessment": "Keine direkte .patch-Datei im Thread. Historische private Paket-/Folgequellen sind keine automatische Anwendungsempfehlung auf den aktuellen Hauptstand; die jüngste Sessiondiagnose bleibt als offene konkrete Ursache erhalten.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_desktop_screen_output.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_desktop_screen_admission.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/contracts/desktop-screen-send-v1.md",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/245#issuecomment-7122935650",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/245#issuecomment-7209239429",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/245#issuecomment-7216893749"
+      ],
+      "tests": [
+        "Aktuelle Witness-/Admission-Quellen und Vertrag geprüft. Historischer Debian-/Android-Updatebeleg bleibt getrennt; kein neuer Screenshot-, Lock-, Portal- oder Fensterbewegungsnachweis."
+      ],
+      "remaining": "Installerpaar selbst bedienen, desktop_session-Ursache bestimmen; tatsächliche Portalroute, neuer Monitor und Entfernung der ursprünglichen Registry-Instanz nachweisen.",
+      "recommendation": "Vorhandene Quellenbausteine weiterverwenden; virtuelle Monitorfreigabe nicht aus Socket/Name/Geometrie ableiten. Codex muss zuerst präzisen privaten Paket-/Quellenstand übernehmen, nicht die ganze Historie rückportieren.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 61,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/245",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 258,
+      "title": "Zeitzonenmanagement: IANA/iCalendar-konforme Technik mit einfacher seniorengerechter Oberfläche",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Normative Zeitzonen und SaveACK→native CAS→SaveACK existieren. Die Managementoberfläche bietet weiterhin mehrere technische Bereiche/Quellen; die geforderte einfachere Normalansicht ist ein UX-Rest.",
+      "patch_assessment": "Kein separater Übernahmepatch; bestehende Zeittechnik nicht nochmals ersetzen.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/258",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/web/anwendung.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/port-adapters/timezones/README.md",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/tests/time-zone-settings.js"
+      ],
+      "tests": [
+        "time-zone-settings.js: 12/12 Fälle beider Desktopquellen bestanden (MCP, Savefehler, Quellenwechsel, GUI, fehlerhafte/verzögerte Statusabfrage)."
+      ],
+      "remaining": "Einfache automatische Normalansicht, standardmäßig geschlossene Sonderregeln, 20 Sprachfassungen und native Bedienprüfung.",
+      "recommendation": "UX-Patch auf aktueller Quelle aufsetzen und bestehende TZID-/Instant-/CAS-Regeln erhalten.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-10-28T06:08:18Z",
+      "thread_comments_reviewed": 0,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/258",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 269,
+      "title": "Telefondateisystem als benanntes Netzlaufwerk mit korrekten Speicherwerten darstellen",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Linux mountet weiterhin SSHFS in einem eigenen Ordner. Windows verwendet bereits volname und verifiziert das Volume-Label; ein korrekt benanntes Sidebar-Laufwerk und belegte Telefonkapazität folgen daraus nicht.",
+      "patch_assessment": "Kein übernehmbarer Komplettpatch. Aktuelle Quellen zeigen eine teilweise vorhandene Windows-Labelbasis, aber keinen abgeschlossenen plattformübergreifenden Kapazitäts-/Dateimanageranschluss.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_kde_filesystem.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/KdeFilesystem.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/269#issuecomment-6470412890",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/269#issuecomment-6570825986"
+      ],
+      "tests": [
+        "Quellprüfung der Linux-SSHFS-Argumente und Windows-GetVolumeInformation/volname. Keine neue native Mountprobe, keine persönlichen SSH- oder Dateidaten geöffnet."
+      ],
+      "remaining": "Telefonname/Modelllabel, GVfs/Nemo/Explorer-Eintrag und echte statt SSHFS-Ersatz-Kapazität nativ zuordnen.",
+      "recommendation": "Windows-Labelmechanik erhalten; echte Kapazität zuerst vom Android/SFTP-Protokoll ableiten. Ohne gültigen Wert unbekannt anzeigen statt 1000-GiB-Ersatz als Telefonbelegung ausgeben.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 3,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/269",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 272,
+      "title": "Internetkonten: integrierte Konto-Erweiterungen zusammen mit der Laufzeit automatisch aktualisieren",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "EnsureAvailableAsync verwendet eine schon passende Laufzeit sofort und bereitet nur bei fehlender Kompatibilität einen Ersatz vor; Paket-PrepareProfile ist kein periodisches Update eines gemeinsamen Sets.",
+      "patch_assessment": "Kein vollständiger automatischer Laufzeit-/Provider-Updatepatch im Issue.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/272",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/ManagedAccountRuntimeResolver.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/ManagedInternetAccounts.cs"
+      ],
+      "tests": [
+        "Existing()-Frühreturn, worker/retry und Providerkompatibilitätsbindung statisch geprüft."
+      ],
+      "remaining": "Regelmäßiger zusammenpassender Laufzeit-/integrierter Provider-Updatepfad mit Offline-/Rollback-/Readinessnachweis.",
+      "recommendation": "Vorhandene Resolver- und Staginglogik erweitern; nicht rohe Upstream-XPIs über die Magnolie-Adapter kopieren.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-10-28T22:06:13Z",
+      "thread_comments_reviewed": 0,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/272",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 273,
+      "title": "Thunderbird-Quellen beim Import wahlweise dauerhaft synchronisieren",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Die Thunderbird-Bridge exportiert stabil gebundene DAV-Quellen; der Kontaktassistent führt Thunderbird weiterhin unter einmaligem Import, permanente Quellen gesondert.",
+      "patch_assessment": "Kein vollständiger Patch für die verlangte Wahl im Thunderbird-Importdialog vorhanden.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/273",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/web/anwendung.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/app/thunderbird/api.js"
+      ],
+      "tests": [
+        "Quelle sources() und Kontaktassistent zeigeStart/zeigeAdressbuecher statisch geprüft."
+      ],
+      "remaining": "Bewusste Import-/Synchronisieren-Wahl mit Persistenz erst nach erfolgreicher Vorschau/SaveACK und vorhandenem Quellvertrag.",
+      "recommendation": "Bestehende Bridge/DAV-Engine wiederverwenden; den fehlenden Dialog-/Bindungsschritt ergänzen und stale/read-only/Abbruch prüfen.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-10-28T22:41:56Z",
+      "thread_comments_reviewed": 0,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/273",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 275,
+      "title": "Internetkonten: Offlinebetrieb, erforderliche Anmeldung und Providerfehler einheitlich führen",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Silentstart und credentialfreie Statusprojektion vorhanden; ein vollständiger normierter Offline/Auth/Provider-Statusvertrag fehlt in der öffentlichen Projektion weiterhin.",
+      "patch_assessment": "Historischen Warmstartfix nicht nochmals entwickeln. Kein vollständiger Folgepatch für den noch offenen einheitlichen Kontenablauf.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/275",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/ManagedInternetAccounts.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/app/thunderbird/background.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/app/thunderbird/api.js",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-6499051270",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-6541946900"
+      ],
+      "tests": [
+        "managed-account-adapter.js bestanden: Caller-Scope, provider-eigene Anmeldung und credentialfreier Status."
+      ],
+      "remaining": "Offline/DNS/Timeout von erforderlicher Anmeldung unterscheiden; echte Teilproviderbereitstellung/Abbruch/Wiederverbindung/Readback.",
+      "recommendation": "Nur den verbleibenden Zustandsvertrag weiterentwickeln; erfolgreiche Helferbereitschaft und vorhandenes Teilkonto nicht als komplette Datenbereitstellung behandeln.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-27T18:01:27Z",
+      "thread_comments_reviewed": 3,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/275",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 276,
+      "title": "Telefonkontakte: allgemeine Schreibfreigabe und automatischer bidirektionaler Providerabgleich",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Aktueller Code enthält bereits automatisches Schreiben von Telefon- und E-Mail-Werten (Protokoll v19), Gruppenpfade sowie Hintergrundrücklesen. SaveACK, Prepare/Apply, Owner und echter Report werden geprüft.",
+      "patch_assessment": "Der alte Kommentar „noch kein Transport-/GUI-Aufrufer“ ist überholt. ContactValueWrite.FIELDS begrenzt v19 ausdrücklich auf telefone/emailEintraege; vollständiger beliebiger Kontaktwrite ist damit nicht erledigt.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/276",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/web/anwendung.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/ContactValueWrite.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/ContactValueWriteAndroid.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/tests/contact-value-write.js",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/276#issuecomment-6515264816",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/276#issuecomment-6523656016"
+      ],
+      "tests": [
+        "contact-value-write.js auf beiden aktuellen Desktopquellen bestanden: Metadaten, Rücklesen, 11 Automatikvarianten, 16 Transport-/Reportvarianten je Root sowie Eingabe- und Capability-Negative. Keine echte Android-Providerabnahme."
+      ],
+      "remaining": "Weitere Kontaktfelder/Fotos, allgemeine quellübergreifende Abgleichkoordination und native Provider-/Fallbackabnahme.",
+      "recommendation": "v19-Pfad und Gruppenfixes übernehmen als bestehenden Stand; nur Restfelder/Quellenkoordination ergänzen. Unbekannte Basis oder fehlende Schreibfähigkeit nicht freigeben.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-10-30T13:11:54Z",
+      "thread_comments_reviewed": 7,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/276",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 278,
+      "title": "Windows: nativer Sync-Commit bestätigt gespeicherten erfolgreichen Providerabgleich nicht",
+      "category": "native_acceptance_only",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "ContainsSavedResult normalisiert den genau gebundenen eigenen Fortschrittsmarker; Inhalts-/Quell-/Epoch- und dauerhafte Nachweisprüfungen sind weiterhin vorhanden.",
+      "patch_assessment": "Quellfix a8fce8fa und sieben negative Regressionen sind vorhanden; kein neuer Quellpatch erforderlich.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/278",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/ContactSyncModels.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/278#issuecomment-6541809090"
+      ],
+      "tests": [
+        "Quellprüfung von ContainsSavedResult und allen sieben negativen Varianten; keine neue C#-Ausführung in dieser Linux-Umgebung."
+      ],
+      "remaining": "Neuer tatsächlich installierter GUI-Produktlauf mit native_commit_confirmed=true und identifizierten Paketbytes.",
+      "recommendation": "Keinen erneuten Markerfix oder Journalreset ansetzen. Paketgebundene End-to-End-Bestätigung protokollieren.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-10-31T09:41:02Z",
+      "thread_comments_reviewed": 2,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/278",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 290,
+      "title": "EDS: Provider-Schreibbeleg und historischen Cache-Auslöser nachverfolgen – Rest #285",
+      "category": "external_or_historical",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Wiederherstellung und Prävention sind laut Thread erledigt; aus dem alten Cachezustand lässt sich der exakte historische Aufruf nicht ableiten.",
+      "patch_assessment": "Kein ausstehender reproduzierter Quellfehler/Quellpatch in diesem Nachweisissue.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/290",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie-organizer",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/290#issuecomment-6861501441",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/290#issuecomment-6549838106"
+      ],
+      "tests": [
+        "Vollständigen Restauftrag und historische Belege gelesen; keine privaten Original-/Kontodaten berührt."
+      ],
+      "remaining": "Legitim beauftragter tatsächlicher Providerwrite mit Rücklesequittung sowie erreichbare historische Verursachernachweise.",
+      "recommendation": "Als Nachweisrest führen. Keine Blindwrites, Konten-/Quellen-/Cache-Resets oder neue historische Ursachenzuschreibung.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-13T18:26:41Z",
+      "thread_comments_reviewed": 2,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/290",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 292,
+      "title": "Microsoft-Internetkonten: tatsächliche Kontakt-/Kalenderdatenpipeline abschließen – Rest #29",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Verwalteter EAS-Ordnervertrag/prepare-enable-inspect vorhanden; der generische Quellenexport akzeptiert weiterhin CardDAV/CalDAV und belegt keinen vollständigen EAS-Datenabgleich.",
+      "patch_assessment": "Kein vollständiger Kontakt-/Kalenderdatenpipelinepatch im Issue. Ordnerauswahl und provider_sync_confirmed=false sind ausdrücklich von Datenabnahme getrennt.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/292",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/app/thunderbird/api.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/app/thunderbird/background.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/tests/ManagedEasSourceFolderTests.cs"
+      ],
+      "tests": [
+        "managed-source-folders.js bestanden: stabile Quelle, prepare/enable/inspect, Einmal-Ticket/TTL, verlorener Rücklauf und kein falscher Provider-Sync-Beleg."
+      ],
+      "remaining": "Echte Outlook/M365-Lese-/Schreibpipeline, Quellen-/Ordnerbindung, vollständiger Rücklauf, Offline/Rechte und Plattformbelege.",
+      "recommendation": "Bestehenden Ordnervertrag verwenden; Kontoanzeige nicht erneut implementieren oder als Datensync ausgeben. Keine eigene OAuth-App/Fremdtoken als Abkürzung.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-01T03:51:32Z",
+      "thread_comments_reviewed": 0,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/292",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 294,
+      "title": "Windows: Readonly-Kalenderfix paketgebunden übernehmen und echten Feiertagsfeed prüfen",
+      "category": "native_acceptance_only",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Bridge sources() übernimmt Readonly-CalDAV weiterhin mit readOnly=true; Aufgabenfähigkeit bleibt auf beschreibbare Quellen begrenzt. Nutzer hat später die allgemeine Kalenderanzeige bestätigt.",
+      "patch_assessment": "Quellfix ist vorhanden. Alter Satz „noch nicht persönlich installiert“ ist durch spätere Anzeigeprobe teilweise überholt; spezieller Live-Readonly-/Save-/Readbackrest bleibt.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/294",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/app/thunderbird/api.js",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/294#issuecomment-6571272814"
+      ],
+      "tests": [
+        "Readonlyprojektion und erhaltene Quellenauswahl statisch geprüft."
+      ],
+      "remaining": "Exakte korrigierte Paketbytes sowie ausgewählter echter Feiertagsfeed, dauerhafter Save/Readback und sichtbare Kalenderwoche.",
+      "recommendation": "Kein zusätzlicher Readonly-Quellpatch. Anzeigeprobe als Teilbeleg erhalten und nur verbleibenden Live-Feed-/Paketnachweis ergänzen.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-02T07:09:05Z",
+      "thread_comments_reviewed": 1,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/294",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 295,
+      "category": "diagnosis_remaining",
+      "current_state": "Historische persönliche Hashänderung ist kausal nicht abschließend rekonstruiert. Zufällige Peer-Cipherbytes sind von authentifiziertem Inhalt getrennt.",
+      "patch_assessment": "Lesender Fingerprint-/Diagnoseweg bereits dokumentiert; keine neue Patchdatei zu übernehmen.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/295#issuecomment-6572427765"
+      ],
+      "tests": [],
+      "remaining": "Vorhandene private Belege rein lesend korrelieren; keine persönliche Wiederholungsmutation.",
+      "recommendation": "Keine Datenreparatur ohne belegte Ursache; Befund mit Nachweisgrenze offen halten.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/295",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Diagnose: ungeklärte persönliche Datenprüfsummenänderung während isolierter Windows-Probe"
+    },
+    {
+      "number": 302,
+      "title": "Notes/Organizer: geschützter Restore ohne Papierkorb, historische Zielrechte und physische Gesamtabnahme – Rest #300",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Große Teile der nativen Review-/Prepare-/Save-/Receipt-Kette sind vorhanden. Produktive historische GUI-Schreibanbindung/IPC-Handoff und physische Mixed-Gesamtabnahme sind nicht vollständig.",
+      "patch_assessment": "Keine direkte Patchdatei im Thread. Frühere Source-Meilensteine sind schon Codebasis, kein Paket aus 33 alten Kommentaren zum erneuten Einspielen. Restore ohne nachgewiesene Quelle bleibt ausdrücklich gesperrt.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_personal_actor_restore_source.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_personal_actor_store.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_personal_actor_writer.py",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/302#issuecomment-6567071919",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/302#issuecomment-6567344558",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/302#issuecomment-6569846243"
+      ],
+      "tests": [
+        "Aktuelle Quellprüfung bestätigt restore_unavailable und die private historische Writer-/Prepare-Grenze. Keine neue Mixed-/Geräteabnahme."
+      ],
+      "remaining": "Geschützter Restore ohne Papierkorb, historische Zielautorität, ActualSave/Confirm und vollständiger GUI-/Daemon-Handoff, vertiefte Fault-/Kapazitätsfälle und echtes gekoppeltes Telefon.",
+      "recommendation": "An der ausdrücklich letzten Prepare-/Writergrenze weiterarbeiten; keine Readiness-/Markerfreigabe allein aus vorhandenen Helpertests, keine wiederholten Initialmutationen.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 33,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/302",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 306,
+      "title": "Notes-Zeitübersicht: native GUI- und physische Sync-Abnahme nach #304",
+      "category": "native_acceptance_only",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Zeitübersicht, Start-/Pausenmodell und UI-Aktionszeile sind implementiert; offene Aufgabe ist native Notes-/Sync-Abnahme.",
+      "patch_assessment": "Keine noch anzuwendende Patchdatei im Thread. Die angegebenen #304/#307/#308-Quelländerungen nicht als offene Implementierung erneut bauen.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/Zeit.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeiteintragAktionen.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/ZeiteintragAktionenUiTest.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/306#issuecomment-6565015330",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/306#issuecomment-6565123252"
+      ],
+      "tests": [
+        "UI-/Testquellen gegen aktuellen Checkout vorhanden und gelesen. Die im Issue genannten Compose-/Robolectric-Erfolge werden als historische Hostbelege erhalten."
+      ],
+      "remaining": "Echte kleine Anzeige/große Schrift, 12h/24h/Zeitzone, Pause/Neustart und physischer verschlüsselter Rundlauf bei fehlender/explizit falscher Zeitfreigabe.",
+      "recommendation": "In konkrete Paketabnahmematrix einordnen; keine Ersatzpatches für bereits implementierte Anzeige schreiben.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 2,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/306",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 322,
+      "title": "Notes-Monatsdruck: physische WLAN-Drucker- und Handyabnahme nach #320",
+      "category": "native_acceptance_only",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Monatsdruck und Druckererkennung sind umgesetzt. Offener Rest ist der echte WLAN-Drucker-/Handynachweis.",
+      "patch_assessment": "Kein fehlender Quellpatch im Thread. Historischen erfolgreichen Bau nicht mit aktueller Hardwareabnahme verwechseln.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeitMonatsDruck.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/DruckerSuche.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/ZeitMonatsDruckUiTest.kt"
+      ],
+      "tests": [
+        "Aktuelle UI-/Testquellen vorhanden. Keine neue physische IPP/IPPS-Probe und kein Druckauftrag."
+      ],
+      "remaining": "Druckersichtbarkeit bei Erreichbarkeit/Verlust, ausgewählter Monat/Name/Tage, Immer-anzeigen/PDF und schmale Bedienung am identifizierten Kandidaten.",
+      "recommendation": "Als Hardwareabnahme behandeln; kein erneuter Druckimplementierungspatch erforderlich.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 0,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/322",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 326,
+      "category": "native_acceptance_only",
+      "current_state": "Quellseitige Testprofilabgrenzung ist dokumentiert; eigene eingeschränkte native Windows-GUI-Sitzung bleibt das Abnahmeziel.",
+      "patch_assessment": "Kein fehlender Produktpatch aus dem alten Testprofilbefund. Synthetischer Datenroot ersetzt keinen getrennten OS-Benutzer.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/326#issuecomment-6861501477",
+        "magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs"
+      ],
+      "tests": [],
+      "remaining": "GUI/Installed/Portable-Prüfungen im dafür vorgesehenen Konto mit tatsächlicher Zugriffstrennung und Cleanup.",
+      "recommendation": "Mit #295/#113 abstimmen; vorhandene Isolationskorrektur nicht neu entwickeln.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/326",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Windows-native Abnahme: GUI-Läufe unter eigenem eingeschränktem Testkonto von persönlicher Laufzeit trennen"
+    },
+    {
+      "number": 330,
+      "title": "Datei-/Foto-/Videosynchronisation: Aktivierung, native Integration und Gesamtabnahme",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Der im konsolidierten Body noch genannte Windows-!shared-Fallback ist bereits korrigiert. Manuelle Foto-/MP4-Wiederaufnahme und gemischter Windows-WLAN-Lauf sind in der aktuellen Quelle wesentlich weiter als der Body beschreibt.",
+      "patch_assessment": "Keine direkte Patchdatei im Thread. Als Übergabekorrektur konkrete aktuelle Funktionen und die tatsächlich noch fehlenden Recovery-/Originalrückwege herausheben; alte private Zwischenstände nicht erneut einspielen.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/app/web/phone-media.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/tests/phone-media-wait-ui.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/DeviceFileUiCoordinator.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7234842183",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7241427908",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7242988889",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7244973275",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7246765521",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7246930176"
+      ],
+      "tests": [
+        "NEU: 6/6 Windows-JSDOM-Wartefälle bestanden (kein Legacy-Edit, Wiederherstellung, Quellenwechsel während SaveACK, Stop erreichbar).",
+        "NEU: bestehende vollständige Windows phone-media-ui.js-Suite bestanden. Kein nativer Windows-/Notes-Lauf in diesem Audit."
+      ],
+      "remaining": "Dauerhafter Buchzeuge für Windows-Abschluss nach Readback/Neustart, automatische bzw. gemischte Wiederaufnahme, sichere Änderung vorhandener Android-Originale, Löschbelege und installierte Paketpaare.",
+      "recommendation": "Den !shared-Fallback aus dem offenen Programmierauftrag entfernen, da heutiger Code shared&&master.checked prüft. Geprüften Mischstart erhalten; nur die konkret verbliebenen Recovery- und Providergrenzen bearbeiten.",
+      "active_work": "Jüngste Arbeitsserie Codex bis Ergebnis 28.11.2026 22:42:58 UTC abgeschlossen; Kommentar 7246930176 belegt main-Übernahme. Vor Folgearbeit erneut aktuelle Reservierung abfragen.",
+      "comments_reviewed": 223,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/330",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 336,
+      "title": "Animationen im Fotobereich belassen und optionalen Unterordner Animationen unterstützen",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "GIF gehört bildseitig; geschützte lokale Umzugsbausteine existieren. Der schon bekannte Verlust des Buchzeugen nach selbst bytegleichem Save blockiert weiterhin den späteren Vergleich.",
+      "patch_assessment": "Keine neue Patchdatei offen. Die frühere Erfolgszahl des Blockertests bedeutet bestätigten HOLD, nicht behobene Funktion; die Umzugsfreigabe darf deswegen nicht aktiviert werden.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_media_relocation_owner.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_media_relocation_record.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/pruefungen/test_photo_version_workflow.py",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7070328690",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7077382378"
+      ],
+      "tests": [
+        "NEU: exakt folder_then_same_bytes_save auf e7175d1 erneut bestanden: nach bytegleichem Speichern HOLD photo_relocation_original_book_changed, Original/Mapping unverändert. System-Python 3.13.5 + GdkPixbuf 2.42.12, 1/1 in 6,23 s.",
+        "Erster Lauf mit primärem Python 3.12 erreichte den Fall nicht, weil dort gi fehlt (animation_unproven). Mit vorhandenem System-GdkPixbuf behoben; kein Produktfehler daraus behauptet."
+      ],
+      "remaining": "Authentifizierte Kontinuität des nativen Buchs für lesende Vergleiche nach abgeschlossenem Umzug, getrennt von verbrauchten aktiven Bestätigungen; Windows-/Paketabnahme.",
+      "recommendation": "Mit #330-Post-Readback-Buchzeuge abstimmen, damit dieselbe Persistenzgrenze nicht zweimal erfunden wird. Aktive Bestätigungen niemals pauschal über Save/Restore/Sperre verlängern.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 25,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/336",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 337,
+      "title": "Reale Foto- und Videoaufnahmen optional von Memes und Grafiken trennen",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Routingoption und sichere Gruppierungs-/Originalzuordnungsbausteine existieren; eine verlässliche lokale Unterscheidung Aufnahme vs. Meme/Grafik und vollständige Migration sind nicht fertig.",
+      "patch_assessment": "Kein vollständiger direkt anzuwendender Patch im Thread. Historische EXIF-/eigene-Kamera-Annahmen wurden durch die Nutzeranforderung ersetzt und dürfen nicht als fertiger Klassifikator übernommen werden.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_photo_metadata.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_photo_preferences.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_photo_destination.py",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/337#issuecomment-6605391034"
+      ],
+      "tests": [
+        "Aktuelle Quellprüfung: separate_own_recordings ist geschützte Routingauswahl; EXIF-Kamerahinweis bleibt ein begrenzter eigener Metadatenfilter, kein semantischer Meme-Beweis."
+      ],
+      "remaining": "Lokale nachvollziehbare Klassifikation mit unklar-Fall, fremde echte Kameraaufnahmen zulassen, bestehende Dateien nur nach bewusster Ja/Nein-Entscheidung verlustfrei verschieben; Recovery/PendingHead-/Windows-/Gerätegrenzen.",
+      "recommendation": "Keine ungefragte KI-/Cloudanalyse, keine Alt-EXIF-Heuristik als Vollerfüllung. Implementierungsplan und bestehenden Journalpfad verbinden; keine bloße Checkboxfreischaltung.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 61,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/337",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 338,
+      "title": "Medien-Abgleichrichtung wie Notes wählen: Handy zu PC als Vorgabe, beidseitig nur mit sicherem Rückweg",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Gespeichertes two_way wird auf Linux/Windows/Notes erhalten, aber nicht für den unfertigen Rückweg freigegeben. Einseitige gemeinsame Testvektoren sind korrigiert.",
+      "patch_assessment": "Keine separate offene Patchdatei. HOLD-Korrekturen einschließlich bb967f45 und Vektorupdate 9b2feb7f sind aktuelle Basis; historische rote Windows-CI-Gruppe nicht erneut mit two_way-positive umgehen.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_media_transport.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/MediaSyncSettings.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/MediaSyncSettings.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/tests/MediaOfferEnvelopeTests.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/338#issuecomment-7224505518",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/338#issuecomment-7225525873"
+      ],
+      "tests": [
+        "Aktuelle Quellprüfung: dreiseitiger two_way-HOLD existiert; der Codec-Einstellungswert allein ist keine operative Erlaubnis. Kein neuer nativer Android-Originalschreibtest."
+      ],
+      "remaining": "Atomarer Android-Vergleich und Ersetzen derselben Galerie-ID, geprüfter Archiv-/Konfliktfall, typisierte dauerhafte Löschbelege und gebundene Löschrichtung/Opt-outs.",
+      "recommendation": "HOLD beibehalten; neue Arbeit auf tatsächlichen Originalrückweg richten. Eigenen Android-Medienpapierkorb nicht wieder als Pflichtfeature einführen; Nutzer hat ihn aufgehoben.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 26,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/338",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 375,
+      "title": "Native Abnahme der Notes-Telefonoberfläche und bestätigten Sync-Anzeige",
+      "category": "native_acceptance_only",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Notes-Bereiche, Statusanzeige mit tatsächlichem letzten Erfolg und getrennte Faltgruppen sind implementiert; Paket-/Gegenstellenbedienung ist der verbleibende Auftrag.",
+      "patch_assessment": "Keine noch einzuspielende Patchdatei. Historische UI-/Compose-Erfolge sind Quellbelege; physische Notes-Abnahme bleibt offen.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/pruefungen/phone-personal-status-ui.cjs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/TelefonKopf.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/MedienSyncEinstellungen.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/375#issuecomment-6861509618",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/375#issuecomment-7058013529"
+      ],
+      "tests": [
+        "Neuer Versuch der dualen phone-personal-status-ui.cjs-Probe startete, wurde bei fehlendem generierten Linux-Katalog web/i18n/de.js angehalten. Auch msgfmt fehlt für den regulären Generator; kein neuer Gesamterfolg und kein Produktdefekt daraus abgeleitet."
+      ],
+      "remaining": "Installiertes WebKit/WebView2 mit physischer Notes-Verbindung, Falten/Fokus, Offline/Refresh, Fehler ohne Überschreiben des letzten Erfolgs, Gerätewechsel und unveränderte Grants.",
+      "recommendation": "Zur finalen Paketabnahme vorhandene reguläre Übersetzungs-Bauvorbereitung ausführen; nicht die UI neu implementieren.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 2,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/375",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 380,
+      "title": "Müllkalender: Feiertagsverschiebung und einzelne Ersatztermine ohne erfundene Abholdaten",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Kommunale EXDATE/RDATE werden erhalten; ein manuelles Wochenintervall verschiebt sich nicht automatisch wegen eines Feiertags.",
+      "patch_assessment": "Kein ungeprüfter Feiertagsfix nötig. Die vorhandene Autoritätsregression ist schon in main; manuelle Ausnahme-/Ersatzbedienung im separaten Müllkalender bleibt offen.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/380",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/web/anwendung.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/pruefungen/waste-holiday-authority.cjs",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/380#issuecomment-6637726022"
+      ],
+      "tests": [
+        "6/6 aktuelle duale Desktopfälle bestanden: manuell, kommunaler Ersatz, EXDATE ohne Ersatz."
+      ],
+      "remaining": "Konkrete Kommune/Jahr/Quelle des Berichts und begrenzte Bedienung einer manuellen Müllserienausnahme.",
+      "recommendation": "Keine Ersatzdaten erfinden. Bestehenden Importbeleg nicht wiederholen; nur bewusste Ausnahmeaktion mit Einzelfallidentität ergänzen.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-04T17:44:33Z",
+      "thread_comments_reviewed": 1,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/380",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 382,
+      "title": "Termin-Einzellöschung: native Providerabnahme und alte Mehrfach-Uhrzeiten nach #379",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "terminVorkommenAusnahme sperrt Legacy-Mehrfachuhrzeiten ohne präzise Instanzidentität weiterhin; normale Einzel-/Serien-/Ersatzaktion ist vorhanden.",
+      "patch_assessment": "Kein aktueller vollständiger Patch für den Legacy-Mehrfachzeitrest; die historischen #379/#383-Teilfixes sind Quellbestand.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/382",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/web/anwendung.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/pruefungen/appointment-occurrence-delete.cjs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/pruefungen/appointment-replacement.cjs",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/382#issuecomment-6638434337"
+      ],
+      "tests": [
+        "Guard für icsZusatzTermine und erforderliche icsOccurrence statisch bestätigt."
+      ],
+      "remaining": "Genau adressierbare Legacy-Instanzen, verlustfreier Papierkorb/Provider-Rückweg und native Quellen-/Paketabnahme.",
+      "recommendation": "Bekannte sichere Einzelaktion nicht abschwächen; fehlende Instanzidentität zuerst modellieren, dann begrenzten Folgepatch liefern.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-04T18:16:24Z",
+      "thread_comments_reviewed": 1,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/382",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 392,
+      "title": "PC-Mediensicherungen: inhaltsbasierte Versionierung und geprüfte Leerlauf-Komprimierung",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Inhaltsbasierte Sicherung, geschützte Wiederherstellung und Linux-Leerlaufkomprimierung sind vorhanden. Windows-Archivabsichten vor Copy und Offline-Wiederherstellung besitzen bereits historische native Belege.",
+      "patch_assessment": "Keine offene direkte Patchdatei. Vorhandene Katalog-/Codec-/Idle-Bausteine sind die Basis; ein neuer Vollbackup-Patch würde erhebliche Arbeit doppeln.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_media_backup_codec.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_media_backup_idle.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_media_backups.py",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/392#issuecomment-6687016817",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/392#issuecomment-6687377658",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/392#issuecomment-6687745249"
+      ],
+      "tests": [
+        "Quellprüfung aktueller Linux-Idle-/Backup-Module; historische native Windows-Gruppen im Thread gelesen, nicht erneut als eigenes Laufresultat gezählt."
+      ],
+      "remaining": "Versionsablauf/GC, Windows-Wartungsanschluss, Originalmapping/Senderechte für Rückübertragung und vollständige native Dialog-/Paketabnahme.",
+      "recommendation": "Dedup/Kompression nicht neu erfinden. Nur fehlende Maintenance-/GC-/Rückweganschlüsse ergänzen; 0/Nie, unveränderliche Bytes und unterbrochene Versionen erhalten.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 12,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/392",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 395,
+      "category": "native_acceptance_only",
+      "current_state": "Neuer Tray-Großbestands-/Langmodus samt Auswertung in main ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0 übernommen. Die sechs Python-Dateien entsprechen exakt dem geprüften Handoff; Anleitung und Arbeitsstand wurden um drei native Kurzpiloten fortgeschrieben.",
+      "patch_assessment": "Der während des Audits hinzugekommene direkte Patch ist vollständig und syntaktisch gültig, auf seiner Basis vorwärts und rückwärts geprüft und inzwischen integriert. Nicht erneut einspielen. Zusätzlicher kanonischer Patchstand: +1 (Gesamtregister damit 81 statt 80).",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/395#issuecomment-7253010258",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/395#issuecomment-7253101459",
+        "https://github.com/maik3531/Magnolie-Organizer/commit/ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0"
+      ],
+      "tests": [
+        "Neu in diesem Nachtrag: exakte Patch-SHA-256 und Gitblob, Parse für 8 Dateien, isolierte Index-Anwendung/Rücknahme auf e7175d1 mit identischer wiederhergestellter Basis, Vergleich der sechs Python-Ergebnisblobs mit frisch abgerufenem Integrationscommit.",
+        "Nicht erneut ausgeführt: 57 Werkzeugfälle und drei native Mint-22.3-Piloten (klein 30,553 s; 50.000 gesamt 30,569 s; 250.000 gesamt 30,147 s), belegt durch Übernahmekommentar und fortgeschriebene Anleitung."
+      ],
+      "remaining": "30 ununterbrochene aktive Tage benötigen einen dauerhaft verfügbaren isolierten Host; kein laufender Monatsversuch belegt. N100, Windows, Paketabnahme, Speicherstabilität und die im Prüfumfang ausgeschlossenen Transport-/Erinnerungs-/Suspend-/physischen Tray-/Monitorpfade bleiben getrennte Abnahmen.",
+      "recommendation": "Patch als inzwischen übernommen kennzeichnen. Auf main fortsetzen; die Kurzpiloten nicht als Monats- oder Gesamtfreigabe ausgeben. Keine erneute Codeübernahme und keine wiederholten Werkzeugtests nur wegen des neuen Audit-Eintrags.",
+      "active_work": "Folgepatch übernommen; kein eigener laufender Monatsversuch belegt.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/395",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Linux 2.0.30: gemeldete UI-Trägheit auf Intel N100 unter Mint/Cinnamon untersuchen"
+    },
+    {
+      "number": 441,
+      "title": "Linux/CalDAV: typisierten Jahrestagsabgleich vollständig anschließen – Rest aus #440",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Aktueller Linux-DAV-Preflight blockiert explizit markierte sowie erkannte Nextcloud-Geburtstagsressourcen vor Schreiben/Erfolgscursor. Eigener typisierter Jahrestagssync ist noch nicht vollständig angeschlossen.",
+      "patch_assessment": "Kein vollständiger Jahrestags-Orchestrierungspatch im Issue. Die Sperre ist ein bereits integrierter Datenerhaltsfix, kein erfolgreicher Jahrestagsabgleich.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/441",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie-organizer",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/pruefungen/test_nextcloud_anniversary_scope.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/pruefungen/test_nextcloud_ics_birthdays.py"
+      ],
+      "tests": [
+        "7/7 Annex-Scope-Prüfungen und 18/18 Nextcloud-ICS-Geburtstagsprüfungen bestanden; ausdrücklich synthetisch."
+      ],
+      "remaining": "Separater Scope mit UID/ETag/Baseline, Änderungen/Konflikten/Tombstones, Geschwistern derselben Ressource und durable SaveACK.",
+      "recommendation": "Die aktuelle Sperre bis zum vollständigen geprüften Ersatz behalten; Parsererfolg nicht als Sync-Erfolg behandeln.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-08T16:05:31Z",
+      "thread_comments_reviewed": 0,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/441",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 449,
+      "category": "native_acceptance_only",
+      "current_state": "Notizen-Anhangsvergleich und Ablehnung unvollständiger Listen sind implementiert; echte GTK-/WebView2-Rundläufe offen.",
+      "patch_assessment": "Kein fehlender Einzelpatch im offenen Restissue; vorhandene Quellkorrektur 1163fdf5 nicht doppeln.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/449"
+      ],
+      "tests": [],
+      "remaining": "Echte Dateiauswahl, nativer SaveACK, Prozessneustart und Readback mit zwei unterschiedlichen PNG-/PDF-Inhalten.",
+      "recommendation": "Nur die ausdrücklich fehlenden nativen Belege nachholen.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/449",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Notizenimport: native Linux-/Windows-Abnahme des Anhangserhalts (Rest aus #445)"
+    },
+    {
+      "number": 454,
+      "category": "native_acceptance_only",
+      "current_state": "Mac NativeBookRestore und Tablet Vault-Restore mit persistierter neuer Sync-Epoche und Schutz alter Sitzungen sind vorhanden.",
+      "patch_assessment": "c3fe0d99/535d2ee5 und Tablet 1196f3d2/38ce0e85 sind historische Implementierungsstände, deren Funktion im aktuellen Code steckt. Die ältere Formulierung einer fehlenden Vault-Integration ist überholt.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/NativeBookRestore.swift",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/Vault.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-6732747019",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7229530663"
+      ],
+      "tests": [
+        "Aktueller Mac-Hostvertrag und 86 Recovery-/Regional-/Keyboard-Prüfaussagen bestanden.",
+        "Tablet-Websuite prüft Restore-Sperren und verspätete Save-/Accountantworten; keine neue Android-OS-Ausführung."
+      ],
+      "remaining": "Native Mac-Dateidialog-/Crashgrenzen und die verbleibende aktuelle OS-Fehlerinjektionsmatrix. API-35-SAF/Restore/Backup- und zwei Recovery-Belege in #121 sind bereits vorhanden; sie decken nicht automatisch sämtliche fünf historischen OS-Faultpunkte ab.",
+      "recommendation": "Keinen alten Restorepatch erneut anwenden. Fehlende konkrete Faultpunkte und Plattform-/Paketbindung ausführen, ohne Epochenschutz zu lockern.",
+      "active_work": "Kein aktueller unabgeschlossener Codex-Bearbeitungsvermerk im gelesenen Thread.",
+      "reviewed_base": "e7175d169afd62c094214363602397866f769608",
+      "native_tests_run_in_this_audit": false,
+      "latest_main_observed": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+      "latest_main_delta": "Während des Audits wurde main auf 89c823670e0f15807eb9426625c1fb2dbd740f0d fortgeschrieben: genau ein Commit mit fünf Prüffiles aus #853, ohne Produktcode oder test_host.py zu ändern. Die hier neu ausgeführten Prüfungen beziehen sich weiter auf e7175d1; die grüne Mac-Suite auf e7175d1 plus d91913d9. Der neuere native #853-Beleg stammt aus dem dortigen Codex-Abschluss, nicht aus dieser Prüfung.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/454",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Mac/Tablet: persistierte Sync-Epoche und Löschquarantäne bei Wiederherstellung ergänzen"
+    },
+    {
+      "number": 458,
+      "category": "native_acceptance_only",
+      "current_state": "Der gemeinsame Port-Renderer zeichnet nach abgeschlossenem Strich kanonisch nach; Modell- und strenge Bildanforderungen bleiben erhalten.",
+      "patch_assessment": "61ad9ac6 ist bereits über drawing-finish-patch.json in beiden Projektoren wirksam. Der verbleibende Tablet-RGBA-Unterschied ist dadurch nicht abschließend erklärt.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/port-adapters/drawing-finish-patch.json",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/port-adapters/tests/drawing-finish.cjs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/port-adapters/tests/drawing-replay-matrix.cjs",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/458#issuecomment-6728709345",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/458#issuecomment-6730343329"
+      ],
+      "tests": [
+        "Aktueller Mac-Projektionslauf und Tablet-Weblauf bestanden die Zeichenprüfung für zehn Werkzeuge, Abschluss/Undo/Redo und 200.000-Punkte-Grenze.",
+        "Diese Prüfungen benutzen synthetische Pointer-/Canvas-Modelle, keine nativen Pixel."
+      ],
+      "remaining": "Unverändertes Modell und native RGBA-/PNG-Gleichheit auf aktuellem Mac ARM/Intel und Android sowie Latenz großer Zeichnungen nachweisen.",
+      "recommendation": "Vorhandenen Renderer behalten. Kein erneuter pauschaler Patch oder gelockerter Pixelvergleich; gezielte native Restdiagnose.",
+      "active_work": "Kein aktueller unabgeschlossener Codex-Bearbeitungsvermerk im gelesenen Thread.",
+      "reviewed_base": "e7175d169afd62c094214363602397866f769608",
+      "native_tests_run_in_this_audit": false,
+      "latest_main_observed": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+      "latest_main_delta": "Während des Audits wurde main auf 89c823670e0f15807eb9426625c1fb2dbd740f0d fortgeschrieben: genau ein Commit mit fünf Prüffiles aus #853, ohne Produktcode oder test_host.py zu ändern. Die hier neu ausgeführten Prüfungen beziehen sich weiter auf e7175d1; die grüne Mac-Suite auf e7175d1 plus d91913d9. Der neuere native #853-Beleg stammt aus dem dortigen Codex-Abschluss, nicht aus dieser Prüfung.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/458",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Zeichenblatt: geringe Rasterabweichung nach Undo/Redo bei identischem Vektormodell untersuchen"
+    },
+    {
+      "number": 465,
+      "category": "patch_ready",
+      "current_state": "Mac erzeugt und übernimmt die strikt gebundenen transienten Android-Altaliasbelege. Tablet-Hostanbindung und Reparatur vorhandener Doppelpaare sind weiterhin eigene Restarbeiten.",
+      "patch_assessment": "Die früheren Mac-Teilpatches 52a22ff8/4e4de890 sind im aktuellen Code enthalten. Zusätzlich ist jetzt der enge Prüffolgepatch d91913d9 erforderlich: aktuelles leeres icsCalendarColor-Feld ausdrücklich erwarten und den seit #867 früher greifenden Brückenanker berücksichtigen. Historische Fixture bleibt unverändert. Öffentliche Übernahme: Commit 6a7f13bb890b719cd7a5e63f1ef0364bbf49f9a0 beziehungsweise 01-macos-occurrence-oracle.patch; d91913d9 bezeichnet ausschließlich den ursprünglichen identischen Prüffix auf der Testbasis.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/tests/test_host.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/Projection/calendar-legacy-alias.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/port-adapters/tests/fixtures/distinct-rid-same-slot.json",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/465#issuecomment-7186474755"
+      ],
+      "tests": [
+        "Basis: test_occurrence_identity_current_ui_and_published_adapter_preserve_distinct_instances rot, fünf ausschließlich zusätzlich leere Farbmetadaten in zwei Fixtures.",
+        "Nach Fix gezielte Gruppe mit 29 aktuellen Mac-UI-Prüfungen und vollständige Mac-Hostsuite 35/35 auf e7175d1 plus d91913d9 bestanden.",
+        "101 Mac-Altalias-UI-Prüfungen sowie 20 Importhelfergruppen bestanden."
+      ],
+      "remaining": "Der Prüffix repariert keine bereits gespeicherten Ausnahme-Doppelpaare. Ein exakter, bestätigter verlustfreier Paar-/Referenzpfad und die Tablet-Anbindung der vom Kotlin-Codec vorbereiteten Belege sowie native Save/Reopen-Abnahme bleiben offen.",
+      "recommendation": "Neuen 1-Datei-Prüffolgepatch auf aktueller Basis anwenden. Alte Mac-Serien nicht erneut auflegen; ursprüngliche native/inhaltliche Abschlusskriterien erhalten. Den veröffentlichten Commit 6a7f13bb beziehungsweise 01-macos-occurrence-oracle.patch nur einmal übernehmen.",
+      "active_work": "Kein aktueller unabgeschlossener Codex-Bearbeitungsvermerk im gelesenen Thread.",
+      "reviewed_base": "e7175d169afd62c094214363602397866f769608",
+      "native_tests_run_in_this_audit": false,
+      "latest_main_observed": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+      "latest_main_delta": "Während des Audits wurde main auf 89c823670e0f15807eb9426625c1fb2dbd740f0d fortgeschrieben: genau ein Commit mit fünf Prüffiles aus #853, ohne Produktcode oder test_host.py zu ändern. Die hier neu ausgeführten Prüfungen beziehen sich weiter auf e7175d1; die grüne Mac-Suite auf e7175d1 plus d91913d9. Der neuere native #853-Beleg stammt aus dem dortigen Codex-Abschluss, nicht aus dieser Prüfung.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/465",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "ICS-Ausnahmeidentität: Altkennungen, gespeicherte Doppelpaare und native Save-/Reopen-Abnahme"
+    },
+    {
+      "number": 471,
+      "category": "implementation_remaining",
+      "current_state": "Der Android-Prozess wurde durch den sterbenden Google-Fonts-Provider beendet; Herkunft der Abhängigkeit ist weiterhin ungeklärt.",
+      "patch_assessment": "Im Issue existiert kein fachlich belegter vollständiger Produktfix. Gebündelte Fonts oder erfolgreicher API-35-Lauf beweisen nicht die Beseitigung des API-34-Providerpfads.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/471#issuecomment-7229360641",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7229530663"
+      ],
+      "tests": [
+        "Aktuelle Tablet-Projektion verwendet weiterhin lokale Windows-Schriftdateien; 195 Webprüfungen bestanden. Keine neue GMS-/ActivityManager-Ausführung."
+      ],
+      "remaining": "Mit gleichem gebundenem API-34-Kandidaten Herkunft/Entstehung der Providerbindung und Umgebungsdruck nachvollziehen; erst dann enger Produktfix oder belastbare Umgebungsabgrenzung.",
+      "recommendation": "Keinen unbewiesenen Font-Workaround übernehmen und Google-Dienste nicht als Testabkürzung abschalten. API-35-Teilerfolge separat erhalten.",
+      "active_work": "Kein aktueller unabgeschlossener Codex-Bearbeitungsvermerk im gelesenen Thread.",
+      "reviewed_base": "e7175d169afd62c094214363602397866f769608",
+      "native_tests_run_in_this_audit": false,
+      "latest_main_observed": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+      "latest_main_delta": "Während des Audits wurde main auf 89c823670e0f15807eb9426625c1fb2dbd740f0d fortgeschrieben: genau ein Commit mit fünf Prüffiles aus #853, ohne Produktcode oder test_host.py zu ändern. Die hier neu ausgeführten Prüfungen beziehen sich weiter auf e7175d1; die grüne Mac-Suite auf e7175d1 plus d91913d9. Der neuere native #853-Beleg stammt aus dem dortigen Codex-Abschluss, nicht aus dieser Prüfung.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/471",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Tablet: Android beendet Organizer nach Ausfall des Google-Schriftanbieters"
+    },
+    {
+      "number": 500,
+      "category": "implementation_remaining",
+      "current_state": "Authentifizierte Zielgenerationszulassung und historische Originalbelege sind implementiert; aktive Zielumschaltung ist ausdrücklich noch gesperrt.",
+      "patch_assessment": "Kein fertig angeschlossener Laufzeitpatch. ReadNativeMediaDestination delegiert auf ReadOriginalLegacyDestination; bloße Witness-/Stage-Daten erteilen keine IO-Befugnis.",
+      "evidence": [
+        "magnolie-organizer-windows/DeviceFileStoreDestinations.cs",
+        "magnolie-organizer-windows/DeviceFileDestinationAdmissions.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/500#issuecomment-6754692015"
+      ],
+      "tests": [],
+      "remaining": "Aktiver Auswahlowner, dauerhaft ungültige alte Livekontexte, IO-Drain und tatsächlicher Root1-Datenlebenszyklus.",
+      "recommendation": "Vorhandene Zulassungs-/Recoverybausteine weiterverwenden; Getter nicht allein auf Witness.Head umstellen.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/500",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Fortsetzung #497: zugelassene Windows-Zielgenerationen mit rückrollfestem aktuellem Auswahlowner"
+    },
+    {
+      "number": 503,
+      "title": "Webcam: produktiver Kamera-/Mikrofonpfad, kombinierte Einrichtung und native OBS-Abnahme",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Kamera-/AV-Transport, native Outputbausteine und private Bestätigungsoberflächen vorhanden. Der kombinierte Windows-Setup-Aufrufer und tatsächliche FrameServer-/OBS-Abnahme fehlen als Gesamtfunktion.",
+      "patch_assessment": "Keine direkte .patch-Datei im Thread. Historische Quellmeilensteine besitzen Teilbelege; aus internem kombinierten Wire/Journal wird noch keine fertige Ein-Klick-Einrichtung.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/contracts/phone-webcam-v1.md",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_phone_camera_install.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_phone_camera_setup.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/PhoneCameraVideoParentRuntime.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/PhoneCameraNativeOutputs.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/503#issuecomment-7048211963",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/503#issuecomment-7057769033",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/503#issuecomment-7073925831"
+      ],
+      "tests": [
+        "Aktueller Webcam-Vertrag und Setup-/Outputquellen geprüft. Kein Audio-/Kamera-/OBS-Start und keine neue Installation vorgenommen."
+      ],
+      "remaining": "Linux einmalige Polkit/PackageKit-Freigabe und nächster Boot; Windows ursprünglicher kombinierter Source+Mikrofonsetup-Aufrufer, normale FrameServer-Adoption, synchrones echtes Bild/Ton, Stop/Widerruf/Neustart.",
+      "recommendation": "Produktanschluss zuerst vervollständigen; native-/Audio-/Gerätepausen und ursprüngliche Systemautoritäten erhalten. Vorhandene AV-Bausteine nicht erneut implementieren.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 14,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/503",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 511,
+      "category": "implementation_remaining",
+      "current_state": "Der Schutz gegen Unicode-Schlüsselverlust ist verschärft und meldet die Foundation-Darstellungsgrenze präzise.",
+      "patch_assessment": "55a31270 ist ein integrierter Schutzteilfix, kein vollständiger Verlustfreiheitsadapter. Aktuelles Contract.swift nutzt OpaqueUTF8Identity für No-loss-Vergleiche und weist gleichzeitig vorhandene kanonisch äquivalente Schlüssel vor Foundation weiterhin zurück.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Contract.swift",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/JSON-IDENTITY-511.md",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/511#issuecomment-7186477162"
+      ],
+      "tests": [
+        "20 Prüfungen am tatsächlichen projizierten UI bis zur nativen Übergabe bestanden. Keine Swift-/Foundation-Ausführung in diesem Audit."
+      ],
+      "remaining": "Verlustfreie Repräsentation gleichzeitig vorhandener NFC/NFD-Schlüssel über Parser, native Validierung, Save/Readback/Restore/DAV und Export; echte identische Schlüssel weiter ablehnen.",
+      "recommendation": "Schutzteilfix nicht wieder anwenden und Scanner nicht isoliert lockern. Für die vollständige Unterstützung fehlt noch ein Ende-zu-Ende-Quellpatch.",
+      "active_work": "Kein aktueller unabgeschlossener Codex-Bearbeitungsvermerk im gelesenen Thread.",
+      "reviewed_base": "e7175d169afd62c094214363602397866f769608",
+      "native_tests_run_in_this_audit": false,
+      "latest_main_observed": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+      "latest_main_delta": "Während des Audits wurde main auf 89c823670e0f15807eb9426625c1fb2dbd740f0d fortgeschrieben: genau ein Commit mit fünf Prüffiles aus #853, ohne Produktcode oder test_host.py zu ändern. Die hier neu ausgeführten Prüfungen beziehen sich weiter auf e7175d1; die grüne Mac-Suite auf e7175d1 plus d91913d9. Der neuere native #853-Beleg stammt aus dem dortigen Codex-Abschluss, nicht aus dieser Prüfung.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/511",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Fortsetzung #455: opaque Unicode-JSON-Schlüssel verlustfrei bis zum nativen Mac-Buch erhalten"
+    },
+    {
+      "number": 536,
+      "category": "diagnosis_remaining",
+      "current_state": "Windows-Audiodienst-/Einstellungen-Hänger ist durch damalige Ereignisse belegt, konkrete Ursache nicht abschließend bestimmt.",
+      "patch_assessment": "Kein belegter universeller Magnolie-Fix/noch offener fertiger Patch.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/536#issuecomment-6789549840"
+      ],
+      "tests": [],
+      "remaining": "Isolierte Ursachen-/Normalverbraucherabnahme gemäß #538; keine verändernden Alltags-PC-Proben.",
+      "recommendation": "Historische Dienstbelege und Produkt-Capturepfad #503 getrennt halten.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/536",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Windows-Audio: Audiosrv hängt an audiodg AudioClientRpc und wird beendet"
+    },
+    {
+      "number": 538,
+      "category": "native_acceptance_only",
+      "current_state": "Ressourcenbegrenzte Windows-VM-Vorbereitung ist beschrieben; letzte v10-Probe erreichte keinen nutzbaren angemeldeten Testdesktop.",
+      "patch_assessment": "Kein neuer Produktpatch. Alte VM-Versuche ergeben weder Audiofreigabe noch nachgewiesene thermische Verbesserung.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/538#issuecomment-6794250995"
+      ],
+      "tests": [],
+      "remaining": "Nutzbarer isolierter Testdesktop, Baseline und echte virtuelle PCM-/Normalmodusprüfung.",
+      "recommendation": "Vorhandenen isolierten Ablauf fortsetzen, keine Alltags-PC-Audioprobe daraus ableiten.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/538",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Windows-Audio zuerst isoliert in ressourcenbegrenzter Test-VM prüfen"
+    },
+    {
+      "number": 566,
+      "title": "Windows: gemeldete Kontakt-Importkonflikte mit Linux-Verhalten vergleichen",
+      "category": "native_acceptance_only",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "CSV-Rollen-/Adressfix und Sammelaktion Neue-Kontakte-für-alle sind auf aktueller Basis vorhanden. Der ursprüngliche installierte Windows-OR6-Konfliktbericht bleibt getrennt offen.",
+      "patch_assessment": "Alle vier verlinkten CSV-/Sammelpatchdateien erreichbar und syntaktisch gültig. Letzter CSV-Einzelpatch SHA af54f87b… vollständig reverse-check auf e7175d1; erneutes Vorwärtsanwenden scheitert erwartbar an bereits vorhandenem Code. Alte Generationen nicht stapeln.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/566",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie-organizer",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/ExchangeCodec.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/contracts/lotus-csv-contact-fields.json",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/tests/contact-import-bulk-new.js",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/566#issuecomment-7228166168",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/566#issuecomment-7227710237",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/566#issuecomment-7218612878"
+      ],
+      "tests": [
+        "8/8 Python-CSV-Vektoren mit je drei vCard-Rundläufen bestanden.",
+        "12/12 aktuelle duale DOM-Sammelimportfälle bestanden.",
+        "Letzter kompletter Einzelpatch: git apply --reverse --check Exit 0; veröffentlichter SHA-256 exakt bestätigt."
+      ],
+      "remaining": "Historischer konkreter Paketstand, isolierter Zielbestand, exakte Sammelentscheidung und native Windows-Reproduktion.",
+      "recommendation": "Keinen CSV-Patch nochmals übernehmen/rebasen. Als verbleibenden Auftrag ausschließlich die konkrete installierte Sammelaktion nachweisen; frühere Quellbelege gelten nicht als persönliche Gesamtursache.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-27T21:08:05Z",
+      "thread_comments_reviewed": 6,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/566",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 569,
+      "title": "Lotus-Jahrestage: separaten ICS-Export samt Wiederholung und Zielbereich prüfen",
+      "category": "external_or_historical",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Original-Lotus-Synthetik belegt Exportverlust der jährlichen Checkbox bereits vor Magnolie; jährlich und einmalig sind bis auf UID/DTSTAMP identisch. Direkter OR6-Import bleibt der verifizierte Jahresregelweg.",
+      "patch_assessment": "Kein belastbarer Magnolie-Regelfix oder vollständiger neuer Patch; konkrete LCS/ICS-Eingabe des Berichts fehlt.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/569",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie-organizer",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_or6.py",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/569#issuecomment-6862703283",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/569#issuecomment-6866510540"
+      ],
+      "tests": [
+        "Gesamten Originalexport-Gegenbeleg und fehlende Eingabe geprüft; keine privaten Dateien gelesen."
+      ],
+      "remaining": "Konkrete tatsächliche LCS/ICS-Eingabe, Importpfad und Serien-Hinweiszeile des Nutzerfalls.",
+      "recommendation": "Keine jährliche Regel aus CATEGORIES:ANNIVERSARY erfinden; vorhandene Vergleichsbelege nicht erneut ausführen.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-13T22:29:14Z",
+      "thread_comments_reviewed": 2,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/569",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 571,
+      "category": "diagnosis_remaining",
+      "current_state": "Allgemeine Bitte-warten-Anzeige und Doppelstartschutz sind inzwischen im gemeinsamen Desktopcode vorhanden; ursprünglicher individueller Updatefehler bleibt ungeklärt.",
+      "patch_assessment": "Kein neuer Patch für den bereits implementierten Wartezustand nötig. Vor SaveACK kein Download; Fehler geben die UI wieder frei.",
+      "evidence": [
+        "magnolie-organizer-windows/tests/update-waiting.js",
+        "magnolie-organizer-windows/app/web/anwendung.js",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/571#issuecomment-6851815436"
+      ],
+      "tests": [
+        "Erneut ausgeführt: update-waiting.js, 8/8 DOM-Fälle auf e7175d1; beide aktuellen Desktopquellen; Save-, Download-, Installfehler und Erfolg. Kein Installer-/UAC-Lauf."
+      ],
+      "remaining": "Konkrete alte Updateumgebung/Logs für den ursprünglichen Bericht sowie finale native Updateabnahme.",
+      "recommendation": "Warteanzeige nicht nochmals bauen; ursprüngliche Fehlerdiagnose getrennt weiterverfolgen.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/571",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Windows: berichteten fehlgeschlagenen In-App-Wechsel 2.0.29 auf 2.0.30 eingrenzen"
+    },
+    {
+      "number": 578,
+      "title": "OR6: bereitgestellte Original- und Exportdatei auf weitere unbemerkte Übernahmefehler prüfen",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Mehrere historische OR6-Teilbefunde sind bereits eigene implementierte Fixes; noch offene Semantikreste werden in #243/#569/#611/#615 konkretisiert.",
+      "patch_assessment": "Kein neuer kompletter 100%-OR6-Patch. Alte Teilaufgaben in Kommentaren sind nicht automatisch noch unbehoben.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/578",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie-organizer",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_or6.py",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/578#issuecomment-6866773323",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/578#issuecomment-6863158630"
+      ],
+      "tests": [
+        "Aktuelle 11 OR6-Ausnahme- und 2 gewöhnliche Bereichslöschungsfälle bestanden; begrenzte Teilabdeckung."
+      ],
+      "remaining": "Unabhängige Sollwerte für wirklich verbleibende Quellinformationen sowie native Gesamtmigration; ausgeschlossene private Rubriken bleiben ausgeschlossen.",
+      "recommendation": "Vorhandene Parserfortschritte und Restissues verwenden; keine alten Kontakt-/Datum-/Statusfixes erneut implementieren oder 100%-Import aus Readerparität behaupten.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-13T22:43:55Z",
+      "thread_comments_reviewed": 3,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/578",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 595,
+      "category": "non_code_work",
+      "current_state": "Offenes Verbreitungs-/Portalissue mit PAD und Aufnahmebestätigungen.",
+      "patch_assessment": "Kein Quellpatch im aktuellen Umfang zu übernehmen. Portalantworten sind keine Softwaretests.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/595",
+        "pad/magnolie-organizer-windows.xml"
+      ],
+      "tests": [],
+      "remaining": "Noch ausstehende Portalaufnahmen/Antworten im bestehenden Verbreitungsauftrag.",
+      "recommendation": "Aus der Codex-Patchwarteschlange herauslesen; keine neue Einreichung durch diesen Codeaudit.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/595",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Distribution: veröffentlichten Windows-PAD bei Softwareportalen einreichen und Aufnahme prüfen"
+    },
+    {
+      "number": 611,
+      "title": "OR6: aktive Bereichs-/Containerbindung getrennt von gewöhnlicher Rubriklöschung verifizieren",
+      "category": "external_or_historical",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Normale synthetisch bestätigte Rubriklöschung bleibt abgesichert. Allgemeine aktive-aber-unerreichbare Root-/Containersemantik ist weiterhin nicht unabhängig belegt.",
+      "patch_assessment": "Kein bestätigter Produktfehler für einen pauschalen Rootfilter; kein spekulativer Patch erforderlich.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/611",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_or6.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/pruefungen/test_or6_section_removal.py",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/611#issuecomment-6891656309",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/611#issuecomment-6866738543"
+      ],
+      "tests": [
+        "2/2 bestehende gewöhnliche Remove-/Reopen-Fälle bestanden; keine behauptete allgemeine Bereichsabnahme."
+      ],
+      "remaining": "Gezielter synthetischer Include-/Detach-/Erreichbarkeits-Sollfall mit nativen festen Referenzen.",
+      "recommendation": "Keine Filter nach sichtbarem Tabnamen/Namespace und kein Auflösen privater externer Buchpfade. Bestehende gewöhnliche Löschung nicht neu reparieren.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-15T08:24:45Z",
+      "thread_comments_reviewed": 2,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/611",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 615,
+      "title": "OR6: Pencil-in und natives Busy-Feld getrennt von Serien-Overrides abbilden",
+      "category": "external_or_historical",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Pencil-in entspricht belegter Vorläufigkeit. Die native $Busy/ICS-TRANSP-Zuordnung ist weiterhin nicht unabhängig bewiesen; unbekannte Busy-Differenz bleibt geschützt.",
+      "patch_assessment": "Kein belegbarer universeller Verfügbarkeitsfix. Der frühere Blocker unlesbare Originalhilfe wurde bereits beseitigt, Semantikrest bleibt.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/615",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_or6.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/pruefungen/test_or6_appointment_overrides.py",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/615#issuecomment-6891647632"
+      ],
+      "tests": [
+        "OR6-Override-Suite 11/11 inklusive genuine_pencil_busy_difference_remains_guarded bestanden."
+      ],
+      "remaining": "Kontrollierter synthetischer Offline-Verfügbarkeitsvergleich oder unabhängiger Feld-/Exportnachweis.",
+      "recommendation": "Kein TRANSPARENT aus Pencil-in ableiten. Nur die noch fehlende unabhängige Semantik prüfen; den Hilfetext nicht erneut dekodieren.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-15T08:23:56Z",
+      "thread_comments_reviewed": 2,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/615",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 641,
+      "title": "Notes: belegtes Gegenstellenprofil, Bedienaktion und bedingter Neustart – Rest #640",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Native Desktop-Vorbereitung vorhanden; Android originalEmpfang bleibt produktiv null, nur die interne Testfactory setzt einen Empfänger. Keine echte Profil-/Providerzulassung nachgewiesen.",
+      "patch_assessment": "Kein vollständig übernehmbarer Aktivierungspatch. Ein einfacher Empfänger-/Flagwechsel wäre falsch und würde die ausdrücklich offenen Gegenstellenrechte überspringen.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/baum/Baumwerk.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/contracts/contact-original-return.md"
+      ],
+      "tests": [
+        "Quellprüfung auf e7175d1 bestätigt originalEmpfang=null, contact_original_return_not_enabled und alleinige Zuweisung in fuerOriginalRueckwegTest."
+      ],
+      "remaining": "Belegtes System-/Gegenstellenprofil, tatsächliche Anwendungsaktion, bedingter Neustart mit unabhängigem Journalschlüssel, native CAS-/Readback-/SaveACK- und Provider-/Rechtematrix.",
+      "recommendation": "Desktophelfer erhalten; keine reine Aktivierungsänderung liefern. An der konkret vorhandenen Profil-/Berechtigungsgrenze wieder einsteigen.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 0,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/641",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 647,
+      "category": "native_acceptance_only",
+      "current_state": "NSIS-Deinstaller-/Signatur-/Inventarhooks sind in der Quelle; reale Magnolie-Signatur und finale Paketabnahme bleiben offen.",
+      "patch_assessment": "Kein neuer Hook-Patch nötig. Veralteter Hinweis auf ungemergten PR561 ist überholt: PR561 wurde am 27.11.2026 gemergt.",
+      "evidence": [
+        "magnolie-organizer-windows/installer/MagnolieOrganizer.nsi",
+        "magnolie-organizer-windows/build/Verify-AuthenticodePayload.ps1",
+        "https://github.com/maik3531/Magnolie-Organizer/pull/561"
+      ],
+      "tests": [],
+      "remaining": "Tatsächliche Publisher-, Deinstaller- und verschachtelte PE-/MSI-Prüfung an freigegebenen finalen Kandidaten.",
+      "recommendation": "Auf aktuellen kanonischen Hooks aufbauen; alte F-Droid/CI-Voraussetzung nicht erneut bearbeiten.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/647",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Windows: reale Magnolie-Signatur-, Deinstaller- und Nested-Payload-Paketabnahme – Rest #560"
+    },
+    {
+      "number": 680,
+      "category": "native_acceptance_only",
+      "current_state": "Normative Zonenquelle, typisierte UTC/floating/named-Zeitkontexte und die gemeinsamen UI-/Workerpfade sind vorhanden.",
+      "patch_assessment": "Historische Gaza-/Sentinelkorrekturen sind im aktuellen Code; kein weiterer isolierter Quellpatch aus dem Issue erforderlich. Die aktuelle vollständige installierte Plattformmatrix bleibt offen.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/CalendarTimeContext.swift",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/port-adapters/timezones/provenance.json",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/680#issuecomment-7219686050",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/680#issuecomment-7223554317"
+      ],
+      "tests": [
+        "20 Importhelfergruppen einschließlich normativer TZif-/Zeitreferenzprüfung bestanden.",
+        "Aktueller Mac-Editorvertrag in drei Hostzonen und Tablet-Webvertrag bestanden; keine neue OS-Benachrichtigung."
+      ],
+      "remaining": "37 unabhängige Uhren mit aktueller Paketbindung, Save/Restore/getrennter Neustart, echte Mac-Notification-Zustellung und Windows-Datei-Speichern/Reimportdialog. Bereits vorhandene Tablet-#839-Zustellung nicht erneut als fehlend bezeichnen.",
+      "recommendation": "Bestehende Quellkorrekturen beibehalten und ausschließlich die präzise native Restmatrix abarbeiten.",
+      "active_work": "Kein aktueller unabgeschlossener Codex-Bearbeitungsvermerk im gelesenen Thread.",
+      "reviewed_base": "e7175d169afd62c094214363602397866f769608",
+      "native_tests_run_in_this_audit": false,
+      "latest_main_observed": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+      "latest_main_delta": "Während des Audits wurde main auf 89c823670e0f15807eb9426625c1fb2dbd740f0d fortgeschrieben: genau ein Commit mit fünf Prüffiles aus #853, ohne Produktcode oder test_host.py zu ändern. Die hier neu ausgeführten Prüfungen beziehen sich weiter auf e7175d1; die grüne Mac-Suite auf e7175d1 plus d91913d9. Der neuere native #853-Beleg stammt aus dem dortigen Codex-Abschluss, nicht aus dieser Prüfung.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/680",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Zeitzonen: aktuelle native Linux-/Windows-/Mac-/Tablet-Abnahme und Benachrichtigungszustellung"
+    },
+    {
+      "number": 682,
+      "category": "native_acceptance_only",
+      "current_state": "Mac-Anhangspolicy und Tablet-Intentpfad sind vorhanden; Android öffnet nur bewusst gewählte gespeicherte HTTPS-Anhänge mit passender Sitzung/Buchrevision.",
+      "patch_assessment": "Der vierteilige Tabletpatch ist in #682 und #791 identisch gespiegelt; beide rekonstruieren SHA256 888234d3e2d3716267fb132e4e7678d9e0c1070bb659b9d1b2174023eb52897c und gehören nur einmal zur historischen Serie.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/CommunicationLaunchPolicy.swift",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-Android-Tablet-Beta/web/system-import.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-Android-Tablet-Beta/tests/system-import.test.cjs",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/682#issuecomment-7188890106"
+      ],
+      "tests": [
+        "46 Android-Import-/Anhangsprüfungen und Mac-Kommunikations-Hostprüfungen bestanden. Handler-/Saveantworten dort synthetisch."
+      ],
+      "remaining": "Echter externer HTTPS-Handler einschließlich fehlendem Handler, bewusste Systemzwischenablage und aktuelle installierte Port-Formular-/Save-/Reopen-Matrix.",
+      "recommendation": "Spiegelpatch nicht doppelt anwenden. Keine OS-/Clipboard-Abnahme aus einem erfolgreichen Bridge-Request ableiten.",
+      "active_work": "Kein aktueller unabgeschlossener Codex-Bearbeitungsvermerk im gelesenen Thread.",
+      "reviewed_base": "e7175d169afd62c094214363602397866f769608",
+      "native_tests_run_in_this_audit": false,
+      "latest_main_observed": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+      "latest_main_delta": "Während des Audits wurde main auf 89c823670e0f15807eb9426625c1fb2dbd740f0d fortgeschrieben: genau ein Commit mit fünf Prüffiles aus #853, ohne Produktcode oder test_host.py zu ändern. Die hier neu ausgeführten Prüfungen beziehen sich weiter auf e7175d1; die grüne Mac-Suite auf e7175d1 plus d91913d9. Der neuere native #853-Beleg stammt aus dem dortigen Codex-Abschluss, nicht aus dieser Prüfung.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/682",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Kalenderanhänge: echte HTTPS-/Clipboard-Handler und native Portmatrix – Rest #651"
+    },
+    {
+      "number": 683,
+      "title": "CalDAV: echter Testserver, Legacy-Baselines und Konfliktmatrix nach installierter Farbformularabnahme – Rest #652",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Mac-DAV-Farbcodec, Fingerprints, Planer und Legacy-Baseline-Guards existieren auf aktueller Basis. Der historische Patch ist kein vollständiger Live-DAV-/persistierter Gesamtbeleg.",
+      "patch_assessment": "Öffentlicher Originalpatch 0c367735 ist erreichbar (94.541 Bytes, SHA 1b828c9e…). Syntaktisch gültig, 5/8 Dateidiffs exakt reverse-check; drei Dateien wurden inzwischen weiterentwickelt. Den alten Achtdateienpatch nicht erneut auf main anwenden.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/683",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/DAVSyncBaseline.swift",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/DAVSyncPlanner.swift",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVSyncPlannerTests.swift",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/683#issuecomment-7186479357"
+      ],
+      "tests": [
+        "Originalpatch heruntergeladen; git apply --numstat Exit 0; pro Datei reverse-check ausgewiesen.",
+        "Aktuelle Farbfingerprints und Parameter-/Legacy-Guard-Tests statisch bestätigt. Hier keine neue Swift-/DAV-Serverausführung."
+      ],
+      "remaining": "Tatsächliche portbezogene DAV-Koordination/Serverabnahme, If-Match/412, Legacy-Baselines, parallele Remoteänderung, dauerhafter Save/Neustart.",
+      "recommendation": "Bestehenden Planer/Farbcodec behalten; fehlende Live-/Koordinationsreste separat erfüllen. Android-Providerkopie ist keine DAV-Abnahme.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-26T13:13:16Z",
+      "thread_comments_reviewed": 1,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/683",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 689,
+      "title": "Windows-Kontaktautomatik: korrigiertes Paket und echte Schlüssel-/Konto-/WLAN-/Monitorabnahme – Rest #681",
+      "category": "native_acceptance_only",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Aktuelle Source-Approval-Save-Kette enthält native Writer-Witnesses, Key-/Generation-/Bookbindung und Cancel/Revoke-Schutz; historischer #688-Quellfix ist vorhanden.",
+      "patch_assessment": "Kein neuer Patch im Nachweisissue. Vorhandener synthetischer SaveACK-Nachweis beweist keine echte DPAPI-/Konto-/Monitor-/Paketabnahme.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/689",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/ContactSourceApprovalSave.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/ContactSourceApprovalStore.cs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer-windows/ContactSourceAutomation.cs"
+      ],
+      "tests": [
+        "Operationlokale SaveWitness/PrepareCurrentSave/RecognizesSaved-Kette statisch geprüft; keine Windows-DPAPI-Ausführung."
+      ],
+      "remaining": "Identifizierter korrigierter Paketstand und echte Schlüssel-/ACL-/Konto-/Netz-/Monitor-/Schutznegative samt Providerupdate-/Readback-/SaveACK-Kette.",
+      "recommendation": "Vorhandene Einwilligungs-/Savefixes nicht nachbauen. Konkrete native Paketmatrix ausführen und Grenzen ausdrücklich erhalten.",
+      "active_work": "Im vollständig ausgelesenen Thread zum Audit-Snapshot kein aktueller offener Codex-Bearbeitungsvermerk erkennbar. Ältere Arbeitsankündigungen sind durch spätere Ergebnisse oder ihren zeitlichen Kontext eingeordnet; vor neuer Beauftragung den Live-Thread erneut prüfen.",
+      "last_issue_update": "2026-11-16T16:53:33Z",
+      "thread_comments_reviewed": 0,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/689",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 691,
+      "title": "Notes: target37-/LAN-Manifestmigration und native Upgrade-/Gerätematrix – Rest #672",
+      "category": "native_acceptance_only",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Expliziter Target-37-Validierungskandidat und LAN-Manifest existieren; normales targetSdk35/minSdk26 bleiben bewusst. LAN-Wartequotenkorrektur ist in a2db1de5 integriert.",
+      "patch_assessment": "Verlinkter notes-691-outbox-route-quota.patch hat den bestätigten SHA-256 dd760e07…ff3b, ist historisch und auf aktuellem Baumwerk nicht direkt anwendbar. Aktueller Wartespezialzweig erstattet nur den LAN-Versuch. Keine erneute Übernahme.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/build.gradle.kts",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/proguard-rules.pro",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/target37/AndroidManifest.xml",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/baum/Baumwerk.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/contracts/notes-691-target37-migration.md",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/691#issuecomment-7057311658",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/691#issuecomment-7228161134",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/691#issuecomment-7244204389"
+      ],
+      "tests": [
+        "Artefaktparse/hash/Anwendungscheck ausgeführt; integrierten LAN-Wartezweig und separate Ziel37-Manifest-/Proguard-Regeln im heutigen Code gelesen. 46/46 Release-JVM sind Codex-Beleg vom 28.11., kein neuer eigener JVM-Lauf."
+      ],
+      "remaining": "Frischen Ziel37-Kandidaten mit WorkDatabase_Impl-Konstruktor in genau dessen DEX prüfen; native LAN-/Upgrade-/ältere-Android-Matrix und danach produktiven Zielwechsel/signierten Artefaktnachweis.",
+      "recommendation": "Alten Quotenpatch nicht erneut einspielen. Ziel35 nicht ungeprüft hochsetzen; mit korrigiertem aktuellen Validierungsartefakt an nativer Matrix fortsetzen.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 5,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/691",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 711,
+      "category": "implementation_remaining",
+      "current_state": "Speicherwächter und Registry-Clientvorbereitung sind integriert; ursprünglicher Publisheranschluss bleibt offen.",
+      "patch_assessment": "Kein offener Patch für die bereits übernommene Basis. Der im Issue noch laufend genannte Windows-Workflow44653520089 ist tatsächlich erfolgreich beendet.",
+      "evidence": [
+        "tools/gitlab_release_storage.py",
+        "tools/release_git_guard.py",
+        "docs/RELEASE-STORAGE.md",
+        "https://github.com/maik3531/Magnolie-Organizer/actions/runs/44653520089"
+      ],
+      "tests": [],
+      "remaining": "Bestehenden privaten Publisher anbinden, Altclient-/APT-Übergang und echten Veröffentlichungswechsel getrennt abnehmen.",
+      "recommendation": "Keine zweite Releaseimplementierung erfinden. Erfolgreichen historischen Workflow als erledigt markieren, nicht als heutige Paketfreigabe.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/711",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Rest #707: GitLab-Speicherschutz an bestehenden Publisher anbinden und live abnehmen"
+    },
+    {
+      "number": 721,
+      "category": "native_acceptance_only",
+      "current_state": "UxPlay-Empfänger, native Start/Stop/PIN-Anbindung, Abhängigkeitsbündelung und getrennte Apple-Kopieranschlüsse sind im aktuellen Mac-Quellbaum.",
+      "patch_assessment": "25c5a849 und nachfolgende Kalender-/Kontakte-/Erinnerungspatches sind historische integrierte Quellen. AirPlay selbst transportiert Bildschirm/Ton; die Datenschnittstellen bleiben getrennt.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/AIRPLAY.md",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/tools/airplay_bundle.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/721#issuecomment-7186480066",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7194448337"
+      ],
+      "tests": [
+        "27/27 AirPlay-Bündel-/Toolvertragsprüfungen bestanden.",
+        "Aktuelle Mac-Hostgruppen für Kalender-, Kontakte-, Notes- und Erinnerungskopien bestanden. Keine echte iPhone-Gegenstelle in diesem Audit."
+      ],
+      "remaining": "Aktuelle ARM/Intel-Bundles mit echtem iPhone: Kopplung/PIN, Bild/Ton, Rotation, Unterbrechung/Neuverbindung; Signierung und Paketabnahme separat unter #810.",
+      "recommendation": "Vorhandenen Empfängerpatch nicht wieder anwenden. Alte Formulierung „Swift noch nicht kompiliert“ durch spätere gebundene #104-Teilnachweise einordnen, ohne heutige Geräteabnahme zu behaupten.",
+      "active_work": "Kein aktueller unabgeschlossener Codex-Bearbeitungsvermerk im gelesenen Thread.",
+      "reviewed_base": "e7175d169afd62c094214363602397866f769608",
+      "native_tests_run_in_this_audit": false,
+      "latest_main_observed": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+      "latest_main_delta": "Während des Audits wurde main auf 89c823670e0f15807eb9426625c1fb2dbd740f0d fortgeschrieben: genau ein Commit mit fünf Prüffiles aus #853, ohne Produktcode oder test_host.py zu ändern. Die hier neu ausgeführten Prüfungen beziehen sich weiter auf e7175d1; die grüne Mac-Suite auf e7175d1 plus d91913d9. Der neuere native #853-Beleg stammt aus dem dortigen Codex-Abschluss, nicht aus dieser Prüfung.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/721",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Mac/iPhone: AirPlay-Bildschirmspiegelung mit UxPlay integrieren und nativ prüfen"
+    },
+    {
+      "number": 749,
+      "title": "Medienabgleich: Originalformate über JPEG/PNG und MP4/MOV hinaus, einschließlich iPhone",
+      "category": "implementation_remaining",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Statisches WebP und die begrenzte 24-Bit-BMP-Variante sind inzwischen produktiv erkannt; der anfängliche Issuebody beschreibt hier einen alten Stand. TIFF/WebM/MKV/AVI/HEIC/HEIF besitzen gezielte private Empfangsproben, keine Vollformat-/Sender-/Macfreigabe.",
+      "patch_assessment": "Kein noch anzuwendender direkter Patch. Vorhandene WebP/BMP-Korrekturen nicht erneut schreiben oder als weiterhin fehlend melden; Formatmatrix präzise auf Sender/Empfänger/Variante/Gegenstelle begrenzen.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/bin/magnolie_media_mime.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/pruefungen/test_media_original_webp.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/pruefungen/test_media_original_bmp.py",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/749#issuecomment-7060389173",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/749#issuecomment-7060424783",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/749#issuecomment-7070497209",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/749#issuecomment-7070519335",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/749#issuecomment-7186480800"
+      ],
+      "tests": [
+        "NEU: 13/13 WebP-/BMP-Produktprüfungen auf e7175d1 bestanden: echte dekodierte Bytes, Metadaten-/Byteerhalt, Größen-/Dimensions-/Containernegative. Keine neue vollständige Übertragungs- oder physische iPhone-Probe."
+      ],
+      "remaining": "Weitere konkrete Varianten in regulären Sende-/Empfangspfaden, native Windows/Mac/iPhone-Fähigkeiten und bytegleiche Übertragung/Restore; animiertes WebP bleibt im normalen Sender bewusst abgewiesen.",
+      "recommendation": "WebP/BMP als umgesetzt kennzeichnen, Tests weiterverwenden. Private Linux-Empfangsnachweise nicht in allgemeine Formatunterstützung oder iPhone-Hintergrundsync umdeuten.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 10,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/749",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 785,
+      "category": "implementation_remaining",
+      "current_state": "Klassische Dateiimporte einschließlich OR6, isolierter privater Parserprozess, Sprach-/Zeitkontext und UI-/Speicherübergabe sind vorhanden.",
+      "patch_assessment": "Die verlinkten Parser-/Runtime-/Hostpatches sind integriert; aktuelle Importhelferprüfung ist grün. Bridgeinventar benennt gesamtarchiv_waehlen und import_lokal weiterhin ausdrücklich als nicht unterstützt.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/BRIDGE-COVERAGE.md",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7186492012",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7243357820"
+      ],
+      "tests": [
+        "20/20 Importhelfergruppen auf aktuellen Quellen bestanden, einschließlich OR6/ZIP/ICS-Farben/Nextcloud-Geburtstage, manipulierter Quellen und Outputgrenzen.",
+        "Aktueller Mac-Datei-/Kalender-/Alias-Hostvertrag bestanden; native Dialoge nicht ausgeführt."
+      ],
+      "remaining": "Vollständiges .magnolie-Gesamtarchiv mit Kennwort/Integrität/Recovery und tatsächliche lokale Mac-Quellwahl; native Picker/Save/Reopen sowie Monterey-/ARM-/Intel-Paketmatrix.",
+      "recommendation": "Keine alten Importdateien über aktuelle Parserprojektion legen. Die beiden noch unsupported Bridgebefehle gezielt implementieren; gebundelte aktuelle Parserbasis erhalten.",
+      "active_work": "Kein aktueller unabgeschlossener Codex-Bearbeitungsvermerk im gelesenen Thread.",
+      "reviewed_base": "e7175d169afd62c094214363602397866f769608",
+      "native_tests_run_in_this_audit": false,
+      "latest_main_observed": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+      "latest_main_delta": "Während des Audits wurde main auf 89c823670e0f15807eb9426625c1fb2dbd740f0d fortgeschrieben: genau ein Commit mit fünf Prüffiles aus #853, ohne Produktcode oder test_host.py zu ändern. Die hier neu ausgeführten Prüfungen beziehen sich weiter auf e7175d1; die grüne Mac-Suite auf e7175d1 plus d91913d9. Der neuere native #853-Beleg stammt aus dem dortigen Codex-Abschluss, nicht aus dieser Prüfung.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/785",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Mac-Importparität: aktuelle OR6-/Dateiparser und vollständige native Importwege anbinden"
+    },
+    {
+      "number": 786,
+      "category": "implementation_remaining",
+      "current_state": "Bewusst freigegebener manueller Dreiwege-Feldabgleich bestehender gebundener Apple-Datensätze samt verschlüsseltem Journal und unabhängigem Readback ist vorhanden.",
+      "patch_assessment": "d57ef304/a0714589 sind integrierte Teilumsetzung. systemAccountSyncImplemented bleibt für Vollparität zu Recht false; bestehende Kopierherkunft allein erteilt keine Schreibfreigabe.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemAccountSync.swift",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemAccountSyncLedger.swift",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/Projection/system-account-sync.js",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/786#issuecomment-7186492778"
+      ],
+      "tests": [
+        "Aktuelle projizierte Transaktion: 107 EN/DE-Prüfaussagen bestanden, bewusst synthetische Provider- und Diskantworten."
+      ],
+      "remaining": "Geführte Recovery unsicherer Writes/Teil-ACKs und Freigabenverwaltung verschwundener Quellen; Create/Delete, neue lokale Einträge, Serien/Alarme/weitere Felder und Automatik. Echter Provider-/iCloud-/iPhone-Rundlauf separat. Apple Notes bleibt Textkopie.",
+      "recommendation": "Vorhandene Teilpatches nicht doppelt anwenden. Restfunktion an gespeicherte Basis und Journal binden; keinen blinden Retry oder Journalverlust als Abkürzung.",
+      "active_work": "Kein aktueller unabgeschlossener Codex-Bearbeitungsvermerk im gelesenen Thread.",
+      "reviewed_base": "e7175d169afd62c094214363602397866f769608",
+      "native_tests_run_in_this_audit": false,
+      "latest_main_observed": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+      "latest_main_delta": "Während des Audits wurde main auf 89c823670e0f15807eb9426625c1fb2dbd740f0d fortgeschrieben: genau ein Commit mit fünf Prüffiles aus #853, ohne Produktcode oder test_host.py zu ändern. Die hier neu ausgeführten Prüfungen beziehen sich weiter auf e7175d1; die grüne Mac-Suite auf e7175d1 plus d91913d9. Der neuere native #853-Beleg stammt aus dem dortigen Codex-Abschluss, nicht aus dieser Prüfung.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/786",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "macOS-Systemkonten: echten Apple-Kalender-, Kontakt- und Erinnerungsabgleich anbinden"
+    },
+    {
+      "number": 791,
+      "category": "native_acceptance_only",
+      "current_state": "Direkter lesender Android-Kontakt-/Kalenderimport mit Herkunftsschema 2, SaveACK, Mengen-/Zeit-/Sitzungsgrenzen und Erhaltung lokaler Änderungen ist vorhanden.",
+      "patch_assessment": "Originalpatch identisch zu #682; fünfteiliger Provider-Testpatch vollständig und hashgleich. Direkte Kopie ist keine bidirektionale Providersynchronisation und benötigt Notes/KDE Connect nicht.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidSystemSources.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-Android-Tablet-Beta/web/system-import.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeSystemProviderSmoke.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/791#issuecomment-7191677800",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7234950643"
+      ],
+      "tests": [
+        "46 aktuelle Systemimport-/Anhangs-Hostprüfungen und 195 Webchecks bestanden.",
+        "API-35-READ-Dialoge und Entzug bei aktivem RawContacts-Cursor sind bereits in #121 dokumentiert; heute keine neue native Wiederholung."
+      ],
+      "remaining": "Zweite Kontaktquelle/Isolation, ungesyncte lokale Serienausnahmen, Abbruch blockierter Binder-Abfragen und physische Bedien-/Datenmatrix.",
+      "recommendation": "Vorhandenen Kopier-/Providerpatch nicht nochmals übernehmen. Bereits belegte READ/Widerrufstests nicht unnötig wiederholen; offene konkretere Providerfälle priorisieren.",
+      "active_work": "Kein aktueller unabgeschlossener Codex-Bearbeitungsvermerk im gelesenen Thread.",
+      "reviewed_base": "e7175d169afd62c094214363602397866f769608",
+      "native_tests_run_in_this_audit": false,
+      "latest_main_observed": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+      "latest_main_delta": "Während des Audits wurde main auf 89c823670e0f15807eb9426625c1fb2dbd740f0d fortgeschrieben: genau ein Commit mit fünf Prüffiles aus #853, ohne Produktcode oder test_host.py zu ändern. Die hier neu ausgeführten Prüfungen beziehen sich weiter auf e7175d1; die grüne Mac-Suite auf e7175d1 plus d91913d9. Der neuere native #853-Beleg stammt aus dem dortigen Codex-Abschluss, nicht aus dieser Prüfung.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/791",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Android-Tablet: Kontakte und Termine direkt aus Android übernehmen"
+    },
+    {
+      "number": 810,
+      "category": "implementation_remaining",
+      "current_state": "Mac baut weiterhin ad-hoc-signierte Entwicklungsbundles; Tablet-Release-Tasks werden bewusst abgewiesen.",
+      "patch_assessment": "Die vorhandenen Quellen/Debugbelege enthalten keinen vollständigen Produktionssignierweg. Das ist ein offener Lieferumfang, kein durch erneutes Anwenden der früheren Kandidatenpatches lösbares Problem.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/tools/build_dev.py",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-Android-Tablet-Beta/app/build.gradle.kts",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7209720883"
+      ],
+      "tests": [
+        "Statische Signier-/Release-Gates sowie Mac-Hosttest zur Entwicklungsidentität geprüft. Keine Signatur erzeugt und kein Paket veröffentlicht."
+      ],
+      "remaining": "Separate reproduzierbare Produktionspipeline: Developer-ID/Notarisierung und App-/Helper-Abschluss für beide Mac-Architekturen; beständiger eigener Tablet-Schlüssel/Upgradeidentität und Abnahme exakt signierter Bytes.",
+      "recommendation": "Debug-/Ad-hoc-Nachweise nicht als Releasefreigabe übernehmen. Produktionsweg als begrenzten Folgepatch in diesem Issue fertigstellen, bevor finale Paketprüfung beginnt.",
+      "active_work": "Kein aktueller unabgeschlossener Codex-Bearbeitungsvermerk im gelesenen Thread.",
+      "reviewed_base": "e7175d169afd62c094214363602397866f769608",
+      "native_tests_run_in_this_audit": false,
+      "latest_main_observed": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+      "latest_main_delta": "Während des Audits wurde main auf 89c823670e0f15807eb9426625c1fb2dbd740f0d fortgeschrieben: genau ein Commit mit fünf Prüffiles aus #853, ohne Produktcode oder test_host.py zu ändern. Die hier neu ausgeführten Prüfungen beziehen sich weiter auf e7175d1; die grüne Mac-Suite auf e7175d1 plus d91913d9. Der neuere native #853-Beleg stammt aus dem dortigen Codex-Abschluss, nicht aus dieser Prüfung.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/810",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "macOS und Android-Tablet: reproduzierbare signierte Pakete für den Gesamtrelease"
+    },
+    {
+      "number": 849,
+      "title": "Notes-Kopfzeile: Bluetooth-Funk und Rechnerwechsel mit mehreren Paarungen abnehmen",
+      "category": "native_acceptance_only",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "current_state": "Notes-Kopfzeile und WLAN-Teilabnahme sind vorhanden; offene Kriterien betreffen echtes RFCOMM, zwei Rechneridentitäten und langsame/offline Fernziele.",
+      "patch_assessment": "Keine noch anzuwendende Patchdatei im Thread. Der zugehörige #148-Patch/Rotation ist bereits übernommen; echte Funk-/Mehrpartnerabnahme bleibt nötig.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/TelefonKopf.kt",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/baum/Baumwerk.kt"
+      ],
+      "tests": [
+        "Quellprüfung aktueller Kopf-/Fernroutenpfade. Keine neue Bluetooth-Funkprobe oder Änderung einer persönlichen Paarung."
+      ],
+      "remaining": "Echte RFCOMM-Geräte, isolierter Zwei-Rechner-Wechsel mit getrennten Warteschlangen und Fernziel-Rotation einschließlich Widerruf/Ablauf.",
+      "recommendation": "Hardware-/Mehrpartnertestplan abarbeiten; manuelle Kopfzeile nicht nochmals bauen. Transportübergreifende Automatik bleibt getrennt in #128.",
+      "active_work": "Kein neuer laufender Bearbeitungsvermerk im abgerufenen Thread. Ältere Implementierungsvermerke gelten nicht pauschal als aktuelle Reservierung.",
+      "comments_reviewed": 0,
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/849",
+      "review_base": "e7175d169afd62c094214363602397866f769608"
+    },
+    {
+      "number": 853,
+      "category": "native_acceptance_only",
+      "current_state": "Zwölf-Länder-Testhandoff während dieses Audits in main89c82367 übernommen. Eigener Nachtrag bindet exakt die fünf geänderten Testdateien; Produktlogik unverändert.",
+      "patch_assessment": "Beide Testpatches zuvor geordnet auf e7175d1 anwendungsgeprüft, nun durch Codex bytegleich übernommen; nicht erneut einspielen.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/853#issuecomment-7252895564",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/853#issuecomment-7252921309",
+        "magnolie-organizer/web/appearance.js",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/853#issuecomment-7253009803"
+      ],
+      "tests": [
+        "Eigene geordnete Anwendungsprüfung beider Handoffpatches auf e7175d1 bestanden.",
+        "Codex-Nachweis7253009803: WKWebView102, Android102 nationale/29 kulturelle/7 Adventfälle; Host825/196. Nicht in diesem Audit selbst nativ ausgeführt."
+      ],
+      "remaining": "Installierte macOS-App, physisches Tablet und Produktionspakete sowie weitere ausdrücklich offene Festtagsumfänge.",
+      "recommendation": "Aktuellen main mit bereits enthaltenem 89c82367 verwenden; Host-/native Handoffprüfungen als erledigt führen. Keine erneute Motivimplementierung.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/853",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Internationale Festtagswasserzeichen: tatsächliche regionale Festtermine und neue Magnolie-SVG-Motive"
+    },
+    {
+      "number": 860,
+      "category": "external_dependency",
+      "current_state": "Produktguards und CZ-Landesauswahl einschließlich Mac/Tablet sind integriert. Externe Quellenkorrekturen und Anbieterimport bleiben separat. Guyane ist inzwischen zusätzlich durch Codex im echten lokalen Anbieterimport bestätigt (Kommentar 7253048619).",
+      "patch_assessment": "Sechs Datenpatches (PL/CZ/CO/GP/MQ/GY) gemeinsam auf exakt166 Anbieter-CSV-Blobs angewandt und byteidentisch zurückgenommen; 156 betroffene UUIDs kollisionsfrei, 36 gesetzliche Feiertagsdateien unverändert. API-CLI-Patch gehört in eigenes Repository.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7252777362",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7252923598",
+        "https://github.com/openpotato/openholidaysapi/pull/85",
+        "https://github.com/openpotato/openholidaysapi.data/pull/207",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7253048619",
+        "https://github.com/maik3531/openholidaysapi/actions/runs/46241418516"
+      ],
+      "tests": [
+        "166 aktuelle CSV-Gitblobbindungen zur Anbieterbasis a42b3974 geprüft.",
+        "Sechs Datenpatches gemeinsam angewandt und vorwärts/rückwärts byteidentisch geprüft.",
+        "PL83/83, CO49/49, GP147/147, MQ120/120, GY1312/1312.",
+        "156 betroffene UUIDs im gesamten CSV-Bestand jeweils einmal; 36 gesetzliche Feiertagsdateien unverändert."
+      ],
+      "remaining": "Öffentliche Anbieterübernahme/Deployment; vollständiger 36-Länder-Nachweis noch offen. Lauf 46241418516: Build und Import erfolgreich, Datenrückvergleich gescheitert trotz 13.931/13.931 UUIDs und keiner fehlenden/zusätzlichen Kennung; mindestens eine Wertabweichung muss getrennt geklärt werden. Die aktuell bereits begonnene Länder-/Spracherweiterung ist ein anderer Bearbeitungsumfang.",
+      "recommendation": "Datenpatches nicht auf Magnolie-main anwenden. Vorliegende unabhängige kombinierte Prüfung für Übernahme verwenden.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/860",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Internationale Feiertage und Schulferien: weitere Länder und amtliche Quellen prüfen"
+    },
+    {
+      "number": 864,
+      "category": "external_dependency",
+      "current_state": "Polnischer Datenfehler und geprüfter CSV-Korrekturpatch bleiben beim externen Anbieter offen.",
+      "patch_assessment": "Patch ist auf der aktuellen geprüften OpenHolidays-Datenbasis anwendbar; unabhängiger Node-Prüfer erneut83/83, gemeinsame UUID-/Rücknahmeprüfung mit #860 bestanden.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/issues/864#issuecomment-7243093648",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/864#issuecomment-7243105335"
+      ],
+      "tests": [
+        "PL83/83 und kombinierter Datenpatch-/UUID-/Rücknahmenachweis."
+      ],
+      "remaining": "Korrigierte öffentliche Anbieterantwort und gebundene Produktabdeckung nachhalten.",
+      "recommendation": "Bestehenden externen CSV-Patch verwenden; keinen zweiten Magnolie-Produktpatch dafür erfinden.",
+      "active_work": "Dieser Review beansprucht keine parallele Implementierung. Aktuelle Issue-Vermerke vor Folgearbeiten lesen.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/864",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Polnische Schulferien 2026/27: OpenHolidays-Quelldaten mit falschen Regionen und fehlenden Zeiträumen"
+    },
+    {
+      "number": 872,
+      "category": "native_acceptance_only",
+      "current_state": "Ausdrückliche Kalenderland-/Regionsherkunft ist in Desktop und beiden Portprojektionen vorhanden; Anschrift, Sprache und Providerantwort setzen den Nachweis nicht.",
+      "patch_assessment": "Der Originalpatch ist am Basisindex e7175d1 exakt rückwärts anwendbar und daher bereits enthalten. Codex-Abschlüsse nennen Desktop f1a71439, Mac ca173cc4 und Tablet feb0cd17; kein fehlender Quellpatch.",
+      "evidence": [
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/magnolie-organizer/web/anwendung.js",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-macOS-Beta/tests/recovery_regressions.mjs",
+        "https://github.com/maik3531/Magnolie-Organizer/blob/e7175d169afd62c094214363602397866f769608/Magnolie-Organizer-Android-Tablet-Beta/tests/web.test.cjs",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/872#issuecomment-7250159519",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/872#issuecomment-7250340516",
+        "https://github.com/maik3531/Magnolie-Organizer/issues/872#issuecomment-7250410344"
+      ],
+      "tests": [
+        "Aktuelle Mac-/Tablet-Hostprojektionen prüfen bewusste Land-/Regionsauswahl; Tablet 195 Checks bestanden.",
+        "Frühere API-35- und Linux-Save/Reopen-/PDF-Nachweise sind im Issue getrennt dokumentiert."
+      ],
+      "remaining": "Installiertes macOS/WKWebView und physisches Tablet mit gebundenem Paket; keine fehlende Desktop-/Portquellübernahme.",
+      "recommendation": "Originalpatch nicht noch einmal anwenden; nur die genaue native Restmatrix fortführen.",
+      "active_work": "Mehrere Codex-Bearbeitungsvermerke sind jeweils durch anschließende Abschlusskommentare erledigt; letzter Tabletabschluss 29.11.2026 04:02:23 UTC.",
+      "reviewed_base": "e7175d169afd62c094214363602397866f769608",
+      "native_tests_run_in_this_audit": false,
+      "latest_main_observed": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+      "latest_main_delta": "Während des Audits wurde main auf 89c823670e0f15807eb9426625c1fb2dbd740f0d fortgeschrieben: genau ein Commit mit fünf Prüffiles aus #853, ohne Produktcode oder test_host.py zu ändern. Die hier neu ausgeführten Prüfungen beziehen sich weiter auf e7175d1; die grüne Mac-Suite auf e7175d1 plus d91913d9. Der neuere native #853-Beleg stammt aus dem dortigen Codex-Abschluss, nicht aus dieser Prüfung.",
+      "issue_url": "https://github.com/maik3531/Magnolie-Organizer/issues/872",
+      "review_base": "e7175d169afd62c094214363602397866f769608",
+      "title": "Desktop-Festtagsmotive brauchen ein ausdrücklich gewähltes Kalenderland"
+    }
+  ]
+}

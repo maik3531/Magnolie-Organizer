@@ -1,0 +1,15 @@
+test_occurrence_identity_current_ui_and_published_adapter_preserve_distinct_instances (__main__.ProjectionTests.test_occurrence_identity_current_ui_and_published_adapter_preserve_distinct_instances) ... FAIL
+
+======================================================================
+FAIL: test_occurrence_identity_current_ui_and_published_adapter_preserve_distinct_instances (__main__.ProjectionTests.test_occurrence_identity_current_ui_and_published_adapter_preserve_distinct_instances)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<audit-workspace>/ports-audit-worktree/Magnolie-Organizer-macOS-Beta/tests/audit_baseline__tlkigb8.py", line 281, in test_occurrence_identity_current_ui_and_published_adapter_preserve_distinct_instances
+    self.assertEqual(codec.ics_lesen(case["source"]), case["document"], case["name"])
+AssertionError: {'ter[190 chars]'', 'icsCalendarColor': '', 'vertraulich': Fal[2839 chars]ot']} != {'ter[190 chars]'', 'vertraulich': False, 'vorlaeufig': False,[2767 chars]ot']}
+Diff is 4943 characters long. Set self.maxDiff to None to see it. : distinct-rids
+
+----------------------------------------------------------------------
+Ran 1 test in 0.308s
+
+FAILED (failures=1)

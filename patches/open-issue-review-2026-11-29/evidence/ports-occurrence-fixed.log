@@ -1,0 +1,7 @@
+test_occurrence_identity_current_ui_and_published_adapter_preserve_distinct_instances (__main__.ProjectionTests.test_occurrence_identity_current_ui_and_published_adapter_preserve_distinct_instances) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 9.645s
+
+OK
+current: Shared occurrence identity: 29 macos checks; actual App/normalizer/save/reopen, host JS only.

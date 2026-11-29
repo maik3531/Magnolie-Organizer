@@ -1,0 +1,23 @@
+{
+  "issues": [
+    192,
+    194
+  ],
+  "basis": "e7175d169afd62c094214363602397866f769608",
+  "path": "<audit-workspace>/notes-patch-checks/192-194-mcp-coverage-current.patch",
+  "sha256": "dc9dfcdb0e45842ae1619cb4baaa37fb17a54807e194ac9a8e1f651e4b126612",
+  "bytes": 3587,
+  "scope": "Nur contracts/mcp-coverage.md: vorhandene Kommunikationspräferenzen und lesenden Medienstatus als angeschlossen ausweisen; Restumfang präzisieren.",
+  "checks": [
+    "git diff --check: PASS",
+    "git apply --check auf unverändertem e7175d1: PASS",
+    "Alle drei Toolnamen und Semantik gegen contracts/mcp.md sowie beide tatsächlichen Desktopkataloge geprüft."
+  ],
+  "source_files": [
+    "contracts/mcp-coverage.md",
+    "contracts/mcp.md",
+    "magnolie-organizer/web/anwendung.js",
+    "magnolie-organizer-windows/app/web/anwendung.js"
+  ],
+  "native_claim": false
+}

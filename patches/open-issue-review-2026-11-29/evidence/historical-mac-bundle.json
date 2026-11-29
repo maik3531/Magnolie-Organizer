@@ -1,0 +1,15 @@
+{
+  "bundle_path": "<audit-workspace>/ports-audit-worktree/contracts/macos-issue-publication-2026-11-26/macos-issue-fixes-0dfeb1b30a208480eb6901e3d3148a5efeaae5ff.bundle",
+  "bytes": 1219360,
+  "sha256": "a775686b950ffd30a6fcbd0c20b063efc777ffc1953980b5f6eae81dc24e7224",
+  "verify_exit": 0,
+  "verify_stdout": "The bundle contains this ref:\n0dfeb1b30a208480eb6901e3d3148a5efeaae5ff refs/heads/work/macos-issue-fixes-20261126\nThe bundle requires these 2 refs:\nd4da48a5eadd0bda22422b924bef4ee3b4324040 \n00776ce70e155c7a607ed55a4502d6fcee5a860c \nThe bundle uses this hash algorithm: sha1\n",
+  "verify_stderr": "<audit-workspace>/ports-audit-worktree/contracts/macos-issue-publication-2026-11-26/macos-issue-fixes-0dfeb1b30a208480eb6901e3d3148a5efeaae5ff.bundle is okay\n",
+  "method": "git bundle verify in repository at e7175d169afd62c094214363602397866f769608 plus test-only follow-up; not a native/platform test",
+  "manifest_hash_matches": true,
+  "manifest_bytes_match": true,
+  "linked_url": "https://github.com/maik3531/Magnolie-Organizer/blob/cf7b3f2bf4e8afee662a4926f32fc989d7ff7df8/contracts/macos-issue-publication-2026-11-26/macos-issue-fixes-0dfeb1b30a208480eb6901e3d3148a5efeaae5ff.bundle?raw=1",
+  "blob_sha": "423e527f579aafd65520983ef285519a6ac29d76",
+  "superseding_base": "e7175d169afd62c094214363602397866f769608",
+  "recommendation": "Historical original history restore artifact; do not merge/replay into current main."
+}

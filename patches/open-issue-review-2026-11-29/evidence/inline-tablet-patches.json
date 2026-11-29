@@ -1,0 +1,279 @@
+[
+  {
+    "issue": 121,
+    "file": "0004-Android-Tablet-Umfang-Issue-Audit-und-offene-Abnahme.patch",
+    "expected_sha256": "1a5d61958f0be085fd7f8d528f49a7b25956548141c6489e9a9e0b5987d7c369",
+    "actual_sha256": "1a5d61958f0be085fd7f8d528f49a7b25956548141c6489e9a9e0b5987d7c369",
+    "complete": true,
+    "parts": [
+      1,
+      2
+    ],
+    "comments": [
+      7188894063,
+      7188894608
+    ],
+    "hash_ok": true,
+    "bytes": 60032,
+    "parse_exit": 0,
+    "file_count": 4,
+    "parse_stderr": "",
+    "checked_base": "e7175d169afd62c094214363602397866f769608",
+    "forward_check_exit": 1,
+    "forward_check_stderr": "error: patch failed: AGENTS.md:15\nerror: AGENTS.md: patch does not apply\nerror: patch failed: ARBEITSSTAND.md:288\nerror: ARBEITSSTAND.md: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/README.md:1\nerror: Magnolie-Organizer-Android-Tablet-Beta/README.md: patch does not apply\nerror: contracts/android-tablet-audit-2026-11-26.md: already exists in index\n",
+    "reverse_check_exit": 1,
+    "reverse_check_stderr": "error: patch failed: Magnolie-Organizer-Android-Tablet-Beta/README.md:1\nerror: Magnolie-Organizer-Android-Tablet-Beta/README.md: patch does not apply\nerror: patch failed: ARBEITSSTAND.md:288\nerror: ARBEITSSTAND.md: patch does not apply\n",
+    "application_status": "historical_not_a_current_drop_in_patch",
+    "recommendation": "Historical Tablet delivery integrated/superseded by current source; do not replay. #682 and #791 mirror identical first patch."
+  },
+  {
+    "issue": 121,
+    "file": "0005-Android-Tablet-Pruefbelege.patch",
+    "expected_sha256": "5050b3c0672aa49dd35471768d0ecc80adf5c27e335973e808c1799f88581b0d",
+    "actual_sha256": "5050b3c0672aa49dd35471768d0ecc80adf5c27e335973e808c1799f88581b0d",
+    "complete": true,
+    "parts": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "comments": [
+      7188895195,
+      7188895877,
+      7188896565,
+      7188897139
+    ],
+    "hash_ok": true,
+    "bytes": 150694,
+    "parse_exit": 0,
+    "file_count": 27,
+    "parse_stderr": "",
+    "checked_base": "e7175d169afd62c094214363602397866f769608",
+    "forward_check_exit": 1,
+    "forward_check_stderr": "error: patch failed: Magnolie-Organizer-Android-Tablet-Beta/tests/test_source_proof.py:277\nerror: Magnolie-Organizer-Android-Tablet-Beta/tests/test_source_proof.py: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/tools/source-proof.py:223\nerror: Magnolie-Organizer-Android-Tablet-Beta/tools/source-proof.py: patch does not apply\nerror: pruefnachweise/android-tablet-2026-11-26/README.md: already exists in index\nerror: pruefnachweise/android-tablet-2026-11-26/SHA256SUMS: already exists in index\nerror: pruefnachweise/android-tablet-2026-11-26/dependencies/aapt2-manifest.json: already exists in index\nerror: pruefnachweise/android-tablet-2026-11-26/dependencies/android-compile-dependency-manifest.json: already exists in index\nerror: pruefnachweise/android-tablet-2026-11-26/dependencies/android-platform-manifest.json: already exists in index\nerror: pruefnachweise/android-tablet-2026-11-26/dependencies/maven-dependency-manifest.json: already exists in index\nerro",
+    "reverse_check_exit": 0,
+    "reverse_check_stderr": "<stdin>:83: new blank line at EOF.\n+\n<stdin>:74: new blank line at EOF.\n+\nwarning: 2 lines add whitespace errors.\n",
+    "application_status": "already_applied_exact_reverse",
+    "recommendation": "Historical Tablet delivery integrated/superseded by current source; do not replay. #682 and #791 mirror identical first patch."
+  },
+  {
+    "issue": 121,
+    "file": "0006-followup-documentation.patch",
+    "expected_sha256": "74caf389bdb57a813711f0848f3102d0f77e0522e736b2e8604b1d025560ec1f",
+    "actual_sha256": "74caf389bdb57a813711f0848f3102d0f77e0522e736b2e8604b1d025560ec1f",
+    "complete": true,
+    "parts": [
+      1
+    ],
+    "comments": [
+      7190040670
+    ],
+    "hash_ok": true,
+    "bytes": 23554,
+    "parse_exit": 0,
+    "file_count": 3,
+    "parse_stderr": "",
+    "checked_base": "e7175d169afd62c094214363602397866f769608",
+    "forward_check_exit": 1,
+    "forward_check_stderr": "error: patch failed: ARBEITSSTAND.md:302\nerror: ARBEITSSTAND.md: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/README.md:280\nerror: Magnolie-Organizer-Android-Tablet-Beta/README.md: patch does not apply\nerror: contracts/android-tablet-followup-2026-11-26.md: already exists in index\n",
+    "reverse_check_exit": 1,
+    "reverse_check_stderr": "error: patch failed: contracts/android-tablet-followup-2026-11-26.md:1\nerror: contracts/android-tablet-followup-2026-11-26.md: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/README.md:280\nerror: Magnolie-Organizer-Android-Tablet-Beta/README.md: patch does not apply\nerror: patch failed: ARBEITSSTAND.md:302\nerror: ARBEITSSTAND.md: patch does not apply\n",
+    "application_status": "historical_not_a_current_drop_in_patch",
+    "recommendation": "Historical Tablet delivery integrated/superseded by current source; do not replay. #682 and #791 mirror identical first patch."
+  },
+  {
+    "issue": 121,
+    "file": "0007-followup-evidence.patch",
+    "expected_sha256": "e0789d0fb6f971d6c77ebee5a5bc925662f383b46c572a08ce8e9ff403316db9",
+    "actual_sha256": "e0789d0fb6f971d6c77ebee5a5bc925662f383b46c572a08ce8e9ff403316db9",
+    "complete": true,
+    "parts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "comments": [
+      7190041281,
+      7190041936,
+      7190042647,
+      7190043311,
+      7190043977,
+      7190044684
+    ],
+    "hash_ok": true,
+    "bytes": 237238,
+    "parse_exit": 0,
+    "file_count": 48,
+    "parse_stderr": "",
+    "checked_base": "e7175d169afd62c094214363602397866f769608",
+    "forward_check_exit": 1,
+    "forward_check_stderr": "error: pruefnachweise/android-tablet-followup-2026-11-26/README.md: already exists in index\nerror: pruefnachweise/android-tablet-followup-2026-11-26/browser/focus-after-108.json: already exists in index\nerror: pruefnachweise/android-tablet-followup-2026-11-26/browser/focus-after-108.log: already exists in index\nerror: pruefnachweise/android-tablet-followup-2026-11-26/browser/focus-before.json: already exists in index\nerror: pruefnachweise/android-tablet-followup-2026-11-26/browser/focus-before.log: already exists in index\nerror: pruefnachweise/android-tablet-followup-2026-11-26/browser/i18n-after-119.json: already exists in index\nerror: pruefnachweise/android-tablet-followup-2026-11-26/browser/i18n-after-119.log: already exists in index\nerror: pruefnachweise/android-tablet-followup-2026-11-26/browser/layout-150.json: already exists in index\nerror: pruefnachweise/android-tablet-followup-2026-11-26/browser/layout-150.log: already exists in index\nerror: pruefnachweise/android-tablet-follo",
+    "reverse_check_exit": 1,
+    "reverse_check_stderr": "error: patch failed: pruefnachweise/android-tablet-followup-2026-11-26/checksums.json:1\nerror: pruefnachweise/android-tablet-followup-2026-11-26/checksums.json: patch does not apply\nerror: patch failed: pruefnachweise/android-tablet-followup-2026-11-26/README.md:1\nerror: pruefnachweise/android-tablet-followup-2026-11-26/README.md: patch does not apply\n",
+    "application_status": "historical_not_a_current_drop_in_patch",
+    "recommendation": "Historical Tablet delivery integrated/superseded by current source; do not replay. #682 and #791 mirror identical first patch."
+  },
+  {
+    "issue": 121,
+    "file": "0012-successful-provider-evidence.patch",
+    "expected_sha256": "ebc31e2698010d5516e2fea308fee949dd7e0155a8d3a3430001bdea5001cfa1",
+    "actual_sha256": "ebc31e2698010d5516e2fea308fee949dd7e0155a8d3a3430001bdea5001cfa1",
+    "complete": true,
+    "parts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "comments": [
+      7192788034,
+      7192788612,
+      7192789252,
+      7192789900,
+      7192790482,
+      7192791090,
+      7192791714
+    ],
+    "hash_ok": true,
+    "bytes": 275693,
+    "parse_exit": 0,
+    "file_count": 63,
+    "parse_stderr": "<stdin>:2068: trailing whitespace.\n2026-11-26T12:49:43.2601379Z \n<stdin>:2070: trailing whitespace.\n2026-11-26T12:49:43.2601613Z \n<stdin>:2888: trailing whitespace.\n2026-11-26T12:49:43.2484514Z \n<stdin>:2891: trailing whitespace.\n2026-11-26T12:49:43.2485553Z \n<stdin>:2894: trailing whitespace.\n2026-11-26T12:49:43.2486638Z \nwarning: squelched 9 whitespace errors\nwarning: 14 lines add whitespace errors.\n",
+    "checked_base": "e7175d169afd62c094214363602397866f769608",
+    "forward_check_exit": 1,
+    "forward_check_stderr": "<stdin>:2068: trailing whitespace.\n2026-11-26T12:49:43.2601379Z \n<stdin>:2070: trailing whitespace.\n2026-11-26T12:49:43.2601613Z \n<stdin>:2888: trailing whitespace.\n2026-11-26T12:49:43.2484514Z \n<stdin>:2891: trailing whitespace.\n2026-11-26T12:49:43.2485553Z \n<stdin>:2894: trailing whitespace.\n2026-11-26T12:49:43.2486638Z \nerror: patch failed: ARBEITSSTAND.md:404\nerror: ARBEITSSTAND.md: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/README.md:485\nerror: Magnolie-Organizer-Android-Tablet-Beta/README.md: patch does not apply\nerror: patch failed: contracts/android-tablet-followup-2026-11-26.md:16\nerror: contracts/android-tablet-followup-2026-11-26.md: patch does not apply\nerror: patch failed: pruefnachweise/android-tablet-followup-2026-11-26/README.md:3\nerror: pruefnachweise/android-tablet-followup-2026-11-26/README.md: patch does not apply\nerror: patch failed: pruefnachweise/android-tablet-followup-2026-11-26/checksums.json:1\nerror: pruefnachweise/androi",
+    "reverse_check_exit": 1,
+    "reverse_check_stderr": "error: patch failed: pruefnachweise/android-tablet-followup-2026-11-26/checksums.json:1\nerror: pruefnachweise/android-tablet-followup-2026-11-26/checksums.json: patch does not apply\nerror: patch failed: pruefnachweise/android-tablet-followup-2026-11-26/README.md:3\nerror: pruefnachweise/android-tablet-followup-2026-11-26/README.md: patch does not apply\n",
+    "application_status": "historical_not_a_current_drop_in_patch",
+    "recommendation": "Historical Tablet delivery integrated/superseded by current source; do not replay. #682 and #791 mirror identical first patch."
+  },
+  {
+    "issue": 121,
+    "file": "0013-future-integration-handover.patch",
+    "expected_sha256": "e3777b93e1c470fbf8ad046590f95d26658b72a07d8468ff22be51ce6e5ee62d",
+    "actual_sha256": "e3777b93e1c470fbf8ad046590f95d26658b72a07d8468ff22be51ce6e5ee62d",
+    "complete": true,
+    "parts": [
+      1,
+      2
+    ],
+    "comments": [
+      7193885681,
+      7193886608
+    ],
+    "hash_ok": true,
+    "bytes": 84555,
+    "parse_exit": 0,
+    "file_count": 9,
+    "parse_stderr": "",
+    "checked_base": "e7175d169afd62c094214363602397866f769608",
+    "forward_check_exit": 1,
+    "forward_check_stderr": "error: patch failed: ARBEITSSTAND.md:297\nerror: ARBEITSSTAND.md: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/README.md:6\nerror: Magnolie-Organizer-Android-Tablet-Beta/README.md: patch does not apply\nerror: patch failed: pruefnachweise/android-tablet-followup-2026-11-26/README.md:3\nerror: pruefnachweise/android-tablet-followup-2026-11-26/README.md: patch does not apply\nerror: patch failed: pruefnachweise/android-tablet-followup-2026-11-26/checksums.json:1\nerror: pruefnachweise/android-tablet-followup-2026-11-26/checksums.json: patch does not apply\nerror: pruefnachweise/android-tablet-followup-2026-11-26/handover/README.md: already exists in index\nerror: pruefnachweise/android-tablet-followup-2026-11-26/handover/baseline-patch-series.json: already exists in index\nerror: pruefnachweise/android-tablet-followup-2026-11-26/handover/documentation-validation.json: already exists in index\nerror: pruefnachweise/android-tablet-followup-2026-11-26/handover/fres",
+    "reverse_check_exit": 0,
+    "reverse_check_stderr": "",
+    "application_status": "already_applied_exact_reverse",
+    "recommendation": "Historical Tablet delivery integrated/superseded by current source; do not replay. #682 and #791 mirror identical first patch."
+  },
+  {
+    "issue": 682,
+    "file": "0001-Android-Tablet-direkte-Systemdatenkopien-und-gespeic.patch",
+    "expected_sha256": "888234d3e2d3716267fb132e4e7678d9e0c1070bb659b9d1b2174023eb52897c",
+    "actual_sha256": "888234d3e2d3716267fb132e4e7678d9e0c1070bb659b9d1b2174023eb52897c",
+    "complete": true,
+    "parts": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "comments": [
+      7188890106,
+      7188890744,
+      7188891352,
+      7188891897
+    ],
+    "hash_ok": true,
+    "bytes": 141734,
+    "parse_exit": 0,
+    "file_count": 15,
+    "parse_stderr": "",
+    "checked_base": "e7175d169afd62c094214363602397866f769608",
+    "forward_check_exit": 1,
+    "forward_check_stderr": "error: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidSystemRecords.kt: already exists in index\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidSystemSources.kt:30\nerror: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidSystemSources.kt: patch does not apply\nerror: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AttachmentLaunchPolicy.kt: already exists in index\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt:60\nerror: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt: patch does not apply\nerror: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/SystemImportPolicy.kt: alrea",
+    "reverse_check_exit": 1,
+    "reverse_check_stderr": "error: patch failed: Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js:26\nerror: Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/web/system-import.js:1\nerror: Magnolie-Organizer-Android-Tablet-Beta/web/system-import.js: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/web/system-import-i18n.json:1\nerror: Magnolie-Organizer-Android-Tablet-Beta/web/system-import-i18n.json: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs:197\nerror: Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/tests/system-import.test.cjs:1\nerror: Magnolie-Organizer-Android-Tablet-Beta/tests/system-import.test.cjs: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/Sys",
+    "application_status": "historical_not_a_current_drop_in_patch",
+    "recommendation": "Historical Tablet delivery integrated/superseded by current source; do not replay. #682 and #791 mirror identical first patch."
+  },
+  {
+    "issue": 791,
+    "file": "0001-Android-Tablet-direkte-Systemdatenkopien-und-gespeic.patch",
+    "expected_sha256": "888234d3e2d3716267fb132e4e7678d9e0c1070bb659b9d1b2174023eb52897c",
+    "actual_sha256": "888234d3e2d3716267fb132e4e7678d9e0c1070bb659b9d1b2174023eb52897c",
+    "complete": true,
+    "parts": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "comments": [
+      7188887643,
+      7188888224,
+      7188888975,
+      7188889566
+    ],
+    "hash_ok": true,
+    "bytes": 141734,
+    "parse_exit": 0,
+    "file_count": 15,
+    "parse_stderr": "",
+    "checked_base": "e7175d169afd62c094214363602397866f769608",
+    "forward_check_exit": 1,
+    "forward_check_stderr": "error: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidSystemRecords.kt: already exists in index\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidSystemSources.kt:30\nerror: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidSystemSources.kt: patch does not apply\nerror: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AttachmentLaunchPolicy.kt: already exists in index\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt:60\nerror: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt: patch does not apply\nerror: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/SystemImportPolicy.kt: alrea",
+    "reverse_check_exit": 1,
+    "reverse_check_stderr": "error: patch failed: Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js:26\nerror: Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/web/system-import.js:1\nerror: Magnolie-Organizer-Android-Tablet-Beta/web/system-import.js: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/web/system-import-i18n.json:1\nerror: Magnolie-Organizer-Android-Tablet-Beta/web/system-import-i18n.json: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs:197\nerror: Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/tests/system-import.test.cjs:1\nerror: Magnolie-Organizer-Android-Tablet-Beta/tests/system-import.test.cjs: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/Sys",
+    "application_status": "historical_not_a_current_drop_in_patch",
+    "recommendation": "Historical Tablet delivery integrated/superseded by current source; do not replay. #682 and #791 mirror identical first patch."
+  },
+  {
+    "issue": 791,
+    "file": "0010-native-system-provider-stage.patch",
+    "expected_sha256": "c5ed9463885e9ef49964353879b5cf8549cba38e2343706d8a1598e6730d122b",
+    "actual_sha256": "c5ed9463885e9ef49964353879b5cf8549cba38e2343706d8a1598e6730d122b",
+    "complete": true,
+    "parts": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "comments": [
+      7191677800,
+      7191678410,
+      7191679077,
+      7191679685,
+      7191680241
+    ],
+    "hash_ok": true,
+    "bytes": 181503,
+    "parse_exit": 0,
+    "file_count": 31,
+    "parse_stderr": "",
+    "checked_base": "e7175d169afd62c094214363602397866f769608",
+    "forward_check_exit": 1,
+    "forward_check_stderr": "error: patch failed: .github/workflows/ports-2.0.30.yml:4\nerror: .github/workflows/ports-2.0.30.yml: patch does not apply\nerror: patch failed: ARBEITSSTAND.md:403\nerror: ARBEITSSTAND.md: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/README.md:291\nerror: Magnolie-Organizer-Android-Tablet-Beta/README.md: patch does not apply\nerror: Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeSystemProviderSmoke.kt: already exists in index\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt:70\nerror: Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/tests/test_source_proof.py:274\nerror: Magnolie-Organizer-Android-Tablet-Beta/tests/test_source_pro",
+    "reverse_check_exit": 1,
+    "reverse_check_stderr": "error: patch failed: contracts/android-tablet-followup-2026-11-26.md:92\nerror: contracts/android-tablet-followup-2026-11-26.md: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/tools/native-checks.py:19\nerror: Magnolie-Organizer-Android-Tablet-Beta/tools/native-checks.py: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/tools/emulator-session.py:34\nerror: Magnolie-Organizer-Android-Tablet-Beta/tools/emulator-session.py: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/tests/test_source_proof.py:344\nerror: Magnolie-Organizer-Android-Tablet-Beta/tests/test_source_proof.py: patch does not apply\nerror: patch failed: Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt:70\nerror: Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt: patch d",
+    "application_status": "historical_not_a_current_drop_in_patch",
+    "recommendation": "Historical Tablet delivery integrated/superseded by current source; do not replay. #682 and #791 mirror identical first patch."
+  }
+]

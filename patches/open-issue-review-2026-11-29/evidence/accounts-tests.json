@@ -1,0 +1,119 @@
+{
+  "basis": "e7175d169afd62c094214363602397866f769608",
+  "date": "2026-11-29",
+  "working_directory": "Magnolie-Organizer",
+  "test_runs": [
+    {
+      "id": "python-import-dav",
+      "command": "PYTHONPATH=<audit-workspace>/test-deps python -m pytest -q magnolie-organizer/pruefungen/test_lotus_csv_contact_fields.py magnolie-organizer/pruefungen/test_nextcloud_anniversary_scope.py magnolie-organizer/pruefungen/test_nextcloud_ics_birthdays.py magnolie-organizer/pruefungen/test_or6_appointment_overrides.py magnolie-organizer/pruefungen/test_or6_section_removal.py",
+      "result": "46 passed, 1 environment deprecation warning",
+      "cases": 46,
+      "counts": {
+        "csv": 8,
+        "anniversary_scope": 7,
+        "nextcloud_ics": 18,
+        "or6_overrides": 11,
+        "or6_section_removal": 2
+      },
+      "issues": [
+        243,
+        441,
+        566,
+        578,
+        611,
+        615
+      ],
+      "receipt_keys": [
+        "poll0"
+      ]
+    },
+    {
+      "id": "contact-import-bulk-new",
+      "command": "NODE_PATH=<related-workspace>/test-deps/node_modules node magnolie-organizer-windows/tests/contact-import-bulk-new.js",
+      "result": "12 passed across Linux and Windows web roots",
+      "cases": 12,
+      "issues": [
+        566
+      ],
+      "receipt_keys": [
+        "poll1"
+      ]
+    },
+    {
+      "id": "contact-value-write",
+      "command": "NODE_PATH=<related-workspace>/test-deps/node_modules node magnolie-organizer-windows/tests/contact-value-write.js",
+      "result": "PASS for both desktop web roots; program groups, no invented aggregate case count",
+      "issues": [
+        276
+      ],
+      "receipt_keys": [
+        "poll2"
+      ]
+    },
+    {
+      "id": "waste-holiday-authority",
+      "command": "NODE_PATH=<related-workspace>/test-deps/node_modules node magnolie-organizer/pruefungen/waste-holiday-authority.cjs",
+      "result": "6 dual-desktop cases passed",
+      "cases": 6,
+      "issues": [
+        380
+      ],
+      "receipt_keys": [
+        "poll3"
+      ]
+    },
+    {
+      "id": "time-zone-settings",
+      "command": "NODE_PATH=<related-workspace>/test-deps/node_modules node magnolie-organizer-windows/tests/time-zone-settings.js",
+      "result": "12 cases passed across both desktop web roots; second receipt completes the yielded first run",
+      "cases": 12,
+      "issues": [
+        258
+      ],
+      "receipt_keys": [
+        "moretests0",
+        "time-zone-final"
+      ]
+    },
+    {
+      "id": "managed-source-folders",
+      "command": "node magnolie-organizer-windows/tests/managed-source-folders.js",
+      "result": "PASS scoped prepare/enable/inspect, native identity, one-use/TTL, lost-result recovery, no target recreation and no false provider-sync receipt",
+      "issues": [
+        64,
+        273,
+        275,
+        292
+      ],
+      "receipt_keys": [
+        "moretests1"
+      ]
+    },
+    {
+      "id": "managed-account-adapter",
+      "command": "node magnolie-organizer-windows/tests/managed-account-adapter.js",
+      "result": "PASS caller scope, provider-owned sign-in and credential-free status",
+      "issues": [
+        64,
+        272,
+        273,
+        275,
+        292
+      ],
+      "receipt_keys": [
+        "moretests2"
+      ]
+    }
+  ],
+  "prerequisites": [
+    "pytest 9.2.0 in isolated test-deps",
+    "jsdom from isolated existing test-deps",
+    "Ignored canonical timezone assets generated for both desktop web roots"
+  ],
+  "limits": [
+    "No installed Windows GUI/DPAPI/native C# tests; dotnet unavailable in this audit environment.",
+    "No actual Android/Samsung provider or paired handset, real Google/EAS/CalDAV writes, native Mac/Tablet end-to-end delivery or private user source data tested.",
+    "Current source checks and existing synthetic regression tests do not close external/native acceptance issues.",
+    "No product source edits, new issue, merge or external comment by this audit agent."
+  ]
+}

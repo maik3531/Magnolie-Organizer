@@ -1,0 +1,83 @@
+{
+  "basis": "e7175d169afd62c094214363602397866f769608",
+  "captured_date": "2026-11-29",
+  "tool_outputs": {
+    "poll0": {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "0b5c4d",
+        "wall_time_seconds": 2.0736e-05,
+        "exit_code": 0,
+        "original_token_count": 201,
+        "output": "..............................................                           [100%]\n=============================== warnings summary ===============================\n../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14\n  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n46 passed, 1 warning in 2.50s\n"
+      }
+    },
+    "poll1": {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "821d84",
+        "wall_time_seconds": 1.609e-05,
+        "exit_code": 0,
+        "original_token_count": 517,
+        "output": "[\n  {\n    \"web\": \"<audit-workspace>/Magnolie-Organizer/magnolie-organizer-windows/app/web\",\n    \"checkboxFirst\": true,\n    \"mode\": \"success\",\n    \"passed\": true\n  },\n  {\n    \"web\": \"<audit-workspace>/Magnolie-Organizer/magnolie-organizer-windows/app/web\",\n    \"checkboxFirst\": false,\n    \"mode\": \"success\",\n    \"passed\": true\n  },\n  {\n    \"web\": \"<audit-workspace>/Magnolie-Organizer/magnolie-organizer-windows/app/web\",\n    \"checkboxFirst\": true,\n    \"mode\": \"merge\",\n    \"passed\": true\n  },\n  {\n    \"web\": \"<audit-workspace>/Magnolie-Organizer/magnolie-organizer-windows/app/web\",\n    \"checkboxFirst\": true,\n    \"mode\": \"individual\",\n    \"passed\": true\n  },\n  {\n    \"web\": \"<audit-workspace>/Magnolie-Organizer/magnolie-organizer-windows/app/web\",\n    \"checkboxFirst\": true,\n    \"mode\": \"cancel\",\n    \"passed\": true\n  },\n  {\n    \"web\": \"<audit-workspace>/Magnolie-Organizer/magnolie-organizer-windows/app/web\",\n    \"checkboxFirst\": true,\n    \"mode\": \"stale\",\n    \"passed\": true\n  },\n  {\n    \"web\": \"<audit-workspace>/Magnolie-Organizer/magnolie-organizer/web\",\n    \"checkboxFirst\": true,\n    \"mode\": \"success\",\n    \"passed\": true\n  },\n  {\n    \"web\": \"<audit-workspace>/Magnolie-Organizer/magnolie-organizer/web\",\n    \"checkboxFirst\": false,\n    \"mode\": \"success\",\n    \"passed\": true\n  },\n  {\n    \"web\": \"<audit-workspace>/Magnolie-Organizer/magnolie-organizer/web\",\n    \"checkboxFirst\": true,\n    \"mode\": \"merge\",\n    \"passed\": true\n  },\n  {\n    \"web\": \"<audit-workspace>/Magnolie-Organizer/magnolie-organizer/web\",\n    \"checkboxFirst\": true,\n    \"mode\": \"individual\",\n    \"passed\": true\n  },\n  {\n    \"web\": \"<audit-workspace>/Magnolie-Organizer/magnolie-organizer/web\",\n    \"checkboxFirst\": true,\n    \"mode\": \"cancel\",\n    \"passed\": true\n  },\n  {\n    \"web\": \"<audit-workspace>/Magnolie-Organizer/magnolie-organizer/web\",\n    \"checkboxFirst\": true,\n    \"mode\": \"stale\",\n    \"passed\": true\n  }\n]\n"
+      }
+    },
+    "poll2": {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "2fbfc6",
+        "wall_time_seconds": 2.1238e-05,
+        "exit_code": 0,
+        "original_token_count": 60,
+        "output": "PASS contact value transport/readback: <audit-workspace>/Magnolie-Organizer/magnolie-organizer-windows/app/web\nPASS contact value transport/readback: <audit-workspace>/Magnolie-Organizer/magnolie-organizer/web\n"
+      }
+    },
+    "poll3": {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "03b9aa",
+        "wall_time_seconds": 2.2951e-05,
+        "exit_code": 0,
+        "original_token_count": 13,
+        "output": "6 dual-desktop waste holiday authority cases PASS\n"
+      }
+    },
+    "moretests0": {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "9f4540",
+        "wall_time_seconds": 1.001308067,
+        "session_id": 48563,
+        "original_token_count": 132,
+        "output": "TIME ZONE SETTINGS PASS: mcp anchor SaveACK precedes native CAS and final book SaveACK <audit-workspace>/Magnolie-Organizer/magnolie-organizer-windows/app/web\nTIME ZONE SETTINGS PASS: failed-save failed save or changed source prevents native write <audit-workspace>/Magnolie-Organizer/magnolie-organizer-windows/app/web\nTIME ZONE SETTINGS PASS: source-changed failed save or changed source prevents native write <audit-workspace>/Magnolie-Organizer/magnolie-organizer-windows/app/web\n"
+      }
+    },
+    "moretests1": {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "d75010",
+        "wall_time_seconds": 0.074746803,
+        "exit_code": 0,
+        "original_token_count": 42,
+        "output": "PASS managed source folders: scoped prepare/enable/inspect, native identity, one-use/TTL, lost-result recovery, no target recreation and no false provider-sync receipt\n"
+      }
+    },
+    "moretests2": {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "2df501",
+        "wall_time_seconds": 3.3608e-05,
+        "exit_code": 0,
+        "original_token_count": 25,
+        "output": "Managed account adapter: caller scope, provider-owned sign-in and credential-free status passed.\n"
+      }
+    },
+    "time-zone-final": {
+      "chunk_id": "3bd9ac",
+      "wall_time_seconds": 2.2699e-05,
+      "exit_code": 0,
+      "original_token_count": 381,
+      "output": "TIME ZONE SETTINGS PASS: gui anchor SaveACK precedes native CAS and final book SaveACK <audit-workspace>/Magnolie-Organizer/magnolie-organizer-windows/app/web\nTIME ZONE SETTINGS PASS: failed native read shows error and re-enables GUI without writes <audit-workspace>/Magnolie-Organizer/magnolie-organizer-windows/app/web\nTIME ZONE SETTINGS PASS: gui-delayed-read anchor SaveACK precedes native CAS and final book SaveACK <audit-workspace>/Magnolie-Organizer/magnolie-organizer-windows/app/web\nTIME ZONE SETTINGS PASS: mcp anchor SaveACK precedes native CAS and final book SaveACK <audit-workspace>/Magnolie-Organizer/magnolie-organizer/web\nTIME ZONE SETTINGS PASS: failed-save failed save or changed source prevents native write <audit-workspace>/Magnolie-Organizer/magnolie-organizer/web\nTIME ZONE SETTINGS PASS: source-changed failed save or changed source prevents native write <audit-workspace>/Magnolie-Organizer/magnolie-organizer/web\nTIME ZONE SETTINGS PASS: gui anchor SaveACK precedes native CAS and final book SaveACK <audit-workspace>/Magnolie-Organizer/magnolie-organizer/web\nTIME ZONE SETTINGS PASS: failed native read shows error and re-enables GUI without writes <audit-workspace>/Magnolie-Organizer/magnolie-organizer/web\nTIME ZONE SETTINGS PASS: gui-delayed-read anchor SaveACK precedes native CAS and final book SaveACK <audit-workspace>/Magnolie-Organizer/magnolie-organizer/web\n"
+    }
+  }
+}

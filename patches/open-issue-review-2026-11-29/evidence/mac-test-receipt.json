@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "reviewed_base": "e7175d169afd62c094214363602397866f769608",
+  "followup_commit": "d91913d9c5a2d1361a8315e04e1ddd2ab256e10f",
+  "patch": "ports-occurrence-followup.patch",
+  "patch_bytes": 3324,
+  "patch_sha256": "af2dabe1b5291d8ca454e2b87b6545bdb4984e5bcd4104d490e06da5fa1cf1ea",
+  "native_execution": false,
+  "source_files_changed": [
+    "Magnolie-Organizer-macOS-Beta/tests/test_host.py"
+  ],
+  "product_code_changed": false,
+  "patch_application": {
+    "method": "isolated GIT_INDEX_FILE; original worktree untouched",
+    "commands": [
+      {
+        "command": [
+          "git",
+          "read-tree",
+          "e7175d169afd62c094214363602397866f769608"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--cached",
+          "--check",
+          "<audit-workspace>/ports-occurrence-followup.patch"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "git",
+          "apply",
+          "--cached",
+          "<audit-workspace>/ports-occurrence-followup.patch"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "git",
+          "write-tree"
+        ],
+        "exit": 0,
+        "stdout": "017160cf5f2a2334c642f6c4e2971f1a1e043c4d\n",
+        "stderr": ""
+      }
+    ],
+    "result_tree": "017160cf5f2a2334c642f6c4e2971f1a1e043c4d",
+    "expected_commit_tree": "017160cf5f2a2334c642f6c4e2971f1a1e043c4d",
+    "exact_tree_match": true
+  },
+  "historical_fixture": {
+    "path": "port-adapters/tests/fixtures/distinct-rid-same-slot.json",
+    "sha256": "9a36461014b4a4f1c909ca98c1c174b7231527bb3e4185f5ed19596a84c5ad38",
+    "changed": false
+  },
+  "latest_main_observed_during_audit": {
+    "commit": "89c823670e0f15807eb9426625c1fb2dbd740f0d",
+    "source_of_observation": "Root re-read GitHub main and #853 comment 7253009803; local object delta independently inspected",
+    "local_delta_exit": 0,
+    "changed_paths": [
+      "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt",
+      "Magnolie-Organizer-Android-Tablet-Beta/tests/web.test.cjs",
+      "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/Fixtures/national-watermarks.js",
+      "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/NationalWatermarkWebKitTests.swift",
+      "Magnolie-Organizer-macOS-Beta/tests/ui_host.mjs"
+    ],
+    "parent_line": [
+      "parent e7175d169afd62c094214363602397866f769608"
+    ],
+    "historical_audit_results_relabelled_to_latest_main": false,
+    "note": "Five #853 test files only. Root separately rechecks both follow-up patches on latest main; no full-suite claim for latest main is made here."
+  },
+  "test_logs": [
+    {
+      "file": "ports-occurrence-baseline.log",
+      "sha256": "1ed53deb67476eb90b083ad8f00ad10b04c328a76ef52a220bb0b519801dbd9a",
+      "exit": 1,
+      "reported_test_or_assertion_count": 1,
+      "description": "exact source bytes of baseline test loaded from git show; expected assertion failure",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "native_execution": false
+    },
+    {
+      "file": "ports-host-prepared.log",
+      "sha256": "8270c6ccf4a8dc875805b8a0bb79625b63fb1fd7dc04f205904c34a30debbc44",
+      "exit": 1,
+      "reported_test_or_assertion_count": 35,
+      "description": "baseline full suite: 34 pass, 1 stale occurrence-schema assertion fails; target source changed on disk after original suite was loaded; clean targeted red log provided separately",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "native_execution": false
+    },
+    {
+      "file": "ports-occurrence-fixed.log",
+      "sha256": "95a97829c691563db730fc3e32fd3e4682df2783cd04f7881794feb1b6655fcc",
+      "exit": 0,
+      "reported_test_or_assertion_count": 1,
+      "description": "targeted fixed test; contains 29 actual projected Mac UI checks",
+      "basis": "e7175d169afd62c094214363602397866f769608 plus d91913d9c5a2d1361a8315e04e1ddd2ab256e10f",
+      "native_execution": false
+    },
+    {
+      "file": "ports-host-fixed.log",
+      "sha256": "ee05f22829c18bef62a58d85dd246e97fe662c9f841f7ff91bc5984dfbdf9f99",
+      "exit": 0,
+      "reported_test_or_assertion_count": 35,
+      "description": "full Mac host suite on baseline plus follow-up",
+      "basis": "e7175d169afd62c094214363602397866f769608 plus d91913d9c5a2d1361a8315e04e1ddd2ab256e10f",
+      "native_execution": false
+    },
+    {
+      "file": "ports-import-prepared.log",
+      "sha256": "3e8dcd8f760dd2da2c01f1031abe36389465165c6e95733f537e9bb721e95eed",
+      "exit": 0,
+      "reported_test_or_assertion_count": 20,
+      "description": "private Python import helper suite",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "native_execution": false
+    },
+    {
+      "file": "ports-airplay.log",
+      "sha256": "fb569cdd3f776c5fe83b67f3e48c513335c935f0fa790f5a400390b9a58eaf2c",
+      "exit": 0,
+      "reported_test_or_assertion_count": 27,
+      "description": "AirPlay bundle/tool policy tests; no actual device",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "native_execution": false
+    },
+    {
+      "file": "ports-tablet-web.log",
+      "sha256": "db4b3cb6dcf0cbba830bdaa41b8dc32d58a45b68fdb8437965257b2650b7696c",
+      "exit": 0,
+      "reported_test_or_assertion_count": 195,
+      "description": "Tablet web host assertions; no emulator",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "native_execution": false
+    },
+    {
+      "file": "ports-tablet-import.log",
+      "sha256": "cfe3256e41d50d9c465c2743e0df3d68fa4ec7ce606cc3755101a0a0ac5102ca",
+      "exit": 0,
+      "reported_test_or_assertion_count": 46,
+      "description": "Android system-import/attachment host assertions; synthetic provider/storage",
+      "basis": "e7175d169afd62c094214363602397866f769608",
+      "native_execution": false
+    }
+  ],
+  "patch_inventory": {
+    "direct_link_payload_count": 31,
+    "additional_manifest_link_payload_count": 6,
+    "url_spelling_count": 55,
+    "mac_original_patch_count": 24,
+    "mac_original_decoded_bytes": 8797323,
+    "inline_deliveries": 9,
+    "inline_distinct_payloads": 8,
+    "all_direct_and_manifest_link_payloads_parse": true,
+    "http_commit_patch_byte_identity_claimed": false,
+    "inline_all_parse": true
+  },
+  "artifact_hashes": {
+    "review-ports.json": "f83cb27ebc9b91d5182b3946fcac23f1a92a38b6ba52d5a28e60d004127fe21e",
+    "review-ports.md": "a0f3ae38935a46c2e8966ee546501de629ac1c693cad56079b604cd07f08a39d",
+    "ports-macos-patch-integrity.json": "44f1ce42f516ffbb376d78b21575184a260008588f287fd4f79f6c934eb8ff80",
+    "ports-inline-patch-integrity.json": "1ce37a2c5ef6528d570488584cf16518a298c61ffc02aebb5a2ff3ca6801abc4",
+    "ports-patch-link-review.json": "c81feda149416224d1aa68b68dca891a19f23692b8fb18dbf20232053a987ffc",
+    "ports-bundle-integrity.json": "66f350699c47854cef5fd6d2fe4b05a88afa21ffb6c2ec3866c0951f1e294454"
+  }
+}

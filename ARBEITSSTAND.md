@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Erneute Patchprüfung – 29. November 2026 (Refs #113)
+
+Der Reviewzweig `review/open-issue-patch-audit-20261129` enthält die
+[vollständige Übernahmematrix](patches/open-issue-review-2026-11-29/README.md)
+für 77 offene Issues, 81 direkt referenzierte Patchstände und die zusätzlichen
+historischen Mac-/Tablet-Lieferungen. Ausgangsbasis e7175d1; während der Prüfung
+übernommene Motivtests 89c82367 und Tray-Werkzeuge ce3c79ef sind berücksichtigt.
+Zwei enge geprüfte Folgeänderungen: Mac-Hosttest zu #465/#121 (35/35 auf der
+Ausgangsbasis plus Fix) sowie aktuelle MCP-Abdeckungsdokumentation #192/#194.
+Beide passen unverändert auf ce3c79ef. Historische bereits ersetzte Patchketten
+nicht erneut anwenden; aktive Codex-Arbeit und native Restabnahmen bleiben
+pro Issue dokumentiert. Kein Main-Merge und keine Paketfreigabe durch diesen Review.
+
 Die geprüften Einzelissues sind abgeschlossen; die weiterhin benötigten
 Paket- und Geräteprüfungen sind in [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7215114176)
 und [#121](https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7215113730)
