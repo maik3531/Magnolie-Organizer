@@ -223,6 +223,25 @@ jobs:
         python3 -m pip install --disable-pip-version-check qrcode pillow pyzbar cryptography pytest \
           2>&1 | tee "$PROOF/handbook-test-dependencies.log"
         python3 -m pip list --format=json > "$PROOF/handbook-python-dependencies.json"
+        # Match override_dh_auto_build: generate the QR assets using this build's
+        # installed renderer before the unchanged determinism/currentness test.
+        python3 -B - <<'PYTHON' 2>&1 | tee "$PROOF/handbook-build-assets.log"
+        import hashlib, json, os, pathlib, subprocess, sys
+        root = pathlib.Path('magnolie-handbuch')
+        generator = root / 'werkzeuge/mobile_downloads_erzeugen.py'
+        source = root / 'web/mobile-downloads.json'
+        output = root / 'web/mobile-downloads.js'
+        digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+        result = {'generatorSHA256': digest(generator), 'metadataSHA256': digest(source),
+                  'previousOutputSHA256': digest(output),
+                  'buildRule': 'magnolie-handbuch/debian/rules:override_dh_auto_build'}
+        subprocess.run([sys.executable, str(generator)], check=True)
+        assert digest(generator) == result['generatorSHA256']
+        assert digest(source) == result['metadataSHA256']
+        result['generatedOutputSHA256'] = digest(output)
+        pathlib.Path(os.environ['PROOF'], 'handbook-build-assets.json').write_text(json.dumps(result, indent=2) + '\n')
+        print(json.dumps(result, indent=2))
+        PYTHON
         python3 -B - <<'PYTHON' 2>&1 | tee "$PROOF/handbook-catalogs.log"
         import hashlib, json, os, pathlib, subprocess, sys
         root = pathlib.Path('magnolie-handbuch')
@@ -258,7 +277,7 @@ jobs:
         PYTHON
         python3 -B -m pytest -q magnolie-handbuch/pruefungen/katalog_test.py \
           2>&1 | tee "$PROOF/handbook-pytest.log"
-        node magnolie-handbuch/pruefungen/handbuch_test.js 2>&1 | tee "$PROOF/handbook-web.log"
+        TZ=Europe/Berlin node magnolie-handbuch/pruefungen/handbuch_test.js 2>&1 | tee "$PROOF/handbook-web.log"
     - name: Linux actual provider language and coverage tests
       if: ${{ !cancelled() && steps.patch.outcome == 'success' }}
       timeout-minutes: 8
