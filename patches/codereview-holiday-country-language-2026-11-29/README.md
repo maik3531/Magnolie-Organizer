@@ -89,18 +89,26 @@ Alle produktbezogenen Desktopprüfer laden die vollständigen tatsächlichen Lin
 | MCP und dauerhafter SaveACK | 32 Fälle; `evidence/mcp-final.log` |
 | Zusatzvertrag: Regionsformen, Statuspersistenz, Auswahl/Buchbindung, Jahresrand und Zähler | 40 Fälle; `evidence/coverage-contract-final.json` |
 | Bedeutung, Synchronisation, Gebiete, Kalenderansichten, Druck und ODS | 90/90 Fälle; Endbericht `evidence/semantics-final.json` |
-| Python-Anbieter | 44 gezielte Holidaytests; Sprachprobe mit 8 Tests zusätzlich als lokaler Log gebunden |
+| Python-Anbieter | 44 gezielte Holidaytests, darin 8 Sprach-/Semantiktests |
 | Neue UI-Texte | 343/343 Prüfungen einschließlich 38 echten `msgfmt --check --check-format`-Kompilierungen |
 | Réunion-/Mayotte-Datenpatch | 1794/1794 Quellenprüfungen, 1460 Tagesvergleiche, 20/20 JSON-/ICS-Abgleiche, 10/10 erkannte Negativmutationen |
 | Gemeinsame Anbieterdatenpatches | 14.101 eindeutige Datensatz-UUIDs, keine Kollision; `provider-reunion-mayotte/combined-patch-check.json` |
 | Anwendung auf aktuellen Produkt-main | Alle 77 betroffenen Dateien bytegleich zum geprüften Kandidaten; `evidence/current-main-apply.json` |
-| Native C#-, Swift- und Kotlin-Compiler | Separater enger Workflow auf diesem Reviewzweig; Ergebnis wird vor der abschließenden Issueübergabe ergänzt. |
+| Native C#-Compiler-/Hostprüfungen | 51/51 Bridge-/Parserfälle und 90/90 Schulgruppen-/Regionsfälle; SDK 8.0.428, Runtime 8.0.34; beide Builds ohne Warnungen/Fehler. |
+| Kotlin-Compiler/JUnit-Servicehost | 34/34, keine Skips; ganze bytegleiche Produktdateien, Quellen nach dem Lauf unverändert. |
+| Swift-Release-Compiler/XCTest auf macOS | 26 Fälle: 25 bestanden, 1 ausdrücklich deaktivierter Live-HTTP-Fall übersprungen, 0 Fehler. |
+
+Der [tatsächliche Gesamtworkflow 46245249405](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46245249405) ist **erfolgreich**. Er prüfte den unveränderlichen Reviewcommit `9744c483070974ff43a0fb62160526ee23c89541` und Patch-SHA-256 `69048ab733c157e6a5034972d26579e874643da95531fbcff25d01c92db80dbc`. Alle drei angewandten Quellmanifeste stimmen für sämtliche 77 Dateien mit dem Kandidaten überein. Die drei Archive wurden tatsächlich heruntergeladen und gegen ihre SHA-256 geprüft; Logs, Quelldateibindungen und [kompakte Zusammenfassung](evidence/native-ci/summary.json) sind hier dauerhaft enthalten.
+
+Swift wurde mit Xcode 16.4 / Swift 6.1.2 auf macOS 15.8.2 ARM64 ausgeführt. Die 26 tatsächlichen XCTest-Ergebnisse stehen im erhaltenen `swift-holidays.log`. Die zusätzlich erzeugte Swift-Testing-XML gehört zum getrennten neuen Testrunner mit null Fällen; sie wird nicht als XCTest-Zählung verwendet. Der einzige übersprungene Fall ist `testLivePublicHolidayServiceWhenRequested`.
 
 Die ursprüngliche 24er-Semantikprobe bestand auf unverändertem `e7175d1` nur in 2/24 Fällen und mit den Korrekturen in 24/24. Die späteren zusätzlichen Repros erweitern diese Serie; die unterschiedlichen Seriengrößen werden nicht als identischer Vorher/Nachhervergleich ausgegeben.
 
 ### Gebundene Basis und Anwendung
 
 Produktbasis: `e7175d169afd62c094214363602397866f769608`. Integrationsbasis des Reviewzweigs: `ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0`. Die zwei dazwischenliegenden Commits berühren keine der betroffenen Produktdateien. [Manifest](product-source-manifest.json) und Anwendungsnachweis binden den konkreten Patch und alle resultierenden Dateien.
+
+Abschließend wurde auch der inzwischen weitergelaufene `main` `7c8267bd0ed2a3722dc13042b6ec7310baf432ae` geprüft. Die zwei weiteren Commits ändern ausschließlich macOS-Hostassertions und MCP-Dokumentation. Der vollständige Produktpatch ließ sich auch dort tatsächlich anwenden; sämtliche 77 resultierenden Patchdateien sind bytegleich zum erfolgreichen CI-Kandidaten. [Gebundener Nachweis](evidence/latest-main-compatibility.json). Der Quellpatch blieb unverändert; ein identischer nativer Prüflauf wurde nicht nochmals ausgelöst.
 
 In einer sauberen Produktarbeitskopie:
 

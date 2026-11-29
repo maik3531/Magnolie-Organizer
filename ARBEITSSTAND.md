@@ -14,7 +14,10 @@ Produktpatch ist hier nicht auf die Quellordner angewandt. Er behandelt alle
 20 UI-Sprachen, zwölf auswählbare Kalenderländer, Bedeutung und Gebietsbindung
 von Feiertagen/Ferien sowie dauerhaft sichtbare Abdeckungshinweise. Der getrennte
 Anbieterpatch ergänzt Réunion/Mayotte. Bestehende PL-/CZ-/FR-Arbeiten bleiben erhalten.
-Der enge Reviewworkflow prüft die Patchanwendung und native Dienste; ausführliche
+Der enge [Reviewworkflow 46245249405](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46245249405)
+ist grün: 346 Desktop-, 44 Python-, 51 C#-Bridge-/Parser-, 90 C#-Gruppen- und
+34 Kotlin-Fälle bestanden; Swift 25 bestanden, ein ausdrücklicher Live-Skip,
+keine Fehler. Alle 77 angewandten Quelldateien sind gebunden. Ausführliche
 Ergebnisse und offene Anbieter-/Gerätegrenzen stehen im verlinkten Handoff.
 Diese Sicherung ist kein Produktmerge und keine Paketfreigabe. Nächster Schritt
 ist die gebundene Patchübernahme durch Codex im bestehenden Issue #860.

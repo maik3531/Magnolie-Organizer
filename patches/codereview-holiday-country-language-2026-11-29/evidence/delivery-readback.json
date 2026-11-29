@@ -1,0 +1,468 @@
+{
+  "commit": "9744c483070974ff43a0fb62160526ee23c89541",
+  "observedAtUtc": "2026-11-29T09:00:43.094313+00:00",
+  "files": [
+    {
+      "path": "ARBEITSSTAND.md",
+      "sha256": "f12e38585acbf6365d04da697061e50ce9583c317ce9cede264e5adf09954da1",
+      "byteIdentical": true
+    },
+    {
+      "path": ".github/workflows/holiday-country-language-860.yml",
+      "sha256": "8a8056161b8c60c53d9bee97871b66e36560f21c90a642955cd18aac6906ea8a",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/README.md",
+      "sha256": "f4ddc147e8bdc78f33999e398f211ba3f19eb653cdf03d387086b644210b651d",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/OPENHOLIDAYS-LICENSE.txt",
+      "sha256": "9c6638f084d380c09bc689eec94320af86cac5d362a8bb2e6b793f3fca3d6a44",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/coverage-matrix.json",
+      "sha256": "5198f1bd0fd48c2f508c090ffd80172704f1538b18dfe184bb06124d8ce6d319",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/coverage-matrix.md",
+      "sha256": "42a260699a6358ac54bb9b3340948b473afd25d901fd53bcb193e6a3c682f18b",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/AT-2026-PublicHolidays.json",
+      "sha256": "2d50309126ba2cbbcdf5d43a7732526e603d8c22becbc23a171afcdb6213c0cd",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/AT-2026-SchoolHolidays.json",
+      "sha256": "ce4625d9fd30340c91db143b5721fb50ad5b400758e098aa8f91203f56adfc59",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/AT-2027-PublicHolidays.json",
+      "sha256": "22575df18d49dbccc265070ddeb2c52af48c0e5bb39b0cc55a65566481406627",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/AT-2027-SchoolHolidays.json",
+      "sha256": "bb81adb723dd1bac189547b9682cdb4253955a13b047a461d45f70f5a111ccbe",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/BE-2026-PublicHolidays.json",
+      "sha256": "3c19f314b9adcf300651dcf56133a592102a512c58eab0b560ea430ce58bf472",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/BE-2026-SchoolHolidays.json",
+      "sha256": "19dcfea4842c81d4a514e1dc747e8d7fa0d256215b6a3e519914df62e7d2bab8",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/BE-2027-PublicHolidays.json",
+      "sha256": "8caa063e60e542e540abab3d3663c2cb46a168b222721f3c990df777a0534728",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/BE-2027-SchoolHolidays.json",
+      "sha256": "16a4b1bab2d6184d8390fbe99ebaf2849ad7a3d20b1211e90c8819a2cc103321",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/CH-2026-PublicHolidays.json",
+      "sha256": "99586705e1264caa1ce4619abb7a24ec03cbb5d0ded518400f21d712b1b32f5f",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/CH-2026-SchoolHolidays.json",
+      "sha256": "0dab45e1ec4d8e36895b04993cbe7e40424d3f2b56b3abe8c262544105f26698",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/CH-2027-PublicHolidays.json",
+      "sha256": "4a11565ac2d8892e4c6556480f5ca51fc3a3e8488896e9a6181ef5ba6bd0a521",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/CH-2027-SchoolHolidays.json",
+      "sha256": "00965aac5ad2c841e4c21f0d72336de5549d773d34f8e11907222515ece04a8d",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/CZ-2026-PublicHolidays.json",
+      "sha256": "65985e9c1d867b40a0f52a0b15ade4d241caf8a5bbea596001e736953c520785",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/CZ-2026-SchoolHolidays.json",
+      "sha256": "6b536f29676ccaf41c37f51acc0274955d45072582a7d6b38f0d5e965ebf77d7",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/CZ-2027-PublicHolidays.json",
+      "sha256": "cc849712780331c79aab94fc99e87c635c015bf39b11ad149bd61b635d19a0ef",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/CZ-2027-SchoolHolidays.json",
+      "sha256": "5c54cf97593ab45c0b6cd6863964fbd1853a090e12a422d6d96f5969674c49ea",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/Countries.json",
+      "sha256": "7cccf5c10a910ff7207ff8155fe5d11343d3698dcdce1ef4643139dd437b764a",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/DE-2026-PublicHolidays.json",
+      "sha256": "854e3da20ad4afb8caff766a583ff167d704ee53530200f708397e0b40965b36",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/DE-2026-SchoolHolidays.json",
+      "sha256": "ffba5e48af0984a719a90ff3d4616a0c5ce57bcbc6b007a0695b041acbf84cc7",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/DE-2027-PublicHolidays.json",
+      "sha256": "eb8432427ab14e0ed070ec1592b0a2fb5a36d4431914dfd3b3817f130b7c66cd",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/DE-2027-SchoolHolidays.json",
+      "sha256": "c398f5e7df9e89afa2218f10a93fb31f90a6092de1cdb0d3726d4aa09f45089a",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/ES-2026-PublicHolidays.json",
+      "sha256": "3e6a0d065c4cc41f164b8a3ee7f02bb2172b50aa9ede823f73b317b02264edb9",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/ES-2026-SchoolHolidays.json",
+      "sha256": "4be6a1a09ec46ef8d5042b6cbf7d442063dc3fd28b91a55880bb490356debad2",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/ES-2027-PublicHolidays.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/ES-2027-SchoolHolidays.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/FR-2026-PublicHolidays.json",
+      "sha256": "d34de01b91320ec49872ec7c1de13a843647701573f8ac0d7253ccb090b0da7e",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/FR-2026-SchoolHolidays.json",
+      "sha256": "20dd38f71ffda8d204466b5223464314cc36b160c47b9eb74bec240189f957ec",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/FR-2027-PublicHolidays.json",
+      "sha256": "afabe1207efa54061ce015d055b72c85aacedfee2d2c14aa750e207b1bf0e430",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/FR-2027-SchoolHolidays.json",
+      "sha256": "959a61927cea7cb420d15a642c2348ca4c53fcf6ec4712fefafacab3a931adb7",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/IT-2026-PublicHolidays.json",
+      "sha256": "541a4e9aaeb1108d4569a08cb6a7631dce24f346e7c8f06779d2ec8eaa089452",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/IT-2026-SchoolHolidays.json",
+      "sha256": "a99a58346cc6344e38e8cb4a81fa6c9ff6982bef75299232d2ca98de1d3d48ec",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/IT-2027-PublicHolidays.json",
+      "sha256": "5ba7d6028830c0b37f7ca55528e4139fdfc33b05a57d621e993ed1657be60179",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/IT-2027-SchoolHolidays.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/LI-2026-PublicHolidays.json",
+      "sha256": "85ffa13a2f1f815e156bf3ace80ee4aaac77e54a48d6708a3d0b0e19fbf78b0a",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/LI-2026-SchoolHolidays.json",
+      "sha256": "bdbc72d7ebe5dc7ca4142f9fb317cb78a5ab7f21f3a84fc221431b3aea61ecbe",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/LI-2027-PublicHolidays.json",
+      "sha256": "e46f010a6bf4c408f557436911132a7253177c532d22b33c7fbafe0c943347d7",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/LI-2027-SchoolHolidays.json",
+      "sha256": "2fa5b505ba2470bb289acceab655c2d0643122a63b641c438f1cfd83df3accf9",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/LU-2026-PublicHolidays.json",
+      "sha256": "c74f5510846dfeae110547f924c0b82c35172ba4a24f3e23c58db07b3d902c97",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/LU-2026-SchoolHolidays.json",
+      "sha256": "b2c2bede3b17bd923c7be82b1d78b0999c698a6b4b9547a19cd5c4ca8c7de063",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/LU-2027-PublicHolidays.json",
+      "sha256": "e30d87afb823c2a4bb4b8f389f128786efbd1731ea520354e9a481fea03d9b6b",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/LU-2027-SchoolHolidays.json",
+      "sha256": "d6466550d4d2a5312842a8436acf5d4e3def3145a7440a2f76c3acd390d70802",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/Languages.json",
+      "sha256": "fb17d1a0085b7432fea12fd9b0356b7621065d363865288b7d26e9fe981237e9",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/NL-2026-PublicHolidays.json",
+      "sha256": "16eed79a766d437b1bac7b5b31996278113b869cdbecfefc6ae2c558144edb35",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/NL-2026-SchoolHolidays.json",
+      "sha256": "a27807aaef19c5b6a9d28a45c7b7f24e7d2a15fc1e3d34c0b0c0980c370316b4",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/NL-2027-PublicHolidays.json",
+      "sha256": "e8a3aec0abc0351e24f28128b64ac8dde5b57491533a9b00fb255fac97273e47",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/NL-2027-SchoolHolidays.json",
+      "sha256": "79be26899595fb96c75199c111aa4f78b7ab2b165262a2a9f3e5b27f85ed317f",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/PL-2026-PublicHolidays.json",
+      "sha256": "a1f8e9f12f21fd56b6705d1539041c95f9f9d0db4e3bef0909376f35050eb866",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/PL-2026-SchoolHolidays.json",
+      "sha256": "1041f05cf055ce399816d46931c23ba85ac7045f94dfd040890e700871b36ec9",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/PL-2027-PublicHolidays.json",
+      "sha256": "2dd15b7aa85a18b6d5402cb9b0664e61eed0a2a9b6cb4caf125ebbd60798d061",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/PL-2027-SchoolHolidays.json",
+      "sha256": "a56196e69d1e6399409eb8997390148db74ab42ac2e3499420475cca4285cfeb",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/live/manifest.json",
+      "sha256": "eaa52fe8db0f8b84c6b27bbbfa1938209cf24bfc5026ee72b1ff6c5f9dad0dd2",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/coverage/product-catalog.json",
+      "sha256": "809a4931898604a61695be33dcee6c3683bb8fcfdf6a467f525b03f583102a1e",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/evidence/cache-baseline.json",
+      "sha256": "0fba70ace7012d3d84a898e6e5a736b1120401316262913ecb63650817fb38cf",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/evidence/cache-final.json",
+      "sha256": "bc8353bfa3fead099ef5b6c76456ce39ab478906ffd2621874989b2a19c03c8f",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/evidence/catalog-review.json",
+      "sha256": "8c757b5807afe69472ced3f2b2ac1c8ef478e1c69a126a5ffbc825610febb64d",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/evidence/coverage-contract-final.json",
+      "sha256": "b5b8a777d530df2c5c53d0d14866d76110d5e32a2b03b10769e948e42c32fef9",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/evidence/current-main-apply.json",
+      "sha256": "02c40a6d2bd3e1d5a11d16be3f0e5d04fe4777a0807a6ccff28c6639ec4cf14c",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/evidence/mcp-final.log",
+      "sha256": "6b03cfb36b7c4bdb49ebf2b7a5ff9ed47a97499e100bf35ad30be72d0a9a8460",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/evidence/python-languages.log",
+      "sha256": "049ef121a4ff39b8e1671e025d0becabe1565a5603b2c9fa71b6f88bbd305a25",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/evidence/semantics-final.json",
+      "sha256": "e348521e332d97d8417052cc725645ca5a2f1b03726855ec51b80e7cfb47ea96",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/evidence/semantics-initial-baseline.json",
+      "sha256": "de1aadec0ee3ca05591ff4e9f39ca1c15472974a9c007f712dbe4123b25feb3a",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/product-followup-860.patch",
+      "sha256": "69048ab733c157e6a5034972d26579e874643da95531fbcff25d01c92db80dbc",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/product-source-manifest.json",
+      "sha256": "66f61a9497d20983c9252aaf30fdaf6978e71902f7210b8803c60bfce3a3028a",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/CZ-IMPORT-OBSERVATION.md",
+      "sha256": "ed2cd58ed731f86b7eb3eeb0c2e202183bf28f07a039b8cdab7d2fdec93e460f",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/README.md",
+      "sha256": "d4a95815292bc3ae4088c09125cc1d21be4c098937b513cfa7cf5f2fb60eb750",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/audit.py",
+      "sha256": "b88ee91a942f1e8b934beb61ac33c097455713f9c4d95cd04aec13adeb12d24d",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/combined-patch-check.json",
+      "sha256": "d48b90a9f8f6ecaa936509ed4d4df57bec2df5e880d6f40494c450edf75f511f",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/fixtures/mayotte-2025-2026-official.json",
+      "sha256": "ac4cad0c8c4733f2df0d7e56e9dc3deb84da505996aeb4be07b71c43245fb56e",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/fixtures/mayotte-2026-2027-official.json",
+      "sha256": "db5836ceeaa7f00d1bb09dca3e7aa6b172eeeef6baac9243e8be3b923bfda571",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/fixtures/mayotte.ics",
+      "sha256": "de6763b46052654472ab556fb358525b15fbd89ba9beb1cad4c4856a0adde4ef",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/fixtures/official-dataset-metadata.json",
+      "sha256": "a01d1b58bd4ca6e009ea55aba1245b3ff7bc3a2bfd9a0248a54381ff9a07a0de",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/fixtures/reunion-2025-2026-official.json",
+      "sha256": "9e0eb285bb8a5f0f203123acf70a1560b9fc5ce0ec2373e2f694a5ed2e59d13d",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/fixtures/reunion-2026-2027-official.json",
+      "sha256": "d11a6e4dcb2f33410c87968138dccbe30e5eae7fdba6d238ff28986cee22c55b",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/fixtures/reunion-decree-dates.json",
+      "sha256": "141d38aee319d58734575d9c1faa6262f5b669a2e6d5b50bee1d7cdc5b409f68",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/fixtures/reunion.ics",
+      "sha256": "24a155a343475bb1a915b08c02e4b84f9cdbc728f4c175e4b3dc50394c87772f",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/fixtures/ru-before.csv",
+      "sha256": "87f52115bd9544edcb45ef59b44b406c9e4a06f9fc6ab856a7ac937f4f1f0b4c",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/fixtures/yt-before.csv",
+      "sha256": "136f55e293ef2c3a5d131f643be0cbb08a845275c384c3131b468c5ca76c01fe",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/hosted/RU.json",
+      "sha256": "4ab5b1d2888dc0a9af25f685dce9c752d1beb72f21defef164ec897b91b30a90",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/hosted/YT.json",
+      "sha256": "151e35275845455ff787209b5a32ae79e190bf4f9bdcb55fe3859657a32c8ef6",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/hosted/manifest.json",
+      "sha256": "ada9187b1c2801a67c72dce5d67540407c3b96553969db272f4d5866593a9fc1",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/results.json",
+      "sha256": "ffa4ef8f987a1928abd264f47f98526fdcfc11736ad2b2fa09578e9cddede9d0",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/reunion-mayotte-school-860.patch",
+      "sha256": "ffceffdc0de7fb4105d90f91d48db136ab674cb4f1ca98f3962f5add78cac0e6",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/source-manifest.json",
+      "sha256": "8814e100d27a131335a42ab7b59aa425e82f5b8432cc28d57918c49f51c4eacb",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/provider-reunion-mayotte/source-requests.json",
+      "sha256": "a5c2e2dc530d3e33be9b462f5f65b5863f0d6f9f4a663a571e89cfd75d735a09",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/verification/catalog-review.py",
+      "sha256": "c35af6d1edc1dcbc515d5cc519a45d90fab42e54e3b3040c4ac42879c33aab44",
+      "byteIdentical": true
+    },
+    {
+      "path": "patches/codereview-holiday-country-language-2026-11-29/verification/kotlin-holiday-host-860.py",
+      "sha256": "2cebefc3afa3b003f2e2a7b61e5f5cff4f4ae6ce9d7364604a2726b7766fa0a1",
+      "byteIdentical": true
+    }
+  ],
+  "total": 92,
+  "allByteIdentical": true
+}

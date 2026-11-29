@@ -1,0 +1,26 @@
+{
+  "scope": "actual Kotlin/JUnit service host tests; no Android runtime, APK or device acceptance",
+  "checkoutCommit": "9744c483070974ff43a0fb62160526ee23c89541",
+  "inputSHA256": {
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DAV.kt": "6ba73b3361e36684fd5949cfba05c712fe349d299a93248167cfad3d52b4a753",
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/StandardBase64.kt": "782141a3693546cbaddf03248ae35ff226f4635b8f61967a05397596933ac4b5",
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "1ce880b7404846e8caace00c7c66f136c1a5c07f4df3653aac9da4a2f099b733",
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "180805490bf815427fed02ebe582fa3023c0ffa537aee44a41ef1cd016f4a70c",
+    "Magnolie-Organizer-Android-Tablet-Beta/build.gradle.kts": "31dbddd1c1db50a88ce0777f6bf6e75cdcdde59f19ad6b7932bbeeaf2cf949bc",
+    "Magnolie-Organizer-Android-Tablet-Beta/app/build.gradle.kts": "dbf657e3fe7c56b50588d8320496b3a300ac199bac0ce0d1566d613d76218a7f",
+    "magnolie-notes/gradlew": "734b3879d3501dce471cf0522d3bcbafe76873d9fc5129345b67fb43bd15e933",
+    "magnolie-notes/gradle/wrapper/gradle-wrapper.jar": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f",
+    "magnolie-notes/gradle/wrapper/gradle-wrapper.properties": "f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0"
+  },
+  "expectedTests": 34,
+  "executed": true,
+  "prepareOnly": false,
+  "exitCode": 0,
+  "junit": {
+    "tests": 34,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "sourcesUnchanged": true
+}

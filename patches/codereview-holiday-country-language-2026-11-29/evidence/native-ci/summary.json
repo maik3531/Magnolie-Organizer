@@ -1,0 +1,156 @@
+{
+  "issue": 860,
+  "observedAtUtc": "2026-11-29T09:06:55.047537+00:00",
+  "run": {
+    "id": 46245249405,
+    "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46245249405",
+    "status": "completed",
+    "conclusion": "success",
+    "head": "9744c483070974ff43a0fb62160526ee23c89541",
+    "created_at": "2026-11-29T09:00:24Z",
+    "updated_at": "2026-11-29T09:03:26Z"
+  },
+  "jobs": [
+    {
+      "id": 141290831509,
+      "name": "tablet-jvm-service",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 141290831667,
+      "name": "macos-swift-service",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 141290831806,
+      "name": "desktop-provider",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15303762727,
+      "name": "holiday-860-macos-swift-service-46245249405-1",
+      "digest": "sha256:b3516e226c836bf27dc787baa69aa8837129ca232790f8b1960fc10e014df7ed",
+      "size": 24825,
+      "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46245249405/artifacts/15303762727"
+    },
+    {
+      "id": 15303428867,
+      "name": "holiday-860-tablet-jvm-service-46245249405-1",
+      "digest": "sha256:958570d17a66896ac73d1e38ccb7d516762be79bfa263b2e4b8f4f04b57beed7",
+      "size": 15282,
+      "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46245249405/artifacts/15303428867"
+    },
+    {
+      "id": 15303419224,
+      "name": "holiday-860-desktop-provider-46245249405-1",
+      "digest": "sha256:dcee784a1b91b5607102b953bf8f96c3bf25f65f93fbd9311e14c9a25f84d122",
+      "size": 25545,
+      "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46245249405/artifacts/15303419224"
+    }
+  ],
+  "patchSHA256": "69048ab733c157e6a5034972d26579e874643da95531fbcff25d01c92db80dbc",
+  "all77AppliedSourceHashesMatch": true,
+  "artifactsDownloadedAndSHA256Verified": true,
+  "checks": {
+    "holiday-cache": {
+      "passed": 184,
+      "total": 184
+    },
+    "holiday-semantics": {
+      "passed": 90,
+      "total": 90
+    },
+    "holiday-coverage-contract": {
+      "passed": 40,
+      "total": 40
+    },
+    "holiday-cache-mcp": {
+      "passed": 32,
+      "total": 32
+    },
+    "python": {
+      "passed": 44,
+      "total": 44
+    },
+    "csharp-bridge-parser": {
+      "total": 51,
+      "passed": 51,
+      "failed": 0,
+      "runtime": "8.0.34",
+      "scope": "actual C# methods / offline HTTP / Linux source host"
+    },
+    "csharp-school-groups": {
+      "total": 90,
+      "passed": 90,
+      "failed": 0,
+      "runtime": "8.0.34",
+      "scope": "actual C# methods and full parser / offline HTTP / host runtime"
+    },
+    "kotlin": {
+      "passed": 34,
+      "total": 34,
+      "skipped": 0,
+      "sourcesUnchanged": true,
+      "hostOnly": true
+    },
+    "swift": {
+      "passed": 25,
+      "total": 26,
+      "skipped": 1,
+      "failures": 0,
+      "skippedCases": [
+        "testLivePublicHolidayServiceWhenRequested"
+      ],
+      "resultSource": "swift/swift-holidays.log",
+      "note": "The auxiliary swift-holidays-swift-testing.xml belongs to the separate Swift Testing runner with 0 cases; the actual HolidayServiceTests are the 26 XCTest cases in the preserved log. No live HTTP or installed WebKit/device acceptance is claimed."
+    }
+  },
+  "fileSHA256": {
+    "tablet/applied-sources.json": "1375d73e541a3f8ebb66bd39d4fca55768a8b2774c2b63444673853ef7a40827",
+    "tablet/apply-patch.log": "7fbd796b220e50ee32cc60090c6a38e0f2f35b65392a71307f9939e84a6a061d",
+    "tablet/java-setup.log": "8a710a5f14701a0b8dd97ae64ae9e2e7951078fe036190b0b59d37a51fb9ef7c",
+    "tablet/review-commit.txt": "8cf88433882c04722d95eddd705bec47c349bfcbe8a16000ebe10118716ea028",
+    "tablet/kotlin-holiday-host.log": "2c4420950147274dcd09a84516ef4125105b2c73c264ef1ad5bba3bcf7fd4053",
+    "swift/applied-sources.json": "1375d73e541a3f8ebb66bd39d4fca55768a8b2774c2b63444673853ef7a40827",
+    "swift/apple-toolchain.log": "fe7ab6f62357eba565ea8d45607d4078e8367072356c955c20a103be7c397626",
+    "swift/apply-patch.log": "7fbd796b220e50ee32cc60090c6a38e0f2f35b65392a71307f9939e84a6a061d",
+    "swift/swift-holidays-swift-testing.xml": "78b84a276adf935f42efec8238accf0b7741e6ed4cd03d15822d9142ce845171",
+    "swift/swift-holidays.log": "dc12ca7d51ac28d929e1d8bc4bb57bee8ade8e12914c5844703cbc48907940f9",
+    "swift/review-commit.txt": "8cf88433882c04722d95eddd705bec47c349bfcbe8a16000ebe10118716ea028",
+    "desktop/dotnet-sdk-selection.json": "5e034b2ed8e5eadc854e06f191f77a859fcc724cc50b9b5f364fc01352dd6419",
+    "desktop/applied-sources.json": "1375d73e541a3f8ebb66bd39d4fca55768a8b2774c2b63444673853ef7a40827",
+    "desktop/holiday-cache-mcp.json": "114582fd1b9cc7b0d7353230a9681d492bae948351c08af3ee11b08ef8d57c78",
+    "desktop/apply-patch.log": "7fbd796b220e50ee32cc60090c6a38e0f2f35b65392a71307f9939e84a6a061d",
+    "desktop/holiday-semantics.json": "a1e7c33e5c882fb75b40afa4394d4935236d190eb74518ccede0b96e2d3feb5b",
+    "desktop/holiday-coverage-contract.log": "889b33bc1cbe013bae7dfe2c9bd74ea6f2cb05c3462acef4dee288ac5a482a10",
+    "desktop/python-holiday-tests.log": "aa1f7741bc9a5756eac10213c86afb8677e08e831ab2baccf070474012516a0c",
+    "desktop/jsdom-install.log": "ea9bfb3d9eca753454d354ea6c4361970e86d00d222e575bd881c7d619c048c2",
+    "desktop/timezone-generation.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "desktop/holiday-cache.log": "8231f1524e52ce04301072c61ff829b58bd5e6907cc3ac6eb7a00dbcb39e73df",
+    "desktop/node-version.log": "17e666b140e321b57eec7d7066da9f774ad2457620dc275d6386b5224ab416ac",
+    "desktop/dotnet-holiday-coverage.log": "b5b3a30e3ab61a1d602072de56eff56b6e1dca6f230ea3d8de9f67ac6727da0b",
+    "desktop/holiday-coverage-contract.json": "ba3d08967a5cfbf64dda703119fc4e8d87efeff9c9943925c2f952037334867d",
+    "desktop/python-version.log": "9d0ae83e540febd225949f3df4aba97c7a9f79fcf745d6c835780f52a57b50cf",
+    "desktop/holiday-semantics.log": "deaecba6960f889b786afaa86c57c9c67b3b434264d4b1bc01b7f472b4593d22",
+    "desktop/dotnet-holiday-groups.log": "3ecedb75a3cc0342e8f336ea2e638056535f1226ba2b31e4f9543a3b531aacdc",
+    "desktop/holiday-cache-mcp.log": "6b03cfb36b7c4bdb49ebf2b7a5ff9ed47a97499e100bf35ad30be72d0a9a8460",
+    "desktop/review-commit.txt": "8cf88433882c04722d95eddd705bec47c349bfcbe8a16000ebe10118716ea028",
+    "desktop/dotnet-info.log": "e4b02b5590127938d02e1b8b4115a35ce3b692894eb6f03a797dedae09a959c7",
+    "desktop/holiday-cache.json": "a1ee91a38dbbaec73348ca361c7c560af9bafd176ead580c2b5ac65429606115",
+    "tablet/kotlin-host/gradle.properties": "91e1b4d6b5406e9890785eea6925371144e7372853af7149b3500e693a64fe67",
+    "tablet/kotlin-host/build.gradle.kts": "9e93c5b7dfb6d48b17bec7722f21a67c5653129a736355aa3f1cbeb29da88a5f",
+    "tablet/kotlin-host/TEST-io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest.xml": "8091efc190ef26e63e3de8597c65f3a0f27a4d7789a432f93092d6831eb3e403",
+    "tablet/kotlin-host/manifest.json": "b724289e2a2994b73a8a9af84f0a2d4b99429b2bff2d744c5e31014c17b6bc60",
+    "desktop/dotnet-coverage/source-bindings.json": "068577d041ab0ff421badcf70652dd124355f5cb9fa2b71dfcc41019377037fb",
+    "desktop/dotnet-coverage/run.log": "3a19a85d48a881df5e106c472e81500788986d3bb3091a5db3ffc5f11754b770",
+    "desktop/dotnet-coverage/build.log": "3ee88ae181f86e6ec79f7223a9e94b0960aee8905c246993a9c882c595d81f62",
+    "desktop/dotnet-groups/source-bindings.json": "7cd220ccf0437ab7e9a04d8647c0b9b3e59c70a7e856ec3b293844d58825b681",
+    "desktop/dotnet-groups/run.log": "1eca0ba9e351efa06467b4035fc54d35fc36ad955821adc812b6eeaf27c4a2f5",
+    "desktop/dotnet-groups/build.log": "b85c6d44871278a561963cabd775a3670abf7755bf2cd75884e2fb58ad939c2c"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "observedAtUtc": "2026-11-29T09:09:39.849880+00:00",
+  "latestMain": "7c8267bd0ed2a3722dc13042b6ec7310baf432ae",
+  "ciIntegrationBase": "ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0",
+  "newMainFiles": [
+    "Magnolie-Organizer-macOS-Beta/tests/test_host.py",
+    "contracts/mcp-coverage.md"
+  ],
+  "overlapWithPatchFiles": [],
+  "all77PatchedFilesByteIdentical": true,
+  "gitApplyCheckPassed": true,
+  "patchSHA256": "69048ab733c157e6a5034972d26579e874643da95531fbcff25d01c92db80dbc",
+  "ciNeedNotRepeated": "The 77 patched source/test/catalog files and all native adapter inputs are unchanged; only an unrelated macOS host assertion file and MCP coverage documentation changed on main."
+}

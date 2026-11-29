@@ -1,0 +1,1426 @@
+Building for production...
+[0/20] /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/.build/arm64-apple-macosx/release/Magnolie-Organizer-macOS-BetaPackageTests.derived/runner.swift
+[1/20] Write sources
+[4/20] Copying Fixtures
+[5/20] Write sources
+[9/20] Write swift-version--79AA4F9932D1E87A.txt
+[11/21] Compiling BetaCore AirPlayBundle.swift
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/DAVCredentialStore.swift:93:68: warning: 'kSecUseAuthenticationUIAllow' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 91 |          kSecAttrAccount as String: identity.storageKey,
+ 92 |          kSecAttrSynchronizable as String: false,
+ 93 |          kSecUseAuthenticationUI as String: allowUserInteraction ? kSecUseAuthenticationUIAllow : kSecUseAuthenticationUIFail]
+    |                                                                    `- warning: 'kSecUseAuthenticationUIAllow' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 94 |     }
+ 95 |     public func read(for identity: DAVCredentialIdentity) throws -> String? {
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/DAVCredentialStore.swift:93:99: warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 91 |          kSecAttrAccount as String: identity.storageKey,
+ 92 |          kSecAttrSynchronizable as String: false,
+ 93 |          kSecUseAuthenticationUI as String: allowUserInteraction ? kSecUseAuthenticationUIAllow : kSecUseAuthenticationUIFail]
+    |                                                                                                   `- warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 94 |     }
+ 95 |     public func read(for identity: DAVCredentialIdentity) throws -> String? {
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/DAVSyncJournalKey.swift:39:89: warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+37 |         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+38 |             kSecAttrService as String: service, kSecAttrAccount as String: namespace,
+39 |             kSecAttrSynchronizable as String: false, kSecUseAuthenticationUI as String: kSecUseAuthenticationUIFail]
+   |                                                                                         `- warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+40 |         func read() throws -> Data? {
+41 |             var lookup = query; lookup[kSecReturnData as String] = true; lookup[kSecMatchLimit as String] = kSecMatchLimitOne
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/NativeSystemRecordReader.swift:34:54: warning: expression implicitly coerced from 'String?' to 'Any'
+ 32 |                                        "type": alarm.type.rawValue, "proximity": alarm.proximity.rawValue]
+ 33 |             if let location = alarm.structuredLocation {
+ 34 |                 var place: [String: Any] = ["title": location.title, "radius": location.radius]
+    |                                                      |        |- note: provide a default value to avoid this warning
+    |                                                      |        |- note: force-unwrap the value to avoid this warning
+    |                                                      |        `- note: explicitly cast to 'Any' with 'as Any' to silence this warning
+    |                                                      `- warning: expression implicitly coerced from 'String?' to 'Any'
+ 35 |                 if let geo = location.geoLocation { place["latitude"] = geo.coordinate.latitude; place["longitude"] = geo.coordinate.longitude }
+ 36 |                 result["structuredLocation"] = place
+[12/23] Compiling TimezoneReferenceWorker Worker.swift
+[13/24] Compiling PrintNativeProbe Probe.swift
+[14/25] Compiling DomainsNativeProbe Probe.swift
+[14/25] Write Objects.LinkFileList
+[16/25] Linking TimezoneReferenceWorker
+[17/25] Linking PrintNativeProbe
+[18/25] Write Objects.LinkFileList
+[19/25] Linking DomainsNativeProbe
+[21/26] Compiling MacBeta AirPlayHost.swift
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift:777:19: warning: 'allowedFileTypes' was deprecated in macOS 12.0: Use -allowedContentTypes instead
+ 775 |             let panel = NSOpenPanel(); panel.title = tr("Restore backup")
+ 776 |             panel.canChooseDirectories = false; panel.allowsMultipleSelection = false
+ 777 |             panel.allowedFileTypes = ["json"]
+     |                   `- warning: 'allowedFileTypes' was deprecated in macOS 12.0: Use -allowedContentTypes instead
+ 778 |             let recovery = store.file.deletingLastPathComponent().appendingPathComponent("Recovery-macOS-Beta")
+ 779 |             if FileManager.default.fileExists(atPath: recovery.path) { panel.directoryURL = recovery }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift:700:60: warning: immutable value 'envelope' was never used; consider replacing with '_' or removing it
+ 698 |             }
+ 699 |         case .entsperren:
+ 700 |             guard Date() >= unlockAfter, plain == nil, let envelope else { throw BetaError("Unlock is not available yet.") }
+     |                                                            `- warning: immutable value 'envelope' was never used; consider replacing with '_' or removing it
+ 701 |             let origin = try NativeBookRestore.unlockActual(store: store, password: request.text("kennwort"))
+ 702 |             let text = origin.plain, session = origin.encryption
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:255:21: warning: call to main actor-isolated initializer 'init()' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+253 |     /// select a different native account, folder or note.
+254 |     private final class SelectionTable: NSObject, NSTableViewDataSource, NSTableViewDelegate {
+255 |         let table = NSTableView(), scroll: NSScrollView
+    |                     `- warning: call to main actor-isolated initializer 'init()' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+256 |         let rows: [[String]]
+257 |         var changed: (() -> Void)?
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSResponder.h:23:1: note: calls to initializer 'init()' from outside of its actor context are implicitly asynchronous
+ 21 | @interface NSResponder : NSObject <NSCoding>
+ 22 | 
+ 23 | - (instancetype)init NS_DESIGNATED_INITIALIZER;
+    | |- note: calls to initializer 'init()' from outside of its actor context are implicitly asynchronous
+    | `- note: main actor isolation inferred from inheritance from class 'NSControl'
+ 24 | - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+ 25 | 
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:260:22: warning: call to main actor-isolated initializer 'init(frame:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+258 |         init(columns: [(String, CGFloat)], rows: [[String]], multiple: Bool) {
+259 |             self.rows = rows
+260 |             scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 730, height: 290))
+    |                      `- warning: call to main actor-isolated initializer 'init(frame:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+261 |             super.init()
+262 |             table.frame = scroll.bounds
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSScrollView.h:27:1: note: calls to initializer 'init(frame:)' from outside of its actor context are implicitly asynchronous
+ 25 | @interface NSScrollView : NSView <NSTextFinderBarContainer>
+ 26 | 
+ 27 | - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
+    | |- note: calls to initializer 'init(frame:)' from outside of its actor context are implicitly asynchronous
+    | `- note: main actor isolation inferred from inheritance from class 'NSView'
+ 28 | - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+ 29 | 
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:262:19: warning: main actor-isolated property 'frame' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+260 |             scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 730, height: 290))
+261 |             super.init()
+262 |             table.frame = scroll.bounds
+    |                   `- warning: main actor-isolated property 'frame' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+263 |             for (index, definition) in columns.enumerated() {
+264 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSView.h:129:18: note: mutation of this property is only permitted within the actor
+127 | - (void)setFrameOrigin:(NSPoint)newOrigin;
+128 | - (void)setFrameSize:(NSSize)newSize;
+129 | @property NSRect frame;
+    |                  `- note: mutation of this property is only permitted within the actor
+130 | @property CGFloat frameRotation;
+131 | @property CGFloat frameCenterRotation API_AVAILABLE(macos(10.5));
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:262:34: warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+260 |             scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 730, height: 290))
+261 |             super.init()
+262 |             table.frame = scroll.bounds
+    |                                  `- warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+263 |             for (index, definition) in columns.enumerated() {
+264 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSView.h:139:18: note: property declared here
+137 | - (void)scaleUnitSquareToSize:(NSSize)newUnitSize;
+138 | - (void)rotateByAngle:(CGFloat)angle;
+139 | @property NSRect bounds;
+    |                  `- note: property declared here
+140 | 
+141 | @property (getter=isFlipped, readonly) BOOL flipped;
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:264:30: warning: call to main actor-isolated initializer 'init(identifier:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+262 |             table.frame = scroll.bounds
+263 |             for (index, definition) in columns.enumerated() {
+264 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+    |                              `- warning: call to main actor-isolated initializer 'init(identifier:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+265 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80
+266 |                 table.addTableColumn(column)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableColumn.h:31:1: note: calls to initializer 'init(identifier:)' from outside of its actor context are implicitly asynchronous
+ 29 | /* Designated initializer for NSTableColumns. Prior to 10.7, the parameter type was 'id', but it is now an 'NSString *'. See also -setIdentifier: and -identifier, and NSUserInterfaceItemIdentification.
+ 30 |  */
+ 31 | - (instancetype)initWithIdentifier:(NSUserInterfaceItemIdentifier)identifier NS_DESIGNATED_INITIALIZER;
+    | `- note: calls to initializer 'init(identifier:)' from outside of its actor context are implicitly asynchronous
+ 32 | - (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+ 33 | 
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:265:24: warning: main actor-isolated property 'title' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+263 |             for (index, definition) in columns.enumerated() {
+264 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+265 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80
+    |                        `- warning: main actor-isolated property 'title' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+266 |                 table.addTableColumn(column)
+267 |             }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableColumn.h:56:28: note: mutation of this property is only permitted within the actor
+ 54 | /* Provides access to the title of this column header.
+ 55 |  */
+ 56 | @property (copy) NSString *title;
+    |                            `- note: mutation of this property is only permitted within the actor
+ 57 | 
+ 58 | /* Gets and sets the headerCell associated with this NSTableColumn. 'cell' must be non nil, and should be a member of the NSTableHeaderCell class. The 'headerCell' is a strong reference, and will be retained.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:265:53: warning: main actor-isolated property 'width' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+263 |             for (index, definition) in columns.enumerated() {
+264 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+265 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80
+    |                                                     `- warning: main actor-isolated property 'width' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+266 |                 table.addTableColumn(column)
+267 |             }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableColumn.h:42:19: note: mutation of this property is only permitted within the actor
+ 40 | /* Gets and sets the current width of the NSTableColumn. The default for is 100.0. Calling setWidth: with a width that is less than the minWidth or larger than the maxWidth will automatically be constrained to minWidth or maxWidth as appropriate.
+ 41 |  */
+ 42 | @property CGFloat width;
+    |                   `- note: mutation of this property is only permitted within the actor
+ 43 | 
+ 44 | /* Gets and sets the minimum width of the NSTableColumn. The default for is 10.0. If -[self width] is less than the 'minWidth' value when -setMinWidth: is called, the width will automatically be increased to the minWidth and [tableView tile] will be called.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:265:82: warning: main actor-isolated property 'minWidth' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+263 |             for (index, definition) in columns.enumerated() {
+264 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+265 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80
+    |                                                                                  `- warning: main actor-isolated property 'minWidth' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+266 |                 table.addTableColumn(column)
+267 |             }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableColumn.h:48:19: note: mutation of this property is only permitted within the actor
+ 46 |     the maximum of the value set and NSOutlineView.indentationPerLevel.
+ 47 |  */
+ 48 | @property CGFloat minWidth;
+    |                   `- note: mutation of this property is only permitted within the actor
+ 49 | 
+ 50 | /* Gets and sets the maximum width of the NSTableColumn. The default for is MAXFLOAT on Leopard and higher. If -[self width] is greater than the 'maxWidth' value when -setMaxWidth: is called, the width will automatically be decreased to the maxWidth and [tableView tile] will be called.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:266:23: warning: call to main actor-isolated instance method 'addTableColumn' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+264 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+265 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80
+266 |                 table.addTableColumn(column)
+    |                       `- warning: call to main actor-isolated instance method 'addTableColumn' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+267 |             }
+268 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+
+AppKit.NSTableView.addTableColumn:2:22: note: calls to instance method 'addTableColumn' from outside of its actor context are implicitly asynchronous
+1 | class NSTableView {
+2 | @MainActor open func addTableColumn(_ tableColumn: NSTableColumn)}
+  |                      |- note: calls to instance method 'addTableColumn' from outside of its actor context are implicitly asynchronous
+  |                      `- note: main actor isolation inferred from inheritance from class 'NSControl'
+3 | 
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:268:19: warning: main actor-isolated property 'allowsMultipleSelection' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+266 |                 table.addTableColumn(column)
+267 |             }
+268 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+    |                   `- warning: main actor-isolated property 'allowsMultipleSelection' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+269 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+270 |             table.dataSource = self; table.delegate = self
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:326:16: note: mutation of this property is only permitted within the actor
+324 | /* Get and set allowsMultipleSelection. If -allowsMultipleSelection is YES, multiple items can be selected in various ways (modifier-clicking items, shift-arrow selection extending, etc). The default value is NO.
+325 |  */
+326 | @property BOOL allowsMultipleSelection;
+    |                `- note: mutation of this property is only permitted within the actor
+327 | 
+328 | /* Get and set allowsEmptySelection. If -allowsEmptySelection is YES, all rows can be deselected by the user. Otherwise, it is enforced that one row must be left selected at any given time. The default value is YES.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:268:61: warning: main actor-isolated property 'allowsEmptySelection' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+266 |                 table.addTableColumn(column)
+267 |             }
+268 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+    |                                                             `- warning: main actor-isolated property 'allowsEmptySelection' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+269 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+270 |             table.dataSource = self; table.delegate = self
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:330:16: note: mutation of this property is only permitted within the actor
+328 | /* Get and set allowsEmptySelection. If -allowsEmptySelection is YES, all rows can be deselected by the user. Otherwise, it is enforced that one row must be left selected at any given time. The default value is YES.
+329 |  */
+330 | @property BOOL allowsEmptySelection;
+    |                `- note: mutation of this property is only permitted within the actor
+331 | 
+332 | /* Get and set allowsColumnSelection. If -allowsColumnSelection is YES, clicking on column headers can select that column (which is reflected in -selectedColumnIndexes). The default value is NO.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:269:19: warning: main actor-isolated property 'usesAlternatingRowBackgroundColors' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+267 |             }
+268 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+269 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+    |                   `- warning: main actor-isolated property 'usesAlternatingRowBackgroundColors' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+270 |             table.dataSource = self; table.delegate = self
+271 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:185:16: note: mutation of this property is only permitted within the actor
+183 | /* Get and set the use of alternatingRowBackgroundColors. This configures the table to use either the standard alternating row colors, or a solid color for its background. The default value is NO.
+184 |  */
+185 | @property BOOL usesAlternatingRowBackgroundColors;
+    |                `- note: mutation of this property is only permitted within the actor
+186 | 
+187 | /* Get and set the backgroundColor. On Mac OS 10.5 and higher, the alpha portion of 'color' is properly used when drawing the backgroundColor. To have a transparent tableView, set the backgroundColor to [NSColor clearColor], and set the enclosing NSScrollView to not draw its background with: [[tableView enclosingScrollView] setDrawsBackground:NO]. NSTableView uses NSCompositeSourceOver when drawing the background color. The default value is [NSColor controlBackgroundColor]. 
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:269:68: warning: main actor-isolated property 'rowHeight' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+267 |             }
+268 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+269 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+    |                                                                    `- warning: main actor-isolated property 'rowHeight' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+270 |             table.dataSource = self; table.delegate = self
+271 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:206:19: note: mutation of this property is only permitted within the actor
+204 | /* Get and set the rowHeight. The value must be greater than 0. Calling -setRowHeight: with a non-pixel aligning (fractional) value will be forced to a pixel aligning (integral) value. For variable row height tableViews (ones that have the delegate implement -tableView:heightOfRow:), -rowHeight will be used to draw alternating rows past the last row in the tableView. The actual -rectOfRow: is equal to the -rowHeight plus the intercellSpacing.height. The default value is 17.0 for applications linked on 10.5 and higher (the height acceptable for [NSFont systemFontSize]). The default value is 16.0 for 10.4 and lower. Group rows will follow the system defined height.
+205 |  */
+206 | @property CGFloat rowHeight;
+    |                   `- note: mutation of this property is only permitted within the actor
+207 | 
+208 | /* If the delegate implements -tableView:heightOfRow:, this method immediately re-tiles the table view using row heights it provides.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:270:19: warning: main actor-isolated property 'dataSource' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+268 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+269 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+270 |             table.dataSource = self; table.delegate = self
+    |                   `- warning: main actor-isolated property 'dataSource' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+271 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+272 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:148:55: note: mutation of this property is only permitted within the actor
+146 | /* Get and set the dataSource. The dataSource can implement methods in the protocol NSTableViewDataSource. Some methods are required, unless bindings are used, in which case they are optional. The dataSource is a weak reference (non retained) in non garbage collected applications. Under garbage collected apps, it is a strong reference. The default value is 'nil'.
+147 |  */
+148 | @property (nullable, weak) id <NSTableViewDataSource> dataSource;
+    |                                                       `- note: mutation of this property is only permitted within the actor
+149 | 
+150 | /* Get and set the delegate. The delegate can implement methods in the protocol NSTableViewDelegate. All delegate methods are optional. The delegate is a weak reference (non retained) in non garbage collected applications. Under garbage collected apps, it is a strong reference. The default value is 'nil'.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:270:44: warning: main actor-isolated property 'delegate' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+268 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+269 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+270 |             table.dataSource = self; table.delegate = self
+    |                                            `- warning: main actor-isolated property 'delegate' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+271 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+272 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:152:53: note: mutation of this property is only permitted within the actor
+150 | /* Get and set the delegate. The delegate can implement methods in the protocol NSTableViewDelegate. All delegate methods are optional. The delegate is a weak reference (non retained) in non garbage collected applications. Under garbage collected apps, it is a strong reference. The default value is 'nil'.
+151 |  */
+152 | @property (nullable, weak) id <NSTableViewDelegate> delegate;
+    |                                                     `- note: mutation of this property is only permitted within the actor
+153 | 
+154 | /* Get and set the headerView. Calling -setHeaderView:nil will remove the headerView. Calling -setHeaderView: may have the side effect of tiling the enclosingScrollView to accommodate the size change. The default value is a new NSTableHeaderView instance.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:271:20: warning: main actor-isolated property 'hasVerticalScroller' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+269 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+270 |             table.dataSource = self; table.delegate = self
+271 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+    |                    `- warning: main actor-isolated property 'hasVerticalScroller' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+272 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+273 |         }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSScrollView.h:54:16: note: mutation of this property is only permitted within the actor
+ 52 | @property (copy) NSColor *backgroundColor;
+ 53 | @property BOOL drawsBackground;
+ 54 | @property BOOL hasVerticalScroller;
+    |                `- note: mutation of this property is only permitted within the actor
+ 55 | @property BOOL hasHorizontalScroller;
+ 56 | @property (nullable, strong) NSScroller *verticalScroller;
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:271:55: warning: main actor-isolated property 'hasHorizontalScroller' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+269 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+270 |             table.dataSource = self; table.delegate = self
+271 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+    |                                                       `- warning: main actor-isolated property 'hasHorizontalScroller' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+272 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+273 |         }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSScrollView.h:55:16: note: mutation of this property is only permitted within the actor
+ 53 | @property BOOL drawsBackground;
+ 54 | @property BOOL hasVerticalScroller;
+ 55 | @property BOOL hasHorizontalScroller;
+    |                `- note: mutation of this property is only permitted within the actor
+ 56 | @property (nullable, strong) NSScroller *verticalScroller;
+ 57 | @property (nullable, strong) NSScroller *horizontalScroller;
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:272:20: warning: main actor-isolated property 'borderType' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+270 |             table.dataSource = self; table.delegate = self
+271 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+272 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+    |                    `- warning: main actor-isolated property 'borderType' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+273 |         }
+274 |         func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSScrollView.h:51:24: note: mutation of this property is only permitted within the actor
+ 49 | @property (strong) NSClipView *contentView;
+ 50 | @property (nullable, strong) NSCursor *documentCursor;
+ 51 | @property NSBorderType borderType;
+    |                        `- note: mutation of this property is only permitted within the actor
+ 52 | @property (copy) NSColor *backgroundColor;
+ 53 | @property BOOL drawsBackground;
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:272:54: warning: main actor-isolated property 'documentView' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+270 |             table.dataSource = self; table.delegate = self
+271 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+272 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+    |                                                      `- warning: main actor-isolated property 'documentView' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+273 |         }
+274 |         func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSScrollView.h:48:47: note: mutation of this property is only permitted within the actor
+ 46 | @property (readonly) NSRect documentVisibleRect;
+ 47 | @property (readonly) NSSize contentSize;
+ 48 | @property (nullable, strong) __kindof NSView *documentView;
+    |                                               `- note: mutation of this property is only permitted within the actor
+ 49 | @property (strong) NSClipView *contentView;
+ 50 | @property (nullable, strong) NSCursor *documentCursor;
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesReader.swift:155:33: warning: capture of 'cancellation' with non-sendable type 'AppleNotesReader.Cancellation' in a '@Sendable' closure
+ 24 |     private static let maximumSeconds: TimeInterval = 45
+ 25 | 
+ 26 |     private final class Cancellation {
+    |                         `- note: class 'Cancellation' does not conform to the 'Sendable' protocol
+ 27 |         private let lock = NSLock()
+ 28 |         private var cancelled = false
+    :
+153 |                     let result: Result<T, Error> = autoreleasepool {
+154 |                         Result {
+155 |                             try cancellation.check()
+    |                                 `- warning: capture of 'cancellation' with non-sendable type 'AppleNotesReader.Cancellation' in a '@Sendable' closure
+156 |                             let started = ProcessInfo.processInfo.systemUptime
+157 |                             let deadline = Date().addingTimeInterval(Self.maximumSeconds)
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesReader.swift:173:54: warning: capture of 'arguments' with non-sendable type '[NSAppleEventDescriptor]' in a '@Sendable' closure
+171 |                             event.setParam(NSAppleEventDescriptor(string: handler), forKeyword: 0x736e616d) // snam
+172 |                             let parameters = NSAppleEventDescriptor.list()
+173 |                             for (index, argument) in arguments.enumerated() { parameters.insert(argument, at: index + 1) }
+    |                                                      `- warning: capture of 'arguments' with non-sendable type '[NSAppleEventDescriptor]' in a '@Sendable' closure
+174 |                             parameters.insert(NSAppleEventDescriptor(date: deadline), at: arguments.count + 1)
+175 |                             event.setParam(parameters, forKeyword: 0x2d2d2d2d) // direct object
+
+Swift.Array:1:23: note: generic struct 'Array' does not conform to the 'Sendable' protocol
+1 | @frozen public struct Array<Element> : _DestructorSafeContainer {
+  |                       `- note: generic struct 'Array' does not conform to the 'Sendable' protocol
+2 | }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesReader.swift:173:54: warning: capture of 'arguments' with non-sendable type '[NSAppleEventDescriptor]' in an isolated closure; this is an error in the Swift 6 language mode
+171 |                             event.setParam(NSAppleEventDescriptor(string: handler), forKeyword: 0x736e616d) // snam
+172 |                             let parameters = NSAppleEventDescriptor.list()
+173 |                             for (index, argument) in arguments.enumerated() { parameters.insert(argument, at: index + 1) }
+    |                                                      `- warning: capture of 'arguments' with non-sendable type '[NSAppleEventDescriptor]' in an isolated closure; this is an error in the Swift 6 language mode
+174 |                             parameters.insert(NSAppleEventDescriptor(date: deadline), at: arguments.count + 1)
+175 |                             event.setParam(parameters, forKeyword: 0x2d2d2d2d) // direct object
+
+Swift.Array:1:23: note: generic struct 'Array' does not conform to the 'Sendable' protocol
+1 | @frozen public struct Array<Element> : _DestructorSafeContainer {
+  |                       `- note: generic struct 'Array' does not conform to the 'Sendable' protocol
+2 | }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesReader.swift:173:54: warning: capture of 'arguments' with non-sendable type '[NSAppleEventDescriptor]' in an isolated closure; this is an error in the Swift 6 language mode
+171 |                             event.setParam(NSAppleEventDescriptor(string: handler), forKeyword: 0x736e616d) // snam
+172 |                             let parameters = NSAppleEventDescriptor.list()
+173 |                             for (index, argument) in arguments.enumerated() { parameters.insert(argument, at: index + 1) }
+    |                                                      `- warning: capture of 'arguments' with non-sendable type '[NSAppleEventDescriptor]' in an isolated closure; this is an error in the Swift 6 language mode
+174 |                             parameters.insert(NSAppleEventDescriptor(date: deadline), at: arguments.count + 1)
+175 |                             event.setParam(parameters, forKeyword: 0x2d2d2d2d) // direct object
+
+Swift.Array:1:23: note: generic struct 'Array' does not conform to the 'Sendable' protocol
+1 | @frozen public struct Array<Element> : _DestructorSafeContainer {
+  |                       `- note: generic struct 'Array' does not conform to the 'Sendable' protocol
+2 | }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/FileImportHost.swift:39:19: warning: 'allowedFileTypes' was deprecated in macOS 12.0: Use -allowedContentTypes instead
+37 |             panel.title = translate("Import")
+38 |             panel.canChooseDirectories = false; panel.allowsMultipleSelection = false
+39 |             panel.allowedFileTypes = types[format]
+   |                   `- warning: 'allowedFileTypes' was deprecated in macOS 12.0: Use -allowedContentTypes instead
+40 |             guard panel.runModal() == .OK, let url = panel.url else { await cancel(token); return }
+41 |             guard isCurrent() else { throw BetaError("The document changed. Start the file import again.") }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/NoteFileImportHost.swift:17:15: warning: 'allowedFileTypes' was deprecated in macOS 12.0: Use -allowedContentTypes instead
+15 |         panel.message = "Select TXT/Markdown text, PDF or JPEG/PNG/GIF/WebP files. Unsupported content rejects the entire selection. Original Apple Notes ink is not converted."
+16 |         panel.canChooseDirectories = false; panel.allowsMultipleSelection = true
+17 |         panel.allowedFileTypes = ["txt", "md", "markdown", "pdf", "jpg", "jpeg", "png", "gif", "webp"]
+   |               `- warning: 'allowedFileTypes' was deprecated in macOS 12.0: Use -allowedContentTypes instead
+18 |         guard panel.runModal() == .OK else { busy = false; return }
+19 |         let urls = panel.urls
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:35:24: warning: capture of 'pending' with non-sendable type 'SystemAccounts.SyncResult<T>' in a '@Sendable' closure
+ 12 |     private var syncWrites = Set<String>()
+ 13 | 
+ 14 |     private final class SyncResult<Value> {
+    |                         `- note: generic class 'SyncResult' does not conform to the 'Sendable' protocol
+ 15 |         private let lock = NSLock()
+ 16 |         private var continuation: CheckedContinuation<Value, Error>?
+    :
+ 33 |                     // A timeout says nothing about whether an entered save has
+ 34 |                     // committed. Only the native callback releases its gate.
+ 35 |                     if pending.finish(.failure(BetaError("The native synchronization operation exceeded 20 seconds. A started write may still finish; keep the recovery journal."))) {
+    |                        `- warning: capture of 'pending' with non-sendable type 'SystemAccounts.SyncResult<T>' in a '@Sendable' closure
+ 36 |                         control.cancel()
+ 37 |                     }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:36:25: warning: capture of 'control' with non-sendable type 'SystemSourceReadControl' in a '@Sendable' closure
+ 34 |                     // committed. Only the native callback releases its gate.
+ 35 |                     if pending.finish(.failure(BetaError("The native synchronization operation exceeded 20 seconds. A started write may still finish; keep the recovery journal."))) {
+ 36 |                         control.cancel()
+    |                         `- warning: capture of 'control' with non-sendable type 'SystemSourceReadControl' in a '@Sendable' closure
+ 37 |                     }
+ 38 |                 }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemSourcePolicy.swift:48:20: note: class 'SystemSourceReadControl' does not conform to the 'Sendable' protocol
+46 | /// Thread-safe cooperative cancellation, also checked between native records.
+47 | /// The monotonic deadline cannot be extended by changing the system clock.
+48 | public final class SystemSourceReadControl {
+   |                    `- note: class 'SystemSourceReadControl' does not conform to the 'Sendable' protocol
+49 |     private let lock = NSLock()
+50 |     private var cancelled = false
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:4:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'BetaCore'
+  2 | import EventKit
+  3 | import Contacts
+  4 | import BetaCore
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'BetaCore'
+  5 | 
+  6 | /// Async UI-facing facade. No EK/CN object crosses this boundary.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:41:29: warning: capture of 'control' with non-sendable type 'SystemSourceReadControl' in a '@Sendable' closure
+ 39 |                 queue.async {
+ 40 |                     do {
+ 41 |                         try control.check()
+    |                             `- warning: capture of 'control' with non-sendable type 'SystemSourceReadControl' in a '@Sendable' closure
+ 42 |                         action(self.worker(), control) { value in onNativeFinish(); pending.finish(value) }
+ 43 |                     } catch { onNativeFinish(); pending.finish(.failure(error)) }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemSourcePolicy.swift:48:20: note: class 'SystemSourceReadControl' does not conform to the 'Sendable' protocol
+46 | /// Thread-safe cooperative cancellation, also checked between native records.
+47 | /// The monotonic deadline cannot be extended by changing the system clock.
+48 | public final class SystemSourceReadControl {
+   |                    `- note: class 'SystemSourceReadControl' does not conform to the 'Sendable' protocol
+49 |     private let lock = NSLock()
+50 |     private var cancelled = false
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:42:32: warning: capture of 'self' with non-sendable type 'SystemAccounts' in a '@Sendable' closure
+  6 | /// Async UI-facing facade. No EK/CN object crosses this boundary.
+  7 | /// Store creation and every store access occur on one private serial queue.
+  8 | final class SystemAccounts {
+    |             `- note: class 'SystemAccounts' does not conform to the 'Sendable' protocol
+  9 |     private let queue = DispatchQueue(label: "io.gitlab.maik3531.magnolie.system-sources", qos: .utility)
+ 10 |     private var store: SystemAccountStore?
+    :
+ 40 |                     do {
+ 41 |                         try control.check()
+ 42 |                         action(self.worker(), control) { value in onNativeFinish(); pending.finish(value) }
+    |                                `- warning: capture of 'self' with non-sendable type 'SystemAccounts' in a '@Sendable' closure
+ 43 |                     } catch { onNativeFinish(); pending.finish(.failure(error)) }
+ 44 |                 }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:42:85: warning: capture of 'pending' with non-sendable type 'SystemAccounts.SyncResult<T>' in a '@Sendable' closure
+ 12 |     private var syncWrites = Set<String>()
+ 13 | 
+ 14 |     private final class SyncResult<Value> {
+    |                         `- note: generic class 'SyncResult' does not conform to the 'Sendable' protocol
+ 15 |         private let lock = NSLock()
+ 16 |         private var continuation: CheckedContinuation<Value, Error>?
+    :
+ 40 |                     do {
+ 41 |                         try control.check()
+ 42 |                         action(self.worker(), control) { value in onNativeFinish(); pending.finish(value) }
+    |                                                                                     `- warning: capture of 'pending' with non-sendable type 'SystemAccounts.SyncResult<T>' in a '@Sendable' closure
+ 43 |                     } catch { onNativeFinish(); pending.finish(.failure(error)) }
+ 44 |                 }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:71:30: warning: capture of 'control' with non-sendable type 'SystemSourceReadControl' in a '@Sendable' closure
+ 69 |             try await withCheckedThrowingContinuation { continuation in
+ 70 |                 queue.async {
+ 71 |                     do { try control.check(); continuation.resume(returning: try action(self.worker(), control)) }
+    |                              `- warning: capture of 'control' with non-sendable type 'SystemSourceReadControl' in a '@Sendable' closure
+ 72 |                     catch { continuation.resume(throwing: error) }
+ 73 |                 }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemSourcePolicy.swift:48:20: note: class 'SystemSourceReadControl' does not conform to the 'Sendable' protocol
+46 | /// Thread-safe cooperative cancellation, also checked between native records.
+47 | /// The monotonic deadline cannot be extended by changing the system clock.
+48 | public final class SystemSourceReadControl {
+   |                    `- note: class 'SystemSourceReadControl' does not conform to the 'Sendable' protocol
+49 |     private let lock = NSLock()
+50 |     private var cancelled = false
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:71:89: warning: capture of 'self' with non-sendable type 'SystemAccounts' in a '@Sendable' closure
+  6 | /// Async UI-facing facade. No EK/CN object crosses this boundary.
+  7 | /// Store creation and every store access occur on one private serial queue.
+  8 | final class SystemAccounts {
+    |             `- note: class 'SystemAccounts' does not conform to the 'Sendable' protocol
+  9 |     private let queue = DispatchQueue(label: "io.gitlab.maik3531.magnolie.system-sources", qos: .utility)
+ 10 |     private var store: SystemAccountStore?
+    :
+ 69 |             try await withCheckedThrowingContinuation { continuation in
+ 70 |                 queue.async {
+ 71 |                     do { try control.check(); continuation.resume(returning: try action(self.worker(), control)) }
+    |                                                                                         `- warning: capture of 'self' with non-sendable type 'SystemAccounts' in a '@Sendable' closure
+ 72 |                     catch { continuation.resume(throwing: error) }
+ 73 |                 }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:89:27: warning: capture of 'self' with non-sendable type 'SystemAccounts' in a '@Sendable' closure
+  6 | /// Async UI-facing facade. No EK/CN object crosses this boundary.
+  7 | /// Store creation and every store access occur on one private serial queue.
+  8 | final class SystemAccounts {
+    |             `- note: class 'SystemAccounts' does not conform to the 'Sendable' protocol
+  9 |     private let queue = DispatchQueue(label: "io.gitlab.maik3531.magnolie.system-sources", qos: .utility)
+ 10 |     private var store: SystemAccountStore?
+    :
+ 87 |         try Task.checkCancellation()
+ 88 |         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+ 89 |             queue.async { self.worker().requestAccess(kind) { continuation.resume(with: $0) } }
+    |                           `- warning: capture of 'self' with non-sendable type 'SystemAccounts' in a '@Sendable' closure
+ 90 |         }
+ 91 |         try Task.checkCancellation()
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:89:55: warning: capture of 'kind' with non-sendable type 'SystemSourcePolicy.Kind' in a '@Sendable' closure
+ 87 |         try Task.checkCancellation()
+ 88 |         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+ 89 |             queue.async { self.worker().requestAccess(kind) { continuation.resume(with: $0) } }
+    |                                                       `- warning: capture of 'kind' with non-sendable type 'SystemSourcePolicy.Kind' in a '@Sendable' closure
+ 90 |         }
+ 91 |         try Task.checkCancellation()
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemSourcePolicy.swift:6:17: note: enum 'Kind' does not conform to the 'Sendable' protocol
+ 4 | /// Native identifiers are opaque. Never derive account credentials or filesystem paths.
+ 5 | public enum SystemSourcePolicy {
+ 6 |     public enum Kind: String, CaseIterable { case events, reminders, contacts }
+   |                 `- note: enum 'Kind' does not conform to the 'Sendable' protocol
+ 7 |     public static func uid(_ kind: Kind, _ identifier: String) -> String {
+ 8 |         "macos-\(kind.rawValue):" + Data(identifier.utf8).base64EncodedString()
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:133:21: warning: capture of 'self' with non-sendable type 'SystemAccounts' in a '@Sendable' closure
+  6 | /// Async UI-facing facade. No EK/CN object crosses this boundary.
+  7 | /// Store creation and every store access occur on one private serial queue.
+  8 | final class SystemAccounts {
+    |             `- note: class 'SystemAccounts' does not conform to the 'Sendable' protocol
+  9 |     private let queue = DispatchQueue(label: "io.gitlab.maik3531.magnolie.system-sources", qos: .utility)
+ 10 |     private var store: SystemAccountStore?
+    :
+131 |             try await withCheckedThrowingContinuation { continuation in
+132 |                 queue.async {
+133 |                     self.worker().reminderCopySummaries(source: source, control: control) {
+    |                     `- warning: capture of 'self' with non-sendable type 'SystemAccounts' in a '@Sendable' closure
+134 |                         continuation.resume(with: $0)
+135 |                     }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:133:82: warning: capture of 'control' with non-sendable type 'SystemSourceReadControl' in a '@Sendable' closure
+131 |             try await withCheckedThrowingContinuation { continuation in
+132 |                 queue.async {
+133 |                     self.worker().reminderCopySummaries(source: source, control: control) {
+    |                                                                                  `- warning: capture of 'control' with non-sendable type 'SystemSourceReadControl' in a '@Sendable' closure
+134 |                         continuation.resume(with: $0)
+135 |                     }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemSourcePolicy.swift:48:20: note: class 'SystemSourceReadControl' does not conform to the 'Sendable' protocol
+46 | /// Thread-safe cooperative cancellation, also checked between native records.
+47 | /// The monotonic deadline cannot be extended by changing the system clock.
+48 | public final class SystemSourceReadControl {
+   |                    `- note: class 'SystemSourceReadControl' does not conform to the 'Sendable' protocol
+49 |     private let lock = NSLock()
+50 |     private var cancelled = false
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:153:21: warning: capture of 'self' with non-sendable type 'SystemAccounts' in a '@Sendable' closure
+  6 | /// Async UI-facing facade. No EK/CN object crosses this boundary.
+  7 | /// Store creation and every store access occur on one private serial queue.
+  8 | final class SystemAccounts {
+    |             `- note: class 'SystemAccounts' does not conform to the 'Sendable' protocol
+  9 |     private let queue = DispatchQueue(label: "io.gitlab.maik3531.magnolie.system-sources", qos: .utility)
+ 10 |     private var store: SystemAccountStore?
+    :
+151 |             try await withCheckedThrowingContinuation { continuation in
+152 |                 queue.async {
+153 |                     self.worker().readReminders(sourceUID: sourceUID, control: control) {
+    |                     `- warning: capture of 'self' with non-sendable type 'SystemAccounts' in a '@Sendable' closure
+154 |                         continuation.resume(with: $0)
+155 |                     }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:153:80: warning: capture of 'control' with non-sendable type 'SystemSourceReadControl' in a '@Sendable' closure
+151 |             try await withCheckedThrowingContinuation { continuation in
+152 |                 queue.async {
+153 |                     self.worker().readReminders(sourceUID: sourceUID, control: control) {
+    |                                                                                `- warning: capture of 'control' with non-sendable type 'SystemSourceReadControl' in a '@Sendable' closure
+154 |                         continuation.resume(with: $0)
+155 |                     }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemSourcePolicy.swift:48:20: note: class 'SystemSourceReadControl' does not conform to the 'Sendable' protocol
+46 | /// Thread-safe cooperative cancellation, also checked between native records.
+47 | /// The monotonic deadline cannot be extended by changing the system clock.
+48 | public final class SystemSourceReadControl {
+   |                    `- note: class 'SystemSourceReadControl' does not conform to the 'Sendable' protocol
+49 |     private let lock = NSLock()
+50 |     private var cancelled = false
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:184:31: warning: capture of 'self' with non-sendable type 'SystemAccounts' in a '@Sendable' closure
+  6 | /// Async UI-facing facade. No EK/CN object crosses this boundary.
+  7 | /// Store creation and every store access occur on one private serial queue.
+  8 | final class SystemAccounts {
+    |             `- note: class 'SystemAccounts' does not conform to the 'Sendable' protocol
+  9 |     private let queue = DispatchQueue(label: "io.gitlab.maik3531.magnolie.system-sources", qos: .utility)
+ 10 |     private var store: SystemAccountStore?
+    :
+182 |         return try await withTaskCancellationHandler(operation: {
+183 |             try await withCheckedThrowingContinuation { continuation in
+184 |                 queue.async { self.worker().snapshotReminders(sourceUID: sourceUID, control: control) { continuation.resume(with: $0) } }
+    |                               `- warning: capture of 'self' with non-sendable type 'SystemAccounts' in a '@Sendable' closure
+185 |             }
+186 |         }, onCancel: { control.cancel() })
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift:184:94: warning: capture of 'control' with non-sendable type 'SystemSourceReadControl' in a '@Sendable' closure
+182 |         return try await withTaskCancellationHandler(operation: {
+183 |             try await withCheckedThrowingContinuation { continuation in
+184 |                 queue.async { self.worker().snapshotReminders(sourceUID: sourceUID, control: control) { continuation.resume(with: $0) } }
+    |                                                                                              `- warning: capture of 'control' with non-sendable type 'SystemSourceReadControl' in a '@Sendable' closure
+185 |             }
+186 |         }, onCancel: { control.cancel() })
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemSourcePolicy.swift:48:20: note: class 'SystemSourceReadControl' does not conform to the 'Sendable' protocol
+46 | /// Thread-safe cooperative cancellation, also checked between native records.
+47 | /// The monotonic deadline cannot be extended by changing the system clock.
+48 | public final class SystemSourceReadControl {
+   |                    `- note: class 'SystemSourceReadControl' does not conform to the 'Sendable' protocol
+49 |     private let lock = NSLock()
+50 |     private var cancelled = false
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemCalendarImportHost.swift:119:86: warning: capture of 'snapshot' with non-sendable type 'SystemSourceSnapshot' in a '@Sendable' closure
+117 |         try await withCheckedThrowingContinuation { continuation in
+118 |             DispatchQueue.global(qos: .userInitiated).async {
+119 |                 do { continuation.resume(returning: try SystemCalendarImport.prepare(snapshot, context: context, displayTimeZone: displayTimeZone)) }
+    |                                                                                      `- warning: capture of 'snapshot' with non-sendable type 'SystemSourceSnapshot' in a '@Sendable' closure
+120 |                 catch { continuation.resume(throwing: error) }
+121 |             }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemSourceSnapshot.swift:5:15: note: struct 'SystemSourceSnapshot' does not conform to the 'Sendable' protocol
+  3 | 
+  4 | /// Typed native snapshots are not DAV resources or deletion acknowledgements.
+  5 | public struct SystemSourceSnapshot {
+    |               `- note: struct 'SystemSourceSnapshot' does not conform to the 'Sendable' protocol
+  6 |     public enum Scope {
+  7 |         case boundedWindow(start: Date, end: Date)
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemCalendarImportHost.swift:4:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'BetaCore'
+  2 | import AppKit
+  3 | import CoreFoundation
+  4 | import BetaCore
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'BetaCore'
+  5 | 
+  6 | /// Explicit one-way copying through EventKit. Neither the renderer nor this
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:290:21: warning: call to main actor-isolated initializer 'init()' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+288 |     /// select a different native address book or contact.
+289 |     private final class SelectionTable: NSObject, NSTableViewDataSource, NSTableViewDelegate {
+290 |         let table = NSTableView(), scroll: NSScrollView
+    |                     `- warning: call to main actor-isolated initializer 'init()' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+291 |         let rows: [[String]]
+292 |         var changed: (() -> Void)?
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSResponder.h:23:1: note: calls to initializer 'init()' from outside of its actor context are implicitly asynchronous
+ 21 | @interface NSResponder : NSObject <NSCoding>
+ 22 | 
+ 23 | - (instancetype)init NS_DESIGNATED_INITIALIZER;
+    | |- note: calls to initializer 'init()' from outside of its actor context are implicitly asynchronous
+    | `- note: main actor isolation inferred from inheritance from class 'NSControl'
+ 24 | - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+ 25 | 
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:295:22: warning: call to main actor-isolated initializer 'init(frame:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+293 |         init(columns: [(String, CGFloat)], rows: [[String]], multiple: Bool) {
+294 |             self.rows = rows
+295 |             scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 730, height: 290))
+    |                      `- warning: call to main actor-isolated initializer 'init(frame:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+296 |             super.init()
+297 |             table.frame = scroll.bounds
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSScrollView.h:27:1: note: calls to initializer 'init(frame:)' from outside of its actor context are implicitly asynchronous
+ 25 | @interface NSScrollView : NSView <NSTextFinderBarContainer>
+ 26 | 
+ 27 | - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
+    | |- note: calls to initializer 'init(frame:)' from outside of its actor context are implicitly asynchronous
+    | `- note: main actor isolation inferred from inheritance from class 'NSView'
+ 28 | - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+ 29 | 
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:297:19: warning: main actor-isolated property 'frame' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+295 |             scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 730, height: 290))
+296 |             super.init()
+297 |             table.frame = scroll.bounds
+    |                   `- warning: main actor-isolated property 'frame' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+298 |             for (index, definition) in columns.enumerated() {
+299 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSView.h:129:18: note: mutation of this property is only permitted within the actor
+127 | - (void)setFrameOrigin:(NSPoint)newOrigin;
+128 | - (void)setFrameSize:(NSSize)newSize;
+129 | @property NSRect frame;
+    |                  `- note: mutation of this property is only permitted within the actor
+130 | @property CGFloat frameRotation;
+131 | @property CGFloat frameCenterRotation API_AVAILABLE(macos(10.5));
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:297:34: warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+295 |             scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 730, height: 290))
+296 |             super.init()
+297 |             table.frame = scroll.bounds
+    |                                  `- warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+298 |             for (index, definition) in columns.enumerated() {
+299 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSView.h:139:18: note: property declared here
+137 | - (void)scaleUnitSquareToSize:(NSSize)newUnitSize;
+138 | - (void)rotateByAngle:(CGFloat)angle;
+139 | @property NSRect bounds;
+    |                  `- note: property declared here
+140 | 
+141 | @property (getter=isFlipped, readonly) BOOL flipped;
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:299:30: warning: call to main actor-isolated initializer 'init(identifier:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+297 |             table.frame = scroll.bounds
+298 |             for (index, definition) in columns.enumerated() {
+299 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+    |                              `- warning: call to main actor-isolated initializer 'init(identifier:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+300 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80
+301 |                 table.addTableColumn(column)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableColumn.h:31:1: note: calls to initializer 'init(identifier:)' from outside of its actor context are implicitly asynchronous
+ 29 | /* Designated initializer for NSTableColumns. Prior to 10.7, the parameter type was 'id', but it is now an 'NSString *'. See also -setIdentifier: and -identifier, and NSUserInterfaceItemIdentification.
+ 30 |  */
+ 31 | - (instancetype)initWithIdentifier:(NSUserInterfaceItemIdentifier)identifier NS_DESIGNATED_INITIALIZER;
+    | `- note: calls to initializer 'init(identifier:)' from outside of its actor context are implicitly asynchronous
+ 32 | - (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+ 33 | 
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:300:24: warning: main actor-isolated property 'title' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+298 |             for (index, definition) in columns.enumerated() {
+299 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+300 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80
+    |                        `- warning: main actor-isolated property 'title' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+301 |                 table.addTableColumn(column)
+302 |             }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableColumn.h:56:28: note: mutation of this property is only permitted within the actor
+ 54 | /* Provides access to the title of this column header.
+ 55 |  */
+ 56 | @property (copy) NSString *title;
+    |                            `- note: mutation of this property is only permitted within the actor
+ 57 | 
+ 58 | /* Gets and sets the headerCell associated with this NSTableColumn. 'cell' must be non nil, and should be a member of the NSTableHeaderCell class. The 'headerCell' is a strong reference, and will be retained.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:300:53: warning: main actor-isolated property 'width' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+298 |             for (index, definition) in columns.enumerated() {
+299 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+300 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80
+    |                                                     `- warning: main actor-isolated property 'width' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+301 |                 table.addTableColumn(column)
+302 |             }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableColumn.h:42:19: note: mutation of this property is only permitted within the actor
+ 40 | /* Gets and sets the current width of the NSTableColumn. The default for is 100.0. Calling setWidth: with a width that is less than the minWidth or larger than the maxWidth will automatically be constrained to minWidth or maxWidth as appropriate.
+ 41 |  */
+ 42 | @property CGFloat width;
+    |                   `- note: mutation of this property is only permitted within the actor
+ 43 | 
+ 44 | /* Gets and sets the minimum width of the NSTableColumn. The default for is 10.0. If -[self width] is less than the 'minWidth' value when -setMinWidth: is called, the width will automatically be increased to the minWidth and [tableView tile] will be called.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:300:82: warning: main actor-isolated property 'minWidth' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+298 |             for (index, definition) in columns.enumerated() {
+299 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+300 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80
+    |                                                                                  `- warning: main actor-isolated property 'minWidth' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+301 |                 table.addTableColumn(column)
+302 |             }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableColumn.h:48:19: note: mutation of this property is only permitted within the actor
+ 46 |     the maximum of the value set and NSOutlineView.indentationPerLevel.
+ 47 |  */
+ 48 | @property CGFloat minWidth;
+    |                   `- note: mutation of this property is only permitted within the actor
+ 49 | 
+ 50 | /* Gets and sets the maximum width of the NSTableColumn. The default for is MAXFLOAT on Leopard and higher. If -[self width] is greater than the 'maxWidth' value when -setMaxWidth: is called, the width will automatically be decreased to the maxWidth and [tableView tile] will be called.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:301:23: warning: call to main actor-isolated instance method 'addTableColumn' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+299 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+300 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80
+301 |                 table.addTableColumn(column)
+    |                       `- warning: call to main actor-isolated instance method 'addTableColumn' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+302 |             }
+303 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+
+AppKit.NSTableView.addTableColumn:2:22: note: calls to instance method 'addTableColumn' from outside of its actor context are implicitly asynchronous
+1 | class NSTableView {
+2 | @MainActor open func addTableColumn(_ tableColumn: NSTableColumn)}
+  |                      |- note: calls to instance method 'addTableColumn' from outside of its actor context are implicitly asynchronous
+  |                      `- note: main actor isolation inferred from inheritance from class 'NSControl'
+3 | 
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:303:19: warning: main actor-isolated property 'allowsMultipleSelection' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+301 |                 table.addTableColumn(column)
+302 |             }
+303 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+    |                   `- warning: main actor-isolated property 'allowsMultipleSelection' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+304 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+305 |             table.dataSource = self; table.delegate = self
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:326:16: note: mutation of this property is only permitted within the actor
+324 | /* Get and set allowsMultipleSelection. If -allowsMultipleSelection is YES, multiple items can be selected in various ways (modifier-clicking items, shift-arrow selection extending, etc). The default value is NO.
+325 |  */
+326 | @property BOOL allowsMultipleSelection;
+    |                `- note: mutation of this property is only permitted within the actor
+327 | 
+328 | /* Get and set allowsEmptySelection. If -allowsEmptySelection is YES, all rows can be deselected by the user. Otherwise, it is enforced that one row must be left selected at any given time. The default value is YES.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:303:61: warning: main actor-isolated property 'allowsEmptySelection' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+301 |                 table.addTableColumn(column)
+302 |             }
+303 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+    |                                                             `- warning: main actor-isolated property 'allowsEmptySelection' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+304 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+305 |             table.dataSource = self; table.delegate = self
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:330:16: note: mutation of this property is only permitted within the actor
+328 | /* Get and set allowsEmptySelection. If -allowsEmptySelection is YES, all rows can be deselected by the user. Otherwise, it is enforced that one row must be left selected at any given time. The default value is YES.
+329 |  */
+330 | @property BOOL allowsEmptySelection;
+    |                `- note: mutation of this property is only permitted within the actor
+331 | 
+332 | /* Get and set allowsColumnSelection. If -allowsColumnSelection is YES, clicking on column headers can select that column (which is reflected in -selectedColumnIndexes). The default value is NO.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:304:19: warning: main actor-isolated property 'usesAlternatingRowBackgroundColors' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+302 |             }
+303 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+304 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+    |                   `- warning: main actor-isolated property 'usesAlternatingRowBackgroundColors' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+305 |             table.dataSource = self; table.delegate = self
+306 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:185:16: note: mutation of this property is only permitted within the actor
+183 | /* Get and set the use of alternatingRowBackgroundColors. This configures the table to use either the standard alternating row colors, or a solid color for its background. The default value is NO.
+184 |  */
+185 | @property BOOL usesAlternatingRowBackgroundColors;
+    |                `- note: mutation of this property is only permitted within the actor
+186 | 
+187 | /* Get and set the backgroundColor. On Mac OS 10.5 and higher, the alpha portion of 'color' is properly used when drawing the backgroundColor. To have a transparent tableView, set the backgroundColor to [NSColor clearColor], and set the enclosing NSScrollView to not draw its background with: [[tableView enclosingScrollView] setDrawsBackground:NO]. NSTableView uses NSCompositeSourceOver when drawing the background color. The default value is [NSColor controlBackgroundColor]. 
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:304:68: warning: main actor-isolated property 'rowHeight' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+302 |             }
+303 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+304 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+    |                                                                    `- warning: main actor-isolated property 'rowHeight' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+305 |             table.dataSource = self; table.delegate = self
+306 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:206:19: note: mutation of this property is only permitted within the actor
+204 | /* Get and set the rowHeight. The value must be greater than 0. Calling -setRowHeight: with a non-pixel aligning (fractional) value will be forced to a pixel aligning (integral) value. For variable row height tableViews (ones that have the delegate implement -tableView:heightOfRow:), -rowHeight will be used to draw alternating rows past the last row in the tableView. The actual -rectOfRow: is equal to the -rowHeight plus the intercellSpacing.height. The default value is 17.0 for applications linked on 10.5 and higher (the height acceptable for [NSFont systemFontSize]). The default value is 16.0 for 10.4 and lower. Group rows will follow the system defined height.
+205 |  */
+206 | @property CGFloat rowHeight;
+    |                   `- note: mutation of this property is only permitted within the actor
+207 | 
+208 | /* If the delegate implements -tableView:heightOfRow:, this method immediately re-tiles the table view using row heights it provides.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:305:19: warning: main actor-isolated property 'dataSource' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+303 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+304 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+305 |             table.dataSource = self; table.delegate = self
+    |                   `- warning: main actor-isolated property 'dataSource' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+306 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+307 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:148:55: note: mutation of this property is only permitted within the actor
+146 | /* Get and set the dataSource. The dataSource can implement methods in the protocol NSTableViewDataSource. Some methods are required, unless bindings are used, in which case they are optional. The dataSource is a weak reference (non retained) in non garbage collected applications. Under garbage collected apps, it is a strong reference. The default value is 'nil'.
+147 |  */
+148 | @property (nullable, weak) id <NSTableViewDataSource> dataSource;
+    |                                                       `- note: mutation of this property is only permitted within the actor
+149 | 
+150 | /* Get and set the delegate. The delegate can implement methods in the protocol NSTableViewDelegate. All delegate methods are optional. The delegate is a weak reference (non retained) in non garbage collected applications. Under garbage collected apps, it is a strong reference. The default value is 'nil'.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:305:44: warning: main actor-isolated property 'delegate' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+303 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+304 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+305 |             table.dataSource = self; table.delegate = self
+    |                                            `- warning: main actor-isolated property 'delegate' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+306 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+307 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:152:53: note: mutation of this property is only permitted within the actor
+150 | /* Get and set the delegate. The delegate can implement methods in the protocol NSTableViewDelegate. All delegate methods are optional. The delegate is a weak reference (non retained) in non garbage collected applications. Under garbage collected apps, it is a strong reference. The default value is 'nil'.
+151 |  */
+152 | @property (nullable, weak) id <NSTableViewDelegate> delegate;
+    |                                                     `- note: mutation of this property is only permitted within the actor
+153 | 
+154 | /* Get and set the headerView. Calling -setHeaderView:nil will remove the headerView. Calling -setHeaderView: may have the side effect of tiling the enclosingScrollView to accommodate the size change. The default value is a new NSTableHeaderView instance.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:306:20: warning: main actor-isolated property 'hasVerticalScroller' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+304 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+305 |             table.dataSource = self; table.delegate = self
+306 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+    |                    `- warning: main actor-isolated property 'hasVerticalScroller' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+307 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+308 |         }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSScrollView.h:54:16: note: mutation of this property is only permitted within the actor
+ 52 | @property (copy) NSColor *backgroundColor;
+ 53 | @property BOOL drawsBackground;
+ 54 | @property BOOL hasVerticalScroller;
+    |                `- note: mutation of this property is only permitted within the actor
+ 55 | @property BOOL hasHorizontalScroller;
+ 56 | @property (nullable, strong) NSScroller *verticalScroller;
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:306:55: warning: main actor-isolated property 'hasHorizontalScroller' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+304 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+305 |             table.dataSource = self; table.delegate = self
+306 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+    |                                                       `- warning: main actor-isolated property 'hasHorizontalScroller' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+307 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+308 |         }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSScrollView.h:55:16: note: mutation of this property is only permitted within the actor
+ 53 | @property BOOL drawsBackground;
+ 54 | @property BOOL hasVerticalScroller;
+ 55 | @property BOOL hasHorizontalScroller;
+    |                `- note: mutation of this property is only permitted within the actor
+ 56 | @property (nullable, strong) NSScroller *verticalScroller;
+ 57 | @property (nullable, strong) NSScroller *horizontalScroller;
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:307:20: warning: main actor-isolated property 'borderType' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+305 |             table.dataSource = self; table.delegate = self
+306 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+307 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+    |                    `- warning: main actor-isolated property 'borderType' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+308 |         }
+309 |         func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSScrollView.h:51:24: note: mutation of this property is only permitted within the actor
+ 49 | @property (strong) NSClipView *contentView;
+ 50 | @property (nullable, strong) NSCursor *documentCursor;
+ 51 | @property NSBorderType borderType;
+    |                        `- note: mutation of this property is only permitted within the actor
+ 52 | @property (copy) NSColor *backgroundColor;
+ 53 | @property BOOL drawsBackground;
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift:307:54: warning: main actor-isolated property 'documentView' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+305 |             table.dataSource = self; table.delegate = self
+306 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+307 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+    |                                                      `- warning: main actor-isolated property 'documentView' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+308 |         }
+309 |         func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSScrollView.h:48:47: note: mutation of this property is only permitted within the actor
+ 46 | @property (readonly) NSRect documentVisibleRect;
+ 47 | @property (readonly) NSSize contentSize;
+ 48 | @property (nullable, strong) __kindof NSView *documentView;
+    |                                               `- note: mutation of this property is only permitted within the actor
+ 49 | @property (strong) NSClipView *contentView;
+ 50 | @property (nullable, strong) NSCursor *documentCursor;
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:273:21: warning: call to main actor-isolated initializer 'init()' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+271 |     /// select a different native reminder list or item.
+272 |     private final class SelectionTable: NSObject, NSTableViewDataSource, NSTableViewDelegate {
+273 |         let table = NSTableView(), scroll: NSScrollView
+    |                     `- warning: call to main actor-isolated initializer 'init()' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+274 |         let rows: [[String]]
+275 |         var changed: (() -> Void)?
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSResponder.h:23:1: note: calls to initializer 'init()' from outside of its actor context are implicitly asynchronous
+ 21 | @interface NSResponder : NSObject <NSCoding>
+ 22 | 
+ 23 | - (instancetype)init NS_DESIGNATED_INITIALIZER;
+    | |- note: calls to initializer 'init()' from outside of its actor context are implicitly asynchronous
+    | `- note: main actor isolation inferred from inheritance from class 'NSControl'
+ 24 | - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+ 25 | 
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:278:22: warning: call to main actor-isolated initializer 'init(frame:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+276 |         init(columns: [(String, CGFloat)], rows: [[String]], multiple: Bool) {
+277 |             self.rows = rows
+278 |             scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 730, height: 290))
+    |                      `- warning: call to main actor-isolated initializer 'init(frame:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+279 |             super.init()
+280 |             table.frame = scroll.bounds
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSScrollView.h:27:1: note: calls to initializer 'init(frame:)' from outside of its actor context are implicitly asynchronous
+ 25 | @interface NSScrollView : NSView <NSTextFinderBarContainer>
+ 26 | 
+ 27 | - (instancetype)initWithFrame:(NSRect)frameRect NS_DESIGNATED_INITIALIZER;
+    | |- note: calls to initializer 'init(frame:)' from outside of its actor context are implicitly asynchronous
+    | `- note: main actor isolation inferred from inheritance from class 'NSView'
+ 28 | - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+ 29 | 
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:280:19: warning: main actor-isolated property 'frame' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+278 |             scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 730, height: 290))
+279 |             super.init()
+280 |             table.frame = scroll.bounds
+    |                   `- warning: main actor-isolated property 'frame' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+281 |             for (index, definition) in columns.enumerated() {
+282 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSView.h:129:18: note: mutation of this property is only permitted within the actor
+127 | - (void)setFrameOrigin:(NSPoint)newOrigin;
+128 | - (void)setFrameSize:(NSSize)newSize;
+129 | @property NSRect frame;
+    |                  `- note: mutation of this property is only permitted within the actor
+130 | @property CGFloat frameRotation;
+131 | @property CGFloat frameCenterRotation API_AVAILABLE(macos(10.5));
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:280:34: warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+278 |             scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 730, height: 290))
+279 |             super.init()
+280 |             table.frame = scroll.bounds
+    |                                  `- warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+281 |             for (index, definition) in columns.enumerated() {
+282 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSView.h:139:18: note: property declared here
+137 | - (void)scaleUnitSquareToSize:(NSSize)newUnitSize;
+138 | - (void)rotateByAngle:(CGFloat)angle;
+139 | @property NSRect bounds;
+    |                  `- note: property declared here
+140 | 
+141 | @property (getter=isFlipped, readonly) BOOL flipped;
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:282:30: warning: call to main actor-isolated initializer 'init(identifier:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+280 |             table.frame = scroll.bounds
+281 |             for (index, definition) in columns.enumerated() {
+282 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+    |                              `- warning: call to main actor-isolated initializer 'init(identifier:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+283 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80
+284 |                 table.addTableColumn(column)
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableColumn.h:31:1: note: calls to initializer 'init(identifier:)' from outside of its actor context are implicitly asynchronous
+ 29 | /* Designated initializer for NSTableColumns. Prior to 10.7, the parameter type was 'id', but it is now an 'NSString *'. See also -setIdentifier: and -identifier, and NSUserInterfaceItemIdentification.
+ 30 |  */
+ 31 | - (instancetype)initWithIdentifier:(NSUserInterfaceItemIdentifier)identifier NS_DESIGNATED_INITIALIZER;
+    | `- note: calls to initializer 'init(identifier:)' from outside of its actor context are implicitly asynchronous
+ 32 | - (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
+ 33 | 
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:283:24: warning: main actor-isolated property 'title' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+281 |             for (index, definition) in columns.enumerated() {
+282 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+283 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80
+    |                        `- warning: main actor-isolated property 'title' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+284 |                 table.addTableColumn(column)
+285 |             }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableColumn.h:56:28: note: mutation of this property is only permitted within the actor
+ 54 | /* Provides access to the title of this column header.
+ 55 |  */
+ 56 | @property (copy) NSString *title;
+    |                            `- note: mutation of this property is only permitted within the actor
+ 57 | 
+ 58 | /* Gets and sets the headerCell associated with this NSTableColumn. 'cell' must be non nil, and should be a member of the NSTableHeaderCell class. The 'headerCell' is a strong reference, and will be retained.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:283:53: warning: main actor-isolated property 'width' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+281 |             for (index, definition) in columns.enumerated() {
+282 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+283 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80
+    |                                                     `- warning: main actor-isolated property 'width' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+284 |                 table.addTableColumn(column)
+285 |             }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableColumn.h:42:19: note: mutation of this property is only permitted within the actor
+ 40 | /* Gets and sets the current width of the NSTableColumn. The default for is 100.0. Calling setWidth: with a width that is less than the minWidth or larger than the maxWidth will automatically be constrained to minWidth or maxWidth as appropriate.
+ 41 |  */
+ 42 | @property CGFloat width;
+    |                   `- note: mutation of this property is only permitted within the actor
+ 43 | 
+ 44 | /* Gets and sets the minimum width of the NSTableColumn. The default for is 10.0. If -[self width] is less than the 'minWidth' value when -setMinWidth: is called, the width will automatically be increased to the minWidth and [tableView tile] will be called.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:283:82: warning: main actor-isolated property 'minWidth' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+281 |             for (index, definition) in columns.enumerated() {
+282 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+283 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80
+    |                                                                                  `- warning: main actor-isolated property 'minWidth' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+284 |                 table.addTableColumn(column)
+285 |             }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableColumn.h:48:19: note: mutation of this property is only permitted within the actor
+ 46 |     the maximum of the value set and NSOutlineView.indentationPerLevel.
+ 47 |  */
+ 48 | @property CGFloat minWidth;
+    |                   `- note: mutation of this property is only permitted within the actor
+ 49 | 
+ 50 | /* Gets and sets the maximum width of the NSTableColumn. The default for is MAXFLOAT on Leopard and higher. If -[self width] is greater than the 'maxWidth' value when -setMaxWidth: is called, the width will automatically be decreased to the maxWidth and [tableView tile] will be called.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:284:23: warning: call to main actor-isolated instance method 'addTableColumn' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+282 |                 let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+283 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80
+284 |                 table.addTableColumn(column)
+    |                       `- warning: call to main actor-isolated instance method 'addTableColumn' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+285 |             }
+286 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+
+AppKit.NSTableView.addTableColumn:2:22: note: calls to instance method 'addTableColumn' from outside of its actor context are implicitly asynchronous
+1 | class NSTableView {
+2 | @MainActor open func addTableColumn(_ tableColumn: NSTableColumn)}
+  |                      |- note: calls to instance method 'addTableColumn' from outside of its actor context are implicitly asynchronous
+  |                      `- note: main actor isolation inferred from inheritance from class 'NSControl'
+3 | 
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:286:19: warning: main actor-isolated property 'allowsMultipleSelection' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+284 |                 table.addTableColumn(column)
+285 |             }
+286 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+    |                   `- warning: main actor-isolated property 'allowsMultipleSelection' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+287 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+288 |             table.dataSource = self; table.delegate = self
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:326:16: note: mutation of this property is only permitted within the actor
+324 | /* Get and set allowsMultipleSelection. If -allowsMultipleSelection is YES, multiple items can be selected in various ways (modifier-clicking items, shift-arrow selection extending, etc). The default value is NO.
+325 |  */
+326 | @property BOOL allowsMultipleSelection;
+    |                `- note: mutation of this property is only permitted within the actor
+327 | 
+328 | /* Get and set allowsEmptySelection. If -allowsEmptySelection is YES, all rows can be deselected by the user. Otherwise, it is enforced that one row must be left selected at any given time. The default value is YES.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:286:61: warning: main actor-isolated property 'allowsEmptySelection' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+284 |                 table.addTableColumn(column)
+285 |             }
+286 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+    |                                                             `- warning: main actor-isolated property 'allowsEmptySelection' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+287 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+288 |             table.dataSource = self; table.delegate = self
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:330:16: note: mutation of this property is only permitted within the actor
+328 | /* Get and set allowsEmptySelection. If -allowsEmptySelection is YES, all rows can be deselected by the user. Otherwise, it is enforced that one row must be left selected at any given time. The default value is YES.
+329 |  */
+330 | @property BOOL allowsEmptySelection;
+    |                `- note: mutation of this property is only permitted within the actor
+331 | 
+332 | /* Get and set allowsColumnSelection. If -allowsColumnSelection is YES, clicking on column headers can select that column (which is reflected in -selectedColumnIndexes). The default value is NO.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:287:19: warning: main actor-isolated property 'usesAlternatingRowBackgroundColors' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+285 |             }
+286 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+287 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+    |                   `- warning: main actor-isolated property 'usesAlternatingRowBackgroundColors' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+288 |             table.dataSource = self; table.delegate = self
+289 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:185:16: note: mutation of this property is only permitted within the actor
+183 | /* Get and set the use of alternatingRowBackgroundColors. This configures the table to use either the standard alternating row colors, or a solid color for its background. The default value is NO.
+184 |  */
+185 | @property BOOL usesAlternatingRowBackgroundColors;
+    |                `- note: mutation of this property is only permitted within the actor
+186 | 
+187 | /* Get and set the backgroundColor. On Mac OS 10.5 and higher, the alpha portion of 'color' is properly used when drawing the backgroundColor. To have a transparent tableView, set the backgroundColor to [NSColor clearColor], and set the enclosing NSScrollView to not draw its background with: [[tableView enclosingScrollView] setDrawsBackground:NO]. NSTableView uses NSCompositeSourceOver when drawing the background color. The default value is [NSColor controlBackgroundColor]. 
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:287:68: warning: main actor-isolated property 'rowHeight' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+285 |             }
+286 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+287 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+    |                                                                    `- warning: main actor-isolated property 'rowHeight' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+288 |             table.dataSource = self; table.delegate = self
+289 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:206:19: note: mutation of this property is only permitted within the actor
+204 | /* Get and set the rowHeight. The value must be greater than 0. Calling -setRowHeight: with a non-pixel aligning (fractional) value will be forced to a pixel aligning (integral) value. For variable row height tableViews (ones that have the delegate implement -tableView:heightOfRow:), -rowHeight will be used to draw alternating rows past the last row in the tableView. The actual -rectOfRow: is equal to the -rowHeight plus the intercellSpacing.height. The default value is 17.0 for applications linked on 10.5 and higher (the height acceptable for [NSFont systemFontSize]). The default value is 16.0 for 10.4 and lower. Group rows will follow the system defined height.
+205 |  */
+206 | @property CGFloat rowHeight;
+    |                   `- note: mutation of this property is only permitted within the actor
+207 | 
+208 | /* If the delegate implements -tableView:heightOfRow:, this method immediately re-tiles the table view using row heights it provides.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:288:19: warning: main actor-isolated property 'dataSource' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+286 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+287 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+288 |             table.dataSource = self; table.delegate = self
+    |                   `- warning: main actor-isolated property 'dataSource' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+289 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+290 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:148:55: note: mutation of this property is only permitted within the actor
+146 | /* Get and set the dataSource. The dataSource can implement methods in the protocol NSTableViewDataSource. Some methods are required, unless bindings are used, in which case they are optional. The dataSource is a weak reference (non retained) in non garbage collected applications. Under garbage collected apps, it is a strong reference. The default value is 'nil'.
+147 |  */
+148 | @property (nullable, weak) id <NSTableViewDataSource> dataSource;
+    |                                                       `- note: mutation of this property is only permitted within the actor
+149 | 
+150 | /* Get and set the delegate. The delegate can implement methods in the protocol NSTableViewDelegate. All delegate methods are optional. The delegate is a weak reference (non retained) in non garbage collected applications. Under garbage collected apps, it is a strong reference. The default value is 'nil'.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:288:44: warning: main actor-isolated property 'delegate' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+286 |             table.allowsMultipleSelection = multiple; table.allowsEmptySelection = true
+287 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+288 |             table.dataSource = self; table.delegate = self
+    |                                            `- warning: main actor-isolated property 'delegate' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+289 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+290 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTableView.h:152:53: note: mutation of this property is only permitted within the actor
+150 | /* Get and set the delegate. The delegate can implement methods in the protocol NSTableViewDelegate. All delegate methods are optional. The delegate is a weak reference (non retained) in non garbage collected applications. Under garbage collected apps, it is a strong reference. The default value is 'nil'.
+151 |  */
+152 | @property (nullable, weak) id <NSTableViewDelegate> delegate;
+    |                                                     `- note: mutation of this property is only permitted within the actor
+153 | 
+154 | /* Get and set the headerView. Calling -setHeaderView:nil will remove the headerView. Calling -setHeaderView: may have the side effect of tiling the enclosingScrollView to accommodate the size change. The default value is a new NSTableHeaderView instance.
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:289:20: warning: main actor-isolated property 'hasVerticalScroller' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+287 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+288 |             table.dataSource = self; table.delegate = self
+289 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+    |                    `- warning: main actor-isolated property 'hasVerticalScroller' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+290 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+291 |         }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSScrollView.h:54:16: note: mutation of this property is only permitted within the actor
+ 52 | @property (copy) NSColor *backgroundColor;
+ 53 | @property BOOL drawsBackground;
+ 54 | @property BOOL hasVerticalScroller;
+    |                `- note: mutation of this property is only permitted within the actor
+ 55 | @property BOOL hasHorizontalScroller;
+ 56 | @property (nullable, strong) NSScroller *verticalScroller;
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:289:55: warning: main actor-isolated property 'hasHorizontalScroller' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+287 |             table.usesAlternatingRowBackgroundColors = true; table.rowHeight = 24
+288 |             table.dataSource = self; table.delegate = self
+289 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+    |                                                       `- warning: main actor-isolated property 'hasHorizontalScroller' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+290 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+291 |         }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSScrollView.h:55:16: note: mutation of this property is only permitted within the actor
+ 53 | @property BOOL drawsBackground;
+ 54 | @property BOOL hasVerticalScroller;
+ 55 | @property BOOL hasHorizontalScroller;
+    |                `- note: mutation of this property is only permitted within the actor
+ 56 | @property (nullable, strong) NSScroller *verticalScroller;
+ 57 | @property (nullable, strong) NSScroller *horizontalScroller;
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:290:20: warning: main actor-isolated property 'borderType' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+288 |             table.dataSource = self; table.delegate = self
+289 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+290 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+    |                    `- warning: main actor-isolated property 'borderType' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+291 |         }
+292 |         func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSScrollView.h:51:24: note: mutation of this property is only permitted within the actor
+ 49 | @property (strong) NSClipView *contentView;
+ 50 | @property (nullable, strong) NSCursor *documentCursor;
+ 51 | @property NSBorderType borderType;
+    |                        `- note: mutation of this property is only permitted within the actor
+ 52 | @property (copy) NSColor *backgroundColor;
+ 53 | @property BOOL drawsBackground;
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:290:54: warning: main actor-isolated property 'documentView' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+288 |             table.dataSource = self; table.delegate = self
+289 |             scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true
+290 |             scroll.borderType = .bezelBorder; scroll.documentView = table
+    |                                                      `- warning: main actor-isolated property 'documentView' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode
+291 |         }
+292 |         func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSScrollView.h:48:47: note: mutation of this property is only permitted within the actor
+ 46 | @property (readonly) NSRect documentVisibleRect;
+ 47 | @property (readonly) NSSize contentSize;
+ 48 | @property (nullable, strong) __kindof NSView *documentView;
+    |                                               `- note: mutation of this property is only permitted within the actor
+ 49 | @property (strong) NSClipView *contentView;
+ 50 | @property (nullable, strong) NSCursor *documentCursor;
+[21/26] Write Objects.LinkFileList
+[22/26] Linking Magnolie Organizer macOS Beta
+[24/26] Compiling BetaCoreTests AirPlayBundleTests.swift
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVCredentialStoreTests.swift:72:81: warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 70 |             XCTAssertEqual(query[kSecClass as String] as? String, kSecClassGenericPassword as String)
+ 71 |             XCTAssertEqual(query[kSecAttrSynchronizable as String] as? Bool, false)
+ 72 |             XCTAssertEqual(query[kSecUseAuthenticationUI as String] as? String, kSecUseAuthenticationUIFail as String)
+    |                                                                                 `- warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property
+ 73 |             XCTAssertFalse((query[kSecAttrAccount as String] as! String).contains("password"))
+ 74 |         }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVCredentialStoreTests.swift:102:17: warning: 'SecKeychainCreate' was deprecated in macOS 10.10: SecKeychain is deprecated
+100 |         let status = path.withCString { path in
+101 |             password.withUnsafeBytes { bytes in
+102 |                 SecKeychainCreate(path, UInt32(bytes.count), bytes.baseAddress, false, nil, &keychain)
+    |                 `- warning: 'SecKeychainCreate' was deprecated in macOS 10.10: SecKeychain is deprecated
+103 |             }
+104 |         }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVCredentialStoreTests.swift:107:17: warning: 'SecKeychainDelete' was deprecated in macOS 10.10: SecKeychain is deprecated
+105 |         XCTAssertEqual(status, errSecSuccess)
+106 |         guard status == errSecSuccess, let keychain else { throw DAVCredentialError.keychain(status) }
+107 |         defer { SecKeychainDelete(keychain) }
+    |                 `- warning: 'SecKeychainDelete' was deprecated in macOS 10.10: SecKeychain is deprecated
+108 |         let store = KeychainDAVCredentialStore(operations: SystemDAVKeychainOperations(keychain: keychain), service: "test." + UUID().uuidString)
+109 |         let account = try identity()
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVSyncJournalTests.swift:319:85: warning: 'SecKeychainCreate' was deprecated in macOS 10.10: SecKeychain is deprecated
+317 |         let password = Array("temporary-journal-test-domain".utf8)
+318 |         var keychain: SecKeychain?
+319 |         let status = path.withCString { path in password.withUnsafeBytes { bytes in SecKeychainCreate(path, UInt32(bytes.count), bytes.baseAddress, false, nil, &keychain) } }
+    |                                                                                     `- warning: 'SecKeychainCreate' was deprecated in macOS 10.10: SecKeychain is deprecated
+320 |         XCTAssertEqual(status, errSecSuccess)
+321 |         guard status == errSecSuccess, let keychain else { throw DAVSyncJournalError.keychain(status) }
+
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVSyncJournalTests.swift:322:17: warning: 'SecKeychainDelete' was deprecated in macOS 10.10: SecKeychain is deprecated
+320 |         XCTAssertEqual(status, errSecSuccess)
+321 |         guard status == errSecSuccess, let keychain else { throw DAVSyncJournalError.keychain(status) }
+322 |         defer { SecKeychainDelete(keychain) }
+    |                 `- warning: 'SecKeychainDelete' was deprecated in macOS 10.10: SecKeychain is deprecated
+323 |         let keys = KeychainDAVSyncJournalKeyStore(operations: SystemDAVKeychainOperations(keychain: keychain), service: "journal-test." + UUID().uuidString)
+324 |         let namespace = String(repeating: "a", count: 64)
+[25/27] Compiling Magnolie_Organizer_macOS_BetaPackageTests runner.swift
+[25/27] Write Objects.LinkFileList
+[26/27] Linking Magnolie-Organizer-macOS-BetaPackageTests
+Build complete! (150.39s)
+Test Suite 'Selected tests' started at 2026-11-29 09:03:21.585.
+Test Suite 'Magnolie-Organizer-macOS-BetaPackageTests.xctest' started at 2026-11-29 09:03:21.587.
+Test Suite 'HolidayServiceTests' started at 2026-11-29 09:03:21.587.
+Test Case '-[BetaCoreTests.HolidayServiceTests testAllProductLanguagesSelectProviderNamesIndependentlyOfCountry]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testAllProductLanguagesSelectProviderNamesIndependentlyOfCountry]' passed (0.008 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testAllRegionDuplicatesMergeWithoutLosingScopes]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testAllRegionDuplicatesMergeWithoutLosingScopes]' passed (0.001 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testAustrianGroupedResponseUsesOnlyCanonicalISOScope]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testAustrianGroupedResponseUsesOnlyCanonicalISOScope]' passed (0.001 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testAustrianProviderIdentifiersRoundTripAllNineRegions]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testAustrianProviderIdentifiersRoundTripAllNineRegions]' passed (0.002 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testCountryScopeDoesNotPretendToSupplyRegionalSchoolHolidays]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testCountryScopeDoesNotPretendToSupplyRegionalSchoolHolidays]' passed (0.000 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testDifferentProviderCommentsDoNotMergeIdenticalHalfDays]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testDifferentProviderCommentsDoNotMergeIdenticalHalfDays]' passed (0.000 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testEmptyPublicAndSchoolResponsesNeverCertifyCacheReplacement]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testEmptyPublicAndSchoolResponsesNeverCertifyCacheReplacement]' passed (0.000 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testGermanSwissAndCanonicalAustrianResponseScopesRemainValid]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testGermanSwissAndCanonicalAustrianResponseScopesRemainValid]' passed (0.000 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testInvalidSelectionAndMalformedResponsesReject]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testInvalidSelectionAndMalformedResponsesReject]' passed (0.001 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testLanguageTagVariantsAndUnavailableTranslationsUseSafeFallback]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testLanguageTagVariantsAndUnavailableTranslationsUseSafeFallback]' passed (0.000 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testLaterFailedRequestPublishesNoPartialCoverage]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testLaterFailedRequestPublishesNoPartialCoverage]' passed (0.000 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testLivePublicHolidayServiceWhenRequested]' started.
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift:489: -[BetaCoreTests.HolidayServiceTests testLivePublicHolidayServiceWhenRequested] : Test skipped - Enable the explicit read-only public holiday integration check on a network-enabled Mac runner.
+Test Case '-[BetaCoreTests.HolidayServiceTests testLivePublicHolidayServiceWhenRequested]' skipped (0.001 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testLuxembourgBankHolidayAndSchoolBoundaryTypesArePreserved]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testLuxembourgBankHolidayAndSchoolBoundaryTypesArePreserved]' passed (0.000 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testMissingSemanticFieldsKeepLegacyDefaultsButExplicitInvalidValuesDenyCoverage]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testMissingSemanticFieldsKeepLegacyDefaultsButExplicitInvalidValuesDenyCoverage]' passed (0.002 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testNameFallbackPrefersEnglishThenFirstNonemptyAndSkipsBlankPreferredNames]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testNameFallbackPrefersEnglishThenFirstNonemptyAndSkipsBlankPreferredNames]' passed (0.001 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testNativeHolidayCommandContract]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testNativeHolidayCommandContract]' passed (0.001 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testPublicAndSchoolScopeLanguageAndInclusiveDates]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testPublicAndSchoolScopeLanguageAndInclusiveDates]' passed (0.001 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testRegionFallbackAppliesToEveryGroupedResponse]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testRegionFallbackAppliesToEveryGroupedResponse]' passed (0.001 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testSchoolOptOutAndMissingRegionNeverCertifySchoolScopes]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testSchoolOptOutAndMissingRegionNeverCertifySchoolScopes]' passed (0.001 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testSuccessfulNonemptyResponsesCertifyOnlyActualRequestedScopes]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testSuccessfulNonemptyResponsesCertifyOnlyActualRequestedScopes]' passed (0.002 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testSwissPublicOptionalAndHalfDayRowsRemainSeparateWithLocalizedComments]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testSwissPublicOptionalAndHalfDayRowsRemainSeparateWithLocalizedComments]' passed (0.001 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testToleratedMalformedMetadataNeverCertifiesReplacement]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testToleratedMalformedMetadataNeverCertifiesReplacement]' passed (0.001 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testUnknownAustrianAndForeignResponseCodesNeverCertifyCoverage]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testUnknownAustrianAndForeignResponseCodesNeverCertifyCoverage]' passed (0.001 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testUnknownAustrianSelectionRejectsBeforeHTTP]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testUnknownAustrianSelectionRejectsBeforeHTTP]' passed (0.000 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testUnknownUnicodeRegionCodesKeepStrictParserFailure]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testUnknownUnicodeRegionCodesKeepStrictParserFailure]' passed (0.001 seconds).
+Test Case '-[BetaCoreTests.HolidayServiceTests testUnrelatedYearsOrRegionsCannotCertifyTheRequestedScope]' started.
+Test Case '-[BetaCoreTests.HolidayServiceTests testUnrelatedYearsOrRegionsCannotCertifyTheRequestedScope]' passed (0.000 seconds).
+Test Suite 'HolidayServiceTests' passed at 2026-11-29 09:03:21.615.
+	 Executed 26 tests, with 1 test skipped and 0 failures (0 unexpected) in 0.027 (0.028) seconds
+Test Suite 'Magnolie-Organizer-macOS-BetaPackageTests.xctest' passed at 2026-11-29 09:03:21.615.
+	 Executed 26 tests, with 1 test skipped and 0 failures (0 unexpected) in 0.027 (0.028) seconds
+Test Suite 'Selected tests' passed at 2026-11-29 09:03:21.615.
+	 Executed 26 tests, with 1 test skipped and 0 failures (0 unexpected) in 0.027 (0.031) seconds
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests passed after 0.001 seconds.
