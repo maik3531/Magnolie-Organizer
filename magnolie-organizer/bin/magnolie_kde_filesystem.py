@@ -1,10 +1,12 @@
 """KDE Connect SFTP descriptions and the existing desktop's file-manager mount."""
 import base64
+import ctypes
 import hashlib
 import ipaddress
 import os
 import re
 import shutil
+import struct
 import subprocess
 import tempfile
 import threading
@@ -16,6 +18,11 @@ from cryptography.hazmat.primitives import serialization
 
 PACKET = 'kdeconnect.sftp'
 REQUEST = 'kdeconnect.sftp.request'
+_STATX_MNT_ID_UNIQUE = 0x4000
+_STATX = getattr(ctypes.CDLL(None), 'statx', None)
+if _STATX is not None:
+    _STATX.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_uint, ctypes.c_void_p)
+    _STATX.restype = ctypes.c_int
 
 
 class FilesystemError(RuntimeError):
@@ -93,6 +100,32 @@ def mount_source_name(value):
     return name if any(c.isalnum() for c in name) else ''
 
 
+def _mount_id(path):
+    """Identify the mount reached by this path, including a stacked replacement."""
+    try:
+        descriptor = os.open(path, os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            if _STATX is not None:
+                data = ctypes.create_string_buffer(256)
+                # AT_EMPTY_PATH | AT_STATX_DONT_SYNC: query this descriptor
+                # without needing a fresh server-side stat of remote files.
+                if _STATX(descriptor, b'', 0x5000, _STATX_MNT_ID_UNIQUE, data) == 0:
+                    fields, = struct.unpack_from('=I', data, 0)
+                    if fields & _STATX_MNT_ID_UNIQUE:
+                        identifier, = struct.unpack_from('=Q', data, 144)
+                        if identifier:
+                            return 'unique', identifier
+            with open(f'/proc/self/fdinfo/{descriptor}', encoding='ascii') as info:
+                for line in info:
+                    if line.startswith('mnt_id:'):
+                        return 'legacy', int(line.split(':', 1)[1])
+        finally:
+            os.close(descriptor)
+    except (OSError, ValueError):
+        return None
+    return None
+
+
 class SshfsBrowser:
     """Own mounts; strict phone-certificate host keys and no password in argv or URI."""
     def __init__(self, directory):
@@ -116,6 +149,42 @@ class SshfsBrowser:
         if app is None or not current() or not app.launch_uris([Gio.File.new_for_path(path).get_uri()], None):
             raise FilesystemError('filesystem_file_manager_unavailable')
 
+    def _session_directory(self):
+        # GIO displays non-hidden mounts below HOME. A fresh, private directory
+        # keeps two identically named phones apart and needs no registration.
+        home = os.path.expanduser('~')
+        if os.path.isabs(home) and home != '/' and not any(part.startswith('.') for part in home.split('/')):
+            # Ordinary mount IDs may be recycled immediately after a native
+            # unmount. Keep the previous private path on older kernels.
+            identity = _mount_id(home)
+            if identity is not None and identity[0] == 'unique':
+                try:
+                    return tempfile.mkdtemp(prefix='Magnolie-', dir=home)
+                except OSError:
+                    pass
+        os.makedirs(self.directory, mode=0o700, exist_ok=True)
+        if os.path.islink(self.directory) or not os.path.isdir(self.directory):
+            raise FilesystemError('filesystem_mount_unavailable')
+        os.chmod(self.directory, 0o700)
+        return tempfile.mkdtemp(prefix='phone-', dir=self.directory)
+
+    @staticmethod
+    def _owns_directory(entry):
+        if entry['directory_fd'] is None:
+            return False
+        try:
+            opened = os.fstat(entry['directory_fd'])
+            named = os.stat(entry['directory'], follow_symlinks=False)
+            return (opened.st_dev, opened.st_ino) == (named.st_dev, named.st_ino)
+        except OSError:
+            return False
+
+    @classmethod
+    def _owns_mount(cls, entry):
+        mount = entry['mount']
+        return (entry['mount_id'] is not None and cls._owns_directory(entry) and
+                os.path.ismount(mount) and _mount_id(mount) == entry['mount_id'])
+
     def open(self, source, address, report, certificate, current, *, device_name=None):
         # Validates IP, port, username and path before constructing a native argument list.
         uri(address, report)
@@ -125,24 +194,22 @@ class SshfsBrowser:
             if not current() or not self.available():
                 raise FilesystemError('filesystem_source_changed')
             previous = self.sessions.get(source)
-            if previous and previous['endpoint'] == endpoint and previous['process'].poll() is None and os.path.ismount(previous['mount']):
-                self._show(previous['mount'], current)
+            if (previous and previous['endpoint'] == endpoint and previous['process'].poll() is None and
+                    self._owns_mount(previous)):
+                self._show(previous['mount'], lambda: current() and self._owns_mount(previous))
                 return {'ok': True, 'state': 'opened'}
             if previous:
                 self._cleanup(previous)
                 self.sessions.pop(source, None)
-            os.makedirs(self.directory, mode=0o700, exist_ok=True)
-            if os.path.islink(self.directory) or not os.path.isdir(self.directory):
-                raise FilesystemError('filesystem_mount_unavailable')
-            os.chmod(self.directory, 0o700)
-            directory = tempfile.mkdtemp(prefix='phone-', dir=self.directory)
-            mount = os.path.join(directory, 'files')
-            os.mkdir(mount, 0o700)
-            known = os.path.join(directory, 'known_hosts')
+            label = mount_source_name(device_name)
+            # Mount basenames are display names in GIO. Leading dots hide
+            # entries, and a filesystem name has a byte limit.
+            name = label.lstrip('. ').encode('utf-8')[:192].decode('utf-8', errors='ignore').rstrip()
+            directory = self._session_directory()
+            mount = os.path.join(directory, name or 'Magnolie')
+            known = os.path.join(directory, '.known_hosts')
             host = str(ipaddress.ip_address(address))
             host_entry = host if report.port == 22 else '[%s]:%d' % (host, report.port)
-            with open(os.open(known, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'wb') as file:
-                file.write(host_entry.encode('ascii') + b' ' + public + b'\n')
             remote = report.user + '@' + ('[' + host + ']' if ':' in host else host) + ':' + report.path
             known_option = 'UserKnownHostsFile="' + known.replace('\\', '\\\\').replace('"', '\\"').replace(',', '\\,') + '"'
             arguments = [shutil.which('sshfs'), remote, mount, '-p', str(report.port), '-f', '-s', '-F', '/dev/null',
@@ -152,12 +219,20 @@ class SshfsBrowser:
                 '-o', 'ServerAliveInterval=10', '-o', 'ServerAliveCountMax=2']
             # sshfs inserts its default fsname before the caller's FUSE options.
             # This is only a mount-table source, never a session/host-key identity.
-            label = mount_source_name(device_name)
             if label:
                 arguments.extend(['-o', 'fsname=' + label])
-            process = None
-            entry = {'directory': directory, 'mount': mount, 'known': known, 'process': None, 'endpoint': endpoint}
+            entry = {'directory': directory, 'mount': mount, 'known': known, 'process': None,
+                     'endpoint': endpoint, 'mount_id': None, 'directory_fd': None}
             try:
+                directory_fd = os.open(directory, os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW)
+                entry['directory_fd'] = directory_fd
+                parent_mount = _mount_id(directory)
+                if parent_mount is None or not self._owns_directory(entry):
+                    raise FilesystemError('filesystem_mount_unavailable')
+                os.mkdir(os.path.basename(mount), 0o700, dir_fd=directory_fd)
+                known_fd = os.open('.known_hosts', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=directory_fd)
+                with open(known_fd, 'wb') as file:
+                    file.write(host_entry.encode('ascii') + b' ' + public + b'\n')
                 process = subprocess.Popen(arguments, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL, start_new_session=True)
                 entry['process'] = process
@@ -173,39 +248,52 @@ class SshfsBrowser:
                     if time.monotonic() >= deadline:
                         raise FilesystemError('filesystem_mount_timeout')
                     wait.wait(0.05)
-                self._show(mount, current)
+                mount_id = _mount_id(mount)
+                if (mount_id is None or mount_id[0] != parent_mount[0] or mount_id == parent_mount or
+                        process.poll() is not None or not self._owns_directory(entry)):
+                    raise FilesystemError('filesystem_mount_unavailable')
+                entry['mount_id'] = mount_id
+                self._show(mount, lambda: current() and self._owns_mount(entry))
                 self.sessions[source] = entry
                 return {'ok': True, 'state': 'opened'}
             except Exception:
                 self._cleanup(entry)
                 raise
 
-    @staticmethod
-    def _cleanup(entry):
-        mount, process = entry['mount'], entry['process']
-        if os.path.ismount(mount):
-            executable = shutil.which('fusermount3') or shutil.which('fusermount')
-            if executable:
+    @classmethod
+    def _cleanup(cls, entry):
+        mount, process, directory_fd = entry['mount'], entry['process'], entry['directory_fd']
+        try:
+            if cls._owns_mount(entry):
+                executable = shutil.which('fusermount3') or shutil.which('fusermount')
+                if executable:
+                    try:
+                        subprocess.run([executable, '-u', '-z', mount], stdin=subprocess.DEVNULL,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5, check=False)
+                    except (OSError, subprocess.TimeoutExpired):
+                        pass
+            if process is not None and process.poll() is None:
+                process.terminate()
                 try:
-                    subprocess.run([executable, '-u', '-z', mount], stdin=subprocess.DEVNULL,
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5, check=False)
-                except (OSError, subprocess.TimeoutExpired):
+                    process.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=3)
+            if cls._owns_directory(entry) and not os.path.ismount(mount):
+                # Never recursively remove a mount or follow a replaced directory.
+                try:
+                    for remove, name in ((os.rmdir, os.path.basename(mount)), (os.unlink, '.known_hosts')):
+                        try:
+                            remove(name, dir_fd=directory_fd)
+                        except FileNotFoundError:
+                            pass
+                    if cls._owns_directory(entry):
+                        os.rmdir(entry['directory'])
+                except OSError:
                     pass
-        if process is not None and process.poll() is None:
-            process.terminate()
-            try:
-                process.wait(timeout=3)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait(timeout=3)
-        # Never recursively remove a mount: even a failed unmount must not delete phone files.
-        if not os.path.ismount(mount):
-            try:
-                os.rmdir(mount)
-                os.unlink(entry['known'])
-                os.rmdir(entry['directory'])
-            except OSError:
-                pass
+        finally:
+            if directory_fd is not None:
+                os.close(directory_fd)
 
     def close(self, source=None):
         with self.lock:

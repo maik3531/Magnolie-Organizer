@@ -11,11 +11,12 @@ aufgeführt.
   und Windows behalten angebotene SFTP-Speicherpfade und Namen in
   unveränderlichen Metadaten; der bisherige Mountpfad bleibt gleich.
   45 Linux-Fälle und die native Windows-KDE-Testgruppe bestanden.
-  Isolierte Nemo-Probe: Die Datei im echten SSHFS-Mount ließ sich öffnen.
-  Nemo zeigte keinen eigenen aushängbaren Datenträgereintrag. Ohne
-  SFTP-Kapazitätsantwort meldete SSHFS einen synthetischen Wert.
-  Eigene Nemo-/Explorer-Einträge und nachgewiesene Telefon-Volume-Werte
-  stehen aus.
+  Nemo zeigt den benannten SSHFS-Mount auf unterstützten Linux-Kerneln als
+  eigenen Datenträger. Im isolierten Nemo 6.6.3 bestanden Öffnen, Aushängen,
+  Wiederverwenden und erneutes Einbinden über echtes FUSE/SFTP. 152
+  Linux-Fälle und die private Ausweichroute ohne eindeutige Kernel-Mount-ID
+  bestanden. Ohne SFTP-Kapazitätsantwort meldet SSHFS einen synthetischen
+  Wert. Explorer-Eintrag und nachgewiesene Telefon-Volume-Werte stehen aus.
 
 - [#380](https://github.com/maik3531/Magnolie-Organizer/issues/380): In
   manuellen Müllserien lassen sich einzelne Termine ausdrücklich auslassen,

@@ -187,6 +187,10 @@ try {
 def main():
     with tempfile.TemporaryDirectory(prefix='kde fs,native-') as temporary:
         root = Path(temporary); remote = root / 'remote'; remote.mkdir()
+        if '--windows' not in sys.argv:
+            home = root / 'home'
+            home.mkdir(mode=0o700)
+            os.environ['HOME'] = str(home)
         (remote / 'fixture.txt').write_text('fixture-only', encoding='utf-8')
         data = root / 'data'; config = root / 'config'; applications = data / 'applications'
         applications.mkdir(parents=True); config.mkdir()
@@ -265,6 +269,9 @@ def main():
             result = json.loads(marker.read_text())
             assert result['contents'] == 'fixture-only' and accepted == ['kdeconnect']
             mount = result['directory']; assert os.path.ismount(mount)
+            root_kind, _ = browser.sessions['fixture']['mount_id']
+            expected_root = home if root_kind == 'unique' else Path(browser.directory)
+            assert Path(mount).parent.parent == expected_root and Path(mount).name == device_name
             mounted = subprocess.run(['findmnt', '--json', '--mountpoint', mount, '--output', 'SOURCE,FSTYPE'],
                                      check=True, capture_output=True, text=True)
             assert json.loads(mounted.stdout)['filesystems'] == [{'source': device_name, 'fstype': 'fuse.sshfs'}]

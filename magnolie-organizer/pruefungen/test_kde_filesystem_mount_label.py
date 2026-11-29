@@ -37,25 +37,33 @@ class MountLabel(unittest.TestCase):
         cls.cert = Certificate()
         cls.report = fs.description({'port': 2222, 'user': 'phone', 'path': '/storage', 'password': 'fixture-secret'})
 
-    def capture(self, name, reuse=False, revoked=False):
+    def capture(self, name, *, reuse=False, revoked=False, fallback=False, legacy=False, replacement=None, basename=None):
         with tempfile.TemporaryDirectory() as root:
             b = fs.SshfsBrowser(root)
-            mounts = set()
+            home = Path(root) / "home"
+            if not fallback:
+                home.mkdir()
+            mounts = {}
+            identity_kind = 'legacy' if legacy else 'unique'
             calls = []
             shown = []
+            unmounted = []
             def popen(args, **kwargs):
                 calls.append((args, kwargs))
-                mounts.add(args[2])
+                mounts[args[2]] = 20
                 return Process()
             def unmount(args, **kwargs):
-                mounts.discard(args[-1])
+                unmounted.append(args[-1])
+                mounts.pop(args[-1], None)
             def show(path, current):
                 if not current():
                     raise fs.FilesystemError('filesystem_source_changed')
                 shown.append(path)
-            with patch.object(b, 'available', return_value=True), patch.object(b, '_show', side_effect=show), \
+            with patch.dict(os.environ, {'HOME': str(home)}), \
+                    patch.object(b, 'available', return_value=True), patch.object(b, '_show', side_effect=show), \
                     patch.object(fs.shutil, 'which', side_effect=lambda name: '/usr/bin/' + name), \
                     patch.object(fs.os.path, 'ismount', side_effect=lambda path: path in mounts), \
+                    patch.object(fs, '_mount_id', side_effect=lambda path: (identity_kind, mounts.get(path, 10))), \
                     patch.object(fs.subprocess, 'Popen', side_effect=popen), patch.object(fs.subprocess, 'run', side_effect=unmount):
                 # On the original source, use the original call rather than fabricate a failure from a new signature.
                 kwargs = {'device_name': name} if 'device_name' in inspect.signature(b.open).parameters else {}
@@ -80,14 +88,32 @@ class MountLabel(unittest.TestCase):
                 self.assertEqual(len([arg for arg in args if arg.startswith('UserKnownHostsFile=')]), 1)
                 with open(b.sessions['one']['known'], 'rb') as known:
                     self.assertTrue(known.read().startswith(b'[192.0.2.1]:2222 ssh-rsa '))
-                mount = b.sessions['one']['mount']
+                mount = Path(b.sessions['one']['mount'])
+                expected_parent = Path(b.directory) if fallback or legacy else home
+                self.assertEqual(mount.parent.parent, expected_parent)
+                self.assertEqual(mount.parent.stat().st_mode & 0o777, 0o700)
+                if basename:
+                    self.assertEqual(mount.name, basename)
+                if replacement == 'mount':
+                    mounts[str(mount)] = 21
+                elif replacement == 'directory':
+                    mount.parent.rename(mount.parent.with_name('moved-original'))
+                    mount.mkdir(parents=True)
+                    (mount.parent / '.known_hosts').write_text('unrelated')
                 b.close('one')
-                self.assertFalse(os.path.exists(mount))
                 self.assertFalse(b.sessions)
+                if replacement:
+                    self.assertEqual(unmounted, [])
+                    self.assertTrue(mount.exists())
+                    if replacement == 'directory':
+                        self.assertEqual((mount.parent / '.known_hosts').read_text(), 'unrelated')
+                else:
+                    self.assertEqual(unmounted, [str(mount)])
+                    self.assertFalse(mount.parent.exists())
                 return [arg for arg in args if arg.startswith('fsname=')]
 
     def test_phone_name(self):
-        self.assertEqual(self.capture('Galaxy S24', reuse=True), ['fsname=Galaxy S24'])
+        self.assertEqual(self.capture('Galaxy S24', reuse=True, basename='Galaxy S24'), ['fsname=Galaxy S24'])
 
     def test_unicode_name(self):
         self.assertEqual(self.capture('  手机 ÄÖ  '), ['fsname=手机 ÄÖ'])
@@ -101,7 +127,22 @@ class MountLabel(unittest.TestCase):
     def test_no_guessed_name(self):
         for name in (None, '', ',/\\=:\n', '📱'):
             with self.subTest(name=name):
-                self.assertEqual(self.capture(name), [])
+                self.assertEqual(self.capture(name, basename='Magnolie'), [])
+
+    def test_dot_name_is_visible_without_overwriting_host_key_file(self):
+        self.assertEqual(self.capture('.known_hosts', basename='known_hosts'), ['fsname=.known_hosts'])
+
+    def test_private_fallback_when_home_cannot_create_mountpoint(self):
+        self.capture('Galaxy S24', fallback=True)
+
+    def test_private_fallback_without_unique_kernel_mount_identity(self):
+        self.capture('Galaxy S24', legacy=True)
+
+    def test_replaced_mount_is_not_unmounted(self):
+        self.capture('Galaxy S24', replacement='mount')
+
+    def test_replaced_directory_is_not_cleaned(self):
+        self.capture('Galaxy S24', replacement='directory')
 
     def test_revoked(self):
         self.capture('Galaxy S24', revoked=True)
