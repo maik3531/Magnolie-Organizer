@@ -50,6 +50,17 @@ for (const platform of ["linux", "windows"]) {
     if (language !== "en") assert.notEqual(watermarkText, watermarkSource, `${language}: untranslated watermark section`);
     const motifs = win.document.createElement("div");
     motifs.innerHTML = watermarkText;
+    const [watermarkRule, preview, examples] = motifs.querySelectorAll("p");
+    assert.ok(watermarkRule?.textContent.includes("PDF") && preview && examples?.querySelector("strong")?.textContent.trim(),
+      `${language}/${platform}: missing general watermark explanation or examples label`);
+    assert.match(examples.nextElementSibling?.textContent ?? "", /Día de Reyes/,
+      `${language}/${platform}: examples must follow their label`);
+    if (language === "en") {
+      assert.equal(examples.textContent, "Examples");
+      assert.match(watermarkRule.textContent, /certain holidays and cultural occasions/);
+      assert.match(watermarkRule.textContent, /explicitly selected calendar country, and where applicable the region/);
+      assert.match(watermarkRule.textContent, /address, display language and downloaded holidays do not select a motif/);
+    }
     const january = [...motifs.querySelectorAll("p")].find(paragraph => paragraph.textContent.includes("Día de Reyes"));
     assert.ok(january?.textContent.includes("Befana") && january.textContent.includes("6"),
       `${language}/${platform}: missing January 6 motifs`);

@@ -222,6 +222,13 @@ aufgeführt.
   macOS-Abnahme und physisches Tablet stehen aus.
 
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
+  Das Handbuch erklärt Festtagswasserzeichen in allen 20 Sprachen
+  allgemein nach Datum, ausdrücklich gewähltem Kalenderland und
+  gegebenenfalls Region. Die bisherigen Motive stehen als Beispiele;
+  neue Motive brauchen keinen eigenen Handbuchabsatz. Neun Katalogtests,
+  beide Desktop-Editionen und je 170 englische/deutsche Inhaltsseiten
+  bestanden.
+
   Bei ausdrücklich gewähltem Frankreich zeigt die Desktop-Wochenansicht
   am 1. Mai ab 2002 ein Maiglöckchen. Anschrift, Sprache und Ferienabruf
   lösen das Motiv nicht aus. Beide Desktopquellen bestanden je 192.491

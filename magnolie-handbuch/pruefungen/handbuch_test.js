@@ -1259,8 +1259,10 @@ try {
     "der Anbieter die Abdeckung bestätigt hat", "bedeuten nicht, dass es keine Ferien gibt",
     "höchstens drei Jahre und 26 Regionen", "Termine, Kontakte, Notizen"])
     assert.ok(germanText.includes(phrase), `German holiday documentation missing: ${phrase}`);
-  for (const phrase of ["National holiday watermarks", "Luxembourg, Italy, Poland, Liechtenstein, Czechia and Spain",
-    "independently of the display language and downloaded holidays", "omitted from print and PDF",
+  for (const phrase of ["Holiday watermarks", "certain holidays and cultural occasions",
+    "explicitly selected calendar country, and where applicable the region",
+    "Your address, display language and downloaded holidays do not select a motif", "omitted from print and PDF",
+    "<strong>Examples</strong>",
     "On January 6", "three crowns for Día de Reyes in Spain", "stocking and broom for Befana in Italy",
     "Halloween pumpkin on October 31", "carnival mask on Rose Monday", "Select Saxony to see a broom for Hexenbrennen on April 30",
     "second Sunday in May shows a rose and a small heart", "Ascension Day shows a handcart",
@@ -1268,8 +1270,10 @@ try {
     "coincides with Rose Monday, the carnival mask appears alongside them",
     "disabled in standard builds", "Reset preview to return to automatic display"])
     assert.ok(englishText.includes(phrase), `English watermark documentation missing: ${phrase}`);
-  for (const phrase of ["Wasserzeichen für Nationalfeiertage", "Luxemburg, Italien, Polen, Liechtenstein, Tschechien und Spanien",
-    "unabhängig von der Anzeigesprache und abgerufenen Feiertagen", "Druck und PDF",
+  for (const phrase of ["Festtagswasserzeichen", "bestimmten Feiertagen und kulturellen Festtagen",
+    "ausdrücklich gewähltes Kalenderland und gegebenenfalls die Region",
+    "Anschrift, Anzeigesprache und abgerufene Feiertage bestimmen das Motiv nicht", "Druck und in PDF-Dateien",
+    "<strong>Beispiele</strong>",
     "Am 6. Januar", "drei Kronen zum Día de Reyes in Spanien", "Strumpf mit Besen zur Befana in Italien",
     "am 31. Oktober einen Halloween-Kürbis", "am Rosenmontag eine Faschingsmaske", "Wählen Sie Sachsen, damit am 30. April ein Reisigbesen",
     "am zweiten Sonntag im Mai eine Rose und ein kleines Herz", "an Christi Himmelfahrt ein Bollerwagen",
