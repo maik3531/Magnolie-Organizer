@@ -70,6 +70,11 @@ aufgeführt.
   wurde mit 20 aktiven Sprachkatalogen geprüft; Mac-Zusatztexte können
   außerhalb Deutsch und Englisch auf Englisch zurückfallen. Reale Picker
   und Apple-Quellen, lokale Quellenerkennung und Gesamtarchiv stehen aus.
+  Beim ersten Öffnen eines neuen Mac-Buchs folgt nach dem Handbuchhinweis
+  der Kontaktassistent mit Apple-Kontaktkopie und vCard. Die Einrichtungswahl
+  öffnet die Synchronisationsseite ohne eine Quelle zu verknüpfen. Neun
+  Tests an der projizierten Oberfläche und alle 35 Hostgruppen bestanden;
+  native Antworten waren synthetisch.
 
 - [#860](https://github.com/maik3531/Magnolie-Organizer/issues/860): Der
   Länderfolgepatch `a4957922` erweitert die Kalenderwahl von 12 auf 39 Länder.
