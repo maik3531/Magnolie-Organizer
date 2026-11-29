@@ -1,0 +1,91 @@
+{
+  "candidate": false,
+  "passed": 11,
+  "total": 21,
+  "cases": [
+    {
+      "name": "contacts sorted",
+      "pass": true
+    },
+    {
+      "name": "events names",
+      "pass": true
+    },
+    {
+      "name": "reminders names",
+      "pass": true
+    },
+    {
+      "name": "empty authorized contacts",
+      "pass": true
+    },
+    {
+      "name": "empty authorized events",
+      "pass": true
+    },
+    {
+      "name": "empty authorized reminders",
+      "pass": true
+    },
+    {
+      "name": "contact failure is not empty",
+      "pass": false
+    },
+    {
+      "name": "contacts never read unrelated calendars",
+      "pass": false
+    },
+    {
+      "name": "events never read unrelated sources",
+      "pass": false
+    },
+    {
+      "name": "reminders never read unrelated sources",
+      "pass": false
+    },
+    {
+      "name": "unrelated contact failure does not block events",
+      "pass": true
+    },
+    {
+      "name": "permission lost before events",
+      "pass": false
+    },
+    {
+      "name": "permission lost during events",
+      "pass": false
+    },
+    {
+      "name": "cancelled during events",
+      "pass": true
+    },
+    {
+      "name": "permission lost before reminders",
+      "pass": false
+    },
+    {
+      "name": "permission lost during reminders",
+      "pass": false
+    },
+    {
+      "name": "cancelled during reminders",
+      "pass": true
+    },
+    {
+      "name": "permission lost before contacts",
+      "pass": false
+    },
+    {
+      "name": "permission lost during contacts",
+      "pass": false
+    },
+    {
+      "name": "cancelled during contacts",
+      "pass": true
+    },
+    {
+      "name": "cancelled before direct read",
+      "pass": true
+    }
+  ]
+}
