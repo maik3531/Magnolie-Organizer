@@ -150,6 +150,14 @@ aufgeführt.
   und 16 MCP-Fälle bestanden. Die Live-Abfrage für `CZ-PR` liefert beide
   Prager Frühjahrsperioden 2027. Schulbezirksauswahl und Korrektur der
   abweichenden Herbstferiendaten bleiben offen.
+  Separate OpenHolidays-Quellenprüfungen für das Schuljahr 2026/27
+  bestätigten den lokalen Anbieterimport für
+  [Guadeloupe, Saint-Barthélemy und Saint-Martin](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7251942045)
+  sowie [Korsika](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7251960950).
+  Die neuen Schulzeilen erscheinen nur in den vorgesehenen Gebieten;
+  gesetzliche Feiertage und vorhandene Schulzeilen sind unverändert.
+  Die gehostete API endet dort weiterhin beim Unterrichtsende am
+  04.07.2026. Anbieterimport und gehostete Abnahme stehen aus.
 
 - [#865](https://github.com/maik3531/Magnolie-Organizer/issues/865):
   OpenHolidays-Abrufe für polnische Schulferien 2026 und 2027 bleiben
