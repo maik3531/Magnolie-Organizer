@@ -78,9 +78,11 @@ aufgeführt.
   Halbtage und belegte Ferienabschnitte bleiben getrennt. Vier CI-Jobs
   (`46252519616`) bestanden; der optionale Swift-Live-HTTP-Test blieb aus.
   UK/US-Livedaten bestätigen 82/33 Termine der belegten Jahrgänge.
-  Installierte Abnahme und
-  [Quellenhinweise im Paket](contracts/holiday-country-sources.md#data-attribution)
-  sind noch zu prüfen. Die gehosteten Providerkorrekturen sind separat.
+  Der Debian-Bauschritt legt die GOV.UK-/OGL- und OpenHolidays-/ODbL-Hinweise
+  unter `/usr/share/doc/magnolie-organizer/copyright` ab; die installierte
+  Prüfroutine kontrolliert beide. Die Paketabnahme auf finalen Bytes,
+  Quellenhinweise der anderen Formate und gehostete Providerkorrekturen
+  bleiben offen.
 
 - [#269](https://github.com/maik3531/Magnolie-Organizer/issues/269):
   Bei einem neuen direkten Linux-SSHFS-Mount wird der authentifizierte
