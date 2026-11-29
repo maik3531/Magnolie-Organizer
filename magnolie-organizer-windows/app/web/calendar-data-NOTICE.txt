@@ -1,0 +1,11 @@
+Calendar data attribution
+
+The bundled UK bank holiday calendar is derived from GOV.UK:
+https://www.gov.uk/bank-holidays
+
+Contains public sector information licensed under the Open Government Licence v3.0:
+https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+
+Calendar data retrieved at runtime from the OpenHolidays API is licensed under
+the Open Database Licence (ODbL). Source and licence information:
+https://www.openholidaysapi.org/en/faq/

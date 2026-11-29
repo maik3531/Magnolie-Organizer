@@ -264,6 +264,17 @@ try {
   const runAudit = () => spawnSync(process.execPath, [auditScript, "--publish", root, publishFixture], { encoding: "utf8" });
   const currentAudit = runAudit();
   if (currentAudit.status !== 0) fail(`Post-Publish-Fixture wurde abgelehnt: ${currentAudit.stderr || currentAudit.stdout}`);
+  const notice = "calendar-data-NOTICE.txt";
+  const publishedNotice = path.join(publishFixture, "web", notice);
+  fs.rmSync(publishedNotice);
+  const missingNoticeAudit = runAudit();
+  if (missingNoticeAudit.status === 0 || !`${missingNoticeAudit.stderr}${missingNoticeAudit.stdout}`.includes(notice))
+    fail("Post-Publish-Audit akzeptierte fehlende Kalender-Quellenhinweise");
+  fs.writeFileSync(publishedNotice, "stale");
+  const staleNoticeAudit = runAudit();
+  if (staleNoticeAudit.status === 0 || !`${staleNoticeAudit.stderr}${staleNoticeAudit.stdout}`.includes(notice))
+    fail("Post-Publish-Audit akzeptierte veraltete Kalender-Quellenhinweise");
+  fs.copyFileSync(path.join(root, "app", "web", notice), publishedNotice);
   const publishedApplication = path.join(publishFixture, "web", "anwendung.js");
   fs.rmSync(publishedApplication);
   const missingAudit = runAudit();

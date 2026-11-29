@@ -22,6 +22,10 @@ function requiredPayload(root, publish) {
   if (!same(path.join(sourceWeb, "kaffee-qr.mga"), path.join(publishedWeb, "kaffee-qr.mga"))) {
     fail("geschützter Organizer-QR fehlt oder ist veraltet");
   }
+  const calendarNotice = "calendar-data-NOTICE.txt";
+  if (!same(path.join(sourceWeb, calendarNotice), path.join(publishedWeb, calendarNotice))) {
+    fail(`Kalender-Quellenhinweise fehlen oder sind veraltet: web/${calendarNotice}`);
+  }
   const languages = fs.readFileSync(path.join(root, "app", "po", "LINGUAS"), "utf8").trim().split(/\s+/);
   for (const language of languages) {
     const relative = path.join("i18n", `${language}.js`);
