@@ -294,6 +294,16 @@ internal sealed class FirstRunSetupForm : Form
         languageBox.SelectedIndex = Math.Max(0, Array.FindIndex(languages, item => item.Code == language));
         languageBox.SelectedIndexChanged += (_, _) => ChangeLanguage(languageBox, languages);
         panel.Controls.Add(languageBox);
+
+        var configuredZone = TimeZoneManagement.ZoneId(
+            RegionalSettings.Read(paths.RegionalSettings)["timeZone"]?.GetValue<string>(), allowSystem: true);
+        var zoneDescription = configuredZone ?? T("Unavailable");
+        if (configuredZone == "system")
+            zoneDescription = T("System setting") + " · " + (TimeZoneManagement.SystemZone() ?? T("Unavailable"));
+        var zoneSummary = Label(T("Time zone") + ": " + zoneDescription);
+        zoneSummary.Name = "setup-time-zone";
+        panel.Controls.Add(zoneSummary);
+
         var restore = new Button { Text = T("Restore a Magnolie backup after startup"), Width = 330, Height = 36 };
         StyleButton(restore, primary: false, width: 330);
         restore.Enabled = !restoreRequest;
