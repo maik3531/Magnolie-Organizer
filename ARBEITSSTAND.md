@@ -217,7 +217,9 @@ aufgeführt.
   bestätigte Speichern, Wiederöffnen und unveränderte PDF-Raster.
   Die macOS-Quellprojektion bestätigte dieselben Regeln in 225 Host-
   Prüfaussagen einschließlich SaveACK und Wiederöffnung aus dem Snapshot.
-  WKWebView, Tablet und installierte Abnahmen stehen aus.
+  Der Tablet-WebView (API 35) bestätigte die Wahl nach nativem SaveACK
+  im verschlüsselten Buch und nach Wiederöffnung. Installierte
+  macOS-Abnahme und physisches Tablet stehen aus.
 
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
   Bei ausdrücklich gewähltem Frankreich zeigt die Desktop-Wochenansicht
@@ -233,7 +235,9 @@ aufgeführt.
   und 192 deutschen PDF-Seiten lesbar; keine Leerblätter.
   Die macOS-Quellprojektion enthält dieselbe Motivdatei bytegleich.
   Host-DOM prüfte die Datumsgrenze, die vier SVG-Teile, die bestätigte
-  Wahl und den erhaltenen Feiertag. Tablet und installierte Abnahme stehen aus.
+  Wahl und den erhaltenen Feiertag. Die Tablet-Projektion bestand 195
+  Webprüfungen und 29 native API-35-Kalenderfälle mit sichtbaren SVG-Teilen.
+  Installierte macOS-Abnahme und physisches Tablet stehen aus.
 
   Bei gewähltem Polen zeigt die Desktop-Wochenansicht am 1. November ab
   1951 ein Grablicht mit Blumen für Allerheiligen (Wszystkich Świętych).

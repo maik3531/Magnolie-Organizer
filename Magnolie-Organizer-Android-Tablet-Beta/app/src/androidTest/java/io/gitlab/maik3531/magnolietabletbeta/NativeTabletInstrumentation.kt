@@ -1022,6 +1022,32 @@ class NativeTabletInstrumentation : Instrumentation() {
     }
     private fun calendarWatermarks() {
         launch()
+        raw("""
+            OrganizerTest.uebernehmeSetupAbsichten({setupSelections:{addressChanged:true, schoolHolidays:false,
+                address:{firstName:'Synthetic', street:'Example 2', postalCode:'75001', city:'Paris', country:'FR'}}});
+        """.trimIndent())
+        saved()
+        fun savedLocation() = vault().read()!!.getJSONObject("data").getJSONObject("einstellungen").getJSONObject("ort")
+        check(savedLocation().optString("land") == "FR" && savedLocation().optString("motivLand").isEmpty())
+        reloadVerified()
+        val choice = scenario("""
+            (async () => {
+                const organizer = OrganizerTest;
+                organizer.zustand().kalender.tag = '2027-05-01';
+                await organizer.wechsel('aufgaben');
+                await organizer.wechsel('kalender');
+                const cell = document.querySelector('.wo-tag[data-appearance-date="2027-05-01"]');
+                if (!cell || cell.querySelector('[data-appearance-watermark]')) throw new Error('Address authorized a motif');
+                organizer.oeffneEinstellungen();
+                document.querySelector('#einst-tab-ort').click();
+                document.querySelector('#ort-motiv-bestaetigen').click();
+                return {country:organizer.daten().einstellungen.ort.motivLand};
+            })()
+        """.trimIndent())
+        check(choice.getString("country") == "FR")
+        saved()
+        check(savedLocation().getString("motivLand") == "FR")
+        reloadVerified()
         val proof = scenario("""
             (async () => {
                 const organizer = OrganizerTest;
@@ -1058,6 +1084,12 @@ class NativeTabletInstrumentation : Instrumentation() {
                     cases.push({date, motif: expected, parts});
                 }
                 const memorialParts = ['grave-lantern', 'flame', 'lantern-glass', 'flower-stems', 'memorial-flowers'];
+                const muguetParts = ['flower-stem', 'bell-flowers', 'leaves', 'ribbon'];
+                if (organizer.daten().einstellungen.ort.motivLand !== 'FR') throw new Error('Saved calendar country was lost');
+                organizer.zustand().kalender.tag = '2027-05-01';
+                await organizer.wechsel('aufgaben');
+                await organizer.wechsel('kalender');
+                check('2027-05-01', 'may-lily-of-the-valley', muguetParts);
                 for (const [country, date, expected, parts] of [
                     ['NL', '1999-12-05', null],
                     ['NL', '2000-12-05', 'pakjesavond-shoe', ['shoe', 'gift', 'poem']],
@@ -1070,6 +1102,11 @@ class NativeTabletInstrumentation : Instrumentation() {
                     ['PL', '2027-11-02', null],
                     ['PL', '2027-11-11', 'polish-banner'],
                     ['CZ', '2027-11-01', null],
+                    ['FR', '2001-05-01', null],
+                    ['FR', '2002-05-01', 'may-lily-of-the-valley', muguetParts],
+                    ['FR', '2027-04-30', null],
+                    ['FR', '2027-05-02', null],
+                    ['BE', '2027-05-01', null],
                     ['DE', '2027-05-09', 'mother-rose', ['rose-bloom', 'heart']],
                     ['DE', '2027-05-06', 'father-handcart', ['wheels', 'drawbar']],
                     ['DE', '2027-06-01', 'childrens-candies', ['first-wrapped-candy', 'second-wrapped-candy', 'third-wrapped-candy']],
@@ -1092,12 +1129,15 @@ class NativeTabletInstrumentation : Instrumentation() {
                 locationChoice('#ort-alle-regionen', 'checked', true);
                 check('2027-04-30', null);
                 locationChoice('#ort-alle-regionen', 'checked', false);
+                check('2027-04-30', null);
+                locationChoice('#ort-region', 'value', 'DE-SN');
                 check('2027-04-30', 'walpurgis-broom');
                 if (JSON.stringify(organizer.daten().feiertage) !== holidays) throw new Error('Holiday records changed');
                 return {cases, holidayRecordsUnchanged: true};
             })()
         """.trimIndent())
-        check(proof.getJSONArray("cases").length() == 22)
+        check(proof.getJSONArray("cases").length() == 29)
+        proof.put("addressAloneSuppressed", true).put("nativeConfirmedSelectionReopened", true)
         pass("native WebView week watermarks and calendar scope", proof)
     }
 

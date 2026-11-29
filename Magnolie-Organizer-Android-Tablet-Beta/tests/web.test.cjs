@@ -587,6 +587,10 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   dom=await open({holdReady:true});
   callbackForwarding(dom.window,0,'DAV callbacks are ignored before native initialization is acknowledged');
   dom.window.close();
+  disk.einstellungen.ort = {land:'FR', feiertage:true, ferien:false};
+  disk.einstellungen.adressen = {absender:'Synthetic address\n75001 Paris\nFrance', land:'FR', landCode:'FR'};
+  disk.feiertage = [{id:'fr-public', von:'2027-05-01', bis:'2027-05-01', country:'FR',
+    art:'public-holiday', name:'Fête du Travail', region:'', regions:[], nationwide:true}];
   dom=await open(); w=dom.window; T=w.OrganizerTest;
   try {
     const holidays=JSON.stringify(T.daten().feiertage);
@@ -606,12 +610,33 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
       assert.deepEqual(motifs.map(motif=>motif.dataset.appearanceWatermark),expected ? [expected] : [],iso);
       assert.ok(motifs.every(motif=>motif.getAttribute('aria-hidden')==='true'));
     }
+    T.zustand().kalender.tag='2027-05-01';
+    await T.wechsel('aufgaben'); await T.wechsel('kalender');
+    assert.match(T.daten().einstellungen.adressen.absender, /Paris/);
+    assert.equal(T.feiertageAm('2027-05-01',true).length,1);
+    checkMotif('2027-05-01',null);
+    w.document.querySelector('#ort-motiv-bestaetigen').click();
+    checkMotif('2027-05-01','may-lily-of-the-valley');
+    T.speichereJetzt();
+    await wait();
+    assert.equal(disk.einstellungen.ort.motivLand,'FR');
+    const reopened=await open();
+    try {
+      const reopenedTest=reopened.window.OrganizerTest;
+      reopenedTest.zustand().kalender.tag='2027-05-01';
+      await reopenedTest.wechsel('aufgaben'); await reopenedTest.wechsel('kalender');
+      assert.ok(reopened.window.document.querySelector(
+        '.wo-tag[data-appearance-date="2027-05-01"] [data-appearance-watermark="may-lily-of-the-valley"]'));
+      assert.deepEqual(JSON.parse(JSON.stringify(reopenedTest.daten().feiertage)),JSON.parse(holidays));
+    } finally {reopened.window.close();}
     for(const [country, date, motif] of [
       ['CH','2027-08-01','swiss-lantern'],['NL','2025-04-26','kings-crown'],['CZ','2027-10-28','czech-proclamation'],
       ['NL','1999-12-05',null],['NL','2000-12-05','pakjesavond-shoe'],['NL','2027-12-05','pakjesavond-shoe'],
       ['NL','2027-12-06','boots'],['BE','2027-12-05',null],
       ['PL','1950-11-01',null],['PL','1951-11-01','polish-memorial-lights'],['PL','2027-11-01','polish-memorial-lights'],
       ['PL','2027-11-02',null],['PL','2027-11-11','polish-banner'],['CZ','2027-11-01',null],
+      ['FR','2001-05-01',null],['FR','2002-05-01','may-lily-of-the-valley'],
+      ['FR','2027-04-30',null],['FR','2027-05-02',null],['BE','2027-05-01',null],
       ['ES','2027-01-06','three-kings'],['IT','2027-01-06','befana-stocking'],['DE','2027-01-06',null],
       ['DE','2027-02-14','valentine-hearts'],['DE','1994-02-14','valentine-carnival'],['DE','2027-02-08','carnival-mask'],
       ['DE','2027-05-06','father-handcart'],['DE','2027-05-09','mother-rose'],['DE','2027-06-01','childrens-candies'],
@@ -628,11 +653,13 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     setLocation('#ort-alle-regionen','checked',true);
     checkMotif('2027-04-30',null);
     setLocation('#ort-alle-regionen','checked',false);
-    checkMotif('2027-04-30','walpurgis-broom');
+    checkMotif('2027-04-30',null);
     setLocation('#ort-region','value','DE-BE');
     checkMotif('2027-04-30',null);
+    setLocation('#ort-region','value','DE-SN');
+    checkMotif('2027-04-30','walpurgis-broom');
     assert.equal(JSON.stringify(T.daten().feiertage),holidays);
-    assert.ok(!messages.slice(prior).some(message=>/feiertage_abrufen|tray_darstellung_test/.test(message.cmd)));
+    assert.ok(!messages.slice(prior).some(message=>message.cmd==='feiertage'||/tray_darstellung_test/.test(message.cmd)));
     ok(true,'projected Week motifs follow calendar date and explicit country/state without changing holiday data');
   } finally { dom.window.close(); }
   await wait();
