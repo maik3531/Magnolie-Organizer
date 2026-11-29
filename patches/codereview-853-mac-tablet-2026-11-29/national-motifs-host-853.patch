@@ -1,0 +1,239 @@
+diff --git a/Magnolie-Organizer-Android-Tablet-Beta/tests/web.test.cjs b/Magnolie-Organizer-Android-Tablet-Beta/tests/web.test.cjs
+index 6b8bbf7..5172017 100644
+--- a/Magnolie-Organizer-Android-Tablet-Beta/tests/web.test.cjs
++++ b/Magnolie-Organizer-Android-Tablet-Beta/tests/web.test.cjs
+@@ -629,6 +629,78 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
+         '.wo-tag[data-appearance-date="2027-05-01"] [data-appearance-watermark="may-lily-of-the-valley"]'));
+       assert.deepEqual(JSON.parse(JSON.stringify(reopenedTest.daten().feiertage)),JSON.parse(holidays));
+     } finally {reopened.window.close();}
++    // Fixed acceptance vectors from contracts/appearance-v1.md (Refs #853),
++    // including the published Italian 1986 exception; never ask the model
++    // under test to calculate its own expected dates or motifs.
++    const nationalDays = [
++      ['DE','2027-10-03','unity-gate'], ['AT','2027-10-26','neutrality-parliament'],
++      ['CH','2027-08-01','swiss-lantern'], ['FR','2027-07-14','french-rosette'],
++      ['NL','2025-04-26','kings-crown'], ['BE','2027-07-21','belgian-banner'],
++      ['LU','2027-06-23','luxembourg-concert'], ['IT','2027-06-02','italian-ballot'],
++      ['PL','2027-11-11','polish-banner'], ['LI','2027-08-15','liechtenstein-lights'],
++      ['CZ','2027-10-28','czech-proclamation'], ['ES','2027-10-12','spanish-ribbon']
++    ];
++    const nationalBoundaries = [
++      ['DE','1989-10-03',null], ['DE','1990-10-03','unity-gate'],
++      ['AT','1964-10-26',null], ['AT','1965-10-26','neutrality-parliament'],
++      ['CH','1993-08-01',null], ['CH','1994-08-01','swiss-lantern'],
++      ['FR','1879-07-14',null], ['FR','1880-07-14','french-rosette'],
++      ['BE','1889-07-21',null], ['BE','1890-07-21','belgian-banner'],
++      ['LU','1963-06-23',null], ['LU','1964-06-23','luxembourg-concert'],
++      ['LI','1939-08-15',null], ['LI','1940-08-15','liechtenstein-lights'],
++      ['CZ','1992-10-28',null], ['CZ','1993-10-28','czech-proclamation'],
++      ['ES','1981-10-12',null], ['ES','1982-10-12','spanish-ribbon'],
++      ['NL','2013-04-27',null], ['NL','2014-04-26','kings-crown'],
++      ['NL','2014-04-27',null], ['NL','2026-04-26',null], ['NL','2026-04-27','kings-crown'],
++      ['IT','1946-06-02',null], ['IT','1947-06-02','italian-ballot'], ['IT','1948-06-02','italian-ballot'],
++      ['IT','1976-06-02','italian-ballot'], ['IT','1977-06-02',null], ['IT','1977-06-05','italian-ballot'],
++      ['IT','1986-06-01',null], ['IT','1986-06-02','italian-ballot'], ['IT','1987-06-07','italian-ballot'],
++      ['IT','2000-06-02',null], ['IT','2000-06-04','italian-ballot'],
++      ['IT','2001-06-02','italian-ballot'], ['IT','2001-06-03',null],
++      ['PL','1936-11-11',null], ['PL','1937-11-11','polish-banner'], ['PL','1938-11-11','polish-banner'],
++      ['PL','1939-11-11',null], ['PL','1988-11-11',null], ['PL','1989-11-11','polish-banner']
++    ];
++    assert.deepEqual(fs.readFileSync(path.join(web,'appearance.js')),
++      fs.readFileSync(path.join(root,'../magnolie-organizer/web/appearance.js')));
++    assert.equal(new Set(nationalDays.map(([country])=>country)).size,12);
++    let nationalCases = 0;
++    async function checkNational(country, date, expected) {
++      T.oeffneEinstellungen();
++      w.document.querySelector('#einst-tab-ort').click();
++      setLocation('#ort-land','value',country);
++      w.document.querySelector('#einstellungen-zu').click();
++      assert.ok(w.document.querySelector('#einstellungen-schleier').classList.contains('verborgen'));
++      T.zustand().kalender.tag=date;
++      await T.wechsel('aufgaben'); await T.wechsel('kalender');
++      checkMotif(date,expected);
++      if (expected) {
++        const svg=w.document.querySelector(`.wo-tag[data-appearance-date="${date}"] [data-appearance-watermark]`);
++        const paths=[...svg.querySelectorAll('path')];
++        assert.equal(svg.getAttribute('focusable'),'false');
++        assert.ok(paths.length>0 && paths.every(part=>part.getAttribute('d')?.trim()),`${country} ${date}: empty SVG`);
++      }
++      nationalCases++;
++    }
++    // Keep the same German UI for every country, including shared-language
++    // countries. Only the explicit calendar selection may choose the motif.
++    w.MagnolieI18n.setLocale('de');
++    assert.equal(w.document.documentElement.lang,'de','national matrix requires the actual German catalog');
++    for (const [country,date,motif] of nationalDays) {
++      await checkNational(country,date,motif);
++      for (const offset of [-1,1]) {
++        const neighbor=new Date(Date.parse(date+'T12:00:00Z')+offset*86400000).toISOString().slice(0,10);
++        await checkNational(country,neighbor,null);
++      }
++      await checkNational(country==='FR'?'DE':'FR',date,null);
++      await checkNational('',date,null);
++    }
++    for (const vector of nationalBoundaries) await checkNational(...vector);
++    assert.equal(nationalCases,102);
++    assert.equal(JSON.stringify(T.daten().feiertage),holidays);
++    ok(true,'all 12 national motifs: 102 projected Week cases cover neighbors, wrong/missing country and historical boundaries');
++    w.MagnolieI18n.setLocale('en');
++    T.oeffneEinstellungen();
++    w.document.querySelector('#einst-tab-ort').click();
+     for(const [country, date, motif] of [
+       ['CH','2027-08-01','swiss-lantern'],['NL','2025-04-26','kings-crown'],['CZ','2027-10-28','czech-proclamation'],
+       ['NL','1999-12-05',null],['NL','2000-12-05','pakjesavond-shoe'],['NL','2027-12-05','pakjesavond-shoe'],
+diff --git a/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/Fixtures/national-watermarks.js b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/Fixtures/national-watermarks.js
+new file mode 100644
+index 0000000..4b18c55
+--- /dev/null
++++ b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/Fixtures/national-watermarks.js
+@@ -0,0 +1,124 @@
++/* Test-only acceptance vectors from contracts/appearance-v1.md (Refs #853).
++ * The same probe runs in the host DOM and in real WKWebView. It is never
++ * included in the application projection. Expected dates are fixed fixtures,
++ * not values calculated by the appearance implementation under test. */
++window.MacNationalWatermarkProbe = async function (inspectGeometry = false) {
++  const nationalDays = [
++    ["DE", "2027-10-03", "unity-gate"], ["AT", "2027-10-26", "neutrality-parliament"],
++    ["CH", "2027-08-01", "swiss-lantern"], ["FR", "2027-07-14", "french-rosette"],
++    ["NL", "2025-04-26", "kings-crown"], ["BE", "2027-07-21", "belgian-banner"],
++    ["LU", "2027-06-23", "luxembourg-concert"], ["IT", "2027-06-02", "italian-ballot"],
++    ["PL", "2027-11-11", "polish-banner"], ["LI", "2027-08-15", "liechtenstein-lights"],
++    ["CZ", "2027-10-28", "czech-proclamation"], ["ES", "2027-10-12", "spanish-ribbon"]
++  ];
++  const nationalBoundaries = [
++    ["DE", "1989-10-03", null], ["DE", "1990-10-03", "unity-gate"],
++    ["AT", "1964-10-26", null], ["AT", "1965-10-26", "neutrality-parliament"],
++    ["CH", "1993-08-01", null], ["CH", "1994-08-01", "swiss-lantern"],
++    ["FR", "1879-07-14", null], ["FR", "1880-07-14", "french-rosette"],
++    ["BE", "1889-07-21", null], ["BE", "1890-07-21", "belgian-banner"],
++    ["LU", "1963-06-23", null], ["LU", "1964-06-23", "luxembourg-concert"],
++    ["LI", "1939-08-15", null], ["LI", "1940-08-15", "liechtenstein-lights"],
++    ["CZ", "1992-10-28", null], ["CZ", "1993-10-28", "czech-proclamation"],
++    ["ES", "1981-10-12", null], ["ES", "1982-10-12", "spanish-ribbon"],
++    ["NL", "2013-04-27", null], ["NL", "2014-04-26", "kings-crown"],
++    ["NL", "2014-04-27", null], ["NL", "2026-04-26", null], ["NL", "2026-04-27", "kings-crown"],
++    ["IT", "1946-06-02", null], ["IT", "1947-06-02", "italian-ballot"], ["IT", "1948-06-02", "italian-ballot"],
++    ["IT", "1976-06-02", "italian-ballot"], ["IT", "1977-06-02", null], ["IT", "1977-06-05", "italian-ballot"],
++    ["IT", "1986-06-01", null], ["IT", "1986-06-02", "italian-ballot"], ["IT", "1987-06-07", "italian-ballot"],
++    ["IT", "2000-06-02", null], ["IT", "2000-06-04", "italian-ballot"],
++    ["IT", "2001-06-02", "italian-ballot"], ["IT", "2001-06-03", null],
++    ["PL", "1936-11-11", null], ["PL", "1937-11-11", "polish-banner"], ["PL", "1938-11-11", "polish-banner"],
++    ["PL", "1939-11-11", null], ["PL", "1988-11-11", null], ["PL", "1989-11-11", "polish-banner"]
++  ];
++  let assertions = 0, cases = 0, measuredCases = 0;
++  const require = (condition, message) => {
++    assertions++;
++    if (!condition) throw new Error("National watermark: " + message);
++  };
++  const t = window.OrganizerTest;
++  window.MacBeta.receive("init", {
++    daten: { notizen: [{ id: "national-watermark-note", titel: "Synthetic unchanged note" }],
++      feiertage: [{ id: "national-watermark-holiday", von: "2027-10-03", bis: "2027-10-03",
++        country: "DE", art: "public-holiday", name: "Synthetic saved holiday",
++        region: "", regions: [], nationwide: true }],
++      einstellungen: { allgemein: { handbuchHinweisGezeigt: true },
++        ort: { land: "", feiertage: false, ferien: false } } },
++    neu: false, regional: { language: "de", timeZone: "UTC" }
++  });
++  window.MagnolieI18n.setLocale("de");
++  require(document.documentElement.lang === "de", "all countries must use the same actual German UI");
++  t.oeffneBuch();
++  if (inspectGeometry) {
++    // An SVG can have a bounding box underneath the closed book cover. Use
++    // the actual opening action and wait for its normal transition/fallback.
++    await new Promise((resolve, reject) => {
++      const deadline = Date.now() + 2500;
++      const opened = () => {
++        if (document.getElementById("deckel").classList.contains("weg")) return resolve();
++        if (Date.now() >= deadline) return reject(new Error("National watermark: book cover did not finish opening"));
++        setTimeout(opened, 25);
++      };
++      opened();
++    });
++    require(document.getElementById("buch").classList.contains("offen"), "book is open for the rendering check");
++  }
++  t.baueEinstellungen();
++  document.getElementById("einst-tab-ort").click();
++  const savedHolidays = JSON.stringify(t.daten().feiertage);
++  const savedNotes = JSON.stringify(t.daten().notizen);
++  function choose(country) {
++    const input = document.getElementById("ort-land");
++    require(!!input, "country selector exists");
++    input.value = country;
++    input.dispatchEvent(new Event("change", { bubbles: true }));
++  }
++  async function check(country, date, expected) {
++    choose(country);
++    t.zustand().kalender.tag = date;
++    await t.wechsel("aufgaben");
++    await t.wechsel("kalender");
++    const cell = document.querySelector(`.wo-tag[data-appearance-date="${date}"]`);
++    const label = `${country || "unselected"} ${date}`;
++    require(!!cell, label + ": projected Week cell exists");
++    const motifs = [...cell.querySelectorAll("[data-appearance-watermark]")];
++    require(motifs.length === (expected ? 1 : 0), label + ": exact motif count");
++    if (expected) {
++      const svg = motifs[0], paths = [...svg.querySelectorAll("path")];
++      require(svg.dataset.appearanceWatermark === expected, label + ": expected " + expected);
++      require(svg.getAttribute("aria-hidden") === "true", label + ": decoration hidden from accessibility tree");
++      require(svg.getAttribute("focusable") === "false", label + ": decoration cannot receive focus");
++      require(paths.length > 0 && paths.every(part => part.getAttribute("d")?.trim()), label + ": nonempty SVG paths");
++      if (inspectGeometry) {
++        const box = svg.getBBox(), rect = svg.getBoundingClientRect(), cellRect = cell.getBoundingClientRect();
++        const style = getComputedStyle(svg);
++        require(box.width > 0 && box.height > 0 && rect.width > 0 && rect.height > 0,
++          label + ": visible rendered geometry");
++        require(style.display !== "none" && style.visibility === "visible" && Number(style.opacity) > 0,
++          label + ": visible screen style");
++        require(style.pointerEvents === "none", label + ": motif does not intercept input");
++        require(rect.left >= cellRect.left - 1 && rect.right <= cellRect.right + 1 &&
++          rect.top >= cellRect.top - 1 && rect.bottom <= cellRect.bottom + 1,
++          label + ": watermark fits inside calendar cell");
++        measuredCases++;
++      }
++    }
++    require(document.documentElement.lang === "de", label + ": country selection does not change the UI language");
++    cases++;
++  }
++  require(new Set(nationalDays.map(([country]) => country)).size === 12, "twelve countries covered");
++  for (const [country, date, motif] of nationalDays) {
++    await check(country, date, motif);
++    for (const offset of [-1, 1]) {
++      const neighbor = new Date(Date.parse(date + "T12:00:00Z") + offset * 86400000).toISOString().slice(0, 10);
++      await check(country, neighbor, null);
++    }
++    await check(country === "FR" ? "DE" : "FR", date, null);
++    await check("", date, null);
++  }
++  for (const vector of nationalBoundaries) await check(...vector);
++  require(cases === 102, "complete 102-case acceptance matrix");
++  require(JSON.stringify(t.daten().feiertage) === savedHolidays, "saved holiday data unchanged");
++  require(JSON.stringify(t.daten().notizen) === savedNotes, "saved note unchanged");
++  return { countries: nationalDays.length, cases, assertions, measuredCases, geometry: inspectGeometry };
++};
+diff --git a/Magnolie-Organizer-macOS-Beta/tests/ui_host.mjs b/Magnolie-Organizer-macOS-Beta/tests/ui_host.mjs
+index e0f08b6..a628419 100644
+--- a/Magnolie-Organizer-macOS-Beta/tests/ui_host.mjs
++++ b/Magnolie-Organizer-macOS-Beta/tests/ui_host.mjs
+@@ -379,6 +379,21 @@ try {
+   assert.equal(t.daten().notizen[0].titel, "Synthetic note"); assertions++;
+ } finally { appearance.close(); }
+ 
++// Exercise the same #853 national acceptance matrix that the native WKWebView
++// test uses, without claiming that a host DOM supplies layout or Apple APIs.
++const national = await boot(root, Date.parse("2027-10-03T12:00:00Z"));
++try {
++  national.w.eval(readFileSync(new URL("../Tests/BetaCoreTests/Fixtures/national-watermarks.js", import.meta.url), "utf8"));
++  const result = await national.w.MacNationalWatermarkProbe(false);
++  assert.equal(result.countries, 12); assertions++;
++  assert.equal(result.cases, 102); assertions++;
++  assert.equal(result.measuredCases, 0); assertions++;
++  assert.equal(result.geometry, false); assertions++;
++  assert.ok(!national.messages.some(message => message.cmd === "feiertage" || /tray_darstellung_test/.test(message.cmd))); assertions++;
++  assertions += result.assertions;
++  console.log(`macOS national watermarks: ${result.countries} countries, ${result.cases} cases; host DOM, no native geometry.`);
++} finally { national.close(); }
++
+ const czech = await boot(root, Date.parse("2026-11-29T12:00:00Z"));
+ try {
+   const { w, messages, t } = czech;

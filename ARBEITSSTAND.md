@@ -250,6 +250,20 @@ aufgeführt.
   macOS-Abnahme und physisches Tablet stehen aus.
 
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
+  Der gezielte [Mac-/Tablet-Prüfpatch vom 29.11.2026](patches/codereview-853-mac-tablet-2026-11-29/README.md)
+  ergänzt je 102 Nationalmotivfälle für alle zwölf Länder, Nachbartage,
+  falsche/fehlende Landeswahl und historische Grenzen. Auf Basis e7175d16
+  bestanden 825 Mac-Host-Prüfaussagen und 196 Tablet-Web-Prüfgruppen.
+  Die unveränderte Motivquelle ist in beiden Projektionen bytegleich;
+  eine absichtlich entfernte Italien-1986-Ausnahme wird erst von der
+  ergänzten Matrix erkannt. Kein neuer Produktfehler gefunden.
+  Der getrennte native Testpatch ist vorbereitet, aber hier weder als
+  Swift/Kotlin kompiliert noch in WKWebView/Android ausgeführt.
+  Die zusätzliche Rasterprüfung ist am lokalen Socketverbot blockiert;
+  native, Raster-, Druck- und Paketabnahmen bleiben offen. Dieser
+  Reviewzweig liefert die Patches für Codex und übernimmt keine
+  Produktänderung nach main.
+
   Das Handbuch erklärt Festtagswasserzeichen in allen 20 Sprachen
   allgemein nach Datum, ausdrücklich gewähltem Kalenderland und
   gegebenenfalls Region. Die bisherigen Motive stehen als Beispiele;

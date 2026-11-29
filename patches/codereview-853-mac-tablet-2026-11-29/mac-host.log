@@ -1,0 +1,2 @@
+macOS national watermarks: 12 countries, 102 cases; host DOM, no native geometry.
+macOS Beta host UI: 825 assertions passed. jsdom/V8 only; NOT macOS or WKWebView validation.

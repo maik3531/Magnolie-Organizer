@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "issue": 853,
+  "base": "e7175d169afd62c094214363602397866f769608",
+  "date": "2026-11-29",
+  "productLogicChanged": false,
+  "scope": "Current-source host projection and regression coverage; native test sources prepared",
+  "appearance": {
+    "allFourSourcesIdentical": true,
+    "bytes": 41587,
+    "sha256": "d93ffc58ac4bbc1ec08a2d761400efc12345ace3484ce6093bf0c40786a50da8"
+  },
+  "mac": {
+    "base": "e7175d169afd62c094214363602397866f769608",
+    "productChanges": false,
+    "files": {
+      "Magnolie-Organizer-macOS-Beta/tests/ui_host.mjs": "87670c3d13ff9336bb89fd1c2e050ec738e4aeb4bcdb8b563779c78c972a61a1",
+      "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/Fixtures/national-watermarks.js": "a47a774d56d4d7a3c1cc25389cef78d3091bfcec228e8e9029e96684f65df430",
+      "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/NationalWatermarkWebKitTests.swift": "5fd8b79cbc2e5dbf979cbe71dcfa9ff696a421d98542d7b17cdd5c23970f21ca"
+    },
+    "host": {
+      "passed": true,
+      "assertions": 825,
+      "nationalCases": 102,
+      "nationalCountries": 12,
+      "output": "macOS national watermarks: 12 countries, 102 cases; host DOM, no native geometry.\nmacOS Beta host UI: 825 assertions passed. jsdom/V8 only; NOT macOS or WKWebView validation."
+    },
+    "projection": {
+      "base": "e7175d169afd62c094214363602397866f769608",
+      "inputsIdentical": true,
+      "outputsIdentical": true,
+      "outputCount": 1312,
+      "appearanceSHA256": "d93ffc58ac4bbc1ec08a2d761400efc12345ace3484ce6093bf0c40786a50da8",
+      "scope": "Host projection reproducibility; no source freeze or native macOS execution"
+    },
+    "negativeControl": {
+      "mutation": "Remove only the Italian 1986 statutory exception in a disposable projected appearance.js",
+      "source": "e7175d169afd62c094214363602397866f769608",
+      "beforeSHA256": "d93ffc58ac4bbc1ec08a2d761400efc12345ace3484ce6093bf0c40786a50da8",
+      "mutatedSHA256": "8c36a0cad91ad17ca40f84af914a90dd069732173a9338a7f90d65f1bf2ca6ba",
+      "exitCode": 1,
+      "expectedFailure": "National watermark: IT 1986-06-01: exact motif count",
+      "caught": true,
+      "baselineTestResult": "macOS Beta host UI: 271 assertions passed. jsdom/V8 only; NOT macOS or WKWebView validation."
+    },
+    "native": {
+      "testSourcePrepared": true,
+      "compiled": false,
+      "executed": false,
+      "reason": "No Apple SDK/macOS runtime or Swift compiler in this Linux execution environment"
+    },
+    "review": "Independent static review of fixture sharing, actual book opening, bounded wait and native window cleanup completed"
+  },
+  "tablet": {
+    "web": {
+      "passed": 196,
+      "sourceHash": "beb6114c6a00bedd305f3f8b9cceab6eb78953ced19f6cd0673462df0fa9a5d9",
+      "emulator": false,
+      "scope": "jsdom + shared contract vectors; not Android runtime acceptance"
+    },
+    "static": {
+      "embeddedNativeScriptsParsed": 3,
+      "nationalCountries": 12,
+      "historicalVectors": 42,
+      "totalNationalCasesPerTarget": 102,
+      "hostNativeVectorsIdentical": true,
+      "nativeKotlinCompiled": false,
+      "androidExecuted": false,
+      "files": {
+        "Magnolie-Organizer-Android-Tablet-Beta/tests/web.test.cjs": "bee20a75d18aec983e732268e361569548ec8026fa4ab5592330ab5940839c41",
+        "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt": "5d35a8bb3397d49f5066486a5f8e9d78031d773b249c51dd525fe12f625bb002"
+      }
+    }
+  },
+  "patchApplication": {
+    "base": "e7175d169afd62c094214363602397866f769608",
+    "cleanIndex": true,
+    "sequentialHostThenNative": true,
+    "allFiveResultFilesByteIdentical": true
+  },
+  "files": {
+    "Magnolie-Organizer-macOS-Beta/tests/ui_host.mjs": "87670c3d13ff9336bb89fd1c2e050ec738e4aeb4bcdb8b563779c78c972a61a1",
+    "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/Fixtures/national-watermarks.js": "a47a774d56d4d7a3c1cc25389cef78d3091bfcec228e8e9029e96684f65df430",
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/web.test.cjs": "bee20a75d18aec983e732268e361569548ec8026fa4ab5592330ab5940839c41",
+    "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/NationalWatermarkWebKitTests.swift": "5fd8b79cbc2e5dbf979cbe71dcfa9ff696a421d98542d7b17cdd5c23970f21ca",
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt": "5d35a8bb3397d49f5066486a5f8e9d78031d773b249c51dd525fe12f625bb002"
+  },
+  "patches": {
+    "national-motifs-host-853.patch": "7a3505e6a70fb699c38f7c2368923026d1948aa128ba7493321541e6e0e85578",
+    "national-motifs-native-853-after-host.patch": "0b8f83b32b3af5cd4c1a8c3da61b4a912d2d13a75aa4b25764783a7e5f263080"
+  },
+  "rendering": {
+    "attempted": true,
+    "executed": false,
+    "reason": "Chromium startup blocked: required local socket() returned Operation not permitted",
+    "pdfExecuted": false,
+    "physicalPrintExecuted": false
+  },
+  "acceptance": {
+    "nativeMacExecuted": false,
+    "nativeSwiftCompiled": false,
+    "nativeAndroidExecuted": false,
+    "nativeKotlinCompiled": false,
+    "physicalTablet": false,
+    "releasePublished": false
+  }
+}
