@@ -32999,7 +32999,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           const focused = document.activeElement;
           const focusId = focused && (normal.contains(focused) || details.contains(focused)) ? focused.id : "";
           normal.replaceChildren(); details.replaceChildren(); draft.enabled = master.checked;
-          const mode = auswahlFeld([["manual", _("Manual")], ["automatic", _("Automatic")]], draft.mode); mode.id = "zeitzonen-modus"; mode.disabled = !master.checked;
+          const mode = auswahlFeld([["manual", _("Manually")], ["automatic", _("Automatic")]], draft.mode); mode.id = "zeitzonen-modus"; mode.disabled = !master.checked;
           mode.addEventListener("change", () => { draft.mode = mode.value; candidateInfo = null; draw(); }); normal.append(formZeile(_("Settings"), mode));
           if (draft.mode === "manual") {
             normal.append(formZeile(_("Time zone"), picker(draft.manual, "zeitzonen-manuell", value => { draft.manual = value; candidateInfo = null; draw(); })));

@@ -1286,10 +1286,12 @@ try {
     "the language and regional display route must contain exactly two pages");
   for (const phrase of ["automatically follows the language and format region",
     "no Language &amp; region tab", "magnolie-organizer --language CODE",
-    "Time zone management", "Keep instant", "Plan local time", "Detect now previews a result", "UTC/TZID"])
+    "Time zone management", "<b>Enable</b>", "<b>Manually</b>", "Open <b>Advanced</b> for the detection source, fallback zone",
+    "Keep instant", "Plan local time", "Detect now previews a result", "UTC/TZID"])
     assert.ok(englishText.includes(phrase), `English regional documentation missing: ${phrase}`);
   for (const phrase of ["folgt automatisch der Sprache und Formatregion", "keinen Reiter Sprache &amp; Region",
-    "magnolie-organizer --language CODE", "Zeitzonenmanagement", "Zeitpunkt beibehalten",
+    "magnolie-organizer --language CODE", "Zeitzonenmanagement", "<b>Einschalten</b>", "<b>Manuell</b>",
+    "Unter <b>Erweitert</b> finden Sie die Erkennungsquelle, die Ersatzzeitzone", "Zeitpunkt beibehalten",
     "Ortszeit planen", "Jetzt erkennen zeigt eine Vorschau", "UTC/TZID"])
     assert.ok(germanText.includes(phrase), `German regional documentation missing: ${phrase}`);
   const zoneHelp = sourcePages.find(page => page.id === "settings-time-week-region");
@@ -1297,6 +1299,8 @@ try {
   assert.strictEqual(Object.keys(zoneHelp.inhaltAnhang).length, 20, "Time-zone management needs all handbook languages");
   for (const [language, text] of Object.entries(zoneHelp.inhaltAnhang)) {
     assert.ok(text.includes("UTC/TZID") && (text.match(/<p>/g) || []).length === 2, `Incomplete time-zone instructions: ${language}`);
+    assert.equal((text.split("</p>", 1)[0].match(/<b>/g) || []).length, 5,
+      `Time-zone navigation must identify the dialog and its four controls: ${language}`);
     if (language !== "en") assert.notStrictEqual(text, zoneHelp.inhaltAnhang.en, `English fallback in time-zone help: ${language}`);
   }
   const androidNotesIds = ["android-notes-navigation", "android-notes-notebooks",
