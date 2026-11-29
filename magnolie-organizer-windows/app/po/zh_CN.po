@@ -80,9 +80,6 @@ msgstr "（学校假期）"
 msgid " at %(time)s"
 msgstr " %(time)s"
 
-msgid " for %(years)s"
-msgstr " 持续 %(years)s"
-
 msgid " from %(branch)s"
 msgstr " 来自 %(branch)s"
 
@@ -5034,9 +5031,6 @@ msgstr "立即获取"
 msgid "Retrieve public holidays and school holidays"
 msgstr "获取法定节假日和学校假期"
 
-msgid "Retrieved on %(date)s."
-msgstr "获取于 %(date)s。"
-
 msgid "Retrieving holidays …"
 msgstr "正在获取节假日 …"
 
@@ -6187,14 +6181,6 @@ msgstr "导入内容超出支持的限制。"
 
 msgid "The import file is larger than 32 megabytes."
 msgstr "导入文件大于 32 MB。"
-
-msgid ""
-"The information is retrieved once from the open directory openholidaysapi."
-"org and then kept in the organizer. The application therefore needs an "
-"internet connection only once."
-msgstr ""
-"信息只从开放目录 openholidaysapi.org 获取一次，之后保存在 Organizer 中。因此"
-"应用只需要一次互联网连接。"
 
 msgid "The language setting could not be saved."
 msgstr "无法保存语言设置。"
@@ -8694,3 +8680,161 @@ msgstr "半日假期"
 
 msgid "School calendar information"
 msgstr "校历信息"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Andorra"
+msgstr "安道尔"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Albania"
+msgstr "阿尔巴尼亚"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Bulgaria"
+msgstr "保加利亚"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Belarus"
+msgstr "白俄罗斯"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Estonia"
+msgstr "爱沙尼亚"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Croatia"
+msgstr "克罗地亚"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Hungary"
+msgstr "匈牙利"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Ireland"
+msgstr "爱尔兰"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Lithuania"
+msgstr "立陶宛"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Latvia"
+msgstr "拉脱维亚"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Monaco"
+msgstr "摩纳哥"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Moldova"
+msgstr "摩尔多瓦"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Malta"
+msgstr "马耳他"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Mexico"
+msgstr "墨西哥"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Portugal"
+msgstr "葡萄牙"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Romania"
+msgstr "罗马尼亚"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Serbia"
+msgstr "塞尔维亚"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Sweden"
+msgstr "瑞典"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Slovenia"
+msgstr "斯洛文尼亚"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Slovakia"
+msgstr "斯洛伐克"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "San Marino"
+msgstr "圣马力诺"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Vatican City"
+msgstr "梵蒂冈"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "South Africa"
+msgstr "南非"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "United States"
+msgstr "美国"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "United Kingdom"
+msgstr "英国"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Russia"
+msgstr "俄罗斯"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Türkiye"
+msgstr "土耳其"
+
+#. Calendar country/source expansion (Refs #860).
+#, python-format
+msgid "Official calendar snapshot: %(years)s."
+msgstr "已保存的官方日历版本：%(years)s。"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "School holidays depend on the local authority or school. Import its calendar."
+msgstr "学校假期由地方主管部门或学校决定。请导入相应的日历。"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "National calendar; regional additions are not included."
+msgstr "全国日历；不包含各地区的额外日期。"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Calendar data is kept in the organizer. Available sources and years depend on the country."
+msgstr "日历数据保存在管理器中。可用的来源和年份因国家而异。"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Federal employees (Monday–Friday)"
+msgstr "联邦雇员（周一至周五）"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Published school periods may not cover the whole selected year."
+msgstr "已公布的学校时间安排可能未涵盖所选年份的全年。"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "England"
+msgstr "英格兰"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Wales"
+msgstr "威尔士"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Scotland"
+msgstr "苏格兰"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Northern Ireland"
+msgstr "北爱尔兰"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Show imported school holidays"
+msgstr "显示已导入的学校假期"
+
+#. Calendar country/source expansion (Refs #860).
+#, python-format
+msgid "Additional working days: %(dates)s. Adjust working time separately."
+msgstr "额外工作日：%(dates)s。请单独调整工作时间。"

@@ -11,7 +11,11 @@ namespace MagnolieOrganizer.Windows
     }
     internal static class ShellLauncher
     {
-        internal static void OpenWebUri(string uri) => throw new NotSupportedException();
+        internal static bool OpenWebUri(string uri) => throw new NotSupportedException();
+    }
+    internal static class CountryFlags
+    {
+        internal static Bitmap? Image(string? value) => throw new NotSupportedException();
     }
     internal static class FirstRunPhoneFinish
     {

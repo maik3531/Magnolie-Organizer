@@ -19,7 +19,17 @@ internal sealed class FirstRunSetupForm : Form
         new("DE", "Germany"), new("AT", "Austria"), new("CH", "Switzerland"),
         new("LI", "Liechtenstein"), new("LU", "Luxembourg"), new("BE", "Belgium"),
         new("NL", "Netherlands"), new("FR", "France"), new("IT", "Italy"),
-        new("PL", "Poland"), new("CZ", "Czechia"), new("ES", "Spain")
+        new("PL", "Poland"), new("CZ", "Czechia"), new("ES", "Spain"),
+        new("AD", "Andorra"), new("AL", "Albania"), new("BG", "Bulgaria"),
+        new("BY", "Belarus"), new("EE", "Estonia"), new("HR", "Croatia"),
+        new("HU", "Hungary"), new("IE", "Ireland"), new("LT", "Lithuania"),
+        new("LV", "Latvia"), new("MC", "Monaco"), new("MD", "Moldova"),
+        new("MT", "Malta"), new("MX", "Mexico"), new("PT", "Portugal"),
+        new("RO", "Romania"), new("RS", "Serbia"), new("SE", "Sweden"),
+        new("SI", "Slovenia"), new("SK", "Slovakia"), new("SM", "San Marino"),
+        new("VA", "Vatican City"), new("ZA", "South Africa"),
+        new("US", "United States"), new("GB", "United Kingdom"),
+        new("RU", "Russia"), new("TR", "Türkiye")
     ];
     private static readonly RegionChoice[] Regions =
     [
@@ -323,7 +333,7 @@ internal sealed class FirstRunSetupForm : Form
              item.Code == FirstRunSetupSelectionNormalizer.SchoolHolidayRegion(country, region)));
         if (matchedRegion is not null) region = matchedRegion.Code;
         var holidayCheck = new CheckBox { AutoSize = true, MaximumSize = new Size(640, 0), Name = "setup-school-holidays" };
-        var holidayNote = Note(T("The information is retrieved once from the open directory openholidaysapi.org and then kept in the organizer. The application therefore needs an internet connection only once."));
+        var holidayNote = Note(T("Calendar data is kept in the organizer. Available sources and years depend on the country."));
         var holidayUnavailable = Note(T("School holidays are not available for this region."));
         void UpdateSchoolHolidays()
         {

@@ -233,6 +233,8 @@ install -m 0644 "$WURZEL/bin/magnolie_akonadi.py" "$APPDIR/usr/bin/magnolie_akon
 install -m 0644 "$WURZEL/bin/magnolie_crash.py" "$APPDIR/usr/bin/magnolie_crash.py"
 install -m 0644 "$WURZEL/bin/magnolie_setup_state.py" "$APPDIR/usr/bin/magnolie_setup_state.py"
 install -m 0644 "$WURZEL/bin/magnolie_setup_ui.py" "$APPDIR/usr/bin/magnolie_setup_ui.py"
+install -m 0644 "$WURZEL/bin/magnolie_holiday_catalog.py" "$APPDIR/usr/bin/magnolie_holiday_catalog.py"
+install -m 0644 "$WURZEL/bin/magnolie_holiday_catalog_data.py" "$APPDIR/usr/bin/magnolie_holiday_catalog_data.py"
 install -m 0755 "$(readlink -f "$(command -v python3)")" "$APPDIR/usr/bin/python$PYTHON_VERSION"
 ln -s "python$PYTHON_VERSION" "$APPDIR/usr/bin/python3"
 cp -a "/usr/lib/python$PYTHON_VERSION" "$APPDIR/usr/lib/"

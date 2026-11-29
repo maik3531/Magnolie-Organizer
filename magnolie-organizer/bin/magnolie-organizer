@@ -18705,6 +18705,15 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
         ferien = False  # Country-wide public holidays remain available without a subdivision.
 
     ziele = [(region, "")] if region else (regions_liste or [("", "")])
+    # Refs #860: the embedded official calendars have independent, explicitly
+    # bounded coverage. An unpublished year must not fall through to OpenHolidays.
+    from magnolie_holiday_catalog import official_holidays
+    offiziell = official_holidays(land, ziele, jahre, ferien,
+                                   _REGIONAL.get("language", "EN"), _)
+    if offiziell is not None:
+        offiziell["bericht"] = (_("The holidays were imported.") if offiziell["feiertage"] else
+                                 _("The service returned no entries for this selection."))
+        return offiziell
     schulgruppen = _openholidays_schulgruppen(land)
     gruppenwahl = any(code in schulgruppen for code, _name in ziele)
     if gruppenwahl and not all(code in schulgruppen for code, _name in ziele):

@@ -89,7 +89,7 @@ done < po/LINGUAS
 %check
 set -eu
 /usr/bin/python3 -B -m pytest -q -p no:cacheprovider pruefungen/test_normative_timezone_recipe.py
-/usr/bin/python3 -m py_compile bin/%{name} bin/magnolie_telefon.py bin/magnolie_phone_region.py bin/magnolie_phone_contacts.py bin/magnolie_kdeconnect.py bin/magnolie_hintergrund.py bin/magnolie_personal_sync.py bin/magnolie_nextcloud.py bin/magnolie_cloud_backup.py bin/magnolie_akonadi.py bin/magnolie_crash.py bin/magnolie_asset.py bin/magnolie_setup_state.py bin/magnolie_setup_ui.py bin/magnolie_recurrence.py werkzeuge/*.py pruefungen/*.py
+/usr/bin/python3 -m py_compile bin/%{name} bin/magnolie_telefon.py bin/magnolie_phone_region.py bin/magnolie_phone_contacts.py bin/magnolie_kdeconnect.py bin/magnolie_hintergrund.py bin/magnolie_personal_sync.py bin/magnolie_nextcloud.py bin/magnolie_cloud_backup.py bin/magnolie_akonadi.py bin/magnolie_crash.py bin/magnolie_asset.py bin/magnolie_setup_state.py bin/magnolie_setup_ui.py bin/magnolie_holiday_catalog.py bin/magnolie_holiday_catalog_data.py bin/magnolie_recurrence.py werkzeuge/*.py pruefungen/*.py
 while read -r language; do
     test -n "$language" || continue
     /usr/bin/python3 werkzeuge/katalog_pruefen.py \
@@ -222,6 +222,8 @@ install -Dpm 0644 bin/magnolie_shared_sync.py %{buildroot}%{_bindir}/magnolie_sh
 install -Dpm 0644 bin/magnolie_social_profiles.py %{buildroot}%{_bindir}/magnolie_social_profiles.py
 install -Dpm 0644 bin/magnolie_setup_state.py %{buildroot}%{_bindir}/magnolie_setup_state.py
 install -Dpm 0644 bin/magnolie_setup_ui.py %{buildroot}%{_bindir}/magnolie_setup_ui.py
+install -Dpm 0644 bin/magnolie_holiday_catalog.py %{buildroot}%{_bindir}/magnolie_holiday_catalog.py
+install -Dpm 0644 bin/magnolie_holiday_catalog_data.py %{buildroot}%{_bindir}/magnolie_holiday_catalog_data.py
 install -Dpm 0644 bin/magnolie_phone_region.py %{buildroot}%{_bindir}/magnolie_phone_region.py
 install -Dpm 0644 bin/magnolie_phone_contacts.py %{buildroot}%{_bindir}/magnolie_phone_contacts.py
 install -Dpm 0644 bin/magnolie_recurrence.py %{buildroot}%{_bindir}/magnolie_recurrence.py
@@ -304,7 +306,7 @@ for name in ("magnolie-organizer", "magnolie_telefon.py",
               "magnolie_kdeconnect.py", "magnolie_hintergrund.py", "magnolie_personal_sync.py",
               "magnolie_time_sync.py", "magnolie_time_control.py", "magnolie_call_actors.py", "magnolie_cycle.py",
               "magnolie_nextcloud.py", "magnolie_cloud_backup.py", "magnolie_akonadi.py",
-              "magnolie_setup_state.py", "magnolie_setup_ui.py", "magnolie_phone_region.py", "magnolie_phone_contacts.py"):
+              "magnolie_setup_state.py", "magnolie_setup_ui.py", "magnolie_holiday_catalog.py", "magnolie_holiday_catalog_data.py", "magnolie_phone_region.py", "magnolie_phone_contacts.py"):
     ast.parse((bindir / name).read_text(encoding="utf-8"), filename=name)
 sys.path.insert(0, str(bindir))
 import magnolie_personal_sync

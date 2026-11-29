@@ -18,7 +18,7 @@ process.env.MAGNOLIE_PYTHON = python;
 
 let failed = false;
 const results = [];
-for (const test of ["cycle-calendar.js", "cycle-forecast.js", "welcome-first-save.js", "time-zone-planning.js", "time-zone-settings.js", "ui-bugfixes.js", "drawing-sheet.js", "aur-sms-regressions.js", "planner-sms-regressions.js", "phone-settings-regressions.js", "device-identifiers.js", "call-audio-regressions.js", "background-sms.js", "background-sms-paths.js", "background-receipt-vectors.js", "personal-asset-protection.js", "handbook-protection.js", "localization-completeness.js", "regional-language-direction.js", "holiday-cache.js", "holiday-cache-mcp.js", "holiday-semantics.js", "holiday-coverage-contract.js", "web-smoke.js",
+for (const test of ["cycle-calendar.js", "cycle-forecast.js", "welcome-first-save.js", "time-zone-planning.js", "time-zone-settings.js", "ui-bugfixes.js", "drawing-sheet.js", "aur-sms-regressions.js", "planner-sms-regressions.js", "phone-settings-regressions.js", "device-identifiers.js", "call-audio-regressions.js", "background-sms.js", "background-sms-paths.js", "background-receipt-vectors.js", "personal-asset-protection.js", "handbook-protection.js", "localization-completeness.js", "regional-language-direction.js", "holiday-cache.js", "holiday-cache-mcp.js", "holiday-semantics.js", "holiday-coverage-contract.js", "holiday-country-expansion.js", "web-smoke.js",
   "handbook-page-ids.js",
   "handbook-source-diagnostics.js",
   "calendar-attachment-actions.js", "calendar-attachment-native.js",
@@ -56,7 +56,7 @@ for (const test of ["cycle-calendar.js", "cycle-forecast.js", "welcome-first-sav
     const canonicalTest = path.join(__dirname, test);
     const testPath = test.startsWith("../../magnolie-organizer/pruefungen/") && !fs.existsSync(canonicalTest)
       ? path.join(root, "shared/magnolie-organizer/pruefungen", path.basename(test)) : canonicalTest;
-     const result = runBoundedProgram(process.execPath, [testPath,
+     const result = runBoundedProgram(process.execPath, [...(test === "holiday-country-expansion.js" ? ["--expose-gc"] : []), testPath,
     ...(test === "aur-sms-regressions.js" ? [] : [version, installerName])], {
      label: test,
     env: { ...process.env, MAGNOLIE_PYTHON: python }

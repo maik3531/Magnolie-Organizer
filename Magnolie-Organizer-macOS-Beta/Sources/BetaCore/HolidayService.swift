@@ -12,6 +12,11 @@ public struct HolidayService {
     ]
     private static let austrianISORegions = Dictionary(uniqueKeysWithValues:
         austrianProviderRegions.map { ($0.value, $0.key) })
+    // Refs #860: these calendars have a finite reviewed catalog, not an HTTP
+    // fallback. US-FED means federal employees, never all US workers.
+    private static let officialRegions: [String: Set<String>] = [
+        "US": ["US-FED"], "GB": ["GB-ENG", "GB-WLS", "GB-SCT", "GB-NIR"], "RU": [], "TR": []
+    ]
     // Refs #854: school groups are not administrative subdivisions.
     private static func schoolGroups(_ country: String) -> Set<String> {
         switch country {
@@ -32,20 +37,22 @@ public struct HolidayService {
         public let includeSchool: Bool
         public let regionRequired: Bool
         public let language: String
+        public let displayLanguage: String
         public init(country: String, regions: [Region] = [], years: [Int], includeSchool: Bool,
                     regionRequired: Bool = false, language: String = "EN") throws {
             guard country.utf8.count <= 32 else { throw BetaError("Invalid holiday country.") }
             let country = country.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
             guard HolidayService.matches(country, "^[A-Z]{2}$"), !years.isEmpty,
                   Set(years).count <= 3, years.allSatisfy({ (1...9999).contains($0) }),
-                  regions.count <= 26 else { throw BetaError("Select a country, valid regions and at most three years.") }
+                  regions.count <= 26, language.count <= 128 else { throw BetaError("Select a country, valid regions and at most three years.") }
             var seen = Set<String>()
             var selected: [Region] = []
             for region in regions {
                 guard region.code.utf8.count <= 128 else { throw BetaError("Invalid holiday region.") }
                 let code = region.code.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
                 guard HolidayService.matches(code, "^[A-Z0-9-]{1,64}$"), region.name.count <= 256,
-                      country != "AT" || HolidayService.austrianProviderRegions[code] != nil else {
+                      country != "AT" || HolidayService.austrianProviderRegions[code] != nil,
+                      HolidayService.officialRegions[country]?.contains(code) ?? true else {
                     throw BetaError("The selected holiday region is invalid.")
                 }
                 if seen.insert(code).inserted { selected.append(Region(code: code, name: region.name)) }
@@ -54,6 +61,7 @@ public struct HolidayService {
             self.years = Set(years).sorted(); self.regionRequired = regionRequired
             self.includeSchool = includeSchool && (!regionRequired || !selected.isEmpty)
             self.language = HolidayService.providerLanguage(language)
+            self.displayLanguage = HolidayService.normalizedLanguage(language)
         }
     }
     public struct Entry: Equatable, Sendable {
@@ -112,11 +120,14 @@ public struct HolidayService {
         "BE", "BG", "CA", "CS", "DE", "EN", "ES", "ET", "EU", "FR", "GA", "GL", "HR", "HU", "IT",
         "LB", "LT", "LV", "MT", "NL", "PL", "PT", "RM", "RO", "RU", "SK", "SL", "SQ", "SR", "SV"
     ]
-    private static func providerLanguage(_ language: String) -> String {
+    private static func normalizedLanguage(_ language: String) -> String {
         let normalized = language.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         // Native callers resolve "system" before querying; retain the legacy direct-call default.
         if normalized == "SYSTEM" { return "DE" }
-        let primary = normalized.components(separatedBy: CharacterSet(charactersIn: "-_.@")).first ?? ""
+        return normalized.components(separatedBy: CharacterSet(charactersIn: "-_.@")).first ?? ""
+    }
+    private static func providerLanguage(_ language: String) -> String {
+        let primary = normalizedLanguage(language)
         return providerLanguages.contains(primary) ? primary : "EN"
     }
     private static func validDate(_ text: String) -> Bool {
@@ -148,6 +159,8 @@ public struct HolidayService {
         (try await fetchResult(query)).entries
     }
     public func fetchResult(_ query: Query) async throws -> Result {
+        try Task.checkCancellation()
+        if Self.officialRegions[query.country] != nil { return try Self.officialResult(query) }
         let selections: [Region?] = query.regions.isEmpty ? [nil] : query.regions.map { Optional($0) }
         let schoolGroups = Self.schoolGroups(query.country)
         let groupSelection = query.regions.contains { schoolGroups.contains($0.code) }
@@ -344,6 +357,108 @@ public struct HolidayService {
         }
         try Task.checkCancellation()
         guard ProcessInfo.processInfo.systemUptime < deadline else { throw BetaError("Holiday retrieval timed out; no partial result was applied.") }
+        return Result(entries: entries, coverage: coverage)
+    }
+
+    /// This is positive source data plus narrowly certified replacement scopes.
+    /// Known school periods remain useful even when no whole school year is certified.
+    private static func officialResult(_ query: Query) throws -> Result {
+        func require(_ condition: Bool) throws {
+            if !condition { throw BetaError("The holiday service returned an unreadable response.") }
+        }
+        let parsed = try JSONSerialization.jsonObject(with: Data(OfficialHolidayCatalogData.json.utf8))
+        guard let root = parsed as? [String: Any], let version = root["schemaVersion"] as? NSNumber,
+              CFGetTypeID(version) != CFBooleanGetTypeID(), version.intValue == 1,
+              let countries = root["countries"] as? [String: Any],
+              let calendar = countries[query.country] as? [String: Any],
+              let regionCodes = calendar["regions"] as? [String],
+              let expectedRegions = officialRegions[query.country], Set(regionCodes) == expectedRegions,
+              let rows = calendar["entries"] as? [[String: Any]], rows.count <= 20_000 else {
+            throw BetaError("The holiday service returned an unreadable response.")
+        }
+        func years(_ key: String) throws -> Set<Int> {
+            guard let values = calendar[key] as? [NSNumber] else {
+                throw BetaError("The holiday service returned an unreadable response.")
+            }
+            try require(values.allSatisfy { CFGetTypeID($0) != CFBooleanGetTypeID() &&
+                $0.doubleValue == Double($0.intValue) && (1900...2200).contains($0.intValue) })
+            return Set(values.map { $0.intValue })
+        }
+        let publicYears = try years("publicYears"), schoolYears = try years("schoolYears")
+        func localized(_ row: [String: Any], _ singular: String, _ plural: String) throws -> String {
+            guard let canonical = row[singular] as? String, canonical.count <= 4096 else {
+                throw BetaError("The holiday service returned an unreadable response.")
+            }
+            var choices: [String: String] = [:]
+            if let value = row[plural] {
+                guard let translations = value as? [String: String], translations.values.allSatisfy({ $0.count <= 4096 }) else {
+                    throw BetaError("The holiday service returned an unreadable response.")
+                }
+                for (language, text) in translations { choices[language.uppercased()] = text.trimmingCharacters(in: .whitespacesAndNewlines) }
+            }
+            if let chosen = choices[query.displayLanguage], !chosen.isEmpty { return chosen }
+            if let english = choices["EN"], !english.isEmpty { return english }
+            return canonical.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        var groups: [GroupKey: Group] = [:]
+        for row in rows {
+            try Task.checkCancellation()
+            guard let start = row["von"] as? String, let end = row["bis"] as? String,
+                  validDate(start), validDate(end), end >= start, row["country"] as? String == query.country,
+                  let kind = row["art"] as? String, let providerType = row["providerType"] as? String,
+                  let temporalScope = row["temporalScope"] as? String,
+                  let nationwideValue = row["nationwide"] as? NSNumber,
+                  CFGetTypeID(nationwideValue) == CFBooleanGetTypeID(),
+                  let regions = row["regions"] as? [String], Set(regions).isSubset(of: expectedRegions) else {
+                throw BetaError("The holiday service returned an unreadable response.")
+            }
+            try require((kind == "public-holiday" && ["Public", "Bank", "Optional"].contains(providerType) ||
+                         kind == "school-holiday" && ["School", "BackToSchool", "EndOfLessons"].contains(providerType)) &&
+                        ["FullDay", "HalfDay"].contains(temporalScope))
+            let nationwide = nationwideValue.boolValue
+            try require(nationwide ? regions.isEmpty : !regions.isEmpty)
+            let title = try localized(row, "name", "names"), comment = try localized(row, "comment", "comments")
+            try require(!title.isEmpty && title.count <= 1024)
+            guard (kind != "school-holiday" || query.includeSchool), query.years.contains(where: {
+                start <= String(format: "%04d-12-31", $0) && end >= String(format: "%04d-01-01", $0)
+            }) else { continue }
+            let selected = query.regions.filter { nationwide || regions.contains($0.code) }
+            if !query.regions.isEmpty && selected.isEmpty { continue }
+            let key = GroupKey(start: start, end: end, name: title, kind: kind,
+                providerType: providerType, temporalScope: temporalScope, comment: comment)
+            var group = groups[key] ?? Group(start: start, end: end, name: title, kind: kind,
+                providerType: providerType, temporalScope: temporalScope, comment: comment)
+            group.nationwide = nationwide
+            group.regions.formUnion(regions)
+            group.selected.formUnion(selected.map { $0.code })
+            group.names.formUnion(selected.compactMap { $0.name.isEmpty ? nil : $0.name })
+            groups[key] = group
+        }
+        let entries = groups.values.map { value in
+            Entry(start: value.start, end: value.end, name: value.name, kind: value.kind,
+                country: query.country, nationwide: value.nationwide, regions: value.regions.sorted(),
+                selectedRegions: value.selected.sorted(), regionNames: value.names.sorted(),
+                regionLabel: value.names.sorted().joined(separator: ", "),
+                providerType: value.providerType, temporalScope: value.temporalScope, comment: value.comment)
+        }.sorted {
+            ($0.start, $0.name, $0.kind, $0.providerType, $0.temporalScope, $0.comment) <
+                ($1.start, $1.name, $1.kind, $1.providerType, $1.temporalScope, $1.comment)
+        }
+        var coverage: [Coverage] = []
+        let targets = query.regions.isEmpty ? [""] : query.regions.map { $0.code }
+        for target in targets {
+            // A country-only US/GB request shows regional facts, without claiming
+            // a nationwide calendar or replacement authority for all regions.
+            if target.isEmpty && !expectedRegions.isEmpty { continue }
+            for (kind, published) in [("public-holiday", publicYears), ("school-holiday", schoolYears)] {
+                if kind == "school-holiday" && !query.includeSchool { continue }
+                for year in query.years where published.contains(year) {
+                    coverage.append(Coverage(country: query.country, region: target, kind: kind,
+                        start: String(format: "%04d-01-01", year), end: String(format: "%04d-12-31", year)))
+                }
+            }
+        }
+        try Task.checkCancellation()
         return Result(entries: entries, coverage: coverage)
     }
 }

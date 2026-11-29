@@ -80,9 +80,6 @@ msgstr " (férias escolares)"
 msgid " at %(time)s"
 msgstr " às %(time)s"
 
-msgid " for %(years)s"
-msgstr " por %(years)s"
-
 msgid " from %(branch)s"
 msgstr " de %(branch)s"
 
@@ -5314,9 +5311,6 @@ msgstr "Obter agora"
 msgid "Retrieve public holidays and school holidays"
 msgstr "Obter feriados e férias escolares"
 
-msgid "Retrieved on %(date)s."
-msgstr "Obtido em %(date)s."
-
 msgid "Retrieving holidays …"
 msgstr "A obter feriados …"
 
@@ -6526,15 +6520,6 @@ msgstr "A importação excede os limites suportados."
 
 msgid "The import file is larger than 32 megabytes."
 msgstr "O ficheiro de importação tem mais de 32 megabytes."
-
-msgid ""
-"The information is retrieved once from the open directory openholidaysapi."
-"org and then kept in the organizer. The application therefore needs an "
-"internet connection only once."
-msgstr ""
-"A informação é obtida uma vez a partir do diretório público openholidaysapi."
-"org e depois mantida no organizador. Assim, a aplicação só necessita de uma "
-"ligação à Internet uma única vez."
 
 msgid "The language setting could not be saved."
 msgstr "Não foi possível guardar a definição de idioma."
@@ -9199,3 +9184,161 @@ msgstr "Feriado de meio dia"
 
 msgid "School calendar information"
 msgstr "Informação do calendário escolar"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Andorra"
+msgstr "Andorra"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Albania"
+msgstr "Albânia"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Bulgaria"
+msgstr "Bulgária"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Belarus"
+msgstr "Bielorrússia"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Estonia"
+msgstr "Estônia"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Croatia"
+msgstr "Croácia"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Hungary"
+msgstr "Hungria"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Ireland"
+msgstr "Irlanda"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Lithuania"
+msgstr "Lituânia"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Latvia"
+msgstr "Letônia"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Monaco"
+msgstr "Mônaco"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Moldova"
+msgstr "Moldávia"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Malta"
+msgstr "Malta"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Mexico"
+msgstr "México"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Portugal"
+msgstr "Portugal"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Romania"
+msgstr "Romênia"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Serbia"
+msgstr "Sérvia"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Sweden"
+msgstr "Suécia"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Slovenia"
+msgstr "Eslovênia"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Slovakia"
+msgstr "Eslováquia"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "San Marino"
+msgstr "San Marino"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Vatican City"
+msgstr "Cidade do Vaticano"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "South Africa"
+msgstr "África do Sul"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "United States"
+msgstr "Estados Unidos"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "United Kingdom"
+msgstr "Reino Unido"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Russia"
+msgstr "Rússia"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Türkiye"
+msgstr "Turquia"
+
+#. Calendar country/source expansion (Refs #860).
+#, python-format
+msgid "Official calendar snapshot: %(years)s."
+msgstr "Versão do calendário oficial: %(years)s."
+
+#. Calendar country/source expansion (Refs #860).
+msgid "School holidays depend on the local authority or school. Import its calendar."
+msgstr "As férias escolares dependem da autoridade local ou da escola. Importe o respetivo calendário."
+
+#. Calendar country/source expansion (Refs #860).
+msgid "National calendar; regional additions are not included."
+msgstr "Calendário nacional; as datas regionais adicionais não estão incluídas."
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Calendar data is kept in the organizer. Available sources and years depend on the country."
+msgstr "Os dados do calendário são guardados no organizador. As fontes e os anos disponíveis dependem do país."
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Federal employees (Monday–Friday)"
+msgstr "Funcionários federais (segunda–sexta-feira)"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Published school periods may not cover the whole selected year."
+msgstr "Os períodos escolares publicados podem não abranger todo o ano selecionado."
+
+#. Calendar country/source expansion (Refs #860).
+msgid "England"
+msgstr "Inglaterra"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Wales"
+msgstr "País de Gales"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Scotland"
+msgstr "Escócia"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Northern Ireland"
+msgstr "Irlanda do Norte"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Show imported school holidays"
+msgstr "Mostrar as férias escolares importadas"
+
+#. Calendar country/source expansion (Refs #860).
+#, python-format
+msgid "Additional working days: %(dates)s. Adjust working time separately."
+msgstr "Dias úteis adicionais: %(dates)s. Ajuste o horário de trabalho separadamente."

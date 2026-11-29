@@ -9365,7 +9365,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     o.landName = S(or.landName);
     o.region = S(or.region).toUpperCase();
     o.regionName = S(or.regionName);
-    o.alleRegionen = !schulferienOhneRegion(o.land) && !!or.alleRegionen;
+    o.alleRegionen = o.land !== "US" && !schulferienOhneRegion(o.land) && !!or.alleRegionen;
     Object.assign(o, motivOrtNachweis(o, or));
     o.ferien = or.ferien === undefined ? true : !!or.ferien;
     o.feiertage = or.feiertage !== false;
@@ -11918,8 +11918,12 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     else if (["BackToSchool", "EndOfLessons"].includes(typ)) zusatz.push(_("School calendar information"));
     else if (typ === "Unknown" || f.temporalScope === "Unknown") zusatz.push(_("Additional information"));
     if (f.temporalScope === "HalfDay") zusatz.push(_("Half-day holiday"));
-    if (!feiertagGebietIstGewaehlt(f)) {
-      const gebiete = feiertagRegionen(f);
+    const gewaehlt = feiertagGebietIstGewaehlt(f);
+    const gruppenHinweis = gewaehlt && DATEN.einstellungen.ort.alleRegionen && !f.nationwide &&
+      f.regionName && !f.name.endsWith(" (" + f.regionName + ")");
+    if (!gewaehlt || gruppenHinweis) {
+      const namen = new Map(LAENDER.find(land => land.code === feiertagLand(f))?.regionen || []);
+      const gebiete = feiertagRegionen(f).map(code => gruppenHinweis && namen.has(code) ? _(namen.get(code)) : code);
       zusatz.push(gebiete.length ? _("Region") + ": " + gebiete.join(", ") : _("Additional information"));
     }
     if (f.comment) zusatz.push(f.comment);
@@ -26972,7 +26976,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const vergleich = region.toLocaleLowerCase().trim();
     const aliasCode = land === "DE" && vergleich === "sachsen" ? "DE-SN" : "";
     const eigeneSchulferienwahl = schulferienOhneRegion(land);
-    const treffer = landEintrag?.regionen.find(([code, name]) => eigeneSchulferienwahl
+    const treffer = land === "US" ? undefined : landEintrag?.regionen.find(([code, name]) => eigeneSchulferienwahl
       ? roh.schoolHolidayAreaExplicit === true && roh.schoolHolidayRegion === code
       : code === aliasCode || [code, name, _(name)].some((wert) => String(wert).toLocaleLowerCase().trim() === vergleich));
     const ferienZustimmung = roh.schoolHolidays === true && !!treffer &&
@@ -26988,7 +26992,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     }
     if (ferienZustimmung || !eigeneSchulferienwahl && ortUebernehmen) {
       const fremdesLand = /^[A-Z]{2}-/i.test(region) && !region.toUpperCase().startsWith(land + "-");
-      ort.region = treffer ? treffer[0] : fremdesLand ? "" : region.slice(0, 80);
+      // Address subdivisions are not automatically supported calendar scopes.
+      // In particular, an address can never opt in to the US federal employment calendar.
+      ort.region = treffer ? treffer[0] : landEintrag || fremdesLand ? "" : region.slice(0, 80);
       ort.regionName = treffer ? _(treffer[1]) : ort.region;
       ort.alleRegionen = false;
     }
@@ -28195,8 +28201,69 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     { code: "IT", name: msgid("Italy"), regionen: [] },
     { code: "PL", name: msgid("Poland"), regionen: [] },
     { code: "CZ", name: msgid("Czechia"), regionen: [] },
-    { code: "ES", name: msgid("Spain"), regionen: [] }
+    { code: "ES", name: msgid("Spain"), regionen: [] },
+    // Refs #860: positive OpenHolidays public calendars, verified 2026/2027.
+    // A country entry does not assert nationwide school-calendar coverage.
+    { code: "AD", name: msgid("Andorra"), regionen: [] },
+    { code: "AL", name: msgid("Albania"), regionen: [] },
+    { code: "BG", name: msgid("Bulgaria"), regionen: [] },
+    { code: "BY", name: msgid("Belarus"), regionen: [] },
+    { code: "EE", name: msgid("Estonia"), regionen: [] },
+    { code: "HR", name: msgid("Croatia"), regionen: [] },
+    { code: "HU", name: msgid("Hungary"), regionen: [] },
+    { code: "IE", name: msgid("Ireland"), regionen: [] },
+    { code: "LT", name: msgid("Lithuania"), regionen: [] },
+    { code: "LV", name: msgid("Latvia"), regionen: [] },
+    { code: "MC", name: msgid("Monaco"), regionen: [] },
+    { code: "MD", name: msgid("Moldova"), regionen: [] },
+    { code: "MT", name: msgid("Malta"), regionen: [] },
+    { code: "MX", name: msgid("Mexico"), regionen: [] },
+    { code: "PT", name: msgid("Portugal"), regionen: [] },
+    { code: "RO", name: msgid("Romania"), regionen: [] },
+    { code: "RS", name: msgid("Serbia"), regionen: [] },
+    { code: "SE", name: msgid("Sweden"), regionen: [] },
+    { code: "SI", name: msgid("Slovenia"), regionen: [] },
+    { code: "SK", name: msgid("Slovakia"), regionen: [] },
+    { code: "SM", name: msgid("San Marino"), regionen: [] },
+    { code: "VA", name: msgid("Vatican City"), regionen: [] },
+    { code: "ZA", name: msgid("South Africa"), regionen: [] },
+    // These bounded calendars use reviewed official data bundled in all four
+    // native editions. Missing years never fall through to an unrelated API.
+    { code: "US", name: msgid("United States"), regionen: [
+      ["US-FED", msgid("Federal employees (Monday–Friday)")]],
+      quelle: "OPM", jahre: [2026, 2027, 2028], ferienArt: "local", national: true },
+    { code: "GB", name: msgid("United Kingdom"), regionen: [
+      ["GB-ENG", msgid("England")], ["GB-WLS", msgid("Wales")],
+      ["GB-SCT", msgid("Scotland")], ["GB-NIR", msgid("Northern Ireland")]],
+      quelle: "GOV.UK", jahre: [2026, 2027, 2028], ferienArt: "local" },
+    { code: "RU", name: msgid("Russia"), regionen: [],
+      quelle: "mintrud.gov.ru / pravo.gov.ru", jahre: [2026, 2027], ferienArt: "local", national: true,
+      arbeitstage: ["2027-02-20"] },
+    { code: "TR", name: msgid("Türkiye"), regionen: [],
+      quelle: "Diyanet / MEB", jahre: [2026, 2027], ferienArt: "published", national: true }
   ];
+
+  function kalenderLandName(land) {
+    if (!land) return "";
+    try {
+      const sprache = (window.MagnolieI18n?.locale() || "en").replace("_", "-");
+      if (!Intl.DisplayNames.supportedLocalesOf([sprache], { localeMatcher: "lookup" }).length) return _(land.name);
+      const name = new Intl.DisplayNames([sprache], { type: "region", localeMatcher: "lookup", fallback: "none" }).of(land.code);
+      return name && name !== land.code ? name : _(land.name);
+    } catch { return _(land.name); }
+  }
+
+  function kalenderQuellenHinweis(land) {
+    if (!land) return "";
+    const texte = [_("Source") + ": " + (land.quelle || "openholidaysapi.org")];
+    if (land.jahre) texte.push(uebersetzt("Official calendar snapshot: %(years)s.", { years: land.jahre.join(", ") }));
+    if (land.national) texte.push(_("National calendar; regional additions are not included."));
+    if (land.arbeitstage?.length) texte.push(uebersetzt("Additional working days: %(dates)s. Adjust working time separately.",
+      { dates: land.arbeitstage.join(", ") }));
+    if (land.ferienArt === "local") texte.push(_("School holidays depend on the local authority or school. Import its calendar."));
+    else if (land.ferienArt === "published") texte.push(_("Published school periods may not cover the whole selected year."));
+    return texte.join(" ");
+  }
 
   let feiertageLaufen = false;
   let feiertageAnfrage = null;
@@ -34464,18 +34531,25 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         "which ones apply here."));
 
     const landWahl = auswahlFeld(
-      [["", _("— not specified —")]].concat(LAENDER.map((l) => [l.code, _(l.name)])),
+      [["", _("— not specified —")]].concat(LAENDER.map((l) => [l.code, kalenderLandName(l)]).sort((a, b) => vergleicheText(a[1], b[1]))),
       o.land);
     landWahl.id = "ort-land";
     const landZeile = formZeile(_("Country"), landWahl), landBox = el("div", "land-auswahl"), landFlagge = el("span", "land-flagge"); landFlagge.id = "ort-land-flagge";
     aktualisiereLandFlagge(landFlagge, landWahl.value); landBox.append(landFlagge, landWahl); landZeile.append(landBox); ab.append(landZeile);
 
     const regionZeile = el("div", "ort-region");
-    ab.append(regionZeile);
+    const quellenHinweis = el("p", "einst-hinweis"); quellenHinweis.id = "ort-quelle";
+    ab.append(regionZeile, quellenHinweis);
 
     const regionenZeigen = () => {
       regionZeile.textContent = "";
       const land = LAENDER.find((l) => l.code === landWahl.value);
+      quellenHinweis.textContent = kalenderQuellenHinweis(land);
+      const ferienFeld = $("#ort-ferien");
+      if (ferienFeld) ferienFeld.checked = !!o.ferien;
+      const ferienText = $("#ort-ferien-text");
+      if (ferienText) ferienText.textContent = " " + (land?.ferienArt === "local" ?
+        _("Show imported school holidays") : _("Include school holidays"));
       if (!land || !land.regionen.length) return;
       const landesweiterAbruf = schulferienOhneRegion(land.code);
       const wahl = auswahlFeld(
@@ -34488,7 +34562,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       alleHak.checked = !landesweiterAbruf && !!o.alleRegionen;
       const alleZeile = el("label", "hak hak-eingerueckt");
       alleZeile.append(alleHak, document.createTextNode(
-        " " + (land.code === "CH" ? _("All cantons") : _("All states"))));
+        " " + (land.code === "CH" ? _("All cantons") : land.code === "GB" ? _("All") : _("All states"))));
       const wirkung = () => {
         wahl.disabled = alleHak.checked;
       };
@@ -34508,8 +34582,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         zeichneAlles();
       });
       regionZeile.append(formZeile(
-        landesweiterAbruf ? _("Region") : land.code === "CH" ? _("Canton") : _("State"), wahl));
-      if (!landesweiterAbruf) {
+        landesweiterAbruf || ["US", "GB"].includes(land.code) ? _("Region") : land.code === "CH" ? _("Canton") : _("State"), wahl));
+      if (!landesweiterAbruf && land.code !== "US") {
         regionZeile.append(alleZeile, el("p", "einst-hinweis",
           _("Without a selected region, all available public holidays of the country apply. School holidays need a region or the All selection.")));
       }
@@ -34542,9 +34616,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     /* Abruf */
     const jetztJahr = organizerDatumzeitTeile(new Date()).jahr;
     const holen = abschnitt(_("Retrieve public holidays and school holidays"),
-      _("The information is retrieved once from the open directory " +
-        "openholidaysapi.org and then kept in the organizer. The application " +
-        "therefore needs an internet connection only once."));
+      _("Calendar data is kept in the organizer. Available sources and years depend on the country."));
 
     const jahrWahl = auswahlFeld([
       [String(jetztJahr), uebersetzt("only %(year)s", { year: jetztJahr })],
@@ -34566,8 +34638,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       zeichneAlles();
     });
     const ferienZeile = el("label", "hak");
-    ferienZeile.append(ferienHak,
-      document.createTextNode(" " + _("Include school holidays")));
+    const ferienText = el("span", null, " " + (LAENDER.find(l => l.code === o.land)?.ferienArt === "local" ?
+      _("Show imported school holidays") : _("Include school holidays")));
+    ferienText.id = "ort-ferien-text";
+    ferienZeile.append(ferienHak, ferienText);
     holen.append(ferienZeile);
 
     const stand = el("p", "sync-status", ortStandText());
@@ -34614,7 +34688,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       typeof value.ferien !== "boolean" || typeof value.alleRegionen !== "boolean") return null;
     const land = LAENDER.find(item => item.code === value.land);
     if (!land || value.region && !land.regionen.some(item => item[0] === value.region) ||
-      value.alleRegionen && (!land.regionen.length || schulferienOhneRegion(land.code))) return null;
+      value.alleRegionen && (!land.regionen.length || schulferienOhneRegion(land.code) || land.code === "US")) return null;
     const jahre = value.jahre;
     if (!Array.isArray(jahre) || !jahre.length || jahre.length > 3 ||
       !jahre.every(jahr => Number.isInteger(jahr) && jahr >= 1900 && jahr <= 2200) ||
@@ -34642,7 +34716,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const gespeichert = normalisiereFeiertagsAbrufNachweis(o.abrufNachweis);
     const abruf = letzteSchulferienAbrufe.get(DATEN) || (gespeichert ? { ...gespeichert, daten: DATEN } : null);
     const ortPasst = feiertagsAuswahlPasst(abruf, false);
-    let offen = ortPasst && o.ferien && abruf.ferien ? abruf.offeneJahre : [];
+    let offen = ortPasst && o.ferien && abruf.ferien && LAENDER.find(land => land.code === o.land)?.ferienArt !== "local"
+      ? abruf.offeneJahre : [];
     if (o.land === "CZ" && !o.region && o.ferien) {
       // Derive unconfirmed years only from Czech cache rows, not global retrieval metadata.
       const jahre = new Set(offen);
@@ -34667,7 +34742,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const ferien = records.filter(istEchterFerientag).length;
     const informationen = records.length - feier - ferien;
     const auswahl = o.alleRegionen
-      ? " · " + (o.land === "CH" ? _("all cantons") : _("all states"))
+      ? " · " + (o.land === "CH" ? _("all cantons") : ["US", "GB"].includes(o.land) ? _("All") : _("all states"))
       : (o.regionName ? " · " + o.regionName : "");
     const teile = [uebersetztMehrzahl(
       "%(count)s public holiday", "%(count)s public holidays", feier)];
@@ -34688,7 +34763,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return { land: o.land, region: o.alleRegionen ? "" : o.region,
       regionen: o.alleRegionen ? land.regionen : [],
       regionErforderlich: !schulferienOhneRegion(land.code) && land.regionen.length > 0,
-      jahre, ferien: !!o.ferien };
+      jahre, ferien: !!o.ferien && land.ferienArt !== "local" };
   }
 
   function starteFeiertage(jahre) {
@@ -43750,7 +43825,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     if (values.land !== undefined) {
       const country = LAENDER.find(item => item.code === values.land);
       if (values.land && !country) return false;
-      Object.assign(next, { land: values.land, landName: country ? _(country.name) : "", region: "", regionName: "", alleRegionen: false, setupFerienAbruf: false, motivLand: values.land, motivRegion: "" });
+      Object.assign(next, { land: values.land, landName: kalenderLandName(country), region: "", regionName: "", alleRegionen: false, setupFerienAbruf: false, motivLand: values.land, motivRegion: "" });
     }
     const country = LAENDER.find(item => item.code === next.land);
     if (values.region !== undefined) {
@@ -43761,7 +43836,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (values.region) { next.alleRegionen = false; next.motivLand = next.land; }
     }
     if (values.alleRegionen !== undefined) {
-      if (values.alleRegionen && (!country?.regionen.length || schulferienOhneRegion(country.code))) return false;
+      if (values.alleRegionen && (!country?.regionen.length || schulferienOhneRegion(country.code) || country.code === "US")) return false;
       next.alleRegionen = values.alleRegionen; next.setupFerienAbruf = false;
       if (values.alleRegionen) { next.motivLand = next.land; next.motivRegion = ""; }
     }
@@ -43789,6 +43864,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const region = String(anfrage?.region || "");
     const schulgruppe = hatSchulferiengruppen(country) && region !== "";
     const schulferiengebiete = schulferienOhneRegion(country);
+    // Retrieval capability is separate from visibility of deliberately imported local calendars.
+    const ferienAbrufen = !!anfrage?.ferien && land?.ferienArt !== "local";
     // Refs #860: every country is bound to the actual requested years.
     if (!land || years.length !== requested.size || years.some(year => !requested.has(year))) return null;
     const targets = new Set(anfrage?.alleRegionen ? (land?.regionen || []).map(item => item[0])
@@ -43816,7 +43893,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         return false;
       }
       const imGebiet = anfrage.alleRegionen || passtZuScope(item, region);
-      const zulassen = art === "school-holiday" ? anfrage.ferien && imGebiet : item.nationwide === true || imGebiet;
+      const zulassen = art === "school-holiday" ? ferienAbrufen && imGebiet : item.nationwide === true || imGebiet;
       if (!zulassen) unpassendeArten.add(art);
       return zulassen;
     });
@@ -43827,7 +43904,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     for (const scope of (Array.isArray(value.abrufbereiche) ? value.abrufbereiche : []).slice(0, 156)) {
       if (!scope || !country || scope.country !== country || !["public-holiday", "school-holiday"].includes(scope.art) ||
           (schulgruppe && scope.art === "public-holiday" ? scope.region !== "" : !targets.has(scope.region)) ||
-          scope.art === "school-holiday" && (!anfrage?.ferien || land?.regionen.length && !scope.region)) continue;
+          scope.art === "school-holiday" && (!ferienAbrufen || land?.regionen.length && !scope.region)) continue;
       const year = Number(String(scope.von || "").slice(0, 4));
       if (!years.includes(year) || !requested.has(year) || scope.von !== `${year}-01-01` ||
           scope.bis !== `${year}-12-31`) continue;
@@ -43940,7 +44017,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     settings.jahre = [...new Set((settings.jahre || []).map(Number).concat(years))].filter(Number.isInteger).sort((a, b) => a - b);
     const fehlendeJahre = (art, gebiete) => years.filter(year => !gebiete.size ||
       [...gebiete].some(gebiet => !scopeYears.get([country, art, gebiet].join("|"))?.has(year))).sort((a, b) => a - b);
-    const schulferienAngefragt = anfrage.ferien && (schulferiengebiete || !land.regionen.length ||
+    const schulferienAngefragt = ferienAbrufen && (schulferiengebiete || !land.regionen.length ||
       !!region || anfrage.alleRegionen);
     const offeneJahre = schulferienAngefragt ? fehlendeJahre("school-holiday", targets) : [];
     const offeneFeiertagsJahre = fehlendeJahre("public-holiday", schulgruppe ? new Set([""]) : targets);

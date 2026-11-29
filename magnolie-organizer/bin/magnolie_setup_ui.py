@@ -59,6 +59,16 @@ COUNTRY_CHOICES = (
     ("LI", "Liechtenstein"), ("LU", "Luxembourg"), ("BE", "Belgium"),
     ("NL", "Netherlands"), ("FR", "France"), ("IT", "Italy"),
     ("PL", "Poland"), ("CZ", "Czechia"), ("ES", "Spain"),
+    ("AD", "Andorra"), ("AL", "Albania"), ("BG", "Bulgaria"),
+    ("BY", "Belarus"), ("EE", "Estonia"), ("HR", "Croatia"),
+    ("HU", "Hungary"), ("IE", "Ireland"), ("LT", "Lithuania"),
+    ("LV", "Latvia"), ("MC", "Monaco"), ("MD", "Moldova"),
+    ("MT", "Malta"), ("MX", "Mexico"), ("PT", "Portugal"),
+    ("RO", "Romania"), ("RS", "Serbia"), ("SE", "Sweden"),
+    ("SI", "Slovenia"), ("SK", "Slovakia"), ("SM", "San Marino"),
+    ("VA", "Vatican City"), ("ZA", "South Africa"),
+    ("US", "United States"), ("GB", "United Kingdom"),
+    ("RU", "Russia"), ("TR", "Türkiye"),
 )
 REGIONS_BY_COUNTRY = {
     "DE": GERMAN_REGIONS, "AT": AUSTRIAN_REGIONS, "CH": SWISS_REGIONS,
@@ -573,7 +583,7 @@ def run_setup(Gtk, Gdk, translate, write_state, script_directory,
     school_holidays.set_no_show_all(True)
     school_holidays.get_child().set_line_wrap(True)
     school_holidays.get_child().set_xalign(0)
-    holiday_note = label(N_("The information is retrieved once from the open directory openholidaysapi.org and then kept in the organizer. The application therefore needs an internet connection only once."), "setup-note")
+    holiday_note = label(N_("Calendar data is kept in the organizer. Available sources and years depend on the country."), "setup-note")
     holiday_unavailable = label(N_("School holidays are not available for this region."), "setup-note")
     for widget in (holiday_note, holiday_unavailable):
         widget.set_no_show_all(True)

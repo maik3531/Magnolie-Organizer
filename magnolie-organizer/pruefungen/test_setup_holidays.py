@@ -15,7 +15,7 @@ import magnolie_setup_state as state_store
 
 QUESTION = "Show school holidays for %(state)s in the calendar?"
 UNAVAILABLE = "School holidays are not available for this region."
-NOTICE = "The information is retrieved once from the open directory openholidaysapi.org and then kept in the organizer. The application therefore needs an internet connection only once."
+NOTICE = "Calendar data is kept in the organizer. Available sources and years depend on the country."
 LANGUAGES = [code for code, _ in ui.LANGUAGES if code != "system"]
 
 

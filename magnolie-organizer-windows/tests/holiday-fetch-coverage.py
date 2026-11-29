@@ -19,6 +19,7 @@ def main():
     parser.add_argument("--dotnet", default="dotnet")
     parser.add_argument("--source-root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--build-dir", required=True, type=Path)
+    parser.add_argument("--prepare-only", action="store_true", help="Write source-bound test host without claiming a compiler run")
     args = parser.parse_args()
     project = args.source_root / "magnolie-organizer-windows"
     target = args.build_dir.resolve()
@@ -48,6 +49,10 @@ def main():
         raise RuntimeError("Actual setup normalizer source boundary changed")
     (target / "SetupNormalizer.g.cs").write_text("#nullable enable\n" + setup[:setup.index(boundary)])
     (target / "OpenHolidayData.cs").write_text((project / "OpenHolidayData.cs").read_text())
+    catalog_sources = [project / name for name in ("OfficialHolidayCatalog.cs", "OfficialHolidayCatalogData.Generated.cs")]
+    for source in catalog_sources:
+        if source.exists():
+            (target / source.name).write_bytes(source.read_bytes())
     fixture = Path(__file__).with_suffix(".cs.txt")
     (target / "Cases.cs").write_text(fixture.read_text())
     (target / "GlobalUsings.cs").write_text("global using System.Globalization;\nglobal using System.Text.Json;\n")
@@ -61,8 +66,13 @@ def main():
     inputs = {str(path.relative_to(args.source_root)): hashlib.sha256(path.read_bytes()).hexdigest()
               for path in (project / "BridgeDispatcher.cs", project / "OpenHolidayData.cs", project / "FirstRunSetupState.cs")}
     inputs["case_file_sha256"] = hashlib.sha256(fixture.read_bytes()).hexdigest()
+    inputs.update({str(path.relative_to(args.source_root)): hashlib.sha256(path.read_bytes()).hexdigest()
+                   for path in catalog_sources if path.exists()})
     inputs["extracted_members_sha256"] = hashlib.sha256(actual.encode()).hexdigest()
     (target / "source-bindings.json").write_text(json.dumps(inputs, indent=2) + "\n")
+    if args.prepare_only:
+        print(json.dumps({"status": "prepared-only", "source_bindings": inputs}, indent=2))
+        return 0
     env = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",
                DOTNET_CLI_HOME=str(target / "cli-state"))
     build = subprocess.run([args.dotnet, "build", str(target / "HolidayCoverage.csproj"), "--configuration", "Release",

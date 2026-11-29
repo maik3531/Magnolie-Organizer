@@ -26,7 +26,12 @@ function Compile($sources, $references, $output, $extraSource = '') {
         ('SetupHolidayProbe' + [Guid]::NewGuid().ToString('N')), [Microsoft.CodeAnalysis.SyntaxTree[]]$trees, $metadata, $options)
     $stream = [IO.MemoryStream]::new()
     $result = $compilation.Emit($stream)
-    if (-not $result.Success) { throw ($result.Diagnostics -join "`n") }
+    if (-not $result.Success) {
+        $errors = @($result.Diagnostics | Where-Object {
+            $_.Severity -eq [Microsoft.CodeAnalysis.DiagnosticSeverity]::Error
+        })
+        throw ($errors -join "`n")
+    }
     $bytes = $stream.ToArray()
     if ($output) { [IO.File]::WriteAllBytes($output, $bytes) }
     else { return [Reflection.Assembly]::Load($bytes) }
@@ -48,13 +53,15 @@ Write-Output 'Canonical WinForms setup and native GUI assertions compiled agains
 $tree = [Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree]::ParseText([IO.File]::ReadAllText((Join-Path $root 'BridgeDispatcher.cs')))
 $members = @($tree.GetRoot().DescendantNodes() | Where-Object {
     ($_.GetType().Name -eq 'MethodDeclarationSyntax' -and $_.Identifier.ValueText -in @(
-        'FetchHolidaysAsync', 'AddHolidayEntriesAsync', 'LocalizedName', 'PropertyText', 'Text', 'Boolean')) -or
-    ($_.GetType().Name -eq 'RecordDeclarationSyntax' -and $_.Identifier.ValueText -in @('HolidayRegion', 'HolidayEntry')) -or
+        'FetchHolidaysAsync', 'AddHolidayEntriesAsync', 'PropertyText', 'Text', 'Boolean')) -or
+    ($_.GetType().Name -eq 'RecordDeclarationSyntax' -and $_.Identifier.ValueText -eq 'HolidayRegion') -or
     ($_.GetType().Name -eq 'FieldDeclarationSyntax' -and $_.Declaration.Variables[0].Identifier.ValueText -eq 'HolidayDownloadMaxBytes')
 })
-if ($members.Count -ne 9) { throw 'Actual provider members changed; update the scoped compiler.' }
+if ($members.Count -ne 7) { throw 'Actual provider members changed; update the scoped compiler.' }
 $source = 'namespace MagnolieOrganizer.Windows; public sealed partial class SetupHolidayProviderProbe {' +
     (($members | ForEach-Object ToFullString) -join "`n") + '}'
-$provider = Compile ($files + (Join-Path $root 'tests/setup-holidays-provider.cs.txt')) $coreRefs $null $source
+$providerFiles = @('OpenHolidayData.cs', 'OfficialHolidayCatalog.cs', 'OfficialHolidayCatalogData.Generated.cs',
+    'tests/setup-holidays-provider.cs.txt') | ForEach-Object { Join-Path $root $_ }
+$provider = Compile ($files + $providerFiles) $coreRefs $null $source
 $task = $provider.GetType('MagnolieOrganizer.Windows.SetupHolidayProviderProbe').GetMethod('Run').Invoke($null, $null)
 [void]$task.GetAwaiter().GetResult()

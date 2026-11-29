@@ -1,0 +1,3991 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-11-29",
+  "countries": {
+    "US": {
+      "regions": [
+        "US-FED"
+      ],
+      "publicYears": [
+        2026,
+        2027,
+        2028
+      ],
+      "schoolYears": [],
+      "sources": [
+        {
+          "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/holidays.ics",
+          "sha256": "031b1097ad57f5c88c32b8ad70877d0c4e20b50f90ff01d2f9043a890071f0e3",
+          "fetchedAt": "2026-11-29T09:20:02.309739+00:00",
+          "rawFile": "opm-holidays.ics"
+        }
+      ],
+      "yearManifests": [
+        {
+          "year": 2026,
+          "file": "US-2026.json",
+          "sha256": "75471edf9ec9b4513d6a3918f62de10d460d30b5b4d486ad24bd373db2a4da17",
+          "verifiedScope": {
+            "kind": "federal-employees",
+            "id": "US-FEDERAL-OPM",
+            "workSchedule": "Monday-Friday",
+            "completeWithinPublishedSource": true,
+            "dateBasis": "actual-observed-calendar-year",
+            "stateHolidays": "not-covered",
+            "localHolidays": "not-covered",
+            "schoolHolidays": "not-covered",
+            "employmentEntitlement": "Nationwide federal scope only; does not imply leave for state or private employees.",
+            "integrationRequirement": "Keep this calendar scope visible and selected explicitly when used for time projections."
+          }
+        },
+        {
+          "year": 2027,
+          "file": "US-2027.json",
+          "sha256": "f52ebad01a6a69004db6ed733a6a3fdff3e8c72fe6691fafb5686de9d8691b64",
+          "verifiedScope": {
+            "kind": "federal-employees",
+            "id": "US-FEDERAL-OPM",
+            "workSchedule": "Monday-Friday",
+            "completeWithinPublishedSource": true,
+            "dateBasis": "actual-observed-calendar-year",
+            "stateHolidays": "not-covered",
+            "localHolidays": "not-covered",
+            "schoolHolidays": "not-covered",
+            "employmentEntitlement": "Nationwide federal scope only; does not imply leave for state or private employees.",
+            "integrationRequirement": "Keep this calendar scope visible and selected explicitly when used for time projections."
+          }
+        },
+        {
+          "year": 2028,
+          "file": "US-2028.json",
+          "sha256": "ca4c30f95ef1af20b666e8c02fd8d926a6aa986db62ee9446981d0754b92794b",
+          "verifiedScope": {
+            "kind": "federal-employees",
+            "id": "US-FEDERAL-OPM",
+            "workSchedule": "Monday-Friday",
+            "completeWithinPublishedSource": true,
+            "dateBasis": "actual-observed-calendar-year",
+            "stateHolidays": "not-covered",
+            "localHolidays": "not-covered",
+            "schoolHolidays": "not-covered",
+            "employmentEntitlement": "Nationwide federal scope only; does not imply leave for state or private employees.",
+            "integrationRequirement": "Keep this calendar scope visible and selected explicitly when used for time projections."
+          }
+        }
+      ],
+      "entries": [
+        {
+          "von": "2026-01-01",
+          "bis": "2026-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2026-01-01",
+          "sourceScheduleYear": 2026,
+          "country": "US"
+        },
+        {
+          "von": "2026-01-19",
+          "bis": "2026-01-19",
+          "name": "Birthday of Martin Luther King, Jr.",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2026-01-19",
+          "sourceScheduleYear": 2026,
+          "country": "US"
+        },
+        {
+          "von": "2026-02-16",
+          "bis": "2026-02-16",
+          "name": "Washington’s Birthday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2026-02-16",
+          "sourceScheduleYear": 2026,
+          "country": "US"
+        },
+        {
+          "von": "2026-05-25",
+          "bis": "2026-05-25",
+          "name": "Memorial Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2026-05-25",
+          "sourceScheduleYear": 2026,
+          "country": "US"
+        },
+        {
+          "von": "2026-06-19",
+          "bis": "2026-06-19",
+          "name": "Juneteenth National Independence Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2026-06-19",
+          "sourceScheduleYear": 2026,
+          "country": "US"
+        },
+        {
+          "von": "2026-07-03",
+          "bis": "2026-07-03",
+          "name": "Independence Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule). Observed substitute for 2026-07-04.",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2026-07-04",
+          "sourceScheduleYear": 2026,
+          "country": "US"
+        },
+        {
+          "von": "2026-09-07",
+          "bis": "2026-09-07",
+          "name": "Labor Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2026-09-07",
+          "sourceScheduleYear": 2026,
+          "country": "US"
+        },
+        {
+          "von": "2026-10-12",
+          "bis": "2026-10-12",
+          "name": "Columbus Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2026-10-12",
+          "sourceScheduleYear": 2026,
+          "country": "US"
+        },
+        {
+          "von": "2026-11-11",
+          "bis": "2026-11-11",
+          "name": "Veterans Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2026-11-11",
+          "sourceScheduleYear": 2026,
+          "country": "US"
+        },
+        {
+          "von": "2026-11-26",
+          "bis": "2026-11-26",
+          "name": "Thanksgiving Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2026-11-26",
+          "sourceScheduleYear": 2026,
+          "country": "US"
+        },
+        {
+          "von": "2026-12-25",
+          "bis": "2026-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2026-12-25",
+          "sourceScheduleYear": 2026,
+          "country": "US"
+        },
+        {
+          "von": "2027-01-01",
+          "bis": "2027-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2027-01-01",
+          "sourceScheduleYear": 2027,
+          "country": "US"
+        },
+        {
+          "von": "2027-01-18",
+          "bis": "2027-01-18",
+          "name": "Birthday of Martin Luther King, Jr.",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2027-01-18",
+          "sourceScheduleYear": 2027,
+          "country": "US"
+        },
+        {
+          "von": "2027-02-15",
+          "bis": "2027-02-15",
+          "name": "Washington’s Birthday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2027-02-15",
+          "sourceScheduleYear": 2027,
+          "country": "US"
+        },
+        {
+          "von": "2027-05-31",
+          "bis": "2027-05-31",
+          "name": "Memorial Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2027-05-31",
+          "sourceScheduleYear": 2027,
+          "country": "US"
+        },
+        {
+          "von": "2027-06-18",
+          "bis": "2027-06-18",
+          "name": "Juneteenth National Independence Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule). Observed substitute for 2027-06-19.",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2027-06-19",
+          "sourceScheduleYear": 2027,
+          "country": "US"
+        },
+        {
+          "von": "2027-07-05",
+          "bis": "2027-07-05",
+          "name": "Independence Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule). Observed substitute for 2027-07-04.",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2027-07-04",
+          "sourceScheduleYear": 2027,
+          "country": "US"
+        },
+        {
+          "von": "2027-09-06",
+          "bis": "2027-09-06",
+          "name": "Labor Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2027-09-06",
+          "sourceScheduleYear": 2027,
+          "country": "US"
+        },
+        {
+          "von": "2027-10-11",
+          "bis": "2027-10-11",
+          "name": "Columbus Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2027-10-11",
+          "sourceScheduleYear": 2027,
+          "country": "US"
+        },
+        {
+          "von": "2027-11-11",
+          "bis": "2027-11-11",
+          "name": "Veterans Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2027-11-11",
+          "sourceScheduleYear": 2027,
+          "country": "US"
+        },
+        {
+          "von": "2027-11-25",
+          "bis": "2027-11-25",
+          "name": "Thanksgiving Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2027-11-25",
+          "sourceScheduleYear": 2027,
+          "country": "US"
+        },
+        {
+          "von": "2027-12-24",
+          "bis": "2027-12-24",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule). Observed substitute for 2027-12-25.",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2027-12-25",
+          "sourceScheduleYear": 2027,
+          "country": "US"
+        },
+        {
+          "von": "2027-12-31",
+          "bis": "2027-12-31",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule). Observed substitute for 2028-01-01.",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2028-01-01",
+          "sourceScheduleYear": 2028,
+          "country": "US"
+        },
+        {
+          "von": "2028-01-17",
+          "bis": "2028-01-17",
+          "name": "Birthday of Martin Luther King, Jr.",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2028-01-17",
+          "sourceScheduleYear": 2028,
+          "country": "US"
+        },
+        {
+          "von": "2028-02-21",
+          "bis": "2028-02-21",
+          "name": "Washington’s Birthday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2028-02-21",
+          "sourceScheduleYear": 2028,
+          "country": "US"
+        },
+        {
+          "von": "2028-05-29",
+          "bis": "2028-05-29",
+          "name": "Memorial Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2028-05-29",
+          "sourceScheduleYear": 2028,
+          "country": "US"
+        },
+        {
+          "von": "2028-06-19",
+          "bis": "2028-06-19",
+          "name": "Juneteenth National Independence Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2028-06-19",
+          "sourceScheduleYear": 2028,
+          "country": "US"
+        },
+        {
+          "von": "2028-07-04",
+          "bis": "2028-07-04",
+          "name": "Independence Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2028-07-04",
+          "sourceScheduleYear": 2028,
+          "country": "US"
+        },
+        {
+          "von": "2028-09-04",
+          "bis": "2028-09-04",
+          "name": "Labor Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2028-09-04",
+          "sourceScheduleYear": 2028,
+          "country": "US"
+        },
+        {
+          "von": "2028-10-09",
+          "bis": "2028-10-09",
+          "name": "Columbus Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2028-10-09",
+          "sourceScheduleYear": 2028,
+          "country": "US"
+        },
+        {
+          "von": "2028-11-10",
+          "bis": "2028-11-10",
+          "name": "Veterans Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule). Observed substitute for 2028-11-11.",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2028-11-11",
+          "sourceScheduleYear": 2028,
+          "country": "US"
+        },
+        {
+          "von": "2028-11-23",
+          "bis": "2028-11-23",
+          "name": "Thanksgiving Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2028-11-23",
+          "sourceScheduleYear": 2028,
+          "country": "US"
+        },
+        {
+          "von": "2028-12-25",
+          "bis": "2028-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "US federal holiday (OPM; federal employees, Monday–Friday schedule).",
+          "nationwide": false,
+          "regions": [
+            "US-FED"
+          ],
+          "calendarScope": "US-FEDERAL-OPM",
+          "originalDate": "2028-12-25",
+          "sourceScheduleYear": 2028,
+          "country": "US"
+        }
+      ],
+      "workingDayOverrides": [],
+      "limitations": [
+        "US-FED is an explicitly selected federal-employment calendar for a Monday–Friday schedule, not an ISO state subdivision.",
+        "Country-only display is informational; state/local holidays, private employment and school calendars are not covered."
+      ]
+    },
+    "GB": {
+      "regions": [
+        "GB-ENG",
+        "GB-WLS",
+        "GB-SCT",
+        "GB-NIR"
+      ],
+      "publicYears": [
+        2026,
+        2027,
+        2028
+      ],
+      "schoolYears": [],
+      "sources": [
+        {
+          "url": "https://www.gov.uk/bank-holidays.json",
+          "sha256": "538b3482c28b85ecd2db606a0d5ae6ad17248900b6498700ce0a48d26a3ecde6",
+          "fetchedAt": "2026-11-29T09:19:09.667899+00:00",
+          "rawFile": "govuk-bank-holidays.json"
+        }
+      ],
+      "yearManifests": [
+        {
+          "year": 2026,
+          "file": "GB-2026.json",
+          "sha256": "ad6aeead789545cebb88813cef52b23a420d86e924072965a99de8cf2d000d77",
+          "verifiedScope": {
+            "kind": "public-holidays-by-division",
+            "regions": [
+              "GB-ENG",
+              "GB-WLS",
+              "GB-SCT",
+              "GB-NIR"
+            ],
+            "sourceDivisions": {
+              "england-and-wales": [
+                "GB-ENG",
+                "GB-WLS"
+              ],
+              "scotland": [
+                "GB-SCT"
+              ],
+              "northern-ireland": [
+                "GB-NIR"
+              ]
+            },
+            "completeWithinPublishedSource": true,
+            "schoolHolidays": "not-covered",
+            "localPublicHolidays": "not-covered",
+            "employmentEntitlement": "No universal employer-closure or paid-leave claim."
+          }
+        },
+        {
+          "year": 2027,
+          "file": "GB-2027.json",
+          "sha256": "111d3f4b6f09051863709d58afb86b85d873946644b2af57228b98f375e42bf7",
+          "verifiedScope": {
+            "kind": "public-holidays-by-division",
+            "regions": [
+              "GB-ENG",
+              "GB-WLS",
+              "GB-SCT",
+              "GB-NIR"
+            ],
+            "sourceDivisions": {
+              "england-and-wales": [
+                "GB-ENG",
+                "GB-WLS"
+              ],
+              "scotland": [
+                "GB-SCT"
+              ],
+              "northern-ireland": [
+                "GB-NIR"
+              ]
+            },
+            "completeWithinPublishedSource": true,
+            "schoolHolidays": "not-covered",
+            "localPublicHolidays": "not-covered",
+            "employmentEntitlement": "No universal employer-closure or paid-leave claim."
+          }
+        },
+        {
+          "year": 2028,
+          "file": "GB-2028.json",
+          "sha256": "13fd88cc8f3a410086c3a18f30000c7968e5bcb63b49ecffe46c6068d27a8fed",
+          "verifiedScope": {
+            "kind": "public-holidays-by-division",
+            "regions": [
+              "GB-ENG",
+              "GB-WLS",
+              "GB-SCT",
+              "GB-NIR"
+            ],
+            "sourceDivisions": {
+              "england-and-wales": [
+                "GB-ENG",
+                "GB-WLS"
+              ],
+              "scotland": [
+                "GB-SCT"
+              ],
+              "northern-ireland": [
+                "GB-NIR"
+              ]
+            },
+            "completeWithinPublishedSource": true,
+            "schoolHolidays": "not-covered",
+            "localPublicHolidays": "not-covered",
+            "employmentEntitlement": "No universal employer-closure or paid-leave claim."
+          }
+        }
+      ],
+      "entries": [
+        {
+          "von": "2026-01-01",
+          "bis": "2026-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-01-01",
+          "bis": "2026-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-01-01",
+          "bis": "2026-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-01-02",
+          "bis": "2026-01-02",
+          "name": "2nd January",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-03-17",
+          "bis": "2026-03-17",
+          "name": "St Patrick’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-04-03",
+          "bis": "2026-04-03",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-04-03",
+          "bis": "2026-04-03",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-04-03",
+          "bis": "2026-04-03",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-04-06",
+          "bis": "2026-04-06",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-04-06",
+          "bis": "2026-04-06",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-05-04",
+          "bis": "2026-05-04",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-05-04",
+          "bis": "2026-05-04",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-05-04",
+          "bis": "2026-05-04",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-05-25",
+          "bis": "2026-05-25",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-05-25",
+          "bis": "2026-05-25",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-05-25",
+          "bis": "2026-05-25",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-06-15",
+          "bis": "2026-06-15",
+          "name": "World Cup bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-07-13",
+          "bis": "2026-07-13",
+          "name": "Battle of the Boyne (Orangemen’s Day)",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-08-03",
+          "bis": "2026-08-03",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-08-31",
+          "bis": "2026-08-31",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-08-31",
+          "bis": "2026-08-31",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-11-30",
+          "bis": "2026-11-30",
+          "name": "St Andrew’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-12-25",
+          "bis": "2026-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-12-25",
+          "bis": "2026-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-12-25",
+          "bis": "2026-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-12-28",
+          "bis": "2026-12-28",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-12-28",
+          "bis": "2026-12-28",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-12-28",
+          "bis": "2026-12-28",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-01-01",
+          "bis": "2027-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-01-01",
+          "bis": "2027-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-01-01",
+          "bis": "2027-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-01-04",
+          "bis": "2027-01-04",
+          "name": "2nd January",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-03-17",
+          "bis": "2027-03-17",
+          "name": "St Patrick’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-03-26",
+          "bis": "2027-03-26",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-03-26",
+          "bis": "2027-03-26",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-03-26",
+          "bis": "2027-03-26",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-03-29",
+          "bis": "2027-03-29",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-03-29",
+          "bis": "2027-03-29",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-05-03",
+          "bis": "2027-05-03",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-05-03",
+          "bis": "2027-05-03",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-05-03",
+          "bis": "2027-05-03",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-05-31",
+          "bis": "2027-05-31",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-05-31",
+          "bis": "2027-05-31",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-05-31",
+          "bis": "2027-05-31",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-07-12",
+          "bis": "2027-07-12",
+          "name": "Battle of the Boyne (Orangemen’s Day)",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-08-02",
+          "bis": "2027-08-02",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-08-30",
+          "bis": "2027-08-30",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-08-30",
+          "bis": "2027-08-30",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-11-30",
+          "bis": "2027-11-30",
+          "name": "St Andrew’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-12-27",
+          "bis": "2027-12-27",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-12-27",
+          "bis": "2027-12-27",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-12-27",
+          "bis": "2027-12-27",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-12-28",
+          "bis": "2027-12-28",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-12-28",
+          "bis": "2027-12-28",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-12-28",
+          "bis": "2027-12-28",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-01-03",
+          "bis": "2028-01-03",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-01-03",
+          "bis": "2028-01-03",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-01-03",
+          "bis": "2028-01-03",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-01-04",
+          "bis": "2028-01-04",
+          "name": "2nd January",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-03-17",
+          "bis": "2028-03-17",
+          "name": "St Patrick’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-04-14",
+          "bis": "2028-04-14",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-04-14",
+          "bis": "2028-04-14",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-04-14",
+          "bis": "2028-04-14",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-04-17",
+          "bis": "2028-04-17",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-04-17",
+          "bis": "2028-04-17",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-05-01",
+          "bis": "2028-05-01",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-05-01",
+          "bis": "2028-05-01",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-05-01",
+          "bis": "2028-05-01",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-05-29",
+          "bis": "2028-05-29",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-05-29",
+          "bis": "2028-05-29",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-05-29",
+          "bis": "2028-05-29",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-07-12",
+          "bis": "2028-07-12",
+          "name": "Battle of the Boyne (Orangemen’s Day)",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-08-07",
+          "bis": "2028-08-07",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-08-28",
+          "bis": "2028-08-28",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-08-28",
+          "bis": "2028-08-28",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-11-30",
+          "bis": "2028-11-30",
+          "name": "St Andrew’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-12-25",
+          "bis": "2028-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-12-25",
+          "bis": "2028-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-12-25",
+          "bis": "2028-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-12-26",
+          "bis": "2028-12-26",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-12-26",
+          "bis": "2028-12-26",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-12-26",
+          "bis": "2028-12-26",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        }
+      ],
+      "workingDayOverrides": [],
+      "limitations": [
+        "GOV.UK bank holidays for the four constituent countries, including substitute and exceptional dates.",
+        "No nationwide school calendar or local public-holiday additions are certified."
+      ]
+    },
+    "RU": {
+      "regions": [],
+      "publicYears": [
+        2026,
+        2027
+      ],
+      "schoolYears": [],
+      "sources": [
+        {
+          "id": "ru-law-112-mintrud",
+          "url": "https://mintrud.gov.ru/labour/relationship/351",
+          "sha256": "123aeb166be4658b6669cc1bdc170cd784484298fb6a656bfdfd090681e0b7a4",
+          "fetchedAt": "2026-11-29T09:20:41.955400+00:00",
+          "file": "ru-law-112-mintrud.html",
+          "httpStatus": 200
+        },
+        {
+          "id": "ru-decree-2026-pdf",
+          "url": "http://publication.pravo.gov.ru/file/pdf?eoNumber=0001202509240023",
+          "sha256": "86dbfdddaf148c6f6c14e7fd98fe1ff1fabb8518e6a808dad9d92d0914b6d152",
+          "fetchedAt": "2026-11-29T09:27:10.911255+00:00",
+          "file": "ru-decree-2026.pdf",
+          "httpStatus": 200
+        },
+        {
+          "id": "ru-decree-2026-png",
+          "url": "http://publication.pravo.gov.ru/GetImage?documentId=fecc8d3e-5b83-4065-a837-4615e3df5c1e&pageNumber=1",
+          "sha256": "8be9c0a2d5fd164f926bce427bbbe6e609dfb8cceff88c103acf2b0b7c67aaa0",
+          "fetchedAt": "2026-11-29T09:27:10.891629+00:00",
+          "file": "ru-decree-2026.png",
+          "httpStatus": 200
+        },
+        {
+          "id": "ru-decree-2027-pdf",
+          "url": "http://publication.pravo.gov.ru/file/pdf?eoNumber=0001202609180037",
+          "sha256": "432c4340910bd96e0f93d5c67fe3a87d220746ab1c452f2b7e5a75b737a08ac2",
+          "fetchedAt": "2026-11-29T09:27:10.887718+00:00",
+          "file": "ru-decree-2027.pdf",
+          "httpStatus": 200
+        },
+        {
+          "id": "ru-decree-2027-png",
+          "url": "http://publication.pravo.gov.ru/GetImage?documentId=4784dfe1-fd3b-4ebf-9873-748f3536185b&pageNumber=1",
+          "sha256": "c67e64651ed22fa33695f60818d7771d6b17b3f2d95ff71c4a1c684a648213a0",
+          "fetchedAt": "2026-11-29T09:27:10.076274+00:00",
+          "file": "ru-decree-2027.png",
+          "httpStatus": 200
+        },
+        {
+          "id": "ru-transfers-2027-meteorf",
+          "url": "https://www.meteorf.gov.ru/press/newsactual/45104/",
+          "sha256": "50364eb083e1369cca2dbef586b0534db740c02f9fb62bc591ee199e9178cbaf",
+          "fetchedAt": "2026-11-29T09:24:59.019387+00:00",
+          "file": "ru-transfers-2027-meteorf.html",
+          "httpStatus": 200
+        }
+      ],
+      "yearManifests": [
+        {
+          "year": 2026,
+          "file": "official-RU-2026.json",
+          "sha256": "2b5962a6d85e2b37df550e3630930d0fd7e34e6f87295f7c0e82385b0b6f41b2",
+          "verifiedScope": {
+            "public": {
+              "complete": true,
+              "von": "2026-01-01",
+              "bis": "2026-12-31",
+              "nationwide": true,
+              "regions": [],
+              "basis": "Federal statutory holidays plus substitute/transferred days off for the standard five-day working week; regional holidays and employer-specific schedules are outside this dataset."
+            },
+            "school": {
+              "complete": false,
+              "periods": [],
+              "reason": "No binding nationwide school calendar; ministry recommendations are not imported as universally applicable holidays."
+            }
+          }
+        },
+        {
+          "year": 2027,
+          "file": "official-RU-2027.json",
+          "sha256": "4ea9d625010beea28b88fb8cc7252c8ef34723c5335990bf9ea4b88864df99cf",
+          "verifiedScope": {
+            "public": {
+              "complete": true,
+              "von": "2027-01-01",
+              "bis": "2027-12-31",
+              "nationwide": true,
+              "regions": [],
+              "basis": "Federal statutory holidays plus substitute/transferred days off for the standard five-day working week; regional holidays and employer-specific schedules are outside this dataset."
+            },
+            "school": {
+              "complete": false,
+              "periods": [],
+              "reason": "No binding nationwide school calendar; ministry recommendations are not imported as universally applicable holidays."
+            }
+          }
+        }
+      ],
+      "entries": [
+        {
+          "von": "2026-01-01",
+          "bis": "2026-01-01",
+          "name": "New Year holidays",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year holidays",
+            "RU": "Новогодние каникулы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-01-02",
+          "bis": "2026-01-02",
+          "name": "New Year holidays",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year holidays",
+            "RU": "Новогодние каникулы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-01-03",
+          "bis": "2026-01-03",
+          "name": "New Year holidays",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year holidays",
+            "RU": "Новогодние каникулы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-01-04",
+          "bis": "2026-01-04",
+          "name": "New Year holidays",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year holidays",
+            "RU": "Новогодние каникулы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-01-05",
+          "bis": "2026-01-05",
+          "name": "New Year holidays",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year holidays",
+            "RU": "Новогодние каникулы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-01-06",
+          "bis": "2026-01-06",
+          "name": "New Year holidays",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year holidays",
+            "RU": "Новогодние каникулы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-01-07",
+          "bis": "2026-01-07",
+          "name": "Orthodox Christmas",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Orthodox Christmas",
+            "RU": "Рождество Христово"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-01-08",
+          "bis": "2026-01-08",
+          "name": "New Year holidays",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year holidays",
+            "RU": "Новогодние каникулы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-01-09",
+          "bis": "2026-01-09",
+          "name": "Transferred day off",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Day off transferred from 2026-01-03 by Russian Government Decree No. 1466; federal five-day working-week calendar.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Transferred day off",
+            "RU": "Перенесённый выходной день"
+          },
+          "sourceIds": [
+            "ru-decree-2026-pdf",
+            "ru-decree-2026-png"
+          ],
+          "comments": {
+            "EN": "Day off transferred from 2026-01-03 by Russian Government Decree No. 1466; federal five-day working-week calendar.",
+            "RU": "Выходной перенесён с 2026-01-03 постановлением Правительства РФ № 1466; федеральный календарь пятидневной рабочей недели."
+          },
+          "holidayRole": "transferred-day-off",
+          "observedFrom": "2026-01-03"
+        },
+        {
+          "von": "2026-02-23",
+          "bis": "2026-02-23",
+          "name": "Defender of the Fatherland Day",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Defender of the Fatherland Day",
+            "RU": "День защитника Отечества"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-03-08",
+          "bis": "2026-03-08",
+          "name": "International Women's Day",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "International Women's Day",
+            "RU": "Международный женский день"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-03-09",
+          "bis": "2026-03-09",
+          "name": "Substitute day off",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day off for 2026-03-08 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Substitute day off",
+            "RU": "Выходной в связи с переносом праздничного дня"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "comments": {
+            "EN": "Substitute day off for 2026-03-08 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+            "RU": "Выходной за 2026-03-08 по статье 112 ТК РФ; федеральный календарь пятидневной рабочей недели."
+          },
+          "holidayRole": "substitute-day-off",
+          "observedFrom": "2026-03-08"
+        },
+        {
+          "von": "2026-05-01",
+          "bis": "2026-05-01",
+          "name": "Spring and Labour Day",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Spring and Labour Day",
+            "RU": "Праздник Весны и Труда"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-05-09",
+          "bis": "2026-05-09",
+          "name": "Victory Day",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Victory Day",
+            "RU": "День Победы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-05-11",
+          "bis": "2026-05-11",
+          "name": "Substitute day off",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day off for 2026-05-09 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Substitute day off",
+            "RU": "Выходной в связи с переносом праздничного дня"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "comments": {
+            "EN": "Substitute day off for 2026-05-09 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+            "RU": "Выходной за 2026-05-09 по статье 112 ТК РФ; федеральный календарь пятидневной рабочей недели."
+          },
+          "holidayRole": "substitute-day-off",
+          "observedFrom": "2026-05-09"
+        },
+        {
+          "von": "2026-06-12",
+          "bis": "2026-06-12",
+          "name": "Russia Day",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Russia Day",
+            "RU": "День России"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-11-04",
+          "bis": "2026-11-04",
+          "name": "National Unity Day",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "National Unity Day",
+            "RU": "День народного единства"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-12-31",
+          "bis": "2026-12-31",
+          "name": "Transferred day off",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Day off transferred from 2026-01-04 by Russian Government Decree No. 1466; federal five-day working-week calendar.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Transferred day off",
+            "RU": "Перенесённый выходной день"
+          },
+          "sourceIds": [
+            "ru-decree-2026-pdf",
+            "ru-decree-2026-png"
+          ],
+          "comments": {
+            "EN": "Day off transferred from 2026-01-04 by Russian Government Decree No. 1466; federal five-day working-week calendar.",
+            "RU": "Выходной перенесён с 2026-01-04 постановлением Правительства РФ № 1466; федеральный календарь пятидневной рабочей недели."
+          },
+          "holidayRole": "transferred-day-off",
+          "observedFrom": "2026-01-04"
+        },
+        {
+          "von": "2027-01-01",
+          "bis": "2027-01-01",
+          "name": "New Year holidays",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year holidays",
+            "RU": "Новогодние каникулы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-01-02",
+          "bis": "2027-01-02",
+          "name": "New Year holidays",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year holidays",
+            "RU": "Новогодние каникулы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-01-03",
+          "bis": "2027-01-03",
+          "name": "New Year holidays",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year holidays",
+            "RU": "Новогодние каникулы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-01-04",
+          "bis": "2027-01-04",
+          "name": "New Year holidays",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year holidays",
+            "RU": "Новогодние каникулы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-01-05",
+          "bis": "2027-01-05",
+          "name": "New Year holidays",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year holidays",
+            "RU": "Новогодние каникулы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-01-06",
+          "bis": "2027-01-06",
+          "name": "New Year holidays",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year holidays",
+            "RU": "Новогодние каникулы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-01-07",
+          "bis": "2027-01-07",
+          "name": "Orthodox Christmas",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Orthodox Christmas",
+            "RU": "Рождество Христово"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-01-08",
+          "bis": "2027-01-08",
+          "name": "New Year holidays",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year holidays",
+            "RU": "Новогодние каникулы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-02-22",
+          "bis": "2027-02-22",
+          "name": "Transferred day off",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Day off transferred from 2027-02-20 by Russian Government Decree No. 1187; federal five-day working-week calendar.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Transferred day off",
+            "RU": "Перенесённый выходной день"
+          },
+          "sourceIds": [
+            "ru-decree-2027-pdf",
+            "ru-decree-2027-png"
+          ],
+          "comments": {
+            "EN": "Day off transferred from 2027-02-20 by Russian Government Decree No. 1187; federal five-day working-week calendar.",
+            "RU": "Выходной перенесён с 2027-02-20 постановлением Правительства РФ № 1187; федеральный календарь пятидневной рабочей недели."
+          },
+          "holidayRole": "transferred-day-off",
+          "observedFrom": "2027-02-20"
+        },
+        {
+          "von": "2027-02-23",
+          "bis": "2027-02-23",
+          "name": "Defender of the Fatherland Day",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Defender of the Fatherland Day",
+            "RU": "День защитника Отечества"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-03-08",
+          "bis": "2027-03-08",
+          "name": "International Women's Day",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "International Women's Day",
+            "RU": "Международный женский день"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-05-01",
+          "bis": "2027-05-01",
+          "name": "Spring and Labour Day",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Spring and Labour Day",
+            "RU": "Праздник Весны и Труда"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-05-03",
+          "bis": "2027-05-03",
+          "name": "Substitute day off",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day off for 2027-05-01 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Substitute day off",
+            "RU": "Выходной в связи с переносом праздничного дня"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "comments": {
+            "EN": "Substitute day off for 2027-05-01 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+            "RU": "Выходной за 2027-05-01 по статье 112 ТК РФ; федеральный календарь пятидневной рабочей недели."
+          },
+          "holidayRole": "substitute-day-off",
+          "observedFrom": "2027-05-01"
+        },
+        {
+          "von": "2027-05-09",
+          "bis": "2027-05-09",
+          "name": "Victory Day",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Victory Day",
+            "RU": "День Победы"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-05-10",
+          "bis": "2027-05-10",
+          "name": "Substitute day off",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day off for 2027-05-09 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Substitute day off",
+            "RU": "Выходной в связи с переносом праздничного дня"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "comments": {
+            "EN": "Substitute day off for 2027-05-09 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+            "RU": "Выходной за 2027-05-09 по статье 112 ТК РФ; федеральный календарь пятидневной рабочей недели."
+          },
+          "holidayRole": "substitute-day-off",
+          "observedFrom": "2027-05-09"
+        },
+        {
+          "von": "2027-06-12",
+          "bis": "2027-06-12",
+          "name": "Russia Day",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Russia Day",
+            "RU": "День России"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-06-14",
+          "bis": "2027-06-14",
+          "name": "Substitute day off",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day off for 2027-06-12 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Substitute day off",
+            "RU": "Выходной в связи с переносом праздничного дня"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "comments": {
+            "EN": "Substitute day off for 2027-06-12 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+            "RU": "Выходной за 2027-06-12 по статье 112 ТК РФ; федеральный календарь пятидневной рабочей недели."
+          },
+          "holidayRole": "substitute-day-off",
+          "observedFrom": "2027-06-12"
+        },
+        {
+          "von": "2027-11-04",
+          "bis": "2027-11-04",
+          "name": "National Unity Day",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "National Unity Day",
+            "RU": "День народного единства"
+          },
+          "sourceIds": [
+            "ru-law-112-mintrud"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-11-05",
+          "bis": "2027-11-05",
+          "name": "Transferred day off",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Day off transferred from 2027-01-02 by Russian Government Decree No. 1187; federal five-day working-week calendar.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Transferred day off",
+            "RU": "Перенесённый выходной день"
+          },
+          "sourceIds": [
+            "ru-decree-2027-pdf",
+            "ru-decree-2027-png"
+          ],
+          "comments": {
+            "EN": "Day off transferred from 2027-01-02 by Russian Government Decree No. 1187; federal five-day working-week calendar.",
+            "RU": "Выходной перенесён с 2027-01-02 постановлением Правительства РФ № 1187; федеральный календарь пятидневной рабочей недели."
+          },
+          "holidayRole": "transferred-day-off",
+          "observedFrom": "2027-01-02"
+        },
+        {
+          "von": "2027-12-31",
+          "bis": "2027-12-31",
+          "name": "Transferred day off",
+          "art": "public-holiday",
+          "country": "RU",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Day off transferred from 2027-01-03 by Russian Government Decree No. 1187; federal five-day working-week calendar.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Transferred day off",
+            "RU": "Перенесённый выходной день"
+          },
+          "sourceIds": [
+            "ru-decree-2027-pdf",
+            "ru-decree-2027-png"
+          ],
+          "comments": {
+            "EN": "Day off transferred from 2027-01-03 by Russian Government Decree No. 1187; federal five-day working-week calendar.",
+            "RU": "Выходной перенесён с 2027-01-03 постановлением Правительства РФ № 1187; федеральный календарь пятидневной рабочей недели."
+          },
+          "holidayRole": "transferred-day-off",
+          "observedFrom": "2027-01-03"
+        }
+      ],
+      "workingDayOverrides": [
+        {
+          "date": "2027-02-20",
+          "working": true,
+          "transferredRestDay": "2027-02-22",
+          "sourceIds": [
+            "ru-decree-2027-pdf",
+            "ru-decree-2027-png"
+          ],
+          "comment": "A working Saturday in the federal five-day working-week calendar; this is not a holiday entry."
+        }
+      ],
+      "limitations": [
+        "Working-day overrides are evidence metadata only. The existing organizer cannot turn a weekend into a working day.",
+        "No regional or employer-specific additional days off are certified."
+      ]
+    },
+    "TR": {
+      "regions": [],
+      "publicYears": [
+        2026,
+        2027
+      ],
+      "schoolYears": [],
+      "sources": [
+        {
+          "id": "tr-diyanet-public-2026",
+          "url": "https://vakithesaplama.diyanet.gov.tr/icerik.php?icerik=158",
+          "sha256": "b4bbd71401f6f86c86384b4f4ad3b2a40ace6382888caaf75a255f6af2c2e900",
+          "fetchedAt": "2026-11-29T09:20:41.955400+00:00",
+          "file": "tr-diyanet-public-2026.html",
+          "httpStatus": 200
+        },
+        {
+          "id": "tr-law-2429",
+          "url": "https://vakithesaplama.diyanet.gov.tr/2429_kanun.php",
+          "sha256": "27b48dc49ca8b2316a05d08d0c83934d61972592e6573475a9630719750dd78b",
+          "fetchedAt": "2026-11-29T09:20:41.955400+00:00",
+          "file": "tr-law-2429.html",
+          "httpStatus": 200
+        },
+        {
+          "id": "tr-meb-2025-2026",
+          "url": "https://www.meb.gov.tr/2025-2026-egitim-ogretim-yili-takvimi-aciklandi/haber/37198/tr",
+          "sha256": "1663ef91dbda1b551d414742ccdcf0821b559a98b5b9465d1c7416c98e276ad0",
+          "fetchedAt": "2026-11-29T09:20:41.955400+00:00",
+          "file": "tr-meb-2025-2026.html",
+          "httpStatus": 200
+        },
+        {
+          "id": "tr-meb-2026-2027-www",
+          "url": "https://www.meb.gov.tr/2026-2027-egitim-ogretim-yili-takvimi-aciklandi/haber/41057/tr",
+          "sha256": "a072af6a5c99a77ca3ec07abc0f79544173ef19020d89d506572e4b50a861134",
+          "fetchedAt": "2026-11-29T09:24:59.019387+00:00",
+          "file": "tr-meb-2026-2027-www.html",
+          "httpStatus": 200
+        },
+        {
+          "id": "tr-diyanet-public-2027",
+          "url": "https://vakithesaplama.diyanet.gov.tr/icerik.php?icerik=159",
+          "sha256": "98887f55fe26333fe6849672fdce40e8beab4c3377f59f5f403d92387cb17e71",
+          "fetchedAt": "2026-11-29T09:20:41.955400+00:00",
+          "file": "tr-diyanet-public-2027.html",
+          "httpStatus": 200
+        }
+      ],
+      "yearManifests": [
+        {
+          "year": 2026,
+          "file": "official-TR-2026.json",
+          "sha256": "b681f65928f4e314ead4e7405e27a32fa8a29f1b6702526c3bd8136da0c6ef52",
+          "verifiedScope": {
+            "public": {
+              "complete": true,
+              "von": "2026-01-01",
+              "bis": "2026-12-31",
+              "nationwide": true,
+              "regions": [],
+              "basis": "Diyanet annual public-holiday table and Law No. 2429, including the three 13:00 half-day starts."
+            },
+            "school": {
+              "complete": false,
+              "periods": [
+                {
+                  "von": "2026-01-19",
+                  "bis": "2026-01-30",
+                  "providerType": "School"
+                },
+                {
+                  "von": "2026-03-16",
+                  "bis": "2026-03-20",
+                  "providerType": "School"
+                },
+                {
+                  "von": "2026-11-16",
+                  "bis": "2026-11-20",
+                  "providerType": "School"
+                },
+                {
+                  "von": "2026-06-27",
+                  "bis": "2026-09-06",
+                  "providerType": "School"
+                }
+              ],
+              "reason": "Known MEB 2025/26 and 2026/27 dates only; no complete calendar-year coverage is certified across school types. The 2027/28 calendar has not been captured, so no summer end or autumn 2027 dates are invented."
+            }
+          }
+        },
+        {
+          "year": 2027,
+          "file": "official-TR-2027.json",
+          "sha256": "ae770ae388e2c3c1931fd820da438ae16bf4e8b72bcc81b6fb6bb106508c4179",
+          "verifiedScope": {
+            "public": {
+              "complete": true,
+              "von": "2027-01-01",
+              "bis": "2027-12-31",
+              "nationwide": true,
+              "regions": [],
+              "basis": "Diyanet annual public-holiday table and Law No. 2429, including the three 13:00 half-day starts."
+            },
+            "school": {
+              "complete": false,
+              "periods": [
+                {
+                  "von": "2027-01-25",
+                  "bis": "2027-02-05",
+                  "providerType": "School"
+                },
+                {
+                  "von": "2027-03-08",
+                  "bis": "2027-03-12",
+                  "providerType": "School"
+                },
+                {
+                  "von": "2027-06-25",
+                  "bis": "2027-06-25",
+                  "providerType": "EndOfLessons"
+                }
+              ],
+              "reason": "Known MEB 2025/26 and 2026/27 dates only; no complete calendar-year coverage is certified across school types. The 2027/28 calendar has not been captured, so no summer end or autumn 2027 dates are invented."
+            }
+          }
+        }
+      ],
+      "entries": [
+        {
+          "von": "2026-01-01",
+          "bis": "2026-01-01",
+          "name": "New Year's Day",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year's Day",
+            "TR": "Yılbaşı"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-01-19",
+          "bis": "2026-01-30",
+          "name": "Semester break",
+          "art": "school-holiday",
+          "country": "TR",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "comment": "Ministry of National Education calendar; the published school-break boundaries are inclusive.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Semester break",
+            "TR": "Yarıyıl tatili"
+          },
+          "sourceIds": [
+            "tr-meb-2025-2026"
+          ],
+          "comments": {
+            "EN": "Ministry of National Education calendar; the published school-break boundaries are inclusive.",
+            "TR": "Millî Eğitim Bakanlığı takvimi; yayımlanan tatil başlangıç ve bitiş günleri dahildir."
+          }
+        },
+        {
+          "von": "2026-03-16",
+          "bis": "2026-03-20",
+          "name": "Spring break",
+          "art": "school-holiday",
+          "country": "TR",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "comment": "Ministry of National Education calendar; the published school-break boundaries are inclusive.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Spring break",
+            "TR": "İkinci dönem ara tatili"
+          },
+          "sourceIds": [
+            "tr-meb-2025-2026"
+          ],
+          "comments": {
+            "EN": "Ministry of National Education calendar; the published school-break boundaries are inclusive.",
+            "TR": "Millî Eğitim Bakanlığı takvimi; yayımlanan tatil başlangıç ve bitiş günleri dahildir."
+          }
+        },
+        {
+          "von": "2026-03-19",
+          "bis": "2026-03-19",
+          "name": "Ramadan Feast Eve",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "HalfDay",
+          "comment": "Holiday begins at 13:00 under Law No. 2429.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Ramadan Feast Eve",
+            "TR": "Ramazan Bayramı Arefesi"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "comments": {
+            "EN": "Holiday begins at 13:00 under Law No. 2429.",
+            "TR": "2429 sayılı Kanun uyarınca saat 13.00'ten itibaren tatildir."
+          },
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-03-20",
+          "bis": "2026-03-20",
+          "name": "Ramadan Feast (day 1)",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Ramadan Feast (day 1)",
+            "TR": "Ramazan Bayramı (1. gün)"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-03-21",
+          "bis": "2026-03-21",
+          "name": "Ramadan Feast (day 2)",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Ramadan Feast (day 2)",
+            "TR": "Ramazan Bayramı (2. gün)"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-03-22",
+          "bis": "2026-03-22",
+          "name": "Ramadan Feast (day 3)",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Ramadan Feast (day 3)",
+            "TR": "Ramazan Bayramı (3. gün)"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-04-23",
+          "bis": "2026-04-23",
+          "name": "National Sovereignty and Children's Day",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "National Sovereignty and Children's Day",
+            "TR": "Ulusal Egemenlik ve Çocuk Bayramı"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-05-01",
+          "bis": "2026-05-01",
+          "name": "Labour and Solidarity Day",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Labour and Solidarity Day",
+            "TR": "Emek ve Dayanışma Günü"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-05-19",
+          "bis": "2026-05-19",
+          "name": "Commemoration of Atatürk, Youth and Sports Day",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Commemoration of Atatürk, Youth and Sports Day",
+            "TR": "Atatürk'ü Anma, Gençlik ve Spor Bayramı"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-05-26",
+          "bis": "2026-05-26",
+          "name": "Sacrifice Feast Eve",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "HalfDay",
+          "comment": "Holiday begins at 13:00 under Law No. 2429.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Sacrifice Feast Eve",
+            "TR": "Kurban Bayramı Arefesi"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "comments": {
+            "EN": "Holiday begins at 13:00 under Law No. 2429.",
+            "TR": "2429 sayılı Kanun uyarınca saat 13.00'ten itibaren tatildir."
+          },
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-05-27",
+          "bis": "2026-05-27",
+          "name": "Sacrifice Feast (day 1)",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Sacrifice Feast (day 1)",
+            "TR": "Kurban Bayramı (1. gün)"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-05-28",
+          "bis": "2026-05-28",
+          "name": "Sacrifice Feast (day 2)",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Sacrifice Feast (day 2)",
+            "TR": "Kurban Bayramı (2. gün)"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-05-29",
+          "bis": "2026-05-29",
+          "name": "Sacrifice Feast (day 3)",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Sacrifice Feast (day 3)",
+            "TR": "Kurban Bayramı (3. gün)"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-05-30",
+          "bis": "2026-05-30",
+          "name": "Sacrifice Feast (day 4)",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Sacrifice Feast (day 4)",
+            "TR": "Kurban Bayramı (4. gün)"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-06-27",
+          "bis": "2026-09-06",
+          "name": "Summer break (standard school calendar)",
+          "art": "school-holiday",
+          "country": "TR",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "comment": "Common summer interval derived from the published last lesson day (26 June) and earliest return for preschool/first-grade orientation (7 September). The later general term start (14 September) is not used to mark 7–13 September as a nationwide school holiday.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Summer break (standard school calendar)",
+            "TR": "Yaz tatili (genel okul takvimi)"
+          },
+          "sourceIds": [
+            "tr-meb-2025-2026",
+            "tr-meb-2026-2027-www"
+          ],
+          "comments": {
+            "EN": "Common summer interval derived from the published last lesson day (26 June) and earliest return for preschool/first-grade orientation (7 September). The later general term start (14 September) is not used to mark 7–13 September as a nationwide school holiday.",
+            "TR": "Yayımlanan son ders günü (26 Haziran) ve okul öncesi/1. sınıf uyum eğitimlerinin en erken başlangıcından (7 Eylül) türetilen ortak yaz tatili aralığıdır. Genel dönem 14 Eylül'de başlasa da 7–13 Eylül ülke genelinde tatil sayılmamıştır."
+          }
+        },
+        {
+          "von": "2026-07-15",
+          "bis": "2026-07-15",
+          "name": "Democracy and National Unity Day",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Democracy and National Unity Day",
+            "TR": "Demokrasi ve Millî Birlik Günü"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-08-30",
+          "bis": "2026-08-30",
+          "name": "Victory Day",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Victory Day",
+            "TR": "Zafer Bayramı"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-10-28",
+          "bis": "2026-10-28",
+          "name": "Republic Day Eve",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "HalfDay",
+          "comment": "Holiday begins at 13:00 under Law No. 2429.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Republic Day Eve",
+            "TR": "Cumhuriyet Bayramı Arifesi"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "comments": {
+            "EN": "Holiday begins at 13:00 under Law No. 2429.",
+            "TR": "2429 sayılı Kanun uyarınca saat 13.00'ten itibaren tatildir."
+          },
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-10-29",
+          "bis": "2026-10-29",
+          "name": "Republic Day",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Republic Day",
+            "TR": "Cumhuriyet Bayramı"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2026",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2026-11-16",
+          "bis": "2026-11-20",
+          "name": "Autumn break",
+          "art": "school-holiday",
+          "country": "TR",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "comment": "Ministry of National Education calendar; the published school-break boundaries are inclusive.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Autumn break",
+            "TR": "Birinci dönem ara tatili"
+          },
+          "sourceIds": [
+            "tr-meb-2026-2027-www"
+          ],
+          "comments": {
+            "EN": "Ministry of National Education calendar; the published school-break boundaries are inclusive.",
+            "TR": "Millî Eğitim Bakanlığı takvimi; yayımlanan tatil başlangıç ve bitiş günleri dahildir."
+          }
+        },
+        {
+          "von": "2027-01-01",
+          "bis": "2027-01-01",
+          "name": "New Year's Day",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "New Year's Day",
+            "TR": "Yılbaşı"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-01-25",
+          "bis": "2027-02-05",
+          "name": "Semester break",
+          "art": "school-holiday",
+          "country": "TR",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "comment": "Ministry of National Education calendar; the published school-break boundaries are inclusive.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Semester break",
+            "TR": "Yarıyıl tatili"
+          },
+          "sourceIds": [
+            "tr-meb-2026-2027-www"
+          ],
+          "comments": {
+            "EN": "Ministry of National Education calendar; the published school-break boundaries are inclusive.",
+            "TR": "Millî Eğitim Bakanlığı takvimi; yayımlanan tatil başlangıç ve bitiş günleri dahildir."
+          }
+        },
+        {
+          "von": "2027-03-08",
+          "bis": "2027-03-08",
+          "name": "Ramadan Feast Eve",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "HalfDay",
+          "comment": "Holiday begins at 13:00 under Law No. 2429.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Ramadan Feast Eve",
+            "TR": "Ramazan Bayramı Arefesi"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "comments": {
+            "EN": "Holiday begins at 13:00 under Law No. 2429.",
+            "TR": "2429 sayılı Kanun uyarınca saat 13.00'ten itibaren tatildir."
+          },
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-03-08",
+          "bis": "2027-03-12",
+          "name": "Spring break",
+          "art": "school-holiday",
+          "country": "TR",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "comment": "Ministry of National Education calendar; the published school-break boundaries are inclusive.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Spring break",
+            "TR": "İkinci dönem ara tatili"
+          },
+          "sourceIds": [
+            "tr-meb-2026-2027-www"
+          ],
+          "comments": {
+            "EN": "Ministry of National Education calendar; the published school-break boundaries are inclusive.",
+            "TR": "Millî Eğitim Bakanlığı takvimi; yayımlanan tatil başlangıç ve bitiş günleri dahildir."
+          }
+        },
+        {
+          "von": "2027-03-09",
+          "bis": "2027-03-09",
+          "name": "Ramadan Feast (day 1)",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Ramadan Feast (day 1)",
+            "TR": "Ramazan Bayramı (1. gün)"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-03-10",
+          "bis": "2027-03-10",
+          "name": "Ramadan Feast (day 2)",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Ramadan Feast (day 2)",
+            "TR": "Ramazan Bayramı (2. gün)"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-03-11",
+          "bis": "2027-03-11",
+          "name": "Ramadan Feast (day 3)",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Ramadan Feast (day 3)",
+            "TR": "Ramazan Bayramı (3. gün)"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-04-23",
+          "bis": "2027-04-23",
+          "name": "National Sovereignty and Children's Day",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "National Sovereignty and Children's Day",
+            "TR": "Ulusal Egemenlik ve Çocuk Bayramı"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-05-01",
+          "bis": "2027-05-01",
+          "name": "Labour and Solidarity Day",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Labour and Solidarity Day",
+            "TR": "Emek ve Dayanışma Günü"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-05-15",
+          "bis": "2027-05-15",
+          "name": "Sacrifice Feast Eve",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "HalfDay",
+          "comment": "Holiday begins at 13:00 under Law No. 2429.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Sacrifice Feast Eve",
+            "TR": "Kurban Bayramı Arefesi"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "comments": {
+            "EN": "Holiday begins at 13:00 under Law No. 2429.",
+            "TR": "2429 sayılı Kanun uyarınca saat 13.00'ten itibaren tatildir."
+          },
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-05-16",
+          "bis": "2027-05-16",
+          "name": "Sacrifice Feast (day 1)",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Sacrifice Feast (day 1)",
+            "TR": "Kurban Bayramı (1. gün)"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-05-17",
+          "bis": "2027-05-17",
+          "name": "Sacrifice Feast (day 2)",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Sacrifice Feast (day 2)",
+            "TR": "Kurban Bayramı (2. gün)"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-05-18",
+          "bis": "2027-05-18",
+          "name": "Sacrifice Feast (day 3)",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Sacrifice Feast (day 3)",
+            "TR": "Kurban Bayramı (3. gün)"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-05-19",
+          "bis": "2027-05-19",
+          "name": "Commemoration of Atatürk, Youth and Sports Day",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Commemoration of Atatürk, Youth and Sports Day",
+            "TR": "Atatürk'ü Anma, Gençlik ve Spor Bayramı"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-05-19",
+          "bis": "2027-05-19",
+          "name": "Sacrifice Feast (day 4)",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Sacrifice Feast (day 4)",
+            "TR": "Kurban Bayramı (4. gün)"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-06-25",
+          "bis": "2027-06-25",
+          "name": "End of lessons",
+          "art": "school-holiday",
+          "country": "TR",
+          "providerType": "EndOfLessons",
+          "temporalScope": "FullDay",
+          "comment": "Official final lesson day. The following school-year start is not established by this source.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "End of lessons",
+            "TR": "Eğitim öğretim yılının son günü"
+          },
+          "sourceIds": [
+            "tr-meb-2026-2027-www"
+          ],
+          "comments": {
+            "EN": "Official final lesson day. The following school-year start is not established by this source.",
+            "TR": "Resmî son ders günüdür. Sonraki eğitim öğretim yılının başlangıcı bu kaynakta belirtilmemiştir."
+          }
+        },
+        {
+          "von": "2027-07-15",
+          "bis": "2027-07-15",
+          "name": "Democracy and National Unity Day",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Democracy and National Unity Day",
+            "TR": "Demokrasi ve Millî Birlik Günü"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-08-30",
+          "bis": "2027-08-30",
+          "name": "Victory Day",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Victory Day",
+            "TR": "Zafer Bayramı"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-10-28",
+          "bis": "2027-10-28",
+          "name": "Republic Day Eve",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "HalfDay",
+          "comment": "Holiday begins at 13:00 under Law No. 2429.",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Republic Day Eve",
+            "TR": "Cumhuriyet Bayramı Arifesi"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "comments": {
+            "EN": "Holiday begins at 13:00 under Law No. 2429.",
+            "TR": "2429 sayılı Kanun uyarınca saat 13.00'ten itibaren tatildir."
+          },
+          "holidayRole": "actual"
+        },
+        {
+          "von": "2027-10-29",
+          "bis": "2027-10-29",
+          "name": "Republic Day",
+          "art": "public-holiday",
+          "country": "TR",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": true,
+          "regions": [],
+          "names": {
+            "EN": "Republic Day",
+            "TR": "Cumhuriyet Bayramı"
+          },
+          "sourceIds": [
+            "tr-diyanet-public-2027",
+            "tr-law-2429"
+          ],
+          "holidayRole": "actual"
+        }
+      ],
+      "workingDayOverrides": [],
+      "limitations": [
+        "The summer interval in 2026 ends on 6 September, before preschool/first-grade orientation starts on 7 September. The differing 7–13 September period is not imported as a nationwide vacation.",
+        "No school-year coverage authorizes replacement of existing school data.",
+        "Half-day holidays begin at 13:00 and must not be promoted to full-day leave."
+      ]
+    }
+  }
+}

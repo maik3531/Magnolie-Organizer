@@ -80,9 +80,6 @@ msgstr "（学校休暇）"
 msgid " at %(time)s"
 msgstr " %(time)s"
 
-msgid " for %(years)s"
-msgstr " %(years)s の間"
-
 msgid " from %(branch)s"
 msgstr " %(branch)s から"
 
@@ -5197,9 +5194,6 @@ msgstr "今すぐ取得"
 msgid "Retrieve public holidays and school holidays"
 msgstr "祝日と学校休暇を取得"
 
-msgid "Retrieved on %(date)s."
-msgstr "%(date)s に取得。"
-
 msgid "Retrieving holidays …"
 msgstr "祝日を取得しています …"
 
@@ -6378,15 +6372,6 @@ msgstr "インポート内容が対応する上限を超えています。"
 
 msgid "The import file is larger than 32 megabytes."
 msgstr "インポートファイルが 32 MB を超えています。"
-
-msgid ""
-"The information is retrieved once from the open directory openholidaysapi."
-"org and then kept in the organizer. The application therefore needs an "
-"internet connection only once."
-msgstr ""
-"情報は公開ディレクトリ openholidaysapi.org から一度だけ取得し、その後 "
-"Organizer 内に保存されます。そのためインターネット接続が必要なのは一度だけで"
-"す。"
 
 msgid "The language setting could not be saved."
 msgstr "言語設定を保存できませんでした。"
@@ -9006,3 +8991,161 @@ msgstr "半日の祝日"
 
 msgid "School calendar information"
 msgstr "学校カレンダー情報"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Andorra"
+msgstr "アンドラ"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Albania"
+msgstr "アルバニア"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Bulgaria"
+msgstr "ブルガリア"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Belarus"
+msgstr "ベラルーシ"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Estonia"
+msgstr "エストニア"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Croatia"
+msgstr "クロアチア"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Hungary"
+msgstr "ハンガリー"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Ireland"
+msgstr "アイルランド"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Lithuania"
+msgstr "リトアニア"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Latvia"
+msgstr "ラトビア"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Monaco"
+msgstr "モナコ"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Moldova"
+msgstr "モルドバ"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Malta"
+msgstr "マルタ"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Mexico"
+msgstr "メキシコ"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Portugal"
+msgstr "ポルトガル"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Romania"
+msgstr "ルーマニア"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Serbia"
+msgstr "セルビア"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Sweden"
+msgstr "スウェーデン"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Slovenia"
+msgstr "スロベニア"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Slovakia"
+msgstr "スロバキア"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "San Marino"
+msgstr "サンマリノ"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Vatican City"
+msgstr "バチカン市国"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "South Africa"
+msgstr "南アフリカ"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "United States"
+msgstr "アメリカ合衆国"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "United Kingdom"
+msgstr "イギリス"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Russia"
+msgstr "ロシア"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Türkiye"
+msgstr "トルコ"
+
+#. Calendar country/source expansion (Refs #860).
+#, python-format
+msgid "Official calendar snapshot: %(years)s."
+msgstr "保存済みの公式カレンダー：%(years)s。"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "School holidays depend on the local authority or school. Import its calendar."
+msgstr "学校の休暇は地方自治体や学校によって異なります。該当するカレンダーをインポートしてください。"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "National calendar; regional additions are not included."
+msgstr "全国のカレンダーです。地域ごとの追加日程は含まれていません。"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Calendar data is kept in the organizer. Available sources and years depend on the country."
+msgstr "カレンダーデータはオーガナイザーに保存されます。利用できる情報源と年は国によって異なります。"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Federal employees (Monday–Friday)"
+msgstr "連邦職員（月曜～金曜）"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Published school periods may not cover the whole selected year."
+msgstr "公開済みの学校日程は、選択した年の全期間を網羅していない場合があります。"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "England"
+msgstr "イングランド"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Wales"
+msgstr "ウェールズ"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Scotland"
+msgstr "スコットランド"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Northern Ireland"
+msgstr "北アイルランド"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Show imported school holidays"
+msgstr "インポートした学校の休暇を表示"
+
+#. Calendar country/source expansion (Refs #860).
+#, python-format
+msgid "Additional working days: %(dates)s. Adjust working time separately."
+msgstr "追加の勤務日：%(dates)s。勤務時間は別途調整してください。"

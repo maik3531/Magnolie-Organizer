@@ -53,6 +53,10 @@ def main():
         raise RuntimeError("Actual setup normalizer source boundary changed")
     (target / "SetupNormalizer.g.cs").write_text("#nullable enable\n" + setup[:setup.index(boundary)])
     (target / "OpenHolidayData.cs").write_text((project / "OpenHolidayData.cs").read_text())
+    catalog_sources = [project / name for name in ("OfficialHolidayCatalog.cs", "OfficialHolidayCatalogData.Generated.cs")]
+    for source in catalog_sources:
+        if source.exists():
+            (target / source.name).write_bytes(source.read_bytes())
     fixture = Path(__file__).with_suffix(".cs.txt")
     (target / "Cases.cs").write_text(fixture.read_text())
     (target / "GlobalUsings.cs").write_text("global using System.Globalization;\nglobal using System.Text.Json;\n")
@@ -66,6 +70,8 @@ def main():
     inputs = {str(path.relative_to(args.source_root)): hashlib.sha256(path.read_bytes()).hexdigest()
               for path in (project / "BridgeDispatcher.cs", project / "OpenHolidayData.cs", project / "FirstRunSetupState.cs")}
     inputs["case_file_sha256"] = hashlib.sha256(fixture.read_bytes()).hexdigest()
+    inputs.update({str(path.relative_to(args.source_root)): hashlib.sha256(path.read_bytes()).hexdigest()
+                   for path in catalog_sources if path.exists()})
     fixture_root = args.provider_fixtures.resolve()
     for capture in sorted(fixture_root.glob("*.json")):
         inputs["fixture/" + capture.name] = hashlib.sha256(capture.read_bytes()).hexdigest()

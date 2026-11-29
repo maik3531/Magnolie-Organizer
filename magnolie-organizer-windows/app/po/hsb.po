@@ -81,9 +81,6 @@ msgstr " (šulske prózdniny)"
 msgid " at %(time)s"
 msgstr " w %(time)s"
 
-msgid " for %(years)s"
-msgstr " za %(years)s"
-
 msgid " from %(branch)s"
 msgstr " wot %(branch)s"
 
@@ -5352,9 +5349,6 @@ msgstr "Nětko wotwołać"
 msgid "Retrieve public holidays and school holidays"
 msgstr "Zjawne swjate dny a šulske prózdniny wotwołać"
 
-msgid "Retrieved on %(date)s."
-msgstr "Wotwołane dnja %(date)s."
-
 msgid "Retrieving holidays …"
 msgstr "Swjate dny so wotwołuja …"
 
@@ -6553,15 +6547,6 @@ msgstr "Import překročuje podpěrane mjezy."
 
 msgid "The import file is larger than 32 megabytes."
 msgstr "Importowy dataj je wjetši hač 32 megabajtow."
-
-msgid ""
-"The information is retrieved once from the open directory openholidaysapi."
-"org and then kept in the organizer. The application therefore needs an "
-"internet connection only once."
-msgstr ""
-"Informacije so jónu z wotewrjeneho zapisa openholidaysapi.org wotwołaja a "
-"potom w organizatorje wobchowaja. Nałoženje tuž internetny zwisk jenož jónu "
-"trjeba."
 
 msgid "The language setting could not be saved."
 msgstr "Rěčne nastajenje njeda so składować."
@@ -9229,3 +9214,161 @@ msgstr "Połdnjowy swjaty dźeń"
 
 msgid "School calendar information"
 msgstr "Informacija šulskeje protyki"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Andorra"
+msgstr "Andorra"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Albania"
+msgstr "Albanska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Bulgaria"
+msgstr "Bołharska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Belarus"
+msgstr "Běłoruska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Estonia"
+msgstr "Estiska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Croatia"
+msgstr "Chorwatska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Hungary"
+msgstr "Madźarska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Ireland"
+msgstr "Irska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Lithuania"
+msgstr "Litawska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Latvia"
+msgstr "Letiska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Monaco"
+msgstr "Monaco"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Moldova"
+msgstr "Moldawska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Malta"
+msgstr "Malta"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Mexico"
+msgstr "Mexiko"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Portugal"
+msgstr "Portugalska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Romania"
+msgstr "Rumunska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Serbia"
+msgstr "Serbiska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Sweden"
+msgstr "Šwedska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Slovenia"
+msgstr "Słowjenska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Slovakia"
+msgstr "Słowakska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "San Marino"
+msgstr "San Marino"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Vatican City"
+msgstr "Vatikanske město"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "South Africa"
+msgstr "Južna Afrika (Republika)"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "United States"
+msgstr "Zjednoćene staty Ameriki"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "United Kingdom"
+msgstr "Zjednoćene kralestwo"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Russia"
+msgstr "Ruska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Türkiye"
+msgstr "Turkowska"
+
+#. Calendar country/source expansion (Refs #860).
+#, python-format
+msgid "Official calendar snapshot: %(years)s."
+msgstr "Składowana wersija hamtskeje protyki: %(years)s."
+
+#. Calendar country/source expansion (Refs #860).
+msgid "School holidays depend on the local authority or school. Import its calendar."
+msgstr "Šulske prózdniny wotwisuja wot lokalneho zarjada abo šule. Importujće přisłušnu protyku."
+
+#. Calendar country/source expansion (Refs #860).
+msgid "National calendar; regional additions are not included."
+msgstr "Narodna protyka; regionalne wudospołnjenja njejsu wobsahowane."
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Calendar data is kept in the organizer. Available sources and years depend on the country."
+msgstr "Protykowe daty so w organizatorje składuja. K dispoziciji stejace žórła a lěta wotwisuja wot kraja."
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Federal employees (Monday–Friday)"
+msgstr "Zwjazkowi přistajeni (póndźela–pjatk)"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Published school periods may not cover the whole selected year."
+msgstr "Wozjewjene šulske doby snano njewobsahuja cyłe wubrane lěto."
+
+#. Calendar country/source expansion (Refs #860).
+msgid "England"
+msgstr "Jendźelska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Wales"
+msgstr "Wales"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Scotland"
+msgstr "Šotiska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Northern Ireland"
+msgstr "Sewjerna Irska"
+
+#. Calendar country/source expansion (Refs #860).
+msgid "Show imported school holidays"
+msgstr "Importowane šulske prózdniny pokazać"
+
+#. Calendar country/source expansion (Refs #860).
+#, python-format
+msgid "Additional working days: %(dates)s. Adjust working time separately."
+msgstr "Přidatne dźěłowe dny: %(dates)s. Přiměrće dźěłowy čas separatnje."

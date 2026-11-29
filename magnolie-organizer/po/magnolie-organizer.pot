@@ -34,9 +34,6 @@ msgstr ""
 msgid " at %s"
 msgstr ""
 
-msgid " for %(years)s"
-msgstr ""
-
 msgid " from %(branch)s"
 msgstr ""
 
@@ -749,6 +746,9 @@ msgstr ""
 msgid "Additional information"
 msgstr ""
 
+msgid "Additional working days: %(dates)s. Adjust working time separately."
+msgstr ""
+
 msgid "Address"
 msgstr ""
 
@@ -802,6 +802,9 @@ msgid ""
 msgstr ""
 
 msgid "Alarm monitor stopped."
+msgstr ""
+
+msgid "Albania"
 msgstr ""
 
 msgid "All"
@@ -928,6 +931,9 @@ msgstr ""
 
 msgid ""
 "An interval outside 14–60 days interrupts the estimate. Check the entries."
+msgstr ""
+
+msgid "Andorra"
 msgstr ""
 
 msgid "Android restricts this device identifier."
@@ -1193,6 +1199,9 @@ msgstr ""
 msgid "Baden-Württemberg"
 msgstr ""
 
+msgid "Bank holiday"
+msgstr ""
+
 msgid "Baptism"
 msgstr ""
 
@@ -1239,6 +1248,9 @@ msgid "Before restore"
 msgstr ""
 
 msgid "Before synchronization"
+msgstr ""
+
+msgid "Belarus"
 msgstr ""
 
 msgid "Belgium"
@@ -1379,6 +1391,9 @@ msgstr ""
 msgid "Brush"
 msgstr ""
 
+msgid "Bulgaria"
+msgstr ""
+
 msgid "Burgenland"
 msgstr ""
 
@@ -1422,6 +1437,11 @@ msgid "Calendar (*.ics)"
 msgstr ""
 
 msgid "Calendar (ICS)"
+msgstr ""
+
+msgid ""
+"Calendar data is kept in the organizer. Available sources and years depend "
+"on the country."
 msgstr ""
 
 msgid ""
@@ -1994,8 +2014,8 @@ msgid "Contact synchronization"
 msgstr ""
 
 msgid ""
-"Contact synchronization preview: %(new)s new, %(changed)s changed, "
-"%(duplicates)s possible duplicates, %(deletions)s deletion proposals."
+"Contact synchronization preview: %(new)s new, %(changed)s changed, %"
+"(duplicates)s possible duplicates, %(deletions)s deletion proposals."
 msgstr ""
 
 msgid ""
@@ -2164,6 +2184,9 @@ msgid "Creating the print page"
 msgstr ""
 
 msgid "Creating the required recovery snapshot"
+msgstr ""
+
+msgid "Croatia"
 msgstr ""
 
 msgid "Custom"
@@ -2754,6 +2777,9 @@ msgstr ""
 msgid "Ending the call"
 msgstr ""
 
+msgid "England"
+msgstr ""
+
 msgid "Enjoy getting organized!"
 msgstr ""
 
@@ -2877,6 +2903,9 @@ msgstr ""
 msgid "Estimated window: %(from)s – %(to)s"
 msgstr ""
 
+msgid "Estonia"
+msgstr ""
+
 msgid "Evening"
 msgstr ""
 
@@ -2965,6 +2994,9 @@ msgstr ""
 msgid ""
 "Fax requires a configured HylaFAX server and installed sendfax. Email uses a "
 "supported installed mail client. A handoff is not delivery confirmation."
+msgstr ""
+
+msgid "Federal employees (Monday–Friday)"
 msgstr ""
 
 msgid "Female caregiver"
@@ -3193,6 +3225,9 @@ msgstr ""
 msgid "HTTPS only; {wert} and {nummer} are replaced when opening."
 msgstr ""
 
+msgid "Half-day holiday"
+msgstr ""
+
 msgid "Hamburg"
 msgstr ""
 
@@ -3296,6 +3331,9 @@ msgid "Hours"
 msgstr ""
 
 msgid "How the calendar should behave when you click a day."
+msgstr ""
+
+msgid "Hungary"
 msgstr ""
 
 msgid "Husband"
@@ -3539,6 +3577,9 @@ msgstr ""
 msgid "Invalid language: %s. Use a supported language code or system."
 msgstr ""
 
+msgid "Ireland"
+msgstr ""
+
 msgid "Italic"
 msgstr ""
 
@@ -3675,6 +3716,9 @@ msgstr ""
 msgid "Latest alarm monitor entries:"
 msgstr ""
 
+msgid "Latvia"
+msgstr ""
+
 msgid "Lead time"
 msgstr ""
 
@@ -3722,6 +3766,9 @@ msgid "Listener active"
 msgstr ""
 
 msgid "Listener stopped"
+msgstr ""
+
+msgid "Lithuania"
 msgstr ""
 
 msgid "Loading background settings"
@@ -3902,6 +3949,9 @@ msgstr ""
 msgid "Male relative"
 msgstr ""
 
+msgid "Malta"
+msgstr ""
+
 msgid "Manage connection"
 msgstr ""
 
@@ -4028,6 +4078,9 @@ msgstr ""
 msgid "Metered connection"
 msgstr ""
 
+msgid "Mexico"
+msgstr ""
+
 msgid "Minimize"
 msgstr ""
 
@@ -4076,6 +4129,12 @@ msgid "Modified"
 msgstr ""
 
 msgid "Module"
+msgstr ""
+
+msgid "Moldova"
+msgstr ""
+
+msgid "Monaco"
 msgstr ""
 
 msgid "Monday"
@@ -4192,6 +4251,9 @@ msgid "Name of the custom tab"
 msgstr ""
 
 msgid "Name of this branch"
+msgstr ""
+
+msgid "National calendar; regional additions are not included."
 msgstr ""
 
 msgid ""
@@ -4572,6 +4634,9 @@ msgstr ""
 msgid "North Rhine-Westphalia"
 msgstr ""
 
+msgid "Northern Ireland"
+msgstr ""
+
 msgid ""
 "Not all systems allow waking from suspend. If it does not work, the reminder "
 "appears as soon as the computer is running again."
@@ -4725,6 +4790,9 @@ msgid ""
 msgstr ""
 
 msgid "Offer Personal Sync phone changes"
+msgstr ""
+
+msgid "Official calendar snapshot: %(years)s."
 msgstr ""
 
 msgid "Offline"
@@ -4958,6 +5026,9 @@ msgstr ""
 msgid ""
 "Optional approved functions can continue while the Organizer window is "
 "closed."
+msgstr ""
+
+msgid "Optional holiday"
 msgstr ""
 
 msgid "Organic waste"
@@ -5442,6 +5513,9 @@ msgstr ""
 msgid "Portrait"
 msgstr ""
 
+msgid "Portugal"
+msgstr ""
+
 msgid "Possible duplicates among local and incoming contacts"
 msgstr ""
 
@@ -5567,7 +5641,6 @@ msgstr ""
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr ""
 
-#, python-format
 msgid "Public holiday coverage could not be confirmed for %(years)s."
 msgstr ""
 
@@ -5577,6 +5650,9 @@ msgstr ""
 msgid ""
 "Public holidays and school holidays are governed regionally. Choose which "
 "ones apply here."
+msgstr ""
+
+msgid "Published school periods may not cover the whole selected year."
 msgstr ""
 
 msgid "Pulse"
@@ -5946,9 +6022,6 @@ msgstr ""
 msgid "Retrieve public holidays and school holidays"
 msgstr ""
 
-msgid "Retrieved on %(date)s."
-msgstr ""
-
 #, python-format
 msgid "Retrieved: %(items)s for %(years)s."
 msgstr ""
@@ -6000,6 +6073,9 @@ msgstr ""
 msgid "Rocket"
 msgstr ""
 
+msgid "Romania"
+msgstr ""
+
 msgid "Rotate selection"
 msgstr ""
 
@@ -6025,6 +6101,9 @@ msgstr ""
 
 msgctxt "time tracking"
 msgid "Running"
+msgstr ""
+
+msgid "Russia"
 msgstr ""
 
 msgid "S"
@@ -6071,6 +6150,9 @@ msgid "Saarland"
 msgstr ""
 
 msgid "Salzburg"
+msgstr ""
+
+msgid "San Marino"
 msgstr ""
 
 msgid "Santa Claus"
@@ -6213,16 +6295,26 @@ msgstr ""
 msgid "Schleswig-Holstein"
 msgstr ""
 
+msgid "School calendar information"
+msgstr ""
+
 msgid "School holiday coverage could not be confirmed for %(years)s."
 msgstr ""
 
 msgid "School holidays are not available for this region."
 msgstr ""
 
+msgid ""
+"School holidays depend on the local authority or school. Import its calendar."
+msgstr ""
+
 msgid "Schwyz"
 msgstr ""
 
 msgid "Scope"
+msgstr ""
+
+msgid "Scotland"
 msgstr ""
 
 msgid "Screen mirroring did not start."
@@ -6386,6 +6478,9 @@ msgstr ""
 msgid "Sent"
 msgstr ""
 
+msgid "Serbia"
+msgstr ""
+
 msgid "Server"
 msgstr ""
 
@@ -6408,6 +6503,9 @@ msgid "Set up Magnolie Organizer"
 msgstr ""
 
 msgid "Set up account access once in Settings. Automatic updates will wait."
+msgstr ""
+
+msgid "Set up automatic receiving"
 msgstr ""
 
 msgid "Set up contacts"
@@ -6506,6 +6604,9 @@ msgstr ""
 msgid "Show calendar button in date fields"
 msgstr ""
 
+msgid "Show imported school holidays"
+msgstr ""
+
 msgid "Show incoming call notifications"
 msgstr ""
 
@@ -6589,6 +6690,12 @@ msgstr ""
 msgid "Skip deletions"
 msgstr ""
 
+msgid "Slovakia"
+msgstr ""
+
+msgid "Slovenia"
+msgstr ""
+
 msgid ""
 "Small action buttons appear on each contact card. You can hide anything you "
 "do not need here."
@@ -6663,6 +6770,9 @@ msgid "Sources"
 msgstr ""
 
 msgid "Sources and imports"
+msgstr ""
+
+msgid "South Africa"
 msgstr ""
 
 msgid "Space for anything you want to remember…"
@@ -6795,6 +6905,9 @@ msgstr ""
 msgid "Suppository"
 msgstr ""
 
+msgid "Sweden"
+msgstr ""
+
 msgid "Switched off."
 msgstr ""
 
@@ -6849,9 +6962,6 @@ msgid "Synchronize notes and notebooks"
 msgstr ""
 
 msgid "Synchronize now"
-msgstr ""
-
-msgid "Set up automatic receiving"
 msgstr ""
 
 msgid "Synchronize only the phone's collection"
@@ -7496,12 +7606,6 @@ msgid "The import exceeds the supported limits."
 msgstr ""
 
 msgid "The import file is larger than 32 megabytes."
-msgstr ""
-
-msgid ""
-"The information is retrieved once from the open directory openholidaysapi."
-"org and then kept in the organizer. The application therefore needs an "
-"internet connection only once."
 msgstr ""
 
 msgid "The internet service did not return a valid IP address."
@@ -8460,6 +8564,9 @@ msgstr ""
 msgid "Tyrol"
 msgstr ""
 
+msgid "Türkiye"
+msgstr ""
+
 msgid "U"
 msgstr ""
 
@@ -8503,6 +8610,12 @@ msgid "Unexpected error."
 msgstr ""
 
 msgid "Unit"
+msgstr ""
+
+msgid "United Kingdom"
+msgstr ""
+
+msgid "United States"
 msgstr ""
 
 msgid "Unknown"
@@ -8690,6 +8803,9 @@ msgstr ""
 msgid "Value"
 msgstr ""
 
+msgid "Vatican City"
+msgstr ""
+
 msgid "Vaud"
 msgstr ""
 
@@ -8786,6 +8902,9 @@ msgid "Waiting for the phone…"
 msgstr ""
 
 msgid "Wake the computer from suspend"
+msgstr ""
+
+msgid "Wales"
 msgstr ""
 
 msgid "Warning: The data could not be saved."
@@ -9463,16 +9582,4 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "＋ Add appointment"
-msgstr ""
-
-msgid "Bank holiday"
-msgstr ""
-
-msgid "Optional holiday"
-msgstr ""
-
-msgid "Half-day holiday"
-msgstr ""
-
-msgid "School calendar information"
 msgstr ""

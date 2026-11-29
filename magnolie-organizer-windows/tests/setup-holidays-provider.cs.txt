@@ -34,7 +34,8 @@ public sealed partial class SetupHolidayProviderProbe
     public static async Task Run()
     {
         NativeLocalization.SetLanguage("en");
-        foreach (var (country, region) in new[] { ("DE", "DE-SN"), ("AT", "AT-9"), ("CH", "CH-ZH") })
+        foreach (var (country, region, providerRegion) in new[] {
+            ("DE", "DE-SN", "DE-SN"), ("AT", "AT-9", "AT-WI"), ("CH", "CH-ZH", "CH-ZH") })
         {
             using var handler = new OfflineHttp();
             var provider = new SetupHolidayProviderProbe(handler);
@@ -45,12 +46,13 @@ public sealed partial class SetupHolidayProviderProbe
                 await provider.FetchHolidaysAsync(JsonSerializer.SerializeToElement(new { land = country, region, jahre = new[] { 2026 }, ferien = school, regionErforderlich = true }));
                 Tests.TestAssert.That(handler.Requests.Count == (school ? 2 : 1) &&
                     handler.Requests.All(url => url.StartsWith("https://openholidaysapi.org/", StringComparison.Ordinal) &&
-                        url.Contains("countryIsoCode=" + country) && url.Contains("subdivisionCode=" + region)) &&
+                        url.Contains("countryIsoCode=" + country) && url.Contains("subdivisionCode=" + providerRegion)) &&
                     handler.Requests.Any(url => url.Contains("/SchoolHolidays?")) == school,
                     "Windows provider request country/region/opt-in differs from setup.");
                 Tests.TestAssert.That(provider.form.Result.GetProperty("feiertage").GetArrayLength() == 0 &&
+                    provider.form.Result.GetProperty("abrufbereiche").GetArrayLength() == 0 &&
                     provider.form.Result.GetProperty("bericht").GetString() == "The service returned no entries for this selection.",
-                    "Unavailable Windows provider data must remain empty and use the existing availability message.");
+                    "Unavailable Windows provider data must remain empty, authorize no deletion, and use the existing availability message.");
             }
             handler.Requests.Clear();
             await provider.FetchHolidaysAsync(JsonSerializer.SerializeToElement(new { land = country, region = "US-XX", jahre = new[] { 2026 }, ferien = true }));

@@ -33,6 +33,7 @@ class HolidayService(
         val years: List<Int>
         val includeSchool: Boolean
         val language: String
+        val displayLanguage: String
         init {
             this.country = country.trim().uppercase(Locale.ROOT)
             if (country.length > 32 || !COUNTRY.matches(this.country) || years.isEmpty() || years.size > 256 ||
@@ -42,11 +43,13 @@ class HolidayService(
                 val code = it.code.trim().uppercase(Locale.ROOT)
                 if (it.code.length > 128 || !REGION.matches(code) || it.name.length > 256 || it.name.any { c -> c < ' ' }) invalidQuery()
                 if (this.country == "AT" && code !in AUSTRIAN_PROVIDER_REGIONS) invalidQuery()
+                if (this.country in OFFICIAL_REGIONS && code !in OFFICIAL_REGIONS.getValue(this.country)) invalidQuery()
                 Region(code, it.name.trim())
             }.distinctBy { it.code }.toList()
             this.years = years.distinct().sorted()
             this.includeSchool = includeSchool && (!regionRequired || this.regions.isNotEmpty())
             this.language = providerLanguage(language)
+            this.displayLanguage = normalizedLanguage(language)
         }
 
         companion object {
@@ -151,6 +154,13 @@ class HolidayService(
             val elapsed = (monotonicNanos() - started) / 1_000_000
             if (elapsed < 0 || elapsed >= TOTAL_TIMEOUT_MILLIS) throw HolidayException("holiday_timeout")
             return TOTAL_TIMEOUT_MILLIS - elapsed
+        }
+        // A recognized finite catalog never falls back to another provider for
+        // an unpublished year. Preserve cancellation/deadline checks offline.
+        if (query.country in OFFICIAL_REGIONS) {
+            val result = officialResult(query) { remainingMillis() }
+            remainingMillis()
+            return result
         }
         val selections: List<Region?> = if (query.regions.isEmpty()) listOf(null) else query.regions
         // Refs #854: OpenHolidays school groups are not administrative subdivisions.
@@ -337,16 +347,23 @@ class HolidayService(
     companion object {
         private val COUNTRY = Regex("^[A-Z]{2}$")
         private val REGION = Regex("^[A-Z0-9-]{1,64}$")
+        // Refs #860: US-FED is the federal-employee calendar, not a claim that
+        // every US worker or state observes these dates.
+        private val OFFICIAL_REGIONS = mapOf("US" to setOf("US-FED"),
+            "GB" to setOf("GB-ENG", "GB-WLS", "GB-SCT", "GB-NIR"), "RU" to emptySet(), "TR" to emptySet())
         // Refs #860: use the UI language independently of the holiday country.
         // OpenHolidays /Languages (2026-11-29); unavailable UI languages use EN.
         private val PROVIDER_LANGUAGES = setOf(
             "BE", "BG", "CA", "CS", "DE", "EN", "ES", "ET", "EU", "FR", "GA", "GL", "HR", "HU", "IT",
             "LB", "LT", "LV", "MT", "NL", "PL", "PT", "RM", "RO", "RU", "SK", "SL", "SQ", "SR", "SV")
-        private fun providerLanguage(language: String): String {
+        private fun normalizedLanguage(language: String): String {
             val normalized = language.trim().uppercase(Locale.ROOT)
             // Native callers resolve system first; preserve the legacy direct-call default.
             if (normalized == "SYSTEM") return "DE"
-            val primary = normalized.split('-', '_', '.', '@').first()
+            return normalized.split('-', '_', '.', '@').first()
+        }
+        private fun providerLanguage(language: String): String {
+            val primary = normalizedLanguage(language)
             return if (primary in PROVIDER_LANGUAGES) primary else "EN"
         }
         // Refs #856: official OpenHolidays /Subdivisions (AT), verified 2026-11-28.
@@ -413,6 +430,107 @@ class HolidayService(
               catch (error: HolidayException) { throw error }
               catch (_: Exception) { invalidResponse() }
         }
+
+        /** Positive school dates do not imply a complete calendar-year scope. */
+        private fun officialResult(query: Query, checkpoint: () -> Unit): Result {
+            checkpoint()
+            val root = try { JSONObject(OfficialHolidayCatalogData.json) } catch (_: Exception) { invalidResponse() }
+            val version = root.opt("schemaVersion")
+            if ((version !is Int && version !is Long) || (version as Number).toLong() != 1L) invalidResponse()
+            val calendar = root.optJSONObject("countries")?.optJSONObject(query.country) ?: invalidResponse()
+            val expectedRegions = OFFICIAL_REGIONS.getValue(query.country)
+            val knownRegions = calendar.optJSONArray("regions") ?: invalidResponse()
+            val codes = (0 until knownRegions.length()).map { knownRegions.opt(it) as? String ?: invalidResponse() }.toSet()
+            if (codes != expectedRegions) invalidResponse()
+            fun years(key: String): Set<Int> {
+                val values = calendar.optJSONArray(key) ?: invalidResponse()
+                return (0 until values.length()).map {
+                    val value = values.opt(it)
+                    if ((value !is Int && value !is Long) || (value as Number).toLong() !in 1900L..2200L) invalidResponse()
+                    (value as Number).toInt()
+                }.toSet()
+            }
+            val publicYears = years("publicYears")
+            val schoolYears = years("schoolYears")
+            fun localized(row: JSONObject, singular: String, plural: String): String {
+                val canonical = row.opt(singular) as? String ?: invalidResponse()
+                if (canonical.length > 4096) invalidResponse()
+                val choices = mutableMapOf<String, String>()
+                if (row.has(plural)) {
+                    val translations = row.optJSONObject(plural) ?: invalidResponse()
+                    for (key in translations.keys()) {
+                        val text = translations.opt(key) as? String ?: invalidResponse()
+                        if (text.length > 4096) invalidResponse()
+                        choices[key.uppercase(Locale.ROOT)] = text.trim()
+                    }
+                }
+                return choices[query.displayLanguage]?.takeIf { it.isNotEmpty() }
+                    ?: choices["EN"]?.takeIf { it.isNotEmpty() } ?: canonical.trim()
+            }
+            val rows = calendar.optJSONArray("entries") ?: invalidResponse()
+            if (rows.length() > 20_000) invalidResponse()
+            val groups = linkedMapOf<Key, Group>()
+            for (index in 0 until rows.length()) {
+                checkpoint()
+                val row = rows.optJSONObject(index) ?: invalidResponse()
+                val start = row.opt("von") as? String ?: invalidResponse()
+                val end = row.opt("bis") as? String ?: invalidResponse()
+                if (!validDate(start) || !validDate(end) || end < start || row.opt("country") != query.country) invalidResponse()
+                val kind = row.opt("art") as? String ?: invalidResponse()
+                val providerType = row.opt("providerType") as? String ?: invalidResponse()
+                val temporalScope = row.opt("temporalScope") as? String ?: invalidResponse()
+                val allowedTypes = when (kind) {
+                    "public-holiday" -> setOf("Public", "Bank", "Optional")
+                    "school-holiday" -> setOf("School", "BackToSchool", "EndOfLessons")
+                    else -> invalidResponse()
+                }
+                if (providerType !in allowedTypes || temporalScope !in setOf("FullDay", "HalfDay")) invalidResponse()
+                val nationwide = row.opt("nationwide") as? Boolean ?: invalidResponse()
+                val scopes = row.optJSONArray("regions") ?: invalidResponse()
+                val regions = (0 until scopes.length()).map {
+                    val code = scopes.opt(it) as? String ?: invalidResponse()
+                    if (code !in expectedRegions) invalidResponse()
+                    code
+                }.toSet()
+                if (nationwide != regions.isEmpty()) invalidResponse()
+                val name = localized(row, "name", "names")
+                val comment = localized(row, "comment", "comments")
+                if (name.isEmpty() || name.length > 1024) invalidResponse()
+                if (kind == "school-holiday" && !query.includeSchool || query.years.none {
+                    start <= "%04d-12-31".format(Locale.ROOT, it) && end >= "%04d-01-01".format(Locale.ROOT, it)
+                }) continue
+                val selected = query.regions.filter { nationwide || it.code in regions }
+                if (query.regions.isNotEmpty() && selected.isEmpty()) continue
+                val key = Key(start, end, name, kind, providerType, temporalScope, comment)
+                val group = groups.getOrPut(key) { Group(start, end, name, kind, providerType, temporalScope, comment) }
+                group.nationwide = nationwide
+                group.regions.addAll(regions)
+                group.selected.addAll(selected.map { it.code })
+                group.names.addAll(selected.map { it.name }.filter { it.isNotEmpty() })
+            }
+            val entries = groups.values.map { group ->
+                Entry(group.start, group.end, group.name, group.kind, query.country, group.nationwide,
+                    group.regions.toList(), group.selected.toList(), group.names.toList(), group.names.joinToString(", "),
+                    group.providerType, group.temporalScope, group.comment)
+            }.sortedWith(compareBy({ it.start }, { it.name }, { it.kind }, { it.providerType }, { it.temporalScope }, { it.comment }))
+            val coverage = mutableListOf<Coverage>()
+            val targets = query.regions.map { it.code }.ifEmpty { listOf("") }
+            for (target in targets) {
+                // A country-only US/GB request preserves regional facts but
+                // certifies neither nationwide authority nor cache replacement.
+                if (target.isEmpty() && expectedRegions.isNotEmpty()) continue
+                for ((kind, published) in listOf("public-holiday" to publicYears, "school-holiday" to schoolYears)) {
+                    if (kind == "school-holiday" && !query.includeSchool) continue
+                    for (year in query.years.filter { it in published }) {
+                        coverage.add(Coverage(query.country, target, kind, "%04d-01-01".format(Locale.ROOT, year),
+                            "%04d-12-31".format(Locale.ROOT, year)))
+                    }
+                }
+            }
+            checkpoint()
+            return Result(entries, query.years, query.requestId, report(entries, query), coverage)
+        }
+
         private fun report(entries: List<Entry>, query: Query): String {
             if (entries.isEmpty()) return if (query.language == "DE") "Der Dienst hat für diese Auswahl keine Einträge geliefert."
                 else "The service returned no entries for this selection."

@@ -2405,6 +2405,14 @@ internal sealed partial class BridgeDispatcher : IDisposable
             var targets = region.Length > 0
                 ? new[] { new HolidayRegion(region, "") }
                 : regions.Count > 0 ? regions.ToArray() : new[] { new HolidayRegion("", "") };
+            if (OfficialHolidayCatalog.TryFetch(country, targets.Select(target => (target.Code, target.Name)).ToArray(),
+                years, includeSchool, CultureInfo.CurrentUICulture.Name, T, out var officialEntries, out var officialCoverage))
+            {
+                var officialReport = officialEntries.Count == 0 ? T("The service returned no entries for this selection.") : T("The holidays were imported.");
+                await form.SendAsync("App.feiertageErgebnis", new { requestId, feiertage = officialEntries,
+                    bericht = officialReport, jahre = years, abrufbereiche = officialCoverage });
+                return;
+            }
             var schoolGroups = OpenHolidayData.SchoolHolidayGroups(country);
             var groupSelection = targets.Any(target => schoolGroups.Contains(target.Code));
             if (groupSelection && targets.Any(target => !schoolGroups.Contains(target.Code)))
