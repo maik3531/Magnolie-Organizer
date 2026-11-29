@@ -1,0 +1,1331 @@
+{
+  "base": "620a22d1489faed66834e7b1baec74a074459bde",
+  "scope": "actual extracted setup, settings and appearance functions in V8; DOM and storage doubles; full candidate parsed only; no native tests",
+  "files": [
+    {
+      "p": "magnolie-organizer/web/anwendung.js",
+      "sha": "0798d4121c9bd33a461ccd5f5ce8ff768942a5f7",
+      "appearanceSha": "bfee2bbea626599879867cde125fbe3f6a7c0eeb",
+      "before": {
+        "passed": 39,
+        "failed": 37,
+        "results": [
+          {
+            "name": "DE address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "DE explicit selection",
+            "pass": true
+          },
+          {
+            "name": "DE save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "DE unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "AT address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "AT explicit selection",
+            "pass": true
+          },
+          {
+            "name": "AT save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "AT unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "CH address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "CH explicit selection",
+            "pass": true
+          },
+          {
+            "name": "CH save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "CH unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "LI address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "LI explicit selection",
+            "pass": true
+          },
+          {
+            "name": "LI save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "LI unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "LU address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "LU explicit selection",
+            "pass": true
+          },
+          {
+            "name": "LU save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "LU unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "BE address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "BE explicit selection",
+            "pass": true
+          },
+          {
+            "name": "BE save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "BE unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "NL address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "NL explicit selection",
+            "pass": true
+          },
+          {
+            "name": "NL save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "NL unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "FR address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "FR explicit selection",
+            "pass": true
+          },
+          {
+            "name": "FR save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "FR unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "IT address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "IT explicit selection",
+            "pass": true
+          },
+          {
+            "name": "IT save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "IT unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "PL address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "PL explicit selection",
+            "pass": true
+          },
+          {
+            "name": "PL save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "PL unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "CZ address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "CZ explicit selection",
+            "pass": true
+          },
+          {
+            "name": "CZ save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "CZ unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "ES address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "ES explicit selection",
+            "pass": true
+          },
+          {
+            "name": "ES save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "ES unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "FR address keeps provider country and sender",
+            "pass": true
+          },
+          {
+            "name": "explicit region grants exact country and region",
+            "pass": true
+          },
+          {
+            "name": "inferred Saxony has no regional motif",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "country-only choice does not authorize regional motif",
+            "pass": true
+          },
+          {
+            "name": "regional marker survives normalize",
+            "pass": true
+          },
+          {
+            "name": "mismatched region marker does not authorize",
+            "pass": true
+          },
+          {
+            "name": "invalid region rejected atomically",
+            "pass": true
+          },
+          {
+            "name": "unknown country rejected atomically",
+            "pass": true
+          },
+          {
+            "name": "clearing explicit country clears decorations",
+            "pass": true
+          },
+          {
+            "name": "country changes invalidate stale region",
+            "pass": true
+          },
+          {
+            "name": "implicit country change invalidates old choice",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "implicit country roundtrip does not revive stale choice",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "same country address preserves valid explicit choice",
+            "pass": true
+          },
+          {
+            "name": "implicit region change invalidates old region",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "implicit region roundtrip does not revive stale choice",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "all-regions suppresses local motif",
+            "pass": true
+          },
+          {
+            "name": "disabling all-regions does not revive old local motif",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "visibility toggles do not confer confirmation",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "known setup opt-in grants named school region",
+            "pass": true
+          },
+          {
+            "name": "setup opt-in without independent FR selection cannot authorize",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "foreign school region cannot authorize",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "setup skipped changes no scope",
+            "pass": true
+          },
+          {
+            "name": "explicit same-country confirmation preserves provider settings",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "confirmation button wired to helper",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "malformed country evidence rejected",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "foreign evidence rejected",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "locked context still hides motif",
+            "pass": true
+          },
+          {
+            "name": "unsupported country never produces motif",
+            "pass": true
+          }
+        ]
+      },
+      "after": {
+        "passed": 76,
+        "failed": 0,
+        "results": [
+          {
+            "name": "DE address only",
+            "pass": true
+          },
+          {
+            "name": "DE explicit selection",
+            "pass": true
+          },
+          {
+            "name": "DE save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "DE unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "AT address only",
+            "pass": true
+          },
+          {
+            "name": "AT explicit selection",
+            "pass": true
+          },
+          {
+            "name": "AT save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "AT unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "CH address only",
+            "pass": true
+          },
+          {
+            "name": "CH explicit selection",
+            "pass": true
+          },
+          {
+            "name": "CH save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "CH unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "LI address only",
+            "pass": true
+          },
+          {
+            "name": "LI explicit selection",
+            "pass": true
+          },
+          {
+            "name": "LI save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "LI unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "LU address only",
+            "pass": true
+          },
+          {
+            "name": "LU explicit selection",
+            "pass": true
+          },
+          {
+            "name": "LU save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "LU unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "BE address only",
+            "pass": true
+          },
+          {
+            "name": "BE explicit selection",
+            "pass": true
+          },
+          {
+            "name": "BE save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "BE unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "NL address only",
+            "pass": true
+          },
+          {
+            "name": "NL explicit selection",
+            "pass": true
+          },
+          {
+            "name": "NL save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "NL unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "FR address only",
+            "pass": true
+          },
+          {
+            "name": "FR explicit selection",
+            "pass": true
+          },
+          {
+            "name": "FR save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "FR unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "IT address only",
+            "pass": true
+          },
+          {
+            "name": "IT explicit selection",
+            "pass": true
+          },
+          {
+            "name": "IT save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "IT unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "PL address only",
+            "pass": true
+          },
+          {
+            "name": "PL explicit selection",
+            "pass": true
+          },
+          {
+            "name": "PL save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "PL unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "CZ address only",
+            "pass": true
+          },
+          {
+            "name": "CZ explicit selection",
+            "pass": true
+          },
+          {
+            "name": "CZ save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "CZ unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "ES address only",
+            "pass": true
+          },
+          {
+            "name": "ES explicit selection",
+            "pass": true
+          },
+          {
+            "name": "ES save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "ES unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "FR address keeps provider country and sender",
+            "pass": true
+          },
+          {
+            "name": "explicit region grants exact country and region",
+            "pass": true
+          },
+          {
+            "name": "inferred Saxony has no regional motif",
+            "pass": true
+          },
+          {
+            "name": "country-only choice does not authorize regional motif",
+            "pass": true
+          },
+          {
+            "name": "regional marker survives normalize",
+            "pass": true
+          },
+          {
+            "name": "mismatched region marker does not authorize",
+            "pass": true
+          },
+          {
+            "name": "invalid region rejected atomically",
+            "pass": true
+          },
+          {
+            "name": "unknown country rejected atomically",
+            "pass": true
+          },
+          {
+            "name": "clearing explicit country clears decorations",
+            "pass": true
+          },
+          {
+            "name": "country changes invalidate stale region",
+            "pass": true
+          },
+          {
+            "name": "implicit country change invalidates old choice",
+            "pass": true
+          },
+          {
+            "name": "implicit country roundtrip does not revive stale choice",
+            "pass": true
+          },
+          {
+            "name": "same country address preserves valid explicit choice",
+            "pass": true
+          },
+          {
+            "name": "implicit region change invalidates old region",
+            "pass": true
+          },
+          {
+            "name": "implicit region roundtrip does not revive stale choice",
+            "pass": true
+          },
+          {
+            "name": "all-regions suppresses local motif",
+            "pass": true
+          },
+          {
+            "name": "disabling all-regions does not revive old local motif",
+            "pass": true
+          },
+          {
+            "name": "visibility toggles do not confer confirmation",
+            "pass": true
+          },
+          {
+            "name": "known setup opt-in grants named school region",
+            "pass": true
+          },
+          {
+            "name": "setup opt-in without independent FR selection cannot authorize",
+            "pass": true
+          },
+          {
+            "name": "foreign school region cannot authorize",
+            "pass": true
+          },
+          {
+            "name": "setup skipped changes no scope",
+            "pass": true
+          },
+          {
+            "name": "explicit same-country confirmation preserves provider settings",
+            "pass": true
+          },
+          {
+            "name": "confirmation button wired to helper",
+            "pass": true
+          },
+          {
+            "name": "malformed country evidence rejected",
+            "pass": true
+          },
+          {
+            "name": "foreign evidence rejected",
+            "pass": true
+          },
+          {
+            "name": "locked context still hides motif",
+            "pass": true
+          },
+          {
+            "name": "unsupported country never produces motif",
+            "pass": true
+          }
+        ]
+      }
+    },
+    {
+      "p": "magnolie-organizer-windows/app/web/anwendung.js",
+      "sha": "e9812816a5cd3084017ee037048cc8d2fd66aed3",
+      "appearanceSha": "bfee2bbea626599879867cde125fbe3f6a7c0eeb",
+      "before": {
+        "passed": 39,
+        "failed": 37,
+        "results": [
+          {
+            "name": "DE address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "DE explicit selection",
+            "pass": true
+          },
+          {
+            "name": "DE save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "DE unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "AT address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "AT explicit selection",
+            "pass": true
+          },
+          {
+            "name": "AT save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "AT unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "CH address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "CH explicit selection",
+            "pass": true
+          },
+          {
+            "name": "CH save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "CH unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "LI address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "LI explicit selection",
+            "pass": true
+          },
+          {
+            "name": "LI save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "LI unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "LU address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "LU explicit selection",
+            "pass": true
+          },
+          {
+            "name": "LU save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "LU unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "BE address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "BE explicit selection",
+            "pass": true
+          },
+          {
+            "name": "BE save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "BE unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "NL address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "NL explicit selection",
+            "pass": true
+          },
+          {
+            "name": "NL save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "NL unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "FR address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "FR explicit selection",
+            "pass": true
+          },
+          {
+            "name": "FR save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "FR unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "IT address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "IT explicit selection",
+            "pass": true
+          },
+          {
+            "name": "IT save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "IT unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "PL address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "PL explicit selection",
+            "pass": true
+          },
+          {
+            "name": "PL save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "PL unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "CZ address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "CZ explicit selection",
+            "pass": true
+          },
+          {
+            "name": "CZ save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "CZ unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "ES address only",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "ES explicit selection",
+            "pass": true
+          },
+          {
+            "name": "ES save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "ES unbound legacy",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "FR address keeps provider country and sender",
+            "pass": true
+          },
+          {
+            "name": "explicit region grants exact country and region",
+            "pass": true
+          },
+          {
+            "name": "inferred Saxony has no regional motif",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "country-only choice does not authorize regional motif",
+            "pass": true
+          },
+          {
+            "name": "regional marker survives normalize",
+            "pass": true
+          },
+          {
+            "name": "mismatched region marker does not authorize",
+            "pass": true
+          },
+          {
+            "name": "invalid region rejected atomically",
+            "pass": true
+          },
+          {
+            "name": "unknown country rejected atomically",
+            "pass": true
+          },
+          {
+            "name": "clearing explicit country clears decorations",
+            "pass": true
+          },
+          {
+            "name": "country changes invalidate stale region",
+            "pass": true
+          },
+          {
+            "name": "implicit country change invalidates old choice",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "implicit country roundtrip does not revive stale choice",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "same country address preserves valid explicit choice",
+            "pass": true
+          },
+          {
+            "name": "implicit region change invalidates old region",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "implicit region roundtrip does not revive stale choice",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "all-regions suppresses local motif",
+            "pass": true
+          },
+          {
+            "name": "disabling all-regions does not revive old local motif",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "visibility toggles do not confer confirmation",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "known setup opt-in grants named school region",
+            "pass": true
+          },
+          {
+            "name": "setup opt-in without independent FR selection cannot authorize",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "foreign school region cannot authorize",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "setup skipped changes no scope",
+            "pass": true
+          },
+          {
+            "name": "explicit same-country confirmation preserves provider settings",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "confirmation button wired to helper",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "malformed country evidence rejected",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "foreign evidence rejected",
+            "pass": false,
+            "error": "Error: not true"
+          },
+          {
+            "name": "locked context still hides motif",
+            "pass": true
+          },
+          {
+            "name": "unsupported country never produces motif",
+            "pass": true
+          }
+        ]
+      },
+      "after": {
+        "passed": 76,
+        "failed": 0,
+        "results": [
+          {
+            "name": "DE address only",
+            "pass": true
+          },
+          {
+            "name": "DE explicit selection",
+            "pass": true
+          },
+          {
+            "name": "DE save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "DE unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "AT address only",
+            "pass": true
+          },
+          {
+            "name": "AT explicit selection",
+            "pass": true
+          },
+          {
+            "name": "AT save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "AT unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "CH address only",
+            "pass": true
+          },
+          {
+            "name": "CH explicit selection",
+            "pass": true
+          },
+          {
+            "name": "CH save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "CH unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "LI address only",
+            "pass": true
+          },
+          {
+            "name": "LI explicit selection",
+            "pass": true
+          },
+          {
+            "name": "LI save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "LI unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "LU address only",
+            "pass": true
+          },
+          {
+            "name": "LU explicit selection",
+            "pass": true
+          },
+          {
+            "name": "LU save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "LU unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "BE address only",
+            "pass": true
+          },
+          {
+            "name": "BE explicit selection",
+            "pass": true
+          },
+          {
+            "name": "BE save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "BE unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "NL address only",
+            "pass": true
+          },
+          {
+            "name": "NL explicit selection",
+            "pass": true
+          },
+          {
+            "name": "NL save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "NL unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "FR address only",
+            "pass": true
+          },
+          {
+            "name": "FR explicit selection",
+            "pass": true
+          },
+          {
+            "name": "FR save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "FR unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "IT address only",
+            "pass": true
+          },
+          {
+            "name": "IT explicit selection",
+            "pass": true
+          },
+          {
+            "name": "IT save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "IT unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "PL address only",
+            "pass": true
+          },
+          {
+            "name": "PL explicit selection",
+            "pass": true
+          },
+          {
+            "name": "PL save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "PL unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "CZ address only",
+            "pass": true
+          },
+          {
+            "name": "CZ explicit selection",
+            "pass": true
+          },
+          {
+            "name": "CZ save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "CZ unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "ES address only",
+            "pass": true
+          },
+          {
+            "name": "ES explicit selection",
+            "pass": true
+          },
+          {
+            "name": "ES save/normalize/reopen",
+            "pass": true
+          },
+          {
+            "name": "ES unbound legacy",
+            "pass": true
+          },
+          {
+            "name": "FR address keeps provider country and sender",
+            "pass": true
+          },
+          {
+            "name": "explicit region grants exact country and region",
+            "pass": true
+          },
+          {
+            "name": "inferred Saxony has no regional motif",
+            "pass": true
+          },
+          {
+            "name": "country-only choice does not authorize regional motif",
+            "pass": true
+          },
+          {
+            "name": "regional marker survives normalize",
+            "pass": true
+          },
+          {
+            "name": "mismatched region marker does not authorize",
+            "pass": true
+          },
+          {
+            "name": "invalid region rejected atomically",
+            "pass": true
+          },
+          {
+            "name": "unknown country rejected atomically",
+            "pass": true
+          },
+          {
+            "name": "clearing explicit country clears decorations",
+            "pass": true
+          },
+          {
+            "name": "country changes invalidate stale region",
+            "pass": true
+          },
+          {
+            "name": "implicit country change invalidates old choice",
+            "pass": true
+          },
+          {
+            "name": "implicit country roundtrip does not revive stale choice",
+            "pass": true
+          },
+          {
+            "name": "same country address preserves valid explicit choice",
+            "pass": true
+          },
+          {
+            "name": "implicit region change invalidates old region",
+            "pass": true
+          },
+          {
+            "name": "implicit region roundtrip does not revive stale choice",
+            "pass": true
+          },
+          {
+            "name": "all-regions suppresses local motif",
+            "pass": true
+          },
+          {
+            "name": "disabling all-regions does not revive old local motif",
+            "pass": true
+          },
+          {
+            "name": "visibility toggles do not confer confirmation",
+            "pass": true
+          },
+          {
+            "name": "known setup opt-in grants named school region",
+            "pass": true
+          },
+          {
+            "name": "setup opt-in without independent FR selection cannot authorize",
+            "pass": true
+          },
+          {
+            "name": "foreign school region cannot authorize",
+            "pass": true
+          },
+          {
+            "name": "setup skipped changes no scope",
+            "pass": true
+          },
+          {
+            "name": "explicit same-country confirmation preserves provider settings",
+            "pass": true
+          },
+          {
+            "name": "confirmation button wired to helper",
+            "pass": true
+          },
+          {
+            "name": "malformed country evidence rejected",
+            "pass": true
+          },
+          {
+            "name": "foreign evidence rejected",
+            "pass": true
+          },
+          {
+            "name": "locked context still hides motif",
+            "pass": true
+          },
+          {
+            "name": "unsupported country never produces motif",
+            "pass": true
+          }
+        ]
+      }
+    }
+  ],
+  "roundtrip": true
+}
