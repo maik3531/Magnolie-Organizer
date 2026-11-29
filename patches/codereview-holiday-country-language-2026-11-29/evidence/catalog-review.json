@@ -1,0 +1,2139 @@
+{
+  "issue": 860,
+  "observed_at_utc": "2026-11-29T08:57:46.249432+00:00",
+  "product_workspace": "product-audit",
+  "product_head": "e7175d169afd62c094214363602397866f769608",
+  "new_keys": [
+    "Public holiday coverage could not be confirmed for %(years)s.",
+    "Bank holiday",
+    "Optional holiday",
+    "Half-day holiday",
+    "School calendar information"
+  ],
+  "file_sha256": {
+    "magnolie-organizer/web/anwendung.js": "4f47d3d9b16e6e1eb999963c798e48a98d48bac4a52506303d8a48b9191ca3aa",
+    "magnolie-organizer-windows/app/web/anwendung.js": "ead3a39fa507196ee212ab6c425b4aa6470ed8fc5e251e311724520fd4aa355d",
+    "magnolie-organizer/po/magnolie-organizer.pot": "3da40d8ed9217156eb22dba500b3736846415173164c04f6020ef9de1fd55e41",
+    "magnolie-organizer-windows/app/po/magnolie-organizer.pot": "eb2687dd4864201cc3965aada2063bda812c6ed2ce66879a6b6c0804e2c3488f",
+    "magnolie-organizer/po/de.po": "90d74e2b5ee7ca8ffaeb7fc12a9d67ffd7388a11dbb12ad572b756537084c8a0",
+    "magnolie-organizer-windows/app/po/de.po": "d5ce1439260d3b15e79866979e7331293638893bd29cd55d5cf1e2efe7ed90fc",
+    "magnolie-organizer-windows/app/web/i18n/de.js": "a3832ad23e1c4da972033d347f2d6199c7fdb45514174cb451496a0643084a9e",
+    "magnolie-organizer/po/fr.po": "37293cb5a1c1eeb894d96731449327334480368c5be118be48d5f1422cc3ae6b",
+    "magnolie-organizer-windows/app/po/fr.po": "ab3e181cb4f8fd019140e150769d7baf791b043010cb24181ca5b59ac5a65890",
+    "magnolie-organizer-windows/app/web/i18n/fr.js": "a980daf4f1d6adc49e2cce41bca67de6eea3fbaadec3027e323aa06866f8d1f4",
+    "magnolie-organizer/po/es.po": "314814a6d0955bd4917d5c427c767cd17a98010ba2f88068510ff0e28a07321b",
+    "magnolie-organizer-windows/app/po/es.po": "c83d9226b2aa9be9699807532b1abb287d7f2a1c420b95fed3000b791f12ad25",
+    "magnolie-organizer-windows/app/web/i18n/es.js": "b03ee6c62600c8bf5142bf9768a88d543f288c0384e2acafd719b34d33c5d2d7",
+    "magnolie-organizer/po/it.po": "fb633588e9b982b5fb8b16192ef440c85a4fa1aa6a8bfe022de375ca2d118ab9",
+    "magnolie-organizer-windows/app/po/it.po": "8c1ab450d6e6e2f16af5da48dea6d2951387dd17400d51ea733f3eb1fee935e2",
+    "magnolie-organizer-windows/app/web/i18n/it.js": "8d9dccf5de3fe18c93724aa41205d9b864f7f8738b08511f0480f3e416b0aa4e",
+    "magnolie-organizer/po/nl.po": "b4c49d9ba3e72bcd7942ca842e63b668bf4d834c8df23f940bbd0c7ba75b7ace",
+    "magnolie-organizer-windows/app/po/nl.po": "cff006dbfd5803b9a4d36aa0652d603448db2b7255664c5e1c8bf6c247ecd51a",
+    "magnolie-organizer-windows/app/web/i18n/nl.js": "e8de61d264f56334e708df086072fd0425ae180b6466ecd205b680be3072542f",
+    "magnolie-organizer/po/pt.po": "9a6cf80a8d3cfe4b2b09ef5651361cbeb29a15d7de6ebb36d9095c8d284ce5d1",
+    "magnolie-organizer-windows/app/po/pt.po": "16709a7ca060d0f931ab294605b10d16f1a35d604f6faed716767ff08a7645b6",
+    "magnolie-organizer-windows/app/web/i18n/pt.js": "3d5ff115e046469cb552d77d79e83a0250c8a19a5cd96962fd6026d9ea0b5d53",
+    "magnolie-organizer/po/ru.po": "b02678ddb10696aad7def8d3862375fbccdbf976ef329d1ff7b337c32abb909a",
+    "magnolie-organizer-windows/app/po/ru.po": "7a344e358697f8ba18f15e2f322666170a01eebb20af70b10394f641df623d78",
+    "magnolie-organizer-windows/app/web/i18n/ru.js": "c2ec6647ad88af26208b9eab14790e18d18dcbf67e8374679864cef008a98f99",
+    "magnolie-organizer/po/cs.po": "5befaedf81f0f7e49147f66e5802d53a5c6e4af6cdeb1bf0faf65b302bf55552",
+    "magnolie-organizer-windows/app/po/cs.po": "7bd27dc258a87be19a2409360087b7e70a4f03acd256518ace611d31d941fdbd",
+    "magnolie-organizer-windows/app/web/i18n/cs.js": "58d4a1c0f18b6fd83d29bf9a4b8cdd1bf6a290cf5e6254318f433199b832da55",
+    "magnolie-organizer/po/pl.po": "225180d7c7cd0d11da29474e28417811ecf479de07de3ca7ca1bfb9937f9ab3b",
+    "magnolie-organizer-windows/app/po/pl.po": "1d881b34b4292a769205f383578e5628731e08f9724a8ae4ca29fb7f9188f6c6",
+    "magnolie-organizer-windows/app/web/i18n/pl.js": "88485eda49a9ed1a8bb11819ff74c6c5a69d56747b310422a83ddee92a92918d",
+    "magnolie-organizer/po/hsb.po": "219ceadd9c8640d7f7df33c5b5bae0ae2e0058620a0ac61b2af94da71913840c",
+    "magnolie-organizer-windows/app/po/hsb.po": "ccdb94b55c35570eaa288925f543564a06b6d7faa6c4c30de97f476c70520e15",
+    "magnolie-organizer-windows/app/web/i18n/hsb.js": "80bfbc874ef015be9e72587cc7845ca07628921a22666a99dd6593685e62be46",
+    "magnolie-organizer/po/da.po": "26d232f81c9ba64e424fc2ae814d8dbfceb41088e5b5d08208c3e6f1867c7652",
+    "magnolie-organizer-windows/app/po/da.po": "a28742045dbbb44ddc96990f09f9567fbf0aa13e25da76420254f4840284b41d",
+    "magnolie-organizer-windows/app/web/i18n/da.js": "5d889bc0cc66d2166e10eaed04723519b36b086602a4f0c2f5542c89d26c23d5",
+    "magnolie-organizer/po/nb.po": "4669215f541d847e25eb0d3c793f8991f31b6f504e787151e41267b2413c7579",
+    "magnolie-organizer-windows/app/po/nb.po": "b148691b98e1e7df6d797d2fa6883ba570f42ffa4a25ce0478fcd09162bc8ddd",
+    "magnolie-organizer-windows/app/web/i18n/nb.js": "31557a452ae45b8fe4382927cbbb54f66786ce13ad260ca3bae54a575da11938",
+    "magnolie-organizer/po/hi.po": "7fa8258999ad6402c639d25f18774a4f7f9fe0b93e648d42fba13d3a19a038cc",
+    "magnolie-organizer-windows/app/po/hi.po": "a9d84ed65d44fedccf0ff5cd998557a00dee3c2cad5068df479802b894832f9c",
+    "magnolie-organizer-windows/app/web/i18n/hi.js": "d6f938fa887d86fb90be1373bb99c3f22b81bf6e3cde6e261574cdca6e409fdf",
+    "magnolie-organizer/po/zh_CN.po": "df9b4e73f1234fe3257b7b29c16517df0a9c0eece48ea80598da8c7744098b44",
+    "magnolie-organizer-windows/app/po/zh_CN.po": "df6b486863f48533b176a1257edde80ab208bbccefa06138890ada9e63ed86ac",
+    "magnolie-organizer-windows/app/web/i18n/zh_CN.js": "98715cf1e851b814230156dbd6f3c5ca425082c95c02f35a71d6b0fc5f84ea4a",
+    "magnolie-organizer/po/ja.po": "0d48b64a595f1ddb52a9c97b7cbda34d1f27e8f33f41a84bf2f33e35abcbd712",
+    "magnolie-organizer-windows/app/po/ja.po": "738ddabd2266134912c2b3303cb7cd35116ff50a5f1c615596cd6d9f2765a87f",
+    "magnolie-organizer-windows/app/web/i18n/ja.js": "b0d0f25e2f60b28819f36e80f4865372bbc05729535542073e7f0cc2ac6fe410",
+    "magnolie-organizer/po/ar.po": "cf36dbba4604af3fcb3f862d27f77d6ada56e15eda11a26d1cb045215684807f",
+    "magnolie-organizer-windows/app/po/ar.po": "3a0285cfb616809e61bc8a5078284fb75496e6e171a7fd614c4adbe72db965f6",
+    "magnolie-organizer-windows/app/web/i18n/ar.js": "87c6c9f78b1fd5799a93b40c78b645167e2cee5d82a519c3e27e59fb3cb27d09",
+    "magnolie-organizer/po/uk.po": "3e9d968ad3f05d23f6fd1537625f471b9a0d77f5fe3f114287b2ae8d1a02d0b1",
+    "magnolie-organizer-windows/app/po/uk.po": "ee9cc068d458c384a52056207090b917bc24e5916031847b6fd9ce65a1b94a35",
+    "magnolie-organizer-windows/app/web/i18n/uk.js": "725c159ff2238b132b88f2ba0e06e97d9f091dca8f8df6667bb673fdde7feb77",
+    "magnolie-organizer/po/be.po": "3c888d94b609cf9c1332e3c6dbb021b139edf9b2cece5228b10e864aff0af483",
+    "magnolie-organizer-windows/app/po/be.po": "97c2c0a831e76e805b1abb957371bb019313cd6b9c0102dc55d7b4e4e5542ab3",
+    "magnolie-organizer-windows/app/web/i18n/be.js": "c11a632a4bce0ed28560be4733390e047b19f09c9b91cdb006ffeee9f326294a",
+    "magnolie-organizer/po/tr.po": "f52feb3e0b2f2ba099094cbdeabbdeefeffc2e3e0ac54a94cfbb968c2d8f8fd0",
+    "magnolie-organizer-windows/app/po/tr.po": "e937b78e243452e8798b0750a0e31a292313ee929456b2dfe986bc63019f80f1",
+    "magnolie-organizer-windows/app/web/i18n/tr.js": "25a25ab025a4c15542aa548fe12b2261dd51aaf37b3b426ecb073b1fc933d674"
+  },
+  "checks": [
+    {
+      "check": "Source references new label",
+      "passed": true,
+      "path": "magnolie-organizer/web/anwendung.js",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Source references new label",
+      "passed": true,
+      "path": "magnolie-organizer/web/anwendung.js",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Source references new label",
+      "passed": true,
+      "path": "magnolie-organizer/web/anwendung.js",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Source references new label",
+      "passed": true,
+      "path": "magnolie-organizer/web/anwendung.js",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Source references new label",
+      "passed": true,
+      "path": "magnolie-organizer/web/anwendung.js",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Source references new label",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Source references new label",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Source references new label",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Source references new label",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Source references new label",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "key": "School calendar information"
+    },
+    {
+      "check": "POT contains active key",
+      "passed": true,
+      "path": "magnolie-organizer/po/magnolie-organizer.pot",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "POT contains active key",
+      "passed": true,
+      "path": "magnolie-organizer/po/magnolie-organizer.pot",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "POT contains active key",
+      "passed": true,
+      "path": "magnolie-organizer/po/magnolie-organizer.pot",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "POT contains active key",
+      "passed": true,
+      "path": "magnolie-organizer/po/magnolie-organizer.pot",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "POT contains active key",
+      "passed": true,
+      "path": "magnolie-organizer/po/magnolie-organizer.pot",
+      "key": "School calendar information"
+    },
+    {
+      "check": "POT contains active key",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/magnolie-organizer.pot",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "POT contains active key",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/magnolie-organizer.pot",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "POT contains active key",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/magnolie-organizer.pot",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "POT contains active key",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/magnolie-organizer.pot",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "POT contains active key",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/magnolie-organizer.pot",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/de.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/de.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "de",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "de",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "de",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "de",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "de",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "de",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "de",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "de",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "de",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "de",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "de",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "de",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "de",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "de",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "de",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/fr.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/fr.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "fr",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "fr",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "fr",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "fr",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "fr",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "fr",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "fr",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "fr",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "fr",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "fr",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "fr",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "fr",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "fr",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "fr",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "fr",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/es.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/es.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "es",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "es",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "es",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "es",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "es",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "es",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "es",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "es",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "es",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "es",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "es",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "es",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "es",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "es",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "es",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/it.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/it.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "it",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "it",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "it",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "it",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "it",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "it",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "it",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "it",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "it",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "it",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "it",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "it",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "it",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "it",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "it",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/nl.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/nl.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "nl",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "nl",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "nl",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "nl",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "nl",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "nl",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "nl",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "nl",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "nl",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "nl",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "nl",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "nl",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "nl",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "nl",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "nl",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/pt.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/pt.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "pt",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "pt",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "pt",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "pt",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "pt",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "pt",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "pt",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "pt",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "pt",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "pt",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "pt",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "pt",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "pt",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "pt",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "pt",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/ru.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/ru.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "ru",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "ru",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "ru",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "ru",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "ru",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "ru",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "ru",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "ru",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "ru",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "ru",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "ru",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "ru",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "ru",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "ru",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "ru",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/cs.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/cs.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "cs",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "cs",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "cs",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "cs",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "cs",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "cs",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "cs",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "cs",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "cs",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "cs",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "cs",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "cs",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "cs",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "cs",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "cs",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/pl.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/pl.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "pl",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "pl",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "pl",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "pl",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "pl",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "pl",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "pl",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "pl",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "pl",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "pl",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "pl",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "pl",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "pl",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "pl",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "pl",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/hsb.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/hsb.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "hsb",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "hsb",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "hsb",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "hsb",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "hsb",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "hsb",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "hsb",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "hsb",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "hsb",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "hsb",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "hsb",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "hsb",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "hsb",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "hsb",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "hsb",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/da.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/da.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "da",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "da",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "da",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "da",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "da",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "da",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "da",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "da",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "da",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "da",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "da",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "da",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "da",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "da",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "da",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/nb.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/nb.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "nb",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "nb",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "nb",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "nb",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "nb",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "nb",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "nb",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "nb",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "nb",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "nb",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "nb",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "nb",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "nb",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "nb",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "nb",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/hi.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/hi.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "hi",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "hi",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "hi",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "hi",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "hi",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "hi",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "hi",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "hi",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "hi",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "hi",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "hi",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "hi",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "hi",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "hi",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "hi",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/zh_CN.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/zh_CN.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "zh_CN",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "zh_CN",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "zh_CN",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "zh_CN",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "zh_CN",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "zh_CN",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "zh_CN",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "zh_CN",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "zh_CN",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "zh_CN",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "zh_CN",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "zh_CN",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "zh_CN",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "zh_CN",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "zh_CN",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/ja.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/ja.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "ja",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "ja",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "ja",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "ja",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "ja",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "ja",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "ja",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "ja",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "ja",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "ja",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "ja",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "ja",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "ja",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "ja",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "ja",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/ar.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/ar.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "ar",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "ar",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "ar",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "ar",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "ar",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "ar",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "ar",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "ar",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "ar",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "ar",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "ar",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "ar",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "ar",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "ar",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "ar",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/uk.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/uk.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "uk",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "uk",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "uk",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "uk",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "uk",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "uk",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "uk",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "uk",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "uk",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "uk",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "uk",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "uk",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "uk",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "uk",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "uk",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/be.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/be.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "be",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "be",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "be",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "be",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "be",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "be",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "be",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "be",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "be",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "be",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "be",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "be",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "be",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "be",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "be",
+      "key": "School calendar information"
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer/po/tr.po",
+      "stderr": ""
+    },
+    {
+      "check": "msgfmt --check --check-format",
+      "passed": true,
+      "path": "magnolie-organizer-windows/app/po/tr.po",
+      "stderr": ""
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "tr",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "tr",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "tr",
+      "key": "Public holiday coverage could not be confirmed for %(years)s."
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "tr",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "tr",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "tr",
+      "key": "Bank holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "tr",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "tr",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "tr",
+      "key": "Optional holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "tr",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "tr",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "tr",
+      "key": "Half-day holiday"
+    },
+    {
+      "check": "PO pair present, nonempty, nonfuzzy and equal",
+      "passed": true,
+      "locale": "tr",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Runtime equals current PO",
+      "passed": true,
+      "locale": "tr",
+      "key": "School calendar information"
+    },
+    {
+      "check": "Placeholders preserved",
+      "passed": true,
+      "locale": "tr",
+      "key": "School calendar information"
+    }
+  ],
+  "passed": 343,
+  "total": 343,
+  "scope_note": "Checks cover the 5 newly added holiday keys. They do not certify every unrelated runtime key or native dialog; provider name translations remain per-row availability, independent from UI translation completeness."
+}

@@ -1,0 +1,13 @@
+test_all_twenty_ui_languages_preserve_country_dates_and_types (test_holiday_languages.HolidayLanguageTests.test_all_twenty_ui_languages_preserve_country_dates_and_types) ... ok
+test_empty_country_years_never_authorize_public_or_school_deletion (test_holiday_languages.HolidayLanguageTests.test_empty_country_years_never_authorize_public_or_school_deletion) ... ok
+test_invalid_explicit_semantics_never_gain_cache_authority (test_holiday_languages.HolidayLanguageTests.test_invalid_explicit_semantics_never_gain_cache_authority) ... ok
+test_locale_variants_and_unknown_languages_have_explicit_fallback (test_holiday_languages.HolidayLanguageTests.test_locale_variants_and_unknown_languages_have_explicit_fallback) ... ok
+test_positive_public_and_missing_school_remain_independent (test_holiday_languages.HolidayLanguageTests.test_positive_public_and_missing_school_remain_independent) ... ok
+test_preferred_name_then_english_then_first_nonblank (test_holiday_languages.HolidayLanguageTests.test_preferred_name_then_english_then_first_nonblank) ... ok
+test_provider_types_half_days_and_comments_never_merge_into_full_days (test_holiday_languages.HolidayLanguageTests.test_provider_types_half_days_and_comments_never_merge_into_full_days) ... ok
+test_school_information_retains_its_type (test_holiday_languages.HolidayLanguageTests.test_school_information_retains_its_type) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 4.487s
+
+OK

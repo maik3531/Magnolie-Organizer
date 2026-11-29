@@ -1,0 +1,30 @@
+{
+  "provider_repository": "https://github.com/openpotato/openholidaysapi.data",
+  "provider_base": "a42b397470b265d3f588fe4d8ec59db04e1e9678",
+  "provider_license": "ODbL-1.0",
+  "patch_sha256": "ffceffdc0de7fb4105d90f91d48db136ab674cb4f1ca98f3962f5add78cac0e6",
+  "provider_sources": {
+    "src/fr/holidays/holidays.school.ru.csv": {
+      "base_blob": "b7f9d811f371518908378e5a6f605953e1fc1c56",
+      "before_sha256": "87f52115bd9544edcb45ef59b44b406c9e4a06f9fc6ab856a7ac937f4f1f0b4c",
+      "after_sha256": "bd2cfc3196ddee495efd0e391f5dbf5ec03d96ca9aa91f6af8fec44531de502c"
+    },
+    "src/fr/holidays/holidays.school.yt.csv": {
+      "base_blob": "e54a3943b875c0f30a98aa586fd7e966bd0e38e1",
+      "before_sha256": "136f55e293ef2c3a5d131f643be0cbb08a845275c384c3131b468c5ca76c01fe",
+      "after_sha256": "26ca2541053337a188d3e10c8a221f4fcaede1cc4521f3ce48fed3b82b30f8ad"
+    }
+  },
+  "fixtures": {
+    "mayotte-2025-2026-official.json": "ac4cad0c8c4733f2df0d7e56e9dc3deb84da505996aeb4be07b71c43245fb56e",
+    "mayotte-2026-2027-official.json": "db5836ceeaa7f00d1bb09dca3e7aa6b172eeeef6baac9243e8be3b923bfda571",
+    "mayotte.ics": "de6763b46052654472ab556fb358525b15fbd89ba9beb1cad4c4856a0adde4ef",
+    "official-dataset-metadata.json": "a01d1b58bd4ca6e009ea55aba1245b3ff7bc3a2bfd9a0248a54381ff9a07a0de",
+    "reunion-2025-2026-official.json": "9e0eb285bb8a5f0f203123acf70a1560b9fc5ce0ec2373e2f694a5ed2e59d13d",
+    "reunion-2026-2027-official.json": "d11a6e4dcb2f33410c87968138dccbe30e5eae7fdba6d238ff28986cee22c55b",
+    "reunion-decree-dates.json": "141d38aee319d58734575d9c1faa6262f5b669a2e6d5b50bee1d7cdc5b409f68",
+    "reunion.ics": "24a155a343475bb1a915b08c02e4b84f9cdbc728f4c175e4b3dc50394c87772f",
+    "ru-before.csv": "87f52115bd9544edcb45ef59b44b406c9e4a06f9fc6ab856a7ac937f4f1f0b4c",
+    "yt-before.csv": "136f55e293ef2c3a5d131f643be0cbb08a845275c384c3131b468c5ca76c01fe"
+  }
+}

@@ -1,0 +1,83 @@
+[
+  {
+    "url": "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&subdivisionCode=FR-RU&validFrom=2026-01-01&validTo=2027-12-31",
+    "checked_at": "2026-11-29T08:29:03.856382+00:00",
+    "http_status": 200,
+    "rows": 9,
+    "sha256": "4ab5b1d2888dc0a9af25f685dce9c752d1beb72f21defef164ec897b91b30a90",
+    "response_file": "RU.json",
+    "relevant_rows": [
+      {
+        "id": "fe0139e3-dcc2-4a80-b0aa-025acbb97122",
+        "start": "2026-10-11",
+        "end": "2026-10-24",
+        "type": "School",
+        "subdivisions": [
+          {
+            "code": "FR-RU",
+            "shortName": "RU"
+          }
+        ]
+      },
+      {
+        "id": "fd3e90b7-0739-488a-8d19-f5f3a1d8f48d",
+        "start": "2027-07-11",
+        "end": "2027-08-15",
+        "type": "School",
+        "subdivisions": [
+          {
+            "code": "FR-RU",
+            "shortName": "RU"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "url": "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&subdivisionCode=FR-YT&validFrom=2026-01-01&validTo=2027-12-31",
+    "checked_at": "2026-11-29T08:29:03.857221+00:00",
+    "http_status": 200,
+    "rows": 4,
+    "sha256": "151e35275845455ff787209b5a32ae79e190bf4f9bdcb55fe3859657a32c8ef6",
+    "response_file": "YT.json",
+    "relevant_rows": [
+      {
+        "id": "87e25729-a578-4d3c-af52-a8bc76f603cd",
+        "start": "2026-03-02",
+        "end": "2026-03-08",
+        "type": "School",
+        "subdivisions": [
+          {
+            "code": "FR-YT",
+            "shortName": "YT"
+          }
+        ]
+      },
+      {
+        "id": "0819ffc2-a68a-42df-8248-6be150bf6c0a",
+        "start": "2026-04-26",
+        "end": "2026-05-11",
+        "type": "School",
+        "subdivisions": [
+          {
+            "code": "FR-YT",
+            "shortName": "YT"
+          }
+        ]
+      },
+      {
+        "id": "2849ed9e-7dec-4fa9-ab9c-5388c6447ceb",
+        "start": "2026-07-04",
+        "end": "2026-08-21",
+        "type": "EndOfLessons",
+        "subdivisions": [
+          {
+            "code": "FR-YT",
+            "shortName": "YT"
+          }
+        ]
+      }
+    ],
+    "rows_starting_after_august_2026": 0
+  }
+]

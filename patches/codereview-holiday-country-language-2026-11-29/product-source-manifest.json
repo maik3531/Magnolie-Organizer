@@ -1,0 +1,394 @@
+{
+  "issue": 860,
+  "sourceBase": "e7175d169afd62c094214363602397866f769608",
+  "integrationBase": "ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0",
+  "patchSHA256": "69048ab733c157e6a5034972d26579e874643da95531fbcff25d01c92db80dbc",
+  "patchBytes": 300833,
+  "files": [
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt",
+      "sha256": "1ce880b7404846e8caace00c7c66f136c1a5c07f4df3653aac9da4a2f099b733",
+      "bytes": 27874
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt",
+      "sha256": "180805490bf815427fed02ebe582fa3023c0ffa537aee44a41ef1cd016f4a70c",
+      "bytes": 35893
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift",
+      "sha256": "12d62861d6134501340028fbdc48eff4b267f9a325b6992b974cdfadec5b22d0",
+      "bytes": 23565
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift",
+      "sha256": "3c1b1c858fca821b29e36d3a107f32985f36f03d4bd097fb64ec23f40d6924b8",
+      "bytes": 34415
+    },
+    {
+      "path": "contracts/setup-school-holidays.md",
+      "sha256": "0d9d9d689dde48bdaf7da7bf01cf510d292c330594211bbaa009473a6749c5c6",
+      "bytes": 16012
+    },
+    {
+      "path": "magnolie-organizer-windows/BridgeDispatcher.cs",
+      "sha256": "130849b328f1b6b80c0a2f4e5554baab70123b319c8a3c7b9caa4a9be84def31",
+      "bytes": 180641
+    },
+    {
+      "path": "magnolie-organizer-windows/OpenHolidayData.cs",
+      "sha256": "bda9fc24a950fb5a3f3600f3a7e28f5145abfe8133f00dc8d97e0c3da90fb29c",
+      "bytes": 14676
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/ar.po",
+      "sha256": "3a0285cfb616809e61bc8a5078284fb75496e6e171a7fd614c4adbe72db965f6",
+      "bytes": 303681
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/be.po",
+      "sha256": "97c2c0a831e76e805b1abb957371bb019313cd6b9c0102dc55d7b4e4e5542ab3",
+      "bytes": 321597
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/cs.po",
+      "sha256": "7bd27dc258a87be19a2409360087b7e70a4f03acd256518ace611d31d941fdbd",
+      "bytes": 251109
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/da.po",
+      "sha256": "a28742045dbbb44ddc96990f09f9567fbf0aa13e25da76420254f4840284b41d",
+      "bytes": 242910
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/de.po",
+      "sha256": "d5ce1439260d3b15e79866979e7331293638893bd29cd55d5cf1e2efe7ed90fc",
+      "bytes": 254291
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/es.po",
+      "sha256": "c83d9226b2aa9be9699807532b1abb287d7f2a1c420b95fed3000b791f12ad25",
+      "bytes": 256858
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/fr.po",
+      "sha256": "ab3e181cb4f8fd019140e150769d7baf791b043010cb24181ca5b59ac5a65890",
+      "bytes": 265098
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/hi.po",
+      "sha256": "a9d84ed65d44fedccf0ff5cd998557a00dee3c2cad5068df479802b894832f9c",
+      "bytes": 373298
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/hsb.po",
+      "sha256": "ccdb94b55c35570eaa288925f543564a06b6d7faa6c4c30de97f476c70520e15",
+      "bytes": 257644
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/it.po",
+      "sha256": "8c1ab450d6e6e2f16af5da48dea6d2951387dd17400d51ea733f3eb1fee935e2",
+      "bytes": 256065
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/ja.po",
+      "sha256": "738ddabd2266134912c2b3303cb7cd35116ff50a5f1c615596cd6d9f2765a87f",
+      "bytes": 271153
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/magnolie-organizer.pot",
+      "sha256": "eb2687dd4864201cc3965aada2063bda812c6ed2ce66879a6b6c0804e2c3488f",
+      "bytes": 133931
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/nb.po",
+      "sha256": "b148691b98e1e7df6d797d2fa6883ba570f42ffa4a25ce0478fcd09162bc8ddd",
+      "bytes": 242856
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/nl.po",
+      "sha256": "cff006dbfd5803b9a4d36aa0652d603448db2b7255664c5e1c8bf6c247ecd51a",
+      "bytes": 250805
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/pl.po",
+      "sha256": "1d881b34b4292a769205f383578e5628731e08f9724a8ae4ca29fb7f9188f6c6",
+      "bytes": 254016
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/pt.po",
+      "sha256": "16709a7ca060d0f931ab294605b10d16f1a35d604f6faed716767ff08a7645b6",
+      "bytes": 257421
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/ru.po",
+      "sha256": "7a344e358697f8ba18f15e2f322666170a01eebb20af70b10394f641df623d78",
+      "bytes": 327850
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/tr.po",
+      "sha256": "e937b78e243452e8798b0750a0e31a292313ee929456b2dfe986bc63019f80f1",
+      "bytes": 248570
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/uk.po",
+      "sha256": "ee9cc068d458c384a52056207090b917bc24e5916031847b6fd9ce65a1b94a35",
+      "bytes": 322249
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/zh_CN.po",
+      "sha256": "df6b486863f48533b176a1257edde80ab208bbccefa06138890ada9e63ed86ac",
+      "bytes": 227623
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "sha256": "ead3a39fa507196ee212ab6c425b4aa6470ed8fc5e251e311724520fd4aa355d",
+      "bytes": 2861862
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/ar.js",
+      "sha256": "87c6c9f78b1fd5799a93b40c78b645167e2cee5d82a519c3e27e59fb3cb27d09",
+      "bytes": 234911
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/be.js",
+      "sha256": "c11a632a4bce0ed28560be4733390e047b19f09c9b91cdb006ffeee9f326294a",
+      "bytes": 252169
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/cs.js",
+      "sha256": "58d4a1c0f18b6fd83d29bf9a4b8cdd1bf6a290cf5e6254318f433199b832da55",
+      "bytes": 187186
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/da.js",
+      "sha256": "5d889bc0cc66d2166e10eaed04723519b36b086602a4f0c2f5542c89d26c23d5",
+      "bytes": 180182
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/de.js",
+      "sha256": "a3832ad23e1c4da972033d347f2d6199c7fdb45514174cb451496a0643084a9e",
+      "bytes": 189682
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/es.js",
+      "sha256": "b03ee6c62600c8bf5142bf9768a88d543f288c0384e2acafd719b34d33c5d2d7",
+      "bytes": 192693
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/fr.js",
+      "sha256": "a980daf4f1d6adc49e2cce41bca67de6eea3fbaadec3027e323aa06866f8d1f4",
+      "bytes": 200060
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/hi.js",
+      "sha256": "d6f938fa887d86fb90be1373bb99c3f22b81bf6e3cde6e261574cdca6e409fdf",
+      "bytes": 301328
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/hsb.js",
+      "sha256": "80bfbc874ef015be9e72587cc7845ca07628921a22666a99dd6593685e62be46",
+      "bytes": 192617
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/it.js",
+      "sha256": "8d9dccf5de3fe18c93724aa41205d9b864f7f8738b08511f0480f3e416b0aa4e",
+      "bytes": 191828
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/ja.js",
+      "sha256": "b0d0f25e2f60b28819f36e80f4865372bbc05729535542073e7f0cc2ac6fe410",
+      "bytes": 206849
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/nb.js",
+      "sha256": "31557a452ae45b8fe4382927cbbb54f66786ce13ad260ca3bae54a575da11938",
+      "bytes": 179991
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/nl.js",
+      "sha256": "e8de61d264f56334e708df086072fd0425ae180b6466ecd205b680be3072542f",
+      "bytes": 186972
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/pl.js",
+      "sha256": "88485eda49a9ed1a8bb11819ff74c6c5a69d56747b310422a83ddee92a92918d",
+      "bytes": 189534
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/pt.js",
+      "sha256": "3d5ff115e046469cb552d77d79e83a0250c8a19a5cd96962fd6026d9ea0b5d53",
+      "bytes": 193269
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/ru.js",
+      "sha256": "c2ec6647ad88af26208b9eab14790e18d18dcbf67e8374679864cef008a98f99",
+      "bytes": 257681
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/tr.js",
+      "sha256": "25a25ab025a4c15542aa548fe12b2261dd51aaf37b3b426ecb073b1fc933d674",
+      "bytes": 185139
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/uk.js",
+      "sha256": "725c159ff2238b132b88f2ba0e06e97d9f091dca8f8df6667bb673fdde7feb77",
+      "bytes": 252677
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/zh_CN.js",
+      "sha256": "98715cf1e851b814230156dbd6f3c5ca425082c95c02f35a71d6b0fc5f84ea4a",
+      "bytes": 167523
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-cache-mcp.js",
+      "sha256": "596b9cd606ea4bbe0fed14d82c9e448799c8750f40571e287c4b02c31c9ccdeb",
+      "bytes": 8914
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-cache.js",
+      "sha256": "a00ac3113b0e076a1cb59d9f1f3da28a914c19d5571c77571e577cf8bea86213",
+      "bytes": 38115
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-coverage-contract.js",
+      "sha256": "dbaef0f062369cd18b7556c853ad9d6a5326d2970d0762d01e53b71291210a56",
+      "bytes": 9760
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt",
+      "sha256": "5dfac79e14672ddee0df1e4f107556e197741fd2ed91cad2f4f654b71cbe8b13",
+      "bytes": 29649
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-semantics.js",
+      "sha256": "6e717784a429550dab348d4f6ca20d103114b87e941289152ff01f3f5c21fbbf",
+      "bytes": 37269
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/run.js",
+      "sha256": "c4b906143ddceae8cf4f8ddd48040f33b05b22a3e61dcde961581e896eb01efd",
+      "bytes": 6681
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie-organizer",
+      "sha256": "3eeee6f5220ea8513397da799a2fd848ccc05e75009992ef686bad1cd5aead5a",
+      "bytes": 1632572
+    },
+    {
+      "path": "magnolie-organizer/po/ar.po",
+      "sha256": "cf36dbba4604af3fcb3f862d27f77d6ada56e15eda11a26d1cb045215684807f",
+      "bytes": 364447
+    },
+    {
+      "path": "magnolie-organizer/po/be.po",
+      "sha256": "3c888d94b609cf9c1332e3c6dbb021b139edf9b2cece5228b10e864aff0af483",
+      "bytes": 384339
+    },
+    {
+      "path": "magnolie-organizer/po/cs.po",
+      "sha256": "5befaedf81f0f7e49147f66e5802d53a5c6e4af6cdeb1bf0faf65b302bf55552",
+      "bytes": 300647
+    },
+    {
+      "path": "magnolie-organizer/po/da.po",
+      "sha256": "26d232f81c9ba64e424fc2ae814d8dbfceb41088e5b5d08208c3e6f1867c7652",
+      "bytes": 291021
+    },
+    {
+      "path": "magnolie-organizer/po/de.po",
+      "sha256": "90d74e2b5ee7ca8ffaeb7fc12a9d67ffd7388a11dbb12ad572b756537084c8a0",
+      "bytes": 304766
+    },
+    {
+      "path": "magnolie-organizer/po/es.po",
+      "sha256": "314814a6d0955bd4917d5c427c767cd17a98010ba2f88068510ff0e28a07321b",
+      "bytes": 308569
+    },
+    {
+      "path": "magnolie-organizer/po/fr.po",
+      "sha256": "37293cb5a1c1eeb894d96731449327334480368c5be118be48d5f1422cc3ae6b",
+      "bytes": 318244
+    },
+    {
+      "path": "magnolie-organizer/po/hi.po",
+      "sha256": "7fa8258999ad6402c639d25f18774a4f7f9fe0b93e648d42fba13d3a19a038cc",
+      "bytes": 446030
+    },
+    {
+      "path": "magnolie-organizer/po/hsb.po",
+      "sha256": "219ceadd9c8640d7f7df33c5b5bae0ae2e0058620a0ac61b2af94da71913840c",
+      "bytes": 308587
+    },
+    {
+      "path": "magnolie-organizer/po/it.po",
+      "sha256": "fb633588e9b982b5fb8b16192ef440c85a4fa1aa6a8bfe022de375ca2d118ab9",
+      "bytes": 307106
+    },
+    {
+      "path": "magnolie-organizer/po/ja.po",
+      "sha256": "0d48b64a595f1ddb52a9c97b7cbda34d1f27e8f33f41a84bf2f33e35abcbd712",
+      "bytes": 327014
+    },
+    {
+      "path": "magnolie-organizer/po/magnolie-organizer.pot",
+      "sha256": "3da40d8ed9217156eb22dba500b3736846415173164c04f6020ef9de1fd55e41",
+      "bytes": 162554
+    },
+    {
+      "path": "magnolie-organizer/po/nb.po",
+      "sha256": "4669215f541d847e25eb0d3c793f8991f31b6f504e787151e41267b2413c7579",
+      "bytes": 290693
+    },
+    {
+      "path": "magnolie-organizer/po/nl.po",
+      "sha256": "b4c49d9ba3e72bcd7942ca842e63b668bf4d834c8df23f940bbd0c7ba75b7ace",
+      "bytes": 300447
+    },
+    {
+      "path": "magnolie-organizer/po/pl.po",
+      "sha256": "225180d7c7cd0d11da29474e28417811ecf479de07de3ca7ca1bfb9937f9ab3b",
+      "bytes": 303992
+    },
+    {
+      "path": "magnolie-organizer/po/pt.po",
+      "sha256": "9a6cf80a8d3cfe4b2b09ef5651361cbeb29a15d7de6ebb36d9095c8d284ce5d1",
+      "bytes": 309556
+    },
+    {
+      "path": "magnolie-organizer/po/ru.po",
+      "sha256": "b02678ddb10696aad7def8d3862375fbccdbf976ef329d1ff7b337c32abb909a",
+      "bytes": 392471
+    },
+    {
+      "path": "magnolie-organizer/po/tr.po",
+      "sha256": "f52feb3e0b2f2ba099094cbdeabbdeefeffc2e3e0ac54a94cfbb968c2d8f8fd0",
+      "bytes": 296939
+    },
+    {
+      "path": "magnolie-organizer/po/uk.po",
+      "sha256": "3e9d968ad3f05d23f6fd1537625f471b9a0d77f5fe3f114287b2ae8d1a02d0b1",
+      "bytes": 384834
+    },
+    {
+      "path": "magnolie-organizer/po/zh_CN.po",
+      "sha256": "df9b4e73f1234fe3257b7b29c16517df0a9c0eece48ea80598da8c7744098b44",
+      "bytes": 272131
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_holiday_fetch_coverage.py",
+      "sha256": "c0a5f15f6641dbca4b328e7e4be45641b2036fef405bbb378963c36548e82220",
+      "bytes": 17961
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_holiday_languages.py",
+      "sha256": "79a0d9e658b5f80e8bbaa4e3fc4458281ca5e8425c8cde31cde0e1d822b5d0fa",
+      "bytes": 6240
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "sha256": "4f47d3d9b16e6e1eb999963c798e48a98d48bac4a52506303d8a48b9191ca3aa",
+      "bytes": 2935686
+    }
+  ]
+}

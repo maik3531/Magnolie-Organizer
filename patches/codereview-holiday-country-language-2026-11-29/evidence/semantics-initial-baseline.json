@@ -1,0 +1,151 @@
+{
+  "sourceRef": "HEAD",
+  "node": "v24.22.3",
+  "jsdom": "26.1.0",
+  "passed": 2,
+  "total": 24,
+  "results": [
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LU bank holiday is qualified, retained and excluded from whole-day accounting",
+      "passed": false,
+      "error": "Exactly one cached row keeps source semantics for Good Friday/Bank/FullDay\n\n0 !== 1\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CH same-name same-date Public and Optional keep distinct regional identities",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n1 !== 2\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CH HalfDay preserves its comment and never supplies a full holiday",
+      "passed": false,
+      "error": "Exactly one cached row keeps source semantics for Labour Day/Public/HalfDay\n\n0 !== 1\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CH same-name full and half days are not merged, including repeated refresh",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n1 !== 2\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "backToSchool: real school marker remains information in calendars and export",
+      "passed": false,
+      "error": "Exactly one cached row keeps source semantics for Start of the school year/BackToSchool/FullDay\n\n0 !== 1\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "endOfLessons: real school marker remains information in calendars and export",
+      "passed": false,
+      "error": "Exactly one cached row keeps source semantics for End of lessons/EndOfLessons/FullDay\n\n0 !== 1\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "school comments distinguish actual parallel language calendars",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n1 !== 2\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "real full-day school holiday keeps its vacation background",
+      "passed": false,
+      "error": "Exactly one cached row keeps source semantics for Easter Holidays/School/FullDay\n\n0 !== 1\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "BackToSchool and EndOfLessons at year boundaries cannot authorize school-cache deletion",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   art: 'school-holiday',\n-   bis: '2026-10-24',\n-   comment: '',\n-   country: 'LU',\n-   id: 'cached-real-vacation',\n-   name: 'Cached autumn period',\n-   nationwide: true,\n-   providerType: 'School',\n-   region: '',\n-   regionName: '',\n-   regions: [],\n-   temporalScope: 'FullDay',\n-   von: '2026-10-12'\n- }\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "HalfDay school records at year boundaries cannot authorize school-cache deletion",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   art: 'school-holiday',\n-   bis: '2026-10-24',\n-   comment: '',\n-   country: 'LU',\n-   id: 'cached-real-vacation',\n-   name: 'Cached autumn period',\n-   nationwide: true,\n-   providerType: 'School',\n-   region: '',\n-   regionName: '',\n-   regions: [],\n-   temporalScope: 'FullDay',\n-   von: '2026-10-12'\n- }\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "unknown or incompatible provider types and temporal scopes are rejected",
+      "passed": false,
+      "error": "All-invalid callback preserves the exact old cache\n+ actual - expected\n\n  [\n    {\n      art: 'public-holiday',\n+     bis: '2026-04-06',\n-     bis: '2026-10-24',\n-     comment: '',\n      country: 'LU',\n+     id: 'mx0cyo00kz6z75',\n+     name: 'Invalid source semantics 0',\n-     id: 'cached-public',\n-     name: 'Cached autumn period',\n      nationwide: true,\n-     providerType: 'Public',\n      region: '',\n      regionName: '',\n      regions: [],\n+     von: '2026-04-06'\n-     temporalScope: 'FullDay',\n-     von: '2026-10-12'\n    },\n+   {\n+     art: 'public-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo003rkizz',\n+     name: 'Invalid source semantics 1',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'public-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo00qcdz4k',\n+     name: 'Invalid source semantics 2',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'public-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo00pmj0pc',\n+     name: 'Invalid source semantics 3',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'public-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo00vn0ab0',\n+     name: 'Invalid source semantics 4',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'public-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo00utuumb',\n+     name: 'Invalid source semantics 5',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'public-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo00hasfll',\n+     name: 'Invalid source semantics 6',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'public-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo00s2v5ah',\n+     name: 'Invalid source semantics 7',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo00xlf5pj',\n+     name: 'Invalid source semantics 8',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo0048k6n8',\n+     name: 'Invalid source semantics 9',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   }\n  ]\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "legacy records without additive metadata retain their established full-day meaning",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LU bank holiday is qualified, retained and excluded from whole-day accounting",
+      "passed": false,
+      "error": "Exactly one cached row keeps source semantics for Good Friday/Bank/FullDay\n\n0 !== 1\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CH same-name same-date Public and Optional keep distinct regional identities",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n1 !== 2\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CH HalfDay preserves its comment and never supplies a full holiday",
+      "passed": false,
+      "error": "Exactly one cached row keeps source semantics for Labour Day/Public/HalfDay\n\n0 !== 1\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CH same-name full and half days are not merged, including repeated refresh",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n1 !== 2\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "backToSchool: real school marker remains information in calendars and export",
+      "passed": false,
+      "error": "Exactly one cached row keeps source semantics for Start of the school year/BackToSchool/FullDay\n\n0 !== 1\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "endOfLessons: real school marker remains information in calendars and export",
+      "passed": false,
+      "error": "Exactly one cached row keeps source semantics for End of lessons/EndOfLessons/FullDay\n\n0 !== 1\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "school comments distinguish actual parallel language calendars",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n1 !== 2\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "real full-day school holiday keeps its vacation background",
+      "passed": false,
+      "error": "Exactly one cached row keeps source semantics for Easter Holidays/School/FullDay\n\n0 !== 1\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "BackToSchool and EndOfLessons at year boundaries cannot authorize school-cache deletion",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   art: 'school-holiday',\n-   bis: '2026-10-24',\n-   comment: '',\n-   country: 'LU',\n-   id: 'cached-real-vacation',\n-   name: 'Cached autumn period',\n-   nationwide: true,\n-   providerType: 'School',\n-   region: '',\n-   regionName: '',\n-   regions: [],\n-   temporalScope: 'FullDay',\n-   von: '2026-10-12'\n- }\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "HalfDay school records at year boundaries cannot authorize school-cache deletion",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ undefined\n- {\n-   art: 'school-holiday',\n-   bis: '2026-10-24',\n-   comment: '',\n-   country: 'LU',\n-   id: 'cached-real-vacation',\n-   name: 'Cached autumn period',\n-   nationwide: true,\n-   providerType: 'School',\n-   region: '',\n-   regionName: '',\n-   regions: [],\n-   temporalScope: 'FullDay',\n-   von: '2026-10-12'\n- }\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "unknown or incompatible provider types and temporal scopes are rejected",
+      "passed": false,
+      "error": "All-invalid callback preserves the exact old cache\n+ actual - expected\n\n  [\n    {\n      art: 'public-holiday',\n+     bis: '2026-04-06',\n-     bis: '2026-10-24',\n-     comment: '',\n      country: 'LU',\n+     id: 'mx0cyo003gjeg2',\n+     name: 'Invalid source semantics 0',\n-     id: 'cached-public',\n-     name: 'Cached autumn period',\n      nationwide: true,\n-     providerType: 'Public',\n      region: '',\n      regionName: '',\n      regions: [],\n+     von: '2026-04-06'\n-     temporalScope: 'FullDay',\n-     von: '2026-10-12'\n    },\n+   {\n+     art: 'public-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo009t529e',\n+     name: 'Invalid source semantics 1',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'public-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo006wpk8b',\n+     name: 'Invalid source semantics 2',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'public-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo009d4s1e',\n+     name: 'Invalid source semantics 3',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'public-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo00143oic',\n+     name: 'Invalid source semantics 4',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'public-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo000a5twr',\n+     name: 'Invalid source semantics 5',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'public-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo00azmzdi',\n+     name: 'Invalid source semantics 6',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'public-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo00lol366',\n+     name: 'Invalid source semantics 7',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo003z5gls',\n+     name: 'Invalid source semantics 8',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2026-04-06',\n+     country: 'LU',\n+     id: 'mx0cyo00l4pz6i',\n+     name: 'Invalid source semantics 9',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2026-04-06'\n+   }\n  ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "legacy records without additive metadata retain their established full-day meaning",
+      "passed": true
+    }
+  ]
+}

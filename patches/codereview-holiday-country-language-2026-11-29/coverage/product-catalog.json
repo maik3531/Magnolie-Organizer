@@ -1,0 +1,430 @@
+{
+  "base": "e7175d169afd62c094214363602397866f769608",
+  "countries": [
+    {
+      "code": "DE",
+      "name": "Germany",
+      "regionen": [
+        [
+          "DE-BW",
+          "Baden-Württemberg"
+        ],
+        [
+          "DE-BY",
+          "Bavaria"
+        ],
+        [
+          "DE-BE",
+          "Berlin"
+        ],
+        [
+          "DE-BB",
+          "Brandenburg"
+        ],
+        [
+          "DE-HB",
+          "Bremen"
+        ],
+        [
+          "DE-HH",
+          "Hamburg"
+        ],
+        [
+          "DE-HE",
+          "Hesse"
+        ],
+        [
+          "DE-MV",
+          "Mecklenburg-Western Pomerania"
+        ],
+        [
+          "DE-NI",
+          "Lower Saxony"
+        ],
+        [
+          "DE-NW",
+          "North Rhine-Westphalia"
+        ],
+        [
+          "DE-RP",
+          "Rhineland-Palatinate"
+        ],
+        [
+          "DE-SL",
+          "Saarland"
+        ],
+        [
+          "DE-SN",
+          "Saxony"
+        ],
+        [
+          "DE-ST",
+          "Saxony-Anhalt"
+        ],
+        [
+          "DE-SH",
+          "Schleswig-Holstein"
+        ],
+        [
+          "DE-TH",
+          "Thuringia"
+        ]
+      ]
+    },
+    {
+      "code": "AT",
+      "name": "Austria",
+      "regionen": [
+        [
+          "AT-1",
+          "Burgenland"
+        ],
+        [
+          "AT-2",
+          "Carinthia"
+        ],
+        [
+          "AT-3",
+          "Lower Austria"
+        ],
+        [
+          "AT-4",
+          "Upper Austria"
+        ],
+        [
+          "AT-5",
+          "Salzburg"
+        ],
+        [
+          "AT-6",
+          "Styria"
+        ],
+        [
+          "AT-7",
+          "Tyrol"
+        ],
+        [
+          "AT-8",
+          "Vorarlberg"
+        ],
+        [
+          "AT-9",
+          "Vienna"
+        ]
+      ]
+    },
+    {
+      "code": "CH",
+      "name": "Switzerland",
+      "regionen": [
+        [
+          "CH-AG",
+          "Aargau"
+        ],
+        [
+          "CH-AI",
+          "Appenzell Innerrhoden"
+        ],
+        [
+          "CH-AR",
+          "Appenzell Ausserrhoden"
+        ],
+        [
+          "CH-BE",
+          "Bern"
+        ],
+        [
+          "CH-BL",
+          "Basel-Landschaft"
+        ],
+        [
+          "CH-BS",
+          "Basel-Stadt"
+        ],
+        [
+          "CH-FR",
+          "Fribourg"
+        ],
+        [
+          "CH-GE",
+          "Geneva"
+        ],
+        [
+          "CH-GL",
+          "Glarus"
+        ],
+        [
+          "CH-GR",
+          "Grisons"
+        ],
+        [
+          "CH-JU",
+          "Jura"
+        ],
+        [
+          "CH-LU",
+          "Lucerne"
+        ],
+        [
+          "CH-NE",
+          "Neuchâtel"
+        ],
+        [
+          "CH-NW",
+          "Nidwalden"
+        ],
+        [
+          "CH-OW",
+          "Obwalden"
+        ],
+        [
+          "CH-SG",
+          "St. Gallen"
+        ],
+        [
+          "CH-SH",
+          "Schaffhausen"
+        ],
+        [
+          "CH-SO",
+          "Solothurn"
+        ],
+        [
+          "CH-SZ",
+          "Schwyz"
+        ],
+        [
+          "CH-TG",
+          "Thurgau"
+        ],
+        [
+          "CH-TI",
+          "Ticino"
+        ],
+        [
+          "CH-UR",
+          "Uri"
+        ],
+        [
+          "CH-VD",
+          "Vaud"
+        ],
+        [
+          "CH-VS",
+          "Valais"
+        ],
+        [
+          "CH-ZG",
+          "Zug"
+        ],
+        [
+          "CH-ZH",
+          "Zurich"
+        ]
+      ]
+    },
+    {
+      "code": "LI",
+      "name": "Liechtenstein",
+      "regionen": []
+    },
+    {
+      "code": "LU",
+      "name": "Luxembourg",
+      "regionen": []
+    },
+    {
+      "code": "BE",
+      "name": "Belgium",
+      "regionen": [
+        [
+          "BE-DE",
+          "Deutschsprachige Gemeinschaft"
+        ],
+        [
+          "BE-FR",
+          "Communauté française"
+        ],
+        [
+          "BE-NL",
+          "Vlaamse Gemeenschap"
+        ]
+      ]
+    },
+    {
+      "code": "NL",
+      "name": "Netherlands",
+      "regionen": [
+        [
+          "NL-NO",
+          "Regio Noord"
+        ],
+        [
+          "NL-MI",
+          "Regio Midden"
+        ],
+        [
+          "NL-ZU",
+          "Regio Zuid"
+        ]
+      ]
+    },
+    {
+      "code": "FR",
+      "name": "France",
+      "regionen": [
+        [
+          "FR-ZA",
+          "Zone A"
+        ],
+        [
+          "FR-ZB",
+          "Zone B"
+        ],
+        [
+          "FR-ZC",
+          "Zone C"
+        ],
+        [
+          "FR-CO",
+          "Corse"
+        ],
+        [
+          "FR-GP",
+          "Guadeloupe"
+        ],
+        [
+          "FR-GY",
+          "Guyane"
+        ],
+        [
+          "FR-MQ",
+          "Martinique"
+        ],
+        [
+          "FR-YT",
+          "Mayotte"
+        ],
+        [
+          "FR-RU",
+          "La Réunion"
+        ],
+        [
+          "FR-BL",
+          "Saint-Barthélemy"
+        ],
+        [
+          "FR-MF",
+          "Saint-Martin"
+        ],
+        [
+          "FR-SP",
+          "Saint-Pierre-et-Miquelon"
+        ]
+      ]
+    },
+    {
+      "code": "IT",
+      "name": "Italy",
+      "regionen": []
+    },
+    {
+      "code": "PL",
+      "name": "Poland",
+      "regionen": []
+    },
+    {
+      "code": "CZ",
+      "name": "Czechia",
+      "regionen": []
+    },
+    {
+      "code": "ES",
+      "name": "Spain",
+      "regionen": []
+    }
+  ],
+  "languages": [
+    [
+      "de",
+      "Deutsch"
+    ],
+    [
+      "en",
+      "English"
+    ],
+    [
+      "fr",
+      "Français"
+    ],
+    [
+      "es",
+      "Español"
+    ],
+    [
+      "it",
+      "Italiano"
+    ],
+    [
+      "nl",
+      "Nederlands"
+    ],
+    [
+      "pt",
+      "Português"
+    ],
+    [
+      "ru",
+      "Русский"
+    ],
+    [
+      "cs",
+      "Čeština"
+    ],
+    [
+      "pl",
+      "Polski"
+    ],
+    [
+      "hsb",
+      "Hornjoserbsce"
+    ],
+    [
+      "da",
+      "Dansk"
+    ],
+    [
+      "nb",
+      "Norsk bokmål"
+    ],
+    [
+      "hi",
+      "हिन्दी"
+    ],
+    [
+      "zh_CN",
+      "简体中文"
+    ],
+    [
+      "ja",
+      "日本語"
+    ],
+    [
+      "ar",
+      "العربية"
+    ],
+    [
+      "uk",
+      "Українська"
+    ],
+    [
+      "be",
+      "Беларуская"
+    ],
+    [
+      "tr",
+      "Türkçe"
+    ]
+  ],
+  "desktop_lists_equal": true
+}

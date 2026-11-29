@@ -1,0 +1,989 @@
+{
+  "sourceRef": "e7175d169afd62c094214363602397866f769608",
+  "node": "v24.22.3",
+  "jsdom": "26.1.0",
+  "passed": 124,
+  "total": 184,
+  "results": [
+    {
+      "web": "magnolie-organizer/web",
+      "name": "foreign country",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "other school region",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "school opt-out",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "foreign cross-year period",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "unqualified legacy record",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "nationwide record with only local coverage",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "different entry type",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "unrequested previous-year portion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "unrequested next-year portion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "missing legacy coverage",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "empty partial-failure coverage",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "public success with failed school retrieval",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "forged foreign country",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "unrequested region",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "unrequested whole country",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "unrequested year",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "malformed time window",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "unknown kind",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "invalid coverage entries",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "published complete selected-region reply removes only covered record",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "public visibility is independent of replacement authority",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Polish school gaps preserve cache while refreshing public holidays",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "whole-country retrieval replaces nationwide and unqualified regional rows of known country",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "partial aggregate retains only unaffected region and a consistent label",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "all-regions partial failure preserves failed-region cache",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "complete adjacent-year coverage can replace a cross-year period",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "failed adjacent-year portion is retained",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "empty requested year does not touch later-year rows",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "cross-year repeats without complete coverage are idempotent and retain id",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "legacy repeated replies merge without deleting other cache",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "nationwide repeat ignores lookup-region label",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "failed native request preserves cache and retrieval metadata",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "response after region change cannot mutate cache",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "coverage without a current request cannot clear data",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "save and restart preserve unaffected countries and refined regional remainder",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "repeated narrow refresh with broader provider regions stays bounded: public-holiday",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "repeated narrow refresh with broader provider regions stays bounded: school-holiday",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "equivalent remainders formed by subtraction are consolidated by a positive row",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "contradictory existing geography survives whole-country coverage",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "unknown free-text response scope cannot be assigned to the selected region",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n2 !== 1\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "duplicate unbound legacy callback cannot add an unqualified copy",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "location status counts matching cache without attributing a pending or past fetch",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "France exposes verified subdivisions and explicitly keeps the unfiltered request",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "French incomplete school year merges its verified periods and preserves old dates",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "French nationwide public holidays remain applicable and full school response replaces only its subdivision",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "French misplaced response retains cache and status: {\"feiertage\":[{\"id\":\"wrong-subdivision\",\"von\":\"2026-10-12\",\"bis\":\"2026-10-24\",\"name\":\"wrong-subdivision\",\"art\":\"school-holiday\",\"country\":\"FR\",\"region\":\"FR-ZB\",\"regions\":[\"FR-ZB\"],\"nationwide\":false}]}",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "French misplaced response retains cache and status: {\"feiertage\":[{\"id\":\"wrong-country\",\"von\":\"2026-10-12\",\"bis\":\"2026-10-24\",\"name\":\"wrong-country\",\"art\":\"school-holiday\",\"country\":\"BE\",\"region\":\"BE-FR\",\"regions\":[\"BE-FR\"],\"nationwide\":false}]}",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "French misplaced response retains cache and status: {\"jahre\":[2027]}",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "BE: normal group picker and deliberate unfiltered request",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "BE: a selected group replaces only its term dates and the national public calendar",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "BE: a missing or wrong school group cannot erase dates or block the national calendar",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NL: normal group picker and deliberate unfiltered request",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NL: a selected group replaces only its term dates and the national public calendar",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NL: a missing or wrong school group cannot erase dates or block the national calendar",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "only unconfirmed requested years are shown and an offline retry never rewrites the cache",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CZ national response preserves the school cache and hides district holidays after reopening",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DE: requested school years without coverage retain data and show the missing years",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2026, 2027/. Input:\n\n'In the organizer: 2 public holidays and 1 holiday period.'\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DE: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'DE',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: false,\n-     region: 'DE-SN',\n-     regionName: '',\n-     regions: [\n-       'DE-SN'\n-     ],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'DE',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: false,\n-     region: 'DE-SN',\n-     regionName: '',\n-     regions: [\n-       'DE-SN'\n-     ],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AT: requested school years without coverage retain data and show the missing years",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2026, 2027/. Input:\n\n'In the organizer: 2 public holidays and 1 holiday period.'\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AT: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'AT',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: false,\n-     region: 'AT-9',\n-     regionName: '',\n-     regions: [\n-       'AT-9'\n-     ],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'AT',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: false,\n-     region: 'AT-9',\n-     regionName: '',\n-     regions: [\n-       'AT-9'\n-     ],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CH: requested school years without coverage retain data and show the missing years",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2026, 2027/. Input:\n\n'In the organizer: 2 public holidays and 1 holiday period.'\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CH: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'CH',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: false,\n-     region: 'CH-ZH',\n-     regionName: '',\n-     regions: [\n-       'CH-ZH'\n-     ],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'CH',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: false,\n-     region: 'CH-ZH',\n-     regionName: '',\n-     regions: [\n-       'CH-ZH'\n-     ],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LI: requested school years without coverage retain data and show the missing years",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2026, 2027/. Input:\n\n'In the organizer: 2 public holidays and 1 holiday period.'\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LI: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'LI',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'LI',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LU: requested school years without coverage retain data and show the missing years",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2026, 2027/. Input:\n\n'In the organizer: 2 public holidays and 1 holiday period.'\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LU: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'LU',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'LU',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "FR: requested school years without coverage retain data and show the missing years",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "FR: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'FR',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: false,\n-     region: 'FR-ZA',\n-     regionName: '',\n-     regions: [\n-       'FR-ZA'\n-     ],\n-     von: '2026-10-12'\n-   },\n-   {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'FR',\n      id: 'school-holiday',\n      name: 'Autumn fixture',\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "BE: requested school years without coverage retain data and show the missing years",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "BE: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "The input did not match the regular expression /Public holiday coverage could not be confirmed for 2026/. Input:\n\n'In the organizer: 1 public holiday and 1 holiday period. School holiday coverage could not be confirmed for 2026.'\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NL: requested school years without coverage retain data and show the missing years",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NL: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "The input did not match the regular expression /Public holiday coverage could not be confirmed for 2026/. Input:\n\n'In the organizer: 1 public holiday and 1 holiday period. School holiday coverage could not be confirmed for 2026.'\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IT: requested school years without coverage retain data and show the missing years",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2026, 2027/. Input:\n\n'In the organizer: 2 public holidays and 1 holiday period.'\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IT: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'IT',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'IT',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "PL: requested school years without coverage retain data and show the missing years",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "PL: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'PL',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'PL',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CZ: requested school years without coverage retain data and show the missing years",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CZ: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'CZ',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   },\n-   {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'CZ',\n      id: 'school-holiday',\n      name: 'Autumn fixture',\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ES: requested school years without coverage retain data and show the missing years",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2026, 2027/. Input:\n\n'In the organizer: 2 public holidays and 1 holiday period.'\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ES: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'ES',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'ES',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DE: all-region confirmation requires each requested region and year",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2027\\.$/. Input:\n\n'In the organizer · all states: 32 public holidays and 63 holiday periods.'\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AT: all-region confirmation requires each requested region and year",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2027\\.$/. Input:\n\n'In the organizer · all states: 18 public holidays and 35 holiday periods.'\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CH: all-region confirmation requires each requested region and year",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2027\\.$/. Input:\n\n'In the organizer · all cantons: 52 public holidays and 103 holiday periods.'\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "school opt-out: do not report a school request that was not made",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "no required school region: do not report a school request that was not made",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DE: native response cannot confirm an unrequested year",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'DE',\n...\n    },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-01-01',\n+     country: 'DE',\n+     id: 'mx0cyo00p6zprz',\n+     name: 'Published DE DE-SN 2027-01-01',\n+     nationwide: false,\n+     region: 'DE-SN',\n+     regionName: '',\n+     regions: [\n+       'DE-SN'\n+     ],\n+     von: '2027-01-01'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-12-31',\n+     country: 'DE',\n+     id: 'mx0cyo00txf4hd',\n+     name: 'Published DE DE-SN 2027-12-31',\n+     nationwide: false,\n+     region: 'DE-SN',\n+     regionName: '',\n+     regions: [\n+       'DE-SN'\n+     ],\n+     von: '2027-12-31'\n+   }\n  ]\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AT: native response cannot confirm an unrequested year",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'AT',\n...\n    },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-01-01',\n+     country: 'AT',\n+     id: 'mx0cyo001g5g42',\n+     name: 'Published AT AT-9 2027-01-01',\n+     nationwide: false,\n+     region: 'AT-9',\n+     regionName: '',\n+     regions: [\n+       'AT-9'\n+     ],\n+     von: '2027-01-01'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-12-31',\n+     country: 'AT',\n+     id: 'mx0cyo00vdbfqb',\n+     name: 'Published AT AT-9 2027-12-31',\n+     nationwide: false,\n+     region: 'AT-9',\n+     regionName: '',\n+     regions: [\n+       'AT-9'\n+     ],\n+     von: '2027-12-31'\n+   }\n  ]\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CH: native response cannot confirm an unrequested year",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'CH',\n...\n    },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-01-01',\n+     country: 'CH',\n+     id: 'mx0cyo00m0t55l',\n+     name: 'Published CH CH-ZH 2027-01-01',\n+     nationwide: false,\n+     region: 'CH-ZH',\n+     regionName: '',\n+     regions: [\n+       'CH-ZH'\n+     ],\n+     von: '2027-01-01'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-12-31',\n+     country: 'CH',\n+     id: 'mx0cyo00q208dz',\n+     name: 'Published CH CH-ZH 2027-12-31',\n+     nationwide: false,\n+     region: 'CH-ZH',\n+     regionName: '',\n+     regions: [\n+       'CH-ZH'\n+     ],\n+     von: '2027-12-31'\n+   }\n  ]\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LI: native response cannot confirm an unrequested year",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'LI',\n...\n    },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-01-01',\n+     country: 'LI',\n+     id: 'mx0cyo00w6vh75',\n+     name: 'Published LI  2027-01-01',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-01-01'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-12-31',\n+     country: 'LI',\n+     id: 'mx0cyo00q0t5kg',\n+     name: 'Published LI  2027-12-31',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-12-31'\n+   }\n  ]\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LU: native response cannot confirm an unrequested year",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'LU',\n...\n    },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-01-01',\n+     country: 'LU',\n+     id: 'mx0cyo00yud4pj',\n+     name: 'Published LU  2027-01-01',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-01-01'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-12-31',\n+     country: 'LU',\n+     id: 'mx0cyo00ltvpeb',\n+     name: 'Published LU  2027-12-31',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-12-31'\n+   }\n  ]\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IT: native response cannot confirm an unrequested year",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'IT',\n...\n    },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-01-01',\n+     country: 'IT',\n+     id: 'mx0cyo00zn62e4',\n+     name: 'Published IT  2027-01-01',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-01-01'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-12-31',\n+     country: 'IT',\n+     id: 'mx0cyo00cniux9',\n+     name: 'Published IT  2027-12-31',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-12-31'\n+   }\n  ]\n"
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ES: native response cannot confirm an unrequested year",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'ES',\n...\n    },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-01-01',\n+     country: 'ES',\n+     id: 'mx0cyo008lw3uk',\n+     name: 'Published ES  2027-01-01',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-01-01'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-12-31',\n+     country: 'ES',\n+     id: 'mx0cyo00wrigao',\n+     name: 'Published ES  2027-12-31',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-12-31'\n+   }\n  ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "foreign country",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "other school region",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "school opt-out",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "foreign cross-year period",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "unqualified legacy record",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "nationwide record with only local coverage",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "different entry type",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "unrequested previous-year portion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "unrequested next-year portion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "missing legacy coverage",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "empty partial-failure coverage",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "public success with failed school retrieval",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "forged foreign country",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "unrequested region",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "unrequested whole country",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "unrequested year",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "malformed time window",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "unknown kind",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "invalid coverage entries",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "published complete selected-region reply removes only covered record",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "public visibility is independent of replacement authority",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Polish school gaps preserve cache while refreshing public holidays",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "whole-country retrieval replaces nationwide and unqualified regional rows of known country",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "partial aggregate retains only unaffected region and a consistent label",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "all-regions partial failure preserves failed-region cache",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "complete adjacent-year coverage can replace a cross-year period",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "failed adjacent-year portion is retained",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "empty requested year does not touch later-year rows",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "cross-year repeats without complete coverage are idempotent and retain id",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "legacy repeated replies merge without deleting other cache",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "nationwide repeat ignores lookup-region label",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "failed native request preserves cache and retrieval metadata",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "response after region change cannot mutate cache",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "coverage without a current request cannot clear data",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "save and restart preserve unaffected countries and refined regional remainder",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "repeated narrow refresh with broader provider regions stays bounded: public-holiday",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "repeated narrow refresh with broader provider regions stays bounded: school-holiday",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "equivalent remainders formed by subtraction are consolidated by a positive row",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "contradictory existing geography survives whole-country coverage",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "unknown free-text response scope cannot be assigned to the selected region",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n2 !== 1\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "duplicate unbound legacy callback cannot add an unqualified copy",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "location status counts matching cache without attributing a pending or past fetch",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "France exposes verified subdivisions and explicitly keeps the unfiltered request",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "French incomplete school year merges its verified periods and preserves old dates",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "French nationwide public holidays remain applicable and full school response replaces only its subdivision",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "French misplaced response retains cache and status: {\"feiertage\":[{\"id\":\"wrong-subdivision\",\"von\":\"2026-10-12\",\"bis\":\"2026-10-24\",\"name\":\"wrong-subdivision\",\"art\":\"school-holiday\",\"country\":\"FR\",\"region\":\"FR-ZB\",\"regions\":[\"FR-ZB\"],\"nationwide\":false}]}",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "French misplaced response retains cache and status: {\"feiertage\":[{\"id\":\"wrong-country\",\"von\":\"2026-10-12\",\"bis\":\"2026-10-24\",\"name\":\"wrong-country\",\"art\":\"school-holiday\",\"country\":\"BE\",\"region\":\"BE-FR\",\"regions\":[\"BE-FR\"],\"nationwide\":false}]}",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "French misplaced response retains cache and status: {\"jahre\":[2027]}",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "BE: normal group picker and deliberate unfiltered request",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "BE: a selected group replaces only its term dates and the national public calendar",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "BE: a missing or wrong school group cannot erase dates or block the national calendar",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NL: normal group picker and deliberate unfiltered request",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NL: a selected group replaces only its term dates and the national public calendar",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NL: a missing or wrong school group cannot erase dates or block the national calendar",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "only unconfirmed requested years are shown and an offline retry never rewrites the cache",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CZ national response preserves the school cache and hides district holidays after reopening",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DE: requested school years without coverage retain data and show the missing years",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2026, 2027/. Input:\n\n'In the organizer: 2 public holidays and 1 holiday period.'\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DE: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'DE',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: false,\n-     region: 'DE-SN',\n-     regionName: '',\n-     regions: [\n-       'DE-SN'\n-     ],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'DE',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: false,\n-     region: 'DE-SN',\n-     regionName: '',\n-     regions: [\n-       'DE-SN'\n-     ],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AT: requested school years without coverage retain data and show the missing years",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2026, 2027/. Input:\n\n'In the organizer: 2 public holidays and 1 holiday period.'\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AT: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'AT',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: false,\n-     region: 'AT-9',\n-     regionName: '',\n-     regions: [\n-       'AT-9'\n-     ],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'AT',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: false,\n-     region: 'AT-9',\n-     regionName: '',\n-     regions: [\n-       'AT-9'\n-     ],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CH: requested school years without coverage retain data and show the missing years",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2026, 2027/. Input:\n\n'In the organizer: 2 public holidays and 1 holiday period.'\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CH: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'CH',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: false,\n-     region: 'CH-ZH',\n-     regionName: '',\n-     regions: [\n-       'CH-ZH'\n-     ],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'CH',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: false,\n-     region: 'CH-ZH',\n-     regionName: '',\n-     regions: [\n-       'CH-ZH'\n-     ],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LI: requested school years without coverage retain data and show the missing years",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2026, 2027/. Input:\n\n'In the organizer: 2 public holidays and 1 holiday period.'\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LI: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'LI',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'LI',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LU: requested school years without coverage retain data and show the missing years",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2026, 2027/. Input:\n\n'In the organizer: 2 public holidays and 1 holiday period.'\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LU: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'LU',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'LU',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "FR: requested school years without coverage retain data and show the missing years",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "FR: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'FR',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: false,\n-     region: 'FR-ZA',\n-     regionName: '',\n-     regions: [\n-       'FR-ZA'\n-     ],\n-     von: '2026-10-12'\n-   },\n-   {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'FR',\n      id: 'school-holiday',\n      name: 'Autumn fixture',\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "BE: requested school years without coverage retain data and show the missing years",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "BE: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "The input did not match the regular expression /Public holiday coverage could not be confirmed for 2026/. Input:\n\n'In the organizer: 1 public holiday and 1 holiday period. School holiday coverage could not be confirmed for 2026.'\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NL: requested school years without coverage retain data and show the missing years",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NL: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "The input did not match the regular expression /Public holiday coverage could not be confirmed for 2026/. Input:\n\n'In the organizer: 1 public holiday and 1 holiday period. School holiday coverage could not be confirmed for 2026.'\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IT: requested school years without coverage retain data and show the missing years",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2026, 2027/. Input:\n\n'In the organizer: 2 public holidays and 1 holiday period.'\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IT: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'IT',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'IT',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "PL: requested school years without coverage retain data and show the missing years",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "PL: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'PL',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'PL',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CZ: requested school years without coverage retain data and show the missing years",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CZ: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'CZ',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   },\n-   {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'CZ',\n      id: 'school-holiday',\n      name: 'Autumn fixture',\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ES: requested school years without coverage retain data and show the missing years",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2026, 2027/. Input:\n\n'In the organizer: 2 public holidays and 1 holiday period.'\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ES: empty public and school years are unconfirmed and cannot erase cached entries",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     art: 'public-holiday',\n-     bis: '2026-10-24',\n-     country: 'ES',\n-     id: 'public-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   },\n-   {\n-     art: 'school-holiday',\n-     bis: '2026-10-24',\n-     country: 'ES',\n-     id: 'school-holiday',\n-     name: 'Autumn fixture',\n-     nationwide: true,\n-     region: '',\n-     regionName: '',\n-     regions: [],\n-     von: '2026-10-12'\n-   }\n- ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DE: all-region confirmation requires each requested region and year",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2027\\.$/. Input:\n\n'In the organizer · all states: 32 public holidays and 63 holiday periods.'\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AT: all-region confirmation requires each requested region and year",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2027\\.$/. Input:\n\n'In the organizer · all states: 18 public holidays and 35 holiday periods.'\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CH: all-region confirmation requires each requested region and year",
+      "passed": false,
+      "error": "The input did not match the regular expression /School holiday coverage could not be confirmed for 2027\\.$/. Input:\n\n'In the organizer · all cantons: 52 public holidays and 103 holiday periods.'\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "school opt-out: do not report a school request that was not made",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "no required school region: do not report a school request that was not made",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DE: native response cannot confirm an unrequested year",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'DE',\n...\n    },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-01-01',\n+     country: 'DE',\n+     id: 'mx0cyo002v05iw',\n+     name: 'Published DE DE-SN 2027-01-01',\n+     nationwide: false,\n+     region: 'DE-SN',\n+     regionName: '',\n+     regions: [\n+       'DE-SN'\n+     ],\n+     von: '2027-01-01'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-12-31',\n+     country: 'DE',\n+     id: 'mx0cyo00pgvu5n',\n+     name: 'Published DE DE-SN 2027-12-31',\n+     nationwide: false,\n+     region: 'DE-SN',\n+     regionName: '',\n+     regions: [\n+       'DE-SN'\n+     ],\n+     von: '2027-12-31'\n+   }\n  ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AT: native response cannot confirm an unrequested year",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'AT',\n...\n    },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-01-01',\n+     country: 'AT',\n+     id: 'mx0cyo00situ6w',\n+     name: 'Published AT AT-9 2027-01-01',\n+     nationwide: false,\n+     region: 'AT-9',\n+     regionName: '',\n+     regions: [\n+       'AT-9'\n+     ],\n+     von: '2027-01-01'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-12-31',\n+     country: 'AT',\n+     id: 'mx0cyo00cecxhq',\n+     name: 'Published AT AT-9 2027-12-31',\n+     nationwide: false,\n+     region: 'AT-9',\n+     regionName: '',\n+     regions: [\n+       'AT-9'\n+     ],\n+     von: '2027-12-31'\n+   }\n  ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CH: native response cannot confirm an unrequested year",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'CH',\n...\n    },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-01-01',\n+     country: 'CH',\n+     id: 'mx0cyo0010moqs',\n+     name: 'Published CH CH-ZH 2027-01-01',\n+     nationwide: false,\n+     region: 'CH-ZH',\n+     regionName: '',\n+     regions: [\n+       'CH-ZH'\n+     ],\n+     von: '2027-01-01'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-12-31',\n+     country: 'CH',\n+     id: 'mx0cyo00cn7m10',\n+     name: 'Published CH CH-ZH 2027-12-31',\n+     nationwide: false,\n+     region: 'CH-ZH',\n+     regionName: '',\n+     regions: [\n+       'CH-ZH'\n+     ],\n+     von: '2027-12-31'\n+   }\n  ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LI: native response cannot confirm an unrequested year",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'LI',\n...\n    },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-01-01',\n+     country: 'LI',\n+     id: 'mx0cyo00rgno6t',\n+     name: 'Published LI  2027-01-01',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-01-01'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-12-31',\n+     country: 'LI',\n+     id: 'mx0cyo00wdlmml',\n+     name: 'Published LI  2027-12-31',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-12-31'\n+   }\n  ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LU: native response cannot confirm an unrequested year",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'LU',\n...\n    },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-01-01',\n+     country: 'LU',\n+     id: 'mx0cyo00pzdtfx',\n+     name: 'Published LU  2027-01-01',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-01-01'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-12-31',\n+     country: 'LU',\n+     id: 'mx0cyo00pnyc99',\n+     name: 'Published LU  2027-12-31',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-12-31'\n+   }\n  ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IT: native response cannot confirm an unrequested year",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'IT',\n...\n    },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-01-01',\n+     country: 'IT',\n+     id: 'mx0cyo00dxfly0',\n+     name: 'Published IT  2027-01-01',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-01-01'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-12-31',\n+     country: 'IT',\n+     id: 'mx0cyo0079240w',\n+     name: 'Published IT  2027-12-31',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-12-31'\n+   }\n  ]\n"
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ES: native response cannot confirm an unrequested year",
+      "passed": false,
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      art: 'school-holiday',\n      bis: '2026-10-24',\n      country: 'ES',\n...\n    },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-01-01',\n+     country: 'ES',\n+     id: 'mx0cyo00l3eun0',\n+     name: 'Published ES  2027-01-01',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-01-01'\n+   },\n+   {\n+     art: 'school-holiday',\n+     bis: '2027-12-31',\n+     country: 'ES',\n+     id: 'mx0cyo00km1xiu',\n+     name: 'Published ES  2027-12-31',\n+     nationwide: true,\n+     region: '',\n+     regionName: '',\n+     regions: [],\n+     von: '2027-12-31'\n+   }\n  ]\n"
+    }
+  ]
+}

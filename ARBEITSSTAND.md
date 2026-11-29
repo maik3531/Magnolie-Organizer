@@ -5,6 +5,20 @@ Paket- und Geräteprüfungen sind in [#113](https://github.com/maik3531/Magnolie
 und [#121](https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7215113730)
 aufgeführt.
 
+## Getrennte Reviewübergabe #860 – 29. November 2026
+
+Dieser Zweig `review/holiday-country-language-860-20261129` sichert ausschließlich
+[ergänzende Länder-/Sprachpatches und Prüfnachweise](patches/codereview-holiday-country-language-2026-11-29/README.md).
+Die Produktbasis bleibt `ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0`; der
+Produktpatch ist hier nicht auf die Quellordner angewandt. Er behandelt alle
+20 UI-Sprachen, zwölf auswählbare Kalenderländer, Bedeutung und Gebietsbindung
+von Feiertagen/Ferien sowie dauerhaft sichtbare Abdeckungshinweise. Der getrennte
+Anbieterpatch ergänzt Réunion/Mayotte. Bestehende PL-/CZ-/FR-Arbeiten bleiben erhalten.
+Der enge Reviewworkflow prüft die Patchanwendung und native Dienste; ausführliche
+Ergebnisse und offene Anbieter-/Gerätegrenzen stehen im verlinkten Handoff.
+Diese Sicherung ist kein Produktmerge und keine Paketfreigabe. Nächster Schritt
+ist die gebundene Patchübernahme durch Codex im bestehenden Issue #860.
+
 ## Weitere Abnahme für den Gesamtrelease
 
 - [#128](https://github.com/maik3531/Magnolie-Organizer/issues/128):

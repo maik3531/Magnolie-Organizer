@@ -1,0 +1,34 @@
+diff --git a/src/fr/holidays/holidays.school.ru.csv b/src/fr/holidays/holidays.school.ru.csv
+index b7f9d81..2a6cc9a 100644
+--- a/src/fr/holidays/holidays.school.ru.csv
++++ b/src/fr/holidays/holidays.school.ru.csv
+@@ -33,8 +33,8 @@ ef89017c-ed6a-410d-a522-e52aa4a9b213;FR;2025-03-02;2025-03-16;School;Regional;FR
+ 1cb0c52a-d24e-4954-bb31-7833daffebe8;FR;2026-03-01;2026-03-15;School;Regional;FR Vacances après troisième période,DE Urlaub nach der dritten Periode,EN Holidays after third period;RU
+ 94845932-7265-4aad-952c-232ee2e8a002;FR;2026-05-03;2026-05-17;School;Regional;FR Vacances après quatrième période,DE Urlaub nach der vierten Periode,EN Holidays after fourth period;RU
+ e9114a8f-6f40-4925-bb49-1e87032dcef6;FR;2026-07-05;2026-08-17;School;Regional;FR Vacances d'hiver austral,DE Südwinterferien,EN Southern winter holidays;RU
+-fe0139e3-dcc2-4a80-b0aa-025acbb97122;FR;2026-10-11;2026-10-24;School;Regional;FR Vacances après première période,DE Urlaub nach der ersten Periode,EN Holidays after first period;RU
++fe0139e3-dcc2-4a80-b0aa-025acbb97122;FR;2026-10-11;2026-10-25;School;Regional;FR Vacances après première période,DE Urlaub nach der ersten Periode,EN Holidays after first period;RU
+ 68539219-fa49-4ff7-bff1-8e6b42604404;FR;2026-12-20;2027-01-31;School;Regional;FR Vacances d'été austral,DE Südsommerferien,EN Southern summer holidays;RU
+ 9b4f2a21-8aae-4557-993c-4690ebda6f7b;FR;2027-03-17;2027-03-29;School;Regional;FR Vacances après troisième période,DE Urlaub nach der dritten Periode,EN Holidays after third period;RU
+ dd09a14c-14eb-4bba-bd0b-ec20f7980489;FR;2027-05-06;2027-05-18;School;Regional;FR Vacances après quatrième période,DE Urlaub nach der vierten Periode,EN Holidays after fourth period;RU
+-fd3e90b7-0739-488a-8d19-f5f3a1d8f48d;FR;2027-07-11;2027-08-15;School;Regional;FR Vacances d'hiver austral,DE Südwinterferien,EN Southern winter holidays;RU
++fd3e90b7-0739-488a-8d19-f5f3a1d8f48d;FR;2027-07-04;2027-08-16;School;Regional;FR Vacances d'hiver austral,DE Südwinterferien,EN Southern winter holidays;RU
+diff --git a/src/fr/holidays/holidays.school.yt.csv b/src/fr/holidays/holidays.school.yt.csv
+index e54a394..44424b7 100644
+--- a/src/fr/holidays/holidays.school.yt.csv
++++ b/src/fr/holidays/holidays.school.yt.csv
+@@ -30,6 +30,11 @@ ff199182-1f48-4c05-9e69-c154ec2ba106;FR;2025-04-27;2025-05-11;School;Regional;FR
+ 2e2ee846-61b0-4311-aa6a-45d5b489b88d;FR;2025-07-05;2025-08-22;School;Regional;FR Vacances d'été,DE Sommerferien,EN Summer Holidays;YT
+ e22bff2d-da48-409d-a6ec-43695629a462;FR;2025-10-12;2025-10-26;School;Regional;FR Vacances de la Toussaint,DE Allerheiligenferien,EN All Saints Holidays;YT
+ 14519e02-3406-4016-923f-0bb6bf111198;FR;2025-12-14;2026-01-11;School;Regional;FR Vacances de Noël,DE Weihnachtsferien,EN Christmas Holidays;YT
+-87e25729-a578-4d3c-af52-a8bc76f603cd;FR;2026-03-02;2026-03-08;School;Regional;FR Vacances de février,DE Ferien im Februar,EN February holidays;YT
+-0819ffc2-a68a-42df-8248-6be150bf6c0a;FR;2026-04-26;2026-05-11;School;Regional;FR Vacances de Pâques,DE Osterferien,EN Easter holidays;YT
+-2849ed9e-7dec-4fa9-ab9c-5388c6447ceb;FR;2026-07-04;2026-08-21;EndOfLessons;Regional;FR Fin des cours,DE Unterrichtsende,EN End of lessons;YT
++87e25729-a578-4d3c-af52-a8bc76f603cd;FR;2026-03-01;2026-03-08;School;Regional;FR Vacances de février,DE Ferien im Februar,EN February holidays;YT
++0819ffc2-a68a-42df-8248-6be150bf6c0a;FR;2026-05-01;2026-05-17;School;Regional;FR Vacances de Pâques,DE Osterferien,EN Easter holidays;YT
++2849ed9e-7dec-4fa9-ab9c-5388c6447ceb;FR;2026-07-05;2026-08-23;School;Regional;FR Vacances d'été,DE Sommerferien,EN Summer Holidays;YT
++83916910-79b4-5021-ad26-ad2760b0f0a8;FR;2026-10-11;2026-10-25;School;Regional;FR Vacances de la Toussaint,DE Allerheiligenferien,EN All Saints Holidays;YT
++7f73736b-4671-59b2-aaf9-7cabaa3217ef;FR;2026-12-13;2027-01-10;School;Regional;FR Vacances de Noël,DE Weihnachtsferien,EN Christmas Holidays;YT
++6e84ed42-cb7f-5996-8ee6-e30004ca47cb;FR;2027-02-21;2027-03-07;School;Regional;FR Vacances de février,DE Ferien im Februar,EN February holidays;YT
++3f04fb82-bd8e-575a-a240-f4b3e9d863ea;FR;2027-05-01;2027-05-17;School;Regional;FR Vacances de Pâques,DE Osterferien,EN Easter holidays;YT
++7fb572ad-5029-5ce6-9c03-f9b982ce811a;FR;2027-07-11;2027-08-22;School;Regional;FR Vacances d'été,DE Sommerferien,EN Summer Holidays;YT

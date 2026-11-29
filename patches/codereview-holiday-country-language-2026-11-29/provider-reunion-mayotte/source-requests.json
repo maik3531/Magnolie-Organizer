@@ -1,0 +1,51 @@
+[
+  {
+    "fixture": "mayotte.ics",
+    "url": "https://fr.ftp.opendatasoft.com/openscol/fr-en-calendrier-scolaire/Mayotte.ics",
+    "http_status": 200,
+    "retrieved_date": "2026-11-29",
+    "sha256": "de6763b46052654472ab556fb358525b15fbd89ba9beb1cad4c4856a0adde4ef"
+  },
+  {
+    "fixture": "reunion.ics",
+    "url": "https://fr.ftp.opendatasoft.com/openscol/fr-en-calendrier-scolaire/Reunion.ics",
+    "http_status": 200,
+    "retrieved_date": "2026-11-29",
+    "sha256": "24a155a343475bb1a915b08c02e4b84f9cdbc728f4c175e4b3dc50394c87772f"
+  },
+  {
+    "fixture": "official-dataset-metadata.json",
+    "url": "https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire",
+    "http_status": 200,
+    "retrieved_date": "2026-11-29",
+    "sha256": "a01d1b58bd4ca6e009ea55aba1245b3ff7bc3a2bfd9a0248a54381ff9a07a0de"
+  },
+  {
+    "fixture": "mayotte-2025-2026-official.json",
+    "url": "https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records?where=annee_scolaire%3D%222025-2026%22+AND+location%3D%22Mayotte%22&limit=100",
+    "http_status": 200,
+    "retrieved_date": "2026-11-29",
+    "sha256": "ac4cad0c8c4733f2df0d7e56e9dc3deb84da505996aeb4be07b71c43245fb56e"
+  },
+  {
+    "fixture": "mayotte-2026-2027-official.json",
+    "url": "https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records?where=annee_scolaire%3D%222026-2027%22+AND+location%3D%22Mayotte%22&limit=100",
+    "http_status": 200,
+    "retrieved_date": "2026-11-29",
+    "sha256": "db5836ceeaa7f00d1bb09dca3e7aa6b172eeeef6baac9243e8be3b923bfda571"
+  },
+  {
+    "fixture": "reunion-2025-2026-official.json",
+    "url": "https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records?where=annee_scolaire%3D%222025-2026%22+AND+location%3D%22R%C3%A9union%22&limit=100",
+    "http_status": 200,
+    "retrieved_date": "2026-11-29",
+    "sha256": "9e0eb285bb8a5f0f203123acf70a1560b9fc5ce0ec2373e2f694a5ed2e59d13d"
+  },
+  {
+    "fixture": "reunion-2026-2027-official.json",
+    "url": "https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records?where=annee_scolaire%3D%222026-2027%22+AND+location%3D%22R%C3%A9union%22&limit=100",
+    "http_status": 200,
+    "retrieved_date": "2026-11-29",
+    "sha256": "d11a6e4dcb2f33410c87968138dccbe30e5eae7fdba6d238ff28986cee22c55b"
+  }
+]

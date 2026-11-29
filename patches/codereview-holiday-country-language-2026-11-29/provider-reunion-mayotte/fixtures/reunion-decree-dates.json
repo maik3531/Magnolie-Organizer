@@ -1,0 +1,11 @@
+{
+  "source_url": "https://www.reunion.gouv.fr/contenu/telechargement/50275/378951/file/Arr%C3%AAt%C3%A9%20DSM%20n%C2%B02025-84%20du%2017.12.2025%20fixant%20les%20calendriers%20scolaires%202026-2027-2028-2029.pdf",
+  "document": "Arrêté DSM 2025/84 du 17 décembre 2025, annexe",
+  "authority": "Académie de La Réunion / Préfecture de La Réunion",
+  "school_year": "2026-2027",
+  "end_of_lessons": "2027-07-03",
+  "next_pupil_return": "2027-08-17",
+  "next_teacher_return": "2027-08-16",
+  "access_evidence": "Official PDF text available in web search index on 2026-11-29; direct PDF download returned 503, web open returned 502. End of lessons independently confirmed by Académie page and official ministerial JSON/ICS. The subsequent pupil return is explicitly printed in the decree's 2027/28 column.",
+  "not_inferred_from": ["teacher return", "previous year", "mainland calendar", "holiday name"]
+}

@@ -1,0 +1,44 @@
+{
+  "provider_base": "a42b397470b265d3f588fe4d8ec59db04e1e9678",
+  "patches": [
+    {
+      "name": "026-openholidays-pl-864.patch",
+      "sha256": "320006c68c7b863256fae6193cfc5c5eedd81e7fe36194eab64f0f97578794a4",
+      "git_apply": "passed"
+    },
+    {
+      "name": "029-cz-provider-identities-860.patch",
+      "sha256": "c539c2d47b06df096e7f08576ce18bff974c7acba30313cf915ec673c66e06ac",
+      "git_apply": "passed"
+    },
+    {
+      "name": "031-corsica-school-860.patch",
+      "sha256": "78160269cb0c12d0b89732cd9bd5619ce841685879b621afeab6316329e0e67e",
+      "git_apply": "passed"
+    },
+    {
+      "name": "032-guadeloupe-school-860.patch",
+      "sha256": "cd314f1f9769f99d18f55b7f4d867b0ea79ff2ed572f5d053ee1ed9215156767",
+      "git_apply": "passed"
+    },
+    {
+      "name": "033-martinique-school-860.patch",
+      "sha256": "afe74a5bccefb7e2b90d764afb72779aa3e46971eec1e8abbed7ba07cdda40f8",
+      "git_apply": "passed"
+    },
+    {
+      "name": "034-guyane-school-860.patch",
+      "sha256": "123adafa5aeb2119302fb058015c96d1cc64e33fdd4962407274df6c6c2358e6",
+      "git_apply": "passed"
+    },
+    {
+      "name": "reunion-mayotte-school-860.patch",
+      "sha256": "ffceffdc0de7fb4105d90f91d48db136ab674cb4f1ca98f3962f5add78cac0e6",
+      "git_apply": "passed"
+    }
+  ],
+  "holiday_csv_files": 146,
+  "unique_uuids": 14101,
+  "duplicate_uuids": [],
+  "native_import_executed": false
+}

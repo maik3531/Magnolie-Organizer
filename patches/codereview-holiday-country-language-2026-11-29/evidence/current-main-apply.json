@@ -1,0 +1,318 @@
+{
+  "integrationBase": "ce3c79ef78d9e4dd36f608ea2b692b0c7022d2f0",
+  "sourceBase": "e7175d169afd62c094214363602397866f769608",
+  "patchSHA256": "69048ab733c157e6a5034972d26579e874643da95531fbcff25d01c92db80dbc",
+  "allFilesByteIdentical": true,
+  "total": 77,
+  "files": [
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt",
+      "identical": true
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt",
+      "identical": true
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift",
+      "identical": true
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift",
+      "identical": true
+    },
+    {
+      "path": "contracts/setup-school-holidays.md",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/BridgeDispatcher.cs",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/OpenHolidayData.cs",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/ar.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/be.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/cs.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/da.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/de.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/es.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/fr.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/hi.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/hsb.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/it.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/ja.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/magnolie-organizer.pot",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/nb.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/nl.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/pl.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/pt.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/ru.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/tr.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/uk.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/zh_CN.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/ar.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/be.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/cs.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/da.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/de.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/es.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/fr.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/hi.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/hsb.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/it.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/ja.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/nb.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/nl.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/pl.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/pt.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/ru.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/tr.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/uk.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/zh_CN.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-cache-mcp.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-cache.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-coverage-contract.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-semantics.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/run.js",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie-organizer",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/ar.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/be.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/cs.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/da.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/de.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/es.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/fr.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/hi.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/hsb.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/it.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/ja.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/magnolie-organizer.pot",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/nb.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/nl.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/pl.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/pt.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/ru.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/tr.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/uk.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/po/zh_CN.po",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_holiday_fetch_coverage.py",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_holiday_languages.py",
+      "identical": true
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "identical": true
+    }
+  ],
+  "observedAtUtc": "2026-11-29T08:59:39.069932+00:00"
+}
