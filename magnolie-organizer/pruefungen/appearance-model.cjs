@@ -86,6 +86,41 @@ try {
   assert.equal(boots.querySelectorAll('[data-motif-part="fur-cuff"]').length, 2);
   for (const part of ["fir-sprig", "candy-cane"]) assert(boots.querySelector(`[data-motif-part="${part}"]`));
   for (const part of ["winter-hat", "pom-pom", "fur-brim", "beard", "smile", "moustache"]) assert(santa.querySelector(`[data-motif-part="${part}"]`));
+  const adventDay = dom.window.document.createElement("div");
+  const utcDate = date => date.toISOString().slice(0, 10);
+  const candlesOn = iso => {
+    appearance.day(adventDay, iso);
+    return ["candle", "flame"].map(part =>
+      adventDay.querySelectorAll(`[data-motif-part="advent-${part}"]`).length);
+  };
+  for (let year = 2000; year < 2400; year++) {
+    appearance.update({ today: `${year}-12-01`, country: year % 2 ? "DE" : "AT", locked: false });
+    const date = new Date(Date.UTC(year, 10, 27));
+    while (date.getUTCDay() !== 0) date.setUTCDate(date.getUTCDate() + 1);
+    for (let count = 1; count <= 4; count++) {
+      assert.deepEqual(candlesOn(utcDate(date)), [count, count], utcDate(date));
+      date.setUTCDate(date.getUTCDate() + 1);
+      assert.deepEqual(candlesOn(utcDate(date)), [0, 0], utcDate(date));
+      date.setUTCDate(date.getUTCDate() + 6);
+    }
+    assert.deepEqual(candlesOn(utcDate(date)), [0, 0], utcDate(date));
+  }
+  for (const [country, year, expected] of [["DE", 1949, 0], ["DE", 1950, 1], ["AT", 2026, 1], ["", 2026, 0], ["FR", 2026, 0]]) {
+    appearance.update({ today: `${year}-12-01`, country, locked: false });
+    const date = new Date(Date.UTC(year, 10, 27));
+    while (date.getUTCDay() !== 0) date.setUTCDate(date.getUTCDate() + 1);
+    assert.deepEqual(candlesOn(utcDate(date)), [expected, expected]);
+  }
+  appearance.update({ today: "2026-12-06", country: "DE", locked: false });
+  assert.deepEqual(candlesOn("2026-12-06"), [2, 2]);
+  const pair = adventDay.querySelector("svg[data-appearance-pair]");
+  assert.deepEqual([...pair.children].map(motif => motif.dataset.appearanceWatermark), ["advent", "boots"]);
+  assert.deepEqual([...pair.children].map(motif => motif.getAttribute("transform")), ["translate(0 0)", "translate(92 0)"]);
+  assert.deepEqual([...pair.lastElementChild.querySelectorAll("path")].map(path => path.getAttribute("d")),
+    [...boots.querySelectorAll("path")].map(path => path.getAttribute("d")));
+  appearance.update({ today: "2026-12-06", country: "DE", locked: true });
+  assert.deepEqual(candlesOn("2026-12-06"), [0, 0]);
+  assert.equal(adventDay.children.length, 0);
   const rocket = appearance.stamp("rocket"), glasses = appearance.stamp("glass"), eggs = appearance.stamp("eggs");
   for (const part of ["paper-cap", "firework-body", "guide-stick", "fuse", "sparks"]) assert(rocket.querySelector(`[data-motif-part="${part}"]`), "A firework needs its paper body, stick and fuse, not spacecraft fins");
   const flutes = [...glasses.querySelectorAll('[data-motif-part="flute"]')];
@@ -184,7 +219,7 @@ try {
   assert.equal(draft.value, "Unsaved original");
   const day = dom.window.document.createElement("div");
   appearance.day(day, "2026-12-06");
-  assert(day.querySelector('.magnolie-feiertags-schatten[data-appearance-watermark="boots"] [data-motif-part="candy-cane"]'));
+  assert(day.querySelector('.magnolie-feiertags-schatten[data-appearance-pair] [data-appearance-watermark="boots"] [data-motif-part="candy-cane"]'));
   appearance.day(day, "2026-12-24");
   assert(day.querySelector('.magnolie-feiertags-schatten[data-appearance-watermark="santa"] [data-motif-part="smile"]'));
   assert.equal(day.querySelectorAll("[data-appearance-watermark]").length, 1);

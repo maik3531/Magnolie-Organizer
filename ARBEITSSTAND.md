@@ -229,6 +229,15 @@ aufgeführt.
   beide Desktop-Editionen und je 170 englische/deutsche Inhaltsseiten
   bestanden.
 
+  Bei ausdrücklich gewähltem Deutschland oder Österreich zeigt die
+  Wochenansicht ab 1950 am 1.–4. Advent ein bis vier brennende Kerzen.
+  Am 6. Dezember 2026 stehen zwei Kerzen neben den Nikolausstiefeln;
+  am 24. Dezember 2028 stehen vier neben dem Weihnachtsmotiv. Beide
+  Desktopquellen bestanden den 400-Jahres-Datumsvergleich, 40 DOM-Läufe
+  und die GTK/WebKit-Probe mit getrennten SVG-Flächen und unverändertem
+  PDF-Text und Seitenraster. Mac-/Tablet-Prüfung und installierte Abnahme
+  sind offen.
+
   Bei ausdrücklich gewähltem Frankreich zeigt die Desktop-Wochenansicht
   am 1. Mai ab 2002 ein Maiglöckchen. Anschrift, Sprache und Ferienabruf
   lösen das Motiv nicht aus. Beide Desktopquellen bestanden je 192.491

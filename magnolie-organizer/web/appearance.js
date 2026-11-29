@@ -365,6 +365,48 @@
       ...(typeof shape === "string" ? { d: shape } : shape) }));
     return svg;
   }
+  function adventStamp(iso, country) {
+    if (country !== "DE" && country !== "AT") return null;
+    const value = dateParts(iso);
+    if (!value || value.year < 1950 || value.month < 11 || value.date.getUTCDay() !== 0) return null;
+    // The fourth Sunday is the last Sunday strictly before December 25.
+    const fourth = new Date(Date.UTC(value.year, 11, 24));
+    fourth.setUTCDate(24 - fourth.getUTCDay());
+    const count = 4 - (fourth - value.date) / (7 * 86400000);
+    if (count < 1 || count > 4) return null;
+
+    const svg = element("svg", { viewBox: "0 0 80 80", "aria-hidden": "true", focusable: "false",
+      "data-appearance-watermark": "advent" });
+    const outline = { fill: "none", stroke: "currentColor", "stroke-width": 2,
+      "stroke-linecap": "round", "stroke-linejoin": "round" };
+    svg.append(element("path", { ...outline, "data-motif-part": "advent-wreath",
+      d: "M8 63Q40 73 72 63M12 64L9 57M19 67L17 60M26 68L23 62M54 68L57 62M61 67L63 60M68 64L71 57M16 67L12 72M24 69L21 75M56 69L59 75M64 67L68 72" }));
+    for (let index = 0; index < count; index++) {
+      const transform = `translate(${40 + 17 * (index - (count - 1) / 2)} 0)`;
+      svg.append(element("path", { ...outline, transform, "data-motif-part": "advent-candle",
+        d: "M-4 62V44Q0 42 4 44V62M0 43V40" }),
+        element("path", { ...outline, fill: "currentColor", transform, "data-motif-part": "advent-flame",
+          d: "M0 27C2 32 5 34 3 37Q0 41 -3 37C-5 34 -2 30 0 27Z" }));
+    }
+    return svg;
+  }
+  function dailyStamp(iso, choice) {
+    if (choice !== "auto") return stamp(choice);
+    const existing = stamp(holiday(iso, context.country, context.region));
+    const advent = adventStamp(iso, context.country);
+    if (!existing || !advent) return existing || advent;
+
+    // Keep each original 80-unit drawing in its own space with a visible gutter.
+    const pair = element("svg", { viewBox: "0 0 172 80", "aria-hidden": "true", focusable: "false",
+      "data-appearance-pair": "" });
+    [advent, existing].forEach((image, index) => {
+      const motif = element("g", { transform: `translate(${index * 92} 0)`,
+        "aria-hidden": "true", "data-appearance-watermark": image.dataset.appearanceWatermark });
+      motif.append(...image.childNodes);
+      pair.append(motif);
+    });
+    return pair;
+  }
   function crystal() {
     const svg = element("svg", { viewBox: "0 0 80 80", "aria-hidden": "true", focusable: "false" });
     for (let angle = 0; angle < 360; angle += 60) svg.append(element("path", { d: "M40 40V6M40 16L30 9M40 16L50 9M40 27L26 17M40 27L54 17",
@@ -389,10 +431,9 @@
   function simulated() { return context.developer && !context.locked && (nativeActive || Object.keys(preview).some(key => preview[key] !== defaults()[key])); }
   function day(node, iso) {
     node.dataset.appearanceDate = iso;
-    node.querySelectorAll(":scope > [data-appearance-watermark]").forEach(old => old.remove());
+    node.querySelectorAll(":scope > .magnolie-feiertags-schatten").forEach(old => old.remove());
     if (context.locked) return;
-    const kind = simulated() && preview.holiday !== "auto" ? preview.holiday : holiday(iso, context.country, context.region);
-    const image = stamp(kind);
+    const image = dailyStamp(iso, simulated() ? preview.holiday : "auto");
     if (image) { image.classList.add("magnolie-feiertags-schatten"); node.append(image); }
   }
   function apply() {
@@ -432,7 +473,7 @@
       panel.icon.replaceChildren(tray({ connected: preview.connected === "auto" ? "none" : preview.connected,
         mode: preview.mode === "auto" ? "flower" : preview.mode, sync: preview.sync }));
       panel.sample.replaceChildren();
-      const image = stamp(preview.holiday === "auto" ? holiday(date, context.country, context.region) : preview.holiday);
+      const image = dailyStamp(date, preview.holiday);
       if (image) panel.sample.append(image);
     } else panel = null;
   }

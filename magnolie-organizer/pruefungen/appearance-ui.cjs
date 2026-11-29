@@ -141,6 +141,26 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
         assert.equal(broom(), null);
         change("#ort-region", "value", "DE-SN");
         assert.ok(broom());
+        const holidayData = JSON.stringify(b.t.daten().feiertage);
+        for (const [land, date, count, companion] of [
+          ["DE", "2026-11-29", 1], ["DE", "2026-12-06", 2, "boots"],
+          ["DE", "2026-12-13", 3], ["DE", "2026-12-20", 4],
+          ["DE", "2028-12-24", 4, "santa"], ["AT", "2026-12-06", 2, "boots"],
+          ["FR", "2026-12-06", 0, "boots"], ["", "2026-12-06", 0]
+        ]) {
+          selectCountry(land);
+          b.t.zustand().kalender.tag = date;
+          await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
+          const cell = d.querySelector(`.wo-tag[data-appearance-date="${date}"]`);
+          assert.ok(cell, date);
+          assert.equal(cell.querySelectorAll('[data-motif-part="advent-flame"]').length, count);
+          assert.deepEqual([...cell.querySelectorAll("[data-appearance-watermark]")].map(motif => motif.dataset.appearanceWatermark),
+            [...(count ? ["advent"] : []), ...(companion ? [companion] : [])]);
+          assert.equal(cell.querySelectorAll(".magnolie-feiertags-schatten").length, count || companion ? 1 : 0);
+          assert.equal(!!cell.querySelector("[data-appearance-pair]"), !!(count && companion));
+        }
+        assert.equal(JSON.stringify(b.t.daten().feiertage), holidayData);
+        selectCountry("DE");
       }
       b.t.zustand().kalender.tag = "2026-12-06";
       await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
@@ -205,7 +225,8 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
       assert.equal(sample.querySelector("svg")?.dataset.appearanceWatermark, "spanish-ribbon");
       choose("date", "2026-12-06");
       choose("holiday", "auto");
-      assert.equal(sample.querySelector("svg")?.dataset.appearanceWatermark, "boots");
+      assert.deepEqual([...sample.querySelectorAll("[data-appearance-watermark]")].map(motif => motif.dataset.appearanceWatermark),
+        ["advent", "boots"]);
       assert(d.querySelector("#magnolie-test-hinweis"));
       assert.equal(JSON.stringify(b.t.daten()), before); assert.equal(b.saves().length, saves); assert.equal(b.messages.length, messages,
         "Visual developer controls must never send native connection, sync, camera or permission commands");
