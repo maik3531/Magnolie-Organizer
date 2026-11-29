@@ -142,6 +142,15 @@ aufgeführt.
   ungeprüfter Abhängigkeiten. Die getrennten UI-Projektionsfehler
   wurden in #867 und #868 behoben; die native Paketabnahme bleibt offen.
 
+- [#860](https://github.com/maik3531/Magnolie-Organizer/issues/860):
+  Die landesweite Tschechien-Auswahl zeigt nur als landesweit markierte
+  abgerufene Schulferien. Regionale Einträge bleiben gespeichert, eine
+  landesweite Antwort darf den Schulferiencache nicht ersetzen, und der
+  Status meldet unbestätigte Abdeckung. 112 Desktop-Kalender-/Cache-Fälle
+  und 16 MCP-Fälle bestanden. Die Live-Abfrage für `CZ-PR` liefert beide
+  Prager Frühjahrsperioden 2027. Schulbezirksauswahl und Korrektur der
+  abweichenden Herbstferiendaten bleiben offen.
+
 - [#865](https://github.com/maik3531/Magnolie-Organizer/issues/865):
   OpenHolidays-Abrufe für polnische Schulferien 2026 und 2027 bleiben
   ausgesetzt. Gesetzliche Feiertage werden weiter aktualisiert;

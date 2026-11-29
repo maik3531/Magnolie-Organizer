@@ -11868,6 +11868,8 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     const ort = DATEN.einstellungen.ort, land = feiertagLand(eintrag);
     if (nachweis && (!land || !ort.land)) return false;
     if (land && land !== ort.land) return false;
+    // #860: Czech spring breaks are district-specific; no district can be selected yet.
+    if (land === "CZ" && !ort.region && eintrag.art === "school-holiday" && eintrag.nationwide !== true) return false;
     if (!land || ort.alleRegionen || !ort.region || eintrag.nationwide === true) return true;
     const norm = code => code.includes("-") ? code : land + "-" + code;
     return feiertagRegionen(eintrag).some(code => norm(code) === norm(ort.region));
@@ -34520,7 +34522,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     }
     if (!o.land) return _("Choose a country first.");
     const abruf = letzteSchulferienAbrufe.get(DATEN);
-    const offen = feiertagsAuswahlPasst(abruf) ? abruf.offeneJahre : [];
+    let offen = feiertagsAuswahlPasst(abruf) ? abruf.offeneJahre : [];
+    if (o.land === "CZ" && !o.region && o.ferien) {
+      // Derive unconfirmed years only from Czech cache rows, not global retrieval metadata.
+      const jahre = new Set(offen);
+      for (const f of DATEN.feiertage) {
+        if (feiertagLand(f) !== "CZ" || !gueltigesISO(f.von) || !gueltigesISO(f.bis) || f.bis < f.von) continue;
+        for (let jahr = Math.max(1900, Number(f.von.slice(0, 4)));
+          jahr <= Math.min(2200, Number(f.bis.slice(0, 4))); jahr++) jahre.add(jahr);
+      }
+      offen = [...jahre].sort((a, b) => a - b);
+    }
     const hinweis = offen.length ? " " + uebersetzt("School holiday coverage could not be confirmed for %(years)s.",
       { years: offen.join(", ") }) : "";
     // The saved date and years are global. Only count rows whose geography matches this selection.
@@ -43678,6 +43690,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       const year = Number(String(scope.von || "").slice(0, 4));
       if (!years.includes(year) || !requested.has(year) || scope.von !== `${year}-01-01` ||
           scope.bis !== `${year}-12-31`) continue;
+      // #860: a country-wide CZ response cannot prove school-district coverage.
+      // Merge positive records, but preserve existing school holiday cache entries.
+      if (country === "CZ" && !region && scope.art === "school-holiday") continue;
       if (country === "FR" && unpassendeArten.size) continue;
       // Some providers have only published the first part of the school year.
       // Without both calendar-year edges, merge available dates without deleting old ones.
@@ -43775,7 +43790,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     DATEN.feiertage = merged;
     const settings = DATEN.einstellungen.ort; settings.abgerufen = Date.now(); settings.setupFerienAbruf = false;
     settings.jahre = [...new Set((settings.jahre || []).map(Number).concat(years))].filter(Number.isInteger).sort((a, b) => a - b);
-    if ((schulferiengebiete || country === "PL") && anfrage.ferien) {
+    if ((schulferiengebiete || country === "PL" || (country === "CZ" && !region)) && anfrage.ferien) {
       const bestaetigt = scopeYears.get([country, "school-holiday", region].join("|"));
       const offeneJahre = years.filter(year => !bestaetigt?.has(year)).sort((a, b) => a - b);
       letzteSchulferienAbrufe.set(DATEN, { ...anfrage, offeneJahre });

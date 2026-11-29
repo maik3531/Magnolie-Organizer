@@ -414,15 +414,69 @@ test("only unconfirmed requested years are shown and an offline retry never rewr
   } finally { b.close(); }
 });
 
-const results = [];
-for (const web of ["magnolie-organizer/web", "magnolie-organizer-windows/app/web"]) {
-  for (const { name, fn } of cases) {
-    try { fn(web); results.push({ web, name, passed: true }); }
-    catch (error) { results.push({ web, name, passed: false, error: error.message }); console.error(`FAIL ${web}: ${name}\n${error.stack}`); }
+test("CZ national response preserves the school cache and hides district holidays after reopening", async web => {
+  const school = (id, region, von, bis, extra = {}) => entry(id,
+    { country: "CZ", name: id, region, regions: region ? [region] : [], von, bis, ...extra });
+  const old = school("Cached district", "CZ-PR", "2027-02-08", "2027-02-14");
+  const foreign = entry("Foreign cache", { country: "AT", region: "AT-9", regions: ["AT-9"], von: "2029-02-01", bis: "2029-02-03" });
+  const pragueA = school("Prague first district", "CZ-PR", "2027-02-22", "2027-02-28");
+  const pragueB = school("Prague second district", "CZ-PR", "2027-03-01", "2027-03-07");
+  const national = school("National summer break", "", "2027-07-01", "2027-08-31", { nationwide: true });
+  const publicDay = school("National public holiday", "", "2027-10-28", "2027-10-28", { nationwide: true, art: "public-holiday" });
+  const b = boot(web, [old, foreign], { land: "CZ", region: "", ferien: true });
+  const status = app => app.w.document.querySelector("#ort-stand").textContent;
+  const checkCalendar = async app => {
+    for (const [date, hidden, visible] of [
+      ["2027-02-22", pragueA.name, null],
+      ["2027-03-01", pragueB.name, null],
+      ["2027-07-01", null, national.name],
+      ["2027-10-28", null, publicDay.name]
+    ]) {
+      app.t.zustand().kalender.tag = date;
+      await app.t.wechsel("aufgaben");
+      await app.t.wechsel("kalender");
+      const labels = [...app.w.document.querySelectorAll(".wo-tag .wo-ft")].map(el => el.textContent);
+      if (hidden) assert.ok(!labels.some(label => label.includes(hidden)));
+      if (visible) assert.ok(labels.some(label => label.includes(visible)));
+    }
+  };
+  try {
+    const before = find(b, old.id);
+    const request = b.start(2);
+    assert.equal(request.land, "CZ");
+    assert.equal(request.region, "");
+    assert.equal(b.w.document.querySelector("#ort-region"), null);
+    b.reply({ jahre: [2026, 2027], feiertage: [pragueA, pragueB, national, publicDay],
+      abrufbereiche: [scope("", "school-holiday", 2027, "CZ"), scope("", "public-holiday", 2027, "CZ")] });
+    assert.deepEqual(find(b, old.id), before);
+    assert.ok(find(b, foreign.id));
+    assert.match(status(b), /coverage could not be confirmed for 2026, 2027/);
+    assert.doesNotMatch(status(b), /2029/);
+    await checkCalendar(b);
+    const reopened = boot(web, [], {}, b.save());
+    try {
+      reopened.t.oeffneEinstellungen();
+      reopened.w.document.querySelector("#einst-tab-ort").click();
+      assert.match(status(reopened), /coverage could not be confirmed for 2027/);
+      assert.doesNotMatch(status(reopened), /2029/);
+      assert.deepEqual(reopened.entries(), b.entries());
+      await checkCalendar(reopened);
+    } finally { reopened.close(); }
+  } finally { b.close(); }
+});
+
+async function run() {
+  const results = [];
+  for (const web of ["magnolie-organizer/web", "magnolie-organizer-windows/app/web"]) {
+    for (const { name, fn } of cases) {
+      try { await fn(web); results.push({ web, name, passed: true }); }
+      catch (error) { results.push({ web, name, passed: false, error: error.message }); console.error(`FAIL ${web}: ${name}\n${error.stack}`); }
+    }
   }
+  const passed = results.filter(item => item.passed).length;
+  console.log(`Holiday cache: ${passed}/${results.length} cases passed (full desktop scripts, controlled native responses).`);
+  if (process.env.MAGNOLIE_HOLIDAY_REPORT) fs.writeFileSync(process.env.MAGNOLIE_HOLIDAY_REPORT,
+    JSON.stringify({ sourceRef: ref || "working-tree", node: process.version, jsdom: require("jsdom/package.json").version, passed, total: results.length, results }, null, 2) + "\n");
+  if (passed !== results.length) process.exitCode = 1;
 }
-const passed = results.filter(item => item.passed).length;
-console.log(`Holiday cache: ${passed}/${results.length} cases passed (full desktop scripts, controlled native responses).`);
-if (process.env.MAGNOLIE_HOLIDAY_REPORT) fs.writeFileSync(process.env.MAGNOLIE_HOLIDAY_REPORT,
-  JSON.stringify({ sourceRef: ref || "working-tree", node: process.version, jsdom: require("jsdom/package.json").version, passed, total: results.length, results }, null, 2) + "\n");
-if (passed !== results.length) process.exitCode = 1;
+run().catch(error => { console.error(error); process.exitCode = 1; });
