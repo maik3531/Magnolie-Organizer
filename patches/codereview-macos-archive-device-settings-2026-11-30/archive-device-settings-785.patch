@@ -1,0 +1,119 @@
+diff --git a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveDeviceSettings.swift b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveDeviceSettings.swift
+new file mode 100644
+index 0000000..3c9c5ee
+--- /dev/null
++++ b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveDeviceSettings.swift
+@@ -0,0 +1,48 @@
++import Foundation
++
++/// Cross-platform complete archives are never a source of local device preferences.
++/// Apply only to the validated, normalized data tree before the restore transform.
++/// The live tree must come from the actual authenticated book, not the renderer.
++public enum ArchiveDeviceSettings {
++    public enum InvalidStructure: Error { case settingsContainer }
++
++    private static func object(_ value: Any?) throws -> [String: Any]? {
++        guard let value else { return nil }
++        guard let result = value as? [String: Any] else { throw InvalidStructure.settingsContainer }
++        return result
++    }
++
++    /// Preserve the three device-local paths defined by the desktop archive contract.
++    /// Absence in the actual local book also matters: never fall back to a foreign value.
++    /// All unrelated incoming fields remain intact. No restore or sync authority is issued.
++    public static func preserve(incoming: [String: Any], live: [String: Any]) throws -> [String: Any] {
++        let localSettings = try object(live["einstellungen"])
++        let localGeneral = try object(localSettings?["allgemein"])
++        var settings = try object(incoming["einstellungen"])
++        var general = try object(settings?["allgemein"])
++        for key in ["tray", "sicherungsordner"] {
++            if let value = localGeneral?[key] {
++                if general == nil { general = [:] }
++                general?[key] = value
++            } else {
++                general?.removeValue(forKey: key)
++            }
++        }
++        // A foreign sync object is never retained, even if the local book has none.
++        // Validate the local container before carrying it to the epoch transform.
++        let localSync = try object(localSettings?["sync"])
++        if let general {
++            if settings == nil { settings = [:] }
++            settings?["allgemein"] = general
++        }
++        if let localSync {
++            if settings == nil { settings = [:] }
++            settings?["sync"] = localSync
++        } else {
++            settings?.removeValue(forKey: "sync")
++        }
++        var result = incoming
++        if let settings { result["einstellungen"] = settings }
++        return result
++    }
++}
+diff --git a/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveDeviceSettingsTests.swift b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveDeviceSettingsTests.swift
+new file mode 100644
+index 0000000..556a947
+--- /dev/null
++++ b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveDeviceSettingsTests.swift
+@@ -0,0 +1,59 @@
++import Foundation
++import XCTest
++@testable import BetaCore
++
++final class ArchiveDeviceSettingsTests: XCTestCase {
++    private func json(_ value: Any) throws -> Data {
++        try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys, .fragmentsAllowed])
++    }
++    private func settings(_ book: [String: Any]) -> [String: Any]? {
++        book["einstellungen"] as? [String: Any]
++    }
++    private func general(_ book: [String: Any]) -> [String: Any]? {
++        settings(book)?["allgemein"] as? [String: Any]
++    }
++
++    func testLocalValuesAndUnknownFields() throws {
++        let incoming: [String: Any] = ["termine": [["id": "x", "farbe": "#112233", "wiederholung": ["art": "monthly", "extra": 9]]], "future": ["a", NSNull()], "einstellungen": ["allgemein": ["tray": ["autostart": true], "sicherungsordner": "/foreign", "theme": "dark"], "sync": ["enabled": true], "future": ["x": 7]]]
++        let live: [String: Any] = ["einstellungen": ["allgemein": ["tray": ["autostart": false], "sicherungsordner": ""], "sync": ["enabled": false, "unknown": [1, 2]]]]
++        let before = try json(incoming), localBefore = try json(live)
++        let result = try ArchiveDeviceSettings.preserve(incoming: incoming, live: live)
++        XCTAssertEqual(try json(general(result)?["tray"] as Any), try json(general(live)?["tray"] as Any))
++        XCTAssertEqual(general(result)?["sicherungsordner"] as? String, "")
++        XCTAssertEqual(general(result)?["theme"] as? String, "dark")
++        XCTAssertEqual(try json(settings(result)?["sync"] as Any), try json(settings(live)?["sync"] as Any))
++        XCTAssertEqual(try json(settings(result)?["future"] as Any), try json(settings(incoming)?["future"] as Any))
++        XCTAssertEqual(try json(result["termine"] as Any), try json(incoming["termine"] as Any))
++        XCTAssertEqual(try json(result["future"] as Any), try json(incoming["future"] as Any))
++        XCTAssertEqual(try json(incoming), before)
++        XCTAssertEqual(try json(live), localBefore)
++    }
++
++    func testAbsentLocalValuesRemoveOnlyForeignPaths() throws {
++        let incoming: [String: Any] = ["einstellungen": ["allgemein": ["tray": true, "sicherungsordner": "C:/foreign", "keep": 42], "sync": ["enabled": true], "keep": 3]]
++        let result = try ArchiveDeviceSettings.preserve(incoming: incoming, live: [:])
++        XCTAssertNil(general(result)?["tray"])
++        XCTAssertNil(general(result)?["sicherungsordner"])
++        XCTAssertNil(settings(result)?["sync"])
++        XCTAssertEqual(general(result)?["keep"] as? Int, 42)
++        XCTAssertEqual(settings(result)?["keep"] as? Int, 3)
++    }
++
++    func testAbsentIncomingContainersAndExplicitNull() throws {
++        let live: [String: Any] = ["einstellungen": ["allgemein": ["tray": NSNull()], "sync": [String: Any]()]]
++        let result = try ArchiveDeviceSettings.preserve(incoming: [:], live: live)
++        XCTAssertTrue(general(result)?["tray"] is NSNull)
++        XCTAssertNil(general(result)?["sicherungsordner"])
++        XCTAssertEqual((settings(result)?["sync"] as? [String: Any])?.count, 0)
++        XCTAssertTrue(try ArchiveDeviceSettings.preserve(incoming: [:], live: [:]).isEmpty)
++    }
++
++    func testMalformedContainersAreNotSilentlyOverwritten() throws {
++        let malformed: [[String: Any]] = [["einstellungen": 7], ["einstellungen": ["allgemein": []]], ["einstellungen": NSNull()]]
++        for bad in malformed {
++            XCTAssertThrowsError(try ArchiveDeviceSettings.preserve(incoming: bad, live: [:]))
++            XCTAssertThrowsError(try ArchiveDeviceSettings.preserve(incoming: [:], live: bad))
++        }
++        XCTAssertThrowsError(try ArchiveDeviceSettings.preserve(incoming: [:], live: ["einstellungen": ["sync": "invalid"]]))
++    }
++}
