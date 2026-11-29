@@ -27,11 +27,12 @@ import traceback
 import zlib
 import zipfile
 import xml.etree.ElementTree as ET
+from tray_soak_support import file_fingerprint, source_fingerprint, renderer_fingerprint
 
 def tray_soak_options(environment):
     """Long probes require an explicit opt-in and a fresh persistent evidence file.
 
-    This extends only the isolated, small-book GTK/Tray fixture. It does not add
+    This extends only the isolated GTK/Tray fixture. It does not add
     handset transports, reminders, suspend/resume or a complete #395 acceptance.
     """
     prefix = "MAGNOLIE_MCP_PROBE_TRAY_SOAK_"
@@ -52,19 +53,30 @@ def tray_soak_options(environment):
     idle = int(environment.get(prefix + "IDLE_SECONDS", "300" if long_run else "15"))
     if not 1 <= idle <= 3600:
         raise ValueError("Tray idle interval must be between 1 and 3600 seconds")
+    sample_seconds = int(environment.get(prefix + "SAMPLE_SECONDS", str(min(60, idle))))
+    if not 1 <= sample_seconds <= idle:
+        raise ValueError("Tray sample interval must be between 1 second and the idle interval")
+    if seconds:
+        for suffix in ("STARTUP_ONLY", "SAVE_ONLY", "ANNIVERSARIES_ONLY", "SAVE_TRACE", "PHASE_TRACE"):
+            if environment.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_" + suffix) == "1":
+                raise ValueError("Tray duration and separate large-book modes cannot be combined")
     return {"seconds": seconds, "long_run": long_run, "jsonl": evidence,
-            "warmup_seconds": warmup, "idle_seconds": idle}
+            "warmup_seconds": warmup, "idle_seconds": idle, "sample_seconds": sample_seconds}
 
 
 class TraySoakEvidence:
     """Stream every record; retain only fixed-size aggregate/first/last values."""
     PHASES = ("navigate-notizen", "navigate-adressen", "navigate-aufgaben",
-              "navigate-planer", "tray-hidden", "tray-idle", "tray-restored")
+              "navigate-planer", "navigate-kalender", "navigate-jahrestage",
+              "tray-hidden", "tray-idle-sample", "tray-idle", "tray-restored")
 
     def __init__(self, options):
         self.options = dict(options)
         self.stream = None
         self.count = 0
+        self.run_id = os.urandom(16).hex()
+        self.closed_identity = None
+        self.finalized = False
         self.all = {phase: self.empty() for phase in self.PHASES}
         self.after_warmup = {phase: self.empty() for phase in self.PHASES}
         self.last_sync = time.monotonic()
@@ -95,12 +107,12 @@ class TraySoakEvidence:
             group["response_max_ms"] = response if group["response_max_ms"] is None else max(group["response_max_ms"], response)
 
     def write(self, kind, value):
-        record = dict(value, record=kind)
+        record = dict(value, record=kind, run_id=self.run_id)
         if self.stream is not None:
             self.stream.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n")
             self.stream.flush()
             now = time.monotonic()
-            if now - self.last_sync >= 60 or kind in ("start", "result"):
+            if now - self.last_sync >= 60 or kind in ("start", "ready", "result", "cleanup"):
                 os.fsync(self.stream.fileno())
                 self.last_sync = now
         # Preserve the existing line protocol for short-run consumers/pipes.
@@ -124,26 +136,50 @@ class TraySoakEvidence:
 
     def close(self):
         if self.stream is not None:
+            self.stream.flush()
+            st = os.fstat(self.stream.fileno())
+            self.closed_identity = (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns)
             self.stream.close()
             self.stream = None
+
+    def finish_cleanup(self, value):
+        """Only the original, unmodified evidence file may receive final cleanup."""
+        if self.finalized or self.stream is not None:
+            raise ValueError("Tray cleanup receipt may be written once after the result is closed")
+        self.finalized = True
+        if self.options["jsonl"]:
+            fd = os.open(self.options["jsonl"], os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW)
+            try:
+                st = os.fstat(fd)
+                if (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns) != self.closed_identity:
+                    raise ValueError("Tray evidence changed before final cleanup receipt")
+                self.stream = os.fdopen(fd, "w", encoding="utf-8", buffering=1)
+            except BaseException:
+                os.close(fd)
+                raise
+        try:
+            self.write("cleanup", value)
+        finally:
+            self.close()
 
 
 BACKGROUND_PROBE = os.environ.get("MAGNOLIE_MCP_PROBE_BACKGROUND") == "1"
 TRAY_SOAK_OPTIONS = tray_soak_options(os.environ)
 TRAY_SOAK_SECONDS = TRAY_SOAK_OPTIONS["seconds"]
 TRAY_SOAK_STOP = threading.Event()
+TRAY_SOAK_EVIDENCE = None
 LARGE_BOOK_ROWS = int(os.environ.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_ROWS", "0"))
 LARGE_BOOK_STARTUP_ONLY = os.environ.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_STARTUP_ONLY") == "1"
 LARGE_BOOK_SAVE_ONLY = os.environ.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_SAVE_ONLY") == "1"
 LARGE_BOOK_SAVE_TRACE = os.environ.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_SAVE_TRACE") == "1"
 LARGE_BOOK_PHASE_TRACE = os.environ.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_PHASE_TRACE") == "1"
 LARGE_BOOK_ANNIVERSARIES_ONLY = os.environ.get("MAGNOLIE_MCP_PROBE_LARGE_BOOK_ANNIVERSARIES_ONLY") == "1"
-assert LARGE_BOOK_ROWS in (0, 10_000, 50_000) and not (LARGE_BOOK_ROWS and TRAY_SOAK_SECONDS)
+assert LARGE_BOOK_ROWS in (0, 10_000, 50_000)
 assert sum((LARGE_BOOK_STARTUP_ONLY, LARGE_BOOK_SAVE_ONLY, LARGE_BOOK_ANNIVERSARIES_ONLY)) <= 1
 assert not (LARGE_BOOK_STARTUP_ONLY or LARGE_BOOK_SAVE_ONLY or LARGE_BOOK_ANNIVERSARIES_ONLY) or LARGE_BOOK_ROWS
 assert not LARGE_BOOK_SAVE_TRACE or LARGE_BOOK_SAVE_ONLY
 assert not LARGE_BOOK_PHASE_TRACE or LARGE_BOOK_ROWS
-PROBE_TIMEOUT = 240 if LARGE_BOOK_ROWS else TRAY_SOAK_SECONDS + 90
+PROBE_TIMEOUT = TRAY_SOAK_SECONDS + 600 if TRAY_SOAK_SECONDS else (240 if LARGE_BOOK_ROWS else 90)
 if BACKGROUND_PROBE:
     current_network = os.readlink("/proc/self/ns/net")
     outer_network = os.environ.get("MAGNOLIE_MCP_PROBE_OUTER_NETNS")
@@ -157,6 +193,7 @@ if BACKGROUND_PROBE:
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
+TRAY_SOAK_SOURCE = source_fingerprint(ROOT, Path(__file__)) if TRAY_SOAK_SECONDS else None
 temporary = tempfile.TemporaryDirectory(prefix="magnolie-mcp-native-", dir="/tmp/opencode")
 for variable, directory in (("HOME", "home"), ("XDG_CONFIG_HOME", "config"),
                             ("XDG_DATA_HOME", "data"), ("XDG_CACHE_HOME", "cache"),
@@ -378,6 +415,12 @@ if LARGE_BOOK_ROWS:
                          any(line.startswith("RRULE:") for line in item.get("icsRoundtrip", ()))
                          for item in book["termine"])}
     del book
+elif TRAY_SOAK_SECONDS:
+    fixture_data = json.loads(data_file.read_text())
+    state_fixture = {**file_fingerprint(data_file),
+                     "counts": {key: len(fixture_data.get(key, [])) for key in
+                                ("termine", "aufgaben", "kontakte", "notizen", "jahrestage")}}
+    del fixture_data
 loader = importlib.machinery.SourceFileLoader("magnolie_mcp_native_product", str(ROOT / "bin/magnolie-organizer"))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 product = importlib.util.module_from_spec(spec)
@@ -467,7 +510,7 @@ if os.environ.get("MAGNOLIE_MCP_PROBE_TREE_ONLY") == "1":
             "kontakt": {"vorname": "OwnedTree", "nachname": "Contact", "notiz": "Owned contact body", "telefone": [], "emailEintraege": [], "anschriften": []}}}
     product.baum_eingang_schreiben([tree_fixture, tree_contact_fixture])
 window_started = time.monotonic()
-if LARGE_BOOK_ROWS:
+if LARGE_BOOK_ROWS and not TRAY_SOAK_SECONDS:
     product.debug_einrichten()
 window = product.Fenster(str(ROOT / "web"))
 # This fixture proves the book/MCP/save path, not handset or tree transport.
@@ -715,84 +758,188 @@ def request_tray_soak_stop(signum, _frame):
 
 
 def tray_soak():
-    evidence = TraySoakEvidence(TRAY_SOAK_OPTIONS)
+    global TRAY_SOAK_EVIDENCE
+    evidence = TRAY_SOAK_EVIDENCE = TraySoakEvidence(TRAY_SOAK_OPTIONS)
     fixture = None
-    started = time.monotonic()
+    prepared = time.monotonic()
+    started = finished = None
     cycle = 0
     completed = False
-    data_unchanged = None
+    data_unchanged = disk_unchanged = source_unchanged = None
+    renderer_after = disk_after = source_after = None
+    renderer_terminations = []
+    termination_handler = None
     failure = None
+    sections = ("kalender", "jahrestage", "notizen", "adressen", "aufgaben", "planer")
 
-    def resources(phase, response=None):
+    def check_running():
+        if renderer_terminations:
+            raise RuntimeError("WebKit renderer terminated during tray probe: " + str(renderer_terminations[0]))
+        tray_soak_wait(0)
+
+    def wait(seconds):
+        try:
+            tray_soak_wait(seconds)
+        finally:
+            check_running()
+
+    def renderer_terminated(_view, reason):
+        if not renderer_terminations:
+            renderer_terminations.append({"reason": str(reason),
+                "elapsed_s": None if started is None else time.monotonic() - started})
+        TRAY_SOAK_STOP.set()
+
+    def timed_check(deadline):
+        check_running()
+        if time.monotonic() >= deadline:
+            raise TimeoutError("Tray preparation or final verification exceeded 240 seconds")
+
+    def saved_baseline(deadline):
+        # Use the product's real acknowledgement, including pending startup saves.
+        # No cache clearing, data reset or forced garbage collection is performed.
+        javascript("""(() => {
+          window.magnolieTraySave = {status: 'pending'};
+          OrganizerTest.nachDauerhaftemSpeichern(
+            () => { window.magnolieTraySave = {status: 'saved'}; },
+            error => { window.magnolieTraySave = {status: 'failed', error: String(error)}; });
+          return JSON.stringify(true);
+        })()""")
+        while True:
+            timed_check(deadline)
+            result = javascript("JSON.stringify(window.magnolieTraySave)")
+            if result["status"] == "saved":
+                return
+            if result["status"] != "pending":
+                raise RuntimeError("Tray baseline SaveACK failed: " + str(result))
+            wait(0.1)
+
+    def navigate(section):
+        before = time.monotonic()
+        actual = javascript("(() => { document.querySelector('[data-fokus=\"register:" + section + "\"]').click(); return JSON.stringify(OrganizerTest.zustand().sektion); })()")
+        assert actual == section, (section, actual)
+        return (time.monotonic() - before) * 1000
+
+    def resources(phase, response=None, hidden_since=None, visible=None):
+        check_running()
         processes = resource_processes()
         sample = {"elapsed_s": time.monotonic() - started, "phase": phase,
-            "response_ms": response, "processes": processes,
+            "response_ms": response, "processes": processes, "cycle": cycle,
+            "hidden_elapsed_s": None if hidden_since is None else time.monotonic() - hidden_since,
             "rss_bytes": sum(p["rss_bytes"] for p in processes),
             "cpu_ms": sum(p["cpu_ms"] for p in processes)}
+        if visible is not None:
+            sample["window_visible"] = visible
         evidence.sample(sample)
 
     try:
         evidence.write("start", {
-            "started_unix_ns": time.time_ns(), "started_monotonic_s": started,
+            "schema_version": 2, "started_unix_ns": time.time_ns(),
+            "preparation_monotonic_s": prepared,
             "planned_duration_s": TRAY_SOAK_SECONDS, "pid": os.getpid(),
             "pid_start_ticks": int(Path("/proc/self/stat").read_text().rsplit(")", 1)[1].split()[19]),
             "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
             "probe_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "options": TRAY_SOAK_OPTIONS,
-            "scope": "small isolated GTK/Tray fixture; not complete issue #395 acceptance",
+            "scope": "isolated source GTK/Tray fixture; not complete issue #395 acceptance",
             "transports_tested": False, "reminders_tested": False,
-            "suspend_resume_tested": False, "large_book_tested": False,
+            "suspend_resume_tested": False, "large_book_tested": bool(LARGE_BOOK_ROWS),
             "host_persistence_guaranteed": False,
+            "response_scope": "synthetic section selection and GTK visibility acknowledgement; not paint latency",
             "cpu_counter_scope": "sum of currently live sampled processes; compare matching pid/start_ticks only"})
+        termination_handler = gui(lambda: window.ansicht.connect("web-process-terminated", renderer_terminated))
+        prepare_deadline = prepared + 240
+        # The native MCP server exists before App.init finishes. Verify the actual
+        # live fixture, without exporting its entire normalized 250k-entry book.
+        count_script = "JSON.stringify(Object.fromEntries(" + json.dumps(list(state_fixture["counts"])) + ".map(key => [key, (OrganizerTest.daten()[key] || []).length])))"
+        while True:
+            timed_check(prepare_deadline)
+            counts = javascript(count_script)
+            if counts == state_fixture["counts"]:
+                break
+            wait(0.1)
         fixture = private_tray_host()
         gui(lambda: window._tray_einstellungen_setzen(dict(fixture["original"], aktiv=True, autostart=False)))
         assert fixture["registered"].wait(5), "Real tray indicator did not register"
-        original = javascript("JSON.stringify(OrganizerTest.daten())")
         javascript("(() => { document.querySelector('#deckel').click(); return JSON.stringify(true); })()")
-        tray_soak_wait(2)
+        wait(2)
+        # Initialize the same views once before establishing an acknowledged
+        # baseline; lazy view settings must not look like unexplained data loss.
+        for section in sections:
+            navigate(section)
+        saved_baseline(prepare_deadline)
+        original = renderer_fingerprint(javascript, lambda: timed_check(prepare_deadline))
+        assert all(original["counts"].get(key) == count for key, count in state_fixture["counts"].items()), original["counts"]
+        disk_before = file_fingerprint(data_file)
+        source_before = source_fingerprint(ROOT, Path(__file__))
+        assert source_before == TRAY_SOAK_SOURCE, "Product sources changed during preparation"
+        timed_check(prepare_deadline)
+        started = time.monotonic()
+        evidence.write("ready", {"started_monotonic_s": started,
+            "preparation_s": started - prepared, "fixture": state_fixture,
+            "source": source_before, "renderer": original, "disk": disk_before})
         until = started + TRAY_SOAK_SECONDS
         while time.monotonic() < until:
-            tray_soak_wait(0)
-            for section in ("notizen", "adressen", "aufgaben", "planer"):
-                before = time.monotonic()
-                actual = javascript("(() => { document.querySelector('[data-fokus=\"register:" + section + "\"]').click(); return JSON.stringify(OrganizerTest.zustand().sektion); })()")
-                assert actual == section, (section, actual)
-                resources("navigate-" + section, (time.monotonic() - before) * 1000)
+            check_running()
+            for section in sections:
+                resources("navigate-" + section, navigate(section))
             width, height = ((1000, 720), (1440, 900), (1200, 800))[cycle % 3]
             gui(lambda: window.resize(width, height))
-            tray_soak_wait(0.5)
+            wait(0.5)
             before = time.monotonic()
             gui(lambda: window._tray_menu.get_children()[1].activate())
             assert not gui(window.get_visible), "Product tray hide did not hide the window"
-            resources("tray-hidden", (time.monotonic() - before) * 1000)
-            tray_soak_wait(min(TRAY_SOAK_OPTIONS["idle_seconds"], max(0, until - time.monotonic())))
-            resources("tray-idle")
+            hidden_since = time.monotonic()
+            resources("tray-hidden", (hidden_since - before) * 1000, hidden_since, False)
+            # Complete the final hide/idle/restore cycle even if slow navigation
+            # consumed the remaining budget. Its minimum idle adds at most 1 s.
+            idle_until = hidden_since + min(TRAY_SOAK_OPTIONS["idle_seconds"], max(1, until - hidden_since))
+            while time.monotonic() < idle_until:
+                wait(min(TRAY_SOAK_OPTIONS["sample_seconds"], max(0, idle_until - time.monotonic())))
+                # Read only native visibility and process resources. Do not evaluate
+                # JavaScript or interact with a hidden page to keep its timers awake.
+                visible = gui(window.get_visible)
+                assert not visible, "Product window became visible during tray idle"
+                if time.monotonic() < idle_until:
+                    resources("tray-idle-sample", hidden_since=hidden_since, visible=visible)
+            # Sampling itself takes time and may cross idle_until. Always write
+            # an explicit endpoint instead of losing it at that boundary.
+            visible = gui(window.get_visible)
+            assert not visible, "Product window became visible at the end of tray idle"
+            resources("tray-idle", hidden_since=hidden_since, visible=visible)
             before = time.monotonic()
-            # AppIndicator exports its Gtk menu; it does not implement SNI Activate.
             gui(lambda: window._tray_menu.get_children()[0].activate())
-            tray_soak_wait(0.5)
             assert gui(window.get_visible), "Actual tray menu did not restore the window"
+            response = (time.monotonic() - before) * 1000
+            wait(0.5)
             assert javascript("JSON.stringify(OrganizerTest.zustand().sektion)") == "planer"
-            resources("tray-restored", (time.monotonic() - before) * 1000)
+            resources("tray-restored", response, visible=True)
             cycle += 1
-        final = javascript("JSON.stringify(OrganizerTest.daten())")
-        if final != original:
-            def differences(before, after, path=""):
-                if before == after: return []
-                if isinstance(before, dict) and isinstance(after, dict):
-                    return [change for key in sorted(before.keys() | after.keys())
-                        for change in differences(before.get(key), after.get(key), path + "/" + key)]
-                return [{"path": path, "before": before, "after": after}]
-            print("TRAY_SOAK_DATA_DIFF " + json.dumps(differences(original, final)), flush=True)
-        data_unchanged = final == original
-        assert data_unchanged, "Tray/navigation changed book data"
-        tray_soak_wait(0)
+        # Freeze active duration before final SaveACK, fingerprints and cleanup.
+        finished = time.monotonic()
+        verify_deadline = finished + 240
+        saved_baseline(verify_deadline)
+        renderer_after = renderer_fingerprint(javascript, lambda: timed_check(verify_deadline))
+        data_unchanged = renderer_after == original
+        disk_after = file_fingerprint(data_file)
+        disk_unchanged = disk_after == disk_before
+        source_after = {"sha256": source_fingerprint(ROOT, Path(__file__))["sha256"]}
+        source_unchanged = source_after["sha256"] == source_before["sha256"]
+        assert cycle and evidence.all["tray-idle"]["count"], "No completed tray idle cycle was measured"
+        assert data_unchanged, "Tray/navigation changed live book content or counts"
+        assert disk_unchanged, "Tray/navigation changed the acknowledged book file"
+        assert source_unchanged, "Product sources changed during tray probe"
+        timed_check(verify_deadline)
         completed = True
     except BaseException as error:
         failure = {"type": type(error).__name__, "message": str(error)}
         raise
     finally:
+        if started is not None and finished is None:
+            finished = time.monotonic()
+        verification_finished = time.monotonic()
         try:
+            if termination_handler is not None:
+                gui(lambda: window.ansicht.disconnect(termination_handler))
             if fixture is not None:
                 def cleanup():
                     window._tray_einstellungen_setzen(fixture["original"])
@@ -803,15 +950,24 @@ def tray_soak():
                     if fixture["previous_desktop"] is None: os.environ.pop("XDG_CURRENT_DESKTOP", None)
                     else: os.environ["XDG_CURRENT_DESKTOP"] = fixture["previous_desktop"]
                 gui(cleanup)
+            if completed and renderer_terminations:
+                raise RuntimeError("WebKit renderer terminated before tray cleanup finished")
         except BaseException as error:
             completed = False
             failure = {"type": type(error).__name__, "message": "Tray cleanup: " + str(error),
                        "previous_error": failure}
             raise
         finally:
-            result = {"status": "completed" if completed else ("interrupted" if TRAY_SOAK_STOP.is_set() else "failed"),
-                "duration_s": time.monotonic() - started, "planned_duration_s": TRAY_SOAK_SECONDS,
+            result = {"status": "completed" if completed else ("interrupted" if TRAY_SOAK_STOP.is_set() and not renderer_terminations else "failed"),
+                "duration_s": 0 if started is None else finished - started,
+                "planned_duration_s": TRAY_SOAK_SECONDS,
+                "preparation_s": (started or verification_finished) - prepared,
+                "verification_s": 0 if finished is None else verification_finished - finished,
+                "tray_cleanup_s": time.monotonic() - verification_finished,
                 "cycles": cycle, "data_unchanged": data_unchanged,
+                "disk_unchanged": disk_unchanged, "source_unchanged": source_unchanged,
+                "renderer_after": renderer_after, "disk_after": disk_after, "source_after": source_after,
+                "renderer_terminations": renderer_terminations,
                 "window_resize_only": True, "synthetic_clicks": True,
                 "physical_display_scaling_tested": False,
                 "full_issue_395_acceptance": False, "error": failure, **evidence.summary()}
@@ -3575,8 +3731,10 @@ finally:
                 process.kill()
                 process.wait(timeout=3)
     try:
+        if TRAY_SOAK_SECONDS and worker is not None and worker.is_alive():
+            raise RuntimeError("Tray worker did not stop; retaining its isolated profile")
         stop_private_secret_service()
-        if LARGE_BOOK_ROWS:
+        if LARGE_BOOK_ROWS and not TRAY_SOAK_SECONDS:
             debug = Path(product.debug_pfad())
             if debug.is_file():
                 for line in debug.read_text().splitlines():
@@ -3588,10 +3746,17 @@ finally:
         temporary._finalizer.detach()  # Do not traverse a tree whose services/mount did not stop.
         state["passed"] = False
         state["error"] = (state.get("error") or "") + "\nPrivate service/temporary cleanup:\n" + traceback.format_exc(limit=4)
+    if TRAY_SOAK_EVIDENCE is not None:
+        try:
+            TRAY_SOAK_EVIDENCE.finish_cleanup({"passed": bool(state["passed"]),
+                "cleanup_verified": bool(state.get("cleanup_verified")), "error": state.get("error")})
+        except BaseException:
+            state["passed"] = False
+            state["error"] = (state.get("error") or "") + "\nFinal tray cleanup receipt:\n" + traceback.format_exc(limit=3)
     print("Native MCP fixture state:", json.dumps(state), flush=True)
 assert state["passed"] and state.get("cleanup_verified"), state
 if TRAY_SOAK_SECONDS:
-    print("Native TRAY SOAK PASS: registered product indicator and real Gtk tray menu hide/restore, synthetic navigation, window resizing and streamed resource samples; isolated small-book scope, not full issue #395/month/device acceptance")
+    print("Native TRAY SOAK PASS: registered product indicator and real Gtk tray menu hide/restore, synthetic navigation, window resizing, acknowledged data fingerprints and streamed resource samples; isolated source fixture, not full issue #395/month/device acceptance")
 elif LARGE_BOOK_STARTUP_ONLY:
     print("Native large-book GTK/WebKit startup and complete book counts PASS:", LARGE_BOOK_ROWS, "records per area")
 elif LARGE_BOOK_ANNIVERSARIES_ONLY:

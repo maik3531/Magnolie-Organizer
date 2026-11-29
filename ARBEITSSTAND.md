@@ -112,6 +112,15 @@ aufgeführt.
   API-37-Abnahme bleiben unverändert.
 
 - [#395](https://github.com/maik3531/Magnolie-Organizer/issues/395):
+  Der Tray-Langmodus lässt sich mit 10.000 oder 50.000 Einträgen je Bereich
+  verbinden.
+  Regelmäßige verborgene Messpunkte, bestätigte Buch-/Quellfingerprints,
+  Rendererabbrucherkennung und eine getrennte JSONL-Auswertung sind ergänzt.
+  57 Werkzeugfälle und drei isolierte native Piloten bestanden, davon zwei
+  mit 50.000 bzw. 250.000 Gesamteinträgen. Quellen, Renderer und Buchdatei
+  blieben unverändert; für jeden Lauf liegt ein Bereinigungsbeleg vor.
+  N100, Windows und der kontinuierliche 30-Tage-Lauf bleiben offen.
+  [Anleitung und Grenzen](magnolie-organizer/pruefungen/TRAY-DAUERTEST.md).
   Der Linux-Tray-Prüfer schreibt fortlaufende JSONL-Messpunkte und
   unterscheidet Aufwärmphase, Unterbrechung und Abschluss. 14
   Werkzeugprüfungen und ein isolierter GTK/WebKit-Pilot mit fünf
