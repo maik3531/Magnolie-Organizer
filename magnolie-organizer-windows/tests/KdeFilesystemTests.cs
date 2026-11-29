@@ -20,11 +20,13 @@ internal static class KdeFilesystemTests
         using var certificate = X509Certificate2.CreateFromPem(config["certificate"]!.GetValue<string>());
         using var wrong = KdeConnectTests.Certificate("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
         string? shown = null;
+        var shownCount = 0;
         Action<string>? diagnostics = config["diagnostics"]?.GetValue<bool>() == true ? Console.Error.WriteLine : null;
         await using var browser = new KdeWindowsFilesystemBrowser(Path.Combine(root, "profile space,comma"), show: path =>
         {
             TestAssert.That(File.ReadAllText(Path.Combine(path, "fixture.txt")) == "fixture-only", "The kernel mount did not expose the owned SFTP fixture.");
             shown = path;
+            shownCount++;
         }, diagnostics: diagnostics);
         TestAssert.That(browser.Available, "Installed SSHFS-Win and the versioned WinFsp driver were not detected.");
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(75));
@@ -32,8 +34,12 @@ internal static class KdeFilesystemTests
         try { await browser.OpenAsync("wrong-key", address, report, KdeSftpDescription.PublicHostKey(wrong), () => true, deadline.Token); }
         catch (IOException) { wrongRejected = true; }
         TestAssert.That(wrongRejected && shown is null, "A wrong pinned SSH host key reached the file manager.");
-        await browser.OpenAsync("fixture", address, report, KdeSftpDescription.PublicHostKey(certificate), () => true, deadline.Token);
-        TestAssert.That(shown is not null, "Native mount readiness did not reach the directory handler.");
+        var hostKey = KdeSftpDescription.PublicHostKey(certificate);
+        await browser.OpenAsync("fixture", address, report, hostKey, () => true, deadline.Token);
+        var original = shown;
+        await browser.OpenAsync("fixture", address, report, hostKey, () => true, deadline.Token);
+        TestAssert.That(shown is not null && shown == original && shownCount == 2,
+            "Native mount readiness or reuse did not reach the original directory handler.");
         Console.WriteLine("MOUNTED " + new JsonObject { ["point"] = shown }.ToJsonString());
         TestAssert.That(await Console.In.ReadLineAsync(deadline.Token) == "CLOSE", "The bounded native Explorer handshake did not finish.");
         await browser.CloseAsync("fixture");
@@ -47,6 +53,11 @@ internal static class KdeFilesystemTests
 
     internal static async Task RunAsync()
     {
+        TestAssert.That(KdeWindowsFilesystemBrowser.DeviceName(@"\Device\Volume{test}\folder") == @"\Device\Volume{test}" &&
+            KdeWindowsFilesystemBrowser.DeviceName(@"\Device\Volume{test}") == @"\Device\Volume{test}" &&
+            KdeWindowsFilesystemBrowser.DeviceName(@"\Device\") is null &&
+            KdeWindowsFilesystemBrowser.DeviceName(@"C:\folder") is null,
+            "The native device prefix must be separate from the directory path and drive display name.");
         var prerequisites = FilesystemRuntimeSetup.Packages();
         TestAssert.That(prerequisites.Count == 2 && prerequisites.Select(package => package.Kind).Order().SequenceEqual(new[] { "client", "driver" }) &&
             prerequisites.All(package => package.Publisher == "NAVIMATICS LLC" && package.Url.StartsWith("https://github.com/winfsp/", StringComparison.Ordinal) &&

@@ -15,8 +15,12 @@ aufgeführt.
   eigenen Datenträger. Im isolierten Nemo 6.6.3 bestanden Öffnen, Aushängen,
   Wiederverwenden und erneutes Einbinden über echtes FUSE/SFTP. 152
   Linux-Fälle und die private Ausweichroute ohne eindeutige Kernel-Mount-ID
-  bestanden. Ohne SFTP-Kapazitätsantwort meldet SSHFS einen synthetischen
-  Wert. Explorer-Eintrag und nachgewiesene Telefon-Volume-Werte stehen aus.
+  bestanden. Windows prüft beim Wiederverwenden den NT-Gerätepfad eines
+  neuen Handles. Zwei Aufrufe für dieselbe Sitzung verwendeten denselben echten
+  WinFsp-Mount; getrennte gleichnamige Testmounts hatten verschiedene
+  Geräteidentitäten. Ohne SFTP-Kapazitätsantwort meldet SSHFS einen
+  synthetischen Wert. Explorer-Eintrag und nachgewiesene Telefon-Volume-Werte
+  stehen aus.
 
 - [#380](https://github.com/maik3531/Magnolie-Organizer/issues/380): In
   manuellen Müllserien lassen sich einzelne Termine ausdrücklich auslassen,

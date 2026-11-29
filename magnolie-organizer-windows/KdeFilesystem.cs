@@ -8,6 +8,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
+using Microsoft.Win32.SafeHandles;
 
 namespace MagnolieOrganizer.Windows;
 
@@ -100,7 +101,8 @@ internal interface IKdeFilesystemBrowser : IAsyncDisposable
 
 internal sealed class KdeWindowsFilesystemBrowser : IKdeFilesystemBrowser
 {
-    private sealed record Mount(Process Process, string Directory, string Point, string KnownHosts, string Label, string Endpoint);
+    private sealed record Mount(Process Process, string Directory, string Point, string KnownHosts,
+        string Endpoint, SafeFileHandle Parent, string? NativeMountPath = null);
     private readonly string root;
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly Dictionary<string, Mount> mounts = new(StringComparer.Ordinal);
@@ -170,6 +172,45 @@ internal sealed class KdeWindowsFilesystemBrowser : IKdeFilesystemBrowser
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetVolumeInformation(string root, StringBuilder name, int nameSize, out uint serial, out uint maxName, out uint flags, StringBuilder filesystem, int filesystemSize);
 
+    private const uint ReadAttributes = 0x80, OpenExisting = 3, BackupSemantics = 0x02000000,
+        OpenReparsePoint = 0x00200000, VolumeNameNt = 2;
+
+    private static string? NativePath(SafeFileHandle handle)
+    {
+        if (handle.IsInvalid) return null;
+        var name = new StringBuilder(1024);
+        var length = GetFinalPathNameByHandle(handle, name, (uint)name.Capacity, VolumeNameNt);
+        return length > 0 && length < name.Capacity ? name.ToString() : null;
+    }
+
+    private static string? NativeMountPath(string point, SafeFileHandle parent)
+    {
+        using var target = CreateFile(point, ReadAttributes, 7, IntPtr.Zero, OpenExisting, BackupSemantics, IntPtr.Zero);
+        var mountPath = NativePath(target);
+        var parentPath = NativePath(parent);
+        // A regular directory below the parent's volume is not a WinFsp mount.
+        var mountDevice = DeviceName(mountPath);
+        var parentDevice = DeviceName(parentPath);
+        return mountDevice is not null && parentDevice is not null &&
+            !mountDevice.Equals(parentDevice, StringComparison.OrdinalIgnoreCase) ? mountPath : null;
+    }
+
+    internal static string? DeviceName(string? nativePath)
+    {
+        const string prefix = @"\Device\";
+        if (nativePath is null || !nativePath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return null;
+        var end = nativePath.IndexOf('\\', prefix.Length);
+        var device = end < 0 ? nativePath : nativePath[..end];
+        return device.Length > prefix.Length ? device : null;
+    }
+
+    [DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern SafeFileHandle CreateFile(string path, uint access, uint shares, IntPtr attributes,
+        uint creation, uint flags, IntPtr template);
+
+    [DllImport("kernel32.dll", EntryPoint = "GetFinalPathNameByHandleW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern uint GetFinalPathNameByHandle(SafeFileHandle handle, StringBuilder path, uint length, uint flags);
+
     internal static string[] Arguments(IPAddress address, KdeSftpDescription report, string point, string known, string label)
     {
         var host = address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6 ? "[" + address + "]" : address.ToString();
@@ -189,7 +230,8 @@ internal sealed class KdeWindowsFilesystemBrowser : IKdeFilesystemBrowser
             var endpoint = address + "|" + report.Port + "|" + report.User + "|" + report.Path + "|" + publicKey;
             if (mounts.TryGetValue(token, out var previous))
             {
-                if (previous.Endpoint == endpoint && !previous.Process.HasExited && mounted(previous.Point, previous.Label))
+                if (previous.Endpoint == endpoint && !previous.Process.HasExited && previous.NativeMountPath is not null &&
+                    string.Equals(previous.NativeMountPath, NativeMountPath(previous.Point, previous.Parent), StringComparison.OrdinalIgnoreCase))
                 { if (!current()) throw new InvalidOperationException("filesystem_source_changed"); show(previous.Point); return; }
                 await CleanupAsync(previous).ConfigureAwait(false); mounts.Remove(token);
             }
@@ -201,17 +243,21 @@ internal sealed class KdeWindowsFilesystemBrowser : IKdeFilesystemBrowser
             var point = System.IO.Path.Combine(directory, "files");
             var known = System.IO.Path.Combine(directory, "known_hosts");
             var host = report.Port == 22 ? address.ToString() : "[" + address + "]:" + report.Port;
-            await File.WriteAllTextAsync(known, host + " " + publicKey + "\n", new UTF8Encoding(false), cancellation).ConfigureAwait(false);
             var label = "Magnolie-" + Guid.NewGuid().ToString("N")[..16];
             var start = new ProcessStartInfo(program) { UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true,
                 RedirectStandardError = true, CreateNoWindow = true, WorkingDirectory = System.IO.Path.GetDirectoryName(program)! };
             foreach (var arg in Arguments(address, report, CygwinPath(point), CygwinPath(known), label)) start.ArgumentList.Add(arg);
             if (diagnostics is not null) start.ArgumentList.Add("-d");
-            Process? process = null; Mount? entry = null;
+            var parent = CreateFile(directory, ReadAttributes, 3, IntPtr.Zero, OpenExisting,
+                BackupSemantics | OpenReparsePoint, IntPtr.Zero);
+            Mount? entry = null;
             try
             {
-                process = Process.Start(start) ?? throw new IOException("filesystem_mount_failed");
-                entry = new(process, directory, point, known, label, endpoint);
+                if (parent.IsInvalid || File.GetAttributes(directory).HasFlag(FileAttributes.ReparsePoint) || NativePath(parent) is null)
+                    throw new IOException("filesystem_path_unavailable");
+                await File.WriteAllTextAsync(known, host + " " + publicKey + "\n", new UTF8Encoding(false), cancellation).ConfigureAwait(false);
+                var process = Process.Start(start) ?? throw new IOException("filesystem_mount_failed");
+                entry = new(process, directory, point, known, endpoint, parent);
                 // Drain without collecting server-controlled output or credentials in a log.
                 var output = diagnostics is null ? process.StandardOutput.BaseStream.CopyToAsync(Stream.Null) : ReadDiagnosticsAsync(process.StandardOutput, report.Password);
                 var errors = diagnostics is null ? process.StandardError.BaseStream.CopyToAsync(Stream.Null) : ReadDiagnosticsAsync(process.StandardError, report.Password);
@@ -223,13 +269,15 @@ internal sealed class KdeWindowsFilesystemBrowser : IKdeFilesystemBrowser
                     if (process.HasExited) { await Task.WhenAll(output, errors).ConfigureAwait(false); diagnostics?.Invoke($"Native filesystem client exit: 0x{process.ExitCode:X8}"); throw new IOException("filesystem_mount_failed"); }
                     await Task.Delay(50, deadline.Token).ConfigureAwait(false);
                 }
-                if (!current()) throw new InvalidOperationException("filesystem_source_changed");
+                var identity = NativeMountPath(point, parent) ?? throw new IOException("filesystem_mount_identity_unavailable");
+                if (!current() || process.HasExited) throw new InvalidOperationException("filesystem_source_changed");
+                entry = entry with { NativeMountPath = identity };
                 show(point); mounts.Add(token, entry);
             }
             catch
             {
                 if (entry is not null) await CleanupAsync(entry).ConfigureAwait(false);
-                else { try { if (Directory.Exists(point)) Directory.Delete(point); File.Delete(known); Directory.Delete(directory); } catch (IOException) { } }
+                else CleanupDirectory(directory, known, parent);
                 throw;
             }
         }
@@ -244,16 +292,37 @@ internal sealed class KdeWindowsFilesystemBrowser : IKdeFilesystemBrowser
     }
     private async Task CleanupAsync(Mount entry)
     {
-        if (!entry.Process.HasExited)
+        try
         {
-            entry.Process.Kill(entireProcessTree: true);
-            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            await entry.Process.WaitForExitAsync(deadline.Token).ConfigureAwait(false);
+            if (!entry.Process.HasExited)
+            {
+                entry.Process.Kill(entireProcessTree: true);
+                using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                await entry.Process.WaitForExitAsync(deadline.Token).ConfigureAwait(false);
+            }
         }
-        entry.Process.Dispose();
-        if (!mounted(entry.Point, entry.Label))
-            try { if (Directory.Exists(entry.Point)) Directory.Delete(entry.Point); File.Delete(entry.KnownHosts); Directory.Delete(entry.Directory); }
-            catch (IOException) { } // No recursive deletion, including after a failed teardown.
+        finally
+        {
+            entry.Process.Dispose();
+            CleanupDirectory(entry.Directory, entry.KnownHosts, entry.Parent);
+        }
+    }
+
+    private static void CleanupDirectory(string directory, string known, SafeFileHandle parent)
+    {
+        try
+        {
+            if (parent.IsInvalid || File.GetAttributes(directory).HasFlag(FileAttributes.ReparsePoint)) return;
+            File.Delete(known);
+        }
+        catch (IOException) { return; }
+        catch (UnauthorizedAccessException) { return; }
+        finally { parent.Dispose(); }
+        // WinFsp owns the mount point. Never remove a surviving child, even
+        // after the process exits: it might now belong to another mount.
+        try { Directory.Delete(directory); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
     public async Task CloseAsync(string? token = null)
     {
