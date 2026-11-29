@@ -13,6 +13,15 @@ Diese Fassung ersetzt die früheren Reviewpatches mit SHA-256
 `8fe7a7ca6e97d04527497ab473057d6db566580864169d962e384cea0eeeb6da`.
 Alle Fassungen verwenden dieselbe Produktbasis; nur die aktuelle Fassung anwenden.
 
+## Geprüfte Übergabe
+
+Der [abschließende Vier-Job-Lauf `46312169927`](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46312169927) auf
+`757dcd449c510b401487cbfe37ae84b3cca330ae` ist erfolgreich. Alle 127 Produktdateien
+stimmen in allen vier Jobs mit dem Manifest überein; der vollständige
+Handbuch-Webtest und neun Katalogtests sind eingeschlossen. Der
+[Prüfbericht](proof/VERIFICATION.md) enthält die vollständigen Ergebnisse,
+behobenen Prüfhürden und verbleibenden Abnahmegrenzen.
+
 ## Umfang und konkretes Verhalten
 
 Die Länderwahl wächst von **39 auf 71 Länder**. Zu den 35 bestehenden
@@ -49,7 +58,8 @@ und die getrennten Anbieterarbeiten werden nicht aufgehoben.
 
 Eine nationale, vollständige Feiertagsantwort konnte zuvor gespeicherte
 regionale Zusatzfeiertage löschen. Das Integrationsreview reproduzierte dies
-mit einer echten CN-Antwort und einem zuvor vorhandenen `CN-XJ`-Eintrag in
+mit einer aus dem eingebetteten CN-Katalog erzeugten Produktantwort und
+einem zuvor vorhandenen `CN-XJ`-Eintrag in
 beiden Desktopeditionen. Nationale Ersetzungsbefugnis gilt jetzt ausschließlich
 für nationale Zeilen. Regionale Zeilen benötigen ihren eigenen bestätigten
 Geltungsbereich.

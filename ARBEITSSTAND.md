@@ -1,43 +1,38 @@
 # Aktueller Arbeitsstand
 
-## Abgegrenzter Reviewzweig für #860 — 29. November 2026
+## Abgeschlossene Patchübergabe für #860 — 29. November 2026
 
-Dieser Zweig `review/holiday-global-860-20261129` enthält den neuen
+Der Zweig `review/holiday-global-860-20261129` enthält den getesteten
 [Länder-/Regionalfolgepatch](patches/codereview-holiday-global-2026-11-29/README.md)
-auf `8b319a8fa90a59f3124554b5275a3b340b1cdc62`. Die vorherige 39-Länder-Erweiterung
-und die zuletzt ergänzten Paketattributionen sind bereits Bestandteil dieser
-Produktbasis. Gemäß Nutzerauftrag keine Produktübernahme nach `main`, kein
-neues Issue und keine Paketveröffentlichung; Übergabe ausschließlich in #860.
+auf Produktbasis `8b319a8fa90a59f3124554b5275a3b340b1cdc62`.
+Die Übernahme in Produkt-main erfolgt gemäß Nutzerauftrag anschließend durch
+Codex. Dieser Reviewzweig bleibt eine Patch- und Nachweisübergabe.
 
-Vorbereitet sind 71 Länder in der Auswahl, 36 amtliche Kalenderprofile mit
-1.307 datierten Einträgen und 91 expliziten Geltungsbereichen. Teilkalender
-beanspruchen keine vollständige Jahresabdeckung. Nationale Aktualisierungen
-erhalten regionale Ergänzungen. DK-/NO-Schulbereiche besitzen keine eigene
-Public-Ersetzungsbefugnis. Die neue getrennte Festregistrierung enthält 98 Regeln für 52 Länder;
-dieselbe Festidentität verwendet auch bei anderem Namen/Datum dasselbe Motiv.
-Festtagswasserzeichen bleiben von Feiertagsstatus, Schulmarkern und
-Arbeitszeitsabzügen getrennt.
+Umfang: 71 wählbare Länder, 36 amtliche Kalenderprofile mit 1.307 datierten
+Einträgen und 91 expliziten Geltungsbereichen. Nationale Aktualisierungen
+erhalten regionale Ergänzungen; Teilkalender besitzen keine allgemeine
+Ersetzungsbefugnis. Die getrennte Festregistrierung enthält 98 Regeln für
+52 Länder. Dieselbe belegte Festidentität verwendet auch bei anderem Namen
+oder Datum dasselbe Motiv, unabhängig von Arbeitszeit und Feiertagsstatus.
 
-Die vollständige [Fortsetzungsspezifikation mit Nutzerregeln](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7262152154)
-ist im Issue gesichert. Lokal bestanden die Python-Matrix (13/13), globale
-Websuite (240/240), kulturelle Motive (110/110), bestehenden Cache-/Semantik-/
-Coverage-/MCP-Suiten (184/90/40/32) sowie die exakte Mac-/Tablet-Projektion.
-Der erste native CI-Lauf `46307414596` bestand Desktop/C#, Kotlin und Swift;
-der isolierte Windows-Formhost fehlte die neue Zeitzonenabhängigkeit. Der
-aktualisierte Patch enthält nun den ehrlichen Quellenextrakt dieser Methoden
-und die gezielte Handbuchkorrektur in allen 20 Sprachen. Seine 127 Produktdateien
-wurden vollständig gegen das SHA-256-Manifest geprüft; Anwendung und Rücknahme
-stellen die saubere Basis wieder her. Der neue native Lauf auf diesen
-Patchbytes ist noch offen. Der vollständige lokale Handbuchtest und alle neun
-Katalogtests sind bestanden; die zusätzlich entdeckte fehlende `lxml`-
-Bauabhängigkeit ist auch in `magnolie-handbuch/debian/control` korrigiert.
-Die tatsächlichen CI-Ergebnisse werden in
-`proof/VERIFICATION.md` ergänzt. Die ursprüngliche Patchfassung nicht zusätzlich
-anwenden.
-Installierte GUI-/Geräte-/Paketabnahmen sowie die bestehenden gehosteten
-Anbieterarbeiten bleiben gesondert. Der folgende Standard-Arbeitsstand bleibt
-als Basis erhalten.
+Die Handbuchkorrektur ist in allen 20 Sprachen vorhanden. Der tatsächliche
+Windows-Prüfhost enthält die benötigten Originalmethoden; die zusätzlich
+reproduzierte SVG-Bauabhängigkeit `python3-lxml` ist in Debian erklärt.
+Anwendung, Rücknahme und alle 127 Resultatdateien sind gegen das Manifest
+geprüft. Frühere Reviewpatchfassungen sind ersetzt und werden nicht zusätzlich
+angewandt.
 
+Der [abschließende CI-Lauf `46312169927`](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46312169927) auf `757dcd449c510b401487cbfe37ae84b3cca330ae`
+bestand alle vier Jobs: Desktop/Python/C#, Kotlin, Swift und Windows-Setup.
+Auch der vollständige Handbuch-Webtest, neun Katalogtests, 20 Sprachen und
+beide Plattformvarianten bestanden. Swift ließ ausschließlich den ausdrücklich
+optionalen Live-HTTP-Fall aus. Details und dauerhafte Quellbindungen stehen im
+[Prüfbericht](patches/codereview-holiday-global-2026-11-29/proof/VERIFICATION.md).
+
+Die [verbindliche Fortsetzungsspezifikation](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7262152154)
+bleibt maßgeblich. Installierte GUI-, Geräte- und Paketabnahmen sowie die
+bestehenden Anbieterarbeiten bleiben bei ihren gesonderten Aufgaben.
+Der folgende Standard-Arbeitsstand ist als Produktbasis erhalten.
 
 Die geprüften Einzelissues sind abgeschlossen; die weiterhin benötigten
 Paket- und Geräteprüfungen sind in [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7215114176)

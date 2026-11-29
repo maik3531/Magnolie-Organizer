@@ -1,0 +1,24 @@
+{
+  "source": "magnolie-organizer-windows/TimeZoneManagement.cs",
+  "sourceSHA256": "810c17656a4eda8b9ef7d2fd76f274516ab2e37cad8c58ce1bba6f30dfc372cb",
+  "extractedSource": "setup-timezone-source.cs",
+  "extractedSHA256": "d8e929b1daeb95fee43679e1afbf36e21c32c0fa3f6fc8de631f4238785d704a",
+  "methods": [
+    {
+      "name": "ZoneId",
+      "sourceStart": 719,
+      "sourceLength": 678,
+      "sha256": "160fc95dd3e0b9653be79f5601000608600d9652eea268d2f18aa8d793aad4d7"
+    },
+    {
+      "name": "SystemZone",
+      "sourceStart": 1397,
+      "sourceLength": 250,
+      "sha256": "1b414a4fe2c35aa27ae5792ac1b533afef012b32fb7f0312adf317cce24d0480"
+    }
+  ],
+  "powerShellVersion": "7.6.10",
+  "coreRuntime": ".NET 10.0.15",
+  "roslynVersion": "5.0.0.0",
+  "scope": "Verbatim product methods for WinForms compilation; no GUI or device execution."
+}

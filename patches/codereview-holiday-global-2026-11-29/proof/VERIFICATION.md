@@ -2,18 +2,26 @@
 
 ## Aktueller Stand
 
-Der erste [Vier-Job-Lauf `46307414596`](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46307414596)
-auf Reviewcommit `2c0d75fa8f8487d79b1b40f33e1a17902f35f85f` ist abgeschlossen:
-Desktop/C#, Kotlin und Swift bestanden. Der Windows-Setup-Host scheiterte bei
-der Formkompilierung mit `CS0103`, weil seine isolierte Quellenliste die beiden
-inzwischen benötigten `TimeZoneManagement`-Methoden nicht enthielt. Die
-[archivierten Ergebnis- und Quellbindungen](ci/46307414596/ci-summary-46307414596.json)
-binden alle 102 damaligen Produktdateien in allen vier Jobs.
+**Die abgegrenzte Patchübergabe ist vollständig geprüft.** Der abschließende
+[CI-Lauf `46312169927`](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46312169927) auf Reviewcommit `757dcd449c510b401487cbfe37ae84b3cca330ae`
+bestand alle vier Jobs. Jeder Job wendete denselben Produktpatch an und
+bestätigte sämtliche 127 resultierenden Quelldateien gegen das Manifest.
+Der [dauerhafte Ergebnisnachweis](ci/46312169927/ci-summary-46312169927.json) enthält
+Joblinks, Toolchains, genaue Testzahlen, Quellbindungen und Artefakt-Digests.
 
-Der Folgepatch ergänzt den tatsächlichen Methodenquelltext im Prüfhost und
-korrigiert die betroffenen Handbuchabschnitte. Ein neuer Lauf auf den endgültigen
-Patchbytes steht in dieser Sicherung noch aus. Der Fehler wurde nicht durch
-Entfernen von Prüfaussagen oder Nachbildung der Zeitzonenfunktionen übergangen.
+| Prüfbereich | Tatsächliches Ergebnis |
+|---|---|
+| Desktop, Python und C# | 83 Python-Fälle; C# 101/101 und Schulgruppen 90/90; alle Kalender-Websuiten bestanden |
+| Kalender- und Festmotive | Globale Websuite 240/240; kulturelle Motive 110/110; regionale Bestandsgegenproben bestanden |
+| Tablet-Service | 45/45 Kotlin/JUnit-Fälle, kein ausgelassener Fall |
+| macOS-Service | 35 XCTest-Fälle bestanden; ein ausdrücklich optionaler Live-HTTP-Fall ausgelassen |
+| Windows-Setup | Tatsächliche Form kompiliert; Einrichtungszustand, atomarer Neustart, 20 Sprachkataloge und Offline-Providerprüfung bestanden |
+| Vollständiges Handbuch | Neun Katalogtests; 20 Sprachen und beide Plattformvarianten; vollständiger Webtest mit 170 englischen und 170 deutschen Seiten bestanden |
+
+Die regulär erzeugten QR-Bauassets sind bytegleich zur kanonischen Datei.
+Die fehlende SVG-Bauabhängigkeit ist im Prüfjob und in den Debian-
+Bauabhängigkeiten behoben. Die älteren fehlgeschlagenen Läufe sind weiter unten
+mit ihrer konkreten Ursache und Korrektur unverfälscht dokumentiert.
 
 Die verbindlichen Nutzerregeln und konkreten Fortsetzungsschritte stehen in
 [Issue #860, Kommentar 7262152154](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7262152154).
@@ -76,7 +84,7 @@ aus. Ein installierter WinForms-Dialog wird in keinem dieser Schritte bedient.
 
 Der [Lauf `46309638472`](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46309638472)
 auf `3f7e94c4e04c6ce8938d3f7d7399e931e9305608` bestätigt alle 125 Produktdateien
-und den jetzigen Produktpatch. Windows-Setup, Kotlin und Swift bestanden,
+der damaligen Patchfassung `8fe7a7ca6e97d04527497ab473057d6db566580864169d962e384cea0eeeb6da`. Windows-Setup, Kotlin und Swift bestanden,
 ebenso sämtliche Desktop-Kalender-/Providerprüfungen, 19 Handbuchkataloge,
 20 Websprachen und alle neun Handbuch-Pythontests. Der vollständige
 Handbuch-Webtest scheiterte beim Bytevergleich der erzeugten QR-Metadaten.
@@ -107,8 +115,8 @@ und die übrigen drei Jobs bestanden weiterhin.
 
 Die lokale [Renderer-Gegenprobe](local/handbook/qr-renderer-comparison.json)
 mit qrcode 8.2 reproduzierte den Fehler genau: Ohne `lxml` enthält jedes QR-SVG
-ein zusätzliches Leerzeichen vor `/>`. Dadurch wachsen die Base64-Bytes von
-44.735 auf 44.743 und ändern einen darin enthaltenen Gettext-Quellschlüssel.
+ein zusätzliches Leerzeichen vor `/>`. Dadurch wächst die erzeugte Metadatendatei von
+44.735 auf 44.743 Bytes und ändert einen darin enthaltenen Gettext-Quellschlüssel.
 Mit lxml 6.1.1 entsteht die kanonische Repository-Ausgabe bytegleich
 (SHA-256 `57d6c5eaf51d6aa01b2e116fbbf2d0dcd2ddf50450cb9e85d72745030c003404`).
 Der [Quellvergleich](local/handbook/pot-source-coverage.json) enthält alle
@@ -125,8 +133,8 @@ Bauabhängigkeiten sowie den entsprechenden Hinweis im Quellpaket-README:
 127 geänderte Produktdateien. Der QR-Generator, sämtliche Übersetzungen und
 Kalenderdaten werden für diese Baukorrektur nicht geändert. Der CI-Workflow
 installiert `lxml` ausdrücklich und prüft die kanonischen QR-Bytes schon vor
-der Katalogprüfung. Der vollständige Lauf auf dem abschließenden Patch ist
-in dieser Sicherung noch offen.
+der Katalogprüfung. Der vollständige Lauf auf dem abschließenden Patch ist mit
+CI `46312169927` erfolgreich abgeschlossen; siehe den aktuellen Stand oben.
 
 ## Aussagegrenzen
 

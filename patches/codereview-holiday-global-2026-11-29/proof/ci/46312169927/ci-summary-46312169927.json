@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 1,
+  "issue": 860,
+  "repository": "maik3531/Magnolie-Organizer",
+  "reviewCommit": "757dcd449c510b401487cbfe37ae84b3cca330ae",
+  "productBase": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+  "patchSHA256": "bba85c596c8b63c8a6fba372cdea2efe4a16de212919fa404f57bd2874e2b815",
+  "productFiles": 127,
+  "run": {
+    "id": 46312169927,
+    "attempt": 1,
+    "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46312169927",
+    "conclusion": "success"
+  },
+  "scope": "Archived completed CI evidence; no new tests executed during collection; compiled host/service tests are not installed application or device acceptance.",
+  "jobs": [
+    {
+      "name": "tablet-jvm-service",
+      "id": 141500800531,
+      "conclusion": "success",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46312169927/job/141500800531",
+      "all127AppliedSourceHashesMatch": true,
+      "patchSHA256": "bba85c596c8b63c8a6fba372cdea2efe4a16de212919fa404f57bd2874e2b815",
+      "decodedNormalizedLogSHA256": "487b50765ae51de313e9ceac88f29e9a8160e4a4cd8bc3097437d3d1e7af4ff6",
+      "artifact": {
+        "id": 15330611585,
+        "name": "holiday-global-860-tablet-jvm-service-46312169927-1",
+        "digest": "sha256:2dcdbe5b4f09b2cfee8668075e2bbd6ecf4d4b5841e0a871431da73661a6cd66",
+        "size_in_bytes": 21122,
+        "expires_at": "2026-12-13T21:27:38Z",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46312169927/artifacts/15330611585"
+      },
+      "evidenceLines": [
+        "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+        "OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)",
+        "HolidayServiceTest > providerScopesUnionAndAllExceptLabelsPreserveSelection PASSED",
+        "HolidayServiceTest > officialCountryCalendarsDispatchWithoutHttpAndCertifyOnlySupportedScopes PASSED",
+        "HolidayServiceTest > queryBoundsNormalizationAndDeduplication PASSED",
+        "HolidayServiceTest > officialBritishNationSelectionAndGroupingKeepExactRegions PASSED",
+        "HolidayServiceTest > officialCatalogStillHonorsCancellationAndDeadlineBeforePublishing PASSED",
+        "HolidayServiceTest > officialUsFederalCalendarPreservesObservedDatesAndEmploymentScope PASSED",
+        "HolidayServiceTest > austrianProviderRepliesBecomeCanonicalIsoBeforeCoverageChecks PASSED",
+        "HolidayServiceTest > canonicalNamesMergeAndLanguageFallsBackToFirstNonempty PASSED",
+        "HolidayServiceTest > austrianQueriesTranslateAllNineIsoCodesAndEncodeProviderUnicode PASSED",
+        "HolidayServiceTest > officialTurkishHalfDaysReligiousDatesAndPartialSchoolData PASSED",
+        "HolidayServiceTest > transportErrorsExposeNoRemoteOrSensitiveMessage PASSED",
+        "HolidayServiceTest > unknownAndForeignAustrianReplyCodesNeverCertifyCacheReplacement PASSED",
+        "HolidayServiceTest > canonicalMessageParsesSingleAndAllRegionsWithAuthority PASSED",
+        "HolidayServiceTest > successfulNonemptyResponsesCertifyOnlyTheirActualRequestedScopes PASSED",
+        "HolidayServiceTest > failedSchoolOrLaterYearReturnsNoPartialResultAndNoPersistentCache PASSED",
+        "HolidayServiceTest > swissPublicOptionalAndHalfDayRowsRemainSeparateWithLocalizedComments PASSED",
+        "HolidayServiceTest > deadlineAndCancellationAlsoFenceJsonParsing PASSED",
+        "HolidayServiceTest > wrapperDatesAndDeterministicOrdering PASSED",
+        "HolidayServiceTest > differentProviderCommentsDoNotMergeIdenticalHalfDays PASSED",
+        "HolidayServiceTest > unknownAustrianQueryNeverStartsHttp PASSED",
+        "HolidayServiceTest > groupedRowsRetainEveryFallbackRegionAndNationwideBoolean PASSED",
+        "HolidayServiceTest > officialUnpublishedYearsStayEmptyWithoutHttpOrReplacementScopes PASSED",
+        "HolidayServiceTest > austrianOptOutCountryAndSwissQueriesKeepTheirCoverageBoundaries PASSED",
+        "HolidayServiceTest > missingSchoolRegionStillFetchesCountryPublicHolidays PASSED",
+        "HolidayServiceTest > austrianSharedPeriodsKeepAllCanonicalRegionsAndDeduplicateSelections PASSED",
+        "HolidayServiceTest > emptyPublicAndSchoolResponsesNeverCertifyCacheReplacement PASSED",
+        "HolidayServiceTest > languageTagVariantsAndUnavailableTranslationsUseSafeFallback PASSED",
+        "HolidayServiceTest > officialRegionsRejectUnsupportedAndForeignCodes PASSED",
+        "HolidayServiceTest > unrelatedYearsOrRegionsNeverCertifyTheRequestedScope PASSED",
+        "HolidayServiceTest > redirectsAndMalformedDataCannotProducePartialRows PASSED",
+        "HolidayServiceTest > wrongBridgeTypesAndUnrequestedUrlsAreRejected PASSED",
+        "HolidayServiceTest > totalDeadlineBoundsLaterRequestAndRejectsItsLateResponse PASSED",
+        "HolidayServiceTest > fixedOriginEndpointLanguageAndInclusiveLeapDates PASSED",
+        "HolidayServiceTest > globalPartialDaysAndInformationalStatusNeverBecomeFullDayLeave PASSED",
+        "HolidayServiceTest > luxembourgBankHolidayAndSchoolBoundaryTypesArePreserved PASSED",
+        "HolidayServiceTest > missingSemanticFieldsKeepLegacyDefaultsButExplicitInvalidValuesDenyCoverage PASSED",
+        "HolidayServiceTest > nameFallbackPrefersEnglishThenFirstNonemptyAndSkipsBlankPreferredNames PASSED",
+        "HolidayServiceTest > cancellationBeforeAndDuringTransportNeverPublishesData PASSED",
+        "HolidayServiceTest > globalCatalogEveryCountryAndRegionPreservesScopeAndCertifiedYears PASSED",
+        "HolidayServiceTest > schoolOptOutAndMissingRequiredRegionNeverCertifySchoolScopes PASSED",
+        "HolidayServiceTest > officialRussianStatutoryAndTransferredDaysExcludeWorkingSaturday PASSED",
+        "HolidayServiceTest > toleratedMalformedMetadataNeverCertifiesCacheReplacement PASSED",
+        "HolidayServiceTest > allProductLanguagesSelectProviderNamesIndependentlyOfCountry PASSED",
+        "HolidayServiceTest > osloElectionSchoolDayDependsOnSchoolLevel PASSED",
+        "HolidayServiceTest > responseByteTotalRowAndDepthLimitsAreEnforced PASSED"
+      ],
+      "toolchain": {
+        "os": "Ubuntu 24.04",
+        "java": "Temurin 21.0.13.1+2-LTS",
+        "gradle": "9.6.0",
+        "kotlin": "2.4.21",
+        "kotlinVersionEvidence": "Exact bound Tablet build.gradle.kts; harness reads this product Kotlin version."
+      },
+      "results": {
+        "tests": 45,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 45,
+        "expectedTests": 45,
+        "sourcesUnchanged": true
+      },
+      "scope": "actual Kotlin/JUnit service host tests; no Android runtime, APK or device acceptance"
+    },
+    {
+      "name": "desktop-provider",
+      "id": 141500800768,
+      "conclusion": "success",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46312169927/job/141500800768",
+      "all127AppliedSourceHashesMatch": true,
+      "patchSHA256": "bba85c596c8b63c8a6fba372cdea2efe4a16de212919fa404f57bd2874e2b815",
+      "decodedNormalizedLogSHA256": "ffe6b7736519f3aa137d4e878dea12feb0c3288b264a8f445c6aebb1c4600213",
+      "artifact": {
+        "id": 15330902139,
+        "name": "holiday-global-860-desktop-provider-46312169927-1",
+        "digest": "sha256:e999032f54819e5cfa53e6d81f5b27b50830026f833a05a5bf1b7d1409bc6826",
+        "size_in_bytes": 71201,
+        "expires_at": "2026-12-13T21:40:03Z",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46312169927/artifacts/15330902139"
+      },
+      "evidenceLines": [
+        "Holiday cache: 184/184 cases passed (full desktop scripts, controlled native responses).",
+        "Holiday semantics: 90/90 cases passed (full desktop scripts, controlled native responses, save/reopen, GUI and export).",
+        "Holiday MCP: 32/32 actual-protocol/SaveACK cases passed.",
+        "Holiday coverage contract: 40/40 checks passed.",
+        "{\"ok\": true, \"countries\": 36, \"entries\": 1307, \"generatedFiles\": 10, \"checkOnly\": true}",
+        "Native country/catalog contract: 210/210 passed.",
+        "{\"ok\":true,\"passed\":182,\"total\":182,\"actualNativeResponses\":20}",
+        "Setup holidays: 110 cross-desktop cases passed; 20 languages.",
+        "{\"ok\":true,\"passed\":240,\"total\":240,\"actualNativeResponses\":254,\"explicitOfficialScopes\":91}",
+        "{\"ok\":true,\"passed\":16,\"scopes\":[\"DE-SN\",\"DE-NI\"]}",
+        "{\"ok\":true,\"passed\":110,\"total\":110,\"newCountries\":32}",
+        "Appearance model PASS: actual-boolean color matrix, seasonal boundaries, Gregorian Easter, 24 isolated icon variants and passive original vector shapes.",
+        "assert set(handbook_messages()) <= keys.keys(), 'Handbook source missing from POT'",
+        "{\"ok\": true, \"uiLanguagesIncludingEnglish\": 20, \"templateMessages\": 465}",
+        "9 passed in 4.18s",
+        "Ran 83 tests in 45.227s",
+        "OK",
+        "{\"total\":101,\"passed\":101,\"failed\":0,\"runtime\":\"8.0.34\",\"scope\":\"actual C# methods / offline HTTP / Linux source host\"}",
+        "{\"total\":90,\"passed\":90,\"failed\":0,\"runtime\":\"8.0.34\",\"scope\":\"actual C# methods and full parser / offline HTTP / host runtime\"}",
+        "EDITORIAL RUNTIME CHECKS PASSED (20 languages, both platforms, exact English pin and negative probe)",
+        "ALL HANDBOOK CHECKS PASSED (170 English + 170 German pages; complete source and rendered-text catalogs)",
+        "Notes chapter PASS: 20 languages, standalone/embedded navigation, labeled references, search and native print figures"
+      ],
+      "handbookBuildAssets": {
+        "generatorSHA256": "f79b398553babd94aa06f6fd763ba63aa3424788cae17bff3723c1fb4398194a",
+        "metadataSHA256": "9de39e855bc5f1866cdcd1514f1077c6732e8ecd39a3c95a0c5fcabf8bec6ae6",
+        "previousOutputSHA256": "57d6c5eaf51d6aa01b2e116fbbf2d0dcd2ddf50450cb9e85d72745030c003404",
+        "buildRule": "magnolie-handbuch/debian/rules:override_dh_auto_build",
+        "generatedOutputSHA256": "57d6c5eaf51d6aa01b2e116fbbf2d0dcd2ddf50450cb9e85d72745030c003404"
+      },
+      "handbookBuildSourcesIndependentlyMatch": true,
+      "toolchain": {
+        "os": "Ubuntu 24.04",
+        "dotnetSDK": "8.0.428",
+        "dotnetTestRuntime": "8.0.34",
+        "node": "22.23.5",
+        "python": "3.12.16"
+      },
+      "results": {
+        "pythonUnittest": {
+          "total": 83,
+          "passed": 83,
+          "failures": 0
+        },
+        "csharpCoverage": {
+          "total": 101,
+          "passed": 101,
+          "failed": 0,
+          "runtime": "8.0.34",
+          "scope": "actual C# methods / offline HTTP / Linux source host"
+        },
+        "csharpSchoolGroups": {
+          "total": 90,
+          "passed": 90,
+          "failed": 0,
+          "runtime": "8.0.34",
+          "scope": "actual C# methods and full parser / offline HTTP / host runtime"
+        },
+        "webSuites": {
+          "cache": 184,
+          "semanticsAndExport": 90,
+          "mcpSaveAck": 32,
+          "coverageContract": 40,
+          "countryExpansion": 182,
+          "setupHolidays": 110,
+          "globalExpansion": 240,
+          "DERegionalSeparation": 16,
+          "culturalMotifs": 110
+        },
+        "handbook": {
+          "qrBuild": {
+            "passed": true
+          },
+          "catalogs": {
+            "passed": true,
+            "poMoLanguages": 19,
+            "uiLanguagesIncludingEnglish": 20,
+            "templateMessages": 465
+          },
+          "pytest": {
+            "passed": 9,
+            "failed": 0
+          },
+          "webCheck": {
+            "passed": true,
+            "entryPoint": "magnolie-handbuch/pruefungen/handbuch_test.js",
+            "englishPages": 170,
+            "germanPages": 170,
+            "editorialRuntimeLanguages": 20,
+            "bothPlatforms": true,
+            "terminalEvidence": [
+              "Notes chapter PASS: 20 languages, standalone/embedded navigation, labeled references, search and native print figures",
+              "EDITORIAL RUNTIME CHECKS PASSED (20 languages, both platforms, exact English pin and negative probe)",
+              "ALL HANDBOOK CHECKS PASSED (170 English + 170 German pages; complete source and rendered-text catalogs)"
+            ]
+          }
+        },
+        "setupCountryCatalogs": 210,
+        "globalProductResponses": 254,
+        "explicitOfficialScopes": 91,
+        "responseScope": "254 actual product-generated response objects; not a claim of 254 live remote HTTP calls"
+      }
+    },
+    {
+      "name": "macos-swift-service",
+      "id": 141500800819,
+      "conclusion": "success",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46312169927/job/141500800819",
+      "all127AppliedSourceHashesMatch": true,
+      "patchSHA256": "bba85c596c8b63c8a6fba372cdea2efe4a16de212919fa404f57bd2874e2b815",
+      "decodedNormalizedLogSHA256": "19911f99a5508d4a68f48c33b4810077d0b4668fa0ac6f695502e1692756533c",
+      "artifact": {
+        "id": 15330388055,
+        "name": "holiday-global-860-macos-swift-service-46312169927-1",
+        "digest": "sha256:1a19fe143c3d2a2b3a6ad5fe3db8a5481b4a0194877e4da79be335ceef19a6ee",
+        "size_in_bytes": 30308,
+        "expires_at": "2026-12-13T21:29:58Z",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46312169927/artifacts/15330388055"
+      },
+      "evidenceLines": [
+        "ProductVersion:\t\t15.8.2",
+        "BuildVersion:\t\t24H232",
+        "Xcode 16.4",
+        "swift-driver version: 1.120.5 Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)",
+        "Target: arm64-apple-macosx15.0",
+        "/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift:687: -[BetaCoreTests.HolidayServiceTests testLivePublicHolidayServiceWhenRequested] : Test skipped - Enable the explicit read-only public holiday integration check on a network-enabled Mac runner.",
+        "Test Case '-[BetaCoreTests.HolidayServiceTests testLivePublicHolidayServiceWhenRequested]' skipped (0.001 seconds).",
+        "\t Executed 36 tests, with 1 test skipped and 0 failures (0 unexpected) in 2.130 (2.132) seconds",
+        "\t Executed 36 tests, with 1 test skipped and 0 failures (0 unexpected) in 2.130 (2.132) seconds",
+        "\t Executed 36 tests, with 1 test skipped and 0 failures (0 unexpected) in 2.130 (2.135) seconds"
+      ],
+      "toolchain": {
+        "os": "macOS 15.8.2",
+        "osBuild": "24H232",
+        "architecture": "arm64",
+        "xcode": "16.4",
+        "swift": "6.1.2",
+        "swiftCompiler": "swiftlang-6.1.2.1.2"
+      },
+      "results": {
+        "xctestTotal": 36,
+        "passed": 35,
+        "skipped": 1,
+        "failures": 0,
+        "skippedTest": "testLivePublicHolidayServiceWhenRequested",
+        "skipReason": "Explicit opt-in live public holiday HTTP check not enabled.",
+        "separateSwiftTestingRunner": "0 tests; selected service cases are XCTest."
+      },
+      "scope": "Actual Apple Swift compilation and controlled service tests; no installed Mac GUI acceptance."
+    },
+    {
+      "name": "windows-setup",
+      "id": 141500800837,
+      "conclusion": "success",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46312169927/job/141500800837",
+      "all127AppliedSourceHashesMatch": true,
+      "patchSHA256": "bba85c596c8b63c8a6fba372cdea2efe4a16de212919fa404f57bd2874e2b815",
+      "decodedNormalizedLogSHA256": "2bd9be11f1e5c5be58a1394f5034e0f66b3a82f3bcd13fd6e593043aa97a84a1",
+      "artifact": {
+        "id": 15330606514,
+        "name": "holiday-global-860-windows-setup-46312169927-1",
+        "digest": "sha256:e701a24c68cc031512158995e454e934e0d5687cbcf62b2abe7d61caaf16fea2",
+        "size_in_bytes": 16753,
+        "expires_at": "2026-12-13T21:27:06Z",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46312169927/artifacts/15330606514"
+      },
+      "evidenceLines": [
+        "WindowsDesktop references: C:\\Program Files\\dotnet\\packs\\Microsoft.WindowsDesktop.App.Ref\\8.0.34\\ref\\net8.0",
+        "Compiled Windows setup state: lifecycle, bound consent, JSON/atomic restart, and 20 native gettext languages passed."
+      ],
+      "toolchain": {
+        "os": "Windows Server 2022",
+        "osVersion": "10.0.20348",
+        "dotnetInfoSDK": "11.0.100",
+        "dotnetInfoHost": "11.0.0",
+        "installedDotnet8SDK": "8.0.428",
+        "windowsDesktopReferences": "8.0.34",
+        "actualCompilerHostPowerShell": "7.6.10",
+        "actualCompilerHostCoreRuntime": ".NET 10.0.15",
+        "actualCompilerHostRoslyn": "5.0.0.0"
+      },
+      "results": {
+        "setupStateStage": "passed lifecycle, bound consent, JSON/atomic restart, 20 native gettext languages",
+        "setupFormCompilation": "passed",
+        "setupProviderAssertions": "passed offline DE-SN, AT-9, CH-ZH, opt-out, empty availability, mismatched state"
+      },
+      "timeZoneCompilationSourceBindings": {
+        "source": "magnolie-organizer-windows/TimeZoneManagement.cs",
+        "sourceSHA256": "810c17656a4eda8b9ef7d2fd76f274516ab2e37cad8c58ce1bba6f30dfc372cb",
+        "extractedSource": "setup-timezone-source.cs",
+        "extractedSHA256": "d8e929b1daeb95fee43679e1afbf36e21c32c0fa3f6fc8de631f4238785d704a",
+        "methods": [
+          {
+            "name": "ZoneId",
+            "sourceStart": 719,
+            "sourceLength": 678,
+            "sha256": "160fc95dd3e0b9653be79f5601000608600d9652eea268d2f18aa8d793aad4d7"
+          },
+          {
+            "name": "SystemZone",
+            "sourceStart": 1397,
+            "sourceLength": 250,
+            "sha256": "1b414a4fe2c35aa27ae5792ac1b533afef012b32fb7f0312adf317cce24d0480"
+          }
+        ],
+        "powerShellVersion": "7.6.10",
+        "coreRuntime": ".NET 10.0.15",
+        "roslynVersion": "5.0.0.0",
+        "scope": "Verbatim product methods for WinForms compilation; no GUI or device execution."
+      },
+      "scope": "Actual state/provider execution and WinForms source compilation; no GUI/device execution. Add-Type compilation runs inside PowerShell, not the separately listed dotnet CLI SDK."
+    }
+  ]
+}
