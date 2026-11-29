@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-29",
+  "base": "4c93c2fd9d12807fe896c8e3657570bf19dfece7",
+  "module": {
+    "before_git_blob": "f66f9b0716b5edcb6f8608d386b35ea60ac09e3d",
+    "before_sha256": "a4217bc7665a885baadd6b6e6e547c05bf1de8d1ba00acfe7a6d7ef57b1add15",
+    "after_git_blob": "c7d5c9300ea3c5c97347c1961452fe075b737d63",
+    "after_sha256": "3a4f2e33d7e8ef20913da8a9f89ea5abd6959c4850f880547c9a1048840c090c"
+  },
+  "backend": {
+    "before_git_blob": "6bd7a4d3a0d35fe93a03f34696fc5d0290029fd8",
+    "after_git_blob": "8e520a986a4b0eff22284fd7b104897bd8a420b2",
+    "verification": "exact text replacement and reverse, no full execution"
+  },
+  "test": {
+    "git_blob": "a7e7946a5088907c3ba062f69416423c42d79af7",
+    "sha256": "1b43237d40868dadc6ed01a8ad9ff592563de0e9e62e501683867b6daf8935ba",
+    "before": {
+      "passed": 2,
+      "total": 6
+    },
+    "after": {
+      "passed": 6,
+      "total": 6
+    },
+    "cases": [
+      "test_bounded_name",
+      "test_no_guessed_name",
+      "test_no_option_injection",
+      "test_phone_name",
+      "test_revoked",
+      "test_unicode_name"
+    ]
+  },
+  "patch_git_blob": "12b023aaf464ff511083f78fa19d765050f7e240",
+  "native_mount": false,
+  "complete_issue": false
+}
