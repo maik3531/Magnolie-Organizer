@@ -113,9 +113,9 @@ def direct(tmp_path, monkeypatch):
         'address': '192.0.2.10', 'port': 1716, 'generation': 1}
     monkeypatch.setattr(backend._filesystem_browser, 'available', lambda: True)
     opened = []
-    def open_browser(source, address, report, certificate, current):
+    def open_browser(source, address, report, certificate, current, *, device_name):
         assert source is worker and current()
-        opened.append((address, report, certificate))
+        opened.append((address, report, certificate, device_name))
         return {'ok': True, 'state': 'opened'}
     monkeypatch.setattr(backend._filesystem_browser, 'open', open_browser)
     return backend, worker, opened
@@ -136,6 +136,7 @@ def test_explicit_encrypted_request_and_source_bound_reply_over_private_ipc(dire
         result = transport.open_filesystem(device['device_id'], device['token'])
         assert result['state'] == 'opened' and len(opened) == 1
         assert opened[0][0] == '192.0.2.10' and opened[0][1].password == 'synthetic-only'
+        assert opened[0][3] == worker.identity['deviceName']
         assert worker.sent[0]['type'] == fs.REQUEST and worker.sent[0]['body'] == {'startBrowsing': True}
         assert worker.filesystem_pending is None
     finally:

@@ -80,6 +80,15 @@ def host_fingerprints(certificate):
     return sha, legacy
 
 
+def mount_source_name(value):
+    """Display metadata only; never let a peer add FUSE options or a path."""
+    if not isinstance(value, str):
+        return ''
+    name = ' '.join(''.join(c if c.isprintable() and c not in ',\\/=:' else ' '
+        for c in value).split())[:64].rstrip()
+    return name if any(c.isalnum() for c in name) else ''
+
+
 class SshfsBrowser:
     """Own mounts; strict phone-certificate host keys and no password in argv or URI."""
     def __init__(self, directory):
@@ -103,7 +112,7 @@ class SshfsBrowser:
         if app is None or not current() or not app.launch_uris([Gio.File.new_for_path(path).get_uri()], None):
             raise FilesystemError('filesystem_file_manager_unavailable')
 
-    def open(self, source, address, report, certificate, current):
+    def open(self, source, address, report, certificate, current, *, device_name=None):
         # Validates IP, port, username and path before constructing a native argument list.
         uri(address, report)
         public = certificate.public_key().public_bytes(serialization.Encoding.OpenSSH, serialization.PublicFormat.OpenSSH)
@@ -137,6 +146,11 @@ class SshfsBrowser:
                 '-o', 'GlobalKnownHostsFile=/dev/null', '-o', 'PreferredAuthentications=password',
                 '-o', 'PubkeyAuthentication=no', '-o', 'NumberOfPasswordPrompts=1', '-o', 'ConnectTimeout=5',
                 '-o', 'ServerAliveInterval=10', '-o', 'ServerAliveCountMax=2']
+            # sshfs inserts its default fsname before the caller's FUSE options.
+            # This is only a mount-table source, never a session/host-key identity.
+            label = mount_source_name(device_name)
+            if label:
+                arguments.extend(['-o', 'fsname=' + label])
             process = None
             entry = {'directory': directory, 'mount': mount, 'known': known, 'process': None, 'endpoint': endpoint}
             try:

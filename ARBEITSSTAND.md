@@ -7,6 +7,13 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
+- [#269](https://github.com/maik3531/Magnolie-Organizer/issues/269):
+  Bei einem neuen direkten Linux-SSHFS-Mount wird der authentifizierte
+  Gerätename als bereinigter Mountquellenname übernommen. Ein echter
+  FUSE-Mount mit SFTP-Testserver bestätigt den Namen, den Dateizugriff
+  und das Aushängen. 132 Python-Prüfungen bestanden. Die Darstellung
+  in Nemo und Explorer und echte Speichervolumenwerte stehen weiter aus.
+
 - [#128](https://github.com/maik3531/Magnolie-Organizer/issues/128):
   Für Vollabgleich und Notes-Import beschreibt
   [der Verbindungsvertrag](contracts/personal-connection-content.md) die

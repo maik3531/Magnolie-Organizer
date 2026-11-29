@@ -3638,7 +3638,8 @@ class KDEConnectSMSBackend(_KdeMcpControl):
                     raise ProtocolError(request['error'])
                 if not current():
                     raise ProtocolError('filesystem_source_changed')
-                result = self._filesystem_browser.open(worker, entry['address'], request['report'], entry['certificate'], current)
+                result = self._filesystem_browser.open(worker, entry['address'], request['report'], entry['certificate'], current,
+                    device_name=entry['identity']['deviceName'])
                 return dict(result, device_id=device_id)
             finally:
                 with worker.filesystem_condition:

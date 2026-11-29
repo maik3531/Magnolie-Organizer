@@ -257,15 +257,20 @@ def main():
             except FilesystemError: pass
             else: raise AssertionError('Wrong SSH host key was accepted')
             assert not accepted and not marker.exists(), 'Credentials or directory reached the wrong host key'
-            assert browser.open('fixture', '127.0.0.1', report, certificate(key), lambda: True)['ok']
+            device_name = 'Fixture Telefon'
+            assert browser.open('fixture', '127.0.0.1', report, certificate(key), lambda: True,
+                                device_name=device_name)['ok']
             deadline = time.monotonic() + 5
             while not marker.exists() and time.monotonic() < deadline: stop.wait(0.05)
             result = json.loads(marker.read_text())
             assert result['contents'] == 'fixture-only' and accepted == ['kdeconnect']
             mount = result['directory']; assert os.path.ismount(mount)
+            mounted = subprocess.run(['findmnt', '--json', '--mountpoint', mount, '--output', 'SOURCE,FSTYPE'],
+                                     check=True, capture_output=True, text=True)
+            assert json.loads(mounted.stdout)['filesystems'] == [{'source': device_name, 'fstype': 'fuse.sshfs'}]
             browser.close('fixture')
             assert not os.path.ismount(mount) and not Path(mount).exists() and not browser.sessions
-            print('Native SSHFS host-key rejection, real SFTP read, owned directory handler and unmount/process cleanup: PASS')
+            print('Native SSHFS source name, host-key check, SFTP read, directory handler and unmount: PASS')
         finally:
             browser.close(); stop.set(); listener.close()
             for transport in transports: transport.close()
