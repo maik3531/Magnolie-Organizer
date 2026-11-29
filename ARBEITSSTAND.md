@@ -208,6 +208,15 @@ aufgeführt.
   beim siebten. Der modale Telefonfall benötigt weiterhin einen
   interaktiven Windows-Desktop.
 
+- [#872](https://github.com/maik3531/Magnolie-Organizer/issues/872):
+  Desktop-Wasserzeichen verwenden nur ausdrücklich bestätigte Kalenderländer
+  und -regionen. Eigene Anschrift, Sprache und Anbieterantworten liefern
+  keinen Herkunftsnachweis; vorhandene Auswahlen ohne Herkunft können
+  in den Ortseinstellungen bestätigt werden. 110 Setup-Fälle in 20
+  Sprachen, 112 Cache- und 16 MCP-Fälle bestanden. Linux GTK/WebKit
+  bestätigte Speichern, Wiederöffnen und unveränderte PDF-Raster.
+  Mac-/Tablet-Projektion und installierte Abnahmen stehen aus.
+
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
   Bei gewähltem Polen zeigt die Desktop-Wochenansicht am 1. November ab
   1951 ein Grablicht mit Blumen für Allerheiligen (Wszystkich Świętych).

@@ -310,7 +310,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
             zwischenablageAutomatisch: false, ordnerBeiAnnahme: false,
             geraetId: "", ordner: "" } },
         ort: { land: "", landName: "", region: "", regionName: "",
-          alleRegionen: false, feiertage: true, ferien: true, abgerufen: 0, jahre: [] },
+          alleRegionen: false, feiertage: true, ferien: true, abgerufen: 0, jahre: [], motivLand: "", motivRegion: "" },
         allgemein: { drucken: true, hilfsrahmen: false, kalenderAuswahl: false,
           wetter: false,
           wetterDarstellung: "temperature", wetterIntervall: 180,
@@ -9366,6 +9366,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     o.region = S(or.region).toUpperCase();
     o.regionName = S(or.regionName);
     o.alleRegionen = !schulferienOhneRegion(o.land) && !!or.alleRegionen;
+    Object.assign(o, motivOrtNachweis(o, or));
     o.ferien = or.ferien === undefined ? true : !!or.ferien;
     o.feiertage = or.feiertage !== false;
     o.setupFerienAbruf = or.setupFerienAbruf === true && o.ferien;
@@ -15890,9 +15891,26 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     });
   }
 
+  // An address or provider response is not a conscious calendar-scope choice.
+  // Store the exact confirmed identities, not an unbound boolean.
+  function motivOrtNachweis(ort, nachweis = ort) {
+    const land = LAENDER.find(eintrag => eintrag.code === ort.land);
+    const motivLand = land && nachweis.motivLand === ort.land ? land.code : "";
+    const motivRegion = motivLand && !ort.alleRegionen && nachweis.motivRegion === ort.region &&
+      land.regionen.some(([code]) => code === ort.region) ? ort.region : "";
+    return { motivLand, motivRegion };
+  }
+
+  function bestaetigeMotivOrt() {
+    const ort = DATEN.einstellungen.ort;
+    Object.assign(ort, motivOrtNachweis(ort, { motivLand: ort.land, motivRegion: ort.region }));
+    planeSpeichern();
+    zeichneAlles();
+  }
+
   function aktualisiereErscheinungsbild(today = isoHeute()) {
-    const { land, region, alleRegionen } = DATEN.einstellungen.ort;
-    window.MagnolieAppearance?.update({ today, country: land, region: alleRegionen ? "" : region,
+    const { motivLand, motivRegion } = motivOrtNachweis(DATEN.einstellungen.ort);
+    window.MagnolieAppearance?.update({ today, country: motivLand, region: motivRegion,
       developer: DATEN.einstellungen.allgemein.entwicklermodus === true, locked: gesperrt });
   }
 
@@ -26903,6 +26921,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       ort.regionName = treffer ? _(treffer[1]) : ort.region;
       ort.alleRegionen = false;
     }
+    // Only region-bound school-holiday opt-in proves a conscious setup scope.
+    Object.assign(ort, motivOrtNachweis(ort, ferienZustimmung
+      ? { motivLand: land, motivRegion: treffer[0] } : ort));
     if (anschriftEingegeben) {
       DATEN.einstellungen.adressen.absender = [
         [adresse.firstName, adresse.lastName].map((wert) => String(wert || "").trim())
@@ -34424,9 +34445,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       wirkung();
     };
 
+    // Confirm a prefilled scope without changing or refetching holiday settings.
+    const motivWahl = knopf(_("Apply") + " – " + _("Holiday watermark"), "", bestaetigeMotivOrt);
+    motivWahl.id = "ort-motiv-bestaetigen";
+    motivWahl.disabled = !landWahl.value;
+    ab.append(motivWahl);
     landWahl.addEventListener("change", () => {
       aktualisiereLandFlagge(landFlagge, landWahl.value);
       wendeOrtAuswahlDatenAn({ land: landWahl.value });
+      motivWahl.disabled = !landWahl.value;
       planeSpeichern();
       regionenZeigen();
       aktualisiereErscheinungsbild();
@@ -43623,21 +43650,24 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     if (values.land !== undefined) {
       const country = LAENDER.find(item => item.code === values.land);
       if (values.land && !country) return false;
-      Object.assign(next, { land: values.land, landName: country ? _(country.name) : "", region: "", regionName: "", alleRegionen: false, setupFerienAbruf: false });
+      Object.assign(next, { land: values.land, landName: country ? _(country.name) : "", region: "", regionName: "", alleRegionen: false, setupFerienAbruf: false, motivLand: values.land, motivRegion: "" });
     }
     const country = LAENDER.find(item => item.code === next.land);
     if (values.region !== undefined) {
       const region = country?.regionen.find(item => item[0] === values.region);
       if (values.region && !region) return false;
       Object.assign(next, { region: values.region, regionName: region ? _(region[1]) : "", setupFerienAbruf: false });
-      if (values.region) next.alleRegionen = false;
+      next.motivRegion = values.region;
+      if (values.region) { next.alleRegionen = false; next.motivLand = next.land; }
     }
     if (values.alleRegionen !== undefined) {
       if (values.alleRegionen && (!country?.regionen.length || schulferienOhneRegion(country.code))) return false;
       next.alleRegionen = values.alleRegionen; next.setupFerienAbruf = false;
+      if (values.alleRegionen) { next.motivLand = next.land; next.motivRegion = ""; }
     }
     if (values.feiertage !== undefined) next.feiertage = values.feiertage;
     if (values.ferien !== undefined) { next.ferien = values.ferien; if (!next.ferien) next.setupFerienAbruf = false; }
+    Object.assign(next, motivOrtNachweis(next));
     Object.assign(current, next);
     ortStandAktualisieren();
     return true;

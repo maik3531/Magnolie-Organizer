@@ -29,6 +29,7 @@ function boot(web, data = {}, setup, language = "en") {
   if (language !== "en") w.eval(fs.readFileSync(path.join(web, "i18n", language + ".js"), "utf8"));
   w.MagnolieI18n.setLocale(language);
   w.eval(normativeTimezones);
+  w.eval(fs.readFileSync(path.join(web, "appearance.js"), "utf8"));
   w.eval(fs.readFileSync(path.join(web, "anwendung.js"), "utf8"));
   w.App.init({ daten: data, neu: false, setupSelections: setup, regional: { language, timeZone: "UTC" } });
   const t = w.OrganizerTest;
@@ -43,6 +44,22 @@ function boot(web, data = {}, setup, language = "en") {
 const address = { firstName: "Ada", lastName: "Example", street: "Example 1", postalCode: "01067",
   city: "Dresden", country: "DE", state: "DE-SN" };
 const selection = (more = {}) => ({ address, addressChanged: true, schoolHolidays: false, schoolHolidayRegion: "", ...more });
+function watermark(app, date) {
+  const day = app.w.document.createElement("div");
+  app.w.MagnolieAppearance.day(day, date);
+  return day.querySelector("[data-appearance-watermark]")?.dataset.appearanceWatermark ?? "";
+}
+function locationSettings(app) {
+  app.t.oeffneEinstellungen();
+  app.w.document.querySelector("#einst-tab-ort").click();
+  return app.w.document;
+}
+function selectLocation(app, doc, selector, value) {
+  const select = doc.querySelector(selector);
+  select.value = value;
+  assert.equal(select.value, value);
+  select.dispatchEvent(new app.w.Event("change"));
+}
 for (const web of [path.join(root, "magnolie-organizer/web"), path.join(root, "magnolie-organizer-windows/app/web")]) {
   for (const language of locales) {
     const b = boot(web, {}, selection({ schoolHolidays: true, schoolHolidayRegion: "DE-SN" }), language);
@@ -94,6 +111,8 @@ for (const web of [path.join(root, "magnolie-organizer/web"), path.join(root, "m
         assert.equal(ort.land, country);
         assert.equal(ort.region, expected ? code : "", "Only the independent consent chooses the school area");
         assert.equal(ort.setupFerienAbruf, expected);
+        assert.equal(ort.motivLand, expected ? country : "");
+        assert.equal(ort.motivRegion, expected ? code : "");
         b.start();
         assert.equal(b.holidays().length, 0);
         if (expected) {
@@ -105,6 +124,60 @@ for (const web of [path.join(root, "magnolie-organizer/web"), path.join(root, "m
         count++;
       } finally { b.close(); }
     }
+  }
+  for (const language of ["en", "fr"]) {
+    const frenchAddress = { ...address, country: "FR", state: "Paris" };
+    const b = boot(web, {}, selection({ address: frenchAddress }), language);
+    try {
+      const d = locationSettings(b);
+      const ort = b.t.daten().einstellungen.ort;
+      assert.equal(ort.land, "FR");
+      assert.equal(watermark(b, "2026-07-14"), "", "An address or language cannot choose the watermark");
+      const years = d.querySelector("#ort-jahre");
+      const year = Number(years.options[0].value);
+      assert.ok(Number.isInteger(year));
+      years.value = String(year);
+      const fetch = d.querySelector("#ort-abrufen");
+      fetch.click();
+      assert.equal(b.holidays().length, 1);
+      const date = `${year}-07-14`;
+      b.w.App.feiertageErgebnis({ jahre: [year], feiertage: [
+        { id: "fr-public", von: date, bis: date, name: "Fête nationale", art: "public-holiday",
+          country: "FR", region: "", regions: [], nationwide: true }
+      ] });
+      assert.equal(b.t.feiertageAm(date, true).length, 1);
+      assert.equal(watermark(b, date), "", "Provider entries cannot authorize a motif");
+      const before = plain(ort);
+      d.querySelector("#ort-motiv-bestaetigen").click();
+      assert.deepEqual(plain(ort), { ...before, motivLand: "FR" });
+      assert.equal(b.holidays().length, 1, "Confirmation does not fetch holidays again");
+      assert.equal(watermark(b, date), "french-rosette");
+      const saved = JSON.parse(b.save());
+      const reopened = boot(web, saved, undefined, language === "en" ? "fr" : "en");
+      try {
+        assert.equal(watermark(reopened, date), "french-rosette");
+        assert.equal(reopened.t.feiertageAm(date, true).length, 1);
+        const settings = locationSettings(reopened);
+        selectLocation(reopened, settings, "#ort-land", "DE");
+        assert.equal(watermark(reopened, "2026-07-14"), "");
+        assert.equal(watermark(reopened, "2026-04-30"), "");
+        selectLocation(reopened, settings, "#ort-region", "DE-SN");
+        assert.equal(watermark(reopened, "2026-04-30"), "walpurgis-broom");
+        settings.querySelector("#ort-alle-regionen").click();
+        assert.equal(watermark(reopened, "2026-04-30"), "");
+        assert.equal(watermark(reopened, "2026-10-03"), "unity-gate");
+      } finally { reopened.close(); }
+      const implicit = boot(web, saved, selection({ address: { ...address, country: "DE", state: "DE-SN" } }));
+      try {
+        assert.equal(watermark(implicit, "2026-04-30"), "");
+        assert.equal(watermark(implicit, "2026-10-03"), "");
+        assert.equal(watermark(implicit, "2026-07-14"), "");
+        const returnToFrance = boot(web, JSON.parse(implicit.save()), selection({ address: frenchAddress }));
+        try { assert.equal(watermark(returnToFrance, "2026-07-14"), ""); }
+        finally { returnToFrance.close(); }
+      } finally { implicit.close(); }
+      count++;
+    } finally { b.close(); }
   }
   const existing = { einstellungen: { adressen: { absender: "Existing 2\n8000 Zürich", route: false,
     land: "CH", landCode: "CH", karten: "openstreetmap" }, ort: { land: "CH", region: "CH-ZH", ferien: true } } };
