@@ -1,0 +1,82 @@
+[
+  {
+    "file": "UnitedStatesHolidayProvider.cs",
+    "url": "https://raw.githubusercontent.com/nager/Nager.Date/9869029a233452703abc56f27d937a2892d5b4b1/src/Nager.Date/HolidayProviders/UnitedStatesHolidayProvider.cs",
+    "retrieved_at": "2026-11-29T09:19:44.997069+00:00",
+    "status": 200,
+    "bytes": 13291,
+    "sha256": "b1aa6098ded76c14a85aa8186795bfa3d2e7b104eab94de3156b3f29da8867e2"
+  },
+  {
+    "file": "UnitedKingdomHolidayProvider.cs",
+    "url": "https://raw.githubusercontent.com/nager/Nager.Date/9869029a233452703abc56f27d937a2892d5b4b1/src/Nager.Date/HolidayProviders/UnitedKingdomHolidayProvider.cs",
+    "retrieved_at": "2026-11-29T09:19:44.997754+00:00",
+    "status": 200,
+    "bytes": 12705,
+    "sha256": "933dd6be182953c2b2101fc62cf2b69ef8d5cf14e632a3dd56dc22ffa481dea3"
+  },
+  {
+    "file": "Holiday.cs",
+    "url": "https://raw.githubusercontent.com/nager/Nager.Date/9869029a233452703abc56f27d937a2892d5b4b1/src/Nager.Date/Models/Holiday.cs",
+    "retrieved_at": "2026-11-29T09:19:44.998336+00:00",
+    "status": 200,
+    "bytes": 1875,
+    "sha256": "34425f57ce5f92574a55d9044fc9ef51b1153ee0c9b42a2552334585a0ffe436"
+  },
+  {
+    "file": "HolidaySpecification.cs",
+    "url": "https://raw.githubusercontent.com/nager/Nager.Date/9869029a233452703abc56f27d937a2892d5b4b1/src/Nager.Date/Models/HolidaySpecification.cs",
+    "retrieved_at": "2026-11-29T09:19:44.998993+00:00",
+    "status": 200,
+    "bytes": 3705,
+    "sha256": "03b8f43f9f7460f606f5127b001374195ec4a9d8d3221bcd12f348c9e2e7e3fa"
+  },
+  {
+    "file": "HolidayTypes.cs",
+    "url": "https://raw.githubusercontent.com/nager/Nager.Date/9869029a233452703abc56f27d937a2892d5b4b1/src/Nager.Date/Models/HolidayTypes.cs",
+    "retrieved_at": "2026-11-29T09:19:44.999707+00:00",
+    "status": 200,
+    "bytes": 1051,
+    "sha256": "73eaa51f1d1dae5010f13deebd2f7d080da70713aed9a549aad5bb288d579936"
+  },
+  {
+    "file": "HolidaySpecificationProcessor.cs",
+    "url": "https://raw.githubusercontent.com/nager/Nager.Date/9869029a233452703abc56f27d937a2892d5b4b1/src/Nager.Date/HolidaySpecificationProcessor.cs",
+    "retrieved_at": "2026-11-29T09:19:49.158810+00:00",
+    "status": 200,
+    "bytes": 1610,
+    "sha256": "de6ce52e70c12c4b4dbf1c9e44af325a6233b274d13f816a4acf150ed922f2b2"
+  },
+  {
+    "file": "ObservedRuleSet.cs",
+    "url": "https://raw.githubusercontent.com/nager/Nager.Date/9869029a233452703abc56f27d937a2892d5b4b1/src/Nager.Date/Models/ObservedRuleSet.cs",
+    "retrieved_at": "2026-11-29T09:19:49.165477+00:00",
+    "status": 200,
+    "bytes": 2546,
+    "sha256": "ee14f066fe6352302f5b15d10c699036dc582d0958344d34a2c57b2702bf1eea"
+  },
+  {
+    "file": "rest-api.md",
+    "url": "https://raw.githubusercontent.com/nager/Nager.Date/9869029a233452703abc56f27d937a2892d5b4b1/doc/examples/rest-api.md",
+    "retrieved_at": "2026-11-29T09:19:49.165861+00:00",
+    "status": 200,
+    "bytes": 6412,
+    "sha256": "4eb7d919a021b5e154bea70b811062e4ca4f1fc41c9fee8410baeae3dd519c3b"
+  },
+  {
+    "file": "UnitedKingdomTest.cs",
+    "url": "https://raw.githubusercontent.com/nager/Nager.Date/9869029a233452703abc56f27d937a2892d5b4b1/src/Nager.Date.UnitTest/Countries/UnitedKingdomTest.cs",
+    "retrieved_at": "2026-11-29T09:19:49.197280+00:00",
+    "status": 200,
+    "bytes": 3648,
+    "sha256": "bb95dfe4abf3542629734742ede19c4e2ecaae0a1e65428c24d5d079fc3999bb"
+  },
+  {
+    "file": "nager-scalar.html",
+    "url": "https://nagerholidays.com/scalar/",
+    "retrieved_at": "2026-11-29T09:19:49.213016+00:00",
+    "status": 200,
+    "bytes": 1303,
+    "sha256": "32d0c4a72960bb89f51f455f71a99787def6f1b601826c2a97ffefbd8743d257"
+  }
+]

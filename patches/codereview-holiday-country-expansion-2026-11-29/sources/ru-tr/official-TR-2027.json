@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 1,
+  "country": "TR",
+  "year": 2027,
+  "sources": [
+    {
+      "id": "tr-diyanet-public-2027",
+      "url": "https://vakithesaplama.diyanet.gov.tr/icerik.php?icerik=159",
+      "sha256": "98887f55fe26333fe6849672fdce40e8beab4c3377f59f5f403d92387cb17e71",
+      "fetchedAt": "2026-11-29T09:20:41.955400+00:00",
+      "file": "tr-diyanet-public-2027.html",
+      "httpStatus": 200
+    },
+    {
+      "id": "tr-law-2429",
+      "url": "https://vakithesaplama.diyanet.gov.tr/2429_kanun.php",
+      "sha256": "27b48dc49ca8b2316a05d08d0c83934d61972592e6573475a9630719750dd78b",
+      "fetchedAt": "2026-11-29T09:20:41.955400+00:00",
+      "file": "tr-law-2429.html",
+      "httpStatus": 200
+    },
+    {
+      "id": "tr-meb-2025-2026",
+      "url": "https://www.meb.gov.tr/2025-2026-egitim-ogretim-yili-takvimi-aciklandi/haber/37198/tr",
+      "sha256": "1663ef91dbda1b551d414742ccdcf0821b559a98b5b9465d1c7416c98e276ad0",
+      "fetchedAt": "2026-11-29T09:20:41.955400+00:00",
+      "file": "tr-meb-2025-2026.html",
+      "httpStatus": 200
+    },
+    {
+      "id": "tr-meb-2026-2027-www",
+      "url": "https://www.meb.gov.tr/2026-2027-egitim-ogretim-yili-takvimi-aciklandi/haber/41057/tr",
+      "sha256": "a072af6a5c99a77ca3ec07abc0f79544173ef19020d89d506572e4b50a861134",
+      "fetchedAt": "2026-11-29T09:24:59.019387+00:00",
+      "file": "tr-meb-2026-2027-www.html",
+      "httpStatus": 200
+    }
+  ],
+  "entries": [
+    {
+      "von": "2027-01-01",
+      "bis": "2027-01-01",
+      "name": "New Year's Day",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "New Year's Day",
+        "TR": "Yılbaşı"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-01-25",
+      "bis": "2027-02-05",
+      "name": "Semester break",
+      "art": "school-holiday",
+      "country": "TR",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "comment": "Ministry of National Education calendar; the published school-break boundaries are inclusive.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Semester break",
+        "TR": "Yarıyıl tatili"
+      },
+      "sourceIds": [
+        "tr-meb-2026-2027-www"
+      ],
+      "comments": {
+        "EN": "Ministry of National Education calendar; the published school-break boundaries are inclusive.",
+        "TR": "Millî Eğitim Bakanlığı takvimi; yayımlanan tatil başlangıç ve bitiş günleri dahildir."
+      }
+    },
+    {
+      "von": "2027-03-08",
+      "bis": "2027-03-08",
+      "name": "Ramadan Feast Eve",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "HalfDay",
+      "comment": "Holiday begins at 13:00 under Law No. 2429.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Ramadan Feast Eve",
+        "TR": "Ramazan Bayramı Arefesi"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "comments": {
+        "EN": "Holiday begins at 13:00 under Law No. 2429.",
+        "TR": "2429 sayılı Kanun uyarınca saat 13.00'ten itibaren tatildir."
+      },
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-03-08",
+      "bis": "2027-03-12",
+      "name": "Spring break",
+      "art": "school-holiday",
+      "country": "TR",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "comment": "Ministry of National Education calendar; the published school-break boundaries are inclusive.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Spring break",
+        "TR": "İkinci dönem ara tatili"
+      },
+      "sourceIds": [
+        "tr-meb-2026-2027-www"
+      ],
+      "comments": {
+        "EN": "Ministry of National Education calendar; the published school-break boundaries are inclusive.",
+        "TR": "Millî Eğitim Bakanlığı takvimi; yayımlanan tatil başlangıç ve bitiş günleri dahildir."
+      }
+    },
+    {
+      "von": "2027-03-09",
+      "bis": "2027-03-09",
+      "name": "Ramadan Feast (day 1)",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Ramadan Feast (day 1)",
+        "TR": "Ramazan Bayramı (1. gün)"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-03-10",
+      "bis": "2027-03-10",
+      "name": "Ramadan Feast (day 2)",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Ramadan Feast (day 2)",
+        "TR": "Ramazan Bayramı (2. gün)"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-03-11",
+      "bis": "2027-03-11",
+      "name": "Ramadan Feast (day 3)",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Ramadan Feast (day 3)",
+        "TR": "Ramazan Bayramı (3. gün)"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-04-23",
+      "bis": "2027-04-23",
+      "name": "National Sovereignty and Children's Day",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "National Sovereignty and Children's Day",
+        "TR": "Ulusal Egemenlik ve Çocuk Bayramı"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-05-01",
+      "bis": "2027-05-01",
+      "name": "Labour and Solidarity Day",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Labour and Solidarity Day",
+        "TR": "Emek ve Dayanışma Günü"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-05-15",
+      "bis": "2027-05-15",
+      "name": "Sacrifice Feast Eve",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "HalfDay",
+      "comment": "Holiday begins at 13:00 under Law No. 2429.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Sacrifice Feast Eve",
+        "TR": "Kurban Bayramı Arefesi"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "comments": {
+        "EN": "Holiday begins at 13:00 under Law No. 2429.",
+        "TR": "2429 sayılı Kanun uyarınca saat 13.00'ten itibaren tatildir."
+      },
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-05-16",
+      "bis": "2027-05-16",
+      "name": "Sacrifice Feast (day 1)",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Sacrifice Feast (day 1)",
+        "TR": "Kurban Bayramı (1. gün)"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-05-17",
+      "bis": "2027-05-17",
+      "name": "Sacrifice Feast (day 2)",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Sacrifice Feast (day 2)",
+        "TR": "Kurban Bayramı (2. gün)"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-05-18",
+      "bis": "2027-05-18",
+      "name": "Sacrifice Feast (day 3)",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Sacrifice Feast (day 3)",
+        "TR": "Kurban Bayramı (3. gün)"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-05-19",
+      "bis": "2027-05-19",
+      "name": "Commemoration of Atatürk, Youth and Sports Day",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Commemoration of Atatürk, Youth and Sports Day",
+        "TR": "Atatürk'ü Anma, Gençlik ve Spor Bayramı"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-05-19",
+      "bis": "2027-05-19",
+      "name": "Sacrifice Feast (day 4)",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Sacrifice Feast (day 4)",
+        "TR": "Kurban Bayramı (4. gün)"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-06-25",
+      "bis": "2027-06-25",
+      "name": "End of lessons",
+      "art": "school-holiday",
+      "country": "TR",
+      "providerType": "EndOfLessons",
+      "temporalScope": "FullDay",
+      "comment": "Official final lesson day. The following school-year start is not established by this source.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "End of lessons",
+        "TR": "Eğitim öğretim yılının son günü"
+      },
+      "sourceIds": [
+        "tr-meb-2026-2027-www"
+      ],
+      "comments": {
+        "EN": "Official final lesson day. The following school-year start is not established by this source.",
+        "TR": "Resmî son ders günüdür. Sonraki eğitim öğretim yılının başlangıcı bu kaynakta belirtilmemiştir."
+      }
+    },
+    {
+      "von": "2027-07-15",
+      "bis": "2027-07-15",
+      "name": "Democracy and National Unity Day",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Democracy and National Unity Day",
+        "TR": "Demokrasi ve Millî Birlik Günü"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-08-30",
+      "bis": "2027-08-30",
+      "name": "Victory Day",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Victory Day",
+        "TR": "Zafer Bayramı"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-10-28",
+      "bis": "2027-10-28",
+      "name": "Republic Day Eve",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "HalfDay",
+      "comment": "Holiday begins at 13:00 under Law No. 2429.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Republic Day Eve",
+        "TR": "Cumhuriyet Bayramı Arifesi"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "comments": {
+        "EN": "Holiday begins at 13:00 under Law No. 2429.",
+        "TR": "2429 sayılı Kanun uyarınca saat 13.00'ten itibaren tatildir."
+      },
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-10-29",
+      "bis": "2027-10-29",
+      "name": "Republic Day",
+      "art": "public-holiday",
+      "country": "TR",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Republic Day",
+        "TR": "Cumhuriyet Bayramı"
+      },
+      "sourceIds": [
+        "tr-diyanet-public-2027",
+        "tr-law-2429"
+      ],
+      "holidayRole": "actual"
+    }
+  ],
+  "workingDayOverrides": [],
+  "coverage": {
+    "public": {
+      "complete": true,
+      "von": "2027-01-01",
+      "bis": "2027-12-31",
+      "nationwide": true,
+      "regions": [],
+      "basis": "Diyanet annual public-holiday table and Law No. 2429, including the three 13:00 half-day starts."
+    },
+    "school": {
+      "complete": false,
+      "periods": [
+        {
+          "von": "2027-01-25",
+          "bis": "2027-02-05",
+          "providerType": "School"
+        },
+        {
+          "von": "2027-03-08",
+          "bis": "2027-03-12",
+          "providerType": "School"
+        },
+        {
+          "von": "2027-06-25",
+          "bis": "2027-06-25",
+          "providerType": "EndOfLessons"
+        }
+      ],
+      "reason": "Known MEB 2025/26 and 2026/27 dates only; no complete calendar-year coverage is certified across school types. The 2027/28 calendar has not been captured, so no summer end or autumn 2027 dates are invented."
+    }
+  },
+  "limitations": [
+    "The summer interval in 2026 ends on 6 September, before preschool/first-grade orientation starts on 7 September. The differing 7–13 September period is not imported as a nationwide vacation.",
+    "No school-year coverage authorizes replacement of existing school data.",
+    "Half-day holidays begin at 13:00 and must not be promoted to full-day leave."
+  ]
+}

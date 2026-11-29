@@ -1,0 +1,8 @@
+{
+  "url": "https://nagerholidays.com/openapi/community-v4.json",
+  "observed_at_utc": "2026-11-29T09:25:15.692862+00:00",
+  "http_status": 200,
+  "final_url": "https://nagerholidays.com/openapi/community-v4.json",
+  "sha256": "125285efb7f7d7f1a7e2b52f84925e258c8a783e96c703dadf2fe7c529c336a2",
+  "file": "raw/nager-openapi-community-v4.json"
+}

@@ -1,0 +1,23 @@
+{
+  "product_main": "https://github.com/maik3531/Magnolie-Organizer/tree/7c8267bd0ed2a3722dc13042b6ec7310baf432ae",
+  "issue860": "https://github.com/maik3531/Magnolie-Organizer/issues/860",
+  "codex_takeover": "https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7253602098",
+  "existing_patch_integration": "https://github.com/maik3531/Magnolie-Organizer/commit/4c93c2fd9d12807fe896c8e3657570bf19dfece7",
+  "separate_expansion": "https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7253658252",
+  "openholidays_countries": "https://openholidaysapi.org/Countries",
+  "openholidays_documentation": "https://www.openholidaysapi.org/en/",
+  "openholidays_sources": "https://www.openholidaysapi.org/en/sources-europe/",
+  "openholidays_license": "https://www.openholidaysapi.org/en/faq/",
+  "nager_v4_countries": "https://nagerholidays.com/api/v4/Countries/Available",
+  "nager_v4_schema": "https://nagerholidays.com/openapi/community-v4.json",
+  "nager_v4_version": "https://nagerholidays.com/api/v4/Versions",
+  "nager_website_catalog": "https://nagerholidays.com/country/coverage",
+  "nager_readme": "https://github.com/nager/Nager.Date/blob/main/README.md",
+  "nager_terms": "https://nagerholidays.com/legal/termsofservice",
+  "uk_official_bank_holidays": "https://www.gov.uk/bank-holidays.json",
+  "uk_official_bank_holiday_page": "https://www.gov.uk/bank-holidays",
+  "uk_school_authority": "https://www.gov.uk/school-term-holiday-dates",
+  "us_official_federal_holidays": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+  "russia_labour_inspectorate": "https://git24.rostrud.gov.ru/upload/iblock/153/pamyatki-dlya-rabotnika-_1_.pdf",
+  "turkey_school_authority": "https://meb.gov.tr/2026-2027-egitim-ogretim-yili-takvimi-aciklandi/haber/41057/tr"
+}

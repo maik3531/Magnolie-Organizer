@@ -1,0 +1,307 @@
+{
+  "nager-openapi-v4": {
+    "url": "https://nagerholidays.com/openapi/v4.json",
+    "observed_at_utc": "2026-11-29T09:21:13.824569+00:00",
+    "http_status": 404,
+    "error": "HTTP Error 404: Not Found"
+  },
+  "nager-swagger-v4": {
+    "url": "https://nagerholidays.com/swagger/v4/swagger.json",
+    "observed_at_utc": "2026-11-29T09:21:13.825476+00:00",
+    "http_status": 200,
+    "content_type": "text/html",
+    "file": "raw/nager-swagger-v4.json",
+    "sha256": "f2ff41b07abffa7aadf3e2f1d345f481a09c631ad0f869ec36b1dcd59bf12f8e",
+    "error": "Expecting value: line 1 column 1 (char 0)"
+  },
+  "nager-v4-TR-2026": {
+    "url": "https://nagerholidays.com/api/v4/Holidays/TR/2026",
+    "observed_at_utc": "2026-11-29T09:21:13.825980+00:00",
+    "http_status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "file": "raw/nager-v4-TR-2026.json",
+    "sha256": "4994b92fc9d9147f9e6db49fc7ecbb56e349e1c679485cd57ec95ac36d288b20",
+    "sample": [
+      {
+        "date": "2026-01-01",
+        "name": "New Year's Day",
+        "countryCode": "TR",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2026-03-20",
+        "name": "Eid al-Fitr First Day",
+        "countryCode": "TR",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2026-03-21",
+        "name": "Eid al-Fitr Second Day",
+        "countryCode": "TR",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2026-03-22",
+        "name": "Eid al-Fitr Third Day",
+        "countryCode": "TR",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2026-04-23",
+        "name": "National Independence & Children's Day",
+        "countryCode": "TR",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2026-05-01",
+        "name": "Labour Day",
+        "countryCode": "TR",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2026-05-19",
+        "name": "Atatürk Commemoration & Youth Day",
+        "countryCode": "TR",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2026-05-27",
+        "name": "Eid al-Adha First Day",
+        "countryCode": "TR",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2026-05-28",
+        "name": "Eid al-Adha Second Day",
+        "countryCode": "TR",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2026-05-29",
+        "name": "Eid al-Adha Third Day",
+        "countryCode": "TR",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2026-05-30",
+        "name": "Eid al-Adha Fourth Day",
+        "countryCode": "TR",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2026-07-15",
+        "name": "Democracy and National Unity Day",
+        "countryCode": "TR",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2026-08-30",
+        "name": "Victory Day",
+        "countryCode": "TR",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2026-10-29",
+        "name": "Republic Day",
+        "countryCode": "TR",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      }
+    ]
+  },
+  "nager-v4-RU-2027": {
+    "url": "https://nagerholidays.com/api/v4/Holidays/RU/2027",
+    "observed_at_utc": "2026-11-29T09:21:13.826597+00:00",
+    "http_status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "file": "raw/nager-v4-RU-2027.json",
+    "sha256": "f5830cd487fe76c050a2e59d21a2f0d4bd6d27d79914af822f0384d063a33752",
+    "sample": [
+      {
+        "date": "2027-01-01",
+        "name": "New Year's Day",
+        "countryCode": "RU",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2027-01-02",
+        "name": "New Year holiday",
+        "countryCode": "RU",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2027-01-03",
+        "name": "New Year holiday",
+        "countryCode": "RU",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2027-01-04",
+        "name": "New Year holiday",
+        "countryCode": "RU",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2027-01-05",
+        "name": "New Year holiday",
+        "countryCode": "RU",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2027-01-06",
+        "name": "New Year holiday",
+        "countryCode": "RU",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2027-01-07",
+        "name": "Christmas Day (Orthodox)",
+        "countryCode": "RU",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2027-02-23",
+        "name": "Defender of the Fatherland Day",
+        "countryCode": "RU",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2027-03-08",
+        "name": "International Women's Day",
+        "countryCode": "RU",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2027-05-01",
+        "name": "Labour Day",
+        "countryCode": "RU",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2027-05-09",
+        "name": "Victory Day",
+        "countryCode": "RU",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2027-06-12",
+        "name": "Russia Day",
+        "countryCode": "RU",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      },
+      {
+        "date": "2027-11-04",
+        "name": "Unity Day",
+        "countryCode": "RU",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public"
+        ]
+      }
+    ]
+  }
+}

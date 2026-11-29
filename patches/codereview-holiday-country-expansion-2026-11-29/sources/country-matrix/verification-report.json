@@ -1,0 +1,1867 @@
+{
+  "schema": 1,
+  "observed_at_utc": "2026-11-29T09:34:16.100066+00:00",
+  "scope": "Evidence integrity and registry honesty; not official date approval or product runtime tests.",
+  "registry_sha256": "d6868b6d93fc6a15c50b5f34a13fe2d1459fac6cea3d56971067432e3557fdce",
+  "passed": 374,
+  "total": 374,
+  "checks": [
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-AD-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-AD-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-AD-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-AD-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-AL-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-AL-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-AL-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-AL-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-AT-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-AT-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-AT-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-AT-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-BE-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-BE-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-BE-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-BE-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-BG-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-BG-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-BG-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-BG-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-BR-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-BR-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-BR-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-BR-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-BY-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-BY-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-BY-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-BY-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-CH-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-CH-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-CH-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-CH-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-CZ-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-CZ-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-CZ-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-CZ-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-DE-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-DE-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-DE-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-DE-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-EE-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-EE-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-EE-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-EE-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-ES-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-ES-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-ES-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-ES-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-FR-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-FR-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-FR-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-FR-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-HR-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-HR-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-HR-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-HR-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-HU-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-HU-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-HU-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-HU-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-IE-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-IE-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-IE-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-IE-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-IT-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-IT-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-IT-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-IT-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-LI-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-LI-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-LI-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-LI-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-LT-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-LT-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-LT-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-LT-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-LU-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-LU-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-LU-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-LU-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-LV-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-LV-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-LV-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-LV-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-MC-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-MC-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-MC-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-MC-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-MD-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-MD-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-MD-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-MD-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-MT-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-MT-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-MT-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-MT-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-MX-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-MX-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-MX-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-MX-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-NL-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-NL-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-NL-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-NL-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-PL-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-PL-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-PL-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-PL-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-PT-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-PT-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-PT-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-PT-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-RO-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-RO-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-RO-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-RO-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-RS-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-RS-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-RS-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-RS-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-SE-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-SE-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-SE-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-SE-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-SI-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-SI-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-SI-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-SI-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-SK-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-SK-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-SK-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-SK-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-SM-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-SM-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-SM-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-SM-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-VA-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-VA-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-VA-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-VA-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-ZA-PublicHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-ZA-PublicHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/openholidays-ZA-SchoolHolidays-2026-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "openholidays-ZA-SchoolHolidays-2026-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-AE-2026.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-AE-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-AE-2027.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-AE-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-AU-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-AU-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-AU-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-AU-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-BH-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-BH-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-BH-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-BH-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-BR-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-BR-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-BR-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-BR-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-BY-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-BY-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-BY-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-BY-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-CA-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-CA-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-CA-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-CA-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-CN-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-CN-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-CN-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-CN-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-CY-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-CY-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-CY-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-CY-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-DJ-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-DJ-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-DJ-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-DJ-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-DK-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-DK-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-DK-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-DK-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-DZ-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-DZ-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-DZ-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-DZ-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-EG-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-EG-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-EG-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-EG-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-FO-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-FO-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-FO-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-FO-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-GB-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-GB-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-GB-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-GB-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-GL-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-GL-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-GL-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-GL-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-HK-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-HK-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-HK-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-HK-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-IE-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-IE-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-IE-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-IE-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-IN-2026.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-IN-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-IN-2027.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-IN-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-IQ-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-IQ-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-IQ-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-IQ-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-JO-2026.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-JO-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-JO-2027.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-JO-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-JP-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-JP-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-JP-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-JP-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-KM-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-KM-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-KM-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-KM-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-KW-2026.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-KW-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-KW-2027.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-KW-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-LB-2026.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-LB-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-LB-2027.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-LB-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-LY-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-LY-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-LY-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-LY-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-MA-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-MA-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-MA-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-MA-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-MO-2026.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-MO-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-MO-2027.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-MO-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-MR-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-MR-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-MR-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-MR-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-NO-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-NO-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-NO-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-NO-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-NZ-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-NZ-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-NZ-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-NZ-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-OM-2026.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-OM-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-OM-2027.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-OM-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-PS-2026.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-PS-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-PS-2027.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-PS-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-PT-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-PT-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-PT-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-PT-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-QA-2026.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-QA-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-QA-2027.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-QA-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-RU-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-RU-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-RU-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-RU-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-SA-2026.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-SA-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-SA-2027.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-SA-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-SD-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-SD-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-SD-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-SD-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-SG-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-SG-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-SG-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-SG-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-SJ-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-SJ-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-SJ-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-SJ-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-SO-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-SO-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-SO-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-SO-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-SY-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-SY-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-SY-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-SY-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-TN-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-TN-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-TN-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-TN-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-TR-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-TR-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-TR-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-TR-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-TW-2026.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-TW-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-TW-2027.json"
+    },
+    {
+      "check": "No-content response remains empty",
+      "passed": true,
+      "id": "nager-v4-TW-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-UA-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-UA-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-UA-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-UA-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-US-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-US-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-US-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-US-2027"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-YE-2026.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-YE-2026"
+    },
+    {
+      "check": "Raw snapshot retains recorded digest",
+      "passed": true,
+      "file": "raw/nager-v4-YE-2027.json"
+    },
+    {
+      "check": "Successful response has recorded list length",
+      "passed": true,
+      "id": "nager-v4-YE-2027"
+    },
+    {
+      "check": "Exactly 36 live OpenHolidays country identities",
+      "passed": true
+    },
+    {
+      "check": "Exactly 204 live Nager v4 country identities",
+      "passed": true
+    },
+    {
+      "check": "All 249 catalog territories retained separately",
+      "passed": true
+    },
+    {
+      "check": "Exactly 20 real UI languages, no system pseudo-locale",
+      "passed": true
+    },
+    {
+      "check": "Both current desktop country selectors agree",
+      "passed": true
+    },
+    {
+      "check": "Existing 12 national selections preserved",
+      "passed": true
+    },
+    {
+      "check": "French territory is already a separate FR scope",
+      "passed": true,
+      "code": "GF"
+    },
+    {
+      "check": "French territory is already a separate FR scope",
+      "passed": true,
+      "code": "GP"
+    },
+    {
+      "check": "French territory is already a separate FR scope",
+      "passed": true,
+      "code": "MQ"
+    },
+    {
+      "check": "French territory is already a separate FR scope",
+      "passed": true,
+      "code": "YT"
+    },
+    {
+      "check": "French territory is already a separate FR scope",
+      "passed": true,
+      "code": "RE"
+    },
+    {
+      "check": "French territory is already a separate FR scope",
+      "passed": true,
+      "code": "BL"
+    },
+    {
+      "check": "French territory is already a separate FR scope",
+      "passed": true,
+      "code": "MF"
+    },
+    {
+      "check": "French territory is already a separate FR scope",
+      "passed": true,
+      "code": "PM"
+    },
+    {
+      "check": "23 additional countries have public rows in both years",
+      "passed": true
+    },
+    {
+      "check": "Brazil is not enabled by its directory entry",
+      "passed": true
+    },
+    {
+      "check": "Russia is not misreported as an OpenHolidays country",
+      "passed": true
+    },
+    {
+      "check": "Four official manifests remain separate candidates",
+      "passed": true
+    },
+    {
+      "check": "Proposed total is 39, not already implemented",
+      "passed": true
+    },
+    {
+      "check": "No country given an unsupported completeness claim",
+      "passed": true
+    },
+    {
+      "check": "Nager single-date School type is not school period support",
+      "passed": true
+    },
+    {
+      "check": "Missing-country negative control",
+      "passed": true,
+      "code": "IN"
+    },
+    {
+      "check": "Missing-country negative control",
+      "passed": true,
+      "code": "AE"
+    },
+    {
+      "check": "Missing-country negative control",
+      "passed": true,
+      "code": "SA"
+    },
+    {
+      "check": "Missing-country negative control",
+      "passed": true,
+      "code": "QA"
+    },
+    {
+      "check": "Missing-country negative control",
+      "passed": true,
+      "code": "OM"
+    },
+    {
+      "check": "Missing-country negative control",
+      "passed": true,
+      "code": "JO"
+    },
+    {
+      "check": "Missing-country negative control",
+      "passed": true,
+      "code": "KW"
+    },
+    {
+      "check": "Missing-country negative control",
+      "passed": true,
+      "code": "LB"
+    },
+    {
+      "check": "Missing-country negative control",
+      "passed": true,
+      "code": "PS"
+    },
+    {
+      "check": "Positive API control has dated response evidence",
+      "passed": true,
+      "code": "US"
+    },
+    {
+      "check": "Positive API control has dated response evidence",
+      "passed": true,
+      "code": "GB"
+    },
+    {
+      "check": "Positive API control has dated response evidence",
+      "passed": true,
+      "code": "RU"
+    },
+    {
+      "check": "Positive API control has dated response evidence",
+      "passed": true,
+      "code": "TR"
+    },
+    {
+      "check": "Positive API control has dated response evidence",
+      "passed": true,
+      "code": "CA"
+    },
+    {
+      "check": "Positive API control has dated response evidence",
+      "passed": true,
+      "code": "AU"
+    },
+    {
+      "check": "Positive API control has dated response evidence",
+      "passed": true,
+      "code": "NZ"
+    },
+    {
+      "check": "Positive API control has dated response evidence",
+      "passed": true,
+      "code": "DK"
+    },
+    {
+      "check": "Positive API control has dated response evidence",
+      "passed": true,
+      "code": "NO"
+    },
+    {
+      "check": "Positive API control has dated response evidence",
+      "passed": true,
+      "code": "CN"
+    },
+    {
+      "check": "Positive API control has dated response evidence",
+      "passed": true,
+      "code": "JP"
+    },
+    {
+      "check": "Positive API control has dated response evidence",
+      "passed": true,
+      "code": "UA"
+    }
+  ]
+}

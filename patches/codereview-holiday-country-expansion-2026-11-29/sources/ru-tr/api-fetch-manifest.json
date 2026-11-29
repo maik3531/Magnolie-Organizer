@@ -1,0 +1,95 @@
+{
+  "fetchedUTC": "2026-11-29T09:17:30.122239+00:00",
+  "results": [
+    {
+      "name": "nager-v3-RU-2026",
+      "url": "https://date.nager.at/api/v3/PublicHolidays/2026/RU",
+      "finalUrl": "https://date.nager.at/api/v3/PublicHolidays/2026/RU",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 2563,
+      "sha256": "72d4e24318e59ed4d4c94f2e12bdb128c45bb3cc97826d2cdbf9c416c582215d",
+      "file": "nager-v3-RU-2026.json"
+    },
+    {
+      "name": "nager-v4-RU-2026",
+      "url": "https://nagerholidays.com/api/v4/Holidays/RU/2026",
+      "finalUrl": "https://nagerholidays.com/api/v4/Holidays/RU/2026",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 1826,
+      "sha256": "7d926d74892ce6e3396e9a328ad388930e617b12f1c277669550b5a0603e123c",
+      "file": "nager-v4-RU-2026.json"
+    },
+    {
+      "name": "nager-v3-RU-2027",
+      "url": "https://date.nager.at/api/v3/PublicHolidays/2027/RU",
+      "finalUrl": "https://date.nager.at/api/v3/PublicHolidays/2027/RU",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 2563,
+      "sha256": "5c7a2fa7d280210f5402ab702ddd7ac18e32d78e81ad525a821d18fdfccd1d13",
+      "file": "nager-v3-RU-2027.json"
+    },
+    {
+      "name": "nager-v4-RU-2027",
+      "url": "https://nagerholidays.com/api/v4/Holidays/RU/2027",
+      "finalUrl": "https://nagerholidays.com/api/v4/Holidays/RU/2027",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 1826,
+      "sha256": "f5830cd487fe76c050a2e59d21a2f0d4bd6d27d79914af822f0384d063a33752",
+      "file": "nager-v4-RU-2027.json"
+    },
+    {
+      "name": "nager-v3-TR-2026",
+      "url": "https://date.nager.at/api/v3/PublicHolidays/2026/TR",
+      "finalUrl": "https://date.nager.at/api/v3/PublicHolidays/2026/TR",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 2694,
+      "sha256": "d763e4e4fe381ea408cff71520e498365dcfaf9699fb84b55365b426ca9536f0",
+      "file": "nager-v3-TR-2026.json"
+    },
+    {
+      "name": "nager-v4-TR-2026",
+      "url": "https://nagerholidays.com/api/v4/Holidays/TR/2026",
+      "finalUrl": "https://nagerholidays.com/api/v4/Holidays/TR/2026",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 2038,
+      "sha256": "4994b92fc9d9147f9e6db49fc7ecbb56e349e1c679485cd57ec95ac36d288b20",
+      "file": "nager-v4-TR-2026.json"
+    },
+    {
+      "name": "nager-v3-TR-2027",
+      "url": "https://date.nager.at/api/v3/PublicHolidays/2027/TR",
+      "finalUrl": "https://date.nager.at/api/v3/PublicHolidays/2027/TR",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 2932,
+      "sha256": "949794e52182eff68ce0a4ad269289bbb8f39be921276e364024a22a9d2c99d7",
+      "file": "nager-v3-TR-2027.json"
+    },
+    {
+      "name": "nager-v4-TR-2027",
+      "url": "https://nagerholidays.com/api/v4/Holidays/TR/2027",
+      "finalUrl": "https://nagerholidays.com/api/v4/Holidays/TR/2027",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 2157,
+      "sha256": "afc8fd18cc658c78e909a34d9377196e28e86d9ae5e5e02f3f8525eea7eb5b57",
+      "file": "nager-v4-TR-2027.json"
+    },
+    {
+      "name": "openholidays-countries",
+      "url": "https://openholidaysapi.org/Countries",
+      "finalUrl": "https://openholidaysapi.org/Countries",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 6055,
+      "sha256": "7cccf5c10a910ff7207ff8155fe5d11343d3698dcdce1ef4643139dd437b764a",
+      "file": "openholidays-countries.json"
+    }
+  ]
+}

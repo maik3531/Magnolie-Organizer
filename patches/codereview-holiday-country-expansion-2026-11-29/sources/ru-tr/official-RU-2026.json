@@ -1,0 +1,435 @@
+{
+  "schemaVersion": 1,
+  "country": "RU",
+  "year": 2026,
+  "sources": [
+    {
+      "id": "ru-law-112-mintrud",
+      "url": "https://mintrud.gov.ru/labour/relationship/351",
+      "sha256": "123aeb166be4658b6669cc1bdc170cd784484298fb6a656bfdfd090681e0b7a4",
+      "fetchedAt": "2026-11-29T09:20:41.955400+00:00",
+      "file": "ru-law-112-mintrud.html",
+      "httpStatus": 200
+    },
+    {
+      "id": "ru-decree-2026-pdf",
+      "url": "http://publication.pravo.gov.ru/file/pdf?eoNumber=0001202509240023",
+      "sha256": "86dbfdddaf148c6f6c14e7fd98fe1ff1fabb8518e6a808dad9d92d0914b6d152",
+      "fetchedAt": "2026-11-29T09:27:10.911255+00:00",
+      "file": "ru-decree-2026.pdf",
+      "httpStatus": 200
+    },
+    {
+      "id": "ru-decree-2026-png",
+      "url": "http://publication.pravo.gov.ru/GetImage?documentId=fecc8d3e-5b83-4065-a837-4615e3df5c1e&pageNumber=1",
+      "sha256": "8be9c0a2d5fd164f926bce427bbbe6e609dfb8cceff88c103acf2b0b7c67aaa0",
+      "fetchedAt": "2026-11-29T09:27:10.891629+00:00",
+      "file": "ru-decree-2026.png",
+      "httpStatus": 200
+    }
+  ],
+  "entries": [
+    {
+      "von": "2026-01-01",
+      "bis": "2026-01-01",
+      "name": "New Year holidays",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "New Year holidays",
+        "RU": "Новогодние каникулы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2026-01-02",
+      "bis": "2026-01-02",
+      "name": "New Year holidays",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "New Year holidays",
+        "RU": "Новогодние каникулы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2026-01-03",
+      "bis": "2026-01-03",
+      "name": "New Year holidays",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "New Year holidays",
+        "RU": "Новогодние каникулы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2026-01-04",
+      "bis": "2026-01-04",
+      "name": "New Year holidays",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "New Year holidays",
+        "RU": "Новогодние каникулы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2026-01-05",
+      "bis": "2026-01-05",
+      "name": "New Year holidays",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "New Year holidays",
+        "RU": "Новогодние каникулы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2026-01-06",
+      "bis": "2026-01-06",
+      "name": "New Year holidays",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "New Year holidays",
+        "RU": "Новогодние каникулы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2026-01-07",
+      "bis": "2026-01-07",
+      "name": "Orthodox Christmas",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Orthodox Christmas",
+        "RU": "Рождество Христово"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2026-01-08",
+      "bis": "2026-01-08",
+      "name": "New Year holidays",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "New Year holidays",
+        "RU": "Новогодние каникулы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2026-01-09",
+      "bis": "2026-01-09",
+      "name": "Transferred day off",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "Day off transferred from 2026-01-03 by Russian Government Decree No. 1466; federal five-day working-week calendar.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Transferred day off",
+        "RU": "Перенесённый выходной день"
+      },
+      "sourceIds": [
+        "ru-decree-2026-pdf",
+        "ru-decree-2026-png"
+      ],
+      "comments": {
+        "EN": "Day off transferred from 2026-01-03 by Russian Government Decree No. 1466; federal five-day working-week calendar.",
+        "RU": "Выходной перенесён с 2026-01-03 постановлением Правительства РФ № 1466; федеральный календарь пятидневной рабочей недели."
+      },
+      "holidayRole": "transferred-day-off",
+      "observedFrom": "2026-01-03"
+    },
+    {
+      "von": "2026-02-23",
+      "bis": "2026-02-23",
+      "name": "Defender of the Fatherland Day",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Defender of the Fatherland Day",
+        "RU": "День защитника Отечества"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2026-03-08",
+      "bis": "2026-03-08",
+      "name": "International Women's Day",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "International Women's Day",
+        "RU": "Международный женский день"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2026-03-09",
+      "bis": "2026-03-09",
+      "name": "Substitute day off",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "Substitute day off for 2026-03-08 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Substitute day off",
+        "RU": "Выходной в связи с переносом праздничного дня"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "comments": {
+        "EN": "Substitute day off for 2026-03-08 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+        "RU": "Выходной за 2026-03-08 по статье 112 ТК РФ; федеральный календарь пятидневной рабочей недели."
+      },
+      "holidayRole": "substitute-day-off",
+      "observedFrom": "2026-03-08"
+    },
+    {
+      "von": "2026-05-01",
+      "bis": "2026-05-01",
+      "name": "Spring and Labour Day",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Spring and Labour Day",
+        "RU": "Праздник Весны и Труда"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2026-05-09",
+      "bis": "2026-05-09",
+      "name": "Victory Day",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Victory Day",
+        "RU": "День Победы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2026-05-11",
+      "bis": "2026-05-11",
+      "name": "Substitute day off",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "Substitute day off for 2026-05-09 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Substitute day off",
+        "RU": "Выходной в связи с переносом праздничного дня"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "comments": {
+        "EN": "Substitute day off for 2026-05-09 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+        "RU": "Выходной за 2026-05-09 по статье 112 ТК РФ; федеральный календарь пятидневной рабочей недели."
+      },
+      "holidayRole": "substitute-day-off",
+      "observedFrom": "2026-05-09"
+    },
+    {
+      "von": "2026-06-12",
+      "bis": "2026-06-12",
+      "name": "Russia Day",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Russia Day",
+        "RU": "День России"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2026-11-04",
+      "bis": "2026-11-04",
+      "name": "National Unity Day",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "National Unity Day",
+        "RU": "День народного единства"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2026-12-31",
+      "bis": "2026-12-31",
+      "name": "Transferred day off",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "Day off transferred from 2026-01-04 by Russian Government Decree No. 1466; federal five-day working-week calendar.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Transferred day off",
+        "RU": "Перенесённый выходной день"
+      },
+      "sourceIds": [
+        "ru-decree-2026-pdf",
+        "ru-decree-2026-png"
+      ],
+      "comments": {
+        "EN": "Day off transferred from 2026-01-04 by Russian Government Decree No. 1466; federal five-day working-week calendar.",
+        "RU": "Выходной перенесён с 2026-01-04 постановлением Правительства РФ № 1466; федеральный календарь пятидневной рабочей недели."
+      },
+      "holidayRole": "transferred-day-off",
+      "observedFrom": "2026-01-04"
+    }
+  ],
+  "workingDayOverrides": [],
+  "coverage": {
+    "public": {
+      "complete": true,
+      "von": "2026-01-01",
+      "bis": "2026-12-31",
+      "nationwide": true,
+      "regions": [],
+      "basis": "Federal statutory holidays plus substitute/transferred days off for the standard five-day working week; regional holidays and employer-specific schedules are outside this dataset."
+    },
+    "school": {
+      "complete": false,
+      "periods": [],
+      "reason": "No binding nationwide school calendar; ministry recommendations are not imported as universally applicable holidays."
+    }
+  },
+  "limitations": [
+    "Working-day overrides are evidence metadata only. The existing organizer cannot turn a weekend into a working day.",
+    "No regional or employer-specific additional days off are certified."
+  ]
+}

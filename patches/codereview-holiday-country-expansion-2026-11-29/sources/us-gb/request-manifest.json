@@ -1,0 +1,193 @@
+[
+  {
+    "file": "govuk-bank-holidays.json",
+    "url": "https://www.gov.uk/bank-holidays.json",
+    "retrieved_at": "2026-11-29T09:19:09.667899+00:00",
+    "status": 200,
+    "final_url": "https://www.gov.uk/bank-holidays.json",
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 22207,
+    "sha256": "538b3482c28b85ecd2db606a0d5ae6ad17248900b6498700ce0a48d26a3ecde6",
+    "shape": [
+      "england-and-wales",
+      "scotland",
+      "northern-ireland"
+    ]
+  },
+  {
+    "file": "opm-federal-holidays.html",
+    "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+    "retrieved_at": "2026-11-29T09:19:09.668897+00:00",
+    "status": 200,
+    "final_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 152457,
+    "sha256": "d1b08173e028983252e3cb0c09154b1236767448606b99cb62da01e987ec01b0"
+  },
+  {
+    "file": "nager-readme.md",
+    "url": "https://raw.githubusercontent.com/nager/Nager.Date/main/README.md",
+    "retrieved_at": "2026-11-29T09:19:09.669434+00:00",
+    "status": 200,
+    "final_url": "https://raw.githubusercontent.com/nager/Nager.Date/main/README.md",
+    "content_type": "text/plain; charset=utf-8",
+    "bytes": 8718,
+    "sha256": "939b3dae89cdab4728b7e2d278f9b21ee8620153e2d64fd3d880b392f2c1ad8d"
+  },
+  {
+    "file": "nager-v4-US-2026.json",
+    "url": "https://nagerholidays.com/api/v4/Holidays/US/2026",
+    "retrieved_at": "2026-11-29T09:19:09.669979+00:00",
+    "status": 200,
+    "final_url": "https://nagerholidays.com/api/v4/Holidays/US/2026",
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 3036,
+    "sha256": "84dc44c3d5414d1cce33a076f78400db64f35c6f89f5cf4741c186d490a22f68",
+    "shape": {
+      "count": 17,
+      "first": {
+        "date": "2026-01-01",
+        "name": "New Year's Day",
+        "countryCode": "US",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public",
+          "Bank"
+        ]
+      }
+    }
+  },
+  {
+    "file": "nager-v4-US-2027.json",
+    "url": "https://nagerholidays.com/api/v4/Holidays/US/2027",
+    "retrieved_at": "2026-11-29T09:19:09.670878+00:00",
+    "status": 200,
+    "final_url": "https://nagerholidays.com/api/v4/Holidays/US/2027",
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 3036,
+    "sha256": "e95711579d7216c8a57cf16937cfab804c9704de220435991ad8594dc19c520f",
+    "shape": {
+      "count": 17,
+      "first": {
+        "date": "2027-01-01",
+        "name": "New Year's Day",
+        "countryCode": "US",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public",
+          "Bank"
+        ]
+      }
+    }
+  },
+  {
+    "file": "nager-v4-US-2028.json",
+    "url": "https://nagerholidays.com/api/v4/Holidays/US/2028",
+    "retrieved_at": "2026-11-29T09:19:13.926042+00:00",
+    "status": 200,
+    "final_url": "https://nagerholidays.com/api/v4/Holidays/US/2028",
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 3036,
+    "sha256": "2b8b93f003c19ce2942dad3f7f2a0b81c38181e69fd195c939a6a5af460654aa",
+    "shape": {
+      "count": 17,
+      "first": {
+        "date": "2028-01-01",
+        "name": "New Year's Day",
+        "countryCode": "US",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public",
+          "Bank"
+        ]
+      }
+    }
+  },
+  {
+    "file": "nager-v4-GB-2026.json",
+    "url": "https://nagerholidays.com/api/v4/Holidays/GB/2026",
+    "retrieved_at": "2026-11-29T09:19:13.935254+00:00",
+    "status": 200,
+    "final_url": "https://nagerholidays.com/api/v4/Holidays/GB/2026",
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 2097,
+    "sha256": "9528373b44dbef74cf0d4595b0bb7bbc6f420f7b1ea91ff1fb3b33c2fb3193cb",
+    "shape": {
+      "count": 14,
+      "first": {
+        "date": "2026-01-01",
+        "name": "New Year's Day",
+        "countryCode": "GB",
+        "nationalHoliday": false,
+        "subdivisionCodes": [
+          "GB-ENG",
+          "GB-NIR",
+          "GB-SCT",
+          "GB-WLS"
+        ],
+        "holidayTypes": [
+          "Public"
+        ]
+      }
+    }
+  },
+  {
+    "file": "nager-v4-GB-2027.json",
+    "url": "https://nagerholidays.com/api/v4/Holidays/GB/2027",
+    "retrieved_at": "2026-11-29T09:19:14.065652+00:00",
+    "status": 200,
+    "final_url": "https://nagerholidays.com/api/v4/Holidays/GB/2027",
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 1944,
+    "sha256": "3aa2a8e39033092428401a0a0ca9c70fd0059f2bb5958a7b0c206b324df086c7",
+    "shape": {
+      "count": 13,
+      "first": {
+        "date": "2027-01-01",
+        "name": "New Year's Day",
+        "countryCode": "GB",
+        "nationalHoliday": false,
+        "subdivisionCodes": [
+          "GB-ENG",
+          "GB-NIR",
+          "GB-SCT",
+          "GB-WLS"
+        ],
+        "holidayTypes": [
+          "Public"
+        ]
+      }
+    }
+  },
+  {
+    "file": "nager-v4-GB-2028.json",
+    "url": "https://nagerholidays.com/api/v4/Holidays/GB/2028",
+    "retrieved_at": "2026-11-29T09:19:14.385210+00:00",
+    "status": 200,
+    "final_url": "https://nagerholidays.com/api/v4/Holidays/GB/2028",
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 1944,
+    "sha256": "e916645aabd24166147d08a3d6bd10e9c0b7a5bed0d5a166b3a4db41422a6772",
+    "shape": {
+      "count": 13,
+      "first": {
+        "date": "2028-01-01",
+        "name": "New Year's Day",
+        "countryCode": "GB",
+        "nationalHoliday": false,
+        "subdivisionCodes": [
+          "GB-ENG",
+          "GB-NIR",
+          "GB-SCT",
+          "GB-WLS"
+        ],
+        "holidayTypes": [
+          "Public"
+        ]
+      }
+    }
+  }
+]

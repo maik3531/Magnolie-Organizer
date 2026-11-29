@@ -1,0 +1,4055 @@
+{
+  "schema": 1,
+  "source": "https://openholidaysapi.org/Countries",
+  "observed_country_count": 36,
+  "years": [
+    2026,
+    2027
+  ],
+  "count_note": "Counts are actual Public and School records; optional/bank/marker records have separate type counts. Neither nonempty years nor year-edge records prove completeness.",
+  "data": [
+    {
+      "code": "AD",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 14,
+          "public_endpoint_total_rows": 14,
+          "public_type_counts": {
+            "Public": 14
+          },
+          "school_rows": 7,
+          "school_endpoint_total_rows": 7,
+          "school_type_counts": {
+            "School": 7
+          },
+          "school_last_end": "2027-01-06",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": true
+          }
+        },
+        "2027": {
+          "public_rows": 14,
+          "public_endpoint_total_rows": 14,
+          "public_type_counts": {
+            "Public": 14
+          },
+          "school_rows": 4,
+          "school_endpoint_total_rows": 5,
+          "school_type_counts": {
+            "School": 4,
+            "EndOfLessons": 1
+          },
+          "school_last_end": "2027-05-21",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": true,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-AD-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-AD-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "AL",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 16,
+          "public_endpoint_total_rows": 16,
+          "public_type_counts": {
+            "Public": 16
+          },
+          "school_rows": 2,
+          "school_endpoint_total_rows": 3,
+          "school_type_counts": {
+            "School": 2,
+            "EndOfLessons": 1
+          },
+          "school_last_end": "2026-04-03",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 16,
+          "public_endpoint_total_rows": 16,
+          "public_type_counts": {
+            "Public": 16
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-AL-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-AL-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "AT",
+      "product_selectable": true,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 13,
+          "public_endpoint_total_rows": 13,
+          "public_type_counts": {
+            "Public": 13
+          },
+          "school_rows": 13,
+          "school_endpoint_total_rows": 13,
+          "school_type_counts": {
+            "School": 13
+          },
+          "school_last_end": "2027-01-06",
+          "public_subdivisions": [],
+          "school_subdivisions": [
+            "AT-BL",
+            "AT-KÄ",
+            "AT-NÖ",
+            "AT-OÖ",
+            "AT-SB",
+            "AT-SM",
+            "AT-TI",
+            "AT-VA",
+            "AT-WI"
+          ],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": true
+          }
+        },
+        "2027": {
+          "public_rows": 13,
+          "public_endpoint_total_rows": 13,
+          "public_type_counts": {
+            "Public": 13
+          },
+          "school_rows": 16,
+          "school_endpoint_total_rows": 16,
+          "school_type_counts": {
+            "School": 16
+          },
+          "school_last_end": "2028-01-06",
+          "public_subdivisions": [],
+          "school_subdivisions": [
+            "AT-BL",
+            "AT-KÄ",
+            "AT-NÖ",
+            "AT-OÖ",
+            "AT-SB",
+            "AT-SM",
+            "AT-TI",
+            "AT-VA",
+            "AT-WI"
+          ],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": true,
+            "2027-12-31": true
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-AT-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-AT-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "BE",
+      "product_selectable": true,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 12,
+          "public_endpoint_total_rows": 12,
+          "public_type_counts": {
+            "Public": 12
+          },
+          "school_rows": 16,
+          "school_endpoint_total_rows": 16,
+          "school_type_counts": {
+            "School": 16
+          },
+          "school_last_end": "2027-01-03",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [
+            "BE-DE",
+            "BE-FR",
+            "BE-NL"
+          ],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": true
+          }
+        },
+        "2027": {
+          "public_rows": 12,
+          "public_endpoint_total_rows": 12,
+          "public_type_counts": {
+            "Public": 12
+          },
+          "school_rows": 10,
+          "school_endpoint_total_rows": 10,
+          "school_type_counts": {
+            "School": 10
+          },
+          "school_last_end": "2028-01-09",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [
+            "BE-FR",
+            "BE-NL"
+          ],
+          "school_edge_dates": {
+            "2027-01-01": true,
+            "2027-12-31": true
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-BE-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-BE-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "BG",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 18,
+          "public_endpoint_total_rows": 18,
+          "public_type_counts": {
+            "Public": 18
+          },
+          "school_rows": 10,
+          "school_endpoint_total_rows": 10,
+          "school_type_counts": {
+            "School": 10
+          },
+          "school_last_end": "2026-09-14",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 14,
+          "public_endpoint_total_rows": 14,
+          "public_type_counts": {
+            "Public": 14
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-BG-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-BG-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "BR",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 0,
+          "public_endpoint_total_rows": 0,
+          "public_type_counts": {},
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": false,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 0,
+          "public_endpoint_total_rows": 0,
+          "public_type_counts": {},
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-BR-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-BR-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "BY",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 9,
+          "public_endpoint_total_rows": 9,
+          "public_type_counts": {
+            "Public": 9
+          },
+          "school_rows": 3,
+          "school_endpoint_total_rows": 3,
+          "school_type_counts": {
+            "School": 3
+          },
+          "school_last_end": "2026-08-31",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 9,
+          "public_endpoint_total_rows": 9,
+          "public_type_counts": {
+            "Public": 9
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-BY-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-BY-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "CH",
+      "product_selectable": true,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 36,
+          "public_endpoint_total_rows": 39,
+          "public_type_counts": {
+            "Public": 36,
+            "Optional": 3
+          },
+          "school_rows": 191,
+          "school_endpoint_total_rows": 193,
+          "school_type_counts": {
+            "School": 191,
+            "BackToSchool": 2
+          },
+          "school_last_end": "2027-01-10",
+          "public_subdivisions": [
+            "CH-AG",
+            "CH-AG-AA",
+            "CH-AG-BA",
+            "CH-AG-BA-BA",
+            "CH-AG-BA-BE",
+            "CH-AG-BA-BI",
+            "CH-AG-BA-BL",
+            "CH-AG-BA-EH",
+            "CH-AG-BA-EN",
+            "CH-AG-BA-FI",
+            "CH-AG-BA-FR",
+            "CH-AG-BA-GE",
+            "CH-AG-BA-KI",
+            "CH-AG-BA-KU",
+            "CH-AG-BA-MA",
+            "CH-AG-BA-ME",
+            "CH-AG-BA-NH",
+            "CH-AG-BA-NR",
+            "CH-AG-BA-OR",
+            "CH-AG-BA-OS",
+            "CH-AG-BA-RE",
+            "CH-AG-BA-SP",
+            "CH-AG-BA-ST",
+            "CH-AG-BA-UN",
+            "CH-AG-BA-WE",
+            "CH-AG-BA-WO",
+            "CH-AG-BA-WR",
+            "CH-AG-BA-WU",
+            "CH-AG-BG",
+            "CH-AG-BR",
+            "CH-AG-KU",
+            "CH-AG-LA",
+            "CH-AG-LB",
+            "CH-AG-MU",
+            "CH-AG-RF",
+            "CH-AG-RF-HE",
+            "CH-AG-RF-KA",
+            "CH-AG-RF-MA",
+            "CH-AG-RF-MO",
+            "CH-AG-RF-MU",
+            "CH-AG-RF-OB",
+            "CH-AG-RF-OL",
+            "CH-AG-RF-RF",
+            "CH-AG-RF-ST",
+            "CH-AG-RF-SU",
+            "CH-AG-RF-WA",
+            "CH-AG-RF-WE",
+            "CH-AG-RF-ZE",
+            "CH-AG-RF-ZU",
+            "CH-AG-ZF",
+            "CH-AG-ZZ",
+            "CH-AI",
+            "CH-AI-AP",
+            "CH-AI-GO",
+            "CH-AI-SH",
+            "CH-AI-SR",
+            "CH-AR",
+            "CH-BE",
+            "CH-BL",
+            "CH-BS",
+            "CH-FR",
+            "CH-FR-LA-FR",
+            "CH-FR-LA-GR",
+            "CH-FR-LA-KE",
+            "CH-FR-LA-ME",
+            "CH-FR-LA-MN",
+            "CH-FR-LA-MO",
+            "CH-FR-LA-MR",
+            "CH-FR-LA-RI",
+            "CH-FR-LA-UL",
+            "CH-GE",
+            "CH-GL",
+            "CH-GR",
+            "CH-JU",
+            "CH-LU",
+            "CH-NE",
+            "CH-NW",
+            "CH-OW",
+            "CH-OW-EN",
+            "CH-SG",
+            "CH-SH",
+            "CH-SO",
+            "CH-SO-BB",
+            "CH-SO-DE",
+            "CH-SO-GA",
+            "CH-SO-GG",
+            "CH-SO-LB",
+            "CH-SO-OL",
+            "CH-SO-SO",
+            "CH-SO-TH",
+            "CH-SO-TH-AD",
+            "CH-SO-TH-BT",
+            "CH-SO-TH-HB",
+            "CH-SO-TH-HW",
+            "CH-SO-TH-LD",
+            "CH-SO-TH-MD",
+            "CH-SO-TH-MR",
+            "CH-SO-TH-WG",
+            "CH-SO-TS",
+            "CH-SO-WA",
+            "CH-SZ",
+            "CH-SZ-ES",
+            "CH-SZ-SZ-MO",
+            "CH-SZ-SZ-MU",
+            "CH-SZ-SZ-RT",
+            "CH-SZ-SZ-SA",
+            "CH-SZ-SZ-SZ",
+            "CH-SZ-SZ-UB",
+            "CH-TG",
+            "CH-TI",
+            "CH-UR",
+            "CH-VD",
+            "CH-VS",
+            "CH-ZG",
+            "CH-ZH",
+            "CH-ZH-ZH-ZH"
+          ],
+          "school_subdivisions": [
+            "CH-AG",
+            "CH-AI",
+            "CH-AI-AP",
+            "CH-AI-GO",
+            "CH-AI-OB",
+            "CH-AI-SH",
+            "CH-AI-SR",
+            "CH-AR",
+            "CH-BE",
+            "CH-BL",
+            "CH-BS",
+            "CH-FR",
+            "CH-GE",
+            "CH-GL",
+            "CH-GR-AB",
+            "CH-GR-BN",
+            "CH-GR-EB",
+            "CH-GR-IB",
+            "CH-GR-LQ",
+            "CH-GR-ML",
+            "CH-GR-MS",
+            "CH-GR-PD",
+            "CH-GR-PS",
+            "CH-GR-SS",
+            "CH-GR-VM",
+            "CH-JU",
+            "CH-LU",
+            "CH-NE",
+            "CH-NW",
+            "CH-OW",
+            "CH-SG",
+            "CH-SH",
+            "CH-SO",
+            "CH-SZ",
+            "CH-TG",
+            "CH-TI",
+            "CH-UR",
+            "CH-VD",
+            "CH-VS",
+            "CH-ZG",
+            "CH-ZH"
+          ],
+          "school_groups": [
+            "CH-AR-VS",
+            "CH-BE-EO",
+            "CH-BE-VS",
+            "CH-GR-VS",
+            "CH-SO-BS",
+            "CH-SO-MS",
+            "CH-ZH-BS",
+            "CH-ZH-MS",
+            "CH-ZH-VS"
+          ],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": true
+          }
+        },
+        "2027": {
+          "public_rows": 36,
+          "public_endpoint_total_rows": 39,
+          "public_type_counts": {
+            "Public": 36,
+            "Optional": 3
+          },
+          "school_rows": 112,
+          "school_endpoint_total_rows": 113,
+          "school_type_counts": {
+            "School": 112,
+            "BackToSchool": 1
+          },
+          "school_last_end": "2028-01-09",
+          "public_subdivisions": [
+            "CH-AG",
+            "CH-AG-AA",
+            "CH-AG-BA",
+            "CH-AG-BA-BA",
+            "CH-AG-BA-BE",
+            "CH-AG-BA-BI",
+            "CH-AG-BA-BL",
+            "CH-AG-BA-EH",
+            "CH-AG-BA-EN",
+            "CH-AG-BA-FI",
+            "CH-AG-BA-FR",
+            "CH-AG-BA-GE",
+            "CH-AG-BA-KI",
+            "CH-AG-BA-KU",
+            "CH-AG-BA-MA",
+            "CH-AG-BA-ME",
+            "CH-AG-BA-NH",
+            "CH-AG-BA-NR",
+            "CH-AG-BA-OR",
+            "CH-AG-BA-OS",
+            "CH-AG-BA-RE",
+            "CH-AG-BA-SP",
+            "CH-AG-BA-ST",
+            "CH-AG-BA-UN",
+            "CH-AG-BA-WE",
+            "CH-AG-BA-WO",
+            "CH-AG-BA-WR",
+            "CH-AG-BA-WU",
+            "CH-AG-BG",
+            "CH-AG-BR",
+            "CH-AG-KU",
+            "CH-AG-LA",
+            "CH-AG-LB",
+            "CH-AG-MU",
+            "CH-AG-RF",
+            "CH-AG-RF-HE",
+            "CH-AG-RF-KA",
+            "CH-AG-RF-MA",
+            "CH-AG-RF-MO",
+            "CH-AG-RF-MU",
+            "CH-AG-RF-OB",
+            "CH-AG-RF-OL",
+            "CH-AG-RF-RF",
+            "CH-AG-RF-ST",
+            "CH-AG-RF-SU",
+            "CH-AG-RF-WA",
+            "CH-AG-RF-WE",
+            "CH-AG-RF-ZE",
+            "CH-AG-RF-ZU",
+            "CH-AG-ZF",
+            "CH-AG-ZZ",
+            "CH-AI",
+            "CH-AI-AP",
+            "CH-AI-GO",
+            "CH-AI-SH",
+            "CH-AI-SR",
+            "CH-AR",
+            "CH-BE",
+            "CH-BL",
+            "CH-BS",
+            "CH-FR",
+            "CH-FR-LA-FR",
+            "CH-FR-LA-GR",
+            "CH-FR-LA-KE",
+            "CH-FR-LA-ME",
+            "CH-FR-LA-MN",
+            "CH-FR-LA-MO",
+            "CH-FR-LA-MR",
+            "CH-FR-LA-RI",
+            "CH-FR-LA-UL",
+            "CH-GE",
+            "CH-GL",
+            "CH-GR",
+            "CH-JU",
+            "CH-LU",
+            "CH-NE",
+            "CH-NW",
+            "CH-OW",
+            "CH-OW-EN",
+            "CH-SG",
+            "CH-SH",
+            "CH-SO",
+            "CH-SO-BB",
+            "CH-SO-DE",
+            "CH-SO-GA",
+            "CH-SO-GG",
+            "CH-SO-LB",
+            "CH-SO-OL",
+            "CH-SO-SO",
+            "CH-SO-TH",
+            "CH-SO-TH-AD",
+            "CH-SO-TH-BT",
+            "CH-SO-TH-HB",
+            "CH-SO-TH-HW",
+            "CH-SO-TH-LD",
+            "CH-SO-TH-MD",
+            "CH-SO-TH-MR",
+            "CH-SO-TH-WG",
+            "CH-SO-TS",
+            "CH-SO-WA",
+            "CH-SZ",
+            "CH-SZ-ES",
+            "CH-SZ-SZ-MO",
+            "CH-SZ-SZ-MU",
+            "CH-SZ-SZ-RT",
+            "CH-SZ-SZ-SA",
+            "CH-SZ-SZ-SZ",
+            "CH-SZ-SZ-UB",
+            "CH-TG",
+            "CH-TI",
+            "CH-UR",
+            "CH-VD",
+            "CH-VS",
+            "CH-ZG",
+            "CH-ZH",
+            "CH-ZH-ZH-ZH"
+          ],
+          "school_subdivisions": [
+            "CH-AG",
+            "CH-AI",
+            "CH-AI-AP",
+            "CH-AI-GO",
+            "CH-AI-OB",
+            "CH-AI-SH",
+            "CH-AI-SR",
+            "CH-AR",
+            "CH-BE",
+            "CH-BL",
+            "CH-BS",
+            "CH-FR",
+            "CH-GE",
+            "CH-GL",
+            "CH-GR-AB",
+            "CH-GR-BN",
+            "CH-GR-EB",
+            "CH-GR-IB",
+            "CH-GR-LQ",
+            "CH-GR-ML",
+            "CH-GR-MS",
+            "CH-GR-PD",
+            "CH-GR-PS",
+            "CH-GR-SS",
+            "CH-GR-VM",
+            "CH-JU",
+            "CH-LU",
+            "CH-NE",
+            "CH-NW",
+            "CH-OW",
+            "CH-SG",
+            "CH-SH",
+            "CH-SO",
+            "CH-SZ",
+            "CH-TG",
+            "CH-TI",
+            "CH-UR",
+            "CH-VD",
+            "CH-VS",
+            "CH-ZG",
+            "CH-ZH"
+          ],
+          "school_groups": [
+            "CH-AR-VS",
+            "CH-BE-EO",
+            "CH-BE-VS",
+            "CH-GR-VS",
+            "CH-SO-BS",
+            "CH-SO-MS",
+            "CH-ZH-BS",
+            "CH-ZH-MS",
+            "CH-ZH-VS"
+          ],
+          "school_edge_dates": {
+            "2027-01-01": true,
+            "2027-12-31": true
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-CH-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-CH-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "CZ",
+      "product_selectable": true,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 14,
+          "public_endpoint_total_rows": 14,
+          "public_type_counts": {
+            "Public": 14
+          },
+          "school_rows": 14,
+          "school_endpoint_total_rows": 14,
+          "school_type_counts": {
+            "School": 14
+          },
+          "school_last_end": "2027-01-03",
+          "public_subdivisions": [],
+          "school_subdivisions": [
+            "CZ-JC-CB",
+            "CZ-JC-CK",
+            "CZ-JC-JH",
+            "CZ-JC-PI",
+            "CZ-JC-PT",
+            "CZ-JC-ST",
+            "CZ-JC-TA",
+            "CZ-JM-BK",
+            "CZ-JM-BM",
+            "CZ-JM-BO",
+            "CZ-JM-BV",
+            "CZ-JM-HO",
+            "CZ-JM-VY",
+            "CZ-JM-ZN",
+            "CZ-KA-CH",
+            "CZ-KA-KV",
+            "CZ-KA-SO",
+            "CZ-KR-HK",
+            "CZ-KR-JC",
+            "CZ-KR-NA",
+            "CZ-KR-RK",
+            "CZ-KR-TU",
+            "CZ-LI-CL",
+            "CZ-LI-JN",
+            "CZ-LI-LB",
+            "CZ-LI-SM",
+            "CZ-MO-BR",
+            "CZ-MO-FM",
+            "CZ-MO-KI",
+            "CZ-MO-NJ",
+            "CZ-MO-OP",
+            "CZ-MO-OV",
+            "CZ-OL-JE",
+            "CZ-OL-OC",
+            "CZ-OL-PR",
+            "CZ-OL-PV",
+            "CZ-OL-SU",
+            "CZ-PA-CR",
+            "CZ-PA-PU",
+            "CZ-PA-SY",
+            "CZ-PA-UO",
+            "CZ-PL-DO",
+            "CZ-PL-KT",
+            "CZ-PL-PJ",
+            "CZ-PL-PM",
+            "CZ-PL-PS",
+            "CZ-PL-RO",
+            "CZ-PL-TC",
+            "CZ-PR",
+            "CZ-ST-BE",
+            "CZ-ST-BN",
+            "CZ-ST-KH",
+            "CZ-ST-KL",
+            "CZ-ST-KO",
+            "CZ-ST-MB",
+            "CZ-ST-ME",
+            "CZ-ST-NB",
+            "CZ-ST-PB",
+            "CZ-ST-PH",
+            "CZ-ST-PZ",
+            "CZ-ST-RA",
+            "CZ-US-CV",
+            "CZ-US-DC",
+            "CZ-US-LN",
+            "CZ-US-LT",
+            "CZ-US-MO",
+            "CZ-US-TP",
+            "CZ-US-UL",
+            "CZ-VY-HB",
+            "CZ-VY-JI",
+            "CZ-VY-PE",
+            "CZ-VY-TR",
+            "CZ-VY-ZR",
+            "CZ-ZL-KM",
+            "CZ-ZL-UH",
+            "CZ-ZL-VS",
+            "CZ-ZL-ZL"
+          ],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": true
+          }
+        },
+        "2027": {
+          "public_rows": 14,
+          "public_endpoint_total_rows": 14,
+          "public_type_counts": {
+            "Public": 14
+          },
+          "school_rows": 14,
+          "school_endpoint_total_rows": 14,
+          "school_type_counts": {
+            "School": 14
+          },
+          "school_last_end": "2028-01-02",
+          "public_subdivisions": [],
+          "school_subdivisions": [
+            "CZ-JC-CB",
+            "CZ-JC-CK",
+            "CZ-JC-JH",
+            "CZ-JC-PI",
+            "CZ-JC-PT",
+            "CZ-JC-ST",
+            "CZ-JC-TA",
+            "CZ-JM-BK",
+            "CZ-JM-BM",
+            "CZ-JM-BO",
+            "CZ-JM-BV",
+            "CZ-JM-HO",
+            "CZ-JM-VY",
+            "CZ-JM-ZN",
+            "CZ-KA-CH",
+            "CZ-KA-KV",
+            "CZ-KA-SO",
+            "CZ-KR-HK",
+            "CZ-KR-JC",
+            "CZ-KR-NA",
+            "CZ-KR-RK",
+            "CZ-KR-TU",
+            "CZ-LI-CL",
+            "CZ-LI-JN",
+            "CZ-LI-LB",
+            "CZ-LI-SM",
+            "CZ-MO-BR",
+            "CZ-MO-FM",
+            "CZ-MO-KI",
+            "CZ-MO-NJ",
+            "CZ-MO-OP",
+            "CZ-MO-OV",
+            "CZ-OL-JE",
+            "CZ-OL-OC",
+            "CZ-OL-PR",
+            "CZ-OL-PV",
+            "CZ-OL-SU",
+            "CZ-PA-CR",
+            "CZ-PA-PU",
+            "CZ-PA-SY",
+            "CZ-PA-UO",
+            "CZ-PL-DO",
+            "CZ-PL-KT",
+            "CZ-PL-PJ",
+            "CZ-PL-PM",
+            "CZ-PL-PS",
+            "CZ-PL-RO",
+            "CZ-PL-TC",
+            "CZ-PR",
+            "CZ-ST-BE",
+            "CZ-ST-BN",
+            "CZ-ST-KH",
+            "CZ-ST-KL",
+            "CZ-ST-KO",
+            "CZ-ST-MB",
+            "CZ-ST-ME",
+            "CZ-ST-NB",
+            "CZ-ST-PB",
+            "CZ-ST-PH",
+            "CZ-ST-PZ",
+            "CZ-ST-RA",
+            "CZ-US-CV",
+            "CZ-US-DC",
+            "CZ-US-LN",
+            "CZ-US-LT",
+            "CZ-US-MO",
+            "CZ-US-TP",
+            "CZ-US-UL",
+            "CZ-VY-HB",
+            "CZ-VY-JI",
+            "CZ-VY-PE",
+            "CZ-VY-TR",
+            "CZ-VY-ZR",
+            "CZ-ZL-KM",
+            "CZ-ZL-UH",
+            "CZ-ZL-VS",
+            "CZ-ZL-ZL"
+          ],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": true,
+            "2027-12-31": true
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-CZ-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-CZ-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "DE",
+      "product_selectable": true,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 20,
+          "public_endpoint_total_rows": 20,
+          "public_type_counts": {
+            "Public": 20
+          },
+          "school_rows": 121,
+          "school_endpoint_total_rows": 121,
+          "school_type_counts": {
+            "School": 121
+          },
+          "school_last_end": "2027-01-12",
+          "public_subdivisions": [
+            "DE-BB",
+            "DE-BE",
+            "DE-BW",
+            "DE-BY",
+            "DE-BY-AU",
+            "DE-HB",
+            "DE-HE",
+            "DE-HH",
+            "DE-MV",
+            "DE-NI",
+            "DE-NW",
+            "DE-RP",
+            "DE-SH",
+            "DE-SL",
+            "DE-SN",
+            "DE-ST",
+            "DE-TH"
+          ],
+          "school_subdivisions": [
+            "DE-BB",
+            "DE-BE",
+            "DE-BW",
+            "DE-BY",
+            "DE-HB",
+            "DE-HE",
+            "DE-HH",
+            "DE-MV",
+            "DE-NI",
+            "DE-NW",
+            "DE-RP",
+            "DE-SH",
+            "DE-SL",
+            "DE-SN",
+            "DE-ST",
+            "DE-TH"
+          ],
+          "school_groups": [
+            "DE-MV-ABS",
+            "DE-MV-BBS"
+          ],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": true
+          }
+        },
+        "2027": {
+          "public_rows": 20,
+          "public_endpoint_total_rows": 20,
+          "public_type_counts": {
+            "Public": 20
+          },
+          "school_rows": 122,
+          "school_endpoint_total_rows": 122,
+          "school_type_counts": {
+            "School": 122
+          },
+          "school_last_end": "2028-01-11",
+          "public_subdivisions": [
+            "DE-BB",
+            "DE-BE",
+            "DE-BW",
+            "DE-BY",
+            "DE-BY-AU",
+            "DE-HB",
+            "DE-HE",
+            "DE-HH",
+            "DE-MV",
+            "DE-NI",
+            "DE-NW",
+            "DE-RP",
+            "DE-SH",
+            "DE-SL",
+            "DE-SN",
+            "DE-ST",
+            "DE-TH"
+          ],
+          "school_subdivisions": [
+            "DE-BB",
+            "DE-BE",
+            "DE-BW",
+            "DE-BY",
+            "DE-HB",
+            "DE-HE",
+            "DE-HH",
+            "DE-MV",
+            "DE-NI",
+            "DE-NW",
+            "DE-RP",
+            "DE-SH",
+            "DE-SL",
+            "DE-SN",
+            "DE-ST",
+            "DE-TH"
+          ],
+          "school_groups": [
+            "DE-MV-ABS",
+            "DE-MV-BBS"
+          ],
+          "school_edge_dates": {
+            "2027-01-01": true,
+            "2027-12-31": true
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-DE-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-DE-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "EE",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 12,
+          "public_endpoint_total_rows": 12,
+          "public_type_counts": {
+            "Public": 12
+          },
+          "school_rows": 6,
+          "school_endpoint_total_rows": 6,
+          "school_type_counts": {
+            "School": 6
+          },
+          "school_last_end": "2027-01-10",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": true
+          }
+        },
+        "2027": {
+          "public_rows": 12,
+          "public_endpoint_total_rows": 12,
+          "public_type_counts": {
+            "Public": 12
+          },
+          "school_rows": 4,
+          "school_endpoint_total_rows": 4,
+          "school_type_counts": {
+            "School": 4
+          },
+          "school_last_end": "2027-08-31",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": true,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-EE-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-EE-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "ES",
+      "product_selectable": true,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 54,
+          "public_endpoint_total_rows": 54,
+          "public_type_counts": {
+            "Public": 54
+          },
+          "school_rows": 95,
+          "school_endpoint_total_rows": 121,
+          "school_type_counts": {
+            "School": 95,
+            "EndOfLessons": 26
+          },
+          "school_last_end": "2026-06-08",
+          "public_subdivisions": [
+            "ES-AN",
+            "ES-AR",
+            "ES-AS",
+            "ES-CB",
+            "ES-CE",
+            "ES-CL",
+            "ES-CM",
+            "ES-CN",
+            "ES-CN-LP-FV",
+            "ES-CN-LP-GC",
+            "ES-CN-LP-LA",
+            "ES-CN-SC-EH",
+            "ES-CN-SC-LG",
+            "ES-CN-SC-LP",
+            "ES-CN-SC-TE",
+            "ES-CT",
+            "ES-EX",
+            "ES-GA",
+            "ES-IB",
+            "ES-MC",
+            "ES-MD",
+            "ES-ML",
+            "ES-NC",
+            "ES-PV",
+            "ES-RI",
+            "ES-VC"
+          ],
+          "school_subdivisions": [
+            "ES-AN-AL",
+            "ES-AN-CA",
+            "ES-AN-CO",
+            "ES-AN-GR",
+            "ES-AN-HL",
+            "ES-AN-JA",
+            "ES-AN-MA",
+            "ES-AN-SE",
+            "ES-AR",
+            "ES-AR-HU",
+            "ES-AR-TE",
+            "ES-AR-ZG",
+            "ES-AS",
+            "ES-CB",
+            "ES-CE",
+            "ES-CL",
+            "ES-CM",
+            "ES-CN",
+            "ES-CT",
+            "ES-EX",
+            "ES-GA",
+            "ES-IB",
+            "ES-MC",
+            "ES-MD",
+            "ES-ML",
+            "ES-NC",
+            "ES-PV",
+            "ES-RI",
+            "ES-VC"
+          ],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 0,
+          "public_endpoint_total_rows": 0,
+          "public_type_counts": {},
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-ES-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-ES-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "FR",
+      "product_selectable": true,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 19,
+          "public_endpoint_total_rows": 19,
+          "public_type_counts": {
+            "Public": 19
+          },
+          "school_rows": 36,
+          "school_endpoint_total_rows": 42,
+          "school_type_counts": {
+            "School": 36,
+            "EndOfLessons": 6
+          },
+          "school_last_end": "2027-01-31",
+          "public_subdivisions": [
+            "FR-BL",
+            "FR-GE-BR",
+            "FR-GE-HR",
+            "FR-GE-MO",
+            "FR-GP",
+            "FR-GY",
+            "FR-MF",
+            "FR-MQ",
+            "FR-RU",
+            "FR-YT"
+          ],
+          "school_subdivisions": [
+            "FR-AR",
+            "FR-BF",
+            "FR-BL",
+            "FR-BT",
+            "FR-CO",
+            "FR-CV",
+            "FR-GE",
+            "FR-GP",
+            "FR-GY",
+            "FR-HF",
+            "FR-IF",
+            "FR-MF",
+            "FR-MQ",
+            "FR-NA",
+            "FR-NO",
+            "FR-OC",
+            "FR-PC",
+            "FR-PL",
+            "FR-RU",
+            "FR-SP",
+            "FR-YT",
+            "FR-ZA",
+            "FR-ZB",
+            "FR-ZC"
+          ],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": true
+          }
+        },
+        "2027": {
+          "public_rows": 19,
+          "public_endpoint_total_rows": 19,
+          "public_type_counts": {
+            "Public": 19
+          },
+          "school_rows": 12,
+          "school_endpoint_total_rows": 13,
+          "school_type_counts": {
+            "School": 12,
+            "EndOfLessons": 1
+          },
+          "school_last_end": "2027-08-15",
+          "public_subdivisions": [
+            "FR-BL",
+            "FR-GE-BR",
+            "FR-GE-HR",
+            "FR-GE-MO",
+            "FR-GP",
+            "FR-GY",
+            "FR-MF",
+            "FR-MQ",
+            "FR-RU",
+            "FR-YT"
+          ],
+          "school_subdivisions": [
+            "FR-AR",
+            "FR-BF",
+            "FR-BT",
+            "FR-CV",
+            "FR-GE",
+            "FR-HF",
+            "FR-IF",
+            "FR-NA",
+            "FR-NO",
+            "FR-OC",
+            "FR-PC",
+            "FR-PL",
+            "FR-RU",
+            "FR-ZA",
+            "FR-ZB",
+            "FR-ZC"
+          ],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": true,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-FR-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-FR-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "HR",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 13,
+          "public_endpoint_total_rows": 13,
+          "public_type_counts": {
+            "Public": 13
+          },
+          "school_rows": 3,
+          "school_endpoint_total_rows": 3,
+          "school_type_counts": {
+            "School": 3
+          },
+          "school_last_end": "2026-08-31",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 13,
+          "public_endpoint_total_rows": 13,
+          "public_type_counts": {
+            "Public": 13
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-HR-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-HR-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "HU",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 11,
+          "public_endpoint_total_rows": 11,
+          "public_type_counts": {
+            "Public": 11
+          },
+          "school_rows": 3,
+          "school_endpoint_total_rows": 3,
+          "school_type_counts": {
+            "School": 3
+          },
+          "school_last_end": "2026-08-31",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 11,
+          "public_endpoint_total_rows": 11,
+          "public_type_counts": {
+            "Public": 11
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-HU-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-HU-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "IE",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 10,
+          "public_endpoint_total_rows": 10,
+          "public_type_counts": {
+            "Public": 10
+          },
+          "school_rows": 4,
+          "school_endpoint_total_rows": 4,
+          "school_type_counts": {
+            "School": 4
+          },
+          "school_last_end": "2026-04-12",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 10,
+          "public_endpoint_total_rows": 10,
+          "public_type_counts": {
+            "Public": 10
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-IE-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-IE-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "IT",
+      "product_selectable": true,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 23,
+          "public_endpoint_total_rows": 23,
+          "public_type_counts": {
+            "Public": 23
+          },
+          "school_rows": 14,
+          "school_endpoint_total_rows": 20,
+          "school_type_counts": {
+            "School": 14,
+            "EndOfLessons": 6
+          },
+          "school_last_end": "2026-06-01",
+          "public_subdivisions": [
+            "IT-CM-NA",
+            "IT-ER-BO",
+            "IT-FV-TS",
+            "IT-LA-RM",
+            "IT-LI-GE",
+            "IT-LO-MI",
+            "IT-PI-TO",
+            "IT-PU-BA",
+            "IT-SA",
+            "IT-SA-CA",
+            "IT-SI-PA",
+            "IT-TO-FI",
+            "IT-TR-BZ",
+            "IT-VE-VE"
+          ],
+          "school_subdivisions": [
+            "IT-AB",
+            "IT-BA",
+            "IT-CL",
+            "IT-CM",
+            "IT-ER",
+            "IT-FV",
+            "IT-LA",
+            "IT-LI",
+            "IT-LO",
+            "IT-MA",
+            "IT-MO",
+            "IT-PI",
+            "IT-PU",
+            "IT-SA",
+            "IT-SI",
+            "IT-TO",
+            "IT-TR-BZ",
+            "IT-TR-TN",
+            "IT-UM",
+            "IT-VA",
+            "IT-VE"
+          ],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 23,
+          "public_endpoint_total_rows": 23,
+          "public_type_counts": {
+            "Public": 23
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [
+            "IT-CM-NA",
+            "IT-ER-BO",
+            "IT-FV-TS",
+            "IT-LA-RM",
+            "IT-LI-GE",
+            "IT-LO-MI",
+            "IT-PI-TO",
+            "IT-PU-BA",
+            "IT-SA",
+            "IT-SA-CA",
+            "IT-SI-PA",
+            "IT-TO-FI",
+            "IT-TR-BZ",
+            "IT-VE-VE"
+          ],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-IT-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-IT-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "LI",
+      "product_selectable": true,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 13,
+          "public_endpoint_total_rows": 13,
+          "public_type_counts": {
+            "Public": 13
+          },
+          "school_rows": 9,
+          "school_endpoint_total_rows": 9,
+          "school_type_counts": {
+            "School": 9
+          },
+          "school_last_end": "2027-01-06",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": true
+          }
+        },
+        "2027": {
+          "public_rows": 13,
+          "public_endpoint_total_rows": 13,
+          "public_type_counts": {
+            "Public": 13
+          },
+          "school_rows": 1,
+          "school_endpoint_total_rows": 1,
+          "school_type_counts": {
+            "School": 1
+          },
+          "school_last_end": "2027-01-06",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": true,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-LI-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-LI-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "LT",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 14,
+          "public_endpoint_total_rows": 14,
+          "public_type_counts": {
+            "Public": 14
+          },
+          "school_rows": 6,
+          "school_endpoint_total_rows": 7,
+          "school_type_counts": {
+            "School": 6,
+            "BackToSchool": 1
+          },
+          "school_last_end": "2027-01-03",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": true
+          }
+        },
+        "2027": {
+          "public_rows": 14,
+          "public_endpoint_total_rows": 14,
+          "public_type_counts": {
+            "Public": 14
+          },
+          "school_rows": 4,
+          "school_endpoint_total_rows": 5,
+          "school_type_counts": {
+            "School": 4,
+            "BackToSchool": 1
+          },
+          "school_last_end": "2027-04-04",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": true,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-LT-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-LT-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "LU",
+      "product_selectable": true,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 11,
+          "public_endpoint_total_rows": 12,
+          "public_type_counts": {
+            "Public": 11,
+            "Bank": 1
+          },
+          "school_rows": 7,
+          "school_endpoint_total_rows": 7,
+          "school_type_counts": {
+            "School": 7
+          },
+          "school_last_end": "2027-01-03",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": true
+          }
+        },
+        "2027": {
+          "public_rows": 11,
+          "public_endpoint_total_rows": 12,
+          "public_type_counts": {
+            "Public": 11,
+            "Bank": 1
+          },
+          "school_rows": 5,
+          "school_endpoint_total_rows": 5,
+          "school_type_counts": {
+            "School": 5
+          },
+          "school_last_end": "2027-09-14",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": true,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-LU-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-LU-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "LV",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 15,
+          "public_endpoint_total_rows": 15,
+          "public_type_counts": {
+            "Public": 15
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": false,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 15,
+          "public_endpoint_total_rows": 15,
+          "public_type_counts": {
+            "Public": 15
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-LV-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-LV-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "MC",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 12,
+          "public_endpoint_total_rows": 12,
+          "public_type_counts": {
+            "Public": 12
+          },
+          "school_rows": 5,
+          "school_endpoint_total_rows": 5,
+          "school_type_counts": {
+            "School": 5
+          },
+          "school_last_end": "2026-09-06",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 12,
+          "public_endpoint_total_rows": 12,
+          "public_type_counts": {
+            "Public": 12
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-MC-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-MC-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "MD",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 13,
+          "public_endpoint_total_rows": 13,
+          "public_type_counts": {
+            "Public": 13
+          },
+          "school_rows": 4,
+          "school_endpoint_total_rows": 4,
+          "school_type_counts": {
+            "School": 4
+          },
+          "school_last_end": "2026-08-31",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 13,
+          "public_endpoint_total_rows": 13,
+          "public_type_counts": {
+            "Public": 13
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-MD-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-MD-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "MT",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 14,
+          "public_endpoint_total_rows": 14,
+          "public_type_counts": {
+            "Public": 14
+          },
+          "school_rows": 6,
+          "school_endpoint_total_rows": 6,
+          "school_type_counts": {
+            "School": 6
+          },
+          "school_last_end": "2026-09-29",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 14,
+          "public_endpoint_total_rows": 14,
+          "public_type_counts": {
+            "Public": 14
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-MT-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-MT-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "MX",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 7,
+          "public_endpoint_total_rows": 7,
+          "public_type_counts": {
+            "Public": 7
+          },
+          "school_rows": 2,
+          "school_endpoint_total_rows": 3,
+          "school_type_counts": {
+            "School": 2,
+            "EndOfLessons": 1
+          },
+          "school_last_end": "2026-04-10",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 7,
+          "public_endpoint_total_rows": 7,
+          "public_type_counts": {
+            "Public": 7
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-MX-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-MX-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "NL",
+      "product_selectable": true,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 11,
+          "public_endpoint_total_rows": 11,
+          "public_type_counts": {
+            "Public": 11
+          },
+          "school_rows": 10,
+          "school_endpoint_total_rows": 10,
+          "school_type_counts": {
+            "School": 10
+          },
+          "school_last_end": "2027-01-03",
+          "public_subdivisions": [],
+          "school_subdivisions": [
+            "NL-DR",
+            "NL-DR-AH",
+            "NL-DR-AS",
+            "NL-DR-BO",
+            "NL-DR-CO",
+            "NL-DR-DW",
+            "NL-DR-EM",
+            "NL-DR-HO",
+            "NL-DR-MD",
+            "NL-DR-ME",
+            "NL-DR-NO",
+            "NL-DR-TY",
+            "NL-DR-WE",
+            "NL-FL",
+            "NL-FL-AL",
+            "NL-FL-DR",
+            "NL-FL-LE",
+            "NL-FL-NO",
+            "NL-FL-UR",
+            "NL-FL-ZE",
+            "NL-FR",
+            "NL-FR-AC",
+            "NL-FR-AM",
+            "NL-FR-DA",
+            "NL-FR-DF",
+            "NL-FR-HA",
+            "NL-FR-HE",
+            "NL-FR-LW",
+            "NL-FR-NF",
+            "NL-FR-OO",
+            "NL-FR-OP",
+            "NL-FR-SC",
+            "NL-FR-SF",
+            "NL-FR-SM",
+            "NL-FR-TE",
+            "NL-FR-TI",
+            "NL-FR-VL",
+            "NL-FR-WA",
+            "NL-FR-WE",
+            "NL-GE",
+            "NL-GE-AA",
+            "NL-GE-AP",
+            "NL-GE-AR",
+            "NL-GE-BA",
+            "NL-GE-BD",
+            "NL-GE-BE",
+            "NL-GE-BH",
+            "NL-GE-BL",
+            "NL-GE-BR",
+            "NL-GE-BU",
+            "NL-GE-CU",
+            "NL-GE-DB",
+            "NL-GE-DR",
+            "NL-GE-DT",
+            "NL-GE-DU",
+            "NL-GE-ED",
+            "NL-GE-EL",
+            "NL-GE-EP",
+            "NL-GE-ER",
+            "NL-GE-HM",
+            "NL-GE-HR",
+            "NL-GE-HT",
+            "NL-GE-HW",
+            "NL-GE-LO",
+            "NL-GE-LW",
+            "NL-GE-MA",
+            "NL-GE-MO",
+            "NL-GE-NB",
+            "NL-GE-NI",
+            "NL-GE-NM",
+            "NL-GE-NU",
+            "NL-GE-OI",
+            "NL-GE-OL",
+            "NL-GE-OV",
+            "NL-GE-PU",
+            "NL-GE-RE",
+            "NL-GE-RH",
+            "NL-GE-SC",
+            "NL-GE-TI",
+            "NL-GE-VS",
+            "NL-GE-WB",
+            "NL-GE-WC",
+            "NL-GE-WG",
+            "NL-GE-WM",
+            "NL-GE-WV",
+            "NL-GE-WW",
+            "NL-GE-ZA",
+            "NL-GE-ZU",
+            "NL-GE-ZV",
+            "NL-GR",
+            "NL-GR-EE",
+            "NL-GR-GR",
+            "NL-GR-HH",
+            "NL-GR-MG",
+            "NL-GR-OL",
+            "NL-GR-PE",
+            "NL-GR-ST",
+            "NL-GR-VE",
+            "NL-GR-WK",
+            "NL-GR-WV",
+            "NL-LI",
+            "NL-LI-BE",
+            "NL-LI-BG",
+            "NL-LI-BK",
+            "NL-LI-BR",
+            "NL-LI-BS",
+            "NL-LI-EC",
+            "NL-LI-EI",
+            "NL-LI-GE",
+            "NL-LI-GW",
+            "NL-LI-HM",
+            "NL-LI-HR",
+            "NL-LI-KR",
+            "NL-LI-LA",
+            "NL-LI-MA",
+            "NL-LI-MM",
+            "NL-LI-MS",
+            "NL-LI-NE",
+            "NL-LI-RD",
+            "NL-LI-RM",
+            "NL-LI-SG",
+            "NL-LI-SI",
+            "NL-LI-ST",
+            "NL-LI-VA",
+            "NL-LI-VG",
+            "NL-LI-VL",
+            "NL-LI-VO",
+            "NL-LI-VR",
+            "NL-LI-WE",
+            "NL-NB",
+            "NL-NB-AC",
+            "NL-NB-AL",
+            "NL-NB-AS",
+            "NL-NB-BG",
+            "NL-NB-BH",
+            "NL-NB-BL",
+            "NL-NB-BN",
+            "NL-NB-BO",
+            "NL-NB-BR",
+            "NL-NB-BS",
+            "NL-NB-BT",
+            "NL-NB-BZ",
+            "NL-NB-CR",
+            "NL-NB-DE",
+            "NL-NB-DO",
+            "NL-NB-DR",
+            "NL-NB-EE",
+            "NL-NB-EI",
+            "NL-NB-EL",
+            "NL-NB-GB",
+            "NL-NB-GD",
+            "NL-NB-GE",
+            "NL-NB-GO",
+            "NL-NB-GR",
+            "NL-NB-HB",
+            "NL-NB-HI",
+            "NL-NB-HL",
+            "NL-NB-HM",
+            "NL-NB-HS",
+            "NL-NB-LB",
+            "NL-NB-LC",
+            "NL-NB-LZ",
+            "NL-NB-MH",
+            "NL-NB-MI",
+            "NL-NB-MO",
+            "NL-NB-NG",
+            "NL-NB-OO",
+            "NL-NB-OR",
+            "NL-NB-OS",
+            "NL-NB-OW",
+            "NL-NB-RD",
+            "NL-NB-RO",
+            "NL-NB-RU",
+            "NL-NB-SB",
+            "NL-NB-SH",
+            "NL-NB-SM",
+            "NL-NB-SR",
+            "NL-NB-ST",
+            "NL-NB-TI",
+            "NL-NB-VA",
+            "NL-NB-VH",
+            "NL-NB-VU",
+            "NL-NB-WD",
+            "NL-NB-WR",
+            "NL-NB-WW",
+            "NL-NB-ZU",
+            "NL-NH",
+            "NL-NH-AA",
+            "NL-NH-AD",
+            "NL-NH-AV",
+            "NL-NH-BC",
+            "NL-NH-BG",
+            "NL-NH-BL",
+            "NL-NH-BV",
+            "NL-NH-CA",
+            "NL-NH-DH",
+            "NL-NH-DI",
+            "NL-NH-DR",
+            "NL-NH-DW",
+            "NL-NH-EN",
+            "NL-NH-EV",
+            "NL-NH-GO",
+            "NL-NH-HA",
+            "NL-NH-HE",
+            "NL-NH-HI",
+            "NL-NH-HK",
+            "NL-NH-HL",
+            "NL-NH-HO",
+            "NL-NH-HS",
+            "NL-NH-HT",
+            "NL-NH-HU",
+            "NL-NH-KO",
+            "NL-NH-LM",
+            "NL-NH-LR",
+            "NL-NH-ME",
+            "NL-NH-OA",
+            "NL-NH-OO",
+            "NL-NH-OP",
+            "NL-NH-PU",
+            "NL-NH-SB",
+            "NL-NH-SN",
+            "NL-NH-TE",
+            "NL-NH-UG",
+            "NL-NH-UH",
+            "NL-NH-VL",
+            "NL-NH-WA",
+            "NL-NH-WI",
+            "NL-NH-WO",
+            "NL-NH-ZD",
+            "NL-NH-ZS",
+            "NL-NI-LE",
+            "NL-NI-MA",
+            "NL-NI-PM",
+            "NL-OV",
+            "NL-OV-AL",
+            "NL-OV-BO",
+            "NL-OV-DA",
+            "NL-OV-DI",
+            "NL-OV-DV",
+            "NL-OV-EN",
+            "NL-OV-HD",
+            "NL-OV-HK",
+            "NL-OV-HL",
+            "NL-OV-HN",
+            "NL-OV-HT",
+            "NL-OV-KA",
+            "NL-OV-LO",
+            "NL-OV-OM",
+            "NL-OV-OT",
+            "NL-OV-OZ",
+            "NL-OV-RA",
+            "NL-OV-RI",
+            "NL-OV-SH",
+            "NL-OV-SW",
+            "NL-OV-TU",
+            "NL-OV-TW",
+            "NL-OV-WI",
+            "NL-OV-ZL",
+            "NL-OV-ZW",
+            "NL-UT",
+            "NL-UT-AF",
+            "NL-UT-BA",
+            "NL-UT-BK",
+            "NL-UT-BS",
+            "NL-UT-DB",
+            "NL-UT-DV",
+            "NL-UT-EE",
+            "NL-UT-HO",
+            "NL-UT-IJ",
+            "NL-UT-LD",
+            "NL-UT-LP",
+            "NL-UT-MO",
+            "NL-UT-NI",
+            "NL-UT-OU",
+            "NL-UT-RE",
+            "NL-UT-RH",
+            "NL-UT-SO",
+            "NL-UT-SV",
+            "NL-UT-UH",
+            "NL-UT-UT",
+            "NL-UT-VE",
+            "NL-UT-VI",
+            "NL-UT-WB",
+            "NL-UT-WD",
+            "NL-UT-WR",
+            "NL-UT-ZE",
+            "NL-ZE",
+            "NL-ZE-BO",
+            "NL-ZE-GO",
+            "NL-ZE-HU",
+            "NL-ZE-KA",
+            "NL-ZE-MI",
+            "NL-ZE-NB",
+            "NL-ZE-OO",
+            "NL-ZE-RE",
+            "NL-ZE-SA",
+            "NL-ZE-SD",
+            "NL-ZE-TE",
+            "NL-ZE-TH",
+            "NL-ZE-VE",
+            "NL-ZE-VL",
+            "NL-ZH",
+            "NL-ZH-AK",
+            "NL-ZH-AR",
+            "NL-ZH-AS",
+            "NL-ZH-AW",
+            "NL-ZH-BA",
+            "NL-ZH-BG",
+            "NL-ZH-CI",
+            "NL-ZH-DE",
+            "NL-ZH-DH",
+            "NL-ZH-DO",
+            "NL-ZH-GC",
+            "NL-ZH-GO",
+            "NL-ZH-GR",
+            "NL-ZH-HG",
+            "NL-ZH-HI",
+            "NL-ZH-HL",
+            "NL-ZH-HW",
+            "NL-ZH-KA",
+            "NL-ZH-KB",
+            "NL-ZH-KI",
+            "NL-ZH-KR",
+            "NL-ZH-LA",
+            "NL-ZH-LD",
+            "NL-ZH-LE",
+            "NL-ZH-LP",
+            "NL-ZH-LS",
+            "NL-ZH-MD",
+            "NL-ZH-MO",
+            "NL-ZH-MS",
+            "NL-ZH-NI",
+            "NL-ZH-NK",
+            "NL-ZH-NW",
+            "NL-ZH-OE",
+            "NL-ZH-PA",
+            "NL-ZH-PI",
+            "NL-ZH-RJ",
+            "NL-ZH-RK",
+            "NL-ZH-RT",
+            "NL-ZH-RZ",
+            "NL-ZH-SL",
+            "NL-ZH-SM",
+            "NL-ZH-TE",
+            "NL-ZH-VD",
+            "NL-ZH-VS",
+            "NL-ZH-VZ",
+            "NL-ZH-WE",
+            "NL-ZH-WS",
+            "NL-ZH-WX",
+            "NL-ZH-ZD",
+            "NL-ZH-ZR",
+            "NL-ZH-ZU",
+            "NL-ZH-ZW"
+          ],
+          "school_groups": [
+            "NL-MI",
+            "NL-NO",
+            "NL-ZU"
+          ],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": true
+          }
+        },
+        "2027": {
+          "public_rows": 11,
+          "public_endpoint_total_rows": 11,
+          "public_type_counts": {
+            "Public": 11
+          },
+          "school_rows": 10,
+          "school_endpoint_total_rows": 10,
+          "school_type_counts": {
+            "School": 10
+          },
+          "school_last_end": "2028-01-09",
+          "public_subdivisions": [],
+          "school_subdivisions": [
+            "NL-DR",
+            "NL-DR-AH",
+            "NL-DR-AS",
+            "NL-DR-BO",
+            "NL-DR-CO",
+            "NL-DR-DW",
+            "NL-DR-EM",
+            "NL-DR-HO",
+            "NL-DR-MD",
+            "NL-DR-ME",
+            "NL-DR-NO",
+            "NL-DR-TY",
+            "NL-DR-WE",
+            "NL-FL",
+            "NL-FL-AL",
+            "NL-FL-DR",
+            "NL-FL-LE",
+            "NL-FL-NO",
+            "NL-FL-UR",
+            "NL-FL-ZE",
+            "NL-FR",
+            "NL-FR-AC",
+            "NL-FR-AM",
+            "NL-FR-DA",
+            "NL-FR-DF",
+            "NL-FR-HA",
+            "NL-FR-HE",
+            "NL-FR-LW",
+            "NL-FR-NF",
+            "NL-FR-OO",
+            "NL-FR-OP",
+            "NL-FR-SC",
+            "NL-FR-SF",
+            "NL-FR-SM",
+            "NL-FR-TE",
+            "NL-FR-TI",
+            "NL-FR-VL",
+            "NL-FR-WA",
+            "NL-FR-WE",
+            "NL-GE",
+            "NL-GE-AA",
+            "NL-GE-AP",
+            "NL-GE-AR",
+            "NL-GE-BA",
+            "NL-GE-BD",
+            "NL-GE-BE",
+            "NL-GE-BH",
+            "NL-GE-BL",
+            "NL-GE-BR",
+            "NL-GE-BU",
+            "NL-GE-CU",
+            "NL-GE-DB",
+            "NL-GE-DR",
+            "NL-GE-DT",
+            "NL-GE-DU",
+            "NL-GE-ED",
+            "NL-GE-EL",
+            "NL-GE-EP",
+            "NL-GE-ER",
+            "NL-GE-HM",
+            "NL-GE-HR",
+            "NL-GE-HT",
+            "NL-GE-HW",
+            "NL-GE-LO",
+            "NL-GE-LW",
+            "NL-GE-MA",
+            "NL-GE-MO",
+            "NL-GE-NB",
+            "NL-GE-NI",
+            "NL-GE-NM",
+            "NL-GE-NU",
+            "NL-GE-OI",
+            "NL-GE-OL",
+            "NL-GE-OV",
+            "NL-GE-PU",
+            "NL-GE-RE",
+            "NL-GE-RH",
+            "NL-GE-SC",
+            "NL-GE-TI",
+            "NL-GE-VS",
+            "NL-GE-WB",
+            "NL-GE-WC",
+            "NL-GE-WG",
+            "NL-GE-WM",
+            "NL-GE-WV",
+            "NL-GE-WW",
+            "NL-GE-ZA",
+            "NL-GE-ZU",
+            "NL-GE-ZV",
+            "NL-GR",
+            "NL-GR-EE",
+            "NL-GR-GR",
+            "NL-GR-HH",
+            "NL-GR-MG",
+            "NL-GR-OL",
+            "NL-GR-PE",
+            "NL-GR-ST",
+            "NL-GR-VE",
+            "NL-GR-WK",
+            "NL-GR-WV",
+            "NL-LI",
+            "NL-LI-BE",
+            "NL-LI-BG",
+            "NL-LI-BK",
+            "NL-LI-BR",
+            "NL-LI-BS",
+            "NL-LI-EC",
+            "NL-LI-EI",
+            "NL-LI-GE",
+            "NL-LI-GW",
+            "NL-LI-HM",
+            "NL-LI-HR",
+            "NL-LI-KR",
+            "NL-LI-LA",
+            "NL-LI-MA",
+            "NL-LI-MM",
+            "NL-LI-MS",
+            "NL-LI-NE",
+            "NL-LI-RD",
+            "NL-LI-RM",
+            "NL-LI-SG",
+            "NL-LI-SI",
+            "NL-LI-ST",
+            "NL-LI-VA",
+            "NL-LI-VG",
+            "NL-LI-VL",
+            "NL-LI-VO",
+            "NL-LI-VR",
+            "NL-LI-WE",
+            "NL-NB",
+            "NL-NB-AC",
+            "NL-NB-AL",
+            "NL-NB-AS",
+            "NL-NB-BG",
+            "NL-NB-BH",
+            "NL-NB-BL",
+            "NL-NB-BN",
+            "NL-NB-BO",
+            "NL-NB-BR",
+            "NL-NB-BS",
+            "NL-NB-BT",
+            "NL-NB-BZ",
+            "NL-NB-CR",
+            "NL-NB-DE",
+            "NL-NB-DO",
+            "NL-NB-DR",
+            "NL-NB-EE",
+            "NL-NB-EI",
+            "NL-NB-EL",
+            "NL-NB-GB",
+            "NL-NB-GD",
+            "NL-NB-GE",
+            "NL-NB-GO",
+            "NL-NB-GR",
+            "NL-NB-HB",
+            "NL-NB-HI",
+            "NL-NB-HL",
+            "NL-NB-HM",
+            "NL-NB-HS",
+            "NL-NB-LB",
+            "NL-NB-LC",
+            "NL-NB-LZ",
+            "NL-NB-MH",
+            "NL-NB-MI",
+            "NL-NB-MO",
+            "NL-NB-NG",
+            "NL-NB-OO",
+            "NL-NB-OR",
+            "NL-NB-OS",
+            "NL-NB-OW",
+            "NL-NB-RD",
+            "NL-NB-RO",
+            "NL-NB-RU",
+            "NL-NB-SB",
+            "NL-NB-SH",
+            "NL-NB-SM",
+            "NL-NB-SR",
+            "NL-NB-ST",
+            "NL-NB-TI",
+            "NL-NB-VA",
+            "NL-NB-VH",
+            "NL-NB-VU",
+            "NL-NB-WD",
+            "NL-NB-WR",
+            "NL-NB-WW",
+            "NL-NB-ZU",
+            "NL-NH",
+            "NL-NH-AA",
+            "NL-NH-AD",
+            "NL-NH-AV",
+            "NL-NH-BC",
+            "NL-NH-BG",
+            "NL-NH-BL",
+            "NL-NH-BV",
+            "NL-NH-CA",
+            "NL-NH-DH",
+            "NL-NH-DI",
+            "NL-NH-DR",
+            "NL-NH-DW",
+            "NL-NH-EN",
+            "NL-NH-EV",
+            "NL-NH-GO",
+            "NL-NH-HA",
+            "NL-NH-HE",
+            "NL-NH-HI",
+            "NL-NH-HK",
+            "NL-NH-HL",
+            "NL-NH-HO",
+            "NL-NH-HS",
+            "NL-NH-HT",
+            "NL-NH-HU",
+            "NL-NH-KO",
+            "NL-NH-LM",
+            "NL-NH-LR",
+            "NL-NH-ME",
+            "NL-NH-OA",
+            "NL-NH-OO",
+            "NL-NH-OP",
+            "NL-NH-PU",
+            "NL-NH-SB",
+            "NL-NH-SN",
+            "NL-NH-TE",
+            "NL-NH-UG",
+            "NL-NH-UH",
+            "NL-NH-VL",
+            "NL-NH-WA",
+            "NL-NH-WI",
+            "NL-NH-WO",
+            "NL-NH-ZD",
+            "NL-NH-ZS",
+            "NL-NI-LE",
+            "NL-NI-MA",
+            "NL-NI-PM",
+            "NL-OV",
+            "NL-OV-AL",
+            "NL-OV-BO",
+            "NL-OV-DA",
+            "NL-OV-DI",
+            "NL-OV-DV",
+            "NL-OV-EN",
+            "NL-OV-HD",
+            "NL-OV-HK",
+            "NL-OV-HL",
+            "NL-OV-HN",
+            "NL-OV-HT",
+            "NL-OV-KA",
+            "NL-OV-LO",
+            "NL-OV-OM",
+            "NL-OV-OT",
+            "NL-OV-OZ",
+            "NL-OV-RA",
+            "NL-OV-RI",
+            "NL-OV-SH",
+            "NL-OV-SW",
+            "NL-OV-TU",
+            "NL-OV-TW",
+            "NL-OV-WI",
+            "NL-OV-ZL",
+            "NL-OV-ZW",
+            "NL-UT",
+            "NL-UT-AF",
+            "NL-UT-BA",
+            "NL-UT-BK",
+            "NL-UT-BS",
+            "NL-UT-DB",
+            "NL-UT-DV",
+            "NL-UT-EE",
+            "NL-UT-HO",
+            "NL-UT-IJ",
+            "NL-UT-LD",
+            "NL-UT-LP",
+            "NL-UT-MO",
+            "NL-UT-NI",
+            "NL-UT-OU",
+            "NL-UT-RE",
+            "NL-UT-RH",
+            "NL-UT-SO",
+            "NL-UT-SV",
+            "NL-UT-UH",
+            "NL-UT-UT",
+            "NL-UT-VE",
+            "NL-UT-VI",
+            "NL-UT-WB",
+            "NL-UT-WD",
+            "NL-UT-WR",
+            "NL-UT-ZE",
+            "NL-ZE",
+            "NL-ZE-BO",
+            "NL-ZE-GO",
+            "NL-ZE-HU",
+            "NL-ZE-KA",
+            "NL-ZE-MI",
+            "NL-ZE-NB",
+            "NL-ZE-OO",
+            "NL-ZE-RE",
+            "NL-ZE-SA",
+            "NL-ZE-SD",
+            "NL-ZE-TE",
+            "NL-ZE-TH",
+            "NL-ZE-VE",
+            "NL-ZE-VL",
+            "NL-ZH",
+            "NL-ZH-AK",
+            "NL-ZH-AR",
+            "NL-ZH-AS",
+            "NL-ZH-AW",
+            "NL-ZH-BA",
+            "NL-ZH-BG",
+            "NL-ZH-CI",
+            "NL-ZH-DE",
+            "NL-ZH-DH",
+            "NL-ZH-DO",
+            "NL-ZH-GC",
+            "NL-ZH-GO",
+            "NL-ZH-GR",
+            "NL-ZH-HG",
+            "NL-ZH-HI",
+            "NL-ZH-HL",
+            "NL-ZH-HW",
+            "NL-ZH-KA",
+            "NL-ZH-KB",
+            "NL-ZH-KI",
+            "NL-ZH-KR",
+            "NL-ZH-LA",
+            "NL-ZH-LD",
+            "NL-ZH-LE",
+            "NL-ZH-LP",
+            "NL-ZH-LS",
+            "NL-ZH-MD",
+            "NL-ZH-MO",
+            "NL-ZH-MS",
+            "NL-ZH-NI",
+            "NL-ZH-NK",
+            "NL-ZH-NW",
+            "NL-ZH-OE",
+            "NL-ZH-PA",
+            "NL-ZH-PI",
+            "NL-ZH-RJ",
+            "NL-ZH-RK",
+            "NL-ZH-RT",
+            "NL-ZH-RZ",
+            "NL-ZH-SL",
+            "NL-ZH-SM",
+            "NL-ZH-TE",
+            "NL-ZH-VD",
+            "NL-ZH-VS",
+            "NL-ZH-VZ",
+            "NL-ZH-WE",
+            "NL-ZH-WS",
+            "NL-ZH-WX",
+            "NL-ZH-ZD",
+            "NL-ZH-ZR",
+            "NL-ZH-ZU",
+            "NL-ZH-ZW"
+          ],
+          "school_groups": [
+            "NL-MI",
+            "NL-NO",
+            "NL-ZU"
+          ],
+          "school_edge_dates": {
+            "2027-01-01": true,
+            "2027-12-31": true
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-NL-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-NL-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "PL",
+      "product_selectable": true,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 14,
+          "public_endpoint_total_rows": 14,
+          "public_type_counts": {
+            "Public": 14
+          },
+          "school_rows": 5,
+          "school_endpoint_total_rows": 5,
+          "school_type_counts": {
+            "School": 5
+          },
+          "school_last_end": "2026-08-31",
+          "public_subdivisions": [],
+          "school_subdivisions": [
+            "PL-DS",
+            "PL-KP",
+            "PL-LB",
+            "PL-LD",
+            "PL-LU",
+            "PL-MA",
+            "PL-MZ",
+            "PL-OP",
+            "PL-PD",
+            "PL-PK",
+            "PL-PM",
+            "PL-SK",
+            "PL-SL",
+            "PL-WN",
+            "PL-WP",
+            "PL-ZP"
+          ],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": false,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 14,
+          "public_endpoint_total_rows": 14,
+          "public_type_counts": {
+            "Public": 14
+          },
+          "school_rows": 3,
+          "school_endpoint_total_rows": 3,
+          "school_type_counts": {
+            "School": 3
+          },
+          "school_last_end": "2027-02-28",
+          "public_subdivisions": [],
+          "school_subdivisions": [
+            "PL-DS",
+            "PL-KP",
+            "PL-LD",
+            "PL-LU",
+            "PL-MA",
+            "PL-MZ",
+            "PL-OP",
+            "PL-PD",
+            "PL-PK",
+            "PL-PM",
+            "PL-SK",
+            "PL-SL",
+            "PL-WN",
+            "PL-WP",
+            "PL-ZP"
+          ],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-PL-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-PL-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "PT",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 16,
+          "public_endpoint_total_rows": 156,
+          "public_type_counts": {
+            "Public": 16,
+            "Optional": 140
+          },
+          "school_rows": 7,
+          "school_endpoint_total_rows": 7,
+          "school_type_counts": {
+            "School": 7
+          },
+          "school_last_end": "2026-12-31",
+          "public_subdivisions": [
+            "PT-AC",
+            "PT-AC-AH",
+            "PT-AC-CA",
+            "PT-AC-CO",
+            "PT-AC-HO",
+            "PT-AC-LF",
+            "PT-AC-LG",
+            "PT-AC-LP",
+            "PT-AC-MA",
+            "PT-AC-NO",
+            "PT-AC-PC",
+            "PT-AC-PD",
+            "PT-AC-PV",
+            "PT-AC-RG",
+            "PT-AC-SF",
+            "PT-AC-SG",
+            "PT-AC-SP",
+            "PT-AC-VC",
+            "PT-AC-VE",
+            "PT-AC-VP",
+            "PT-AV-AG",
+            "PT-AV-AL",
+            "PT-AV-AN",
+            "PT-AV-AR",
+            "PT-AV-AV",
+            "PT-AV-CP",
+            "PT-AV-EN",
+            "PT-AV-ER",
+            "PT-AV-IL",
+            "PT-AV-ME",
+            "PT-AV-MU",
+            "PT-AV-OA",
+            "PT-AV-OB",
+            "PT-AV-OV",
+            "PT-AV-SJ",
+            "PT-AV-SM",
+            "PT-AV-SV",
+            "PT-AV-VC",
+            "PT-AV-VG",
+            "PT-BA-AF",
+            "PT-BA-BR",
+            "PT-BA-CA",
+            "PT-BA-FE",
+            "PT-BA-MC",
+            "PT-BA-MD",
+            "PT-BA-MI",
+            "PT-BA-MO",
+            "PT-BA-TM",
+            "PT-BA-VF",
+            "PT-BA-VM",
+            "PT-BA-VN",
+            "PT-BE-AJ",
+            "PT-BE-AM",
+            "PT-BE-AV",
+            "PT-BE-BA",
+            "PT-BE-BE",
+            "PT-BE-CU",
+            "PT-BE-CV",
+            "PT-BE-FA",
+            "PT-BE-ME",
+            "PT-BE-MO",
+            "PT-BE-OD",
+            "PT-BE-OU",
+            "PT-BE-SE",
+            "PT-BE-VI",
+            "PT-BR-AM",
+            "PT-BR-BA",
+            "PT-BR-BR",
+            "PT-BR-CB",
+            "PT-BR-CL",
+            "PT-BR-ES",
+            "PT-BR-FA",
+            "PT-BR-GU",
+            "PT-BR-PL",
+            "PT-BR-TB",
+            "PT-BR-VF",
+            "PT-BR-VM",
+            "PT-BR-VV",
+            "PT-BR-VZ",
+            "PT-CB-BE",
+            "PT-CB-CB",
+            "PT-CB-CO",
+            "PT-CB-FU",
+            "PT-CB-IN",
+            "PT-CB-OL",
+            "PT-CB-PE",
+            "PT-CB-PN",
+            "PT-CB-SE",
+            "PT-CB-VR",
+            "PT-CB-VV",
+            "PT-CO-AR",
+            "PT-CO-CA",
+            "PT-CO-CN",
+            "PT-CO-CO",
+            "PT-CO-FF",
+            "PT-CO-GO",
+            "PT-CO-LO",
+            "PT-CO-MC",
+            "PT-CO-MI",
+            "PT-CO-MV",
+            "PT-CO-OH",
+            "PT-CO-PC",
+            "PT-CO-PL",
+            "PT-CO-PS",
+            "PT-CO-SO",
+            "PT-CO-TA",
+            "PT-CO-VP",
+            "PT-EV-AL",
+            "PT-EV-AR",
+            "PT-EV-BO",
+            "PT-EV-ES",
+            "PT-EV-EV",
+            "PT-EV-MN",
+            "PT-EV-MO",
+            "PT-EV-MR",
+            "PT-EV-PO",
+            "PT-EV-RD",
+            "PT-EV-RM",
+            "PT-EV-VA",
+            "PT-EV-VN",
+            "PT-EV-VV",
+            "PT-FA-AB",
+            "PT-FA-AC",
+            "PT-FA-AJ",
+            "PT-FA-CM",
+            "PT-FA-FA",
+            "PT-FA-LA",
+            "PT-FA-LO",
+            "PT-FA-LS",
+            "PT-FA-MO",
+            "PT-FA-OL",
+            "PT-FA-PO",
+            "PT-FA-SB",
+            "PT-FA-SI",
+            "PT-FA-TA",
+            "PT-FA-VB",
+            "PT-FA-VS",
+            "PT-GU-AB",
+            "PT-GU-AL",
+            "PT-GU-CB",
+            "PT-GU-FA",
+            "PT-GU-FC",
+            "PT-GU-GO",
+            "PT-GU-GU",
+            "PT-GU-MA",
+            "PT-GU-ME",
+            "PT-GU-PI",
+            "PT-GU-SA",
+            "PT-GU-SE",
+            "PT-GU-TR",
+            "PT-GU-VF",
+            "PT-LE-AC",
+            "PT-LE-AN",
+            "PT-LE-AV",
+            "PT-LE-BA",
+            "PT-LE-BO",
+            "PT-LE-CP",
+            "PT-LE-CR",
+            "PT-LE-FV",
+            "PT-LE-LE",
+            "PT-LE-MG",
+            "PT-LE-NA",
+            "PT-LE-OB",
+            "PT-LE-PB",
+            "PT-LE-PG",
+            "PT-LE-PM",
+            "PT-LE-PN",
+            "PT-LI-AL",
+            "PT-LI-AM",
+            "PT-LI-AV",
+            "PT-LI-AZ",
+            "PT-LI-CD",
+            "PT-LI-CS",
+            "PT-LI-LI",
+            "PT-LI-LN",
+            "PT-LI-LS",
+            "PT-LI-MA",
+            "PT-LI-OD",
+            "PT-LI-OE",
+            "PT-LI-SI",
+            "PT-LI-SM",
+            "PT-LI-TV",
+            "PT-LI-VX",
+            "PT-MA",
+            "PT-MA-CL",
+            "PT-MA-CT",
+            "PT-MA-FU",
+            "PT-MA-MA",
+            "PT-MA-PD",
+            "PT-MA-PM",
+            "PT-MA-PS",
+            "PT-MA-RB",
+            "PT-MA-SA",
+            "PT-MA-SC",
+            "PT-MA-SV",
+            "PT-PA-AC",
+            "PT-PA-AR",
+            "PT-PA-AV",
+            "PT-PA-CM",
+            "PT-PA-CR",
+            "PT-PA-CV",
+            "PT-PA-EL",
+            "PT-PA-FR",
+            "PT-PA-GA",
+            "PT-PA-MA",
+            "PT-PA-MO",
+            "PT-PA-NI",
+            "PT-PA-PA",
+            "PT-PA-PS",
+            "PT-PA-SO",
+            "PT-PO-AM",
+            "PT-PO-BA",
+            "PT-PO-FE",
+            "PT-PO-GO",
+            "PT-PO-LO",
+            "PT-PO-MC",
+            "PT-PO-MI",
+            "PT-PO-MT",
+            "PT-PO-PA",
+            "PT-PO-PE",
+            "PT-PO-PF",
+            "PT-PO-PO",
+            "PT-PO-PV",
+            "PT-PO-ST",
+            "PT-PO-TR",
+            "PT-PO-VA",
+            "PT-PO-VC",
+            "PT-PO-VG",
+            "PT-SA-AB",
+            "PT-SA-AC",
+            "PT-SA-AM",
+            "PT-SA-AP",
+            "PT-SA-BE",
+            "PT-SA-CA",
+            "PT-SA-CH",
+            "PT-SA-CN",
+            "PT-SA-CR",
+            "PT-SA-EN",
+            "PT-SA-FZ",
+            "PT-SA-GO",
+            "PT-SA-MA",
+            "PT-SA-OU",
+            "PT-SA-RM",
+            "PT-SA-SA",
+            "PT-SA-SD",
+            "PT-SA-SM",
+            "PT-SA-TM",
+            "PT-SA-TN",
+            "PT-SA-VB",
+            "PT-SE-AC",
+            "PT-SE-AM",
+            "PT-SE-AS",
+            "PT-SE-BA",
+            "PT-SE-GR",
+            "PT-SE-MN",
+            "PT-SE-MT",
+            "PT-SE-PA",
+            "PT-SE-SC",
+            "PT-SE-SE",
+            "PT-SE-SI",
+            "PT-SE-SS",
+            "PT-SE-SX",
+            "PT-VC-AV",
+            "PT-VC-CA",
+            "PT-VC-ME",
+            "PT-VC-MO",
+            "PT-VC-PB",
+            "PT-VC-PC",
+            "PT-VC-PL",
+            "PT-VC-VA",
+            "PT-VC-VC",
+            "PT-VC-VN",
+            "PT-VI-AR",
+            "PT-VI-CD",
+            "PT-VI-CI",
+            "PT-VI-CS",
+            "PT-VI-LA",
+            "PT-VI-MA",
+            "PT-VI-MB",
+            "PT-VI-MR",
+            "PT-VI-NE",
+            "PT-VI-OF",
+            "PT-VI-PC",
+            "PT-VI-PE",
+            "PT-VI-RE",
+            "PT-VI-SC",
+            "PT-VI-SE",
+            "PT-VI-SJ",
+            "PT-VI-SP",
+            "PT-VI-ST",
+            "PT-VI-TB",
+            "PT-VI-TO",
+            "PT-VI-TR",
+            "PT-VI-VO",
+            "PT-VI-VP",
+            "PT-VI-VS",
+            "PT-VR-AL",
+            "PT-VR-BO",
+            "PT-VR-CH",
+            "PT-VR-MB",
+            "PT-VR-MF",
+            "PT-VR-MT",
+            "PT-VR-MU",
+            "PT-VR-PR",
+            "PT-VR-RP",
+            "PT-VR-SA",
+            "PT-VR-SM",
+            "PT-VR-VA",
+            "PT-VR-VP",
+            "PT-VR-VR"
+          ],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": true
+          }
+        },
+        "2027": {
+          "public_rows": 16,
+          "public_endpoint_total_rows": 156,
+          "public_type_counts": {
+            "Public": 16,
+            "Optional": 140
+          },
+          "school_rows": 6,
+          "school_endpoint_total_rows": 6,
+          "school_type_counts": {
+            "School": 6
+          },
+          "school_last_end": "2027-12-31",
+          "public_subdivisions": [
+            "PT-AC",
+            "PT-AC-AH",
+            "PT-AC-CA",
+            "PT-AC-CO",
+            "PT-AC-HO",
+            "PT-AC-LF",
+            "PT-AC-LG",
+            "PT-AC-LP",
+            "PT-AC-MA",
+            "PT-AC-NO",
+            "PT-AC-PC",
+            "PT-AC-PD",
+            "PT-AC-PV",
+            "PT-AC-RG",
+            "PT-AC-SF",
+            "PT-AC-SG",
+            "PT-AC-SP",
+            "PT-AC-VC",
+            "PT-AC-VE",
+            "PT-AC-VP",
+            "PT-AV-AG",
+            "PT-AV-AL",
+            "PT-AV-AN",
+            "PT-AV-AR",
+            "PT-AV-AV",
+            "PT-AV-CP",
+            "PT-AV-EN",
+            "PT-AV-ER",
+            "PT-AV-IL",
+            "PT-AV-ME",
+            "PT-AV-MU",
+            "PT-AV-OA",
+            "PT-AV-OB",
+            "PT-AV-OV",
+            "PT-AV-SJ",
+            "PT-AV-SM",
+            "PT-AV-SV",
+            "PT-AV-VC",
+            "PT-AV-VG",
+            "PT-BA-AF",
+            "PT-BA-BR",
+            "PT-BA-CA",
+            "PT-BA-FE",
+            "PT-BA-MC",
+            "PT-BA-MD",
+            "PT-BA-MI",
+            "PT-BA-MO",
+            "PT-BA-TM",
+            "PT-BA-VF",
+            "PT-BA-VM",
+            "PT-BA-VN",
+            "PT-BE-AJ",
+            "PT-BE-AM",
+            "PT-BE-AV",
+            "PT-BE-BA",
+            "PT-BE-BE",
+            "PT-BE-CU",
+            "PT-BE-CV",
+            "PT-BE-FA",
+            "PT-BE-ME",
+            "PT-BE-MO",
+            "PT-BE-OD",
+            "PT-BE-OU",
+            "PT-BE-SE",
+            "PT-BE-VI",
+            "PT-BR-AM",
+            "PT-BR-BA",
+            "PT-BR-BR",
+            "PT-BR-CB",
+            "PT-BR-CL",
+            "PT-BR-ES",
+            "PT-BR-FA",
+            "PT-BR-GU",
+            "PT-BR-PL",
+            "PT-BR-TB",
+            "PT-BR-VF",
+            "PT-BR-VM",
+            "PT-BR-VV",
+            "PT-BR-VZ",
+            "PT-CB-BE",
+            "PT-CB-CB",
+            "PT-CB-CO",
+            "PT-CB-FU",
+            "PT-CB-IN",
+            "PT-CB-OL",
+            "PT-CB-PE",
+            "PT-CB-PN",
+            "PT-CB-SE",
+            "PT-CB-VR",
+            "PT-CB-VV",
+            "PT-CO-AR",
+            "PT-CO-CA",
+            "PT-CO-CN",
+            "PT-CO-CO",
+            "PT-CO-FF",
+            "PT-CO-GO",
+            "PT-CO-LO",
+            "PT-CO-MC",
+            "PT-CO-MI",
+            "PT-CO-MV",
+            "PT-CO-OH",
+            "PT-CO-PC",
+            "PT-CO-PL",
+            "PT-CO-PS",
+            "PT-CO-SO",
+            "PT-CO-TA",
+            "PT-CO-VP",
+            "PT-EV-AL",
+            "PT-EV-AR",
+            "PT-EV-BO",
+            "PT-EV-ES",
+            "PT-EV-EV",
+            "PT-EV-MN",
+            "PT-EV-MO",
+            "PT-EV-MR",
+            "PT-EV-PO",
+            "PT-EV-RD",
+            "PT-EV-RM",
+            "PT-EV-VA",
+            "PT-EV-VN",
+            "PT-EV-VV",
+            "PT-FA-AB",
+            "PT-FA-AC",
+            "PT-FA-AJ",
+            "PT-FA-CM",
+            "PT-FA-FA",
+            "PT-FA-LA",
+            "PT-FA-LO",
+            "PT-FA-LS",
+            "PT-FA-MO",
+            "PT-FA-OL",
+            "PT-FA-PO",
+            "PT-FA-SB",
+            "PT-FA-SI",
+            "PT-FA-TA",
+            "PT-FA-VB",
+            "PT-FA-VS",
+            "PT-GU-AB",
+            "PT-GU-AL",
+            "PT-GU-CB",
+            "PT-GU-FA",
+            "PT-GU-FC",
+            "PT-GU-GO",
+            "PT-GU-GU",
+            "PT-GU-MA",
+            "PT-GU-ME",
+            "PT-GU-PI",
+            "PT-GU-SA",
+            "PT-GU-SE",
+            "PT-GU-TR",
+            "PT-GU-VF",
+            "PT-LE-AC",
+            "PT-LE-AN",
+            "PT-LE-AV",
+            "PT-LE-BA",
+            "PT-LE-BO",
+            "PT-LE-CP",
+            "PT-LE-CR",
+            "PT-LE-FV",
+            "PT-LE-LE",
+            "PT-LE-MG",
+            "PT-LE-NA",
+            "PT-LE-OB",
+            "PT-LE-PB",
+            "PT-LE-PG",
+            "PT-LE-PM",
+            "PT-LE-PN",
+            "PT-LI-AL",
+            "PT-LI-AM",
+            "PT-LI-AV",
+            "PT-LI-AZ",
+            "PT-LI-CD",
+            "PT-LI-CS",
+            "PT-LI-LI",
+            "PT-LI-LN",
+            "PT-LI-LS",
+            "PT-LI-MA",
+            "PT-LI-OD",
+            "PT-LI-OE",
+            "PT-LI-SI",
+            "PT-LI-SM",
+            "PT-LI-TV",
+            "PT-LI-VX",
+            "PT-MA",
+            "PT-MA-CL",
+            "PT-MA-CT",
+            "PT-MA-FU",
+            "PT-MA-MA",
+            "PT-MA-PD",
+            "PT-MA-PM",
+            "PT-MA-PS",
+            "PT-MA-RB",
+            "PT-MA-SA",
+            "PT-MA-SC",
+            "PT-MA-SV",
+            "PT-PA-AC",
+            "PT-PA-AR",
+            "PT-PA-AV",
+            "PT-PA-CM",
+            "PT-PA-CR",
+            "PT-PA-CV",
+            "PT-PA-EL",
+            "PT-PA-FR",
+            "PT-PA-GA",
+            "PT-PA-MA",
+            "PT-PA-MO",
+            "PT-PA-NI",
+            "PT-PA-PA",
+            "PT-PA-PS",
+            "PT-PA-SO",
+            "PT-PO-AM",
+            "PT-PO-BA",
+            "PT-PO-FE",
+            "PT-PO-GO",
+            "PT-PO-LO",
+            "PT-PO-MC",
+            "PT-PO-MI",
+            "PT-PO-MT",
+            "PT-PO-PA",
+            "PT-PO-PE",
+            "PT-PO-PF",
+            "PT-PO-PO",
+            "PT-PO-PV",
+            "PT-PO-ST",
+            "PT-PO-TR",
+            "PT-PO-VA",
+            "PT-PO-VC",
+            "PT-PO-VG",
+            "PT-SA-AB",
+            "PT-SA-AC",
+            "PT-SA-AM",
+            "PT-SA-AP",
+            "PT-SA-BE",
+            "PT-SA-CA",
+            "PT-SA-CH",
+            "PT-SA-CN",
+            "PT-SA-CR",
+            "PT-SA-EN",
+            "PT-SA-FZ",
+            "PT-SA-GO",
+            "PT-SA-MA",
+            "PT-SA-OU",
+            "PT-SA-RM",
+            "PT-SA-SA",
+            "PT-SA-SD",
+            "PT-SA-SM",
+            "PT-SA-TM",
+            "PT-SA-TN",
+            "PT-SA-VB",
+            "PT-SE-AC",
+            "PT-SE-AM",
+            "PT-SE-AS",
+            "PT-SE-BA",
+            "PT-SE-GR",
+            "PT-SE-MN",
+            "PT-SE-MT",
+            "PT-SE-PA",
+            "PT-SE-SC",
+            "PT-SE-SE",
+            "PT-SE-SI",
+            "PT-SE-SS",
+            "PT-SE-SX",
+            "PT-VC-AV",
+            "PT-VC-CA",
+            "PT-VC-ME",
+            "PT-VC-MO",
+            "PT-VC-PB",
+            "PT-VC-PC",
+            "PT-VC-PL",
+            "PT-VC-VA",
+            "PT-VC-VC",
+            "PT-VC-VN",
+            "PT-VI-AR",
+            "PT-VI-CD",
+            "PT-VI-CI",
+            "PT-VI-CS",
+            "PT-VI-LA",
+            "PT-VI-MA",
+            "PT-VI-MB",
+            "PT-VI-MR",
+            "PT-VI-NE",
+            "PT-VI-OF",
+            "PT-VI-PC",
+            "PT-VI-PE",
+            "PT-VI-RE",
+            "PT-VI-SC",
+            "PT-VI-SE",
+            "PT-VI-SJ",
+            "PT-VI-SP",
+            "PT-VI-ST",
+            "PT-VI-TB",
+            "PT-VI-TO",
+            "PT-VI-TR",
+            "PT-VI-VO",
+            "PT-VI-VP",
+            "PT-VI-VS",
+            "PT-VR-AL",
+            "PT-VR-BO",
+            "PT-VR-CH",
+            "PT-VR-MB",
+            "PT-VR-MF",
+            "PT-VR-MT",
+            "PT-VR-MU",
+            "PT-VR-PR",
+            "PT-VR-RP",
+            "PT-VR-SA",
+            "PT-VR-SM",
+            "PT-VR-VA",
+            "PT-VR-VP",
+            "PT-VR-VR"
+          ],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": true
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-PT-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-PT-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "RO",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 16,
+          "public_endpoint_total_rows": 16,
+          "public_type_counts": {
+            "Public": 16
+          },
+          "school_rows": 6,
+          "school_endpoint_total_rows": 6,
+          "school_type_counts": {
+            "School": 6
+          },
+          "school_last_end": "2026-09-06",
+          "public_subdivisions": [],
+          "school_subdivisions": [
+            "RO-AB",
+            "RO-AG",
+            "RO-AR",
+            "RO-BC",
+            "RO-BH",
+            "RO-BN",
+            "RO-BR",
+            "RO-BT",
+            "RO-BU",
+            "RO-BV",
+            "RO-BZ",
+            "RO-CJ",
+            "RO-CL",
+            "RO-CS",
+            "RO-CT",
+            "RO-CV",
+            "RO-DB",
+            "RO-DJ",
+            "RO-GJ",
+            "RO-GL",
+            "RO-GR",
+            "RO-HD",
+            "RO-HR",
+            "RO-IF",
+            "RO-IL",
+            "RO-IS",
+            "RO-MH",
+            "RO-MM",
+            "RO-MS",
+            "RO-NT",
+            "RO-OT",
+            "RO-PH",
+            "RO-SB",
+            "RO-SJ",
+            "RO-SM",
+            "RO-SV",
+            "RO-TL",
+            "RO-TM",
+            "RO-TR",
+            "RO-VL",
+            "RO-VN",
+            "RO-VS"
+          ],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 16,
+          "public_endpoint_total_rows": 16,
+          "public_type_counts": {
+            "Public": 16
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-RO-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-RO-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "RS",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 9,
+          "public_endpoint_total_rows": 9,
+          "public_type_counts": {
+            "Public": 9
+          },
+          "school_rows": 5,
+          "school_endpoint_total_rows": 5,
+          "school_type_counts": {
+            "School": 5
+          },
+          "school_last_end": "2026-08-31",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 9,
+          "public_endpoint_total_rows": 9,
+          "public_type_counts": {
+            "Public": 9
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-RS-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-RS-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "SE",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 13,
+          "public_endpoint_total_rows": 13,
+          "public_type_counts": {
+            "Public": 13
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": false,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 13,
+          "public_endpoint_total_rows": 13,
+          "public_type_counts": {
+            "Public": 13
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-SE-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-SE-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "SI",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 14,
+          "public_endpoint_total_rows": 14,
+          "public_type_counts": {
+            "Public": 14
+          },
+          "school_rows": 6,
+          "school_endpoint_total_rows": 6,
+          "school_type_counts": {
+            "School": 6
+          },
+          "school_last_end": "2026-08-31",
+          "public_subdivisions": [],
+          "school_subdivisions": [
+            "SI-VR",
+            "SI-ZR"
+          ],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 14,
+          "public_endpoint_total_rows": 14,
+          "public_type_counts": {
+            "Public": 14
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-SI-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-SI-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "SK",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 14,
+          "public_endpoint_total_rows": 14,
+          "public_type_counts": {
+            "Public": 14
+          },
+          "school_rows": 8,
+          "school_endpoint_total_rows": 8,
+          "school_type_counts": {
+            "School": 8
+          },
+          "school_last_end": "2027-01-07",
+          "public_subdivisions": [],
+          "school_subdivisions": [
+            "SK-BC",
+            "SK-BL",
+            "SK-KI",
+            "SK-NI",
+            "SK-PV",
+            "SK-TA",
+            "SK-TC",
+            "SK-ZI"
+          ],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": true
+          }
+        },
+        "2027": {
+          "public_rows": 14,
+          "public_endpoint_total_rows": 14,
+          "public_type_counts": {
+            "Public": 14
+          },
+          "school_rows": 8,
+          "school_endpoint_total_rows": 8,
+          "school_type_counts": {
+            "School": 8
+          },
+          "school_last_end": "2028-01-07",
+          "public_subdivisions": [],
+          "school_subdivisions": [
+            "SK-BC",
+            "SK-BL",
+            "SK-KI",
+            "SK-NI",
+            "SK-PV",
+            "SK-TA",
+            "SK-TC",
+            "SK-ZI"
+          ],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": true,
+            "2027-12-31": true
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-SK-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-SK-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "SM",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 18,
+          "public_endpoint_total_rows": 18,
+          "public_type_counts": {
+            "Public": 18
+          },
+          "school_rows": 2,
+          "school_endpoint_total_rows": 3,
+          "school_type_counts": {
+            "School": 2,
+            "EndOfLessons": 1
+          },
+          "school_last_end": "2026-04-07",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 18,
+          "public_endpoint_total_rows": 18,
+          "public_type_counts": {
+            "Public": 18
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-SM-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-SM-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "VA",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 26,
+          "public_endpoint_total_rows": 26,
+          "public_type_counts": {
+            "Public": 26
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": false,
+            "2026-12-31": false
+          }
+        },
+        "2027": {
+          "public_rows": 26,
+          "public_endpoint_total_rows": 26,
+          "public_type_counts": {
+            "Public": 26
+          },
+          "school_rows": 0,
+          "school_endpoint_total_rows": 0,
+          "school_type_counts": {},
+          "school_last_end": null,
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": false,
+            "2027-12-31": false
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-VA-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-VA-SchoolHolidays-2026-2027.json"
+      }
+    },
+    {
+      "code": "ZA",
+      "product_selectable": false,
+      "existing_adapter_provider": "OpenHolidays",
+      "calendar_completeness_confirmed": false,
+      "years": {
+        "2026": {
+          "public_rows": 13,
+          "public_endpoint_total_rows": 13,
+          "public_type_counts": {
+            "Public": 13
+          },
+          "school_rows": 7,
+          "school_endpoint_total_rows": 7,
+          "school_type_counts": {
+            "School": 7
+          },
+          "school_last_end": "2027-01-10",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2026-01-01": true,
+            "2026-12-31": true
+          }
+        },
+        "2027": {
+          "public_rows": 13,
+          "public_endpoint_total_rows": 13,
+          "public_type_counts": {
+            "Public": 13
+          },
+          "school_rows": 6,
+          "school_endpoint_total_rows": 6,
+          "school_type_counts": {
+            "School": 6
+          },
+          "school_last_end": "2028-01-09",
+          "public_subdivisions": [],
+          "school_subdivisions": [],
+          "school_groups": [],
+          "school_edge_dates": {
+            "2027-01-01": true,
+            "2027-12-31": true
+          }
+        }
+      },
+      "snapshots": {
+        "public": "raw/openholidays-ZA-PublicHolidays-2026-2027.json",
+        "school": "raw/openholidays-ZA-SchoolHolidays-2026-2027.json"
+      }
+    }
+  ]
+}

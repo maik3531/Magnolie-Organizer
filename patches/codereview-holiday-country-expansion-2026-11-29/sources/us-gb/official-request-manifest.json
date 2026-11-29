@@ -1,0 +1,64 @@
+[
+  {
+    "file": "opm-holidays.ics",
+    "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/holidays.ics",
+    "retrieved_at": "2026-11-29T09:20:02.309739+00:00",
+    "status": 200,
+    "bytes": 44322,
+    "sha256": "031b1097ad57f5c88c32b8ad70877d0c4e20b50f90ff01d2f9043a890071f0e3"
+  },
+  {
+    "file": "school-term-govuk.html",
+    "url": "https://www.gov.uk/school-term-holiday-dates",
+    "retrieved_at": "2026-11-29T09:20:02.310639+00:00",
+    "status": 200,
+    "bytes": 66457,
+    "sha256": "37849c413474cc147322c477e18c2bbb76831c9e2d700978d34534d39ddbd286"
+  },
+  {
+    "file": "school-academies-govuk.html",
+    "url": "https://www.gov.uk/types-of-school/academies",
+    "retrieved_at": "2026-11-29T09:20:02.311355+00:00",
+    "status": 200,
+    "bytes": 73472,
+    "sha256": "808493f2793fc662623e0ea70c7de5e52e4694925aee307318e14f1407d0a473"
+  },
+  {
+    "file": "school-scotland.html",
+    "url": "https://www.mygov.scot/school-term-holiday-dates",
+    "retrieved_at": "2026-11-29T09:20:02.312404+00:00",
+    "status": 200,
+    "bytes": 33849,
+    "sha256": "7f58381216a4ae695ea47efd8f4c0344d16cfb27a19f8203a814a5be185abb71"
+  },
+  {
+    "file": "school-northern-ireland.html",
+    "url": "https://www.education-ni.gov.uk/articles/school-holidays",
+    "retrieved_at": "2026-11-29T09:20:02.313353+00:00",
+    "status": 200,
+    "bytes": 37318,
+    "sha256": "9d36348edf86f494b7e63217c3d97c057b9715c9c015e2bc194e424246e5e561"
+  },
+  {
+    "file": "school-us-federal-role.html",
+    "url": "https://www.ed.gov/about/ed-overview/federal-role-in-education",
+    "retrieved_at": "2026-11-29T09:20:05.897412+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "file": "school-nyc-2026-2027.html",
+    "url": "https://www.schools.nyc.gov/calendar/2026-2027-school-year-calendar",
+    "retrieved_at": "2026-11-29T09:20:06.617277+00:00",
+    "status": 200,
+    "bytes": 682444,
+    "sha256": "0fb6ddbcc74433749e60241446a0e822c763c2eeb7ce097afeadcab4a0b17d94"
+  },
+  {
+    "file": "scotland-bank-holidays.html",
+    "url": "https://www.gov.scot/publications/bank-holidays/",
+    "retrieved_at": "2026-11-29T09:20:06.741224+00:00",
+    "status": 200,
+    "bytes": 35641,
+    "sha256": "4bcab760ab5aecd00d37ac8c412c26c8ee895e4f1c81d84cd0e8a012d058b580"
+  }
+]

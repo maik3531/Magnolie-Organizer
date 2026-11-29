@@ -1,0 +1,23 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/nager/Nager.Date/9869029a233452703abc56f27d937a2892d5b4b1/src/Nager.Date/HolidayProviders/RussiaHolidayProvider.cs",
+    "repositoryCommit": "9869029a233452703abc56f27d937a2892d5b4b1",
+    "path": "src/Nager.Date/HolidayProviders/RussiaHolidayProvider.cs",
+    "file": "nager-RussiaHolidayProvider.cs",
+    "sha256": "ae1f25e155cff63a2cfce3c360aa3d0a82f779fad2fb613d6600047db737531a"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/nager/Nager.Date/9869029a233452703abc56f27d937a2892d5b4b1/src/Nager.Date/HolidayProviders/TuerkiyeHolidayProvider.cs",
+    "repositoryCommit": "9869029a233452703abc56f27d937a2892d5b4b1",
+    "path": "src/Nager.Date/HolidayProviders/TuerkiyeHolidayProvider.cs",
+    "file": "nager-TuerkiyeHolidayProvider.cs",
+    "sha256": "32515c01afcc0de91dabb0e8488fce10da3b95b8a69a9b2310a09a3d00bf8efb"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/nager/Nager.Date/9869029a233452703abc56f27d937a2892d5b4b1/README.md",
+    "repositoryCommit": "9869029a233452703abc56f27d937a2892d5b4b1",
+    "path": "README.md",
+    "file": "nager-README.md",
+    "sha256": "939b3dae89cdab4728b7e2d278f9b21ee8620153e2d64fd3d880b392f2c1ad8d"
+  }
+]

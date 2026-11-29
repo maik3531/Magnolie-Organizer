@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Reviewstand #860: zusätzliche Kalenderländer (29.11.2026)
+
+Reviewzweig `review/holiday-country-expansion-860-20261129`, Basis `4c93c2fd`.
+Der bisherige Zwölf-Länder-Handoff ist bereits in main; diese Folgearbeit ist ein
+separater anwendbarer Patch für 39 auswählbare Länder, insbesondere US/GB/RU/TR.
+[Patch, Quellen, Grenzen und Prüfnachweise](patches/codereview-holiday-country-expansion-2026-11-29/README.md).
+172 neue vollständige Desktopfälle, 178 Länder-/Sprachprüfungen, 22 neue
+Pythonfälle sowie Quellen- und Anwendungsbindung sind geprüft. Vier native
+CI-Jobs sind vorbereitet; deren Ergebnis ist noch abzuwarten. Keine Quellübernahme
+in Produkt-main, kein neues Issue, keine Paket- oder Gerätefreigabe durch diesen
+Reviewzweig. Nächster Schritt: native Ergebnisse binden, konkreten Folgepatch
+in #860 übergeben.
+
 Die geprüften Einzelissues sind abgeschlossen; die weiterhin benötigten
 Paket- und Geräteprüfungen sind in [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7215114176)
 und [#121](https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7215113730)

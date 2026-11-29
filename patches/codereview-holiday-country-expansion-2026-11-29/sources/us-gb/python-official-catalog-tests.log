@@ -1,0 +1,27 @@
+test_all_four_unpublished_years_have_no_http_entries_or_replacement (__main__.OfficialHolidayCatalogTests.test_all_four_unpublished_years_have_no_http_entries_or_replacement) ... ok
+test_foreign_catalog_country_is_rejected_in_each_country (__main__.OfficialHolidayCatalogTests.test_foreign_catalog_country_is_rejected_in_each_country) ... ok
+test_gb_country_only_retains_regional_facts_without_coverage (__main__.OfficialHolidayCatalogTests.test_gb_country_only_retains_regional_facts_without_coverage) ... ok
+test_gb_england_and_wales_share_the_official_calendar (__main__.OfficialHolidayCatalogTests.test_gb_england_and_wales_share_the_official_calendar) ... ok
+test_gb_four_regions_match_published_year_counts (__main__.OfficialHolidayCatalogTests.test_gb_four_regions_match_published_year_counts) ... ok
+test_gb_multiple_regions_certify_only_requested_regions_and_keep_names (__main__.OfficialHolidayCatalogTests.test_gb_multiple_regions_certify_only_requested_regions_and_keep_names) ... ok
+test_gb_special_scottish_day_does_not_leak (__main__.OfficialHolidayCatalogTests.test_gb_special_scottish_day_does_not_leak) ... ok
+test_gb_substitute_notes_survive (__main__.OfficialHolidayCatalogTests.test_gb_substitute_notes_survive) ... ok
+test_generated_python_catalog_matches_canonical_json (__main__.OfficialHolidayCatalogTests.test_generated_python_catalog_matches_canonical_json) ... ok
+test_installed_catalog_modules_and_full_entry_point_use_only_declared_payload (__main__.OfficialHolidayCatalogTests.test_installed_catalog_modules_and_full_entry_point_use_only_declared_payload) ... ok
+test_invalid_explicit_catalog_metadata_fails_closed (__main__.OfficialHolidayCatalogTests.test_invalid_explicit_catalog_metadata_fails_closed) ... ok
+test_mixed_valid_invalid_region_list_fails_as_a_whole (__main__.OfficialHolidayCatalogTests.test_mixed_valid_invalid_region_list_fails_as_a_whole) ... ok
+test_mixed_years_keep_requested_years_without_unpublished_scope (__main__.OfficialHolidayCatalogTests.test_mixed_years_keep_requested_years_without_unpublished_scope) ... ok
+test_name_and_comment_language_maps_keep_canonical_fallback (__main__.OfficialHolidayCatalogTests.test_name_and_comment_language_maps_keep_canonical_fallback) ... ok
+test_positive_turkish_school_periods_do_not_claim_full_school_year (__main__.OfficialHolidayCatalogTests.test_positive_turkish_school_periods_do_not_claim_full_school_year) ... ok
+test_ru_and_tr_keep_national_public_coverage (__main__.OfficialHolidayCatalogTests.test_ru_and_tr_keep_national_public_coverage) ... ok
+test_turkish_half_days_remain_half_days_with_comments (__main__.OfficialHolidayCatalogTests.test_turkish_half_days_remain_half_days_with_comments) ... ok
+test_us_country_only_has_information_without_country_authority (__main__.OfficialHolidayCatalogTests.test_us_country_only_has_information_without_country_authority) ... ok
+test_us_federal_observed_counts_and_exact_region (__main__.OfficialHolidayCatalogTests.test_us_federal_observed_counts_and_exact_region) ... ok
+test_us_juneteenth_christmas_and_new_year_cross_year (__main__.OfficialHolidayCatalogTests.test_us_juneteenth_christmas_and_new_year_cross_year) ... ok
+test_us_observed_independence_day_2026 (__main__.OfficialHolidayCatalogTests.test_us_observed_independence_day_2026) ... ok
+test_wrong_regions_are_rejected_before_http (__main__.OfficialHolidayCatalogTests.test_wrong_regions_are_rejected_before_http) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 16.551s
+
+OK

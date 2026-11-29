@@ -1,0 +1,147 @@
+{
+  "gb": {
+    "2026": {
+      "england-and-wales": {
+        "officialCount": 8,
+        "nagerOriginalDatesCount": 8,
+        "officialDatesMissingFromV4": [
+          "2026-12-28"
+        ],
+        "v4OriginalDatesNotInOfficialObservedCalendar": [
+          "2026-12-26"
+        ]
+      },
+      "scotland": {
+        "officialCount": 10,
+        "nagerOriginalDatesCount": 10,
+        "officialDatesMissingFromV4": [
+          "2026-12-28"
+        ],
+        "v4OriginalDatesNotInOfficialObservedCalendar": [
+          "2026-12-26"
+        ]
+      },
+      "northern-ireland": {
+        "officialCount": 10,
+        "nagerOriginalDatesCount": 10,
+        "officialDatesMissingFromV4": [
+          "2026-07-13",
+          "2026-12-28"
+        ],
+        "v4OriginalDatesNotInOfficialObservedCalendar": [
+          "2026-07-12",
+          "2026-12-26"
+        ]
+      }
+    },
+    "2027": {
+      "england-and-wales": {
+        "officialCount": 8,
+        "nagerOriginalDatesCount": 8,
+        "officialDatesMissingFromV4": [
+          "2027-12-27",
+          "2027-12-28"
+        ],
+        "v4OriginalDatesNotInOfficialObservedCalendar": [
+          "2027-12-25",
+          "2027-12-26"
+        ]
+      },
+      "scotland": {
+        "officialCount": 9,
+        "nagerOriginalDatesCount": 9,
+        "officialDatesMissingFromV4": [
+          "2027-01-04",
+          "2027-12-27",
+          "2027-12-28"
+        ],
+        "v4OriginalDatesNotInOfficialObservedCalendar": [
+          "2027-01-02",
+          "2027-12-25",
+          "2027-12-26"
+        ]
+      },
+      "northern-ireland": {
+        "officialCount": 10,
+        "nagerOriginalDatesCount": 10,
+        "officialDatesMissingFromV4": [
+          "2027-12-27",
+          "2027-12-28"
+        ],
+        "v4OriginalDatesNotInOfficialObservedCalendar": [
+          "2027-12-25",
+          "2027-12-26"
+        ]
+      }
+    },
+    "2028": {
+      "england-and-wales": {
+        "officialCount": 8,
+        "nagerOriginalDatesCount": 8,
+        "officialDatesMissingFromV4": [
+          "2028-01-03"
+        ],
+        "v4OriginalDatesNotInOfficialObservedCalendar": [
+          "2028-01-01"
+        ]
+      },
+      "scotland": {
+        "officialCount": 9,
+        "nagerOriginalDatesCount": 9,
+        "officialDatesMissingFromV4": [
+          "2028-01-03",
+          "2028-01-04"
+        ],
+        "v4OriginalDatesNotInOfficialObservedCalendar": [
+          "2028-01-01",
+          "2028-01-02"
+        ]
+      },
+      "northern-ireland": {
+        "officialCount": 10,
+        "nagerOriginalDatesCount": 10,
+        "officialDatesMissingFromV4": [
+          "2028-01-03"
+        ],
+        "v4OriginalDatesNotInOfficialObservedCalendar": [
+          "2028-01-01"
+        ]
+      }
+    }
+  },
+  "us": {
+    "2026": {
+      "opmObservedCalendarYearCount": 11,
+      "nagerTotalCount": 17,
+      "nagerNationalPublicCount": 10,
+      "massachusettsPatriotsDayMissing": "2026-04-20",
+      "opmDatesMissingFromV4NationalPublic": [
+        "2026-07-03",
+        "2026-10-12"
+      ]
+    },
+    "2027": {
+      "opmObservedCalendarYearCount": 12,
+      "nagerTotalCount": 17,
+      "nagerNationalPublicCount": 10,
+      "massachusettsPatriotsDayMissing": "2027-04-19",
+      "opmDatesMissingFromV4NationalPublic": [
+        "2027-06-18",
+        "2027-07-05",
+        "2027-10-11",
+        "2027-12-24",
+        "2027-12-31"
+      ]
+    },
+    "2028": {
+      "opmObservedCalendarYearCount": 10,
+      "nagerTotalCount": 17,
+      "nagerNationalPublicCount": 10,
+      "massachusettsPatriotsDayMissing": "2028-04-17",
+      "opmDatesMissingFromV4NationalPublic": [
+        "2028-10-09",
+        "2028-11-10"
+      ]
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "nager-v4-countries": {
+    "url": "https://nagerholidays.com/api/v4/Countries",
+    "observed_at_utc": "2026-11-29T09:18:18.230040+00:00",
+    "error": "HTTP Error 404: Not Found"
+  },
+  "nager-v4-US-2026": {
+    "url": "https://nagerholidays.com/api/v4/Holidays/US/2026",
+    "observed_at_utc": "2026-11-29T09:18:18.230805+00:00",
+    "http_status": 200,
+    "final_url": "https://nagerholidays.com/api/v4/Holidays/US/2026",
+    "content_type": "application/json; charset=utf-8",
+    "file": "raw/nager-v4-US-2026.json",
+    "sha256": "84dc44c3d5414d1cce33a076f78400db64f35c6f89f5cf4741c186d490a22f68",
+    "bytes": 3036,
+    "rows": 17,
+    "sample": [
+      {
+        "date": "2026-01-01",
+        "name": "New Year's Day",
+        "countryCode": "US",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public",
+          "Bank"
+        ]
+      },
+      {
+        "date": "2026-01-19",
+        "name": "Martin Luther King, Jr. Day",
+        "countryCode": "US",
+        "nationalHoliday": true,
+        "subdivisionCodes": null,
+        "holidayTypes": [
+          "Public",
+          "Bank"
+        ]
+      }
+    ]
+  },
+  "openholidays-countries": {
+    "url": "https://openholidaysapi.org/Countries",
+    "observed_at_utc": "2026-11-29T09:18:18.231344+00:00",
+    "http_status": 200,
+    "final_url": "https://openholidaysapi.org/Countries",
+    "content_type": "application/json; charset=utf-8",
+    "file": "raw/openholidays-countries.json",
+    "sha256": "7cccf5c10a910ff7207ff8155fe5d11343d3698dcdce1ef4643139dd437b764a",
+    "bytes": 6055,
+    "rows": 36,
+    "sample": [
+      {
+        "isoCode": "AD",
+        "name": [
+          {
+            "language": "EN",
+            "text": "Andorra"
+          },
+          {
+            "language": "CA",
+            "text": "Andorra"
+          },
+          {
+            "language": "DE",
+            "text": "Andorra"
+          }
+        ],
+        "officialLanguages": [
+          "CA"
+        ]
+      },
+      {
+        "isoCode": "AL",
+        "name": [
+          {
+            "language": "EN",
+            "text": "Albania"
+          },
+          {
+            "language": "SQ",
+            "text": "Shqipëria"
+          },
+          {
+            "language": "DE",
+            "text": "Albanien"
+          }
+        ],
+        "officialLanguages": [
+          "SQ"
+        ]
+      }
+    ]
+  },
+  "nager-coverage": {
+    "url": "https://nagerholidays.com/country/coverage",
+    "observed_at_utc": "2026-11-29T09:18:18.231957+00:00",
+    "http_status": 200,
+    "final_url": "https://nagerholidays.com/country/coverage",
+    "content_type": "text/html; charset=utf-8",
+    "file": "raw/nager-coverage.html",
+    "sha256": "1679ed4f09f49534f0619b7bba90e9ed31866d2ae093263da1fa4b0a52e90930",
+    "bytes": 135402
+  }
+}

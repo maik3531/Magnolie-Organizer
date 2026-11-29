@@ -1,0 +1,432 @@
+{
+  "schemaVersion": 1,
+  "country": "GB",
+  "year": 2028,
+  "calendar": "UK bank holidays by constituent country",
+  "verifiedScope": {
+    "kind": "public-holidays-by-division",
+    "regions": [
+      "GB-ENG",
+      "GB-WLS",
+      "GB-SCT",
+      "GB-NIR"
+    ],
+    "sourceDivisions": {
+      "england-and-wales": [
+        "GB-ENG",
+        "GB-WLS"
+      ],
+      "scotland": [
+        "GB-SCT"
+      ],
+      "northern-ireland": [
+        "GB-NIR"
+      ]
+    },
+    "completeWithinPublishedSource": true,
+    "schoolHolidays": "not-covered",
+    "localPublicHolidays": "not-covered",
+    "employmentEntitlement": "No universal employer-closure or paid-leave claim."
+  },
+  "sources": [
+    {
+      "url": "https://www.gov.uk/bank-holidays.json",
+      "sha256": "538b3482c28b85ecd2db606a0d5ae6ad17248900b6498700ce0a48d26a3ecde6",
+      "fetchedAt": "2026-11-29T09:19:09.667899+00:00",
+      "rawFile": "govuk-bank-holidays.json"
+    }
+  ],
+  "countsByDivision": {
+    "england-and-wales": 8,
+    "scotland": 9,
+    "northern-ireland": 10
+  },
+  "entries": [
+    {
+      "von": "2028-01-03",
+      "bis": "2028-01-03",
+      "name": "New Year’s Day",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "Substitute day",
+      "nationwide": false,
+      "regions": [
+        "GB-ENG",
+        "GB-WLS"
+      ],
+      "sourceDivision": "england-and-wales"
+    },
+    {
+      "von": "2028-01-03",
+      "bis": "2028-01-03",
+      "name": "New Year’s Day",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "Substitute day",
+      "nationwide": false,
+      "regions": [
+        "GB-NIR"
+      ],
+      "sourceDivision": "northern-ireland"
+    },
+    {
+      "von": "2028-01-03",
+      "bis": "2028-01-03",
+      "name": "New Year’s Day",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "Substitute day",
+      "nationwide": false,
+      "regions": [
+        "GB-SCT"
+      ],
+      "sourceDivision": "scotland"
+    },
+    {
+      "von": "2028-01-04",
+      "bis": "2028-01-04",
+      "name": "2nd January",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "Substitute day",
+      "nationwide": false,
+      "regions": [
+        "GB-SCT"
+      ],
+      "sourceDivision": "scotland"
+    },
+    {
+      "von": "2028-03-17",
+      "bis": "2028-03-17",
+      "name": "St Patrick’s Day",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-NIR"
+      ],
+      "sourceDivision": "northern-ireland"
+    },
+    {
+      "von": "2028-04-14",
+      "bis": "2028-04-14",
+      "name": "Good Friday",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-ENG",
+        "GB-WLS"
+      ],
+      "sourceDivision": "england-and-wales"
+    },
+    {
+      "von": "2028-04-14",
+      "bis": "2028-04-14",
+      "name": "Good Friday",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-NIR"
+      ],
+      "sourceDivision": "northern-ireland"
+    },
+    {
+      "von": "2028-04-14",
+      "bis": "2028-04-14",
+      "name": "Good Friday",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-SCT"
+      ],
+      "sourceDivision": "scotland"
+    },
+    {
+      "von": "2028-04-17",
+      "bis": "2028-04-17",
+      "name": "Easter Monday",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-ENG",
+        "GB-WLS"
+      ],
+      "sourceDivision": "england-and-wales"
+    },
+    {
+      "von": "2028-04-17",
+      "bis": "2028-04-17",
+      "name": "Easter Monday",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-NIR"
+      ],
+      "sourceDivision": "northern-ireland"
+    },
+    {
+      "von": "2028-05-01",
+      "bis": "2028-05-01",
+      "name": "Early May bank holiday",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-ENG",
+        "GB-WLS"
+      ],
+      "sourceDivision": "england-and-wales"
+    },
+    {
+      "von": "2028-05-01",
+      "bis": "2028-05-01",
+      "name": "Early May bank holiday",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-NIR"
+      ],
+      "sourceDivision": "northern-ireland"
+    },
+    {
+      "von": "2028-05-01",
+      "bis": "2028-05-01",
+      "name": "Early May bank holiday",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-SCT"
+      ],
+      "sourceDivision": "scotland"
+    },
+    {
+      "von": "2028-05-29",
+      "bis": "2028-05-29",
+      "name": "Spring bank holiday",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-ENG",
+        "GB-WLS"
+      ],
+      "sourceDivision": "england-and-wales"
+    },
+    {
+      "von": "2028-05-29",
+      "bis": "2028-05-29",
+      "name": "Spring bank holiday",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-NIR"
+      ],
+      "sourceDivision": "northern-ireland"
+    },
+    {
+      "von": "2028-05-29",
+      "bis": "2028-05-29",
+      "name": "Spring bank holiday",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-SCT"
+      ],
+      "sourceDivision": "scotland"
+    },
+    {
+      "von": "2028-07-12",
+      "bis": "2028-07-12",
+      "name": "Battle of the Boyne (Orangemen’s Day)",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-NIR"
+      ],
+      "sourceDivision": "northern-ireland"
+    },
+    {
+      "von": "2028-08-07",
+      "bis": "2028-08-07",
+      "name": "Summer bank holiday",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-SCT"
+      ],
+      "sourceDivision": "scotland"
+    },
+    {
+      "von": "2028-08-28",
+      "bis": "2028-08-28",
+      "name": "Summer bank holiday",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-ENG",
+        "GB-WLS"
+      ],
+      "sourceDivision": "england-and-wales"
+    },
+    {
+      "von": "2028-08-28",
+      "bis": "2028-08-28",
+      "name": "Summer bank holiday",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-NIR"
+      ],
+      "sourceDivision": "northern-ireland"
+    },
+    {
+      "von": "2028-11-30",
+      "bis": "2028-11-30",
+      "name": "St Andrew’s Day",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-SCT"
+      ],
+      "sourceDivision": "scotland"
+    },
+    {
+      "von": "2028-12-25",
+      "bis": "2028-12-25",
+      "name": "Christmas Day",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-ENG",
+        "GB-WLS"
+      ],
+      "sourceDivision": "england-and-wales"
+    },
+    {
+      "von": "2028-12-25",
+      "bis": "2028-12-25",
+      "name": "Christmas Day",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-NIR"
+      ],
+      "sourceDivision": "northern-ireland"
+    },
+    {
+      "von": "2028-12-25",
+      "bis": "2028-12-25",
+      "name": "Christmas Day",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-SCT"
+      ],
+      "sourceDivision": "scotland"
+    },
+    {
+      "von": "2028-12-26",
+      "bis": "2028-12-26",
+      "name": "Boxing Day",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-ENG",
+        "GB-WLS"
+      ],
+      "sourceDivision": "england-and-wales"
+    },
+    {
+      "von": "2028-12-26",
+      "bis": "2028-12-26",
+      "name": "Boxing Day",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-NIR"
+      ],
+      "sourceDivision": "northern-ireland"
+    },
+    {
+      "von": "2028-12-26",
+      "bis": "2028-12-26",
+      "name": "Boxing Day",
+      "art": "public-holiday",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": false,
+      "regions": [
+        "GB-SCT"
+      ],
+      "sourceDivision": "scotland"
+    }
+  ]
+}

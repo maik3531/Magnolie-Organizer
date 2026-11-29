@@ -1,0 +1,95 @@
+{
+  "fetchedUTC": "2026-11-29T09:20:41.955400+00:00",
+  "results": [
+    {
+      "name": "tr-diyanet-public-2026",
+      "url": "https://vakithesaplama.diyanet.gov.tr/icerik.php?icerik=158",
+      "status": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 105419,
+      "sha256": "b4bbd71401f6f86c86384b4f4ad3b2a40ace6382888caaf75a255f6af2c2e900",
+      "file": "tr-diyanet-public-2026.html"
+    },
+    {
+      "name": "tr-diyanet-public-2027",
+      "url": "https://vakithesaplama.diyanet.gov.tr/icerik.php?icerik=159",
+      "status": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 105426,
+      "sha256": "98887f55fe26333fe6849672fdce40e8beab4c3377f59f5f403d92387cb17e71",
+      "file": "tr-diyanet-public-2027.html"
+    },
+    {
+      "name": "tr-law-2429",
+      "url": "https://vakithesaplama.diyanet.gov.tr/2429_kanun.php",
+      "status": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 27017,
+      "sha256": "27b48dc49ca8b2316a05d08d0c83934d61972592e6573475a9630719750dd78b",
+      "file": "tr-law-2429.html"
+    },
+    {
+      "name": "tr-meb-2025-2026",
+      "url": "https://www.meb.gov.tr/2025-2026-egitim-ogretim-yili-takvimi-aciklandi/haber/37198/tr",
+      "status": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 51319,
+      "sha256": "1663ef91dbda1b551d414742ccdcf0821b559a98b5b9465d1c7416c98e276ad0",
+      "file": "tr-meb-2025-2026.html"
+    },
+    {
+      "name": "tr-meb-2026-2027",
+      "url": "https://meb.gov.tr/2026-2027-egitim-ogretim-yili-takvimi-aciklandi/haber/41057/tr",
+      "status": 503,
+      "contentType": "text/plain",
+      "bytes": 91,
+      "sha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6",
+      "file": "tr-meb-2026-2027.html"
+    },
+    {
+      "name": "ru-law-112-mintrud",
+      "url": "https://mintrud.gov.ru/labour/relationship/351",
+      "status": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 106775,
+      "sha256": "123aeb166be4658b6669cc1bdc170cd784484298fb6a656bfdfd090681e0b7a4",
+      "file": "ru-law-112-mintrud.html"
+    },
+    {
+      "name": "ru-transfers-2027-mintrans",
+      "url": "https://mintrans.gov.ru/press-center/branch-news/9491",
+      "status": 503,
+      "contentType": "text/plain",
+      "bytes": 91,
+      "sha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6",
+      "file": "ru-transfers-2027-mintrans.html"
+    },
+    {
+      "name": "ru-school-2025-2026",
+      "url": "https://edu.gov.ru/press/10243/nazvany-rekomendovannye-daty-nachala-i-zaversheniya-2025-26-uchebnogo-goda/",
+      "status": 503,
+      "contentType": "text/plain",
+      "bytes": 98,
+      "sha256": "33fbc61ad080ef68dd7a6479f8c53f1bf864dba2930567dbbc4ceb47490a1909",
+      "file": "ru-school-2025-2026.html"
+    },
+    {
+      "name": "ru-school-2026-2027",
+      "url": "https://edu.gov.ru/press/11820/minprosvescheniya-rossii-napravilo-v-regiony-rekomendacii-po-grafiku-kanikul-v-2026-27-uchebnomu-godu/",
+      "status": 503,
+      "contentType": "text/plain",
+      "bytes": 98,
+      "sha256": "33fbc61ad080ef68dd7a6479f8c53f1bf864dba2930567dbbc4ceb47490a1909",
+      "file": "ru-school-2026-2027.html"
+    },
+    {
+      "name": "ru-decree-2027-pravo",
+      "url": "https://publication.pravo.gov.ru/document/0001202609180037",
+      "status": 503,
+      "contentType": "text/plain",
+      "bytes": 91,
+      "sha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6",
+      "file": "ru-decree-2027-pravo.html"
+    }
+  ]
+}

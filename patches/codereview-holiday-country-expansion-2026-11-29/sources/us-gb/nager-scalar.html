@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+    <title>Scalar API Reference</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    
+</head>
+<body>
+    
+    <div id="app"></div>
+    <script src="scalar.js"></script>
+    <script type="module" src="scalar.aspnetcore.js"></script>
+    <script type="module">
+        import { initialize } from './scalar.aspnetcore.js'
+        initialize(
+        '%2Fscalar%2F',
+        false,
+        {"metaData":{"title":"Nager.Date - API Reference"},"authentication":{"preferredSecurityScheme":["ApiKey"]},"withDefaultFonts":false,"favicon":"favicon.svg","_integration":"dotnet","sources":[{"title":"Pro - API V1","url":"openapi/pro-v1.json"},{"title":"Community - API V4","url":"openapi/community-v4.json"},{"title":"Community - API V3 (deprecated)","url":"openapi/community-v3.json"}],"agent":{"disabled":true}},
+        '')
+    </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"c36cdddad7ac43c7a907e2a257f47d80","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+# Ergänzung: fehlende Kalenderländer — Issue #860
+
+Nutzerauftrag vom 29.11.2026: ausdrücklich USA/England sowie Russland/Türkei
+und weitere Länder berücksichtigen. Die vorige Prüfung von zwölf auswählbaren
+Ländern war dafür zu eng. Dies ist der getrennte, darauf aufbauende Länderpatch.
+
+## Konkreter Lieferumfang
+
+**39 auswählbare Kalenderländer statt zwölf:** die bisherigen zwölf bleiben,
+23 Länder mit positiv geprüften OpenHolidays-Feiertagsdaten kommen hinzu, sowie
+USA, Vereinigtes Königreich, Russland und Türkei mit amtlich belegten Daten.
+
+| Ergänzung | Tatsächlich vorbereiteter Umfang |
+|---|---|
+| USA | OPM-Bundesfeiertage 2026–2028; eigener bewusst auszuwählender Geltungsbereich `US-FED` für Bundesbedienstete mit Montag–Freitag-Woche. Tatsächliche Ersatztermine einschließlich 03.07.2026 und 31.12.2027. Keine behauptete vollständige Abdeckung aller Bundesstaaten oder Schulen. |
+| Vereinigtes Königreich | England, Wales, Schottland, Nordirland separat; amtliche GOV.UK-Termine 2026–2028 einschließlich Ersatz- und Sonderfeiertagen. Bei „Alle“ werden betroffene Landesteile angezeigt. |
+| Russland | Föderale Feiertage 2026/2027 einschließlich 8. Januar und angeordneter Ersatz-/Übertragungstage. Der Arbeitssamstag 20.02.2027 wird als Modellgrenze erklärt, nicht als Feiertag ausgegeben. |
+| Türkei | 2026/2027 jeweils 14 volle und drei halbe Feiertagszeilen; amtliche religiöse Termine. Sechs veröffentlichte MEB-Ferienabschnitte über beide Jahre und ein Unterrichtsende-Marker, ohne erfundene ganze Schuljahresabdeckung. |
+| Weitere 23 | Andorra, Albanien, Bulgarien, Belarus, Estland, Kroatien, Ungarn, Irland, Litauen, Lettland, Monaco, Moldau, Malta, Mexiko, Portugal, Rumänien, Serbien, Schweden, Slowenien, Slowakei, San Marino, Vatikanstadt, Südafrika. |
+
+Die Daten für die vier neuen amtlichen Kalender umfassen **194 Quellzeilen**:
+US 33, GB 82, RU 38, TR 41. GB-Quellzeilen enthalten gemeinsame England-/Wales-
+Gebiete; sie sind nicht mit der Summe sämtlicher Regionsansichten gleichzusetzen.
+Namen, Datumsgrenzen, Halbtage, Kommentare, Schulmarker und Gebietsidentitäten
+bleiben über alle vier nativen Adapter und den gemeinsamen Kalenderweg erhalten.
+
+[Ausführlicher Quellen- und Verhaltensvertrag](COUNTRY-SOURCES.md) ·
+[vollständige Länder-/Sprachinventur](sources/country-matrix/calendar-country-matrix.md) ·
+[beobachtete OpenHolidays-Abdeckung](sources/country-matrix/openholidays36-availability.md).
+
+## Patch und Integration
+
+- Basis: `4c93c2fd9d12807fe896c8e3657570bf19dfece7` — der bereits von Codex übernommene vorige Handoff.
+- [Produktpatch](product-country-expansion-860.patch): **95 Dateien**,
+  SHA-256 `aaab349a13dec6923d6a770340f3a433e339461c802c88b599908bffda4712fb`.
+- [Dateibindung](product-source-manifest.json): jede resultierende Produktdatei
+  hat einen eigenen SHA-256.
+- Der Patch wurde auf dieser Basis angewandt; **alle 95 Ergebnisdateien sind
+  bytegleich zum geprüften Kandidaten**. Die sechs aktuellen Basis-/Hoständerungen
+  einschließlich der korrigierten Anfragejahr-Fixtures bleiben erhalten.
+- Dieser Reviewzweig liefert Patch, Quellen und Prüfer. Produkt-main wird dadurch
+  nicht geändert; es werden keine Pakete oder Gerätefreigaben veröffentlicht.
+- Kein neues Issue. Integration und offene Grenzen bleiben in #860.
+
+Die drei amtlichen Kalenderarten sind absichtlich vom bisherigen Onlineadapter
+getrennt. Eine Anfrage für ein noch nicht veröffentlichtes Jahr erzeugt keine
+Ersatzdaten und keine Löschbefugnis. Die App nennt Quelle und verfügbare Jahre.
+
+## Geprüfte Anzeige und Länderzuordnung
+
+- UI-Sprache und Kalenderland sind unabhängig. Alle 20 UI-Sprachen bleiben
+  unterstützt, alle neuen Erklärungstexte sind in den 19 Übersetzungen enthalten.
+- Native Ersteinrichtung und Kalenderauswahl enthalten dieselben 39 Länder.
+  Länderanzeigen folgen der UI-Sprache; amtliche Namen nutzen die tatsächlich
+  verfügbaren Sprachfelder mit Englisch-/Quelltextfallback.
+- Adressregionen werden nicht zu erfundenen Kalenderregionen. Insbesondere erteilt
+  eine Adresse keine Zustimmung zum US-Bundesbedienstetenkalender.
+- Bereits importierte örtliche Schulferien bleiben für US/GB/RU sichtbar und
+  schaltbar. „Importierte Schulferien anzeigen“ ist von einem automatischen Abruf
+  nicht vorhandener nationaler Schulferien getrennt.
+- GB-Gesamtansichten qualifizieren nur schottische bzw. nordirische Feiertage mit
+  dem betroffenen Gebiet. Persönliche Daten und andere Kalender bleiben erhalten.
+- Türkische halbe Feiertage werden nicht als volle freie Arbeitstage gezählt.
+  Zwei gleichzeitige Feste und Überschneidungen mit echten Ferien bleiben sichtbar.
+- Speichern/Wiederöffnen, Monats-/Wochen-/Jahresansicht, Terminübersicht, Druck,
+  ODS und die Feiertagsprojektion für Arbeitszeiten sind in den Tests enthalten.
+
+## Tatsächlich bisher bestandene Prüfungen
+
+| Bereich | Ergebnis |
+|---|---:|
+| Ganze Linux-/Windows-Desktopskripte mit 20 echten Python-Adapterantworten | **172/172** |
+| Bestehende Bedeutungs-/Gebiets-/Exportfälle | **90/90** |
+| Bestehende gemeinsame Ersteinrichtung einschließlich 20 Sprachen | **110/110** |
+| Neue Länder-/PO-/Web-/Native-/gettext-Prüfung | **178/178** |
+| Neue Python-Katalog-/Negativ-/Packaging-Fälle | **22/22** |
+| Bestehende Python-Holiday-Fälle | **44/44** |
+| GOV.UK-/OPM-Quellmanifeste | **379** Prüfungen |
+| RU/TR-Quellmanifeste | **440** Prüfungen |
+| Länderinventur und Integrität der 166 API-Antworten | **374/374** |
+| Kanonischer Katalog → vier generierte Konstanten | bytegleich, 194 Zeilen |
+
+Die native CI ist in diesem ersten Reviewcommit eingerichtet und noch
+abzuwarten: C#-Bridge/Parser, Kotlin/JUnit, Swift/XCTest sowie tatsächliche
+Windows-Setup-/WinForms-Kompilierung. Ihr Ergebnis wird anschließend hier mit
+Lauf-ID, Quellbindung und Protokollen ergänzt. Die genannten lokalen Ergebnisse
+sind keine Behauptung eines bereits erfolgten nativen Compilerlaufs.
+
+## Verbleibende fachliche Grenzen
+
+Eine verfügbare Oberflächensprache ist keine Vollständigkeitszusage für alle
+Länder, in denen sie gesprochen wird. Das Audit führt **249 Länder/Gebiete**,
+36 OpenHolidays-Länder und die tatsächlich gemeldeten 204 Nager-v4-Codes getrennt.
+Brasilien liefert für 2026/2027 keine OpenHolidays-Daten und wird nicht still
+freigeschaltet. Weitere Kandidaten wie Kanada, Australien, Neuseeland,
+Dänemark, Norwegen, Indien, China, Japan, Ukraine und arabischsprachige Länder
+bleiben in der Quellenmatrix mit ihren tatsächlichen Grenzen aufgeführt; dieser
+Patch behauptet für sie keine geprüfte Kalenderanbindung.
+
+Die geprüfte Nager-Community-v4-Schnittstelle allein genügt für die ausdrücklich
+angefragten vier Länder nicht: Ersatztermine fehlen, RU lässt Feiertage und
+Übertragungen weg, TR enthält abweichende vorläufige religiöse Daten und keine
+Halbtage. Deshalb werden ihre Antworten als Gegenbelege dokumentiert, nicht als
+Vollständigkeitsnachweis benutzt.
+
+US/GB/RU-Schulferien benötigen eine konkrete örtliche bzw. schulische Quelle.
+TR-Ferien sind positive veröffentlichte Perioden, keine vollständigen Kalenderjahre.
+Zusätzliche regionale Feiertage und besondere Arbeitgeberpläne sind nicht durch
+nationale Quellen abgedeckt. Russlands Arbeitssamstag muss im bestehenden
+Arbeitszeitmodell gesondert berücksichtigt werden; die Oberfläche sagt das offen.
+Installierte Oberflächen und physische Geräte bleiben von Compiler-/Hosttests
+getrennt. Die feste amtliche Datenbasis muss für weitere Jahre mit neuen
+Quellbelegen aktualisiert werden.
+
+## Offline nachvollziehen
+
+```bash
+python3 sources/us-gb/build_verified_manifests.py
+python3 sources/ru-tr/build_official_manifests.py
+python3 sources/country-matrix/verify_registry.py
+python3 verification/assemble_official_catalog.py \
+  --us-gb-dir sources/us-gb/canonical --ru-tr-dir sources/ru-tr \
+  --output /tmp/holiday-official-catalog.json
+```
+
+Die letzte Datei muss der Produktdatei `contracts/holiday-official-catalog.json`
+entsprechen. Das Quellenpaket enthält die ursprünglichen Antworten, die
+russischen Dokumentbilder, Hashes und die konservativen Jahresgrenzen. Es führt
+keine Onlineabfrage aus.

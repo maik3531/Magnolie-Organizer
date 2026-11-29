@@ -1,0 +1,387 @@
+{
+  "baseCommit": "4c93c2fd9d12807fe896c8e3657570bf19dfece7",
+  "patch": "product-country-expansion-860.patch",
+  "patchSHA256": "aaab349a13dec6923d6a770340f3a433e339461c802c88b599908bffda4712fb",
+  "files": [
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt",
+      "sha256": "73853b5a4a6d443c2fdd3434d1ee23a544272b5ce95221455620779c10b8e891"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt",
+      "sha256": "3bea69203b08d026a1d6f6eb6716d07cbb967e6007a23312b5a04f59782d0de1"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt",
+      "sha256": "5b139dc3f24b8475f5c23bea571375e17aba21df513932c29c4ad7aa1d564171"
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift",
+      "sha256": "6b988dd9b6f956c8e80e48014cd90e65c8a6934d3999278c7c31c415b8568460"
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift",
+      "sha256": "d4e79f1d5c91d69b348db19d97cc3202ccf1c5c1ee744d0a77b0c091bbd6b240"
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift",
+      "sha256": "14f3b965b044699a69f9ec1ddc1046c5d2f2d98076349774392e076ba84873e0"
+    },
+    {
+      "path": "contracts/holiday-country-sources.md",
+      "sha256": "51bb496d1b05ec94ca2e1af11b378d94334a2e89cf959bdc7e35d8192ff9face"
+    },
+    {
+      "path": "contracts/holiday-official-catalog.json",
+      "sha256": "c44feb2f2deaafd3fef12a06694e7ada9c882df555dfd22a472da5655c8a1856"
+    },
+    {
+      "path": "magnolie-organizer-windows/BridgeDispatcher.cs",
+      "sha256": "315952531602df6c7dcda6aef2b167d6102a2fbd5c35907c368e5c005039c909"
+    },
+    {
+      "path": "magnolie-organizer-windows/FirstRunSetupForm.cs",
+      "sha256": "07d4418b5f44a942dc44d0f3ed08d4d7fb26b7322a2e3599fdd2e85f9918a5e0"
+    },
+    {
+      "path": "magnolie-organizer-windows/OfficialHolidayCatalog.cs",
+      "sha256": "90c5b81635dd70f6bf00b4cdfcc3a90859fb49e2d1a427f035df5514b80333d5"
+    },
+    {
+      "path": "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs",
+      "sha256": "dd9e3d3b14a01ce8ea0bd402ef45f76e951dbd98b0136c448b34068c95a8bd47"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/native-i18n.json",
+      "sha256": "95b984b74f1bfd3e8e28450af11a0cb88e4a8051833fdb9c0fb61cc3b0b259ce"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/ar.po",
+      "sha256": "f8661e546a54629c7ddacfe4a98fbc4efc9d65a863052784541bbfd752c141b9"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/be.po",
+      "sha256": "7df3a5eb5f3ecfb519384571a01cfd4ac6827eee35ef34800e416a97ed8d3d8e"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/cs.po",
+      "sha256": "461402be7d968ce4b844c914a7e53735187926bff1aa133e5092a74570724159"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/da.po",
+      "sha256": "aa1fb591f97e451f06fc5ecf147f8846b712e351f5612985976d3b67daa1958b"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/de.po",
+      "sha256": "a63244b2d6d6a00b5a2b8b63cb129235281cea74052ef51af99531beace297ba"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/es.po",
+      "sha256": "2d6537e60518c9f449c8dcbcdc748901777cdeed1bc4e5fc0bd708247db02f86"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/fr.po",
+      "sha256": "d994a855eed1006b26df6726818f8d30bfb26266e71ebfda6af29e2493637466"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/hi.po",
+      "sha256": "bb497ca6e673c7e906e201e15d138038efa1793f0d4d21dd9594da6dd637268e"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/hsb.po",
+      "sha256": "2fe70b16afe421dad516478199cb932b3d027784e905d564b49c6a96ccdb3202"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/it.po",
+      "sha256": "68b258a540637ed88da7e074fbd8b2f57a32498cd45e3a375a48a03cc034c68d"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/ja.po",
+      "sha256": "77e62f2b31a46e9c0cad775944afd0db288eeef4a960c252b2dd8a983abd695c"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/magnolie-organizer.pot",
+      "sha256": "5d1cf349eae99a990cbcfe3f44eca7e509eef19c88c5768eb2f79e6cc8b57256"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/nb.po",
+      "sha256": "5e54ba564040480e882c2d63527491f532a55b0895feacdd9efd8ea27f2610e2"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/nl.po",
+      "sha256": "46e9aebc3344e8f118763a7bddbdab2fc61a88b59edc4736542387ad4c51f02d"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/pl.po",
+      "sha256": "b29130f73065b6237cbff9ec1d3d57238dd6048ff77a24b613f8faef22fad079"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/pt.po",
+      "sha256": "7fd7c03258d1c25d1d176d221174c9feac86bd107643939fdf017626de243f01"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/ru.po",
+      "sha256": "662a12fef56ce121a9503b1586485651ed3e1ef803a81b11f3c6f757411bf7a6"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/tr.po",
+      "sha256": "bdcdc7ed799ec2d98ddccd5740773d5f2f700cedab1e2b63e968e152685c4516"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/uk.po",
+      "sha256": "4ea8da60bad15936c4177458c5e4e5c4f8599ad698e7fa5a00f85c1ebff45cfd"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/zh_CN.po",
+      "sha256": "fe904f29d393c22db25def49e4b0bd23eb8344cf03de332f2797c4b96e830d74"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "sha256": "ae5cba143b9a9bcdead4269d165ed927612e69abcb745af11c02114c78148fec"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/ar.js",
+      "sha256": "49115e29156b54c5a4d7db0599bf2448bdfa4b7523d2f78c6eb65c3bc928423d"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/be.js",
+      "sha256": "5d2bed4362fbf39c59276a407204ffea082c573e499e034ce4295ce6143b6791"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/cs.js",
+      "sha256": "02ec1008cd901bb72232d1f59a9a8615c6badef1667833c69232db42ff9c694e"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/da.js",
+      "sha256": "9b2f13e8b08b2a367cbcf99a1312542fa6425a1eef9297684e165b913934ff5a"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/de.js",
+      "sha256": "0412587de14b70420a72b233f92c169ec887756ddd5f6c71097509bc441aced8"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/es.js",
+      "sha256": "805b9c54070ec53b5dfcc74ae47a993b42e49cf48ec6a66fba6da2c9eec3ce53"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/fr.js",
+      "sha256": "2f21d2b623573f65d59da35293658505b2d3f91a96043bc651e61474506b87af"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/hi.js",
+      "sha256": "44d517f542a216992bcdde067b265aef01d305f1955b6615939d6fe6b5795803"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/hsb.js",
+      "sha256": "610227b2be498ad9922840720bb942d5476ec85cf1325f6eb48cb42ee234aa53"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/it.js",
+      "sha256": "31ca67cd4a97c5a727e7afde61abeca09f9180c432a57f14d11368e0f85472f7"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/ja.js",
+      "sha256": "b88797c64658b55f435302b8199bd3611263039a72fdf0c716f1d165584b3b74"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/nb.js",
+      "sha256": "8a1cc5da0bba405fc5bb5bb6ca9f097b0db034551ca7d6ae23b7557e41975f24"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/nl.js",
+      "sha256": "c0100abe056e12a39ddee0ea6f5b3812833b162688c5eeb0ca75e44dce29bc01"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/pl.js",
+      "sha256": "df57df5917f78bc9fbff763701e075fb9643cfc44938e84d496fbdd1ecee14fe"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/pt.js",
+      "sha256": "960b170458aff0d761754715c23bc90f70c744348514aac8efa70227769e5e0b"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/ru.js",
+      "sha256": "1fc528dfffc5ddbcff310206ce81d453a2f264c97c9b6b8560a4536a162dde6a"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/tr.js",
+      "sha256": "2597ba7f88f9fe7b7f6aaadaf0643bbbd626b6b6ba66317e029577b4fe3512a5"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/uk.js",
+      "sha256": "575f1fd39e3ec95853bf7b51b4ab95de2bf7e739c8a35cd406298349354023f7"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/zh_CN.js",
+      "sha256": "ba873218b18a0480e8f4762487ea925986bd1f11480decdce1def300badcdf51"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-country-expansion.js",
+      "sha256": "1ab6825c37f0c0b90dc4759536f6778aff638bb3eaae423c23f5f166e6bcf5a7"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt",
+      "sha256": "1722517a566f36aff8be7cb703c35745301ac592e8c74064037e539afb78aa1f"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-fetch-coverage.py",
+      "sha256": "40ef3669a2127140d8e300717f9b0411daaa9dc59d1b3a02fe73a25baa7c4302"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-school-groups.py",
+      "sha256": "5eae26c9b41af0131d0357c8d2495702e2602f6ba806443418adb6e924956c25"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/run.js",
+      "sha256": "b162c162a985bab09f7ab63318c57acbe9bd01cce3517dde2f95f97631f1de3b"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/setup-country-catalogs.py",
+      "sha256": "7b92902db394bf0e1dbe2912865157faa9602246a2f39191ea3dd1b85b29fd20"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/setup-holidays-native.cs.txt",
+      "sha256": "efb3c0521dd6767e243edbca2011374120771e85315d5fb8df1a8dc7ca80d725"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/setup-holidays-native.ps1",
+      "sha256": "320cefe9621374f3ab7578aaa7c21d93c324eb7b98fa964ff60388e7d1c68159"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/setup-holidays-provider.cs.txt",
+      "sha256": "f659975252879c42889b817d25ee85c95c87825335e247aa2d9f707674a17e34"
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie-organizer",
+      "sha256": "1b1921f2b618f23379769f50a03afccfeaca145b139eb200aae43e2204ecce4f"
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_holiday_catalog.py",
+      "sha256": "bd72810986e616126fc60a79506729e712d229a9abb1aa001f3851cf3d285e84"
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_holiday_catalog_data.py",
+      "sha256": "f130535d2d6c51758f4a3e557c4c110bff1877859b0429ad9e59081680243c16"
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_setup_ui.py",
+      "sha256": "f8949e669851966dc38503a21e3d9e216e2a4428495352dc752e24f5b822d1af"
+    },
+    {
+      "path": "magnolie-organizer/debian/install",
+      "sha256": "185ba700f5532a9afc097070041a15e7abea98b0f14603b63e784bb7c9255f8a"
+    },
+    {
+      "path": "magnolie-organizer/debian/rules",
+      "sha256": "a2fffcc62205dbe95c47d45a154889144a205c4e2f76371e722f5861036a777c"
+    },
+    {
+      "path": "magnolie-organizer/flatpak/io.gitlab.maik3531.MagnolieOrganizer.json",
+      "sha256": "dfbaf1fdb1859913995952f7ad1d9f46f142a50453cde3126d7642269f5d0616"
+    },
+    {
+      "path": "magnolie-organizer/po/ar.po",
+      "sha256": "e64a45490666ee823baef861a76adcdbeed67cc6924f3838e086b692049ea1a9"
+    },
+    {
+      "path": "magnolie-organizer/po/be.po",
+      "sha256": "0ae26f9dcc81d062be58bd0e27ba830e6ea253cf8c8912b5da14ff6ab7e10fa3"
+    },
+    {
+      "path": "magnolie-organizer/po/cs.po",
+      "sha256": "0dc4c8aa57fbe1e950e2409a39674c17e535ea3287f46116f9c4153944ee6fd2"
+    },
+    {
+      "path": "magnolie-organizer/po/da.po",
+      "sha256": "f8ca4eaa254f60c0e3fa97db2cbc6f8d6164db935990aba41230faaf4207c163"
+    },
+    {
+      "path": "magnolie-organizer/po/de.po",
+      "sha256": "393540cb6b205e24fc563d1f8aedf01853d41c3955a369a21547af1a163bd56f"
+    },
+    {
+      "path": "magnolie-organizer/po/es.po",
+      "sha256": "641613a5558525c4bdfa0ec49ddee7a3527dac2010d463b2380c16f7ca9a4aba"
+    },
+    {
+      "path": "magnolie-organizer/po/fr.po",
+      "sha256": "43a101b2ec09bd980a7b1b4d276518bbeb6ca8993cd8fabbe7d26646ef647454"
+    },
+    {
+      "path": "magnolie-organizer/po/hi.po",
+      "sha256": "57b45edf42dd09278afebe86e985ea404b97648467364b5069bbd2832204c918"
+    },
+    {
+      "path": "magnolie-organizer/po/hsb.po",
+      "sha256": "ea868a60b4289f1986ce278472743eeef40ecb1dde9e2cb7cb89b3eed75d0e64"
+    },
+    {
+      "path": "magnolie-organizer/po/it.po",
+      "sha256": "88ab4c40644b86ebe9e97870dde0bae42165721949d9e3bf8c3e2f85cbb3e2de"
+    },
+    {
+      "path": "magnolie-organizer/po/ja.po",
+      "sha256": "79e6bff2b0cbbdf209df1e4aaad16e665213c8f1b0b72fbef1b59f001c6d048a"
+    },
+    {
+      "path": "magnolie-organizer/po/magnolie-organizer.pot",
+      "sha256": "cd4fbef375d70757d089f3d3d15e8830391fc61ea1a42295602926c2f3fe39bf"
+    },
+    {
+      "path": "magnolie-organizer/po/nb.po",
+      "sha256": "1ca9a7ef35c4108aac84ec0db16c3bc5a20b6fdbea0334a830a0279afeb27edb"
+    },
+    {
+      "path": "magnolie-organizer/po/nl.po",
+      "sha256": "51571726f79601ca08b6a14ba5e0718c097971f04adbe67ef2c7afe80ae91d45"
+    },
+    {
+      "path": "magnolie-organizer/po/pl.po",
+      "sha256": "d1087c139f9f09000e131b17be76789c494af552c220fcd8346e47f86909233b"
+    },
+    {
+      "path": "magnolie-organizer/po/pt.po",
+      "sha256": "09b3c550fa20350c42b3b7a9b9a9b3b656d28a3e2e73334d646d95e9f4476ece"
+    },
+    {
+      "path": "magnolie-organizer/po/ru.po",
+      "sha256": "f3f1d49c35e9b141ed6edd7763263a82af0ff73e9bc39b4e2118b33902d1460b"
+    },
+    {
+      "path": "magnolie-organizer/po/tr.po",
+      "sha256": "692cd63e0ab4c74ded21a99d33dd4cf1bdce644fa9cbbca26316457acb37e5fd"
+    },
+    {
+      "path": "magnolie-organizer/po/uk.po",
+      "sha256": "c06cca3206169dcbff6d3f33d8c7b42b5e7a4bf4785a941e852876d92616009f"
+    },
+    {
+      "path": "magnolie-organizer/po/zh_CN.po",
+      "sha256": "16e11b544a8baadb8350074f78e72023878297769321065087ccfab9767a0b57"
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_holiday_official_catalog.py",
+      "sha256": "9f25acd5af5b770178f2fc0d59e2c8da85e73b8ce8de68666d9fc1f3eeaf4c05"
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_setup_holidays.py",
+      "sha256": "3e4169fba19158b13838e4b661e92b9bbcfaa9024ea0eb94b9d3a8937dea0838"
+    },
+    {
+      "path": "magnolie-organizer/rpm/magnolie-organizer.spec",
+      "sha256": "c87996a8abaa768f900484db856c131cec496ea6a0c3bd5aa55e5bf6584be57e"
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "sha256": "5396ba38ae251e5e519a6a6f4ee8b2de02d2bcb2324ba6ce07d0385fe230e383"
+    },
+    {
+      "path": "magnolie-organizer/werkzeuge/appimage_bauen.sh",
+      "sha256": "9ac1ccb9dbc28e909d3f09f6d989489f3cd3357d455554d3319cd37c673ec9ca"
+    },
+    {
+      "path": "tools/generate_holiday_catalog.py",
+      "sha256": "e8c3823da5824251c579cc4a7d5e0401f2b692b048395c04f9e2959631be3aca"
+    }
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "schema": 1,
+  "observed_at_utc": "2026-11-29T09:28:57.778538+00:00",
+  "product_main_commit": "7c8267bd0ed2a3722dc13042b6ec7310baf432ae",
+  "selectors_equal": true,
+  "sources": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "url": "https://raw.githubusercontent.com/maik3531/Magnolie-Organizer/7c8267bd0ed2a3722dc13042b6ec7310baf432ae/magnolie-organizer/web/anwendung.js",
+      "sha256": "6133088b0ba0f3333ece8a13947640df9ec0631bc16a94ad083e4b00a077de6c",
+      "countries": [
+        {
+          "code": "DE",
+          "name": "Germany"
+        },
+        {
+          "code": "AT",
+          "name": "Austria"
+        },
+        {
+          "code": "CH",
+          "name": "Switzerland"
+        },
+        {
+          "code": "LI",
+          "name": "Liechtenstein"
+        },
+        {
+          "code": "LU",
+          "name": "Luxembourg"
+        },
+        {
+          "code": "BE",
+          "name": "Belgium"
+        },
+        {
+          "code": "NL",
+          "name": "Netherlands"
+        },
+        {
+          "code": "FR",
+          "name": "France"
+        },
+        {
+          "code": "IT",
+          "name": "Italy"
+        },
+        {
+          "code": "PL",
+          "name": "Poland"
+        },
+        {
+          "code": "CZ",
+          "name": "Czechia"
+        },
+        {
+          "code": "ES",
+          "name": "Spain"
+        }
+      ],
+      "ui_language_codes": [
+        "de",
+        "en",
+        "fr",
+        "es",
+        "it",
+        "nl",
+        "pt",
+        "ru",
+        "cs",
+        "pl",
+        "hsb",
+        "da",
+        "nb",
+        "hi",
+        "zh_CN",
+        "ja",
+        "ar",
+        "uk",
+        "be",
+        "tr"
+      ],
+      "region_codes": [
+        "DE-BW",
+        "DE-BY",
+        "DE-BE",
+        "DE-BB",
+        "DE-HB",
+        "DE-HH",
+        "DE-HE",
+        "DE-MV",
+        "DE-NI",
+        "DE-NW",
+        "DE-RP",
+        "DE-SL",
+        "DE-SN",
+        "DE-ST",
+        "DE-SH",
+        "DE-TH",
+        "AT-1",
+        "AT-2",
+        "AT-3",
+        "AT-4",
+        "AT-5",
+        "AT-6",
+        "AT-7",
+        "AT-8",
+        "AT-9",
+        "CH-AG",
+        "CH-AI",
+        "CH-AR",
+        "CH-BE",
+        "CH-BL",
+        "CH-BS",
+        "CH-FR",
+        "CH-GE",
+        "CH-GL",
+        "CH-GR",
+        "CH-JU",
+        "CH-LU",
+        "CH-NE",
+        "CH-NW",
+        "CH-OW",
+        "CH-SG",
+        "CH-SH",
+        "CH-SO",
+        "CH-SZ",
+        "CH-TG",
+        "CH-TI",
+        "CH-UR",
+        "CH-VD",
+        "CH-VS",
+        "CH-ZG",
+        "CH-ZH",
+        "BE-DE",
+        "BE-FR",
+        "BE-NL",
+        "NL-NO",
+        "NL-MI",
+        "NL-ZU",
+        "FR-ZA",
+        "FR-ZB",
+        "FR-ZC",
+        "FR-CO",
+        "FR-GP",
+        "FR-GY",
+        "FR-MQ",
+        "FR-YT",
+        "FR-RU",
+        "FR-BL",
+        "FR-MF",
+        "FR-SP"
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "url": "https://raw.githubusercontent.com/maik3531/Magnolie-Organizer/7c8267bd0ed2a3722dc13042b6ec7310baf432ae/magnolie-organizer-windows/app/web/anwendung.js",
+      "sha256": "2420603b8854b62d982ae60a849cfe99a8ca05e36b4f13147790e40f38caba80",
+      "countries": [
+        {
+          "code": "DE",
+          "name": "Germany"
+        },
+        {
+          "code": "AT",
+          "name": "Austria"
+        },
+        {
+          "code": "CH",
+          "name": "Switzerland"
+        },
+        {
+          "code": "LI",
+          "name": "Liechtenstein"
+        },
+        {
+          "code": "LU",
+          "name": "Luxembourg"
+        },
+        {
+          "code": "BE",
+          "name": "Belgium"
+        },
+        {
+          "code": "NL",
+          "name": "Netherlands"
+        },
+        {
+          "code": "FR",
+          "name": "France"
+        },
+        {
+          "code": "IT",
+          "name": "Italy"
+        },
+        {
+          "code": "PL",
+          "name": "Poland"
+        },
+        {
+          "code": "CZ",
+          "name": "Czechia"
+        },
+        {
+          "code": "ES",
+          "name": "Spain"
+        }
+      ],
+      "ui_language_codes": [
+        "de",
+        "en",
+        "fr",
+        "es",
+        "it",
+        "nl",
+        "pt",
+        "ru",
+        "cs",
+        "pl",
+        "hsb",
+        "da",
+        "nb",
+        "hi",
+        "zh_CN",
+        "ja",
+        "ar",
+        "uk",
+        "be",
+        "tr"
+      ],
+      "region_codes": [
+        "DE-BW",
+        "DE-BY",
+        "DE-BE",
+        "DE-BB",
+        "DE-HB",
+        "DE-HH",
+        "DE-HE",
+        "DE-MV",
+        "DE-NI",
+        "DE-NW",
+        "DE-RP",
+        "DE-SL",
+        "DE-SN",
+        "DE-ST",
+        "DE-SH",
+        "DE-TH",
+        "AT-1",
+        "AT-2",
+        "AT-3",
+        "AT-4",
+        "AT-5",
+        "AT-6",
+        "AT-7",
+        "AT-8",
+        "AT-9",
+        "CH-AG",
+        "CH-AI",
+        "CH-AR",
+        "CH-BE",
+        "CH-BL",
+        "CH-BS",
+        "CH-FR",
+        "CH-GE",
+        "CH-GL",
+        "CH-GR",
+        "CH-JU",
+        "CH-LU",
+        "CH-NE",
+        "CH-NW",
+        "CH-OW",
+        "CH-SG",
+        "CH-SH",
+        "CH-SO",
+        "CH-SZ",
+        "CH-TG",
+        "CH-TI",
+        "CH-UR",
+        "CH-VD",
+        "CH-VS",
+        "CH-ZG",
+        "CH-ZH",
+        "BE-DE",
+        "BE-FR",
+        "BE-NL",
+        "NL-NO",
+        "NL-MI",
+        "NL-ZU",
+        "FR-ZA",
+        "FR-ZB",
+        "FR-ZC",
+        "FR-CO",
+        "FR-GP",
+        "FR-GY",
+        "FR-MQ",
+        "FR-YT",
+        "FR-RU",
+        "FR-BL",
+        "FR-MF",
+        "FR-SP"
+      ]
+    }
+  ],
+  "french_territory_selection": {
+    "GF": "FR-GY",
+    "GP": "FR-GP",
+    "MQ": "FR-MQ",
+    "YT": "FR-YT",
+    "RE": "FR-RU",
+    "BL": "FR-BL",
+    "MF": "FR-MF",
+    "PM": "FR-SP"
+  }
+}

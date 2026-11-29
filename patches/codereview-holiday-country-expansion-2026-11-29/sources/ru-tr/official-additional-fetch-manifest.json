@@ -1,0 +1,75 @@
+{
+  "fetchedUTC": "2026-11-29T09:24:59.019387+00:00",
+  "results": [
+    {
+      "name": "tr-meb-2026-2027-www",
+      "url": "https://www.meb.gov.tr/2026-2027-egitim-ogretim-yili-takvimi-aciklandi/haber/41057/tr",
+      "finalUrl": "https://www.meb.gov.tr/2026-2027-egitim-ogretim-yili-takvimi-aciklandi/haber/41057/tr",
+      "status": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 52141,
+      "sha256": "a072af6a5c99a77ca3ec07abc0f79544173ef19020d89d506572e4b50a861134",
+      "file": "tr-meb-2026-2027-www.html"
+    },
+    {
+      "name": "ru-transfers-2027-mintrans-eye",
+      "url": "https://www.mintrans.gov.ru/eye/press-center/branch-news/9491",
+      "finalUrl": "https://www.mintrans.gov.ru/eye/press-center/branch-news/9491",
+      "status": 503,
+      "contentType": "text/plain",
+      "bytes": 91,
+      "sha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6",
+      "file": "ru-transfers-2027-mintrans-eye.html"
+    },
+    {
+      "name": "ru-transfers-2027-meteorf",
+      "url": "https://www.meteorf.gov.ru/press/newsactual/45104/",
+      "finalUrl": "https://www.meteorf.gov.ru/press/newsactual/45104/",
+      "status": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 65796,
+      "sha256": "50364eb083e1369cca2dbef586b0534db740c02f9fb62bc591ee199e9178cbaf",
+      "file": "ru-transfers-2027-meteorf.html"
+    },
+    {
+      "name": "ru-law-2026-mintrud",
+      "url": "https://mintrud.gov.ru/social/social/1366",
+      "finalUrl": "https://mintrud.gov.ru/social/social/1366",
+      "status": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 104305,
+      "sha256": "40a39cb958e0f6418a016e4909407231e495dd3afac0e127ba4c2cc3ce451255",
+      "file": "ru-law-2026-mintrud.html"
+    },
+    {
+      "name": "ru-decree-2026-pravo",
+      "url": "http://publication.pravo.gov.ru/document/0001202509240023",
+      "finalUrl": "http://publication.pravo.gov.ru/document/0001202509240023",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 19662,
+      "sha256": "ee6a88c70b3d1e4f106703f8726b187f6d28f61002fcffdddd7a07d41d25f7ba",
+      "file": "ru-decree-2026-pravo.html"
+    },
+    {
+      "name": "ru-decree-2027-pravo-http",
+      "url": "http://publication.pravo.gov.ru/document/0001202609180037",
+      "finalUrl": "http://publication.pravo.gov.ru/document/0001202609180037",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 19662,
+      "sha256": "ecf79dc7e6e7c74c56010248ce87415760af72c4f9dbda53420dbd46b6aecf10",
+      "file": "ru-decree-2027-pravo-http.html"
+    },
+    {
+      "name": "ru-decree-2026-official-pdf",
+      "url": "https://static.government.ru/media/files/4jeB8hNKm69ggOa9yDiYOli6YoAyM21i.pdf",
+      "finalUrl": "https://static.government.ru/media/files/4jeB8hNKm69ggOa9yDiYOli6YoAyM21i.pdf",
+      "status": 503,
+      "contentType": "text/plain",
+      "bytes": 91,
+      "sha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6",
+      "file": "ru-decree-2026-official-pdf.html"
+    }
+  ]
+}

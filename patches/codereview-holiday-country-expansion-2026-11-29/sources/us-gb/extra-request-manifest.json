@@ -1,0 +1,51 @@
+[
+  {
+    "file": "nager-openapi-v4.json",
+    "url": "https://nagerholidays.com/openapi/community-v4.json",
+    "retrieved_at": "2026-11-29T09:21:27.923906+00:00",
+    "status": 200,
+    "bytes": 17760,
+    "sha256": "125285efb7f7d7f1a7e2b52f84925e258c8a783e96c703dadf2fe7c529c336a2",
+    "paths": [
+      "/api/v4/Countries/{countryCode}",
+      "/api/v4/Countries/Available",
+      "/api/v4/Holidays/{countryCode}/{year}",
+      "/api/v4/Holidays/{countryCode}/Next",
+      "/api/v4/IotHolidays/{isoCode}/IsToday/{offset}",
+      "/api/v4/Versions"
+    ]
+  },
+  {
+    "file": "nager-openapi-pro.json",
+    "url": "https://nagerholidays.com/openapi/pro-v1.json",
+    "retrieved_at": "2026-11-29T09:21:27.925971+00:00",
+    "status": 200,
+    "bytes": 23599,
+    "sha256": "db9ca1a3d3ef723451181efdcd8fdcd83e71edc87019bc69ca60d7906a6da205",
+    "paths": [
+      "/api/pro/v1/Countries/{countryCode}",
+      "/api/pro/v1/Countries/Available",
+      "/api/pro/v1/Holidays/{countryCode}/{year}",
+      "/api/pro/v1/Holidays/{countryCode}/Next",
+      "/api/pro/v1/IotHolidays/{isoCode}/IsToday/{offset}",
+      "/api/pro/v1/LongWeekends/{isoCode}/{year}",
+      "/api/pro/v1/Versions"
+    ]
+  },
+  {
+    "file": "massachusetts-holidays.html",
+    "url": "https://www.sec.state.ma.us/divisions/cis/holiday-info.htm",
+    "retrieved_at": "2026-11-29T09:21:27.926713+00:00",
+    "status": 200,
+    "bytes": 212,
+    "sha256": "d02032286070b4dd9d8fbd985a7bdca8af8edf52b89ff177db3bfcb2c8a9c43d"
+  },
+  {
+    "file": "massachusetts-courts-holidays.html",
+    "url": "https://www.mass.gov/info-details/trial-court-legal-holidays",
+    "retrieved_at": "2026-11-29T09:21:27.927652+00:00",
+    "status": 200,
+    "bytes": 193487,
+    "sha256": "a3f64b7b810ff22efd07fc2634fa0d10b312d6a4f400103fbc99b47811d470c2"
+  }
+]

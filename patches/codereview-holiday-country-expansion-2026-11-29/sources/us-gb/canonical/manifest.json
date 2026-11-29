@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "sourceAuditDate": "2026-11-29",
+  "files": [
+    {
+      "file": "canonical/GB-2026.json",
+      "country": "GB",
+      "year": 2026,
+      "entryCount": 28,
+      "sha256": "ad6aeead789545cebb88813cef52b23a420d86e924072965a99de8cf2d000d77"
+    },
+    {
+      "file": "canonical/US-2026.json",
+      "country": "US",
+      "year": 2026,
+      "entryCount": 11,
+      "sha256": "75471edf9ec9b4513d6a3918f62de10d460d30b5b4d486ad24bd373db2a4da17"
+    },
+    {
+      "file": "canonical/GB-2027.json",
+      "country": "GB",
+      "year": 2027,
+      "entryCount": 27,
+      "sha256": "111d3f4b6f09051863709d58afb86b85d873946644b2af57228b98f375e42bf7"
+    },
+    {
+      "file": "canonical/US-2027.json",
+      "country": "US",
+      "year": 2027,
+      "entryCount": 12,
+      "sha256": "f52ebad01a6a69004db6ed733a6a3fdff3e8c72fe6691fafb5686de9d8691b64"
+    },
+    {
+      "file": "canonical/GB-2028.json",
+      "country": "GB",
+      "year": 2028,
+      "entryCount": 27,
+      "sha256": "13fd88cc8f3a410086c3a18f30000c7968e5bcb63b49ecffe46c6068d27a8fed"
+    },
+    {
+      "file": "canonical/US-2028.json",
+      "country": "US",
+      "year": 2028,
+      "entryCount": 10,
+      "sha256": "ca4c30f95ef1af20b666e8c02fd8d926a6aa986db62ee9446981d0754b92794b"
+    }
+  ],
+  "scopeNotice": "Source-data verification only. Application adapter, cache, GUI, print and time-projection tests remain separate."
+}

@@ -1,0 +1,1532 @@
+{
+  "passed": 379,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "raw response SHA256: govuk-bank-holidays.json",
+      "passed": true
+    },
+    {
+      "name": "raw response SHA256: opm-holidays.ics",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20210101",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2021-01-01",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20210118",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2021-01-18",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20210120",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2021-01-20",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20210215",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2021-02-15",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20210531",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2021-05-31",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20210618",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2021-06-18",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20210705",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2021-07-05",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20210906",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2021-09-06",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20211011",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2021-10-11",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20211111",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2021-11-11",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20211125",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2021-11-25",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20211224",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2021-12-24",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20211231",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2021-12-31",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20220117",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2022-01-17",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20220221",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2022-02-21",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20220530",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2022-05-30",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20220620",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2022-06-20",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20220704",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2022-07-04",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20220905",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2022-09-05",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20221010",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2022-10-10",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20221111",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2022-11-11",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20221124",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2022-11-24",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20221226",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2022-12-26",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20230102",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2023-01-02",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20230116",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2023-01-16",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20230220",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2023-02-20",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20230529",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2023-05-29",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20230619",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2023-06-19",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20230704",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2023-07-04",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20230904",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2023-09-04",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20231009",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2023-10-09",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20231110",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2023-11-10",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20231123",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2023-11-23",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20231225",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2023-12-25",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20240101",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2024-01-01",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20240115",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2024-01-15",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20240219",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2024-02-19",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20240527",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2024-05-27",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20240619",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2024-06-19",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20240704",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2024-07-04",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20240902",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2024-09-02",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20241014",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2024-10-14",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20241111",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2024-11-11",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20241128",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2024-11-28",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20241225",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2024-12-25",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20250101",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2025-01-01",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20250120",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2025-01-20",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20250120",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2025-01-20",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20250217",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2025-02-17",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20250526",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2025-05-26",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20250619",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2025-06-19",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20250704",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2025-07-04",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20250901",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2025-09-01",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20251013",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2025-10-13",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20251111",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2025-11-11",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20251127",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2025-11-27",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20251225",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2025-12-25",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20260101",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2026-01-01",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20260119",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2026-01-19",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20260216",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2026-02-16",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20260525",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2026-05-25",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20260619",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2026-06-19",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20260703",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2026-07-03",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20260907",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2026-09-07",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20261012",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2026-10-12",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20261111",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2026-11-11",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20261126",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2026-11-26",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20261225",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2026-12-25",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20270101",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2027-01-01",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20270118",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2027-01-18",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20270215",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2027-02-15",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20270531",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2027-05-31",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20270618",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2027-06-18",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20270705",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2027-07-05",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20270906",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2027-09-06",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20271011",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2027-10-11",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20271111",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2027-11-11",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20271125",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2027-11-25",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20271224",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2027-12-24",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20271231",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2027-12-31",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20280117",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2028-01-17",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20280221",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2028-02-21",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20280529",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2028-05-29",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20280619",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2028-06-19",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20280704",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2028-07-04",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20280904",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2028-09-04",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20281009",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2028-10-09",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20281110",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2028-11-10",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20281123",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2028-11-23",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20281225",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2028-12-25",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20290101",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2029-01-01",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20290115",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2029-01-15",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20290219",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2029-02-19",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20290528",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2029-05-28",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20290619",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2029-06-19",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20290704",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2029-07-04",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20290903",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2029-09-03",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20291008",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2029-10-08",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20291112",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2029-11-12",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20291122",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2029-11-22",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20291225",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2029-12-25",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20300101",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2030-01-01",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20300121",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2030-01-21",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20300218",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2030-02-18",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20300527",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2030-05-27",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20300619",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2030-06-19",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20300704",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2030-07-04",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20300902",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2030-09-02",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20301014",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2030-10-14",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20301111",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2030-11-11",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20301128",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2030-11-28",
+      "passed": true
+    },
+    {
+      "name": "OPM date-only DTSTART: 20301225",
+      "passed": true
+    },
+    {
+      "name": "OPM schedule year: 2030-12-25",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK exactly three source divisions",
+      "passed": true
+    },
+    {
+      "name": "GB 2026 england-and-wales official count",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2026-01-01",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2026-04-03",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2026-04-06",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2026-05-04",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2026-05-25",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2026-08-31",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2026-12-25",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2026-12-28",
+      "passed": true
+    },
+    {
+      "name": "GB 2026 scotland official count",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2026-01-01",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2026-01-02",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2026-04-03",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2026-05-04",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2026-05-25",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2026-06-15",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2026-08-03",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2026-11-30",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2026-12-25",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2026-12-28",
+      "passed": true
+    },
+    {
+      "name": "GB 2026 northern-ireland official count",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2026-01-01",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2026-03-17",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2026-04-03",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2026-04-06",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2026-05-04",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2026-05-25",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2026-07-13",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2026-08-31",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2026-12-25",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2026-12-28",
+      "passed": true
+    },
+    {
+      "name": "GB 2026 no division promoted to national",
+      "passed": true
+    },
+    {
+      "name": "Scotland-only World Cup bank holiday 2026",
+      "passed": true
+    },
+    {
+      "name": "NI Boyne substitute 2026-07-13",
+      "passed": true
+    },
+    {
+      "name": "US 2026 observed calendar-year count",
+      "passed": true
+    },
+    {
+      "name": "US 2026 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2026 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2026 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2026 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2026 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2026 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2026 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2026 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2026 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2026 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2026 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US exact observed date 2026-07-03",
+      "passed": true
+    },
+    {
+      "name": "Nager US 2026 17 total, 10 national Public",
+      "passed": true
+    },
+    {
+      "name": "Nager Community US 2026 no observedDate",
+      "passed": true
+    },
+    {
+      "name": "Nager US 2026 lacks MA Patriots' Day",
+      "passed": true
+    },
+    {
+      "name": "GB 2027 england-and-wales official count",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2027-01-01",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2027-03-26",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2027-03-29",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2027-05-03",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2027-05-31",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2027-08-30",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2027-12-27",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2027-12-28",
+      "passed": true
+    },
+    {
+      "name": "GB 2027 scotland official count",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2027-01-01",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2027-01-04",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2027-03-26",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2027-05-03",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2027-05-31",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2027-08-02",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2027-11-30",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2027-12-27",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2027-12-28",
+      "passed": true
+    },
+    {
+      "name": "GB 2027 northern-ireland official count",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2027-01-01",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2027-03-17",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2027-03-26",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2027-03-29",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2027-05-03",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2027-05-31",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2027-07-12",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2027-08-30",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2027-12-27",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2027-12-28",
+      "passed": true
+    },
+    {
+      "name": "GB 2027 no division promoted to national",
+      "passed": true
+    },
+    {
+      "name": "Scotland 2 January substitute 2027-01-04",
+      "passed": true
+    },
+    {
+      "name": "All GB divisions retain substitute 2027-12-27",
+      "passed": true
+    },
+    {
+      "name": "All GB divisions retain substitute 2027-12-28",
+      "passed": true
+    },
+    {
+      "name": "US 2027 observed calendar-year count",
+      "passed": true
+    },
+    {
+      "name": "US 2027 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2027 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2027 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2027 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2027 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2027 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2027 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2027 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2027 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2027 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2027 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2027 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US exact observed date 2027-06-18",
+      "passed": true
+    },
+    {
+      "name": "US exact observed date 2027-07-05",
+      "passed": true
+    },
+    {
+      "name": "US exact observed date 2027-12-24",
+      "passed": true
+    },
+    {
+      "name": "US exact observed date 2027-12-31",
+      "passed": true
+    },
+    {
+      "name": "Cross-year New Year 2028 imported into calendar 2027",
+      "passed": true
+    },
+    {
+      "name": "Nager US 2027 17 total, 10 national Public",
+      "passed": true
+    },
+    {
+      "name": "Nager Community US 2027 no observedDate",
+      "passed": true
+    },
+    {
+      "name": "Nager US 2027 lacks MA Patriots' Day",
+      "passed": true
+    },
+    {
+      "name": "GB 2028 england-and-wales official count",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2028-01-03",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2028-04-14",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2028-04-17",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2028-05-01",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2028-05-29",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2028-08-28",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2028-12-25",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape england-and-wales 2028-12-26",
+      "passed": true
+    },
+    {
+      "name": "GB 2028 scotland official count",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2028-01-03",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2028-01-04",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2028-04-14",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2028-05-01",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2028-05-29",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2028-08-07",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2028-11-30",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2028-12-25",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape scotland 2028-12-26",
+      "passed": true
+    },
+    {
+      "name": "GB 2028 northern-ireland official count",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2028-01-03",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2028-03-17",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2028-04-14",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2028-04-17",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2028-05-01",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2028-05-29",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2028-07-12",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2028-08-28",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2028-12-25",
+      "passed": true
+    },
+    {
+      "name": "GOV.UK source shape northern-ireland 2028-12-26",
+      "passed": true
+    },
+    {
+      "name": "GB 2028 no division promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2028 observed calendar-year count",
+      "passed": true
+    },
+    {
+      "name": "US 2028 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2028 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2028 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2028 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2028 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2028 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2028 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2028 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2028 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US 2028 no DC-only inauguration promoted to national",
+      "passed": true
+    },
+    {
+      "name": "US exact observed date 2028-11-10",
+      "passed": true
+    },
+    {
+      "name": "Nager US 2028 17 total, 10 national Public",
+      "passed": true
+    },
+    {
+      "name": "Nager Community US 2028 no observedDate",
+      "passed": true
+    },
+    {
+      "name": "Nager US 2028 lacks MA Patriots' Day",
+      "passed": true
+    },
+    {
+      "name": "Nager Community v4 exact documented fields",
+      "passed": true
+    }
+  ],
+  "officialSourceYears": {
+    "GOV.UK": [
+      "2019",
+      "2028"
+    ],
+    "OPM": [
+      "2021-01-01",
+      "2030-12-25"
+    ]
+  }
+}

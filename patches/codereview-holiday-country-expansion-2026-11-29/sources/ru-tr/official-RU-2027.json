@@ -1,0 +1,505 @@
+{
+  "schemaVersion": 1,
+  "country": "RU",
+  "year": 2027,
+  "sources": [
+    {
+      "id": "ru-law-112-mintrud",
+      "url": "https://mintrud.gov.ru/labour/relationship/351",
+      "sha256": "123aeb166be4658b6669cc1bdc170cd784484298fb6a656bfdfd090681e0b7a4",
+      "fetchedAt": "2026-11-29T09:20:41.955400+00:00",
+      "file": "ru-law-112-mintrud.html",
+      "httpStatus": 200
+    },
+    {
+      "id": "ru-decree-2027-pdf",
+      "url": "http://publication.pravo.gov.ru/file/pdf?eoNumber=0001202609180037",
+      "sha256": "432c4340910bd96e0f93d5c67fe3a87d220746ab1c452f2b7e5a75b737a08ac2",
+      "fetchedAt": "2026-11-29T09:27:10.887718+00:00",
+      "file": "ru-decree-2027.pdf",
+      "httpStatus": 200
+    },
+    {
+      "id": "ru-decree-2027-png",
+      "url": "http://publication.pravo.gov.ru/GetImage?documentId=4784dfe1-fd3b-4ebf-9873-748f3536185b&pageNumber=1",
+      "sha256": "c67e64651ed22fa33695f60818d7771d6b17b3f2d95ff71c4a1c684a648213a0",
+      "fetchedAt": "2026-11-29T09:27:10.076274+00:00",
+      "file": "ru-decree-2027.png",
+      "httpStatus": 200
+    },
+    {
+      "id": "ru-transfers-2027-meteorf",
+      "url": "https://www.meteorf.gov.ru/press/newsactual/45104/",
+      "sha256": "50364eb083e1369cca2dbef586b0534db740c02f9fb62bc591ee199e9178cbaf",
+      "fetchedAt": "2026-11-29T09:24:59.019387+00:00",
+      "file": "ru-transfers-2027-meteorf.html",
+      "httpStatus": 200
+    }
+  ],
+  "entries": [
+    {
+      "von": "2027-01-01",
+      "bis": "2027-01-01",
+      "name": "New Year holidays",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "New Year holidays",
+        "RU": "Новогодние каникулы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-01-02",
+      "bis": "2027-01-02",
+      "name": "New Year holidays",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "New Year holidays",
+        "RU": "Новогодние каникулы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-01-03",
+      "bis": "2027-01-03",
+      "name": "New Year holidays",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "New Year holidays",
+        "RU": "Новогодние каникулы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-01-04",
+      "bis": "2027-01-04",
+      "name": "New Year holidays",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "New Year holidays",
+        "RU": "Новогодние каникулы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-01-05",
+      "bis": "2027-01-05",
+      "name": "New Year holidays",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "New Year holidays",
+        "RU": "Новогодние каникулы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-01-06",
+      "bis": "2027-01-06",
+      "name": "New Year holidays",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "New Year holidays",
+        "RU": "Новогодние каникулы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-01-07",
+      "bis": "2027-01-07",
+      "name": "Orthodox Christmas",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Orthodox Christmas",
+        "RU": "Рождество Христово"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-01-08",
+      "bis": "2027-01-08",
+      "name": "New Year holidays",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "New Year holidays",
+        "RU": "Новогодние каникулы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-02-22",
+      "bis": "2027-02-22",
+      "name": "Transferred day off",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "Day off transferred from 2027-02-20 by Russian Government Decree No. 1187; federal five-day working-week calendar.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Transferred day off",
+        "RU": "Перенесённый выходной день"
+      },
+      "sourceIds": [
+        "ru-decree-2027-pdf",
+        "ru-decree-2027-png"
+      ],
+      "comments": {
+        "EN": "Day off transferred from 2027-02-20 by Russian Government Decree No. 1187; federal five-day working-week calendar.",
+        "RU": "Выходной перенесён с 2027-02-20 постановлением Правительства РФ № 1187; федеральный календарь пятидневной рабочей недели."
+      },
+      "holidayRole": "transferred-day-off",
+      "observedFrom": "2027-02-20"
+    },
+    {
+      "von": "2027-02-23",
+      "bis": "2027-02-23",
+      "name": "Defender of the Fatherland Day",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Defender of the Fatherland Day",
+        "RU": "День защитника Отечества"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-03-08",
+      "bis": "2027-03-08",
+      "name": "International Women's Day",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "International Women's Day",
+        "RU": "Международный женский день"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-05-01",
+      "bis": "2027-05-01",
+      "name": "Spring and Labour Day",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Spring and Labour Day",
+        "RU": "Праздник Весны и Труда"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-05-03",
+      "bis": "2027-05-03",
+      "name": "Substitute day off",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "Substitute day off for 2027-05-01 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Substitute day off",
+        "RU": "Выходной в связи с переносом праздничного дня"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "comments": {
+        "EN": "Substitute day off for 2027-05-01 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+        "RU": "Выходной за 2027-05-01 по статье 112 ТК РФ; федеральный календарь пятидневной рабочей недели."
+      },
+      "holidayRole": "substitute-day-off",
+      "observedFrom": "2027-05-01"
+    },
+    {
+      "von": "2027-05-09",
+      "bis": "2027-05-09",
+      "name": "Victory Day",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Victory Day",
+        "RU": "День Победы"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-05-10",
+      "bis": "2027-05-10",
+      "name": "Substitute day off",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "Substitute day off for 2027-05-09 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Substitute day off",
+        "RU": "Выходной в связи с переносом праздничного дня"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "comments": {
+        "EN": "Substitute day off for 2027-05-09 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+        "RU": "Выходной за 2027-05-09 по статье 112 ТК РФ; федеральный календарь пятидневной рабочей недели."
+      },
+      "holidayRole": "substitute-day-off",
+      "observedFrom": "2027-05-09"
+    },
+    {
+      "von": "2027-06-12",
+      "bis": "2027-06-12",
+      "name": "Russia Day",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Russia Day",
+        "RU": "День России"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-06-14",
+      "bis": "2027-06-14",
+      "name": "Substitute day off",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "Substitute day off for 2027-06-12 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Substitute day off",
+        "RU": "Выходной в связи с переносом праздничного дня"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "comments": {
+        "EN": "Substitute day off for 2027-06-12 under Article 112 of the Russian Labour Code; federal five-day working-week calendar.",
+        "RU": "Выходной за 2027-06-12 по статье 112 ТК РФ; федеральный календарь пятидневной рабочей недели."
+      },
+      "holidayRole": "substitute-day-off",
+      "observedFrom": "2027-06-12"
+    },
+    {
+      "von": "2027-11-04",
+      "bis": "2027-11-04",
+      "name": "National Unity Day",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "National Unity Day",
+        "RU": "День народного единства"
+      },
+      "sourceIds": [
+        "ru-law-112-mintrud"
+      ],
+      "holidayRole": "actual"
+    },
+    {
+      "von": "2027-11-05",
+      "bis": "2027-11-05",
+      "name": "Transferred day off",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "Day off transferred from 2027-01-02 by Russian Government Decree No. 1187; federal five-day working-week calendar.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Transferred day off",
+        "RU": "Перенесённый выходной день"
+      },
+      "sourceIds": [
+        "ru-decree-2027-pdf",
+        "ru-decree-2027-png"
+      ],
+      "comments": {
+        "EN": "Day off transferred from 2027-01-02 by Russian Government Decree No. 1187; federal five-day working-week calendar.",
+        "RU": "Выходной перенесён с 2027-01-02 постановлением Правительства РФ № 1187; федеральный календарь пятидневной рабочей недели."
+      },
+      "holidayRole": "transferred-day-off",
+      "observedFrom": "2027-01-02"
+    },
+    {
+      "von": "2027-12-31",
+      "bis": "2027-12-31",
+      "name": "Transferred day off",
+      "art": "public-holiday",
+      "country": "RU",
+      "providerType": "Public",
+      "temporalScope": "FullDay",
+      "comment": "Day off transferred from 2027-01-03 by Russian Government Decree No. 1187; federal five-day working-week calendar.",
+      "nationwide": true,
+      "regions": [],
+      "names": {
+        "EN": "Transferred day off",
+        "RU": "Перенесённый выходной день"
+      },
+      "sourceIds": [
+        "ru-decree-2027-pdf",
+        "ru-decree-2027-png"
+      ],
+      "comments": {
+        "EN": "Day off transferred from 2027-01-03 by Russian Government Decree No. 1187; federal five-day working-week calendar.",
+        "RU": "Выходной перенесён с 2027-01-03 постановлением Правительства РФ № 1187; федеральный календарь пятидневной рабочей недели."
+      },
+      "holidayRole": "transferred-day-off",
+      "observedFrom": "2027-01-03"
+    }
+  ],
+  "workingDayOverrides": [
+    {
+      "date": "2027-02-20",
+      "working": true,
+      "transferredRestDay": "2027-02-22",
+      "sourceIds": [
+        "ru-decree-2027-pdf",
+        "ru-decree-2027-png"
+      ],
+      "comment": "A working Saturday in the federal five-day working-week calendar; this is not a holiday entry."
+    }
+  ],
+  "coverage": {
+    "public": {
+      "complete": true,
+      "von": "2027-01-01",
+      "bis": "2027-12-31",
+      "nationwide": true,
+      "regions": [],
+      "basis": "Federal statutory holidays plus substitute/transferred days off for the standard five-day working week; regional holidays and employer-specific schedules are outside this dataset."
+    },
+    "school": {
+      "complete": false,
+      "periods": [],
+      "reason": "No binding nationwide school calendar; ministry recommendations are not imported as universally applicable holidays."
+    }
+  },
+  "limitations": [
+    "Working-day overrides are evidence metadata only. The existing organizer cannot turn a weekend into a working day.",
+    "No regional or employer-specific additional days off are certified."
+  ]
+}

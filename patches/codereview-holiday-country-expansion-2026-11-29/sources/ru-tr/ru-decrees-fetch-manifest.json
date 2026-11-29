@@ -1,0 +1,42 @@
+[
+  {
+    "id": "ru-decree-2026-pdf",
+    "url": "http://publication.pravo.gov.ru/file/pdf?eoNumber=0001202509240023",
+    "status": 200,
+    "contentType": "application/octet-stream",
+    "file": "ru-decree-2026.pdf",
+    "sha256": "86dbfdddaf148c6f6c14e7fd98fe1ff1fabb8518e6a808dad9d92d0914b6d152",
+    "fetchedAt": "2026-11-29T09:27:10.911255+00:00",
+    "bytes": 115527
+  },
+  {
+    "id": "ru-decree-2027-pdf",
+    "url": "http://publication.pravo.gov.ru/file/pdf?eoNumber=0001202609180037",
+    "status": 200,
+    "contentType": "application/octet-stream",
+    "file": "ru-decree-2027.pdf",
+    "sha256": "432c4340910bd96e0f93d5c67fe3a87d220746ab1c452f2b7e5a75b737a08ac2",
+    "fetchedAt": "2026-11-29T09:27:10.887718+00:00",
+    "bytes": 121949
+  },
+  {
+    "id": "ru-decree-2026-png",
+    "url": "http://publication.pravo.gov.ru/GetImage?documentId=fecc8d3e-5b83-4065-a837-4615e3df5c1e&pageNumber=1",
+    "status": 200,
+    "contentType": "image/png",
+    "file": "ru-decree-2026.png",
+    "sha256": "8be9c0a2d5fd164f926bce427bbbe6e609dfb8cceff88c103acf2b0b7c67aaa0",
+    "fetchedAt": "2026-11-29T09:27:10.891629+00:00",
+    "bytes": 78958
+  },
+  {
+    "id": "ru-decree-2027-png",
+    "url": "http://publication.pravo.gov.ru/GetImage?documentId=4784dfe1-fd3b-4ebf-9873-748f3536185b&pageNumber=1",
+    "status": 200,
+    "contentType": "image/png",
+    "file": "ru-decree-2027.png",
+    "sha256": "c67e64651ed22fa33695f60818d7771d6b17b3f2d95ff71c4a1c684a648213a0",
+    "fetchedAt": "2026-11-29T09:27:10.076274+00:00",
+    "bytes": 83025
+  }
+]

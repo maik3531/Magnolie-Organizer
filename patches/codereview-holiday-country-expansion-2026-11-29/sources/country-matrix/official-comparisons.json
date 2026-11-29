@@ -1,0 +1,293 @@
+{
+  "schema": 1,
+  "scope": "Selected official-date counterexamples demonstrate that a public-holiday API list is not a complete observed/workday/school calendar. These are not full national legal audits.",
+  "data": [
+    {
+      "country": "GB",
+      "division": "england-and-wales",
+      "year": 2026,
+      "official_dates": [
+        "2026-01-01",
+        "2026-04-03",
+        "2026-04-06",
+        "2026-05-04",
+        "2026-05-25",
+        "2026-08-31",
+        "2026-12-25",
+        "2026-12-28"
+      ],
+      "nager_dates": [
+        "2026-01-01",
+        "2026-04-03",
+        "2026-04-06",
+        "2026-05-04",
+        "2026-05-25",
+        "2026-08-31",
+        "2026-12-25",
+        "2026-12-26"
+      ],
+      "official_dates_absent_from_nager": [
+        "2026-12-28"
+      ],
+      "nager_dates_not_in_official_calendar": [
+        "2026-12-26"
+      ]
+    },
+    {
+      "country": "GB",
+      "division": "england-and-wales",
+      "year": 2027,
+      "official_dates": [
+        "2027-01-01",
+        "2027-03-26",
+        "2027-03-29",
+        "2027-05-03",
+        "2027-05-31",
+        "2027-08-30",
+        "2027-12-27",
+        "2027-12-28"
+      ],
+      "nager_dates": [
+        "2027-01-01",
+        "2027-03-26",
+        "2027-03-29",
+        "2027-05-03",
+        "2027-05-31",
+        "2027-08-30",
+        "2027-12-25",
+        "2027-12-26"
+      ],
+      "official_dates_absent_from_nager": [
+        "2027-12-27",
+        "2027-12-28"
+      ],
+      "nager_dates_not_in_official_calendar": [
+        "2027-12-25",
+        "2027-12-26"
+      ]
+    },
+    {
+      "country": "GB",
+      "division": "scotland",
+      "year": 2026,
+      "official_dates": [
+        "2026-01-01",
+        "2026-01-02",
+        "2026-04-03",
+        "2026-05-04",
+        "2026-05-25",
+        "2026-06-15",
+        "2026-08-03",
+        "2026-11-30",
+        "2026-12-25",
+        "2026-12-28"
+      ],
+      "nager_dates": [
+        "2026-01-01",
+        "2026-01-02",
+        "2026-04-03",
+        "2026-05-04",
+        "2026-05-25",
+        "2026-06-15",
+        "2026-08-03",
+        "2026-11-30",
+        "2026-12-25",
+        "2026-12-26"
+      ],
+      "official_dates_absent_from_nager": [
+        "2026-12-28"
+      ],
+      "nager_dates_not_in_official_calendar": [
+        "2026-12-26"
+      ]
+    },
+    {
+      "country": "GB",
+      "division": "scotland",
+      "year": 2027,
+      "official_dates": [
+        "2027-01-01",
+        "2027-01-04",
+        "2027-03-26",
+        "2027-05-03",
+        "2027-05-31",
+        "2027-08-02",
+        "2027-11-30",
+        "2027-12-27",
+        "2027-12-28"
+      ],
+      "nager_dates": [
+        "2027-01-01",
+        "2027-01-02",
+        "2027-03-26",
+        "2027-05-03",
+        "2027-05-31",
+        "2027-08-02",
+        "2027-11-30",
+        "2027-12-25",
+        "2027-12-26"
+      ],
+      "official_dates_absent_from_nager": [
+        "2027-01-04",
+        "2027-12-27",
+        "2027-12-28"
+      ],
+      "nager_dates_not_in_official_calendar": [
+        "2027-01-02",
+        "2027-12-25",
+        "2027-12-26"
+      ]
+    },
+    {
+      "country": "GB",
+      "division": "northern-ireland",
+      "year": 2026,
+      "official_dates": [
+        "2026-01-01",
+        "2026-03-17",
+        "2026-04-03",
+        "2026-04-06",
+        "2026-05-04",
+        "2026-05-25",
+        "2026-07-13",
+        "2026-08-31",
+        "2026-12-25",
+        "2026-12-28"
+      ],
+      "nager_dates": [
+        "2026-01-01",
+        "2026-03-17",
+        "2026-04-03",
+        "2026-04-06",
+        "2026-05-04",
+        "2026-05-25",
+        "2026-07-12",
+        "2026-08-31",
+        "2026-12-25",
+        "2026-12-26"
+      ],
+      "official_dates_absent_from_nager": [
+        "2026-07-13",
+        "2026-12-28"
+      ],
+      "nager_dates_not_in_official_calendar": [
+        "2026-07-12",
+        "2026-12-26"
+      ]
+    },
+    {
+      "country": "GB",
+      "division": "northern-ireland",
+      "year": 2027,
+      "official_dates": [
+        "2027-01-01",
+        "2027-03-17",
+        "2027-03-26",
+        "2027-03-29",
+        "2027-05-03",
+        "2027-05-31",
+        "2027-07-12",
+        "2027-08-30",
+        "2027-12-27",
+        "2027-12-28"
+      ],
+      "nager_dates": [
+        "2027-01-01",
+        "2027-03-17",
+        "2027-03-26",
+        "2027-03-29",
+        "2027-05-03",
+        "2027-05-31",
+        "2027-07-12",
+        "2027-08-30",
+        "2027-12-25",
+        "2027-12-26"
+      ],
+      "official_dates_absent_from_nager": [
+        "2027-12-27",
+        "2027-12-28"
+      ],
+      "nager_dates_not_in_official_calendar": [
+        "2027-12-25",
+        "2027-12-26"
+      ]
+    },
+    {
+      "country": "US",
+      "scope": "OPM observed dates for most Monday–Friday federal employees, selected explicit examples",
+      "year": 2026,
+      "official_example_dates": [
+        "2026-07-03"
+      ],
+      "official_example_dates_absent_from_nager": [
+        "2026-07-03"
+      ],
+      "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+    },
+    {
+      "country": "US",
+      "scope": "OPM observed dates for most Monday–Friday federal employees, selected explicit examples",
+      "year": 2027,
+      "official_example_dates": [
+        "2027-06-18",
+        "2027-07-05",
+        "2027-12-24"
+      ],
+      "official_example_dates_absent_from_nager": [
+        "2027-06-18",
+        "2027-07-05",
+        "2027-12-24"
+      ],
+      "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/"
+    },
+    {
+      "country": "RU",
+      "year": 2026,
+      "official_regular_holiday_absent_from_nager": true,
+      "date": "2026-01-08",
+      "source_url": "https://git24.rostrud.gov.ru/upload/iblock/153/pamyatki-dlya-rabotnika-_1_.pdf"
+    },
+    {
+      "country": "RU",
+      "year": 2027,
+      "official_regular_holiday_absent_from_nager": true,
+      "date": "2027-01-08",
+      "source_url": "https://git24.rostrud.gov.ru/upload/iblock/153/pamyatki-dlya-rabotnika-_1_.pdf"
+    },
+    {
+      "country": "TR",
+      "year": 2027,
+      "explicitly_tentative_names": [
+        {
+          "date": "2027-03-10",
+          "name": "Eid al-Fitr First Day (Tentative Date)"
+        },
+        {
+          "date": "2027-03-11",
+          "name": "Eid al-Fitr Second Day (Tentative Date)"
+        },
+        {
+          "date": "2027-03-12",
+          "name": "Eid al-Fitr Third Day (Tentative Date)"
+        },
+        {
+          "date": "2027-05-16",
+          "name": "Eid al-Adha First Day (Tentative Date)"
+        },
+        {
+          "date": "2027-05-17",
+          "name": "Eid al-Adha Second Day (Tentative Date)"
+        },
+        {
+          "date": "2027-05-18",
+          "name": "Eid al-Adha Third Day (Tentative Date)"
+        },
+        {
+          "date": "2027-05-19",
+          "name": "Eid al-Adha Fourth Day (Tentative Date)"
+        }
+      ],
+      "missing_half_day_schema": true
+    }
+  ]
+}

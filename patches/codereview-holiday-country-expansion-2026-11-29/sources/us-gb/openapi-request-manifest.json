@@ -1,0 +1,14 @@
+[
+  {
+    "file": "nager-openapi-v4.json",
+    "url": "https://nagerholidays.com/scalar/openapi/community-v4.json",
+    "retrieved_at": "2026-11-29T09:20:24.210284+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "file": "nager-openapi-pro.json",
+    "url": "https://nagerholidays.com/scalar/openapi/pro-v1.json",
+    "retrieved_at": "2026-11-29T09:20:24.210877+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  }
+]
