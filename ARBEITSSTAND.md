@@ -150,6 +150,12 @@ aufgeführt.
   und 16 MCP-Fälle bestanden. Die Live-Abfrage für `CZ-PR` liefert beide
   Prager Frühjahrsperioden 2027. Schulbezirksauswahl und Korrektur der
   abweichenden Herbstferiendaten bleiben offen.
+  macOS verwirft für die tschechische Landesauswahl den
+  Abdeckungsnachweis für Schulferien bereits im Anbieteradapter. Die
+  Webprojektion zeigt ausdrücklich landesweite Ferien, behält regionale
+  Cachezeilen und meldet die unbestätigte Abdeckung auch nach dem
+  Wiederöffnen. 104 Swift- und 271 Oberflächen-Hostprüfungen bestanden;
+  die installierte WKWebView-Prüfung steht aus.
   Separate OpenHolidays-Quellenprüfungen für das Schuljahr 2026/27
   bestätigten den lokalen Anbieterimport für
   [Guadeloupe, Saint-Barthélemy und Saint-Martin](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7251942045)

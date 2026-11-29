@@ -164,7 +164,8 @@ public struct HolidayService {
                     let document = try JSONSerialization.jsonObject(with: response.body)
                     let rows = (document as? [[String: Any]]) ?? ((document as? [String: Any])?["data"] as? [[String: Any]])
                     guard let rows, rows.count <= 10_000 else { throw BetaError("The holiday service returned an unreadable response.") }
-                    var complete = true
+                    // #860: an unfiltered Czech school response cannot certify every district.
+                    var complete = !(query.country == "CZ" && region == nil && kind == "school-holiday")
                     var observedGroups = Set<String>()
                     for row in rows {
                         try Task.checkCancellation()

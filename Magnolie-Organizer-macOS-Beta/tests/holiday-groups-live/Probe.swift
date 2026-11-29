@@ -72,6 +72,22 @@ final class RawTransport: BoundedHTTPTransport {
           polish.requests.filter { $0.url.path == "/SchoolHolidays" }.compactMap { param($0, "validFrom") } == ["2028-01-01"] &&
           polishResult.coverage.filter { $0.kind == "school-holiday" }.map(\.start) == ["2028-01-01"] &&
           polishResult.coverage.filter { $0.kind == "public-holiday" }.map(\.start) == ["2026-01-01", "2027-01-01", "2028-01-01"])
+    let czech = Transport([
+        row([], subdivisions: ["CZ-PR"], name: "Prague first district", start: "2026-02-23", end: "2026-03-01"),
+        row([], subdivisions: ["CZ-PR"], name: "Prague other district", start: "2026-03-02", end: "2026-03-08"),
+        row([], nationwide: true, name: "Summer", start: "2026-07-01", end: "2026-08-31")
+    ], publicRows: [row([], nationwide: true, name: "Independent Czechoslovak State Day",
+                        start: "2026-10-28", end: "2026-10-28")])
+    let cz = try await run("CZ", [], czech)
+    check("Czech country uses unfiltered requests", czech.requests.count == 2 &&
+          czech.requests.allSatisfy { param($0, "subdivisionCode") == nil && param($0, "groupCode") == nil })
+    check("Czech country retains both Prague rows with district scope",
+          cz.entries.filter { $0.regions == ["CZ-PR"] && !$0.nationwide }.count == 2)
+    check("Czech country retains positive national school and public rows",
+          Set(cz.entries.filter(\.nationwide).map(\.kind)) == ["school-holiday", "public-holiday"])
+    check("Czech country certifies only public coverage", cz.coverage.map(\.kind) == ["public-holiday"])
+    let czEmpty = try await run("CZ", [], Transport([]))
+    check("Empty Czech response does not certify school coverage", czEmpty.coverage.map(\.kind) == ["public-holiday"])
     // Refs #857: replay the original provider bytes through the complete service.
     let fixtures = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
     func identity(_ start: String, _ end: String, _ name: String) -> String { [start, end, name].joined(separator: "\u{1f}") }

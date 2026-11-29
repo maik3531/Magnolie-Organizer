@@ -379,4 +379,54 @@ try {
   assert.equal(t.daten().notizen[0].titel, "Synthetic note"); assertions++;
 } finally { appearance.close(); }
 
+const czech = await boot(root, Date.parse("2026-11-29T12:00:00Z"));
+try {
+  const { w, messages, t } = czech;
+  const holiday = (name, von, bis, art, nationwide, region = "") =>
+    ({ name, von, bis, art, nationwide, region, regions: region ? [region] : [], country: "CZ" });
+  const cached = holiday("Saved district", "2027-02-08", "2027-02-14", "school-holiday", false, "CZ-PR");
+  const district = holiday("Incoming district", "2027-02-22", "2027-02-28", "school-holiday", false, "CZ-PR");
+  const summer = holiday("Summer break", "2027-07-01", "2027-08-31", "school-holiday", true);
+  const publicDay = holiday("National holiday", "2027-10-28", "2027-10-28", "public-holiday", true);
+  const settings = { ort: { land: "CZ", region: "", ferien: true } };
+  const init = (app, daten) => app.w.MacBeta.receive("init", { daten, neu: false, regional: { language: "en", timeZone: "UTC" } });
+  const openCountry = app => {
+    app.t.oeffneEinstellungen();
+    app.w.document.querySelector("#einst-tab-ort").click();
+  };
+  const verify = app => {
+    const names = iso => Array.from(app.t.feiertageAm(iso), entry => entry.name);
+    assert.deepEqual(names("2027-02-08"), []); assertions++;
+    assert.deepEqual(names("2027-02-22"), []); assertions++;
+    assert.deepEqual(names("2027-07-01"), [summer.name]); assertions++;
+    assert.deepEqual(names("2027-10-28"), [publicDay.name]); assertions++;
+    const cache = app.t.daten().feiertage;
+    assert(cache.some(entry => entry.name === cached.name && entry.regions.includes("CZ-PR"))); assertions++;
+    assert(cache.some(entry => entry.name === district.name && entry.regions.includes("CZ-PR"))); assertions++;
+    assert.match(app.w.document.querySelector("#ort-stand").textContent, /coverage could not be confirmed for 2027/); assertions++;
+  };
+  init(czech, { feiertage: [cached], einstellungen: settings });
+  openCountry(czech);
+  assert.equal(w.document.querySelector("#ort-region"), null); assertions++;
+  w.document.querySelector("#ort-jahre").value = "2027";
+  w.document.querySelector("#ort-abrufen").click();
+  const request = messages.findLast(message => message.cmd === "feiertage");
+  assert.equal(request?.land, "CZ"); assertions++;
+  assert.equal(request?.region, ""); assertions++;
+  const scope = art => ({ country: "CZ", region: "", art, von: "2027-01-01", bis: "2027-12-31" });
+  w.MacBeta.receive("feiertageErgebnis", { requestId: request.requestId, jahre: [2027], feiertage: [district, summer, publicDay],
+    abrufbereiche: [scope("public-holiday"), scope("school-holiday")] });
+  verify(czech);
+  t.speichereJetzt();
+  const save = messages.findLast(message => message.cmd === "speichern");
+  assert.ok(save); assertions++;
+  w.MacBeta.receive("gespeichert", { id: save.id, ok: true });
+  const reopened = await boot(root, Date.parse("2026-11-29T12:00:00Z"));
+  try {
+    init(reopened, JSON.parse(save.text));
+    openCountry(reopened);
+    verify(reopened);
+  } finally { await tick(); reopened.close(); }
+} finally { await tick(); czech.close(); }
+
 console.log(`macOS Beta host UI: ${assertions} assertions passed. jsdom/V8 only; NOT macOS or WKWebView validation.`);
