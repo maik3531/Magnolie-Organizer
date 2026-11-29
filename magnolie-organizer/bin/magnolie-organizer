@@ -18499,27 +18499,39 @@ def handbuch_paket_oeffnen(url, starter=None):
 
 
 def _feiertag_sprache():
-    """Liefert das feste OpenHolidays-Sprachkürzel der Oberfläche."""
-    sprache = str(_REGIONAL.get("language") or "de").lower()
-    return "DE" if sprache.startswith("de") or sprache == "system" else "EN"
+    """Use available provider translations independently of the calendar country."""
+    sprache = re.split(r"[-_.@]", str(_REGIONAL.get("language") or "de").strip(),
+                       maxsplit=1)[0].upper()
+    if sprache == "SYSTEM":
+        return "DE"  # The startup path resolves the actual system language.
+    # Intersection of the 20 UI languages and the verified provider languages.
+    # Unsupported names use the provider's English fallback, never another country.
+    return sprache if sprache in {"BE", "CS", "DE", "EN", "ES", "FR", "IT",
+                                 "NL", "PL", "PT", "RU"} else "EN"
 
 
 def _name_waehlen(namen, sprache=None):
     """Bevorzugt aus der Namensliste die Sprache der Oberfläche."""
     if isinstance(namen, str):
-        return namen
+        return namen.strip()
     bester = ""
-    for eintrag in namen or []:
+    englisch = ""
+    bevorzugt = str(sprache or _feiertag_sprache()).strip().upper()
+    for eintrag in namen if isinstance(namen, list) else []:
         if not isinstance(eintrag, dict):
             continue
-        text = (eintrag.get("text") or "").strip()
+        roh = eintrag.get("text")
+        text = roh.strip() if isinstance(roh, str) else ""
         if not text:
             continue
-        if (eintrag.get("language") or "").upper() == (sprache or _feiertag_sprache()):
+        code = str(eintrag.get("language") or "").strip().upper()
+        if code == bevorzugt:
             return text
+        if code == "EN" and not englisch:
+            englisch = text
         if not bester:
             bester = text
-    return bester
+    return englisch or bester
 
 
 def _openholidays_region_code(code, zum_dienst=False):
@@ -18596,6 +18608,24 @@ def _openholidays_auswerten(rohtext, art, mit_vollstaendigkeit=False,
         if not _ist_iso(bis) or bis < von:
             vollstaendig = False
             bis = von
+        # Endpoint names include bank/optional holidays and informative school
+        # dates. Preserve their meaning instead of inventing a full day off.
+        erlaubte_typen = ({"Public", "Bank", "Optional"} if art == "public-holiday"
+                           else {"School", "BackToSchool", "EndOfLessons"})
+        provider_typ = satz.get("type", "Public" if art == "public-holiday" else "School")
+        zeitumfang = satz.get("temporalScope", "FullDay")
+        if (not isinstance(provider_typ, str) or provider_typ not in erlaubte_typen
+                or not isinstance(zeitumfang, str) or zeitumfang not in {"FullDay", "HalfDay"}):
+            vollstaendig = False
+            continue
+        kommentar_roh = satz.get("comment", [])
+        kommentar_form = isinstance(kommentar_roh, str) or (isinstance(kommentar_roh, list) and all(
+            isinstance(wert, dict) and isinstance(wert.get("text"), str)
+            and ("language" not in wert or isinstance(wert["language"], str)) for wert in kommentar_roh))
+        kommentar = _name_waehlen(kommentar_roh)
+        if not kommentar_form or len(kommentar) > 4096:
+            vollstaendig = False
+            continue
         regionen = sorted({code for code in region_codes if isinstance(code, str)
                            and re.fullmatch(r"[A-Z0-9-]{1,64}", code)})
         if schulgruppen and art == "school-holiday":
@@ -18634,7 +18664,8 @@ def _openholidays_auswerten(rohtext, art, mit_vollstaendigkeit=False,
                     continue
                 regionen = sorted(set(codes))
         eintraege.append({"von": von, "bis": bis, "name": name, "art": art,
-                          "nationwide": satz.get("nationwide") is True, "regions": regionen})
+                          "nationwide": satz.get("nationwide") is True, "regions": regionen,
+                          "providerType": provider_typ, "temporalScope": zeitumfang, "comment": kommentar})
     return (eintraege, vollstaendig) if mit_vollstaendigkeit else eintraege
 
 
@@ -18751,7 +18782,9 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
                     belegte_gruppen = {code for eintrag in eintraege for code in eintrag["regions"]}
                     gruppen_abdeckung = (region_code in belegte_gruppen if gruppenwahl
                                          else schulgruppen <= belegte_gruppen)
-                if (vollstaendig and gruppen_abdeckung
+                # An empty 200 response is also used for unpublished calendar
+                # years (e.g. ES 2027); it cannot authorize cache deletion (#860).
+                if (eintraege and vollstaendig and gruppen_abdeckung
                         and all(passt_zum_abruf(eintrag) for eintrag in eintraege)):
                     abrufbereiche.append({"country": land, "region": region_code,
                         "art": art, "von": anfang, "bis": ende})
@@ -18767,11 +18800,13 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
     # „Sommerferien (Bayern, Hessen)“ einmal da statt zehnmal ohne Herkunft.
     gruppen = {}
     for e in gesammelt:
-        schluessel = (e["von"], e["bis"], kanonischer_text(e["name"]), e["art"])
+        schluessel = (e["von"], e["bis"], kanonischer_text(e["name"]), e["art"],
+                      e["providerType"], e["temporalScope"], e["comment"])
         gruppe = gruppen.setdefault(schluessel, {
             "von": e["von"], "bis": e["bis"], "name": e["name"],
             "art": e["art"], "regionen": set(), "codes": set(), "country": land,
-            "nationwide": False, "scopes": set()})
+            "nationwide": False, "scopes": set(), "providerType": e["providerType"],
+            "temporalScope": e["temporalScope"], "comment": e["comment"]})
         gruppe["nationwide"] = gruppe["nationwide"] or e["nationwide"]
         gruppe["scopes"].update(e["regions"])
         if e.get("regionName"):

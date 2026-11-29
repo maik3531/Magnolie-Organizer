@@ -78,12 +78,18 @@ final class HolidayServiceTests: XCTestCase {
         XCTAssertTrue(rows.isEmpty); XCTAssertEqual(transport.requests.count, 1)
         XCTAssertEqual(transport.requests[0].url.path, "/PublicHolidays")
     }
-    func testSuccessfulEmptyResponsesCertifyOnlyActualRequestedScopes() async throws {
-        let transport = Transport { _ in BoundedHTTPResponse(status: 200, body: Data("[]".utf8)) }
+    func testSuccessfulNonemptyResponsesCertifyOnlyActualRequestedScopes() async throws {
+        let transport = Transport { request in
+            let start = URLComponents(url: request.url, resolvingAgainstBaseURL: false)!.queryItems!
+                .first { $0.name == "validFrom" }!.value!
+            return BoundedHTTPResponse(status: 200, body: try self.body([
+                ["startDate": start, "endDate": start, "name": "Fixture", "nationwide": true, "subdivisions": []]
+            ]))
+        }
         let query = try HolidayService.Query(country: "DE", regions: [.init(code: "DE-BE", name: "Berlin"),
             .init(code: "DE-BB", name: "Brandenburg")], years: [2028, 2027], includeSchool: true, regionRequired: true)
         let result = try await HolidayService(transport: transport).fetchResult(query)
-        XCTAssertTrue(result.entries.isEmpty); XCTAssertEqual(result.coverage.count, 8)
+        XCTAssertFalse(result.entries.isEmpty); XCTAssertEqual(result.coverage.count, 8)
         let expected = transport.requests.map { request -> [String] in
             let fields = Dictionary(uniqueKeysWithValues: URLComponents(url: request.url, resolvingAgainstBaseURL: false)!
                 .queryItems!.map { ($0.name, $0.value ?? "") })
@@ -96,12 +102,39 @@ final class HolidayServiceTests: XCTestCase {
             ["country", "region", "art", "von", "bis"].map { value.organizerValue[$0] as! String }
         }, expected)
     }
+    func testEmptyPublicAndSchoolResponsesNeverCertifyCacheReplacement() async throws {
+        for country in ["ES", "FR", "DE", "AT", "CH", "CZ"] {
+            let transport = Transport { _ in BoundedHTTPResponse(status: 200, body: Data("[]".utf8)) }
+            let query = try HolidayService.Query(country: country, years: [2027], includeSchool: true)
+            let result = try await HolidayService(transport: transport).fetchResult(query)
+            XCTAssertTrue(result.entries.isEmpty, country)
+            XCTAssertTrue(result.coverage.isEmpty, country)
+            XCTAssertEqual(transport.requests.count, 2, country)
+        }
+        for emptyEndpoint in ["/PublicHolidays", "/SchoolHolidays"] {
+            let transport = Transport { request in
+                if request.url.path == emptyEndpoint { return BoundedHTTPResponse(status: 200, body: Data("[]".utf8)) }
+                return BoundedHTTPResponse(status: 200, body: try self.body([
+                    ["startDate": "2027-01-01", "endDate": "2027-01-01", "name": "Available entry",
+                     "nationwide": true, "subdivisions": []]
+                ]))
+            }
+            let result = try await HolidayService(transport: transport).fetchResult(
+                HolidayService.Query(country: "ES", years: [2027], includeSchool: true))
+            let remaining = emptyEndpoint == "/PublicHolidays" ? "school-holiday" : "public-holiday"
+            XCTAssertEqual(result.entries.map { $0.kind }, [remaining])
+            XCTAssertEqual(result.coverage.map { $0.kind }, [remaining])
+        }
+    }
     func testSchoolOptOutAndMissingRegionNeverCertifySchoolScopes() async throws {
         for query in [try HolidayService.Query(country: "DE", regions: [.init(code: "DE-BE", name: "Berlin")],
                          years: [2028], includeSchool: false),
                       try HolidayService.Query(country: "CH", years: [2028], includeSchool: true, regionRequired: true)] {
             let result = try await HolidayService(transport: Transport { _ in
-                BoundedHTTPResponse(status: 200, body: Data("[]".utf8))
+                BoundedHTTPResponse(status: 200, body: try self.body([
+                    ["startDate": "2028-02-29", "endDate": "2028-02-29", "name": "Public fixture",
+                     "nationwide": true, "subdivisions": []]
+                ]))
             }).fetchResult(query)
             XCTAssertEqual(result.coverage.count, 1)
             XCTAssertEqual(result.coverage[0].kind, "public-holiday")
@@ -171,8 +204,8 @@ final class HolidayServiceTests: XCTestCase {
         let result = try await HolidayService(transport: Transport { _ in
             BoundedHTTPResponse(status: 200, body: Data("[]".utf8))
         }).fetchResult(try HolidayService.Query(country: "DE", years: [2029], includeSchool: false))
-        XCTAssertEqual(result.coverage.count, 1)
-        XCTAssertEqual(result.coverage[0].start, "2029-01-01")
+        XCTAssertTrue(result.coverage.isEmpty)
+        XCTAssertTrue(result.entries.isEmpty)
     }
     func testInvalidSelectionAndMalformedResponsesReject() async throws {
         XCTAssertThrowsError(try HolidayService.Query(country: "DE/../", years: [2026], includeSchool: false))
@@ -297,6 +330,159 @@ final class HolidayServiceTests: XCTestCase {
             XCTAssertEqual(result.entries.first?.regions, [iso])
             XCTAssertEqual(result.coverage.map { $0.region }, [iso])
         }
+    }
+    // Refs #860: all 20 product locales, independently mapped against the
+    // provider's /Languages inventory; country and date scope must not change.
+    func testAllProductLanguagesSelectProviderNamesIndependentlyOfCountry() async throws {
+        let locales = ["ar": "EN", "be": "BE", "cs": "CS", "da": "EN", "de": "DE", "en": "EN",
+                       "es": "ES", "fr": "FR", "hi": "EN", "hsb": "EN", "it": "IT", "ja": "EN",
+                       "nb": "EN", "nl": "NL", "pl": "PL", "pt": "PT", "ru": "RU", "tr": "EN",
+                       "uk": "EN", "zh_CN": "EN"]
+        XCTAssertEqual(locales.count, 20)
+        for (locale, expected) in locales {
+            let title = expected == "EN" ? "English fallback" : "Selected " + expected
+            let transport = Transport { request in
+                let school = request.url.path == "/SchoolHolidays"
+                var names = [["language": "ZZ", "text": "Unrelated first name"],
+                             ["language": "EN", "text": "English fallback"]]
+                if expected != "EN" { names.append(["language": expected, "text": title]) }
+                return BoundedHTTPResponse(status: 200, body: try self.body([
+                    ["startDate": "2028-02-29", "endDate": school ? "2028-03-04" : "2028-02-29",
+                     "name": names, "nationwide": true, "subdivisions": []]
+                ]))
+            }
+            let query = try HolidayService.Query(country: "FR", years: [2028], includeSchool: true, language: locale)
+            let result = try await HolidayService(transport: transport).fetchResult(query)
+            XCTAssertEqual(query.language, expected, locale)
+            XCTAssertEqual(transport.requests.count, 2, locale)
+            XCTAssertEqual(result.entries.count, 2, locale)
+            XCTAssertTrue(result.entries.allSatisfy { $0.name == title && $0.country == "FR" && $0.nationwide }, locale)
+            XCTAssertEqual(result.entries.first { $0.kind == "school-holiday" }?.end, "2028-03-04", locale)
+            XCTAssertEqual(Set(result.coverage.map { $0.kind }), ["public-holiday", "school-holiday"], locale)
+            for request in transport.requests {
+                let fields = URLComponents(url: request.url, resolvingAgainstBaseURL: false)!.queryItems!
+                XCTAssertEqual(fields.first { $0.name == "languageIsoCode" }?.value, expected, locale)
+                XCTAssertEqual(fields.first { $0.name == "countryIsoCode" }?.value, "FR", locale)
+                XCTAssertEqual(fields.first { $0.name == "validFrom" }?.value, "2028-01-01", locale)
+                XCTAssertEqual(fields.first { $0.name == "validTo" }?.value, "2028-12-31", locale)
+            }
+        }
+    }
+    func testLanguageTagVariantsAndUnavailableTranslationsUseSafeFallback() throws {
+        let variants = [" fr-FR ": "FR", "pt_BR.UTF-8": "PT", "cs_CZ@latin": "CS", "DE-de": "DE",
+                        "ru-RU": "RU", "system": "DE", "SYSTEM": "DE", "hsb-DE": "EN", "nb_NO": "EN",
+                        "zh-Hans-CN": "EN", "": "EN", "deutsch": "EN", "fr&countryIsoCode=US": "EN"]
+        for (locale, expected) in variants {
+            XCTAssertEqual(try HolidayService.Query(country: "CH", years: [2028], includeSchool: false,
+                                                   language: locale).language, expected, locale)
+        }
+    }
+    func testNameFallbackPrefersEnglishThenFirstNonemptyAndSkipsBlankPreferredNames() async throws {
+        let cases: [([[String: String]], String)] = [
+            ([["language": "DE", "text": "Deutsch"], ["language": "EN", "text": "English"]], "English"),
+            ([["language": "FR", "text": "  "], ["language": "EN", "text": "English"],
+              ["language": "FR", "text": " Français "]], "Français"),
+            ([["language": "FR", "text": "  "], ["language": "DE", "text": " Deutsch "]], "Deutsch")
+        ]
+        for (names, expected) in cases {
+            let transport = Transport { _ in
+                BoundedHTTPResponse(status: 200, body: try self.body([
+                    ["startDate": "2028-02-29", "endDate": "2028-02-29", "name": names,
+                     "nationwide": true, "subdivisions": []]
+                ]))
+            }
+            let result = try await HolidayService(transport: transport).fetchResult(
+                HolidayService.Query(country: "CH", years: [2028], includeSchool: false, language: "FR"))
+            XCTAssertEqual(result.entries.map { $0.name }, [expected])
+            XCTAssertEqual(result.coverage.count, 1)
+        }
+    }
+    func testSwissPublicOptionalAndHalfDayRowsRemainSeparateWithLocalizedComments() async throws {
+        // Semantic fields from the provider's CH 2026 response; equal names/dates
+        // deliberately exercise the previously lossy grouping boundary.
+        let transport = Transport { _ in
+            BoundedHTTPResponse(status: 200, body: try self.body([
+                ["startDate": "2026-01-02", "endDate": "2026-01-02", "name": "Berchtoldstag",
+                 "type": "Public", "temporalScope": "FullDay", "nationwide": false, "subdivisions": [["code": "CH-BE"]]],
+                ["startDate": "2026-01-02", "endDate": "2026-01-02", "name": "Berchtoldstag",
+                 "type": "Optional", "temporalScope": "FullDay", "nationwide": false, "subdivisions": [["code": "CH-ZH"]]],
+                ["startDate": "2026-05-01", "endDate": "2026-05-01", "name": "Tag der Arbeit",
+                 "type": "Public", "temporalScope": "FullDay", "nationwide": false, "subdivisions": [["code": "CH-ZH"]]],
+                ["startDate": "2026-05-01", "endDate": "2026-05-01", "name": "Tag der Arbeit",
+                 "type": "Public", "temporalScope": "HalfDay", "nationwide": false, "subdivisions": [["code": "CH-SO-SO"]],
+                 "comment": [["language": "FR", "text": "à partir de 12:00"], ["language": "EN", "text": "from 12:00"],
+                             ["language": "DE", "text": "ab 12:00 Uhr"]]]
+            ]))
+        }
+        let result = try await HolidayService(transport: transport).fetchResult(
+            HolidayService.Query(country: "CH", years: [2026], includeSchool: false, language: "de"))
+        XCTAssertEqual(result.entries.count, 4)
+        let optional = result.entries.first { $0.providerType == "Optional" }!
+        XCTAssertEqual(optional.regions, ["CH-ZH"])
+        let half = result.entries.first { $0.temporalScope == "HalfDay" }!
+        XCTAssertEqual(half.regions, ["CH-SO-SO"])
+        XCTAssertEqual(half.comment, "ab 12:00 Uhr")
+        XCTAssertEqual(half.organizerValue["providerType"] as? String, "Public")
+        XCTAssertEqual(half.organizerValue["temporalScope"] as? String, "HalfDay")
+        XCTAssertEqual(half.organizerValue["comment"] as? String, "ab 12:00 Uhr")
+        XCTAssertEqual(result.coverage.count, 1)
+    }
+    func testLuxembourgBankHolidayAndSchoolBoundaryTypesArePreserved() async throws {
+        let bank = try await HolidayService(transport: Transport { _ in
+            BoundedHTTPResponse(status: 200, body: try self.body([
+                ["startDate": "2026-04-03", "endDate": "2026-04-03", "name": "Good Friday",
+                 "type": "Bank", "temporalScope": "FullDay", "nationwide": true]
+            ]))
+        }).fetchResult(HolidayService.Query(country: "LU", years: [2026], includeSchool: false))
+        XCTAssertEqual(bank.entries.map { $0.providerType }, ["Bank"])
+        XCTAssertEqual(bank.entries.first?.organizerValue["providerType"] as? String, "Bank")
+        let school = try await HolidayService(transport: Transport { request in
+            if request.url.path == "/PublicHolidays" { return BoundedHTTPResponse(status: 200, body: Data("[]".utf8)) }
+            return BoundedHTTPResponse(status: 200, body: try self.body([
+                ["startDate": "2027-04-10", "endDate": "2027-04-25", "name": "Holiday period", "type": "School", "nationwide": true],
+                ["startDate": "2027-07-03", "endDate": "2027-07-03", "name": "End of lessons", "type": "EndOfLessons", "nationwide": true],
+                ["startDate": "2027-09-01", "endDate": "2027-09-01", "name": "Back to school", "type": "BackToSchool", "nationwide": true]
+            ]))
+        }).fetchResult(HolidayService.Query(country: "FR", years: [2027], includeSchool: true))
+        XCTAssertEqual(school.entries.map { $0.providerType }, ["School", "EndOfLessons", "BackToSchool"])
+        XCTAssertTrue(school.entries.allSatisfy { $0.kind == "school-holiday" && $0.temporalScope == "FullDay" })
+        XCTAssertEqual(school.coverage.map { $0.kind }, ["school-holiday"])
+    }
+    func testMissingSemanticFieldsKeepLegacyDefaultsButExplicitInvalidValuesDenyCoverage() async throws {
+        for school in [false, true] {
+            let endpoint = school ? "/SchoolHolidays" : "/PublicHolidays"
+            let defaultType = school ? "School" : "Public"
+            let invalid: [(String, Any)] = [
+                ("type", "FutureType"), ("type", school ? "Public" : "School"), ("type", NSNull()), ("type", 7),
+                ("temporalScope", "Night"), ("temporalScope", NSNull()), ("temporalScope", 7),
+                ("comment", NSNull()), ("comment", 7), ("comment", String(repeating: "x", count: 4097)),
+                ("comment", [["language": "EN", "text": "Good"], ["text": NSNull()]])
+            ]
+            for extra in invalid {
+                let transport = Transport { request in
+                    if request.url.path != endpoint { return BoundedHTTPResponse(status: 200, body: Data("[]".utf8)) }
+                    let valid: [String: Any] = ["startDate": "2027-01-01", "endDate": "2027-01-01", "name": "Legacy valid", "nationwide": true]
+                    var bad = valid; bad["name"] = "Rejected"; bad[extra.0] = extra.1
+                    return BoundedHTTPResponse(status: 200, body: try self.body([valid, bad]))
+                }
+                let result = try await HolidayService(transport: transport).fetchResult(
+                    HolidayService.Query(country: "FR", years: [2027], includeSchool: school))
+                XCTAssertEqual(result.entries.map { $0.name }, ["Legacy valid"], extra.0)
+                XCTAssertEqual(result.entries.map { $0.providerType }, [defaultType], extra.0)
+                XCTAssertEqual(result.entries.map { $0.temporalScope }, ["FullDay"], extra.0)
+                XCTAssertEqual(result.entries.map { $0.comment }, [""], extra.0)
+                XCTAssertTrue(result.coverage.isEmpty, extra.0)
+            }
+        }
+    }
+    func testDifferentProviderCommentsDoNotMergeIdenticalHalfDays() async throws {
+        let result = try await HolidayService(transport: Transport { _ in
+            BoundedHTTPResponse(status: 200, body: try self.body(["from 12:00", "from 14:00"].map { comment in
+                ["startDate": "2027-05-01", "endDate": "2027-05-01", "name": "Local half-day",
+                 "type": "Public", "temporalScope": "HalfDay", "comment": comment, "nationwide": true]
+            }))
+        }).fetchResult(HolidayService.Query(country: "CH", years: [2027], includeSchool: false))
+        XCTAssertEqual(result.entries.map { $0.comment }, ["from 12:00", "from 14:00"])
     }
     func testLivePublicHolidayServiceWhenRequested() async throws {
         guard ProcessInfo.processInfo.environment["MACOS_BETA_LIVE_HOLIDAYS"] == "1" else {

@@ -187,6 +187,23 @@ aufgeführt.
   Feiertage blieben unverändert. Die gehostete API liefert noch das alte
   Osterintervall 2026 und keine neuen Zeilen; die Freischaltung wartet
   auf den Anbieterimport und die gehostete Gebietsprüfung.
+  Die [Länder- und Sprachprüfung](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7253595550)
+  deckt zwölf vorhandene Kalenderländer und 20 Oberflächensprachen ab.
+  Die Adapter erhalten Anbietertyp, Ganz-/Halbtagsangabe und Kommentare. Kalender
+  und Druck behandeln Bank- und optionale Feiertage, halbe Tage und
+  Schuljahresmarker entsprechend ihrer Bedeutung. Abrufe prüfen die
+  angefragten Jahre und weisen fehlende Abdeckung getrennt für Feiertage
+  und Ferien aus; vorhandene Einträge bleiben dabei erhalten.
+  346 Desktop-, 110 Ersteinrichtungs- und 44 Python-Prüfungen sowie
+  830 macOS-Oberflächenprüfungen im Host und der vollständige
+  Linux-Oberflächentest bestanden. Die CI bestätigt
+  außerdem 141 C#-, 34 Kotlin- und 25 Swift-Fälle
+  (ein freiwilliger Swift-Liveabruf übersprungen). Das Tablet bestand
+  197 Oberflächen- und 323 JVM-Prüfungen. Im API-35-WebView bestanden
+  die Kalendermotive und der tschechische Landesabruf mit zwei
+  erhaltenen, ausgeblendeten Bezirkszeilen nach dem Wiederöffnen.
+  Installierte macOS-Abnahme, physisches Tablet und zusätzliche
+  Kalenderländer bleiben offen.
 
 - [#865](https://github.com/maik3531/Magnolie-Organizer/issues/865):
   OpenHolidays-Abrufe für polnische Schulferien 2026 und 2027 bleiben

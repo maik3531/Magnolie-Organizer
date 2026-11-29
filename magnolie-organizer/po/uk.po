@@ -5799,6 +5799,10 @@ msgstr "Захищений пароль архіву недоступний."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Публічна адреса IPv4 або IPv6 іншої гілки"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "Не вдалося підтвердити охоплення даних про державні свята за %(years)s."
+
 msgid "Public holidays"
 msgstr "Святкові дні"
 
@@ -10750,3 +10754,15 @@ msgstr "Створити відсутні папки в папці анімац�
 #. Existing desktop recovery label; Refs #820.
 msgid "Restore media"
 msgstr "Відновити медіафайли"
+
+msgid "Bank holiday"
+msgstr "Банківський вихідний"
+
+msgid "Optional holiday"
+msgstr "Необов’язкове свято"
+
+msgid "Half-day holiday"
+msgstr "Святковий вихідний на пів дня"
+
+msgid "School calendar information"
+msgstr "Інформація шкільного календаря"

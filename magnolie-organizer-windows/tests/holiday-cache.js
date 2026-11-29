@@ -15,6 +15,11 @@ const entry = (id, values = {}) => ({ id, von: "2026-10-12", bis: "2026-10-24", 
   country: "DE", region: "DE-SN", regions: ["DE-SN"], nationwide: false, ...values });
 const scope = (region = "DE-SN", art = "school-holiday", year = 2026, country = "DE") =>
   ({ country, region, art, von: `${year}-01-01`, bis: `${year}-12-31` });
+// Positive publication evidence for a scope; an empty answer cannot prove a full year.
+const evidence = (country = "DE", region = "DE-SN", years = [2026], art = "school-holiday") => years.flatMap(year =>
+  (art === "school-holiday" ? ["01-01", "12-31"] : ["06-01"]).map(day => entry(`evidence-${country}-${region}-${year}-${day}`, {
+    country, region, regions: region ? [region] : [], nationwide: !region, art,
+    name: `Published ${country} ${region} ${year}-${day}`, von: `${year}-${day}`, bis: `${year}-${day}` })));
 function boot(web, entries, options = {}, saved) {
   const dom = new JSDOM(read(`${web}/index.html`), { runScripts: "outside-only", url: "https://holiday-cache.invalid/", pretendToBeVisual: true });
   const w = dom.window, messages = [];
@@ -78,14 +83,15 @@ for (const [name, coverage] of [
   try { const before = b.entries(); b.start(); b.reply({ abrufbereiche: coverage }); assert.deepEqual(b.entries(), before); }
   finally { b.close(); }
 });
-test("successful empty selected-region reply removes only covered record", web => {
+test("published complete selected-region reply removes only covered record", web => {
   const b = boot(web, [entry("old"), entry("other", { region: "DE-BY", regions: ["DE-BY"] })]);
-  try { b.start(); b.reply({ abrufbereiche: [scope()] }); assert.equal(find(b, "old"), undefined); assert.ok(find(b, "other")); }
+  try { b.start(); b.reply({ abrufbereiche: [scope()], feiertage: evidence() }); assert.equal(find(b, "old"), undefined); assert.ok(find(b, "other")); }
   finally { b.close(); }
 });
 test("public visibility is independent of replacement authority", web => {
   const b = boot(web, [entry("old", { art: "public-holiday" })], { feiertage: false });
-  try { b.start(); b.reply({ abrufbereiche: [scope("DE-SN", "public-holiday")] }); assert.equal(b.entries().length, 0); }
+  try { b.start(); b.reply({ abrufbereiche: [scope("DE-SN", "public-holiday")], feiertage: evidence("DE", "DE-SN", [2026], "public-holiday") });
+    assert.equal(find(b, "old"), undefined); assert.equal(b.entries().length, 1); }
   finally { b.close(); }
 });
 test("Polish school gaps preserve cache while refreshing public holidays", web => {
@@ -107,29 +113,31 @@ test("Polish school gaps preserve cache while refreshing public holidays", web =
 test("whole-country retrieval replaces nationwide and unqualified regional rows of known country", web => {
   const b = boot(web, [entry("national", { nationwide: true, art: "public-holiday", regions: [] }),
     entry("unqualified", { art: "public-holiday", region: "", regions: [] }), entry("school")], { region: "" });
-  try { b.start(); b.reply({ abrufbereiche: [scope("", "public-holiday")] }); assert.deepEqual(b.entries().map(item => item.id), ["school"]); }
+  try { b.start(); b.reply({ abrufbereiche: [scope("", "public-holiday")], feiertage: evidence("DE", "", [2026], "public-holiday") });
+    assert.equal(find(b, "national"), undefined); assert.equal(find(b, "unqualified"), undefined); assert.ok(find(b, "school")); }
   finally { b.close(); }
 });
 test("partial aggregate retains only unaffected region and a consistent label", web => {
   const old = entry("old", { name: "Autumn fixture (Bavaria, Saxony)", region: "DE-BY,DE-SN", regions: ["DE-BY", "DE-SN"], regionName: "Bavaria, Saxony" });
   const b = boot(web, [old]);
   try { const input = JSON.stringify(old), cacheObject = b.t.daten().feiertage[0], before = JSON.stringify(cacheObject);
-    b.start(); b.reply({ abrufbereiche: [scope()], feiertage: [entry("ignored", { von: "2026-10-13", bis: "2026-10-25" })] });
+    b.start(); b.reply({ abrufbereiche: [scope()], feiertage: [...evidence(), entry("ignored", { von: "2026-10-13", bis: "2026-10-25" })] });
     const retained = find(b, "old"); assert.deepEqual(retained.regions, ["DE-BY"]); assert.equal(retained.region, "DE-BY");
     assert.ok(!retained.name.includes("Saxony")); assert.ok(!retained.regionName.includes("Saxony"));
     assert.equal(JSON.stringify(cacheObject), before, "Original aggregate object is not mutated"); assert.equal(JSON.stringify(old), input);
-    assert.equal(b.entries().length, 2); assert.ok(b.entries().some(item => item.von === "2026-10-13"));
+    assert.equal(b.entries().length, 4); assert.ok(b.entries().some(item => item.von === "2026-10-13"));
   } finally { b.close(); }
 });
 test("all-regions partial failure preserves failed-region cache", web => {
   const b = boot(web, [entry("saxony"), entry("bavaria", { region: "DE-BY", regions: ["DE-BY"] })], { alleRegionen: true });
   try { const request = b.start(); assert.ok(request.regionen.some(item => item[0] === "DE-BY"));
-    b.reply({ abrufbereiche: [scope()] }); assert.equal(find(b, "saxony"), undefined); assert.ok(find(b, "bavaria")); }
+    b.reply({ abrufbereiche: [scope()], feiertage: evidence() }); assert.equal(find(b, "saxony"), undefined); assert.ok(find(b, "bavaria")); }
   finally { b.close(); }
 });
 test("complete adjacent-year coverage can replace a cross-year period", web => {
   const b = boot(web, [entry("old", { von: "2026-12-22", bis: "2027-01-05" })]);
-  try { b.start(2); b.reply({ jahre: [2026, 2027], abrufbereiche: [scope(), scope("DE-SN", "school-holiday", 2027)] }); assert.equal(b.entries().length, 0); }
+  try { b.start(2); b.reply({ jahre: [2026, 2027], abrufbereiche: [scope(), scope("DE-SN", "school-holiday", 2027)],
+    feiertage: evidence("DE", "DE-SN", [2026, 2027]) }); assert.equal(find(b, "old"), undefined); assert.equal(b.entries().length, 4); }
   finally { b.close(); }
 });
 test("failed adjacent-year portion is retained", web => {
@@ -180,7 +188,7 @@ test("coverage without a current request cannot clear data", web => {
 test("save and restart preserve unaffected countries and refined regional remainder", web => {
   const b = boot(web, [entry("combined", { region: "DE-BY,DE-SN", regions: ["DE-BY", "DE-SN"] }),
     entry("foreign", { country: "CH", region: "CH-ZH", regions: ["CH-ZH"] })]);
-  try { b.start(); b.reply({ abrufbereiche: [scope()] }); const expected = b.entries();
+  try { b.start(); b.reply({ abrufbereiche: [scope()], feiertage: evidence() }); const expected = b.entries();
     const restarted = boot(web, [], {}, b.save()); try { assert.deepEqual(restarted.entries(), expected); } finally { restarted.close(); }
   } finally { b.close(); }
 });
@@ -189,9 +197,9 @@ for (const art of ["public-holiday", "school-holiday"]) test(`repeated narrow re
   const b = boot(web, [old]);
   try {
     for (let i = 0; i < 4; i++) {
-      b.start(); b.reply({ abrufbereiche: [scope("DE-SN", art)], feiertage: [old] });
-      assert.equal(b.entries().length, 1, `Fresh request ${i + 1} cannot accumulate regional remainders`);
-      assert.deepEqual(b.entries()[0].regions.slice().sort(), ["DE-BY", "DE-SN"]);
+      b.start(); b.reply({ abrufbereiche: [scope("DE-SN", art)], feiertage: [...(art === "school-holiday" ? evidence() : []), old] });
+      assert.equal(b.entries().length, art === "school-holiday" ? 3 : 1, `Fresh request ${i + 1} cannot accumulate regional remainders`);
+      assert.deepEqual(b.entries().find(item => item.name.includes("Autumn fixture")).regions.slice().sort(), ["DE-BY", "DE-SN"]);
     }
     b.t.daten().einstellungen.ort.region = "DE-BY";
     assert.equal(b.t.feiertageAm("2026-10-12", true).filter(item => item.art === art && item.name.includes("Autumn fixture")).length, 1);
@@ -200,8 +208,8 @@ for (const art of ["public-holiday", "school-holiday"]) test(`repeated narrow re
 test("equivalent remainders formed by subtraction are consolidated by a positive row", web => {
   const b = boot(web, [entry("one", { region: "DE-SN,DE-BY", regions: ["DE-SN", "DE-BY"] }),
     entry("two", { region: "DE-SN,DE-BY", regions: ["DE-SN", "DE-BY"] })]);
-  try { b.start(); b.reply({ abrufbereiche: [scope()], feiertage: [entry("new")] });
-    assert.equal(b.entries().length, 1); assert.deepEqual(b.entries()[0].regions.slice().sort(), ["DE-BY", "DE-SN"]); }
+  try { b.start(); b.reply({ abrufbereiche: [scope()], feiertage: [...evidence(), entry("new")] });
+    assert.equal(b.entries().length, 3); assert.deepEqual(b.entries().find(item => item.name.includes("Autumn fixture")).regions.slice().sort(), ["DE-BY", "DE-SN"]); }
   finally { b.close(); }
 });
 test("contradictory existing geography survives whole-country coverage", web => {
@@ -209,10 +217,10 @@ test("contradictory existing geography survives whole-country coverage", web => 
   try { const before = b.entries(); b.start(); b.reply({ abrufbereiche: [scope("", "public-holiday")] }); assert.deepEqual(b.entries(), before); }
   finally { b.close(); }
 });
-test("unknown free-text regions are not conflated during a legacy merge", web => {
+test("unknown free-text response scope cannot be assigned to the selected region", web => {
   const b = boot(web, [entry("bavaria", { country: "DE", region: "Bayern", regions: [] })]);
   try { b.start(); b.reply({ feiertage: [entry("new", { country: "DE", region: "Berlin", regions: [] })] });
-    assert.equal(b.entries().length, 2); assert.ok(find(b, "bavaria")); }
+    assert.equal(b.entries().length, 1); assert.ok(find(b, "bavaria")); }
   finally { b.close(); }
 });
 test("duplicate unbound legacy callback cannot add an unqualified copy", web => {
@@ -243,8 +251,11 @@ test("location status counts matching cache without attributing a pending or pas
     assert.match(status(), /Bavaria.*\b1 holiday period\b/);
     assert.equal(d.querySelector("#ort-abrufen").disabled, false);
     change("#ort-land", "AT");
+    assert.match(status(), /Additional information: 1/);
+    assert.doesNotMatch(status(), /holiday period|Bavaria|Retrieved|2025/);
+    change("#ort-region", "AT-9");
     assert.match(status(), /\b1 holiday period\b/);
-    assert.doesNotMatch(status(), /Bavaria|Retrieved|2025/);
+    assert.doesNotMatch(status(), /Additional information|Bavaria|Retrieved|2025/);
     change("#ort-land", "");
     assert.equal(status(), "Choose a country first.");
     assert.deepEqual(b.entries(), before);
@@ -294,7 +305,7 @@ test("French nationwide public holidays remain applicable and full school respon
     b.reply({ feiertage: [
       france("winter-start", "FR-ZA", { von: "2025-12-21", bis: "2026-01-04", regions: ["FR-ZA", "FR-ZB"] }),
       france("winter-end", "FR-ZA", { von: "2026-12-20", bis: "2027-01-03", regions: ["FR-ZA", "FR-ZB"] }), national
-    ], abrufbereiche: [scope("FR-ZA", "school-holiday", 2026, "FR")] });
+    ], abrufbereiche: [scope("FR-ZA", "school-holiday", 2026, "FR"), scope("FR-ZA", "public-holiday", 2026, "FR")] });
     assert.equal(find(b, "outdated-zone-a"), undefined);
     assert.ok(find(b, "other-zone"));
     assert.ok(b.t.feiertageAm(national.von, true).some(item => item.name === national.name));
@@ -396,14 +407,18 @@ test("only unconfirmed requested years are shown and an offline retry never rewr
     const cache = b.entries(), settings = plain(b.t.daten().einstellungen.ort);
     const school = d.querySelector("#ort-ferien");
     school.click();
-    assert.doesNotMatch(status(), /could not be confirmed/);
+    assert.doesNotMatch(status(), /School holiday coverage/);
+    assert.match(status(), /Public holiday coverage could not be confirmed for 2026, 2027\./);
     school.click();
-    assert.match(status(), /for 2027\.$/);
+    assert.match(status(), /School holiday coverage could not be confirmed for 2027\.$/);
+    assert.match(status(), /Public holiday coverage could not be confirmed for 2026, 2027\./);
     const reopened = boot(web, [], {}, b.save());
     try {
       reopened.t.oeffneEinstellungen();
       reopened.w.document.querySelector("#einst-tab-ort").click();
-      assert.doesNotMatch(reopened.w.document.querySelector("#ort-stand").textContent, /could not be confirmed/);
+      const restoredStatus = reopened.w.document.querySelector("#ort-stand").textContent;
+      assert.match(restoredStatus, /Public holiday coverage could not be confirmed for 2026, 2027\./);
+      assert.match(restoredStatus, /School holiday coverage could not be confirmed for 2027\.$/);
       assert.deepEqual(reopened.entries(), cache);
     } finally { reopened.close(); }
     b.start(2);
@@ -457,11 +472,83 @@ test("CZ national response preserves the school cache and hides district holiday
     try {
       reopened.t.oeffneEinstellungen();
       reopened.w.document.querySelector("#einst-tab-ort").click();
-      assert.match(status(reopened), /coverage could not be confirmed for 2027/);
+      assert.match(status(reopened), /Public holiday coverage could not be confirmed for 2026\./);
+      assert.match(status(reopened), /School holiday coverage could not be confirmed for 2026, 2027\./);
       assert.doesNotMatch(status(reopened), /2029/);
       assert.deepEqual(reopened.entries(), b.entries());
       await checkCalendar(reopened);
     } finally { reopened.close(); }
+  } finally { b.close(); }
+});
+
+// Refs #860: missing publication must be visible for every selectable country.
+for (const [land, region] of [["DE", "DE-SN"], ["AT", "AT-9"], ["CH", "CH-ZH"], ["LI", ""], ["LU", ""],
+  ["FR", "FR-ZA"], ["BE", "BE-FR"], ["NL", "NL-NO"], ["IT", ""], ["PL", ""], ["CZ", ""], ["ES", ""]]) {
+  const publicRegion = ["BE", "NL"].includes(land) ? "" : region;
+  test(`${land}: requested school years without coverage retain data and show the missing years`, web => {
+    const oldSchool = entry("old-school", { country: land, region, regions: region ? [region] : [], nationwide: !region });
+    const b = boot(web, [oldSchool], { land, region });
+    try {
+      const before = find(b, "old-school"); b.start(2);
+      b.reply({ jahre: [2026, 2027], feiertage: evidence(land, publicRegion, [2026, 2027], "public-holiday"),
+        abrufbereiche: [2026, 2027].map(year => scope(publicRegion, "public-holiday", year, land)) });
+      assert.deepEqual(find(b, "old-school"), before);
+      const status = b.w.document.querySelector("#ort-stand").textContent;
+      assert.match(status, /School holiday coverage could not be confirmed for 2026, 2027/);
+      assert.doesNotMatch(status, /Public holiday coverage/);
+      assert.ok(b.save().feiertage.some(item => item.id === "old-school"));
+    } finally { b.close(); }
+  });
+  test(`${land}: empty public and school years are unconfirmed and cannot erase cached entries`, web => {
+    const rows = ["public-holiday", "school-holiday"].map(art => entry(art, { art, country: land, region,
+      regions: region ? [region] : [], nationwide: !region }));
+    const b = boot(web, rows, { land, region });
+    try {
+      const before = b.entries(); b.start();
+      b.reply({ feiertage: [], abrufbereiche: [scope(publicRegion, "public-holiday", 2026, land), scope(region, "school-holiday", 2026, land)] });
+      assert.deepEqual(b.entries(), before);
+      const status = b.w.document.querySelector("#ort-stand").textContent;
+      assert.match(status, /Public holiday coverage could not be confirmed for 2026/);
+      assert.match(status, /School holiday coverage could not be confirmed for 2026/);
+    } finally { b.close(); }
+  });
+}
+for (const land of ["DE", "AT", "CH"]) test(`${land}: all-region confirmation requires each requested region and year`, web => {
+  const b = boot(web, [], { land, region: "", alleRegionen: true });
+  try {
+    const request = b.start(2), regions = request.regionen.map(item => item[0]);
+    assert.ok(regions.length > 2);
+    const last = regions.at(-1), coverage = [], rows = [];
+    for (const region of regions) for (const art of ["public-holiday", "school-holiday"]) {
+      coverage.push(...[2026, 2027].map(year => scope(region, art, year, land)));
+      rows.push(...evidence(land, region, [2026, 2027], art));
+    }
+    // Only the last region lacks the end-of-year school evidence. A neighbour's
+    // December row must never certify this region.
+    const partialRows = rows.filter(item => !(item.art === "school-holiday" && item.region === last && item.von === "2027-12-31"));
+    b.reply({ jahre: [2026, 2027], feiertage: partialRows, abrufbereiche: coverage });
+    assert.match(b.w.document.querySelector("#ort-stand").textContent, /School holiday coverage could not be confirmed for 2027\.$/);
+    b.start(2); b.reply({ jahre: [2026, 2027], feiertage: rows, abrufbereiche: coverage });
+    assert.doesNotMatch(b.w.document.querySelector("#ort-stand").textContent, /could not be confirmed/);
+  } finally { b.close(); }
+});
+for (const [name, options] of [["school opt-out", { ferien: false }], ["no required school region", { region: "" }]])
+  test(`${name}: do not report a school request that was not made`, web => {
+    const b = boot(web, [], options);
+    try {
+      const request = b.start(), region = request.region;
+      assert.equal(request.regionErforderlich, true);
+      b.reply({ feiertage: evidence("DE", region, [2026], "public-holiday"), abrufbereiche: [scope(region, "public-holiday")] });
+      assert.doesNotMatch(b.w.document.querySelector("#ort-stand").textContent, /School holiday coverage/);
+    } finally { b.close(); }
+  });
+for (const land of ["DE", "AT", "CH", "LI", "LU", "IT", "ES"]) test(`${land}: native response cannot confirm an unrequested year`, web => {
+  const region = { DE: "DE-SN", AT: "AT-9", CH: "CH-ZH" }[land] || "";
+  const b = boot(web, [entry("old", { country: land, region, regions: region ? [region] : [], nationwide: !region })], { land, region });
+  try {
+    const before = b.entries(), metadata = plain(b.t.daten().einstellungen.ort); b.start();
+    b.reply({ jahre: [2027], feiertage: evidence(land, region, [2027]), abrufbereiche: [scope(region, "school-holiday", 2027, land)] });
+    assert.deepEqual(b.entries(), before); assert.deepEqual(plain(b.t.daten().einstellungen.ort), metadata);
   } finally { b.close(); }
 });
 

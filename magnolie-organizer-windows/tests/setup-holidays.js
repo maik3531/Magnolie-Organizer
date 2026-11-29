@@ -203,25 +203,30 @@ for (const web of [path.join(root, "magnolie-organizer/web"), path.join(root, "m
   const b = boot(web, {}, selection({ schoolHolidays: true, schoolHolidayRegion: "DE-SN" }));
   try {
     b.start(); b.ack();
-    const result = { jahre: [2026], feiertage: [{ von: "2026-10-12", bis: "2026-10-24", name: "Herbstferien", art: "school-holiday", region: "DE-SN" }] };
+    const { land, region, jahre } = b.holidays()[0];
+    assert.equal(jahre.length, 2);
+    const start = `${jahre[0]}-10-12`, end = `${jahre[0]}-10-24`;
+    const result = { jahre, feiertage: [
+      { von: start, bis: end, name: "Herbstferien", art: "school-holiday", country: land, region, regions: [region] }
+    ] };
     b.w.App.feiertageErgebnis(result); b.w.App.feiertageErgebnis(result);
-    assert.equal(b.t.daten().feiertage.length, 1, "Repeated result replaces the year, no duplicate cache");
+    assert.equal(b.t.daten().feiertage.length, 1, "Repeated response does not duplicate the cache");
     assert.equal(b.t.daten().termine.length, 0, "Holidays never become appointments or recurrence jobs");
-    assert.equal(b.t.feiertageAm("2026-10-12", true).length, 1);
+    assert.equal(b.t.feiertageAm(start, true).length, 1);
     const dir = fs.mkdtempSync("/tmp/opencode/setup-holiday-restart-");
     try {
       fs.writeFileSync(path.join(dir, "daten.json"), b.save());
       const restartData = JSON.parse(fs.readFileSync(path.join(dir, "daten.json")));
       restartData.termine = [{ id: "ics-school", uid: "ics-school", sync: true, titel: "Herbstferien (SN)",
-        datum: "2026-10-12", endDatum: "2026-10-24" }, { id: "ordinary", titel: "Ordinary series", datum: "2026-10-12",
+        datum: start, endDatum: end }, { id: "ordinary", titel: "Ordinary series", datum: start,
         zeit: "09:00", wiederholung: { art: "weekly" } }];
       const restarted = boot(web, restartData);
       try {
         restarted.start(); assert.equal(restarted.holidays().length, 0);
         assert.equal(restarted.t.daten().feiertage.length, 1);
         assert.equal(restarted.t.daten().einstellungen.ort.ferien, true);
-        assert.equal(restarted.t.feiertageAm("2026-10-12", true).length, 1);
-        const appointments = restarted.t.termineAm("2026-10-12", true);
+        assert.equal(restarted.t.feiertageAm(start, true).length, 1);
+        const appointments = restarted.t.termineAm(start, true);
         assert.ok(appointments.length > 0 && appointments.every(t => t.id === "ordinary"),
           "An imported holiday stays out of ordinary appointments");
         const ordinary = JSON.stringify(restarted.t.daten().termine);
@@ -229,12 +234,12 @@ for (const web of [path.join(root, "magnolie-organizer/web"), path.join(root, "m
         restarted.w.document.querySelector("#einst-tab-ort").click();
         const check = restarted.w.document.querySelector("#ort-ferien");
         assert.equal(check.checked, true); check.click();
-        assert.equal(restarted.t.feiertageAm("2026-10-12", true).length, 0);
+        assert.equal(restarted.t.feiertageAm(start, true).length, 0);
         assert.equal(restarted.t.daten().feiertage.length, 1, "View filter preserves cache");
         assert.equal(JSON.stringify(restarted.t.daten().termine), ordinary, "View filter does not change ordinary Planner series");
         const disabled = boot(web, JSON.parse(restarted.save()));
         try { disabled.start(); assert.equal(disabled.holidays().length, 0);
-          assert.equal(disabled.t.feiertageAm("2026-10-12", true).length, 0); }
+          assert.equal(disabled.t.feiertageAm(start, true).length, 0); }
         finally { disabled.close(); }
         count++;
       } finally { restarted.close(); }
@@ -262,8 +267,14 @@ for (const web of [path.join(root, "magnolie-organizer/web"), path.join(root, "m
       if (!beforeAck) b.ack();
       b.t.daten().einstellungen.ort.region = "DE-BY";
       if (beforeAck) { b.ack(); assert.equal(b.holidays().length, 0); }
-      else { b.w.App.feiertageErgebnis({ jahre: [2026], feiertage: [{ von: "2026-10-12", name: "old", art: "school-holiday" }] });
-        assert.equal(b.t.daten().feiertage.length, 0); }
+      else {
+        const { jahre, land, region } = b.holidays()[0];
+        const day = `${jahre[0]}-10-12`;
+        b.w.App.feiertageErgebnis({ jahre, feiertage: [
+          { von: day, bis: day, name: "old", art: "school-holiday", country: land, region, regions: [region] }
+        ] });
+        assert.equal(b.t.daten().feiertage.length, 0);
+      }
       count++;
     } finally { b.close(); }
   }

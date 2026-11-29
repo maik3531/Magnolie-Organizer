@@ -5839,6 +5839,10 @@ msgstr "La password protetta dell’archivio non è disponibile."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Indirizzo IPv4 o IPv6 pubblico dell’altro ramo"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "Non è stato possibile confermare la copertura dei giorni festivi per %(years)s."
+
 msgid "Public holidays"
 msgstr "Festività"
 
@@ -10875,3 +10879,15 @@ msgstr "Creare le cartelle mancanti nella cartella delle animazioni e spostare i
 #. Existing desktop recovery label; Refs #820.
 msgid "Restore media"
 msgstr "Ripristina i file multimediali"
+
+msgid "Bank holiday"
+msgstr "Festività bancaria"
+
+msgid "Optional holiday"
+msgstr "Festività facoltativa"
+
+msgid "Half-day holiday"
+msgstr "Mezza giornata festiva"
+
+msgid "School calendar information"
+msgstr "Informazione del calendario scolastico"

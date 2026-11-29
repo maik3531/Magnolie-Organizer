@@ -4824,6 +4824,10 @@ msgstr "सुरक्षित संग्रह पासवर्ड उप
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "दूसरी शाखा का सार्वजनिक IPv4 या IPv6 पता"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "%(years)s के लिए सार्वजनिक छुट्टियों के डेटा की पूर्णता की पुष्टि नहीं हो सकी।"
+
 msgid "Public holidays"
 msgstr "सार्वजनिक अवकाश"
 
@@ -8913,3 +8917,15 @@ msgstr "नई माहवारी की पुष्टि करें"
 #. Optional period forecast improvements (Refs #803).
 msgid "Keep pause"
 msgstr "विराम बनाए रखें"
+
+msgid "Bank holiday"
+msgstr "बैंक अवकाश"
+
+msgid "Optional holiday"
+msgstr "वैकल्पिक अवकाश"
+
+msgid "Half-day holiday"
+msgstr "आधे दिन का अवकाश"
+
+msgid "School calendar information"
+msgstr "स्कूल कैलेंडर की जानकारी"

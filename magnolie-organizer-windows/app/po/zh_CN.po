@@ -4708,6 +4708,10 @@ msgstr "受保护的存档密码不可用。"
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "另一分支的公网 IPv4 或 IPv6 地址"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "无法确认 %(years)s 年的法定节假日数据覆盖情况。"
+
 msgid "Public holidays"
 msgstr "公共假日"
 
@@ -8678,3 +8682,15 @@ msgstr "确认新月经"
 #. Optional period forecast improvements (Refs #803).
 msgid "Keep pause"
 msgstr "保持暂停"
+
+msgid "Bank holiday"
+msgstr "银行假日"
+
+msgid "Optional holiday"
+msgstr "可选假日"
+
+msgid "Half-day holiday"
+msgstr "半日假期"
+
+msgid "School calendar information"
+msgstr "校历信息"

@@ -4948,6 +4948,10 @@ msgstr "Абаронены пароль архіва недаступны."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Публічны адрас IPv4 або IPv6 іншай галіны"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "Не ўдалося пацвердзіць ахоп даных пра дзяржаўныя святы за %(years)s."
+
 msgid "Public holidays"
 msgstr "Святочныя дні"
 
@@ -9136,3 +9140,15 @@ msgstr "Пацвердзіць новую менструацыю"
 #. Optional period forecast improvements (Refs #803).
 msgid "Keep pause"
 msgstr "Пакінуць паўзу"
+
+msgid "Bank holiday"
+msgstr "Банкаўскі выхадны"
+
+msgid "Optional holiday"
+msgstr "Неабавязковае свята"
+
+msgid "Half-day holiday"
+msgstr "Святочны выхадны на паўдня"
+
+msgid "School calendar information"
+msgstr "Інфармацыя школьнага календара"

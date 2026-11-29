@@ -53,7 +53,7 @@ public struct HolidayService {
             self.country = country; self.regions = selected
             self.years = Set(years).sorted(); self.regionRequired = regionRequired
             self.includeSchool = includeSchool && (!regionRequired || !selected.isEmpty)
-            self.language = language.lowercased().hasPrefix("de") || language == "system" ? "DE" : "EN"
+            self.language = HolidayService.providerLanguage(language)
         }
     }
     public struct Entry: Equatable, Sendable {
@@ -67,10 +67,14 @@ public struct HolidayService {
         public let selectedRegions: [String]
         public let regionNames: [String]
         public let regionLabel: String
+        public let providerType: String
+        public let temporalScope: String
+        public let comment: String
         public var organizerValue: [String: Any] {
             ["von": start, "bis": end, "name": name, "art": kind, "country": country,
              "nationwide": nationwide, "regions": regions,
-             "region": selectedRegions.joined(separator: ","), "regionName": regionLabel]
+             "region": selectedRegions.joined(separator: ","), "regionName": regionLabel,
+             "providerType": providerType, "temporalScope": temporalScope, "comment": comment]
         }
     }
     public struct Coverage: Equatable, Sendable {
@@ -87,9 +91,13 @@ public struct HolidayService {
         public let entries: [Entry]
         public let coverage: [Coverage]
     }
-    private struct GroupKey: Hashable { let start: String; let end: String; let name: String; let kind: String }
+    private struct GroupKey: Hashable {
+        let start: String; let end: String; let name: String; let kind: String
+        let providerType: String; let temporalScope: String; let comment: String
+    }
     private struct Group {
         var start: String; var end: String; var name: String; var kind: String
+        var providerType: String; var temporalScope: String; var comment: String
         var nationwide = false; var regions = Set<String>()
         var selected = Set<String>(); var names = Set<String>()
     }
@@ -97,6 +105,19 @@ public struct HolidayService {
     public init(transport: BoundedHTTPTransport = URLSessionBoundedTransport()) { self.transport = transport }
     private static func matches(_ text: String, _ pattern: String) -> Bool {
         text.range(of: pattern, options: .regularExpression) != nil
+    }
+    // Refs #860: language is independent of the selected holiday country.
+    // OpenHolidays /Languages (2026-11-29); unsupported UI languages use EN.
+    private static let providerLanguages: Set<String> = [
+        "BE", "BG", "CA", "CS", "DE", "EN", "ES", "ET", "EU", "FR", "GA", "GL", "HR", "HU", "IT",
+        "LB", "LT", "LV", "MT", "NL", "PL", "PT", "RM", "RO", "RU", "SK", "SL", "SQ", "SR", "SV"
+    ]
+    private static func providerLanguage(_ language: String) -> String {
+        let normalized = language.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        // Native callers resolve "system" before querying; retain the legacy direct-call default.
+        if normalized == "SYSTEM" { return "DE" }
+        let primary = normalized.components(separatedBy: CharacterSet(charactersIn: "-_.@")).first ?? ""
+        return providerLanguages.contains(primary) ? primary : "EN"
     }
     private static func validDate(_ text: String) -> Bool {
         guard matches(text, "^[0-9]{4}-[0-9]{2}-[0-9]{2}$") else { return false }
@@ -111,9 +132,17 @@ public struct HolidayService {
     private static func name(_ value: Any?, language: String) -> String? {
         if let text = value as? String { return text.trimmingCharacters(in: .whitespacesAndNewlines) }
         guard let values = value as? [[String: Any]] else { return nil }
-        let matching = values.first { ($0["language"] as? String)?.uppercased() == language }
-        let text = (matching?["text"] as? String) ?? values.compactMap { $0["text"] as? String }.first
-        return text?.trimmingCharacters(in: .whitespacesAndNewlines)
+        var fallback: String?
+        var english: String?
+        for item in values {
+            guard let text = (item["text"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !text.isEmpty else { continue }
+            if fallback == nil { fallback = text }
+            let code = (item["language"] as? String)?.uppercased()
+            if code == language { return text }
+            if code == "EN", english == nil { english = text }
+        }
+        return english ?? fallback
     }
     public func fetch(_ query: Query) async throws -> [Entry] {
         (try await fetchResult(query)).entries
@@ -164,8 +193,10 @@ public struct HolidayService {
                     let document = try JSONSerialization.jsonObject(with: response.body)
                     let rows = (document as? [[String: Any]]) ?? ((document as? [String: Any])?["data"] as? [[String: Any]])
                     guard let rows, rows.count <= 10_000 else { throw BetaError("The holiday service returned an unreadable response.") }
-                    // #860: an unfiltered Czech school response cannot certify every district.
-                    var complete = !(query.country == "CZ" && region == nil && kind == "school-holiday")
+                    // #860: an empty HTTP-200 response may mean that the provider has
+                    // not published this year yet, so it cannot authorize cache deletion.
+                    // An unfiltered Czech school response cannot certify every district.
+                    var complete = !rows.isEmpty && !(query.country == "CZ" && region == nil && kind == "school-holiday")
                     var observedGroups = Set<String>()
                     for row in rows {
                         try Task.checkCancellation()
@@ -176,6 +207,23 @@ public struct HolidayService {
                               let title = Self.name(row["name"], language: query.language), !title.isEmpty, title.count <= 1024 else {
                             throw BetaError("The holiday service returned an invalid entry; no partial result was applied.")
                         }
+                        // Refs #860: preserve bank/optional holidays, half-days and
+                        // school boundary markers instead of claiming full-day leave.
+                        let allowedTypes = kind == "public-holiday" ? ["Public", "Bank", "Optional"]
+                            : ["School", "BackToSchool", "EndOfLessons"]
+                        let rawType = row["type"] ?? (kind == "public-holiday" ? "Public" : "School")
+                        let rawTemporalScope = row["temporalScope"] ?? "FullDay"
+                        guard let providerType = rawType as? String, allowedTypes.contains(providerType),
+                              let temporalScope = rawTemporalScope as? String,
+                              ["FullDay", "HalfDay"].contains(temporalScope) else { complete = false; continue }
+                        if let raw = row["comment"], !(raw is String) && !(raw is [[String: Any]]) {
+                            complete = false; continue
+                        }
+                        if let comments = row["comment"] as? [[String: Any]], comments.count > 256 || comments.contains(where: {
+                            !($0["text"] is String) || ($0["language"] != nil && !($0["language"] is String))
+                        }) { complete = false; continue }
+                        let comment = Self.name(row["comment"], language: query.language) ?? ""
+                        guard comment.count <= 4096 else { complete = false; continue }
                         // Refs #855: retain tolerant rows, but never certify malformed scope metadata.
                         if !(row["endDate"] is String) { complete = false }
                         if let raw = row["nationwide"] {
@@ -189,8 +237,10 @@ public struct HolidayService {
                             !($0["text"] is String) || ($0["language"] != nil && !($0["language"] is String))
                         }) { complete = false }
                         let key = GroupKey(start: start, end: rawEnd,
-                            name: title.precomposedStringWithCompatibilityMapping.lowercased(), kind: kind)
-                        var group = groups[key] ?? Group(start: start, end: rawEnd, name: title, kind: kind)
+                            name: title.precomposedStringWithCompatibilityMapping.lowercased(), kind: kind,
+                            providerType: providerType, temporalScope: temporalScope, comment: comment)
+                        var group = groups[key] ?? Group(start: start, end: rawEnd, name: title, kind: kind,
+                            providerType: providerType, temporalScope: temporalScope, comment: comment)
                         var rowNationwide = false
                         if let nationwide = row["nationwide"] as? NSNumber,
                            CFGetTypeID(nationwide) == CFBooleanGetTypeID(), nationwide.boolValue { rowNationwide = true; group.nationwide = true }
@@ -286,8 +336,12 @@ public struct HolidayService {
             }
             return Entry(start: value.start, end: value.end, name: title, kind: value.kind,
                   country: query.country, nationwide: value.nationwide, regions: value.regions.sorted(),
-                  selectedRegions: value.selected.sorted(), regionNames: value.names.sorted(), regionLabel: regionLabel)
-        }.sorted { ($0.start, $0.name, $0.kind) < ($1.start, $1.name, $1.kind) }
+                  selectedRegions: value.selected.sorted(), regionNames: value.names.sorted(), regionLabel: regionLabel,
+                  providerType: value.providerType, temporalScope: value.temporalScope, comment: value.comment)
+        }.sorted {
+            ($0.start, $0.name, $0.kind, $0.providerType, $0.temporalScope, $0.comment) <
+                ($1.start, $1.name, $1.kind, $1.providerType, $1.temporalScope, $1.comment)
+        }
         try Task.checkCancellation()
         guard ProcessInfo.processInfo.systemUptime < deadline else { throw BetaError("Holiday retrieval timed out; no partial result was applied.") }
         return Result(entries: entries, coverage: coverage)

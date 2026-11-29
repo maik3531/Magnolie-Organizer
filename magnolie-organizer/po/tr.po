@@ -5745,6 +5745,10 @@ msgstr "Korunan arşiv parolası kullanılamıyor."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Diğer dalın genel IPv4 veya IPv6 adresi"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "%(years)s için resmî tatil verilerinin kapsamı doğrulanamadı."
+
 msgid "Public holidays"
 msgstr "Resmî tatiller"
 
@@ -10673,3 +10677,15 @@ msgstr "Animasyonlar klasöründe eksik klasörler oluşturulsun ve seçilen dos
 #. Existing desktop recovery label; Refs #820.
 msgid "Restore media"
 msgstr "Medya dosyalarını geri yükle"
+
+msgid "Bank holiday"
+msgstr "Banka tatili"
+
+msgid "Optional holiday"
+msgstr "İsteğe bağlı tatil"
+
+msgid "Half-day holiday"
+msgstr "Yarım günlük tatil"
+
+msgid "School calendar information"
+msgstr "Okul takvimi bilgisi"

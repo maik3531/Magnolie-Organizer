@@ -5,12 +5,26 @@ using System.Text.RegularExpressions;
 namespace MagnolieOrganizer.Windows;
 
 internal sealed record HolidayEntry(string von, string bis, string name, string art,
-    string region, string regionName, string country, bool nationwide, string[] regions);
+    string region, string regionName, string country, bool nationwide, string[] regions,
+    string providerType = "", string temporalScope = "FullDay", string comment = "");
 
 internal sealed record HolidayFetchScope(string country, string region, string art, string von, string bis);
 
 internal static class OpenHolidayData
 {
+    // Refs #860: UI language and calendar country are independent. The other
+    // supported UI languages have no provider translation and fall back to EN.
+    internal static string LanguageCode(string? language)
+    {
+        var code = (language ?? "").Trim().Split(['-', '_', '.', '@'], 2)[0].ToUpperInvariant();
+        return code switch
+        {
+            "SYSTEM" => "DE",
+            "BE" or "CS" or "DE" or "EN" or "ES" or "FR" or "IT" or "NL" or "PL" or "PT" or "RU" => code,
+            _ => "EN"
+        };
+    }
+
     // Refs #854/#857: these school groups are provider identities, not ISO
     // administrative subdivisions. Keep the two request scopes separate.
     private static readonly HashSet<string> BelgianSchoolGroups = ["BE-DE", "BE-FR", "BE-NL"];
@@ -84,6 +98,18 @@ internal static class OpenHolidayData
             { complete = false; continue; }
             if (!DateOnly.TryParseExact(to, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end) || end < start)
             { complete = false; to = from; }
+            var providerType = item.TryGetProperty("type", out _) ? Text(item, "type") : kind == "public-holiday" ? "Public" : "School";
+            var temporalScope = item.TryGetProperty("temporalScope", out _) ? Text(item, "temporalScope") : "FullDay";
+            if ((kind == "public-holiday" ? providerType is not ("Public" or "Bank" or "Optional") :
+                providerType is not ("School" or "BackToSchool" or "EndOfLessons")) || temporalScope is not ("FullDay" or "HalfDay"))
+            { complete = false; continue; }
+            var comment = Name(item, language, "comment");
+            if (comment.Length > 4096 || item.TryGetProperty("comment", out var comments) &&
+                comments.ValueKind != JsonValueKind.String && (comments.ValueKind != JsonValueKind.Array ||
+                comments.EnumerateArray().Any(value => value.ValueKind != JsonValueKind.Object ||
+                    !value.TryGetProperty("text", out var text) || text.ValueKind != JsonValueKind.String ||
+                    value.TryGetProperty("language", out var code) && code.ValueKind != JsonValueKind.String)))
+            { complete = false; continue; }
             var nationwide = item.TryGetProperty("nationwide", out var whole) && whole.ValueKind == JsonValueKind.True;
             var regions = item.TryGetProperty("subdivisions", out var subdivisions) && subdivisions.ValueKind == JsonValueKind.Array
                 ? subdivisions.EnumerateArray().Select(value => CanonicalSubdivisionCode(country, Text(value, "code")))
@@ -139,7 +165,8 @@ internal static class OpenHolidayData
             }
             // Only legacy subdivision paths may infer the requested scope.
             if (!groupScope && !nationwide && regions.Length == 0 && region.Length > 0) regions = [region];
-            result.Add(new HolidayEntry(from, to, name, kind, region, regionName, country, nationwide, regions));
+            result.Add(new HolidayEntry(from, to, name, kind, region, regionName, country, nationwide, regions,
+                providerType, temporalScope, comment));
         }
         return result;
     }
@@ -191,19 +218,22 @@ internal static class OpenHolidayData
     private static string Text(JsonElement value, string key) => value.ValueKind == JsonValueKind.Object &&
         value.TryGetProperty(key, out var text) && text.ValueKind == JsonValueKind.String ? text.GetString() ?? "" : "";
 
-    private static string Name(JsonElement item, string language)
+    private static string Name(JsonElement item, string language, string property = "name")
     {
-        if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("name", out var names)) return "";
+        if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty(property, out var names)) return "";
         if (names.ValueKind == JsonValueKind.String) return names.GetString()?.Trim() ?? "";
         if (names.ValueKind != JsonValueKind.Array) return "";
         var fallback = "";
+        var english = "";
         foreach (var name in names.EnumerateArray())
         {
             var text = Text(name, "text").Trim();
             if (text.Length == 0) continue;
             if (fallback.Length == 0) fallback = text;
-            if (Text(name, "language").Equals(language, StringComparison.OrdinalIgnoreCase)) return text;
+            var code = Text(name, "language").Trim();
+            if (code.Equals(language, StringComparison.OrdinalIgnoreCase)) return text;
+            if (english.Length == 0 && code.Equals("EN", StringComparison.OrdinalIgnoreCase)) english = text;
         }
-        return fallback;
+        return english.Length > 0 ? english : fallback;
     }
 }

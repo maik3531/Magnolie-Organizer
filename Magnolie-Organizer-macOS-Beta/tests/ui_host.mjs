@@ -418,19 +418,29 @@ try {
     const cache = app.t.daten().feiertage;
     assert(cache.some(entry => entry.name === cached.name && entry.regions.includes("CZ-PR"))); assertions++;
     assert(cache.some(entry => entry.name === district.name && entry.regions.includes("CZ-PR"))); assertions++;
-    assert.match(app.w.document.querySelector("#ort-stand").textContent, /coverage could not be confirmed for 2027/); assertions++;
+    assert.match(app.w.document.querySelector("#ort-stand").textContent,
+      /School holiday coverage could not be confirmed for [^.]*\b2027\b/); assertions++;
   };
   init(czech, { feiertage: [cached], einstellungen: settings });
   openCountry(czech);
   assert.equal(w.document.querySelector("#ort-region"), null); assertions++;
-  w.document.querySelector("#ort-jahre").value = "2027";
-  w.document.querySelector("#ort-abrufen").click();
-  const request = messages.findLast(message => message.cmd === "feiertage");
-  assert.equal(request?.land, "CZ"); assertions++;
-  assert.equal(request?.region, ""); assertions++;
   const scope = art => ({ country: "CZ", region: "", art, von: "2027-01-01", bis: "2027-12-31" });
-  w.MacBeta.receive("feiertageErgebnis", { requestId: request.requestId, jahre: [2027], feiertage: [district, summer, publicDay],
-    abrufbereiche: [scope("public-holiday"), scope("school-holiday")] });
+  const retrieve = (choice, expectedYears) => {
+    w.document.querySelector("#ort-jahre").value = choice;
+    w.document.querySelector("#ort-abrufen").click();
+    const request = messages.findLast(message => message.cmd === "feiertage");
+    assert.equal(request?.land, "CZ"); assertions++;
+    assert.equal(request?.region, ""); assertions++;
+    assert.deepEqual(request?.jahre, expectedYears); assertions++;
+    return request;
+  };
+  const response = { jahre: [2027], feiertage: [district, summer, publicDay],
+    abrufbereiche: [scope("public-holiday"), scope("school-holiday")] };
+  retrieve("2026", [2026]);
+  w.MacBeta.receive("feiertageErgebnis", response);
+  assert.deepEqual(Array.from(t.daten().feiertage, item => item.name), [cached.name]); assertions++;
+  const request = retrieve("2026+1", [2026, 2027]);
+  w.MacBeta.receive("feiertageErgebnis", { ...response, jahre: request.jahre });
   verify(czech);
   t.speichereJetzt();
   const save = messages.findLast(message => message.cmd === "speichern");

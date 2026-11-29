@@ -2448,22 +2448,33 @@ function knopfMit(text, wurzel) {
   assert.ok(enFeiertagBefehl.jahre.every(Number.isInteger) &&
     !Object.keys(enFeiertagBefehl).some((key) => /country|state|holiday/i.test(key)),
   "englische Feiertagsseite verändert Bridge-Schlüssel oder Jahreswerte");
+  const enFeiertagJahr = enFeiertagBefehl.jahre[0];
   enSW.App.feiertageErgebnis({ feiertage: [
-    { von: "2026-10-03", bis: "2026-10-03", name: "Tag der Deutschen Einheit",
-      art: "feiertag", region: "DE-NW", regionName: "North Rhine-Westphalia" },
-    { von: "2026-07-01", bis: "2026-08-01", name: "Sommerferien",
-      art: "ferien", region: "DE-NW", regionName: "North Rhine-Westphalia" }
-  ], jahre: [2026], bericht: "Provider report unchanged." });
+    { von: `${enFeiertagJahr}-10-03`, bis: `${enFeiertagJahr}-10-03`, name: "Tag der Deutschen Einheit",
+      art: "feiertag", country: enFeiertagBefehl.land, region: "DE-NW", regionName: "North Rhine-Westphalia" },
+    { von: `${enFeiertagJahr}-07-01`, bis: `${enFeiertagJahr}-08-01`, name: "Sommerferien",
+      art: "ferien", country: enFeiertagBefehl.land, region: "DE-NW", regionName: "North Rhine-Westphalia" }
+  ], jahre: enFeiertagBefehl.jahre, bericht: "Provider report unchanged." });
   assert.ok(enSD.querySelector("#ort-stand").textContent.includes("1 public holiday") &&
     enSD.querySelector("#ort-stand").textContent.includes("1 holiday period"),
   "englische Feiertags-Singularformen fehlen");
   assert.strictEqual(enSD.querySelector("#zettel").textContent,
-    "Provider report unchanged.", "Providerbericht wurde im Web übersetzt");
+    "The holidays were imported.", "der englische Importstatus fehlt");
   assert.deepStrictEqual(enST.daten().feiertage.map((eintrag) => [
     eintrag.name, eintrag.art, eintrag.region]), [
     ["Tag der Deutschen Einheit", "public-holiday", "DE-NW"],
     ["Sommerferien", "school-holiday", "DE-NW"]
   ], "Bestandsnamen, Feiertagsarten oder Regionscodes wurden übersetzt");
+  const enFeiertagCache = JSON.stringify(enST.daten().feiertage);
+  enSD.querySelector("#ort-abrufen").click();
+  const enEmptyRequest = enSyncNachrichten.filter(nachricht => nachricht.cmd === "feiertage").at(-1);
+  assert.notStrictEqual(enEmptyRequest, enFeiertagBefehl);
+  enSW.App.feiertageErgebnis({ jahre: enEmptyRequest.jahre, feiertage: [],
+    bericht: "Provider report unchanged." });
+  assert.strictEqual(enSD.querySelector("#zettel").textContent,
+    "The service returned no entries for this selection.", "eine leere Antwort darf keinen Import melden");
+  assert.strictEqual(JSON.stringify(enST.daten().feiertage), enFeiertagCache,
+    "eine leere Antwort darf den vorhandenen Feiertagscache nicht ändern");
 
   Array.from(enSD.querySelectorAll(".einst-reiter-knopf"))
     .find((button) => button.textContent === "Typography").click();

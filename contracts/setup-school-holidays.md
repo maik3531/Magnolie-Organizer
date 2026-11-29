@@ -25,8 +25,9 @@ repeated results merge without appending duplicate periods.
 The additive native result field `abrufbereiche` lists only completely parsed,
 successful endpoint/year/region requests. Each object contains `country`,
 `region` (empty for a whole-country query), `art` (`public-holiday` or
-`school-holiday`), `von` (`YYYY-01-01`) and `bis` (`YYYY-12-31`). A valid empty
-response certifies an empty area; an omitted school request, caught transport
+`school-holiday`), `von` (`YYYY-01-01`) and `bis` (`YYYY-12-31`). An empty
+response does not certify coverage: the provider also returns empty arrays for
+unpublished years (#860, observed ES/2027). An omitted school request, caught transport
 failure, malformed/partial response or row outside the requested area does not.
 Tolerated valid rows can still be displayed without certifying cache removal.
 The official provider requires explicit end dates and nationwide flags; their
@@ -56,6 +57,72 @@ Older native hosts without `abrufbereiche` merge returned rows without deleting
 unmatched old cache entries. The field itself is transient and introduces no
 persistent book-format migration or additional permission.
 
+### International publication and meaning checks (Refs #860)
+
+Every callback must match the actual requested country, years and area. A
+nonempty response is not, by itself, proof of a complete official calendar.
+For each selected school scope, replacement requires at least one actual full-day
+`School` row and school-day-off evidence at both calendar-year edges. A full statutory public holiday in the
+same area may cover an edge (for example 1 January after school Christmas
+holidays end on 31 December). Bank/optional/half-day holidays and informative
+school-boundary dates do not provide that evidence. This conservative guard may
+leave publication unconfirmed; it must never be described as proof of missing
+official dates. All-region retrieval checks every requested area independently.
+
+The GUI and MCP report unconfirmed public and school years separately. No school
+warning is invented when school retrieval was disabled or could not be requested
+without an area. Existing positive data remain visible while cached dates are
+retained after empty, failed or unconfirmed retrievals.
+
+The latest query's country, region, all-region choice, school inclusion and up to
+three requested/open years are saved as the optional `ort.abrufNachweis` field.
+This bounded, validated evidence restores the status message after reopening the
+same book and selection. Turning school holidays off hides only the school
+warning. Clearing the holiday cache also clears this status. The saved field is
+display-only and never grants replacement authority; only the current native
+response and its validated scopes can do that. It is additive to the existing
+book format and needs no migration.
+
+Provider names use the requested UI language when a translation exists, then
+English, then the first nonempty supplied name. Country selection is independent.
+The provider language inventory includes 11 of the 20 current UI languages;
+the others use English. Availability in that inventory does not imply that
+every record is translated into that language.
+
+The additive entry fields `providerType`, `temporalScope` and `comment` retain
+the source meaning. `Public`, `Bank` and `Optional` belong to public responses;
+`School`, `BackToSchool` and `EndOfLessons` belong to school responses. The last
+two are informative school dates, not school holidays. `FullDay` and `HalfDay`
+must remain distinct. Types, temporal scope and localized comments participate
+in grouping, so a local optional day cannot merge with a full statutory day
+having the same name/date. Missing fields retain legacy behavior; explicitly
+invalid metadata cannot authorize cache replacement.
+
+Raw callback names must be nonempty strings, explicit comments must be strings
+of at most 4096 characters, and every supplied region field must have the correct
+shape and country. A malformed row cannot break the callback or certify the
+affected scope; other valid positive rows can still be merged.
+
+Calendar labels and tooltips qualify bank, optional, half-day and school-info
+records. Only full `Public` records authorize a statutory full-day marker or
+the time-tracking holiday projection; only full `School` records authorize a
+school-holiday background. Half-day comments such as "from 12:00" remain visible
+without inventing precise hours if the provider does not specify them.
+Status counts use the same full-day distinction and report the remaining records
+as additional information. An otherwise matching synchronized calendar event
+does not create a second, unqualified full-day holiday beside its applicable
+provider record. Ordinary calendar entries and other regions remain separate.
+
+A known regional provider row also needs an actual matching area selection (or
+the explicit all-region overview) before it can mark a whole day as a holiday.
+Selecting only a country does not establish a local calendar. In particular,
+IT/ES currently have no region selector: their non-national records remain
+visible with their provider region codes, but do not create full-day holiday
+backgrounds, work-time projections or school-calendar replacement authority.
+Explicit national records and unqualified legacy entries keep their existing
+meaning. Municipal areas not represented by the selectable region remain a
+separate coverage limitation; no parent canton is inferred for them.
+
 In the regular Desktop settings and MCP (#854), France uses OpenHolidays
 school subdivisions; Belgium and the Netherlands use the explicit school
 groups verified in #857. A group request may replace only that group's
@@ -66,8 +133,8 @@ must have provider evidence at both calendar-year edges before replacement.
 Choosing “All” still sends the unfiltered country request. A mailing address
 in setup does not select one of these separate school areas.
 
-Regression entry points: `tests/holiday-cache.js` and
-`tests/holiday-cache-mcp.js` in the Windows source tree execute both complete
+Regression entry points: `tests/holiday-cache.js`, `tests/holiday-cache-mcp.js`,
+`tests/holiday-semantics.js` and `tests/holiday-coverage-contract.js` in the Windows source tree execute both complete
 desktop frontends. Native provider/source-host tests and Mac/Tablet service
 tests cover the response contract. Native GUI, real HTTP availability and
 installed packages remain separate acceptance work.

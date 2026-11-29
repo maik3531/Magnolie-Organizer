@@ -4907,6 +4907,10 @@ msgstr "Korunan arşiv parolası kullanılamıyor."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Diğer dalın genel IPv4 veya IPv6 adresi"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "%(years)s için resmî tatil verilerinin kapsamı doğrulanamadı."
+
 msgid "Public holidays"
 msgstr "Resmî tatiller"
 
@@ -9078,3 +9082,15 @@ msgstr "Yeni adeti onayla"
 #. Optional period forecast improvements (Refs #803).
 msgid "Keep pause"
 msgstr "Duraklatmayı sürdür"
+
+msgid "Bank holiday"
+msgstr "Banka tatili"
+
+msgid "Optional holiday"
+msgstr "İsteğe bağlı tatil"
+
+msgid "Half-day holiday"
+msgstr "Yarım günlük tatil"
+
+msgid "School calendar information"
+msgstr "Okul takvimi bilgisi"

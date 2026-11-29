@@ -5839,6 +5839,10 @@ msgstr "Das geschützte Archivkennwort ist nicht verfügbar."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Öffentliche IPv4- oder IPv6-Adresse der Gegenstelle"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "Für %(years)s konnte die Abdeckung der gesetzlichen Feiertage nicht bestätigt werden."
+
 msgid "Public holidays"
 msgstr "Feiertage"
 
@@ -10895,3 +10899,15 @@ msgstr "Die ausgewählten Dateien (%(count)d) in den Ordner Animationen verschie
 #, python-format
 msgid "Create the missing folders in the Animations folder and move the %(count)d selected files? Choose No to leave the files and folders unchanged."
 msgstr "Die fehlenden Ordner im Ordner Animationen anlegen und die ausgewählten Dateien (%(count)d) verschieben? Wählen Sie Nein, um Dateien und Ordner unverändert zu lassen."
+
+msgid "Bank holiday"
+msgstr "Bankfeiertag"
+
+msgid "Optional holiday"
+msgstr "Fakultativer Feiertag"
+
+msgid "Half-day holiday"
+msgstr "Halbtägiger Feiertag"
+
+msgid "School calendar information"
+msgstr "Schulkalenderhinweis"

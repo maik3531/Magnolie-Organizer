@@ -4861,6 +4861,10 @@ msgstr "保護されたアーカイブパスワードを利用できません。
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "相手側ブランチの公開 IPv4 または IPv6 アドレス"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "%(years)s 年の祝日データの収録範囲を確認できませんでした。"
+
 msgid "Public holidays"
 msgstr "祝日"
 
@@ -8990,3 +8994,15 @@ msgstr "新たな月経として確認"
 #. Optional period forecast improvements (Refs #803).
 msgid "Keep pause"
 msgstr "一時停止を続ける"
+
+msgid "Bank holiday"
+msgstr "銀行休業日"
+
+msgid "Optional holiday"
+msgstr "任意の祝日"
+
+msgid "Half-day holiday"
+msgstr "半日の祝日"
+
+msgid "School calendar information"
+msgstr "学校カレンダー情報"

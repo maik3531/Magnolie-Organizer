@@ -4926,6 +4926,10 @@ msgstr "Chráněné heslo archivu není dostupné."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Veřejná adresa IPv4 nebo IPv6 druhé větve"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "Pokrytí státních svátků pro %(years)s se nepodařilo potvrdit."
+
 msgid "Public holidays"
 msgstr "Státní svátky"
 
@@ -9091,3 +9095,15 @@ msgstr "Potvrdit novou menstruaci"
 #. Optional period forecast improvements (Refs #803).
 msgid "Keep pause"
 msgstr "Ponechat přestávku"
+
+msgid "Bank holiday"
+msgstr "Bankovní svátek"
+
+msgid "Optional holiday"
+msgstr "Volitelný svátek"
+
+msgid "Half-day holiday"
+msgstr "Půldenní svátek"
+
+msgid "School calendar information"
+msgstr "Informace školního kalendáře"

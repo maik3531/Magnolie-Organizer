@@ -292,17 +292,30 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   w.document.querySelector('#ort-abrufen').click(); await wait();
   const holidayRequest=messages.filter(m=>m.cmd==='feiertage').at(-1);
   ok(holidayRequest && holidayRequest.land==='DE' && holidayRequest.region==='DE-BE' &&
-    holidayRequest.session===dom.authority().session && Array.isArray(holidayRequest.jahre),
+    holidayRequest.session===dom.authority().session && holidayRequest.jahre.length===2,
     'canonical regional holiday request carries actual native document authority');
   const holidayYear=holidayRequest.jahre[0], holidayDate=holidayYear+'-12-25';
-  w.Tablet.receive({callback:'feiertageErgebnis',payload:{jahre:[holidayYear],feiertage:[{
-    von:holidayDate,bis:holidayDate,name:'Synthetic holiday',art:'public-holiday',country:'DE',nationwide:true,regions:[]}]}});
+  const holidayRows=[{
+    von:holidayDate,bis:holidayDate,name:'Synthetic holiday',art:'public-holiday',country:'DE',nationwide:true,regions:[]}];
+  const beforePartial=JSON.stringify(T.daten().feiertage);
+  const beforePartialDisk=JSON.stringify(disk.feiertage);
+  w.Tablet.receive({callback:'feiertageErgebnis',payload:{jahre:[holidayYear],feiertage:holidayRows}});
+  await wait();
+  ok(JSON.stringify(T.daten().feiertage)===beforePartial && JSON.stringify(disk.feiertage)===beforePartialDisk,
+    'a response for only one of the two requested years preserves the holiday cache');
+  w.document.querySelector('#ort-abrufen').click(); await wait();
+  const retryHolidayRequest=messages.filter(m=>m.cmd==='feiertage').at(-1);
+  assert.notEqual(retryHolidayRequest,holidayRequest);
+  assert.deepEqual(retryHolidayRequest.jahre,holidayRequest.jahre);
+  w.Tablet.receive({callback:'feiertageErgebnis',payload:{jahre:retryHolidayRequest.jahre,feiertage:holidayRows}});
   await wait(); T.speichereJetzt(); await wait();
   ok(T.daten().feiertage.some(h=>h.name==='Synthetic holiday') && disk.feiertage.some(h=>h.name==='Synthetic holiday'),
     'native holiday result uses the canonical importer and durable save protocol');
   const holidayBefore=JSON.stringify(T.daten().feiertage);
+  w.document.querySelector('#ort-abrufen').click(); await wait();
   w.Tablet.receive({callback:'feiertageErgebnis',payload:{fehler:'Synthetic HTTP failure'}});
-  ok(JSON.stringify(T.daten().feiertage)===holidayBefore,'failed retrieval preserves the complete existing holiday cache');
+  ok(JSON.stringify(T.daten().feiertage)===holidayBefore && JSON.stringify(disk.feiertage)===holidayBefore,
+    'failed retrieval preserves the complete existing holiday cache');
   ok(w.document.querySelector('#ort-zeitzonenmanagement').disabled,
     'native-only time-zone management cannot open an unsupported MCP transaction');
   w.document.querySelector('#einst-tab-regional').click(); await wait();

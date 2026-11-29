@@ -40,6 +40,12 @@ public sealed partial class HolidayFetchCoverageHost
         new(status) { Content = new StringContent(data, Encoding.UTF8, "application/json") };
     private static HttpResponseMessage Data(object? data) => Raw(JsonSerializer.Serialize(data));
     private static Dictionary<string, object?> Row() => new() { ["startDate"] = "2026-06-01", ["endDate"] = "2026-06-02", ["name"] = "Synthetic holiday", ["nationwide"] = false };
+    private static HttpResponseMessage Published(Request request)
+    {
+        var row = Row(); var year = request.Fields["validFrom"][..4];
+        row["startDate"] = year + "-06-01"; row["endDate"] = year + "-06-02"; row["nationwide"] = true;
+        return Data(new[] { row });
+    }
     // Refs #856: frozen from /Subdivisions?countryIsoCode=AT, 2026-11-28.
     // The public API's provider code is distinct from its isoCode.
     private static readonly (string Iso, string Provider, string Escaped)[] AustrianRegions = [
@@ -57,7 +63,7 @@ public sealed partial class HolidayFetchCoverageHost
     private static async Task<Result> Fetch(Func<Request, HttpResponseMessage>? reply = null, string country = "DE", string region = "DE-SN",
         int[]? years = null, bool school = true, string[][]? regions = null, bool regionRequired = false)
     {
-        using var handler = new OfflineHttp(reply ?? (_ => Data(Array.Empty<object>())));
+        using var handler = new OfflineHttp(reply ?? Published);
         var host = new HolidayFetchCoverageHost(handler); using var client = host.http;
         await host.FetchHolidaysAsync(JsonSerializer.SerializeToElement(new {
             requestId = "synthetic-coverage", land = country, region, jahre = years ?? [2026], ferien = school,
@@ -84,8 +90,8 @@ public sealed partial class HolidayFetchCoverageHost
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
         var cases = new List<(string Name, Func<Task> Run)>
         {
-            ("successful empty pages certify both requested kinds", async () => {
-                var result = await Fetch(); EqualScopes(result, Scope(), Scope("school-holiday"));
+            ("empty pages do not certify unpublished years", async () => {
+                var result = await Fetch(_ => Data(Array.Empty<object>())); EqualScopes(result);
                 Check(Count(result) == 0 && result.Requests.Count == 2, "Empty retrieval contract changed");
             }),
             ("opt-out certifies public only", async () => {
@@ -117,12 +123,12 @@ public sealed partial class HolidayFetchCoverageHost
             }),
             ("failed school region does not certify it", async () => {
                 var result = await Fetch(request => request.Path == "/SchoolHolidays" && request.Fields["subdivisionCode"] == "DE-BY"
-                    ? Raw("", HttpStatusCode.ServiceUnavailable) : Data(Array.Empty<object>()), region: "", regions: [["DE-SN", "Saxony"], ["DE-BY", "Bavaria"]]);
+                    ? Raw("", HttpStatusCode.ServiceUnavailable) : Published(request), region: "", regions: [["DE-SN", "Saxony"], ["DE-BY", "Bavaria"]]);
                 EqualScopes(result, Scope(), Scope(region: "DE-BY"), Scope("school-holiday"));
             }),
             ("failed later school year preserves other success", async () => {
                 var result = await Fetch(request => request.Path == "/SchoolHolidays" && request.Fields["validFrom"].StartsWith("2027", StringComparison.Ordinal)
-                    ? Raw("", HttpStatusCode.ServiceUnavailable) : Data(Array.Empty<object>()), years: [2026, 2027]);
+                    ? Raw("", HttpStatusCode.ServiceUnavailable) : Published(request), years: [2026, 2027]);
                 EqualScopes(result, Scope(year: 2026), Scope(year: 2027), Scope("school-holiday", year: 2026));
             }),
             ("unreadable school JSON retains whole failure contract", async () => {
@@ -135,8 +141,8 @@ public sealed partial class HolidayFetchCoverageHost
                     Check(Count(result) == 0, "Wrong-shaped response created records");
                 }
             }),
-            ("valid wrapper may certify empty array", async () => {
-                EqualScopes(await Fetch(_ => Raw("{\"data\":[]}"), school: false), Scope());
+            ("valid empty wrapper has no replacement authority", async () => {
+                EqualScopes(await Fetch(_ => Raw("{\"data\":[]}"), school: false));
             }),
             ("skipped invalid row retains valid data without coverage", async () => {
                 var result = await Fetch(_ => Data(new object[] { Row(), new { startDate = "invalid", name = "Malformed" } }), school: false);
@@ -229,6 +235,71 @@ public sealed partial class HolidayFetchCoverageHost
                 return Task.CompletedTask;
             })
         };
+        cases.Add(("all twenty UI languages preserve country dates and holiday kinds", async () => {
+            var languages = new Dictionary<string, string> {
+                ["en"] = "EN", ["de"] = "DE", ["fr"] = "FR", ["es"] = "ES", ["it"] = "IT",
+                ["nl"] = "NL", ["pt"] = "PT", ["ru"] = "RU", ["cs"] = "CS", ["pl"] = "PL",
+                ["hsb"] = "EN", ["da"] = "EN", ["nb"] = "EN", ["hi"] = "EN", ["zh-CN"] = "EN",
+                ["ja"] = "EN", ["ar"] = "EN", ["uk"] = "EN", ["be"] = "BE", ["tr"] = "EN"
+            };
+            var previous = CultureInfo.CurrentUICulture;
+            try {
+                foreach (var pair in languages) {
+                    CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(pair.Key);
+                    var row = Row(); row["nationwide"] = true;
+                    row["name"] = languages.Values.Distinct().Select(code => new { language = code, text = "Name " + code }).ToArray();
+                    var result = await Fetch(_ => Data(new[] { row }), country: "FR", region: "");
+                    Check(result.Requests.All(r => r.Fields["languageIsoCode"] == pair.Value && r.Fields["countryIsoCode"] == "FR"), "Wrong language or country for " + pair.Key);
+                    Check(Count(result) == 2 && result.Value.GetProperty("feiertage").EnumerateArray().All(r =>
+                        r.GetProperty("name").GetString() == "Name " + pair.Value && r.GetProperty("von").GetString() == "2026-06-01" &&
+                        r.GetProperty("bis").GetString() == "2026-06-02"), "Translated rows lost or changed for " + pair.Key);
+                    Check(result.Value.GetProperty("feiertage").EnumerateArray().Select(r => r.GetProperty("art").GetString()).ToHashSet()
+                        .SetEquals(new[] { "public-holiday", "school-holiday" }), "Holiday kind changed");
+                }
+            } finally { CultureInfo.CurrentUICulture = previous; }
+        }));
+        cases.Add(("missing translation prefers English over unrelated first language", () => {
+            var row = Row(); row["name"] = new[] { new { language = "DE", text = "Deutsch" }, new { language = "EN", text = "English" } };
+            using var json = JsonDocument.Parse(JsonSerializer.Serialize(new[] { row }));
+            var rows = OpenHolidayData.Parse(json.RootElement, "public-holiday", "FR", "", "", "FR");
+            Check(rows.Single().name == "English", "English fallback ignored");
+            return Task.CompletedTask;
+        }));
+        cases.Add(("empty years in all twelve countries cannot erase cached calendars", async () => {
+            foreach (var country in new[] { "DE", "AT", "CH", "LI", "LU", "BE", "NL", "FR", "IT", "PL", "CZ", "ES" }) {
+                var result = await Fetch(_ => Data(Array.Empty<object>()), country: country, region: "", years: [2027]);
+                EqualScopes(result); Check(Count(result) == 0, "Invented holiday for " + country);
+            }
+        }));
+        cases.Add(("positive public and empty school scopes stay independent", async () => {
+            var result = await Fetch(request => request.Path == "/PublicHolidays" ? Published(request) : Data(Array.Empty<object>()), country: "IT", region: "");
+            EqualScopes(result, Scope(country: "IT", region: "")); Check(Count(result) == 1, "Valid public holiday lost");
+        }));
+        cases.Add(("bank optional half-day and comment metadata remain distinct", async () => {
+            var rows = new[] { ("Public", "FullDay"), ("Optional", "FullDay"), ("Public", "HalfDay"), ("Bank", "FullDay") }
+                .Select(pair => { var row = Row(); row["nationwide"] = true; row["type"] = pair.Item1; row["temporalScope"] = pair.Item2;
+                    row["comment"] = new[] { new { language = "DE", text = "ab 12:00 Uhr" }, new { language = "EN", text = "from 12:00" } }; return row; }).ToArray();
+            var result = await Fetch(_ => Data(rows), country: "CH", region: "", school: false);
+            Check(Count(result) == 4, "Distinct holiday meanings merged");
+            Check(result.Value.GetProperty("feiertage").EnumerateArray().Select(r =>
+                r.GetProperty("providerType").GetString() + "|" + r.GetProperty("temporalScope").GetString()).ToHashSet()
+                .SetEquals(new[] { "Public|FullDay", "Optional|FullDay", "Public|HalfDay", "Bank|FullDay" }), "Holiday meaning lost");
+            Check(result.Value.GetProperty("feiertage").EnumerateArray().All(r => r.GetProperty("comment").GetString() == "from 12:00"), "Comment language lost");
+        }));
+        cases.Add(("school boundary dates preserve informative types", async () => {
+            var rows = new[] { "School", "BackToSchool", "EndOfLessons" }.Select(kind => { var row = Row(); row["type"] = kind; row["nationwide"] = true; return row; }).ToArray();
+            var result = await Fetch(request => request.Path == "/SchoolHolidays" ? Data(rows) : Data(Array.Empty<object>()), country: "FR", region: "");
+            Check(Count(result) == 3 && result.Value.GetProperty("feiertage").EnumerateArray().Select(r => r.GetProperty("providerType").GetString())
+                .ToHashSet().SetEquals(new[] { "School", "BackToSchool", "EndOfLessons" }), "School markers became real holidays");
+        }));
+        cases.Add(("invalid explicit semantics authorize no deletion", async () => {
+            foreach (var pair in new (string Key, object? Value)[] { ("type", "School"), ("type", "Unknown"), ("type", null),
+                ("temporalScope", "Morning"), ("temporalScope", null), ("comment", null), ("comment", new[] { new { text = 5 } }), ("comment", new string('x', 4097)) }) {
+                var row = Row(); row["nationwide"] = true; row[pair.Key] = pair.Value;
+                var result = await Fetch(_ => Data(new[] { row }), country: "LU", region: "", school: false);
+                EqualScopes(result); Check(Count(result) == 0, "Invalid metadata accepted: " + pair.Key);
+            }
+        }));
         foreach (var mapping in AustrianRegions)
         {
             cases.Add(($"Austrian ISO {mapping.Iso} queries {mapping.Provider} and preserves ISO coverage", async () => {

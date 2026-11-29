@@ -5815,6 +5815,10 @@ msgstr "Chronione hasło archiwum jest niedostępne."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Publiczny adres IPv4 lub IPv6 drugiej gałęzi"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "Nie udało się potwierdzić zakresu danych o świętach ustawowych dla lat: %(years)s."
+
 msgid "Public holidays"
 msgstr "Dni świąteczne"
 
@@ -10800,3 +10804,15 @@ msgstr "Utworzyć brakujące foldery w folderze animacji i przenieść wybrane p
 #. Existing desktop recovery label; Refs #820.
 msgid "Restore media"
 msgstr "Przywróć multimedia"
+
+msgid "Bank holiday"
+msgstr "Święto bankowe"
+
+msgid "Optional holiday"
+msgstr "Święto fakultatywne"
+
+msgid "Half-day holiday"
+msgstr "Święto obejmujące pół dnia"
+
+msgid "School calendar information"
+msgstr "Informacja z kalendarza szkolnego"

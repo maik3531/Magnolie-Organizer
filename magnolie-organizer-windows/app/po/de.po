@@ -4979,6 +4979,10 @@ msgstr "Das geschützte Archivkennwort ist nicht verfügbar."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Öffentliche IPv4- oder IPv6-Adresse der Gegenstelle"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "Für %(years)s konnte die Abdeckung der gesetzlichen Feiertage nicht bestätigt werden."
+
 msgid "Public holidays"
 msgstr "Feiertage"
 
@@ -9241,3 +9245,15 @@ msgstr "Neue Periode bestätigen"
 #. Optional period forecast improvements (Refs #803).
 msgid "Keep pause"
 msgstr "Pause beibehalten"
+
+msgid "Bank holiday"
+msgstr "Bankfeiertag"
+
+msgid "Optional holiday"
+msgstr "Fakultativer Feiertag"
+
+msgid "Half-day holiday"
+msgstr "Halbtägiger Feiertag"
+
+msgid "School calendar information"
+msgstr "Schulkalenderhinweis"

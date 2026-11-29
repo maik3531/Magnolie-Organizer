@@ -4957,6 +4957,10 @@ msgstr "Het beveiligde archiefwachtwoord is niet beschikbaar."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Openbaar IPv4- of IPv6-adres van de andere tak"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "De dekking van de officiële feestdagen kon voor %(years)s niet worden bevestigd."
+
 msgid "Public holidays"
 msgstr "Feestdagen"
 
@@ -9187,3 +9191,15 @@ msgstr "Nieuwe menstruatie bevestigen"
 #. Optional period forecast improvements (Refs #803).
 msgid "Keep pause"
 msgstr "Pauze behouden"
+
+msgid "Bank holiday"
+msgstr "Bankfeestdag"
+
+msgid "Optional holiday"
+msgstr "Optionele feestdag"
+
+msgid "Half-day holiday"
+msgstr "Halve feestdag"
+
+msgid "School calendar information"
+msgstr "Informatie over de schoolkalender"

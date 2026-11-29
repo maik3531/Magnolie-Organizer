@@ -42,6 +42,12 @@ def row(**more):
             "nationwide": False, **more}
 
 
+def published(fields):
+    """A positive national record for the requested year, independent of scope tests."""
+    year = fields["validFrom"][:4]
+    return [row(startDate=year + "-06-01", endDate=year + "-06-02", nationwide=True)]
+
+
 def expected_scope(kind="public-holiday", region="DE-SN", year=2026, country="DE"):
     return (country, region, kind, f"{year}-01-01", f"{year}-12-31")
 
@@ -56,7 +62,7 @@ class HolidayCoverageTests(unittest.TestCase):
             uri = urlsplit(url)
             fields = {key: value[0] for key, value in parse_qs(uri.query).items()}
             self.requests.append((uri.path, fields))
-            value = response(uri.path, fields) if response else []
+            value = response(uri.path, fields) if response else published(fields)
             if isinstance(value, Exception):
                 raise value
             return value if isinstance(value, str) else json.dumps(value)
@@ -68,9 +74,9 @@ class HolidayCoverageTests(unittest.TestCase):
         return {(item["country"], item["region"], item["art"], item["von"], item["bis"])
                 for item in result.get("abrufbereiche", [])}
 
-    def test_successful_empty_pages_certify_both_requested_kinds(self):
-        result = self.fetch()
-        self.assertEqual(self.scopes(result), {expected_scope(), expected_scope("school-holiday")})
+    def test_empty_pages_do_not_certify_unpublished_years(self):
+        result = self.fetch(lambda *_: [])
+        self.assertEqual(self.scopes(result), set())
         self.assertEqual(result["feiertage"], [])
         self.assertEqual(len(self.requests), 2)
 
@@ -110,7 +116,7 @@ class HolidayCoverageTests(unittest.TestCase):
         def reply(path, fields):
             if path == "/SchoolHolidays" and fields.get("subdivisionCode") == "DE-BY":
                 return RuntimeError("Synthetic school service unavailable")
-            return []
+            return published(fields)
         result = self.fetch(reply, region="", regionen=[("DE-SN", "Saxony"), ("DE-BY", "Bavaria")])
         self.assertEqual(self.scopes(result), {expected_scope(region="DE-SN"),
             expected_scope(region="DE-BY"), expected_scope("school-holiday", "DE-SN")})
@@ -119,13 +125,13 @@ class HolidayCoverageTests(unittest.TestCase):
         def reply(path, fields):
             if path == "/SchoolHolidays" and fields["validFrom"].startswith("2027"):
                 return RuntimeError("Synthetic later-year failure")
-            return []
+            return published(fields)
         result = self.fetch(reply, jahre=[2026, 2027])
         self.assertEqual(self.scopes(result), {expected_scope(year=2026), expected_scope(year=2027),
                                              expected_scope("school-holiday", year=2026)})
 
     def test_unreadable_school_payload_is_not_a_successful_empty_page(self):
-        result = self.fetch(lambda path, _: "not-json" if path == "/SchoolHolidays" else [])
+        result = self.fetch(lambda path, fields: "not-json" if path == "/SchoolHolidays" else published(fields))
         self.assertEqual(self.scopes(result), {expected_scope()})
 
     def test_wrong_json_shapes_never_authorize_cache_removal(self):
@@ -135,9 +141,9 @@ class HolidayCoverageTests(unittest.TestCase):
                 self.assertEqual(self.scopes(result), set())
                 self.assertEqual(result["feiertage"], [])
 
-    def test_valid_wrapper_retains_authoritative_empty_array(self):
+    def test_valid_empty_wrapper_has_no_replacement_authority(self):
         result = self.fetch(lambda *_: {"data": []}, ferien=False)
-        self.assertEqual(self.scopes(result), {expected_scope()})
+        self.assertEqual(self.scopes(result), set())
 
     def test_skipped_invalid_row_keeps_valid_rows_without_coverage(self):
         bad = {"startDate": "invalid", "name": "Malformed row"}

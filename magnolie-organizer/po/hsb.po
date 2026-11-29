@@ -5875,6 +5875,10 @@ msgstr "Škitane archiwowe hesło njeje k dispoziciji."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Zjawna IPv4- abo IPv6-adresa druheho hałuza"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "Pokryće zakonskich swjatych dnjow za %(years)s njeda so wobkrućić."
+
 msgid "Public holidays"
 msgstr "Swjate dny"
 
@@ -10851,3 +10855,15 @@ msgstr "Falowace rjadowaki w rjadowaku animacijow wutworić a wubrane dataje (%(
 #. Existing desktop recovery label; Refs #820.
 msgid "Restore media"
 msgstr "Medije wobnowić"
+
+msgid "Bank holiday"
+msgstr "Bankowy swjaty dźeń"
+
+msgid "Optional holiday"
+msgstr "Fakultatiwny swjaty dźeń"
+
+msgid "Half-day holiday"
+msgstr "Połdnjowy swjaty dźeń"
+
+msgid "School calendar information"
+msgstr "Informacija šulskeje protyki"

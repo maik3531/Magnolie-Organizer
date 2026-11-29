@@ -4820,6 +4820,10 @@ msgstr ""
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr ""
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr ""
+
 msgid "Public holidays"
 msgstr ""
 
@@ -7969,4 +7973,16 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "＋ Add appointment"
+msgstr ""
+
+msgid "Bank holiday"
+msgstr ""
+
+msgid "Optional holiday"
+msgstr ""
+
+msgid "Half-day holiday"
+msgstr ""
+
+msgid "School calendar information"
 msgstr ""

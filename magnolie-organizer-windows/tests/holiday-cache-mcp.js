@@ -7,15 +7,18 @@ harness._compile(fs.readFileSync(file, "utf8").split("async function run(web)")[
 const plain = value => JSON.parse(JSON.stringify(value));
 const old = (id, country = "DE", region = "DE-SN", art = "public-holiday") => ({ id, country, region, regions: [region], art,
   von: "2026-11-01", bis: "2026-11-01", name: "MCP cache fixture", nationwide: false });
-const modes = ["success", "failed HTTP", "failed save", "France scoped", "France foreign", "Belgium scoped", "Netherlands foreign", "Poland held"];
+const modes = ["success", "failed HTTP", "failed save", "France scoped", "France foreign", "Belgium scoped", "Netherlands foreign", "Poland held", "Germany missing", "Austria missing", "Switzerland missing", "Liechtenstein missing", "Luxembourg missing", "Italy missing", "Spain empty", "Germany unselected"];
 const results = [];
 (async () => {
   for (const web of harness.exports.roots) {
     for (const mode of modes) {
-      const [land, region] = ({ France: ["FR", "FR-ZA"], Belgium: ["BE", "BE-FR"], Netherlands: ["NL", "NL-NO"], Poland: ["PL", ""] })[mode.split(" ")[0]] || ["DE", "DE-SN"];
-      const school = land !== "DE", foreign = mode.endsWith("foreign");
+      const [land, selectedRegion] = ({ France: ["FR", "FR-ZA"], Belgium: ["BE", "BE-FR"], Netherlands: ["NL", "NL-NO"], Poland: ["PL", ""],
+        Austria: ["AT", "AT-9"], Switzerland: ["CH", "CH-ZH"], Liechtenstein: ["LI", ""], Luxembourg: ["LU", ""], Italy: ["IT", ""], Spain: ["ES", ""] })[mode.split(" ")[0]] || ["DE", "DE-SN"];
+      const region = mode.endsWith("unselected") ? "" : selectedRegion;
+      const school = land !== "DE" || mode.startsWith("Germany"), foreign = mode.endsWith("foreign");
+      const empty = mode.endsWith("empty"), simple = !school || land === "PL" || mode.endsWith("missing") || empty || mode.endsWith("unselected");
       const b = await harness.exports.boot(web, { einstellungen: { ort: { land, region, ferien: school } },
-        feiertage: [old("local", land, region), old("foreign", "AT", "AT-9"), old("school", land, region, "school-holiday")] });
+        feiertage: [old("local", land, region), old("foreign", "US", "US-CA"), old("school", land, region, "school-holiday")] });
       const watchdog = setTimeout(() => { console.error(`Holiday MCP timeout: ${web}/${mode}`); process.exit(1); }, 20000);
       try {
         b.w.eval(fs.readFileSync(path.join(web, "mcp-protocol.js"), "utf8"));
@@ -38,8 +41,9 @@ const results = [];
           post(text); const message = JSON.parse(text);
           if (message.cmd === "feiertage") {
             nativeRequest = message;
-            const rows = !school || land === "PL" ? [] : foreign
-              ? [old("provider", "AT", "AT-9", "school-holiday")]
+            const rows = empty ? [] : simple
+              ? [{ ...old("provider", land, region), name: "Verified public fixture", nationwide: !region, regions: region ? [region] : [] }]
+              : foreign ? [old("provider", "AT", "AT-9", "school-holiday")]
               : [{ ...old("provider", land, region, "school-holiday"), name: `Verified ${region} fixture` }];
             b.w.App.feiertageErgebnis(mode === "failed HTTP" ? { requestId: message.requestId, fehler: "Fixture unavailable" } : {
               requestId: message.requestId, jahre: message.jahre, feiertage: rows,
@@ -54,12 +58,18 @@ const results = [];
         const response = await call(request(3, "tools/call", { name: "organizer_holidays_retrieve", arguments: { expected_revision: read.revision, years: [2026] } }));
         assert.deepEqual(nativeRequest.jahre, [2026]);
         assert.equal(nativeRequest.region, region); assert.equal(nativeRequest.ferien, school);
-        assert.equal(nativeRequest.regionErforderlich, !school);
-        if (mode === "success" || land === "PL") {
+        assert.equal(nativeRequest.regionErforderlich, ["DE", "AT", "CH"].includes(land));
+        if (mode === "success" || land === "PL" || mode.endsWith("missing") || empty || mode.endsWith("unselected")) {
           assert.equal(response.result.isError, false, JSON.stringify(response)); assert.equal(response.result.structuredContent.persisted, true);
-          assert.equal(response.result.structuredContent.imported_count, 0); assert.ok(saves > 0);
-          assert.deepEqual(plain(b.t.daten().feiertage).map(item => item.id), ["foreign", "school"]);
-          if (land === "PL") assert.deepEqual(response.result.structuredContent.unconfirmed_school_holiday_years, [2026]);
+          assert.equal(response.result.structuredContent.imported_count, empty ? 0 : 1); assert.ok(saves > 0);
+          const data = plain(b.t.daten().feiertage);
+          assert.ok(data.some(item => item.id === "foreign") && data.some(item => item.id === "school"));
+          assert.equal(data.some(item => item.id === "local"), empty);
+          if (!empty) assert.ok(data.some(item => item.name === "Verified public fixture"));
+          if (school && !mode.endsWith("unselected")) assert.deepEqual(response.result.structuredContent.unconfirmed_school_holiday_years, [2026]);
+          else assert.equal(response.result.structuredContent.unconfirmed_school_holiday_years, undefined);
+          if (empty) assert.deepEqual(response.result.structuredContent.unconfirmed_public_holiday_years, [2026]);
+          else assert.equal(response.result.structuredContent.unconfirmed_public_holiday_years, undefined);
         } else if (mode.endsWith("scoped")) {
           assert.equal(response.result.structuredContent.persisted, true, `${mode}: ${JSON.stringify(response)}`);
           assert.equal(response.result.structuredContent.imported_count, 1);
@@ -80,9 +90,11 @@ const results = [];
           assert.equal(response.result.structuredContent.code, "save_failed");
           assert.notEqual(response.result.structuredContent.persisted, true);
           assert.ok(saves > 0);
-          assert.deepEqual(plain(b.t.daten().feiertage).map(item => item.id), ["foreign", "school"],
+          const remaining = plain(b.t.daten().feiertage);
+          assert.deepEqual(remaining.filter(item => item.name !== "Verified public fixture").map(item => item.id), ["foreign", "school"],
             "Even the pending mutation preserves unrelated cache areas");
-          const save = b.saves().at(-1); assert.deepEqual(JSON.parse(save.text).feiertage.map(item => item.id), ["foreign", "school"]);
+          assert.ok(remaining.some(item => item.name === "Verified public fixture"));
+          const save = b.saves().at(-1); assert.deepEqual(JSON.parse(save.text).feiertage, remaining);
         }
         results.push({ web: path.relative(path.resolve(__dirname, "../.."), web), mode, passed: true });
       } finally { clearTimeout(watchdog); b.close(); }

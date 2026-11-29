@@ -4913,6 +4913,10 @@ msgstr "Den beskyttede arkivadgangskode er ikke tilgængelig."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Offentlig IPv4- eller IPv6-adresse på den anden gren"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "Dækningen af helligdage kunne ikke bekræftes for %(years)s."
+
 msgid "Public holidays"
 msgstr "Helligdage"
 
@@ -9083,3 +9087,15 @@ msgstr "Bekræft ny menstruation"
 #. Optional period forecast improvements (Refs #803).
 msgid "Keep pause"
 msgstr "Behold pausen"
+
+msgid "Bank holiday"
+msgstr "Bankhelligdag"
+
+msgid "Optional holiday"
+msgstr "Valgfri helligdag"
+
+msgid "Half-day holiday"
+msgstr "Halv helligdag"
+
+msgid "School calendar information"
+msgstr "Oplysning i skolekalenderen"

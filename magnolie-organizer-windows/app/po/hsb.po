@@ -5007,6 +5007,10 @@ msgstr "Škitane archiwowe hesło njeje k dispoziciji."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Zjawna IPv4- abo IPv6-adresa druheho hałuza"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "Pokryće zakonskich swjatych dnjow za %(years)s njeda so wobkrućić."
+
 msgid "Public holidays"
 msgstr "Swjate dny"
 
@@ -9213,3 +9217,15 @@ msgstr "Nowu menstruaciju wobkrućić"
 #. Optional period forecast improvements (Refs #803).
 msgid "Keep pause"
 msgstr "Přestawku wobchować"
+
+msgid "Bank holiday"
+msgstr "Bankowy swjaty dźeń"
+
+msgid "Optional holiday"
+msgstr "Fakultatiwny swjaty dźeń"
+
+msgid "Half-day holiday"
+msgstr "Połdnjowy swjaty dźeń"
+
+msgid "School calendar information"
+msgstr "Informacija šulskeje protyki"

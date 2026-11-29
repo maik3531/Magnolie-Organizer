@@ -1313,7 +1313,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 const names = iso => organizer.feiertageAm(iso, true).map(entry => entry.name);
                 return {country:organizer.daten().einstellungen.ort.land,
                     districtSelector:!!document.querySelector('#ort-region'),
-                    unconfirmed:/coverage could not be confirmed for 2027/.test(document.querySelector('#ort-stand').textContent),
+                    unconfirmed:/School holiday coverage could not be confirmed for [^.]*\b2027\b/.test(document.querySelector('#ort-stand').textContent),
                     first:names('2027-02-08'), second:names('2027-02-22'),
                     summer:names('2027-07-01'), statutory:names('2027-10-28')};
             })()

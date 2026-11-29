@@ -46,7 +46,7 @@ class HolidayService(
             }.distinctBy { it.code }.toList()
             this.years = years.distinct().sorted()
             this.includeSchool = includeSchool && (!regionRequired || this.regions.isNotEmpty())
-            this.language = if (language.lowercase(Locale.ROOT).startsWith("de") || language.lowercase(Locale.ROOT) == "system") "DE" else "EN"
+            this.language = providerLanguage(language)
         }
 
         companion object {
@@ -110,13 +110,15 @@ class HolidayService(
     data class Entry(
         val start: String, val end: String, val name: String, val kind: String, val country: String,
         val nationwide: Boolean, val regions: List<String>, val selectedRegions: List<String>,
-        val regionNames: List<String>, val regionLabel: String
+        val regionNames: List<String>, val regionLabel: String,
+        val providerType: String, val temporalScope: String, val comment: String
     ) {
         /** OpenHolidays endDate is inclusive; do not add/subtract a day. */
         fun organizerValue(): JSONObject = JSONObject().put("von", start).put("bis", end).put("name", name)
             .put("art", kind).put("country", country).put("nationwide", nationwide)
             .put("regions", JSONArray(regions)).put("region", selectedRegions.joinToString(","))
-            .put("regionName", regionLabel)
+            .put("regionName", regionLabel).put("providerType", providerType)
+            .put("temporalScope", temporalScope).put("comment", comment)
     }
 
     data class Coverage(val country: String, val region: String, val kind: String, val start: String, val end: String) {
@@ -132,8 +134,10 @@ class HolidayService(
             .also { if (requestId != null) it.put("requestId", requestId) }
     }
 
-    private data class Key(val start: String, val end: String, val name: String, val kind: String)
-    private class Group(val start: String, val end: String, val name: String, val kind: String) {
+    private data class Key(val start: String, val end: String, val name: String, val kind: String,
+        val providerType: String, val temporalScope: String, val comment: String)
+    private class Group(val start: String, val end: String, val name: String, val kind: String,
+        val providerType: String, val temporalScope: String, val comment: String) {
         var nationwide = false
         val regions = sortedSetOf<String>()
         val selected = sortedSetOf<String>()
@@ -190,8 +194,10 @@ class HolidayService(
             if (response.body.size > RESPONSE_BYTES || receivedBytes > TOTAL_BYTES) throw HolidayException("holiday_response_too_large")
             val rows = parse(response.body) { remainingMillis() }
             if (rows.length() > 10_000) throw HolidayException("holiday_response_too_large")
-            // #860: an unfiltered Czech school response cannot certify every district.
-            var complete = !(query.country == "CZ" && region == null && kind == "school-holiday")
+            // #860: empty HTTP-200 responses may mean that a year is unpublished;
+            // they cannot authorize deletion of the existing holiday cache.
+            // Unfiltered Czech school responses also cannot certify every district.
+            var complete = rows.length() > 0 && !(query.country == "CZ" && region == null && kind == "school-holiday")
             val observedGroups = mutableSetOf<String>()
             for (index in 0 until rows.length()) {
                 remainingMillis()
@@ -204,6 +210,23 @@ class HolidayService(
                 }
                 val name = title(row.opt("name"), query.language)
                 if (!validDate(start) || !validDate(end) || end < start || name.isEmpty() || name.length > 1024) invalidResponse()
+                // Refs #860: preserve bank/optional holidays, half-days and
+                // school boundary markers rather than claiming full-day leave.
+                val allowedTypes = if (kind == "public-holiday") setOf("Public", "Bank", "Optional")
+                    else setOf("School", "BackToSchool", "EndOfLessons")
+                val providerType = if (row.has("type")) row.opt("type") else if (kind == "public-holiday") "Public" else "School"
+                val temporalScope = if (row.has("temporalScope")) row.opt("temporalScope") else "FullDay"
+                if (providerType !is String || providerType !in allowedTypes || temporalScope !is String ||
+                    temporalScope !in setOf("FullDay", "HalfDay")) { complete = false; continue }
+                val rawComment = row.opt("comment")
+                if (row.has("comment") && rawComment !is String && rawComment !is JSONArray) { complete = false; continue }
+                if (rawComment is JSONArray && (rawComment.length() > 256 || (0 until rawComment.length()).any { index ->
+                    val value = rawComment.opt(index) as? JSONObject
+                    value == null || value.opt("text") !is String || (value.has("language") && value.opt("language") !is String)
+                })) { complete = false; continue }
+                val comment = if (rawComment == null) "" else try { title(rawComment, query.language) }
+                    catch (_: HolidayException) { complete = false; continue }
+                if (comment.length > 4096) { complete = false; continue }
                 // Refs #855: tolerated metadata must not authorize cache deletion.
                 val rawNationwide = row.opt("nationwide")
                 val rawEnd = row.opt("endDate")
@@ -269,8 +292,8 @@ class HolidayService(
                         observedGroups.addAll(codes)
                     }
                 }
-                val key = Key(start, end, normalizedName(name), kind)
-                val group = groups.getOrPut(key) { Group(start, end, name, kind) }
+                val key = Key(start, end, normalizedName(name), kind, providerType, temporalScope, comment)
+                val group = groups.getOrPut(key) { Group(start, end, name, kind, providerType, temporalScope, comment) }
                 if (scopes.any { "-" in it && !it.startsWith(query.country + "-") }) complete = false
                 if (!nationwide && region == null && scopes.isEmpty()) complete = false
                 if (!nationwide && region != null && scopes.isNotEmpty() && scopes.none {
@@ -304,8 +327,9 @@ class HolidayService(
                 else -> group.names.joinToString(", ")
             }
             Entry(group.start, group.end, group.name + if (query.regions.size > 1 && label.isNotEmpty()) " ($label)" else "",
-                group.kind, query.country, group.nationwide, group.regions.toList(), group.selected.toList(), group.names.toList(), label)
-        }.sortedWith(compareBy({ it.start }, { it.name }, { it.kind }))
+                group.kind, query.country, group.nationwide, group.regions.toList(), group.selected.toList(), group.names.toList(), label,
+                group.providerType, group.temporalScope, group.comment)
+        }.sortedWith(compareBy({ it.start }, { it.name }, { it.kind }, { it.providerType }, { it.temporalScope }, { it.comment }))
         remainingMillis()
         return Result(entries, query.years, query.requestId, report(entries, query), coverage.toList())
     }
@@ -313,6 +337,18 @@ class HolidayService(
     companion object {
         private val COUNTRY = Regex("^[A-Z]{2}$")
         private val REGION = Regex("^[A-Z0-9-]{1,64}$")
+        // Refs #860: use the UI language independently of the holiday country.
+        // OpenHolidays /Languages (2026-11-29); unavailable UI languages use EN.
+        private val PROVIDER_LANGUAGES = setOf(
+            "BE", "BG", "CA", "CS", "DE", "EN", "ES", "ET", "EU", "FR", "GA", "GL", "HR", "HU", "IT",
+            "LB", "LT", "LV", "MT", "NL", "PL", "PT", "RM", "RO", "RU", "SK", "SL", "SQ", "SR", "SV")
+        private fun providerLanguage(language: String): String {
+            val normalized = language.trim().uppercase(Locale.ROOT)
+            // Native callers resolve system first; preserve the legacy direct-call default.
+            if (normalized == "SYSTEM") return "DE"
+            val primary = normalized.split('-', '_', '.', '@').first()
+            return if (primary in PROVIDER_LANGUAGES) primary else "EN"
+        }
         // Refs #856: official OpenHolidays /Subdivisions (AT), verified 2026-11-28.
         // Only the HTTP boundary uses provider codes; settings and cache stay ISO.
         private val AUSTRIAN_PROVIDER_REGIONS = mapOf("AT-1" to "AT-BL", "AT-2" to "AT-KÄ",
@@ -334,14 +370,17 @@ class HolidayService(
             val names = value as? JSONArray ?: invalidResponse()
             if (names.length() > 256) invalidResponse()
             var fallback = ""
+            var english = ""
             for (i in 0 until names.length()) {
                 val item = names.opt(i) as? JSONObject ?: invalidResponse()
                 val text = (item.opt("text") as? String ?: invalidResponse()).trim()
                 if (text.isEmpty()) continue
                 if (fallback.isEmpty()) fallback = text
-                if ((item.opt("language") as? String)?.uppercase(Locale.ROOT) == language) return text
+                val code = (item.opt("language") as? String)?.uppercase(Locale.ROOT)
+                if (code == language) return text
+                if (code == "EN" && english.isEmpty()) english = text
             }
-            return fallback
+            return english.ifEmpty { fallback }
         }
         private fun parse(data: ByteArray, checkpoint: () -> Unit): JSONArray {
             try {

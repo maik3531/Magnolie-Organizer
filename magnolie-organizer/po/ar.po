@@ -5869,6 +5869,10 @@ msgstr "كلمة مرور الأرشيف المحمية غير متاحة."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "عنوان IPv4 أو IPv6 العام للفرع الآخر"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "تعذّر تأكيد تغطية بيانات العطلات الرسمية للأعوام: %(years)s."
+
 msgid "Public holidays"
 msgstr "العطلات الرسمية"
 
@@ -10771,3 +10775,15 @@ msgstr "هل تريد إنشاء المجلدات المفقودة داخل مج
 #. Existing desktop recovery label; Refs #820.
 msgid "Restore media"
 msgstr "استعادة الوسائط"
+
+msgid "Bank holiday"
+msgstr "عطلة مصرفية"
+
+msgid "Optional holiday"
+msgstr "عطلة اختيارية"
+
+msgid "Half-day holiday"
+msgstr "عطلة نصف يوم"
+
+msgid "School calendar information"
+msgstr "معلومات التقويم المدرسي"

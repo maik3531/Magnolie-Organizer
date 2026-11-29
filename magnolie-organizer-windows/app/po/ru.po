@@ -4959,6 +4959,10 @@ msgstr "Защищённый пароль архива недоступен."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Публичный IPv4- или IPv6-адрес другой ветви"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "Не удалось подтвердить полноту данных о государственных праздниках за %(years)s."
+
 msgid "Public holidays"
 msgstr "Праздничные дни"
 
@@ -9164,3 +9168,15 @@ msgstr "Подтвердить новую менструацию"
 #. Optional period forecast improvements (Refs #803).
 msgid "Keep pause"
 msgstr "Сохранить паузу"
+
+msgid "Bank holiday"
+msgstr "Банковский выходной"
+
+msgid "Optional holiday"
+msgstr "Необязательный праздник"
+
+msgid "Half-day holiday"
+msgstr "Праздничный день на полдня"
+
+msgid "School calendar information"
+msgstr "Информация школьного календаря"

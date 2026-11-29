@@ -4968,6 +4968,10 @@ msgstr "A palavra-passe protegida do arquivo não está disponível."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Endereço IPv4 ou IPv6 público do outro ramo"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "Não foi possível confirmar a cobertura dos feriados para %(years)s."
+
 msgid "Public holidays"
 msgstr "Feriados"
 
@@ -9183,3 +9187,15 @@ msgstr "Confirmar nova menstruação"
 #. Optional period forecast improvements (Refs #803).
 msgid "Keep pause"
 msgstr "Manter a pausa"
+
+msgid "Bank holiday"
+msgstr "Feriado bancário"
+
+msgid "Optional holiday"
+msgstr "Feriado facultativo"
+
+msgid "Half-day holiday"
+msgstr "Feriado de meio dia"
+
+msgid "School calendar information"
+msgstr "Informação do calendário escolar"

@@ -5748,6 +5748,10 @@ msgstr "Den beskyttede arkivadgangskode er ikke tilgængelig."
 msgid "Public IPv4 or IPv6 address of the other branch"
 msgstr "Offentlig IPv4- eller IPv6-adresse på den anden gren"
 
+#, python-format
+msgid "Public holiday coverage could not be confirmed for %(years)s."
+msgstr "Dækningen af helligdage kunne ikke bekræftes for %(years)s."
+
 msgid "Public holidays"
 msgstr "Helligdage"
 
@@ -10683,3 +10687,15 @@ msgstr "Opret de manglende mapper i mappen med animationer, og flyt de valgte fi
 #. Existing desktop recovery label; Refs #820.
 msgid "Restore media"
 msgstr "Gendan medier"
+
+msgid "Bank holiday"
+msgstr "Bankhelligdag"
+
+msgid "Optional holiday"
+msgstr "Valgfri helligdag"
+
+msgid "Half-day holiday"
+msgstr "Halv helligdag"
+
+msgid "School calendar information"
+msgstr "Oplysning i skolekalenderen"
