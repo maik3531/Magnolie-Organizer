@@ -6,6 +6,7 @@ Only temporary synthetic stores, in-memory phone transport, and captured surface
 import base64
 import binascii
 import json
+import os
 import re
 import sys
 import tempfile
@@ -38,7 +39,8 @@ def replay(directory, direction, supported):
         socket = str(Path(temporary) / "runtime/background.sock")
         server = background.IPCServer(SimpleNamespace(), socket, phone_backend=service,
             settings_getter=lambda: {"permissions": {"phone_call_notifications": True}})
-        server._gui_subscribers["synthetic"] = (background.time.monotonic() + 30, False, True)
+        server._gui_subscribers["synthetic"] = background._GuiSubscriberLease(
+            os.getpid(), background.time.monotonic() + 30, ready=True)
         events = background.PhoneDaemonEvents(lambda: service,
             {"permissions": {"phone_call_notifications": True}}, notices, glib,
             server.publish_event, server.gui_present, call_gui_ready=server.gui_notification_ready)

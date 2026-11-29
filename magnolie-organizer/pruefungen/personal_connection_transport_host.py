@@ -102,9 +102,9 @@ def main():
             job = service.prepare_connection_batch_save(
                 {"peer": phone_id, "messageId": message_id, "token": token, "before": before}, text, saved_source)
 
-            def write(value):
+            def write(value, *, before_replace=None):
                 envelope = native.daten_verschluesseln(value, password, dek, dek_id, wrapper)
-                native.atomar_text_schreiben(str(book), envelope)
+                native.atomar_text_schreiben(str(book), envelope, vor_ersetzung=before_replace)
                 owner.record_saved(source, True, hashlib.sha256(value.encode()).hexdigest())
 
             service.write_connection_batch_save(job, saved_source, before, initial, candidate, text, write)

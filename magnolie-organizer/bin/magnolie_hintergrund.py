@@ -13,6 +13,7 @@ import json
 import logging
 import os
 import re
+import select
 import shutil
 import signal
 import socket
@@ -25,8 +26,9 @@ import threading
 import time
 import unicodedata
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from logging.handlers import RotatingFileHandler
+from typing import Optional
 
 from magnolie_kdeconnect import (DEVICE_ID, create_backend, ProtocolError,
                                  local_device_name)
@@ -49,6 +51,7 @@ MAX_PHONE_MESSAGE = 72 * 1024 * 1024
 MAX_CONTACT_MESSAGE = 8 * 1024 * 1024
 MAX_EVENTS = 256
 MAX_IPC_HANDLERS = 8
+MAX_CONNECTION_OFFERS = 16
 SMS_REPLY_LIFETIME_MS = 10 * 60 * 1000
 SMS_REPLY_FIELDS = {"v", "source", "device_id", "number", "message_id",
                     "issued_ms", "expires_ms", "nonce"}
@@ -94,6 +97,10 @@ class IPCError(RuntimeError):
 
 class AlreadyRunning(IPCError):
     pass
+
+
+class DaemonConnectionSaveRejected(IPCError):
+    """A received daemon rejection before any primary replacement."""
 
 
 class FileLease:
@@ -778,17 +785,28 @@ def _status_query_id(value):
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", value) is not None
 
 
+def _connection_book_witness_supported():
+    from magnolie_personal_sync import AUTO_CONNECTION_VERSION, CONNECTION_CONTENT_VERSION
+    from magnolie_telefon import desktop_capabilities
+
+    items = desktop_capabilities()["items"]
+    return any(items.get(name, {}).get("available") is True and
+               {AUTO_CONNECTION_VERSION, CONNECTION_CONTENT_VERSION} <= set(items[name].get("versions", ()))
+               for name in ("personal_notes_sync", "personal_tasks_sync"))
+
+
 def _request_shape(operation, arguments):
     if not isinstance(arguments, dict):
         raise IPCError("operation arguments must be an object")
     allowed = {
         "ping": set(), "status": {"timeout"}, "tray_connection_state": set(), "discover": {"timeout"},
         "get_settings": set(), "set_settings": {"settings"},
-        "event_cursor": set(), "poll_events": {"after", "timeout", "subscriber"},
+        "event_cursor": set(), "poll_events": {"after", "timeout", "subscriber", "book_witness"},
         "gui_subscribe": {"subscriber"}, "gui_unsubscribe": {"subscriber"},
         "gui_visibility": {"subscriber", "visible"},
         "gui_readiness": {"subscriber", "ready"},
         "gui_actor_book_source": {"subscriber", "source"},
+        "gui_connection_book_witness": {"subscriber", "book_source", "sequence", "sha256", "primary_sha256"},
         "send_sms": {"destination", "message", "device_id"},
         "contact_uids": {"device_id"}, "contact_vcards": {"uids", "device_id"},
         "media_devices": set(), "media_status": {"device_id"},
@@ -821,6 +839,7 @@ def _request_shape(operation, arguments):
         "phone_actor_reply": {"subscriber", "book_source", "actor_id", "owner_token", "claim_token", "batches", "sources", "native_saved_book"},
         "phone_actor_start": {"subscriber", "book_source", "actor_id", "owner_token"},
         "phone_actor_cancel": {"subscriber", "book_source", "actor_id", "owner_token"},
+        "phone_connection_content_offer": {"subscriber", "ticket"},
         "phone_open_pairing": set(), "phone_resume_connection": set(), "phone_cancel_pairing": set(),
         "phone_confirm_pairing": {"attempt_id", "accepted"},
         "phone_remove": {"peer_id"},
@@ -1068,9 +1087,10 @@ def _request_shape(operation, arguments):
         timeout = arguments.get("timeout", 20)
         if (not isinstance(after, int) or isinstance(after, bool) or after < 0
                 or isinstance(timeout, bool) or not isinstance(timeout, (int, float))
-                or not 0 <= timeout <= 25):
+                or not 0 <= timeout <= 25
+                or "book_witness" in arguments and (type(arguments["book_witness"]) is not bool or not arguments.get("subscriber"))):
             raise IPCError("invalid event poll")
-    if operation in ("gui_subscribe", "gui_unsubscribe", "gui_visibility",
+    if operation in ("gui_subscribe", "gui_unsubscribe", "gui_visibility", "gui_connection_book_witness", "phone_connection_content_offer",
                       "gui_readiness", "gui_actor_book_source", "phone_actor_source", "phone_actor_scope", "phone_actor_producer", "phone_actor_observer", "phone_actor_historical_review", "phone_actor_historical_prepare", "phone_actor_registry", "phone_actor_start", "phone_actor_cancel", "phone_actor_reply", "set_digitizer_target") or operation == "poll_events" \
             and "subscriber" in arguments:
         subscriber = arguments.get("subscriber")
@@ -1083,6 +1103,14 @@ def _request_shape(operation, arguments):
     if operation == "gui_actor_book_source" and arguments.get("source") is not None and (
             not isinstance(arguments["source"], str) or re.fullmatch(r"[0-9a-f]{64}", arguments["source"]) is None):
         raise IPCError("invalid native book source")
+    if operation == "gui_connection_book_witness" and (
+            type(arguments.get("sequence")) is not int or not 1 <= arguments["sequence"] < 2**63 or
+            any(not isinstance(arguments.get(key), str) or re.fullmatch(r"[0-9a-f]{64}", arguments[key]) is None
+                for key in ("book_source", "sha256", "primary_sha256"))):
+        raise IPCError("invalid native connection book witness")
+    if operation == "phone_connection_content_offer" and (
+            not isinstance(arguments.get("ticket"), str) or re.fullmatch(r"[0-9a-f]{64}", arguments["ticket"]) is None):
+        raise IPCError("invalid native connection content offer")
     if operation in ("phone_actor_source", "phone_actor_scope") and (not _status_query_id(arguments.get("peer_id")) or
             not isinstance(arguments.get("fingerprint"), str) or
             re.fullmatch(r"[0-9A-Fa-f]{4}(?:-[0-9A-Fa-f]{4}){3}", arguments["fingerprint"]) is None or
@@ -1252,6 +1280,45 @@ def _request_shape(operation, arguments):
     return allowed
 
 
+@dataclass(frozen=True)
+class _GuiSubscriberLease:
+    pid: int
+    deadline: float
+    visible: bool = False
+    ready: bool = False
+
+
+@dataclass(frozen=True)
+class _GuiConnectionBookWitness:
+    sequence: int
+    sha256: str
+    primary_sha256: str
+    primary_identity: tuple
+    token: str = field(repr=False)
+
+
+@dataclass(frozen=True)
+class _GuiBookLease:
+    source: str
+    generation: str
+    pidfd: Optional[int]
+    connection_book: Optional[_GuiConnectionBookWitness] = None
+
+
+@dataclass(frozen=True)
+class _DaemonConnectionOffer:
+    phone: object
+    subscriber: str
+    owner: _GuiBookLease
+    kind: str
+    peer_id: str
+    reader_nonce: bytes
+    message_id: str
+    token: str = field(repr=False)
+    deadline: int
+    saved_book: dict
+
+
 class IPCServer:
     # Keep outside the public operation table; independent of general phone IPC.
     _native_screen_view_checked = False
@@ -1284,6 +1351,7 @@ class IPCServer:
         self._event_condition = threading.Condition()
         self._gui_subscribers = {}
         self._gui_actor_books = {}
+        self._connection_offers = {}
         self._phone_actor_epoch = os.urandom(32).hex()
         self._phone_actor_registries = {}
         self._phone_actor_owners = {}
@@ -1296,6 +1364,7 @@ class IPCServer:
         self._handlers = threading.BoundedSemaphore(MAX_IPC_HANDLERS)
         self._screen_setup = threading.BoundedSemaphore(1)
         self._screen_lock = threading.Lock()
+        self._connection_write = threading.BoundedSemaphore(1)
         self._screen_worker = None
         self._screen_owner = None
         self.screen_view_drained = True
@@ -1332,28 +1401,194 @@ class IPCServer:
         now = time.monotonic()
         with self._event_condition:
             self._gui_subscribers = {key: value for key, value in
-                self._gui_subscribers.items() if value[0] > now}
-            return any(value[1] for value in self._gui_subscribers.values())
+                self._gui_subscribers.items() if value.deadline > now}
+            return any(value.visible for value in self._gui_subscribers.values())
 
     def gui_personal_ready(self):
         now = time.monotonic()
         with self._event_condition:
             self._gui_subscribers = {key: value for key, value in
-                self._gui_subscribers.items() if value[0] > now}
-            return any(len(value) > 2 and value[1] and value[2]
+                self._gui_subscribers.items() if value.deadline > now}
+            return any(value.visible and value.ready
                        for value in self._gui_subscribers.values())
 
-    def gui_actor_book_source(self, subscriber, expected_source):
+    def _gui_lease_for_peer(self, subscriber, pid):
+        """Check the socket process while the caller holds the event condition."""
+        lease = self._gui_subscribers.get(subscriber)
+        if pid is None or pid <= 0 or (lease is not None and lease.pid != pid):
+            raise IPCError("GUI subscriber belongs to a different IPC process")
+        return lease
+
+    def _drop_gui_book(self, subscriber):
+        # All changes and uses of the process descriptor share the event lock.
+        book = self._gui_actor_books.pop(subscriber, None)
+        if book is not None and book.pidfd is not None:
+            os.close(book.pidfd)
+        return book is not None
+
+    def _live_gui_book(self, subscriber, now):
+        from magnolie_phone_screen_local import unix_peer_pidfd_is_live
+
+        book = self._gui_actor_books.get(subscriber)
+        lease = self._gui_subscribers.get(subscriber)
+        if book is None:
+            return None
+        if (lease is None or lease.deadline <= now or
+                (book.pidfd is not None and not unix_peer_pidfd_is_live(book.pidfd))):
+            self._drop_gui_book(subscriber)
+            return None
+        return book
+
+    def gui_actor_book_source(self, subscriber, expected_source, *, peer_pid=None):
         """Exact native GUI owner lease, not the aggregate any-GUI readiness predicate."""
         with self._event_condition:
             lease = self._gui_subscribers.get(subscriber)
-            book = self._gui_actor_books.get(subscriber)
-            if not lease or len(lease) < 3 or lease[0] <= time.monotonic() or not lease[1] or not lease[2]:
-                self._gui_actor_books.pop(subscriber, None)
+            book = self._live_gui_book(subscriber, time.monotonic())
+            if not lease or not lease.visible or not lease.ready:
+                self._drop_gui_book(subscriber)
                 return None
-            if not book or book[0] != expected_source:
+            if not book or book.source != expected_source or peer_pid is not None and lease.pid != peer_pid:
                 return None
-            return hashlib.sha256((subscriber + ":" + book[0] + ":" + book[1]).encode("ascii")).hexdigest()
+            return hashlib.sha256((subscriber + ":" + book.source + ":" + book.generation).encode("ascii")).hexdigest()
+
+    def _connection_book_lease(self, subscriber, source, pid):
+        # Caller holds the event condition. Even a live numeric PID alone
+        # cannot establish or reuse this protected connection book witness.
+        lease = self._gui_lease_for_peer(subscriber, pid)
+        book = self._live_gui_book(subscriber, time.monotonic())
+        if (self.lifecycle != "ready" or self.stopped.is_set() or self.phone_backend is None or
+                lease is None or not lease.visible or not lease.ready or book is None or
+                book.source != source or book.pidfd is None):
+            raise IPCError("The exact native connection book owner is unavailable")
+        return book
+
+    def _bind_connection_book(self, subscriber, book_source, sequence, sha256, primary_sha256, pid):
+        from magnolie_connection_book_file import observe_connection_primary
+
+        with self._event_condition:
+            original = self._connection_book_lease(subscriber, book_source, pid)
+        identity = observe_connection_primary(data_directory(), primary_sha256)
+        with self._event_condition:
+            current = self._connection_book_lease(subscriber, book_source, pid)
+            if current is not original:
+                raise IPCError("The native connection book owner changed")
+            existing = current.connection_book
+            if existing is not None and sequence <= existing.sequence:
+                if (sequence, sha256, primary_sha256, identity) != (
+                        existing.sequence, existing.sha256, existing.primary_sha256, existing.primary_identity):
+                    raise IPCError("The native connection book witness changed")
+                return {"token": existing.token}
+            if existing is not None and identity == existing.primary_identity:
+                raise IPCError("The native connection book sequence requires a new file")
+            witness = _GuiConnectionBookWitness(sequence, sha256, primary_sha256, identity, secrets.token_hex(32))
+            self._gui_actor_books[subscriber] = replace(current, connection_book=witness)
+            return {"token": witness.token}
+
+    def _current_connection_book_owners(self, phone):
+        # Caller holds the event condition; no GUI RPC is made under phone.lock.
+        if self.lifecycle != "ready" or self.stopped.is_set() or self.phone_backend is not phone:
+            return []
+        owners = []
+        now = time.monotonic()
+        for subscriber in list(self._gui_actor_books):
+            book = self._live_gui_book(subscriber, now)
+            lease = self._gui_subscribers.get(subscriber)
+            if book is not None and book.pidfd is not None and book.connection_book is not None and lease.visible and lease.ready:
+                owners.append((subscriber, book))
+        return owners
+
+    def connection_saved_book(self, phone):
+        from magnolie_connection_book_file import connection_primary_identity
+
+        with self._event_condition:
+            owners = self._current_connection_book_owners(phone)
+            if len(owners) != 1:
+                return None
+            _, book = owners[0]
+            try:
+                if connection_primary_identity(data_directory()) != book.connection_book.primary_identity:
+                    return None
+            except OSError:
+                return None
+            if self._current_connection_book_owners(phone) != owners:
+                return None
+            return {"book_source": book.source, "sequence": book.connection_book.sequence,
+                    "sha256": book.connection_book.sha256}
+
+    def _connection_book_required(self, subscriber, pid):
+        from magnolie_connection_book_file import connection_primary_identity
+
+        if (self.lifecycle != "ready" or self.stopped.is_set() or self.phone_backend is None or
+                not _connection_book_witness_supported()):
+            return False
+        with self._event_condition:
+            lease = self._gui_lease_for_peer(subscriber, pid)
+            if lease is None or lease.deadline <= time.monotonic() or not lease.visible or not lease.ready:
+                return False
+            book = self._live_gui_book(subscriber, time.monotonic())
+            if book is None:
+                return True
+            if book.pidfd is None:
+                return False
+            if book.connection_book is None:
+                return True
+            try:
+                return connection_primary_identity(data_directory()) != book.connection_book.primary_identity
+            except OSError:
+                return False  # Locked/recovering/missing profiles cannot supply a witness.
+
+    def configure_connection_content(self, phone):
+        phone.native_connection_saved_book = lambda: self.connection_saved_book(phone)
+        phone.native_connection_content_offer_ready = lambda *offer: self._queue_connection_content_offer(phone, *offer)
+
+    def _reap_connection_offers(self, now):
+        for ticket, offer in list(self._connection_offers.items()):
+            if (offer.deadline <= now or self.phone_backend is not offer.phone or
+                    self._gui_actor_books.get(offer.subscriber) is not offer.owner):
+                self._connection_offers.pop(ticket, None)
+
+    def _queue_connection_content_offer(self, phone, kind, peer_id, reader_nonce, message_id, token, deadline, saved_book):
+        from magnolie_telefon import now_ms
+
+        with phone.lock, self._event_condition:
+            now = now_ms()
+            owners = self._current_connection_book_owners(phone)
+            self._reap_connection_offers(now)
+            if (deadline <= now or len(owners) != 1 or self.connection_saved_book(phone) != saved_book or
+                    len(self._connection_offers) >= MAX_CONNECTION_OFFERS):
+                return
+            subscriber, owner = owners[0]
+            offer = _DaemonConnectionOffer(phone, subscriber, owner, kind, peer_id, reader_nonce, message_id,
+                                           token, deadline, dict(saved_book))
+            if offer in self._connection_offers.values():
+                return
+            ticket = secrets.token_hex(32)
+            self._connection_offers[ticket] = offer
+            if not self.publish_event("connection_content_offer", {"ticket": ticket}):
+                self._connection_offers.pop(ticket, None)
+
+    def _take_connection_content_offer(self, phone, subscriber, ticket, peer_pid):
+        from magnolie_telefon import now_ms
+
+        def current(offer):
+            return (offer.phone is phone and offer.subscriber == subscriber and offer.deadline > now_ms() and
+                    self._connection_book_lease(subscriber, offer.owner.source, peer_pid) is offer.owner and
+                    self.connection_saved_book(phone) == offer.saved_book)
+
+        with phone.lock:
+            with self._event_condition:
+                self._reap_connection_offers(now_ms())
+                offer = self._connection_offers.get(ticket)
+                if offer is None or not current(offer):
+                    raise IPCError("The native connection content offer is unavailable.")
+                self._connection_offers.pop(ticket)
+            payload = phone.read_gui_connection_content_offer(offer.kind, offer.peer_id, offer.reader_nonce, offer.message_id,
+                                                              offer.token, offer.saved_book)
+            with self._event_condition:
+                if not current(offer):
+                    raise IPCError("The native connection content offer is unavailable.")
+            event = "personal_sync_connection_initial" if offer.kind == "initial" else "personal_sync"
+            return {"event": event, "payload": payload}
 
     def _phone_actor_registry(self, subscriber, book_source):
         from magnolie_personal_actor_store import ActorStore
@@ -1665,26 +1900,21 @@ class IPCServer:
 
     def gui_input_ready(self):
         """A live unlocked Organizer may control input while hidden in its tray."""
-        now = time.monotonic()
-        with self._event_condition:
-            self._gui_subscribers = {key: value for key, value in
-                self._gui_subscribers.items() if value[0] > now}
-            return any(len(value) > 2 and value[2] for value in self._gui_subscribers.values())
+        return self.gui_notification_ready()
 
     def gui_connected(self):
         now = time.monotonic()
         with self._event_condition:
             self._gui_subscribers = {key: value for key, value in
-                self._gui_subscribers.items() if value[0] > now}
+                self._gui_subscribers.items() if value.deadline > now}
             return bool(self._gui_subscribers)
 
     def gui_notification_ready(self):
         now = time.monotonic()
         with self._event_condition:
             self._gui_subscribers = {key: value for key, value in
-                self._gui_subscribers.items() if value[0] > now}
-            return any(len(value) > 2 and value[2]
-                       for value in self._gui_subscribers.values())
+                self._gui_subscribers.items() if value.deadline > now}
+            return any(value.ready for value in self._gui_subscribers.values())
 
     def publish_event(self, event, payload):
         if not isinstance(event, str) or not event or len(event) > 80:
@@ -1781,6 +2011,10 @@ class IPCServer:
             try:
                 connection, _address = self.listener.accept()
             except socket.timeout:
+                with self._event_condition:
+                    now = time.monotonic()
+                    for subscriber in list(self._gui_actor_books):
+                        self._live_gui_book(subscriber, now)
                 if self._phone_actor_projections:
                     with self.phone_backend.lock:
                         self._reap_actor_projections()
@@ -1796,6 +2030,7 @@ class IPCServer:
     def _handle(self, connection):
         try:
             with connection:
+                from magnolie_connection_book_file import CONNECTION_WRITE_PREFIX
                 from magnolie_phone_screen_local import DAEMON_REQUEST_PREFIX
                 try:
                     prefix = connection.recv(1, socket.MSG_PEEK)
@@ -1807,10 +2042,145 @@ class IPCServer:
                     return
                 if prefix == DAEMON_REQUEST_PREFIX:
                     self._admit_screen_setup(connection)
+                elif prefix == CONNECTION_WRITE_PREFIX:
+                    self._handle_connection_write(connection)
                 elif prefix:
                     self._handle_request(connection)
         finally:
             self._handlers.release()
+
+    def _handle_connection_write(self, connection):
+        import sqlite3
+        from magnolie_connection_book_file import receive_connection_documents
+        from magnolie_phone_screen_local import local_peer
+
+        if not self._connection_write.acquire(blocking=False):
+            return
+        try:
+            try:
+                pid, uid = local_peer(connection)
+                if uid != self._owner_uid:
+                    raise PermissionError("The native writer has a different user.")
+                with receive_connection_documents(connection) as documents:
+                    request = _read_message(connection)
+                    action = request.pop("action", "replace")
+                    if (action not in ("replace", "reply", "initial") or set(request) != {"subscriber", "book_source", "witness", "claim"} or
+                            not isinstance(request["subscriber"], str) or re.fullmatch(r"[0-9a-f]{32}", request["subscriber"]) is None or
+                            any(not isinstance(request[key], str) or re.fullmatch(r"[0-9a-f]{64}", request[key]) is None
+                                for key in ("book_source", "witness"))):
+                        raise PermissionError("Invalid native connection write request.")
+                    result = self._commit_connection_write(connection, pid, documents, action=action, **request)
+                response = {"ok": True, "result": result}
+            except (OSError, ValueError, RuntimeError, sqlite3.Error):
+                response = {"ok": False, "error": "The native connection save was rejected."}
+            try:
+                _write_message(connection, response)
+            except OSError:
+                pass  # A lost reply cannot be converted to a pre-write rejection.
+        finally:
+            self._connection_write.release()
+
+    def _commit_connection_write(self, connection, pid, documents, subscriber, book_source, witness, claim, action):
+        import sqlite3
+        from magnolie_connection_book_file import (
+            PrimaryBookReplacedError, read_connection_documents, require_connection_key_envelope,
+            write_connection_primary)
+        from magnolie_native_book_json import parse_book
+        from magnolie_telefon import PhoneService
+
+        phone = self.phone_backend
+        if not isinstance(phone, PhoneService):
+            raise PermissionError("The native connection reader is unavailable.")
+        poll = select.poll()
+        poll.register(connection.fileno(), select.POLLHUP | select.POLLERR | getattr(select, "POLLRDHUP", 0))
+        written = None
+
+        def require_gui_current():
+            current = self._connection_book_lease(subscriber, book_source, pid)
+            if (current is not original or self.phone_backend is not phone or poll.poll(0) or
+                    self._current_connection_book_owners(phone) != [(subscriber, original)]):
+                raise PermissionError("The native connection writer has retired.")
+
+        with phone.lock:
+            with self._event_condition:
+                original = self._connection_book_lease(subscriber, book_source, pid)
+                before = original.connection_book
+                if before is None or before.sequence >= 2**63 - 1 or not secrets.compare_digest(before.token, witness):
+                    raise PermissionError("The native connection book witness changed.")
+                require_gui_current()
+            if action != "replace":
+                text, projected = read_connection_documents(documents, count=2)
+                with self._event_condition:
+                    require_gui_current()
+                    self._stage_daemon_connection_projection(phone, book_source, before, claim, text, projected, action)
+                return {"queued": True}
+            old_text, candidate_text, stored = read_connection_documents(documents)
+            if hashlib.sha256(old_text.encode("utf-8")).hexdigest() != before.sha256:
+                raise PermissionError("The previous GUI book does not match the durable book.")
+            previous, candidate = parse_book(old_text), parse_book(candidate_text)
+            if previous.get("syncEpoch") != candidate.get("syncEpoch"):
+                raise PermissionError("The native connection restore epoch changed.")
+            if before.primary_sha256 == before.sha256:
+                if stored != candidate_text:
+                    raise PermissionError("The connection save changed the primary storage format.")
+            else:
+                envelope = json.loads(stored)
+                if (not isinstance(envelope, dict) or envelope.get("magnolie") != "magnolie-verschluesselt" or
+                        envelope.get("fassung") != 2 or envelope.get("verfahren") != "AES-256-GCM+DEK/PBKDF2-SHA256" or
+                        any(not isinstance(envelope.get(key), str) or not envelope[key]
+                            for key in ("dekKennung", "dekDaten", "dekNonce", "salz", "datenNonce", "daten"))):
+                    raise PermissionError("The connection save did not preserve encrypted primary storage.")
+                require_connection_key_envelope(data_directory(), before.primary_identity, envelope)
+            job = phone.prepare_connection_batch_save(claim, candidate_text, book_source)
+            if job.content_frame is None:
+                raise PermissionError("A scoped book cannot use the daemon Full/Import writer.")
+            primary_sha256 = hashlib.sha256(stored.encode("utf-8")).hexdigest()
+
+            def writer(_text, *, before_replace):
+                nonlocal written
+                with self._event_condition:
+                    require_gui_current()
+
+                    def commit_guard():
+                        require_gui_current()
+                        before_replace()
+
+                    identity = write_connection_primary(data_directory(), stored, commit_guard,
+                                                        expected_identity=before.primary_identity)
+                    written = {"book_source": book_source, "sequence": before.sequence + 1, "sha256": job.candidate_hash}
+                    after = _GuiConnectionBookWitness(written["sequence"], written["sha256"],
+                                                      primary_sha256, identity, secrets.token_hex(32))
+                    self._gui_actor_books[subscriber] = replace(original, connection_book=after)
+
+            try:
+                phone.write_connection_batch_save(job, book_source, before.sha256, previous, candidate, candidate_text, writer)
+            except PrimaryBookReplacedError:
+                return {"committed": None, "receipt": False}
+            except (OSError, ValueError, RuntimeError, sqlite3.Error):
+                if written is None:
+                    raise
+                return {"committed": True, "receipt": False, "saved_book": written}
+            return {"committed": True, "receipt": True, "saved_book": written}
+
+    @staticmethod
+    def _stage_daemon_connection_projection(phone, book_source, before, claim, text, projected, action):
+        from magnolie_native_book_json import book_hash, parse_book
+        from magnolie_personal_actor_store import NativeProducerBookSnapshot
+
+        if (not isinstance(claim, dict) or set(claim) != {"peer", "messageId", "token", "before"} or
+                claim["before"] != before.sha256 or hashlib.sha256(text.encode("utf-8")).hexdigest() != before.sha256):
+            raise PermissionError("The native connection projection does not match its saved book.")
+        projection = parse_book(projected)
+        fields = {"batches", "sources"}
+        if action == "reply":
+            fields |= {"conflicts", "oversized"}
+        if set(projection) != fields:
+            raise ValueError("Invalid native connection projection.")
+        snapshot = NativeProducerBookSnapshot(book_source, before.sequence, before.sha256, book_hash(parse_book(text)), text)
+        queue_projection = (phone.queue_gui_connection_content_reply if action == "reply" else
+                            phone.queue_gui_connection_content_initial)
+        queue_projection(claim["peer"], claim["messageId"], claim["token"], before.sha256,
+                         native_snapshot=snapshot, **projection)
 
     def _admit_screen_setup(self, connection):
         if (not self._native_screen_supported() or self.lifecycle != 'ready' or self.stopped.is_set() or
@@ -1925,31 +2295,36 @@ class IPCServer:
                     subscriber = arguments.get("subscriber")
                     if subscriber:
                         with self._event_condition:
-                            previous = self._gui_subscribers.get(
-                                subscriber, (0, False, False))
-                            if previous[0] <= time.monotonic():
-                                self._gui_actor_books.pop(subscriber, None)
+                            previous = self._gui_lease_for_peer(subscriber, pid)
+                            now = time.monotonic()
+                            if previous is None or previous.deadline <= now:
+                                self._drop_gui_book(subscriber)
                             self._gui_subscribers[subscriber] = (
-                                time.monotonic() + 35, previous[1], previous[2])
+                                _GuiSubscriberLease(pid, now + 35, previous.visible, previous.ready)
+                                if previous else _GuiSubscriberLease(pid, now + 35))
                     result = self._poll_events(arguments["after"],
-                                               float(arguments.get("timeout", 20)))
+                                                float(arguments.get("timeout", 20)))
+                    if arguments.get("book_witness") is True:
+                        result["connection_book_required"] = self._connection_book_required(subscriber, pid)
                 elif operation == "gui_subscribe":
+                    subscriber = arguments["subscriber"]
                     with self._event_condition:
-                        self._gui_actor_books.pop(arguments["subscriber"], None)
-                        self._gui_subscribers[arguments["subscriber"]] = (
-                            time.monotonic() + 35, False, False)
+                        self._gui_lease_for_peer(subscriber, pid)
+                        self._drop_gui_book(subscriber)
+                        self._gui_subscribers[subscriber] = _GuiSubscriberLease(pid, time.monotonic() + 35)
                         result = {"subscribed": True, "cursor": self._event_sequence}
                 elif operation == "gui_visibility":
                     was_personal_ready = self.gui_personal_ready()
                     subscriber = arguments["subscriber"]
                     with self._event_condition:
-                        if subscriber not in self._gui_subscribers:
+                        previous = self._gui_lease_for_peer(subscriber, pid)
+                        if previous is None:
                             raise IPCError("GUI subscriber is not registered")
-                        previous = self._gui_subscribers[subscriber]
-                        if not arguments["visible"] or previous[0] <= time.monotonic():
-                            self._gui_actor_books.pop(subscriber, None)
-                        self._gui_subscribers[subscriber] = (
-                            time.monotonic() + 35, arguments["visible"], previous[2])
+                        now = time.monotonic()
+                        if not arguments["visible"] or previous.deadline <= now:
+                            self._drop_gui_book(subscriber)
+                        self._gui_subscribers[subscriber] = _GuiSubscriberLease(
+                            pid, now + 35, arguments["visible"], previous.ready)
                     result = {"visible": arguments["visible"]}
                     if not was_personal_ready and self.gui_personal_ready():
                         resume = getattr(self.phone_backend, "resume_common_preferences", None)
@@ -1958,51 +2333,72 @@ class IPCServer:
                     was_personal_ready = self.gui_personal_ready()
                     subscriber = arguments["subscriber"]
                     with self._event_condition:
-                        if subscriber not in self._gui_subscribers:
+                        previous = self._gui_lease_for_peer(subscriber, pid)
+                        if previous is None:
                             raise IPCError("GUI subscriber is not registered")
-                        previous = self._gui_subscribers[subscriber]
-                        if not arguments["ready"] or previous[0] <= time.monotonic():
-                            self._gui_actor_books.pop(subscriber, None)
-                        self._gui_subscribers[subscriber] = (
-                            time.monotonic() + 35, previous[1], arguments["ready"])
+                        now = time.monotonic()
+                        if not arguments["ready"] or previous.deadline <= now:
+                            self._drop_gui_book(subscriber)
+                        self._gui_subscribers[subscriber] = _GuiSubscriberLease(
+                            pid, now + 35, previous.visible, arguments["ready"])
                     result = {"ready": arguments["ready"]}
                     if not was_personal_ready and self.gui_personal_ready():
                         resume = getattr(self.phone_backend, "resume_common_preferences", None)
                         if callable(resume): resume()
                 elif operation == "gui_actor_book_source":
+                    from magnolie_phone_screen_local import open_unix_peer_pidfd, unix_peer_pidfd_is_live
+
                     subscriber = arguments["subscriber"]
                     with self._event_condition:
                         now = time.monotonic()
-                        self._gui_actor_books = {key: value for key, value in self._gui_actor_books.items()
-                            if key in self._gui_subscribers and self._gui_subscribers[key][0] > now}
-                        lease = self._gui_subscribers.get(subscriber)
-                        if not lease or lease[0] <= now:
+                        for key in list(self._gui_actor_books):
+                            self._live_gui_book(key, now)
+                        lease = self._gui_lease_for_peer(subscriber, pid)
+                        if self.stopped.is_set() or not lease or lease.deadline <= now:
                             raise IPCError("Native GUI owner lease is unavailable")
                         source = arguments.get("source")
                         previous = self._gui_actor_books.get(subscriber)
-                        changed = previous is not None if source is None else previous is None or previous[0] != source
                         if source is None:
-                            self._gui_actor_books.pop(subscriber, None)
-                        else:
+                            changed = self._drop_gui_book(subscriber)
+                        elif previous is None or previous.source != source:
                             if previous is None and len(self._gui_actor_books) >= 128:
                                 raise IPCError("Native GUI owner capacity exceeded")
-                            if previous is None or previous[0] != source:
-                                self._gui_actor_books[subscriber] = (source, os.urandom(32).hex())
+                            generation = os.urandom(32).hex()
+                            try:
+                                pidfd = open_unix_peer_pidfd(connection)
+                            except OSError as error:
+                                if error.errno not in (None, errno.ENOPROTOOPT, errno.EOPNOTSUPP):
+                                    raise
+                                # Keep existing IPC behavior on older kernels.
+                                pidfd = None
+                            if pidfd is not None and not unix_peer_pidfd_is_live(pidfd):
+                                os.close(pidfd)
+                                raise IPCError("Native GUI process has ended")
+                            self._drop_gui_book(subscriber)
+                            self._gui_actor_books[subscriber] = _GuiBookLease(source, generation, pidfd)
+                            changed = True
+                        else:
+                            changed = False
                     if changed:
                         self._retire_inactive_phone_actors()
                     result = {"registered": source is not None}
+                elif operation == "gui_connection_book_witness":
+                    result = self._bind_connection_book(**arguments, pid=pid)
                 elif operation == "gui_unsubscribe":
+                    subscriber = arguments["subscriber"]
                     with self._event_condition:
-                        self._gui_subscribers.pop(arguments["subscriber"], None)
-                        self._gui_actor_books.pop(arguments["subscriber"], None)
+                        self._gui_lease_for_peer(subscriber, pid)
+                        self._gui_subscribers.pop(subscriber, None)
+                        self._drop_gui_book(subscriber)
                     self._retire_inactive_phone_actors()
                     result = {"subscribed": False}
                 elif operation == "set_digitizer_target":
                     subscriber = arguments['subscriber']
                     def permitted(subscriber=subscriber):
                         with self._event_condition:
-                            lease = self._gui_subscribers.get(subscriber, (0, False, False))
-                            return lease[0] > time.monotonic() and lease[1] and lease[2]
+                            lease = self._gui_subscribers.get(subscriber)
+                            return (lease is not None and lease.pid == pid and
+                                lease.deadline > time.monotonic() and lease.visible and lease.ready)
                     if arguments['enabled'] and not permitted():
                         raise IPCError('digitizer requires a visible ready GUI')
                     if self.backend is None or not hasattr(self.backend, 'set_digitizer_target'):
@@ -2010,12 +2406,17 @@ class IPCServer:
                     result = self.backend.set_digitizer_target(arguments['device_id'], arguments['token'],
                                                                arguments['enabled'], permitted=permitted)
                 elif operation.startswith("phone_"):
+                    if operation.startswith("phone_actor_"):
+                        with self._event_condition:
+                            lease = self._gui_lease_for_peer(arguments["subscriber"], pid)
+                            if lease is None or lease.deadline <= time.monotonic():
+                                raise IPCError("Native GUI owner lease is unavailable")
                     if operation in ("phone_open_pairing", "phone_cancel_pairing", "phone_confirm_pairing", "phone_remove", "phone_set_enabled", "phone_set_bluetooth") or (
                             operation == "phone_mcp_action" and arguments["request"].get("action") not in ("device_status_query", "device_status_cancel", "media_status_read", "call_context_read", *TIME_CONTROL_ACTIONS, *CALL_ACTOR_ACTIONS)):
                         with self._mutation_lock:
                             result = self._phone_operation(operation, arguments)
                     else:
-                        result = self._phone_operation(operation, arguments)
+                        result = self._phone_operation(operation, arguments, peer_pid=pid)
                 else:
                     if operation == "configure_receive":
                         arguments = dict(arguments, file_mode="confirm")
@@ -2052,7 +2453,7 @@ class IPCServer:
                 except Exception:
                     pass
 
-    def _phone_operation(self, operation, arguments):
+    def _phone_operation(self, operation, arguments, *, peer_pid=None):
         if operation == "phone_call_event_current":
             return bool(self.phone_backend and self.phone_backend.call_event_current(**arguments))
         if operation == "phone_call_alert":
@@ -2074,6 +2475,8 @@ class IPCServer:
             return phone.tray_sync_activity() if phone is not None else {'synchronizing': False}
         if phone is None:
             raise IPCError("phone service is not owned by the background service")
+        if operation == "phone_connection_content_offer":
+            return self._take_connection_content_offer(phone, **arguments, peer_pid=peer_pid)
         if operation == 'phone_report' and getattr(phone, 'native_screen_included', False) and self._native_screen_supported():
             # Discovery metadata only; neither a probe, approval nor a secret
             # passes through the JSON control path.
@@ -2083,11 +2486,11 @@ class IPCServer:
             return result
         if operation == "phone_actor_source":
             return phone.current_actor_source(arguments["peer_id"], arguments["fingerprint"],
-                lambda: self.gui_actor_book_source(arguments["subscriber"], arguments["book_source"]))
+                lambda: self.gui_actor_book_source(arguments["subscriber"], arguments["book_source"], peer_pid=peer_pid))
         if operation == "phone_actor_scope":
             return phone.read_personal_actor_scope(arguments["peer_id"], arguments["fingerprint"], arguments["expected_source"],
                 arguments["offset"], arguments["limit"],
-                native_book_source=lambda: self.gui_actor_book_source(arguments["subscriber"], arguments["book_source"]))
+                native_book_source=lambda: self.gui_actor_book_source(arguments["subscriber"], arguments["book_source"], peer_pid=peer_pid))
         if operation == 'phone_actor_producer':
             return self._phone_actor_producer_operation(arguments)
         if operation == 'phone_actor_observer':
@@ -2122,7 +2525,7 @@ class IPCServer:
             with phone.lock:
                 if request["action"] == "create":
                     source = phone.current_actor_source(request["peer_id"], request["fingerprint"],
-                        lambda: self.gui_actor_book_source(arguments["subscriber"], arguments["book_source"]))
+                        lambda: self.gui_actor_book_source(arguments["subscriber"], arguments["book_source"], peer_pid=peer_pid))
                     if source is None or request.get("expected_source", source) != source:
                         raise IPCError("Native actor source changed")
                     self._retire_inactive_phone_actors()
@@ -2223,6 +2626,9 @@ class IPCServer:
             with self.phone_backend.lock:
                 self._reap_actor_projections()
         with self._event_condition:
+            for subscriber in list(self._gui_actor_books):
+                self._drop_gui_book(subscriber)
+            self._connection_offers.clear()
             self._event_condition.notify_all()
         if self.listener is not None:
             self.listener.close()
@@ -2505,6 +2911,13 @@ class NativePhoneActorHandle:
     book_source: str = field(repr=False)
 
 
+@dataclass(frozen=True)
+class NativeDaemonConnectionBatchSave:
+    phone: object = field(repr=False)
+    saved_book: dict = field(repr=False)
+    claim: dict = field(repr=False)
+
+
 class PhoneServiceProxy:
     """Explicit GUI API for the daemon-owned Magnolie Notes listener."""
     def __init__(self, path=None, callback=None):
@@ -2519,6 +2932,10 @@ class PhoneServiceProxy:
         self._state_lock = threading.RLock()
         self.native_actor_book_source = None
         self.native_actor_saved_book = None
+        self.native_connection_primary = None
+        self._connection_book_pidfd = None
+        self._connection_book_worker = False
+        self._connection_book_retry = 0
         self.native_actor_producer_book = None
         self.native_actor_producer_guard = None
         self._actor_book_source_active = False
@@ -2573,8 +2990,15 @@ class PhoneServiceProxy:
         cursor = self._cursor
         while not self._event_stop.is_set():
             try:
-                result = ipc_request("poll_events", {"after": cursor, "timeout": 1,
-                    "subscriber": self._subscriber}, self.path, timeout=2)
+                arguments = {"after": cursor, "timeout": 1, "subscriber": self._subscriber}
+                if self._connection_book_poll_enabled():
+                    arguments["book_witness"] = True
+                try:
+                    result = ipc_request("poll_events", arguments, self.path, timeout=2)
+                except IPCError:
+                    if not arguments.pop("book_witness", False):
+                        raise
+                    result = ipc_request("poll_events", arguments, self.path, timeout=2)
                 if self._event_stop.is_set():
                     return
                 cursor = max(0, int(result.get("cursor", cursor)))
@@ -2589,7 +3013,15 @@ class PhoneServiceProxy:
                             self._publish_actor_book_source()
                         except (IPCError, OSError, ValueError, TypeError):
                             pass  # An older daemon must not suppress ordinary phone events.
+                if result.get("connection_book_required") is True:
+                    self._schedule_connection_book_witness()
                 for item in result.get("events", ()):
+                    if item.get("event") == "connection_content_offer":
+                        try:
+                            self._dispatch_connection_content_offer(item["payload"]["ticket"])
+                        except (IPCError, OSError, KeyError, TypeError):
+                            pass
+                        continue
                     if item.get("event") != "phone_event":
                         continue
                     payload = item.get("payload") or {}
@@ -2602,6 +3034,44 @@ class PhoneServiceProxy:
                     # Preserve the native GUI lease across a service restart;
                     # shutdown still interrupts this bounded backoff immediately.
                     self._event_stop.wait(0.25)
+
+    def _dispatch_connection_content_offer(self, ticket):
+        offer = self._call("connection_content_offer", subscriber=self._subscriber, ticket=ticket)
+        if (not self._event_stop.is_set() and isinstance(offer, dict) and
+                offer.get("event") in ("personal_sync", "personal_sync_connection_initial") and
+                isinstance(offer.get("payload"), dict)):
+            self.callback(offer["event"], offer["payload"])
+
+    def _connection_book_poll_enabled(self):
+        if (not self._visible or not self._ready or not callable(self.native_connection_primary) or
+                not _connection_book_witness_supported()):
+            return False
+        if self._connection_book_pidfd is None:
+            from magnolie_phone_screen_local import peer_pidfd_available
+            self._connection_book_pidfd = peer_pidfd_available()
+        return self._connection_book_pidfd
+
+    def _schedule_connection_book_witness(self):
+        with self._state_lock:
+            if self._connection_book_worker or self._connection_book_retry > time.monotonic() or self._event_stop.is_set():
+                return
+            self._connection_book_worker = True
+
+        def publish():
+            try:
+                self.prove_connection_book()
+            except (IPCError, OSError, RuntimeError, ValueError, TypeError):
+                pass  # No permission changes or ordinary saves while the book is unavailable.
+            finally:
+                with self._state_lock:
+                    self._connection_book_retry = time.monotonic() + 2
+                    self._connection_book_worker = False
+
+        try:
+            threading.Thread(target=publish, daemon=True, name="magnolie-connection-book-witness").start()
+        except RuntimeError:
+            with self._state_lock:
+                self._connection_book_worker = False
 
     def set_ready(self, ready):
         with self._state_lock:
@@ -2616,6 +3086,54 @@ class PhoneServiceProxy:
             source = None
         result = ipc_request("gui_actor_book_source", {"subscriber": self._subscriber, "source": source}, self.path, timeout=1)
         return source if result.get("registered") else None
+
+    def prove_connection_book(self):
+        """Native-only, encrypted primary witness; not a Replace permit."""
+        if not callable(self.native_actor_producer_guard) or not callable(self.native_connection_primary):
+            raise IPCError("The native connection book writer is unavailable")
+        with self.native_actor_producer_guard():
+            book = self.native_connection_primary()
+            return self.publish_connection_book_witness(book)
+
+    def publish_connection_book_witness(self, book):
+        with self._state_lock:
+            if (self._event_stop.is_set() or not self._visible or not self._ready or
+                    self._publish_actor_book_source() != book["book_source"]):
+                raise IPCError("The native connection book owner changed")
+            reply = ipc_request("gui_connection_book_witness",
+                {"subscriber": self._subscriber, **book}, self.path, timeout=5)
+            token = reply.get("token")
+            if not isinstance(token, str) or re.fullmatch(r"[0-9a-f]{64}", token) is None:
+                raise IPCError("Invalid native connection book witness")
+            return token
+
+    def write_connection_book(self, book_source, witness, claim, previous_text, candidate_text, stored):
+        """Submit the protected native writer input on the private daemon socket."""
+        return self._connection_document_request(book_source, witness, claim, "replace", previous_text, candidate_text, stored)
+
+    def queue_daemon_connection_content_projection(self, book, claim, text, projection, *, initial=False):
+        witness = self.publish_connection_book_witness(book)
+        result = self._connection_document_request(book["book_source"], witness, claim, "initial" if initial else "reply",
+                                                   text, json.dumps(projection, ensure_ascii=False, allow_nan=False))
+        if result.get("queued") is not True:
+            raise IPCError("The native connection projection was not queued.")
+
+    def _connection_document_request(self, book_source, witness, claim, action, *texts):
+        from magnolie_connection_book_file import seal_connection_documents, send_connection_documents
+
+        with seal_connection_documents(*texts) as fd, \
+                socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+            connection.settimeout(18)
+            connection.connect(self.path)
+            send_connection_documents(connection, fd)
+            _write_message(connection, {"subscriber": self._subscriber, "book_source": book_source,
+                                        "witness": witness, "claim": claim, "action": action})
+            reply = _read_message(connection)
+        if reply.get("ok") is False:
+            raise DaemonConnectionSaveRejected("The native connection save was rejected.")
+        if reply.get("ok") is not True or not isinstance(reply.get("result"), dict):
+            raise IPCError("The native connection save outcome is unknown.")
+        return reply["result"]
 
     def current_actor_source(self, peer_id, fingerprint):
         # This callback is configured by the native host, never deserialized from MCP arguments.
@@ -3798,8 +4316,11 @@ def daemon_main(_arguments=None, backend_factory=create_backend,
             options['native_screen_ui'] = server._native_screen_supported()
         def route(event, payload):
             if not server.setup_sessions.phone_event(event, payload): phone_events(event, payload)
-        return selected(os.path.join(data_directory(), "telefon"),
-                        local_device_name(), callback=route, **options)
+        phone = selected(os.path.join(data_directory(), "telefon"),
+                         local_device_name(), callback=route, **options)
+        if phone_factory is None:
+            server.configure_connection_content(phone)
+        return phone
 
     def setup_phone(create):
         if holder["phone"] is None and create:

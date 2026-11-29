@@ -10,6 +10,7 @@ import json
 import hashlib
 import copy
 from contextlib import contextmanager
+from dataclasses import replace
 from test_personal_actor_transport import record, gtk_actor_bridge
 from test_personal_actor_source import actor_source_fixture
 import magnolie_personal_actor as actor_contract
@@ -460,7 +461,8 @@ def test_proxy_source_requires_its_exact_live_native_book_owner(tmp_path, monkey
             refreshed = proxy.current_actor_source(peer["device_id"], fingerprint)
             assert refreshed
             with server._event_condition:
-                server._gui_subscribers[proxy._subscriber] = (time.monotonic() - 1, True, True)
+                lease = server._gui_subscribers[proxy._subscriber]
+                server._gui_subscribers[proxy._subscriber] = replace(lease, deadline=time.monotonic() - 1)
                 assert server.gui_actor_book_source(proxy._subscriber, provider()) is None
             background.ipc_request("poll_events", {"after": 0, "timeout": 0, "subscriber": proxy._subscriber}, path)
             after_expiry = proxy.current_actor_source(peer["device_id"], fingerprint)

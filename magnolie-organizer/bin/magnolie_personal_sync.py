@@ -59,6 +59,8 @@ DESKTOP_FEATURES_KIND = "personal_sync.desktop_features"
 AUTO_CONNECTION_VERSION = 8
 AUTO_CONNECTION_TRIGGER = "auto_connection"
 CONNECTION_DATA_KIND = "personal_sync.connection_data"
+# Reserved for the full/import extension; no default capability list uses it.
+CONNECTION_CONTENT_VERSION = 15
 CONNECTION_ATTACHMENT_KINDS = frozenset({"personal_sync.attachment_request", "personal_sync.attachment_chunk",
                                         "personal_sync.attachment_result"})
 SYNC_TRIGGERS = frozenset({"manual", "auto_wifi", AUTO_CONNECTION_TRIGGER})

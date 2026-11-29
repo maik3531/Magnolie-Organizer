@@ -38,6 +38,29 @@ def local_peer(sock):
     return pid, uid
 
 
+def open_unix_peer_pidfd(sock):
+    """Open the process object captured by this accepted Linux Unix socket."""
+    if sys.platform != "linux" or (
+            not hasattr(socket, "SO_PEERPIDFD") and os.uname().machine not in (
+                "x86_64", "aarch64", "i386", "i686", "riscv64")):
+        raise OSError("unix_peer_pidfd_unavailable")
+    # Linux asm-generic SO_PEERPIDFD is 77; Python may omit the symbol.
+    option = getattr(socket, "SO_PEERPIDFD", 77)
+    descriptor, = struct.unpack("i", sock.getsockopt(socket.SOL_SOCKET, option, struct.calcsize("i")))
+    try:
+        os.set_inheritable(descriptor, False)
+        return descriptor
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
+def unix_peer_pidfd_is_live(descriptor):
+    poll = select.poll()
+    poll.register(descriptor, select.POLLIN)
+    return not poll.poll(0)
+
+
 class PhoneScreenPeerLifetime:
     """Retain the peer process object of the exact accepted Unix stream.
 
@@ -51,14 +74,8 @@ class PhoneScreenPeerLifetime:
             raise PermissionError('screen_local_original_peer_required')
         self._sock = sock
         self._lock = threading.Lock()
-        if not hasattr(socket, 'SO_PEERPIDFD') and os.uname().machine not in ('x86_64', 'aarch64', 'i386', 'i686', 'riscv64'):
-            raise OSError('screen_local_peer_pidfd_unavailable')
-        # Linux asm-generic SO_PEERPIDFD is 77; some Python versions do not
-        # define the symbol even when the running kernel supports it.
-        option = getattr(socket, 'SO_PEERPIDFD', 77)
-        self._pidfd, = struct.unpack('i', sock.getsockopt(socket.SOL_SOCKET, option, struct.calcsize('i')))
+        self._pidfd = open_unix_peer_pidfd(sock)
         try:
-            os.set_inheritable(self._pidfd, False)
             self.require_current()
         except BaseException:
             self.close()
@@ -68,9 +85,7 @@ class PhoneScreenPeerLifetime:
         with self._lock:
             if self._pidfd is None or self._sock.fileno() < 0:
                 raise PermissionError('screen_local_peer_retired')
-            poll = select.poll()
-            poll.register(self._pidfd, select.POLLIN)
-            if poll.poll(0):
+            if not unix_peer_pidfd_is_live(self._pidfd):
                 raise PermissionError('screen_local_peer_process_ended')
 
     def close(self):

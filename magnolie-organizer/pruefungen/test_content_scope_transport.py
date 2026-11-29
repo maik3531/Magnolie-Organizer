@@ -1,5 +1,6 @@
 import base64
 import copy
+import io
 import json
 import socket
 import sys
@@ -477,6 +478,848 @@ def test_connection_request_requires_current_capability_sent_on_the_original_rea
         send_advertisement(latest)
         with pytest.raises(PermissionError, match="reader changed"):
             service._connection_run_authority(peer, channel, stored)
+
+
+@pytest.mark.parametrize("mode, transport, from_phone", [
+    ("two_way", "wifi", True), ("two_way", "bluetooth", False),
+    ("phone_import", "wifi", False), ("phone_import", "bluetooth", True),
+])
+def test_full_import_start_uses_the_original_writer_and_current_ack(tmp_path, monkeypatch, mode, transport, from_phone):
+    low = "00000000-0000-4000-8000-000000000000"
+    high = "ffffffff-ffff-4fff-bfff-ffffffffffff"
+    service, peer, original, _, _ = connection_automation_fixture(tmp_path, monkeypatch, transport,
+        peer_id=low if from_phone else high)
+    peer_id, public = peer["device_id"], peer["static_public"]
+    actor = service.store.identity["device_id"]
+    marked_capabilities = phone.desktop_capabilities
+    modules = ["notes", "tasks"] if transport == "wifi" else ["notes"]
+
+    def extended(*args, **kwargs):
+        caps = marked_capabilities(*args, **kwargs)
+        for module in modules:
+            caps["items"][f"personal_{module}_sync"]["versions"].append(personal.CONNECTION_CONTENT_VERSION)
+        return caps
+
+    monkeypatch.setattr(phone, "desktop_capabilities", extended)
+    peer["capabilities"] = extended()
+    current = service.store.change_shared_setting(peer_id, public, "content_mode", mode)
+    echo = shared.merge(shared.create(peer_id), current, peer_id, actor)
+    book = {"book_source": "a" * 64, "sequence": 1, "sha256": "b" * 64}
+    service.native_actor_book_source = lambda: book["book_source"]
+    service.native_actor_saved_book = lambda: book
+
+    outbound_key, outbound_prefix = b"k" * 32, b"p" * 4
+    desktop_socket, phone_socket = socket.socketpair()
+    with desktop_socket, phone_socket:
+        phone_socket.settimeout(2)
+        channel = phone.SecureChannel(desktop_socket, original.sid, outbound_key, outbound_prefix, b"r" * 32, b"q" * 4)
+        service.connections[peer_id] = channel
+        service.note_controls[channel] = service.note_controls[original] | {"capabilities.update": peer["capabilities"]}
+        desktop_socket.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 512 * 1024)
+        phone_socket.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 512 * 1024)
+
+        def receive():
+            secured = phone.receive_frame(phone_socket, 1 << 20)
+            header = {key: value for key, value in secured.items() if key != "ciphertext"}
+            nonce = outbound_prefix + header["seq"].to_bytes(8, "big")
+            return json.loads(AESGCM(outbound_key).decrypt(
+                nonce, base64.b64decode(secured["ciphertext"]), phone.canonical(header)))
+
+        def encrypted_from_phone(body):
+            sequence = channel.receive_seq
+            header = {"p": phone.PROTOCOL, "sid": phone.b64(channel.sid), "seq": sequence, "dir": "phone_to_desktop"}
+            ciphertext = AESGCM(b"r" * 32).encrypt(b"q" * 4 + sequence.to_bytes(8, "big"),
+                                                   phone.canonical(body), phone.canonical(header))
+            phone.send_frame(phone_socket, dict(header, ciphertext=phone.b64(ciphertext)))
+            service._payload(peer, channel, channel.receive())
+
+        def wire_ack(message_id, *, status="accepted", error="none"):
+            encrypted_from_phone({"type": "ack", "message_id": message_id, "status": status, "error": error})
+
+        service._payload(peer, channel, message(echo))
+        sent_settings = next(wire for wire in [receive() for _ in range(channel.send_seq)] if wire.get("kind") == shared.KIND)
+        digest = shared.connection_content_hash(service.store.shared_settings(peer_id, public))
+        negotiated_format = 14 if transport == "wifi" else 3
+        request = {"format": negotiated_format, "run_id": str(uuid.uuid4()),
+                   "trigger": personal.AUTO_CONNECTION_TRIGGER, "modules": modules}
+        packet = dict(message({"format": 1, "content_mode": mode, "settings_sha256": digest,
+                                "kind": "personal_sync.request", "body": request}), kind=personal.CONNECTION_DATA_KIND)
+
+        def batch_frame(outgoing, records=(), *, expires_ms=None, **changes):
+            records = list(records)
+            body = {"format": negotiated_format, "run_id": request["run_id"], "batch_id": str(uuid.uuid4()),
+                    "sequence": 0, "last": True, "reply": outgoing == from_phone, "records": records,
+                    "records_hash": personal.records_hash(records)}
+            body.update(changes)
+            return dict(message(dict(packet["body"], kind="personal_sync.batch", body=body)),
+                        kind=personal.CONNECTION_DATA_KIND, expires_ms=expires_ms or packet["expires_ms"])
+
+        def batch_proof(frame, outgoing, source=channel):
+            with service.lock:
+                return service._connection_content_batch_authority(peer, source, frame, outgoing=outgoing)
+
+        def proof(wire=packet, source=channel, origin_is_phone=from_phone):
+            with service.lock:
+                return service._connection_content_start_authority(peer, source, wire, from_phone=origin_is_phone)
+
+        def send_controls(kind, body):
+            wire = dict(message(body), kind=kind)
+            channel.send(wire)
+            assert receive() == wire
+
+        with pytest.raises(PermissionError, match="must be written"):
+            proof()
+        caps = extended(service.store.next_revision("capabilities.update"))
+        old = copy.deepcopy(caps)
+        old["items"]["personal_notes_sync"]["versions"].remove(personal.CONNECTION_CONTENT_VERSION)
+        send_controls("capabilities.update", old)
+        send_controls("grants.update", peer["local_grants"])
+        with pytest.raises(PermissionError, match="jointly advertised"):
+            proof()
+        send_controls("capabilities.update", caps)
+        with pytest.raises(PermissionError, match="ACK and echo"):
+            proof()
+        service._payload(peer, channel, {"type": "ack", "message_id": sent_settings["message_id"],
+                                       "status": "accepted", "error": "none"})
+        authority = proof()
+        assert len(authority) == 64 and proof() == authority
+        assert proof(dict(packet, message_id=str(uuid.uuid4()))) != authority
+        with pytest.raises(PermissionError, match="elect"):
+            proof(origin_is_phone=not from_phone)
+        with pytest.raises(PermissionError, match="ACK and echo"):
+            proof(dict(packet, body=dict(packet["body"], settings_sha256="f" * 64)))
+        service.store.change_shared_setting(peer_id, public, "custom_enabled", True)
+        assert proof() == authority
+        peer["local_grants"]["revision"] += 1
+        with pytest.raises(PermissionError, match="must be written"):
+            proof()
+        send_controls("grants.update", peer["local_grants"])
+        authority = proof()
+        book["sequence"] += 1
+        assert proof() != authority
+        run_id = request["run_id"]
+        if from_phone:
+            def start(wire):
+                service._payload(peer, channel, wire)
+                return receive()
+
+            with sqlite3.connect(service.store.database_path) as db:
+                db.execute("""CREATE TRIGGER fail_extension_run BEFORE INSERT ON meta
+                    WHEN NEW.key LIKE 'personal_run:%' BEGIN SELECT RAISE(ABORT,'synthetic extension save failure'); END""")
+            try:
+                assert start(packet)["error"] == "temporary_failure"
+                assert not service.store.personal_run(peer_id, run_id)
+                assert channel not in service.connection_received_starts
+            finally:
+                with sqlite3.connect(service.store.database_path) as db:
+                    db.execute("DROP TRIGGER fail_extension_run")
+
+            real_send = channel.send
+
+            def fail_ack(wire):
+                if wire.get("message_id") == packet["message_id"] and wire.get("type") == "ack":
+                    raise OSError("synthetic physical ACK failure")
+                real_send(wire)
+
+            with monkeypatch.context() as failure:
+                failure.setattr(channel, "send", fail_ack)
+                with pytest.raises(OSError, match="physical ACK failure"):
+                    start(packet)
+            stored = service.store._personal_run_record(peer_id, run_id)
+            assert stored["connection_content_start"] == {"frame": packet, "ack_written": False}
+            with pytest.raises(PermissionError, match="ACK is not confirmed"):
+                batch_proof(batch_frame(False), False)
+            assert service.store.run_policy(peer_id, run_id) == "connection_only"
+            assert service.store.scoped_run_reference(peer_id, public, run_id) is None
+            competing_run = str(uuid.uuid4())
+            competing = dict(packet, message_id=str(uuid.uuid4()),
+                body=dict(packet["body"], body=dict(request, run_id=competing_run)))
+            assert start(competing)["error"] == "not_granted"
+            assert not service.store.personal_run(peer_id, competing_run)
+            same_run_new_frame = dict(packet, message_id=str(uuid.uuid4()))
+            assert start(same_run_new_frame)["error"] == "not_granted"
+            with sqlite3.connect(service.store.database_path) as db:
+                db.execute("""CREATE TRIGGER fail_extension_ack BEFORE UPDATE ON meta
+                    WHEN NEW.key LIKE 'personal_run:%' BEGIN SELECT RAISE(ABORT,'synthetic ACK receipt failure'); END""")
+            try:
+                assert start(packet)["status"] == "duplicate"
+                assert service.store._personal_run_record(peer_id, run_id)["connection_content_start"]["ack_written"] is False
+            finally:
+                with sqlite3.connect(service.store.database_path) as db:
+                    db.execute("DROP TRIGGER fail_extension_ack")
+            assert start(packet)["status"] == "duplicate"
+            assert service.store._personal_run_record(peer_id, run_id)["connection_content_start"]["ack_written"] is True
+            batch = {"format": 3, "run_id": run_id, "batch_id": str(uuid.uuid4()), "sequence": 0,
+                     "last": True, "reply": False, "records": [], "records_hash": personal.records_hash([])}
+            plain = dict(message(batch), kind="personal_sync.batch")
+            assert start(plain)["status"] == "rejected"
+            assert service.store.dedupe_result(peer_id, plain["message_id"]) is None
+        else:
+            def receipt():
+                return service.store._personal_run_record(peer_id, run_id)["connection_content_start"]
+
+            wire_ack(packet["message_id"])
+            assert not service.store.personal_run(peer_id, run_id)
+            with sqlite3.connect(service.store.database_path) as db:
+                db.execute("""CREATE TRIGGER fail_outgoing_start BEFORE INSERT ON meta
+                    WHEN NEW.key LIKE 'personal_run:%' BEGIN SELECT RAISE(ABORT,'synthetic start failure'); END""")
+            try:
+                sequence = channel.send_seq
+                with pytest.raises(sqlite3.IntegrityError, match="start failure"):
+                    service._send_connection_content_start(peer, channel, packet)
+                assert channel.send_seq == sequence and channel not in service.gui_connection_started
+            finally:
+                with sqlite3.connect(service.store.database_path) as db:
+                    db.execute("DROP TRIGGER fail_outgoing_start")
+
+            def fail_after_commit(wire):
+                assert wire == packet
+                assert receipt() == {"frame": packet, "ack_received": False}
+                raise OSError("synthetic frame write failure")
+
+            with monkeypatch.context() as failure:
+                failure.setattr(channel, "send", fail_after_commit)
+                with pytest.raises(OSError, match="frame write failure"):
+                    service._send_connection_content_start(peer, channel, packet)
+            wire_ack(packet["message_id"])
+            assert not receipt()["ack_received"]
+            with pytest.raises(PermissionError, match="ACK is not confirmed"):
+                batch_proof(batch_frame(True), True)
+            with pytest.raises(PermissionError, match="already owns"):
+                service._send_connection_content_start(peer, channel, dict(packet, message_id=str(uuid.uuid4())))
+            service._send_connection_content_start(peer, channel, packet)
+            assert receive() == packet
+            wire_ack(str(uuid.uuid4()))
+            wire_ack(packet["message_id"], status="rejected", error="temporary_failure")
+            service.connections[peer_id] = original
+            wire_ack(packet["message_id"])
+            service._payload(peer, original, {"type": "ack", "message_id": packet["message_id"],
+                                              "status": "accepted", "error": "none"})
+            service.connections[peer_id] = channel
+            with monkeypatch.context() as expired:
+                expired.setattr(phone, "now_ms", lambda: packet["expires_ms"])
+                wire_ack(packet["message_id"])
+            book["sequence"] += 1
+            wire_ack(packet["message_id"])
+            book["sequence"] -= 1
+            assert not receipt()["ack_received"]
+            with sqlite3.connect(service.store.database_path) as db:
+                db.execute("""CREATE TRIGGER fail_outgoing_ack BEFORE UPDATE ON meta
+                    WHEN NEW.key LIKE 'personal_run:%' BEGIN SELECT RAISE(ABORT,'synthetic ACK save failure'); END""")
+            try:
+                wire_ack(packet["message_id"])
+                assert not receipt()["ack_received"]
+            finally:
+                with sqlite3.connect(service.store.database_path) as db:
+                    db.execute("DROP TRIGGER fail_outgoing_ack")
+            wire_ack(packet["message_id"], status="accepted" if mode == "two_way" else "duplicate")
+            assert receipt()["ack_received"]
+            assert service.store.run_policy(peer_id, run_id) == "connection_only"
+            assert service.store.scoped_run_reference(peer_id, public, run_id) is None
+            assert service.store.outbox_message(peer_id, packet["message_id"]) is None
+        def record(kind, value):
+            if kind != "notebook":
+                value = dict(value, title=kind, created_ms=1)
+                if negotiated_format == 14:
+                    value["origin_app"] = "notes"
+            value["modified_ms"] = 2
+            return {"kind": kind, "id": kind, "state": "live", "clock": [{"actor_id": peer_id, "counter": 1}],
+                    "hash": personal.projection_hash(value), "modified_ms": 2, "value": value}
+
+        note = record("note", {"text": "chosen note", "html": "", "notebook_id": "notebook", "symbol": "note", "attachments": []})
+        notebook = record("notebook", {"name": "chosen book"})
+        task = record("task", {"note": "", "due": "", "priority": 2, "completed": False, "remind": False,
+                               "lead_days": 0, "reminder_minute": 480, "uid": "task", "parent_uid": "", "order": 0})
+        for outgoing in (False, True):
+            empty = batch_frame(outgoing, expires_ms=packet["expires_ms"] - 1000)
+            body, binding, expiry = batch_proof(empty, outgoing)
+            assert body == empty["body"]["body"] and binding == proof() and expiry == empty["expires_ms"]
+            longer = batch_frame(outgoing, expires_ms=packet["expires_ms"] + 1000)
+            assert batch_proof(longer, outgoing)[2] == packet["expires_ms"]
+            with pytest.raises(PermissionError, match="mode, format, or leg"):
+                batch_proof(batch_frame(outgoing, reply=outgoing != from_phone), outgoing)
+            with pytest.raises(PermissionError, match="mode, format, or leg"):
+                batch_proof(batch_frame(outgoing, format=14 if negotiated_format == 3 else 3), outgoing)
+            with pytest.raises(ValueError, match="sequence-zero"):
+                batch_proof(batch_frame(outgoing, sequence=1), outgoing)
+            with pytest.raises(ValueError, match="sequence-zero"):
+                batch_proof(batch_frame(outgoing, records_hash="f" * 64), outgoing)
+            if outgoing and mode == "phone_import":
+                for forbidden in (note, notebook):
+                    with pytest.raises(PermissionError, match="import direction"):
+                        batch_proof(batch_frame(outgoing, [forbidden]), outgoing)
+            else:
+                batch_proof(batch_frame(outgoing, [note, notebook]), outgoing)
+            if "tasks" in modules:
+                batch_proof(batch_frame(outgoing, [task]), outgoing)
+            else:
+                with pytest.raises(PermissionError, match="selected modules"):
+                    batch_proof(batch_frame(outgoing, [task]), outgoing)
+            assert service.store.dedupe_result(peer_id, empty["message_id"]) is None
+        changed_hash = batch_frame(from_phone)
+        changed_hash["body"]["settings_sha256"] = "f" * 64
+        with pytest.raises(PermissionError, match="mode, format, or leg"):
+            batch_proof(changed_hash, from_phone)
+        def stage(wire):
+            service._payload(peer, channel, wire)
+            ack = receive()
+            assert ack["type"] == "ack" and ack["message_id"] == wire["message_id"]
+            return ack
+
+        def batches_in_storage():
+            with sqlite3.connect(service.store.database_path) as db:
+                return db.execute("SELECT message_id,expires_ms FROM personal_batch WHERE peer_id=? AND run_id=? ORDER BY sequence",
+                                  (peer_id, run_id)).fetchall()
+
+        raw = b"%PDF-1.7\n" + bytes(range(256)) * (personal.CHUNK_RAW // 256 + 1) + b"\n%%EOF\n"
+        assert personal.CHUNK_RAW < len(raw) < 2 * personal.CHUNK_RAW
+        encoded = "data:application/pdf;base64," + base64.b64encode(raw).decode("ascii")
+        attachment, _ = personal.attachment_descriptor({"id": "original", "name": "original.pdf", "data": encoded})
+        original_note = record("note", dict(note["value"], attachments=[attachment]))
+        source = {"sha256": attachment["sha256"], "data": encoded}
+        incoming_digest = personal.records_hash([original_note, notebook])
+        part1 = batch_frame(False, [original_note], last=False, records_hash=incoming_digest)
+        part2 = batch_frame(False, [notebook], sequence=1, records_hash=incoming_digest, expires_ms=part1["expires_ms"] - 1500)
+
+        def incoming_metadata():
+            with sqlite3.connect(service.store.database_path) as db:
+                return service.store._load_attachment_metadata(db, peer_id, run_id, not from_phone, incoming_digest,
+                                                               source["sha256"], "incoming")
+
+        def begin_incoming_leg():
+            initial_deadline = part1["expires_ms"] if from_phone else outbound_deadline - (500 if sources else 0)
+            with sqlite3.connect(service.store.database_path) as db:
+                db.execute("""CREATE TRIGGER fail_batch BEFORE INSERT ON personal_batch
+                    BEGIN SELECT RAISE(ABORT,'synthetic batch save failure'); END""")
+            try:
+                assert stage(part1)["error"] == "temporary_failure"
+                assert not batches_in_storage() and service.store.dedupe_result(peer_id, part1["message_id"]) is None
+            finally:
+                with sqlite3.connect(service.store.database_path) as db:
+                    db.execute("DROP TRIGGER fail_batch")
+            assert stage(part1)["status"] == "accepted" and service.store.received_matches(peer_id, part1)
+            assert incoming_metadata() is None
+            with pytest.raises(PermissionError, match="all incoming batch ACK writes"):
+                service._request_connection_content_originals(peer, channel, part1)
+            assert stage(part1)["status"] == "duplicate"
+            assert service.store.dedupe_result(peer_id, part1["message_id"]) == ("rejected", "invalid_schema")
+            assert stage(dict(part2, message_id=part1["message_id"]))["error"] == "invalid_schema"
+            wrong_final = batch_frame(False, [note], sequence=1, records_hash=incoming_digest, expires_ms=part2["expires_ms"])
+            assert stage(wrong_final)["error"] == "invalid_schema"
+            assert service.store.dedupe_result(peer_id, wrong_final["message_id"]) is None
+            assert batches_in_storage() == [(part1["message_id"], initial_deadline)]
+            assert incoming_metadata() is None
+            with sqlite3.connect(service.store.database_path) as db:
+                db.execute("""CREATE TRIGGER fail_incoming_original BEFORE INSERT ON personal_attachment_transfer
+                    WHEN NEW.direction='incoming' BEGIN SELECT RAISE(ABORT,'synthetic incoming original failure'); END""")
+            try:
+                assert stage(part2)["error"] == "temporary_failure"
+                assert not service.store.received_matches(peer_id, part2) and incoming_metadata() is None
+                assert batches_in_storage() == [(part1["message_id"], initial_deadline)]
+            finally:
+                with sqlite3.connect(service.store.database_path) as db:
+                    db.execute("DROP TRIGGER fail_incoming_original")
+
+        if from_phone:
+            begin_incoming_leg()
+        else:
+            assert stage(part1)["error"] == "not_granted"
+            assert not service.store.received_matches(peer_id, part1) and incoming_metadata() is None
+
+        sources = []
+        if mode == "two_way":
+            records = [original_note, notebook]
+            digest = personal.records_hash(records)
+            outgoing = [batch_frame(True, [original_note], last=False, records_hash=digest),
+                        batch_frame(True, [notebook], sequence=1, records_hash=digest)]
+            sources = [source]
+            with pytest.raises(ValueError, match="do not match the manifest"):
+                service._send_connection_content_batches(peer, channel, outgoing)
+            wrong = dict(source, data="data:application/pdf;base64," + base64.b64encode(raw[:-1] + b"X").decode("ascii"))
+            with pytest.raises(ValueError, match="source changed"):
+                service._send_connection_content_batches(peer, channel, outgoing, sources=[wrong])
+        elif "tasks" in modules:
+            second_task = dict(task, id="task-z")
+            digest = personal.records_hash([task, second_task])
+            outgoing = [batch_frame(True, [task], last=False, records_hash=digest),
+                        batch_frame(True, [second_task], sequence=1, records_hash=digest)]
+        else:
+            outgoing = [batch_frame(True)]
+        if mode == "phone_import":
+            with pytest.raises(PermissionError, match="import direction"):
+                service._send_connection_content_batches(peer, channel, [batch_frame(True, [original_note])], sources=[source])
+
+        if not from_phone:
+            for frame in outgoing:
+                frame["expires_ms"] = part1["expires_ms"] - 500
+        outbound_deadline = part2["expires_ms"] if from_phone else part1["expires_ms"] - 500
+
+        def send_group():
+            return service._send_connection_content_batches(peer, channel, outgoing, sources=sources)
+
+        def original_metadata():
+            with sqlite3.connect(service.store.database_path) as db:
+                return service.store._load_attachment_metadata(db, peer_id, run_id, from_phone, digest,
+                                                               source["sha256"], "outgoing")
+
+        def original_request(ranges, *, sha=None, **changes):
+            body = {"format": 2, "run_id": run_id, "reply": from_phone, "records_hash": digest,
+                    "wants": [{"sha256": sha or source["sha256"], "ranges": ranges}]}
+            body.update(changes)
+            return dict(message(dict(packet["body"], kind="personal_sync.attachment_request", body=body)),
+                        kind=personal.CONNECTION_DATA_KIND)
+
+        def original_window(wire, reader=channel):
+            return service._connection_content_outgoing_original_window(peer, reader, wire)
+
+        def original_result(**changes):
+            body = {"format": 2, "run_id": run_id, "reply": from_phone, "records_hash": digest,
+                    "sha256": source["sha256"], "state": "complete", "error": "none"}
+            body.update(changes)
+            return dict(message(dict(packet["body"], kind="personal_sync.attachment_result", body=body)),
+                        kind=personal.CONNECTION_DATA_KIND)
+
+        first_outgoing = outgoing[0]
+
+        def stage_outgoing_with_failures():
+            with sqlite3.connect(service.store.database_path) as db:
+                db.execute(f"""CREATE TRIGGER fail_batch_send BEFORE INSERT ON outbox
+                    WHEN NEW.kind='{personal.CONNECTION_DATA_KIND}'
+                    BEGIN SELECT RAISE(ABORT,'synthetic outbox failure'); END""")
+            try:
+                with pytest.raises(sqlite3.IntegrityError, match="outbox failure"):
+                    send_group()
+                assert service.store.outbox_message(peer_id, first_outgoing["message_id"]) is None
+            finally:
+                with sqlite3.connect(service.store.database_path) as db:
+                    db.execute("DROP TRIGGER fail_batch_send")
+
+            if sources:
+                with sqlite3.connect(service.store.database_path) as db:
+                    db.execute("""CREATE TRIGGER fail_original_chunk BEFORE INSERT ON personal_attachment_chunk
+                        BEGIN SELECT RAISE(ABORT,'synthetic chunk failure'); END""")
+                try:
+                    with pytest.raises(sqlite3.IntegrityError, match="chunk failure"):
+                        send_group()
+                    assert service.store.outbox_message(peer_id, first_outgoing["message_id"]) is None
+                    assert original_metadata() is None
+                finally:
+                    with sqlite3.connect(service.store.database_path) as db:
+                        db.execute("DROP TRIGGER fail_original_chunk")
+
+            def fail_batch_write(wire):
+                assert wire == first_outgoing and service.store.outbox_message(peer_id, wire["message_id"]) == wire
+                if sources:
+                    assert original_metadata()["expires_ms"] == outbound_deadline
+                raise OSError("synthetic batch write failure")
+
+            with monkeypatch.context() as failed:
+                failed.setattr(channel, "send", fail_batch_write)
+                with pytest.raises(OSError, match="batch write failure"):
+                    send_group()
+
+        def finish_incoming_leg():
+            def fail_second_batch_ack(wire):
+                assert wire["message_id"] == part2["message_id"] and wire["status"] == "accepted"
+                assert service.store.received_matches(peer_id, part2)
+                raise OSError("synthetic incoming batch ACK failure")
+
+            with monkeypatch.context() as failure:
+                failure.setattr(channel, "send", fail_second_batch_ack)
+                with pytest.raises(OSError, match="incoming batch ACK failure"):
+                    service._payload(peer, channel, part2)
+            with pytest.raises(PermissionError, match="does not match the admitted batch"):
+                service._request_connection_content_originals(peer, channel, part2)
+            with sqlite3.connect(service.store.database_path) as db:
+                db.execute("""CREATE TRIGGER fail_incoming_batch_ack BEFORE UPDATE OF state ON inbox
+                    WHEN NEW.state='staged_ack_written' BEGIN SELECT RAISE(ABORT,'synthetic batch ACK receipt failure'); END""")
+            try:
+                assert stage(part2)["status"] == "duplicate"
+                with pytest.raises(PermissionError, match="does not match the admitted batch"):
+                    service._request_connection_content_originals(peer, channel, part2)
+            finally:
+                with sqlite3.connect(service.store.database_path) as db:
+                    db.execute("DROP TRIGGER fail_incoming_batch_ack")
+            native_original = incoming_metadata()
+            assert native_original["attachment_id"] == attachment["attachment_id"]
+            assert native_original["sha256"] == attachment["sha256"] and native_original["size"] == len(raw)
+            assert native_original["mime"] == attachment["mime"] and native_original["total_chunks"] == 2
+            assert native_original["transport_policy"] == "connection_only" and not native_original["complete"]
+            assert native_original["reply"] is not from_phone and native_original["expires_ms"] == part2["expires_ms"]
+            assert stage(part2)["status"] == "duplicate" and incoming_metadata() == native_original
+
+            def book_handoff(final=part2, reader=channel):
+                return service._connection_content_book_handoff(peer, reader, final)
+
+            with pytest.raises(PermissionError, match="verified full original"):
+                book_handoff()
+            with pytest.raises(PermissionError, match="final frame"):
+                book_handoff(part1)
+
+            def ask_originals():
+                service._request_connection_content_originals(peer, channel, part2)
+
+            def pull_row():
+                with sqlite3.connect(service.store.database_path) as db:
+                    return db.execute("SELECT message_id,last_error FROM outbox WHERE peer_id=? AND transport_policy LIKE '%:pull'",
+                                      (peer_id,)).fetchone()
+
+            with sqlite3.connect(service.store.database_path) as db:
+                db.execute("""CREATE TRIGGER fail_request_stage BEFORE INSERT ON outbox
+                    WHEN NEW.transport_policy LIKE '%:pull' BEGIN SELECT RAISE(ABORT,'synthetic request stage failure'); END""")
+            try:
+                with pytest.raises(sqlite3.IntegrityError, match="request stage failure"):
+                    ask_originals()
+                assert pull_row() is None
+            finally:
+                with sqlite3.connect(service.store.database_path) as db:
+                    db.execute("DROP TRIGGER fail_request_stage")
+
+            def fail_request_write(wire):
+                assert pull_row() == (wire["message_id"], "")
+                raise OSError("synthetic request write failure")
+
+            with monkeypatch.context() as failure:
+                failure.setattr(channel, "send", fail_request_write)
+                with pytest.raises(OSError, match="request write failure"):
+                    ask_originals()
+            pull_id, _ = pull_row()
+            wire_ack(pull_id)
+            assert pull_row() == (pull_id, "")
+            ask_originals()
+            request_frame = receive()
+            expected_request = {"format": 2, "run_id": run_id, "reply": not from_phone,
+                                "records_hash": incoming_digest, "wants": [{"sha256": source["sha256"], "ranges": [[0, 2]]}]}
+            assert request_frame["message_id"] == pull_id and request_frame["body"]["body"] == expected_request
+            assert request_frame["expires_ms"] == part2["expires_ms"]
+            assert not any(wire["message_id"] == pull_id for wire in service.store.pending(peer_id, transport))
+
+            def original_chunk(index, contents, **changes):
+                body = {"format": 2, "run_id": run_id, "reply": not from_phone, "records_hash": incoming_digest,
+                        "sha256": source["sha256"], "index": index, "data": base64.b64encode(contents).decode("ascii")}
+                body.update(changes)
+                return dict(message(dict(packet["body"], kind="personal_sync.attachment_chunk", body=body)),
+                            kind=personal.CONNECTION_DATA_KIND)
+
+            def receive_chunk(wire):
+                encrypted_from_phone(wire)
+                ack = receive()
+                assert ack["type"] == "ack" and ack["message_id"] == wire["message_id"]
+                return ack
+
+            first_bytes, final_bytes = raw[:personal.CHUNK_RAW], raw[personal.CHUNK_RAW:]
+            first_input, last_input = original_chunk(0, first_bytes), original_chunk(1, final_bytes)
+            assert receive_chunk(first_input)["error"] == "not_granted"
+            assert not service.store.received_matches(peer_id, first_input)
+            service.connections[peer_id] = original
+            wire_ack(pull_id)
+            service.connections[peer_id] = channel
+            assert pull_row() == (pull_id, "")
+            wire_ack(pull_id, status="duplicate")
+            assert pull_row() == (pull_id, "connection_content_acked")
+            seq = channel.send_seq
+            ask_originals()
+            assert channel.send_seq == seq
+            for wrong_chunk in (original_chunk(0, first_bytes, sha256="f" * 64), original_chunk(2, final_bytes),
+                                original_chunk(0, first_bytes, reply=from_phone), original_chunk(0, first_bytes[:-1])):
+                assert receive_chunk(wrong_chunk)["status"] == "rejected"
+                assert not service.store.received_matches(peer_id, wrong_chunk)
+            service.connections[peer_id] = original
+            assert receive_chunk(first_input)["error"] == "not_granted"
+            service.connections[peer_id] = channel
+            with sqlite3.connect(service.store.database_path) as db:
+                db.execute("""CREATE TRIGGER fail_incoming_chunk BEFORE INSERT ON personal_attachment_chunk
+                    WHEN NEW.direction='incoming' BEGIN SELECT RAISE(ABORT,'synthetic incoming chunk failure'); END""")
+            try:
+                assert receive_chunk(first_input)["error"] == "temporary_failure"
+                assert not service.store.received_matches(peer_id, first_input)
+            finally:
+                with sqlite3.connect(service.store.database_path) as db:
+                    db.execute("DROP TRIGGER fail_incoming_chunk")
+            assert receive_chunk(first_input)["status"] == "accepted"
+            assert receive_chunk(first_input)["status"] == "duplicate" and not incoming_metadata()["complete"]
+            assert receive_chunk(dict(first_input, message_id=str(uuid.uuid4())))["status"] == "rejected"
+            bad_end = original_chunk(1, final_bytes[:-1] + b"X")
+            assert receive_chunk(bad_end)["error"] == "invalid_schema"
+            assert not service.store.received_matches(peer_id, bad_end) and not incoming_metadata()["complete"]
+
+            def fail_last_chunk_ack(wire):
+                assert wire["message_id"] == last_input["message_id"] and wire["status"] == "accepted"
+                assert incoming_metadata()["complete"] and pull_row() is not None
+                raise OSError("synthetic incoming chunk ACK failure")
+
+            with monkeypatch.context() as failure:
+                failure.setattr(channel, "send", fail_last_chunk_ack)
+                with pytest.raises(OSError, match="incoming chunk ACK failure"):
+                    encrypted_from_phone(last_input)
+            assert pull_row() is not None and incoming_metadata()["complete"]
+            with pytest.raises(PermissionError, match="original window to complete"):
+                book_handoff()
+            assert receive_chunk(last_input)["status"] == "duplicate"
+            assert pull_row() is None
+            assert receive_chunk(last_input)["status"] == "duplicate"
+            verified = io.BytesIO()
+            assert service.store.verify_incoming_attachment(peer_id, run_id, not from_phone, incoming_digest,
+                                                           source["sha256"], verified)
+            assert verified.getvalue() == raw
+            handoff = book_handoff()
+            assert handoff["peer"] == peer_id and handoff["reader"] == channel.reader_nonce
+            assert handoff["authority"] == proof() and handoff["saved_book"] == book
+            assert handoff["batch"]["message_id"] == part2["message_id"] and handoff["batch"]["records"] == [original_note, notebook]
+            assert len(phone.unb64(handoff["batch"]["commit_token"], 32)) == 32
+            assert handoff["originals"] == {attachment["sha256"]: encoded} and handoff["deadline"] == part2["expires_ms"]
+            assert service.store.has_personal_batch(peer_id, part2["message_id"], handoff["batch"]["commit_token"])
+            with pytest.raises(PermissionError, match="reader is unavailable"):
+                book_handoff(reader=original)
+            with monkeypatch.context() as restore:
+                restore.setattr(service, "personal_sync_available", lambda: False)
+                with pytest.raises(PermissionError, match="reader is unavailable"):
+                    book_handoff()
+            book["sequence"] += 1
+            with pytest.raises(PermissionError, match="authority changed"):
+                book_handoff()
+            book["sequence"] -= 1
+            assert book_handoff() == handoff
+            seq = channel.send_seq
+            ask_originals()
+            assert channel.send_seq == seq
+            assert batches_in_storage() == [(part["message_id"], part2["expires_ms"]) for part in (part1, part2)]
+            assert service.store.ready_personal_batches() == []
+            assert service.store._personal_run_record(peer_id, run_id)["connection_content_start"]["batch_expires_ms"] == part2["expires_ms"]
+            if sources and not from_phone:
+                assert original_metadata()["expires_ms"] == part2["expires_ms"]
+                wants = [{"sha256": source["sha256"], "ranges": [[0, 2]]}]
+                chunks = service.store.requested_attachment_chunks(peer_id, run_id, from_phone, digest, wants,
+                                                                    transport, connection_bound=True)
+                assert [index for _, index, _ in chunks] == [0, 1]
+                assert b"".join(chunk for _, _, chunk in chunks) == raw
+            else:
+                assert original_metadata() is None
+            with monkeypatch.context() as expired:
+                expired.setattr(phone, "now_ms", lambda: part2["expires_ms"])
+                assert stage(part1)["error"] == "not_granted"
+            return handoff
+
+        if from_phone:
+            with pytest.raises(PermissionError, match="original native book receipt"):
+                send_group()
+            assert service.store.outbox_message(peer_id, first_outgoing["message_id"]) is None
+            handoff = finish_incoming_leg()
+            assert handoff["batch"]["records"] == [original_note, notebook]
+            book = dict(book, sequence=book["sequence"] + 1, sha256="c" * 64)
+            with service.lock:
+                service._record_connection_content_book_receipt(peer, channel, part2, handoff, book)
+            service._send_connection_content_original_results(peer, channel, part2)
+            result_frame = receive()
+            assert result_frame["body"]["kind"] == "personal_sync.attachment_result"
+            with pytest.raises(PermissionError, match="incoming original results"):
+                send_group()
+            assert service.store.outbox_message(peer_id, first_outgoing["message_id"]) is None
+            wire_ack(result_frame["message_id"])
+        else:
+            stage_outgoing_with_failures()
+            assert stage(part1)["error"] == "not_granted"
+            assert not service.store.received_matches(peer_id, part1)
+
+        if from_phone:
+            stage_outgoing_with_failures()
+        authority = batch_proof(first_outgoing, True)[1]
+        sequence = channel.send_seq
+        wire_ack(first_outgoing["message_id"])
+        assert channel.send_seq == sequence
+        assert service.store.next_outbound_connection_batch(peer_id, authority, run_id) == first_outgoing
+        assert not any(wire in outgoing for wire in service.store.pending(peer_id, transport, connection_authority=authority))
+        assert not service._send_message_locked(channel, peer_id, first_outgoing)
+        send_group()
+        assert receive() == first_outgoing
+        if sources:
+            with pytest.raises(PermissionError, match="all outgoing batch"):
+                original_window(original_request([[0, 2]]))
+        else:
+            with pytest.raises(PermissionError, match="outside the selected notes leg"):
+                original_window(original_request([[0, 2]]))
+        sequence = channel.send_seq
+        wire_ack(outgoing[-1]["message_id"] if len(outgoing) > 1 else str(uuid.uuid4()))
+        service.connections[peer_id] = original
+        wire_ack(first_outgoing["message_id"])
+        service.connections[peer_id] = channel
+        assert channel.send_seq == sequence
+        assert service.store.next_outbound_connection_batch(peer_id, authority, run_id) == first_outgoing
+        with sqlite3.connect(service.store.database_path) as db:
+            db.execute(f"""CREATE TRIGGER fail_batch_ack BEFORE UPDATE ON outbox
+                WHEN NEW.kind='{personal.CONNECTION_DATA_KIND}'
+                BEGIN SELECT RAISE(ABORT,'synthetic outbox ACK failure'); END""")
+        try:
+            wire_ack(first_outgoing["message_id"])
+            assert channel.send_seq == sequence
+        finally:
+            with sqlite3.connect(service.store.database_path) as db:
+                db.execute("DROP TRIGGER fail_batch_ack")
+        wire_ack(first_outgoing["message_id"], status="duplicate")
+        if len(outgoing) > 1:
+            assert receive() == outgoing[1]
+            if sources:
+                with pytest.raises(PermissionError, match="all outgoing batch"):
+                    original_window(original_request([[0, 2]]))
+            wire_ack(outgoing[1]["message_id"])
+        assert service.store.next_outbound_connection_batch(peer_id, authority, run_id) is None
+        send_group()
+        assert channel.send_seq == sequence + len(outgoing) - 1
+        if sources:
+            pull = original_request([[0, 2]])
+            if not from_phone:
+                assert stage(part1)["error"] == "not_granted"
+                assert not service.store.received_matches(peer_id, part1)
+            result = original_result()
+            result["expires_ms"] = outbound_deadline - (1200 if from_phone else 500)
+            before_window = channel.send_seq
+            chunks, binding, deadline = original_window(pull)
+            assert binding == authority and deadline == outbound_deadline
+            assert [chunk["index"] for chunk in chunks] == [0, 1]
+            assert all(chunk["reply"] == from_phone and chunk["sha256"] == source["sha256"] for chunk in chunks)
+            assert b"".join(base64.b64decode(chunk["data"]) for chunk in chunks) == raw
+            assert service.store.dedupe_result(peer_id, pull["message_id"]) is None
+            assert channel.send_seq == before_window
+            assert stage(result)["error"] == "not_granted"
+            assert not service.store.received_matches(peer_id, result)
+            for bad in (original_request([[0, 1]], sha="f" * 64), original_request([[0, 1]], records_hash="a" * 64)):
+                with pytest.raises(PermissionError, match="No current outgoing original"):
+                    original_window(bad)
+            with pytest.raises(PermissionError, match="selected notes leg"):
+                original_window(original_request([[0, 1]], reply=not from_phone))
+            with pytest.raises(PermissionError, match="at most eight"):
+                original_window(original_request([[0, 9]]))
+            with pytest.raises(PermissionError, match="outside the staged file"):
+                original_window(original_request([[0, 3]]))
+            with pytest.raises(PermissionError, match="reader is unavailable"):
+                original_window(pull, original)
+            with monkeypatch.context() as expired:
+                expired.setattr(phone, "now_ms", lambda: outbound_deadline)
+                with pytest.raises(PermissionError, match="group expired"):
+                    original_window(pull)
+
+            pull["expires_ms"] = outbound_deadline - (1000 if from_phone else 200)
+            competing_pull = dict(pull, message_id=str(uuid.uuid4()))
+            with sqlite3.connect(service.store.database_path) as db:
+                db.execute("""CREATE TRIGGER fail_window BEFORE INSERT ON outbox
+                    WHEN NEW.transport_policy LIKE '%:original:%'
+                    BEGIN SELECT RAISE(ABORT,'synthetic original stage failure'); END""")
+            try:
+                assert stage(pull)["error"] == "temporary_failure"
+                assert not service.store.received_matches(peer_id, pull)
+            finally:
+                with sqlite3.connect(service.store.database_path) as db:
+                    db.execute("DROP TRIGGER fail_window")
+            sent_frames = []
+            real_send = channel.send
+
+            def fail_last_original(wire):
+                if wire.get("kind") == personal.CONNECTION_DATA_KIND:
+                    sent_frames.append(wire)
+                    if wire["body"]["body"]["index"] == 1:
+                        raise OSError("synthetic original write failure")
+                real_send(wire)
+
+            with monkeypatch.context() as failure:
+                failure.setattr(channel, "send", fail_last_original)
+                with pytest.raises(OSError, match="original write failure"):
+                    service._payload(peer, channel, pull)
+            first, unprinted = sent_frames
+            initial_ack = receive()
+            assert initial_ack["message_id"] == pull["message_id"] and initial_ack["status"] == "accepted"
+            assert receive() == first
+            assert service.store.received_matches(peer_id, pull)
+            assert first["expires_ms"] == unprinted["expires_ms"] == pull["expires_ms"]
+            assert original_metadata()["expires_ms"] == pull["expires_ms"]
+            wire_ack(unprinted["message_id"])
+            assert service.store.outbox_message(peer_id, unprinted["message_id"]) == unprinted
+            assert stage(competing_pull)["error"] == "temporary_failure"
+            assert not service.store.received_matches(peer_id, competing_pull)
+            assert stage(result)["error"] == "not_granted"
+            service.connections[peer_id] = original
+            wire_ack(first["message_id"])
+            service.connections[peer_id] = channel
+            assert service.store.outbox_message(peer_id, first["message_id"]) == first
+            wire_ack(first["message_id"])
+            assert service.store.outbox_message(peer_id, first["message_id"]) is None
+            assert stage(result)["error"] == "not_granted"
+            assert stage(pull)["status"] == "duplicate"
+            assert receive() == unprinted
+            wire_ack(unprinted["message_id"], status="duplicate")
+            assert service.store.outbox_message(peer_id, unprinted["message_id"]) is None
+            sent_sequence = channel.send_seq
+            assert stage(pull)["status"] == "duplicate"
+            assert channel.send_seq == sent_sequence + 1
+            assert b"".join(base64.b64decode(frame["body"]["body"]["data"]) for frame in sent_frames) == raw
+            with sqlite3.connect(service.store.database_path) as db:
+                for frame in sent_frames:
+                    assert service.store._connection_chunk_receipt(db, peer_id, f"connection_only:{authority}:{run_id}",
+                                                                  frame["body"]["body"])
+            with sqlite3.connect(service.store.database_path) as db:
+                key = (peer_id, run_id)
+                where = "WHERE peer_id=? AND run_id=? AND direction='outgoing' AND chunk_index=1"
+                missing = db.execute("SELECT * FROM personal_attachment_chunk " + where, key).fetchone()
+                db.execute("DELETE FROM personal_attachment_chunk " + where, key)
+            try:
+                with pytest.raises(PermissionError, match="window is incomplete"):
+                    original_window(pull)
+            finally:
+                with sqlite3.connect(service.store.database_path) as db:
+                    db.execute("INSERT INTO personal_attachment_chunk VALUES(?,?,?,?,?,?,?,?)", missing)
+
+            for bad in (original_result(reply=not from_phone), original_result(sha256="f" * 64),
+                        original_result(records_hash="a" * 64), original_result(state="failed", error="save_failed")):
+                assert stage(bad)["error"] == "not_granted"
+                assert not service.store.received_matches(peer_id, bad)
+            service.connections[peer_id] = original
+            assert stage(result)["error"] == "not_granted"
+            service.connections[peer_id] = channel
+            with sqlite3.connect(service.store.database_path) as db:
+                db.execute("""CREATE TRIGGER fail_original_result BEFORE UPDATE OF complete ON personal_attachment_transfer
+                    WHEN NEW.complete=1 BEGIN SELECT RAISE(ABORT,'synthetic original result failure'); END""")
+            try:
+                assert stage(result)["error"] == "temporary_failure"
+                assert not original_metadata()["complete"] and not service.store.received_matches(peer_id, result)
+            finally:
+                with sqlite3.connect(service.store.database_path) as db:
+                    db.execute("DROP TRIGGER fail_original_result")
+
+            def fail_result_write(wire):
+                assert wire["message_id"] == result["message_id"] and wire["status"] == "accepted"
+                assert original_metadata()["complete"] and service.store.received_matches(peer_id, result)
+                raise OSError("synthetic result ACK failure")
+
+            with monkeypatch.context() as failure:
+                failure.setattr(channel, "send", fail_result_write)
+                with pytest.raises(OSError, match="result ACK failure"):
+                    service._payload(peer, channel, result)
+            if not from_phone:
+                assert stage(part1)["error"] == "not_granted"
+                assert not service.store.received_matches(peer_id, part1)
+            assert stage(result)["status"] == "duplicate"
+            assert original_metadata()["expires_ms"] == result["expires_ms"]
+            assert stage(dict(result, message_id=str(uuid.uuid4())))["error"] == "not_granted"
+            assert stage(dict(result, expires_ms=result["expires_ms"] + 1))["error"] == "invalid_schema"
+        else:
+            assert stage(original_result())["error"] == "not_granted"
+
+        if not from_phone:
+            begin_incoming_leg()
+            finish_incoming_leg()
+
+        service.store.change_shared_setting(peer_id, public, "content_mode", mode)
+        with pytest.raises(PermissionError, match="ACK and echo"):
+            proof()
+        with pytest.raises(PermissionError, match="ACK and echo"):
+            batch_proof(batch_frame(from_phone), from_phone)
+        service.connections[peer_id] = original
+        with pytest.raises(PermissionError, match="reader is unavailable"):
+            proof()
+        if from_phone:
+            assert start(packet)["error"] == "not_granted"
+        assert stage(part2)["error"] == "not_granted"
+        assert service.store.personal_run(peer_id, run_id) == request
+        assert service.store.dedupe_result(peer_id, packet["message_id"]) is None
 
 
 def test_current_phone_membership_arrives_only_after_complete_bound_manifest(tmp_path, monkeypatch):

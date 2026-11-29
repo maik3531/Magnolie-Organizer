@@ -969,7 +969,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     const selectedNotes = module.includes("notes") ? DATEN.notizen.filter(personalSyncEigeneNotiz).filter(n =>
       !selection || selection.notes.has(personalSyncNotizWireId(n.id, "note", DATEN))) : [];
     const selectedBooks = new Set(selectedNotes.map(n => n.notizbuchId || NOTIZ_STANDARD_BUCH));
-    if (peerId && ps.peer_device_id !== peerId) {
+    if (!options.replySource && peerId && ps.peer_device_id !== peerId) {
       ps.peer_device_id = peerId; ps.restoration_requests = [];
       Object.values(ps.entities).forEach((meta) => { meta.acknowledged_by_peer = false; });
     }
@@ -1528,13 +1528,15 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
   }
 
   async function personalSyncAnwendenAusBestand(bestand, records, attachmentData, peerId, modules, options, format = 3) {
-    if (!options?.selection || ![3, 14].includes(format)) throw new Error(_("Personal synchronization failed."));
+    if ((!options?.selection && options?.connectionContent !== true) || ![3, 14].includes(format))
+      throw new Error(_("Personal synchronization failed."));
     return personalSyncAnwendenMitBestand(bestand, records, attachmentData, format, peerId, modules, options, true);
   }
 
   async function personalSyncAnwendenMitBestand(DATEN, records, attachmentData, format, peerId, modules, options, privat) {
     options.guard?.();
     const selection = options.selection || null;
+    const exactIdentities = !!selection || options.connectionContent === true;
     if (selection) {
       const books = new Set(records.filter(record => record.kind === "note").map(record => record.value?.notebook_id).filter(Boolean));
       if (new Set(records.map(record => record.kind + "\u0000" + record.id)).size !== records.length || records.some(record =>
@@ -1553,12 +1555,12 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     }
     if (!privat) sichereNotizSnapshot();
     options.guard?.();
-    const importModus = !selection && personalSyncNotizImport(personalSyncNotizPeer(peerId));
-    if (modules.includes("notes") && !importModus && !selection) vereinigeBestehendeNotizen();
+    const importModus = !exactIdentities && personalSyncNotizImport(personalSyncNotizPeer(peerId));
+    if (modules.includes("notes") && !importModus && !exactIdentities) vereinigeBestehendeNotizen();
     let eigeneRecords = privat ? await personalSyncSnapshotAusBestand(DATEN, modules, format, peerId, options)
       : await personalSyncSnapshot(modules, format, peerId, options);
     let buecherZugeordnet = false;
-    if (modules.includes("notes") && !selection) for (const record of records) if (record.kind === "notebook")
+    if (modules.includes("notes") && !exactIdentities) for (const record of records) if (record.kind === "notebook")
       buecherZugeordnet = personalSyncBuchZuordnen(record) || buecherZugeordnet;
     if (buecherZugeordnet) eigeneRecords = await personalSyncSnapshot(modules, format, peerId, options);
     const eigeneWerte = new Map(eigeneRecords.map(record => [record.kind + "\u0000" + record.id, record.value]));
@@ -1568,7 +1570,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
       options.guard?.();
       if (eingang.kind === "note" && DATEN.notizen.some(n => !personalSyncEigeneNotiz(n) &&
           (n.id === eingang.id || personalSyncNotizWireId(n.id, "note", DATEN) === personalSyncNotizId(eingang.id, "note", DATEN)))) { konflikte++; continue; }
-      let record = selection ? Object.assign({}, eingang, { id: ["note", "notebook"].includes(eingang.kind)
+      let record = exactIdentities ? Object.assign({}, eingang, { id: ["note", "notebook"].includes(eingang.kind)
         ? personalSyncNotizId(eingang.id, eingang.kind, DATEN) : eingang.id }) : personalSyncNotizZuordnen(eingang, eigeneWerte);
       if (record.kind === "note" && eigeneWerte.has("note\u0000" + record.id))
         personalSyncAnhaengeZuordnen(record.id, eigeneWerte.get("note\u0000" + record.id), record.value, DATEN);
@@ -6998,9 +7000,9 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     if (personalConnectionStart === pending) personalConnectionStart = null;
   }
 
-  function personalConnectionSpeichern(live, before, candidate, text, lauf) {
+  function personalConnectionSpeichern(live, before, candidate, text, lauf, expectedHash = null) {
     return new Promise((resolve, reject) => {
-      const auftrag = { id: naechsteSpeicherId++, text, personalConnection: { live, candidate, before, resolve, reject } };
+      const auftrag = { id: naechsteSpeicherId++, text, personalConnection: { live, candidate, before, expectedHash, resolve, reject } };
       laufenderSpeicher = auftrag;
       aktualisiereModalEbenen();
       setzeSpeicherStatus(_("Saving …"), false);
@@ -7053,15 +7055,23 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
 
   async function personalConnectionBatchSpeichern(nutzlast, peer) {
     const body = nutzlast.body;
-    const confirm = erfolgreich => Bruecke.sende({ cmd: "telefon_personal_sync_commit",
+    const mode = nutzlast.connection_content_mode;
+    const full = mode === "two_way" || mode === "phone_import";
+    const empty = full && nutzlast.connection_empty === true;
+    const confirm = erfolgreich => !full && Bruecke.sende({ cmd: "telefon_personal_sync_commit",
       kennung: peer.device_id, messageId: nutzlast.pending_message_id, token: nutzlast.commit_token, erfolgreich });
     const frei = personalConnectionUiFrei;
     try {
-      if (!nutzlast.connection_save || !nutzlast.content_scope ||
+      if (!nutzlast.connection_save ||
+          (full ? !!nutzlast.content_scope || !Array.isArray(body.records) || ((body.records.length === 0) !== empty) ||
+            (empty && body.reply !== false) ||
+            ![3, 14].includes(body.format) || !Number.isSafeInteger(nutzlast.expires_ms)
+            : mode !== undefined || !nutzlast.content_scope) ||
           !Array.isArray(body.requested_modules) || !body.requested_modules.length || !frei()) {
         confirm(false); return;
       }
       if (!/^[0-9a-f]{64}$/.test(letzterSpeicherSha256)) {
+        if (full) return;
         // Establish the writer's baseline after opening a book, even when the
         // normalized model has not changed since it was loaded.
         letzterSpeicherText = null;
@@ -7069,30 +7079,36 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
       }
       const live = DATEN, before = letzterSpeicherSha256, beforeText = JSON.stringify(live);
       const guard = () => {
+        const current = personalSyncNotizPeer(peer.device_id);
         if (!frei() || DATEN !== live || letzterSpeicherSha256 !== before ||
-            nutzlast.content_scope_fingerprint !== personalSyncNotizPeer(peer.device_id)?.fingerprint ||
+            nutzlast.content_scope_fingerprint !== current?.fingerprint ||
+            (full && (nutzlast.connection_book_sha256 !== before || nutzlast.expires_ms <= Date.now() ||
+              current?.state !== `online_${nutzlast.transport}` || current.shared_sync?.ready !== true ||
+              current.shared_sync.values?.auto_mode !== "connection" || current.shared_sync.values?.content_mode !== mode)) ||
             !/^[0-9a-f]{64}$/.test(before) || JSON.stringify(live) !== beforeText ||
             (letzterSpeicherText !== beforeText && notesOriginalModell(letzterSpeicherText) !== notesOriginalModell(beforeText)))
           throw new Error(_("Personal synchronization failed."));
       };
       guard();
-      const selection = await personalSyncScopeAusManifest(nutzlast.content_scope);
+      const selection = full ? null : await personalSyncScopeAusManifest(nutzlast.content_scope);
       const candidate = JSON.parse(beforeText);
-      const options = { selection, independentRemovals: true,
-        propagateSelectedDeletions: peer.shared_sync?.values?.skip_deletions === false, guard };
+      const options = { selection, connectionContent: full, independentRemovals: true,
+        propagateSelectedDeletions: !full && peer.shared_sync?.values?.skip_deletions === false, guard, replySource: empty };
       const schonGespeichert = live.personalSync.applied_batches.includes(nutzlast.commit_token);
       let conflicts = 0, oversized = 0, sources = [];
       // Prepare away from the live model. In particular, an ordinary save
       // after a denied protected write must never include a staged record.
-      if (!schonGespeichert) {
+      if (!empty && !schonGespeichert) {
         ({ conflicts } = await personalSyncAnwendenAusBestand(candidate, body.records, body.attachment_data || {}, peer.device_id,
           body.requested_modules, options, body.format));
         personalSyncMerkeBatch(candidate, nutzlast.commit_token);
       }
       let batches = null;
-      if (body.reply === false) {
-        const records = await personalSyncSnapshotAusBestand(schonGespeichert ? kopie(candidate) : candidate,
-          body.requested_modules, body.format, peer.device_id, options);
+      if (body.reply === false && (!full || !schonGespeichert)) {
+        const modules = mode === "phone_import" ? body.requested_modules.filter(module => module === "tasks") : body.requested_modules;
+        const records = modules.length
+          ? await personalSyncSnapshotAusBestand(schonGespeichert ? kopie(candidate) : candidate, modules, body.format, peer.device_id, options)
+          : [];
         const chunks = personalSyncPakete(records, body.run_id, true, body.format);
         oversized = chunks.oversizedSkipped || 0;
         const included = chunks.flat();
@@ -7104,18 +7120,81 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
           reply: true, records_hash: hash, records }));
       }
       guard();
-      const text = JSON.stringify(candidate);
-      if (!schonGespeichert) await personalConnectionSpeichern(live, JSON.parse(beforeText), candidate, text,
-        { peer: peer.device_id, messageId: nutzlast.pending_message_id, token: nutzlast.commit_token, before });
+      const text = empty && !batches?.some(batch => batch.records.length) ? beforeText : JSON.stringify(candidate);
+      const projectionSave = empty && text !== beforeText;
+      const needsSave = projectionSave || (!empty && !schonGespeichert);
+      const expectedHash = full && needsSave ? await kontaktFotoHash(text) : empty ? before : null;
+      guard();
+      if (needsSave) await personalConnectionSpeichern(live, JSON.parse(beforeText), candidate, text,
+        { peer: peer.device_id, messageId: nutzlast.pending_message_id, token: nutzlast.commit_token, before,
+          ...(projectionSave ? { replyProjection: true } : {}) }, expectedHash);
       if (batches) {
-        if (!Bruecke.sende({ cmd: "telefon_personal_connection_reply", kennung: peer.device_id,
-            messageId: nutzlast.pending_message_id, token: nutzlast.commit_token, batches, conflicts, oversized, sources })) confirm(false);
+        const reply = { kennung: peer.device_id, messageId: nutzlast.pending_message_id,
+          token: nutzlast.commit_token, batches, sources };
+        if (full) {
+          if (DATEN === live && frei() && letzterSpeicherSha256 === expectedHash && (!needsSave || letzterSpeicherText === text) &&
+              JSON.stringify(live) === text && nutzlast.expires_ms > Date.now())
+            Bruecke.sende({ cmd: "telefon_personal_connection_content_reply", ...reply, sha256: expectedHash, conflicts, oversized });
+        } else if (!Bruecke.sende({ cmd: "telefon_personal_connection_reply", ...reply, conflicts, oversized })) confirm(false);
       } else {
         confirm(true);
       }
       if (!gesperrt && !editorIstGeaendert()) zeichneAlles();
     } catch (_) {
       confirm(false);
+    }
+  }
+
+  async function personalConnectionContentInitial(offer) {
+    const request = offer?.request;
+    if (!request || ![3, 14].includes(request.format) || !Array.isArray(request.modules) ||
+        !["phone_import", "two_way"].includes(offer.mode) || !Number.isSafeInteger(offer.expires_ms) ||
+        !/^[0-9a-f]{64}$/.test(offer.before)) return;
+    const live = DATEN, beforeText = JSON.stringify(live);
+    const guardPeer = () => {
+      const peer = personalSyncNotizPeer(offer.device_id);
+      if (!personalConnectionUiFrei() || DATEN !== live || offer.expires_ms <= Date.now() ||
+          peer?.fingerprint !== offer.fingerprint || peer?.state !== `online_${offer.transport}` ||
+          peer.shared_sync?.ready !== true || peer.shared_sync.values?.auto_mode !== "connection" ||
+          peer.shared_sync.values?.content_mode !== offer.mode)
+        throw new Error(_("Personal synchronization failed."));
+    };
+    const guard = () => {
+      guardPeer();
+      if (JSON.stringify(live) !== beforeText || letzterSpeicherSha256 !== offer.before ||
+          (letzterSpeicherText !== beforeText && notesOriginalModell(letzterSpeicherText) !== notesOriginalModell(beforeText)))
+        throw new Error(_("Personal synchronization failed."));
+    };
+    try {
+      guard();
+      const candidate = JSON.parse(beforeText);
+      const modules = offer.mode === "phone_import" ? request.modules.filter(module => module === "tasks") : request.modules;
+      const records = modules.length
+        ? await personalSyncSnapshotAusBestand(candidate, modules, request.format, offer.device_id,
+          { independentRemovals: true, replySource: true, guard })
+        : [];
+      const chunks = personalSyncPakete(records, request.run_id, false, request.format);
+      const included = chunks.flat();
+      const text = included.length ? JSON.stringify(candidate) : beforeText;
+      const needsSave = text !== beforeText;
+      const projectedHash = needsSave ? await kontaktFotoHash(text) : offer.before;
+      const hash = await personalSyncHash(included);
+      const needed = new Set(included.flatMap(record => (record.value.attachments || []).map(item => item.sha256)));
+      guard();
+      if (needsSave) await personalConnectionSpeichern(live, JSON.parse(beforeText), candidate, text,
+        { peer: offer.device_id, messageId: offer.messageId, token: offer.token, before: offer.before, initialProjection: true },
+        projectedHash);
+      guardPeer();
+      if (letzterSpeicherSha256 !== projectedHash || JSON.stringify(live) !== text || (needsSave && letzterSpeicherText !== text))
+        return;
+      Bruecke.sende({ cmd: "telefon_personal_connection_content_initial", kennung: offer.device_id,
+        messageId: offer.messageId, token: offer.token, sha256: projectedHash,
+        batches: chunks.map((records, sequence) => ({ format: request.format, run_id: request.run_id,
+          batch_id: crypto.randomUUID(), sequence, last: sequence === chunks.length - 1,
+          reply: false, records_hash: hash, records })),
+        sources: (records.attachmentSources || []).filter(source => needed.has(source.sha256)) });
+    } catch (_) {
+      // A busy renderer can wait for another offer while this reader is current.
     }
   }
 
@@ -37278,6 +37357,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
     },
     personalConnectionStartErgebnis,
+    personalConnectionContentInitial,
     telefonEntwicklerDiagnose,
     medienPapierkorbStand: medienPapierkorbErgebnis,
     medienBackupStand: medienBackupErgebnis,
@@ -38756,10 +38836,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       speicherAntwortTimer = null;
       laufenderSpeicher = null;
       if (erledigt?.personalConnection) {
-        const { live, candidate, before, resolve, reject } = erledigt.personalConnection;
+        const { live, candidate, before, expectedHash, resolve, reject } = erledigt.personalConnection;
         aktualisiereModalEbenen();
         const saved = ergebnis.ok === true && ergebnis.committed === true &&
-          /^[0-9a-f]{64}$/.test(ergebnis.standSha256 || "");
+          /^[0-9a-f]{64}$/.test(ergebnis.standSha256 || "") &&
+          (expectedHash === null || ergebnis.standSha256 === expectedHash);
         if (!saved || gesperrt || DATEN !== live) {
           if (!saved && !gesperrt && DATEN === live) setzeSpeicherStatus(_("Saving failed!"), false);
           reject(new Error(_("Personal synchronization failed.")));

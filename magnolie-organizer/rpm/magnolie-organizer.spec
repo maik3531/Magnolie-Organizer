@@ -164,6 +164,7 @@ install -Dpm 0644 bin/magnolie_personal_actor.py %{buildroot}%{_bindir}/magnolie
 install -Dpm 0644 bin/magnolie_personal_actor_store.py %{buildroot}%{_bindir}/magnolie_personal_actor_store.py
 install -Dpm 0644 bin/magnolie_personal_actor_completion.py %{buildroot}%{_bindir}/magnolie_personal_actor_completion.py
 install -Dpm 0644 bin/magnolie_native_book_json.py %{buildroot}%{_bindir}/magnolie_native_book_json.py
+install -Dpm 0644 bin/magnolie_connection_book_file.py %{buildroot}%{_bindir}/magnolie_connection_book_file.py
 install -Dpm 0644 bin/magnolie_contact_source_book.py %{buildroot}%{_bindir}/magnolie_contact_source_book.py
 install -Dpm 0644 bin/magnolie_contact_source_dav.py %{buildroot}%{_bindir}/magnolie_contact_source_dav.py
 install -Dpm 0644 bin/magnolie_contact_source_authority.py %{buildroot}%{_bindir}/magnolie_contact_source_authority.py

@@ -1,8 +1,10 @@
 import json
 import os
 import runpy
+import select
 import socket
 import stat
+import subprocess
 import sys
 import tempfile
 import threading
@@ -320,6 +322,118 @@ def test_late_input_backend_allows_unlocked_tray_but_stops_on_lock_close_and_exp
                 assert backend.permitted() is False, 'Expired GUI lease kept granting input'
         finally:
             server.close()
+
+
+def test_gui_book_lease_belongs_to_the_original_unix_process(tmp_path):
+    path = str(tmp_path / "runtime" / "background.sock")
+    phone = types.SimpleNamespace(lock=threading.RLock(),
+                                 current_actor_source=lambda _peer, _fingerprint, source: source())
+    server = background.IPCServer(None, path, phone_backend=phone).start()
+    subscriber = "a" * 32
+    owner = {"subscriber": subscriber}
+    book = dict(owner, source="b" * 64)
+    read_source = dict(owner, book_source=book["source"], fingerprint="ABCD-ABCD-ABCD-ABCD",
+                       peer_id="9c5b31f8-f1b2-4085-b8f6-e0d1a5981f80")
+
+    def call(operation, arguments):
+        return background.ipc_request(operation, arguments, path)
+
+    try:
+        call("gui_subscribe", owner)
+        call("gui_visibility", dict(owner, visible=True))
+        call("gui_readiness", dict(owner, ready=True))
+        assert call("gui_actor_book_source", book) == {"registered": True}
+        original = call("phone_actor_source", read_source)
+        assert original
+        attempts = [
+            ("gui_subscribe", owner),
+            ("gui_visibility", dict(owner, visible=False)),
+            ("gui_readiness", dict(owner, ready=False)),
+            ("gui_actor_book_source", dict(owner, source=None)),
+            ("poll_events", dict(owner, after=0, timeout=0)),
+            ("phone_actor_source", read_source),
+            ("gui_unsubscribe", owner),
+        ]
+        outsider = subprocess.run([sys.executable, "-B", "-c", """
+import json
+import os
+import sys
+
+sys.path.insert(0, sys.argv[1])
+from magnolie_hintergrund import IPCError, ipc_request
+
+errors = {}
+for op, args in json.loads(sys.argv[3]):
+    try:
+        ipc_request(op, args, sys.argv[2])
+    except IPCError as error:
+        errors[op] = str(error)
+print(json.dumps({"uid": os.getuid(), "pid": os.getpid(), "errors": errors}))
+""", BIN, path, json.dumps(attempts)], capture_output=True, text=True, check=True, timeout=8)
+        rejected = json.loads(outsider.stdout)
+        assert rejected["uid"] == os.getuid() and rejected["pid"] != os.getpid()
+        assert rejected["errors"] == {operation: "GUI subscriber belongs to a different IPC process"
+                                      for operation, _ in attempts}
+        assert server.gui_personal_ready()
+        assert call("phone_actor_source", read_source) == original
+
+        call("gui_unsubscribe", owner)
+        assert server.gui_actor_book_source(subscriber, book["source"]) is None
+        with pytest.raises(background.IPCError, match="owner lease is unavailable"):
+            call("phone_actor_source", read_source)
+        call("poll_events", dict(owner, after=0, timeout=0))
+        call("gui_visibility", dict(owner, visible=True))
+        call("gui_readiness", dict(owner, ready=True))
+        assert call("phone_actor_source", read_source) is None
+        call("gui_actor_book_source", book)
+        restarted = call("phone_actor_source", read_source)
+        assert restarted and restarted != original
+    finally:
+        server.close()
+
+
+def test_gui_book_lease_retires_when_its_exact_process_exits(tmp_path):
+    from magnolie_phone_screen_local import peer_pidfd_available
+
+    if not peer_pidfd_available():
+        pytest.skip("Kernel does not provide an exact Unix peer pidfd")
+    path = str(tmp_path / "runtime" / "background.sock")
+    server = background.IPCServer(None, path).start()
+    subscriber, source = "a" * 32, "b" * 64
+    child = subprocess.Popen([sys.executable, "-B", "-c", """
+import sys
+
+sys.path.insert(0, sys.argv[1])
+from magnolie_hintergrund import ipc_request
+
+path, subscriber, source = sys.argv[2:5]
+owner = {"subscriber": subscriber}
+ipc_request("gui_subscribe", owner, path)
+ipc_request("gui_visibility", dict(owner, visible=True), path)
+ipc_request("gui_readiness", dict(owner, ready=True), path)
+ipc_request("gui_actor_book_source", dict(owner, source=source), path)
+print("registered", flush=True)
+sys.stdin.read()
+""", BIN, path, subscriber, source], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    try:
+        assert select.select([child.stdout], [], [], 5)[0]
+        assert child.stdout.readline().strip() == "registered"
+        assert server.gui_actor_book_source(subscriber, source)
+        with server._event_condition:
+            book = server._gui_actor_books[subscriber]
+            assert book.pidfd is not None and not os.get_inheritable(book.pidfd)
+            child.communicate(timeout=5)
+            assert child.returncode == 0
+            assert server._gui_subscribers[subscriber].deadline > time.monotonic()
+            assert server.gui_actor_book_source(subscriber, source) is None
+            assert subscriber not in server._gui_actor_books
+            with pytest.raises(OSError):
+                os.fstat(book.pidfd)
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.communicate(timeout=5)
+        server.close()
 
 
 def test_idle_ipc_client_is_timed_out_without_holding_a_handler():

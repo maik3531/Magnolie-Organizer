@@ -2,13 +2,14 @@
 import ast
 import copy
 import json
+import os
 import re
 import sys
 import tempfile
 import threading
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 
@@ -168,9 +169,13 @@ def test_reconnected_transport_cannot_reissue_actions_from_previous_ring(service
     token = service.call_action_tokens(PEER, CALL, 1)["answer"]
     service.stop_event = threading.Event()
     service._purge_identifiers = lambda peer: None
-    service.connections[PEER].sock = SimpleNamespace(close=lambda: None)
+    old_reader = service.connections[PEER]
+    old_reader.sock = SimpleNamespace(close=lambda: None)
+    end_file_connection = Mock()
+    service._end_native_file_connection = end_file_connection
     replacement = SimpleNamespace(send=lambda message: None)
     service._activate_connection(PEER, replacement, "wifi")
+    end_file_connection.assert_called_once_with(old_reader)
     assert not service.call_action(token)
     assert not service.call_action_tokens(PEER, CALL, 1)
     assert not service.call_is_current(PEER, CALL, 1)
@@ -475,7 +480,8 @@ def test_native_gui_before_app_init_claims_actual_ipc_delivery(service, supporte
         path = str(Path(directory) / "runtime/background.sock")
         server = background.IPCServer(SimpleNamespace(), path, phone_backend=service,
             settings_getter=lambda: {"permissions": {"phone_call_notifications": True}})
-        server._gui_subscribers["synthetic"] = (background.time.monotonic() + 30, False, True)
+        server._gui_subscribers["synthetic"] = background._GuiSubscriberLease(
+            os.getpid(), background.time.monotonic() + 30, ready=True)
         events = background.PhoneDaemonEvents(lambda: service,
             {"permissions": {"phone_call_notifications": True}}, daemon_notices, glib,
             server.publish_event, server.gui_present, call_gui_ready=server.gui_notification_ready)

@@ -876,8 +876,17 @@ class PhoneStore:
         peer = self.peer(self.peers[0]["device_id"])
         return peer if device_id is None or peer.get("device_id") == device_id else None
 
+    @contextlib.contextmanager
+    def _open_database(self, existing=None):
+        if existing is not None:
+            yield existing
+            return
+        # sqlite3's own context commits or rolls back, but does not close.
+        with contextlib.closing(sqlite3.connect(self.database_path)) as connection, connection:
+            yield connection
+
     def _database(self):
-        with sqlite3.connect(self.database_path) as db:
+        with self._open_database() as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript("""
               CREATE TABLE IF NOT EXISTS outbox(
@@ -987,6 +996,8 @@ class PhoneStore:
 
     def queue(self, peer_id, kind, body, ttl_ms, transport_policy="any", actor_run_id=None, *,
               remember_request=False, connection_authority=None, db=None):
+        if kind == personal_sync_contract.CONNECTION_DATA_KIND:
+            raise PermissionError("Full/import data requires the original-reader queue.")
         if remember_request and (kind != "personal_sync.request" or actor_run_id is not None):
             raise ValueError("invalid ordinary run registration")
         if is_reserved_ephemeral_phone_control({'kind': kind, 'body': body}):
@@ -1326,17 +1337,17 @@ class PhoneStore:
             raise ValueError("invalid current transport")
         now = now_ms()
         priority = ",".join("?" for _ in OUTBOX_PRIORITY_KINDS)
-        query = ("SELECT rowid,message_id,payload,kind,created_ms FROM outbox WHERE peer_id=? AND "
+        query = ("SELECT rowid,message_id,payload,kind,created_ms FROM outbox WHERE peer_id=? AND kind<>? AND "
                  "expires_ms>? AND next_attempt_ms<=? AND (transport_policy='any' "
                  "OR (transport_policy='wifi_only' AND ?='wifi') OR transport_policy GLOB ?) ")
-        arguments = [peer_id, now, now, transport,
+        arguments = [peer_id, personal_sync_contract.CONNECTION_DATA_KIND, now, now, transport,
                      f"connection_only:{connection_authority}:*" if connection_authority else None]
         if after is not None:
             query += "AND (kind IN (" + priority + ") OR (created_ms,rowid)>(?,?)) "
             arguments.extend((*OUTBOX_PRIORITY_KINDS, *after))
         query += "ORDER BY CASE WHEN kind IN (" + priority + ") THEN 0 ELSE 1 END,created_ms,rowid LIMIT 32"
         arguments.extend(OUTBOX_PRIORITY_KINDS)
-        with sqlite3.connect(self.database_path) as db:
+        with self._open_database() as db:
             rows = db.execute(query, arguments).fetchall()
         messages, last_data, actors_only = [], None, True
         for row_id, message_id, payload, kind, created in rows:
@@ -1447,25 +1458,27 @@ class PhoneStore:
                    (now_ms(), peer_id, policy, peer_id, policy, peer_id, run_id))
 
     @staticmethod
-    def _connection_chunk_receipt_key(peer_id, body):
-        return f"personal_connection_chunk:{peer_id}:{body['run_id']}:{body['records_hash']}:{body['sha256']}:{body['index']}"
+    def _connection_chunk_receipt_key(peer_id, body, *, incoming=False):
+        key = f"personal_connection_chunk:{peer_id}:{body['run_id']}:{body['records_hash']}:{body['sha256']}:{body['index']}"
+        return key + ":incoming" if incoming else key
 
-    def _connection_chunk_receipt(self, db, peer_id, policy, body):
-        key = self._connection_chunk_receipt_key(peer_id, body)
+    def _connection_chunk_receipt(self, db, peer_id, policy, body, *, incoming=False):
+        key = self._connection_chunk_receipt_key(peer_id, body, incoming=incoming)
         result = db.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
         if not result:
             return False
         receipt = strict_json(self._decrypt(result[0], "personal_connection_chunk", key))
         return receipt.get("policy") == policy and receipt.get("expires_ms", 0) > now_ms()
 
-    def _remember_connection_chunk_receipt(self, db, peer_id, policy, body):
-        key = self._connection_chunk_receipt_key(peer_id, body)
-        run = self._personal_run_record(peer_id, body["run_id"], db=db)
+    def _remember_connection_chunk_receipt(self, db, peer_id, policy, body, *, expires_ms=None, incoming=False):
+        key = self._connection_chunk_receipt_key(peer_id, body, incoming=incoming)
+        if expires_ms is None:
+            expires_ms = self._personal_run_record(peer_id, body["run_id"], db=db)["expires_ms"]
         db.execute("INSERT OR REPLACE INTO meta VALUES(?,?)",
-                   (key, self._encrypt(canonical({"policy": policy, "expires_ms": run["expires_ms"]}), "personal_connection_chunk", key)))
+                   (key, self._encrypt(canonical({"policy": policy, "expires_ms": expires_ms}), "personal_connection_chunk", key)))
 
     def outbox_policy(self, peer_id, message_id, scope_check=None, *, require_attempt=False, require_released=False):
-        with sqlite3.connect(self.database_path) as db:
+        with self._open_database() as db:
             row = db.execute("SELECT transport_policy,kind,payload,expires_ms,attempts,next_attempt_ms FROM outbox WHERE peer_id=? AND message_id=?",
                               (peer_id, message_id)).fetchone()
         if not row:
@@ -1548,7 +1561,7 @@ class PhoneStore:
         return True
 
     def outbox_message(self, peer_id, message_id):
-        with sqlite3.connect(self.database_path) as db:
+        with self._open_database() as db:
             row = db.execute("SELECT payload FROM outbox WHERE peer_id=? AND message_id=?", (peer_id, message_id)).fetchone()
         return strict_json(self._decrypt(row[0], "outbox", message_id)) if row else None
 
@@ -1675,7 +1688,10 @@ class PhoneStore:
                         message = strict_json(self._decrypt(encrypted, table, message_id))
                     except Exception:
                         message = {}
-                    if message.get("kind", "").startswith("personal_sync.") and message.get("body", {}).get("run_id") in runs:
+                    body = message.get("body", {})
+                    if message.get("kind") == personal_sync_contract.CONNECTION_DATA_KIND:
+                        body = body.get("body", {})
+                    if message.get("kind", "").startswith("personal_sync.") and body.get("run_id") in runs:
                         db.execute("DELETE FROM %s WHERE peer_id=? AND message_id=?" % table,
                                    (peer_id, message_id))
                         if table == "inbox":
@@ -1691,14 +1707,16 @@ class PhoneStore:
             db.execute("DELETE FROM inbox WHERE peer_id=? AND kind IN (?,?)", (peer_id, *kinds))
             db.execute("DELETE FROM personal_domain WHERE peer_id=?", (peer_id,))
 
-    def stage_personal_batch(self, peer_id, message):
+    def stage_personal_batch(self, peer_id, message, *, connection_content=None):
         body = message["body"]
         request = self.personal_run(peer_id, body["run_id"])
         personal_sync_contract.validate_selected_records(request, body["records"])
+        if (message["kind"] == personal_sync_contract.CONNECTION_DATA_KIND) != (connection_content is not None):
+            raise PermissionError("Full/import batches require original-reader admission.")
         primary = "%s:%s:%d:%d" % (peer_id, body["run_id"], body["reply"], body["sequence"])
         encrypted = self._encrypt(canonical(message), "personal_batch", primary)
         now = now_ms()
-        with sqlite3.connect(self.database_path) as db:
+        with self._open_database() as db:
             db.execute("BEGIN IMMEDIATE")
             if db.execute("SELECT 1 FROM meta WHERE key=?", (
                     "personal_applied:%s:%s:%d" % (peer_id, body["run_id"], body["reply"]),)).fetchone():
@@ -1712,6 +1730,11 @@ class PhoneStore:
                 if (old[0], old[1], old[3], old_message) != (
                         body["batch_id"], message["message_id"], int(body["last"]), message):
                     raise ValueError("conflicting personal batch sequence")
+            deadline = message["expires_ms"]
+            if connection_content is not None:
+                wire, authority, require_current = connection_content
+                require_current()
+                deadline = self._bind_connection_content_batch(db, peer_id, message, authority, old is not None)
             token_row = db.execute("SELECT commit_token FROM personal_batch WHERE peer_id=? AND run_id=? "
                 "AND reply=? AND commit_token<>'' LIMIT 1",
                 (peer_id, body["run_id"], int(body["reply"]))).fetchone()
@@ -1720,10 +1743,10 @@ class PhoneStore:
                        "AND commit_token=''", (token, peer_id, body["run_id"], int(body["reply"])))
             db.execute("INSERT OR IGNORE INTO personal_batch VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                 (peer_id, body["run_id"], int(body["reply"]), body["sequence"], body["batch_id"],
-                 message["message_id"], now, message["expires_ms"], encrypted, int(body["last"]), token))
-            inbox = self._encrypt(canonical(message), "inbox", message["message_id"])
+                  message["message_id"], now, deadline, encrypted, int(body["last"]), token))
+            inbox = self._encrypt(canonical(message if connection_content is None else wire), "inbox", message["message_id"])
             db.execute("INSERT OR IGNORE INTO inbox VALUES(?,?,?,?,?,?,?)", (message["message_id"], peer_id,
-                message["kind"], now, message["expires_ms"], inbox, "staged"))
+                 message["kind"], now, deadline, inbox, "staged"))
             db.execute("INSERT OR IGNORE INTO dedupe VALUES(?,?,?,?,?)",
                 (message["message_id"], peer_id, "accepted", "none", now))
             rows = db.execute("SELECT sequence,batch_id,message_id,payload,last FROM personal_batch "
@@ -1742,12 +1765,24 @@ class PhoneStore:
                 staged_primary = "%s:%s:%d:%d" % (peer_id, body["run_id"], body["reply"], staged_sequence)
                 staged = strict_json(self._decrypt(staged_payload, "personal_batch", staged_primary))
                 staged_body = staged["body"]
+                if connection_content is not None and staged_body["records_hash"] != body["records_hash"]:
+                    raise ValueError("Conflicting connection batch group hash.")
                 record_count += len(staged_body["records"])
                 if check_manifest and staged_body.get("format", 1) >= 2:
                     _check_attachment_manifest(staged_body["records"], descriptors)
-            descriptors.clear()
             if record_count > 100000:
                 raise ValueError("personal run too large")
+            if connection_content is not None:
+                aggregate = self._assemble_personal_batch(peer_id, body, rows, token)
+                if aggregate and descriptors:
+                    self._register_connection_incoming_originals(db, peer_id, body, descriptors, deadline)
+                require_current()
+                if deadline <= now_ms():
+                    raise PermissionError("The connection batch group expired during staging.")
+                return "duplicate" if old else "accepted"
+        return self._assemble_personal_batch(peer_id, body, rows, token)
+
+    def _assemble_personal_batch(self, peer_id, body, rows, token):
         if len(rows) > 4096:
             raise ValueError("too many personal batches")
         last = [row[0] for row in rows if row[4]]
@@ -1770,8 +1805,781 @@ class PhoneStore:
         if len(records) > 100000 or total > 50 * 1024 * 1024:
             raise ValueError("personal run too large")
         return {"format": body.get("format", 1), "commit_token": token,
-                "run_id": body["run_id"], "reply": body["reply"],
-                "message_id": messages[-1]["message_id"], "records": records, "messages": messages}
+                 "run_id": body["run_id"], "reply": body["reply"],
+                 "message_id": messages[-1]["message_id"], "records": records, "messages": messages}
+
+    def _register_connection_incoming_originals(self, db, peer_id, body, descriptors, deadline):
+        if len(descriptors) > 256 or sum(item["size"] for item in descriptors.values()) > 50 * 1024 * 1024:
+            raise ValueError("Incoming connection originals exceed the run capacity.")
+        run_id, reply, aggregate = body["run_id"], body["reply"], body["records_hash"]
+        for item in descriptors.values():
+            self.register_incoming_attachment(peer_id, run_id, reply, aggregate, item["sha256"],
+                item["size"], item["mime"], "connection_only", deadline, item["attachment_id"], db=db)
+
+    def mark_connection_content_batch_ack_written(self, peer_id, frame):
+        identifier = frame["message_id"]
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT payload FROM inbox WHERE peer_id=? AND message_id=? AND expires_ms>?",
+                             (peer_id, identifier, now_ms())).fetchone()
+            if not row or strict_json(self._decrypt(row[0], "inbox", identifier)) != frame:
+                raise PermissionError("The original incoming batch receipt changed.")
+            db.execute("UPDATE inbox SET state='staged_ack_written' WHERE peer_id=? AND message_id=? AND state='staged'",
+                       (peer_id, identifier))
+
+    def stage_incoming_connection_original_request(self, peer_id, batch_frame, authority, deadline, require_current):
+        wrapper = batch_frame["body"]
+        batch = wrapper["body"]
+        run_id, reply, aggregate = batch["run_id"], batch["reply"], batch["records_hash"]
+        policy = f"connection_only:{authority}:{run_id}:pull"
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            now = now_ms()
+            self._require_incoming_connection_manifest(db, peer_id, batch_frame)
+            row = db.execute("SELECT message_id,payload,last_error FROM outbox WHERE peer_id=? AND transport_policy=? AND expires_ms>?",
+                             (peer_id, policy, now)).fetchone()
+            if row:
+                frame = strict_json(self._decrypt(row[1], "outbox", row[0]))
+                if frame["body"]["body"]["records_hash"] != aggregate:
+                    raise PermissionError("The active original request has a different manifest.")
+                return None if row[2] == "connection_content_acked" else frame
+            staged = db.execute("SELECT p.sequence,p.last,i.state FROM personal_batch p LEFT JOIN inbox i "
+                                "ON p.peer_id=i.peer_id AND p.message_id=i.message_id "
+                                "WHERE p.peer_id=? AND p.run_id=? AND p.reply=? AND p.expires_ms>? ORDER BY p.sequence",
+                                (peer_id, run_id, int(reply), now)).fetchall()
+            if (not staged or not staged[-1][1] or [row[0] for row in staged] != list(range(len(staged)))
+                    or any(row[2] != "staged_ack_written" for row in staged)):
+                raise PermissionError("Original request is waiting for all incoming batch ACK writes.")
+            rows = db.execute("SELECT peer_id,run_id,reply,records_hash,sha256,direction,size,mime,transport_policy,"
+                              "expires_ms,complete,metadata FROM personal_attachment_transfer WHERE peer_id=? AND run_id=? AND "
+                              "reply=? AND records_hash=? AND direction='incoming' AND complete=0 AND expires_ms>? ORDER BY sha256",
+                              (peer_id, run_id, int(reply), aggregate, now)).fetchall()
+            wants, remaining = [], 8
+            for row in rows:
+                original = self._decode_attachment_row(row)
+                digest = original["sha256"]
+                deadline = min(deadline, original["expires_ms"])
+                have = {row[0] for row in db.execute("SELECT chunk_index FROM personal_attachment_chunk WHERE "
+                        "peer_id=? AND run_id=? AND reply=? AND records_hash=? AND sha256=? AND direction='incoming'",
+                        (peer_id, run_id, int(reply), aggregate, digest))}
+                ranges = []
+                for index in range(original["total_chunks"]):
+                    if index in have:
+                        continue
+                    if ranges and ranges[-1][1] == index:
+                        ranges[-1][1] += 1
+                    else:
+                        ranges.append([index, index + 1])
+                    remaining -= 1
+                    if remaining == 0:
+                        break
+                if ranges:
+                    wants.append({"sha256": digest, "ranges": ranges})
+                if remaining == 0:
+                    break
+            if not wants:
+                return None
+            body = {"format": 2, "run_id": run_id, "reply": reply, "records_hash": aggregate, "wants": wants}
+            kind = personal_sync_contract.CONNECTION_DATA_KIND
+            identifier = str(uuid.uuid4())
+            frame = {"type": "message", "v": 1, "kind": kind, "message_id": identifier, "created_ms": now,
+                     "expires_ms": deadline, "body": dict(wrapper, kind="personal_sync.attachment_request", body=body)}
+            db.execute("INSERT INTO outbox(message_id,peer_id,kind,created_ms,expires_ms,payload,attempts,"
+                       "next_attempt_ms,last_error,transport_policy) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                       (identifier, peer_id, kind, now, deadline, self._encrypt(canonical(frame), "outbox", identifier),
+                        0, deadline, "", policy))
+            require_current()
+            if deadline <= now_ms():
+                raise PermissionError("Original request expired during staging.")
+            return frame
+
+    def _require_incoming_connection_manifest(self, db, peer_id, batch_frame):
+        identifier = batch_frame["message_id"]
+        row = db.execute("SELECT payload FROM inbox WHERE peer_id=? AND message_id=? AND state='staged_ack_written'",
+                         (peer_id, identifier)).fetchone()
+        if not row or strict_json(self._decrypt(row[0], "inbox", identifier)) != batch_frame:
+            raise PermissionError("Original request does not match the admitted batch.")
+
+    def acknowledge_incoming_connection_original_request(self, peer_id, frame, authority, require_current):
+        identifier, run_id = frame["message_id"], frame["body"]["body"]["run_id"]
+        policy = f"connection_only:{authority}:{run_id}:pull"
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            row = db.execute("SELECT payload,last_error FROM outbox WHERE peer_id=? AND message_id=? AND "
+                             "transport_policy=? AND expires_ms>?", (peer_id, identifier, policy, now_ms())).fetchone()
+            if not row or row[1] or strict_json(self._decrypt(row[0], "outbox", identifier)) != frame:
+                return False
+            db.execute("UPDATE outbox SET last_error='connection_content_acked' WHERE peer_id=? AND message_id=?",
+                       (peer_id, identifier))
+            require_current()
+            return True
+
+    def _active_incoming_original_request(self, db, peer_id, policy):
+        row = db.execute("SELECT message_id,payload,expires_ms FROM outbox WHERE peer_id=? AND transport_policy=? "
+                         "AND last_error='connection_content_acked' AND expires_ms>?", (peer_id, policy, now_ms())).fetchone()
+        if row is None:
+            return None
+        identifier, payload, deadline = row
+        frame = strict_json(self._decrypt(payload, "outbox", identifier))
+        return identifier, frame["body"]["body"], deadline
+
+    def stage_incoming_connection_original_chunk(self, peer_id, frame, authority, deadline, require_current):
+        body = frame["body"]["body"]
+        run_id, reply, aggregate, digest, index = (body[key] for key in ("run_id", "reply", "records_hash", "sha256", "index"))
+        identifier, policy = frame["message_id"], f"connection_only:{authority}:{run_id}:pull"
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            existing = db.execute("SELECT payload,expires_ms FROM inbox WHERE peer_id=? AND message_id=?",
+                                  (peer_id, identifier)).fetchone()
+            if existing:
+                if existing[1] <= now_ms() or strict_json(self._decrypt(existing[0], "inbox", identifier)) != frame:
+                    raise ValueError("Conflicting incoming original chunk ID.")
+                return "duplicate"
+            if db.execute("SELECT 1 FROM dedupe WHERE peer_id=? AND message_id=?", (peer_id, identifier)).fetchone():
+                raise ValueError("The incoming chunk receipt is no longer available.")
+            window = self._active_incoming_original_request(db, peer_id, policy)
+            if not window:
+                raise PermissionError("The incoming original request ACK is not confirmed.")
+            _, requested, request_deadline = window
+            if (requested["reply"] != reply or requested["records_hash"] != aggregate or
+                    not any(want["sha256"] == digest and any(start <= index < end for start, end in want["ranges"])
+                            for want in requested["wants"])):
+                raise PermissionError("The incoming original chunk is outside the acknowledged window.")
+            transfer = self._load_attachment_metadata(db, peer_id, run_id, reply, aggregate, digest, "incoming")
+            if not transfer or transfer["transport_policy"] != "connection_only" or transfer["complete"] or transfer["expires_ms"] <= now_ms():
+                raise PermissionError("The incoming original manifest is not current.")
+            key = (peer_id, run_id, int(reply), aggregate, digest)
+            if db.execute("SELECT 1 FROM personal_attachment_chunk WHERE peer_id=? AND run_id=? AND reply=? "
+                          "AND records_hash=? AND sha256=? AND direction='incoming' AND chunk_index=?", (*key, index)).fetchone():
+                raise ValueError("The incoming original index already has another receipt.")
+            run = self._personal_run_record(peer_id, run_id, db=db)
+            if not run or run.get("connection_authority") != authority or identifier == run["connection_content_start"]["frame"]["message_id"]:
+                raise PermissionError("The incoming chunk does not belong to this start.")
+            deadline = self._limit_connection_batch_group(db, peer_id, run, min(deadline, request_deadline, transfer["expires_ms"]))
+            raw = base64.b64decode(body["data"], validate=True)
+            self.stage_incoming_attachment(peer_id, run_id, reply, aggregate, digest, transfer["size"], transfer["mime"],
+                index, raw, "connection_only", deadline, transfer["attachment_id"], db=db)
+            count = db.execute("SELECT COUNT(*) FROM personal_attachment_chunk WHERE peer_id=? AND run_id=? AND reply=? "
+                               "AND records_hash=? AND sha256=? AND direction='incoming'", key).fetchone()[0]
+            if count == transfer["total_chunks"] and not self.verify_incoming_attachment(
+                    peer_id, run_id, reply, aggregate, digest, None, db=db):
+                raise ValueError("The complete incoming original failed size, MIME or SHA verification.")
+            self.remember_message(peer_id, frame, "accepted", "none", db=db)
+            db.execute("UPDATE inbox SET expires_ms=? WHERE peer_id=? AND message_id=?", (deadline, peer_id, identifier))
+            require_current()
+            if deadline <= now_ms():
+                raise PermissionError("The incoming chunk expired during staging.")
+            return "accepted"
+
+    def mark_incoming_original_chunk_ack_written(self, peer_id, frame, authority, require_current):
+        body = frame["body"]["body"]
+        identifier, policy = frame["message_id"], f"connection_only:{authority}:{body['run_id']}:pull"
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            row = db.execute("SELECT payload,expires_ms FROM inbox WHERE peer_id=? AND message_id=?",
+                             (peer_id, identifier)).fetchone()
+            if not row or row[1] <= now_ms() or strict_json(self._decrypt(row[0], "inbox", identifier)) != frame:
+                raise PermissionError("The incoming original chunk receipt changed.")
+            self._remember_connection_chunk_receipt(db, peer_id, policy, body, expires_ms=row[1], incoming=True)
+            window = self._active_incoming_original_request(db, peer_id, policy)
+            if window:
+                request_id, requested, _ = window
+                if all(self._connection_chunk_receipt(db, peer_id, policy,
+                            dict(requested, sha256=want["sha256"], index=index), incoming=True)
+                        for want in requested["wants"] for start, end in want["ranges"] for index in range(start, end)):
+                    db.execute("DELETE FROM outbox WHERE peer_id=? AND message_id=?", (peer_id, request_id))
+            require_current()
+
+    def read_connection_content_for_book(self, peer_id, batch_frame, authority, deadline, *, include_originals=True, db=None):
+        body = batch_frame["body"]["body"]
+        run_id, reply, digest = body["run_id"], body["reply"], body["records_hash"]
+        policy = f"connection_only:{authority}:{run_id}:pull"
+        own_transaction = db is None
+        with self._open_database(db) as db:
+            if own_transaction:
+                db.execute("BEGIN")
+            self._require_incoming_connection_manifest(db, peer_id, batch_frame)
+            rows = db.execute("SELECT p.sequence,p.batch_id,p.message_id,p.payload,p.last,p.commit_token,i.state,p.expires_ms "
+                              "FROM personal_batch p LEFT JOIN inbox i ON p.peer_id=i.peer_id AND p.message_id=i.message_id "
+                              "WHERE p.peer_id=? AND p.run_id=? AND p.reply=? ORDER BY p.sequence", (peer_id, run_id, int(reply))).fetchall()
+            if (not rows or not rows[0][5] or any(row[5] != rows[0][5] or row[6] != "staged_ack_written" for row in rows)
+                    or any(row[7] <= now_ms() for row in rows)):
+                raise PermissionError("The book is waiting for current incoming batch ACKs.")
+            aggregate = self._assemble_personal_batch(peer_id, body, [row[:5] for row in rows], rows[0][5])
+            if aggregate is None or aggregate["message_id"] != batch_frame["message_id"]:
+                raise PermissionError("The book requires the final frame of a complete incoming batch.")
+            if db.execute("SELECT 1 FROM outbox WHERE peer_id=? AND transport_policy=?",
+                          (peer_id, policy)).fetchone():
+                raise PermissionError("The book is waiting for the incoming original window to complete.")
+            descriptors, originals = {}, {}
+            _check_attachment_manifest(aggregate["records"], descriptors)
+            deadline = min(deadline, *(row[7] for row in rows))
+            for sha, descriptor in descriptors.items():
+                original = self._load_attachment_metadata(db, peer_id, run_id, reply, digest, sha, "incoming")
+                if (not original or original["transport_policy"] != "connection_only" or not original["complete"]
+                        or original["expires_ms"] <= now_ms() or not all(
+                            self._connection_chunk_receipt(db, peer_id, policy, dict(body, sha256=sha, index=index), incoming=True)
+                            for index in range(original["total_chunks"]))):
+                    raise PermissionError("The book is waiting for a verified full original and all its ACKs.")
+                if include_originals:
+                    with io.BytesIO() as sink:
+                        if not self.verify_incoming_attachment(peer_id, run_id, reply, digest, sha, sink, db=db, mark_complete=False):
+                            raise PermissionError("An incoming original changed after verification.")
+                        originals[sha] = "data:%s;base64,%s" % (descriptor["mime"], base64.b64encode(sink.getvalue()).decode("ascii"))
+                deadline = min(deadline, original["expires_ms"])
+            if deadline <= now_ms():
+                raise PermissionError("The original book handoff expired.")
+            aggregate.pop("messages")
+            return aggregate, originals, deadline
+
+    def connection_content_final_batch(self, peer_id, message_id, token):
+        with self._open_database() as db:
+            row = db.execute("SELECT i.payload FROM personal_batch p JOIN inbox i ON p.peer_id=i.peer_id AND p.message_id=i.message_id "
+                             "WHERE p.peer_id=? AND p.message_id=? AND p.commit_token=? AND p.last=1 AND p.expires_ms>? "
+                             "AND i.kind=? AND i.state='staged_ack_written'",
+                             (peer_id, message_id, token, now_ms(), personal_sync_contract.CONNECTION_DATA_KIND)).fetchone()
+        return strict_json(self._decrypt(row[0], "inbox", message_id)) if row else None
+
+    def record_connection_content_book_save(self, peer_id, final_batch, token, authority, before, after, require_current):
+        batch = final_batch["body"]["body"]
+        run_id = batch["run_id"]
+        no_write = not batch["records"]
+        if (before == after) != no_write:
+            raise PermissionError("Only the canonical empty connection batch has a no-write receipt.")
+        message_id = final_batch["message_id"]
+        key = f"personal_run:{peer_id}:{run_id}"
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            run = self._personal_run_record(peer_id, run_id, db=db)
+            claim = (run or {}).get("connection_content_start")
+            if (not claim or "application" in claim or run["connection_authority"] != authority or
+                    not db.execute("SELECT 1 FROM personal_batch WHERE peer_id=? AND run_id=? AND message_id=? "
+                                   "AND commit_token=? AND last=1 AND expires_ms>?",
+                                   (peer_id, run_id, message_id, token, now_ms())).fetchone()):
+                raise PermissionError("The saved full/import batch no longer owns its run.")
+            self._require_incoming_connection_manifest(db, peer_id, final_batch)
+            receipt = {"message_id": message_id, "token": token, "before": before, "after": after}
+            if no_write:
+                receipt["no_write"] = True
+            claim["application"] = receipt
+            db.execute("UPDATE meta SET value=? WHERE key=?",
+                       (self._encrypt(canonical(run), "personal_run", key), key))
+            require_current()
+
+    def record_connection_reply_projection(self, peer_id, final, authority, receipt, saved, require_current):
+        run_id = final["body"]["body"]["run_id"]
+        key = f"personal_run:{peer_id}:{run_id}"
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            run = self._personal_run_record(peer_id, run_id, db=db)
+            claim = (run or {}).get("connection_content_start")
+            if (not claim or run["connection_authority"] != authority or not claim.get("ack_written")
+                    or receipt != claim.get("application") or not receipt.get("no_write") or "projection_after" in receipt):
+                raise PermissionError("The reply projection lost its original no-write receipt.")
+            self._require_incoming_connection_manifest(db, peer_id, final)
+            claim["application"] = dict(receipt, projection_after=saved)
+            db.execute("UPDATE meta SET value=? WHERE key=?",
+                       (self._encrypt(canonical(run), "personal_run", key), key))
+            require_current()
+
+    def record_connection_initial_projection(self, peer_id, start, authority, before, after, require_current):
+        run_id = start["body"]["body"]["run_id"]
+        key = f"personal_run:{peer_id}:{run_id}"
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            run = self._personal_run_record(peer_id, run_id, db=db)
+            claim = (run or {}).get("connection_content_start")
+            if (not claim or run["connection_authority"] != authority or claim["frame"] != start
+                    or not claim.get("ack_received") or "initial_projection" in claim or "application" in claim):
+                raise PermissionError("The initial projection lost its original Request ACK.")
+            claim["initial_projection"] = {"before": before, "after": after}
+            db.execute("UPDATE meta SET value=? WHERE key=?",
+                       (self._encrypt(canonical(run), "personal_run", key), key))
+            require_current()
+
+    def stage_connection_content_original_results(self, peer_id, final_batch, authority, application, frames, require_current):
+        run_id = final_batch["body"]["body"]["run_id"]
+        policy = f"connection_only:{authority}:{run_id}:result"
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            run = self._personal_run_record(peer_id, run_id, db=db)
+            if (not run or run["connection_content_start"].get("application") != application
+                    or run["connection_authority"] != authority):
+                raise PermissionError("Original results require the native saved book receipt.")
+            if db.execute("SELECT 1 FROM outbox WHERE peer_id=? AND transport_policy=?", (peer_id, policy)).fetchone():
+                return
+            for frame in frames:
+                identifier = frame["message_id"]
+                db.execute("INSERT INTO outbox(message_id,peer_id,kind,created_ms,expires_ms,payload,attempts,"
+                           "next_attempt_ms,last_error,transport_policy) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                           (identifier, peer_id, frame["kind"], frame["created_ms"], frame["expires_ms"],
+                            self._encrypt(canonical(frame), "outbox", identifier), 0, frame["expires_ms"], "", policy))
+            require_current()
+
+    def next_connection_content_original_result(self, peer_id, authority, run_id):
+        with self._open_database() as db:
+            row = db.execute("SELECT message_id,payload FROM outbox WHERE peer_id=? AND transport_policy=? "
+                             "AND expires_ms>? AND last_error='' ORDER BY rowid LIMIT 1",
+                             (peer_id, f"connection_only:{authority}:{run_id}:result", now_ms())).fetchone()
+        return strict_json(self._decrypt(row[1], "outbox", row[0])) if row else None
+
+    def acknowledge_connection_content_original_result(self, peer_id, frame, authority, require_current):
+        identifier, run_id = frame["message_id"], frame["body"]["body"]["run_id"]
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            row = db.execute("SELECT payload FROM outbox WHERE peer_id=? AND message_id=? AND transport_policy=? "
+                             "AND expires_ms>? AND last_error=''",
+                             (peer_id, identifier, f"connection_only:{authority}:{run_id}:result", now_ms())).fetchone()
+            if not row or strict_json(self._decrypt(row[0], "outbox", identifier)) != frame:
+                return False
+            db.execute("UPDATE outbox SET last_error='connection_content_acked' WHERE peer_id=? AND message_id=?",
+                       (peer_id, identifier))
+            require_current()
+            return True
+
+    def _require_connection_content_report_ready(self, db, peer_id, run_id, authority):
+        run = self._personal_run_record(peer_id, run_id, db=db)
+        if (not run or run.get("connection_authority") != authority
+                or not run["connection_content_start"].get("application")):
+            raise PermissionError("The connection report requires a native saved book.")
+        policy = f"connection_only:{authority}:{run_id}"
+        self._require_outgoing_connection_content_leg(db, peer_id, run_id, policy)
+        if db.execute("SELECT 1 FROM outbox WHERE peer_id=? AND transport_policy GLOB ?",
+                       (peer_id, policy + ":original:*")).fetchone():
+            raise PermissionError("The connection report is waiting for original chunk ACKs.")
+        self._require_connection_content_incoming_results(db, peer_id, run_id, policy)
+        return run
+
+    def _require_connection_content_incoming_results(self, db, peer_id, run_id, policy):
+        if db.execute("SELECT 1 FROM outbox WHERE peer_id=? AND transport_policy=?",
+                       (peer_id, policy + ":pull")).fetchone():
+            raise PermissionError("The connection is waiting for incoming original chunk ACKs.")
+        now = now_ms()
+        originals = [self._decode_attachment_row(row) for row in db.execute(
+            "SELECT peer_id,run_id,reply,records_hash,sha256,direction,size,mime,transport_policy,expires_ms,complete,metadata "
+            "FROM personal_attachment_transfer WHERE peer_id=? AND run_id=? AND direction='incoming'", (peer_id, run_id))]
+        results = db.execute("SELECT COUNT(*) FROM outbox WHERE peer_id=? AND transport_policy=? AND "
+                             "expires_ms>? AND last_error='connection_content_acked'", (peer_id, policy + ":result", now)).fetchone()[0]
+        if (results != len(originals) or any(not original["complete"] or original["expires_ms"] <= now
+                                            for original in originals)):
+            raise PermissionError("The connection is waiting for the incoming original results.")
+
+    def _require_outgoing_connection_content_leg(self, db, peer_id, run_id, policy):
+        now = now_ms()
+        batch = db.execute("SELECT COUNT(*),COUNT(CASE WHEN last_error='connection_content_acked' THEN 1 END) FROM outbox "
+                           "WHERE peer_id=? AND transport_policy=? AND expires_ms>?",
+                           (peer_id, policy, now)).fetchone()
+        if not batch[0] or batch[0] != batch[1]:
+            raise PermissionError("The connection is waiting for the outgoing batch ACKs.")
+        originals = db.execute("SELECT peer_id,run_id,reply,records_hash,sha256,direction,size,mime,transport_policy,"
+                               "expires_ms,complete,metadata FROM personal_attachment_transfer WHERE peer_id=? "
+                               "AND run_id=? AND direction='outgoing'", (peer_id, run_id))
+        for row in originals:
+            original = self._decode_attachment_row(row)
+            if (not original["complete"] or original["expires_ms"] <= now or
+                    not self._connection_chunk_receipt(db, peer_id, policy, dict(original, index="result_ack"))):
+                raise PermissionError("The connection is waiting for the outgoing original results.")
+
+    def _connection_content_report_counts(self, db, peer_id, run, deadline, *, outgoing):
+        claim = run["connection_content_start"]
+        receipt = claim["application"]
+        run_id, authority = run["body"]["run_id"], run["connection_authority"]
+        message_id = receipt["message_id"]
+        row = db.execute("SELECT payload FROM inbox WHERE peer_id=? AND message_id=? AND state='staged_ack_written'",
+                         (peer_id, message_id)).fetchone()
+        if not row:
+            raise PermissionError("The connection report has no original incoming batch.")
+        final = strict_json(self._decrypt(row[0], "inbox", message_id))
+        aggregate, _, _ = self.read_connection_content_for_book(
+            peer_id, final, authority, deadline, include_originals=False, db=db)
+        if aggregate["commit_token"] != receipt["token"]:
+            raise PermissionError("The connection report is not bound to the saved batch token.")
+        policy = f"connection_only:{authority}:{run_id}"
+        rows = db.execute("SELECT message_id,payload FROM outbox WHERE peer_id=? AND kind=? AND transport_policy=? "
+                          "AND expires_ms>? AND last_error='connection_content_acked' ORDER BY rowid",
+                          (peer_id, personal_sync_contract.CONNECTION_DATA_KIND, policy, now_ms()))
+        sent_records = []
+        for identifier, payload in rows:
+            sent_records.extend(strict_json(self._decrypt(payload, "outbox", identifier))["body"]["body"]["records"])
+        sent, received = (sent_records, aggregate["records"]) if outgoing else (aggregate["records"], sent_records)
+
+        def counts(records):
+            result = dict.fromkeys(("notes", "tasks", "notebooks"), 0)
+            for record in records:
+                result[record["kind"] + "s"] += 1
+            return result
+
+        sent_files, received_files = {}, {}
+        _check_attachment_manifest(sent, sent_files)
+        _check_attachment_manifest(received, received_files)
+        byte_count = sum(item["size"] for item in received_files.values())
+        if outgoing:
+            byte_count += sum(item["size"] for item in sent_files.values())
+        return {"sent": counts(sent), "received": counts(received), "attachments_omitted": 0,
+                "attachments": {"declared": len(sent_files), "requested": len(received_files),
+                                "sent": len(sent_files), "received": len(received_files),
+                                "reused": 0, "preserved": 0, "failed": 0, "bytes": byte_count}}
+
+    def _require_connection_content_report_counts(self, db, peer_id, run, frame, deadline, *, outgoing):
+        expected = self._connection_content_report_counts(db, peer_id, run, deadline, outgoing=outgoing)
+        report = frame["body"]["body"]
+        if (any(report.get(field) != value for field, value in expected.items())
+                or (not outgoing and report["oversized_skipped"] != 0)
+                or report["finished_ms"] > frame["created_ms"]):
+            raise ValueError("The connection report counts do not match the acknowledged legs.")
+
+    def stage_connection_content_report(self, peer_id, run_id, authority, deadline, require_current, *, frame=None, make_report=None):
+        policy = f"connection_only:{authority}:{run_id}:report"
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            run = self._require_connection_content_report_ready(db, peer_id, run_id, authority)
+            row = db.execute("SELECT message_id,payload FROM outbox WHERE peer_id=? AND transport_policy=? AND expires_ms>?",
+                             (peer_id, policy, now_ms())).fetchone()
+            if row:
+                original = strict_json(self._decrypt(row[1], "outbox", row[0]))
+                if frame is not None and original["body"] != frame["body"]:
+                    raise PermissionError("The report differs from the staged report.")
+                return original
+            if frame is None:
+                counts = self._connection_content_report_counts(db, peer_id, run, deadline, outgoing=True)
+                frame = make_report(run, counts)
+            else:
+                self._require_connection_content_report_counts(db, peer_id, run, frame, deadline, outgoing=True)
+            deadline = self._limit_connection_batch_group(db, peer_id, run, deadline)
+            identifier = frame["message_id"]
+            db.execute("INSERT INTO outbox(message_id,peer_id,kind,created_ms,expires_ms,payload,attempts,"
+                       "next_attempt_ms,last_error,transport_policy) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                       (identifier, peer_id, frame["kind"], frame["created_ms"], deadline,
+                        self._encrypt(canonical(frame), "outbox", identifier), 0, deadline, "", policy))
+            require_current()
+            if deadline <= now_ms():
+                raise PermissionError("Connection report expired during staging.")
+            return frame
+
+    def receive_connection_content_report(self, peer_id, frame, authority, deadline, require_current, *, ack_written=False):
+        run_id, identifier = frame["body"]["body"]["run_id"], frame["message_id"]
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            run = self._require_connection_content_report_ready(db, peer_id, run_id, authority)
+            self._require_connection_content_report_counts(db, peer_id, run, frame, deadline, outgoing=False)
+            claim = run["connection_content_start"]
+            prior = claim.get("report_received")
+            if prior is not None and prior != frame:
+                raise ValueError("The received connection report changed.")
+            if ack_written and prior is None:
+                raise PermissionError("The report has no admitted receive frame.")
+            if prior is None:
+                if identifier == claim["frame"]["message_id"] or db.execute(
+                        "SELECT 1 FROM dedupe WHERE peer_id=? AND message_id=?", (peer_id, identifier)).fetchone():
+                    raise ValueError("The report reused a prior frame ID.")
+                self._limit_connection_batch_group(db, peer_id, run, deadline)
+                claim["report_received"] = frame
+                self.remember_message(peer_id, frame, "accepted", "none", db=db)
+            elif ack_written and not run.get("finished_ms"):
+                run["finished_ms"] = now_ms()
+            key = f"personal_run:{peer_id}:{run_id}"
+            db.execute("UPDATE meta SET value=? WHERE key=?",
+                       (self._encrypt(canonical(run), "personal_run", key), key))
+            require_current()
+            return "duplicate" if prior is not None else "accepted"
+
+    def acknowledge_outbound_connection_report(self, peer_id, frame, authority, require_current):
+        run_id, identifier = frame["body"]["body"]["run_id"], frame["message_id"]
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            run = self._require_connection_content_report_ready(db, peer_id, run_id, authority)
+            row = db.execute("SELECT payload FROM outbox WHERE peer_id=? AND message_id=? AND transport_policy=? AND expires_ms>?",
+                             (peer_id, identifier, f"connection_only:{authority}:{run_id}:report", now_ms())).fetchone()
+            if not row or run.get("finished_ms") or strict_json(self._decrypt(row[0], "outbox", identifier)) != frame:
+                return False
+            run["finished_ms"] = now_ms()
+            key = f"personal_run:{peer_id}:{run_id}"
+            db.execute("UPDATE meta SET value=? WHERE key=?", (self._encrypt(canonical(run), "personal_run", key), key))
+            db.execute("DELETE FROM outbox WHERE peer_id=? AND message_id=?", (peer_id, identifier))
+            require_current()
+            return True
+
+    def _bind_connection_content_batch(self, db, peer_id, message, authority, repeated):
+        body, message_id = message["body"], message["message_id"]
+        run_id = body["run_id"]
+        run = self._personal_run_record(peer_id, run_id, db=db)
+        claim = (run or {}).get("connection_content_start")
+        if (not claim or run["connection_authority"] != authority or run.get("finished_ms")
+                or not claim.get("ack_written", claim.get("ack_received"))):
+            raise PermissionError("The original connection batch start is not acknowledged.")
+        if body["reply"]:
+            self._require_outgoing_connection_content_leg(db, peer_id, run_id, f"connection_only:{authority}:{run_id}")
+        if not repeated and (claim["frame"]["message_id"] == message_id or db.execute(
+                "SELECT 1 FROM personal_batch WHERE batch_id=? OR message_id=?",
+                (body["batch_id"], message_id)).fetchone() or db.execute(
+                "SELECT 1 FROM inbox WHERE peer_id=? AND message_id=? UNION ALL "
+                "SELECT 1 FROM dedupe WHERE peer_id=? AND message_id=?",
+                (peer_id, message_id, peer_id, message_id)).fetchone()):
+            raise ValueError("Connection batch reused a message or batch ID.")
+        return self._limit_connection_batch_group(db, peer_id, run, message["expires_ms"])
+
+    def _limit_connection_batch_group(self, db, peer_id, run, expires_ms):
+        claim = run["connection_content_start"]
+        previous = claim.get("batch_expires_ms", run["expires_ms"])
+        deadline = min(previous, expires_ms)
+        if deadline <= now_ms():
+            raise PermissionError("The connection batch group expired.")
+        if deadline != previous:
+            run_id = run["body"]["run_id"]
+            claim["batch_expires_ms"] = deadline
+            key = "personal_run:%s:%s" % (peer_id, run_id)
+            db.execute("UPDATE meta SET value=? WHERE key=?",
+                       (self._encrypt(canonical(run), "personal_run", key), key))
+            db.execute("UPDATE inbox SET expires_ms=? WHERE peer_id=? AND message_id IN "
+                       "(SELECT message_id FROM personal_batch WHERE peer_id=? AND run_id=?)",
+                       (deadline, peer_id, peer_id, run_id))
+            db.execute("UPDATE personal_batch SET expires_ms=? WHERE peer_id=? AND run_id=?",
+                       (deadline, peer_id, run_id))
+            db.execute("UPDATE outbox SET expires_ms=?,next_attempt_ms=? WHERE peer_id=? AND kind=? AND transport_policy=?",
+                       (deadline, deadline, peer_id, personal_sync_contract.CONNECTION_DATA_KIND,
+                        f"connection_only:{run['connection_authority']}:{run_id}"))
+            db.execute("UPDATE outbox SET expires_ms=?,next_attempt_ms=? WHERE peer_id=? AND kind=? AND transport_policy GLOB ?",
+                       (deadline, deadline, peer_id, personal_sync_contract.CONNECTION_DATA_KIND,
+                       f"connection_only:{run['connection_authority']}:{run_id}:*"))
+            rows = db.execute("SELECT peer_id,run_id,reply,records_hash,sha256,direction,size,mime,transport_policy,"
+                              "expires_ms,complete,metadata FROM personal_attachment_transfer "
+                              "WHERE peer_id=? AND run_id=? AND transport_policy='connection_only' AND expires_ms>?",
+                              (peer_id, run_id, deadline)).fetchall()
+            for row in rows:
+                metadata = self._decode_attachment_row(row)
+                metadata["expires_ms"] = deadline
+                db.execute("UPDATE personal_attachment_transfer SET expires_ms=?,metadata=? WHERE "
+                           "peer_id=? AND run_id=? AND reply=? AND records_hash=? AND sha256=? AND direction=?",
+                           (deadline, self._encrypt_attachment_metadata(metadata), *row[:6]))
+        return deadline
+
+    def stage_outbound_connection_batches(self, peer_id, frames, authority, require_current, originals):
+        kind = personal_sync_contract.CONNECTION_DATA_KIND
+        batch = frames[0]["body"]["body"]
+        run_id = batch["run_id"]
+        policy = f"connection_only:{authority}:{run_id}"
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            run = self._personal_run_record(peer_id, run_id, db=db)
+            if not run or run.get("connection_authority") != authority:
+                raise PermissionError("The original connection batch start has changed.")
+            if batch["reply"]:
+                claim = run["connection_content_start"]
+                application = claim.get("application")
+                if not claim.get("ack_written") or not application or not db.execute(
+                        "SELECT 1 FROM personal_batch p JOIN inbox i ON p.peer_id=i.peer_id AND p.message_id=i.message_id "
+                        "WHERE p.peer_id=? AND p.run_id=? AND p.message_id=? AND p.commit_token=? "
+                        "AND p.reply=0 AND p.last=1 AND p.expires_ms>? AND i.kind=? AND i.state='staged_ack_written'",
+                        (peer_id, run_id, application["message_id"], application["token"], now_ms(), kind)).fetchone():
+                    raise PermissionError("The connection reply requires the original native book receipt.")
+                self._require_connection_content_incoming_results(db, peer_id, run_id, policy)
+            existing = db.execute("SELECT message_id,payload FROM outbox WHERE peer_id=? AND kind=? AND transport_policy=? ORDER BY rowid",
+                                  (peer_id, kind, policy)).fetchall()
+            if existing:
+                if [strict_json(self._decrypt(payload, "outbox", identifier)) for identifier, payload in existing] != frames:
+                    raise PermissionError("An outgoing connection batch group was already staged.")
+                return
+            deadline = self._limit_connection_batch_group(db, peer_id, run, min(frame["expires_ms"] for frame in frames))
+            prepared = [(frame, self._encrypt(canonical(frame), "outbox", frame["message_id"])) for frame in frames]
+            used = db.execute("SELECT COALESCE(SUM(length(payload)),0) FROM outbox").fetchone()[0]
+            if used + sum(len(payload) for _, payload in prepared) > 50 * 1024 * 1024:
+                raise ValueError("Outgoing connection batch capacity exceeded.")
+            for frame, payload in prepared:
+                if frame["message_id"] == run["connection_content_start"]["frame"]["message_id"]:
+                    raise ValueError("Outgoing batch reused the request ID.")
+                db.execute("INSERT INTO outbox(message_id,peer_id,kind,created_ms,expires_ms,payload,attempts,"
+                           "next_attempt_ms,last_error,transport_policy) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                           (frame["message_id"], peer_id, kind, frame["created_ms"], deadline,
+                            payload, 0, deadline, "", policy))
+            self._stage_connection_outgoing_attachments(db, peer_id, run_id, batch["records_hash"], originals,
+                                                        deadline, reply=batch["reply"])
+            require_current()
+            if deadline <= now_ms():
+                raise PermissionError("The connection batch group expired during staging.")
+
+    def _first_pending_connection_batch(self, db, peer_id, authority, run_id):
+        return db.execute("SELECT message_id,payload,attempts FROM outbox WHERE peer_id=? AND kind=? AND "
+                          "transport_policy=? AND expires_ms>? AND last_error<>? ORDER BY rowid LIMIT 1",
+                          (peer_id, personal_sync_contract.CONNECTION_DATA_KIND, f"connection_only:{authority}:{run_id}",
+                           now_ms(), "connection_content_acked")).fetchone()
+
+    def next_outbound_connection_batch(self, peer_id, authority, run_id):
+        with self._open_database() as db:
+            row = self._first_pending_connection_batch(db, peer_id, authority, run_id)
+        return strict_json(self._decrypt(row[1], "outbox", row[0])) if row else None
+
+    def has_outbound_connection_batches(self, peer_id, authority, run_id):
+        with self._open_database() as db:
+            return db.execute("SELECT 1 FROM outbox WHERE peer_id=? AND kind=? AND transport_policy=? LIMIT 1",
+                              (peer_id, personal_sync_contract.CONNECTION_DATA_KIND,
+                               f"connection_only:{authority}:{run_id}")).fetchone() is not None
+
+    def read_outbound_connection_original_window(self, peer_id, body, authority, deadline):
+        """Return exactly the requested indices from an acknowledged outgoing leg."""
+        run_id, reply, aggregate = body["run_id"], body["reply"], body["records_hash"]
+        policy = f"connection_only:{authority}:{run_id}"
+        with self._open_database() as db:
+            db.execute("BEGIN")
+            stages = db.execute("SELECT COUNT(*), SUM(CASE WHEN last_error='connection_content_acked' THEN 1 ELSE 0 END) "
+                                "FROM outbox WHERE peer_id=? AND kind=? AND transport_policy=? AND expires_ms>?",
+                                (peer_id, personal_sync_contract.CONNECTION_DATA_KIND, policy, now_ms())).fetchone()
+            if not stages[0] or stages[0] != stages[1]:
+                raise PermissionError("Originals are waiting for all outgoing batch acknowledgements.")
+            chunks = []
+            for want in body["wants"]:
+                digest = want["sha256"]
+                transfer = self._load_attachment_metadata(db, peer_id, run_id, reply, aggregate, digest, "outgoing")
+                if (not transfer or transfer["transport_policy"] != "connection_only" or transfer["complete"]
+                        or transfer["expires_ms"] <= now_ms()):
+                    raise PermissionError("No current outgoing original matches this window.")
+                deadline = min(deadline, transfer["expires_ms"])
+                for start, end in want["ranges"]:
+                    if end > transfer["total_chunks"]:
+                        raise PermissionError("Original range lies outside the staged file.")
+                    rows = db.execute("SELECT chunk_index,payload FROM personal_attachment_chunk WHERE peer_id=? AND "
+                                      "run_id=? AND reply=? AND records_hash=? AND sha256=? AND direction='outgoing' AND "
+                                      "chunk_index>=? AND chunk_index<? ORDER BY chunk_index",
+                                      (peer_id, run_id, int(reply), aggregate, digest, start, end)).fetchall()
+                    if [index for index, _ in rows] != list(range(start, end)):
+                        raise PermissionError("The outgoing original window is incomplete.")
+                    for index, payload in rows:
+                        primary = self._attachment_primary(peer_id, run_id, reply, aggregate, digest, index, "outgoing")
+                        raw = self._decrypt(payload, "personal_attachment_chunk", primary)
+                        size = min(CHUNK_RAW, transfer["size"] - index * CHUNK_RAW)
+                        if len(raw) != size:
+                            raise ValueError("Staged original chunk size changed.")
+                        chunks.append({"format": 2, "run_id": run_id, "reply": reply, "records_hash": aggregate,
+                                       "sha256": digest, "index": index, "data": base64.b64encode(raw).decode("ascii")})
+            return chunks, deadline
+
+    def stage_outbound_connection_original_window(self, peer_id, request, frames, authority, deadline, require_current):
+        run_id = request["body"]["body"]["run_id"]
+        identifier = request["message_id"]
+        policy = f"connection_only:{authority}:{run_id}:original:"
+        kind = personal_sync_contract.CONNECTION_DATA_KIND
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            seen = db.execute("SELECT payload FROM inbox WHERE peer_id=? AND message_id=?", (peer_id, identifier)).fetchone()
+            if seen:
+                if strict_json(self._decrypt(seen[0], "inbox", identifier)) != request:
+                    raise ValueError("Conflicting original window request ID.")
+                rows = db.execute("SELECT message_id,payload FROM outbox WHERE peer_id=? AND transport_policy=? "
+                                  "AND expires_ms>? ORDER BY rowid", (peer_id, policy + identifier, now_ms())).fetchall()
+                pending = [strict_json(self._decrypt(payload, "outbox", message_id)) for message_id, payload in rows]
+                return "duplicate", pending
+            if db.execute("SELECT 1 FROM dedupe WHERE peer_id=? AND message_id=?", (peer_id, identifier)).fetchone():
+                raise ValueError("The original window receipt is no longer available.")
+            if db.execute("SELECT 1 FROM outbox WHERE peer_id=? AND transport_policy GLOB ? "
+                          "AND expires_ms>?", (peer_id, policy + "*", now_ms())).fetchone():
+                return "rejected", []
+            run = self._personal_run_record(peer_id, run_id, db=db)
+            if (not run or run.get("connection_authority") != authority or
+                    identifier == run["connection_content_start"]["frame"]["message_id"]):
+                raise PermissionError("Original window does not belong to this start.")
+            deadline = self._limit_connection_batch_group(db, peer_id, run, deadline)
+            prepared = [(frame, self._encrypt(canonical(frame), "outbox", frame["message_id"])) for frame in frames]
+            used = db.execute("SELECT COALESCE(SUM(length(payload)),0) FROM outbox").fetchone()[0]
+            if used + sum(len(payload) for _, payload in prepared) > 50 * 1024 * 1024:
+                return "rejected", []
+            for frame, payload in prepared:
+                db.execute("INSERT INTO outbox(message_id,peer_id,kind,created_ms,expires_ms,payload,attempts,"
+                           "next_attempt_ms,last_error,transport_policy) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                           (frame["message_id"], peer_id, kind, frame["created_ms"], deadline, payload, 0,
+                            deadline, "", policy + identifier))
+            self.remember_message(peer_id, request, "accepted", "none", db=db)
+            require_current()
+            if deadline <= now_ms():
+                raise PermissionError("Original window expired during staging.")
+            return "accepted", frames
+
+    def acknowledge_outbound_connection_original(self, peer_id, frame, authority, require_current):
+        body = frame["body"]["body"]
+        identifier, run_id = frame["message_id"], body["run_id"]
+        policy = f"connection_only:{authority}:{run_id}"
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            row = db.execute("SELECT payload,expires_ms FROM outbox WHERE peer_id=? AND message_id=? "
+                             "AND transport_policy GLOB ?", (peer_id, identifier, policy + ":original:*")).fetchone()
+            if not row or row[1] <= now_ms() or strict_json(self._decrypt(row[0], "outbox", identifier)) != frame:
+                return False
+            self._remember_connection_chunk_receipt(db, peer_id, policy, body, expires_ms=row[1])
+            db.execute("DELETE FROM outbox WHERE peer_id=? AND message_id=?", (peer_id, identifier))
+            require_current()
+            return True
+
+    def finish_outbound_connection_original(self, peer_id, frame, authority, deadline, require_current):
+        body = frame["body"]["body"]
+        run_id, identifier = body["run_id"], frame["message_id"]
+        policy = f"connection_only:{authority}:{run_id}"
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            existing = db.execute("SELECT payload FROM inbox WHERE peer_id=? AND message_id=?", (peer_id, identifier)).fetchone()
+            if existing:
+                if strict_json(self._decrypt(existing[0], "inbox", identifier)) != frame:
+                    raise ValueError("Conflicting original result ID.")
+                return "duplicate"
+            run = self._personal_run_record(peer_id, run_id, db=db)
+            if (not run or run.get("connection_authority") != authority or
+                    identifier == run["connection_content_start"]["frame"]["message_id"] or db.execute(
+                        "SELECT 1 FROM dedupe WHERE peer_id=? AND message_id=?", (peer_id, identifier)).fetchone()):
+                raise PermissionError("Original result does not belong to this start.")
+            if db.execute("SELECT 1 FROM outbox WHERE peer_id=? AND transport_policy GLOB ? AND expires_ms>?",
+                          (peer_id, policy + ":original:*", now_ms())).fetchone():
+                raise PermissionError("Original result is waiting for the pending chunk ACKs.")
+            self.complete_connection_attachment(peer_id, body, authority, db=db, full_content=True)
+            self._limit_connection_batch_group(db, peer_id, run, deadline)
+            self.remember_message(peer_id, frame, "accepted", "none", db=db)
+            require_current()
+            return "accepted"
+
+    def mark_outbound_connection_original_result_ack_written(self, peer_id, frame, authority, require_current):
+        body = frame["body"]["body"]
+        identifier, run_id = frame["message_id"], body["run_id"]
+        policy = f"connection_only:{authority}:{run_id}"
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            row = db.execute("SELECT payload FROM inbox WHERE peer_id=? AND message_id=?", (peer_id, identifier)).fetchone()
+            original = self._load_attachment_metadata(db, peer_id, run_id, body["reply"], body["records_hash"], body["sha256"], "outgoing")
+            if (not row or strict_json(self._decrypt(row[0], "inbox", identifier)) != frame or
+                    not original or not original["complete"] or original["expires_ms"] <= now_ms()):
+                raise PermissionError("The outgoing original result receipt changed.")
+            self._remember_connection_chunk_receipt(db, peer_id, policy, dict(body, index="result_ack"),
+                                                     expires_ms=original["expires_ms"])
+            require_current()
+
+    def mark_outbound_connection_batch(self, peer_id, frame, authority, require_current, *, acknowledged=False):
+        run_id, identifier = frame["body"]["body"]["run_id"], frame["message_id"]
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            row = self._first_pending_connection_batch(db, peer_id, authority, run_id)
+            if (not row or row[0] != identifier or strict_json(self._decrypt(row[1], "outbox", identifier)) != frame
+                    or acknowledged and row[2] < 1):
+                return False
+            if acknowledged:
+                db.execute("UPDATE outbox SET last_error=? WHERE peer_id=? AND message_id=?",
+                           ("connection_content_acked", peer_id, identifier))
+            else:
+                db.execute("UPDATE outbox SET attempts=attempts+1 WHERE peer_id=? AND message_id=?", (peer_id, identifier))
+            require_current()
+            return True
 
     def stage_personal_domain(self, peer_id, message):
         """Durably stage a deletion domain mutation until the document save commits it."""
@@ -1876,7 +2684,7 @@ class PhoneStore:
         self._stage_attachment_chunks(peer_id, run_id, reply, aggregate_hash, digest, "outgoing",
                                       len(raw), mime, chunks, transport_policy, expires_ms, attachment_id or digest)
 
-    def _stage_connection_reply_attachments(self, db, peer_id, run_id, aggregate_hash, sources, expires):
+    def _stage_connection_outgoing_attachments(self, db, peer_id, run_id, aggregate_hash, sources, expires, *, reply):
         if not sources:
             return
         global_count, global_bytes = db.execute(
@@ -1888,15 +2696,15 @@ class PhoneStore:
         chunks = []
         for item, raw in sources:
             digest = item["sha256"]
-            metadata = self._attachment_metadata(peer_id, run_id, True, aggregate_hash, digest, "outgoing",
+            metadata = self._attachment_metadata(peer_id, run_id, reply, aggregate_hash, digest, "outgoing",
                 len(raw), item["mime"], "connection_only", expires, False, item["attachment_id"])
             db.execute("INSERT INTO personal_attachment_transfer VALUES(?,?,?,?,?,?,?,?,?,?,0,?)",
-                       (peer_id, run_id, 1, aggregate_hash, digest, "outgoing", len(raw), item["mime"],
+                       (peer_id, run_id, int(reply), aggregate_hash, digest, "outgoing", len(raw), item["mime"],
                         "connection_only", expires, self._encrypt_attachment_metadata(metadata)))
             for index, offset in enumerate(range(0, len(raw), CHUNK_RAW)):
-                primary = self._attachment_primary(peer_id, run_id, True, aggregate_hash, digest, index, "outgoing")
+                primary = self._attachment_primary(peer_id, run_id, reply, aggregate_hash, digest, index, "outgoing")
                 encrypted = self._encrypt(raw[offset:offset + CHUNK_RAW], "personal_attachment_chunk", primary)
-                chunks.append((peer_id, run_id, 1, aggregate_hash, digest, "outgoing", index, encrypted))
+                chunks.append((peer_id, run_id, int(reply), aggregate_hash, digest, "outgoing", index, encrypted))
         added = sum(len(row[-1]) for row in chunks)
         if (active >= 4 or run_count + len(sources) > 256 or global_count + len(chunks) > 4096
                 or global_bytes + added > 100 * 1024 * 1024 or run_bytes + added > 50 * 1024 * 1024):
@@ -1904,7 +2712,7 @@ class PhoneStore:
         db.executemany("INSERT INTO personal_attachment_chunk VALUES(?,?,?,?,?,?,?,?)", chunks)
 
     def stage_incoming_attachment(self, peer_id, run_id, reply, aggregate_hash, digest,
-                                  size, mime, index, raw, transport_policy, expires_ms, attachment_id=None):
+                                  size, mime, index, raw, transport_policy, expires_ms, attachment_id=None, *, db=None):
         if (isinstance(size, bool) or not isinstance(size, int) or not 1 <= size <= MAX_ATTACHMENT
                 or mime not in {"image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"}
                 or not re.fullmatch(r"[0-9a-f]{64}", digest) or not re.fullmatch(r"[0-9a-f]{64}", aggregate_hash)
@@ -1914,13 +2722,15 @@ class PhoneStore:
                                 else size - index * CHUNK_RAW)):
             raise ValueError("invalid incoming attachment chunk")
         self._stage_attachment_chunks(peer_id, run_id, reply, aggregate_hash, digest, "incoming",
-                                      size, mime, [(index, raw)], transport_policy, expires_ms, attachment_id or digest)
+                                      size, mime, [(index, raw)], transport_policy, expires_ms, attachment_id or digest, db=db)
 
     def _stage_attachment_chunks(self, peer_id, run_id, reply, aggregate_hash, digest,
-                                 direction, size, mime, chunks, policy, expires_ms, attachment_id):
+                                 direction, size, mime, chunks, policy, expires_ms, attachment_id, *, db=None):
         indexed = chunks
-        with sqlite3.connect(self.database_path) as db:
-            db.execute("BEGIN IMMEDIATE")
+        with self._open_database(db) as connection:
+            if db is None:
+                connection.execute("BEGIN IMMEDIATE")
+            db = connection
             old_metadata = self._load_attachment_metadata(db, peer_id, run_id, reply, aggregate_hash, digest, direction)
             transfer_exists = old_metadata is not None
             metadata = self._attachment_metadata(peer_id, run_id, reply, aggregate_hash, digest, direction,
@@ -1957,11 +2767,13 @@ class PhoneStore:
                     added += len(value); inserted += 1
 
     def register_incoming_attachment(self, peer_id, run_id, reply, aggregate_hash, digest,
-                                     size, mime, policy, expires_ms, attachment_id=None):
+                                     size, mime, policy, expires_ms, attachment_id=None, *, db=None):
         if (not 1 <= size <= MAX_ATTACHMENT or mime not in MIMES or policy not in {"any", "wifi_only", "connection_only"}):
             raise ValueError("invalid incoming attachment manifest")
-        with sqlite3.connect(self.database_path) as db:
-            db.execute("BEGIN IMMEDIATE")
+        with (sqlite3.connect(self.database_path) if db is None else contextlib.nullcontext(db)) as connection:
+            if db is None:
+                connection.execute("BEGIN IMMEDIATE")
+            db = connection
             old = self._load_attachment_metadata(db, peer_id, run_id, reply, aggregate_hash, digest, "incoming")
             metadata = self._attachment_metadata(peer_id, run_id, reply, aggregate_hash, digest, "incoming",
                 size, mime, policy, old["expires_ms"] if old else expires_ms,
@@ -1989,7 +2801,7 @@ class PhoneStore:
                 (peer_id, run_id)).fetchall()
         return any(not self._decode_attachment_row(row)["complete"] for row in rows)
 
-    def complete_connection_attachment(self, peer_id, body, authority, *, db=None):
+    def complete_connection_attachment(self, peer_id, body, authority, *, db=None, full_content=False):
         run_id, digest, sha = body["run_id"], body["records_hash"], body["sha256"]
         policy = f"connection_only:{authority}:{run_id}"
         with (sqlite3.connect(self.database_path) if db is None else contextlib.nullcontext(db)) as connection:
@@ -1997,11 +2809,16 @@ class PhoneStore:
                 connection.execute("BEGIN IMMEDIATE")
             db = connection
             run = self._personal_run_record(peer_id, run_id, db=db)
+            claim = (run or {}).get("connection_content_start")
+            if (claim is not None) != full_content:
+                raise PermissionError("Connection attachment result does not match its run type.")
+            outgoing_reply = "ack_written" in claim if full_content else "connection_start_id" not in (run or {})
             reply = body["reply"]
             metadata = self._load_attachment_metadata(db, peer_id, run_id, reply, digest, sha, "outgoing")
             if (not run or run.get("connection_authority") != authority or run["expires_ms"] <= now_ms()
-                    or reply == ("connection_start_id" in run) or not metadata or metadata["transport_policy"] != "connection_only"
+                    or reply != outgoing_reply or not metadata or metadata["transport_policy"] != "connection_only"
                     or metadata["expires_ms"] <= now_ms()
+                    or full_content and metadata["complete"]
                     or any(not self._connection_chunk_receipt(db, peer_id, policy, dict(body, index=index))
                            for index in range(metadata["total_chunks"]))):
                 raise PermissionError("Connection attachment result has no completed chunk acknowledgements.")
@@ -2010,7 +2827,8 @@ class PhoneStore:
                 db.execute("UPDATE personal_attachment_transfer SET complete=1,metadata=? WHERE peer_id=? AND run_id=? "
                            "AND reply=? AND records_hash=? AND sha256=? AND direction='outgoing'",
                            (self._encrypt_attachment_metadata(metadata), peer_id, run_id, int(reply), digest, sha))
-                self._release_connection_report(db, peer_id, policy)
+                if not full_content:
+                    self._release_connection_report(db, peer_id, policy)
 
     def outgoing_attachment_complete(self, peer_id, run_id, reply, aggregate_hash, digest):
         with sqlite3.connect(self.database_path) as db:
@@ -2161,38 +2979,43 @@ class PhoneStore:
             self.remember_message(peer_id, message, "accepted", "none", db=db)
             return frames
 
-    def verify_incoming_attachment(self, peer_id, run_id, reply, aggregate_hash, digest, sink):
+    def verify_incoming_attachment(self, peer_id, run_id, reply, aggregate_hash, digest, sink, *, db=None, mark_complete=True):
         """Stream a complete file into sink while checking size, hash and magic."""
-        with sqlite3.connect(self.database_path) as db:
+        with self._open_database(db) as connection:
+            if db is None:
+                connection.execute("BEGIN IMMEDIATE")
+            db = connection
             transfer = self._load_attachment_metadata(db, peer_id, run_id, reply, aggregate_hash, digest, "incoming")
             rows = db.execute("SELECT chunk_index,payload FROM personal_attachment_chunk WHERE peer_id=? AND run_id=? AND reply=? AND records_hash=? AND sha256=? AND direction='incoming' ORDER BY chunk_index",
                 (peer_id, run_id, int(reply), aggregate_hash, digest)).fetchall()
-        if not transfer or self.attachment_missing_ranges(peer_id, run_id, reply, aggregate_hash, digest):
-            return False
-        hasher, total, prefix = hashlib.sha256(), 0, bytearray()
-        for index, payload in rows:
-            primary = self._attachment_primary(peer_id, run_id, reply, aggregate_hash, digest, index, "incoming")
-            raw = self._decrypt(payload, "personal_attachment_chunk", primary)
-            if len(prefix) < 16:
-                prefix.extend(raw[:16 - len(prefix)])
-            hasher.update(raw); total += len(raw); sink.write(raw)
-        valid = total == transfer["size"] and hasher.hexdigest() == digest and mime_from_magic(bytes(prefix)) == transfer["mime"]
-        if valid:
-            transfer["complete"] = True
-            with sqlite3.connect(self.database_path) as db:
+            if not transfer or [index for index, _ in rows] != list(range(transfer["total_chunks"])):
+                return False
+            hasher, total, prefix = hashlib.sha256(), 0, bytearray()
+            for index, payload in rows:
+                primary = self._attachment_primary(peer_id, run_id, reply, aggregate_hash, digest, index, "incoming")
+                raw = self._decrypt(payload, "personal_attachment_chunk", primary)
+                if len(prefix) < 16:
+                    prefix.extend(raw[:16 - len(prefix)])
+                hasher.update(raw)
+                total += len(raw)
+                if sink is not None:
+                    sink.write(raw)
+            valid = total == transfer["size"] and hasher.hexdigest() == digest and mime_from_magic(bytes(prefix)) == transfer["mime"]
+            if valid and mark_complete:
+                transfer["complete"] = True
                 db.execute("UPDATE personal_attachment_transfer SET complete=1,metadata=? WHERE peer_id=? AND run_id=? AND reply=? AND records_hash=? AND sha256=? AND direction='incoming'",
                     (self._encrypt_attachment_metadata(transfer), peer_id, run_id, int(reply), aggregate_hash, digest))
-        return valid
+            return valid
 
     def _personal_run_record(self, peer_id, run_id, *, db=None):
         key = "personal_run:%s:%s" % (peer_id, run_id)
-        with (sqlite3.connect(self.database_path) if db is None else contextlib.nullcontext(db)) as connection:
+        with self._open_database(db) as connection:
             row = connection.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
         if not row:
             return None
         stored = strict_json(self._decrypt(row[0], "personal_run", key))
         if (not isinstance(stored, dict) or set(stored) - {"body", "created_ms", "expires_ms", "finished_ms", "connection_authority",
-                                                        "connection_start_id", "connection_start_accepted"}
+                                                         "connection_start_id", "connection_start_accepted", "connection_content_start"}
                 or set(stored) < {"body", "created_ms", "expires_ms"}
                 or not isinstance(stored["body"], dict) or stored["body"].get("run_id") != run_id
                 or not valid_timestamp(stored["created_ms"]) or not valid_timestamp(stored["expires_ms"])
@@ -2208,7 +3031,104 @@ class PhoneStore:
                 "connection_start_id" in stored and (trigger != personal_sync_contract.AUTO_CONNECTION_TRIGGER
                     or not valid_uuid(stored["connection_start_id"], 4) or type(stored["connection_start_accepted"]) is not bool)):
             raise ValueError("invalid connection start receipt")
+        if "connection_content_start" in stored:
+            claim = stored["connection_content_start"]
+            if (trigger != personal_sync_contract.AUTO_CONNECTION_TRIGGER or "connection_start_id" in stored
+                    or not isinstance(claim, dict) or set(claim) - {"batch_expires_ms", "application", "report_received",
+                        "initial_projection"} not in ({"frame", "ack_written"}, {"frame", "ack_received"})
+                    or not isinstance(claim["frame"], dict) or type(claim.get("ack_written", claim.get("ack_received"))) is not bool
+                    or claim["frame"].get("kind") != personal_sync_contract.CONNECTION_DATA_KIND
+                    or not valid_uuid(claim["frame"].get("message_id"), 4)
+                    or claim["frame"].get("expires_ms") != stored["expires_ms"]
+                    or ("batch_expires_ms" in claim and (not valid_timestamp(claim["batch_expires_ms"]) or
+                        not stored["created_ms"] < claim["batch_expires_ms"] <= stored["expires_ms"]))
+                    or personal_sync_contract.validate_connection_data(claim["frame"].get("body"))["body"] != stored["body"]):
+                raise ValueError("invalid full/import connection start receipt")
+            initial = claim.get("initial_projection")
+            if "initial_projection" in claim:
+                if (not claim.get("ack_received") or not isinstance(initial, dict) or set(initial) != {"before", "after"}):
+                    raise ValueError("invalid full/import initial projection receipt")
+                before = self._connection_saved_book_receipt(initial["before"])
+                after = self._connection_saved_book_receipt(initial["after"])
+                if (after["book_source"] != before["book_source"] or after["sequence"] != before["sequence"] + 1
+                        or after["sha256"] == before["sha256"]):
+                    raise ValueError("invalid full/import initial projection transition")
+            if "application" in claim:
+                saved = claim["application"]
+                if (not isinstance(saved, dict) or
+                        set(saved) - {"no_write", "projection_after"} != {"message_id", "token", "before", "after"}
+                        or ("no_write" in saved and saved["no_write"] is not True)
+                        or not valid_uuid(saved["message_id"], 4) or not isinstance(saved["token"], str) or
+                        len(unb64(saved["token"], 32)) != 32):
+                    raise ValueError("invalid full/import connection application receipt")
+                points = ("before", "after", "projection_after") if "projection_after" in saved else ("before", "after")
+                for point in points:
+                    self._connection_saved_book_receipt(saved[point])
+                before, after = saved["before"], saved["after"]
+                if initial and initial["after"] != before:
+                    raise ValueError("the full/import reply does not continue its initial projection")
+                if saved.get("no_write"):
+                    valid_transition = before == after
+                else:
+                    valid_transition = (after["book_source"] == before["book_source"] and
+                                        after["sequence"] == before["sequence"] + 1)
+                if not valid_transition:
+                    raise ValueError("invalid full/import connection saved book transition")
+                if "projection_after" in saved:
+                    projected = saved["projection_after"]
+                    if (not saved.get("no_write") or not claim.get("ack_written") or projected["book_source"] != after["book_source"]
+                            or projected["sequence"] != after["sequence"] + 1 or projected["sha256"] == after["sha256"]):
+                        raise ValueError("invalid full/import reply projection transition")
+            if "report_received" in claim:
+                report = claim["report_received"]
+                if (not claim.get("ack_received") or "application" not in claim or not isinstance(report, dict)
+                        or report.get("kind") != personal_sync_contract.CONNECTION_DATA_KIND
+                        or not valid_uuid(report.get("message_id"), 4)
+                        or personal_sync_contract.validate_connection_data(report.get("body"))["kind"] != "personal_sync.report"
+                        or report["body"]["body"]["run_id"] != run_id):
+                    raise ValueError("invalid full/import report receipt")
         return stored
+
+    @staticmethod
+    def _connection_saved_book_receipt(book):
+        if (not isinstance(book, dict) or set(book) != {"book_source", "sequence", "sha256"}
+                or not all(isinstance(book[field], str) and re.fullmatch(r"[0-9a-f]{64}", book[field])
+                           for field in ("book_source", "sha256"))
+                or type(book["sequence"]) is not int or book["sequence"] <= 0):
+            raise ValueError("invalid full/import connection saved book")
+        return book
+
+    def remember_connection_content_start(self, peer_id, frame, authority, require_current, *, outgoing=False, confirmed=False):
+        """Store the exact initial frame and run together, apart from scope and legacy receipts."""
+        request = frame["body"]["body"]
+        run_id = request["run_id"]
+        key = "personal_run:%s:%s" % (peer_id, run_id)
+        receipt = "ack_received" if outgoing else "ack_written"
+        with self._open_database() as db:
+            db.execute("BEGIN IMMEDIATE")
+            require_current()
+            now = now_ms()
+            stored = self._personal_run_record(peer_id, run_id, db=db)
+            if stored is not None:
+                claim = stored.get("connection_content_start")
+                if (not claim or receipt not in claim or claim["frame"] != frame or stored.get("connection_authority") != authority
+                        or claim.get("batch_expires_ms", stored["expires_ms"]) <= now or stored.get("finished_ms")):
+                    raise PermissionError("The run is not this connection content start.")
+                if confirmed and not claim[receipt]:
+                    claim[receipt] = True
+                    db.execute("UPDATE meta SET value=? WHERE key=?",
+                        (self._encrypt(canonical(stored), "personal_run", key), key))
+                require_current()
+                return "duplicate"
+            if confirmed or frame["expires_ms"] <= now:
+                raise PermissionError("An ACK cannot create a run.")
+            stored = {"body": request, "created_ms": now, "expires_ms": frame["expires_ms"],
+                      "connection_authority": authority,
+                      "connection_content_start": {"frame": frame, receipt: False}}
+            db.execute("INSERT INTO meta(key,value) VALUES(?,?)",
+                (key, self._encrypt(canonical(stored), "personal_run", key)))
+            require_current()
+            return "accepted"
 
     def remember_personal_run(self, peer_id, body, claimed_expires_ms=None, *, db=None):
         if body.get("trigger") == personal_sync_contract.AUTO_CONNECTION_TRIGGER:
@@ -2260,7 +3180,7 @@ class PhoneStore:
             raise ValueError("expired scoped run")
         if start_id is not None and (not connection_automation or not valid_uuid(start_id, 4) or db is None):
             raise ValueError("invalid original connection request")
-        with (sqlite3.connect(self.database_path) if db is None else contextlib.nullcontext(db)) as connection:
+        with self._open_database(db) as connection:
             if db is None:
                 connection.execute("BEGIN IMMEDIATE")
             db = connection
@@ -2299,7 +3219,7 @@ class PhoneStore:
     def scoped_run_reference(self, peer_id, expected_public, run_id):
         shared_key, local = self._shared_settings_binding(peer_id, expected_public)
         scope_key = "personal_scope:%s:%s" % (peer_id, run_id)
-        with sqlite3.connect(self.database_path) as db:
+        with self._open_database() as db:
             row = db.execute("SELECT value FROM meta WHERE key=?", (scope_key,)).fetchone()
             if row is None:
                 return None
@@ -2322,7 +3242,7 @@ class PhoneStore:
 
     def active_auto_run(self, peer_id, *, connection_authority=None):
         key = "personal_active_auto:" + peer_id
-        with sqlite3.connect(self.database_path) as db:
+        with self._open_database() as db:
             row = db.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
             runs = db.execute("SELECT key,value FROM meta WHERE key LIKE ?",
                               ("personal_run:%s:%%" % peer_id,)).fetchall()
@@ -2383,6 +3303,7 @@ class PhoneStore:
         if (not messages or [row[0] for row in rows] != list(range(len(rows))) or
                 not messages[-1]["body"]["last"] or messages[-1]["message_id"] != message_id or
                 any(item["body"]["last"] for item in messages[:-1]) or
+                any(item["kind"] == personal_sync_contract.CONNECTION_DATA_KIND for item in messages) or
                 any(item["expires_ms"] <= now_ms() for item in messages)):
             return peer_id, []
         with sqlite3.connect(self.database_path) as db:
@@ -2401,7 +3322,8 @@ class PhoneStore:
                     reply_hash, sources = connection_attachments
                     if reply:
                         raise PermissionError("An incoming reply cannot start another attachment transfer.")
-                    self._stage_connection_reply_attachments(db, peer_id, run_id, reply_hash, sources, stored["expires_ms"])
+                    self._stage_connection_outgoing_attachments(db, peer_id, run_id, reply_hash, sources,
+                                                                stored["expires_ms"], reply=True)
                 items = [(item, self._encrypt(canonical(item), "outbox", item["message_id"])) for item in outgoing]
                 used = db.execute("SELECT COALESCE(SUM(length(payload)),0) FROM outbox").fetchone()[0]
                 if used + sum(len(encrypted) for _item, encrypted in items) > 50 * 1024 * 1024:
@@ -2473,8 +3395,10 @@ class PhoneStore:
                     (peer_id, run_id, reply, sequence)).fetchone()
             if row:
                 try:
-                    aggregate = self.stage_personal_batch(peer_id,
-                        strict_json(self._decrypt(row[0], "personal_batch", primary)))
+                    message = strict_json(self._decrypt(row[0], "personal_batch", primary))
+                    if message["kind"] == personal_sync_contract.CONNECTION_DATA_KIND:
+                        continue  # Full/import batches require their own original-reader apply path.
+                    aggregate = self.stage_personal_batch(peer_id, message)
                 except _AttachmentManifestConflict:
                     # Keep old conflicting rows for expiry without replaying them.
                     continue
@@ -2483,13 +3407,17 @@ class PhoneStore:
         return ready
 
     def dedupe_result(self, peer_id, message_id):
-        with sqlite3.connect(self.database_path) as db:
-            row = db.execute("SELECT result,error FROM dedupe WHERE peer_id=? AND message_id=?",
+        with self._open_database() as db:
+            row = db.execute("SELECT d.result,d.error,i.kind FROM dedupe d LEFT JOIN inbox i "
+                             "ON d.peer_id=i.peer_id AND d.message_id=i.message_id WHERE d.peer_id=? AND d.message_id=?",
                              (peer_id, message_id)).fetchone()
-        return tuple(row) if row else None
+        if row and row[2] == personal_sync_contract.CONNECTION_DATA_KIND:
+            # The original-reader stage has its own exact replay check.
+            return "rejected", "invalid_schema"
+        return tuple(row[:2]) if row else None
 
     def received_matches(self, peer_id, message):
-        with sqlite3.connect(self.database_path) as db:
+        with self._open_database() as db:
             row = db.execute("SELECT payload FROM inbox WHERE peer_id=? AND message_id=?",
                              (peer_id, message["message_id"])).fetchone()
         return bool(row and strict_json(self._decrypt(row[0], "inbox", message["message_id"])) == message)
@@ -2506,7 +3434,7 @@ class PhoneStore:
             message = dict(message, body=without_device_identifiers(message["body"]))
         seen = now_ms()
         encrypted = self._encrypt(canonical(message), "inbox", message["message_id"])
-        with (sqlite3.connect(self.database_path) if db is None else contextlib.nullcontext(db)) as connection:
+        with self._open_database(db) as connection:
             if db is None:
                 connection.execute("BEGIN IMMEDIATE")
             db = connection
@@ -2562,7 +3490,7 @@ class PhoneStore:
         now = now_ms()
         expired_runs = []
         retired_connection_runs = set()
-        with sqlite3.connect(self.database_path) as db:
+        with self._open_database() as db:
             partial = db.execute("SELECT DISTINCT peer_id,run_id FROM personal_batch WHERE expires_ms<=?", (now,)).fetchall()
             db.execute("DELETE FROM outbox WHERE expires_ms<=?", (now,))
             db.execute("DELETE FROM inbox WHERE received_ms<?", (now - 30 * DAY_MS,))
@@ -2706,7 +3634,7 @@ class PhoneStore:
         return revision
 
     def current_revision(self, name):
-        with sqlite3.connect(self.database_path) as db:
+        with self._open_database() as db:
             row = db.execute("SELECT value FROM meta WHERE key=?", ("own_revision:" + name,)).fetchone()
         return int(bytes(row[0]).decode("ascii")) if row else 0
 
@@ -2740,7 +3668,7 @@ class PhoneStore:
     def shared_settings(self, peer_id, expected_public):
         """Read private preference metadata only; never initialize or grant on preview."""
         key, local = self._shared_settings_binding(peer_id, expected_public)
-        with sqlite3.connect(self.database_path) as db:
+        with self._open_database() as db:
             row = db.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
         if row is None:
             return None
@@ -2842,6 +3770,7 @@ class SecureChannel:
         self.last_send = time.monotonic()
         self.sync_activity = None
         self.last_capabilities = None  # Original outbound wire witness, never saved readiness.
+        self.last_grants = None
 
     def send(self, payload):
         raw = canonical(payload)
@@ -2915,6 +3844,8 @@ class SecureChannel:
             self.last_send = time.monotonic()
             if isinstance(payload, dict) and payload.get('kind') == 'capabilities.update':
                 self.last_capabilities = copy.deepcopy(payload['body'])
+            if isinstance(payload, dict) and payload.get('kind') == 'grants.update':
+                self.last_grants = copy.deepcopy(payload['body'])
         finally:
             if activity is not None:activity.dispose()
 
@@ -3342,6 +4273,10 @@ class NativeConnectionBatchSave:
     book_source: str
     before: str
     candidate_hash: str
+    content_frame: dict | None = None
+    content_book: dict | None = None
+    content_authority: str | None = None
+    projection: str = ""
 
 
 @dataclass(frozen=True)
@@ -3354,6 +4289,18 @@ class NativeConnectionStart:
     token: str
     format: int
     deadline: float
+
+
+@dataclass
+class NativeConnectionOutgoingBatches:
+    final: dict
+    frames: list
+    authority: str
+    originals: list
+    conflicts: int
+    oversized: int
+    next_attempt: float = 0
+    staged: bool = False
 
 
 class PhoneService:
@@ -3411,11 +4358,25 @@ class PhoneService:
         self.gui_connection_starts = weakref.WeakKeyDictionary()
         self.gui_connection_started = weakref.WeakSet()
         self.connection_received_starts = weakref.WeakKeyDictionary()
+        self.connection_content_sent_starts = weakref.WeakKeyDictionary()
+        self.connection_content_start_retries = weakref.WeakKeyDictionary()
+        self.connection_content_sent_batches = weakref.WeakKeyDictionary()
+        self.connection_content_sent_originals = weakref.WeakKeyDictionary()
+        self.connection_content_sent_pulls = weakref.WeakKeyDictionary()
+        self.connection_content_received_finals = weakref.WeakKeyDictionary()
+        self.connection_content_gui_batches = weakref.WeakKeyDictionary()
+        self.connection_content_sent_results = weakref.WeakKeyDictionary()
+        self.connection_content_pending_results = weakref.WeakKeyDictionary()
+        self.connection_content_sent_reports = weakref.WeakKeyDictionary()
         self.note_controls = weakref.WeakKeyDictionary()
         self.actor_source_channels = weakref.WeakKeyDictionary()
         self.native_actor_book_source = None
         self.native_actor_saved_book = None
+        self.native_connection_saved_book = None
         self.native_actor_producer_book = None
+        self.native_connection_content_batch_ready = None
+        self.native_connection_content_offer_ready = None
+        self.native_connection_content_initial_ready = None
         self._personal_actor_registry = None
         self.personal_actor_admissions = {}
         self._outbox_actor_windows = weakref.WeakKeyDictionary()
@@ -6013,10 +6974,933 @@ class PhoneService:
     def _connection_run_authority(self, peer, channel, run):
         if not peer or not run or run["expires_ms"] <= now_ms():
             raise PermissionError("Automatic synchronization no longer owns this run.")
+        if "connection_content_start" in run:
+            raise PermissionError("Full/import starts cannot authorize scoped or legacy frames.")
         authority = self._connection_automation_authority(peer, channel, run["body"])
         if run.get("connection_authority") != authority:
             raise PermissionError("Automatic synchronization reader changed.")
         return authority
+
+    @staticmethod
+    def _connection_content_initial_frame(frame, kind):
+        if (set(frame) != {"type", "v", "kind", "message_id", "created_ms", "expires_ms", "body"} or
+                frame["type"] != "message" or type(frame["v"]) is not int or frame["v"] != 1 or
+                frame["kind"] != personal_sync_contract.CONNECTION_DATA_KIND or
+                not valid_uuid(frame["message_id"], 4)):
+            raise ValueError("Invalid connection content envelope.")
+        wrapped = personal_sync_contract.validate_connection_data(frame["body"])
+        created, expiry, now = frame["created_ms"], frame["expires_ms"], now_ms()
+        if (wrapped["kind"] != kind or not valid_timestamp(created) or not valid_timestamp(expiry) or
+                not created <= now < expiry or expiry - created > 3_600_000):
+            raise ValueError("Invalid connection content frame or lifetime.")
+        return wrapped
+
+    def _connection_content_start_authority(self, peer, channel, frame, *, from_phone, application=None, initial_projection=None):
+        """Read-only proof for a full/import start; caller holds the service lock."""
+        wrapped = self._connection_content_initial_frame(frame, "personal_sync.request")
+        request = wrapped["body"]
+        peer_id, public = peer["device_id"], peer["static_public"]
+        current = self.store.sole_peer(peer_id)
+        transport = self.connection_transports.get(peer_id)
+        reader_nonce = getattr(channel, "reader_nonce", None)
+        if (self.stop_event.is_set() or not self._shared_controls_ready(current, channel) or
+                current["static_public"] != public or transport not in {"wifi", "bluetooth"} or
+                not isinstance(reader_nonce, bytes) or len(reader_nonce) != 32):
+            raise PermissionError("Connection content reader is unavailable.")
+        local_id = self.store.identity["device_id"]
+        initiator, responder = (peer_id, local_id) if from_phone else (local_id, peer_id)
+        if initiator >= responder:
+            raise PermissionError("The original reader did not elect this initiator.")
+
+        advertised = getattr(channel, "last_capabilities", None)
+        remote = current["capabilities"]
+        local_grants, remote_grants = current["local_grants"], current["grants"]
+        if (not advertised or advertised.get("revision") != self.store.current_revision("capabilities.update") or
+                getattr(channel, "last_grants", None) != local_grants):
+            raise PermissionError("Current local capabilities and grants must be written on this reader.")
+        modules = personal_sync_grants_needed("personal_sync.request", request)
+        feature = personal_sync_contract.CONNECTION_CONTENT_VERSION
+        local_items = desktop_capabilities()["items"]
+        for name in modules:
+            if (local_grants["grants"].get(name) is not True or remote_grants["grants"].get(name) is not True or
+                    not supports_personal_format(current, name, request["format"])):
+                raise PermissionError("Connection content module requires a negotiated format and bilateral grants.")
+            for items in (local_items, advertised["items"], remote["items"]):
+                entry = items.get(name, {})
+                versions = {version for version in entry.get("versions", ()) if type(version) is int}
+                required = {personal_sync_contract.AUTO_CONNECTION_VERSION, feature, request["format"]}
+                if entry.get("available") is not True or not required.issubset(versions):
+                    raise PermissionError("Connection content extension was not jointly advertised.")
+
+        settings = self.store.shared_settings(peer_id, public)
+        session = self.shared_sessions.get(channel)
+        if not settings or not session or session["owner"] != (peer_id, public):
+            raise PermissionError("No original-reader content settings.")
+        values = shared_sync_contract.effective(settings)
+        digest = wrapped["settings_sha256"]
+        if (values["auto_mode"] != "connection" or values["content_mode"] != wrapped["content_mode"] or
+                session.get("acknowledged_content_settings") != digest or
+                any(not body or shared_sync_contract.connection_content_hash(body) != digest
+                    for body in (settings, session["sent"], session["received"]))):
+            raise PermissionError("The original reader has no matching content-register ACK and echo.")
+
+        book = self._gui_connection_saved_book()
+        if application is not None:
+            if book != application.get("projection_after", application["after"]):
+                raise PermissionError("The applied full/import book is no longer current.")
+            book = application["before"]
+        if initial_projection is not None:
+            if book != initial_projection["after"]:
+                raise PermissionError("The initial full/import projection book is no longer current.")
+            book = initial_projection["before"]
+        return hashlib.sha256(canonical({
+            "peer": peer_id, "public_key": public, "reader": b64(reader_nonce), "transport": transport,
+            "local_capabilities": advertised["revision"], "remote_capabilities": remote["revision"],
+            "local_grants": local_grants["revision"], "remote_grants": remote_grants["revision"],
+            "frame_sha256": hashlib.sha256(canonical(frame)).hexdigest(), "initiator": initiator, "saved_book": book,
+        })).hexdigest()
+
+    def _receive_connection_content_start(self, peer, channel, frame):
+        with self.lock:
+            authority = self._connection_content_start_authority(peer, channel, frame, from_phone=True)
+            digest = hashlib.sha256(canonical(frame)).digest()
+            previous = self.connection_received_starts.get(channel)
+            if previous is not None and previous != digest:
+                raise PermissionError("This reader already admitted a connection start.")
+            if self.store.active_auto_run(peer["device_id"]) not in ("", frame["body"]["body"]["run_id"]):
+                raise PermissionError("Another automatic run is active.")
+
+            def require_current():
+                self._require_current_content_start(peer, channel, frame, authority, from_phone=True)
+
+            status = self.store.remember_connection_content_start(peer["device_id"], frame, authority, require_current)
+            self.connection_received_starts[channel] = digest
+            require_current()
+            channel.send({"type": "ack", "message_id": frame["message_id"], "status": status, "error": "none"})
+            # No data acceptance merely because a run row exists. A write
+            # error leaves the exact admitted request available for an ACK retry.
+            try:
+                self.store.remember_connection_content_start(peer["device_id"], frame, authority, require_current, confirmed=True)
+            except (PermissionError, sqlite3.Error):
+                pass
+
+    def _require_current_content_start(self, peer, channel, frame, authority, *, from_phone, application=None, initial_projection=None):
+        if self._connection_content_start_authority(peer, channel, frame, from_phone=from_phone, application=application,
+                                                    initial_projection=initial_projection) != authority:
+            raise PermissionError("The original content start authority changed.")
+
+    def _send_connection_content_start(self, peer, channel, frame):
+        """Persist an elected start before writing it on the original reader."""
+        with self.lock:
+            frame = copy.deepcopy(frame)
+            authority = self._connection_content_start_authority(peer, channel, frame, from_phone=False)
+            pending = self.connection_content_sent_starts.get(channel)
+            if (pending is not None and (pending["frame"] != frame or pending["authority"] != authority) or
+                    pending is None and (channel in self.gui_connection_started or self.store.active_auto_run(peer["device_id"]))):
+                raise PermissionError("This reader already owns an automatic start.")
+
+            def require_current():
+                self._require_current_content_start(peer, channel, frame, authority, from_phone=False)
+
+            self.store.remember_connection_content_start(peer["device_id"], frame, authority, require_current, outgoing=True)
+            if pending is None:
+                pending = {"frame": frame, "authority": authority, "written": False, "confirmed": False}
+                self.connection_content_sent_starts[channel] = pending
+                self.gui_connection_started.add(channel)
+            require_current()
+            channel.send(frame)
+            pending["written"] = True
+
+    def _handle_connection_content_start_ack(self, peer, channel, payload):
+        with self.lock:
+            pending = self.connection_content_sent_starts.get(channel)
+            if not pending or pending["frame"]["message_id"] != payload["message_id"]:
+                return False
+            if (not pending["written"] or pending["confirmed"] or payload["status"] not in {"accepted", "duplicate"}
+                    or payload["error"] != "none"):
+                return True
+            frame, authority = pending["frame"], pending["authority"]
+
+            def require_current():
+                self._require_current_content_start(peer, channel, frame, authority, from_phone=False)
+
+            try:
+                self.store.remember_connection_content_start(peer["device_id"], frame, authority, require_current,
+                                                             outgoing=True, confirmed=True)
+            except (PermissionError, ValueError, sqlite3.Error):
+                pass
+            else:
+                pending["confirmed"] = True
+            return True
+
+    def _make_gui_connection_content_start(self, peer, channel, advertised):
+        peer_id = peer["device_id"]
+        current = self.store.sole_peer(peer_id)
+        if not self._shared_controls_ready(current, channel):
+            return None
+        settings = self.store.shared_settings(peer_id, peer["static_public"])
+        if not settings:
+            return None
+        values = shared_sync_contract.effective(settings)
+        mode = values["content_mode"]
+        if values["auto_mode"] != "connection" or mode not in {"two_way", "phone_import"}:
+            return None
+        markers = {personal_sync_contract.AUTO_CONNECTION_VERSION, personal_sync_contract.CONNECTION_CONTENT_VERSION}
+        sources = (desktop_capabilities()["items"], advertised["items"], current["capabilities"]["items"])
+        grants = (current["local_grants"]["grants"], current["grants"]["grants"])
+        modules, formats = [], {3, 14}
+        for module in ("notes", "tasks"):
+            capability = f"personal_{module}_sync"
+            entries = [source.get(capability, {}) for source in sources]
+            if not all(grant.get(capability) is True for grant in grants) or not all(
+                    entry.get("available") is True for entry in entries):
+                continue
+            common = set.intersection(*({value for value in entry.get("versions", ()) if type(value) is int} for entry in entries))
+            if markers <= common and common & {3, 14}:
+                modules.append(module)
+                formats &= common
+        if not modules or not formats:
+            return None
+        now = now_ms()
+        return self._connection_frame(personal_sync_contract.CONNECTION_DATA_KIND, {
+            "format": 1, "content_mode": mode, "settings_sha256": shared_sync_contract.connection_content_hash(settings),
+            "kind": "personal_sync.request", "body": {"format": max(formats), "run_id": str(uuid.uuid4()),
+                "trigger": personal_sync_contract.AUTO_CONNECTION_TRIGGER, "modules": modules}}, now, now + 3_600_000)
+
+    def _pump_gui_connection_content_start(self, peer, channel):
+        if not self._connection_batch_receiver_ready() or self.store.identity["device_id"] >= peer["device_id"]:
+            return
+        with self.lock:
+            pending = self.connection_content_sent_starts.get(channel)
+            if pending is not None and pending["confirmed"]:
+                self._offer_gui_connection_content_initial(peer, channel, pending)
+                return
+            if pending is None and channel in self.gui_connection_started:
+                return
+            now = time.monotonic()
+            if now < self.connection_content_start_retries.get(channel, 0):
+                return
+            advertised = getattr(channel, "last_capabilities", None)
+            if not advertised or not any(personal_sync_contract.CONNECTION_CONTENT_VERSION in
+                    advertised.get("items", {}).get(f"personal_{module}_sync", {}).get("versions", ())
+                    for module in ("notes", "tasks")):
+                return  # Reserved markers are absent in the normal advertised capabilities.
+            try:
+                frame = pending["frame"] if pending is not None else self._make_gui_connection_content_start(peer, channel, advertised)
+                if frame is not None:
+                    self.connection_content_start_retries[channel] = now + 10
+                    self._send_connection_content_start(peer, channel, frame)
+            except (OSError, ValueError, sqlite3.Error):
+                pass  # Only a committed start is retried with its exact original frame.
+
+    def _offer_gui_connection_content_initial(self, peer, channel, pending):
+        deliver = self.native_connection_content_initial_ready
+        if ((deliver is None and self.native_connection_content_offer_ready is None) or
+                channel in self.connection_content_gui_batches):
+            return
+        now = time.monotonic()
+        if now < pending.get("next_offer", 0):
+            return
+        pending["next_offer"] = now + 10
+        frame, authority = pending["frame"], pending["authority"]
+        peer_id = peer["device_id"]
+        request = frame["body"]["body"]
+        try:
+            if self.store.has_outbound_connection_batches(peer_id, authority, request["run_id"]):
+                return
+            claim = self._require_gui_connection_initial(peer, channel, pending)
+            book = self._gui_connection_saved_book()
+            offer = pending.setdefault("initial_offer", (secrets.token_hex(32), book))
+            if (claim.get("initial_projection") or {"after": offer[1]})["after"] != book:
+                return
+        except (OSError, ValueError, sqlite3.Error):
+            return
+        if self.native_connection_content_offer_ready is not None:
+            self.native_connection_content_offer_ready(
+                "initial", peer_id, channel.reader_nonce, frame["message_id"], offer[0], frame["expires_ms"], book)
+        else:
+            deliver(self._gui_connection_initial_payload(peer, frame, offer[0], book))
+
+    def _gui_connection_initial_payload(self, peer, frame, token, book):
+        peer_id = peer["device_id"]
+        return {"device_id": peer_id, "fingerprint": fingerprint(unb64(peer["static_public"], 32)),
+                 "messageId": frame["message_id"], "token": token, "before": book["sha256"],
+                 "expires_ms": frame["expires_ms"], "transport": self.connection_transports[peer_id],
+                 "mode": frame["body"]["content_mode"], "request": copy.deepcopy(frame["body"]["body"])}
+
+    def _require_gui_connection_initial(self, peer, channel, pending):
+        start, authority = pending["frame"], pending["authority"]
+        run = self.store._personal_run_record(peer["device_id"], start["body"]["body"]["run_id"])
+        claim = (run or {}).get("connection_content_start")
+        if (not claim or run["connection_authority"] != authority or not claim.get("ack_received")
+                or claim["frame"] != start or "application" in claim or run.get("finished_ms")):
+            raise PermissionError("The initial projection has no current Request ACK.")
+        self._require_current_content_start(peer, channel, start, authority, from_phone=False,
+                                            initial_projection=claim.get("initial_projection"))
+        return claim
+
+    def _connection_content_follow_on(self, peer, channel, frame, kind):
+        wrapped = self._connection_content_initial_frame(frame, kind)
+        run = self.store._personal_run_record(peer["device_id"], wrapped["body"]["run_id"])
+        claim = (run or {}).get("connection_content_start")
+        if not claim or run.get("finished_ms") and (kind != "personal_sync.report" or claim.get("report_received") != frame):
+            raise PermissionError("No current full/import start for this frame.")
+        started_here = "ack_received" in claim
+        if not claim["ack_received" if started_here else "ack_written"]:
+            raise PermissionError("The full/import start ACK is not confirmed.")
+        start = claim["frame"]
+        authority = run["connection_authority"]
+        self._require_current_content_start(peer, channel, start, authority, from_phone=not started_here,
+                                            application=claim.get("application"), initial_projection=claim.get("initial_projection"))
+        if (wrapped["content_mode"] != start["body"]["content_mode"] or
+                wrapped["settings_sha256"] != start["body"]["settings_sha256"]):
+            raise PermissionError("The frame changed the agreed mode, format, or leg.")
+        deadline = min(claim.get("batch_expires_ms", run["expires_ms"]), frame["expires_ms"])
+        if deadline <= now_ms():
+            raise PermissionError("The connection batch group expired.")
+        return wrapped, run, started_here, authority, deadline
+
+    def _connection_content_batch_authority(self, peer, channel, frame, *, outgoing):
+        """Verify one Batch against the acknowledged start, before any storage or application."""
+        wrapped, run, started_here, authority, deadline = self._connection_content_follow_on(
+            peer, channel, frame, "personal_sync.batch")
+        batch, request = wrapped["body"], run["body"]
+        if batch["format"] != request["format"] or batch["reply"] != (outgoing != started_here):
+            raise PermissionError("The batch changed the agreed mode, format, or leg.")
+
+        modules = set(request["modules"])
+        if outgoing and wrapped["content_mode"] == "phone_import":
+            modules.discard("notes")
+        records = batch["records"]
+        if any(("tasks" if record["kind"] == "task" else "notes") not in modules for record in records):
+            raise PermissionError("Record lies outside the selected modules or import direction.")
+        if not records and (batch["sequence"] != 0 or not batch["last"] or batch["records_hash"] != records_hash([])):
+            raise ValueError("An empty connection leg must be the final sequence-zero batch.")
+        return batch, authority, deadline
+
+    def _connection_content_outgoing_original_control(self, peer, channel, frame, kind):
+        wrapped, run, started_here, authority, deadline = self._connection_content_follow_on(peer, channel, frame, kind)
+        body = wrapped["body"]
+        if (wrapped["content_mode"] != "two_way" or "notes" not in run["body"]["modules"]
+                or body["reply"] != (not started_here)):
+            raise PermissionError("Original message is outside the selected notes leg.")
+        return body, authority, deadline
+
+    def _connection_content_outgoing_original_window(self, peer, channel, frame):
+        """Prepare a bounded window for a phone request without sending or acknowledging it."""
+        with self.lock:
+            kind = "personal_sync.attachment_request"
+            body, authority, deadline = self._connection_content_outgoing_original_control(peer, channel, frame, kind)
+            count = sum(end - start for want in body["wants"] for start, end in want["ranges"])
+            if not 1 <= count <= 8:
+                raise PermissionError("Original window must contain at most eight chunks.")
+            chunks, deadline = self.store.read_outbound_connection_original_window(peer["device_id"], body, authority, deadline)
+            self._connection_content_follow_on(peer, channel, frame, kind)
+            if deadline <= now_ms():
+                raise PermissionError("Original window expired during readback.")
+            return chunks, authority, deadline
+
+    def _receive_connection_content_original_result(self, peer, channel, frame):
+        with self.lock:
+            kind = "personal_sync.attachment_result"
+            body, authority, deadline = self._connection_content_outgoing_original_control(peer, channel, frame, kind)
+            if body["state"] != "complete" or body["error"] != "none":
+                raise PermissionError("Original result did not confirm a complete file.")
+
+            def require_current():
+                if self._connection_content_outgoing_original_control(peer, channel, frame, kind)[1] != authority:
+                    raise PermissionError("Original result authority changed.")
+
+            status = self.store.finish_outbound_connection_original(peer["device_id"], frame, authority, deadline, require_current)
+            require_current()
+            channel.send({"type": "ack", "message_id": frame["message_id"], "status": status, "error": "none"})
+            try:
+                self.store.mark_outbound_connection_original_result_ack_written(peer["device_id"], frame, authority, require_current)
+            except (PermissionError, ValueError, sqlite3.Error):
+                pass  # The exact Result replay can recover a failed ACK witness.
+
+    def _send_connection_content_original_window(self, peer, channel, request):
+        with self.lock:
+            chunks, authority, deadline = self._connection_content_outgoing_original_window(peer, channel, request)
+            kind = "personal_sync.attachment_request"
+
+            def require_current():
+                if self._connection_content_follow_on(peer, channel, request, kind)[3] != authority:
+                    raise PermissionError("Original window authority changed.")
+
+            frames = [self._connection_frame(personal_sync_contract.CONNECTION_DATA_KIND,
+                        dict(request["body"], kind="personal_sync.attachment_chunk", body=chunk),
+                        now_ms(), deadline) for chunk in chunks]
+            status, pending = self.store.stage_outbound_connection_original_window(
+                peer["device_id"], request, frames, authority, deadline, require_current)
+            require_current()
+            channel.send({"type": "ack", "message_id": request["message_id"], "status": status,
+                          "error": "temporary_failure" if status == "rejected" else "none"})
+            if not pending:
+                return
+            sent = self.connection_content_sent_originals.setdefault(channel, {})
+            for frame in pending:
+                try:
+                    require_current()
+                except (PermissionError, ValueError):
+                    break  # The request is already acknowledged. No second ACK or stale chunk.
+                channel.send(frame)
+                sent[frame["message_id"]] = (frame, authority)
+
+    def _handle_connection_content_original_ack(self, peer, channel, payload, frame):
+        sent = self.connection_content_sent_originals.get(channel, {})
+        pending = sent.get(payload["message_id"])
+        if (not pending or pending[0] != frame or payload["status"] not in {"accepted", "duplicate"}
+                or payload["error"] != "none"):
+            return
+        _, authority = pending
+
+        def require_current():
+            kind = "personal_sync.attachment_chunk"
+            if self._connection_content_follow_on(peer, channel, frame, kind)[3] != authority:
+                raise PermissionError("Original chunk authority changed.")
+
+        try:
+            if self.store.acknowledge_outbound_connection_original(peer["device_id"], frame, authority, require_current):
+                del sent[payload["message_id"]]
+        except (PermissionError, ValueError, sqlite3.Error):
+            pass
+
+    def _receive_connection_content_batch(self, peer, channel, frame):
+        with self.lock:
+            batch, authority, _ = self._connection_content_batch_authority(peer, channel, frame, outgoing=False)
+
+            def require_current():
+                self._connection_content_batch_authority(peer, channel, frame, outgoing=False)
+
+            status = self.store.stage_personal_batch(peer["device_id"], dict(frame, body=batch),
+                connection_content=(frame, authority, require_current))
+            if self._connection_batch_receiver_ready() and batch["last"]:
+                self.connection_content_received_finals[channel] = frame
+            require_current()
+            channel.send({"type": "ack", "message_id": frame["message_id"], "status": status, "error": "none"})
+            try:
+                require_current()
+                self.store.mark_connection_content_batch_ack_written(peer["device_id"], frame)
+            except (PermissionError, ValueError, sqlite3.Error):
+                pass  # Replay the exact batch if its ACK write could not be recorded.
+            else:
+                self._advance_incoming_connection_content(peer, channel)
+
+    def _request_connection_content_originals(self, peer, channel, batch_frame):
+        with self.lock:
+            _, authority, deadline = self._connection_content_batch_authority(peer, channel, batch_frame, outgoing=False)
+
+            def require_current():
+                if self._connection_content_batch_authority(peer, channel, batch_frame, outgoing=False)[1] != authority:
+                    raise PermissionError("Original request lost the incoming batch authority.")
+
+            request = self.store.stage_incoming_connection_original_request(
+                peer["device_id"], batch_frame, authority, deadline, require_current)
+            if request is None:
+                return False
+            require_current()
+            channel.send(request)
+            self.connection_content_sent_pulls[channel] = (request, authority)
+            return True
+
+    def _handle_connection_content_original_request_ack(self, peer, channel, payload, frame):
+        pending = self.connection_content_sent_pulls.get(channel)
+        if (not pending or pending[0] != frame or payload["status"] not in {"accepted", "duplicate"}
+                or payload["error"] != "none"):
+            return
+        _, authority = pending
+
+        def require_current():
+            kind = "personal_sync.attachment_request"
+            if self._connection_content_follow_on(peer, channel, frame, kind)[3] != authority:
+                raise PermissionError("Original request authority changed.")
+
+        try:
+            if self.store.acknowledge_incoming_connection_original_request(peer["device_id"], frame, authority, require_current):
+                self.connection_content_sent_pulls.pop(channel, None)
+        except (PermissionError, ValueError, sqlite3.Error):
+            pass
+
+    def _receive_connection_content_original_chunk(self, peer, channel, frame):
+        with self.lock:
+            kind = "personal_sync.attachment_chunk"
+            wrapped, run, started_here, authority, deadline = self._connection_content_follow_on(peer, channel, frame, kind)
+            if "notes" not in run["body"]["modules"] or wrapped["body"]["reply"] != started_here:
+                raise PermissionError("Incoming original chunk is outside the selected Notes leg.")
+
+            def require_current():
+                if self._connection_content_follow_on(peer, channel, frame, kind)[3] != authority:
+                    raise PermissionError("Incoming original chunk authority changed.")
+
+            status = self.store.stage_incoming_connection_original_chunk(peer["device_id"], frame, authority, deadline, require_current)
+            require_current()
+            channel.send({"type": "ack", "message_id": frame["message_id"], "status": status, "error": "none"})
+            try:
+                self.store.mark_incoming_original_chunk_ack_written(peer["device_id"], frame, authority, require_current)
+            except (PermissionError, ValueError, sqlite3.Error):
+                pass  # The exact replay can recover the ACK proof and advance the window.
+            else:
+                self._advance_incoming_connection_content(peer, channel)
+
+    def _connection_batch_receiver_ready(self):
+        return self.native_connection_content_batch_ready is not None or self.native_connection_content_offer_ready is not None
+
+    def _advance_incoming_connection_content(self, peer, channel):
+        final = self.connection_content_received_finals.get(channel)
+        if (not self._connection_batch_receiver_ready() or final is None
+                or not final["body"]["body"]["reply"] and channel in self.connection_content_gui_batches):
+            return
+        try:
+            if self._request_connection_content_originals(peer, channel, final):
+                return
+            handoff = self._connection_content_book_handoff(peer, channel, final, allow_no_write=True)
+            if not handoff["batch"]["records"]:
+                if not handoff["no_write_confirmed"]:
+                    self._record_connection_content_book_receipt(peer, channel, final, handoff, handoff["saved_book"])
+                if handoff["batch"]["reply"] or self.store.has_outbound_connection_batches(
+                        peer["device_id"], handoff["authority"], handoff["batch"]["run_id"]):
+                    return
+        except (OSError, ValueError, sqlite3.Error):
+            return  # The exact received frames can be replayed while this reader is current.
+        if self.native_connection_content_offer_ready is not None:
+            self.native_connection_content_offer_ready(
+                "batch", peer["device_id"], channel.reader_nonce, final["message_id"], handoff["batch"]["commit_token"],
+                handoff["deadline"], handoff["saved_book"])
+        else:
+            self.native_connection_content_batch_ready(self._connection_content_gui_payload(peer, final, handoff))
+
+    def read_gui_connection_content_offer(self, kind, peer_id, reader_nonce, message_id, token, expected_book):
+        """Read again only from the exact native offer; never send or apply a frame."""
+        with self.lock:
+            peer, reader = self.store.sole_peer(peer_id), self.connections.get(peer_id)
+            if not peer or reader is None or reader.reader_nonce != reader_nonce:
+                raise PermissionError("The original connection content offer was replaced.")
+            if kind == "initial":
+                pending = self.connection_content_sent_starts.get(reader)
+                if not pending or not pending["confirmed"] or reader in self.connection_content_gui_batches:
+                    raise PermissionError("The original initial projection offer was replaced.")
+                start = pending["frame"]
+                claim = self._require_gui_connection_initial(peer, reader, pending)
+                offer = pending.get("initial_offer")
+                if (not offer or offer[0] != token or start["message_id"] != message_id or
+                        (claim.get("initial_projection") or {"after": offer[1]})["after"] != expected_book or
+                        self._gui_connection_saved_book() != expected_book or
+                        self.store.has_outbound_connection_batches(peer_id, pending["authority"], start["body"]["body"]["run_id"])):
+                    raise PermissionError("The original initial projection offer changed.")
+                return self._gui_connection_initial_payload(peer, start, token, expected_book)
+            final = self.connection_content_received_finals.get(reader)
+            if (not final or final["message_id"] != message_id or
+                    not final["body"]["body"]["reply"] and reader in self.connection_content_gui_batches):
+                raise PermissionError("The original connection content offer was replaced.")
+            handoff = self._connection_content_book_handoff(peer, reader, final, allow_no_write=True)
+            if (handoff["saved_book"] != expected_book or handoff["batch"]["commit_token"] != token or
+                    not handoff["batch"]["records"] and not handoff["no_write_confirmed"]):
+                raise PermissionError("The original connection content offer changed.")
+            return self._connection_content_gui_payload(peer, final, handoff)
+
+    def _connection_content_gui_payload(self, peer, final, handoff):
+        batch = handoff["batch"]
+        envelope = final["body"]
+        run = self.store.personal_run(peer["device_id"], batch["run_id"])
+        return {"device_id": peer["device_id"], "transport": self.connection_transports[peer["device_id"]],
+             "kind": "personal_sync.batch", "pending_message_id": batch["message_id"], "commit_token": batch["commit_token"],
+             "content_scope_fingerprint": fingerprint(unb64(peer["static_public"], 32)),
+             "connection_content_mode": envelope["content_mode"], "connection_book_sha256": handoff["saved_book"]["sha256"],
+             "connection_empty": not batch["records"],
+            "expires_ms": handoff["deadline"], "body": {
+                "format": envelope["body"]["format"], "run_id": batch["run_id"], "reply": batch["reply"],
+                "trigger": personal_sync_contract.AUTO_CONNECTION_TRIGGER, "records": batch["records"],
+                 "requested_modules": run["modules"], "attachment_data": handoff["originals"]}}
+
+    def _connection_content_book_handoff(self, peer, channel, final_batch, *, allow_no_write=False):
+        """Read the protected incoming records and originals without applying them to a book."""
+        with self.lock:
+            _, authority, deadline = self._connection_content_batch_authority(peer, channel, final_batch, outgoing=False)
+            run = self.store._personal_run_record(peer["device_id"], final_batch["body"]["body"]["run_id"])
+            receipt = run["connection_content_start"].get("application")
+            if receipt and not (allow_no_write and receipt.get("no_write") and receipt["message_id"] == final_batch["message_id"]):
+                raise PermissionError("The full/import batch is already saved.")
+            aggregate, originals, deadline = self.store.read_connection_content_for_book(
+                peer["device_id"], final_batch, authority, deadline)
+            book = self._gui_connection_saved_book()
+            if receipt and (aggregate["records"] or receipt["token"] != aggregate["commit_token"]
+                            or receipt.get("projection_after", receipt["after"]) != book):
+                raise PermissionError("The empty reply offer no longer matches its no-write receipt.")
+            if self._connection_content_batch_authority(peer, channel, final_batch, outgoing=False)[1] != authority:
+                raise PermissionError("The original book handoff authority changed.")
+            return {"peer": peer["device_id"], "reader": channel.reader_nonce, "authority": authority,
+                    "saved_book": book, "deadline": deadline, "batch": aggregate, "originals": originals,
+                    "no_write_confirmed": receipt is not None}
+
+    def _send_connection_content_original_results(self, peer, channel, final_batch):
+        with self.lock:
+            batch, authority, deadline = self._connection_content_batch_authority(peer, channel, final_batch, outgoing=False)
+            peer_id, run_id = peer["device_id"], batch["run_id"]
+            run = self.store._personal_run_record(peer_id, run_id)
+            application = run["connection_content_start"].get("application")
+            if not application or application["message_id"] != final_batch["message_id"]:
+                raise PermissionError("Original results require the native saved book receipt.")
+            aggregate, _, deadline = self.store.read_connection_content_for_book(
+                peer_id, final_batch, authority, deadline, include_originals=False)
+            if aggregate["commit_token"] != application["token"]:
+                raise PermissionError("Original results do not match the saved batch token.")
+            descriptors = {}
+            _check_attachment_manifest(aggregate["records"], descriptors)
+            wrapper = final_batch["body"]
+            frames = [self._connection_frame(personal_sync_contract.CONNECTION_DATA_KIND,
+                dict(wrapper, kind="personal_sync.attachment_result", body={
+                    "format": 2, "run_id": run_id, "reply": batch["reply"], "records_hash": batch["records_hash"],
+                    "sha256": sha, "state": "complete", "error": "none"}), now_ms(), deadline) for sha in sorted(descriptors)]
+
+            def require_current():
+                if self._connection_content_batch_authority(peer, channel, final_batch, outgoing=False)[1] != authority:
+                    raise PermissionError("Original results lost the saved book authority.")
+
+            self.store.stage_connection_content_original_results(peer_id, final_batch, authority, application, frames, require_current)
+            self._write_next_connection_content_original_result(peer, channel, authority, run_id)
+
+    def _require_connection_content_result(self, peer, channel, frame, authority):
+        kind = "personal_sync.attachment_result"
+        _, run, _, binding, _ = self._connection_content_follow_on(peer, channel, frame, kind)
+        if binding != authority or "application" not in run["connection_content_start"]:
+            raise PermissionError("The result lost its original saved book.")
+
+    def _write_next_connection_content_original_result(self, peer, channel, authority, run_id):
+        frame = self.store.next_connection_content_original_result(peer["device_id"], authority, run_id)
+        if frame is None:
+            self.connection_content_pending_results.pop(channel, None)
+            return
+        self._require_connection_content_result(peer, channel, frame, authority)
+        channel.send(frame)
+        self.connection_content_sent_results[channel] = (frame, authority)
+        if channel in self.connection_content_pending_results:
+            final, _ = self.connection_content_pending_results[channel]
+            self.connection_content_pending_results[channel] = (final, time.monotonic() + 10)
+
+    def _pump_connection_content_original_results(self, peer, channel):
+        with self.lock:
+            pending = self.connection_content_pending_results.get(channel)
+            if pending is None or time.monotonic() < pending[1]:
+                return
+            final, _ = pending
+            self.connection_content_pending_results[channel] = (final, time.monotonic() + 10)
+            try:
+                self._send_connection_content_original_results(peer, channel, final)
+            except (PermissionError, ValueError):
+                self.connection_content_pending_results.pop(channel, None)
+            except (OSError, sqlite3.Error):
+                pass  # Only the original reader may retry the same durable Result.
+
+    def _handle_connection_content_original_result_ack(self, peer, channel, payload, frame):
+        pending = self.connection_content_sent_results.get(channel)
+        if (not pending or pending[0] != frame or payload["status"] not in {"accepted", "duplicate"}
+                or payload["error"] != "none"):
+            return
+        _, authority = pending
+
+        def require_current():
+            self._require_connection_content_result(peer, channel, frame, authority)
+
+        try:
+            if not self.store.acknowledge_connection_content_original_result(peer["device_id"], frame, authority, require_current):
+                return
+        except (PermissionError, ValueError, sqlite3.Error):
+            return
+        self.connection_content_sent_results.pop(channel, None)
+        self._write_next_connection_content_original_result(peer, channel, authority, frame["body"]["body"]["run_id"])
+
+    def _connection_content_report_authority(self, peer, channel, frame, *, outgoing):
+        wrapped, run, started_here, authority, deadline = self._connection_content_follow_on(
+            peer, channel, frame, "personal_sync.report")
+        report = wrapped["body"]
+        state = "partial" if outgoing and report["oversized_skipped"] else "complete"
+        if (outgoing == started_here or not run["connection_content_start"].get("application")
+                or report["format"] != run["body"]["format"] or report["state"] != state or report["error"] != "none"
+                or report["transport"] != self.connection_transports.get(peer["device_id"])
+                or any(report["deletions"][key] for key in report["deletions"] if key != "trash")
+                or any(report["deletions"]["trash"].values())):
+            raise PermissionError("The connection report does not match the saved run or responder.")
+        return authority, deadline
+
+    def _send_connection_content_report(self, peer, channel, final_batch, report=None, *, conflicts=0, oversized=0):
+        with self.lock:
+            batch, authority, deadline = self._connection_content_batch_authority(peer, channel, final_batch, outgoing=False)
+            if batch["reply"] or report is not None and report["run_id"] != batch["run_id"]:
+                raise PermissionError("A connection report requires its incoming initial batch.")
+
+            def wrap(body, now):
+                wire = self._connection_frame(personal_sync_contract.CONNECTION_DATA_KIND,
+                    dict(final_batch["body"], kind="personal_sync.report", body=body), now, deadline)
+                if self._connection_content_report_authority(peer, channel, wire, outgoing=True)[0] != authority:
+                    raise PermissionError("The report lost the saved book authority.")
+                return wire
+
+            def make_report(run, counts):
+                now = now_ms()
+                return wrap({"format": batch["format"], "run_id": batch["run_id"],
+                    "state": "partial" if oversized else "complete", "trigger": personal_sync_contract.AUTO_CONNECTION_TRIGGER,
+                    "transport": self.connection_transports[peer["device_id"]], **counts,
+                    "conflicts": conflicts, "oversized_skipped": oversized, "started_ms": run["created_ms"],
+                    "finished_ms": now, "error": "none",
+                    "deletions": {**dict.fromkeys(("pending", "deleted", "restored", "conflicts", "blocked"), 0),
+                                  "trash": dict.fromkeys(("notes", "tasks", "notebooks", "attachments"), 0)}}, now)
+
+            def require_current():
+                if self._connection_content_batch_authority(peer, channel, final_batch, outgoing=False)[1] != authority:
+                    raise PermissionError("The connection report lost the saved book authority.")
+
+            frame = self.store.stage_connection_content_report(peer["device_id"], batch["run_id"], authority, deadline,
+                require_current, frame=wrap(report, now_ms()) if report is not None else None, make_report=make_report)
+            self._connection_content_report_authority(peer, channel, frame, outgoing=True)
+            channel.send(frame)
+            self.connection_content_sent_reports[channel] = (frame, authority)
+
+    def _receive_connection_content_report(self, peer, channel, frame):
+        with self.lock:
+            authority, deadline = self._connection_content_report_authority(peer, channel, frame, outgoing=False)
+            peer_id, run_id = peer["device_id"], frame["body"]["body"]["run_id"]
+
+            def require_current():
+                if self._connection_content_report_authority(peer, channel, frame, outgoing=False)[0] != authority:
+                    raise PermissionError("The received report lost the saved book authority.")
+
+            status = self.store.receive_connection_content_report(peer_id, frame, authority, deadline, require_current)
+            require_current()
+            channel.send({"type": "ack", "message_id": frame["message_id"], "status": status, "error": "none"})
+            try:
+                self.store.receive_connection_content_report(peer_id, frame, authority, deadline, require_current, ack_written=True)
+            except (PermissionError, ValueError, sqlite3.Error):
+                return
+            self._record_personal_success(peer_id, peer["static_public"], run_id, personal_sync_contract.AUTO_CONNECTION_TRIGGER, channel)
+
+    def _handle_connection_content_report_ack(self, peer, channel, payload, frame):
+        pending = self.connection_content_sent_reports.get(channel)
+        if (not pending or pending[0] != frame or payload["status"] not in {"accepted", "duplicate"}
+                or payload["error"] != "none"):
+            return
+        _, authority = pending
+
+        def require_current():
+            if self._connection_content_report_authority(peer, channel, frame, outgoing=True)[0] != authority:
+                raise PermissionError("The report ACK lost the saved book authority.")
+
+        try:
+            if not self.store.acknowledge_outbound_connection_report(peer["device_id"], frame, authority, require_current):
+                return
+        except (PermissionError, ValueError, sqlite3.Error):
+            return
+        self.connection_content_sent_reports.pop(channel, None)
+        self.connection_content_gui_batches.pop(channel, None)
+        report = frame["body"]["body"]
+        if report["state"] == "complete":
+            self._record_personal_success(peer["device_id"], peer["static_public"], report["run_id"],
+                                          personal_sync_contract.AUTO_CONNECTION_TRIGGER, channel)
+
+    def _send_connection_content_batches(self, peer, channel, frames, *, sources=()):
+        """Stage one complete outgoing leg and send only its first unacknowledged batch."""
+        with self.lock:
+            frames = copy.deepcopy(frames)
+            first, authority, records = self._validate_connection_content_batches(peer, channel, frames)
+            self._stage_connection_content_batches(peer, channel, frames, authority,
+                                                   self._connection_attachment_sources(records, sources))
+            self._write_next_connection_batch(peer, channel, authority, first["run_id"])
+
+    def _validate_connection_content_batches(self, peer, channel, frames):
+        if not frames or len(frames) > 4096:
+            raise ValueError("Invalid outgoing connection batch count.")
+        first, authority, _ = self._connection_content_batch_authority(peer, channel, frames[0], outgoing=True)
+        records, identifiers = [], set()
+        for sequence, frame in enumerate(frames):
+            batch, binding, _ = self._connection_content_batch_authority(peer, channel, frame, outgoing=True)
+            identifiers.add(batch["batch_id"])
+            if (batch["run_id"] != first["run_id"] or binding != authority or batch["sequence"] != sequence
+                    or batch["last"] != (sequence == len(frames) - 1) or batch["records_hash"] != first["records_hash"]):
+                raise ValueError("Invalid outgoing connection batch group.")
+            records.extend(batch["records"])
+        if len(identifiers) != len(frames) or len(records) > 100000 or records_hash(records) != first["records_hash"]:
+            raise ValueError("Invalid outgoing connection batch group hash or IDs.")
+        return first, authority, records
+
+    def _stage_connection_content_batches(self, peer, channel, frames, authority, originals):
+        def require_current():
+            if self._connection_content_batch_authority(peer, channel, frames[0], outgoing=True)[1] != authority:
+                raise PermissionError("The outgoing connection batch authority changed.")
+
+        self.store.stage_outbound_connection_batches(peer["device_id"], frames, authority, require_current, originals)
+
+    def queue_gui_connection_content_reply(self, peer_id, message_id, token, saved_hash, batches, sources, *,
+                                           conflicts=0, oversized=0, native_snapshot=None):
+        """Bind a projection to the current native book without handing its writer to the renderer."""
+        from magnolie_personal_actor_store import NativeProducerBookSnapshot
+
+        if (not valid_uuid(peer_id, 4) or not valid_uuid(message_id, 4) or not isinstance(token, str)
+                or not isinstance(batches, list) or not 1 <= len(batches) <= 4096
+                or any(type(value) is not int or not 0 <= value <= personal_sync_contract.MAX_SAFE_INTEGER
+                       for value in (conflicts, oversized))):
+            raise ValueError("Invalid GUI connection reply.")
+        with self.lock:
+            peer, channel = self.store.sole_peer(peer_id), self.connections.get(peer_id)
+            final = self.connection_content_received_finals.get(channel) if channel is not None else None
+            if (not peer or not final or final["message_id"] != message_id
+                      or channel in self.connection_content_gui_batches or
+                      (native_snapshot is None and not callable(self.native_actor_producer_book))):
+                raise PermissionError("There is no current native connection reply offer.")
+            initial, authority, deadline = self._connection_content_batch_authority(peer, channel, final, outgoing=False)
+            run = self.store._personal_run_record(peer_id, initial["run_id"])
+            receipt = run["connection_content_start"].get("application")
+            saved = receipt and receipt.get("projection_after", receipt["after"])
+            if (initial["reply"] or not receipt or receipt["message_id"] != message_id
+                    or receipt["token"] != token or saved["sha256"] != saved_hash
+                    or self.store.has_outbound_connection_batches(peer_id, authority, initial["run_id"])):
+                raise PermissionError("The GUI reply requires its exact native incoming book receipt.")
+            snapshot = native_snapshot if native_snapshot is not None else self.native_actor_producer_book()
+            if not isinstance(snapshot, NativeProducerBookSnapshot) or snapshot.saved_book != saved:
+                raise PermissionError("The native reply book is no longer current.")
+            frames = [self._connection_frame(personal_sync_contract.CONNECTION_DATA_KIND,
+                dict(final["body"], kind="personal_sync.batch", body=copy.deepcopy(batch)),
+                now_ms(), deadline) for batch in batches]
+            first, binding, records = self._validate_connection_content_batches(peer, channel, frames)
+            if binding != authority or first["run_id"] != initial["run_id"]:
+                raise PermissionError("The GUI reply does not belong to the admitted initial batch.")
+            self._verify_gui_connection_projection(snapshot.book(), records)
+            originals = self._connection_attachment_sources(records, sources)
+            if self._gui_connection_saved_book() != saved or deadline <= now_ms():
+                raise PermissionError("The native reply book changed during projection validation.")
+            self.connection_content_gui_batches[channel] = NativeConnectionOutgoingBatches(
+                final, frames, authority, originals, conflicts, oversized)
+
+    @staticmethod
+    def _verify_gui_connection_projection(book, records):
+        sync = book.get("personalSync", {})
+        entities = sync.get("entities", {}) if isinstance(sync, dict) else {}
+        for record in records:
+            key = record["kind"] + "\0" + record["id"]
+            meta = entities.get(key) if isinstance(entities, dict) else None
+            if (not isinstance(meta, dict) or meta.get("state") != "live"
+                    or any(meta.get(field) != record[field] for field in ("clock", "hash", "modified_ms"))
+                    or personal_sync_contract.projection_hash(record["value"]) != record["hash"]):
+                raise PermissionError("The GUI records differ from the native saved projection.")
+
+    def queue_gui_connection_content_initial(self, peer_id, message_id, token, saved_hash, batches, sources, *,
+                                             native_snapshot=None):
+        from magnolie_personal_actor_store import NativeProducerBookSnapshot
+
+        if (not valid_uuid(peer_id, 4) or not valid_uuid(message_id, 4) or not isinstance(token, str)
+                or not isinstance(batches, list) or not 1 <= len(batches) <= 4096):
+            raise ValueError("Invalid GUI connection initial batches.")
+        with self.lock:
+            peer, channel = self.store.sole_peer(peer_id), self.connections.get(peer_id)
+            pending = self.connection_content_sent_starts.get(channel) if channel is not None else None
+            if (not peer or not pending or not pending["confirmed"] or channel in self.connection_content_gui_batches
+                    or (native_snapshot is None and not callable(self.native_actor_producer_book))):
+                raise PermissionError("There is no current native connection initial offer.")
+            start, authority = pending["frame"], pending["authority"]
+            run_id = start["body"]["body"]["run_id"]
+            offer = pending.get("initial_offer")
+            if (not offer or offer[0] != token or start["message_id"] != message_id
+                    or self.store.has_outbound_connection_batches(peer_id, authority, run_id)):
+                raise PermissionError("The initial batches require the unused current offer.")
+            claim = self._require_gui_connection_initial(peer, channel, pending)
+            expected = (claim.get("initial_projection") or {"after": offer[1]})["after"]
+            snapshot = native_snapshot if native_snapshot is not None else self.native_actor_producer_book()
+            if (expected["sha256"] != saved_hash or not isinstance(snapshot, NativeProducerBookSnapshot)
+                    or snapshot.saved_book != expected):
+                raise PermissionError("The native initial book changed.")
+            deadline = start["expires_ms"]
+            frames = [self._connection_frame(personal_sync_contract.CONNECTION_DATA_KIND,
+                dict(start["body"], kind="personal_sync.batch", body=copy.deepcopy(batch)),
+                now_ms(), deadline) for batch in batches]
+            first, binding, records = self._validate_connection_content_batches(peer, channel, frames)
+            if binding != authority or first["run_id"] != run_id:
+                raise PermissionError("The initial batches do not belong to their admitted Request.")
+            self._verify_gui_connection_projection(snapshot.book(), records)
+            originals = self._connection_attachment_sources(records, sources)
+            self._require_current_content_start(peer, channel, start, authority, from_phone=False,
+                                                initial_projection=claim.get("initial_projection"))
+            self.connection_content_gui_batches[channel] = NativeConnectionOutgoingBatches(start, frames, authority, originals, 0, 0)
+
+    def _pump_gui_connection_content_batches(self, peer, channel):
+        with self.lock:
+            plan = self.connection_content_gui_batches.get(channel)
+            if plan is None or time.monotonic() < plan.next_attempt or channel in self.connection_content_pending_results:
+                return
+            plan.next_attempt = time.monotonic() + 10
+            try:
+                batch, authority, _ = self._connection_content_batch_authority(peer, channel, plan.frames[0], outgoing=True)
+                if authority != plan.authority:
+                    raise PermissionError("The original GUI reply authority changed.")
+            except (PermissionError, ValueError):
+                self.connection_content_gui_batches.pop(channel, None)
+                return
+            except sqlite3.Error:
+                return
+            try:
+                if not plan.staged:
+                    self._stage_connection_content_batches(peer, channel, plan.frames, plan.authority, plan.originals)
+                    plan.staged = True
+                    plan.originals.clear()
+                if not self._write_next_connection_batch(peer, channel, plan.authority, batch["run_id"]):
+                    if batch["reply"]:
+                        self._send_connection_content_report(peer, channel, plan.final, conflicts=plan.conflicts, oversized=plan.oversized)
+                    else:
+                        self.connection_content_gui_batches.pop(channel, None)
+            except (OSError, ValueError, sqlite3.Error):
+                pass  # Durable original ACKs or an exact writer retry may still be outstanding.
+
+    def _write_next_connection_batch(self, peer, channel, authority, run_id):
+        identifier = peer["device_id"]
+        frame = self.store.next_outbound_connection_batch(identifier, authority, run_id)
+        if frame is None:
+            self.connection_content_sent_batches.pop(channel, None)
+            return False
+
+        def require_current():
+            if self._connection_content_batch_authority(peer, channel, frame, outgoing=True)[1] != authority:
+                raise PermissionError("Outgoing connection batch authority changed.")
+
+        # A successful writer call is separate from its durable attempt record.
+        require_current()
+        channel.send(frame)
+        if self.store.mark_outbound_connection_batch(identifier, frame, authority, require_current):
+            self.connection_content_sent_batches[channel] = (frame, authority)
+        return True
+
+    def _handle_connection_content_batch_ack(self, peer, channel, payload):
+        with self.lock:
+            queued = self.store.outbox_message(peer["device_id"], payload["message_id"])
+            if not queued or queued.get("kind") != personal_sync_contract.CONNECTION_DATA_KIND:
+                return False
+            if queued["body"]["kind"] == "personal_sync.attachment_chunk":
+                self._handle_connection_content_original_ack(peer, channel, payload, queued)
+                return True
+            if queued["body"]["kind"] == "personal_sync.attachment_request":
+                self._handle_connection_content_original_request_ack(peer, channel, payload, queued)
+                return True
+            if queued["body"]["kind"] == "personal_sync.attachment_result":
+                self._handle_connection_content_original_result_ack(peer, channel, payload, queued)
+                return True
+            if queued["body"]["kind"] == "personal_sync.report":
+                self._handle_connection_content_report_ack(peer, channel, payload, queued)
+                return True
+            pending = self.connection_content_sent_batches.get(channel)
+            if (not pending or pending[0] != queued or payload["status"] not in {"accepted", "duplicate"}
+                    or payload["error"] != "none"):
+                return True
+            frame, authority = pending
+
+            def require_current():
+                if self._connection_content_batch_authority(peer, channel, frame, outgoing=True)[1] != authority:
+                    raise PermissionError("Outgoing connection batch authority changed.")
+
+            try:
+                if not self.store.mark_outbound_connection_batch(peer["device_id"], frame, authority, require_current, acknowledged=True):
+                    return True
+            except (PermissionError, ValueError, sqlite3.Error):
+                return True
+            self.connection_content_sent_batches.pop(channel, None)
+            self._write_next_connection_batch(peer, channel, authority, frame["body"]["body"]["run_id"])
+            return True
 
     def change_shared_setting(self, peer_id, expected_public, field, value, initial=None):
         with self.lock:
@@ -8771,6 +10655,9 @@ class PhoneService:
         return session.current_reference(binding)
 
     def _gui_connection_saved_book(self):
+        if callable(self.native_connection_saved_book):
+            saved = self.native_connection_saved_book()
+            return self._actor_saved_book(saved, saved["book_source"] if saved else None)
         if not callable(self.native_actor_book_source) or not callable(self.native_actor_saved_book):
             raise PermissionError("Connection automation requires the native book owner.")
         return self._actor_saved_book(self.native_actor_saved_book(), self.native_actor_book_source())
@@ -9222,6 +11109,8 @@ class PhoneService:
             return False
         if is_reserved_file_message(message):
             return False  # Dedicated native file owner only, never legacy grants/outbox.
+        if message.get("kind") == personal_sync_contract.CONNECTION_DATA_KIND:
+            return False  # Only the original-reader content sender can use these frames.
         if personal_actor_contract.is_reserved_kind(message.get("kind")):
             return self._send_personal_actor_queued(channel, peer_id, message)
         if message.get("kind") in {"dial_request.command", "answer_call.command", "end_call.command"}:
@@ -9247,6 +11136,8 @@ class PhoneService:
             self._signal_native_screen_retire(channel)
         # Reserved actors require their own authorized route, never a legacy fallback.
         if is_reserved_file_message(message):
+            return False
+        if message.get("kind") == personal_sync_contract.CONNECTION_DATA_KIND:
             return False
         if personal_actor_contract.is_reserved_kind(message.get("kind")):
             return False
@@ -9436,33 +11327,246 @@ class PhoneService:
         return results, sum(item["size"] for item in descriptors.values())
 
     @staticmethod
+    def _connection_attachment_sources(records, sources):
+        descriptors = {}
+        _check_attachment_manifest(records, descriptors)
+        if (not isinstance(sources, (list, tuple)) or len(sources) != len(descriptors) or len(sources) > 256
+                or any(not isinstance(source, dict) or set(source) != {"sha256", "data"} for source in sources)
+                or {item["sha256"] for item in sources} != set(descriptors)):
+            raise ValueError("Connection attachment sources do not match the manifest.")
+        originals = []
+        for source in sources:
+            mime, raw = decode_attachment_data_url(source["data"])
+            item = descriptors[source["sha256"]]
+            if mime != item["mime"] or len(raw) != item["size"] or hashlib.sha256(raw).hexdigest() != item["sha256"]:
+                raise ValueError("Connection attachment source changed.")
+            originals.append((item, raw))
+        return originals
+
+    @staticmethod
     def _connection_frame(kind, body, created_ms, expires_ms):
         return {"type": "message", "v": 1, "message_id": str(uuid.uuid4()), "kind": kind,
                 "created_ms": created_ms, "expires_ms": expires_ms, "body": body}
 
     def prepare_connection_batch_save(self, claim, text, book_source):
-        if (not isinstance(claim, dict) or set(claim) != {"peer", "messageId", "token", "before"}
+        projection_flags = {"replyProjection", "initialProjection"}
+        if (not isinstance(claim, dict) or set(claim) - projection_flags != {"peer", "messageId", "token", "before"}
+                or len(set(claim) & projection_flags) > 1
+                or any(claim.get(flag) is not True for flag in set(claim) & projection_flags)
                 or not valid_uuid(claim["peer"], 4) or not valid_uuid(claim["messageId"], 4)
-                or not isinstance(claim["token"], str) or len(claim["token"]) != 44
+                or not isinstance(claim["token"], str)
                 or not isinstance(claim["before"], str) or not re.fullmatch(r"[0-9a-f]{64}", claim["before"])
                 or not book_source):
             raise PermissionError("Invalid automatic synchronization save request.")
-        unb64(claim["token"], 32)
         with self.lock:
+            candidate_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
+            if claim.get("initialProjection"):
+                if not re.fullmatch(r"[0-9a-f]{64}", claim["token"]):
+                    raise PermissionError("Invalid initial projection token.")
+                _, _, pending, book = self._initial_projection_context(claim["peer"], claim["messageId"],
+                    claim["token"], book_source, claim["before"])
+                return NativeConnectionBatchSave(self, claim["peer"], claim["messageId"], claim["token"], book_source,
+                    claim["before"], candidate_hash, pending["frame"], book, pending["authority"], "initial")
+            if len(claim["token"]) != 44:
+                raise PermissionError("Invalid incoming batch token.")
+            unb64(claim["token"], 32)
+            projection = claim.get("replyProjection", False)
+            frame = self.store.connection_content_final_batch(claim["peer"], claim["messageId"], claim["token"])
+            if frame is not None:
+                peer = self.store.sole_peer(claim["peer"])
+                reader = self.connections.get(claim["peer"])
+                if not peer or reader is None:
+                    raise PermissionError("The full/import reader was replaced.")
+                handoff = self._connection_content_book_handoff(peer, reader, frame, allow_no_write=projection)
+                book = handoff["saved_book"]
+                if (bool(handoff["batch"]["records"]) == projection or book["book_source"] != book_source
+                        or book["sha256"] != claim["before"]
+                        or handoff["batch"]["commit_token"] != claim["token"]):
+                    raise PermissionError("The full/import save does not match its live book and batch.")
+                if projection:
+                    self._require_empty_reply_projection(peer, reader, frame, handoff)
+                return NativeConnectionBatchSave(self, claim["peer"], claim["messageId"], claim["token"], book_source,
+                    claim["before"], candidate_hash, frame, book, handoff["authority"], "reply" if projection else "")
+            if projection:
+                raise PermissionError("A scoped save cannot write a full/import reply projection.")
             self._require_connection_batch_save(claim["peer"], claim["messageId"], claim["token"])
             return NativeConnectionBatchSave(self, claim["peer"], claim["messageId"], claim["token"], book_source,
-                                             claim["before"], hashlib.sha256(text.encode("utf-8")).hexdigest())
+                                             claim["before"], candidate_hash)
 
     def write_connection_batch_save(self, job, book_source, before, previous, candidate, text, writer):
         with self.lock:
             if (job.phone is not self or job.book_source != book_source or job.before != before
                     or hashlib.sha256(text.encode("utf-8")).hexdigest() != job.candidate_hash
                     or job.token in previous.get("personalSync", {}).get("applied_batches", ())
-                    or job.token not in candidate.get("personalSync", {}).get("applied_batches", ())):
+                    or (job.token in candidate.get("personalSync", {}).get("applied_batches", ())) == bool(job.projection)):
                 raise PermissionError("Automatic synchronization book changed or was already saved.")
+            if job.projection == "initial":
+                self._write_connection_initial_projection(job, previous, candidate, text, writer)
+                return
+            if job.content_frame is not None:
+                self._write_connection_content_book(job, previous, candidate, text, writer)
+                return
             self._require_connection_batch_save(job.peer_id, job.message_id, job.token)
             writer(text)
             self.connection_batch_saves.append(job)
+
+    def _write_connection_content_book(self, job, previous, candidate, text, writer):
+        peer, reader = self.store.sole_peer(job.peer_id), self.connections.get(job.peer_id)
+        if not peer or reader is None:
+            raise PermissionError("The full/import reader was replaced.")
+        reply_projection = job.projection == "reply"
+        handoff = self._connection_content_book_handoff(peer, reader, job.content_frame, allow_no_write=reply_projection)
+        if (handoff["authority"] != job.content_authority or handoff["saved_book"] != job.content_book
+                or handoff["batch"]["commit_token"] != job.token or handoff["deadline"] <= now_ms()):
+            raise PermissionError("The full/import batch no longer owns the book writer.")
+        if reply_projection:
+            claim, receipt = self._require_empty_reply_projection(peer, reader, job.content_frame, handoff)
+            request = claim["frame"]["body"]
+            modules = set(request["body"]["modules"])
+            if request["content_mode"] == "phone_import":
+                modules.discard("notes")
+            self._verify_connection_projection_save(modules, previous, candidate)
+            if job.candidate_hash == job.before:
+                raise PermissionError("The reply projection has no changes to save.")
+
+        def before_replace():
+            _, authority, deadline = self._connection_content_batch_authority(peer, reader, job.content_frame, outgoing=False)
+            if (authority != job.content_authority or min(deadline, handoff["deadline"]) <= now_ms()
+                    or self._gui_connection_saved_book() != job.content_book):
+                raise PermissionError("The full/import batch lost its authority before book replacement.")
+
+        writer(text, before_replace=before_replace)
+        saved = self._gui_connection_saved_book()
+        expected = dict(job.content_book, sequence=job.content_book["sequence"] + 1, sha256=job.candidate_hash)
+        if saved != expected:
+            raise PermissionError("The native writer did not confirm the full/import candidate book.")
+        if reply_projection:
+            def require_projected_book():
+                if handoff["deadline"] <= now_ms():
+                    raise PermissionError("The empty reply projection expired.")
+                self._require_current_content_start(peer, reader, claim["frame"], job.content_authority,
+                    from_phone=True, application=dict(receipt, projection_after=saved))
+
+            self.store.record_connection_reply_projection(job.peer_id, job.content_frame, job.content_authority,
+                                                          receipt, saved, require_projected_book)
+            return
+        self._record_connection_content_book_receipt(peer, reader, job.content_frame, handoff, saved)
+        if self.connection_content_received_finals.get(reader) == job.content_frame:
+            self.connection_content_pending_results[reader] = (job.content_frame, 0)
+
+    def _initial_projection_context(self, peer_id, message_id, token, book_source, sha256):
+        peer, reader = self.store.sole_peer(peer_id), self.connections.get(peer_id)
+        pending = self.connection_content_sent_starts.get(reader) if reader is not None else None
+        if not peer or not pending or not pending["confirmed"] or reader in self.connection_content_gui_batches:
+            raise PermissionError("There is no unused native initial projection offer.")
+        claim = self._require_gui_connection_initial(peer, reader, pending)
+        start = pending["frame"]
+        run_id = start["body"]["body"]["run_id"]
+        book = self._gui_connection_saved_book()
+        if ("initial_projection" in claim or pending.get("initial_offer") != (token, book)
+                or start["message_id"] != message_id or (book["book_source"], book["sha256"]) != (book_source, sha256)
+                or self.store.has_outbound_connection_batches(peer_id, pending["authority"], run_id)):
+            raise PermissionError("The initial projection has no matching native book and Request ACK.")
+        return peer, reader, pending, book
+
+    def _write_connection_initial_projection(self, job, previous, candidate, text, writer):
+        peer, reader, pending, book = self._initial_projection_context(
+            job.peer_id, job.message_id, job.token, job.book_source, job.before)
+        start, authority = pending["frame"], pending["authority"]
+        if start != job.content_frame or authority != job.content_authority or book != job.content_book or job.candidate_hash == job.before:
+            raise PermissionError("The original initial projection writer changed.")
+        request = start["body"]
+        modules = set(request["body"]["modules"])
+        if request["content_mode"] == "phone_import":
+            modules.discard("notes")
+        self._verify_connection_projection_save(modules, previous, candidate)
+
+        def require_before():
+            self._require_current_content_start(peer, reader, start, authority, from_phone=False)
+            if self._gui_connection_saved_book() != book:
+                raise PermissionError("The initial projection book changed before replacement.")
+
+        writer(text, before_replace=require_before)
+        saved = self._gui_connection_saved_book()
+        if saved != dict(book, sequence=book["sequence"] + 1, sha256=job.candidate_hash):
+            raise PermissionError("The native writer did not confirm the initial projection.")
+
+        def require_after():
+            self._require_current_content_start(peer, reader, start, authority, from_phone=False,
+                                                initial_projection={"before": book, "after": saved})
+
+        self.store.record_connection_initial_projection(job.peer_id, start, authority, book, saved, require_after)
+
+    def _require_empty_reply_projection(self, peer, reader, frame, handoff):
+        peer_id, batch = peer["device_id"], handoff["batch"]
+        run = self.store._personal_run_record(peer_id, batch["run_id"])
+        claim = run["connection_content_start"]
+        receipt = claim.get("application")
+        if (not handoff["no_write_confirmed"] or batch["reply"] or not receipt or "projection_after" in receipt
+                or self.connection_content_received_finals.get(reader) != frame or reader in self.connection_content_gui_batches
+                or self.store.has_outbound_connection_batches(peer_id, handoff["authority"], batch["run_id"])):
+            raise PermissionError("The empty initial batch has no unused reply projection write.")
+        return claim, receipt
+
+    @staticmethod
+    def _verify_connection_projection_save(modules, previous, candidate):
+        from magnolie_native_book_json import same_book
+
+        def equal_except(before, after, *names):
+            return same_book({key: value for key, value in before.items() if key not in names},
+                             {key: value for key, value in after.items() if key not in names})
+
+        if not modules or not equal_except(previous, candidate, "personalSync", "notizen", "aufgaben"):
+            raise PermissionError("A reply projection cannot change document content.")
+        for field, module in (("notizen", "notes"), ("aufgaben", "tasks")):
+            old_rows, new_rows = previous.get(field), candidate.get(field)
+            if (field in previous) != (field in candidate):
+                raise PermissionError("A reply projection cannot add or remove a document collection.")
+            if equal_except({field: old_rows}, {field: new_rows}):
+                continue
+            if (module not in modules or not isinstance(old_rows, list) or not isinstance(new_rows, list)
+                    or len(old_rows) != len(new_rows) or any(
+                        not equal_except({"row": old}, {"row": new}) and (not isinstance(old, dict)
+                            or not isinstance(new, dict) or not equal_except(old, new, "personalGeaendert")
+                            or not valid_timestamp(new.get("personalGeaendert"))) for old, new in zip(old_rows, new_rows))):
+                raise PermissionError("A reply projection cannot change document rows.")
+        before, after = previous.get("personalSync"), candidate.get("personalSync")
+        if (not isinstance(before, dict) or not isinstance(after, dict)
+                or not equal_except(before, after, "actor_id", "counter", "entities")):
+            raise PermissionError("A reply projection changed unrelated synchronization metadata.")
+        old_actor, new_actor = before.get("actor_id"), after.get("actor_id")
+        old_counter, new_counter = before.get("counter", 0), after.get("counter")
+        if ((new_actor != old_actor if old_actor else not valid_uuid(new_actor, 4))
+                or type(old_counter) is not int or type(new_counter) is not int
+                or not 0 <= old_counter <= new_counter <= personal_sync_contract.MAX_SAFE_INTEGER):
+            raise PermissionError("A reply projection changed the native synchronization clock.")
+        old_entities, new_entities = before.get("entities", {}), after.get("entities")
+        if not isinstance(old_entities, dict) or not isinstance(new_entities, dict) or not old_entities.keys() <= new_entities.keys():
+            raise PermissionError("A reply projection removed a synchronization identity.")
+        kinds = ({"task"} if "tasks" in modules else set()) | ({"note", "notebook", "attachment"} if "notes" in modules else set())
+        for key, value in new_entities.items():
+            old = old_entities.get(key)
+            if equal_except({"entity": old}, {"entity": value}):
+                continue
+            if (key.split("\0", 1)[0] not in kinds or not isinstance(value, dict) or value.get("state") != "live"
+                    or isinstance(old, dict) and old.get("state") == "deleted"):
+                raise PermissionError("A reply projection changed an unrelated synchronization identity.")
+
+    def _record_connection_content_book_receipt(self, peer, reader, final, handoff, saved):
+        peer_id, batch = peer["device_id"], handoff["batch"]
+        before, authority = handoff["saved_book"], handoff["authority"]
+        run = self.store._personal_run_record(peer_id, batch["run_id"])
+        claim = run["connection_content_start"]
+
+        def require_current():
+            if handoff["deadline"] <= now_ms():
+                raise PermissionError("The incoming book receipt expired.")
+            self._require_current_content_start(peer, reader, claim["frame"], authority,
+                from_phone="ack_written" in claim, application={"before": before, "after": saved},
+                initial_projection=claim.get("initial_projection"))
+
+        self.store.record_connection_content_book_save(peer_id, final, batch["commit_token"], authority,
+                                                       before, saved, require_current)
 
     def _confirmed_connection_batch_save(self, peer_id, message_id, token):
         for job in self.connection_batch_saves:
@@ -9502,19 +11606,7 @@ class PhoneService:
             if records_hash(records) != batches[0]["records_hash"]:
                 raise ValueError("Invalid connection reply manifest.")
             personal_sync_contract.validate_selected_records(run["body"], records, complete=True, reply=True)
-            descriptors = {}
-            _check_attachment_manifest(records, descriptors)
-            if (not isinstance(sources, (list, tuple)) or len(sources) != len(descriptors) or len(sources) > 256
-                    or any(not isinstance(source, dict) or set(source) != {"sha256", "data"} for source in sources)
-                    or {item["sha256"] for item in sources} != set(descriptors)):
-                raise ValueError("Connection reply attachment sources do not match the manifest.")
-            originals = []
-            for source in sources:
-                mime, raw = decode_attachment_data_url(source["data"])
-                item = descriptors[source["sha256"]]
-                if mime != item["mime"] or len(raw) != item["size"] or hashlib.sha256(raw).hexdigest() != item["sha256"]:
-                    raise ValueError("Connection reply attachment source changed.")
-                originals.append((item, raw))
+            originals = self._connection_attachment_sources(records, sources)
             created = now_ms()
             if created >= run["expires_ms"]:
                 raise PermissionError("Connection reply run expired.")
@@ -9630,6 +11722,11 @@ class PhoneService:
             self._replay_personal_sync()
 
     def _replay_personal_sync(self):
+        for peer_id, channel in tuple(self.connections.items()):
+            if channel in self.connection_content_received_finals:
+                peer = self.store.sole_peer(peer_id)
+                if peer is not None:
+                    self._advance_incoming_connection_content(peer, channel)
         for peer_id, payload in self.store.ready_personal_domains():
             if personal_actor_contract.is_storage_peer(peer_id):
                 continue
@@ -10200,6 +12297,9 @@ class PhoneService:
             self.callback("status", self.report())
             last_incoming = time.monotonic()
             while self.enabled and not self.stop_event.is_set():
+                self._pump_gui_connection_content_start(peer, channel)
+                self._pump_connection_content_original_results(peer, channel)
+                self._pump_gui_connection_content_batches(peer, channel)
                 try:
                     payload = channel.receive()
                     last_incoming = time.monotonic()
@@ -10397,6 +12497,10 @@ class PhoneService:
         if payload.get("type") == "ack" and set(payload) == {
                 "type", "message_id", "status", "error"}:
             phone_ack_contract.validate(payload)
+            if self._handle_connection_content_start_ack(peer, channel, payload):
+                return
+            if self._handle_connection_content_batch_ack(peer, channel, payload):
+                return
             if (scoped_reference is None and getattr(self,'_native_media_support_checked',False)
                     and self._native_media_support_ack(peer,channel,payload)):
                 return
@@ -10509,16 +12613,38 @@ class PhoneService:
             raise ValueError("invalid message")
         kind = payload["kind"]
         if kind == personal_sync_contract.CONNECTION_DATA_KIND:
-            error = "not_granted"  # No full/import connection capability is advertised yet.
+            error = "not_granted"
             try:
                 personal_sync_contract.validate_connection_data(payload["body"])
                 if payload["expires_ms"] <= received:
                     error = "expired"
                 elif payload["expires_ms"] - payload["created_ms"] > (
-                        3_600_000 if payload["body"]["kind"] == "personal_sync.request" else DAY_MS):
+                        3_600_000 if payload["body"]["kind"] in {"personal_sync.request", "personal_sync.batch"} else DAY_MS):
                     error = "invalid_schema"
+                elif payload["body"]["kind"] == "personal_sync.request":
+                    self._receive_connection_content_start(peer, channel, payload)
+                    return
+                elif payload["body"]["kind"] == "personal_sync.batch":
+                    self._receive_connection_content_batch(peer, channel, payload)
+                    return
+                elif payload["body"]["kind"] == "personal_sync.attachment_request":
+                    self._send_connection_content_original_window(peer, channel, payload)
+                    return
+                elif payload["body"]["kind"] == "personal_sync.attachment_result":
+                    self._receive_connection_content_original_result(peer, channel, payload)
+                    return
+                elif payload["body"]["kind"] == "personal_sync.attachment_chunk":
+                    self._receive_connection_content_original_chunk(peer, channel, payload)
+                    return
+                elif payload["body"]["kind"] == "personal_sync.report":
+                    self._receive_connection_content_report(peer, channel, payload)
+                    return
             except (ValueError, TypeError, KeyError):
                 error = "invalid_schema"
+            except PermissionError:
+                error = "not_granted"
+            except sqlite3.Error:
+                error = "temporary_failure"
             channel.send({"type": "ack", "message_id": payload["message_id"], "status": "rejected", "error": error})
             return
         if kind == content_scope_contract.DATA_KIND:

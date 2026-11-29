@@ -128,7 +128,8 @@ from magnolie_anruf_audio import AnrufBluetooth, open_bluetooth_settings
 from magnolie_phone_region import enrich_call as telefon_anreichern, match_key as telefon_schluessel
 from magnolie_asset import read_asset
 from magnolie_kdeconnect import DEVICE_ID, SmsSubmissionJournal, create_backend, local_device_name
-from magnolie_hintergrund import (KDEConnectProxy, PhoneServiceProxy, daemon_available,
+from magnolie_hintergrund import (KDEConnectProxy, PhoneServiceProxy, NativeDaemonConnectionBatchSave,
+    DaemonConnectionSaveRejected, daemon_available,
     ensure_automatic_services as background_services_ensure,
     FileLease, AlreadyRunning, IPCError,
     configure_autostart as background_autostart_configure,
@@ -914,10 +915,20 @@ def desktop_exec_pfad(programm=None):
             "`", "\\\\`").replace("$", "\\\\$")
 
 
-def atomar_text_schreiben(pfad, inhalt, modus=0o600):
+def atomar_text_schreiben(pfad, inhalt, modus=0o600, *, vor_ersetzung=None):
     """Ersetzt eine private Textdatei atomar im selben Verzeichnis."""
+    from magnolie_connection_book_file import PRIMARY_BOOK_NAME, primary_book_write_lock
+
     ordner = os.path.dirname(os.path.abspath(pfad))
     os.makedirs(ordner, mode=0o700, exist_ok=True)
+    if os.path.basename(pfad) == PRIMARY_BOOK_NAME:
+        with primary_book_write_lock(ordner):
+            _atomar_text_schreiben(pfad, inhalt, modus, ordner, vor_ersetzung)
+    else:
+        _atomar_text_schreiben(pfad, inhalt, modus, ordner, vor_ersetzung)
+
+
+def _atomar_text_schreiben(pfad, inhalt, modus, ordner, vor_ersetzung):
     fd, temporaer = tempfile.mkstemp(prefix=".magnolie-", dir=ordner)
     try:
         os.fchmod(fd, modus)
@@ -926,6 +937,8 @@ def atomar_text_schreiben(pfad, inhalt, modus=0o600):
             datei.write(inhalt)
             datei.flush()
             os.fsync(datei.fileno())
+        if vor_ersetzung is not None:
+            vor_ersetzung()
         os.replace(temporaer, pfad)
         os.chmod(pfad, modus)
         ordner_fd = os.open(ordner, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
@@ -2231,7 +2244,8 @@ def _datei_sha256(pfad, maximum=None):
 
 
 def kennwort_transaktion_ordner(ordner=None):
-    return os.path.join(ordner or daten_verzeichnis(), ".kennwort-transaktion")
+    from magnolie_connection_book_file import PRIMARY_BOOK_TRANSACTION
+    return os.path.join(ordner or daten_verzeichnis(), PRIMARY_BOOK_TRANSACTION)
 
 
 def _kennwort_journal_pruefen(roh):
@@ -2261,7 +2275,16 @@ def _kennwort_journal_pruefen(roh):
 
 def kennwort_transaktion_reparieren(ordner=None):
     """Schließt eine festgeschriebene Mehrdatei-Transaktion idempotent ab."""
+    from magnolie_connection_book_file import primary_book_write_lock
+
     basis = os.path.abspath(ordner or daten_verzeichnis())
+    if not os.path.isdir(basis):
+        return False
+    with primary_book_write_lock(basis):
+        return _kennwort_transaktion_reparieren(basis)
+
+
+def _kennwort_transaktion_reparieren(basis):
     transaktion = kennwort_transaktion_ordner(basis)
     if not os.path.isdir(transaktion):
         return False
@@ -2305,8 +2328,15 @@ def kennwort_transaktion_reparieren(ordner=None):
 
 def kennwort_transaktion_ausfuehren(dateien, art, ordner=None):
     """Bereitet alle Enddateien vor und trifft danach einen dauerhaften Commit."""
+    from magnolie_connection_book_file import primary_book_write_lock
+
     basis = os.path.abspath(ordner or daten_verzeichnis())
-    kennwort_transaktion_reparieren(basis)
+    with primary_book_write_lock(basis):
+        return _kennwort_transaktion_ausfuehren(dateien, art, basis)
+
+
+def _kennwort_transaktion_ausfuehren(dateien, art, basis):
+    _kennwort_transaktion_reparieren(basis)
     if (art not in ("setzen", "aendern", "entfernen", "entsperrmigration",
                     "wiederherstellen") or not isinstance(dateien, dict)
             or not dateien
@@ -2340,7 +2370,7 @@ def kennwort_transaktion_ausfuehren(dateien, art, ordner=None):
     _verzeichnis_sync(transaktion)
     _verzeichnis_sync(basis)
     _transaktion_haken("nach-journal")
-    kennwort_transaktion_reparieren(basis)
+    _kennwort_transaktion_reparieren(basis)
     return True
 
 
@@ -2363,9 +2393,13 @@ def uebernehme_alte_daten():
     except FileNotFoundError:
         return False
     try:
-        shutil.copy2(alt, neu)
-        os.chmod(neu, 0o600)
-        return True
+        from magnolie_connection_book_file import primary_book_write_lock
+        with primary_book_write_lock(os.path.dirname(neu)):
+            if os.path.lexists(neu):
+                return False
+            shutil.copy2(alt, neu)
+            os.chmod(neu, 0o600)
+            return True
     except OSError as fehler:
         sys.stderr.write(_("Importing the old data failed: %s") % fehler + "\n")
         raise
@@ -2402,12 +2436,19 @@ def lade_daten():
         raise
 
 
-def speichere_text(text):
+def speichere_text(text, *, vor_ersetzung=None):
     """Schreibt bereits fertigen JSON-Text atomar.
 
     Die Oberfläche hat den Text ohnehin schon erzeugt; ihn hier noch
     einmal umzuwandeln kostete bei großen Beständen unnötig Zeit."""
-    atomar_text_schreiben(daten_datei(), text)
+    if vor_ersetzung is None:
+        atomar_text_schreiben(daten_datei(), text)
+        return
+    from magnolie_connection_book_file import PRIMARY_BOOK_NAME, write_connection_primary
+    ordner, name = os.path.split(daten_datei())
+    if name != PRIMARY_BOOK_NAME:
+        raise PermissionError("The connection writer requires the primary book.")
+    write_connection_primary(ordner, text, vor_ersetzung)
 
 
 def daten_text_erzeugen(daten, kennwort=None):
@@ -23368,11 +23409,17 @@ class Fenster(_FENSTER_BASIS):
                 try:
                     with self._daten_sperre:
                         phone = getattr(self, '_telefon', None)
-                        if (not isinstance(phone, PhoneService) or 'notesOriginalLauf' in nachricht or
+                        if (not isinstance(phone, (PhoneService, PhoneServiceProxy)) or 'notesOriginalLauf' in nachricht or
                                 'kontaktOriginalLauf' in nachricht or nachricht.get('baumSyncLauf') is not None):
                             raise PermissionError('connection_batch_native_writer_unavailable')
-                        job = phone.prepare_connection_batch_save(nachricht['personalConnectionLauf'], klartext,
-                                                                  self._telefon_actor_buchquelle())
+                        claim = nachricht['personalConnectionLauf']
+                        if isinstance(phone, PhoneServiceProxy):
+                            saved = self._telefon_actor_buchnachweis()
+                            if not saved or not isinstance(claim, dict) or claim.get("before") != saved["sha256"]:
+                                raise PermissionError('connection_batch_native_book_changed')
+                            job = NativeDaemonConnectionBatchSave(phone, saved, claim)
+                        else:
+                            job = phone.prepare_connection_batch_save(claim, klartext, self._telefon_actor_buchquelle())
                         self._speicher_auftraege.put((kennung, klartext, None, job))
                 except Exception:
                     self.antwort('App.gespeichert', {'id': kennung, 'ok': False,
@@ -24247,7 +24294,8 @@ class Fenster(_FENSTER_BASIS):
                 nachricht.get("token") or "", nachricht.get("erfolgreich") is True),
                 daemon=True).start()
 
-        elif befehl == "telefon_personal_connection_reply":
+        elif befehl in ("telefon_personal_connection_reply", "telefon_personal_connection_content_reply",
+                        "telefon_personal_connection_content_initial"):
             threading.Thread(target=Fenster._personal_connection_reply,
                 args=(self, nachricht), daemon=True).start()
 
@@ -25068,7 +25116,7 @@ class Fenster(_FENSTER_BASIS):
                     previous = self._aktuelle_daten
                     changed = isinstance(previous, dict) and journal_inhalt_geaendert(previous, daten)
                     covered = lease.covers(previous, proof, time.monotonic())
-                    def native_write(payload):
+                    def native_write(payload, *, before_replace=None, replace_primary=None):
                         nonlocal warnung, contact_approval_intent, contact_approval_error, notes_choice_intent, notes_choice_error
                         nonlocal contact_saved_payload, previous
                         if contact_approval_store is not None:
@@ -25108,12 +25156,25 @@ class Fenster(_FENSTER_BASIS):
                                 os.path.join(daten_verzeichnis(), "telefon"), daten)
                         with retention_guard as retention:
                             try:
-                                speichere_text(gespeichert)
+                                if replace_primary is not None:
+                                    replace_primary(gespeichert)
+                                elif before_replace is None:
+                                    speichere_text(gespeichert)
+                                else:
+                                    speichere_text(gespeichert, vor_ersetzung=before_replace)
+                            except AlreadyRunning:
+                                raise
                             except Exception as fehler:
+                                if replace_primary is not None:
+                                    raise
                                 # A directory fsync/chmod may fail after rename.
                                 # Preserve known commit success on exact readback.
+                                if before_replace is not None:
+                                    from magnolie_connection_book_file import PrimaryBookReplacedError
+                                    if not isinstance(fehler, PrimaryBookReplacedError):
+                                        raise
                                 try:
-                                    aktuell, _bindung = _erinnerungsprofil_lesen()
+                                    aktuell, _bindung = _erinnerungsprofil_lesen(dauerhaft=before_replace is not None)
                                 except Exception:
                                     self._ladefehler = _("The file could not be read.")
                                     raise
@@ -25142,6 +25203,24 @@ class Fenster(_FENSTER_BASIS):
                             raise PermissionError("Automatic synchronization owner changed.")
                         phone.write_connection_batch_save(native_writer_job, self._telefon_actor_buchquelle(),
                                                           lease.ack, previous, daten, klartext, native_write)
+                    elif type(native_writer_job) is NativeDaemonConnectionBatchSave:
+                        job = native_writer_job
+                        if getattr(self, '_telefon', None) is not job.phone or proof is not None or lease.ack != job.saved_book["sha256"]:
+                            raise PermissionError("Automatic synchronization owner changed.")
+                        previous_text, bound = Fenster._telefon_connection_primary_snapshot(self)
+                        if {key: bound[key] for key in job.saved_book} != job.saved_book:
+                            raise PermissionError("The queued connection book changed.")
+                        receipt = False
+
+                        def daemon_replace(stored):
+                            nonlocal receipt
+                            receipt = Fenster._telefon_daemon_connection_schreiben(self, job, previous_text, bound,
+                                                                                    klartext, stored)
+
+                        native_write(klartext, replace_primary=daemon_replace)
+                        saved = self._telefon_actor_buchnachweis()
+                        if not receipt or saved != dict(job.saved_book, sequence=job.saved_book["sequence"] + 1, sha256=lease.ack):
+                            warnung = warnung or _("Synchronization failed.")
                     elif native_writer_job is not None:
                         from magnolie_personal_actor_writer import NativeHistoricalWriterInvocation
                         if type(native_writer_job) is not NativeHistoricalWriterInvocation or proof is not None:
@@ -25542,6 +25621,8 @@ class Fenster(_FENSTER_BASIS):
                 gespeichert = self._vielleicht_verschluesseln(klar)
                 try:
                     atomar_text_schreiben(daten_datei(), gespeichert)
+                except AlreadyRunning:
+                    raise
                 except Exception as fehler:
                     try:
                         aktuell, _bindung = _erinnerungsprofil_lesen()
@@ -26175,6 +26256,8 @@ class Fenster(_FENSTER_BASIS):
                     gespeichert = klar
                 try:
                     atomar_text_schreiben(daten_datei(), gespeichert)
+                except AlreadyRunning:
+                    raise
                 except Exception as fehler:
                     aktuell, _bindung = _erinnerungsprofil_lesen()
                     if aktuell != gespeichert:
@@ -26360,6 +26443,8 @@ class Fenster(_FENSTER_BASIS):
             if nutzlast.get("body", {}).get("trigger") == "auto_connection":
                 nutzlast = dict(nutzlast, connection_save=isinstance(getattr(self, "_telefon", None), PhoneService))
             self.antwort("App.personalSync", nutzlast)
+        elif art == "personal_sync_connection_initial":
+            self.antwort("App.personalConnectionContentInitial", nutzlast)
         elif art == "personal_sync_error":
             self.antwort("App.personalSyncFehler", {"fehler": nutzlast.get("error") or
                 _("Personal synchronization failed.")})
@@ -26888,6 +26973,19 @@ class Fenster(_FENSTER_BASIS):
         with self._daten_sperre:
             return self._kontakt_quellen_buch.capture(*self._kontakt_quellen_buchbindung(), self._aktuelle_daten)
 
+    def _hauptdatei_authentifizierter_text(self):
+        """Read the actual primary with the open book's native key."""
+        raw, fingerprint = _erinnerungsprofil_lesen(dauerhaft=True)
+        if not ist_verschluesselt(raw):
+            return raw, fingerprint
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        _envelope, _rounds, key_id, _salt, _nonce, _wrapped, nonce, secret = _daten_huelle_felder(raw)
+        dek, expected_id = self._daten_dek, self._daten_dek_kennung
+        if dek is None or key_id != expected_id:
+            raise PermissionError('contact_approval_primary_key_not_available')
+        return AESGCM(dek).decrypt(nonce, secret,
+            DATEN_AAD + b'\0inhalt\0' + key_id).decode('utf-8'), fingerprint
+
     def _kontakt_quellen_hauptdatei_aufnahme(self):
         """Authenticate the primary, not memory or a saved-book substitute."""
         from magnolie_contact_source_authority import NativeContactSourcePrimaryBook
@@ -26896,17 +26994,7 @@ class Fenster(_FENSTER_BASIS):
             if getattr(self, '_gesperrt', True) or getattr(self, '_ladefehler', ''):
                 raise PermissionError('contact_approval_primary_not_available')
             binding = os.path.realpath(daten_datei())
-            raw, fingerprint = _erinnerungsprofil_lesen(dauerhaft=True)
-            if ist_verschluesselt(raw):
-                from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-                _envelope, _rounds, key_id, _salt, _nonce, _wrapped, nonce, secret = _daten_huelle_felder(raw)
-                dek, expected_id = self._daten_dek, self._daten_dek_kennung
-                if dek is None or key_id != expected_id:
-                    raise PermissionError('contact_approval_primary_key_not_available')
-                text = AESGCM(dek).decrypt(nonce, secret,
-                    DATEN_AAD + b'\0inhalt\0' + key_id).decode('utf-8')
-            else:
-                text = raw
+            text, fingerprint = Fenster._hauptdatei_authentifizierter_text(self)
             data = json.loads(text)
             if not isinstance(data, dict):
                 raise PermissionError('contact_approval_primary_invalid')
@@ -27223,7 +27311,7 @@ class Fenster(_FENSTER_BASIS):
         # Native fields only: never call GTK/a main loop from a receiver/store callback.
         data = self._aktuelle_daten
         available = (not self._gesperrt and isinstance(data, dict) and
-            not self._operation_laeuft and not self._sync_laeuft and not self._wirklich_beenden and
+            not getattr(self, "_ladefehler", "") and not self._operation_laeuft and not self._sync_laeuft and not self._wirklich_beenden and
             not getattr(self, '_kontakt_quellen_update_aktiv', False))
         binding = json.dumps([os.path.realpath(daten_datei()), str(self._daten_dek_kennung or ""),
             str(data.get("syncEpoch", "")) if isinstance(data, dict) else ""], ensure_ascii=False)
@@ -27240,6 +27328,47 @@ class Fenster(_FENSTER_BASIS):
             return None
         current = book_hash(self._aktuelle_daten)
         return state if current == observed[2] else None
+
+    def _telefon_connection_primary_snapshot(self):
+        with self._daten_sperre:
+            saved = self._telefon_actor_buchnachweis()
+            if saved is None or getattr(self, "_ladefehler", ""):
+                raise PermissionError("The native connection book is unavailable.")
+            text, primary_sha256 = Fenster._hauptdatei_authentifizierter_text(self)
+            if _text_sha256(text) != saved["sha256"] or self._telefon_actor_buchnachweis() != saved:
+                raise PermissionError("The native connection primary does not match the saved book.")
+            return text, dict(saved, primary_sha256=primary_sha256)
+
+    def _telefon_connection_primary_witness(self):
+        return Fenster._telefon_connection_primary_snapshot(self)[1]
+
+    def _telefon_daemon_connection_schreiben(self, job, previous, bound, candidate, stored):
+        """The caller keeps the native save/restore lock through outcome resolution."""
+        from magnolie_connection_book_file import primary_book_write_lock
+
+        expected = dict(job.saved_book, sequence=job.saved_book["sequence"] + 1, sha256=_text_sha256(candidate))
+        witness = job.phone.publish_connection_book_witness(bound)
+        try:
+            result = job.phone.write_connection_book(expected["book_source"], witness, job.claim, previous, candidate, stored)
+            if result.get("committed") is True and result.get("saved_book") == expected and type(result.get("receipt")) is bool:
+                return result["receipt"]
+        except DaemonConnectionSaveRejected:
+            raise
+        except (IPCError, OSError):
+            pass  # The reply alone cannot establish whether the file was replaced.
+        try:
+            with primary_book_write_lock(os.path.dirname(daten_datei())):
+                text, file_sha256 = Fenster._hauptdatei_authentifizierter_text(self)
+                if file_sha256 == _text_sha256(stored) and text == candidate:
+                    return False
+                if file_sha256 == bound["primary_sha256"] and text == previous:
+                    raise DaemonConnectionSaveRejected("The connection save did not replace the primary.")
+        except DaemonConnectionSaveRejected:
+            raise
+        except (OSError, IPCError, ValueError, RuntimeError):
+            pass
+        self._ladefehler = _("The file could not be read.")
+        raise RuntimeError(self._ladefehler)
 
     def _telefon_actor_historisch_speichern(self, source, registry, handle, revision, choices, klartext, kennung):
         """Private GUI-owner entry; not wired to a public tool or IPC action.
@@ -27301,6 +27430,12 @@ class Fenster(_FENSTER_BASIS):
                     self._telefon.native_actor_producer_book = self._telefon_actor_producer_buch
                     if isinstance(self._telefon, PhoneServiceProxy):
                         self._telefon.native_actor_producer_guard = lambda: self._daten_sperre
+                        self._telefon.native_connection_primary = self._telefon_connection_primary_witness
+                    else:
+                        self._telefon.native_connection_content_batch_ready = lambda payload: self._telefon_ereignis(
+                            "personal_sync", payload)
+                        self._telefon.native_connection_content_initial_ready = lambda payload: self._telefon_ereignis(
+                            "personal_sync_connection_initial", payload)
                     if not daemon_owner and self._setup_phone_foreground:
                         self._telefon.enabled = True  # Foreground handoff, not saved startup consent.
                         self._setup_phone_foreground = False
@@ -28817,12 +28952,35 @@ class Fenster(_FENSTER_BASIS):
         try:
             with self._daten_sperre:
                 phone = self._telefon
-                if not isinstance(phone, PhoneService) or not self._darf_schreiben():
+                if not self._darf_schreiben():
                     raise PermissionError("Automatic synchronization writer unavailable.")
-                phone.finish_connection_batch_reply(nachricht.get("kennung"), nachricht.get("messageId"),
-                    nachricht.get("token"), nachricht.get("batches"), conflicts=nachricht.get("conflicts", 0),
-                    oversized_skipped=nachricht.get("oversized", 0), sources=nachricht.get("sources", []))
-        except (PermissionError, ValueError, OSError, RuntimeError, sqlite3.Error) as fehler:
+                command = nachricht["cmd"]
+                if isinstance(phone, PhoneServiceProxy) and command in (
+                        "telefon_personal_connection_content_reply", "telefon_personal_connection_content_initial"):
+                    text, book = Fenster._telefon_connection_primary_snapshot(self)
+                    initial = command == "telefon_personal_connection_content_initial"
+                    projection = {"batches": nachricht.get("batches"), "sources": nachricht.get("sources", [])}
+                    if not initial:
+                        projection.update(conflicts=nachricht.get("conflicts", 0), oversized=nachricht.get("oversized", 0))
+                    phone.queue_daemon_connection_content_projection(book, {
+                        "peer": nachricht.get("kennung"), "messageId": nachricht.get("messageId"),
+                        "token": nachricht.get("token"), "before": nachricht.get("sha256"),
+                    }, text, projection, initial=initial)
+                    return
+                if not isinstance(phone, PhoneService):
+                    raise PermissionError("Automatic synchronization writer unavailable.")
+                if nachricht["cmd"] == "telefon_personal_connection_content_initial":
+                    phone.queue_gui_connection_content_initial(nachricht.get("kennung"), nachricht.get("messageId"),
+                        nachricht.get("token"), nachricht.get("sha256"), nachricht.get("batches"), nachricht.get("sources", []))
+                elif nachricht["cmd"] == "telefon_personal_connection_content_reply":
+                    phone.queue_gui_connection_content_reply(nachricht.get("kennung"), nachricht.get("messageId"),
+                        nachricht.get("token"), nachricht.get("sha256"), nachricht.get("batches"), nachricht.get("sources", []),
+                        conflicts=nachricht.get("conflicts", 0), oversized=nachricht.get("oversized", 0))
+                else:
+                    phone.finish_connection_batch_reply(nachricht.get("kennung"), nachricht.get("messageId"),
+                        nachricht.get("token"), nachricht.get("batches"), conflicts=nachricht.get("conflicts", 0),
+                        oversized_skipped=nachricht.get("oversized", 0), sources=nachricht.get("sources", []))
+        except (PermissionError, ValueError, TypeError, OSError, RuntimeError, sqlite3.Error) as fehler:
             self.antwort("App.personalSyncFehler", {"fehler": fehler_deutsch(fehler, "Persönlicher Sync")})
 
     def _telefon_waehlen(self, kennung, nummer, client_ref, land):

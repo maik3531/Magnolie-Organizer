@@ -11,6 +11,7 @@ bin/magnolie_cycle.py                  usr/bin
 bin/magnolie_kdeconnect.py             usr/bin
 bin/magnolie_digitizer.py              usr/bin
 bin/magnolie_hintergrund.py            usr/bin
+bin/magnolie_connection_book_file.py   usr/bin
 bin/magnolie_nextcloud.py              usr/bin
 bin/magnolie_cloud_backup.py           usr/bin
 bin/magnolie_akonadi.py                usr/bin
