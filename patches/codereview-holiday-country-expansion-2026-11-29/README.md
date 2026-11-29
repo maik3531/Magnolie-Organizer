@@ -68,26 +68,54 @@ Ersatzdaten und keine Löschbefugnis. Die App nennt Quelle und verfügbare Jahre
 - Speichern/Wiederöffnen, Monats-/Wochen-/Jahresansicht, Terminübersicht, Druck,
   ODS und die Feiertagsprojektion für Arbeitszeiten sind in den Tests enthalten.
 
-## Tatsächlich bisher bestandene Prüfungen
+## Bestandene Prüfungen am endgültigen Patch
+
+**Alle vier Jobs des [CI-Laufs 46252519616](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46252519616)
+sind erfolgreich.** Geprüfter Reviewcommit:
+`5d36ad7df6dbe62b367d369b27522f0602acecfe`.
+Jeder Job hat genau denselben Patch angewandt; alle **96 Ergebnisdateien** stimmen
+mit dem Produktmanifest überein. Alle vier heruntergeladenen Prüfarbeitsarchive
+wurden gegen den jeweiligen von GitHub gelieferten SHA-256 geprüft.
+
+[Zusammenfassung und exakte Bindungen](evidence/native-ci-summary.json) ·
+[vollständige native Protokolle](evidence/native-ci) ·
+[302 veröffentlichte Quelldokumente und Reviewdateien bytegleich zurückgelesen](evidence/published-patch-readback.json).
 
 | Bereich | Ergebnis |
 |---|---:|
 | Ganze Linux-/Windows-Desktopskripte mit 20 echten Python-Adapterantworten | **182/182** |
-| Bestehende Bedeutungs-/Gebiets-/Exportfälle | **90/90** |
-| Bestehende gemeinsame Ersteinrichtung einschließlich 20 Sprachen | **110/110** |
+| Bestehende Desktopfälle: Cache, Semantik, MCP und Abdeckungsvertrag | **346/346** |
+| Gemeinsame Ersteinrichtung einschließlich 20 Sprachen | **110/110** |
 | Neue Länder-/PO-/Web-/Native-/gettext-Prüfung | **178/178** |
-| Neue Python-Katalog-/Negativ-/Packaging-Fälle | **22/22** |
-| Bestehende Python-Holiday-Fälle | **44/44** |
+| Tatsächlicher Python-Dienst einschließlich 22 neuer Katalog-/Packaging-Fälle | **66/66** |
+| Tatsächliche C#-Bridge und Parser: Abrufabdeckung + Schulgruppen | **64/64 + 90/90** |
+| Tatsächlicher Tablet-Kotlin-Dienst mit JUnit | **42/42** |
+| Tatsächlicher macOS-Swift-Dienst mit XCTest | **32 bestanden, 1 ausdrücklich übersprungener Live-HTTP-Test** |
+| Windows-Ersteinrichtung | State, Zustimmung, Speicherung, 20 Sprachen und Offline-Provider ausgeführt; Form und GUI-Assertions erfolgreich kompiliert |
 | GOV.UK-/OPM-Quellmanifeste | **379** Prüfungen |
 | RU/TR-Quellmanifeste | **440** Prüfungen |
 | Länderinventur und Integrität der 166 API-Antworten | **374/374** |
 | Kanonischer Katalog → vier generierte Konstanten | bytegleich, 194 Zeilen |
 
-Die native CI ist in diesem ersten Reviewcommit eingerichtet und noch
-abzuwarten: C#-Bridge/Parser, Kotlin/JUnit, Swift/XCTest sowie tatsächliche
-Windows-Setup-/WinForms-Kompilierung. Ihr Ergebnis wird anschließend hier mit
-Lauf-ID, Quellbindung und Protokollen ergänzt. Die genannten lokalen Ergebnisse
-sind keine Behauptung eines bereits erfolgten nativen Compilerlaufs.
+Die neue Länderanzeige enthält zehn gezielte Ausweichfälle für fehlende
+Browser-Sprachdaten bzw. eine fehlende oder fehlerhafte `Intl.DisplayNames`-
+Implementierung. Vor der Korrektur schlugen acht davon fehl; anschließend sind
+alle zehn mit tatsächlich geladenen deutschen Katalogen erfolgreich.
+[Vorher-/Nachher-Nachweis](evidence/country-name-fallback-regression.json).
+
+Die anfänglichen CI-Fehler sind nachvollziehbar dokumentiert: fehlendes `msgfmt`
+im Runner und zwei unvollständige Definitionen des separaten WinForms-Testhosts.
+Der Host kennt nun die tatsächlichen Signaturen von `CountryFlags.Image` und
+`ShellLauncher.OpenWebUri`; die Produktform wurde für diese Hostfehler nicht
+geändert. Fehlerausgaben sind vollständig im Artefakt erfasst und auf tatsächliche
+Compilerfehler begrenzt. [Diagnose und Korrektur](evidence/ci-initial-diagnostics.json).
+
+Der Windows-Host verwendet PowerShell 7.6.10/Roslyn mit WindowsDesktop-Referenzen
+8.0.34. Die tatsächlichen Einrichtungszustände und Providerfälle wurden ausgeführt;
+die grafische Form wurde kompiliert. Kotlin lief auf der JVM. Diese Prüfungen sind
+keine installierte GUI-, Paket- oder Geräteabnahme. Der einzige Swift-Skip ist der
+bestehende, ausdrücklich zuschaltbare Live-Netztest; sämtliche kontrollierten
+HolidayService-Testmethoden wurden ausgeführt.
 
 ## Verbleibende fachliche Grenzen
 

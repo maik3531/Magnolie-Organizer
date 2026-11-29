@@ -1,0 +1,786 @@
+{
+  "checks": [
+    {
+      "name": "Linux setup offers exactly the reviewed 39 countries, without Brazil",
+      "passed": true
+    },
+    {
+      "name": "20 explicit interface languages remain independent of country choices",
+      "passed": true
+    },
+    {
+      "name": "Windows and Linux setup use identical country codes and source names",
+      "passed": true
+    },
+    {
+      "name": "Requested US, UK, Russian and Turkish calendars retain their exact source labels",
+      "passed": true
+    },
+    {
+      "name": "magnolie-organizer/web/anwendung.js country choices match both native setups",
+      "passed": true
+    },
+    {
+      "name": "magnolie-organizer-windows/app/web/anwendung.js country choices match both native setups",
+      "passed": true
+    },
+    {
+      "name": "Native automatic subdivisions and explicit school areas retain their existing scope",
+      "passed": true
+    },
+    {
+      "name": "Native address regions are the same 51 DACH subdivisions, never US-FED or UK calendar regions",
+      "passed": true
+    },
+    {
+      "name": "AD does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "AL does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "BG does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "BY does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "EE does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "HR does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "HU does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "IE does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "LT does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "LV does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "MC does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "MD does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "MT does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "MX does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "PT does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "RO does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "RS does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "SE does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "SI does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "SK does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "SM does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "VA does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "ZA does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "US does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "GB does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "RU does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "TR does not acquire automatic school-holiday consent from an address region",
+      "passed": true
+    },
+    {
+      "name": "DE keeps existing explicit subdivision resolution",
+      "passed": true
+    },
+    {
+      "name": "AT keeps existing explicit subdivision resolution",
+      "passed": true
+    },
+    {
+      "name": "CH keeps existing explicit subdivision resolution",
+      "passed": true
+    },
+    {
+      "name": "Address country comes from the regional setting independently of interface language",
+      "passed": true
+    },
+    {
+      "name": "Windows native catalog contains all 19 translated locales",
+      "passed": true
+    },
+    {
+      "name": "Linux de compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows de compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "de actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "de Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "de DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "de AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "de CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "English setup uses the source country/source labels",
+      "passed": true
+    },
+    {
+      "name": "Linux fr compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows fr compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "fr actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "fr Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "fr DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "fr AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "fr CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux es compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows es compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "es actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "es Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "es DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "es AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "es CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux it compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows it compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "it actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "it Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "it DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "it AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "it CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux nl compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows nl compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "nl actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "nl Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "nl DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "nl AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "nl CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux pt compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows pt compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "pt actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "pt Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "pt DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "pt AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "pt CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux ru compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows ru compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "ru actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "ru Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "ru DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "ru AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "ru CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux cs compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows cs compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "cs actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "cs Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "cs DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "cs AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "cs CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux pl compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows pl compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "pl actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "pl Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "pl DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "pl AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "pl CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux hsb compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows hsb compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "hsb actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "hsb Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "hsb DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "hsb AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "hsb CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux da compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows da compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "da actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "da Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "da DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "da AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "da CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux nb compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows nb compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "nb actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "nb Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "nb DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "nb AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "nb CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux hi compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows hi compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "hi actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "hi Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "hi DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "hi AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "hi CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux zh_CN compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows zh_CN compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "zh_CN actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "zh_CN Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "zh_CN DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "zh_CN AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "zh_CN CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux ja compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows ja compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "ja actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "ja Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "ja DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "ja AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "ja CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux ar compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows ar compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "ar actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "ar Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "ar DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "ar AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "ar CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux uk compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows uk compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "uk actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "uk Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "uk DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "uk AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "uk CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux be compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows be compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "be actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "be Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "be DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "be AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "be CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "Linux tr compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "Windows tr compiled country/source strings preserve values and placeholders",
+      "passed": true
+    },
+    {
+      "name": "tr actual Linux language selection, both PO sources and Windows native values agree",
+      "passed": true
+    },
+    {
+      "name": "tr Windows web country/source labels agree with native values",
+      "passed": true
+    },
+    {
+      "name": "tr DE translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "tr AT translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "tr CH translated subdivision names retain their exact codes",
+      "passed": true
+    },
+    {
+      "name": "de translates US in the chosen interface language",
+      "passed": true
+    },
+    {
+      "name": "fr translates RU in the chosen interface language",
+      "passed": true
+    },
+    {
+      "name": "tr translates GB in the chosen interface language",
+      "passed": true
+    },
+    {
+      "name": "ja translates PT in the chosen interface language",
+      "passed": true
+    }
+  ],
+  "sourceSha256": {
+    "magnolie-organizer/bin/magnolie_setup_ui.py": "f8949e669851966dc38503a21e3d9e216e2a4428495352dc752e24f5b822d1af",
+    "magnolie-organizer-windows/FirstRunSetupForm.cs": "07d4418b5f44a942dc44d0f3ed08d4d7fb26b7322a2e3599fdd2e85f9918a5e0",
+    "magnolie-organizer/web/anwendung.js": "1e237e402f4f68adabca6cb320bc668bcd7d6730c024e8860843491665868cb7",
+    "magnolie-organizer-windows/app/web/anwendung.js": "742f5c29193e794e2a6c691c2a9ccbfb91507e3d4fda936b88f4455bf3c3b456",
+    "magnolie-organizer-windows/app/native-i18n.json": "95b984b74f1bfd3e8e28450af11a0cb88e4a8051833fdb9c0fb61cc3b0b259ce",
+    "magnolie-organizer/po/de.po": "393540cb6b205e24fc563d1f8aedf01853d41c3955a369a21547af1a163bd56f",
+    "magnolie-organizer-windows/app/po/de.po": "a63244b2d6d6a00b5a2b8b63cb129235281cea74052ef51af99531beace297ba",
+    "magnolie-organizer-windows/app/web/i18n/de.js": "0412587de14b70420a72b233f92c169ec887756ddd5f6c71097509bc441aced8",
+    "magnolie-organizer/po/fr.po": "43a101b2ec09bd980a7b1b4d276518bbeb6ca8993cd8fabbe7d26646ef647454",
+    "magnolie-organizer-windows/app/po/fr.po": "d994a855eed1006b26df6726818f8d30bfb26266e71ebfda6af29e2493637466",
+    "magnolie-organizer-windows/app/web/i18n/fr.js": "2f21d2b623573f65d59da35293658505b2d3f91a96043bc651e61474506b87af",
+    "magnolie-organizer/po/es.po": "641613a5558525c4bdfa0ec49ddee7a3527dac2010d463b2380c16f7ca9a4aba",
+    "magnolie-organizer-windows/app/po/es.po": "2d6537e60518c9f449c8dcbcdc748901777cdeed1bc4e5fc0bd708247db02f86",
+    "magnolie-organizer-windows/app/web/i18n/es.js": "805b9c54070ec53b5dfcc74ae47a993b42e49cf48ec6a66fba6da2c9eec3ce53",
+    "magnolie-organizer/po/it.po": "88ab4c40644b86ebe9e97870dde0bae42165721949d9e3bf8c3e2f85cbb3e2de",
+    "magnolie-organizer-windows/app/po/it.po": "68b258a540637ed88da7e074fbd8b2f57a32498cd45e3a375a48a03cc034c68d",
+    "magnolie-organizer-windows/app/web/i18n/it.js": "31ca67cd4a97c5a727e7afde61abeca09f9180c432a57f14d11368e0f85472f7",
+    "magnolie-organizer/po/nl.po": "51571726f79601ca08b6a14ba5e0718c097971f04adbe67ef2c7afe80ae91d45",
+    "magnolie-organizer-windows/app/po/nl.po": "46e9aebc3344e8f118763a7bddbdab2fc61a88b59edc4736542387ad4c51f02d",
+    "magnolie-organizer-windows/app/web/i18n/nl.js": "c0100abe056e12a39ddee0ea6f5b3812833b162688c5eeb0ca75e44dce29bc01",
+    "magnolie-organizer/po/pt.po": "09b3c550fa20350c42b3b7a9b9a9b3b656d28a3e2e73334d646d95e9f4476ece",
+    "magnolie-organizer-windows/app/po/pt.po": "7fd7c03258d1c25d1d176d221174c9feac86bd107643939fdf017626de243f01",
+    "magnolie-organizer-windows/app/web/i18n/pt.js": "960b170458aff0d761754715c23bc90f70c744348514aac8efa70227769e5e0b",
+    "magnolie-organizer/po/ru.po": "f3f1d49c35e9b141ed6edd7763263a82af0ff73e9bc39b4e2118b33902d1460b",
+    "magnolie-organizer-windows/app/po/ru.po": "662a12fef56ce121a9503b1586485651ed3e1ef803a81b11f3c6f757411bf7a6",
+    "magnolie-organizer-windows/app/web/i18n/ru.js": "1fc528dfffc5ddbcff310206ce81d453a2f264c97c9b6b8560a4536a162dde6a",
+    "magnolie-organizer/po/cs.po": "0dc4c8aa57fbe1e950e2409a39674c17e535ea3287f46116f9c4153944ee6fd2",
+    "magnolie-organizer-windows/app/po/cs.po": "461402be7d968ce4b844c914a7e53735187926bff1aa133e5092a74570724159",
+    "magnolie-organizer-windows/app/web/i18n/cs.js": "02ec1008cd901bb72232d1f59a9a8615c6badef1667833c69232db42ff9c694e",
+    "magnolie-organizer/po/pl.po": "d1087c139f9f09000e131b17be76789c494af552c220fcd8346e47f86909233b",
+    "magnolie-organizer-windows/app/po/pl.po": "b29130f73065b6237cbff9ec1d3d57238dd6048ff77a24b613f8faef22fad079",
+    "magnolie-organizer-windows/app/web/i18n/pl.js": "df57df5917f78bc9fbff763701e075fb9643cfc44938e84d496fbdd1ecee14fe",
+    "magnolie-organizer/po/hsb.po": "ea868a60b4289f1986ce278472743eeef40ecb1dde9e2cb7cb89b3eed75d0e64",
+    "magnolie-organizer-windows/app/po/hsb.po": "2fe70b16afe421dad516478199cb932b3d027784e905d564b49c6a96ccdb3202",
+    "magnolie-organizer-windows/app/web/i18n/hsb.js": "610227b2be498ad9922840720bb942d5476ec85cf1325f6eb48cb42ee234aa53",
+    "magnolie-organizer/po/da.po": "f8ca4eaa254f60c0e3fa97db2cbc6f8d6164db935990aba41230faaf4207c163",
+    "magnolie-organizer-windows/app/po/da.po": "aa1fb591f97e451f06fc5ecf147f8846b712e351f5612985976d3b67daa1958b",
+    "magnolie-organizer-windows/app/web/i18n/da.js": "9b2f13e8b08b2a367cbcf99a1312542fa6425a1eef9297684e165b913934ff5a",
+    "magnolie-organizer/po/nb.po": "1ca9a7ef35c4108aac84ec0db16c3bc5a20b6fdbea0334a830a0279afeb27edb",
+    "magnolie-organizer-windows/app/po/nb.po": "5e54ba564040480e882c2d63527491f532a55b0895feacdd9efd8ea27f2610e2",
+    "magnolie-organizer-windows/app/web/i18n/nb.js": "8a1cc5da0bba405fc5bb5bb6ca9f097b0db034551ca7d6ae23b7557e41975f24",
+    "magnolie-organizer/po/hi.po": "57b45edf42dd09278afebe86e985ea404b97648467364b5069bbd2832204c918",
+    "magnolie-organizer-windows/app/po/hi.po": "bb497ca6e673c7e906e201e15d138038efa1793f0d4d21dd9594da6dd637268e",
+    "magnolie-organizer-windows/app/web/i18n/hi.js": "44d517f542a216992bcdde067b265aef01d305f1955b6615939d6fe6b5795803",
+    "magnolie-organizer/po/zh_CN.po": "16e11b544a8baadb8350074f78e72023878297769321065087ccfab9767a0b57",
+    "magnolie-organizer-windows/app/po/zh_CN.po": "fe904f29d393c22db25def49e4b0bd23eb8344cf03de332f2797c4b96e830d74",
+    "magnolie-organizer-windows/app/web/i18n/zh_CN.js": "ba873218b18a0480e8f4762487ea925986bd1f11480decdce1def300badcdf51",
+    "magnolie-organizer/po/ja.po": "79e6bff2b0cbbdf209df1e4aaad16e665213c8f1b0b72fbef1b59f001c6d048a",
+    "magnolie-organizer-windows/app/po/ja.po": "77e62f2b31a46e9c0cad775944afd0db288eeef4a960c252b2dd8a983abd695c",
+    "magnolie-organizer-windows/app/web/i18n/ja.js": "b88797c64658b55f435302b8199bd3611263039a72fdf0c716f1d165584b3b74",
+    "magnolie-organizer/po/ar.po": "e64a45490666ee823baef861a76adcdbeed67cc6924f3838e086b692049ea1a9",
+    "magnolie-organizer-windows/app/po/ar.po": "f8661e546a54629c7ddacfe4a98fbc4efc9d65a863052784541bbfd752c141b9",
+    "magnolie-organizer-windows/app/web/i18n/ar.js": "49115e29156b54c5a4d7db0599bf2448bdfa4b7523d2f78c6eb65c3bc928423d",
+    "magnolie-organizer/po/uk.po": "c06cca3206169dcbff6d3f33d8c7b42b5e7a4bf4785a941e852876d92616009f",
+    "magnolie-organizer-windows/app/po/uk.po": "4ea8da60bad15936c4177458c5e4e5c4f8599ad698e7fa5a00f85c1ebff45cfd",
+    "magnolie-organizer-windows/app/web/i18n/uk.js": "575f1fd39e3ec95853bf7b51b4ab95de2bf7e739c8a35cd406298349354023f7",
+    "magnolie-organizer/po/be.po": "0ae26f9dcc81d062be58bd0e27ba830e6ea253cf8c8912b5da14ff6ab7e10fa3",
+    "magnolie-organizer-windows/app/po/be.po": "7df3a5eb5f3ecfb519384571a01cfd4ac6827eee35ef34800e416a97ed8d3d8e",
+    "magnolie-organizer-windows/app/web/i18n/be.js": "5d2bed4362fbf39c59276a407204ffea082c573e499e034ce4295ce6143b6791",
+    "magnolie-organizer/po/tr.po": "692cd63e0ab4c74ded21a99d33dd4cf1bdce644fa9cbbca26316457acb37e5fd",
+    "magnolie-organizer-windows/app/po/tr.po": "bdcdc7ed799ec2d98ddccd5740773d5f2f700cedab1e2b63e968e152685c4516",
+    "magnolie-organizer-windows/app/web/i18n/tr.js": "2597ba7f88f9fe7b7f6aaadaf0643bbbd626b6b6ba66317e029577b4fe3512a5"
+  },
+  "limitations": [
+    "WinForms/GTK visual interaction is tested separately; this script does not claim a GUI run."
+  ],
+  "total": 178,
+  "passed": 178,
+  "failed": 0
+}

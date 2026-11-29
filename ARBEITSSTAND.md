@@ -4,14 +4,24 @@
 
 Reviewzweig `review/holiday-country-expansion-860-20261129`, Basis `4c93c2fd`.
 Der bisherige Zwölf-Länder-Handoff ist bereits in main; diese Folgearbeit ist ein
-separater anwendbarer Patch für 39 auswählbare Länder, insbesondere US/GB/RU/TR.
+separater anwendbarer Patch für **39 auswählbare Länder**, insbesondere US/GB/RU/TR.
 [Patch, Quellen, Grenzen und Prüfnachweise](patches/codereview-holiday-country-expansion-2026-11-29/README.md).
-182 neue vollständige Desktopfälle, 178 Länder-/Sprachprüfungen, 22 neue
-Pythonfälle sowie Quellen- und Anwendungsbindung sind geprüft. Vier native
-CI-Jobs sind vorbereitet; deren Ergebnis ist noch abzuwarten. Keine Quellübernahme
-in Produkt-main, kein neues Issue, keine Paket- oder Gerätefreigabe durch diesen
-Reviewzweig. Nächster Schritt: native Ergebnisse binden, konkreten Folgepatch
-in #860 übergeben.
+
+Der endgültige Patch umfasst **96 Produkt-/Test-/Katalogdateien**, SHA-256
+`08280321b5906f19157a8a08068636747b59aaf870a3195c5c96d9f8042922b5`.
+[CI 46252519616](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46252519616)
+ist in allen vier Jobs für Reviewcommit `5d36ad7d` grün; jeder Job bindet sämtliche
+96 angewandten Quelldateien. 182 neue Desktopfälle, 346 bestehende Desktopfälle,
+110 Einrichtungsfälle in 20 Sprachen, 178 Länder-/Katalogprüfungen, 66 Python-,
+154 C#-, 42 Kotlin- und 32 Swift-Fälle bestanden; ein freiwilliger Swift-Liveabruf
+wurde ausdrücklich übersprungen. Windows-State/Sprachen/Provider wurden ausgeführt,
+die tatsächliche WinForms-Einrichtung erfolgreich kompiliert. Die veröffentlichten
+302 Quellen-/Reviewdateien sind bytegleich zurückgelesen.
+
+Der Länderfolgepatch ist zur Übernahme in #860 vorbereitet. Dieser Reviewzweig
+enthält keine Quellübernahme in Produkt-main, kein neues Issue und keine Paket-
+oder Gerätefreigabe. Örtliche Schulferien, zusätzliche regionale Feiertage und
+noch nicht veröffentlichte Jahre behalten ihre dokumentierten Grenzen.
 
 Die geprüften Einzelissues sind abgeschlossen; die weiterhin benötigten
 Paket- und Geräteprüfungen sind in [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7215114176)

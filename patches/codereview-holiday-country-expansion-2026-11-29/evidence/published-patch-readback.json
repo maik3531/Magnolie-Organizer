@@ -1,0 +1,1215 @@
+{
+  "commit": "5d36ad7df6dbe62b367d369b27522f0602acecfe",
+  "files": 302,
+  "allByteIdentical": true,
+  "entries": [
+    {
+      "path": ".github/workflows/holiday-country-expansion-860.yml",
+      "sha256": "51473f6502f56ba03ad21a5794820949f81f62ed0e33f9125f6a8397d234da3c"
+    },
+    {
+      "path": "ARBEITSSTAND.md",
+      "sha256": "9c44c6fc47b4eadc9b4d9dde481677361675b156eb87b013426c44500d9e62d1"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/COUNTRY-SOURCES.md",
+      "sha256": "51bb496d1b05ec94ca2e1af11b378d94334a2e89cf959bdc7e35d8192ff9face"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/README.md",
+      "sha256": "680f147212fcde1b6cbcc90b0a25f8d1088e32510e769a1a36fad746acab108c"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/evidence/catalog-generation.json",
+      "sha256": "6005c4987df18fbaf22e60f3721e6d29a14d45a7170e458f796403101068cc46"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/evidence/ci-initial-diagnostics.json",
+      "sha256": "a9b7f7f4edb9c8750cda63fa0aa51911adc052cc163dba3435bf92422d93de05"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/evidence/country-name-fallback-regression.json",
+      "sha256": "5bc47bf3b84faa26adb3ca58d873cabe83f7fe53d673d983400f96848a4c79c7"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/evidence/desktop-country-expansion.json",
+      "sha256": "ad6b65e7677aaa49386ce93f3090fa79c275016e646bdab999aea144186b41ea"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/evidence/desktop-existing-semantics.json",
+      "sha256": "d4054316bafb4829255ef75188125889b28b441ff937ad53ca47dc20188a05b4"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/evidence/patch-application.json",
+      "sha256": "a25fa35afafea4f1fd266d99cc852d889017200472570da85105bb41879b7e47"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/evidence/setup-country-catalogs.json",
+      "sha256": "2687680b3fa391c5dcf30eca38fab2dc1ce0ee30ee20e44fdf3edbb12cde5709"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/evidence/setup-existing.json",
+      "sha256": "85d80017eafe00a6f0e542a06f384369412d8fb2c4ef9fd76567e96dc6117e9b"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/evidence/windows-initial-errors.log",
+      "sha256": "0d53fad028b897fa8a54ab79e5bd382e9c08dc29cdef2298cfbb56fcd70c7875"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/product-country-expansion-860.patch",
+      "sha256": "08280321b5906f19157a8a08068636747b59aaf870a3195c5c96d9f8042922b5"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/product-source-manifest.json",
+      "sha256": "75436e187cfd9e0f25d2ca1d6a4057a4be9465e479e54960331c184782d25f93"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/build_registry.py",
+      "sha256": "49fe3932ea263f38899fd32a646aaed4dae0072f77103bf3b9739dd3ed523b69"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/calendar-country-matrix.md",
+      "sha256": "37be563f69dfe1fce0adc625a1f01ee0e5d2bc585e39390b4081ebf3d6d1f6de"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/calendar-country-registry.json",
+      "sha256": "d6868b6d93fc6a15c50b5f34a13fe2d1459fac6cea3d56971067432e3557fdce"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/collect_snapshots.py",
+      "sha256": "195a7f9e4da1bcee9c1ec0243ee758a99324c677d3cd632ecd24feed3b6625b7"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/country-inventory-manifest.json",
+      "sha256": "325aa9671346137bc2fe6ee918afbc0134792aeb06ee56b695a2de4f04dde23b"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/initial-downloads.json",
+      "sha256": "44faae2bf53f1510458cc966331ddf06f6322272663654e7f1a5bf620e3b963c"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/live-nager.json",
+      "sha256": "6c40b320718cc50a50b75b46c99947f745abe7aee6daf823aff0fbc49c1af184"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/live-openholidays.json",
+      "sha256": "4b44e194951f81fb69ab3e5d8a4373e83027713073070eb1d7f5cbebd7eaa679"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/nager-country-catalog.json",
+      "sha256": "6f330cccfb08485bc8154687e174c969d4c9e5d91234adacfc1d8cec86dd31d4"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/nager-openapi-manifest.json",
+      "sha256": "46b25be1885a6f2a5bd072aa9a96143e01c5b5b215bea40e920a3d26f0fdf0dd"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/official-comparisons.json",
+      "sha256": "1f2d660b50cd72cca9628959bacc2c95f1483ebb1e3b7b007a3bfa5211f8e6f8"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/openholidays36-availability.json",
+      "sha256": "fee1b74ac893d846838909b863268c41a798683dfed3bcd40e71029138b7dde9"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/openholidays36-availability.md",
+      "sha256": "91a40ae863cb31687c7ba9a28e3c19261c41218f5a209a16889655a0eec3ecd0"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/product-selection.json",
+      "sha256": "dfad1a6ab4d600a2baf1dc8f6e54f9b431bc4cf1e2a3ee6786cf312e0558a44c"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-coverage.html",
+      "sha256": "1679ed4f09f49534f0619b7bba90e9ed31866d2ae093263da1fa4b0a52e90930"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-openapi-community-v4.json",
+      "sha256": "125285efb7f7d7f1a7e2b52f84925e258c8a783e96c703dadf2fe7c529c336a2"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-swagger-v4.json",
+      "sha256": "f2ff41b07abffa7aadf3e2f1d345f481a09c631ad0f869ec36b1dcd59bf12f8e"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-AE-2026.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-AE-2027.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-AU-2026.json",
+      "sha256": "f0863a59df39bc49eb6bade54e955c9b2721f62bb986de0a5a1535bb99b8fc06"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-AU-2027.json",
+      "sha256": "6528c3f8dc1bdf0bd0c3a9cd94d1827dbe5ac93a0cd0a1e176e00a0e35d73915"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-BH-2026.json",
+      "sha256": "58e3c172d55785f3836792a5975c0b2e0aff424fa937ccbabad652847702980f"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-BH-2027.json",
+      "sha256": "a716b1c941a679a8dacc5b0f850124f9c84062e2bd3ef5010e54b75c855a9f70"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-BR-2026.json",
+      "sha256": "404a86c8885aaa3b03173efe5aa6bd64ce8639fbf15d966e1a63980e38656335"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-BR-2027.json",
+      "sha256": "084e16baaa493c43c14a674d64deb242c56c214031a7ecaff6752f76691db261"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-BY-2026.json",
+      "sha256": "afb41b7b7f3ad67c33c1949f0df4faa2babf3373f83995efcedde36612e19400"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-BY-2027.json",
+      "sha256": "c7b5d9b8449a783f0bbbe5a703608f62934d61c03bd9c1445bc59da063fc6af6"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-CA-2026.json",
+      "sha256": "41b4ab17fdd6b231e49a4aa520c779099287eadaaac3dd25ecd2f29435e6dbb5"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-CA-2027.json",
+      "sha256": "fa64f252e3a0884c46ea91a88ad007ff2a0bb9ffdee2994923bdec5411428d8a"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-CN-2026.json",
+      "sha256": "7c4cdc8307885484a42f07dd03d9ce5688617c4d5667c847265ef3ef548543e7"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-CN-2027.json",
+      "sha256": "74b41d95a8683339c49d9b7c2dcb04924b4307cf1280c01151d1075d1002a13d"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-CY-2026.json",
+      "sha256": "6bb118c70e66e5c9abcc2b7be9449da7adecd0738cc3f84bfd1e25ba9ea0cb68"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-CY-2027.json",
+      "sha256": "0ab1c9742c945bf7574e1748127bfa4bd83bae0d405874a01a01fc30ee0289fc"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-DJ-2026.json",
+      "sha256": "e62d862cf5605c1d8bd0e7dba65fb9ec506bda1b2571330279f7220aefc38c68"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-DJ-2027.json",
+      "sha256": "907fe896437d7641106505a64227acf1020059de5c1e6511ebeca4f652553809"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-DK-2026.json",
+      "sha256": "548b673e21f18d41293c5cd51b0f0e5432d2d9f79455458d0d37bafdbe895f92"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-DK-2027.json",
+      "sha256": "8c8c07c6f90696febc358b9bc3cee8b7a3637cd1c0b367d4e065e72f38463e6b"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-DZ-2026.json",
+      "sha256": "8e9265090fee9dd0debb9ab45a8fa73e8ab9f90deac83a23e1092a20fa9fac7d"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-DZ-2027.json",
+      "sha256": "dae38f2cc5a7c2355e0689f87f4f050392ea64995dd15a651f941c5696ad63e1"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-EG-2026.json",
+      "sha256": "8355e1e8f9ac83033eadaed8b986203e655d1c45298aa07fe4c340532e3ab6db"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-EG-2027.json",
+      "sha256": "a9d35a1e11fe2cf98ec7de595044327f6c10f34f3d29b307fed3ee022702fc78"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-FO-2026.json",
+      "sha256": "f1adbe10fae5e882bcc41a885c6304ea348aaf72e1eb680147e7b3ad00d722a4"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-FO-2027.json",
+      "sha256": "d2a6daabb2179fb5406c696d368a602303dd1af0768dac1b5403d68671353126"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-GB-2026.json",
+      "sha256": "9528373b44dbef74cf0d4595b0bb7bbc6f420f7b1ea91ff1fb3b33c2fb3193cb"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-GB-2027.json",
+      "sha256": "3aa2a8e39033092428401a0a0ca9c70fd0059f2bb5958a7b0c206b324df086c7"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-GL-2026.json",
+      "sha256": "db57cfd00566e3a0bad7ab1c8e87688696522568d86730126b8b25667e8f64d4"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-GL-2027.json",
+      "sha256": "aaedb37f84a217a5bc0fefc65f6477e0b21cd7fb229cf3360e295bb483c9818f"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-HK-2026.json",
+      "sha256": "94c7b30459105acbe3294229d7b9cc11be3d2fd9fb7c301f05101ef68717ad9a"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-HK-2027.json",
+      "sha256": "61022f3420dc8fe5937bd0d2f2fb5dc09d1cdb03f4fa96fed65cdb06a711424a"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-IE-2026.json",
+      "sha256": "7a7d6301757e00792faa380a2fc05f312860470e7f643e3775ade2d853fb3bdb"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-IE-2027.json",
+      "sha256": "945a2dbb9b2dcefa710b3c06a4f70c73345d5b700ffa5c053879bfe6afead72f"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-IN-2026.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-IN-2027.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-IQ-2026.json",
+      "sha256": "cc4181e5b9eb7cda28c896508e2de574237031e44e8ce99e9055658dbe334348"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-IQ-2027.json",
+      "sha256": "960f34d145b17dcbab8b86c5cd20c172e1732e6c5f17ed96254e2462f545fc41"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-JO-2026.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-JO-2027.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-JP-2026.json",
+      "sha256": "27c2f11e4a18c20a7869fbbceaacb897c9565f4cf9cc20691092b59719253f09"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-JP-2027.json",
+      "sha256": "def99f3012103cdb1152d24a78568de8096cc883fca0bd6dfc99e74f1f5001e5"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-KM-2026.json",
+      "sha256": "995545798e79870a6d5c8a6854f0cf785bc2acaaee0dda6318387c345816b35b"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-KM-2027.json",
+      "sha256": "e2f77f00a0adda925fc5d72ecf45d102371577e1ac83b11c70678d4fbfd356bf"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-KW-2026.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-KW-2027.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-LB-2026.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-LB-2027.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-LY-2026.json",
+      "sha256": "b185fa69f127783298247f6c0a66c8ad7af69a2b5136d5482a45d67192f963d1"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-LY-2027.json",
+      "sha256": "055cd4e16c0c7085974c4f72ea46cf3b0cb21cfee8ba937350f27d1fd242d586"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-MA-2026.json",
+      "sha256": "56d726f0653ea2460b0412bda413b1fd42e1265d176d57ef7cc815021bfe8cf1"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-MA-2027.json",
+      "sha256": "09800a0ab830b9172da60f7777a61ced3a4cf950a1695fd28869634df91e59cb"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-MO-2026.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-MO-2027.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-MR-2026.json",
+      "sha256": "0485f3d9b76d74b06431e82116e89f32858cd5f7bc041fb929d9d488d9cc6a4a"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-MR-2027.json",
+      "sha256": "6e626e1dc7388c7d61d2ab78b5efc76ba8b6c605ae2e47329a8b077712ece634"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-NO-2026.json",
+      "sha256": "7c87bd348e6a5f261f52c1b48b416f5cebed2319376f94aa6b04be5ad4a9061e"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-NO-2027.json",
+      "sha256": "e624269e55aeeac61076e3f283dd69efb2ea6f7a1ffe0806e7d8911f40657797"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-NZ-2026.json",
+      "sha256": "78076bd8deaf11f5919d58bccc900ca03ae9f1f22a6a46a465977a83298acd9a"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-NZ-2027.json",
+      "sha256": "92ab420e3652e18fc3eebf52c1add91429d0bd68e06a3763e1581102c2a362d6"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-OM-2026.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-OM-2027.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-PS-2026.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-PS-2027.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-PT-2026.json",
+      "sha256": "f8ad35691f0ffb3934918215a75782a43dda9bed581dfa249fba3c30052b5df8"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-PT-2027.json",
+      "sha256": "76117750d67f1f5bb2ebf463d313479877fbd0fc2983d286d8fd9927f924095b"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-QA-2026.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-QA-2027.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-RU-2026.json",
+      "sha256": "7d926d74892ce6e3396e9a328ad388930e617b12f1c277669550b5a0603e123c"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-RU-2027.json",
+      "sha256": "f5830cd487fe76c050a2e59d21a2f0d4bd6d27d79914af822f0384d063a33752"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-SA-2026.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-SA-2027.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-SD-2026.json",
+      "sha256": "efe632ea0110930b1f833ceb83027eaa248d9b5a6ae5ad096d06cce19374ef6c"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-SD-2027.json",
+      "sha256": "834d5a57ac036a14888b60bbdef9131d266c3bfd576d9ac4d6a5066be8b7c329"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-SG-2026.json",
+      "sha256": "efd39cebf80be522dd4ae8d3a3c2f9229bdae3963baf219d28bc5f908ad4b7ea"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-SG-2027.json",
+      "sha256": "bc4237e69fe75f4b5ab584af21d2dcb825a42b80b50d8d3e8ae3b082ac3ff933"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-SJ-2026.json",
+      "sha256": "8fbcb7ad2a00793b058f492e741ce248fb4556c780954848ff6b26d11ce4f630"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-SJ-2027.json",
+      "sha256": "5061fd0714da9c39c120fe1c1478e78c9194c16f90af40ee4691f29aa3201efe"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-SO-2026.json",
+      "sha256": "13c74d878d87502dcf9e1a839f0004615f2b271b85c5df39fe80ba409750f862"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-SO-2027.json",
+      "sha256": "5fd309ec9df93ea964ca49cf08bfc7480700e718d3750984204b71a2a9b70456"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-SY-2026.json",
+      "sha256": "732b7dacca574661ea36de8628d34478e0ff01110b06436a7aff9f5cdb9e7a49"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-SY-2027.json",
+      "sha256": "5d7e6950faa724e7f529299ec34b55d3ff62b1b82e0b3d56ad70a6d2ba096e36"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-TN-2026.json",
+      "sha256": "3e17865c82db52f3ceb60efadf4e78364a4d0068c6704ed8ce92980b277d6c03"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-TN-2027.json",
+      "sha256": "b9dff22888f436646758924f0fe997413560d30b8a3a33433e1b3630ba11f301"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-TR-2026.json",
+      "sha256": "4994b92fc9d9147f9e6db49fc7ecbb56e349e1c679485cd57ec95ac36d288b20"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-TR-2027.json",
+      "sha256": "afc8fd18cc658c78e909a34d9377196e28e86d9ae5e5e02f3f8525eea7eb5b57"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-TW-2026.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-TW-2027.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-UA-2026.json",
+      "sha256": "2b886d05a3941f6195a947207bb92f7925f8509c1687f5f8ae611a7aeefca76c"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-UA-2027.json",
+      "sha256": "806feec4ba76007a1a67e32b199a9b7b81d0e1ada74ce3252efc28b61aec7d07"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-US-2026.json",
+      "sha256": "84dc44c3d5414d1cce33a076f78400db64f35c6f89f5cf4741c186d490a22f68"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-US-2027.json",
+      "sha256": "e95711579d7216c8a57cf16937cfab804c9704de220435991ad8594dc19c520f"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-YE-2026.json",
+      "sha256": "2a1ee1f45046e8857bfbb10a71d6f51c7792b94f98063500d2ddf319c40d67c7"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-YE-2027.json",
+      "sha256": "4feb1fe5d8f4205c3d4929ccc62180917d3e73ce8196fc32240d2699f01e841f"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-country-inventory.json",
+      "sha256": "563c533783c48a20df89f25c7aa6ae247762b74713626daca2b41d876e71292d"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/nager-v4-version.json",
+      "sha256": "58c9e0b6edd9fad001d328214016f7844fc820051673fd80d7db5ff59579a2b5"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-AD-PublicHolidays-2026-2027.json",
+      "sha256": "9d31842a38c191f8d2e9bb726588b329722b0f98f3569215bd4c2104778a1bef"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-AD-SchoolHolidays-2026-2027.json",
+      "sha256": "78f892e8d1e0581a964abff34cd0a0929342533aac4dc5852bb98898057c4446"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-AL-PublicHolidays-2026-2027.json",
+      "sha256": "c4ac6de7e6b0ccbdb2533080959ebbb0da4249a95ecdbabd52aac0199b0204ad"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-AL-SchoolHolidays-2026-2027.json",
+      "sha256": "d0da44f0846b04f68f569fbaaaaa32cbf54308a8810826e6169a831c5cc81cea"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-AT-PublicHolidays-2026-2027.json",
+      "sha256": "b8e37c0ae1e6fc45a90ea8263c312fddbb62bf05b18ab3c31f84fe743f5282b3"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-AT-SchoolHolidays-2026-2027.json",
+      "sha256": "851ce41b3c424b455591cba8cbd054b0d259f26abc406e4432e702f7727a2a94"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-BE-PublicHolidays-2026-2027.json",
+      "sha256": "3bcc6315f12cb73b51f71f37a7d9c4cdbb97f3087038d055e8b8877a6e321f74"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-BE-SchoolHolidays-2026-2027.json",
+      "sha256": "8f930a4d411bbed9db7899c68915d5bdbbd7c8db14a38c796047e8e0ff334e36"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-BG-PublicHolidays-2026-2027.json",
+      "sha256": "a7c478442100b5f32a43c8ab93309ae6e5e4d2e65258c1f041270f6ee5a9f631"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-BG-SchoolHolidays-2026-2027.json",
+      "sha256": "aabd571860ea2b40f300a539682f24eb279656e8634f9cde67d24ef64ce3f981"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-BR-PublicHolidays-2026-2027.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-BR-SchoolHolidays-2026-2027.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-BY-PublicHolidays-2026-2027.json",
+      "sha256": "c3d0d1dc921279b42953f2392f7a80130b4e22b3d845d7fe8664174db2854269"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-BY-SchoolHolidays-2026-2027.json",
+      "sha256": "349671813dabbf21a9e9ae527a50d4ce8d5013ec8558b07a759e5aeabb0b8f15"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-CH-PublicHolidays-2026-2027.json",
+      "sha256": "c0a675aa66a28a614ab3377932634e95570b3e641099058370527159cf9598c0"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-CH-SchoolHolidays-2026-2027.json",
+      "sha256": "6d038b27719d8945402a724b5668aa8229b6dc204b29058232b043aac1dc0a0d"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-CZ-PublicHolidays-2026-2027.json",
+      "sha256": "283506060e022b4f867432ea7956b7c45ee580ce415e7169748daf08bfb54a44"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-CZ-SchoolHolidays-2026-2027.json",
+      "sha256": "6b082554569d35eeb18cf5cd507ccae0567050203461c925cf6abaa76c58cf27"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-DE-PublicHolidays-2026-2027.json",
+      "sha256": "84c1f69a5fe7c97d53f455a6cd5b81daa6d6d155b6b1b253da648923b0809923"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-DE-SchoolHolidays-2026-2027.json",
+      "sha256": "fef905823b7d589d5a498c4305c3101779c6cc99b5a74d72b36378786432feff"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-EE-PublicHolidays-2026-2027.json",
+      "sha256": "6885fa9e64120f9a8b16ea9c04d903294045da787cceb121b443f74305d171c8"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-EE-SchoolHolidays-2026-2027.json",
+      "sha256": "d769e0111712bde1223018b6fca4f1ee9e71eca61b60f8e4c6f0a27caf9938d8"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-ES-PublicHolidays-2026-2027.json",
+      "sha256": "3e6a0d065c4cc41f164b8a3ee7f02bb2172b50aa9ede823f73b317b02264edb9"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-ES-SchoolHolidays-2026-2027.json",
+      "sha256": "4be6a1a09ec46ef8d5042b6cbf7d442063dc3fd28b91a55880bb490356debad2"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-FR-PublicHolidays-2026-2027.json",
+      "sha256": "059963fdd775c8e76f7d4aaa7d97016e19ed24031ab642d870c7f9951f746fb0"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-FR-SchoolHolidays-2026-2027.json",
+      "sha256": "e394706221d1f9725c0c5984f318cb367f9b7e78ca0f517b454a1d899591e872"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-HR-PublicHolidays-2026-2027.json",
+      "sha256": "037a019489168d86ed13a16731ecdaaf72e3b9557dd92f09497f633278682f89"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-HR-SchoolHolidays-2026-2027.json",
+      "sha256": "253df808d29a3b74222d07c93304e68f7c1e111f3defbc0d3a3469f7c1d1ee99"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-HU-PublicHolidays-2026-2027.json",
+      "sha256": "c931bac90196a931b7aa9c73036b6eb15273ff1092bcb5bda2c916dadace4970"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-HU-SchoolHolidays-2026-2027.json",
+      "sha256": "62227c8e3d3af6a5e13351c230de2d57f124892c93e9067aba21042e6581861b"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-IE-PublicHolidays-2026-2027.json",
+      "sha256": "407a7f166008493f16d2d14d11e2f867c9020650541b4f5ca026676b96666752"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-IE-SchoolHolidays-2026-2027.json",
+      "sha256": "1543e20e669d682e25bc8ac24f863643828f126ea1730c405cbf2fde56978cc7"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-IT-PublicHolidays-2026-2027.json",
+      "sha256": "91f3674e824339b2479275c1059a04f7682bc13dd1b2904619b442e7556c5b14"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-IT-SchoolHolidays-2026-2027.json",
+      "sha256": "a99a58346cc6344e38e8cb4a81fa6c9ff6982bef75299232d2ca98de1d3d48ec"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-LI-PublicHolidays-2026-2027.json",
+      "sha256": "701c63ebe0a8dee40e0f2d15fbb0dd1e49489be6c6c4f478f908a01eb1d48dd6"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-LI-SchoolHolidays-2026-2027.json",
+      "sha256": "bdbc72d7ebe5dc7ca4142f9fb317cb78a5ab7f21f3a84fc221431b3aea61ecbe"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-LT-PublicHolidays-2026-2027.json",
+      "sha256": "e71ec0d7ca9bf77e1d03ad6fad98563d665aa5b29d1b4a4a1fb65ac70197debb"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-LT-SchoolHolidays-2026-2027.json",
+      "sha256": "2edde1fdd5f7e1116a4c7f0c82e6c7151157c672e92f6fe4861bf7db6e4c465d"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-LU-PublicHolidays-2026-2027.json",
+      "sha256": "e699e7d72dc50ae6238a55b832fc8acdb8524285b41424b2c2c171aac55b7b37"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-LU-SchoolHolidays-2026-2027.json",
+      "sha256": "68b6187025706afdb39d505f986efcab0d90c171a7422f08aa747cde5251f384"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-LV-PublicHolidays-2026-2027.json",
+      "sha256": "abfab93be98c2cf5e731e6c48523e1b61c57f213c6f2af101260432fb6a2bf62"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-LV-SchoolHolidays-2026-2027.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-MC-PublicHolidays-2026-2027.json",
+      "sha256": "bcebcf0a532d692a20f92e85807776655b69d4656558d8151bc7765f2f10777c"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-MC-SchoolHolidays-2026-2027.json",
+      "sha256": "48e3384ac3ec9ece67ae2e20f40c7a2293c3d9a7d6ac336f1bb0b90c84dc262a"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-MD-PublicHolidays-2026-2027.json",
+      "sha256": "b6b7a478f41068a50cc68507fc94899f74d510c87f4038d084bac7cf6e0fe570"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-MD-SchoolHolidays-2026-2027.json",
+      "sha256": "d5a4d18b8bbea907fd77f35b1d2cda2af99a3d89a2a7c902f772a20f4d36b5d1"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-MT-PublicHolidays-2026-2027.json",
+      "sha256": "68c76f53c3c72b03ea97846c271c29e19cab370726dfb09ff5d5ae86a6a33d0f"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-MT-SchoolHolidays-2026-2027.json",
+      "sha256": "4cc8af722c327507d3895c13bbd87cf6d78bcd161facf4114d218255c4a33bb4"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-MX-PublicHolidays-2026-2027.json",
+      "sha256": "362c4ebbf7cb3e304ef010599968d2f1e9530f2153693d505c233ad9678cf333"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-MX-SchoolHolidays-2026-2027.json",
+      "sha256": "f7cd74631325ebe9abf3a86f75813a9e3959f573f4c0c14d409f8dd1adfa6df4"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-NL-PublicHolidays-2026-2027.json",
+      "sha256": "76de1ec60b3225a5c17f85aa77614a5ed2e26305fe06b94ecbfdffd8dce19c1d"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-NL-SchoolHolidays-2026-2027.json",
+      "sha256": "ee78ff1299ed3f2d4e080c979a9bb40d0596996295022c3b740f70a837cd2f2a"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-PL-PublicHolidays-2026-2027.json",
+      "sha256": "72681ab7c7d7ad3b2b2f98e7be65848ffe36fe7d9fd7213008cc306f2b283dd8"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-PL-SchoolHolidays-2026-2027.json",
+      "sha256": "13838c76ec732b852e6ca10c845229507f7475a4b159c98d77e7cec9ac3e24e8"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-PT-PublicHolidays-2026-2027.json",
+      "sha256": "cbb9c304333891715cb4fc56463b1385b852b1875d6e4d114ed4cd8fe498aec1"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-PT-SchoolHolidays-2026-2027.json",
+      "sha256": "9dd920d31a3a50f63e4304e4c06d2464650d70352d5f1665cdbbf31257ecbe50"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-RO-PublicHolidays-2026-2027.json",
+      "sha256": "6cd076c97020b747bd63d9e3ba524e2a2f97a1b026cca646bfa54c24a278b9ac"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-RO-SchoolHolidays-2026-2027.json",
+      "sha256": "4967c4fd6675b40264e51b403405a98704f7fcbc571356e86f72f5c14933554c"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-RS-PublicHolidays-2026-2027.json",
+      "sha256": "b6aab7995b531af44e6009f1661b43cd85f51feeb017cd84f4ccc3407682a9ae"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-RS-SchoolHolidays-2026-2027.json",
+      "sha256": "39642db1af9774e210456149829ec749435c6073779e720a5e624a1f80c7cab9"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-SE-PublicHolidays-2026-2027.json",
+      "sha256": "282684b3dc07e17d9e8033ce41b04cbb8e7a2b1f9bfecc902aea9c146f757217"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-SE-SchoolHolidays-2026-2027.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-SI-PublicHolidays-2026-2027.json",
+      "sha256": "a23fe63b41238daba80874704747289d78f86f43a7b587f05428cff611233194"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-SI-SchoolHolidays-2026-2027.json",
+      "sha256": "9bd22b029a4cb3fa9af208b7b85d8723b3eea95260cfb12c5a7e49b5f3af0495"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-SK-PublicHolidays-2026-2027.json",
+      "sha256": "4492ed0e577b6418d3610cf7722e9053a9e621de31aebf424f9ca3826881e452"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-SK-SchoolHolidays-2026-2027.json",
+      "sha256": "f269cff32c0c2cb9020fcb7892718f921f980b864eb0876b49aaa511f5dc653c"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-SM-PublicHolidays-2026-2027.json",
+      "sha256": "47f19d9e1e9fbc5cd4b9b3f97fd4be065e232bbd07c529229748d277f1c95940"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-SM-SchoolHolidays-2026-2027.json",
+      "sha256": "9ecdbe6b83d0b87903f7999eabe98ae690a4b7a1e17e1328e0e3ae03b9de99b3"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-VA-PublicHolidays-2026-2027.json",
+      "sha256": "a4afc46595e0d69a61195f73b7d1f900f7b10dc3a80fb023b8f6bc08d1d34a14"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-VA-SchoolHolidays-2026-2027.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-ZA-PublicHolidays-2026-2027.json",
+      "sha256": "ea6c54e7f3686e8c0b2e7bb70e9a894f28adfb050382553f94a2a277e21841af"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-ZA-SchoolHolidays-2026-2027.json",
+      "sha256": "429fcc7b3d111d28a27c7e1fcd35552796cb781a8faf23b90529873a6427c066"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/openholidays-countries.json",
+      "sha256": "7cccf5c10a910ff7207ff8155fe5d11343d3698dcdce1ef4643139dd437b764a"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/raw/uk-bank-holidays-official.json",
+      "sha256": "538b3482c28b85ecd2db606a0d5ae6ad17248900b6498700ce0a48d26a3ecde6"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/secondary-downloads.json",
+      "sha256": "8b409e9de309f5ab28a36d76c5ff73193024bba0ce4d8441fbaf57735a0d5738"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/sources.json",
+      "sha256": "00137495688c99485c630fb6b5c812134524b77f37ac54b5eca755307dfdfba5"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/verification-report.json",
+      "sha256": "6e76f373221733c4cb0617e59832993532879113b78c2043412bdf2ebab8ebcc"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/country-matrix/verify_registry.py",
+      "sha256": "1515dee2bbd45e09d116ab8fc63d7f7d074fda9c5aad2f0bea44e5532f7304ad"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/api-fetch-manifest.json",
+      "sha256": "622ed5f3de41b349ec218b0824263fc3f5f7a25ec32558eb9b4d637b6fc4f850"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/build_official_manifests.py",
+      "sha256": "b858d5f5eed7c5a558555249224bba2e46f29d022a36fdfed48799db80ed55a3"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/nager-README.md",
+      "sha256": "939b3dae89cdab4728b7e2d278f9b21ee8620153e2d64fd3d880b392f2c1ad8d"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/nager-RussiaHolidayProvider.cs",
+      "sha256": "ae1f25e155cff63a2cfce3c360aa3d0a82f779fad2fb613d6600047db737531a"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/nager-TuerkiyeHolidayProvider.cs",
+      "sha256": "32515c01afcc0de91dabb0e8488fce10da3b95b8a69a9b2310a09a3d00bf8efb"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/nager-repository-tree.json",
+      "sha256": "c866555ae4613a4dab71ef01136bd4bb372af05752b639e08c0c7206f31dcb54"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/nager-source-manifest.json",
+      "sha256": "e874ea1e3b68c2cbf42504295022181191964b44a4e4f7fcd7787870b4f5cb29"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/nager-v3-RU-2026.json",
+      "sha256": "72d4e24318e59ed4d4c94f2e12bdb128c45bb3cc97826d2cdbf9c416c582215d"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/nager-v3-RU-2027.json",
+      "sha256": "5c7a2fa7d280210f5402ab702ddd7ac18e32d78e81ad525a821d18fdfccd1d13"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/nager-v3-TR-2026.json",
+      "sha256": "d763e4e4fe381ea408cff71520e498365dcfaf9699fb84b55365b426ca9536f0"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/nager-v3-TR-2027.json",
+      "sha256": "949794e52182eff68ce0a4ad269289bbb8f39be921276e364024a22a9d2c99d7"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/nager-v4-RU-2026.json",
+      "sha256": "7d926d74892ce6e3396e9a328ad388930e617b12f1c277669550b5a0603e123c"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/nager-v4-RU-2027.json",
+      "sha256": "f5830cd487fe76c050a2e59d21a2f0d4bd6d27d79914af822f0384d063a33752"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/nager-v4-TR-2026.json",
+      "sha256": "4994b92fc9d9147f9e6db49fc7ecbb56e349e1c679485cd57ec95ac36d288b20"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/nager-v4-TR-2027.json",
+      "sha256": "afc8fd18cc658c78e909a34d9377196e28e86d9ae5e5e02f3f8525eea7eb5b57"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/official-RU-2026.json",
+      "sha256": "2b5962a6d85e2b37df550e3630930d0fd7e34e6f87295f7c0e82385b0b6f41b2"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/official-RU-2027.json",
+      "sha256": "4ea9d625010beea28b88fb8cc7252c8ef34723c5335990bf9ea4b88864df99cf"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/official-TR-2026.json",
+      "sha256": "b681f65928f4e314ead4e7405e27a32fa8a29f1b6702526c3bd8136da0c6ef52"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/official-TR-2027.json",
+      "sha256": "ae770ae388e2c3c1931fd820da438ae16bf4e8b72bcc81b6fb6bb106508c4179"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/official-additional-fetch-manifest.json",
+      "sha256": "b38f343b51eada9453253972bb110fa7e000851c62dc7f37d50ec5552b647eeb"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/official-fetch-manifest.json",
+      "sha256": "fb5e243ed6fba23a3470e98b6fcb38176c70ba378579980a084c8c7283927eb6"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/official-manifest-verification.json",
+      "sha256": "9d7050a9ce36525f6d277534997454a19a63c6bdc70ed688ae314195c3cdbae4"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/openholidays-countries.json",
+      "sha256": "7cccf5c10a910ff7207ff8155fe5d11343d3698dcdce1ef4643139dd437b764a"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-decree-2026-official-pdf.html",
+      "sha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-decree-2026-pravo.html",
+      "sha256": "ee6a88c70b3d1e4f106703f8726b187f6d28f61002fcffdddd7a07d41d25f7ba"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-decree-2026.pdf",
+      "sha256": "86dbfdddaf148c6f6c14e7fd98fe1ff1fabb8518e6a808dad9d92d0914b6d152"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-decree-2026.png",
+      "sha256": "8be9c0a2d5fd164f926bce427bbbe6e609dfb8cceff88c103acf2b0b7c67aaa0"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-decree-2027-pravo-http.html",
+      "sha256": "ecf79dc7e6e7c74c56010248ce87415760af72c4f9dbda53420dbd46b6aecf10"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-decree-2027-pravo.html",
+      "sha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-decree-2027.pdf",
+      "sha256": "432c4340910bd96e0f93d5c67fe3a87d220746ab1c452f2b7e5a75b737a08ac2"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-decree-2027.png",
+      "sha256": "c67e64651ed22fa33695f60818d7771d6b17b3f2d95ff71c4a1c684a648213a0"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-decree-transcriptions.json",
+      "sha256": "5efcfc6495636e905966dd8ec997eb6098fcad3bcbb5ef95daab80e5cd58065c"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-decrees-fetch-manifest.json",
+      "sha256": "899ef47f846f17322ac07af5d75b8a7a012c31231a1ead50d36778675ae5667a"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-law-112-mintrud.html",
+      "sha256": "123aeb166be4658b6669cc1bdc170cd784484298fb6a656bfdfd090681e0b7a4"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-law-2026-mintrud.html",
+      "sha256": "40a39cb958e0f6418a016e4909407231e495dd3afac0e127ba4c2cc3ce451255"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-school-2025-2026.html",
+      "sha256": "33fbc61ad080ef68dd7a6479f8c53f1bf864dba2930567dbbc4ceb47490a1909"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-school-2026-2027.html",
+      "sha256": "33fbc61ad080ef68dd7a6479f8c53f1bf864dba2930567dbbc4ceb47490a1909"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-transfers-2027-meteorf.html",
+      "sha256": "50364eb083e1369cca2dbef586b0534db740c02f9fb62bc591ee199e9178cbaf"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-transfers-2027-mintrans-eye.html",
+      "sha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/ru-transfers-2027-mintrans.html",
+      "sha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/tr-diyanet-public-2026.html",
+      "sha256": "b4bbd71401f6f86c86384b4f4ad3b2a40ace6382888caaf75a255f6af2c2e900"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/tr-diyanet-public-2027.html",
+      "sha256": "98887f55fe26333fe6849672fdce40e8beab4c3377f59f5f403d92387cb17e71"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/tr-law-2429.html",
+      "sha256": "27b48dc49ca8b2316a05d08d0c83934d61972592e6573475a9630719750dd78b"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/tr-meb-2025-2026.html",
+      "sha256": "1663ef91dbda1b551d414742ccdcf0821b559a98b5b9465d1c7416c98e276ad0"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/tr-meb-2026-2027-www.html",
+      "sha256": "a072af6a5c99a77ca3ec07abc0f79544173ef19020d89d506572e4b50a861134"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/ru-tr/tr-meb-2026-2027.html",
+      "sha256": "2f85832e31ca57711e6107af6b142363351ae516adb71c69afc643fac26be7f6"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/Holiday.cs",
+      "sha256": "34425f57ce5f92574a55d9044fc9ef51b1153ee0c9b42a2552334585a0ffe436"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/HolidaySpecification.cs",
+      "sha256": "03b8f43f9f7460f606f5127b001374195ec4a9d8d3221bcd12f348c9e2e7e3fa"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/HolidaySpecificationProcessor.cs",
+      "sha256": "de6ce52e70c12c4b4dbf1c9e44af325a6233b274d13f816a4acf150ed922f2b2"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/HolidayTypes.cs",
+      "sha256": "73eaa51f1d1dae5010f13deebd2f7d080da70713aed9a549aad5bb288d579936"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/ObservedRuleSet.cs",
+      "sha256": "ee14f066fe6352302f5b15d10c699036dc582d0958344d34a2c57b2702bf1eea"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/README.md",
+      "sha256": "d366af659dc77a43de0cb9b7719581a42d0febf1dc292aae7730e182560731c0"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/UnitedKingdomHolidayProvider.cs",
+      "sha256": "933dd6be182953c2b2101fc62cf2b69ef8d5cf14e632a3dd56dc22ffa481dea3"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/UnitedKingdomTest.cs",
+      "sha256": "bb95dfe4abf3542629734742ede19c4e2ecaae0a1e65428c24d5d079fc3999bb"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/UnitedStatesHolidayProvider.cs",
+      "sha256": "b1aa6098ded76c14a85aa8186795bfa3d2e7b104eab94de3156b3f29da8867e2"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/build_verified_manifests.py",
+      "sha256": "b43673a0617d83dbb5125b767b2b15a201dbee8544dc6ae305826af1acdb3628"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/canonical/GB-2026.json",
+      "sha256": "ad6aeead789545cebb88813cef52b23a420d86e924072965a99de8cf2d000d77"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/canonical/GB-2027.json",
+      "sha256": "111d3f4b6f09051863709d58afb86b85d873946644b2af57228b98f375e42bf7"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/canonical/GB-2028.json",
+      "sha256": "13fd88cc8f3a410086c3a18f30000c7968e5bcb63b49ecffe46c6068d27a8fed"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/canonical/US-2026.json",
+      "sha256": "75471edf9ec9b4513d6a3918f62de10d460d30b5b4d486ad24bd373db2a4da17"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/canonical/US-2027.json",
+      "sha256": "f52ebad01a6a69004db6ed733a6a3fdff3e8c72fe6691fafb5686de9d8691b64"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/canonical/US-2028.json",
+      "sha256": "ca4c30f95ef1af20b666e8c02fd8d926a6aa986db62ee9446981d0754b92794b"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/canonical/manifest.json",
+      "sha256": "1826e6882e9fb31109fdb01679acb6fe56c83c5f3b044470b8d15408ac033c18"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/comparison.json",
+      "sha256": "ba5c19558cc6de221901d0581f815dac08c3072a630fa7e16630979fed0f6931"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/extra-request-manifest.json",
+      "sha256": "378b85874b168c74b0d0b3d1512c3e5e680ec174e566b16189b352c2f1cc1130"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/govuk-bank-holidays.json",
+      "sha256": "538b3482c28b85ecd2db606a0d5ae6ad17248900b6498700ce0a48d26a3ecde6"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/massachusetts-courts-holidays.html",
+      "sha256": "a3f64b7b810ff22efd07fc2634fa0d10b312d6a4f400103fbc99b47811d470c2"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/massachusetts-holidays.html",
+      "sha256": "d02032286070b4dd9d8fbd985a7bdca8af8edf52b89ff177db3bfcb2c8a9c43d"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/nager-openapi-pro.json",
+      "sha256": "db9ca1a3d3ef723451181efdcd8fdcd83e71edc87019bc69ca60d7906a6da205"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/nager-openapi-v4.json",
+      "sha256": "125285efb7f7d7f1a7e2b52f84925e258c8a783e96c703dadf2fe7c529c336a2"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/nager-readme.md",
+      "sha256": "939b3dae89cdab4728b7e2d278f9b21ee8620153e2d64fd3d880b392f2c1ad8d"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/nager-scalar.html",
+      "sha256": "32d0c4a72960bb89f51f455f71a99787def6f1b601826c2a97ffefbd8743d257"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/nager-v4-GB-2026.json",
+      "sha256": "9528373b44dbef74cf0d4595b0bb7bbc6f420f7b1ea91ff1fb3b33c2fb3193cb"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/nager-v4-GB-2027.json",
+      "sha256": "3aa2a8e39033092428401a0a0ca9c70fd0059f2bb5958a7b0c206b324df086c7"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/nager-v4-GB-2028.json",
+      "sha256": "e916645aabd24166147d08a3d6bd10e9c0b7a5bed0d5a166b3a4db41422a6772"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/nager-v4-US-2026.json",
+      "sha256": "84dc44c3d5414d1cce33a076f78400db64f35c6f89f5cf4741c186d490a22f68"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/nager-v4-US-2027.json",
+      "sha256": "e95711579d7216c8a57cf16937cfab804c9704de220435991ad8594dc19c520f"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/nager-v4-US-2028.json",
+      "sha256": "2b8b93f003c19ce2942dad3f7f2a0b81c38181e69fd195c939a6a5af460654aa"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/official-request-manifest.json",
+      "sha256": "52977ade1ea12c79dd366a343d22064f9a43f852a1c3b578087df35212596e7e"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/openapi-request-manifest.json",
+      "sha256": "e7179689694a4741543ecf8cf3edaee94ef3d40a037845837b7a2031358a9fb2"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/opm-2026-2028-events.json",
+      "sha256": "1f7defeac28f2d0a3d16e591f8795c0c1e95dba01c7f8bc2ce8170988b4c946c"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/opm-federal-holidays.html",
+      "sha256": "d1b08173e028983252e3cb0c09154b1236767448606b99cb62da01e987ec01b0"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/opm-holidays.ics",
+      "sha256": "031b1097ad57f5c88c32b8ad70877d0c4e20b50f90ff01d2f9043a890071f0e3"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/python-official-catalog-tests.log",
+      "sha256": "e9f8a85014c7ba5800d311f51d857439efe8597e8cbd8d7d435d37f2cb0d2368"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/request-manifest.json",
+      "sha256": "957121a812493b48418d112ea318f71b378e96b2aebfba417d683f1d8b385c77"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/rest-api.md",
+      "sha256": "4eb7d919a021b5e154bea70b811062e4ca4f1fc41c9fee8410baeae3dd519c3b"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/school-academies-govuk.html",
+      "sha256": "808493f2793fc662623e0ea70c7de5e52e4694925aee307318e14f1407d0a473"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/school-northern-ireland.html",
+      "sha256": "9d36348edf86f494b7e63217c3d97c057b9715c9c015e2bc194e424246e5e561"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/school-nyc-2026-2027.html",
+      "sha256": "0fb6ddbcc74433749e60241446a0e822c763c2eeb7ce097afeadcab4a0b17d94"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/school-scotland.html",
+      "sha256": "7f58381216a4ae695ea47efd8f4c0344d16cfb27a19f8203a814a5be185abb71"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/school-term-govuk.html",
+      "sha256": "37849c413474cc147322c477e18c2bbb76831c9e2d700978d34534d39ddbd286"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/scotland-bank-holidays.html",
+      "sha256": "4bcab760ab5aecd00d37ac8c412c26c8ee895e4f1c81d84cd0e8a012d058b580"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/source-request-manifest.json",
+      "sha256": "fc64ef04d69647b95829994a448136e58310a716db73899400ddff10451cb83a"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/sources/us-gb/verification-results.json",
+      "sha256": "001b1fc691c8d5e70f68e160e0b540db8cbf9a49e9eaf68f549097a70e89246f"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/verification/assemble_official_catalog.py",
+      "sha256": "ca0973b827543f66158440146a2e2007440ed8e4636408dfe9a3fc7306dcdf1b"
+    },
+    {
+      "path": "patches/codereview-holiday-country-expansion-2026-11-29/verification/kotlin-holiday-host-860.py",
+      "sha256": "63b4d92deb7248f9482995c697b5d3ba972533c2e10107db62db1beccfd9a9c2"
+    }
+  ]
+}

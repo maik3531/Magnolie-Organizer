@@ -1,0 +1,19 @@
+{
+  "id": 15307011038,
+  "name": "holiday-expansion-860-macos-swift-service-46252519616-1",
+  "size_in_bytes": 27188,
+  "url": "https://api.github.com/repos/maik3531/Magnolie-Organizer/actions/artifacts/15307011038",
+  "archive_download_url": "https://api.github.com/repos/maik3531/Magnolie-Organizer/actions/artifacts/15307011038/zip",
+  "expired": false,
+  "created_at": "2026-11-29T10:32:39Z",
+  "expires_at": "2026-12-13T10:32:38Z",
+  "updated_at": "2026-11-29T10:32:39Z",
+  "digest": "sha256:e307a8acceb0442c7fd916fffe91b1931343dd74871c5f6f39cda7b3f6dcb5f1",
+  "workflow_run": {
+    "id": 46252519616,
+    "repository_id": 1332679672,
+    "head_repository_id": 1332679672,
+    "head_branch": "review/holiday-country-expansion-860-20261129",
+    "head_sha": "5d36ad7df6dbe62b367d369b27522f0602acecfe"
+  }
+}

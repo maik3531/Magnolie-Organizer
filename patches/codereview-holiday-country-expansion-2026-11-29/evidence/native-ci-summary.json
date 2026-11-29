@@ -1,0 +1,84 @@
+{
+  "status": "passed",
+  "runId": 46252519616,
+  "runUrl": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46252519616",
+  "reviewCommit": "5d36ad7df6dbe62b367d369b27522f0602acecfe",
+  "baseCommit": "4c93c2fd9d12807fe896c8e3657570bf19dfece7",
+  "patchSHA256": "08280321b5906f19157a8a08068636747b59aaf870a3195c5c96d9f8042922b5",
+  "productFiles": 96,
+  "sourceBinding": "All four jobs applied the exact same patch; all 96 resulting source-file hashes match the source manifest.",
+  "jobs": [
+    {
+      "id": 141313771074,
+      "name": "windows-setup",
+      "conclusion": "success"
+    },
+    {
+      "id": 141313771221,
+      "name": "macos-swift-service",
+      "conclusion": "success"
+    },
+    {
+      "id": 141313771241,
+      "name": "desktop-provider",
+      "conclusion": "success"
+    },
+    {
+      "id": 141313771395,
+      "name": "tablet-jvm-service",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "job": "windows-setup",
+      "jobId": 141313771074,
+      "artifactId": 15306741921,
+      "archiveSHA256": "ee98f78cf6efda223582eba42332c928aaf14022c249ec299acb9396387d2c19",
+      "allSourceFilesBound": 96
+    },
+    {
+      "job": "macos-swift-service",
+      "jobId": 141313771221,
+      "artifactId": 15307011038,
+      "archiveSHA256": "e307a8acceb0442c7fd916fffe91b1931343dd74871c5f6f39cda7b3f6dcb5f1",
+      "allSourceFilesBound": 96
+    },
+    {
+      "job": "desktop-provider",
+      "jobId": 141313771241,
+      "artifactId": 15305729636,
+      "archiveSHA256": "75506555fe0f2ca049aad15ce186933052a5b5c17dea248709cc4a29abed66f1",
+      "allSourceFilesBound": 96
+    },
+    {
+      "job": "tablet-jvm-service",
+      "jobId": 141313771395,
+      "artifactId": 15306955951,
+      "archiveSHA256": "70c10d61ef5baf03e0ba00b603573dc331a97a1885fe9e147f7fb9ac609f7814",
+      "allSourceFilesBound": 96
+    }
+  ],
+  "results": {
+    "newCountryDesktopCases": 182,
+    "existingDesktopCases": 346,
+    "setupCases": 110,
+    "setupLanguages": 20,
+    "countryAndCatalogChecks": 178,
+    "pythonCases": 66,
+    "csharpCoverageCases": 64,
+    "csharpSchoolGroupCases": 90,
+    "kotlinCases": 42,
+    "swiftPassed": 32,
+    "swiftSkipped": 1,
+    "swiftSkippedCase": "testLivePublicHolidayServiceWhenRequested",
+    "windowsSetup": "Actual state, consent, persistence, 20 languages and offline provider tests executed successfully; actual form and GUI assertions compiled successfully."
+  },
+  "limitations": [
+    "The Swift skip is the existing opt-in live HTTP test; all controlled HolidayService cases ran.",
+    "Swift XCTest results are taken from the individual test log lines; the separate Swift Testing XML is not an XCTest count.",
+    "The Windows form was compiled against WindowsDesktop references 8.0.34 using the PowerShell 7.6.10 Roslyn host; no interactive GUI was executed.",
+    "Kotlin uses the actual service and JUnit tests on the JVM; this is not Android device or APK acceptance.",
+    "No installed application, package release or product-main merge is claimed."
+  ]
+}

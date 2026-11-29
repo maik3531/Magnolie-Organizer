@@ -1,0 +1,929 @@
+{
+  "ok": true,
+  "passed": 182,
+  "total": 182,
+  "sourceSHA256": {
+    "magnolie-organizer/web/anwendung.js": "1e237e402f4f68adabca6cb320bc668bcd7d6730c024e8860843491665868cb7",
+    "magnolie-organizer-windows/app/web/anwendung.js": "742f5c29193e794e2a6c691c2a9ccbfb91507e3d4fda936b88f4455bf3c3b456",
+    "contracts/holiday-official-catalog.json": "c44feb2f2deaafd3fef12a06694e7ada9c882df555dfd22a472da5655c8a1856"
+  },
+  "nativeSourceBindings": {
+    "bin/magnolie-organizer": "1b1921f2b618f23379769f50a03afccfeaca145b139eb200aae43e2204ecce4f",
+    "bin/magnolie_holiday_catalog.py": "bd72810986e616126fc60a79506729e712d229a9abb1aa001f3851cf3d285e84",
+    "bin/magnolie_holiday_catalog_data.py": "f130535d2d6c51758f4a3e557c4c110bff1877859b0429ad9e59081680243c16",
+    "pruefungen/test_holiday_official_catalog.py": "9f25acd5af5b770178f2fc0d59e2c8da85e73b8ce8de68666d9fc1f3eeaf4c05",
+    "pruefungen/test_holiday_fetch_coverage.py": "c0a5f15f6641dbca4b328e7e4be45641b2036fef405bbb378963c36548e82220"
+  },
+  "results": [
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Calendar list contains 39 verified provider countries, not empty Brazil or guessed language defaults",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AD: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AL: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "BG: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "BY: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "EE: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "HR: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "HU: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IE: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LT: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LV: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "MC: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "MD: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "MT: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "MX: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "PT: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "RO: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "RS: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SE: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SI: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SK: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SM: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "VA: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ZA: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "US: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "GB: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "RU: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "TR: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "US: an address subdivision cannot invent a calendar scope (US-FED)",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "US: an address subdivision cannot invent a calendar scope (California)",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "RU: an address subdivision cannot invent a calendar scope (Moscow)",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "TR: an address subdivision cannot invent a calendar scope (Ankara)",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "PT: an address subdivision cannot invent a calendar scope (Lisboa)",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "An imported US all-regions flag cannot select federal-employment applicability",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "en: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "de: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "fr: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "es: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "it: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "nl: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "pt: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ru: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "cs: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "pl: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "hsb: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "da: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "nb: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "hi: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "zh_CN: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ja: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ar: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "uk: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "be: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "tr: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Country-name fallback: missing API preserves the loaded translation",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Country-name fallback: unsupported locale preserves the loaded translation",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Country-name fallback: formatter exception preserves the loaded translation",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Country-name fallback: country code only preserves the loaded translation",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Country-name fallback: empty country name preserves the loaded translation",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 1: US/country/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 2: US/country/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 3: US/US-FED/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 4: US/US-FED/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 5: GB/country/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 6: GB/country/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 7: GB/GB-ENG/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 8: GB/GB-ENG/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 9: GB/GB-WLS/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 10: GB/GB-WLS/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 11: GB/GB-SCT/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 12: GB/GB-SCT/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 13: GB/GB-NIR/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 14: GB/GB-NIR/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 15: GB/all/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 16: GB/all/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 17: RU/country/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 18: RU/country/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 19: TR/country/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Actual adapter reply 20: TR/country/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "US country-only view does not apply federal-employee days to all workplaces",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Explicit US federal calendar uses observed dates across calendar-year boundaries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "GB-ENG: observed Christmas and regional holidays stay in the selected constituent country",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "GB-WLS: observed Christmas and regional holidays stay in the selected constituent country",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "GB-SCT: observed Christmas and regional holidays stay in the selected constituent country",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "GB-NIR: observed Christmas and regional holidays stay in the selected constituent country",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "RU includes January 8 and transferred rest days, never the transferred working Saturday",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "TR half days, overlapping full holidays and real school markers retain different meanings",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "GB all-regions display identifies a holiday that belongs only to Scotland",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "US: local school import remains visible and switchable without requesting national school holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "GB: local school import remains visible and switchable without requesting national school holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "RU: local school import remains visible and switchable without requesting national school holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Calendar list contains 39 verified provider countries, not empty Brazil or guessed language defaults",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AD: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AL: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "BG: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "BY: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "EE: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "HR: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "HU: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IE: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LT: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LV: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "MC: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "MD: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "MT: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "MX: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "PT: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "RO: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "RS: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SE: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SI: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SK: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SM: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "VA: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ZA: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "US: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "GB: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "RU: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "TR: visible selection reaches the native country request",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "US: an address subdivision cannot invent a calendar scope (US-FED)",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "US: an address subdivision cannot invent a calendar scope (California)",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "RU: an address subdivision cannot invent a calendar scope (Moscow)",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "TR: an address subdivision cannot invent a calendar scope (Ankara)",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "PT: an address subdivision cannot invent a calendar scope (Lisboa)",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "An imported US all-regions flag cannot select federal-employment applicability",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "en: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "de: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "fr: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "es: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "it: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "nl: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "pt: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ru: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "cs: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "pl: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "hsb: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "da: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "nb: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "hi: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "zh_CN: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ja: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ar: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "uk: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "be: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "tr: calendar-country names follow the interface language",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Country-name fallback: missing API preserves the loaded translation",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Country-name fallback: unsupported locale preserves the loaded translation",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Country-name fallback: formatter exception preserves the loaded translation",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Country-name fallback: country code only preserves the loaded translation",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Country-name fallback: empty country name preserves the loaded translation",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 1: US/country/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 2: US/country/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 3: US/US-FED/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 4: US/US-FED/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 5: GB/country/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 6: GB/country/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 7: GB/GB-ENG/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 8: GB/GB-ENG/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 9: GB/GB-WLS/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 10: GB/GB-WLS/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 11: GB/GB-SCT/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 12: GB/GB-SCT/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 13: GB/GB-NIR/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 14: GB/GB-NIR/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 15: GB/all/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 16: GB/all/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 17: RU/country/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 18: RU/country/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 19: TR/country/school=true",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Actual adapter reply 20: TR/country/school=false",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "US country-only view does not apply federal-employee days to all workplaces",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Explicit US federal calendar uses observed dates across calendar-year boundaries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "GB-ENG: observed Christmas and regional holidays stay in the selected constituent country",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "GB-WLS: observed Christmas and regional holidays stay in the selected constituent country",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "GB-SCT: observed Christmas and regional holidays stay in the selected constituent country",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "GB-NIR: observed Christmas and regional holidays stay in the selected constituent country",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "RU includes January 8 and transferred rest days, never the transferred working Saturday",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "TR half days, overlapping full holidays and real school markers retain different meanings",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "GB all-regions display identifies a holiday that belongs only to Scotland",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "US: local school import remains visible and switchable without requesting national school holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "GB: local school import remains visible and switchable without requesting national school holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "RU: local school import remains visible and switchable without requesting national school holidays",
+      "ok": true
+    }
+  ]
+}

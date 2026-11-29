@@ -1,0 +1,9 @@
+  Determining projects to restore...
+  Restored /home/runner/work/_temp/holiday-dotnet-coverage/HolidayCoverage.csproj (in 98 ms).
+  HolidayCoverage -> /home/runner/work/_temp/holiday-dotnet-coverage/bin/Release/net8.0/HolidayCoverage.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.65

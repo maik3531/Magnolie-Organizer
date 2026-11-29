@@ -1,0 +1,4 @@
+Starting canonical setup compiler/state/provider host.
+Compiled Windows setup state: lifecycle, bound consent, JSON/atomic restart, and 20 native gettext languages passed.
+Canonical WinForms setup and native GUI assertions compiled against Windows reference assemblies. GUI execution pending Windows.
+Compiled actual Windows OpenHolidays provider: DE-SN, AT-9, CH-ZH, opt-out, empty availability, mismatched state passed offline.

@@ -1,0 +1,211 @@
+{
+  "at": "2026-11-29T10:30:48.582Z",
+  "source_sha256": {
+    "magnolie-organizer/web/anwendung.js": "1e237e402f4f68adabca6cb320bc668bcd7d6730c024e8860843491665868cb7",
+    "magnolie-organizer-windows/app/web/anwendung.js": "742f5c29193e794e2a6c691c2a9ccbfb91507e3d4fda936b88f4455bf3c3b456"
+  },
+  "passed": 40,
+  "total": 40,
+  "results": [
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Reject invalid raw regions: numeric element",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Reject invalid raw regions: null element",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Reject invalid raw regions: object element",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Reject invalid raw regions: string instead of array",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Reject invalid raw regions: array-like object",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Reject invalid raw regions: mixed array",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Reject invalid raw regions: explicit null array",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Positive region control: explicit string array",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Positive region control: legacy region field",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Preserve scoped gap status after SaveACK and reopening: IT",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Preserve scoped gap status after SaveACK and reopening: ES",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Preserve scoped gap status after SaveACK and reopening: LI",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Preserve scoped gap status after SaveACK and reopening: DE",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Only school calendar markers cannot certify a school scope",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Full statutory public days may witness the edges of a genuine school scope",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Special public day cannot certify the school year-end: Bank/FullDay",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Special public day cannot certify the school year-end: Optional/FullDay",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Special public day cannot certify the school year-end: Public/HalfDay",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Status counts genuine full public and school days separately from special entries",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "School-calendar information alone is not counted as a holiday period",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Reject invalid raw regions: numeric element",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Reject invalid raw regions: null element",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Reject invalid raw regions: object element",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Reject invalid raw regions: string instead of array",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Reject invalid raw regions: array-like object",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Reject invalid raw regions: mixed array",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Reject invalid raw regions: explicit null array",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Positive region control: explicit string array",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Positive region control: legacy region field",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Preserve scoped gap status after SaveACK and reopening: IT",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Preserve scoped gap status after SaveACK and reopening: ES",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Preserve scoped gap status after SaveACK and reopening: LI",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Preserve scoped gap status after SaveACK and reopening: DE",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Only school calendar markers cannot certify a school scope",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Full statutory public days may witness the edges of a genuine school scope",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Special public day cannot certify the school year-end: Bank/FullDay",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Special public day cannot certify the school year-end: Optional/FullDay",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Special public day cannot certify the school year-end: Public/HalfDay",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Status counts genuine full public and school days separately from special entries",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "School-calendar information alone is not counted as a holiday period",
+      "passed": true
+    }
+  ]
+}
