@@ -158,6 +158,14 @@ aufgeführt.
   gesetzliche Feiertage und vorhandene Schulzeilen sind unverändert.
   Die gehostete API endet dort weiterhin beim Unterrichtsende am
   04.07.2026. Anbieterimport und gehostete Abnahme stehen aus.
+  Der getrennte [Martinique-Handoff](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7252524354)
+  bestand 120 Node-Prüfungen und den lokalen Anbieterimport. `FR-MQ`
+  liefert acht neue Schulzeilen einschließlich der getrennten
+  Osterperioden 2027; die bestehende Osterferienzeile 2026 behält
+  ihre ID und liefert nun den 03.–19.04. Andere Gebiete und gesetzliche
+  Feiertage blieben unverändert. Die gehostete API liefert noch das alte
+  Osterintervall 2026 und keine neuen Zeilen; die Freischaltung wartet
+  auf den Anbieterimport und die gehostete Gebietsprüfung.
 
 - [#865](https://github.com/maik3531/Magnolie-Organizer/issues/865):
   OpenHolidays-Abrufe für polnische Schulferien 2026 und 2027 bleiben
