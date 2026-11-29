@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { boot, tick } from "./ui_harness.mjs";
 
 const root = process.argv[2];
@@ -261,8 +262,12 @@ try {
   const { w, t, messages } = appearance;
   w.MacBeta.receive("init", {
     daten: { notizen: [{ id: "motif-fixture", titel: "Synthetic note" }],
+      feiertage: [{ id: "fr-public", von: "2027-05-01", bis: "2027-05-01", country: "FR",
+        art: "public-holiday", name: "Fête du Travail", region: "", regions: [], nationwide: true }],
       einstellungen: { allgemein: { handbuchHinweisGezeigt: true },
-        ort: { land: "DE", feiertage: false, ferien: false } } },
+        ort: { land: "FR", feiertage: true, ferien: false } } },
+    setupSelections: { addressChanged: true, schoolHolidays: false,
+      address: { firstName: "Synthetic", street: "Example 2", city: "Paris", country: "FR" } },
     neu: false, regional: { language: "en", timeZone: "UTC" }
   });
   t.baueEinstellungen();
@@ -287,9 +292,35 @@ try {
     if (svg) assert.equal(svg.getAttribute("aria-hidden"), "true");
     return svg;
   }
+  assert.equal(t.daten().einstellungen.ort.land, "FR"); assertions++;
+  assert.match(t.daten().einstellungen.adressen.absender, /Paris/); assertions++;
+  assert.equal(t.feiertageAm("2027-05-01", true).length, 1); assertions++;
+  watermark(await showDate("2027-05-01"), "none");
+  watermark(await showDate("2027-07-14"), "none");
+  w.document.getElementById("ort-motiv-bestaetigen").click();
+  watermark(await showDate("2027-05-01"), "may-lily-of-the-valley");
+  t.speichereJetzt();
+  const save = messages.filter(message => message.cmd === "speichern").at(-1);
+  assert.ok(save); assertions++;
+  w.MacBeta.receive("gespeichert", { id: save.id, ok: true });
+  const reopened = await boot(root, Date.parse("2027-05-01T12:00:00Z"));
+  try {
+    reopened.w.eval(readFileSync(`${root}/web/i18n/fr.js`, "utf8"));
+    reopened.w.MacBeta.receive("init", { daten: JSON.parse(save.text), neu: false,
+      regional: { language: "fr", timeZone: "UTC" } });
+    assert.equal(reopened.t.daten().einstellungen.ort.motivLand, "FR"); assertions++;
+    assert.equal(reopened.t.feiertageAm("2027-05-01", true).length, 1); assertions++;
+    reopened.t.zustand().kalender.tag = "2027-05-01";
+    await reopened.t.wechsel("aufgaben"); await reopened.t.wechsel("kalender");
+    const cell = reopened.w.document.querySelector('.wo-tag[data-appearance-date="2027-05-01"]');
+    assert.ok(cell); assertions++;
+    watermark(cell, "may-lily-of-the-valley");
+  } finally { reopened.close(); }
   for (const [country, date, expected] of [
     ["DE", "2027-10-03", "unity-gate"], ["AT", "2027-10-26", "neutrality-parliament"],
     ["CH", "2027-08-01", "swiss-lantern"], ["FR", "2027-07-14", "french-rosette"],
+    ["FR", "2001-05-01", "none"], ["FR", "2002-05-01", "may-lily-of-the-valley"],
+    ["FR", "2027-04-30", "none"], ["FR", "2027-05-02", "none"], ["BE", "2027-05-01", "none"],
     ["NL", "2025-04-26", "kings-crown"], ["NL", "1999-12-05", "none"],
     ["NL", "2000-12-05", "pakjesavond-shoe"], ["NL", "2027-12-05", "pakjesavond-shoe"],
     ["NL", "2027-12-06", "boots"], ["BE", "2027-12-05", "none"], ["BE", "2027-07-21", "belgian-banner"],
@@ -308,10 +339,12 @@ try {
   ]) {
     if (t.daten().einstellungen.ort.land !== country) change("ort-land", "value", country);
     const svg = watermark(await showDate(date), expected);
-    if (expected === "polish-memorial-lights") {
-      for (const part of ["grave-lantern", "flame", "lantern-glass", "flower-stems", "memorial-flowers"]) {
-        assert.ok(svg.querySelector(`path[data-motif-part="${part}"]`)?.getAttribute("d"), part); assertions++;
-      }
+    const parts = {
+      "polish-memorial-lights": ["grave-lantern", "flame", "lantern-glass", "flower-stems", "memorial-flowers"],
+      "may-lily-of-the-valley": ["flower-stem", "bell-flowers", "leaves", "ribbon"]
+    }[expected] ?? [];
+    for (const part of parts) {
+      assert.ok(svg.querySelector(`path[data-motif-part="${part}"]`)?.getAttribute("d"), part); assertions++;
     }
   }
   const date = "2027-04-30";
@@ -319,14 +352,15 @@ try {
   for (const [id, property, value, expected] of [
     ["ort-region", "value", "DE-SN", "walpurgis-broom"],
     ["ort-alle-regionen", "checked", true, "none"],
-    ["ort-alle-regionen", "checked", false, "walpurgis-broom"],
-    ["ort-region", "value", "DE-BE", "none"]
+    ["ort-alle-regionen", "checked", false, "none"],
+    ["ort-region", "value", "DE-BE", "none"],
+    ["ort-region", "value", "DE-SN", "walpurgis-broom"]
   ]) {
     change(id, property, value);
     watermark(w.document.querySelector(`.wo-tag[data-appearance-date="${date}"]`), expected);
   }
-  assert.equal(t.daten().feiertage.length, 0); assertions++;
-  assert.ok(!messages.some(message => /feiertage_abrufen|tray_darstellung_test/.test(message.cmd))); assertions++;
+  assert.equal(t.daten().feiertage.length, 1); assertions++;
+  assert.ok(!messages.some(message => message.cmd === "feiertage" || /tray_darstellung_test/.test(message.cmd))); assertions++;
   assert.equal(t.daten().notizen[0].titel, "Synthetic note"); assertions++;
 } finally { appearance.close(); }
 

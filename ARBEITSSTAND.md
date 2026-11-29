@@ -215,7 +215,9 @@ aufgeführt.
   in den Ortseinstellungen bestätigt werden. 110 Setup-Fälle in 20
   Sprachen, 112 Cache- und 16 MCP-Fälle bestanden. Linux GTK/WebKit
   bestätigte Speichern, Wiederöffnen und unveränderte PDF-Raster.
-  Mac-/Tablet-Projektion und installierte Abnahmen stehen aus.
+  Die macOS-Quellprojektion bestätigte dieselben Regeln in 225 Host-
+  Prüfaussagen einschließlich SaveACK und Wiederöffnung aus dem Snapshot.
+  WKWebView, Tablet und installierte Abnahmen stehen aus.
 
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
   Bei ausdrücklich gewähltem Frankreich zeigt die Desktop-Wochenansicht
@@ -229,7 +231,9 @@ aufgeführt.
   Katalogtests sowie je 170 englische und deutsche Inhaltsseiten
   bestanden. Im nativen Druck waren die neuen Absätze in 170 englischen
   und 192 deutschen PDF-Seiten lesbar; keine Leerblätter.
-  Mac-/Tablet-Projektion und installierte Abnahme stehen aus.
+  Die macOS-Quellprojektion enthält dieselbe Motivdatei bytegleich.
+  Host-DOM prüfte die Datumsgrenze, die vier SVG-Teile, die bestätigte
+  Wahl und den erhaltenen Feiertag. Tablet und installierte Abnahme stehen aus.
 
   Bei gewähltem Polen zeigt die Desktop-Wochenansicht am 1. November ab
   1951 ein Grablicht mit Blumen für Allerheiligen (Wszystkich Świętych).
