@@ -93,7 +93,8 @@ def test_setup_defaults_match_the_shared_selection_contract(tmp_path, monkeypatc
     monkeypatch.setenv("LC_ALL", regional)
     selections = setup_ui._default_selections("de")
     assert list(selections) == [
-        "language", "address", "addressSource", "addressChanged", "schoolHolidays", "schoolHolidayRegion", "addressSort", "calendarUids",
+        "language", "address", "addressSource", "addressChanged", "schoolHolidays", "schoolHolidayRegion",
+        "schoolHolidayAreaExplicit", "addressSort", "calendarUids",
         "addressBookUid", "oneTimeImports", "stagedImports", "phoneActions", "phoneBackgroundServices", "registers", "customTabEnabled",
         "customTabName", "customTabDesignRequested", "customTabChanged", "customOrganizerChanged", "customOrganizer", "autostart", "tray", "weather", "restoreRequest",
         "openHandbook", "backupPath", "backupInterval",
@@ -103,6 +104,7 @@ def test_setup_defaults_match_the_shared_selection_contract(tmp_path, monkeypatc
         "firstName": "", "lastName": "", "street": "", "postalCode": "",
         "city": "", "country": country, "state": ""}
     assert selections["addressSource"] == "own"
+    assert selections["schoolHolidayAreaExplicit"] is False
     assert selections["registers"] == [
         "tasks", "addresses", "notes", "anniversaries", "planner",
         "health"]
