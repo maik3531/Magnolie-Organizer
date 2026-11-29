@@ -1,0 +1,74 @@
+{
+  "ok": true,
+  "scope": "Unmodified full handbook web/editorial suite and catalog tests after canonical asset generation; no native GUI/PDF/device acceptance.",
+  "productPatchAtTestStartSHA256": "8fe7a7ca6e97d04527497ab473057d6db566580864169d962e384cea0eeeb6da",
+  "productSourceManifestAtTestStartSHA256": "66e26c55d1c2aeb5445555444d399e291e165d7190e0c3f4aab6b40c2098a283",
+  "originalProductFilesCompared": 125,
+  "allOriginalProductBytesUnchangedAfterTest": true,
+  "buildSteps": [
+    "python3 magnolie-handbuch/werkzeuge/mobile_downloads_erzeugen.py",
+    "Generate English protected catalog and check/generate all 19 handbook PO catalogs with the canonical tools."
+  ],
+  "tests": [
+    {
+      "command": "TZ=Europe/Berlin node magnolie-handbuch/pruefungen/handbuch_test.js",
+      "exitCode": 0,
+      "seconds": 350.928,
+      "result": "ALL HANDBOOK CHECKS PASSED (170 English + 170 German pages; complete source and rendered-text catalogs)"
+    },
+    {
+      "command": "python3 -B -m pytest -q magnolie-handbuch/pruefungen/katalog_test.py",
+      "exitCode": 0,
+      "seconds": 4.185,
+      "passed": 9
+    }
+  ],
+  "dependencies": {
+    "Pillow": "13.0.0",
+    "qrcode": "8.2",
+    "opencv-python-headless": "5.1.0.95",
+    "numpy": "2.5.5",
+    "cryptography": "50.0.0",
+    "pytest": "9.2.0",
+    "lxml": "6.1.1"
+  },
+  "nodeVersion": "v24.22.3",
+  "jsdomVersion": "26.1.0",
+  "gettextVersion": "0.23.1",
+  "timezone": "Europe/Berlin",
+  "qrDecoder": "OpenCV fallback from the unchanged QR fixture; pyzbar/zbar is absent in this local host.",
+  "lateBuildOnlyChanges": "The parent subsequently adds explicit python3-lxml Build-Depends and its build note; these require the final 127-file CI binding, not a claim from this 125-file starting manifest.",
+  "sourceSHA256": {
+    "magnolie-handbuch/pruefungen/handbuch_test.js": "1ebd0ec9154f4fab9a2d3f42a605130c27b9aafb683094ba06d815edec942e50",
+    "magnolie-handbuch/pruefungen/editorial_test.js": "af9971bb39846b6dcbfd311d6213f37d07363b0cc3148cb9d63c4ffc020b9a2e",
+    "magnolie-handbuch/pruefungen/katalog_test.py": "67083459fc13d2c0f371416ff152a2573c9291cd171471e247e452ba019f19bf",
+    "magnolie-handbuch/werkzeuge/mobile_downloads_erzeugen.py": "f79b398553babd94aa06f6fd763ba63aa3424788cae17bff3723c1fb4398194a",
+    "magnolie-handbuch/werkzeuge/po_zu_js.py": "917e372316e5fbe8530cf2d5927dba5e65211be6e93c126f7ff25e173f7dc481",
+    "magnolie-handbuch/werkzeuge/katalog_pruefen.py": "7e5613df860972893def59e76dcebc0f10a34a5472e2697723d7286073a81ddd",
+    "magnolie-handbuch/werkzeuge/pot_erzeugen.py": "225d5b8ca5b917dc62b7f957291247cf2fd50a0393f5836eaf65b0b596bd51f6",
+    "magnolie-handbuch/web/mobile-downloads.json": "9de39e855bc5f1866cdcd1514f1077c6732e8ecd39a3c95a0c5fcabf8bec6ae6",
+    "magnolie-handbuch/web/mobile-downloads.js": "57d6c5eaf51d6aa01b2e116fbbf2d0dcd2ddf50450cb9e85d72745030c003404",
+    "magnolie-handbuch/web/inhalt.js": "b321b8ed02199a429d754cbe8caee2bbaac5403a71d04580d195b1f95d27fec4",
+    "magnolie-handbuch/web/i18n-markers.js": "bc725369683d6b470efa60424f2292ec1c5f4e2f69344ddf6443c957e428c572",
+    "magnolie-handbuch/po/magnolie-handbuch.pot": "2a35e122fcce6921d7d82c2f6cc8451dae09067f02ad0f2110a9ace371e838e2",
+    "magnolie-handbuch/po/ar.po": "457052422bb5eaa528dd27bec1567d58665abc13183f46a90d18c47381da7c34",
+    "magnolie-handbuch/po/be.po": "3ba3efa34e98dfd95d56fbf3b82164490f589916afca30272163a0da1f6c15ea",
+    "magnolie-handbuch/po/cs.po": "4d21c99cf4d89c2867ab3b5795a5ccb0cca07978d765cf9f93d6d18d8d026601",
+    "magnolie-handbuch/po/da.po": "e32ce843d599e08ecc94cbaf8e078daed7a312e5c3164639814bafe161b92869",
+    "magnolie-handbuch/po/de.po": "2c4a24429913d65544c51a139bca472a397725ad09acf06a841f4dfdbe3c90cc",
+    "magnolie-handbuch/po/es.po": "d35183b9d328666c3cd1437358c7958cd48a899e2598afcaccfeaff506e76e6b",
+    "magnolie-handbuch/po/fr.po": "af4c8ed535dbfae027328dc570a2378ecd78be567046f0f01d4e6a2b77d3d946",
+    "magnolie-handbuch/po/hi.po": "fa8b3010b7b95afa3aa662e281c69450b338f5953ca8aef47a946c4f0b470f4d",
+    "magnolie-handbuch/po/hsb.po": "66d8ec962d3badfc2e9553e7ff13db566bb3aeaec114288c9b9f0520e2a8576f",
+    "magnolie-handbuch/po/it.po": "0f6fafdbc18b63b972548e1d597dd60822831e50628a1510aaedbaeca14d62a2",
+    "magnolie-handbuch/po/ja.po": "9613c259c3afd175dbfc14a4312f4f76c85fb013f2664752d510717a4a9df7a7",
+    "magnolie-handbuch/po/nb.po": "5e6adb1c02834ee14b03df925be3694a3af492fa438f9c513fbcbc6092f6ed13",
+    "magnolie-handbuch/po/nl.po": "b1a1874eacff42877dd7a9cbec69a0b208a4a05030f515e4d3f8910927ea072e",
+    "magnolie-handbuch/po/pl.po": "2320f10f8d34394f05c90f2347403e24808fd5ae3508b2f2f8f779685e367cc4",
+    "magnolie-handbuch/po/pt.po": "74159d3f1eadd597da32c3ec639ede2e0c55f459d4ec7ff0d66d9ad15dafa01d",
+    "magnolie-handbuch/po/ru.po": "2a44fb5e3c21c78d5e3465b96b5cc54dee0a9e7effe6634a18a5f60d3a67b320",
+    "magnolie-handbuch/po/tr.po": "a44fa4f39672017d011913c0a392c30889c7f2abe53ac4788722bf2e9e614af7",
+    "magnolie-handbuch/po/uk.po": "12e97ed1ab065e48c7c8f986262aa71a21842e2bf657a67dd1387731f8971f87",
+    "magnolie-handbuch/po/zh_CN.po": "93973325a35e81faa0e225caee912f69551337707c0d728dd0b1d7d7a382cf0e"
+  }
+}

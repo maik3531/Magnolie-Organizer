@@ -1,0 +1,7 @@
+{
+  "generatorSHA256": "f79b398553babd94aa06f6fd763ba63aa3424788cae17bff3723c1fb4398194a",
+  "metadataSHA256": "9de39e855bc5f1866cdcd1514f1077c6732e8ecd39a3c95a0c5fcabf8bec6ae6",
+  "previousOutputSHA256": "57d6c5eaf51d6aa01b2e116fbbf2d0dcd2ddf50450cb9e85d72745030c003404",
+  "buildRule": "magnolie-handbuch/debian/rules:override_dh_auto_build",
+  "generatedOutputSHA256": "bfcfd84fa19e45d787c3cc3f558c6274f2291df0dd80214c77ce3b34d8e8fef7"
+}

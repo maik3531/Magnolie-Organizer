@@ -21,8 +21,8 @@ Die verbindlichen Nutzerregeln und konkreten Fortsetzungsschritte stehen in
 ## Bytebindung
 
 - Produktbasis: `8b319a8fa90a59f3124554b5275a3b340b1cdc62`.
-- Produktpatch SHA-256: `8fe7a7ca6e97d04527497ab473057d6db566580864169d962e384cea0eeeb6da`.
-- Geänderte Produktdateien: 125.
+- Produktpatch SHA-256: `bba85c596c8b63c8a6fba372cdea2efe4a16de212919fa404f57bd2874e2b815`.
+- Geänderte Produktdateien: 127.
 - Kanonischer Feiertagskatalog SHA-256: `c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2`.
 - Getrennte Festidentitäten SHA-256: `5bbd8dbc910feaeecb8287877bbddfceade7e05299a1212c8da20010c1ee45aa`.
 
@@ -71,6 +71,62 @@ PowerShell sowie explizite WindowsDesktop-8-Referenzen. Die allgemeine Ausgabe
 von `dotnet --info` mit SDK 11.0.100 ist kein Nachweis eines .NET-8-Produktbaus.
 Der separate C#-Providerjob wählt SDK 8.0.428 ausdrücklich und führt auf 8.0.34
 aus. Ein installierter WinForms-Dialog wird in keinem dieser Schritte bedient.
+
+## Zweiter CI-Lauf und begrenzte Bauvorbereitung
+
+Der [Lauf `46309638472`](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46309638472)
+auf `3f7e94c4e04c6ce8938d3f7d7399e931e9305608` bestätigt alle 125 Produktdateien
+und den jetzigen Produktpatch. Windows-Setup, Kotlin und Swift bestanden,
+ebenso sämtliche Desktop-Kalender-/Providerprüfungen, 19 Handbuchkataloge,
+20 Websprachen und alle neun Handbuch-Pythontests. Der vollständige
+Handbuch-Webtest scheiterte beim Bytevergleich der erzeugten QR-Metadaten.
+Der [vollständige Ergebnisstand](ci/46309638472/ci-summary-46309638472.json)
+bleibt ausdrücklich als fehlgeschlagener Gesamtlauf erhalten.
+
+Im regulären Debian-Bau erzeugt `magnolie-handbuch/debian/rules` unter
+`override_dh_auto_build` die `mobile-downloads.js` mit dem vorhandenen
+`mobile_downloads_erzeugen.py` vor den Tests. Diese Vorbereitung fehlte im
+neuen Reviewjob. Der Workflow ergänzt genau diesen vorhandenen Bauschritt und
+verwendet die reguläre Handbuch-Testzeitzone `Europe/Berlin`. Generator und
+JSON-Metadaten bleiben unverändert; ihre Hashes sowie alter und neu erzeugter
+Ausgabehash werden gesichert. Der bestehende Bytevergleich bleibt bestehen.
+
+Commit `193cd6257bb31f1c20acb7d8889e73939da97223` ändert ausschließlich diesen
+Prüfworkflow. Produktpatch, Manifest und sämtliche 125 Produktresultate sind
+gegenüber `3f7e94c4` bytegleich. Es wurden keine Produktdaten, QR-Adressen oder
+Prüfaussagen geändert.
+
+## SVG-Bauabhängigkeit und vollständige lokale Handbuchprüfung
+
+Im [Lauf `46310448643`](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46310448643)
+war die QR-Erzeugung enthalten, aber die Katalogprüfung meldete anschließend
+`Handbook source missing from POT`. Der unverfälschte
+[Nachweis](ci/46310448643/ci-summary-46310448643.json) dokumentiert diese
+Prüfhürde; pytest und Webtest liefen darin noch nicht. Alle Kalenderprüfungen
+und die übrigen drei Jobs bestanden weiterhin.
+
+Die lokale [Renderer-Gegenprobe](local/handbook/qr-renderer-comparison.json)
+mit qrcode 8.2 reproduzierte den Fehler genau: Ohne `lxml` enthält jedes QR-SVG
+ein zusätzliches Leerzeichen vor `/>`. Dadurch wachsen die Base64-Bytes von
+44.735 auf 44.743 und ändern einen darin enthaltenen Gettext-Quellschlüssel.
+Mit lxml 6.1.1 entsteht die kanonische Repository-Ausgabe bytegleich
+(SHA-256 `57d6c5eaf51d6aa01b2e116fbbf2d0dcd2ddf50450cb9e85d72745030c003404`).
+Der [Quellvergleich](local/handbook/pot-source-coverage.json) enthält alle
+431 Quelltexte in der Vorlage mit 465 Einträgen.
+
+Der unveränderte vollständige Handbuchtest bestand lokal in 350,928 Sekunden:
+20 Sprachen, beide Plattformvarianten, Notes-Navigation, redaktionelle
+Gegenprobe sowie 170 englische und 170 deutsche Seiten. Alle neun
+Katalogtests bestanden. [Ergebnis und 31 gebundene Quellen](local/handbook/summary.json).
+Die ursprünglichen 125 Produktdateien blieben bei diesem Lauf unverändert.
+
+Der endgültige Produktpatch ergänzt zusätzlich `python3-lxml` in den Debian-
+Bauabhängigkeiten sowie den entsprechenden Hinweis im Quellpaket-README:
+127 geänderte Produktdateien. Der QR-Generator, sämtliche Übersetzungen und
+Kalenderdaten werden für diese Baukorrektur nicht geändert. Der CI-Workflow
+installiert `lxml` ausdrücklich und prüft die kanonischen QR-Bytes schon vor
+der Katalogprüfung. Der vollständige Lauf auf dem abschließenden Patch ist
+in dieser Sicherung noch offen.
 
 ## Aussagegrenzen
 

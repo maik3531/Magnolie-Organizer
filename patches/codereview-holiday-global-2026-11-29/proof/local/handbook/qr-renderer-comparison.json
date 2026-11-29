@@ -1,0 +1,28 @@
+{
+  "qrcodeVersion": "8.2",
+  "lxmlVersion": "6.1.1",
+  "originalSHA256": "57d6c5eaf51d6aa01b2e116fbbf2d0dcd2ddf50450cb9e85d72745030c003404",
+  "withLxmlSHA256": "57d6c5eaf51d6aa01b2e116fbbf2d0dcd2ddf50450cb9e85d72745030c003404",
+  "withoutLxmlSHA256": "bfcfd84fa19e45d787c3cc3f558c6274f2291df0dd80214c77ce3b34d8e8fef7",
+  "withLxmlByteIdentical": true,
+  "originalBytes": 44735,
+  "withoutLxmlBytes": 44743,
+  "xmlDifferences": {
+    "kdeConnect": [
+      {
+        "change": "insert",
+        "original": "",
+        "withoutLxml": " ",
+        "offset": 15022
+      }
+    ],
+    "notes": [
+      {
+        "change": "insert",
+        "original": "",
+        "withoutLxml": " ",
+        "offset": 18250
+      }
+    ]
+  }
+}

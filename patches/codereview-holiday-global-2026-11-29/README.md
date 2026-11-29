@@ -8,9 +8,10 @@ angewandt; dieser Zweig führt keine Produktänderung nach `main` zusammen und
 veröffentlicht kein installierbares Paket. Zuständige Aufgabe bleibt
 [Issue #860](https://github.com/maik3531/Magnolie-Organizer/issues/860).
 
-Die aktualisierte Fassung ersetzt den ersten Reviewpatch mit SHA-256
-`1a5188250a8eebc91815b3be763d3a98767f8789711c4f3dee750e81f1fd7de2`.
-Beide Fassungen verwenden dieselbe Produktbasis; nicht nacheinander anwenden.
+Diese Fassung ersetzt die früheren Reviewpatches mit SHA-256
+`1a5188250a8eebc91815b3be763d3a98767f8789711c4f3dee750e81f1fd7de2` und
+`8fe7a7ca6e97d04527497ab473057d6db566580864169d962e384cea0eeeb6da`.
+Alle Fassungen verwenden dieselbe Produktbasis; nur die aktuelle Fassung anwenden.
 
 ## Umfang und konkretes Verhalten
 
@@ -151,6 +152,13 @@ Schul-/Arbeitgeberwahl, unvollständige Jahrgänge und die davon getrennten
 Festidentitäten. Die englische Quelle, 19 Übersetzungskataloge und
 Extraktionsvorlagen werden gemeinsam übergeben. Die regulär erzeugten
 Web-/gettext-Kataloge werden aus diesen Quellen geprüft.
+
+Die vollständige lokale Handbuchprüfung bestand nach Ergänzung der benötigten
+SVG-Bauabhängigkeit `lxml`: neun Katalogtests sowie alle bestehenden Webprüfungen
+in 20 Sprachen und beiden Plattformvarianten. Der Produktpatch erklärt
+`python3-lxml` nun auch ausdrücklich als Debian-Bauabhängigkeit. Der Generator
+und seine kanonischen QR-Ausgaben bleiben unverändert. Die Ursache und
+Gegenprobe sind im [Prüfbericht](proof/VERIFICATION.md) gebunden.
 
 ## Quellen und öffentliche Nachweise
 

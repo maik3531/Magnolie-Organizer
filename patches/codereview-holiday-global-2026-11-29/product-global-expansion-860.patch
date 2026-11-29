@@ -37558,6 +37558,39 @@ index fb20790fade754c403f4522b5f67e61c36305d5d..45f934f1c748d04cd24970e2fa056f6b
      }
    }
  }
+diff --git a/magnolie-handbuch/LIESMICH.md b/magnolie-handbuch/LIESMICH.md
+index ed20860b6cc7e7f37b00f838edb199e3804dbad1..10210ae8b4226e9a2ac87345302bf969f04e88c1 100644
+--- a/magnolie-handbuch/LIESMICH.md
++++ b/magnolie-handbuch/LIESMICH.md
+@@ -69,6 +69,15 @@ Text abgeschnitten wird und keine leeren PDF-Seiten entstehen.
+ 
+ ## Paket bauen
+ 
++Die vollständigen Debian-Bauabhängigkeiten stehen in `debian/control`.
++Die QR-Bauausgabe benötigt `qrcode` zusammen mit `lxml` (`python3-qrcode`
++und `python3-lxml`). Ohne `lxml` verwendet der QR-Generator einen anderen
++SVG-Serializer; dessen zusätzliche Leerzeichen verändern auch die im
++Handbuch eingebetteten QR-Bytes und damit betroffene Gettext-Schlüssel.
++`debian/rules` erzeugt die QR-Ausgabe vor den unveränderten Katalog- und
++Handbuchprüfungen. Diese Bauvoraussetzung gilt auch für isolierte Prüfhosts
++(Refs #860).
++
+     sudo apt install build-essential debhelper gettext nodejs node-jsdom \
+       python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 poppler-utils
+     dpkg-buildpackage -us -uc -b
+diff --git a/magnolie-handbuch/debian/control b/magnolie-handbuch/debian/control
+index dcc02326770901f4641eb12c4331bd638055a0e1..a4aa42584266763522bad0553fe7180adb176c41 100644
+--- a/magnolie-handbuch/debian/control
++++ b/magnolie-handbuch/debian/control
+@@ -2,7 +2,7 @@ Source: magnolie-handbuch
+ Section: doc
+ Priority: optional
+ Maintainer: Maik Walter <maik3531@gmail.com>
+-Build-Depends: debhelper-compat (= 13), python3:any (>= 3.10), python3-cryptography, python3-pytest, python3-qrcode, python3-pyzbar, python3-cffi, python3-pil (>= 9.0.1), python3-brotli, libpango-1.0-0 (>= 1.44), libpangoft2-1.0-0, poppler-utils, gettext, nodejs, node-jsdom
++Build-Depends: debhelper-compat (= 13), python3:any (>= 3.10), python3-cryptography, python3-pytest, python3-qrcode, python3-lxml, python3-pyzbar, python3-cffi, python3-pil (>= 9.0.1), python3-brotli, libpango-1.0-0 (>= 1.44), libpangoft2-1.0-0, poppler-utils, gettext, nodejs, node-jsdom
+ Standards-Version: 4.6.2
+ Rules-Requires-Root: no
+ 
 diff --git a/magnolie-handbuch/po/ar.po b/magnolie-handbuch/po/ar.po
 index 4b14db805336192a6b1a16ba829af80c969b6581..78196d427a91c78bba815eb0cafded07e53e1aaa 100644
 --- a/magnolie-handbuch/po/ar.po

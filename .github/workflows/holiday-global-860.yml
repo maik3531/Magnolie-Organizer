@@ -216,11 +216,11 @@ jobs:
         node --expose-gc magnolie-organizer/pruefungen/appearance-national-de-at.cjs 2>&1 | tee "$PROOF/appearance-national-de-at.log"
     - name: Rebuild and check the affected handbook catalogs
       if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.gettext.outcome == 'success' && steps.jsdeps.outcome == 'success' }}
-      timeout-minutes: 8
+      timeout-minutes: 12
       run: |
         set -euo pipefail
         # Same QR/image/catalog prerequisites as the handbook's existing build checks.
-        python3 -m pip install --disable-pip-version-check qrcode pillow pyzbar cryptography pytest \
+        python3 -m pip install --disable-pip-version-check qrcode lxml pillow pyzbar cryptography pytest \
           2>&1 | tee "$PROOF/handbook-test-dependencies.log"
         python3 -m pip list --format=json > "$PROOF/handbook-python-dependencies.json"
         # Match override_dh_auto_build: generate the QR assets using this build's
@@ -241,6 +241,7 @@ jobs:
         result['generatedOutputSHA256'] = digest(output)
         pathlib.Path(os.environ['PROOF'], 'handbook-build-assets.json').write_text(json.dumps(result, indent=2) + '\n')
         print(json.dumps(result, indent=2))
+        assert result['generatedOutputSHA256'] == result['previousOutputSHA256'], 'QR assets differ from canonical bytes; check the lxml SVG renderer dependency before handbook translation checks'
         PYTHON
         python3 -B - <<'PYTHON' 2>&1 | tee "$PROOF/handbook-catalogs.log"
         import hashlib, json, os, pathlib, subprocess, sys

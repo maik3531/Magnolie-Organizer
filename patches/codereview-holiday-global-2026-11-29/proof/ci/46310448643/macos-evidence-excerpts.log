@@ -1,0 +1,10 @@
+ProductVersion:		15.8.2
+BuildVersion:		24H232
+Xcode 16.4
+swift-driver version: 1.120.5 Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+Target: arm64-apple-macosx15.0
+/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift:687: -[BetaCoreTests.HolidayServiceTests testLivePublicHolidayServiceWhenRequested] : Test skipped - Enable the explicit read-only public holiday integration check on a network-enabled Mac runner.
+Test Case '-[BetaCoreTests.HolidayServiceTests testLivePublicHolidayServiceWhenRequested]' skipped (0.001 seconds).
+	 Executed 36 tests, with 1 test skipped and 0 failures (0 unexpected) in 1.766 (1.768) seconds
+	 Executed 36 tests, with 1 test skipped and 0 failures (0 unexpected) in 1.766 (1.768) seconds
+	 Executed 36 tests, with 1 test skipped and 0 failures (0 unexpected) in 1.766 (1.771) seconds

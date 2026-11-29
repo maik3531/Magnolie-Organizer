@@ -25,10 +25,13 @@ Coverage-/MCP-Suiten (184/90/40/32) sowie die exakte Mac-/Tablet-Projektion.
 Der erste native CI-Lauf `46307414596` bestand Desktop/C#, Kotlin und Swift;
 der isolierte Windows-Formhost fehlte die neue Zeitzonenabhängigkeit. Der
 aktualisierte Patch enthält nun den ehrlichen Quellenextrakt dieser Methoden
-und die gezielte Handbuchkorrektur in allen 20 Sprachen. Seine 125 Produktdateien
+und die gezielte Handbuchkorrektur in allen 20 Sprachen. Seine 127 Produktdateien
 wurden vollständig gegen das SHA-256-Manifest geprüft; Anwendung und Rücknahme
 stellen die saubere Basis wieder her. Der neue native Lauf auf diesen
-Patchbytes ist noch offen; die tatsächlichen Ergebnisse werden in
+Patchbytes ist noch offen. Der vollständige lokale Handbuchtest und alle neun
+Katalogtests sind bestanden; die zusätzlich entdeckte fehlende `lxml`-
+Bauabhängigkeit ist auch in `magnolie-handbuch/debian/control` korrigiert.
+Die tatsächlichen CI-Ergebnisse werden in
 `proof/VERIFICATION.md` ergänzt. Die ursprüngliche Patchfassung nicht zusätzlich
 anwenden.
 Installierte GUI-/Geräte-/Paketabnahmen sowie die bestehenden gehosteten

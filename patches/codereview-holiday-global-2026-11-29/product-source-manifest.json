@@ -3,7 +3,7 @@
   "issue": 860,
   "baseCommit": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
   "patch": "product-global-expansion-860.patch",
-  "patchSHA256": "8fe7a7ca6e97d04527497ab473057d6db566580864169d962e384cea0eeeb6da",
+  "patchSHA256": "bba85c596c8b63c8a6fba372cdea2efe4a16de212919fa404f57bd2874e2b815",
   "files": [
     {
       "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt",
@@ -84,6 +84,16 @@
       "path": "contracts/holiday-official-catalog.json",
       "sha256": "c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2",
       "bytes": 1552305
+    },
+    {
+      "path": "magnolie-handbuch/LIESMICH.md",
+      "sha256": "7423ab71f753b3244b05b0b22f72f85a106bf797fe0b1c00bf1231b7f9543975",
+      "bytes": 7915
+    },
+    {
+      "path": "magnolie-handbuch/debian/control",
+      "sha256": "ef7a0a484127027c9c8394c88dae02b06568bdc91163b3ab2caa695c885714ac",
+      "bytes": 1581
     },
     {
       "path": "magnolie-handbuch/po/ar.po",
