@@ -1,0 +1,270 @@
+{
+  "base": "6959db6d4a52fd3b46c01af4e2151754ca82e483",
+  "environment": "V8 execution with DOM doubles; no native run",
+  "results": [
+    {
+      "path": "magnolie-organizer/web/appearance.js",
+      "blob": "bfee2bbea626599879867cde125fbe3f6a7c0eeb",
+      "before": {
+        "passed": 49,
+        "failed": 22,
+        "failures": [
+          {
+            "label": "2002 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "2003 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "2008 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "2024 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "2026 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "2027 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "2099 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "2100 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "scope FR",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "FR region ",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "FR region FR-IDF",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "FR region FR-A",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "FR region FR-B",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "FR region FR-C",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "FR region FR-COR",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "FR region UNKNOWN",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "SVG exists",
+            "a": false,
+            "b": true
+          },
+          {
+            "label": "actual day stamp",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "no duplicate",
+            "a": 0,
+            "b": 1
+          },
+          {
+            "label": "switch back",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "preview choice",
+            "a": false,
+            "b": true
+          },
+          {
+            "label": "date matrix unexpected",
+            "a": 29,
+            "b": 0
+          }
+        ],
+        "comparisons": 192491,
+        "expectedChanges": 29,
+        "unexpected": 29,
+        "seasonDiff": 0
+      },
+      "after": {
+        "passed": 93,
+        "failed": 0,
+        "failures": [],
+        "comparisons": 192491,
+        "expectedChanges": 29,
+        "unexpected": 0,
+        "seasonDiff": 0
+      },
+      "reverseExact": true
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/appearance.js",
+      "blob": "bfee2bbea626599879867cde125fbe3f6a7c0eeb",
+      "before": {
+        "passed": 49,
+        "failed": 22,
+        "failures": [
+          {
+            "label": "2002 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "2003 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "2008 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "2024 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "2026 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "2027 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "2099 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "2100 FR May 1",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "scope FR",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "FR region ",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "FR region FR-IDF",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "FR region FR-A",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "FR region FR-B",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "FR region FR-C",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "FR region FR-COR",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "FR region UNKNOWN",
+            "a": "none",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "SVG exists",
+            "a": false,
+            "b": true
+          },
+          {
+            "label": "actual day stamp",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "no duplicate",
+            "a": 0,
+            "b": 1
+          },
+          {
+            "label": "switch back",
+            "b": "may-lily-of-the-valley"
+          },
+          {
+            "label": "preview choice",
+            "a": false,
+            "b": true
+          },
+          {
+            "label": "date matrix unexpected",
+            "a": 29,
+            "b": 0
+          }
+        ],
+        "comparisons": 192491,
+        "expectedChanges": 29,
+        "unexpected": 29,
+        "seasonDiff": 0
+      },
+      "after": {
+        "passed": 93,
+        "failed": 0,
+        "failures": [],
+        "comparisons": 192491,
+        "expectedChanges": 29,
+        "unexpected": 0,
+        "seasonDiff": 0
+      },
+      "reverseExact": true
+    }
+  ]
+}
