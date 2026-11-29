@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "originalTestedBaseCommit": "4c93c2fd9d12807fe896c8e3657570bf19dfece7",
+  "currentMainCommit": "bb676cc24b39f77770414dafa985431e74cb31f0",
+  "patchSHA256": "08280321b5906f19157a8a08068636747b59aaf870a3195c5c96d9f8042922b5",
+  "identicalTestedProductFiles": 96,
+  "upstreamChangesPreserved": [
+    "ARBEITSSTAND.md",
+    "magnolie-organizer/bin/magnolie_kde_filesystem.py",
+    "magnolie-organizer/bin/magnolie_kdeconnect.py",
+    "magnolie-organizer/pruefungen/kde_filesystem_native_probe.py",
+    "magnolie-organizer/pruefungen/test_kde_filesystem.py",
+    "magnolie-organizer/pruefungen/test_kde_filesystem_mount_label.py"
+  ],
+  "scope": "Patch applied cleanly on current main; all 96 resulting patch files are byte-identical to the fully CI-tested sources. The six unrelated upstream SSHFS/work-status files remain unchanged."
+}

@@ -38,6 +38,10 @@ bleiben über alle vier nativen Adapter und den gemeinsamen Kalenderweg erhalten
 - Der Patch wurde auf dieser Basis angewandt; **alle 96 Ergebnisdateien sind
   bytegleich zum geprüften Kandidaten**. Die sechs aktuellen Basis-/Hoständerungen
   einschließlich der korrigierten Anfragejahr-Fixtures bleiben erhalten.
+- Auch auf dem inzwischen aktuellen `main`-Stand `bb676cc24b39f77770414dafa985431e74cb31f0`
+  wurde der unveränderte Patch sauber angewandt: alle 96 Ergebnisdateien bleiben
+  bytegleich zu den CI-geprüften Quellen; die sechs unabhängigen SSHFS-/Arbeitsstand-
+  Änderungen bleiben erhalten. [Nachweis](evidence/current-main-application.json).
 - Dieser Reviewzweig liefert Patch, Quellen und Prüfer. Produkt-main wird dadurch
   nicht geändert; es werden keine Pakete oder Gerätefreigaben veröffentlicht.
 - Kein neues Issue. Integration und offene Grenzen bleiben in #860.
