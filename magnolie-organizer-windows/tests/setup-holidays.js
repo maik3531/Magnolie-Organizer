@@ -133,6 +133,7 @@ for (const web of [path.join(root, "magnolie-organizer/web"), path.join(root, "m
       const ort = b.t.daten().einstellungen.ort;
       assert.equal(ort.land, "FR");
       assert.equal(watermark(b, "2026-07-14"), "", "An address or language cannot choose the watermark");
+      assert.equal(watermark(b, "2027-05-01"), "");
       const years = d.querySelector("#ort-jahre");
       const year = Number(years.options[0].value);
       assert.ok(Number.isInteger(year));
@@ -140,9 +141,9 @@ for (const web of [path.join(root, "magnolie-organizer/web"), path.join(root, "m
       const fetch = d.querySelector("#ort-abrufen");
       fetch.click();
       assert.equal(b.holidays().length, 1);
-      const date = `${year}-07-14`;
+      const date = `${year}-05-01`;
       b.w.App.feiertageErgebnis({ jahre: [year], feiertage: [
-        { id: "fr-public", von: date, bis: date, name: "Fête nationale", art: "public-holiday",
+        { id: "fr-public", von: date, bis: date, name: "Fête du Travail", art: "public-holiday",
           country: "FR", region: "", regions: [], nationwide: true }
       ] });
       assert.equal(b.t.feiertageAm(date, true).length, 1);
@@ -151,15 +152,17 @@ for (const web of [path.join(root, "magnolie-organizer/web"), path.join(root, "m
       d.querySelector("#ort-motiv-bestaetigen").click();
       assert.deepEqual(plain(ort), { ...before, motivLand: "FR" });
       assert.equal(b.holidays().length, 1, "Confirmation does not fetch holidays again");
-      assert.equal(watermark(b, date), "french-rosette");
+      assert.equal(watermark(b, date), "may-lily-of-the-valley");
+      assert.equal(watermark(b, "2026-07-14"), "french-rosette");
       const saved = JSON.parse(b.save());
       const reopened = boot(web, saved, undefined, language === "en" ? "fr" : "en");
       try {
-        assert.equal(watermark(reopened, date), "french-rosette");
+        assert.equal(watermark(reopened, date), "may-lily-of-the-valley");
         assert.equal(reopened.t.feiertageAm(date, true).length, 1);
         const settings = locationSettings(reopened);
         selectLocation(reopened, settings, "#ort-land", "DE");
         assert.equal(watermark(reopened, "2026-07-14"), "");
+        assert.equal(watermark(reopened, date), "");
         assert.equal(watermark(reopened, "2026-04-30"), "");
         selectLocation(reopened, settings, "#ort-region", "DE-SN");
         assert.equal(watermark(reopened, "2026-04-30"), "walpurgis-broom");
@@ -173,7 +176,10 @@ for (const web of [path.join(root, "magnolie-organizer/web"), path.join(root, "m
         assert.equal(watermark(implicit, "2026-10-03"), "");
         assert.equal(watermark(implicit, "2026-07-14"), "");
         const returnToFrance = boot(web, JSON.parse(implicit.save()), selection({ address: frenchAddress }));
-        try { assert.equal(watermark(returnToFrance, "2026-07-14"), ""); }
+        try {
+          assert.equal(watermark(returnToFrance, "2026-07-14"), "");
+          assert.equal(watermark(returnToFrance, "2027-05-01"), "");
+        }
         finally { returnToFrance.close(); }
       } finally { implicit.close(); }
       count++;

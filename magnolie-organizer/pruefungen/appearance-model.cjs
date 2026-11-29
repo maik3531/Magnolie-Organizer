@@ -15,6 +15,9 @@ try {
   for (const [date, country, expected] of [
     ["2026-08-01", "CH", "swiss-lantern"], ["2026-08-01", "DE", "none"],
     ["2026-07-14", "FR", "french-rosette"], ["2026-07-14", "BE", "none"],
+    ["2001-05-01", "FR", "none"], ["2002-05-01", "FR", "may-lily-of-the-valley"],
+    ["2027-04-30", "FR", "none"], ["2027-05-01", "FR", "may-lily-of-the-valley"],
+    ["2027-05-02", "FR", "none"], ["2027-05-01", "BE", "none"], ["2027-05-01", "", "none"],
     ["2025-04-26", "NL", "kings-crown"], ["2025-04-27", "NL", "none"],
     ["2026-04-27", "NL", "kings-crown"], ["2026-04-26", "NL", "none"],
     ["2013-04-27", "NL", "none"], ["2026-12-06", "", "none"],

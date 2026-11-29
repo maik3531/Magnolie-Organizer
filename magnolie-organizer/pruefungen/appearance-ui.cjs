@@ -79,6 +79,7 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
         for (const [date, land, motif] of [
           ["2026-10-03", "DE", "unity-gate"], ["2026-10-26", "AT", "neutrality-parliament"],
           ["2026-08-01", "CH", "swiss-lantern"], ["2026-07-14", "FR", "french-rosette"],
+          ["2027-05-01", "FR", "may-lily-of-the-valley"],
           ["2025-04-26", "NL", "kings-crown"], ["2026-07-21", "BE", "belgian-banner"],
           ["2026-06-23", "LU", "luxembourg-concert"], ["2026-06-02", "IT", "italian-ballot"],
           ["2026-11-11", "PL", "polish-banner"], ["2026-08-15", "LI", "liechtenstein-lights"],
@@ -105,6 +106,7 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
             "three-kings": ["first-crown", "middle-crown", "third-crown", "star", "gifts"],
             "befana-stocking": ["stocking", "broom-handle", "broom-bristles", "sweets-and-star"],
             "pakjesavond-shoe": ["shoe", "shoe-detail", "gift", "poem"],
+            "may-lily-of-the-valley": ["flower-stem", "bell-flowers", "leaves", "ribbon"],
             "halloween-pumpkin": ["pumpkin-outline", "stem", "carved-eyes", "carved-mouth"],
             "carnival-mask": ["mask-outline", "eyeholes", "ribbons", "confetti"],
             "mother-rose": ["rose-bloom", "petals", "stem-and-leaves", "heart"],
@@ -190,7 +192,8 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
          ["halloween-pumpkin", "Germany", " · 10-31"], ["carnival-mask", "Germany", " · Rosenmontag"],
          ["mother-rose", "Germany", " · Muttertag"], ["father-handcart", "Germany", " · Vatertag"],
          ["childrens-candies", "Germany", " · 06-01 / 09-20"], ["valentine-hearts", "Germany", " · 02-14"],
-         ["pakjesavond-shoe", "Netherlands", " · 12-05"],
+          ["pakjesavond-shoe", "Netherlands", " · 12-05"],
+          ["may-lily-of-the-valley", "France", " · 05-01"],
          ["spanish-ribbon", "Spain"]
       ]) {
          assert.equal(holiday.querySelector(`option[value="${motif}"]`)?.textContent, t(country) + dateLabel);

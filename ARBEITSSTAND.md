@@ -218,6 +218,14 @@ aufgeführt.
   Mac-/Tablet-Projektion und installierte Abnahmen stehen aus.
 
 - [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853):
+  Bei ausdrücklich gewähltem Frankreich zeigt die Desktop-Wochenansicht
+  am 1. Mai ab 2002 ein Maiglöckchen. Anschrift, Sprache und Ferienabruf
+  lösen das Motiv nicht aus. Beide Desktopquellen bestanden je 192.491
+  Datums-/Ländervergleiche; 40 Wasserzeichen-DOM- und 110 Setup-Fälle
+  bestanden. GTK/WebKit bestätigte sichtbares SVG nach SaveACK und
+  Wiederöffnung sowie unveränderten PDF-Text und unveränderte Seitenraster.
+  Handbuch, Mac-/Tablet-Projektion und installierte Abnahme stehen aus.
+
   Bei gewähltem Polen zeigt die Desktop-Wochenansicht am 1. November ab
   1951 ein Grablicht mit Blumen für Allerheiligen (Wszystkich Świętych).
   Der 2. November und die Feiertagsdaten bleiben unverändert. Beide
