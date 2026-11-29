@@ -1,0 +1,194 @@
+diff --git a/Magnolie-Organizer-macOS-Beta/tools/project_ui.py b/Magnolie-Organizer-macOS-Beta/tools/project_ui.py
+--- a/Magnolie-Organizer-macOS-Beta/tools/project_ui.py
++++ b/Magnolie-Organizer-macOS-Beta/tools/project_ui.py
+@@ -364,6 +364,54 @@
+     text = replace_once(text, "  function baueSeiteBaum(wurzel) {",
+                         device_page + "\n  function baueSeiteBaum(wurzel) {\n"
+                         "    macOSBetaDeviceImportPage(wurzel); return;")
++    # #785: only implemented Mac import entry points, not the desktop discovery bridge.
++    # Reuse the existing guarded Apple copy section; do not fake archive support.
++    # BEGIN MAC_IMPORT_ENTRY_785
++    text = replace_once(text, '''  function baueSeiteImport(wurzel) {
++    const imp = abschnitt(_("Import once"),
++      _("One-time imports are additive. They do not keep a source linked and do not delete contacts."));
++    const impReihe = el("div", "knopfreihe");
++    const archivImport = knopf(_("Magnolie complete archive (.magnolie) …"), "", () => {
++      if (!Bruecke.vorhanden) { zettel(_("Complete archive import is available only in the installed application.")); return; }
++      Bruecke.sende({ cmd: "gesamtarchiv_waehlen" });
++    });
++    archivImport.id = "gesamtarchiv-import";
++    impReihe.append(
++      archivImport,
++      knopf(_("Calendar file (.ics/.vcs/.lcs) …"), "", () => starteImport("ics")),
++      knopf("Lotus Organizer (.or6 / .csv) …", "", () => starteImport("lotus")));
++    if (registerAktiv("adressen")) impReihe.append(
++      knopf("Evolution", "", () => starteImport("lokal", false, "evolution")),
++      knopf("Thunderbird", "", () => starteImport("lokal", false, "thunderbird")),
++      knopf(_("Claws Mail XML (.xml) …"), "", () => starteImport("claws")),
++      knopf(_("vCard (.vcf), including iPhone/iCloud export …"), "", () => starteImport("vcf")),
++      knopf(_("LDIF address book (.ldif) …"), "", () => starteImport("ldif")),
++      knopf(_("Magnolie Notes / Android: check for pending import"), "", () =>
++        Bruecke.sende({ cmd: "baum_stand" })));
++    imp.append(impReihe);
++    imp.append(el("p", "einst-hinweis",
++      _("Evolution and Thunderbird are selected explicitly. iPhone contacts require a vCard export from the iPhone or iCloud. KDE Connect, Bluetooth and PBAP are not contact sources.")));
++    wurzel.append(imp);
++  }''',
++                        '''  function baueSeiteImport(wurzel) {
++    const imp = abschnitt(_("Import once"),
++      _("One-time imports are additive. They do not keep a source linked and do not delete contacts."));
++    const impReihe = el("div", "knopfreihe");
++    const archivImport = knopf(_("Magnolie complete archive (.magnolie) …") + " — " + _("Unavailable"), "", () => {});
++    archivImport.disabled = true;
++    archivImport.id = "gesamtarchiv-import";
++    impReihe.append(
++      archivImport,
++      knopf(_("Calendar file (.ics/.vcs/.lcs) …"), "", () => starteImport("ics")),
++      knopf("Lotus Organizer (.or6 / .csv) …", "", () => starteImport("lotus")));
++    if (registerAktiv("adressen")) impReihe.append(
++      knopf(_("Claws Mail XML (.xml) …"), "", () => starteImport("claws")),
++      knopf(_("vCard (.vcf), including iPhone/iCloud export …"), "", () => starteImport("vcf")),
++      knopf(_("LDIF address book (.ldif) …"), "", () => starteImport("ldif")));
++    imp.append(impReihe);
++    wurzel.append(imp, macOSBetaLocalCopySection("macos-import"));
++  }''')
++    # END MAC_IMPORT_ENTRY_785
+     text = replace_once(text, '        (einstSeite === s.id ? " aktiv" : ""), _(s.name));',
+                         '        (einstSeite === s.id ? " aktiv" : ""), s.id === "baum" ? window.MacBeta.text("Devices and imports") : _(s.name));')
+     for function in ["baueSicherungsdateien"]:
+diff --git a/Magnolie-Organizer-macOS-Beta/Projection/device-import-page.js b/Magnolie-Organizer-macOS-Beta/Projection/device-import-page.js
+--- a/Magnolie-Organizer-macOS-Beta/Projection/device-import-page.js
++++ b/Magnolie-Organizer-macOS-Beta/Projection/device-import-page.js
+@@ -7,65 +7,72 @@
+     }
+     const operation = { book: DATEN };
+     macOSBetaDevicePending = operation;
+-    const controls = () => document.querySelectorAll("#einst-seite-baum [data-macos-device-import]");
+-    for (const item of controls()) item.disabled = true;
+-    const finish = () => {
+-      if (macOSBetaDevicePending !== operation) return;
+-      macOSBetaDevicePending = null;
+-      for (const item of controls()) item.disabled = macOSBetaCalendarImportBlocked();
+-    };
+-    const failed = error => { finish(); zettel(String(error?.message || error)); };
+-    let admitted = false;
+-    try {
+-      // Finish the navigation guard before invoking an existing starter, which
+-      // has its own guard. Otherwise a synchronous discard can swallow it.
+-      navigiereMitGuard(() => { admitted = true; }).then(() => {
+-        if (!admitted || DATEN !== operation.book || macOSBetaCalendarImportBlocked()) { finish(); return; }
+-        nachDauerhaftemSpeichern(() => {
+-          try {
+-            if (DATEN !== operation.book || macOSBetaCalendarImportBlocked()) return;
+-            const settings = $("#einstellungen-schleier");
+-            if (modalStapel.some(item => item.schleier.isConnected && item.schleier !== settings)) {
+-              zettel(window.MacBeta.text("Finish or close the current editor before importing.")); return;
+-            }
+-            if (macOSBetaCalendarImportHasSettingsDraft()) {
+-              zettel(window.MacBeta.text("Save or discard the account changes before importing.")); return;
+-            }
+-            if (file && !settings.classList.contains("verborgen")) schliesseEinstellungen();
+-            start();
+-          } finally { finish(); }
+-        }, failed);
+-      }).catch(failed);
+-    } catch (error) { failed(error); }
+-  }
+-
+-  function macOSBetaDeviceImportPage(root) {
+-    const tr = text => window.MacBeta.text(text);
+-    const button = (id, label, action, file = false) => {
+-      const item = knopf(tr(label), "", () => macOSBetaDeviceImport(action, file));
+-      item.id = id;
+-      item.dataset.macosDeviceImport = "true";
+-      item.disabled = !!macOSBetaDevicePending || macOSBetaCalendarImportBlocked();
+-      return item;
+-    };
+-    const files = abschnitt(tr("Files from your devices"),
+-      tr("Save files received with KDE Connect or AirDrop on this Mac, then select them here."));
+-    const fileActions = el("div", "knopfreihe");
+-    fileActions.append(
+-      button("macos-device-note-files", "Import note files…", macOSBetaStartNoteImport, true),
+-      button("macos-device-calendar-file", "Import calendar file (.ics)…", () => starteImport("ics"), true));
+-    files.append(fileActions,
+-      el("p", "einst-hinweis", tr("TXT and Markdown become text notes. PDF and JPEG/PNG/GIF/WebP files remain attachments. Calendar files use the ICS import.")),
+-      el("p", "einst-hinweis", tr("Use KDE Connect in its own app for supported transfers. Direct phone control, pairing and synchronization from Magnolie are not available in this macOS version.")));
+-    const copies = abschnitt(tr("Local copies from macOS apps"),
+-      tr("Choose items from Calendar, Contacts, Reminders or Apple Notes. Review the local copies before saving. Changes in Magnolie do not synchronize back."));
+-    const copyActions = el("div", "knopfreihe");
+-    copyActions.append(
+-      button("macos-device-calendar-copy", "Import macOS calendar appointments", macOSBetaStartCalendarImport),
+-      button("macos-device-contact-copy", "Copy macOS contacts", macOSBetaStartContactImport),
+-      button("macos-device-reminder-copy", "Copy macOS reminders", macOSBetaStartReminderImport),
+-      button("macos-device-apple-notes-copy", "Text copies from Apple Notes", macOSBetaStartAppleNotesImport));
+-    copies.append(copyActions);
+-    root.append(files, copies,
++    const controls = () => document.querySelectorAll("#einst-seite-baum [data-macos-device-import], #einst-seite-import [data-macos-device-import]");
++    for (const item of controls()) item.disabled = true;
++    const finish = () => {
++      if (macOSBetaDevicePending !== operation) return;
++      macOSBetaDevicePending = null;
++      for (const item of controls()) item.disabled = macOSBetaCalendarImportBlocked();
++    };
++    const failed = error => { finish(); zettel(String(error?.message || error)); };
++    let admitted = false;
++    try {
++      // Finish the navigation guard before invoking an existing starter, which
++      // has its own guard. Otherwise a synchronous discard can swallow it.
++      navigiereMitGuard(() => { admitted = true; }).then(() => {
++        if (!admitted || DATEN !== operation.book || macOSBetaCalendarImportBlocked()) { finish(); return; }
++        nachDauerhaftemSpeichern(() => {
++          try {
++            if (DATEN !== operation.book || macOSBetaCalendarImportBlocked()) return;
++            const settings = $("#einstellungen-schleier");
++            if (modalStapel.some(item => item.schleier.isConnected && item.schleier !== settings)) {
++              zettel(window.MacBeta.text("Finish or close the current editor before importing.")); return;
++            }
++            if (macOSBetaCalendarImportHasSettingsDraft()) {
++              zettel(window.MacBeta.text("Save or discard the account changes before importing.")); return;
++            }
++            if (file && !settings.classList.contains("verborgen")) schliesseEinstellungen();
++            start();
++          } finally { finish(); }
++        }, failed);
++      }).catch(failed);
++    } catch (error) { failed(error); }
++  }
++
++  function macOSBetaImportButton(id, label, action, file = false) {
++    const item = knopf(window.MacBeta.text(label), "", () => macOSBetaDeviceImport(action, file));
++    item.id = id;
++    item.dataset.macosDeviceImport = "true";
++    item.disabled = !!macOSBetaDevicePending || macOSBetaCalendarImportBlocked();
++    return item;
++  }
++
++  function macOSBetaLocalCopySection(prefix) {
++    const tr = text => window.MacBeta.text(text);
++    const copies = abschnitt(tr("Local copies from macOS apps"),
++      tr("Choose items from Calendar, Contacts, Reminders or Apple Notes. Review the local copies before saving. Changes in Magnolie do not synchronize back."));
++    const copyActions = el("div", "knopfreihe");
++    copyActions.append(
++      macOSBetaImportButton(prefix + "-calendar-copy", "Import macOS calendar appointments", macOSBetaStartCalendarImport),
++      macOSBetaImportButton(prefix + "-contact-copy", "Copy macOS contacts", macOSBetaStartContactImport),
++      macOSBetaImportButton(prefix + "-reminder-copy", "Copy macOS reminders", macOSBetaStartReminderImport),
++      macOSBetaImportButton(prefix + "-apple-notes-copy", "Text copies from Apple Notes", macOSBetaStartAppleNotesImport));
++    copies.append(copyActions);
++
++    return copies;
++  }
++
++  function macOSBetaDeviceImportPage(root) {
++    const tr = text => window.MacBeta.text(text);
++    const files = abschnitt(tr("Files from your devices"),
++      tr("Save files received with KDE Connect or AirDrop on this Mac, then select them here."));
++    const fileActions = el("div", "knopfreihe");
++    fileActions.append(
++      macOSBetaImportButton("macos-device-note-files", "Import note files…", macOSBetaStartNoteImport, true),
++      macOSBetaImportButton("macos-device-calendar-file", "Import calendar file (.ics)…", () => starteImport("ics"), true));
++    files.append(fileActions,
++      el("p", "einst-hinweis", tr("TXT and Markdown become text notes. PDF and JPEG/PNG/GIF/WebP files remain attachments. Calendar files use the ICS import.")),
++      el("p", "einst-hinweis", tr("Use KDE Connect in its own app for supported transfers. Direct phone control, pairing and synchronization from Magnolie are not available in this macOS version.")));
++    root.append(files, macOSBetaLocalCopySection("macos-device"),
+       el("p", "einst-hinweis", tr("Magnolia tree sharing is not available in this macOS version.")));
+   }

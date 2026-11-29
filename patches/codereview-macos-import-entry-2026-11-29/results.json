@@ -1,0 +1,285 @@
+{
+  "base": "6095910092d948c4ca7c15779621f9c4badb380b",
+  "blobs": [
+    "db385137c6c2065192c1226ce20488ded046a23e",
+    "8bf525024753595c04b9e3844476c80c6604b363"
+  ],
+  "before": {
+    "passed": 5,
+    "total": 33,
+    "results": [
+      {
+        "name": "archive disabled",
+        "pass": false
+      },
+      {
+        "name": "archive limitation explicit",
+        "pass": false
+      },
+      {
+        "name": "archive cannot dispatch unsupported command",
+        "pass": false
+      },
+      {
+        "name": "no unsupported desktop discovery",
+        "pass": false
+      },
+      {
+        "name": "existing five classical file controls",
+        "pass": true
+      },
+      {
+        "name": "existing device page IDs intact",
+        "pass": true
+      },
+      {
+        "name": "four native copies visible",
+        "pass": false
+      },
+      {
+        "name": "render is side effect free",
+        "pass": true
+      },
+      {
+        "name": "macos-import-calendar-copy waits for save",
+        "pass": false
+      },
+      {
+        "name": "macos-import-calendar-copy pending disables both pages",
+        "pass": false
+      },
+      {
+        "name": "macos-import-calendar-copy exact dispatch",
+        "pass": false
+      },
+      {
+        "name": "macos-import-calendar-copy release controls",
+        "pass": false
+      },
+      {
+        "name": "macos-import-calendar-copy no second dispatch",
+        "pass": false
+      },
+      {
+        "name": "macos-import-contact-copy waits for save",
+        "pass": false
+      },
+      {
+        "name": "macos-import-contact-copy pending disables both pages",
+        "pass": false
+      },
+      {
+        "name": "macos-import-contact-copy exact dispatch",
+        "pass": false
+      },
+      {
+        "name": "macos-import-contact-copy release controls",
+        "pass": false
+      },
+      {
+        "name": "macos-import-contact-copy no second dispatch",
+        "pass": false
+      },
+      {
+        "name": "macos-import-reminder-copy waits for save",
+        "pass": false
+      },
+      {
+        "name": "macos-import-reminder-copy pending disables both pages",
+        "pass": false
+      },
+      {
+        "name": "macos-import-reminder-copy exact dispatch",
+        "pass": false
+      },
+      {
+        "name": "macos-import-reminder-copy release controls",
+        "pass": false
+      },
+      {
+        "name": "macos-import-reminder-copy no second dispatch",
+        "pass": false
+      },
+      {
+        "name": "macos-import-apple-notes-copy waits for save",
+        "pass": false
+      },
+      {
+        "name": "macos-import-apple-notes-copy pending disables both pages",
+        "pass": false
+      },
+      {
+        "name": "macos-import-apple-notes-copy exact dispatch",
+        "pass": false
+      },
+      {
+        "name": "macos-import-apple-notes-copy release controls",
+        "pass": false
+      },
+      {
+        "name": "macos-import-apple-notes-copy no second dispatch",
+        "pass": false
+      },
+      {
+        "name": "NACK no native action",
+        "pass": false
+      },
+      {
+        "name": "book replacement blocks start",
+        "pass": false
+      },
+      {
+        "name": "settings draft prevents start",
+        "pass": false
+      },
+      {
+        "name": "disabled address register preserves classical contact-file gating",
+        "pass": true
+      },
+      {
+        "name": "book not changed by rendering/selection",
+        "pass": true
+      }
+    ]
+  },
+  "after": {
+    "passed": 33,
+    "total": 33,
+    "results": [
+      {
+        "name": "archive disabled",
+        "pass": true
+      },
+      {
+        "name": "archive limitation explicit",
+        "pass": true
+      },
+      {
+        "name": "archive cannot dispatch unsupported command",
+        "pass": true
+      },
+      {
+        "name": "no unsupported desktop discovery",
+        "pass": true
+      },
+      {
+        "name": "existing five classical file controls",
+        "pass": true
+      },
+      {
+        "name": "existing device page IDs intact",
+        "pass": true
+      },
+      {
+        "name": "four native copies visible",
+        "pass": true
+      },
+      {
+        "name": "render is side effect free",
+        "pass": true
+      },
+      {
+        "name": "macos-import-calendar-copy waits for save",
+        "pass": true
+      },
+      {
+        "name": "macos-import-calendar-copy pending disables both pages",
+        "pass": true
+      },
+      {
+        "name": "macos-import-calendar-copy exact dispatch",
+        "pass": true
+      },
+      {
+        "name": "macos-import-calendar-copy release controls",
+        "pass": true
+      },
+      {
+        "name": "macos-import-calendar-copy no second dispatch",
+        "pass": true
+      },
+      {
+        "name": "macos-import-contact-copy waits for save",
+        "pass": true
+      },
+      {
+        "name": "macos-import-contact-copy pending disables both pages",
+        "pass": true
+      },
+      {
+        "name": "macos-import-contact-copy exact dispatch",
+        "pass": true
+      },
+      {
+        "name": "macos-import-contact-copy release controls",
+        "pass": true
+      },
+      {
+        "name": "macos-import-contact-copy no second dispatch",
+        "pass": true
+      },
+      {
+        "name": "macos-import-reminder-copy waits for save",
+        "pass": true
+      },
+      {
+        "name": "macos-import-reminder-copy pending disables both pages",
+        "pass": true
+      },
+      {
+        "name": "macos-import-reminder-copy exact dispatch",
+        "pass": true
+      },
+      {
+        "name": "macos-import-reminder-copy release controls",
+        "pass": true
+      },
+      {
+        "name": "macos-import-reminder-copy no second dispatch",
+        "pass": true
+      },
+      {
+        "name": "macos-import-apple-notes-copy waits for save",
+        "pass": true
+      },
+      {
+        "name": "macos-import-apple-notes-copy pending disables both pages",
+        "pass": true
+      },
+      {
+        "name": "macos-import-apple-notes-copy exact dispatch",
+        "pass": true
+      },
+      {
+        "name": "macos-import-apple-notes-copy release controls",
+        "pass": true
+      },
+      {
+        "name": "macos-import-apple-notes-copy no second dispatch",
+        "pass": true
+      },
+      {
+        "name": "NACK no native action",
+        "pass": true
+      },
+      {
+        "name": "book replacement blocks start",
+        "pass": true
+      },
+      {
+        "name": "settings draft prevents start",
+        "pass": true
+      },
+      {
+        "name": "disabled address register preserves classical contact-file gating",
+        "pass": true
+      },
+      {
+        "name": "book not changed by rendering/selection",
+        "pass": true
+      }
+    ]
+  },
+  "exactRoundtrip": true,
+  "native": false
+}
