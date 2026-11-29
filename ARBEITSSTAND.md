@@ -235,8 +235,9 @@ aufgeführt.
   am 24. Dezember 2028 stehen vier neben dem Weihnachtsmotiv. Beide
   Desktopquellen bestanden den 400-Jahres-Datumsvergleich, 40 DOM-Läufe
   und die GTK/WebKit-Probe mit getrennten SVG-Flächen und unverändertem
-  PDF-Text und Seitenraster. Mac-/Tablet-Prüfung und installierte Abnahme
-  sind offen.
+  PDF-Text und Seitenraster. Die macOS-Quellprojektion bestand 253
+  Host-Prüfaussagen, einschließlich Kerzenzahl und Anordnung der Motive
+  im Kalender-DOM. Tablet und installierte Abnahmen sind offen.
 
   Bei ausdrücklich gewähltem Frankreich zeigt die Desktop-Wochenansicht
   am 1. Mai ab 2002 ein Maiglöckchen. Anschrift, Sprache und Ferienabruf

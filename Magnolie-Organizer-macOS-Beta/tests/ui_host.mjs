@@ -359,6 +359,21 @@ try {
     change(id, property, value);
     watermark(w.document.querySelector(`.wo-tag[data-appearance-date="${date}"]`), expected);
   }
+  for (const [country, iso, candles, motifs] of [
+    ["DE", "2026-11-29", 1, ["advent"]],
+    ["DE", "2026-12-06", 2, ["advent", "boots"]],
+    ["DE", "2026-12-13", 3, ["advent"]],
+    ["DE", "2026-12-20", 4, ["advent"]],
+    ["AT", "2028-12-24", 4, ["advent", "santa"]],
+    ["FR", "2026-12-06", 0, ["boots"]],
+    ["", "2026-12-06", 0, []]
+  ]) {
+    change("ort-land", "value", country);
+    const cell = await showDate(iso);
+    assert.deepEqual([...cell.querySelectorAll("[data-appearance-watermark]")].map(icon => icon.dataset.appearanceWatermark), motifs); assertions++;
+    assert.equal(cell.querySelectorAll('[data-motif-part="advent-flame"]').length, candles); assertions++;
+    assert.equal(!!cell.querySelector("svg[data-appearance-pair]"), motifs.length === 2); assertions++;
+  }
   assert.equal(t.daten().feiertage.length, 1); assertions++;
   assert.ok(!messages.some(message => message.cmd === "feiertage" || /tray_darstellung_test/.test(message.cmd))); assertions++;
   assert.equal(t.daten().notizen[0].titel, "Synthetic note"); assertions++;
