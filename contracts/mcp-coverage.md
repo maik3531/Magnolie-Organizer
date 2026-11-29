@@ -61,6 +61,22 @@ The running-timer group from #191 is connected below.
   confirmation. Cancellation cannot recall a claimed dispatch. The exact
   contracts are documented in [mcp.md](mcp.md#native-call-context-and-commands);
   physical handset and combined installed acceptance remain separate.
+- Communication preferences (#192): `organizer_communication_settings_read`
+  reads the configured SMS/call routes, incoming-call notification preference,
+  SMS scheduling preference and SMS notification duration. It exposes neither
+  application commands nor Bluetooth addresses or live transport state.
+  `organizer_sms_notification_settings_update` changes only the local SMS
+  notification duration (0, 15, 30, 60 or 120 seconds) through the existing GUI
+  preference, with a current book/session revision and durable save
+  acknowledgement. Changing routes, sending or scheduling SMS and confirming
+  notification delivery remain separate operations.
+- Photo/video runtime status (#194): `organizer_phone_media_status_read` reads
+  the existing native media status for the current selected peer, fingerprint
+  and phone-control revision. Unknown fields remain null. It returns no paths,
+  files, albums or authority tokens and does not enable media, configure rights,
+  scan or start a transfer. Read availability and shared agreement do not prove
+  a completed transfer; the media integration and installed pair acceptance
+  remain in #330.
 - Native Notes timers (#191): fresh state reads and source/state/restore-bound
   start/pause/resume/finish commands use the existing Notes timer handlers and
   encrypted book writer. Strict correlated reports distinguish actual durable
@@ -89,7 +105,7 @@ content synchronization and transfers remain in the group below.
 | --- | --- | --- |
 | Phone and KDE lifecycle | Remaining KDE receive preferences/routing and offered lifecycle utilities beyond the connected pinned basic controls | Existing device/attempt/source identity guards and native receipts |
 | Own Notes synchronization | Own-device selection, note/shared-book direction and operating preferences, existing initial/manual sync, contact/photo/profile transfer | Existing confirmed-peer and transaction gates; actual result/readback |
-| Communications | Routing/notification preferences and SMS send/history/planning through existing supported adapters; call context and dial/answer/end are connected above | Existing call/command references, source/fingerprint checks, receipt versus delivery distinction |
+| Communications | Remaining route/notification preference changes and SMS send/history/planning through existing supported adapters; configured preference reads, local SMS notification duration and call context/dial/answer/end are connected above | Existing call/command references, source/fingerprint checks, receipt versus delivery distinction |
 | Other offered KDE actions | Existing drawing/input/device actions not already covered by media/filesystem tools | Current capability/source validation, existing permission handlers, truthful unsupported results |
 | Remaining utilities/preferences | Existing contact-duplicate assistant, weather/medication lookup, developer/preferences, Thunderbird extension setup and application-support actions not represented by current settings/export tools | Shared product handlers, bounded typed results and actual launch/write outcomes |
 
