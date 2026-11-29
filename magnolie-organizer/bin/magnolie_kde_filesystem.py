@@ -28,6 +28,9 @@ class SftpDescription:
     user: str
     path: str
     password: str = field(repr=False)
+    # Advertised roots are metadata, not mount identity or proof of capacity.
+    storage_paths: tuple = field(default=(), repr=False, compare=False)
+    storage_names: tuple = field(default=(), repr=False, compare=False)
 
 
 def description(body):
@@ -58,7 +61,8 @@ def description(body):
                 not all(isinstance(value, str) and 1 <= len(value) <= 256 and all(c.isprintable() for c in value) for value in names)):
             raise FilesystemError('invalid_filesystem_description')
     # The address always comes from the authenticated LAN connection, never from body.ip.
-    return SftpDescription(body['port'], body['user'], '/' if 'multiPaths' in body else body['path'], body['password'])
+    return SftpDescription(body['port'], body['user'], '/' if 'multiPaths' in body else body['path'], body['password'],
+        tuple(body.get('multiPaths', ())), tuple(body.get('pathNames', ())))
 
 
 def uri(address, report):

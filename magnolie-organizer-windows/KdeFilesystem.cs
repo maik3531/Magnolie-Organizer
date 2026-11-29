@@ -18,8 +18,12 @@ internal sealed class KdeSftpDescription
     internal string User { get; }
     internal string Path { get; }
     internal string Password { get; }
-    private KdeSftpDescription(int port, string user, string path, string password)
-    { Port = port; User = user; Path = path; Password = password; }
+    // Advertised paths are not mount identity or proof of storage capacity.
+    internal IReadOnlyList<string> StoragePaths { get; }
+    internal IReadOnlyList<string> StorageNames { get; }
+    private KdeSftpDescription(int port, string user, string path, string password,
+        IReadOnlyList<string> storagePaths, IReadOnlyList<string> storageNames)
+    { Port = port; User = user; Path = path; Password = password; StoragePaths = storagePaths; StorageNames = storageNames; }
     public override string ToString() => "KDE SFTP description (credentials omitted)";
 
     internal static KdeSftpDescription Parse(JsonObject body)
@@ -44,21 +48,22 @@ internal sealed class KdeSftpDescription
         }
         var user = Text(body["user"], 64); var password = Text(body["password"], 512); var path = Root(body["path"]);
         if (!Regex.IsMatch(user, "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$")) throw new InvalidDataException("invalid_filesystem_description");
+        IReadOnlyList<string> storagePaths = Array.Empty<string>(), storageNames = Array.Empty<string>();
         if (body.ContainsKey("multiPaths"))
         {
             if (body["multiPaths"] is not JsonArray paths || paths.Count is < 1 or > 64)
                 throw new InvalidDataException("invalid_filesystem_description");
-            foreach (var item in paths) Root(item);
+            storagePaths = Array.AsReadOnly(paths.Select(Root).ToArray());
             if (body.ContainsKey("pathNames"))
             {
                 if (body["pathNames"] is not JsonArray names || names.Count != paths.Count)
                     throw new InvalidDataException("invalid_filesystem_description");
-                foreach (var item in names) Text(item, 256);
+                storageNames = Array.AsReadOnly(names.Select(item => Text(item, 256)).ToArray());
             }
             path = "/";
         }
         else if (body.ContainsKey("pathNames")) throw new InvalidDataException("invalid_filesystem_description");
-        return new(port, user, path, password);
+        return new(port, user, path, password, storagePaths, storageNames);
     }
 
     internal static string PublicHostKey(X509Certificate2 certificate)

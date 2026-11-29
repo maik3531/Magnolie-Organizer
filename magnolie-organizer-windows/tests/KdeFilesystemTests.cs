@@ -67,6 +67,24 @@ internal static class KdeFilesystemTests
             TestAssert.Throws<InvalidDataException>(() => KdeSftpDescription.Parse(body), "Hostile SFTP description accepted: " + field);
         }
         var report = KdeSftpDescription.Parse(Body());
+        TestAssert.That(report.StoragePaths.Count == 0 && report.StorageNames.Count == 0, "Legacy response invented storage volumes.");
+        var offered = Body();
+        offered["multiPaths"] = new JsonArray("/storage/emulated/0", "/storage/ABCD");
+        offered["pathNames"] = new JsonArray("Internal", "SD");
+        var multiple = KdeSftpDescription.Parse(offered);
+        offered["multiPaths"]!.AsArray()[0] = "/changed";
+        offered["pathNames"]!.AsArray()[0] = "Changed";
+        TestAssert.That(multiple.Path == "/" && multiple.StoragePaths.SequenceEqual(new[] { "/storage/emulated/0", "/storage/ABCD" }) &&
+            multiple.StorageNames.SequenceEqual(new[] { "Internal", "SD" }), "Advertised roots lost their order or immutable snapshot.");
+        offered.Remove("pathNames");
+        var unnamed = KdeSftpDescription.Parse(offered);
+        TestAssert.That(unnamed.StoragePaths.Count == 2 && unnamed.StorageNames.Count == 0, "Missing names invented labels.");
+        offered["multiPaths"] = new JsonArray("/storage/emulated/0");
+        offered["path"] = "/storage/emulated/0";
+        var single = KdeSftpDescription.Parse(offered);
+        TestAssert.That(single.Path == "/" && single.StoragePaths.SequenceEqual(new[] { "/storage/emulated/0" }), "Single advertised root altered legacy mount selection.");
+        offered["pathNames"] = new JsonArray("One", "Too many");
+        TestAssert.Throws<InvalidDataException>(() => KdeSftpDescription.Parse(offered), "Mismatched root labels accepted.");
         TestAssert.That(!report.ToString().Contains(report.Password), "SFTP description revealed its password.");
         var args = KdeWindowsFilesystemBrowser.Arguments(IPAddress.Parse("192.0.2.10"), report, "/cygdrive/c/owned/files", "/cygdrive/c/owned/known_hosts", "Magnolie-fixture");
         TestAssert.That(!string.Join(' ', args).Contains(report.Password) && !string.Join(' ', args).Contains("203.0.113.99") &&

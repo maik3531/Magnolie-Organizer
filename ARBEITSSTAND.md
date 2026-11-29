@@ -7,6 +7,13 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
+- [#873](https://github.com/maik3531/Magnolie-Organizer/issues/873): Linux
+  und Windows behalten angebotene SFTP-Speicherpfade und Namen in
+  unveränderlichen Metadaten; der bisherige Mountpfad bleibt gleich.
+  45 Linux-Fälle und die native Windows-KDE-Testgruppe bestanden.
+  Die Zuordnung zu einem tatsächlichen Volume, Speicherwerte und
+  eigene Einträge in Nemo und Explorer stehen aus.
+
 - [#380](https://github.com/maik3531/Magnolie-Organizer/issues/380): In
   manuellen Müllserien lassen sich einzelne Termine ausdrücklich auslassen,
   ersetzen und wiederherstellen. Kommunale Importe behalten ihre eigenen
