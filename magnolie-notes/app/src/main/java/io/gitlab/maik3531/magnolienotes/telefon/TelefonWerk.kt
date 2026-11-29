@@ -26,6 +26,7 @@ import java.net.Socket
 import java.util.UUID
 import java.util.Base64
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.atomic.AtomicBoolean
 import io.gitlab.maik3531.magnolienotes.BuildConfig
@@ -1173,6 +1174,803 @@ class TelefonWerk private constructor(private val context: Context, private val 
                     JsonPrimitive(format) in items.getValue(kind).jsonObject.getValue("versions").jsonArray
             }
         }
+    }
+
+    private fun fullConnectionRequestAuthority(peer: TelefonPeer, session: PersonalNoteSession, frame: JsonObject,
+        outgoing: Boolean = false): String {
+        pruefeEmpfang()
+        val channel = checkNotNull(activeChannel)
+        val transport = checkNotNull(activeTransport?.first)
+        val now = System.currentTimeMillis()
+        check(noteSessions[channel] === session && sessionTransportAktuell(channel, pairingGeneration) &&
+            transport in setOf(TelefonTransportArt.WIFI, TelefonTransportArt.BLUETOOTH) &&
+            sharedControlsReady(peer, session) && (if (outgoing) sharedActor < peer.device_id else peer.device_id < sharedActor))
+        check(frame.string("kind") == PersonalSyncProtokoll.CONNECTION_DATA_KIND &&
+            frame.long("created_ms") <= now && now < frame.long("expires_ms") &&
+            frame.long("expires_ms") - frame.long("created_ms") <= 3_600_000L)
+        val envelope = frame.getValue("body").jsonObject
+        check(envelope.string("kind") == "personal_sync.request")
+        val body = envelope.getValue("body").jsonObject
+        val local = sharedLocalCapabilities()
+        val advertised = checkNotNull(session.fullConnectionCapabilitiesSent?.takeIf { it.long("revision") == peer.capabilities_revision })
+        val grants = checkNotNull(session.connectionGrantsSent?.takeIf { it.long("revision") == peer.grants_revision })
+        check(personalSyncTransmissionAllowed(peer, "personal_sync.request", body))
+        val modules = body.getValue("modules").jsonArray.map { it.jsonPrimitive.content }
+        val required = setOf(PersonalAutoSync.VERSION, PersonalSyncProtokoll.CONNECTION_CONTENT_VERSION, body.long("format").toInt())
+        val items = advertised.getValue("items").jsonObject
+        val granted = grants.getValue("grants").jsonObject
+        for (module in modules) {
+            val name = "personal_${module}_sync"
+            val wire = checkNotNull(items[name]).jsonObject
+            val remote = if (module == "tasks") peer.remote_personal_tasks_sync_versions else peer.remote_personal_notes_sync_versions
+            val available = if (module == "tasks") peer.remote_personal_tasks_sync_available else peer.remote_personal_notes_sync_available
+            check(available && remote.containsAll(required) && local[name]?.available == true &&
+                local[name]?.versions?.containsAll(required) == true && wire["available"] == JsonPrimitive(true) &&
+                required.all { JsonPrimitive(it) in wire.getValue("versions").jsonArray } && granted[name] == JsonPrimitive(true))
+        }
+        val settings = checkNotNull(sharedPreferences.read(sharedBinding(peer)))
+        val effective = SharedSyncSettings.effective(settings)
+        val digest = envelope.string("settings_sha256")
+        check(effective["auto_mode"] == JsonPrimitive("connection") && effective["content_mode"] == envelope["content_mode"] &&
+            session.acknowledgedContentSettings == digest &&
+            listOf(settings, session.sharedSent, session.sharedReceived).all {
+                it != null && SharedSyncSettings.connectionContentHash(it) == digest
+            })
+        val restore = Ablage.hole(context).baum.value.syncEpoch
+        return PersonalSync.hash(buildJsonObject {
+            put("frame", JsonPrimitive(PersonalSync.hash(frame))); put("session", JsonPrimitive(session.actorSourceEpoch))
+            put("peer", JsonPrimitive(peer.device_id)); put("peer_key", JsonPrimitive(peer.static_public))
+            put("transport", JsonPrimitive(transport.name)); put("restore", JsonPrimitive(restore)); put("outgoing", JsonPrimitive(outgoing))
+            put("revisions", JsonArray(listOf(pairingGeneration, lifecycleGeneration, peer.capabilities_revision,
+                peer.grants_revision, peer.remote_capabilities_revision, peer.remote_grants_revision).map(::JsonPrimitive)))
+        })
+    }
+
+    @Synchronized internal fun sendFullConnectionStart(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, frame: JsonObject) {
+        TelefonNachrichten.validateHeader(frame, System.currentTimeMillis())
+        PersonalSyncProtokoll.validateConnectionData(frame.getValue("body").jsonObject)
+        peerEffect(expected, generation) { peer ->
+            val session = checkNotNull(noteSessions[channel])
+            check(activeChannel === channel)
+            val authority = fullConnectionRequestAuthority(peer, session, frame, outgoing = true)
+            val previous = session.outgoingContentStart
+            check(if (previous == null) !session.connectionAutoCommitted else previous.frame == frame && previous.authority == authority)
+
+            fun requireCurrent() {
+                check(activeChannel === channel && fullConnectionRequestAuthority(peer, session, frame, outgoing = true) == authority)
+            }
+
+            empfangSchreiben {
+                queue.stageConnectionContentRequest(sharedBinding(peer), sharedPreferences, frame, authority,
+                    outgoing = true, requireCurrent = ::requireCurrent)
+                session.connectionAutoCommitted = true
+                if (previous == null) session.outgoingContentStart = PersonalNoteSession.OutgoingContentStart(frame, authority)
+            }
+            requireCurrent()
+            channel.send(frame)
+            checkNotNull(session.outgoingContentStart).written = true
+        }
+    }
+
+    @Synchronized internal fun startAutomaticFullConnectionContent(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long): JsonObject? = peerEffect(expected, generation) { peer ->
+        val session = noteSessions[channel] ?: return@peerEffect null
+        val previous = session.outgoingContentStart
+        if (sharedActor >= peer.device_id || activeChannel !== channel || !sessionTransportAktuell(channel, generation) ||
+            pendingScopedSync != null || previous == null && session.connectionAutoCommitted) {
+            return@peerEffect null
+        }
+        try {
+            val elapsed = android.os.SystemClock.elapsedRealtime()
+            if (previous?.written == true) {
+                if (elapsed < session.automaticContentStartRetryAfterMs) return@peerEffect null
+                val runId = previous.frame.getValue("body").jsonObject.getValue("body").jsonObject.string("run_id")
+                val marker = queue.readConnectionContentStart(peer.device_id, runId) ?: return@peerEffect null
+                if (marker["ack_received"] == JsonPrimitive(true)) return@peerEffect null
+            }
+            val frame = previous?.frame ?: run {
+                if (!sharedControlsReady(peer, session)) return@peerEffect null
+                val settings = sharedPreferences.read(sharedBinding(peer)) ?: return@peerEffect null
+                val effective = SharedSyncSettings.effective(settings)
+                val mode = effective.getValue("content_mode").jsonPrimitive.content
+                if (mode !in setOf("two_way", "phone_import") || effective["auto_mode"] != JsonPrimitive("connection"))
+                    return@peerEffect null
+                val digest = SharedSyncSettings.connectionContentHash(settings)
+                if (session.acknowledgedContentSettings != digest) return@peerEffect null
+                val local = sharedLocalCapabilities()
+                val sent = session.fullConnectionCapabilitiesSent?.takeIf { it.long("revision") == peer.capabilities_revision }
+                    ?: return@peerEffect null
+                val items = sent.getValue("items").jsonObject
+                val version = PersonalSyncProtokoll.CONNECTION_CONTENT_VERSION
+                val modules = bilateralContentModules(peer).filter { module ->
+                    val name = "personal_${module}_sync"
+                    val wire = items[name] as? JsonObject ?: return@filter false
+                    val remote = if (module == "tasks") peer.remote_personal_tasks_sync_versions else peer.remote_personal_notes_sync_versions
+                    version in remote && local[name]?.available == true && wire["available"] == JsonPrimitive(true) &&
+                        local[name]?.versions?.contains(version) == true &&
+                        JsonPrimitive(version) in wire.getValue("versions").jsonArray
+                }.sorted()
+                if (modules.isEmpty()) return@peerEffect null
+                val format = connectionFormats(peer, modules, local, sent).lastOrNull() ?: return@peerEffect null
+                val request = buildJsonObject {
+                    put("format", JsonPrimitive(format))
+                    put("run_id", JsonPrimitive(java.util.UUID.randomUUID().toString()))
+                    put("trigger", JsonPrimitive(PersonalAutoSync.CONNECTION))
+                    put("modules", JsonArray(modules.map(::JsonPrimitive)))
+                }
+                TelefonNachrichten.message(PersonalSyncProtokoll.CONNECTION_DATA_KIND, buildJsonObject {
+                    put("format", JsonPrimitive(1)); put("content_mode", JsonPrimitive(mode))
+                    put("settings_sha256", JsonPrimitive(digest))
+                    put("kind", JsonPrimitive("personal_sync.request")); put("body", request)
+                }, 3_600_000L)
+            }
+            sendFullConnectionStart(peer, channel, generation, frame)
+            session.automaticContentStartRetryAfterMs = elapsed + 10_000L
+            frame
+        } catch (_: IllegalStateException) {
+            null
+        } catch (_: TelefonProtokollFehler) {
+            null
+        } catch (_: android.database.sqlite.SQLiteException) {
+            null
+        }
+    }
+
+    internal fun advanceFullConnectionContent(expected: TelefonPeer, channel: TelefonSecureChannel, generation: Long) {
+        peerEffect(expected, generation) { peer ->
+            val session = noteSessions[channel] ?: return@peerEffect
+            if (activeChannel !== channel || !sessionTransportAktuell(channel, generation) || session.contentRunCompleted)
+                return@peerEffect
+            val outgoing = session.outgoingContentStart
+            val startedLocally = outgoing != null
+            val runId = if (outgoing == null) session.incomingContentRunId ?: return@peerEffect
+                else outgoing.frame.getValue("body").jsonObject.getValue("body").jsonObject.string("run_id")
+            try {
+                var start = queue.readConnectionContentStart(peer.device_id, runId) ?: return@peerEffect
+                val requestAck = if (startedLocally) "ack_received" else "ack_written"
+                if (start[requestAck] != JsonPrimitive(true) || queue.personalRunExpiry(peer.device_id, runId) == null)
+                    return@peerEffect
+                if (startedLocally && advanceOutgoingConnectionFrames(peer, channel, generation, runId, start, reply = false))
+                    return@peerEffect
+
+                val saveKey = if (startedLocally) "reply_save" else "initial_save"
+                if (saveKey !in start) {
+                    val saved = try {
+                        saveReceivedConnectionContent(peer, channel, generation, runId, reply = startedLocally)
+                    } catch (_: IOException) {
+                        // A local book write failure must not tear down the original reader.
+                        return@peerEffect
+                    }
+                    if (saved == null) {
+                        sendInitialConnectionOriginalWindow(peer, channel, generation, runId, reply = startedLocally, automatic = true)
+                        return@peerEffect
+                    }
+                    start = checkNotNull(queue.readConnectionContentStart(peer.device_id, runId))
+                }
+                if (startedLocally || !queue.outgoingConnectionLegReady(start, reply = true))
+                    sendInitialConnectionOriginalResult(peer, channel, generation, runId, reply = startedLocally, automatic = true)
+                else if (!advanceOutgoingConnectionFrames(peer, channel, generation, runId, start, reply = true))
+                    sendOutgoingConnectionContentReport(peer, channel, generation, runId, automatic = true)
+            } catch (_: IllegalStateException) {
+                // The original authority or book is no longer usable.
+            } catch (_: TelefonProtokollFehler) {
+                // An invalid staged frame cannot advance the run.
+            } catch (_: android.database.sqlite.SQLiteException) {
+                // No successor is released without its durable receipt.
+            }
+        }
+    }
+
+    /** True while a batch or a requested original window still needs its receipts. */
+    private fun advanceOutgoingConnectionFrames(peer: TelefonPeer, channel: TelefonSecureChannel, generation: Long,
+        runId: String, start: JsonObject, reply: Boolean): Boolean {
+        val batches = start["outgoing_batches"] as? JsonObject
+        if (batches == null && stageOutgoingConnectionContentBatches(peer, channel, generation, runId, reply) == null)
+            return true
+        if (batches == null || !allFramesAcknowledged(batches)) {
+            sendNextOutgoingInitialConnectionFrame(peer, channel, generation, runId,
+                originalPieces = false, reply = reply, automatic = true)
+            return true
+        }
+        val pieces = start["outgoing_original_pieces"] as? JsonObject
+        if ("outgoing_original_window" in start && (pieces == null || !allFramesAcknowledged(pieces))) {
+            sendNextOutgoingInitialConnectionFrame(peer, channel, generation, runId,
+                originalPieces = true, reply = reply, automatic = true)
+            return true
+        }
+        return false
+    }
+
+    private fun allFramesAcknowledged(frames: JsonObject): Boolean =
+        frames["acknowledged_count"] == JsonPrimitive(frames.getValue("messages").jsonArray.size)
+
+    @Synchronized internal fun stageOutgoingInitialConnectionContentBatches(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String): List<JsonObject>? =
+        stageOutgoingConnectionContentBatches(expected, channel, generation, runId, reply = false)
+
+    @Synchronized internal fun stageOutgoingReplyConnectionContentBatches(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String): List<JsonObject>? =
+        stageOutgoingConnectionContentBatches(expected, channel, generation, runId, reply = true)
+
+    private fun stageOutgoingConnectionContentBatches(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String, reply: Boolean): List<JsonObject>? = peerEffect(expected, generation) { peer ->
+        val session = checkNotNull(noteSessions[channel])
+        check(activeChannel === channel)
+        val start = queue.readConnectionContentStart(peer.device_id, runId) ?: return@peerEffect null
+        if (!queue.outgoingConnectionLegReady(start, reply)) return@peerEffect null
+        val requestFrame = start.getValue("frame").jsonObject
+        val request = requestFrame.getValue("body").jsonObject.getValue("body").jsonObject
+        val authority = start.string("authority")
+        val outgoing = if (reply) null else session.outgoingContentStart ?: return@peerEffect null
+        val binding = sharedBinding(peer)
+        val documents = Ablage.hole(context)
+        fun requireCurrent() {
+            val current = checkNotNull(safePeer())
+            if (outgoing == null) {
+                requireOutgoingReplyConnectionBatch(current, channel, session, runId, start)
+            } else {
+                check(activeChannel === channel && session.outgoingContentStart === outgoing && outgoing.written &&
+                    outgoing.frame == requestFrame && outgoing.authority == authority &&
+                    fullConnectionRequestAuthority(current, session, requestFrame, outgoing = true) == authority &&
+                    queue.personalRunExpiry(peer.device_id, runId) != null)
+            }
+        }
+
+        empfangSchreiben {
+            requireCurrent()
+            val prepared = start["outgoing_batches"] as? JsonObject
+            if (prepared != null) {
+                val sourceBook = if (reply) session.outgoingReplyBook?.first else session.outgoingContentBook
+                check(documents.bestand.value === sourceBook &&
+                    (documents.personalActorSavedBookState() ?: kotlinx.serialization.json.JsonNull) == prepared["saved_book"])
+                val frames = prepared.getValue("messages").jsonArray.map {
+                    checkNotNull(queue.outboxWireMessage(peer.device_id, it.jsonPrimitive.content))
+                }
+                requireCurrent()
+                return@empfangSchreiben frames
+            }
+            val modules = request.getValue("modules").jsonArray.map { it.jsonPrimitive.content }.toSet()
+            val format = request.long("format").toInt()
+            val snapshot = documents.personalSyncConnectionSnapshot(modules, format, ::requireCurrent)
+            val book = documents.bestand.value
+            val saved = documents.personalActorSavedBookState()
+            check(snapshot.records.isEmpty() || saved != null)
+            if (reply) session.outgoingReplyBook = book to saved
+            try {
+                check(snapshot.records.size <= 100_000)
+                val (batches, oversized) = buildSnapshotBatches(runId, snapshot.records, reply, format)
+                check(oversized == 0)
+                val descriptors = personalAttachmentDescriptors(snapshot.records)
+                val originals = descriptors.groupBy { it.string("sha256") }.map { (hash, matches) ->
+                    val original = snapshot.attachments.getValue(hash)
+                    val mime = original.descriptor.string("mime")
+                    check(matches.all { it["mime"] == JsonPrimitive(mime) && it.long("size") == original.bytes.size.toLong() })
+                    Triple(hash, mime, original.bytes)
+                }
+                queue.stageOutgoingInitialConnectionContentBatches(binding, sharedPreferences, requestFrame, authority,
+                    batches, originals, saved, reply) {
+                    requireCurrent()
+                    check(documents.bestand.value === book && documents.personalActorSavedBookState() == saved)
+                }.also { if (!reply) session.outgoingContentBook = book }
+            } finally {
+                snapshot.attachments.values.forEach { it.bytes.fill(0) }
+            }
+        }
+    }
+
+    private fun requireOutgoingReplyConnectionBatch(peer: TelefonPeer, channel: TelefonSecureChannel,
+        session: PersonalNoteSession, runId: String, start: JsonObject) {
+        val request = start.getValue("frame").jsonObject
+        check(activeChannel === channel && session.receivedConnectionRequestHash == PersonalSync.hash(request) &&
+            fullConnectionRequestAuthority(peer, session, request) == start.string("authority") &&
+            queue.personalRunExpiry(peer.device_id, runId) != null)
+        val source = session.outgoingReplyBook
+        if (source != null) {
+            val documents = Ablage.hole(context)
+            check(documents.bestand.value === source.first && documents.personalActorSavedBookState() == source.second)
+            val batches = start["outgoing_batches"] as? JsonObject
+            if (batches != null)
+                check(batches["saved_book"] == (source.second ?: kotlinx.serialization.json.JsonNull))
+        } else {
+            val initialSave = start.getValue("initial_save").jsonObject
+            if (initialSave["saved_book"] != kotlinx.serialization.json.JsonNull)
+                requireInitialOriginalResultBook(peer.device_id, runId, session, initialSave, reply = false)
+        }
+    }
+
+    private fun requireOutgoingInitialConnectionBatch(peer: TelefonPeer, channel: TelefonSecureChannel,
+        session: PersonalNoteSession, runId: String, outgoing: PersonalNoteSession.OutgoingContentStart, receivingReply: Boolean = false) {
+        check(activeChannel === channel && session.outgoingContentStart === outgoing && outgoing.written &&
+            outgoing.frame.getValue("body").jsonObject.getValue("body").jsonObject.string("run_id") == runId &&
+            fullConnectionRequestAuthority(peer, session, outgoing.frame, outgoing = true) == outgoing.authority &&
+            queue.personalRunExpiry(peer.device_id, runId) != null)
+        val documents = Ablage.hole(context)
+        val savedReply = session.replyContentBookSave
+        if (receivingReply && savedReply != null) {
+            check(documents.personalActorSavedBookState() == savedReply.state &&
+                "${peer.device_id}:$runId:true" in documents.bestand.value.personalSync.applied_batches)
+            return
+        }
+        val staged = checkNotNull(queue.readConnectionContentStart(peer.device_id, runId)?.get("outgoing_batches")).jsonObject
+        check(documents.bestand.value === session.outgoingContentBook &&
+            (documents.personalActorSavedBookState() ?: kotlinx.serialization.json.JsonNull) == staged["saved_book"])
+    }
+
+    @Synchronized internal fun sendNextOutgoingInitialConnectionBatch(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String): JsonObject? =
+        sendNextOutgoingInitialConnectionFrame(expected, channel, generation, runId, originalPieces = false)
+
+    @Synchronized internal fun sendNextOutgoingInitialOriginalPiece(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String, reply: Boolean = false): JsonObject? =
+        sendNextOutgoingInitialConnectionFrame(expected, channel, generation, runId, originalPieces = true, reply = reply)
+
+    @Synchronized internal fun sendNextOutgoingReplyConnectionBatch(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String): JsonObject? =
+        sendNextOutgoingInitialConnectionFrame(expected, channel, generation, runId, originalPieces = false, reply = true)
+
+    @Synchronized internal fun sendOutgoingConnectionContentReport(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String, automatic: Boolean = false): JsonObject? = peerEffect(expected, generation) { peer ->
+        val session = checkNotNull(noteSessions[channel])
+        if (session.outgoingReplyBook == null) return@peerEffect null
+        val start = queue.readConnectionContentStart(peer.device_id, runId) ?: return@peerEffect null
+        val authority = start.string("authority")
+        val binding = sharedBinding(peer)
+        val transport = if (activeTransport?.first == TelefonTransportArt.BLUETOOTH) "bluetooth" else "wifi"
+        fun requireCurrent() {
+            requireOutgoingReplyConnectionBatch(checkNotNull(safePeer()), channel, session, runId, start)
+        }
+        val frame = empfangSchreiben {
+            queue.stageOutgoingConnectionContentReport(binding, sharedPreferences, runId, authority, transport, ::requireCurrent)
+        } ?: return@peerEffect null
+        requireCurrent()
+        val id = frame.string("message_id")
+        if (automatic && !session.claimAutomaticContentWrite(id)) return@peerEffect null
+        session.outgoingContentReport = runId to id
+        channel.send(frame)
+        empfangSchreiben {
+            queue.recordOutgoingConnectionContentReportState(binding, sharedPreferences, runId, authority, id,
+                acknowledged = false, requireCurrent = ::requireCurrent)
+        }
+        frame
+    }
+
+    private fun sendNextOutgoingInitialConnectionFrame(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String, originalPieces: Boolean, reply: Boolean = false,
+        automatic: Boolean = false): JsonObject? = peerEffect(expected, generation) { peer ->
+        val session = checkNotNull(noteSessions[channel])
+        val start = queue.readConnectionContentStart(peer.device_id, runId) ?: return@peerEffect null
+        val outgoing = if (reply) null else session.outgoingContentStart ?: return@peerEffect null
+        if ((if (reply) session.outgoingReplyBook?.first else session.outgoingContentBook) == null) return@peerEffect null
+        val authority = start.string("authority")
+        val binding = sharedBinding(peer)
+        fun requireCurrent() {
+            val current = checkNotNull(safePeer())
+            if (outgoing == null) requireOutgoingReplyConnectionBatch(current, channel, session, runId, start)
+            else requireOutgoingInitialConnectionBatch(current, channel, session, runId, outgoing)
+        }
+
+        val frame = empfangSchreiben {
+            if (originalPieces)
+                queue.nextOutgoingInitialOriginalPiece(binding, sharedPreferences, runId, authority, reply, ::requireCurrent)
+            else queue.nextOutgoingInitialConnectionBatch(binding, sharedPreferences, runId, authority, reply, ::requireCurrent)
+        } ?: return@peerEffect null
+        requireCurrent()
+        val id = frame.string("message_id")
+        if (automatic && !session.claimAutomaticContentWrite(id)) return@peerEffect null
+        if (originalPieces) session.outgoingContentPieceId = id else session.outgoingContentBatchId = id
+        channel.send(frame)
+        empfangSchreiben {
+            queue.recordOutgoingInitialConnectionFrameState(binding, sharedPreferences, runId, authority, id,
+                acknowledged = false, originalPieces = originalPieces, reply = reply, requireCurrent = ::requireCurrent)
+        }
+        frame
+    }
+
+    private fun receiveOutgoingConnectionOriginalControl(peer: TelefonPeer, session: PersonalNoteSession, frame: JsonObject,
+        replyWrites: MutableMap<JsonObject, (() -> Unit) -> Unit>): JsonObject {
+        val channel = checkNotNull(activeChannel)
+        val body = frame.getValue("body").jsonObject.getValue("body").jsonObject
+        val runId = body.string("run_id")
+        val reply = body["reply"] == JsonPrimitive(true)
+        val start = checkNotNull(queue.readConnectionContentStart(peer.device_id, runId))
+        val outgoing = if (reply) null else checkNotNull(session.outgoingContentStart)
+        if (reply) checkNotNull(session.outgoingReplyBook)
+        val authority = start.string("authority")
+        val binding = sharedBinding(peer)
+        fun requireCurrent(current: TelefonPeer) {
+            if (outgoing == null) requireOutgoingReplyConnectionBatch(current, channel, session, runId, start)
+            else requireOutgoingInitialConnectionBatch(current, channel, session, runId, outgoing)
+            check(frame.long("expires_ms") > System.currentTimeMillis())
+        }
+        val status = empfangSchreiben {
+            requireCurrent(peer)
+            queue.stageOutgoingInitialOriginalControl(binding, sharedPreferences, frame, authority) { requireCurrent(peer) }
+        }
+        return connectionContentReceiptAck(peer, frame, status, replyWrites, ::requireCurrent)
+    }
+
+    @Synchronized internal fun readOutgoingInitialOriginalPieces(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String, reply: Boolean = false): List<Triple<String, Int, ByteArray>>? = peerEffect(expected, generation) { peer ->
+        val session = checkNotNull(noteSessions[channel])
+        val start = queue.readConnectionContentStart(peer.device_id, runId) ?: return@peerEffect null
+        val outgoing = if (reply) null else session.outgoingContentStart ?: return@peerEffect null
+        if ((if (reply) session.outgoingReplyBook?.first else session.outgoingContentBook) == null) return@peerEffect null
+        empfangSchreiben {
+            queue.readOutgoingInitialOriginalPieces(sharedBinding(peer), sharedPreferences, runId, start.string("authority"), reply) {
+                val current = checkNotNull(safePeer())
+                if (outgoing == null) requireOutgoingReplyConnectionBatch(current, channel, session, runId, start)
+                else requireOutgoingInitialConnectionBatch(current, channel, session, runId, outgoing)
+            }
+        }
+    }
+
+    private fun receiveConnectionContentBatch(peer: TelefonPeer, session: PersonalNoteSession, frame: JsonObject,
+        replyWrites: MutableMap<JsonObject, (() -> Unit) -> Unit>): JsonObject {
+        val wrapped = frame.getValue("body").jsonObject
+        val batch = wrapped.getValue("body").jsonObject
+        val runId = batch.string("run_id")
+        val start = checkNotNull(queue.readConnectionContentStart(peer.device_id, runId))
+        val requestFrame = start.getValue("frame").jsonObject
+        val request = requestFrame.getValue("body").jsonObject
+        val reply = batch["reply"] == JsonPrimitive(true)
+        val channel = checkNotNull(activeChannel)
+        val outgoing = if (reply) checkNotNull(session.outgoingContentStart) else null
+        val authority = fullConnectionRequestAuthority(peer, session, requestFrame, outgoing = reply)
+        check(start["authority"] == JsonPrimitive(authority) &&
+            wrapped["content_mode"] == request["content_mode"] && wrapped["settings_sha256"] == request["settings_sha256"])
+        val records = PersonalSyncProtokoll.validateBatchForRequest(request.getValue("body").jsonObject, batch)
+        check(wrapped["content_mode"] != JsonPrimitive("phone_import") || records.all { it.kind == "task" })
+        if (records.isEmpty() && (batch.long("sequence") != 0L || batch["last"] != JsonPrimitive(true) ||
+                batch.string("records_hash") != PersonalSync.recordsHash(emptyList())))
+            throw TelefonProtokollFehler("Ein leerer Lauf braucht ein finales Paket mit Sequenz null.")
+
+        val binding = sharedBinding(peer)
+        fun requireCurrent(current: TelefonPeer) {
+            if (outgoing == null) {
+                check(session.receivedConnectionRequestHash == PersonalSync.hash(requestFrame) &&
+                    fullConnectionRequestAuthority(current, session, requestFrame) == authority)
+            } else {
+                check(outgoing.frame == requestFrame)
+                requireOutgoingInitialConnectionBatch(current, channel, session, runId, outgoing, receivingReply = true)
+            }
+            check(System.currentTimeMillis() < minOf(frame.long("expires_ms"),
+                    checkNotNull(queue.personalRunExpiry(peer.device_id, runId))))
+        }
+
+        val status = empfangSchreiben {
+            queue.stageInitialConnectionContentBatch(binding, sharedPreferences, frame, authority) { requireCurrent(peer) }
+        }
+        return connectionContentReceiptAck(peer, frame, status, replyWrites, ::requireCurrent)
+    }
+
+    private fun receiveConnectionContentReport(peer: TelefonPeer, session: PersonalNoteSession, frame: JsonObject,
+        replyWrites: MutableMap<JsonObject, (() -> Unit) -> Unit>): JsonObject {
+        val channel = checkNotNull(activeChannel)
+        val outgoing = checkNotNull(session.outgoingContentStart)
+        val report = frame.getValue("body").jsonObject.getValue("body").jsonObject
+        val runId = report.string("run_id")
+        val start = checkNotNull(queue.readConnectionContentStart(peer.device_id, runId))
+        val save = checkNotNull(start["reply_save"]).jsonObject
+        val deletions = report.getValue("deletions").jsonObject
+        val transport = if (activeTransport?.first == TelefonTransportArt.BLUETOOTH) "bluetooth" else "wifi"
+        check(report.string("transport") == transport && report.string("state") == "complete" && report.string("error") == "none" &&
+            deletions.filterKeys { it != "trash" }.values.all { it == JsonPrimitive(0) } &&
+            deletions.getValue("trash").jsonObject.values.all { it == JsonPrimitive(0) })
+        val binding = sharedBinding(peer)
+        val generation = pairingGeneration
+        fun requireCurrent(current: TelefonPeer) {
+            requireOutgoingInitialConnectionBatch(current, channel, session, runId, outgoing, receivingReply = true)
+            check(System.currentTimeMillis() < frame.long("expires_ms"))
+            if (save["saved_book"] != kotlinx.serialization.json.JsonNull)
+                requireInitialOriginalResultBook(peer.device_id, runId, session, save, reply = true)
+        }
+
+        val status = empfangSchreiben {
+            queue.receiveConnectionContentReport(binding, sharedPreferences, frame, outgoing.authority) { requireCurrent(peer) }
+        }
+        val ack = TelefonNachrichten.ack(frame.string("message_id"), status, "none")
+        replyWrites[ack] = { write ->
+            peerEffect(peer, generation) { current ->
+                empfangSchreiben { requireCurrent(current) }
+                write()
+                val completed = try {
+                    empfangSchreiben {
+                        queue.confirmConnectionContentReportAckWritten(binding, sharedPreferences, frame, outgoing.authority) {
+                            requireCurrent(current)
+                        }
+                    }
+                } catch (_: android.database.sqlite.SQLiteException) { false }
+                if (completed) {
+                    session.contentRunCompleted = true
+                    storage.setPersonalSyncReport(context.getString(io.gitlab.maik3531.magnolienotes.R.string.personal_sync_vollstaendig))
+                    refreshModules()
+                }
+            }
+        }
+        return ack
+    }
+
+    private fun connectionContentReceiptAck(peer: TelefonPeer, frame: JsonObject, status: String,
+        replyWrites: MutableMap<JsonObject, (() -> Unit) -> Unit>, requireCurrent: (TelefonPeer) -> Unit): JsonObject {
+        val binding = sharedBinding(peer)
+        val generation = pairingGeneration
+        val ack = TelefonNachrichten.ack(frame.string("message_id"), status, "none")
+        replyWrites[ack] = { write ->
+            peerEffect(peer, generation) { current ->
+                empfangSchreiben { requireCurrent(current) }
+                write()
+                try {
+                    empfangSchreiben {
+                        queue.confirmConnectionContentAckWritten(binding, sharedPreferences, frame) { requireCurrent(current) }
+                    }
+                } catch (_: android.database.sqlite.SQLiteException) {
+                    // Only an exact replay on this reader can recover the receipt.
+                }
+            }
+        }
+        return ack
+    }
+
+    private fun receiveInitialConnectionOriginalChunk(peer: TelefonPeer, session: PersonalNoteSession, frame: JsonObject,
+        replyWrites: MutableMap<JsonObject, (() -> Unit) -> Unit>): JsonObject {
+        val body = frame.getValue("body").jsonObject.getValue("body").jsonObject
+        val runId = body.string("run_id")
+        val localWindow = checkNotNull(session.initialContentOriginalWindow)
+        check(localWindow.first == runId)
+        val start = checkNotNull(queue.readConnectionContentStart(peer.device_id, runId))
+        val requestFrame = start.getValue("frame").jsonObject
+        val reply = start["ack_received"] == JsonPrimitive(true)
+        val channel = checkNotNull(activeChannel)
+        val authority = fullConnectionRequestAuthority(peer, session, requestFrame, outgoing = reply)
+        val binding = sharedBinding(peer)
+        fun requireCurrent(current: TelefonPeer) {
+            requireIncomingConnectionOriginalAuthority(current, channel, session, requestFrame, runId, authority, reply)
+            check(session.initialContentOriginalWindow == localWindow &&
+                System.currentTimeMillis() < minOf(frame.long("expires_ms"),
+                    checkNotNull(queue.personalRunExpiry(peer.device_id, runId))))
+        }
+        val status = empfangSchreiben {
+            queue.stageInitialConnectionOriginalChunk(binding, sharedPreferences, frame, authority) { requireCurrent(peer) }
+        }
+        return connectionContentReceiptAck(peer, frame, status, replyWrites, ::requireCurrent)
+    }
+
+    @Synchronized internal fun readInitialConnectionContentBatches(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String): List<JsonObject>? = peerEffect(expected, generation) { peer ->
+        val session = checkNotNull(noteSessions[channel])
+        check(activeChannel === channel)
+        val start = checkNotNull(queue.readConnectionContentStart(peer.device_id, runId))
+        val requestFrame = start.getValue("frame").jsonObject
+        val authority = fullConnectionRequestAuthority(peer, session, requestFrame)
+        check(session.receivedConnectionRequestHash == PersonalSync.hash(requestFrame))
+        empfangSchreiben {
+            queue.readInitialConnectionContentBatches(sharedBinding(peer), sharedPreferences, requestFrame, authority) {
+                check(activeChannel === channel && fullConnectionRequestAuthority(peer, session, requestFrame) == authority)
+            }
+        }
+    }
+
+    @Synchronized internal fun readReplyConnectionContentBatches(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String): List<JsonObject>? = peerEffect(expected, generation) { peer ->
+        val session = checkNotNull(noteSessions[channel])
+        val outgoing = session.outgoingContentStart ?: return@peerEffect null
+        if (session.outgoingContentBook == null) return@peerEffect null
+        empfangSchreiben {
+            queue.readInitialConnectionContentBatches(sharedBinding(peer), sharedPreferences, outgoing.frame,
+                outgoing.authority, reply = true) {
+                requireOutgoingInitialConnectionBatch(checkNotNull(safePeer()), channel, session, runId, outgoing, receivingReply = true)
+            }
+        }
+    }
+
+    @Synchronized internal fun saveInitialConnectionContent(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String): JsonObject? = saveReceivedConnectionContent(expected, channel, generation, runId, reply = false)
+
+    @Synchronized internal fun saveReplyConnectionContent(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String): JsonObject? = saveReceivedConnectionContent(expected, channel, generation, runId, reply = true)
+
+    private fun saveReceivedConnectionContent(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String, reply: Boolean): JsonObject? = peerEffect(expected, generation) { peer ->
+        empfangSchreiben {
+            val staged = (if (reply) readReplyConnectionContentBatches(peer, channel, generation, runId)
+                else readInitialConnectionContentBatches(peer, channel, generation, runId)) ?: return@empfangSchreiben null
+            val start = checkNotNull(queue.readConnectionContentStart(peer.device_id, runId))
+            val requestFrame = start.getValue("frame").jsonObject
+            val session = checkNotNull(noteSessions[channel])
+            val outgoing = if (reply) checkNotNull(session.outgoingContentStart) else null
+            val authority = fullConnectionRequestAuthority(peer, session, requestFrame, outgoing = reply)
+            val deadline = checkNotNull(queue.personalRunExpiry(peer.device_id, runId))
+            val records = staged.flatMap { PersonalSyncProtokoll.decodeBatch(it.getValue("body").jsonObject) }
+            val descriptors = personalAttachmentDescriptors(records).distinctBy { it.string("sha256") }
+            val originals = if (descriptors.isEmpty()) emptyMap() else {
+                val bytes = readInitialConnectionOriginals(peer, channel, generation, runId, reply) ?: return@empfangSchreiben null
+                try {
+                    descriptors.associate { descriptor ->
+                        val hash = descriptor.string("sha256")
+                        val data = Base64.getEncoder().encodeToString(bytes.getValue(hash))
+                        hash to Anhang("", "", descriptor.string("kind"), "data:${descriptor.string("mime")};base64,$data")
+                    }
+                } finally { bytes.values.forEach { it.fill(0) } }
+            }
+            val final = staged.last()
+            val id = final.string("message_id")
+            val batch = final.getValue("body").jsonObject
+            val documents = Ablage.hole(context)
+            val batchKey = "${peer.device_id}:$runId:$reply"
+
+            fun requireCurrent() {
+                val current = checkNotNull(safePeer())
+                if (outgoing != null) requireOutgoingInitialConnectionBatch(current, channel, session, runId, outgoing, receivingReply = true)
+                else check(activeChannel === channel && fullConnectionRequestAuthority(current, session, requestFrame) == authority)
+                check(System.currentTimeMillis() < deadline)
+            }
+
+            requireCurrent()
+            val saved = if (records.isEmpty()) null else {
+                val pending = if (reply) session.replyContentBookSave else session.initialContentBookSave
+                if (pending != null) {
+                    check(pending.messageId == id && documents.personalActorSavedBookState() == pending.state)
+                    pending
+                } else {
+                    val (state, conflicts) = documents.personalSyncSaveInitialConnectionContent(records, originals, batchKey,
+                        batch.long("format").toInt(), ::requireCurrent) { prepared ->
+                        requireInitialConnectionOriginalsInBook(prepared, records, originals)
+                    }
+                    val savedBook = PersonalNoteSession.ContentBookSave(id, state, conflicts)
+                    if (reply) session.replyContentBookSave = savedBook else session.initialContentBookSave = savedBook
+                    if (records.any { it.kind == "task" }) Erinnerung.allesNeuStellen(context)
+                    savedBook
+                }
+            }
+            val receipt = buildJsonObject {
+                put("final_message_id", JsonPrimitive(id))
+                put("records_hash", batch.getValue("records_hash"))
+                put("saved_book", saved?.state ?: kotlinx.serialization.json.JsonNull)
+                put("conflicts", JsonPrimitive(saved?.conflicts ?: 0))
+                if (originals.isNotEmpty()) put("originals", JsonArray(originals.keys.sorted().map(::JsonPrimitive)))
+            }
+            queue.recordInitialConnectionContentSave(sharedBinding(peer), sharedPreferences, runId, authority, receipt, reply) {
+                requireCurrent()
+                if (saved != null) check(documents.personalActorSavedBookState() == saved.state &&
+                    batchKey in documents.bestand.value.personalSync.applied_batches)
+            }
+            receipt
+        }
+    }
+
+    private fun requireInitialConnectionOriginalsInBook(book: Bestand,
+        records: List<io.gitlab.maik3531.magnolienotes.daten.PersonalSyncRecord>, originals: Map<String, Anhang>) {
+        if (originals.isEmpty()) return
+        val notes = book.notizen.associateBy { it.id }
+        for (record in records.filter { it.kind == "note" }) {
+            val descriptors = (record.value["attachments"] as? JsonArray).orEmpty()
+            if (descriptors.isEmpty()) continue
+            val note = checkNotNull(notes[PersonalSync.noteLocalId(book, record.id)])
+            val wireId = PersonalSync.noteWireId(book.personalSync, note.id)
+            val attachments = note.anhaenge.associateBy { it.id }
+            for (value in descriptors) {
+                val descriptor = value.jsonObject
+                val id = PersonalSync.attachmentLocalId(book, wireId, descriptor.string("attachment_id"))
+                val saved = checkNotNull(attachments[id])
+                check(saved.name == descriptor.string("name") && saved.art == descriptor.string("kind") &&
+                    saved.daten == originals.getValue(descriptor.string("sha256")).daten)
+            }
+        }
+    }
+
+    private fun requireIncomingConnectionOriginalAuthority(peer: TelefonPeer, channel: TelefonSecureChannel,
+        session: PersonalNoteSession, request: JsonObject, runId: String, authority: String, reply: Boolean) {
+        if (reply) {
+            val outgoing = checkNotNull(session.outgoingContentStart)
+            check(outgoing.frame == request && outgoing.authority == authority)
+            requireOutgoingInitialConnectionBatch(peer, channel, session, runId, outgoing, receivingReply = true)
+        } else {
+            check(activeChannel === channel && fullConnectionRequestAuthority(peer, session, request) == authority)
+        }
+    }
+
+    @Synchronized internal fun sendInitialConnectionOriginalWindow(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String, reply: Boolean = false, automatic: Boolean = false): JsonObject? = peerEffect(expected, generation) { peer ->
+        val session = checkNotNull(noteSessions[channel])
+        check(activeChannel === channel)
+        val start = queue.readConnectionContentStart(peer.device_id, runId) ?: return@peerEffect null
+        val requestFrame = start.getValue("frame").jsonObject
+        val authority = fullConnectionRequestAuthority(peer, session, requestFrame, outgoing = reply)
+        if (requestFrame.getValue("body").jsonObject["content_mode"] != JsonPrimitive("two_way")) return@peerEffect null
+        val deadline = checkNotNull(queue.personalRunExpiry(peer.device_id, runId))
+        val binding = sharedBinding(peer)
+        fun requireCurrent() {
+            val current = checkNotNull(safePeer())
+            requireIncomingConnectionOriginalAuthority(current, channel, session, requestFrame, runId, authority, reply)
+            check(System.currentTimeMillis() < deadline)
+        }
+
+        val frame = empfangSchreiben {
+            val staged = (if (reply) readReplyConnectionContentBatches(peer, channel, generation, runId)
+                else readInitialConnectionContentBatches(peer, channel, generation, runId)) ?: return@empfangSchreiben null
+            val records = staged.flatMap { PersonalSyncProtokoll.decodeBatch(it.getValue("body").jsonObject) }
+            val originals = personalAttachmentDescriptors(records)
+            if (originals.isEmpty()) return@empfangSchreiben null
+            queue.stageInitialConnectionOriginalWindow(binding, sharedPreferences, staged.last(), originals, authority, ::requireCurrent)
+        } ?: return@peerEffect null
+        requireCurrent()
+        val id = frame.string("message_id")
+        if (automatic && !session.claimAutomaticContentWrite(id)) return@peerEffect null
+        session.initialContentOriginalWindow = runId to id
+        channel.send(frame)
+        empfangSchreiben {
+            queue.recordInitialConnectionOriginalWindowState(binding, sharedPreferences, runId, authority, id,
+                acknowledged = false, requireCurrent = ::requireCurrent)
+        }
+        frame
+    }
+
+    @Synchronized internal fun readInitialConnectionOriginals(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String, reply: Boolean = false): Map<String, ByteArray>? = peerEffect(expected, generation) { peer ->
+        val session = checkNotNull(noteSessions[channel])
+        check(activeChannel === channel)
+        val start = checkNotNull(queue.readConnectionContentStart(peer.device_id, runId))
+        val requestFrame = start.getValue("frame").jsonObject
+        val authority = fullConnectionRequestAuthority(peer, session, requestFrame, outgoing = reply)
+        if (requestFrame.getValue("body").jsonObject["content_mode"] != JsonPrimitive("two_way")) return@peerEffect null
+        val window = session.initialContentOriginalWindow ?: return@peerEffect null
+        check(window.first == runId)
+        val deadline = checkNotNull(queue.personalRunExpiry(peer.device_id, runId))
+        empfangSchreiben {
+            val staged = (if (reply) readReplyConnectionContentBatches(peer, channel, generation, runId)
+                else readInitialConnectionContentBatches(peer, channel, generation, runId)) ?: return@empfangSchreiben null
+            val records = staged.flatMap { PersonalSyncProtokoll.decodeBatch(it.getValue("body").jsonObject) }
+            val descriptors = personalAttachmentDescriptors(records)
+            if (descriptors.isEmpty()) return@empfangSchreiben null
+            queue.readInitialConnectionOriginals(sharedBinding(peer), sharedPreferences, staged.last(), descriptors, authority, window.second) {
+                val current = checkNotNull(safePeer())
+                requireIncomingConnectionOriginalAuthority(current, channel, session, requestFrame, runId, authority, reply)
+                check(session.initialContentOriginalWindow == window && System.currentTimeMillis() < deadline)
+            }
+        }
+    }
+
+    private fun requireInitialOriginalResultBook(peerId: String, runId: String, session: PersonalNoteSession,
+        save: JsonObject, reply: Boolean) {
+        val recorded = save.getValue("saved_book").jsonObject
+        val documents = Ablage.hole(context)
+        val live = if (reply) session.replyContentBookSave else session.initialContentBookSave
+        check(live?.messageId == save.string("final_message_id") && live.state == recorded &&
+            documents.personalActorSavedBookState() == recorded &&
+            "$peerId:$runId:$reply" in documents.bestand.value.personalSync.applied_batches)
+    }
+
+    @Synchronized internal fun sendInitialConnectionOriginalResult(expected: TelefonPeer, channel: TelefonSecureChannel,
+        generation: Long, runId: String, reply: Boolean = false, automatic: Boolean = false): JsonObject? = peerEffect(expected, generation) { peer ->
+        val session = checkNotNull(noteSessions[channel])
+        check(activeChannel === channel)
+        val start = queue.readConnectionContentStart(peer.device_id, runId) ?: return@peerEffect null
+        val request = start.getValue("frame").jsonObject
+        val authority = fullConnectionRequestAuthority(peer, session, request, outgoing = reply)
+        val save = start[if (reply) "reply_save" else "initial_save"] as? JsonObject ?: return@peerEffect null
+        if ("originals" !in save) return@peerEffect null
+        val binding = sharedBinding(peer)
+        fun requireSaved() {
+            val current = checkNotNull(safePeer())
+            requireIncomingConnectionOriginalAuthority(current, channel, session, request, runId, authority, reply)
+            check(queue.personalRunExpiry(peer.device_id, runId) != null)
+            requireInitialOriginalResultBook(peer.device_id, runId, session, save, reply)
+        }
+
+        val frame = empfangSchreiben {
+            queue.stageInitialConnectionOriginalResult(binding, sharedPreferences, runId, authority, reply, ::requireSaved)
+        } ?: return@peerEffect null
+        requireSaved()
+        val id = frame.string("message_id")
+        if (automatic && !session.claimAutomaticContentWrite(id)) return@peerEffect null
+        session.initialContentOriginalResult = runId to id
+        channel.send(frame)
+        empfangSchreiben {
+            queue.recordInitialConnectionOriginalResultState(binding, sharedPreferences, runId, authority, id, reply,
+                acknowledged = false, requireSaved = ::requireSaved)
+        }
+        frame
     }
 
     private fun connectionRequestAuthority(peer: TelefonPeer, session: PersonalNoteSession?, body: JsonObject): String {
@@ -3319,8 +4117,8 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 }
                 startPersonalSyncOnSecureWifi(peer, channel, generation)
                  beginMediaSupport(peer, channel, generation)
-                 sendDue(peer, channel, generation)
-                while (serviceRunning && storage.enabled()) {
+                 sendReadySessionWork(peer, channel, generation)
+                 while (serviceRunning && storage.enabled()) {
                     val payload = channel.receive()
                     pruefeSitzungsTransport(pipe, generation)
                     when (payload.string("type")) {
@@ -3343,7 +4141,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
                          "close" -> { handleSessionClose(peer, payload, generation); return }
                         else -> throw TelefonProtokollFehler("Unbekannter sicherer Inhalt.")
                     }
-                    sendDue(peer, channel, generation)
+                     sendReadySessionWork(peer, channel, generation)
                 }
                 } finally {
                     retireWebcam(channel)
@@ -4252,11 +5050,62 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 val ttl = if (envelope.string("kind") == "personal_sync.request") 3_600_000L else 86_400_000L
                 when {
                     expires <= now -> "expired"
-                    expires - message.long("created_ms") > ttl -> "invalid_schema"
-                    else -> "not_granted" // The full/import extension has not been negotiated.
+                    message.long("created_ms") > now || expires - message.long("created_ms") > ttl -> "invalid_schema"
+                    envelope.string("kind") == "personal_sync.batch" && noteSession != null && reportWrites != null -> {
+                        send(receiveConnectionContentBatch(peer, noteSession, message, reportWrites))
+                        return
+                    }
+                    envelope.string("kind") == "personal_sync.attachment_chunk" && noteSession != null && reportWrites != null -> {
+                        send(receiveInitialConnectionOriginalChunk(peer, noteSession, message, reportWrites))
+                        return
+                    }
+                    envelope.string("kind") == "personal_sync.report" && noteSession != null && reportWrites != null -> {
+                        send(receiveConnectionContentReport(peer, noteSession, message, reportWrites))
+                        return
+                    }
+                    envelope.string("kind") in setOf("personal_sync.attachment_request", "personal_sync.attachment_result") &&
+                        noteSession != null && reportWrites != null -> {
+                        send(receiveOutgoingConnectionOriginalControl(peer, noteSession, message, reportWrites))
+                        return
+                    }
+                    envelope.string("kind") == "personal_sync.request" && noteSession != null && reportWrites != null -> {
+                        val authority = fullConnectionRequestAuthority(peer, noteSession, message)
+                        val binding = sharedBinding(peer)
+                        val hash = PersonalSync.hash(message)
+                        val requireCurrent: () -> Unit = {
+                            check(fullConnectionRequestAuthority(peer, noteSession, message) == authority)
+                        }
+                        val status = empfangSchreiben {
+                            val previous = noteSession.receivedConnectionRequestHash
+                            check(previous == null || previous == hash)
+                            queue.stageConnectionContentRequest(binding, sharedPreferences, message, authority,
+                                requireCurrent = requireCurrent).also {
+                                noteSession.receivedConnectionRequestHash = hash
+                                noteSession.incomingContentRunId = envelope.getValue("body").jsonObject.string("run_id")
+                            }
+                        }
+                        val ack = TelefonNachrichten.ack(id, status, "none")
+                        reportWrites[ack] = { write ->
+                            empfangSchreiben { requireCurrent() }
+                            write()
+                            try {
+                                empfangSchreiben {
+                                    queue.stageConnectionContentRequest(binding, sharedPreferences, message, authority,
+                                        acknowledged = true, requireCurrent = requireCurrent)
+                                }
+                            } catch (_: android.database.sqlite.SQLiteException) {
+                                // The exact request can recover the ACK witness on this pipe.
+                            }
+                        }
+                        send(ack)
+                        return
+                    }
+                    else -> "not_granted"
                 }
             } catch (_: TelefonProtokollFehler) { "invalid_schema" }
             catch (_: NoSuchElementException) { "invalid_schema" }
+            catch (_: android.database.sqlite.SQLiteException) { "temporary_failure" }
+            catch (_: IllegalStateException) { "not_granted" }
             send(TelefonNachrichten.ack(id, "rejected", error))
             return
         }
@@ -4953,15 +5802,17 @@ class TelefonWerk private constructor(private val context: Context, private val 
                     remote_end_call_available = ((items["end_call"] as JsonObject)["available"] as JsonPrimitive).content.toBooleanStrict(),
                     remote_personal_notes_sync_versions = ((items["personal_notes_sync"] as JsonObject)["versions"] as JsonArray)
                          .map { (it as JsonPrimitive).content.toInt() }.filter {
-                             it in 1..3 || it == 14 || it == PersonalNoteMode.VERSION || it == PersonalAutoSync.VERSION ||
-                                 it == SharedSyncSettings.VERSION || it == PhoneContentScope.VERSION || it == PersonalSyncActor.VERSION
+                              it in 1..3 || it == 14 || it == PersonalNoteMode.VERSION || it == PersonalAutoSync.VERSION ||
+                                  it == SharedSyncSettings.VERSION || it == PhoneContentScope.VERSION || it == PersonalSyncActor.VERSION ||
+                                  it == PersonalSyncProtokoll.CONNECTION_CONTENT_VERSION
                          }.distinct().sorted(),
                     remote_personal_notes_sync_available = ((items["personal_notes_sync"] as JsonObject)["available"] as JsonPrimitive).booleanOrNull == true,
                     remote_personal_tasks_sync_versions = ((items["personal_tasks_sync"] as JsonObject)["versions"] as JsonArray)
                         .map { (it as JsonPrimitive).content.toInt() }.filter {
-                             it in 1..4 || it == 14 || it == PersonalDesktopFeatures.VERSION || it == TimeSyncProtokoll.VERSION ||
-                                 it == PersonalAutoSync.VERSION || it == SharedSyncSettings.VERSION || it == PhoneContentScope.VERSION ||
-                                 it == PersonalSyncActor.VERSION || it == TimeControlProtokoll.VERSION
+                              it in 1..4 || it == 14 || it == PersonalDesktopFeatures.VERSION || it == TimeSyncProtokoll.VERSION ||
+                                  it == PersonalAutoSync.VERSION || it == SharedSyncSettings.VERSION || it == PhoneContentScope.VERSION ||
+                                  it == PersonalSyncActor.VERSION || it == TimeControlProtokoll.VERSION ||
+                                  it == PersonalSyncProtokoll.CONNECTION_CONTENT_VERSION
                          }.distinct().sorted(),
                     remote_personal_tasks_sync_available = ((items["personal_tasks_sync"] as JsonObject)["available"] as JsonPrimitive).booleanOrNull == true)
             } else {
@@ -5290,6 +6141,12 @@ class TelefonWerk private constructor(private val context: Context, private val 
         return PreparedAttachments(result, reused, received, transferredBytes)
     }
 
+    internal fun sendReadySessionWork(peer: TelefonPeer, channel: TelefonSecureChannel, generation: Long) {
+        sendDue(peer, channel, generation)
+        startAutomaticFullConnectionContent(peer, channel, generation)
+        advanceFullConnectionContent(peer, channel, generation)
+    }
+
     private fun sendDue(peer: TelefonPeer, channel: TelefonSecureChannel): Set<String> = sendDue(peer, channel, pairingGeneration)
 
     private fun sendDue(peer: TelefonPeer, channel: TelefonSecureChannel, generation: Long): Set<String> {
@@ -5319,7 +6176,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 if (!serviceRunning || !storage.enabled()) return controls
                 val kind = entry.payload.string("kind")
                 // Reserved actors require their own authorized route, never a legacy fallback.
-                if (PersonalSyncActor.isReservedKind(kind)) return@forEach
+                if (PersonalSyncActor.isReservedKind(kind) || kind == PersonalSyncProtokoll.CONNECTION_DATA_KIND) return@forEach
                 if (controlsOnly && kind !in setOf("capabilities.update", "grants.update", "personal_sync.settings", PersonalNoteMode.KIND, TimeSyncProtokoll.SETTINGS, SharedSyncSettings.KIND, PhoneContentScope.KIND)) return@forEach
                 if (kind == PhoneContentScope.KIND) {
                     val session = noteSessions[channel]
@@ -5454,8 +6311,13 @@ class TelefonWerk private constructor(private val context: Context, private val 
                         capability["available"] == JsonPrimitive(true) &&
                             JsonPrimitive(PersonalAutoSync.VERSION) in capability.getValue("versions").jsonArray
                     }
-                    noteSessions[channel]?.connectionCapabilitiesSent = body.takeIf { supportsConnection }
+                    noteSessions[channel]?.let { session ->
+                        session.connectionCapabilitiesSent = body.takeIf { supportsConnection }
+                        session.fullConnectionCapabilitiesSent = body
+                    }
                 }
+                if (entry.payload.string("kind") == "grants.update")
+                    noteSessions[channel]?.connectionGrantsSent = entry.payload.getValue("body").jsonObject
                 queue.sent(entry.messageId, queue.attempts(entry.messageId))
             }
             if (entry.payload.string("kind") in setOf("capabilities.update", "grants.update")) controls += entry.messageId
@@ -5626,7 +6488,117 @@ class TelefonWerk private constructor(private val context: Context, private val 
         if (originalChannel != null && screenDispatch.consumeAck(originalChannel, payload)) return
         if (originalChannel != null && consumeWebcamAck(originalChannel, payload)) return
         val id = payload.string("message_id")
+        val contentReport = session.outgoingContentReport
+        if (contentReport?.second == id) {
+            if (originalChannel == null || originalChannel !== activeChannel || noteSessions[originalChannel] !== session ||
+                transport != activeTransport?.first || !sessionTransportAktuell(originalChannel, generation) ||
+                payload.string("status") !in setOf("accepted", "duplicate") || payload.string("error") != "none") return
+            peerEffect(expected, generation) { peer ->
+                val runId = contentReport.first
+                val start = queue.readConnectionContentStart(peer.device_id, runId) ?: return@peerEffect
+                val completed = try {
+                    empfangSchreiben {
+                        queue.recordOutgoingConnectionContentReportState(sharedBinding(peer), sharedPreferences, runId, start.string("authority"), id,
+                            acknowledged = true) {
+                            check(session.outgoingContentReport == contentReport)
+                            requireOutgoingReplyConnectionBatch(peer, originalChannel, session, runId, start)
+                        }
+                    }
+                } catch (_: IllegalStateException) { false }
+                catch (_: android.database.sqlite.SQLiteException) { false }
+                if (completed) {
+                    session.contentRunCompleted = true
+                    storage.setPersonalSyncReport(context.getString(io.gitlab.maik3531.magnolienotes.R.string.personal_sync_vollstaendig))
+                    refreshModules()
+                }
+            }
+            return
+        }
+        val originalPieceAck = session.outgoingContentPieceId == id
+        if (originalPieceAck || session.outgoingContentBatchId == id) {
+            if (originalChannel == null || transport != activeTransport?.first || !sessionTransportAktuell(originalChannel, generation) ||
+                payload.string("status") !in setOf("accepted", "duplicate") || payload.string("error") != "none") return
+            peerEffect(expected, generation) { peer ->
+                val frame = queue.outboxWireMessage(peer.device_id, id) ?: return@peerEffect
+                val body = frame.getValue("body").jsonObject.getValue("body").jsonObject
+                val runId = body.string("run_id")
+                val reply = body["reply"] == JsonPrimitive(true)
+                val start = queue.readConnectionContentStart(peer.device_id, runId) ?: return@peerEffect
+                fun requireCurrent() {
+                    val writtenId = if (originalPieceAck) session.outgoingContentPieceId else session.outgoingContentBatchId
+                    check(writtenId == id)
+                    if (reply) requireOutgoingReplyConnectionBatch(peer, originalChannel, session, runId, start)
+                    else requireOutgoingInitialConnectionBatch(peer, originalChannel, session, runId, checkNotNull(session.outgoingContentStart))
+                }
+                try {
+                    empfangSchreiben {
+                        queue.recordOutgoingInitialConnectionFrameState(sharedBinding(peer), sharedPreferences, runId, start.string("authority"), id,
+                            acknowledged = true, originalPieces = originalPieceAck, reply = reply, requireCurrent = ::requireCurrent)
+                    }
+                } catch (_: IllegalStateException) { }
+                catch (_: android.database.sqlite.SQLiteException) { }
+            }
+            return
+        }
+        val originalWindow = session.initialContentOriginalWindow
+        val originalResult = session.initialContentOriginalResult
+        val resultAck = originalResult?.second == id
+        val originalControl = if (resultAck) originalResult else originalWindow
+        if (originalControl?.second == id) {
+            if (originalChannel == null || originalChannel !== activeChannel || noteSessions[originalChannel] !== session ||
+                transport != activeTransport?.first || !sessionTransportAktuell(originalChannel, generation) ||
+                payload.string("status") !in setOf("accepted", "duplicate") || payload.string("error") != "none") return
+            peerEffect(expected, generation) { peer ->
+                val runId = originalControl.first
+                val start = queue.readConnectionContentStart(peer.device_id, runId) ?: return@peerEffect
+                val requestFrame = start.getValue("frame").jsonObject
+                val authority = start.string("authority")
+                val reply = start["ack_received"] == JsonPrimitive(true)
+                fun requireCurrent() {
+                    val currentControl = if (resultAck) session.initialContentOriginalResult else session.initialContentOriginalWindow
+                    check(activeChannel === originalChannel && currentControl == originalControl &&
+                        queue.personalRunExpiry(peer.device_id, runId) != null)
+                    requireIncomingConnectionOriginalAuthority(peer, originalChannel, session, requestFrame, runId, authority, reply)
+                    if (resultAck) {
+                        val save = start.getValue(if (reply) "reply_save" else "initial_save").jsonObject
+                        requireInitialOriginalResultBook(peer.device_id, runId, session, save, reply)
+                    }
+                }
+                try {
+                    empfangSchreiben {
+                        val binding = sharedBinding(peer)
+                        if (resultAck) queue.recordInitialConnectionOriginalResultState(binding, sharedPreferences, runId, authority, id, reply,
+                            acknowledged = true, requireSaved = ::requireCurrent)
+                        else queue.recordInitialConnectionOriginalWindowState(binding, sharedPreferences, runId, authority, id,
+                            acknowledged = true, requireCurrent = ::requireCurrent)
+                    }
+                } catch (_: IllegalStateException) { }
+                catch (_: android.database.sqlite.SQLiteException) { }
+            }
+            return
+        }
+        val contentStart = session.outgoingContentStart
+        if (contentStart?.frame?.get("message_id") == JsonPrimitive(id)) {
+            if (!contentStart.written || originalChannel == null || originalChannel !== activeChannel ||
+                noteSessions[originalChannel] !== session || transport != activeTransport?.first ||
+                !sessionTransportAktuell(originalChannel, generation) ||
+                payload.string("status") !in setOf("accepted", "duplicate") || payload.string("error") != "none") return
+            peerEffect(expected, generation) { peer ->
+                fun requireCurrent() {
+                    check(fullConnectionRequestAuthority(peer, session, contentStart.frame, outgoing = true) == contentStart.authority)
+                }
+                try {
+                    empfangSchreiben {
+                        queue.stageConnectionContentRequest(sharedBinding(peer), sharedPreferences, contentStart.frame,
+                            contentStart.authority, outgoing = true, acknowledged = true, requireCurrent = ::requireCurrent)
+                    }
+                } catch (_: IllegalStateException) { }
+                catch (_: android.database.sqlite.SQLiteException) { }
+            }
+            return
+        }
         val queuedWire = queue.outboxWireMessage(expected.device_id, id)
+        if (queuedWire?.get("kind") == JsonPrimitive(PersonalSyncProtokoll.CONNECTION_DATA_KIND)) return
         if (queuedWire?.let(PersonalSyncActor::isReservedMessage) == true) return
         if (queuedWire?.get("kind") == JsonPrimitive(SharedSyncSettings.KIND)) {
             val receipt = session.sharedSentReceipt

@@ -149,8 +149,37 @@ internal class PersonalNoteSession {
     data class SharedWifiStart(val contentMode: String, val modules: Set<String>, val restoreEpoch: String)
     var pendingSharedWifiStart: SharedWifiStart? = null
     var connectionCapabilitiesSent: JsonObject? = null
+    var fullConnectionCapabilitiesSent: JsonObject? = null
+    var connectionGrantsSent: JsonObject? = null
     var connectionAutoCommitted = false
     var receivedConnectionRequestHash: String? = null
+    data class OutgoingContentStart(val frame: JsonObject, val authority: String, var written: Boolean = false)
+    var outgoingContentStart: OutgoingContentStart? = null
+    var automaticContentStartRetryAfterMs = 0L
+    var incomingContentRunId: String? = null
+    var contentRunCompleted = false
+    private var lastAutomaticContentMessageId: String? = null
+    private var automaticContentRetryAfterMs = 0L
+
+    fun claimAutomaticContentWrite(id: String): Boolean {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (lastAutomaticContentMessageId == id && now < automaticContentRetryAfterMs) return false
+        lastAutomaticContentMessageId = id
+        automaticContentRetryAfterMs = now + 10_000L
+        return true
+    }
+
+    var outgoingContentBook: io.gitlab.maik3531.magnolienotes.daten.Bestand? = null
+    var outgoingReplyBook: Pair<io.gitlab.maik3531.magnolienotes.daten.Bestand, JsonObject?>? = null
+    var outgoingContentBatchId: String? = null
+    var outgoingContentPieceId: String? = null
+    data class ContentBookSave(val messageId: String, val state: JsonObject, val conflicts: Int)
+
+    var initialContentBookSave: ContentBookSave? = null
+    var replyContentBookSave: ContentBookSave? = null
+    var outgoingContentReport: Pair<String, String>? = null
+    var initialContentOriginalWindow: Pair<String, String>? = null
+    var initialContentOriginalResult: Pair<String, String>? = null
     val connectionSaveConflicts = linkedMapOf<String, Int>()
     var localContentScope: JsonObject? = null
     var contentScopeSelection: io.gitlab.maik3531.magnolienotes.daten.PersonalContentSelection? = null

@@ -260,7 +260,9 @@ tasks.withType<Test>().configureEach {
     // Windows test host; unchanged Kotlin classes are not evidence they still pass.
     if (cross) outputs.upToDateWhen { false }
     val crossClasses = listOf("*.TelefonWlanInvitationTest", "*.TelefonBluetoothSetupTest",
-        "*.BaumReceiptInteropTest", "*.LiveprobeTest", "*.PersonalCustomTransportTest", "*.PersonalNoteModeTransportTest", "*.PersonalSyncActorTransportTest", "*.TimeSyncTransportTest", "*.ContactReadTransportTest", "*.DeveloperDiagnosticsTransportTest", "*.NativeMediaSupportSessionTest")
+        "*.BaumReceiptInteropTest", "*.LiveprobeTest", "*.PersonalCustomTransportTest", "*.PersonalNoteModeTransportTest",
+        "*.PersonalConnectionDaemonTransportTest", "*.PersonalSyncActorTransportTest", "*.TimeSyncTransportTest",
+        "*.ContactReadTransportTest", "*.DeveloperDiagnosticsTransportTest", "*.NativeMediaSupportSessionTest")
     filter {
         crossClasses.forEach { if (cross) includeTestsMatching(it) else excludeTestsMatching(it) }
     }

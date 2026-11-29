@@ -8,10 +8,12 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import io.gitlab.maik3531.magnolienotes.daten.AnhangPruefung
 import io.gitlab.maik3531.magnolienotes.daten.PersonalSync
+import java.io.ByteArrayOutputStream
 import java.io.OutputStream
 import java.security.MessageDigest
 
@@ -258,7 +260,7 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
                      connectionOnly: Boolean = false): List<TelefonOutboxEintrag> {
         val result = mutableListOf<TelefonOutboxEintrag>()
         val policies = when {
-            connectionOnly -> "transport_policy GLOB 'connection_only:*' AND last_error=''"
+            connectionOnly -> "transport_policy GLOB 'connection_only:*' AND last_error='' AND kind!='${PersonalSyncProtokoll.CONNECTION_DATA_KIND}'"
             transport == TelefonTransportArt.BLUETOOTH -> "transport_policy='any'"
             else -> "transport_policy NOT GLOB 'connection_only:*'"
         }
@@ -597,6 +599,8 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
             delete("personal_attachment_transfer", "peer_id=?", arrayOf(peerId))
             delete("meta", "key LIKE ?", arrayOf("personal_run:$peerId:%"))
             delete("meta", "key LIKE ?", arrayOf("personal_scope:$peerId:%"))
+            delete("meta", "key LIKE ?", arrayOf("personal_connection_content:$peerId:%"))
+            delete("inbox", "peer_id=? AND kind=?", arrayOf(peerId, PersonalSyncProtokoll.CONNECTION_DATA_KIND))
             delete("meta", "key LIKE ?", arrayOf("personal_report:$peerId:%"))
         }
     }
@@ -619,6 +623,7 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
                 delete("personal_run", "peer_id=? AND run_id=?", arrayOf(peerId, runId))
                 delete("meta", "key LIKE ?", arrayOf("personal_report:$peerId:$runId%"))
                 delete("meta", "key=?", arrayOf("personal_scope:$peerId:$runId"))
+                delete("meta", "key=?", arrayOf("personal_connection_content:$peerId:$runId"))
             }
         }
         // Encrypted wire rows cannot be classified in SQL; remove only rows whose decrypted run is revoked.
@@ -630,13 +635,17 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
         with(db) {
             for (table in listOf("outbox", "inbox")) {
                 val rows = mutableListOf<String>()
-                val slots = PERSONAL_SYNC_DATA_KINDS.joinToString(",") { "?" }
+                val kinds = PERSONAL_SYNC_DATA_KINDS + PersonalSyncProtokoll.CONNECTION_DATA_KIND
+                val slots = kinds.joinToString(",") { "?" }
                 query(table, arrayOf("message_id", "payload"), "peer_id=? AND kind IN ($slots)",
-                    arrayOf(peerId, *PERSONAL_SYNC_DATA_KINDS), null, null, null).use { cursor -> while (cursor.moveToNext()) {
+                    arrayOf(peerId, *kinds), null, null, null).use { cursor -> while (cursor.moveToNext()) {
                     val id = cursor.getString(0); val clear = storage.decryptPayload(cursor.getBlob(1), table, id)
                     try {
                         val message = TelefonKanonisch.json.parseToJsonElement(clear.decodeToString()) as JsonObject
-                        val run = ((message["body"] as? JsonObject)?.get("run_id") as? JsonPrimitive)?.content
+                        val outer = message["body"] as? JsonObject
+                        val body = if (message["kind"] == JsonPrimitive(PersonalSyncProtokoll.CONNECTION_DATA_KIND))
+                            outer?.get("body") as? JsonObject else outer
+                        val run = (body?.get("run_id") as? JsonPrimitive)?.content
                         if (run in runIds) rows += id
                     } finally { clear.fill(0) }
                 } }
@@ -934,7 +943,11 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
         authenticatedTransfer(peerId, runId, reply, recordsHash, hash, "incoming")?.get("complete") == JsonPrimitive(true)
 
     fun verifyIncomingAttachment(peerId: String, runId: String, reply: Boolean, recordsHash: String,
-                                 hash: String, output: OutputStream): Boolean {
+                                 hash: String, output: OutputStream): Boolean =
+        verifyIncomingAttachment(peerId, runId, reply, recordsHash, hash, output, recordCompletion = true)
+
+    private fun verifyIncomingAttachment(peerId: String, runId: String, reply: Boolean, recordsHash: String,
+        hash: String, output: OutputStream, recordCompletion: Boolean): Boolean {
         if (missingAttachmentRanges(peerId, runId, reply, recordsHash, hash).isNotEmpty()) return false
         val digest = MessageDigest.getInstance("SHA-256"); var total = 0; val prefix = mutableListOf<Byte>()
         val transfer = authenticatedTransfer(peerId, runId, reply, recordsHash, hash, "incoming") ?: return false
@@ -945,12 +958,17 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
             while (rows.moveToNext()) {
                 val index = rows.getInt(0); val primary = attachmentPrimary(peerId, runId, reply, recordsHash, hash, index, "incoming")
                 val raw = storage.decryptPayload(rows.getBlob(1), "personal_attachment_chunk", primary)
-                raw.take(16 - prefix.size).forEach(prefix::add); digest.update(raw); output.write(raw); total += raw.size; raw.fill(0)
+                try {
+                    raw.take(16 - prefix.size).forEach(prefix::add)
+                    digest.update(raw)
+                    output.write(raw)
+                    total += raw.size
+                } finally { raw.fill(0) }
             }
         }
         val valid = total == expected.first && digest.digest().joinToString("") { "%02x".format(it) } == hash &&
             AnhangPruefung.mime(prefix.toByteArray()) == expected.second
-        if (valid) helper.writableDatabase.update("personal_attachment_transfer", ContentValues().apply {
+        if (valid && recordCompletion) helper.writableDatabase.update("personal_attachment_transfer", ContentValues().apply {
             put("complete", 1); putAuthenticatedMetadata(this, peerId, runId, reply, recordsHash, hash, "incoming",
                 expected.first, expected.second, transfer.string("transport_policy"), transfer.long("expires_ms"), true)
         }, "peer_id=? AND run_id=? AND reply=? AND records_hash=? AND sha256=? AND direction='incoming'",
@@ -988,7 +1006,11 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
 
     private fun sha256(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
-    fun stagePersonalBatch(peerId: String, message: JsonObject, now: Long = System.currentTimeMillis()): List<JsonObject>? {
+    fun stagePersonalBatch(peerId: String, message: JsonObject, now: Long = System.currentTimeMillis()): List<JsonObject>? =
+        stagePersonalBatch(peerId, message, now, connectionReceipt = null)
+
+    private fun stagePersonalBatch(peerId: String, message: JsonObject, now: Long,
+        connectionReceipt: JsonObject?): List<JsonObject>? {
         val body = message["body"] as JsonObject
         val runId = body.string("run_id"); val reply = if ((body["reply"] as JsonPrimitive).content.toBooleanStrict()) 1 else 0
         val sequence = body.long("sequence").toInt(); if (sequence !in 0 until 4096) throw TelefonProtokollFehler("Ungültige Personal-Sync-Sequenz.")
@@ -998,11 +1020,6 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
             val exists = query("personal_batch", arrayOf("message_id"),
                 "peer_id=? AND run_id=? AND reply=? AND sequence=?", arrayOf(peerId, runId, reply.toString(), sequence.toString()),
                 null, null, null).use { it.moveToFirst() }
-            if (!exists) {
-                phoneCapacity("personal_batch", encrypted.size, 4096)
-                phoneCapacity("inbox", encrypted.size)
-                phoneCapacity("dedupe", rows = 100_000)
-            }
             query("personal_batch", arrayOf("batch_id", "message_id", "payload", "last"),
                 "peer_id=? AND run_id=? AND reply=? AND sequence=?", arrayOf(peerId, runId, reply.toString(), sequence.toString()),
                 null, null, null).use { cursor ->
@@ -1022,18 +1039,30 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
                 put("expires_ms", message.long("expires_ms")); put("payload", encrypted)
                 put("last", if ((body["last"] as JsonPrimitive).content.toBooleanStrict()) 1 else 0)
             }
-            insertWithOnConflict("personal_batch", null, values, SQLiteDatabase.CONFLICT_IGNORE)
-            val inboxPayload = storage.encryptPayload(TelefonKanonisch.bytes(message), "inbox", message.string("message_id"))
-            val inbox = ContentValues().apply {
-                put("message_id", message.string("message_id")); put("peer_id", peerId); put("kind", message.string("kind"))
-                put("received_ms", now); put("expires_ms", message.long("expires_ms")); put("payload", inboxPayload); put("state", "staged")
-            }
-            insertWithOnConflict("inbox", null, inbox, SQLiteDatabase.CONFLICT_IGNORE)
             val dedupe = ContentValues().apply {
                 put("message_id", message.string("message_id")); put("peer_id", peerId)
                 put("result", "accepted"); put("error", "none"); put("seen_ms", now)
             }
-            insertWithOnConflict("dedupe", null, dedupe, SQLiteDatabase.CONFLICT_IGNORE)
+            if (!exists) {
+                phoneCapacity("personal_batch", encrypted.size, 4096)
+                phoneCapacity("inbox", encrypted.size)
+                phoneCapacity("dedupe", rows = 100_000)
+            }
+            if (connectionReceipt != null) {
+                check(!exists)
+                insertOrThrow("personal_batch", null, values)
+                writableInbox(peerId, connectionReceipt, "staged", now, this)
+                insertOrThrow("dedupe", null, dedupe)
+            } else {
+                insertWithOnConflict("personal_batch", null, values, SQLiteDatabase.CONFLICT_IGNORE)
+                val inboxPayload = storage.encryptPayload(TelefonKanonisch.bytes(message), "inbox", message.string("message_id"))
+                val inbox = ContentValues().apply {
+                    put("message_id", message.string("message_id")); put("peer_id", peerId); put("kind", message.string("kind"))
+                    put("received_ms", now); put("expires_ms", message.long("expires_ms")); put("payload", inboxPayload); put("state", "staged")
+                }
+                insertWithOnConflict("inbox", null, inbox, SQLiteDatabase.CONFLICT_IGNORE)
+                insertWithOnConflict("dedupe", null, dedupe, SQLiteDatabase.CONFLICT_IGNORE)
+            }
             val result = mutableListOf<Triple<Int, ByteArray, Int>>()
             query("personal_batch", arrayOf("sequence", "payload", "last"), "peer_id=? AND run_id=? AND reply=?",
                 arrayOf(peerId, runId, reply.toString()), null, null, "sequence", "4097").use { cursor ->
@@ -1082,10 +1111,17 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
             arrayOf(peerId, runId, if (reply) "1" else "0"))
     }
 
-    fun readyPersonalBatches(peerId: String? = null, runId: String? = null): List<Pair<String, List<JsonObject>>> {
+    fun readyPersonalBatches(peerId: String? = null, runId: String? = null): List<Pair<String, List<JsonObject>>> =
+        readReadyPersonalBatches(peerId, runId, connectionContent = false)
+
+    private fun readReadyPersonalBatches(peerId: String?, runId: String?,
+        connectionContent: Boolean): List<Pair<String, List<JsonObject>>> {
         require((peerId == null) == (runId == null))
         val groups = mutableListOf<Triple<String, String, Int>>()
-        val selection = if (peerId == null) null else "peer_id=? AND run_id=?"
+        val contentMarker = "(SELECT 1 FROM meta WHERE key=" +
+            "'personal_connection_content:' || personal_batch.peer_id || ':' || personal_batch.run_id)"
+        val contentFilter = if (connectionContent) "EXISTS $contentMarker" else "NOT EXISTS $contentMarker"
+        val selection = if (peerId == null) contentFilter else "peer_id=? AND run_id=? AND $contentFilter"
         val args = if (peerId == null) null else arrayOf(peerId, checkNotNull(runId))
         helper.readableDatabase.query(true, "personal_batch", arrayOf("peer_id", "run_id", "reply"), selection, args,
             null, null, null, null).use { while (it.moveToNext()) groups += Triple(it.getString(0), it.getString(1), it.getInt(2)) }
@@ -1250,6 +1286,859 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
                 requireCurrent()
             }
         }
+
+    internal fun stageConnectionContentRequest(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        frame: JsonObject, authority: String, outgoing: Boolean = false, acknowledged: Boolean = false,
+        requireCurrent: () -> Unit): String =
+        shared.withWriteTransaction(binding) {
+            val envelope = frame.getValue("body").jsonObject
+            val request = envelope.getValue("body").jsonObject
+            val peerId = binding.peerActor
+            val runId = request.string("run_id")
+            val ackKey = if (outgoing) "ack_received" else "ack_written"
+            val now = System.currentTimeMillis()
+            requireCurrent()
+            check(frame.long("expires_ms") > now)
+            val run = authenticatedRun(peerId, runId, this)
+            val previous = readConnectionContentStart(peerId, runId, this)
+            val marker = buildJsonObject {
+                put("frame", frame); put("authority", JsonPrimitive(authority)); put(ackKey, JsonPrimitive(acknowledged))
+            }
+            if (previous == null) {
+                check(!acknowledged && run == null && duplicateResult(peerId, frame.string("message_id")) == null)
+                rememberPersonalRunInDatabase(this, peerId, request, frame.long("expires_ms"), now, connectionBound = true)
+                if (!outgoing) writableInbox(peerId, frame, "accepted", now, this)
+            } else {
+                check(previous["frame"] == frame && previous["authority"] == JsonPrimitive(authority) &&
+                    previous.containsKey(ackKey) && run != null && run.first.expiresMs > now && run.second == request &&
+                    (outgoing || receivedMatches(peerId, frame)))
+                if (previous[ackKey] == JsonPrimitive(true) || !acknowledged) return@withWriteTransaction "duplicate"
+            }
+            writeConnectionContentStart(this, peerId, runId, marker)
+            requireCurrent()
+            if (previous == null) "accepted" else "duplicate"
+        }
+
+    internal fun readConnectionContentStart(peerId: String, runId: String,
+        db: SQLiteDatabase = helper.readableDatabase): JsonObject? {
+        val key = "personal_connection_content:$peerId:$runId"
+        return db.query("meta", arrayOf("value"), "key=?", arrayOf(key), null, null, null).use {
+            if (!it.moveToFirst()) return@use null
+            val clear = storage.decryptPayload(it.getBlob(0), "personal_connection_content", key)
+            try { TelefonKanonisch.json.parseToJsonElement(clear.decodeToString()).jsonObject }
+            finally { clear.fill(0) }
+        }
+    }
+
+    private fun writeConnectionContentStart(db: SQLiteDatabase, peerId: String, runId: String, marker: JsonObject) {
+        val key = "personal_connection_content:$peerId:$runId"
+        val clear = TelefonKanonisch.bytes(marker)
+        val sealed = try { storage.encryptPayload(clear, "personal_connection_content", key) } finally { clear.fill(0) }
+        check(db.insertWithOnConflict("meta", null, ContentValues().apply {
+            put("key", key); put("value", sealed)
+        }, SQLiteDatabase.CONFLICT_REPLACE) != -1L)
+    }
+
+    internal fun stageInitialConnectionContentBatch(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        frame: JsonObject, authority: String, requireCurrent: () -> Unit): String =
+        shared.withWriteTransaction(binding) {
+            requireCurrent()
+            val peerId = binding.peerActor
+            val batch = frame.getValue("body").jsonObject.getValue("body").jsonObject
+            val runId = batch.string("run_id")
+            val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+            val (run, _) = checkNotNull(authenticatedRun(peerId, runId, this))
+            val now = System.currentTimeMillis()
+            val deadline = minOf(run.expiresMs, frame.long("expires_ms"))
+            val reply = batch["reply"] == JsonPrimitive(true)
+            check(start["authority"] == JsonPrimitive(authority) && incomingConnectionLegReady(this, peerId, start, reply) &&
+                run.transportPolicy == "connection_only" && !run.reported && deadline > now)
+            val duplicate = duplicateResult(peerId, frame.string("message_id"))
+            if (duplicate != null) {
+                check(duplicate == ("duplicate" to "none") && receivedMatches(peerId, frame))
+                return@withWriteTransaction "duplicate"
+            }
+            val decoded = JsonObject(frame + mapOf("kind" to JsonPrimitive("personal_sync.batch"), "body" to batch))
+            stagePersonalBatch(peerId, decoded, now, frame)
+            if (deadline < run.expiresMs)
+                updatePersonalRun(this, peerId, runId) { it.copy(expiresMs = deadline) }
+            requireCurrent()
+            "accepted"
+        }
+
+    internal fun stageOutgoingInitialConnectionContentBatches(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        requestFrame: JsonObject, authority: String, batches: List<JsonObject>,
+        originals: List<Triple<String, String, ByteArray>>, savedBook: JsonObject?, reply: Boolean,
+        requireCurrent: () -> Unit): List<JsonObject> =
+        shared.withWriteTransaction(binding) {
+            requireCurrent()
+            val peerId = binding.peerActor
+            val request = requestFrame.getValue("body").jsonObject.getValue("body").jsonObject
+            val runId = request.string("run_id")
+            val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+            val (run, runRequest) = checkNotNull(authenticatedRun(peerId, runId, this))
+            val now = System.currentTimeMillis()
+            check(start["frame"] == requestFrame && start["authority"] == JsonPrimitive(authority) &&
+                outgoingConnectionLegReady(start, reply) && runRequest == request && run.transportPolicy == "connection_only" &&
+                !run.reported && run.expiresMs > now && "outgoing_batches" !in start)
+            check(batches.size in 1..4096 && originals.size <= 256 && originals.sumOf { it.third.size.toLong() } <= 50L * 1024 * 1024)
+            check(batches.all { it["reply"] == JsonPrimitive(reply) })
+            val aggregate = batches.first().string("records_hash")
+            val frames = batches.map { batch -> connectionContentFrame(start, "personal_sync.batch", batch, now, run.expiresMs) }
+            check(frames.sumOf { TelefonKanonisch.bytes(it).size.toLong() } <= 50L * 1024 * 1024)
+            val policy = "connection_only:$authority:$runId:initial"
+            queueFormat2DirectionIn(this, peerId, runId, reply, aggregate, null, batches, originals, policy,
+                run.expiresMs, connectionBatches = frames)
+            val ids = frames.map { frame ->
+                frame.string("message_id").also { check(outboxWireMessage(peerId, it) == frame) }
+            }
+            val outgoing = buildJsonObject {
+                put("messages", JsonArray(ids.map(::JsonPrimitive)))
+                put("records_hash", JsonPrimitive(aggregate))
+                put("saved_book", savedBook ?: kotlinx.serialization.json.JsonNull)
+                put("original_hashes", JsonArray(originals.map { JsonPrimitive(it.first) }))
+            }
+            writeConnectionContentStart(this, peerId, runId, JsonObject(start + ("outgoing_batches" to outgoing)))
+            requireCurrent()
+            frames
+        }
+
+    internal fun nextOutgoingInitialConnectionBatch(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        runId: String, authority: String, reply: Boolean = false, requireCurrent: () -> Unit): JsonObject? =
+        shared.withWriteTransaction(binding) {
+            requireCurrent()
+            val peerId = binding.peerActor
+            val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+            check(start["authority"] == JsonPrimitive(authority) && outgoingConnectionLegReady(start, reply))
+            val batches = start["outgoing_batches"] as? JsonObject ?: return@withWriteTransaction null
+            val sequence = (batches["acknowledged_count"] as? JsonPrimitive)?.content?.toInt() ?: 0
+            val id = batches.getValue("messages").jsonArray.getOrNull(sequence)?.jsonPrimitive?.content
+                ?: return@withWriteTransaction null
+            val frame = checkNotNull(outboxWireMessage(peerId, id))
+            val wrapped = frame.getValue("body").jsonObject
+            val body = wrapped.getValue("body").jsonObject
+            check(wrapped.string("kind") == "personal_sync.batch" && body.string("run_id") == runId &&
+                body.long("sequence") == sequence.toLong() && body["reply"] == JsonPrimitive(reply) &&
+                body["records_hash"] == batches["records_hash"] && frame.long("expires_ms") > System.currentTimeMillis())
+            requireCurrent()
+            frame
+        }
+
+    internal fun recordOutgoingInitialConnectionFrameState(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        runId: String, authority: String, messageId: String, acknowledged: Boolean, originalPieces: Boolean = false, reply: Boolean = false,
+        requireCurrent: () -> Unit): Unit =
+        shared.withWriteTransaction(binding) {
+            requireCurrent()
+            val peerId = binding.peerActor
+            val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+            check(start["authority"] == JsonPrimitive(authority) && outgoingConnectionLegReady(start, reply))
+            val key = if (originalPieces) "outgoing_original_pieces" else "outgoing_batches"
+            val frames = start[key]?.jsonObject ?: return@withWriteTransaction
+            val sequence = (frames["acknowledged_count"] as? JsonPrimitive)?.content?.toInt() ?: 0
+            val id = JsonPrimitive(messageId)
+            if (frames.getValue("messages").jsonArray.getOrNull(sequence) != id) return@withWriteTransaction
+            if (acknowledged && frames["written_message_id"] != id) return@withWriteTransaction
+            val updated = if (acknowledged) {
+                JsonObject((frames - "written_message_id") + ("acknowledged_count" to JsonPrimitive(sequence + 1)))
+            } else {
+                JsonObject(frames + ("written_message_id" to id))
+            }
+            if (updated != frames) {
+                val marker = (start + (key to updated)).toMutableMap()
+                if (originalPieces && acknowledged) {
+                    val piece = checkNotNull(outboxWireMessage(peerId, messageId))
+                        .getValue("body").jsonObject.getValue("body").jsonObject
+                    val hash = piece.string("sha256")
+                    val index = piece.getValue("index")
+                    val delivered = start["outgoing_original_delivered"] as? JsonObject ?: JsonObject(emptyMap())
+                    val indices = (delivered[hash] as? JsonArray).orEmpty()
+                    check(index !in indices)
+                    marker["outgoing_original_delivered"] = JsonObject(delivered + (hash to JsonArray(indices + index)))
+                    check(delete("outbox", "peer_id=? AND message_id=?", arrayOf(peerId, messageId)) == 1)
+                }
+                writeConnectionContentStart(this, peerId, runId, JsonObject(marker))
+            }
+            requireCurrent()
+        }
+
+    private fun requestedInitialOriginalPieces(db: SQLiteDatabase, peerId: String, authority: String,
+        body: JsonObject, deadline: Long): List<Pair<String, Int>> {
+        val runId = body.string("run_id")
+        val aggregate = body.string("records_hash")
+        val reply = body["reply"] == JsonPrimitive(true)
+        val policy = "connection_only:$authority:$runId:initial"
+        val pieces = mutableListOf<Pair<String, Int>>()
+        for (entry in body.getValue("wants").jsonArray) {
+            val want = entry.jsonObject
+            val hash = want.string("sha256")
+            val transfer = checkNotNull(authenticatedTransfer(peerId, runId, reply, aggregate, hash, "outgoing", db))
+            check(transfer["transport_policy"] == JsonPrimitive(policy) && transfer.long("expires_ms") >= deadline &&
+                transfer["complete"] == JsonPrimitive(false))
+            for (range in want.getValue("ranges").jsonArray) {
+                val (first, end) = range.jsonArray.map { it.jsonPrimitive.content.toInt() }
+                check(end.toLong() <= transfer.long("total_chunks") && end - first <= 8 - pieces.size)
+                for (index in first until end) pieces += hash to index
+            }
+        }
+        check(pieces.isNotEmpty())
+        return pieces
+    }
+
+    internal fun stageOutgoingInitialOriginalControl(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        frame: JsonObject, authority: String, requireCurrent: () -> Unit): String =
+        shared.withWriteTransaction(binding) {
+            requireCurrent()
+            val peerId = binding.peerActor
+            val envelope = frame.getValue("body").jsonObject
+            val body = envelope.getValue("body").jsonObject
+            val runId = body.string("run_id")
+            val reply = body["reply"] == JsonPrimitive(true)
+            val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+            val batches = start.getValue("outgoing_batches").jsonObject
+            val wrapper = start.getValue("frame").jsonObject.getValue("body").jsonObject
+            val (run, _) = checkNotNull(authenticatedRun(peerId, runId, this))
+            val now = System.currentTimeMillis()
+            val deadline = minOf(run.expiresMs, frame.long("expires_ms"))
+            check(start["authority"] == JsonPrimitive(authority) && outgoingConnectionLegReady(start, reply) &&
+                !run.reported && run.transportPolicy == "connection_only" && deadline > now &&
+                batches["acknowledged_count"] == JsonPrimitive(batches.getValue("messages").jsonArray.size) &&
+                envelope["content_mode"] == wrapper["content_mode"] && envelope["settings_sha256"] == wrapper["settings_sha256"] &&
+                body["records_hash"] == batches["records_hash"])
+            val id = frame.string("message_id")
+            val result = envelope.string("kind") == "personal_sync.attachment_result"
+            val resultIds = start["outgoing_original_result_ids"] as? JsonObject ?: JsonObject(emptyMap())
+            val delivered = start["outgoing_original_delivered"] as? JsonObject
+            val marker = if (result) {
+                val hash = body.string("sha256")
+                val transfer = checkNotNull(authenticatedTransfer(peerId, runId, reply, body.string("records_hash"), hash, "outgoing", this))
+                val policy = "connection_only:$authority:$runId:initial"
+                val total = transfer.long("total_chunks").toInt()
+                val indices = (delivered?.get(hash) as? JsonArray).orEmpty()
+                check(body["state"] == JsonPrimitive("complete") && body["error"] == JsonPrimitive("none") &&
+                    transfer["transport_policy"] == JsonPrimitive(policy) && transfer.long("expires_ms") >= deadline &&
+                    total in 1..47 && indices.size == total && (0 until total).all { JsonPrimitive(it) in indices })
+                check(resultIds[hash] == null || resultIds[hash] == JsonPrimitive(id))
+                val updated = JsonObject(resultIds + (hash to JsonPrimitive(id)))
+                JsonObject(start + ("outgoing_original_result_ids" to updated))
+            } else null
+            val duplicate = duplicateResult(peerId, id)
+            if (duplicate != null) {
+                check(duplicate == ("duplicate" to "none") && receivedMatches(peerId, frame) &&
+                    (!result || resultIds[body.string("sha256")] == JsonPrimitive(id)))
+                return@withWriteTransaction "duplicate"
+            }
+            if (!result) {
+                val pieces = requestedInitialOriginalPieces(this, peerId, authority, body, deadline)
+                val previous = start["outgoing_original_window"] as? JsonObject
+                if (previous != null) {
+                    val group = checkNotNull(start["outgoing_original_pieces"]).jsonObject
+                    check(group["window_id"] == previous["message_id"] &&
+                        group["acknowledged_count"] == JsonPrimitive(group.getValue("messages").jsonArray.size))
+                }
+                check(pieces.none { (hash, index) -> JsonPrimitive(index) in (delivered?.get(hash) as? JsonArray).orEmpty() })
+            }
+            check(outboxWireMessage(peerId, id) == null &&
+                !batches.getValue("messages").jsonArray.contains(JsonPrimitive(id)) && start.getValue("frame").jsonObject["message_id"] != frame["message_id"])
+            writableInbox(peerId, frame, "staged", now, this)
+            phoneCapacity("dedupe", rows = 100_000)
+            insertOrThrow("dedupe", null, ContentValues().apply {
+                put("peer_id", peerId); put("message_id", id)
+                put("result", "accepted"); put("error", "none"); put("seen_ms", now)
+            })
+            writeConnectionContentStart(this, peerId, runId,
+                marker ?: JsonObject((start - "outgoing_original_pieces") + ("outgoing_original_window" to frame)))
+            if (deadline < run.expiresMs) updatePersonalRun(this, peerId, runId) { it.copy(expiresMs = deadline) }
+            requireCurrent()
+            "accepted"
+        }
+
+    internal fun readOutgoingInitialOriginalPieces(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        runId: String, authority: String, reply: Boolean, requireCurrent: () -> Unit): List<Triple<String, Int, ByteArray>>? =
+        shared.withWriteTransaction(binding) {
+            requireCurrent()
+            val peerId = binding.peerActor
+            val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+            check(start["authority"] == JsonPrimitive(authority) && outgoingConnectionLegReady(start, reply))
+            val frame = start["outgoing_original_window"] as? JsonObject ?: return@withWriteTransaction null
+            val acknowledged = query("inbox", arrayOf("state"), "peer_id=? AND message_id=? AND kind=?",
+                arrayOf(peerId, frame.string("message_id"), PersonalSyncProtokoll.CONNECTION_DATA_KIND), null, null, null).use {
+                it.moveToFirst() && it.getString(0) == "staged_ack_written"
+            }
+            if (!acknowledged) return@withWriteTransaction null
+            check(receivedMatches(peerId, frame))
+            val body = frame.getValue("body").jsonObject.getValue("body").jsonObject
+            check(body["reply"] == JsonPrimitive(reply))
+            val (run, _) = checkNotNull(authenticatedRun(peerId, runId, this))
+            val deadline = minOf(run.expiresMs, frame.long("expires_ms"))
+            check(!run.reported && deadline > System.currentTimeMillis())
+            val pieces = mutableListOf<Triple<String, Int, ByteArray>>()
+            try {
+                for ((hash, index) in requestedInitialOriginalPieces(this, peerId, authority, body, deadline)) {
+                    val bytes = checkNotNull(readOutgoingAttachmentChunk(peerId, runId, reply, body.string("records_hash"), hash, index))
+                    pieces += Triple(hash, index, bytes)
+                }
+                requireCurrent()
+                pieces
+            } catch (failure: Exception) {
+                pieces.forEach { it.third.fill(0) }
+                throw failure
+            }
+        }
+
+    internal fun nextOutgoingInitialOriginalPiece(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        runId: String, authority: String, reply: Boolean, requireCurrent: () -> Unit): JsonObject? =
+        shared.withWriteTransaction(binding) {
+            requireCurrent()
+            val peerId = binding.peerActor
+            val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+            check(start["authority"] == JsonPrimitive(authority) && outgoingConnectionLegReady(start, reply))
+            val window = start["outgoing_original_window"] as? JsonObject ?: return@withWriteTransaction null
+            val group = start["outgoing_original_pieces"] as? JsonObject
+            if (group != null) {
+                check(group["window_id"] == window["message_id"])
+                val sequence = (group["acknowledged_count"] as? JsonPrimitive)?.content?.toInt() ?: 0
+                val id = group.getValue("messages").jsonArray.getOrNull(sequence)?.jsonPrimitive?.content
+                    ?: return@withWriteTransaction null
+                return@withWriteTransaction checkNotNull(outboxWireMessage(peerId, id)).also {
+                    check(it.long("expires_ms") > System.currentTimeMillis())
+                    requireCurrent()
+                }
+            }
+            val pieces = readOutgoingInitialOriginalPieces(binding, shared, runId, authority, reply, requireCurrent)
+                ?: return@withWriteTransaction null
+            val request = window.getValue("body").jsonObject.getValue("body").jsonObject
+            val (run, _) = checkNotNull(authenticatedRun(peerId, runId, this))
+            val now = System.currentTimeMillis()
+            val deadline = minOf(run.expiresMs, window.long("expires_ms"))
+            try {
+                check(deadline > now)
+                val frames = pieces.map { (hash, index, bytes) ->
+                    val body = buildJsonObject {
+                        put("format", JsonPrimitive(2)); put("run_id", JsonPrimitive(runId)); put("reply", JsonPrimitive(reply))
+                        put("records_hash", request.getValue("records_hash")); put("sha256", JsonPrimitive(hash))
+                        put("index", JsonPrimitive(index)); put("data", JsonPrimitive(java.util.Base64.getEncoder().encodeToString(bytes)))
+                    }
+                    connectionContentFrame(start, "personal_sync.attachment_chunk", body, now, deadline)
+                }
+                val ids = frames.map { frame ->
+                    writableInsert(peerId, frame, this, "connection_only:$authority:$runId:initial")
+                    frame.getValue("message_id")
+                }
+                val windowPieces = buildJsonObject {
+                    put("messages", JsonArray(ids))
+                    put("window_id", window.getValue("message_id"))
+                }
+                writeConnectionContentStart(this, peerId, runId, JsonObject(start + ("outgoing_original_pieces" to windowPieces)))
+                requireCurrent()
+                frames.first()
+            } finally {
+                pieces.forEach { it.third.fill(0) }
+            }
+        }
+
+    internal fun confirmConnectionContentAckWritten(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        frame: JsonObject, requireCurrent: () -> Unit) = shared.withWriteTransaction(binding) {
+        requireCurrent()
+        val id = frame.string("message_id")
+        val peerId = binding.peerActor
+        check(receivedMatches(peerId, frame))
+        check(update("inbox", ContentValues().apply { put("state", "staged_ack_written") },
+            "peer_id=? AND message_id=? AND kind=? AND state IN ('staged','staged_ack_written')",
+            arrayOf(peerId, id, PersonalSyncProtokoll.CONNECTION_DATA_KIND)) == 1)
+        requireCurrent()
+    }
+
+    private fun connectionContentAckWasWritten(db: SQLiteDatabase, peerId: String, id: String): Boolean =
+        db.query("inbox", arrayOf("state"), "peer_id=? AND message_id=? AND kind=?",
+            arrayOf(peerId, id, PersonalSyncProtokoll.CONNECTION_DATA_KIND), null, null, null).use {
+            it.moveToFirst() && it.getString(0) == "staged_ack_written"
+        }
+
+    internal fun receiveConnectionContentReport(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        frame: JsonObject, authority: String, requireCurrent: () -> Unit): String =
+        shared.withWriteTransaction(binding) {
+            requireCurrent()
+            val peerId = binding.peerActor
+            val report = frame.getValue("body").jsonObject.getValue("body").jsonObject
+            val runId = report.string("run_id")
+            val marker = requireConnectionContentReport(this, peerId, frame, authority)
+            val id = frame.string("message_id")
+            if (marker["received_report_id"] != null) {
+                check(receivedMatches(peerId, frame))
+                return@withWriteTransaction "duplicate"
+            }
+            check(marker.getValue("frame").jsonObject["message_id"] != frame["message_id"] &&
+                duplicateResult(peerId, id) == null && outboxWireMessage(peerId, id) == null)
+            val now = System.currentTimeMillis()
+            writableInbox(peerId, frame, "staged", now, this)
+            phoneCapacity("dedupe", rows = 100_000)
+            insertOrThrow("dedupe", null, ContentValues().apply {
+                put("peer_id", peerId); put("message_id", id)
+                put("result", "accepted"); put("error", "none"); put("seen_ms", now)
+            })
+            writeConnectionContentStart(this, peerId, runId, JsonObject(marker + ("received_report_id" to JsonPrimitive(id))))
+            val expires = frame.long("expires_ms")
+            updatePersonalRun(this, peerId, runId) { it.copy(expiresMs = minOf(it.expiresMs, expires)) }
+            requireCurrent()
+            "accepted"
+        }
+
+    internal fun confirmConnectionContentReportAckWritten(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        frame: JsonObject, authority: String, requireCurrent: () -> Unit): Boolean =
+        shared.withWriteTransaction(binding) {
+            requireCurrent()
+            val peerId = binding.peerActor
+            val report = frame.getValue("body").jsonObject.getValue("body").jsonObject
+            val runId = report.string("run_id")
+            val marker = requireConnectionContentReport(this, peerId, frame, authority)
+            check(marker["received_report_id"] == frame["message_id"] && receivedMatches(peerId, frame))
+            if (checkNotNull(authenticatedRun(peerId, runId, this)).first.reported) return@withWriteTransaction false
+            confirmConnectionContentAckWritten(binding, shared, frame, requireCurrent)
+            updatePersonalRun(this, peerId, runId) { it.copy(reported = true) }
+            requireCurrent()
+            true
+        }
+
+    private fun requireConnectionContentReport(db: SQLiteDatabase, peerId: String, frame: JsonObject, authority: String): JsonObject {
+        val wrapper = frame.getValue("body").jsonObject
+        val report = wrapper.getValue("body").jsonObject
+        val runId = report.string("run_id")
+        val start = checkNotNull(readConnectionContentStart(peerId, runId, db))
+        val original = start.getValue("frame").jsonObject.getValue("body").jsonObject
+        val (run, request) = checkNotNull(authenticatedRun(peerId, runId, db))
+        val save = checkNotNull(start["reply_save"]).jsonObject
+        val now = System.currentTimeMillis()
+        check(start["authority"] == JsonPrimitive(authority) && incomingConnectionLegReady(db, peerId, start, reply = true) &&
+            wrapper["content_mode"] == original["content_mode"] && wrapper["settings_sha256"] == original["settings_sha256"] &&
+            report["format"] == request["format"] && report["trigger"] == request["trigger"] &&
+            run.transportPolicy == "connection_only" && minOf(run.expiresMs, frame.long("expires_ms")) > now)
+        check(connectionContentOriginalResultsAcknowledged(start, save, reply = true))
+        val id = start["received_report_id"]
+        check(if (id == null) !run.reported else id == frame["message_id"])
+        return start
+    }
+
+    internal fun outgoingConnectionLegReady(start: JsonObject, reply: Boolean): Boolean {
+        if (!reply) return start["ack_received"] == JsonPrimitive(true)
+        val saved = start["initial_save"] as? JsonObject ?: return false
+        return start["ack_written"] == JsonPrimitive(true) &&
+            connectionContentOriginalResultsAcknowledged(start, saved, reply = false)
+    }
+
+    private fun connectionContentOriginalResultsAcknowledged(start: JsonObject, save: JsonObject, reply: Boolean): Boolean {
+        val results = start[if (reply) "reply_original_results" else "initial_original_results"] as? JsonObject
+        return (save["originals"] as? JsonArray).orEmpty().all { hash ->
+            val result = results?.get(hash.jsonPrimitive.content) as? JsonObject ?: return@all false
+            result["written"] == JsonPrimitive(true) && result["ack_received"] == JsonPrimitive(true)
+        }
+    }
+
+    private fun incomingConnectionLegReady(db: SQLiteDatabase, peerId: String, start: JsonObject, reply: Boolean): Boolean {
+        if (!reply) return start["ack_written"] == JsonPrimitive(true)
+        return start["ack_received"] == JsonPrimitive(true) && outgoingConnectionReceiptsComplete(db, peerId, start)
+    }
+
+    private fun outgoingConnectionReceiptsComplete(db: SQLiteDatabase, peerId: String, start: JsonObject): Boolean {
+        val batches = start["outgoing_batches"] as? JsonObject ?: return false
+        if (batches["acknowledged_count"] != JsonPrimitive(batches.getValue("messages").jsonArray.size)) return false
+        val hashes = batches["original_hashes"] as? JsonArray ?: return false
+        val results = start["outgoing_original_result_ids"] as? JsonObject
+        return hashes.all { hash ->
+            val id = (results?.get(hash.jsonPrimitive.content) as? JsonPrimitive)?.content ?: return@all false
+            connectionContentAckWasWritten(db, peerId, id)
+        }
+    }
+
+    internal fun stageOutgoingConnectionContentReport(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        runId: String, authority: String, transport: String, requireCurrent: () -> Unit): JsonObject? =
+        shared.withWriteTransaction(binding) {
+            requireCurrent()
+            val peerId = binding.peerActor
+            val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+            val (run, request) = checkNotNull(authenticatedRun(peerId, runId, this))
+            val now = System.currentTimeMillis()
+            check(start["authority"] == JsonPrimitive(authority) && run.transportPolicy == "connection_only" && run.expiresMs > now)
+            if (run.reported || !outgoingConnectionLegReady(start, reply = true) ||
+                !outgoingConnectionReceiptsComplete(this, peerId, start)) return@withWriteTransaction null
+            val previous = start["outgoing_report"] as? JsonObject
+            if (previous != null) return@withWriteTransaction previous.getValue("frame").jsonObject
+
+            val save = start.getValue("initial_save").jsonObject
+            val incoming = checkNotNull(readInitialConnectionContentBatches(binding, shared, start.getValue("frame").jsonObject,
+                authority, requireCurrent = requireCurrent))
+            check(incoming.last()["message_id"] == save["final_message_id"] &&
+                incoming.last().getValue("body").jsonObject["records_hash"] == save["records_hash"])
+            val outgoing = start.getValue("outgoing_batches").jsonObject.getValue("messages").jsonArray.map {
+                val frame = checkNotNull(outboxWireMessage(peerId, it.jsonPrimitive.content))
+                frame.getValue("body").jsonObject
+            }
+            val received = incoming.flatMap { PersonalSyncProtokoll.decodeBatch(it.getValue("body").jsonObject) }
+            val sent = outgoing.flatMap { PersonalSyncProtokoll.decodeBatch(it.getValue("body").jsonObject) }
+            val receivedOriginals = (save["originals"] as? JsonArray).orEmpty().toSet()
+            val sentOriginals = start.getValue("outgoing_batches").jsonObject.getValue("original_hashes").jsonArray.toSet()
+            val receivedBytes = received.flatMap { (it.value["attachments"] as? JsonArray).orEmpty() }
+                .map { it.jsonObject }.distinctBy { it["sha256"] }
+                .filter { it["sha256"] in receivedOriginals }.sumOf { it.long("size") }
+            fun counts(records: List<io.gitlab.maik3531.magnolienotes.daten.PersonalSyncRecord>) = buildJsonObject {
+                for (kind in listOf("note", "task", "notebook"))
+                    put("${kind}s", JsonPrimitive(records.count { it.kind == kind }))
+            }
+            val body = buildJsonObject {
+                put("format", request.getValue("format")); put("run_id", JsonPrimitive(runId))
+                put("trigger", request.getValue("trigger")); put("transport", JsonPrimitive(transport))
+                put("state", JsonPrimitive("complete")); put("error", JsonPrimitive("none"))
+                put("sent", counts(sent)); put("received", counts(received))
+                put("conflicts", save["conflicts"] ?: JsonPrimitive(0))
+                put("attachments_omitted", JsonPrimitive(0)); put("oversized_skipped", JsonPrimitive(0))
+                put("started_ms", JsonPrimitive(run.createdMs)); put("finished_ms", JsonPrimitive(now))
+                put("attachments", buildJsonObject {
+                    put("declared", JsonPrimitive(sentOriginals.size)); put("requested", JsonPrimitive(receivedOriginals.size))
+                    put("sent", JsonPrimitive(sentOriginals.size)); put("received", JsonPrimitive(receivedOriginals.size))
+                    for (key in listOf("reused", "preserved", "failed")) put(key, JsonPrimitive(0))
+                    put("bytes", JsonPrimitive(receivedBytes))
+                })
+                put("deletions", buildJsonObject {
+                    for (key in listOf("pending", "deleted", "restored", "conflicts", "blocked")) put(key, JsonPrimitive(0))
+                    put("trash", buildJsonObject {
+                        for (key in listOf("notes", "tasks", "notebooks", "attachments")) put(key, JsonPrimitive(0))
+                    })
+                })
+            }
+            val frame = connectionContentFrame(start, "personal_sync.report", body, now, run.expiresMs)
+            val report = JsonObject(mapOf("frame" to frame, "written" to JsonPrimitive(false)))
+            writeConnectionContentStart(this, peerId, runId, JsonObject(start + ("outgoing_report" to report)))
+            requireCurrent()
+            frame
+        }
+
+    internal fun recordOutgoingConnectionContentReportState(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        runId: String, authority: String, messageId: String, acknowledged: Boolean, requireCurrent: () -> Unit): Boolean =
+        shared.withWriteTransaction(binding) {
+            requireCurrent()
+            val peerId = binding.peerActor
+            val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+            val report = start.getValue("outgoing_report").jsonObject
+            val frame = report.getValue("frame").jsonObject
+            val (run, _) = checkNotNull(authenticatedRun(peerId, runId, this))
+            check(start["authority"] == JsonPrimitive(authority) && frame.string("message_id") == messageId &&
+                run.transportPolicy == "connection_only" && System.currentTimeMillis() < minOf(run.expiresMs, frame.long("expires_ms")) &&
+                outgoingConnectionLegReady(start, reply = true) && outgoingConnectionReceiptsComplete(this, peerId, start))
+            if (run.reported) return@withWriteTransaction false
+            if (acknowledged) {
+                check(report["written"] == JsonPrimitive(true))
+                updatePersonalRun(this, peerId, runId) { it.copy(reported = true) }
+            } else if (report["written"] != JsonPrimitive(true)) {
+                val updated = JsonObject(report + ("written" to JsonPrimitive(true)))
+                writeConnectionContentStart(this, peerId, runId, JsonObject(start + ("outgoing_report" to updated)))
+            }
+            requireCurrent()
+            acknowledged
+        }
+
+    internal fun readInitialConnectionContentBatches(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        requestFrame: JsonObject, authority: String, reply: Boolean = false, requireCurrent: () -> Unit): List<JsonObject>? =
+        shared.withWriteTransaction(binding) {
+            requireCurrent()
+            val peerId = binding.peerActor
+            val wrapper = requestFrame.getValue("body").jsonObject
+            val request = wrapper.getValue("body").jsonObject
+            val runId = request.string("run_id")
+            val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+            val (run, storedRequest) = checkNotNull(authenticatedRun(peerId, runId, this))
+            check(start["frame"] == requestFrame && start["authority"] == JsonPrimitive(authority) &&
+                storedRequest == request && !run.reported &&
+                run.transportPolicy == "connection_only" && run.expiresMs > System.currentTimeMillis())
+            if (!incomingConnectionLegReady(this, peerId, start, reply)) return@withWriteTransaction null
+            val staged = readReadyPersonalBatches(peerId, runId, connectionContent = true).singleOrNull()?.second
+                ?: return@withWriteTransaction null
+            val records = staged.flatMap { inner ->
+                val batch = inner.getValue("body").jsonObject
+                check(batch["reply"] == JsonPrimitive(reply) && inner.long("expires_ms") >= run.expiresMs)
+                val envelope = JsonObject(wrapper + mapOf("kind" to JsonPrimitive("personal_sync.batch"), "body" to batch))
+                val frame = JsonObject(inner + mapOf("kind" to JsonPrimitive(PersonalSyncProtokoll.CONNECTION_DATA_KIND), "body" to envelope))
+                if (!connectionContentAckWasWritten(this, peerId, frame.string("message_id"))) return@withWriteTransaction null
+                check(receivedMatches(peerId, frame))
+                PersonalSyncProtokoll.validateBatchForRequest(request, batch)
+            }
+            val hashes = staged.map { it.getValue("body").jsonObject.string("records_hash") }.toSet()
+            check(hashes.singleOrNull() == io.gitlab.maik3531.magnolienotes.daten.PersonalSync.recordsHash(records) &&
+                run.expiresMs > System.currentTimeMillis())
+            requireCurrent()
+            staged
+        }
+
+    internal fun recordInitialConnectionContentSave(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        runId: String, authority: String, receipt: JsonObject, reply: Boolean, requireSaved: () -> Unit): Unit =
+        shared.withWriteTransaction(binding) {
+            requireSaved()
+            val peerId = binding.peerActor
+            val marker = checkNotNull(readConnectionContentStart(peerId, runId, this))
+            check(marker["authority"] == JsonPrimitive(authority) && incomingConnectionLegReady(this, peerId, marker, reply))
+            val key = if (reply) "reply_save" else "initial_save"
+            val previous = marker[key]
+            if (previous == null) writeConnectionContentStart(this, peerId, runId, JsonObject(marker + (key to receipt)))
+            else check(previous == receipt)
+            requireSaved()
+        }
+
+    internal fun stageInitialConnectionOriginalWindow(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        initialBatch: JsonObject, descriptors: List<JsonObject>, authority: String, requireCurrent: () -> Unit): JsonObject? =
+        shared.withWriteTransaction(binding) {
+            requireCurrent()
+            val peerId = binding.peerActor
+            val batch = initialBatch.getValue("body").jsonObject
+            val runId = batch.string("run_id")
+            val reply = batch["reply"] == JsonPrimitive(true)
+            val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+            val (run, _) = checkNotNull(authenticatedRun(peerId, runId, this))
+            val now = System.currentTimeMillis()
+            val deadline = run.expiresMs
+            val savedKey = if (reply) "reply_save" else "initial_save"
+            check(start["authority"] == JsonPrimitive(authority) && incomingConnectionLegReady(this, peerId, start, reply) &&
+                savedKey !in start && run.transportPolicy == "connection_only" && !run.reported && deadline > now)
+            val aggregate = batch.string("records_hash")
+            val lastId = initialBatch.getValue("message_id")
+            val previous = start["initial_original_window"] as? JsonObject
+            if (previous != null) {
+                check(previous["final_message_id"] == lastId)
+                if (!connectionOriginalWindowDrained(this, peerId, previous))
+                    return@withWriteTransaction previous.getValue("frame").jsonObject
+            }
+            val grouped = checkedConnectionOriginals(descriptors)
+            val policy = "connection_only:$authority:$runId"
+            if (previous == null) {
+                for ((hash, matches) in grouped) {
+                    val descriptor = matches.first()
+                    registerIncomingAttachmentIn(peerId, runId, reply, aggregate, hash, descriptor.long("size").toInt(),
+                        descriptor.string("mime"), policy, deadline)
+                    check(authenticatedTransfer(peerId, runId, reply, aggregate, hash, "incoming", this)
+                        ?.long("expires_ms") == deadline)
+                }
+            }
+            val (hash, range) = grouped.keys.sorted().firstNotNullOfOrNull { hash ->
+                val transfer = checkNotNull(authenticatedTransfer(peerId, runId, reply, aggregate, hash, "incoming", this))
+                check(transfer["transport_policy"] == JsonPrimitive(policy) && transfer.long("expires_ms") >= deadline)
+                missingAttachmentRanges(peerId, runId, reply, aggregate, hash).firstOrNull()?.let { hash to it }
+            } ?: return@withWriteTransaction null
+            val request = connectionOriginalWindowBody(runId, reply, aggregate, hash, range)
+            val frame = connectionContentFrame(start, "personal_sync.attachment_request", request, now, deadline)
+            val window = buildJsonObject {
+                put("final_message_id", lastId)
+                put("frame", frame)
+                put("written", JsonPrimitive(false))
+                put("pieces", JsonObject(emptyMap()))
+            }
+            writeConnectionContentStart(this, peerId, runId, JsonObject(start + ("initial_original_window" to window)))
+            requireCurrent()
+            frame
+        }
+
+    private fun connectionContentFrame(start: JsonObject, kind: String, body: JsonObject,
+        now: Long, deadline: Long): JsonObject {
+        val request = start.getValue("frame").jsonObject.getValue("body").jsonObject
+        val envelope = JsonObject(request + mapOf("kind" to JsonPrimitive(kind), "body" to body))
+        PersonalSyncProtokoll.validateConnectionData(envelope)
+        return TelefonNachrichten.message(PersonalSyncProtokoll.CONNECTION_DATA_KIND, envelope, deadline - now, now)
+    }
+
+    internal fun stageInitialConnectionOriginalResult(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        runId: String, authority: String, reply: Boolean, requireSaved: () -> Unit): JsonObject? =
+        shared.withWriteTransaction(binding) {
+            requireSaved()
+            val peerId = binding.peerActor
+            val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+            val saved = start.getValue(if (reply) "reply_save" else "initial_save").jsonObject
+            val (run, _) = checkNotNull(authenticatedRun(peerId, runId, this))
+            val now = System.currentTimeMillis()
+            check(start["authority"] == JsonPrimitive(authority) && incomingConnectionLegReady(this, peerId, start, reply) &&
+                !run.reported && run.transportPolicy == "connection_only" && run.expiresMs > now)
+            val key = if (reply) "reply_original_results" else "initial_original_results"
+            val results = (start[key] as? JsonObject) ?: JsonObject(emptyMap())
+            val hashes = saved.getValue("originals").jsonArray.map { it.jsonPrimitive.content }
+            val hash = hashes.firstOrNull { (results[it] as? JsonObject)?.get("ack_received") != JsonPrimitive(true) }
+                ?: return@withWriteTransaction null
+            val existing = results[hash] as? JsonObject
+            if (existing != null) return@withWriteTransaction existing.getValue("frame").jsonObject
+            val body = buildJsonObject {
+                put("format", JsonPrimitive(2)); put("run_id", JsonPrimitive(runId)); put("reply", JsonPrimitive(reply))
+                put("records_hash", saved.getValue("records_hash")); put("sha256", JsonPrimitive(hash))
+                put("state", JsonPrimitive("complete")); put("error", JsonPrimitive("none"))
+            }
+            val frame = connectionContentFrame(start, "personal_sync.attachment_result", body, now, run.expiresMs)
+            val result = buildJsonObject {
+                put("frame", frame)
+                put("written", JsonPrimitive(false))
+            }
+            val updated = JsonObject(results + (hash to result))
+            writeConnectionContentStart(this, peerId, runId, JsonObject(start + (key to updated)))
+            requireSaved()
+            frame
+        }
+
+    internal fun recordInitialConnectionOriginalResultState(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        runId: String, authority: String, messageId: String, reply: Boolean, acknowledged: Boolean, requireSaved: () -> Unit): Unit =
+        shared.withWriteTransaction(binding) {
+            requireSaved()
+            val peerId = binding.peerActor
+            val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+            val key = if (reply) "reply_original_results" else "initial_original_results"
+            val results = start.getValue(key).jsonObject
+            val (hash, entry) = results.entries.single { (_, value) ->
+                value.jsonObject.getValue("frame").jsonObject.string("message_id") == messageId
+            }
+            val result = entry.jsonObject
+            check(start["authority"] == JsonPrimitive(authority))
+            if (acknowledged) check(result["written"] == JsonPrimitive(true))
+            val field = if (acknowledged) "ack_received" else "written"
+            if (result[field] != JsonPrimitive(true)) {
+                val updated = JsonObject(results + (hash to JsonObject(result + (field to JsonPrimitive(true)))))
+                writeConnectionContentStart(this, peerId, runId, JsonObject(start + (key to updated)))
+            }
+            requireSaved()
+        }
+
+    private fun originalWindowWant(window: JsonObject): JsonObject = window.getValue("frame").jsonObject.getValue("body")
+        .jsonObject.getValue("body").jsonObject.getValue("wants").jsonArray.single().jsonObject
+
+    private fun originalWindowRange(want: JsonObject): IntRange {
+        val range = want.getValue("ranges").jsonArray.single().jsonArray
+        return range[0].jsonPrimitive.content.toInt() until range[1].jsonPrimitive.content.toInt()
+    }
+
+    private fun connectionOriginalWindowDrained(db: SQLiteDatabase, peerId: String, window: JsonObject): Boolean {
+        if (window["ack_received"] != JsonPrimitive(true)) return false
+        val pieces = window["pieces"] as? JsonObject ?: return false
+        return originalWindowRange(originalWindowWant(window)).all { index ->
+            val id = (pieces[index.toString()] as? JsonPrimitive)?.content ?: return@all false
+            db.query("inbox", arrayOf("state"), "peer_id=? AND message_id=? AND kind=?",
+                arrayOf(peerId, id, PersonalSyncProtokoll.CONNECTION_DATA_KIND), null, null, null).use {
+                it.moveToFirst() && it.getString(0) == "staged_ack_written"
+            }
+        }
+    }
+
+    internal fun readInitialConnectionOriginals(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        finalBatch: JsonObject, descriptors: List<JsonObject>, authority: String, windowId: String,
+        requireCurrent: () -> Unit): Map<String, ByteArray>? = shared.withWriteTransaction(binding) {
+        requireCurrent()
+        val peerId = binding.peerActor
+        val batch = finalBatch.getValue("body").jsonObject
+        val runId = batch.string("run_id")
+        val reply = batch["reply"] == JsonPrimitive(true)
+        val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+        val (run, _) = checkNotNull(authenticatedRun(peerId, runId, this))
+        val window = start["initial_original_window"] as? JsonObject ?: return@withWriteTransaction null
+        check(start["authority"] == JsonPrimitive(authority) && window["final_message_id"] == finalBatch["message_id"] &&
+            window.getValue("frame").jsonObject.string("message_id") == windowId && run.transportPolicy == "connection_only" &&
+            !run.reported && run.expiresMs > System.currentTimeMillis())
+        if (!connectionOriginalWindowDrained(this, peerId, window)) return@withWriteTransaction null
+        val grouped = checkedConnectionOriginals(descriptors)
+        val aggregate = batch.string("records_hash")
+        val policy = "connection_only:$authority:$runId"
+        for ((hash, matches) in grouped) {
+            val descriptor = matches.first()
+            val transfer = checkNotNull(authenticatedTransfer(peerId, runId, reply, aggregate, hash, "incoming", this))
+            check(transfer["size"] == descriptor["size"] && transfer["mime"] == descriptor["mime"] &&
+                transfer["transport_policy"] == JsonPrimitive(policy) && transfer.long("expires_ms") >= run.expiresMs)
+            if (missingAttachmentRanges(peerId, runId, reply, aggregate, hash).isNotEmpty()) return@withWriteTransaction null
+        }
+        val originals = mutableMapOf<String, ByteArray>()
+        try {
+            for ((hash, matches) in grouped) {
+                val output = ByteArrayOutputStream(matches.first().long("size").toInt())
+                if (!verifyIncomingAttachment(peerId, runId, reply, aggregate, hash, output, recordCompletion = false))
+                    throw TelefonProtokollFehler("Vollständiges Original stimmt nicht mit seinem Manifest überein.")
+                originals[hash] = output.toByteArray()
+            }
+            requireCurrent()
+            originals
+        } catch (failure: Exception) {
+            originals.values.forEach { it.fill(0) }
+            throw failure
+        }
+    }
+
+    internal fun recordInitialConnectionOriginalWindowState(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        runId: String, authority: String, messageId: String, acknowledged: Boolean, requireCurrent: () -> Unit): Unit = shared.withWriteTransaction(binding) {
+        requireCurrent()
+        val peerId = binding.peerActor
+        val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+        val window = start.getValue("initial_original_window").jsonObject
+        check(start["authority"] == JsonPrimitive(authority) && window.getValue("frame").jsonObject.string("message_id") == messageId)
+        if (acknowledged) check(window["written"] == JsonPrimitive(true))
+        val field = if (acknowledged) "ack_received" else "written"
+        if (window[field] != JsonPrimitive(true)) {
+            val updated = JsonObject(window + (field to JsonPrimitive(true)))
+            writeConnectionContentStart(this, peerId, runId, JsonObject(start + ("initial_original_window" to updated)))
+        }
+        requireCurrent()
+    }
+
+    internal fun stageInitialConnectionOriginalChunk(binding: SharedSettingsBinding, shared: SharedSyncStorage,
+        frame: JsonObject, authority: String, requireCurrent: () -> Unit): String = shared.withWriteTransaction(binding) {
+        requireCurrent()
+        val peerId = binding.peerActor
+        val envelope = frame.getValue("body").jsonObject
+        val body = envelope.getValue("body").jsonObject
+        val runId = body.string("run_id")
+        val start = checkNotNull(readConnectionContentStart(peerId, runId, this))
+        val window = start.getValue("initial_original_window").jsonObject
+        val requestEnvelope = window.getValue("frame").jsonObject.getValue("body").jsonObject
+        val requested = requestEnvelope.getValue("body").jsonObject
+        val reply = requested["reply"] == JsonPrimitive(true)
+        val (run, _) = checkNotNull(authenticatedRun(peerId, runId, this))
+        val now = System.currentTimeMillis()
+        val deadline = minOf(frame.long("expires_ms"), run.expiresMs)
+        check(start["authority"] == JsonPrimitive(authority) && run.transportPolicy == "connection_only" && !run.reported && deadline > now &&
+            envelope["content_mode"] == JsonPrimitive("two_way") && envelope["settings_sha256"] == requestEnvelope["settings_sha256"] &&
+            body["reply"] == JsonPrimitive(reply) && body["records_hash"] == requested["records_hash"])
+        val aggregate = body.string("records_hash")
+        val hash = body.string("sha256")
+        val index = body.long("index").toInt()
+        val want = originalWindowWant(window)
+        val inCurrentWindow = hash == want.string("sha256") && index in originalWindowRange(want)
+        val messageId = frame.string("message_id")
+        val pieces = window["pieces"] as? JsonObject ?: JsonObject(emptyMap())
+        val receivedId = pieces[index.toString()]
+        fun recordPiece() {
+            val updated = JsonObject(window + ("pieces" to JsonObject(pieces + (index.toString() to JsonPrimitive(messageId)))))
+            writeConnectionContentStart(this, peerId, runId, JsonObject(start + ("initial_original_window" to updated)))
+        }
+        val previous = duplicateResult(peerId, messageId)
+        if (previous != null) {
+            check(previous == ("duplicate" to "none") && receivedMatches(peerId, frame))
+            if (inCurrentWindow && receivedId == null && window["ack_received"] == JsonPrimitive(true)) {
+                check(missingAttachmentRanges(peerId, runId, reply, aggregate, hash).none { index in it[0] until it[1] })
+                recordPiece()
+                requireCurrent()
+            }
+            return@withWriteTransaction "duplicate"
+        }
+        check(inCurrentWindow && receivedId == null && window["ack_received"] == JsonPrimitive(true) &&
+            window["written"] == JsonPrimitive(true))
+        check(missingAttachmentRanges(peerId, runId, reply, aggregate, hash).any { index in it[0] until it[1] })
+        val transfer = checkNotNull(authenticatedTransfer(peerId, runId, reply, aggregate, hash, "incoming", this))
+        val policy = "connection_only:$authority:$runId"
+        check(transfer["transport_policy"] == JsonPrimitive(policy) && transfer.long("expires_ms") >= deadline)
+        val size = transfer.long("size").toInt()
+        val bytes = java.util.Base64.getDecoder().decode(body.string("data"))
+        try {
+            if (bytes.size != minOf(PersonalSyncProtokoll.CHUNK_RAW, size - index * PersonalSyncProtokoll.CHUNK_RAW))
+                throw TelefonProtokollFehler("Ungültige Stücklänge für das Original.")
+            stageAttachmentChunkIn(this, peerId, runId, reply, aggregate, hash, size, transfer.string("mime"),
+                index, bytes, "incoming", policy, transfer.long("expires_ms"))
+        } finally { bytes.fill(0) }
+        writableInbox(peerId, frame, "staged", now, this)
+        phoneCapacity("dedupe", rows = 100_000)
+        insertOrThrow("dedupe", null, ContentValues().apply {
+            put("peer_id", peerId); put("message_id", messageId)
+            put("result", "accepted"); put("error", "none"); put("seen_ms", now)
+        })
+        recordPiece()
+        if (deadline < run.expiresMs) updatePersonalRun(this, peerId, runId) { it.copy(expiresMs = deadline) }
+        requireCurrent()
+        "accepted"
+    }
 
     internal fun scopedConnectionAuthority(binding: SharedSettingsBinding, shared: SharedSyncStorage, runId: String): String? {
         if (scopedRunReference(binding, shared, runId) == null) return null
@@ -1510,11 +2399,7 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
         authority: String, reply: Boolean, recordsHash: String, descriptors: List<JsonObject>, stagedExpires: Long, requireCurrent: () -> Unit) {
         val runId = request.string("run_id")
         val peerId = binding.peerActor
-        val grouped = descriptors.groupBy { it.string("sha256") }
-        check(grouped.size in 1..256 && grouped.values.sumOf { it.first().long("size") } <= 50L * 1024 * 1024)
-        check(grouped.values.all { matches -> matches.all {
-            it["size"] == matches.first()["size"] && it["mime"] == matches.first()["mime"]
-        } })
+        val grouped = checkedConnectionOriginals(descriptors)
         shared.withWriteTransaction(binding) {
             val now = System.currentTimeMillis()
             val (run, savedRequest) = checkNotNull(authenticatedRun(peerId, runId, this))
@@ -1539,19 +2424,32 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
                 firstRange?.let { hash to it }
             } ?: return@withWriteTransaction
             val (hash, range) = window
-            val boundedRange = JsonArray(listOf(JsonPrimitive(range[0]), JsonPrimitive(minOf(range[0] + 8, range[1]))))
-            val body = buildJsonObject {
-                put("format", JsonPrimitive(2)); put("run_id", JsonPrimitive(runId)); put("reply", JsonPrimitive(reply))
-                put("records_hash", JsonPrimitive(recordsHash)); put("wants", JsonArray(listOf(buildJsonObject {
-                    put("sha256", JsonPrimitive(hash))
-                    put("ranges", JsonArray(listOf(boundedRange)))
-                })))
-            }
+            val body = connectionOriginalWindowBody(runId, reply, recordsHash, hash, range)
             PersonalSyncProtokoll.validate("personal_sync.attachment_request", body)
             writableInsert(peerId, TelefonNachrichten.message("personal_sync.attachment_request", body, expires - now, now),
                 this, policy)
             requireCurrent()
         }
+    }
+
+    private fun checkedConnectionOriginals(descriptors: List<JsonObject>): Map<String, List<JsonObject>> {
+        val grouped = descriptors.groupBy { it.string("sha256") }
+        check(grouped.size in 1..256 && grouped.values.sumOf { it.first().long("size") } <= 50L * 1024 * 1024)
+        check(grouped.values.all { matches ->
+            val first = matches.first()
+            matches.all { it["size"] == first["size"] && it["mime"] == first["mime"] }
+        })
+        return grouped
+    }
+
+    private fun connectionOriginalWindowBody(runId: String, reply: Boolean, recordsHash: String,
+        hash: String, range: List<Int>): JsonObject = buildJsonObject {
+        val boundedRange = JsonArray(listOf(JsonPrimitive(range[0]), JsonPrimitive(minOf(range[0] + 8, range[1]))))
+        put("format", JsonPrimitive(2)); put("run_id", JsonPrimitive(runId)); put("reply", JsonPrimitive(reply))
+        put("records_hash", JsonPrimitive(recordsHash)); put("wants", JsonArray(listOf(buildJsonObject {
+            put("sha256", JsonPrimitive(hash))
+            put("ranges", JsonArray(listOf(boundedRange)))
+        })))
     }
 
     internal fun stageConnectionAttachmentChunk(binding: SharedSettingsBinding, shared: SharedSyncStorage,
@@ -2028,6 +2926,8 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
 
     fun personalRunPolicy(peerId: String, runId: String): String? = currentRun(peerId, runId)?.first?.transportPolicy
 
+    internal fun personalRunExpiry(peerId: String, runId: String): Long? = currentRun(peerId, runId)?.first?.expiresMs
+
     private fun sealedActorRun(peerId: String, runId: String, db: SQLiteDatabase = helper.readableDatabase): Boolean =
         db.query("personal_run", arrayOf("payload"), "peer_id=? AND run_id=?", arrayOf(peerId, runId), null, null, null).use { row ->
             if (!row.moveToFirst()) return@use false
@@ -2243,6 +3143,7 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
                         delete(table, "peer_id=? AND run_id=?", arrayOf(peerId, runId))
                     delete("meta", "key=?", arrayOf("personal_report:$peerId:$runId"))
                     delete("meta", "key=?", arrayOf("personal_scope:$peerId:$runId"))
+                    delete("meta", "key=?", arrayOf("personal_connection_content:$peerId:$runId"))
                 }
             }
         }

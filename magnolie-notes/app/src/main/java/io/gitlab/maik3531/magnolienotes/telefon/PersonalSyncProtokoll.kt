@@ -133,6 +133,8 @@ object PersonalSyncProtokoll {
     }
 
     const val CONNECTION_DATA_KIND = "personal_sync.connection_data"
+    // Used by the private full/import path. Default capability lists omit it.
+    const val CONNECTION_CONTENT_VERSION = 15
 
     fun validateConnectionData(envelope: JsonObject) {
         TelefonNachrichten.exact(envelope, setOf("format", "content_mode", "settings_sha256", "kind", "body"))
