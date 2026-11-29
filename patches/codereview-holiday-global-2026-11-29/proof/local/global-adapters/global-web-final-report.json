@@ -1,0 +1,1226 @@
+{
+  "ok": true,
+  "passed": 240,
+  "total": 240,
+  "filter": null,
+  "actualNativeResponses": 254,
+  "countryCount": 32,
+  "explicitOfficialScopes": 91,
+  "sourceSHA256": {
+    "magnolie-organizer/web/anwendung.js": "65c481abc93ab56ae75322a2cc39b32dd480417e2eaf9e8e346c67a09aae5c10",
+    "magnolie-organizer-windows/app/web/anwendung.js": "d4e370ff3208304f62914dc866089cfe4588efbf01ed378d0f2e962324608865",
+    "magnolie-organizer-windows/tests/holiday-global-expansion.js": "6f8ed2873de4e7ef3d6aad7ef5874d740961c03270520f540d5df931ed2a7a98",
+    "contracts/holiday-official-catalog.json": "c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2"
+  },
+  "nativeSourceBindings": {
+    "magnolie-organizer/pruefungen/test_holiday_global_catalog.py": "1630e1b18ce9d5abac7fb8c5657f7e54eb7165beb49f5a425bbf51703d14bbba",
+    "magnolie-organizer/pruefungen/test_holiday_fetch_coverage.py": "c0a5f15f6641dbca4b328e7e4be45641b2036fef405bbb378963c36548e82220",
+    "contracts/holiday-official-catalog.json": "c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2",
+    "magnolie-organizer-windows/app/native-i18n.json": "d9c24d06eead3e592bd242993136a49c5549038ffb398bce1ba89a07932eef04",
+    "magnolie-organizer/bin/magnolie-organizer": "1b1921f2b618f23379769f50a03afccfeaca145b139eb200aae43e2204ecce4f",
+    "magnolie-organizer/bin/magnolie_holiday_catalog.py": "d47d4e1a130be8b990a6c57b39b6ca5283d53037a7e516fe26f51a7811ececcb",
+    "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "a398fa2de65c340e709fa6e5713a7c686591ef7a2fd2e1dd5ecc8df552fae6d6"
+  },
+  "results": [
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AE: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AU: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "BH: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CA: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CN: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DJ: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DK: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DZ: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "EG: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IN: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IQ: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "JO: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "JP: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "KM: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "KW: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LB: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LY: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "MA: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "MR: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NO: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NZ: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "OM: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "PS: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "QA: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SA: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SD: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SO: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SY: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "TD: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "TN: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "UA: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "YE: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "en: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "de: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "fr: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "es: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "it: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "nl: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "pt: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ru: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "cs: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "pl: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "hsb: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "da: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "nb: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "hi: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "zh_CN: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ja: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ar: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "uk: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "be: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "tr: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AE: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AU: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "BH: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CA: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DK: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "EG: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IN: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IQ: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "JO: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "KW: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LY: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "MA: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NO: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NZ: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "PS: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "QA: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SA: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SD: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SO: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SY: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "TN: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "YE: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AE/AE-FED/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AU/AU-ACT/2028: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "BH/BH-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CA/CA-AB/2028: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CN//2028: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DJ//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DK/DK-VEJLE/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DZ//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "EG/EG-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IN/IN-CG-DL/2027: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IQ/IQ-FED/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "JO/JO-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "JP//2028: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "KM//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "KW/KW-MOCI/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LB//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LY/LY-GNU/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "MA/MA-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "MR//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NO/NO-OSLO-GR/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NZ/NZ-ACTUAL/2028: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "OM//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "PS/PS-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "QA/QA-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SA/SA-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SD/SD-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SO/SO-FED/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SY/SY-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "TD//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "TN/TN-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "UA//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "YE/YE-ADEN/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CN: lunar New Year is inside the official break; all eleven extra workdays are visible without being holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CN: complete national coverage preserves an imported regional addition through SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DK/DK-VEJLE: a school scope cannot certify or erase independent regional public holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NO/NO-OSLO-GR: a school scope cannot certify or erase independent regional public holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NO/NO-OSLO-VGS: a school scope cannot certify or erase independent regional public holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "JP: official substitute and citizens holidays render; no 2028 dates are invented",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "UA/: Calendar observance; no automatic day off survives SaveACK, reopening, every view and HTML/ODS export without a full-day deduction",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IN/IN-CG-DL: Calendar observance; no automatic day off survives SaveACK, reopening, every view and HTML/ODS export without a full-day deduction",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AU/AU-QLD: Partial-day holiday survives SaveACK, reopening, every view and HTML/ODS export without a full-day deduction",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AU/AU-NT: Partial-day holiday survives SaveACK, reopening, every view and HTML/ODS export without a full-day deduction",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AU/AU-SA: Partial-day holiday survives SaveACK, reopening, every view and HTML/ODS export without a full-day deduction",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CA: switching CA-QC-GF to CA-QC-EM changes applicability while preserving both cached regional facts",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "AU: switching AU-QLD-BRISBANE to AU-QLD changes applicability while preserving both cached regional facts",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NO: switching NO-OSLO-GR to NO-OSLO-VGS changes applicability while preserving both cached regional facts",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AE: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AU: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "BH: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CA: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CN: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DJ: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DK: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DZ: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "EG: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IN: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IQ: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "JO: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "JP: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "KM: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "KW: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LB: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LY: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "MA: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "MR: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NO: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NZ: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "OM: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "PS: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "QA: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SA: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SD: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SO: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SY: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "TD: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "TN: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "UA: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "YE: visible country and every scope reach the real adapter without geographic leakage",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "en: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "de: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "fr: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "es: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "it: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "nl: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "pt: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ru: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "cs: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "pl: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "hsb: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "da: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "nb: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "hi: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "zh_CN: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ja: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ar: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "uk: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "be: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "tr: all 32 country names and all eight metadata messages are translated in live settings and date labels",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AE: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AU: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "BH: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CA: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DK: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "EG: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IN: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IQ: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "JO: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "KW: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LY: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "MA: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NO: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NZ: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "PS: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "QA: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SA: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SD: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SO: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SY: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "TN: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "YE: an imported all-regions flag cannot combine alternative calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AE/AE-FED/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AU/AU-ACT/2028: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "BH/BH-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CA/CA-AB/2028: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CN//2028: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DJ//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DK/DK-VEJLE/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DZ//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "EG/EG-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IN/IN-CG-DL/2027: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IQ/IQ-FED/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "JO/JO-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "JP//2028: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "KM//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "KW/KW-MOCI/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LB//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LY/LY-GNU/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "MA/MA-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "MR//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NO/NO-OSLO-GR/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NZ/NZ-ACTUAL/2028: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "OM//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "PS/PS-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "QA/QA-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SA/SA-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SD/SD-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SO/SO-FED/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SY/SY-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "TD//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "TN/TN-GOV/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "UA//2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "YE/YE-ADEN/2026: absent coverage and a forged annual scope cannot erase existing entries",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CN: lunar New Year is inside the official break; all eleven extra workdays are visible without being holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CN: complete national coverage preserves an imported regional addition through SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DK/DK-VEJLE: a school scope cannot certify or erase independent regional public holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NO/NO-OSLO-GR: a school scope cannot certify or erase independent regional public holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NO/NO-OSLO-VGS: a school scope cannot certify or erase independent regional public holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "JP: official substitute and citizens holidays render; no 2028 dates are invented",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "UA/: Calendar observance; no automatic day off survives SaveACK, reopening, every view and HTML/ODS export without a full-day deduction",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IN/IN-CG-DL: Calendar observance; no automatic day off survives SaveACK, reopening, every view and HTML/ODS export without a full-day deduction",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AU/AU-QLD: Partial-day holiday survives SaveACK, reopening, every view and HTML/ODS export without a full-day deduction",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AU/AU-NT: Partial-day holiday survives SaveACK, reopening, every view and HTML/ODS export without a full-day deduction",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AU/AU-SA: Partial-day holiday survives SaveACK, reopening, every view and HTML/ODS export without a full-day deduction",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CA: switching CA-QC-GF to CA-QC-EM changes applicability while preserving both cached regional facts",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "AU: switching AU-QLD-BRISBANE to AU-QLD changes applicability while preserving both cached regional facts",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NO: switching NO-OSLO-GR to NO-OSLO-VGS changes applicability while preserving both cached regional facts",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+raw/
+review-text/
+__pycache__/
+*.html
+*.pdf
+*.txt

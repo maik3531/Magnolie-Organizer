@@ -1,0 +1,21 @@
+{
+  "catalogSha256": "e1cf8558b6bd98dbc9913b3e8bdaf39dbf1a7300dcfc297abb17f9d6773f5023",
+  "rawDirectoryAbsent": true,
+  "success": true,
+  "checks": [
+    {
+      "script": "build.py",
+      "scriptSha256": "4ccdb6ecdef4e9d77933f7a77753f93080864e865dbbcd7b5314d76aea5ae3ed",
+      "exitCode": 1,
+      "failedAsExpected": true,
+      "reason": "Default full mode requires actual originals; no automatic facts-mode fallback."
+    },
+    {
+      "script": "verify_nordic_independent.py",
+      "scriptSha256": "263acba599b5caca6fbd4f7634faf26eea95cd1920072eb9c7ff5c8a3c5fdee4",
+      "exitCode": 1,
+      "failedAsExpected": true,
+      "reason": "Default full mode requires actual originals; no automatic facts-mode fallback."
+    }
+  ]
+}

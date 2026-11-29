@@ -1,0 +1,17 @@
+test_announced_and_unannounced_regional_replacements (__main__.CalendarReview.test_announced_and_unannounced_regional_replacements) ... ok
+test_australia_anzac_easter_and_christmas_rules (__main__.CalendarReview.test_australia_anzac_easter_and_christmas_rules) ... ok
+test_canada_jurisdiction_sets_and_easter_choice (__main__.CalendarReview.test_canada_jurisdiction_sets_and_easter_choice) ... ok
+test_local_holidays_do_not_leak_into_other_areas (__main__.CalendarReview.test_local_holidays_do_not_leak_into_other_areas) ... ok
+test_new_zealand_observance_matariki_and_anniversary_scopes (__main__.CalendarReview.test_new_zealand_observance_matariki_and_anniversary_scopes) ... ok
+test_official_source_counterexample_anchors (__main__.CalendarReview.test_official_source_counterexample_anchors) ... ok
+test_part_day_hours_and_local_only_dates (__main__.CalendarReview.test_part_day_hours_and_local_only_dates) ... ok
+test_reproducible_bytes (__main__.CalendarReview.test_reproducible_bytes) ... ok
+test_schema_scopes_dates_and_no_duplicate_records (__main__.CalendarReview.test_schema_scopes_dates_and_no_duplicate_records) ... ok
+test_school_intervals_and_no_false_completeness (__main__.CalendarReview.test_school_intervals_and_no_false_completeness) ... ok
+test_source_integrity_and_transparent_fallback (__main__.CalendarReview.test_source_integrity_and_transparent_fallback) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.383s
+
+OK
+all referenced original/source-response byte hashes verified locally

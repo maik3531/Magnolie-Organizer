@@ -1,0 +1,1144 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-11-29",
+  "catalogSha256": "a6c27c7a76ffae382ed90e33c729cb8f253c2f58cda265bfc51569dd8894c1f5",
+  "countries": {
+    "CA": {
+      "entryCount": 261,
+      "regionCount": 16,
+      "publicEntryCount": 256,
+      "schoolEntryCount": 5,
+      "sourceIds": [
+        "ca-ab-public",
+        "ca-bc-public",
+        "ca-federal-general",
+        "ca-mb-public",
+        "ca-mb-school",
+        "ca-mb-school-law",
+        "ca-nb-dates-indexed",
+        "ca-nb-public-indexed",
+        "ca-nl-public",
+        "ca-ns-heritage",
+        "ca-ns-public",
+        "ca-nt-indigenous-act",
+        "ca-nt-public",
+        "ca-nu-dates",
+        "ca-nu-public",
+        "ca-on-definitions-indexed",
+        "ca-on-school-indexed",
+        "ca-pe-act-current",
+        "ca-pe-act-old",
+        "ca-pe-guide",
+        "ca-pe-islander",
+        "ca-qc-public",
+        "ca-sk-public",
+        "ca-yt-public"
+      ],
+      "scopes": {
+        "CA-AB": {
+          "name": {
+            "en": "Alberta — employment-standards holiday dates",
+            "fr": "Alberta — jours fériés selon les normes d’emploi",
+            "de": "Alberta — Feiertage nach Arbeitsrecht"
+          },
+          "publicEntries": {
+            "2026": 9,
+            "2027": 9
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 0,
+            "2027": 0
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "CA-BC": {
+          "name": {
+            "en": "British Columbia — employment-standards holiday dates",
+            "fr": "Colombie-Britannique — jours fériés selon les normes d’emploi",
+            "de": "British Columbia — Feiertage nach Arbeitsrecht"
+          },
+          "publicEntries": {
+            "2026": 11,
+            "2027": 11
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 0,
+            "2027": 0
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "CA-MB": {
+          "name": {
+            "en": "Manitoba — employment-standards holiday dates",
+            "fr": "Manitoba — jours fériés selon les normes d’emploi",
+            "de": "Manitoba — Feiertage nach Arbeitsrecht"
+          },
+          "publicEntries": {
+            "2026": 9,
+            "2027": 9
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 1,
+            "2027": 1
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "CA-NB": {
+          "name": {
+            "en": "New Brunswick — employment-standards holiday dates",
+            "fr": "Nouveau-Brunswick — jours fériés selon les normes d’emploi",
+            "de": "New Brunswick — Feiertage nach Arbeitsrecht"
+          },
+          "publicEntries": {
+            "2026": 8,
+            "2027": 8
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 0,
+            "2027": 0
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "CA-NL": {
+          "name": {
+            "en": "Newfoundland and Labrador — employment-standards holiday dates",
+            "fr": "Terre-Neuve-et-Labrador — jours fériés selon les normes d’emploi",
+            "de": "Neufundland und Labrador — Feiertage nach Arbeitsrecht"
+          },
+          "publicEntries": {
+            "2026": 6,
+            "2027": 6
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 0,
+            "2027": 0
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "CA-NS": {
+          "name": {
+            "en": "Nova Scotia — employment-standards holiday dates",
+            "fr": "Nouvelle-Écosse — jours fériés selon les normes d’emploi",
+            "de": "Nova Scotia — Feiertage nach Arbeitsrecht"
+          },
+          "publicEntries": {
+            "2026": 6,
+            "2027": 6
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 0,
+            "2027": 0
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "CA-NT": {
+          "name": {
+            "en": "Northwest Territories — employment-standards holiday dates",
+            "fr": "Territoires du Nord-Ouest — jours fériés selon les normes d’emploi",
+            "de": "Nordwest-Territorien — Feiertage nach Arbeitsrecht"
+          },
+          "publicEntries": {
+            "2026": 11,
+            "2027": 11
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 0,
+            "2027": 0
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "CA-NU": {
+          "name": {
+            "en": "Nunavut — employment-standards holiday dates",
+            "fr": "Nunavut — jours fériés selon les normes d’emploi",
+            "de": "Nunavut — Feiertage nach Arbeitsrecht"
+          },
+          "publicEntries": {
+            "2026": 11,
+            "2027": 11
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 0,
+            "2027": 0
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "CA-ON": {
+          "name": {
+            "en": "Ontario — employment-standards holiday dates",
+            "fr": "Ontario — jours fériés selon les normes d’emploi",
+            "de": "Ontario — Feiertage nach Arbeitsrecht"
+          },
+          "publicEntries": {
+            "2026": 9,
+            "2027": 9
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 1,
+            "2027": 3
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "CA-PE": {
+          "name": {
+            "en": "Prince Edward Island — employment-standards holiday dates",
+            "fr": "Île-du-Prince-Édouard — jours fériés selon les normes d’emploi",
+            "de": "Prince Edward Island — Feiertage nach Arbeitsrecht"
+          },
+          "publicEntries": {
+            "2026": 8,
+            "2027": 8
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 0,
+            "2027": 0
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "CA-QC": {
+          "name": {
+            "en": "Québec — common dates; Easter choice required",
+            "fr": "Québec — dates communes ; choix de Pâques nécessaire",
+            "de": "Québec — gemeinsame Tage, Osterwahl erforderlich"
+          },
+          "publicEntries": {
+            "2026": 7,
+            "2027": 7
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 0,
+            "2027": 0
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "CA-SK": {
+          "name": {
+            "en": "Saskatchewan — employment-standards holiday dates",
+            "fr": "Saskatchewan — jours fériés selon les normes d’emploi",
+            "de": "Saskatchewan — Feiertage nach Arbeitsrecht"
+          },
+          "publicEntries": {
+            "2026": 10,
+            "2027": 10
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 0,
+            "2027": 0
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "CA-YT": {
+          "name": {
+            "en": "Yukon — employment-standards holiday dates",
+            "fr": "Yukon — jours fériés selon les normes d’emploi",
+            "de": "Yukon — Feiertage nach Arbeitsrecht"
+          },
+          "publicEntries": {
+            "2026": 11,
+            "2027": 11
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 0,
+            "2027": 0
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "CA-FED": {
+          "name": {
+            "en": "Federally regulated employment — statutory dates",
+            "fr": "Emploi de compétence fédérale — dates légales",
+            "de": "Arbeitsverhältnisse unter Bundesrecht — gesetzliche Feiertagsdaten"
+          },
+          "publicEntries": {
+            "2026": 10,
+            "2027": 10
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 0,
+            "2027": 0
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "CA-QC-GF": {
+          "name": {
+            "en": "Québec — Good Friday chosen by employer",
+            "fr": "Québec — Vendredi saint choisi par l’employeur",
+            "de": "Québec — Arbeitgeber wählt Karfreitag"
+          },
+          "publicEntries": {
+            "2026": 8,
+            "2027": 8
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 0,
+            "2027": 0
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "CA-QC-EM": {
+          "name": {
+            "en": "Québec — Easter Monday chosen by employer",
+            "fr": "Québec — Lundi de Pâques choisi par l’employeur",
+            "de": "Québec — Arbeitgeber wählt Ostermontag"
+          },
+          "publicEntries": {
+            "2026": 8,
+            "2027": 8
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 0,
+            "2027": 0
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        }
+      }
+    },
+    "AU": {
+      "entryCount": 321,
+      "regionCount": 28,
+      "publicEntryCount": 265,
+      "schoolEntryCount": 56,
+      "sourceIds": [
+        "au-act-public",
+        "au-nsw-public",
+        "au-nsw-school",
+        "au-nsw-school-2026",
+        "au-nsw-school-2027",
+        "au-nt-public",
+        "au-nt-school",
+        "au-qld-public",
+        "au-qld-school-2026",
+        "au-qld-school-2027",
+        "au-sa-public",
+        "au-sa-school",
+        "au-tas-public",
+        "au-tas-school",
+        "au-vic-2026",
+        "au-vic-2027",
+        "au-vic-school",
+        "au-wa-public",
+        "au-wa-school"
+      ],
+      "scopes": {
+        "AU-ACT": {
+          "name": {
+            "en": "Australian Capital Territory — statewide dates",
+            "fr": "Territoire de la capitale australienne — jours communs au territoire",
+            "de": "Australisches Hauptstadtterritorium — landesweite Daten"
+          },
+          "publicEntries": {
+            "2026": 15,
+            "2027": 16
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "AU-NSW": {
+          "name": {
+            "en": "New South Wales — statewide dates",
+            "fr": "Nouvelle-Galles du Sud — jours communs au territoire",
+            "de": "New South Wales — landesweite Daten"
+          },
+          "publicEntries": {
+            "2026": 13,
+            "2027": 14
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-NT": {
+          "name": {
+            "en": "Northern Territory — statewide dates",
+            "fr": "Territoire du Nord — jours communs au territoire",
+            "de": "Northern Territory — landesweite Daten"
+          },
+          "publicEntries": {
+            "2026": 15,
+            "2027": 16
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-QLD": {
+          "name": {
+            "en": "Queensland — statewide dates",
+            "fr": "Queensland — jours communs au territoire",
+            "de": "Queensland — landesweite Daten"
+          },
+          "publicEntries": {
+            "2026": 13,
+            "2027": 14
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 4,
+            "2027": 5
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-SA": {
+          "name": {
+            "en": "South Australia — statewide dates",
+            "fr": "Australie-Méridionale — jours communs au territoire",
+            "de": "South Australia — landesweite Daten"
+          },
+          "publicEntries": {
+            "2026": 15,
+            "2027": 16
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "AU-TAS": {
+          "name": {
+            "en": "Tasmania — statewide dates",
+            "fr": "Tasmanie — jours communs au territoire",
+            "de": "Tasmanien — landesweite Daten"
+          },
+          "publicEntries": {
+            "2026": 9,
+            "2027": 11
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-VIC": {
+          "name": {
+            "en": "Victoria — statewide dates",
+            "fr": "Victoria — jours communs au territoire",
+            "de": "Victoria — landesweite Daten"
+          },
+          "publicEntries": {
+            "2026": 13,
+            "2027": 13
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-WA": {
+          "name": {
+            "en": "Western Australia — statewide dates",
+            "fr": "Australie-Occidentale — jours communs au territoire",
+            "de": "Western Australia — landesweite Daten"
+          },
+          "publicEntries": {
+            "2026": 12,
+            "2027": 13
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-NSW-EAST": {
+          "name": {
+            "en": "NSW — Eastern Division public-school calendar",
+            "fr": "Nouvelle-Galles du Sud — écoles publiques, division Est",
+            "de": "New South Wales — öffentliche Schulen, Eastern Division"
+          },
+          "publicEntries": {
+            "2026": 13,
+            "2027": 14
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 5,
+            "2027": 5
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-NSW-WEST": {
+          "name": {
+            "en": "NSW — Western Division public-school calendar",
+            "fr": "Nouvelle-Galles du Sud — écoles publiques, division Ouest",
+            "de": "New South Wales — öffentliche Schulen, Western Division"
+          },
+          "publicEntries": {
+            "2026": 13,
+            "2027": 14
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 5,
+            "2027": 5
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-QLD-BRISBANE": {
+          "name": {
+            "en": "Queensland — Brisbane show-holiday area",
+            "fr": "Queensland — zone de Brisbane pour la fête agricole",
+            "de": "Queensland — Brisbane, Show-Feiertagsgebiet"
+          },
+          "publicEntries": {
+            "2026": 14,
+            "2027": 15
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 4,
+            "2027": 5
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "AU-NT-ALICE": {
+          "name": {
+            "en": "Northern Territory — Alice Springs show region",
+            "fr": "Territoire du Nord — zone du Show de Alice Springs",
+            "de": "Northern Territory — Show-Gebiet Alice Springs"
+          },
+          "publicEntries": {
+            "2026": 16,
+            "2027": 17
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "AU-NT-TENNANT": {
+          "name": {
+            "en": "Northern Territory — Tennant Creek show region",
+            "fr": "Territoire du Nord — zone du Show de Tennant Creek",
+            "de": "Northern Territory — Show-Gebiet Tennant Creek"
+          },
+          "publicEntries": {
+            "2026": 16,
+            "2027": 17
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "AU-NT-KATHERINE": {
+          "name": {
+            "en": "Northern Territory — Katherine show region",
+            "fr": "Territoire du Nord — zone du Show de Katherine",
+            "de": "Northern Territory — Show-Gebiet Katherine"
+          },
+          "publicEntries": {
+            "2026": 16,
+            "2027": 17
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "AU-NT-DARWIN": {
+          "name": {
+            "en": "Northern Territory — Darwin show region",
+            "fr": "Territoire du Nord — zone du Show de Darwin",
+            "de": "Northern Territory — Show-Gebiet Darwin"
+          },
+          "publicEntries": {
+            "2026": 16,
+            "2027": 17
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "AU-NT-BORROLOOLA": {
+          "name": {
+            "en": "Northern Territory — Borroloola show region",
+            "fr": "Territoire du Nord — zone du Show de Borroloola",
+            "de": "Northern Territory — Show-Gebiet Borroloola"
+          },
+          "publicEntries": {
+            "2026": 16,
+            "2027": 17
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "AU-VIC-MELBOURNE": {
+          "name": {
+            "en": "Victoria — Melbourne Cup date applies",
+            "fr": "Victoria — date standard de la Melbourne Cup",
+            "de": "Victoria — regulärer Melbourne-Cup-Termin"
+          },
+          "publicEntries": {
+            "2026": 14,
+            "2027": 14
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [
+            2026
+          ],
+          "schoolCoverage": []
+        },
+        "AU-WA-STANDARD": {
+          "name": {
+            "en": "Western Australia — standard King’s Birthday date",
+            "fr": "Australie-Occidentale — date standard de l’anniversaire du Roi",
+            "de": "Western Australia — regulärer Termin des Königsgeburtstags"
+          },
+          "publicEntries": {
+            "2026": 13,
+            "2027": 14
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-WA-KARRATHA": {
+          "name": {
+            "en": "Western Australia — Karratha local-government district",
+            "fr": "Australie-Occidentale — district de Karratha",
+            "de": "Western Australia — Verwaltungsgebiet Karratha"
+          },
+          "publicEntries": {
+            "2026": 13,
+            "2027": 13
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [
+            2026
+          ],
+          "schoolCoverage": []
+        },
+        "AU-WA-PORT-HEDLAND": {
+          "name": {
+            "en": "Western Australia — Port Hedland local-government district",
+            "fr": "Australie-Occidentale — district de Port Hedland",
+            "de": "Western Australia — Verwaltungsgebiet Port Hedland"
+          },
+          "publicEntries": {
+            "2026": 13,
+            "2027": 13
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [
+            2026
+          ],
+          "schoolCoverage": []
+        },
+        "AU-TAS-HOBART": {
+          "name": {
+            "en": "Tasmania — Hobart municipal area",
+            "fr": "Tasmanie — municipalité de Hobart",
+            "de": "Tasmanien — Stadtgebiet Hobart"
+          },
+          "publicEntries": {
+            "2026": 11,
+            "2027": 13
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-TAS-KING-ISLAND": {
+          "name": {
+            "en": "Tasmania — King Island municipal area",
+            "fr": "Tasmanie — municipalité de King Island",
+            "de": "Tasmanien — Gemeinde King Island"
+          },
+          "publicEntries": {
+            "2026": 11,
+            "2027": 13
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-TAS-CIRCULAR-HEAD": {
+          "name": {
+            "en": "Tasmania — Circular Head municipal area",
+            "fr": "Tasmanie — municipalité de Circular Head",
+            "de": "Tasmanien — Gemeinde Circular Head"
+          },
+          "publicEntries": {
+            "2026": 11,
+            "2027": 13
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-TAS-BURNIE": {
+          "name": {
+            "en": "Tasmania — Burnie / Waratah-Wynyard / West Coast",
+            "fr": "Tasmanie — Burnie / Waratah-Wynyard / West Coast",
+            "de": "Tasmanien — Burnie / Waratah-Wynyard / West Coast"
+          },
+          "publicEntries": {
+            "2026": 11,
+            "2027": 13
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-TAS-LAUNCESTON-SHOW": {
+          "name": {
+            "en": "Tasmania — Royal Launceston Show area",
+            "fr": "Tasmanie — zone du Royal Launceston Show",
+            "de": "Tasmanien — Gebiet des Royal Launceston Show"
+          },
+          "publicEntries": {
+            "2026": 11,
+            "2027": 13
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-TAS-FLINDERS": {
+          "name": {
+            "en": "Tasmania — Flinders Island municipal area",
+            "fr": "Tasmanie — municipalité de Flinders Island",
+            "de": "Tasmanien — Gemeinde Flinders Island"
+          },
+          "publicEntries": {
+            "2026": 11,
+            "2027": 13
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-TAS-DEVONPORT-SHOW": {
+          "name": {
+            "en": "Tasmania — Devonport / Kentish / Latrobe",
+            "fr": "Tasmanie — Devonport / Kentish / Latrobe",
+            "de": "Tasmanien — Devonport / Kentish / Latrobe"
+          },
+          "publicEntries": {
+            "2026": 11,
+            "2027": 13
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "AU-TAS-PUBLIC-SERVICE": {
+          "name": {
+            "en": "Tasmania — public service statewide dates",
+            "fr": "Tasmanie — fonction publique, dates communes",
+            "de": "Tasmanien — Öffentlicher Dienst, landesweite Daten"
+          },
+          "publicEntries": {
+            "2026": 10,
+            "2027": 12
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 3
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        }
+      }
+    },
+    "NZ": {
+      "entryCount": 75,
+      "regionCount": 14,
+      "publicEntryCount": 68,
+      "schoolEntryCount": 7,
+      "sourceIds": [
+        "nz-employment-public",
+        "nz-government-public",
+        "nz-school-terms"
+      ],
+      "scopes": {
+        "NZ-ACTUAL": {
+          "name": {
+            "en": "New Zealand — national holidays, actual dates",
+            "fr": "Nouvelle-Zélande — jours fériés nationaux, dates réelles",
+            "de": "Neuseeland — nationale Feiertage, Originaldaten"
+          },
+          "publicEntries": {
+            "2026": 11,
+            "2027": 11
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 4
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "NZ-MF": {
+          "name": {
+            "en": "New Zealand — national holidays, Monday–Friday observance",
+            "fr": "Nouvelle-Zélande — jours fériés nationaux, semaine du lundi au vendredi",
+            "de": "Neuseeland — nationale Feiertage, Montag-bis-Freitag-Kalender"
+          },
+          "publicEntries": {
+            "2026": 11,
+            "2027": 11
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 4
+          },
+          "publicCoverage": [
+            2026,
+            2027
+          ],
+          "schoolCoverage": []
+        },
+        "NZ-ANN-AUCKLAND": {
+          "name": {
+            "en": "Auckland anniversary area (incl. Waikato, Bay of Plenty, Northland, Gisborne)",
+            "fr": "Fête anniversaire : Auckland — zone historique, vérifier localement",
+            "de": "Jubiläumsgebiet Auckland — örtliche Zuordnung prüfen"
+          },
+          "publicEntries": {
+            "2026": 12,
+            "2027": 12
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 4
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "NZ-ANN-TARANAKI": {
+          "name": {
+            "en": "Taranaki anniversary area",
+            "fr": "Fête anniversaire : Taranaki — zone historique, vérifier localement",
+            "de": "Jubiläumsgebiet Taranaki — örtliche Zuordnung prüfen"
+          },
+          "publicEntries": {
+            "2026": 12,
+            "2027": 12
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 4
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "NZ-ANN-HAWKES-BAY": {
+          "name": {
+            "en": "Hawke’s Bay anniversary area",
+            "fr": "Fête anniversaire : Hawke’s Bay — zone historique, vérifier localement",
+            "de": "Jubiläumsgebiet Hawke’s Bay — örtliche Zuordnung prüfen"
+          },
+          "publicEntries": {
+            "2026": 12,
+            "2027": 12
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 4
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "NZ-ANN-WELLINGTON": {
+          "name": {
+            "en": "Wellington anniversary area (incl. Manawatū, Whanganui)",
+            "fr": "Fête anniversaire : Wellington — zone historique, vérifier localement",
+            "de": "Jubiläumsgebiet Wellington — örtliche Zuordnung prüfen"
+          },
+          "publicEntries": {
+            "2026": 12,
+            "2027": 12
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 4
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "NZ-ANN-MARLBOROUGH": {
+          "name": {
+            "en": "Marlborough anniversary area",
+            "fr": "Fête anniversaire : Marlborough — zone historique, vérifier localement",
+            "de": "Jubiläumsgebiet Marlborough — örtliche Zuordnung prüfen"
+          },
+          "publicEntries": {
+            "2026": 12,
+            "2027": 12
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 4
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "NZ-ANN-NELSON": {
+          "name": {
+            "en": "Nelson anniversary area (incl. Tasman, Buller)",
+            "fr": "Fête anniversaire : Nelson — zone historique, vérifier localement",
+            "de": "Jubiläumsgebiet Nelson — örtliche Zuordnung prüfen"
+          },
+          "publicEntries": {
+            "2026": 12,
+            "2027": 12
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 4
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "NZ-ANN-CANTERBURY": {
+          "name": {
+            "en": "Canterbury anniversary area",
+            "fr": "Fête anniversaire : Canterbury — zone historique, vérifier localement",
+            "de": "Jubiläumsgebiet Canterbury — örtliche Zuordnung prüfen"
+          },
+          "publicEntries": {
+            "2026": 12,
+            "2027": 12
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 4
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "NZ-ANN-SOUTH-CANTERBURY": {
+          "name": {
+            "en": "South Canterbury anniversary area",
+            "fr": "Fête anniversaire : South Canterbury — zone historique, vérifier localement",
+            "de": "Jubiläumsgebiet South Canterbury — örtliche Zuordnung prüfen"
+          },
+          "publicEntries": {
+            "2026": 12,
+            "2027": 12
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 4
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "NZ-ANN-WESTLAND": {
+          "name": {
+            "en": "Westland published anniversary date — confirm locally",
+            "fr": "Fête anniversaire : Westland — zone historique, vérifier localement",
+            "de": "Jubiläumsgebiet Westland — örtliche Zuordnung prüfen"
+          },
+          "publicEntries": {
+            "2026": 12,
+            "2027": 12
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 4
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "NZ-ANN-OTAGO": {
+          "name": {
+            "en": "Otago published anniversary date — confirm locally",
+            "fr": "Fête anniversaire : Otago — zone historique, vérifier localement",
+            "de": "Jubiläumsgebiet Otago — örtliche Zuordnung prüfen"
+          },
+          "publicEntries": {
+            "2026": 12,
+            "2027": 12
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 4
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "NZ-ANN-SOUTHLAND": {
+          "name": {
+            "en": "Southland anniversary area",
+            "fr": "Fête anniversaire : Southland — zone historique, vérifier localement",
+            "de": "Jubiläumsgebiet Southland — örtliche Zuordnung prüfen"
+          },
+          "publicEntries": {
+            "2026": 12,
+            "2027": 12
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 4
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        },
+        "NZ-ANN-CHATHAM": {
+          "name": {
+            "en": "Chatham Islands anniversary area",
+            "fr": "Fête anniversaire : Chatham Islands — zone historique, vérifier localement",
+            "de": "Jubiläumsgebiet Chatham Islands — örtliche Zuordnung prüfen"
+          },
+          "publicEntries": {
+            "2026": 12,
+            "2027": 12
+          },
+          "schoolEntriesIntersectingYear": {
+            "2026": 3,
+            "2027": 4
+          },
+          "publicCoverage": [],
+          "schoolCoverage": []
+        }
+      }
+    }
+  }
+}

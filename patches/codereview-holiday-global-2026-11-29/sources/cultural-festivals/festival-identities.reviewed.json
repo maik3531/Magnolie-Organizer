@@ -1,0 +1,2204 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-11-29",
+  "purpose": "Decorative festival identities only; independent from language, holiday names, leave, school coverage and observed substitutes.",
+  "identities": {
+    "christmas": {
+      "motif": "santa",
+      "family": "christmas"
+    },
+    "christmas-eve": {
+      "motif": "santa",
+      "family": "christmas"
+    }
+  },
+  "sources": [
+    {
+      "id": "au-nt-public",
+      "url": "https://nt.gov.au/nt-public-holidays",
+      "sha256": "eac338d125bcf2e8d8c3f87f16bfa3c7a937273135cd7f0f52af471b40e54286",
+      "bytes": 49084,
+      "fetchedAt": "2026-11-29T19:32:28.098789+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "au-pm-christmas-eve",
+      "url": "https://www.pm.gov.au/media/doorstop-interview-darwin-1",
+      "sha256": "cd6e0b4e6ce7105773af0f60add554be81ebe76b9c940e120628738bc6f6dd52",
+      "bytes": 47162,
+      "fetchedAt": "2026-11-29T20:20:21.028842+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "au-qld-public",
+      "url": "https://www.qld.gov.au/recreation/travel/holidays/public",
+      "sha256": "28313e43c77117d4fc83a5678c91d97dee0d6e6c55d16c69dc56869865c99d79",
+      "bytes": 187705,
+      "fetchedAt": "2026-11-29T19:32:28.122903+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "au-sa-public",
+      "url": "https://safework.sa.gov.au/resources/public-holidays",
+      "sha256": "cf6849f8b55be6522032f9127c2c4fe9d4335570f64136546d62f855939732da",
+      "bytes": 330561,
+      "fetchedAt": "2026-11-29T19:32:28.127724+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "ca-cra-public",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html",
+      "sha256": "619ddcca8deb08a7a5f4161586753e2e7f4fd4945680889d5ff53b301aa01264",
+      "bytes": 22283,
+      "fetchedAt": "2026-11-29T20:20:21.023969+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "ca-heritage-christmas-eve",
+      "url": "https://www.canada.ca/en/canadian-heritage/news/2021/12/statement-by-minister-hussen-on-christmas.html",
+      "sha256": "e48946e10df6e03880e038373df226c22d0ed7af0e008d5a7fff54de905db004",
+      "bytes": 25457,
+      "fetchedAt": "2026-11-29T20:20:21.023239+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "dk-bank",
+      "url": "https://www.nationalbanken.dk/en/what-we-do/stable-prices-monetary-policy-and-the-danish-economy/bank-holidays",
+      "sha256": "0153be677c8ea4c1dbd5691ee0bd5e3545efd97bb951f236797a22cb6aad00d9",
+      "bytes": 31349,
+      "fetchedAt": "2026-11-29T19:36:46.404831+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "dk-law",
+      "url": "https://www.retsinformation.dk/eli/lta/2023/214/pdf",
+      "sha256": "07230b62744a29cfeeda3cd18fc031da5074f7d3054ed9ed357dd8f6bfd23cf1",
+      "bytes": 145270,
+      "fetchedAt": "2026-11-29T19:36:48.293907+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "dk-visitdenmark-christmas",
+      "url": "https://www.visitdenmark.com/denmark/inspiration/christmas/traditions",
+      "sha256": "a55a8428269b904139ce96b70321f0762a79e7b5cdae379f78f0cc52a673706b",
+      "bytes": 191361,
+      "fetchedAt": "2026-11-29T20:20:21.026373+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "eg-presidency-2026",
+      "country": "EG",
+      "publisher": "Presidency of the Arab Republic of Egypt",
+      "url": "https://www.presidency.eg/ar/مصر/العطلات-الرسمية/",
+      "title": "Official public holidays 2026",
+      "fetchedAt": "2026-11-29T19:34:27.689882+00:00",
+      "sha256": "9871d513d1f50500bd3abaf79911320f19b7c1bf411fdaf72fa315b1499faad8",
+      "rawFile": "eg-presidency-2026.html",
+      "contentType": "text/html; charset=utf-8",
+      "byteLength": 92482,
+      "resolvedUrl": "https://www.presidency.eg/ar/%D9%85%D8%B5%D8%B1/%D8%A7%D9%84%D8%B9%D8%B7%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A%D8%A9/",
+      "captureMethod": "http-response-bytes",
+      "license": "Official source; no general redistribution licence asserted. Only calendar facts and original translations are integrated into the product.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "eg-sis-christmas-culture",
+      "publisher": "Egypt State Information Service",
+      "url": "https://sis.gov.eg/en/egypt/society/days-and-occasions/christmas-in-egypt/",
+      "title": "Christmas in Egypt",
+      "fetchedAt": "2026-11-29T20:23:03.671298+00:00",
+      "httpFetchError": "HTTP Error 503: Service Unavailable",
+      "captureMethod": "search-service-retrieval-text",
+      "rawFile": "cultural-christmas/eg-sis-christmas-culture.retrieval.txt",
+      "sha256": "41a4ad64812c440cbfd0291199b4fbd4d5af02883dd8edd357ba0ea84595acc6",
+      "byteLength": 4445,
+      "contentType": "text/plain; charset=utf-8",
+      "retrievalRef": "turn762821821search0",
+      "license": "No general redistribution licence asserted. Only independently expressed date facts, scope findings and original translations are supplied; original page bytes stay outside the public package.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "existing-christmas-eve-scopes",
+      "publisher": "Magnolie Organizer reviewed appearance contract",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/blob/8b319a8fa90a59f3124554b5275a3b340b1cdc62/contracts/appearance-v1.md",
+      "fact": "Preserve the existing twelve-country Christmas Eve display dates while assigning a common identity."
+    },
+    {
+      "id": "gb-church",
+      "publisher": "Church of England",
+      "url": "https://www.churchofengland.org/liturgy/common-worship/calendar-and-date-easter-and-other-variable-dates",
+      "fact": "Calendar lists Christmas Eve December 24 and Christmas Day December 25; four Advent Sundays are distinct."
+    },
+    {
+      "id": "gb-culture",
+      "publisher": "British Council",
+      "url": "https://study-uk.britishcouncil.org/why-study/about-uk/holidays",
+      "fact": "Christmas is a major annual UK celebration; December 25 and 26 are Christmas Day and Boxing Day."
+    },
+    {
+      "id": "in-cg-2026",
+      "publisher": "National Health Systems Resource Centre / DoPT order",
+      "url": "https://nhsrcindia.org/sites/default/files/Holidays_year_2026.pdf",
+      "existingCapture": "in-2026-pdf",
+      "fact": "Christmas Day December 25, 2026, in the central-government holiday calendar; independent employment scope."
+    },
+    {
+      "id": "in-eve-community",
+      "publisher": "Ramakrishna Math and Ramakrishna Mission, Mumbai",
+      "url": "https://mumbairkm.org/event/christmas-eve-7/",
+      "fact": "The community announces Christmas Eve on Thursday December 24, 2026, with worship of Jesus, carols and a discourse on Christmas Eve in the Ramakrishna Order."
+    },
+    {
+      "id": "in-tourism",
+      "publisher": "Ministry of Tourism, India",
+      "url": "https://www.incredibleindia.gov.in/en/festivals-and-events/christmas",
+      "fact": "Christmas December 25, 2026, celebrated across India; midnight mass on Christmas Eve."
+    },
+    {
+      "id": "iq-krg-calendar-pdf-2026",
+      "country": "IQ",
+      "publisher": "Kurdistan Regional Government",
+      "url": "https://govkrd.b-cdn.net/Government%20Calendar/KRG%20Calendar%202026/English/KRG%20%20Calendar%202026%20-%20%20English.pdf",
+      "title": "Official KRG calendar 2026 PDF",
+      "fetchedAt": "2026-11-29T19:53:43.421192+00:00",
+      "sha256": "1cda4e660aea60e5cded0c6fb5b0008910eaba97006570d5923951b993238d11",
+      "rawFile": "iq-krg-calendar-pdf-2026.pdf",
+      "contentType": "application/pdf",
+      "byteLength": 775933,
+      "resolvedUrl": "https://govkrd.b-cdn.net/Government%20Calendar/KRG%20Calendar%202026/English/KRG%20%20Calendar%202026%20-%20%20English.pdf",
+      "captureMethod": "http-response-bytes",
+      "license": "Official source; no general redistribution licence asserted. Only calendar facts and original translations are integrated into the product.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "jo-tourism-calendar",
+      "country": "JO",
+      "publisher": "Jordan official tourism calendar",
+      "url": "https://calendar.jo/Page/9/public-holidays",
+      "title": "Public holidays",
+      "fetchedAt": "2026-11-29T19:34:29.701416+00:00",
+      "sha256": "8b11a42327d97ddb373439cdbd37378108d94ee3221170eaedd41115ceaf0135",
+      "rawFile": "jo-tourism-calendar.html",
+      "contentType": "text/html; charset=utf-8",
+      "byteLength": 26088,
+      "resolvedUrl": "https://calendar.jo/Page/9/public-holidays",
+      "captureMethod": "http-response-bytes",
+      "license": "Official source; no general redistribution licence asserted. Only calendar facts and original translations are integrated into the product.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "jp-jnto",
+      "publisher": "Japan National Tourism Organization",
+      "url": "https://www.japan.travel/en/blog/finding-new-traditions-with-christmas-and-new-year-s-eve-in-japan/",
+      "fact": "Christmas customs on December 24/25; gifts, couples/friends, decorations; not an official national holiday."
+    },
+    {
+      "id": "lb-cabinet-holidays",
+      "country": "LB",
+      "publisher": "Presidency of the Council of Ministers, Lebanon",
+      "url": "https://pcm.gov.lb/administration-and-institutions/official-holidays-and-public-holidays/",
+      "title": "Official holidays under Decree 15215/2005 and amendments",
+      "fetchedAt": "2026-11-29T19:34:31.776509+00:00",
+      "sha256": "02d801f3ec53d0edd27105a84b19d63f4ad51fba9c44f34f37b26a5278f32266",
+      "rawFile": "lb-cabinet-holidays.html",
+      "contentType": "text/html; charset=UTF-8",
+      "byteLength": 121265,
+      "resolvedUrl": "https://pcm.gov.lb/administration-and-institutions/official-holidays-and-public-holidays/",
+      "captureMethod": "http-response-bytes",
+      "license": "Official source; no general redistribution licence asserted. Only calendar facts and original translations are integrated into the product.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "no-bank",
+      "url": "https://www.norges-bank.no/tema/Norges-Banks-oppgjorssystem/Oppgjorsdager/",
+      "sha256": "96d6465ae1bdcd0006d3f0d045c69524bac93e6187645fbfb7e65a5727217684",
+      "bytes": 31646,
+      "fetchedAt": "2026-11-29T19:36:47.496652+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "no-law",
+      "url": "https://lovdata.no/nav/lov/1995-02-24-12",
+      "sha256": "12bd37e5cea52774f7853c0aeeb30ef1111c2f6729aa973b50bd796dc6923ce1",
+      "bytes": 29501,
+      "fetchedAt": "2026-11-29T19:36:47.502420+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "no-visitnorway-christmas",
+      "url": "https://www.visitnorway.com/typically-norwegian/christmas/",
+      "sha256": "2d939b0c591e4d3005302dcb112d3fe6e3d493c885332b61ddb3fc181b395766",
+      "bytes": 861565,
+      "fetchedAt": "2026-11-29T20:20:21.027258+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "nz-employment-public",
+      "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+      "sha256": "de61c95481d5b1ce92f6aa06d78204d19633430f51e0e9def3940d9b44ae24fb",
+      "bytes": 478321,
+      "fetchedAt": "2026-11-29T19:28:03.498074+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "nz-tepapa-christmas",
+      "url": "https://collections.tepapa.govt.nz/topic/823",
+      "sha256": "cb61791d41ab4f0a2f627b497d08c9504da795f712b17a309bd70686ba905541",
+      "bytes": 59828,
+      "fetchedAt": "2026-11-29T20:20:21.024630+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "openholidays-christmas-ad",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=AD&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "564065baf8f42964ac25d92314795e7be3b3a7f254840cb12abd4b55050dba9b",
+      "capturedAt": "2026-11-29T20:22:44.643888+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-al",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=AL&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "b5e822b913eadecb1b8e84162caf476650f97cdaab88fdeb45482b5662fc3fcf",
+      "capturedAt": "2026-11-29T20:22:44.634107+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-at",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=AT&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "19785f0f195597e37c17c6efb345c25450390d0fb24631217768951720b62574",
+      "capturedAt": "2026-11-29T20:22:44.668574+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-be",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=BE&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "ae05e5a9660b46896ff63c1e149d82e91af2b3d2d8305b1b7ae203b86a0d9b18",
+      "capturedAt": "2026-11-29T20:22:44.733073+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-bg",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=BG&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "6f7013815009a576f6910df9dc47e06248b24ec3f4616e4309ab77fd2b308034",
+      "capturedAt": "2026-11-29T20:22:44.468446+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-by",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=BY&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "a776c34b53ef7c65b0fc5808b5cedd8b169e23e90a0a46e75724a5bbaa4a7309",
+      "capturedAt": "2026-11-29T20:22:44.735214+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-ch",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=CH&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "70c932c9c85a7dbc1cd4d6c3b91eebc4318fe41450d7218a1b80b486d488c291",
+      "capturedAt": "2026-11-29T20:22:44.646868+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-cz",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=CZ&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "13c43ed96a8359913a41cda4b374d4f6e44916a82a84c9c07f03459f2a1e5818",
+      "capturedAt": "2026-11-29T20:22:44.602078+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-de",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=DE&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "63951ba366bbe76cf702fc03ee3bbe7948442f77187c628b83141277163ff8c7",
+      "capturedAt": "2026-11-29T20:22:49.516371+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-ee",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=EE&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "24561b18d70495127f228f8907173a46aa3356d29fd544d6219814249c6f3521",
+      "capturedAt": "2026-11-29T20:22:49.375896+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-es",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=ES&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "032177e9c4be52fdaac7b07cad6c7b62a49a5737cdb9bfad3fe3856c0e891a67",
+      "capturedAt": "2026-11-29T20:22:49.555224+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-fr",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=FR&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "bd6a7de8b4f04afd1ccc26318ed1f43866c6489bd5bc0a18d8fc2a92bfe2d7e7",
+      "capturedAt": "2026-11-29T20:22:49.376436+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-hr",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=HR&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "f21523d54e6569443df4a753acb6d4b72fe2f2b81bd81a3236ed300eb4914ce4",
+      "capturedAt": "2026-11-29T20:22:49.516878+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-hu",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=HU&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "6cab8b6629ae525923c30b131399981d02f37cdd0cf396a6d86a34dae20e915e",
+      "capturedAt": "2026-11-29T20:22:49.241081+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-ie",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=IE&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "1d6650beeea50bb7e30023f14e46c98853a47b36fb34408db8e1402a71853d59",
+      "capturedAt": "2026-11-29T20:22:49.515461+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-it",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=IT&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "ed8d6589f817f5e758cfef37a87bf6852ad6d09d43bf8a77ee9b9b26239e25ff",
+      "capturedAt": "2026-11-29T20:22:49.274752+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-li",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=LI&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "9afaea545a9a2118a25a22a3e1d701f0bac863c0cf35440387e079d13b021071",
+      "capturedAt": "2026-11-29T20:22:52.963236+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-lt",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=LT&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "b55357682ffe92f7d332a09263392ec168e6eade7a86f9c8dbe186fbfcad40f6",
+      "capturedAt": "2026-11-29T20:22:53.138554+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-lu",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=LU&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "dadb194fb63d58bdafbc68e9025bee730a8217fac92d54ab268e6bbd2bcd503d",
+      "capturedAt": "2026-11-29T20:22:53.041447+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-lv",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=LV&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "28bf364847232551358120ea3a3251a5672a6237b735366e54eedb7a11d496e0",
+      "capturedAt": "2026-11-29T20:22:53.079795+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-mc",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=MC&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "04707bea357743bff2b0347b39f261138e85164879ffd864a9da95a109ff2c77",
+      "capturedAt": "2026-11-29T20:22:53.107090+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-md",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=MD&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "24fca3402c3239efdf89b1987a770df4257163eb40d9721e7701797935a766b9",
+      "capturedAt": "2026-11-29T20:22:53.171756+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-mt",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=MT&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "d3ffd028066465ecb66152b31c3564533cf3d7ef317ef913767142bca2820122",
+      "capturedAt": "2026-11-29T20:22:53.272256+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-mx",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=MX&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "6b0e081c47e518c281d36214e92bf2e3b10f991431a45175777113aa36bf5b5b",
+      "capturedAt": "2026-11-29T20:22:52.949900+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-nl",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=NL&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "7e8fc510fac64cdd8665c99cc7a1f35b47aba68d719f59e08cc8375a826149ed",
+      "capturedAt": "2026-11-29T20:22:56.549609+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-pl",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=PL&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "07f546202875468a720a22ba05d8068b89e08c1d8b1f081a53ca339952c1d89c",
+      "capturedAt": "2026-11-29T20:22:56.924077+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-pt",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=PT&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "7786ba3758df9b54cdc4a4838f3b3ea1b4d342126d6ca10fe8ba15eeee545b68",
+      "capturedAt": "2026-11-29T20:22:56.925539+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-ro",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=RO&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "7c9d6753080135af25be92c2192bc35c41fdb2cf8fbc5cc0945b53a40d25d8af",
+      "capturedAt": "2026-11-29T20:22:56.644460+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-rs",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=RS&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "7803cd23cbaddbb30cc4b68470f93d91b10eb98a6c1dbb3a285362d8e4dbec65",
+      "capturedAt": "2026-11-29T20:22:56.925677+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-se",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=SE&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "a174cc2cea7bbabcb53d54a5a3f1013ac52ca5053da0710ed332c31e4e37a779",
+      "capturedAt": "2026-11-29T20:22:56.510332+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-si",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=SI&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "4a59cadcde04ed769f16f5684ba4da247fe677dbf160f3a1b0931848c68a2868",
+      "capturedAt": "2026-11-29T20:22:56.742582+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-sk",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=SK&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "8c9dcf8c34006fe4ead1b0795661d7a4f4b625b8e641a5216289f7c608dddd49",
+      "capturedAt": "2026-11-29T20:22:56.645472+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-sm",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=SM&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "e709daa4984c414152ce2c80f4a2ae4f05773d59676b814795cd9ee149ef53c6",
+      "capturedAt": "2026-11-29T20:22:59.891686+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-va",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=VA&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "28549c08b8f21df6b006ea750638e73e745576e76e02474025dbf48493267f22",
+      "capturedAt": "2026-11-29T20:22:59.936680+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "openholidays-christmas-za",
+      "publisher": "OpenHolidays API",
+      "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=ZA&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+      "sha256": "c435241ffb35541f8d4bdd1abad72bd0b43ba1c5eae0a8c362c3cbf773a58e99",
+      "capturedAt": "2026-11-29T20:22:59.966421+00:00",
+      "license": "ODbL-1.0",
+      "fact": "Reviewed named festival dates; no runtime name matching or substitute-date inheritance."
+    },
+    {
+      "id": "ps-gazette-234-2026",
+      "country": "PS",
+      "publisher": "Palestinian News and Information Agency WAFA, official gazette reproduction",
+      "url": "https://info.wafa.ps/files/pdf/f7f1b97f-fee2-4312-b5a8-bad2628ce567.pdf",
+      "title": "Official Gazette No. 234, 28 January 2026: official holidays in Palestine",
+      "fetchedAt": "2026-11-29T19:34:35.056084+00:00",
+      "sha256": "dac10bf6bbda7c0e0fbf52aaa33ad98efbdcfe64a4c8c6a74d0b3b294efe5a97",
+      "rawFile": "ps-gazette-234-2026.pdf",
+      "contentType": "application/pdf",
+      "byteLength": 6111929,
+      "resolvedUrl": "https://info.wafa.ps/files/pdf/f7f1b97f-fee2-4312-b5a8-bad2628ce567.pdf",
+      "captureMethod": "http-response-bytes",
+      "license": "Official source; no general redistribution licence asserted. Only calendar facts and original translations are integrated into the product.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "ru-eve",
+      "publisher": "Russian Orthodox Church",
+      "url": "https://patriarchia.ru/document/119150",
+      "fact": "Official report of Christmas Eve service in Moscow on January 6, 2026."
+    },
+    {
+      "id": "ru-feast",
+      "publisher": "Russian Orthodox Church",
+      "url": "https://patriarchia.ru/bu/2026-01-07",
+      "fact": "Official 2026 calendar identifies civil January 7 as December 25 old style and the Nativity."
+    },
+    {
+      "id": "se-visit-sweden",
+      "url": "https://visitsweden.com/what-to-do/culture-history-and-art/swedish-traditions/christmas/swedish-christmas-best-holiday-season/",
+      "publisher": "Visit Sweden",
+      "sha256": "49e6c138000d92ea29a76097df769743440bff4a9664abfb8c26d757430a6b73",
+      "bytes": 218257,
+      "capturedAt": "2026-11-29T20:24:22.715541+00:00",
+      "fact": "Christmas Eve on December 24 is the main Swedish Christmas celebration. No generic Advent approval is inferred.",
+      "rawIncluded": false
+    },
+    {
+      "id": "sy-decree-188-2025",
+      "country": "SY",
+      "publisher": "Syrian Arab News Agency SANA / Presidency",
+      "url": "https://sana.sy/presidency/2299819/",
+      "title": "Presidential Decree 188/2025: paid public service holidays",
+      "fetchedAt": "2026-11-29T19:34:38.955092+00:00",
+      "sha256": "23e2523c23f995a8949027aa679c87b5fe1163f8e08934fd359e9dd402e73d64",
+      "rawFile": "sy-decree-188-2025.html",
+      "contentType": "text/html; charset=UTF-8",
+      "byteLength": 193936,
+      "resolvedUrl": "https://sana.sy/presidency/2299819/",
+      "captureMethod": "http-response-bytes",
+      "license": "Official source; no general redistribution licence asserted. Only calendar facts and original translations are integrated into the product.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "ua-current-law",
+      "publisher": "Verkhovna Rada",
+      "url": "https://zakon.rada.gov.ua/laws/show/322-08/print",
+      "existingCapture": "ua-labourcode-html",
+      "fact": "Current Article 73 names Christmas December 25; employment suspension is covered separately in the existing holiday catalog."
+    },
+    {
+      "id": "ua-fixed-calendar",
+      "publisher": "Ukrainian Greek Catholic Church, official documents",
+      "url": "https://docs.ugcc.ua/1686/",
+      "fact": "Official fixed calendar explicitly pairs December 24 Christmas Eve with December 25 Nativity."
+    },
+    {
+      "id": "ua-ocu-reform",
+      "publisher": "Orthodox Church of Ukraine",
+      "url": "https://www.pomisna.info/uk/document-post/202245/",
+      "fact": "New-Julian calendar reform; traditional paschal calculation retained; parishes/monasteries may retain old calendar through the stated church procedure."
+    },
+    {
+      "id": "ua-ugcc-reform",
+      "publisher": "Ukrainian Greek Catholic Church",
+      "url": "https://ugcc.ua/data/istorychne-rishennya-ugkts-v-ukrayni-perehodyt-na-novyy-kalendar-2056/",
+      "fact": "New fixed-feast calendar from September 2023, Christmas December 25; exceptional old-style permission stated only until September 2025."
+    },
+    {
+      "id": "us-eve",
+      "publisher": "United States Conference of Catholic Bishops",
+      "url": "https://www.usccb.org/prayer-and-worship/liturgical-year/advent/advent-december-24",
+      "fact": "Page explicitly labels December 24 Christmas Eve."
+    },
+    {
+      "id": "us-feast",
+      "publisher": "United States Conference of Catholic Bishops",
+      "url": "https://bible.usccb.org/bible/readings/122526.cfm",
+      "fact": "December 25, 2026 is the Nativity of the Lord (Christmas)."
+    }
+  ],
+  "rules": [
+    {
+      "countries": [
+        "AD"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-ad"
+      ],
+      "note": "Reviewed source record 0fd1e575-e981-43d4-b7d9-2c2a8c8a985f; cultural identity only."
+    },
+    {
+      "countries": [
+        "AL"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-al"
+      ],
+      "note": "Reviewed source record cbda713e-b112-41d4-94c9-f0ee3075c47a; cultural identity only."
+    },
+    {
+      "countries": [
+        "AT"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "existing-christmas-eve-scopes"
+      ],
+      "note": ""
+    },
+    {
+      "countries": [
+        "AT"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-at"
+      ],
+      "note": "Reviewed source record c2d59f2d-d1bf-42b5-bb2b-6fb9ed915025; cultural identity only."
+    },
+    {
+      "countries": [
+        "AU"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "au-qld-public",
+        "au-pm-christmas-eve",
+        "au-nt-public",
+        "au-sa-public"
+      ],
+      "note": "Die Queensland-Quelle benennt Christmas Eve ausdrücklich als 24. Dezember; die australische Regierungsbotschaft bestätigt den Festzusammenhang. Das kulturelle Datum ist vom regionalen Teilfeiertagsrecht zu trennen."
+    },
+    {
+      "countries": [
+        "AU"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "au-qld-public",
+        "au-nt-public",
+        "au-sa-public",
+        "au-pm-christmas-eve"
+      ],
+      "note": "Die amtlichen Tabellen nennen Weihnachten am 25. Dezember und führen gegebenenfalls zusätzliche oder beobachtete öffentliche Termine gesondert. Der Festtag bleibt der 25. Dezember, auch wenn ein rechtlicher Ersatztermin auf den 27. Dezember fällt."
+    },
+    {
+      "countries": [
+        "BE"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "existing-christmas-eve-scopes"
+      ],
+      "note": ""
+    },
+    {
+      "countries": [
+        "BE"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-be"
+      ],
+      "note": "Reviewed source record d90e5f53-bc92-4860-bdae-f7e75935848d; cultural identity only."
+    },
+    {
+      "countries": [
+        "BG"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-bg"
+      ],
+      "note": "Reviewed source record 4fcbaf08-3f11-4b26-92d4-6e5bbd8b5909; cultural identity only."
+    },
+    {
+      "countries": [
+        "BG"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-bg"
+      ],
+      "note": "Reviewed source record ddc88f1a-bebe-46cf-9e3e-049368ce8c92; cultural identity only."
+    },
+    {
+      "countries": [
+        "BG"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 26,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-bg"
+      ],
+      "note": "Reviewed source record 6e44e8f4-3704-439d-b63f-8054dc798b34; cultural identity only."
+    },
+    {
+      "countries": [
+        "BY"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 1,
+      "day": 7,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-by"
+      ],
+      "note": "Reviewed source record 2ee1b97e-e98a-4c40-874c-f07fbd688d78; cultural identity only."
+    },
+    {
+      "countries": [
+        "BY"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-by"
+      ],
+      "note": "Reviewed source record ec260b5a-47e8-4f3a-acce-cf8eb6297e50; cultural identity only."
+    },
+    {
+      "countries": [
+        "CA"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "ca-heritage-christmas-eve"
+      ],
+      "note": "Canadian Heritage bezeichnet den 24. Dezember ausdrücklich als Christmas Eve und beschreibt Weihnachtsvorbereitungen im ganzen Land. Das belegt die kulturelle Identität; es schafft keinen allgemeinen arbeitsfreien Tag."
+    },
+    {
+      "countries": [
+        "CA"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "ca-cra-public",
+        "ca-heritage-christmas-eve"
+      ],
+      "note": "Die CRA nennt Christmas Day am 25. Dezember; Canadian Heritage ordnet das Fest der christlichen Weihnachtstradition zu. Die CRA-Seite wird hier nur als Datumsbeleg verwendet, nicht als Arbeitsrechtskalender für alle Beschäftigten."
+    },
+    {
+      "countries": [
+        "CH"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "existing-christmas-eve-scopes"
+      ],
+      "note": ""
+    },
+    {
+      "countries": [
+        "CH"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-ch"
+      ],
+      "note": "Reviewed source record e550a49b-c824-41c9-ac68-02996c9760b8; cultural identity only."
+    },
+    {
+      "countries": [
+        "CZ"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "existing-christmas-eve-scopes",
+        "openholidays-christmas-cz"
+      ],
+      "note": "Reviewed source record 14871b68-af2f-4b02-9f19-7ac689cf1497; cultural identity only."
+    },
+    {
+      "countries": [
+        "CZ"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-cz"
+      ],
+      "note": "Reviewed source record dae4bd8a-d57a-47eb-8a18-68a6a03e3a5a; cultural identity only."
+    },
+    {
+      "countries": [
+        "CZ"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 26,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-cz"
+      ],
+      "note": "Reviewed source record e8b07646-d6a5-41d2-a490-d97d55eee008; cultural identity only."
+    },
+    {
+      "countries": [
+        "DE"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "existing-christmas-eve-scopes"
+      ],
+      "note": ""
+    },
+    {
+      "countries": [
+        "DE"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-de"
+      ],
+      "note": "Reviewed source record b37c8536-925e-455c-9e61-8e2b984a74d1; cultural identity only."
+    },
+    {
+      "countries": [
+        "DE"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 26,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-de"
+      ],
+      "note": "Reviewed source record fafc28cf-c8fc-4290-97b0-99904f920d4f; cultural identity only."
+    },
+    {
+      "countries": [
+        "DK"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "dk-visitdenmark-christmas",
+        "dk-bank"
+      ],
+      "note": "VisitDenmark beschreibt die zentrale dänische Weihnachtsfeier am 24. Dezember mit Essen und Bescherung und nennt das Fest jul; die Nationalbank benennt denselben Tag als Christmas Eve. Kulturelle Bedeutung macht daraus keinen allgemeinen gesetzlichen Volltagfeiertag."
+    },
+    {
+      "countries": [
+        "DK"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "dk-law",
+        "dk-bank",
+        "dk-visitdenmark-christmas"
+      ],
+      "note": "Das Gesetz nennt den ersten Weihnachtstag, der datierte Nationalbankkalender den 25. Dezember. Die Feier am Vorabend und der erste Weihnachtstag gehören zur selben Festfamilie, behalten aber ihre unterschiedlichen Tagesbezeichnungen."
+    },
+    {
+      "countries": [
+        "DK"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 26,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "dk-law",
+        "dk-bank"
+      ],
+      "note": "Das dänische Gesetz bezeichnet den Termin ausdrücklich als zweiten Weihnachtstag; der amtliche Datumsabgleich ergibt den 26. Dezember. Die gleiche Weihnachtsmotivfamilie beruht auf dieser Identität, nicht bloß auf einer Datumsübereinstimmung mit Boxing Day."
+    },
+    {
+      "countries": [
+        "EE"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-ee"
+      ],
+      "note": "Reviewed source record 74482a7c-7d4f-47ed-85ea-36e615583c4b; cultural identity only."
+    },
+    {
+      "countries": [
+        "EE"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-ee"
+      ],
+      "note": "Reviewed source record b2ff764c-7bfe-43fe-ace0-172a934e0b1b; cultural identity only."
+    },
+    {
+      "countries": [
+        "EG"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 1,
+      "day": 7,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "eg-sis-christmas-culture",
+        "eg-presidency-2026"
+      ],
+      "note": "eg-coptic-christmas"
+    },
+    {
+      "countries": [
+        "ES"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "existing-christmas-eve-scopes"
+      ],
+      "note": ""
+    },
+    {
+      "countries": [
+        "ES"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-es"
+      ],
+      "note": "Reviewed source record c28833fa-7679-4a40-8a51-a7123bbf60a5; cultural identity only."
+    },
+    {
+      "countries": [
+        "FR"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "existing-christmas-eve-scopes"
+      ],
+      "note": ""
+    },
+    {
+      "countries": [
+        "FR"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-fr"
+      ],
+      "note": "Reviewed source record 8fa33274-271d-4f62-a3bc-bcf991245bb3; cultural identity only."
+    },
+    {
+      "countries": [
+        "GB"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "gb-culture",
+        "gb-church"
+      ],
+      "note": "Christmas remains December 25 when the bank-holiday substitute is December 27 (2027). A substitution does not create a second feast."
+    },
+    {
+      "countries": [
+        "GB"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "gb-culture",
+        "gb-church"
+      ],
+      "note": "Christmas remains December 25 when the bank-holiday substitute is December 27 (2027). A substitution does not create a second feast."
+    },
+    {
+      "countries": [
+        "HR"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-hr"
+      ],
+      "note": "Reviewed source record 9130bfc1-745d-4555-9cad-a23de9261c25; cultural identity only."
+    },
+    {
+      "countries": [
+        "HU"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-hu"
+      ],
+      "note": "Reviewed source record 366252b4-573a-42ab-9b2d-c279c1916bc6; cultural identity only."
+    },
+    {
+      "countries": [
+        "HU"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 26,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-hu"
+      ],
+      "note": "Reviewed source record 4f686a21-0053-434a-8421-0f70a576b62a; cultural identity only."
+    },
+    {
+      "countries": [
+        "IE"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-ie"
+      ],
+      "note": "Reviewed source record c5bbcfd2-cc3f-4592-b684-15968257152c; cultural identity only."
+    },
+    {
+      "countries": [
+        "IN"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "in-tourism",
+        "in-cg-2026",
+        "in-eve-community"
+      ],
+      "note": "Tourism source describes Christmas across India and Christmas Eve services. The official employment calendar has its own narrower central-government scope; neither source makes every Indian a participant or grants all-state/private-sector leave coverage. No automatic Western Advent inference."
+    },
+    {
+      "countries": [
+        "IN"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "in-tourism",
+        "in-cg-2026",
+        "in-eve-community"
+      ],
+      "note": "Tourism source describes Christmas across India and Christmas Eve services. The official employment calendar has its own narrower central-government scope; neither source makes every Indian a participant or grants all-state/private-sector leave coverage. No automatic Western Advent inference."
+    },
+    {
+      "countries": [
+        "IQ"
+      ],
+      "regions": [
+        "IQ-KRG",
+        "IQ-KRG-CHRISTIAN",
+        "IQ-KRG-ASSYRIAN",
+        "IQ-KRG-YAZIDI"
+      ],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2026,
+      "sourceIds": [
+        "iq-krg-calendar-pdf-2026"
+      ],
+      "note": "iq-krg-christmas"
+    },
+    {
+      "countries": [
+        "IQ"
+      ],
+      "regions": [
+        "IQ-KRG-CHRISTIAN"
+      ],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 26,
+      "fromYear": 2026,
+      "toYear": 2026,
+      "sourceIds": [
+        "iq-krg-calendar-pdf-2026"
+      ],
+      "note": "iq-krg-christian-christmas-additional-day"
+    },
+    {
+      "countries": [
+        "IT"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "existing-christmas-eve-scopes"
+      ],
+      "note": ""
+    },
+    {
+      "countries": [
+        "IT"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-it"
+      ],
+      "note": "Reviewed source record cef0fac0-00e5-4680-a86a-8792a3f5c08d; cultural identity only."
+    },
+    {
+      "countries": [
+        "JO"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "jo-tourism-calendar"
+      ],
+      "note": "jo-christmas"
+    },
+    {
+      "countries": [
+        "JP"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "jp-jnto"
+      ],
+      "note": "JNTO documents both dates, gifts and decorations, while expressly saying Christmas is not a national holiday. This supports seasonal Christmas decoration, not a national religious identity or a Western Advent series."
+    },
+    {
+      "countries": [
+        "JP"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "jp-jnto"
+      ],
+      "note": "JNTO documents both dates, gifts and decorations, while expressly saying Christmas is not a national holiday. This supports seasonal Christmas decoration, not a national religious identity or a Western Advent series."
+    },
+    {
+      "countries": [
+        "LB"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 1,
+      "day": 6,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "lb-cabinet-holidays"
+      ],
+      "note": "lb-armenian-christmas"
+    },
+    {
+      "countries": [
+        "LB"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "lb-cabinet-holidays"
+      ],
+      "note": "lb-christmas"
+    },
+    {
+      "countries": [
+        "LI"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "existing-christmas-eve-scopes"
+      ],
+      "note": ""
+    },
+    {
+      "countries": [
+        "LI"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-li"
+      ],
+      "note": "Reviewed source record e9f1a040-7331-451d-bf7a-139ca963fb5c; cultural identity only."
+    },
+    {
+      "countries": [
+        "LT"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-lt"
+      ],
+      "note": "Reviewed source record 2ea64763-dbbc-4c08-b996-5a298c49f97a; cultural identity only."
+    },
+    {
+      "countries": [
+        "LT"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-lt"
+      ],
+      "note": "Reviewed source record 770672ff-763f-44a8-b313-6abec685afb6; cultural identity only."
+    },
+    {
+      "countries": [
+        "LT"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 26,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-lt"
+      ],
+      "note": "Reviewed source record 62b8be47-e265-45fa-9b16-8f2bcd307b44; cultural identity only."
+    },
+    {
+      "countries": [
+        "LU"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "existing-christmas-eve-scopes"
+      ],
+      "note": ""
+    },
+    {
+      "countries": [
+        "LU"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-lu"
+      ],
+      "note": "Reviewed source record a3ed09af-36d2-4466-9049-413d49b7e0ea; cultural identity only."
+    },
+    {
+      "countries": [
+        "LV"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-lv"
+      ],
+      "note": "Reviewed source record 889bee78-cf36-4091-994c-b8fbce982a89; cultural identity only."
+    },
+    {
+      "countries": [
+        "LV"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-lv"
+      ],
+      "note": "Reviewed source record f8e1a602-0d03-48f8-bb33-6d1ec393dd9d; cultural identity only."
+    },
+    {
+      "countries": [
+        "LV"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 26,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-lv"
+      ],
+      "note": "Reviewed source record 30e614f5-1afc-437f-a889-6909d001ad20; cultural identity only."
+    },
+    {
+      "countries": [
+        "MC"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-mc"
+      ],
+      "note": "Reviewed source record 14dfb0c8-e363-4a53-8f0c-07d0aa701541; cultural identity only."
+    },
+    {
+      "countries": [
+        "MD"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 1,
+      "day": 7,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-md"
+      ],
+      "note": "Reviewed source record 660c6a45-b13c-4b9e-8fc1-797507b541b3; cultural identity only."
+    },
+    {
+      "countries": [
+        "MD"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-md"
+      ],
+      "note": "Reviewed source record 9a97b007-9f77-44bb-b577-aa7827f2a49d; cultural identity only."
+    },
+    {
+      "countries": [
+        "MT"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-mt"
+      ],
+      "note": "Reviewed source record 70a132a8-9ccc-4388-8c8d-a85fd7cb1172; cultural identity only."
+    },
+    {
+      "countries": [
+        "MX"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-mx"
+      ],
+      "note": "Reviewed source record a102328e-d20d-4ce0-97a3-d16eb0711eb8; cultural identity only."
+    },
+    {
+      "countries": [
+        "NL"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "existing-christmas-eve-scopes"
+      ],
+      "note": ""
+    },
+    {
+      "countries": [
+        "NL"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-nl"
+      ],
+      "note": "Reviewed source record c913ea3b-34db-422e-855b-f27103db33b9; cultural identity only."
+    },
+    {
+      "countries": [
+        "NO"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "no-bank",
+        "no-visitnorway-christmas"
+      ],
+      "note": "Norges Bank benennt Julaften am 24. Dezember; VisitNorway beschreibt das gemeinsame Weihnachtsessen und die Bescherung an diesem Abend. Bankenschließung und gesetzliche Ruhe-/Öffnungszeiten werden nicht in einen allgemeinen freien Volltag umgedeutet."
+    },
+    {
+      "countries": [
+        "NO"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "no-law",
+        "no-bank",
+        "no-visitnorway-christmas"
+      ],
+      "note": "Das norwegische Gesetz nennt den ersten Weihnachtstag ausdrücklich am 25. Dezember. Der Name jul und die Festbräuche sind durch VisitNorway als Weihnachtszusammenhang belegt."
+    },
+    {
+      "countries": [
+        "NO"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 26,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "no-law",
+        "no-bank"
+      ],
+      "note": "Das norwegische Gesetz nennt den zweiten Weihnachtstag ausdrücklich am 26. Dezember. Er kann dieselbe Weihnachtsmotivfamilie verwenden; ein Ersatzmontag wird weder als Festdatum noch als zusätzlicher gesetzlicher Tag erfunden."
+    },
+    {
+      "countries": [
+        "NZ"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "nz-tepapa-christmas"
+      ],
+      "note": "Das Nationalmuseum Te Papa beschreibt den Weihnachts-Adventskalender vom 1. bis 24. Dezember und dessen Ende an Christmas Eve. Dies ist ein Kulturbeleg für den Vorabend, keine zusätzliche gesetzliche Ferien- oder Feiertagsregel."
+    },
+    {
+      "countries": [
+        "NZ"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "nz-employment-public"
+      ],
+      "note": "Employment New Zealand unterscheidet ausdrücklich das tatsächliche Weihnachtsdatum 25. Dezember von seinem arbeitsabhängig beobachteten Feiertag. Das Wasserzeichen für das feste Festdatum darf nicht durch einen Montagsersatz verschoben werden."
+    },
+    {
+      "countries": [
+        "PL"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "existing-christmas-eve-scopes",
+        "openholidays-christmas-pl"
+      ],
+      "note": "Reviewed source record 156364f1-7ef4-4894-8e38-1be6a1805865; cultural identity only."
+    },
+    {
+      "countries": [
+        "PL"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-pl"
+      ],
+      "note": "Reviewed source record 205423a7-f6d3-418f-8e11-b28382e550a4; cultural identity only."
+    },
+    {
+      "countries": [
+        "PL"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 26,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-pl"
+      ],
+      "note": "Reviewed source record 2d419bad-922f-40ab-892e-de89e9919fbc; cultural identity only."
+    },
+    {
+      "countries": [
+        "PS"
+      ],
+      "regions": [
+        "PS-GOV"
+      ],
+      "festivalId": "christmas",
+      "month": 1,
+      "day": 7,
+      "fromYear": 2026,
+      "toYear": 2026,
+      "sourceIds": [
+        "ps-gazette-234-2026"
+      ],
+      "note": "ps-eastern-christmas"
+    },
+    {
+      "countries": [
+        "PS"
+      ],
+      "regions": [
+        "PS-GOV"
+      ],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2026,
+      "sourceIds": [
+        "ps-gazette-234-2026"
+      ],
+      "note": "ps-western-christmas"
+    },
+    {
+      "countries": [
+        "PT"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-pt"
+      ],
+      "note": "Reviewed source record eb3e78ec-59bd-4f81-beb5-c3a492ef53d7; cultural identity only."
+    },
+    {
+      "countries": [
+        "RO"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-ro"
+      ],
+      "note": "Reviewed source record 34bc3299-d3c9-407c-a34f-8beea94290e2; cultural identity only."
+    },
+    {
+      "countries": [
+        "RO"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 26,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-ro"
+      ],
+      "note": "Reviewed source record b9648c89-8eb8-4baf-a708-1a418ec9ab2f; cultural identity only."
+    },
+    {
+      "countries": [
+        "RS"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 1,
+      "day": 7,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-rs"
+      ],
+      "note": "Reviewed source record 6d7ef3cc-6840-4b3e-b826-add4a60004b6; cultural identity only."
+    },
+    {
+      "countries": [
+        "RU"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 1,
+      "day": 6,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "ru-eve",
+        "ru-feast"
+      ],
+      "note": "Country default is a cultural representation, not a statement about every resident. Do not also infer December Christmas or Western Advent. January 6/7 is bounded to the reviewed civil-date window, not an unbounded Julian conversion."
+    },
+    {
+      "countries": [
+        "RU"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 1,
+      "day": 7,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "ru-eve",
+        "ru-feast"
+      ],
+      "note": "Country default is a cultural representation, not a statement about every resident. Do not also infer December Christmas or Western Advent. January 6/7 is bounded to the reviewed civil-date window, not an unbounded Julian conversion."
+    },
+    {
+      "countries": [
+        "SE"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "se-visit-sweden"
+      ],
+      "note": ""
+    },
+    {
+      "countries": [
+        "SE"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-se"
+      ],
+      "note": "Reviewed source record c01c27f5-b7f8-4b33-8d51-04a580dcbbd8; cultural identity only."
+    },
+    {
+      "countries": [
+        "SI"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-si"
+      ],
+      "note": "Reviewed source record 5d5362dc-9b39-4536-aaf4-b56702bee2d8; cultural identity only."
+    },
+    {
+      "countries": [
+        "SK"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-sk"
+      ],
+      "note": "Reviewed source record 888fae9f-7ac0-4b23-9ea3-f35510a6ffbe; cultural identity only."
+    },
+    {
+      "countries": [
+        "SK"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-sk"
+      ],
+      "note": "Reviewed source record 64ecfed7-aafd-4450-ac61-2cd7fce42f8d; cultural identity only."
+    },
+    {
+      "countries": [
+        "SK"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 26,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-sk"
+      ],
+      "note": "Reviewed source record 343e6e8d-2735-4da7-a5a4-27ffe2deb93a; cultural identity only."
+    },
+    {
+      "countries": [
+        "SM"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-sm"
+      ],
+      "note": "Reviewed source record 68948148-7d79-4dea-969a-ff86f68c4eb4; cultural identity only."
+    },
+    {
+      "countries": [
+        "SY"
+      ],
+      "regions": [
+        "SY-GOV"
+      ],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "sy-decree-188-2025"
+      ],
+      "note": "sy-state-calendar-christmas"
+    },
+    {
+      "countries": [
+        "UA"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "ua-ocu-reform",
+        "ua-ugcc-reform",
+        "ua-current-law",
+        "ua-fixed-calendar"
+      ],
+      "note": "Do not label all Orthodox Christmas as January 7. These are cultural dates; the existing martial-law observance-only employment treatment remains independent."
+    },
+    {
+      "countries": [
+        "UA"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "ua-ocu-reform",
+        "ua-ugcc-reform",
+        "ua-current-law",
+        "ua-fixed-calendar"
+      ],
+      "note": "Do not label all Orthodox Christmas as January 7. These are cultural dates; the existing martial-law observance-only employment treatment remains independent."
+    },
+    {
+      "countries": [
+        "US"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "us-eve",
+        "us-feast"
+      ],
+      "note": "The 2027 federal pay/leave holiday on Friday December 24 is an in-lieu-of day. The cultural eve on that same date and actual Christmas on December 25 remain distinct identities; the provider name cannot move the feast."
+    },
+    {
+      "countries": [
+        "US"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "us-eve",
+        "us-feast"
+      ],
+      "note": "The 2027 federal pay/leave holiday on Friday December 24 is an in-lieu-of day. The cultural eve on that same date and actual Christmas on December 25 remain distinct identities; the provider name cannot move the feast."
+    },
+    {
+      "countries": [
+        "VA"
+      ],
+      "regions": [],
+      "festivalId": "christmas-eve",
+      "month": 12,
+      "day": 24,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-va"
+      ],
+      "note": "Reviewed source record 0b7155ad-0a01-48fb-a632-8bd096f36d51; cultural identity only."
+    },
+    {
+      "countries": [
+        "VA"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-va"
+      ],
+      "note": "Reviewed source record d56dfbd1-41e1-4f98-b5e4-dc3a394f8ced; cultural identity only."
+    },
+    {
+      "countries": [
+        "ZA"
+      ],
+      "regions": [],
+      "festivalId": "christmas",
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "openholidays-christmas-za"
+      ],
+      "note": "Reviewed source record 1810aeca-73ef-4863-b317-8c81fdecb058; cultural identity only."
+    }
+  ],
+  "limits": [
+    "New shared rules are bounded to the explicitly reviewed years; existing legacy motifs retain their prior range.",
+    "No generic religious or cultural affiliation is inferred from interface language or the presence of a public holiday.",
+    "No implicit Advent, Saint Nicholas, Easter, Boxing Day, transferred workday or school-period motif follows from Christmas.",
+    "CN and unrepresented community calendars need a separately reviewed explicit cultural scope; absence of a default is not a claim that no one celebrates there."
+  ]
+}

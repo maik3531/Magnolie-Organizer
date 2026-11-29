@@ -1,0 +1,51 @@
+{
+  "issue": 860,
+  "checkedAt": "2026-11-29T20:31:00.404809+00:00",
+  "ok": true,
+  "scope": "Existing suites executed with the unchanged original assertions; no visual screenshot or native GUI acceptance",
+  "commands": [
+    {
+      "command": "node --expose-gc magnolie-organizer/pruefungen/appearance-model.cjs",
+      "exitCode": 0,
+      "log": "appearance-model.cjs.log",
+      "logSHA256": "edb6ba54492f3d376861324b47b5ef610543be8fa1c99b6730b505d3cdd116f4",
+      "originalLogSHA256": "edb6ba54492f3d376861324b47b5ef610543be8fa1c99b6730b505d3cdd116f4"
+    },
+    {
+      "command": "node --expose-gc magnolie-organizer/pruefungen/appearance-ui.cjs",
+      "exitCode": 0,
+      "log": "appearance-ui.cjs.log",
+      "logSHA256": "9b86f009a22124e1a50671ce62caafc3776d2b3a2dcf5d7c5fd0132ddda97cc6",
+      "originalLogSHA256": "b2650f7f852b6ea9dd6d1e4a5bee58d0bc2950020c8bc7fe32d64c3afdf4ed2e"
+    },
+    {
+      "command": "node --expose-gc magnolie-organizer/pruefungen/appearance-national-de-at.cjs",
+      "exitCode": 0,
+      "log": "appearance-national-de-at.cjs.log",
+      "logSHA256": "8b86f3bf763fd0441abc846fed0b618a686363c5b6069ef4ae28aa2f6765bb84",
+      "originalLogSHA256": "8b86f3bf763fd0441abc846fed0b618a686363c5b6069ef4ae28aa2f6765bb84"
+    },
+    {
+      "command": "node --expose-gc magnolie-organizer/pruefungen/appearance-catalogs.cjs",
+      "exitCode": 0,
+      "log": "appearance-catalogs.cjs.log",
+      "logSHA256": "466d157e680d2a0f5597ab6a384aab27d2bb38ea34102a71a81e0a2832c2d1bc",
+      "originalLogSHA256": "466d157e680d2a0f5597ab6a384aab27d2bb38ea34102a71a81e0a2832c2d1bc"
+    }
+  ],
+  "uiLocaleEditionRuns": 40,
+  "nationalModelCases": 68,
+  "nationalModelPassed": 68,
+  "originalAssertionsChanged": false,
+  "sourceSHA256": {
+    "magnolie-organizer/pruefungen/appearance-model.cjs": "be320a28f7ec40a183cb4264f5aeab64fd7119ae404da446016ac01050da56f6",
+    "magnolie-organizer/pruefungen/appearance-ui.cjs": "8c99e8acd58ce0713587a81776ebe2affee0fba2ce515995297ac1e20b4f2eb1",
+    "magnolie-organizer/pruefungen/appearance-national-de-at.cjs": "99125bb02a57340af0c6449559956debbe573f5c044b962c2d3f932042dfe33b",
+    "magnolie-organizer/pruefungen/appearance-catalogs.cjs": "0b3b4bee5b987dbfcf2e739035de6298aa033e8afa21b8b8c22da430c9a91eaa",
+    "magnolie-organizer/web/appearance.js": "98b2adfd108cc08f4e5a3d7a6f5fa98a104809bc5a5a0975a1f7c7691bfda739",
+    "magnolie-organizer-windows/app/web/appearance.js": "98b2adfd108cc08f4e5a3d7a6f5fa98a104809bc5a5a0975a1f7c7691bfda739",
+    "magnolie-organizer-windows/tests/desktop-state-regressions.js": "f681eebcbf18379aef7cffd3a0acb705f92a5329d43a5344f1d4a5c7c7728ca4",
+    "contracts/holiday-festival-identities.json": "5bbd8dbc910feaeecb8287877bbddfceade7e05299a1212c8da20010c1ee45aa"
+  },
+  "logRedaction": "Only the local product-root absolute path was replaced with <product-root>; test output and assertions were otherwise unchanged."
+}

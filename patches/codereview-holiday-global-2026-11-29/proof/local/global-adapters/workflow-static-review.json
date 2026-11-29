@@ -1,0 +1,24 @@
+{
+  "scope": "Static review only: YAML parsing, bash syntax and Python heredoc parsing. No action or native compiler was executed.",
+  "reviewedUTC": "2026-11-29T20:31:37.640228+00:00",
+  "workflow": ".github/workflows/holiday-global-860.yml",
+  "workflowSHA256": "48c855b8a79eb0a1545199e1ea9f2c3a1d528ed267d1ded0b06f8af5f1a0f62c",
+  "jobs": {
+    "desktop-provider": "ubuntu-24.04",
+    "tablet-jvm-service": "ubuntu-24.04",
+    "macos-swift-service": "macos-15",
+    "windows-setup": "windows-2022"
+  },
+  "bashRunBlocksChecked": 28,
+  "pythonHeredocsParsed": 7,
+  "errors": [],
+  "nativeCompilersAvailableLocally": {
+    "dotnet": null,
+    "swiftc": null,
+    "kotlinc": null
+  },
+  "compilerExecutionClaimed": false,
+  "plannedKotlinJUnitMethods": 45,
+  "plannedSwiftTestMethods": 36,
+  "swiftLiveHTTPTestExpectedToSkip": true
+}

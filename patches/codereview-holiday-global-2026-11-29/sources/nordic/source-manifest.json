@@ -1,0 +1,88 @@
+[
+  {
+    "id": "dk-law",
+    "url": "https://www.retsinformation.dk/eli/lta/2023/214/pdf",
+    "finalUrl": "https://www.retsinformation.dk/eli/lta/2023/214/pdf",
+    "sha256": "07230b62744a29cfeeda3cd18fc031da5074f7d3054ed9ed357dd8f6bfd23cf1",
+    "bytes": 145270,
+    "fetchedAt": "2026-11-29T19:36:48.293907+00:00",
+    "rawFile": "raw/dk-law.pdf",
+    "captureFormat": "pdf",
+    "contentType": "application/pdf"
+  },
+  {
+    "id": "dk-prayer-abolition",
+    "url": "https://www.retsinformation.dk/eli/lta/2023/270/pdf",
+    "finalUrl": "https://www.retsinformation.dk/eli/lta/2023/270/pdf",
+    "sha256": "900e2132980d70abd9dc111703d1c8a92cc47225dd1c37230fe7c677d2124305",
+    "bytes": 122270,
+    "fetchedAt": "2026-11-29T19:36:48.138817+00:00",
+    "rawFile": "raw/dk-prayer-abolition.pdf",
+    "captureFormat": "pdf",
+    "contentType": "application/pdf"
+  },
+  {
+    "id": "dk-bank",
+    "url": "https://www.nationalbanken.dk/en/what-we-do/stable-prices-monetary-policy-and-the-danish-economy/bank-holidays",
+    "finalUrl": "https://www.nationalbanken.dk/en/what-we-do/stable-prices-monetary-policy-and-the-danish-economy/bank-holidays",
+    "sha256": "0153be677c8ea4c1dbd5691ee0bd5e3545efd97bb951f236797a22cb6aad00d9",
+    "bytes": 31349,
+    "fetchedAt": "2026-11-29T19:36:46.404831+00:00",
+    "rawFile": "raw/dk-bank.html",
+    "captureFormat": "html",
+    "contentType": "text/html; charset=utf-8"
+  },
+  {
+    "id": "dk-vejle-school",
+    "url": "https://www.vejle.dk/da/service-og-selvbetjening/borger/boern-skole-og-familie/skole-og-uddannelse/skoleliv/ferier-og-andre-fridage-i-skoleaaret/",
+    "finalUrl": "https://www.vejle.dk/da/service-og-selvbetjening/borger/boern-skole-og-familie/skole-og-uddannelse/skoleliv/ferier-og-andre-fridage-i-skoleaaret/",
+    "sha256": "621bc681e59e47d07ed623d70a2006070db0c600f9dc04d59379dd551fb9a7de",
+    "bytes": 498024,
+    "fetchedAt": "2026-11-29T19:36:48.380887+00:00",
+    "rawFile": "raw/dk-vejle-school.html",
+    "captureFormat": "html",
+    "contentType": "text/html;charset=utf-8"
+  },
+  {
+    "id": "no-law",
+    "url": "https://lovdata.no/nav/lov/1995-02-24-12",
+    "finalUrl": "https://lovdata.no/nav/lov/1995-02-24-12",
+    "sha256": "12bd37e5cea52774f7853c0aeeb30ef1111c2f6729aa973b50bd796dc6923ce1",
+    "bytes": 29501,
+    "fetchedAt": "2026-11-29T19:36:47.502420+00:00",
+    "rawFile": "raw/no-law.html",
+    "captureFormat": "html",
+    "contentType": "text/html;charset=utf-8"
+  },
+  {
+    "id": "no-bank",
+    "url": "https://www.norges-bank.no/tema/Norges-Banks-oppgjorssystem/Oppgjorsdager/",
+    "finalUrl": "https://www.norges-bank.no/tema/Norges-Banks-oppgjorssystem/Oppgjorsdager/",
+    "sha256": "96d6465ae1bdcd0006d3f0d045c69524bac93e6187645fbfb7e65a5727217684",
+    "bytes": 31646,
+    "fetchedAt": "2026-11-29T19:36:47.496652+00:00",
+    "rawFile": "raw/no-bank.html",
+    "captureFormat": "html",
+    "contentType": "text/html; charset=utf-8"
+  },
+  {
+    "id": "no-oslo-school",
+    "url": "https://www.oslo.kommune.no/skole-og-utdanning/ferie-og-fridager-i-skolen",
+    "finalUrl": "https://www.oslo.kommune.no/skole-og-utdanning/ferie-og-fridager-i-skolen",
+    "sha256": "acc9541e83e6941ceeb4db43ff5ac30aca38af4e2558d0aeb6ad89be06ea187b",
+    "bytes": 15535,
+    "fetchedAt": "2026-11-29T19:36:48.682857+00:00",
+    "rawFile": "raw/no-oslo-school.html",
+    "captureFormat": "html",
+    "contentType": "text/html; charset=UTF-8"
+  },
+  {
+    "id": "no-may-law",
+    "url": "https://www.arbeidstilsynet.no/regelverk/lover/lov-om-1-og-17-mai/",
+    "sha256": "94b1a0a2abae97dfa2ef625d8f218cb615aca5a921e43b1a17491f869a692d88",
+    "rawFile": "raw/no-may-law.html",
+    "bytes": 123248,
+    "captureFormat": "html",
+    "fetchedAt": "2026-11-29T19:41:49.132096+00:00"
+  }
+]

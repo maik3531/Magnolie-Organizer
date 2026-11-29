@@ -1,0 +1,22 @@
+{
+  "scope": "Actual Python application entry point and official adapter; HTTP forbidden; no native UI execution",
+  "startedUTC": "2026-11-29T20:14:50.102283+00:00",
+  "finishedUTC": "2026-11-29T20:14:54.017075+00:00",
+  "ok": true,
+  "testsRun": 13,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "actualAdapterReplies": 254,
+  "profiles": 36,
+  "explicitScopes": 91,
+  "sourcesUnchanged": true,
+  "sourceSHA256": {
+    "magnolie-organizer/pruefungen/test_holiday_global_catalog.py": "1630e1b18ce9d5abac7fb8c5657f7e54eb7165beb49f5a425bbf51703d14bbba",
+    "magnolie-organizer/pruefungen/test_holiday_fetch_coverage.py": "c0a5f15f6641dbca4b328e7e4be45641b2036fef405bbb378963c36548e82220",
+    "magnolie-organizer/bin/magnolie-organizer": "1b1921f2b618f23379769f50a03afccfeaca145b139eb200aae43e2204ecce4f",
+    "magnolie-organizer/bin/magnolie_holiday_catalog.py": "d47d4e1a130be8b990a6c57b39b6ca5283d53037a7e516fe26f51a7811ececcb",
+    "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "a398fa2de65c340e709fa6e5713a7c686591ef7a2fd2e1dd5ecc8df552fae6d6",
+    "contracts/holiday-official-catalog.json": "c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2"
+  }
+}

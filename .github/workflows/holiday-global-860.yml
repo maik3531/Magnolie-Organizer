@@ -1,0 +1,542 @@
+name: Holiday global regional calendars 860
+'on':
+  push:
+    branches:
+    - review/holiday-global-860-20261129
+    paths:
+    - .github/workflows/holiday-global-860.yml
+    - patches/codereview-holiday-global-2026-11-29/product-global-expansion-860.patch
+    - patches/codereview-holiday-global-2026-11-29/verification/**
+    - patches/codereview-holiday-global-2026-11-29/product-source-manifest.json
+    - patches/codereview-holiday-global-2026-11-29/sources/**
+permissions:
+  contents: read
+concurrency:
+  group: holiday-global-860-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  REVIEW_PATCH: patches/codereview-holiday-global-2026-11-29/product-global-expansion-860.patch
+  REVIEW_VERIFICATION: patches/codereview-holiday-global-2026-11-29/verification
+  TZ: UTC
+jobs:
+  desktop-provider:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - name: Initialize diagnostic paths
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/holiday-global-860-proof"
+        echo "PROOF=$RUNNER_TEMP/holiday-global-860-proof" >> "$GITHUB_ENV"
+        echo "NODE_PATH=$RUNNER_TEMP/holiday-js/node_modules" >> "$GITHUB_ENV"
+        echo "$GITHUB_SHA" > "$RUNNER_TEMP/holiday-global-860-proof/review-commit.txt"
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      id: python
+      with:
+        python-version: '3.12'
+    - name: Apply and bind the review patch
+      id: patch
+      run: |
+        set -euo pipefail
+        mkdir -p "$PROOF"
+        {
+          test "$GITHUB_REF" = 'refs/heads/review/holiday-global-860-20261129'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git apply --stat -- "$REVIEW_PATCH"
+          git apply --check -- "$REVIEW_PATCH"
+          git apply -- "$REVIEW_PATCH"
+          git diff --check
+          python3 - <<'PY'
+        import hashlib, json, os, pathlib, subprocess
+        patch = pathlib.Path(os.environ['REVIEW_PATCH'])
+        paths = subprocess.check_output(['git', 'apply', '--numstat', '-z', '--', str(patch)])
+        files = [entry.split(b'\t', 2)[2].decode() for entry in paths.split(b'\0') if entry]
+        manifest = {
+            'reviewCommit': os.environ['GITHUB_SHA'],
+            'reviewRef': os.environ['GITHUB_REF'],
+            'patch': str(patch),
+            'patchSHA256': hashlib.sha256(patch.read_bytes()).hexdigest(),
+            'appliedSourceSHA256': {name: hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()
+                                   if pathlib.Path(name).is_file() else None for name in files},
+            'scope': 'review patch applied only inside this disposable runner checkout'
+        }
+        expected = json.loads(patch.with_name('product-source-manifest.json').read_text())
+        assert manifest['patchSHA256'] == expected['patchSHA256'], 'Patch digest mismatch'
+        assert manifest['appliedSourceSHA256'] == {row['path']: row['sha256'] for row in expected['files']}, 'Applied source mismatch'
+        pathlib.Path(os.environ['PROOF'], 'applied-sources.json').write_text(json.dumps(manifest, indent=2) + '\n')
+        print(json.dumps(manifest, indent=2))
+        PY
+        } 2>&1 | tee "$PROOF/apply-patch.log"
+    - name: Verify public source facts and exact catalog integration
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' }}
+      run: |
+        set -euo pipefail
+        python3 -B "$REVIEW_VERIFICATION/verify-public-sources.py" --proof "$PROOF/public-sources" \
+          2>&1 | tee "$PROOF/public-source-verification.log"
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      id: node
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' }}
+      with:
+        node-version: '22'
+    - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+      id: dotnet
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' }}
+      with:
+        dotnet-version: 8.0.x
+    - name: Select the installed .NET 8 SDK explicitly
+      id: dotnetselected
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.dotnet.outcome == 'success' }}
+      env:
+        SELECTED_DOTNET_SDK: ${{ steps.dotnet.outputs.dotnet-version }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/holiday-dotnet-sdk"
+        python3 - <<'PY'
+        import json, os, pathlib, re
+        version = os.environ['SELECTED_DOTNET_SDK']
+        if not re.fullmatch(r'8\.0\.\d+', version):
+            raise SystemExit('Expected the installed stable .NET 8 SDK, got: ' + version)
+        selection = {'sdk': {'version': version, 'rollForward': 'disable', 'allowPrerelease': False}}
+        text = json.dumps(selection, indent=2) + '\n'
+        pathlib.Path(os.environ['RUNNER_TEMP'], 'holiday-dotnet-sdk/global.json').write_text(text)
+        pathlib.Path(os.environ['PROOF'], 'dotnet-sdk-selection.json').write_text(text)
+        PY
+        cd "$RUNNER_TEMP/holiday-dotnet-sdk"
+        test "$(dotnet --version)" = "$SELECTED_DOTNET_SDK"
+        dotnet --info 2>&1 | tee "$PROOF/dotnet-info.log"
+    - name: Prepare the existing jsdom harness dependency
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.node.outcome == 'success' }}
+      timeout-minutes: 8
+      run: |
+        set -euo pipefail
+        npm install --prefix "$RUNNER_TEMP/holiday-js" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0 \
+          2>&1 | tee "$PROOF/jsdom-install.log"
+        node --version | tee "$PROOF/node-version.log"
+        python3 --version | tee "$PROOF/python-version.log"
+      id: jsdeps
+    - name: Install the actual gettext catalog compiler
+      id: gettext
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' }}
+      timeout-minutes: 8
+      run: |
+        set -euo pipefail
+        {
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends gettext
+          msgfmt --version
+        } 2>&1 | tee "$PROOF/gettext-install.log"
+    - name: Generate the actual Linux language catalogs
+      id: catalogassets
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.gettext.outcome == 'success' }}
+      timeout-minutes: 3
+      run: |
+        set -euo pipefail
+        python3 - <<'PYTHON' 2>&1 | tee "$PROOF/linux-catalog-generation.log"
+        import pathlib, subprocess, sys
+        root = pathlib.Path('magnolie-organizer')
+        locales = (root / 'po/LINGUAS').read_text().split()
+        for locale in locales:
+            subprocess.run([sys.executable, str(root / 'werkzeuge/po_zu_js.py'), locale,
+                            str(root / 'po' / (locale + '.po')), str(root / 'web/i18n' / (locale + '.js'))], check=True)
+        print(f'Generated {len(locales)} actual Linux web catalogs from the reviewed PO sources.')
+        PYTHON
+    - name: Generate canonical desktop timezone assets
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' }}
+      timeout-minutes: 8
+      run: |
+        set -euo pipefail
+        {
+          python3 -I -B magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py
+          python3 -I -B magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer-windows/app/web
+        } 2>&1 | tee "$PROOF/timezone-generation.log"
+      id: assets
+    - name: Desktop request and cache coverage
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.jsdeps.outcome == 'success' && steps.assets.outcome
+        == 'success' }}
+      timeout-minutes: 8
+      run: |
+        set -euo pipefail
+        MAGNOLIE_HOLIDAY_REPORT="$PROOF/holiday-cache.json" \
+          node --expose-gc magnolie-organizer-windows/tests/holiday-cache.js 2>&1 | tee "$PROOF/holiday-cache.log"
+    - name: Desktop holiday semantics and print exports
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.jsdeps.outcome == 'success' && steps.assets.outcome
+        == 'success' }}
+      timeout-minutes: 8
+      run: |
+        set -euo pipefail
+        MAGNOLIE_HOLIDAY_REPORT="$PROOF/holiday-semantics.json" \
+          node --expose-gc magnolie-organizer-windows/tests/holiday-semantics.js 2>&1 | tee "$PROOF/holiday-semantics.log"
+    - name: Desktop MCP routing and durable SaveACK
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.jsdeps.outcome == 'success' && steps.assets.outcome
+        == 'success' }}
+      timeout-minutes: 8
+      run: |
+        set -euo pipefail
+        MAGNOLIE_HOLIDAY_REPORT="$PROOF/holiday-cache-mcp.json" \
+          node --expose-gc magnolie-organizer-windows/tests/holiday-cache-mcp.js 2>&1 | tee "$PROOF/holiday-cache-mcp.log"
+    - name: Desktop provider coverage contract
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.jsdeps.outcome == 'success' && steps.assets.outcome
+        == 'success' }}
+      timeout-minutes: 8
+      run: |
+        set -euo pipefail
+        MAGNOLIE_HOLIDAY_REPORT="$PROOF/holiday-coverage-contract.json" \
+          node --expose-gc magnolie-organizer-windows/tests/holiday-coverage-contract.js 2>&1 | tee "$PROOF/holiday-coverage-contract.log"
+    - name: Official source catalog and complete country display paths
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.jsdeps.outcome == 'success' && steps.assets.outcome
+        == 'success' && steps.catalogassets.outcome == 'success' }}
+      timeout-minutes: 10
+      run: |
+        set -euo pipefail
+        python3 tools/generate_holiday_catalog.py --check 2>&1 | tee "$PROOF/catalog-generation.log"
+        MAGNOLIE_SETUP_COUNTRY_REPORT="$PROOF/setup-country-catalogs.json" \
+          python3 magnolie-organizer-windows/tests/setup-country-catalogs.py 2>&1 | tee "$PROOF/setup-country-catalogs.log"
+        MAGNOLIE_HOLIDAY_REPORT="$PROOF/holiday-country-expansion.json" \
+          node --expose-gc magnolie-organizer-windows/tests/holiday-country-expansion.js 2>&1 | tee "$PROOF/holiday-country-expansion.log"
+        mkdir -p /tmp/opencode
+        node magnolie-organizer-windows/tests/setup-holidays.js 2>&1 | tee "$PROOF/setup-holidays.log"
+    - name: Global scopes, display, partial dates and regional cache preservation
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.jsdeps.outcome == 'success' }}
+      run: |
+        set -euo pipefail
+        MAGNOLIE_HOLIDAY_REPORT="$PROOF/holiday-global-expansion.json" \
+          node --expose-gc magnolie-organizer-windows/tests/holiday-global-expansion.js 2>&1 | tee "$PROOF/holiday-global-expansion.log"
+        MAGNOLIE_HOLIDAY_REPORT="$PROOF/holiday-regional-separation.json" \
+          node --expose-gc magnolie-organizer-windows/tests/holiday-regional-separation.js 2>&1 | tee "$PROOF/holiday-regional-separation.log"
+        MAGNOLIE_HOLIDAY_REPORT="$PROOF/holiday-cultural-motifs.json" \
+          node --expose-gc magnolie-organizer-windows/tests/holiday-cultural-motifs.js 2>&1 | tee "$PROOF/holiday-cultural-motifs.log"
+        node --expose-gc magnolie-organizer/pruefungen/appearance-model.cjs 2>&1 | tee "$PROOF/appearance-model.log"
+        node --expose-gc magnolie-organizer/pruefungen/appearance-national-de-at.cjs 2>&1 | tee "$PROOF/appearance-national-de-at.log"
+    - name: Linux actual provider language and coverage tests
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' }}
+      timeout-minutes: 8
+      run: |
+        set -euo pipefail
+        python3 -B -m unittest discover -s magnolie-organizer/pruefungen -p 'test_holiday*.py' -v \
+          2>&1 | tee "$PROOF/python-holiday-tests.log"
+    - name: Windows actual C# holiday bridge and parser
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.dotnetselected.outcome == 'success' }}
+      timeout-minutes: 8
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP/holiday-dotnet-sdk"
+        python3 -B "$GITHUB_WORKSPACE/magnolie-organizer-windows/tests/holiday-fetch-coverage.py" \
+          --source-root "$GITHUB_WORKSPACE" --build-dir "$RUNNER_TEMP/holiday-dotnet-coverage" \
+          2>&1 | tee "$PROOF/dotnet-holiday-coverage.log"
+    - name: Windows actual C# school group and region tests
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.dotnetselected.outcome == 'success' }}
+      timeout-minutes: 8
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP/holiday-dotnet-sdk"
+        python3 -B "$GITHUB_WORKSPACE/magnolie-organizer-windows/tests/holiday-school-groups.py" \
+          --source-root "$GITHUB_WORKSPACE" --framework net8.0 \
+          --build-dir "$RUNNER_TEMP/holiday-dotnet-groups" \
+          2>&1 | tee "$PROOF/dotnet-holiday-groups.log"
+    - name: Collect C# source bindings and build diagnostics
+      if: ${{ always() && steps.python.outcome == 'success' }}
+      run: |
+        python3 - <<'PY'
+        import os, pathlib, shutil
+        proof = pathlib.Path(os.environ['PROOF']); proof.mkdir(parents=True, exist_ok=True)
+        for kind in ['coverage', 'groups']:
+            source = pathlib.Path(os.environ['RUNNER_TEMP'], 'holiday-dotnet-' + kind)
+            target = proof / ('dotnet-' + kind)
+            for name in ['source-bindings.json', 'build.log', 'run.log']:
+                path = source / name
+                if path.is_file():
+                    target.mkdir(exist_ok=True)
+                    shutil.copyfile(path, target / name)
+        PY
+    - name: Preserve proof and failure logs
+      if: ${{ always() }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: holiday-global-860-desktop-provider-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/holiday-global-860-proof/
+        if-no-files-found: warn
+        retention-days: 14
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+  tablet-jvm-service:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - name: Initialize diagnostic paths
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/holiday-global-860-proof"
+        echo "PROOF=$RUNNER_TEMP/holiday-global-860-proof" >> "$GITHUB_ENV"
+        echo "NODE_PATH=$RUNNER_TEMP/holiday-js/node_modules" >> "$GITHUB_ENV"
+        echo "$GITHUB_SHA" > "$RUNNER_TEMP/holiday-global-860-proof/review-commit.txt"
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      id: python
+      with:
+        python-version: '3.12'
+    - name: Apply and bind the review patch
+      id: patch
+      run: |
+        set -euo pipefail
+        mkdir -p "$PROOF"
+        {
+          test "$GITHUB_REF" = 'refs/heads/review/holiday-global-860-20261129'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git apply --stat -- "$REVIEW_PATCH"
+          git apply --check -- "$REVIEW_PATCH"
+          git apply -- "$REVIEW_PATCH"
+          git diff --check
+          python3 - <<'PY'
+        import hashlib, json, os, pathlib, subprocess
+        patch = pathlib.Path(os.environ['REVIEW_PATCH'])
+        paths = subprocess.check_output(['git', 'apply', '--numstat', '-z', '--', str(patch)])
+        files = [entry.split(b'\t', 2)[2].decode() for entry in paths.split(b'\0') if entry]
+        manifest = {
+            'reviewCommit': os.environ['GITHUB_SHA'],
+            'reviewRef': os.environ['GITHUB_REF'],
+            'patch': str(patch),
+            'patchSHA256': hashlib.sha256(patch.read_bytes()).hexdigest(),
+            'appliedSourceSHA256': {name: hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()
+                                   if pathlib.Path(name).is_file() else None for name in files},
+            'scope': 'review patch applied only inside this disposable runner checkout'
+        }
+        expected = json.loads(patch.with_name('product-source-manifest.json').read_text())
+        assert manifest['patchSHA256'] == expected['patchSHA256'], 'Patch digest mismatch'
+        assert manifest['appliedSourceSHA256'] == {row['path']: row['sha256'] for row in expected['files']}, 'Applied source mismatch'
+        pathlib.Path(os.environ['PROOF'], 'applied-sources.json').write_text(json.dumps(manifest, indent=2) + '\n')
+        print(json.dumps(manifest, indent=2))
+        PY
+        } 2>&1 | tee "$PROOF/apply-patch.log"
+    - name: Select the existing product Java 21 toolchain
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' }}
+      timeout-minutes: 10
+      run: |
+        set -euo pipefail
+        {
+          HOLIDAY_JAVA_HOME="${JAVA_HOME_21_X64:-/usr/lib/jvm/java-21-openjdk-amd64}"
+          test -x "$HOLIDAY_JAVA_HOME/bin/java"
+          "$HOLIDAY_JAVA_HOME/bin/java" -version
+          echo "JAVA_HOME=$HOLIDAY_JAVA_HOME" >> "$GITHUB_ENV"
+        } 2>&1 | tee "$PROOF/java-setup.log"
+      id: java
+    - name: Compile and run the exact Tablet HolidayService JUnit class
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.java.outcome == 'success' }}
+      timeout-minutes: 12
+      run: |
+        set -euo pipefail
+        python3 -B "$REVIEW_VERIFICATION/kotlin-holiday-host-860.py" \
+          --repository "$GITHUB_WORKSPACE" --expected-commit "$GITHUB_SHA" \
+          --output "$PROOF/kotlin-host" \
+          2>&1 | tee "$PROOF/kotlin-holiday-host.log"
+    - name: Preserve proof and failure logs
+      if: ${{ always() }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: holiday-global-860-tablet-jvm-service-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/holiday-global-860-proof/
+        if-no-files-found: warn
+        retention-days: 14
+  macos-swift-service:
+    runs-on: macos-15
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - name: Initialize diagnostic paths
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/holiday-global-860-proof"
+        echo "PROOF=$RUNNER_TEMP/holiday-global-860-proof" >> "$GITHUB_ENV"
+        echo "NODE_PATH=$RUNNER_TEMP/holiday-js/node_modules" >> "$GITHUB_ENV"
+        echo "$GITHUB_SHA" > "$RUNNER_TEMP/holiday-global-860-proof/review-commit.txt"
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      id: python
+      with:
+        python-version: '3.12'
+    - name: Apply and bind the review patch
+      id: patch
+      run: |
+        set -euo pipefail
+        mkdir -p "$PROOF"
+        {
+          test "$GITHUB_REF" = 'refs/heads/review/holiday-global-860-20261129'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git apply --stat -- "$REVIEW_PATCH"
+          git apply --check -- "$REVIEW_PATCH"
+          git apply -- "$REVIEW_PATCH"
+          git diff --check
+          python3 - <<'PY'
+        import hashlib, json, os, pathlib, subprocess
+        patch = pathlib.Path(os.environ['REVIEW_PATCH'])
+        paths = subprocess.check_output(['git', 'apply', '--numstat', '-z', '--', str(patch)])
+        files = [entry.split(b'\t', 2)[2].decode() for entry in paths.split(b'\0') if entry]
+        manifest = {
+            'reviewCommit': os.environ['GITHUB_SHA'],
+            'reviewRef': os.environ['GITHUB_REF'],
+            'patch': str(patch),
+            'patchSHA256': hashlib.sha256(patch.read_bytes()).hexdigest(),
+            'appliedSourceSHA256': {name: hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()
+                                   if pathlib.Path(name).is_file() else None for name in files},
+            'scope': 'review patch applied only inside this disposable runner checkout'
+        }
+        expected = json.loads(patch.with_name('product-source-manifest.json').read_text())
+        assert manifest['patchSHA256'] == expected['patchSHA256'], 'Patch digest mismatch'
+        assert manifest['appliedSourceSHA256'] == {row['path']: row['sha256'] for row in expected['files']}, 'Applied source mismatch'
+        pathlib.Path(os.environ['PROOF'], 'applied-sources.json').write_text(json.dumps(manifest, indent=2) + '\n')
+        print(json.dumps(manifest, indent=2))
+        PY
+        } 2>&1 | tee "$PROOF/apply-patch.log"
+    - name: Record the actual Apple toolchain
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' }}
+      timeout-minutes: 8
+      run: |
+        set -euo pipefail
+        {
+          uname -m
+          sw_vers
+          xcodebuild -version
+          swift --version
+        } 2>&1 | tee "$PROOF/apple-toolchain.log"
+    - name: Compile and execute the existing Swift HolidayServiceTests
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' }}
+      timeout-minutes: 20
+      run: |
+        set -euo pipefail
+        # The existing opt-in live HTTP case reports XCTSkip; all controlled service cases run.
+        # This is service/compiler evidence, not a packaged-app or WebKit acceptance claim.
+        swift test --package-path Magnolie-Organizer-macOS-Beta -c release --jobs 2 \
+          --filter HolidayServiceTests --xunit-output "$PROOF/swift-holidays.xml" \
+          2>&1 | tee "$PROOF/swift-holidays.log"
+    - name: Preserve proof and failure logs
+      if: ${{ always() }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: holiday-global-860-macos-swift-service-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/holiday-global-860-proof/
+        if-no-files-found: warn
+        retention-days: 14
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '12.7'
+      MACOS_BETA_LIVE_HOLIDAYS: '0'
+  windows-setup:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - name: Initialize diagnostic paths
+      run: |
+        git config --global core.autocrlf false
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/holiday-global-860-proof"
+        echo "PROOF=$RUNNER_TEMP/holiday-global-860-proof" >> "$GITHUB_ENV"
+        echo "NODE_PATH=$RUNNER_TEMP/holiday-js/node_modules" >> "$GITHUB_ENV"
+        echo "$GITHUB_SHA" > "$RUNNER_TEMP/holiday-global-860-proof/review-commit.txt"
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      id: python
+      with:
+        python-version: '3.12'
+    - name: Apply and bind the review patch
+      id: patch
+      run: |
+        set -euo pipefail
+        mkdir -p "$PROOF"
+        {
+          test "$GITHUB_REF" = 'refs/heads/review/holiday-global-860-20261129'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git apply --stat -- "$REVIEW_PATCH"
+          git apply --check -- "$REVIEW_PATCH"
+          git apply -- "$REVIEW_PATCH"
+          git diff --check
+          python - <<'PY'
+        import hashlib, json, os, pathlib, subprocess
+        patch = pathlib.Path(os.environ['REVIEW_PATCH'])
+        paths = subprocess.check_output(['git', 'apply', '--numstat', '-z', '--', str(patch)])
+        files = [entry.split(b'\t', 2)[2].decode() for entry in paths.split(b'\0') if entry]
+        manifest = {
+            'reviewCommit': os.environ['GITHUB_SHA'],
+            'reviewRef': os.environ['GITHUB_REF'],
+            'patch': str(patch),
+            'patchSHA256': hashlib.sha256(patch.read_bytes()).hexdigest(),
+            'appliedSourceSHA256': {name: hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()
+                                   if pathlib.Path(name).is_file() else None for name in files},
+            'scope': 'review patch applied only inside this disposable runner checkout'
+        }
+        expected = json.loads(patch.with_name('product-source-manifest.json').read_text())
+        assert manifest['patchSHA256'] == expected['patchSHA256'], 'Patch digest mismatch'
+        assert manifest['appliedSourceSHA256'] == {row['path']: row['sha256'] for row in expected['files']}, 'Applied source mismatch'
+        pathlib.Path(os.environ['PROOF'], 'applied-sources.json').write_text(json.dumps(manifest, indent=2) + '\n')
+        print(json.dumps(manifest, indent=2))
+        PY
+        } 2>&1 | tee "$PROOF/apply-patch.log"
+    - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+      with:
+        dotnet-version: 8.0.x
+    - name: Compile actual setup form and execute state/provider assertions
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' }}
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $transcript = Join-Path $env:PROOF 'windows-setup-transcript.log'
+        Start-Transcript -Path $transcript -Force
+        try {
+          Write-Host "PowerShell: $($PSVersionTable.PSVersion); DOTNET_ROOT: $env:DOTNET_ROOT"
+          dotnet --info
+          $pack = Get-ChildItem "$env:ProgramFiles/dotnet/packs/Microsoft.WindowsDesktop.App.Ref" -Directory |
+            Where-Object { $_.Name -match '^8[.]' } | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+          if (-not $pack) { throw 'The product Windows Desktop .NET 8 reference pack is missing.' }
+          $references = Join-Path $pack.FullName 'ref/net8.0'
+          Write-Host "WindowsDesktop references: $references"
+          $temporary = Join-Path $env:RUNNER_TEMP 'holiday-expansion-setup-host'
+          [void][IO.Directory]::CreateDirectory($temporary)
+          $wrapper = Join-Path $temporary 'run-native-setup.ps1'
+          @'
+        param([string] $SourceScript, [string] $TemporaryRoot, [string] $References)
+        $ErrorActionPreference = 'Stop'
+        [Console]::Error.WriteLine('Starting canonical setup compiler/state/provider host.')
+        & $SourceScript -TemporaryRoot $TemporaryRoot -WindowsDesktopReferences $References
+        '@ | Set-Content -Path $wrapper -Encoding utf8
+          # A child process captures Console.WriteLine as well as PowerShell streams.
+          # The canonical host and every assertion remain unchanged.
+          & (Join-Path $PSHOME 'pwsh.exe') -NoLogo -NoProfile -File $wrapper `
+            -SourceScript (Join-Path $env:GITHUB_WORKSPACE 'magnolie-organizer-windows/tests/setup-holidays-native.ps1') `
+            -TemporaryRoot $temporary -References $references *>&1 |
+            Tee-Object -FilePath (Join-Path $env:PROOF 'windows-setup-native.log')
+          if ($LASTEXITCODE -ne 0) { throw "Native setup host failed with exit code $LASTEXITCODE" }
+        } finally {
+          Stop-Transcript
+        }
+      timeout-minutes: 8
+    - name: Preserve native setup compiler proof
+      if: ${{ always() }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: holiday-global-860-windows-setup-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/holiday-global-860-proof/
+        if-no-files-found: warn
+        retention-days: 14

@@ -1,5 +1,35 @@
 # Aktueller Arbeitsstand
 
+## Abgegrenzter Reviewzweig für #860 — 29. November 2026
+
+Dieser Zweig `review/holiday-global-860-20261129` enthält den neuen
+[Länder-/Regionalfolgepatch](patches/codereview-holiday-global-2026-11-29/README.md)
+auf `8b319a8fa90a59f3124554b5275a3b340b1cdc62`. Die vorherige 39-Länder-Erweiterung
+und die zuletzt ergänzten Paketattributionen sind bereits Bestandteil dieser
+Produktbasis. Gemäß Nutzerauftrag keine Produktübernahme nach `main`, kein
+neues Issue und keine Paketveröffentlichung; Übergabe ausschließlich in #860.
+
+Vorbereitet sind 71 Länder in der Auswahl, 36 amtliche Kalenderprofile mit
+1.307 datierten Einträgen und 91 expliziten Geltungsbereichen. Teilkalender
+beanspruchen keine vollständige Jahresabdeckung. Nationale Aktualisierungen
+erhalten regionale Ergänzungen. DK-/NO-Schulbereiche besitzen keine eigene
+Public-Ersetzungsbefugnis. Die neue getrennte Festregistrierung enthält 98 Regeln für 52 Länder;
+dieselbe Festidentität verwendet auch bei anderem Namen/Datum dasselbe Motiv.
+Festtagswasserzeichen bleiben von Feiertagsstatus, Schulmarkern und
+Arbeitszeitsabzügen getrennt.
+
+Die vollständige [Fortsetzungsspezifikation mit Nutzerregeln](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7262152154)
+ist im Issue gesichert. Lokal bestanden die Python-Matrix (13/13), globale
+Websuite (240/240), kulturelle Motive (110/110), bestehenden Cache-/Semantik-/
+Coverage-/MCP-Suiten (184/90/40/32) sowie die exakte Mac-/Tablet-Projektion.
+Die vier nativen
+CI-Jobs werden mit dem bytegebundenen Produktpatch gestartet. Der endgültige
+Prüfstand wird vor Übergabe in `proof/VERIFICATION.md` und hier ergänzt.
+Installierte GUI-/Geräte-/Paketabnahmen sowie die bestehenden gehosteten
+Anbieterarbeiten bleiben gesondert. Der folgende Standard-Arbeitsstand bleibt
+als Basis erhalten.
+
+
 Die geprüften Einzelissues sind abgeschlossen; die weiterhin benötigten
 Paket- und Geräteprüfungen sind in [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7215114176)
 und [#121](https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7215113730)

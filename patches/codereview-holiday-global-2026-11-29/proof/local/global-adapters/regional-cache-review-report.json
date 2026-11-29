@@ -1,0 +1,66 @@
+{
+  "ok": true,
+  "passed": 8,
+  "total": 8,
+  "filter": "complete national coverage|a school scope cannot",
+  "actualNativeResponses": 254,
+  "countryCount": 32,
+  "explicitOfficialScopes": 91,
+  "sourceSHA256": {
+    "magnolie-organizer/web/anwendung.js": "65c481abc93ab56ae75322a2cc39b32dd480417e2eaf9e8e346c67a09aae5c10",
+    "magnolie-organizer-windows/app/web/anwendung.js": "d4e370ff3208304f62914dc866089cfe4588efbf01ed378d0f2e962324608865",
+    "magnolie-organizer-windows/tests/holiday-global-expansion.js": "6f8ed2873de4e7ef3d6aad7ef5874d740961c03270520f540d5df931ed2a7a98",
+    "contracts/holiday-official-catalog.json": "c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2"
+  },
+  "nativeSourceBindings": {
+    "magnolie-organizer/pruefungen/test_holiday_global_catalog.py": "1630e1b18ce9d5abac7fb8c5657f7e54eb7165beb49f5a425bbf51703d14bbba",
+    "magnolie-organizer/pruefungen/test_holiday_fetch_coverage.py": "c0a5f15f6641dbca4b328e7e4be45641b2036fef405bbb378963c36548e82220",
+    "contracts/holiday-official-catalog.json": "c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2",
+    "magnolie-organizer-windows/app/native-i18n.json": "d9c24d06eead3e592bd242993136a49c5549038ffb398bce1ba89a07932eef04",
+    "magnolie-organizer/bin/magnolie-organizer": "1b1921f2b618f23379769f50a03afccfeaca145b139eb200aae43e2204ecce4f",
+    "magnolie-organizer/bin/magnolie_holiday_catalog.py": "d47d4e1a130be8b990a6c57b39b6ca5283d53037a7e516fe26f51a7811ececcb",
+    "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "a398fa2de65c340e709fa6e5713a7c686591ef7a2fd2e1dd5ecc8df552fae6d6"
+  },
+  "results": [
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CN: complete national coverage preserves an imported regional addition through SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DK/DK-VEJLE: a school scope cannot certify or erase independent regional public holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NO/NO-OSLO-GR: a school scope cannot certify or erase independent regional public holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NO/NO-OSLO-VGS: a school scope cannot certify or erase independent regional public holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CN: complete national coverage preserves an imported regional addition through SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DK/DK-VEJLE: a school scope cannot certify or erase independent regional public holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NO/NO-OSLO-GR: a school scope cannot certify or erase independent regional public holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NO/NO-OSLO-VGS: a school scope cannot certify or erase independent regional public holidays",
+      "ok": true
+    }
+  ]
+}

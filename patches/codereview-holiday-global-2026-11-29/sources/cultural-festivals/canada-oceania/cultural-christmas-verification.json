@@ -1,0 +1,151 @@
+{
+  "reviewedOn": "2026-11-29",
+  "issue": 860,
+  "status": "pass",
+  "evidenceSha256": "d5e89757df518b2e39a493a8505355d5f50c646b80b646900b85165b28549302",
+  "builderSha256": "2db19a43b42db8ae1b70b36bc4e19e963a6bf3f7f602b1f5c7a4d1222ca22b7b",
+  "sourceByteVerification": "all 14 actual local original payloads verified; raw bodies are not published",
+  "sourceResults": [
+    {
+      "id": "au-nt-public",
+      "url": "https://nt.gov.au/nt-public-holidays",
+      "expectedSha256": "eac338d125bcf2e8d8c3f87f16bfa3c7a937273135cd7f0f52af471b40e54286",
+      "actualSha256": "eac338d125bcf2e8d8c3f87f16bfa3c7a937273135cd7f0f52af471b40e54286",
+      "bytes": 49084,
+      "passed": true
+    },
+    {
+      "id": "au-pm-christmas-eve",
+      "url": "https://www.pm.gov.au/media/doorstop-interview-darwin-1",
+      "expectedSha256": "cd6e0b4e6ce7105773af0f60add554be81ebe76b9c940e120628738bc6f6dd52",
+      "actualSha256": "cd6e0b4e6ce7105773af0f60add554be81ebe76b9c940e120628738bc6f6dd52",
+      "bytes": 47162,
+      "passed": true
+    },
+    {
+      "id": "au-qld-public",
+      "url": "https://www.qld.gov.au/recreation/travel/holidays/public",
+      "expectedSha256": "28313e43c77117d4fc83a5678c91d97dee0d6e6c55d16c69dc56869865c99d79",
+      "actualSha256": "28313e43c77117d4fc83a5678c91d97dee0d6e6c55d16c69dc56869865c99d79",
+      "bytes": 187705,
+      "passed": true
+    },
+    {
+      "id": "au-sa-public",
+      "url": "https://safework.sa.gov.au/resources/public-holidays",
+      "expectedSha256": "cf6849f8b55be6522032f9127c2c4fe9d4335570f64136546d62f855939732da",
+      "actualSha256": "cf6849f8b55be6522032f9127c2c4fe9d4335570f64136546d62f855939732da",
+      "bytes": 330561,
+      "passed": true
+    },
+    {
+      "id": "ca-cra-public",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html",
+      "expectedSha256": "619ddcca8deb08a7a5f4161586753e2e7f4fd4945680889d5ff53b301aa01264",
+      "actualSha256": "619ddcca8deb08a7a5f4161586753e2e7f4fd4945680889d5ff53b301aa01264",
+      "bytes": 22283,
+      "passed": true
+    },
+    {
+      "id": "ca-heritage-christmas-eve",
+      "url": "https://www.canada.ca/en/canadian-heritage/news/2021/12/statement-by-minister-hussen-on-christmas.html",
+      "expectedSha256": "e48946e10df6e03880e038373df226c22d0ed7af0e008d5a7fff54de905db004",
+      "actualSha256": "e48946e10df6e03880e038373df226c22d0ed7af0e008d5a7fff54de905db004",
+      "bytes": 25457,
+      "passed": true
+    },
+    {
+      "id": "dk-bank",
+      "url": "https://www.nationalbanken.dk/en/what-we-do/stable-prices-monetary-policy-and-the-danish-economy/bank-holidays",
+      "expectedSha256": "0153be677c8ea4c1dbd5691ee0bd5e3545efd97bb951f236797a22cb6aad00d9",
+      "actualSha256": "0153be677c8ea4c1dbd5691ee0bd5e3545efd97bb951f236797a22cb6aad00d9",
+      "bytes": 31349,
+      "passed": true
+    },
+    {
+      "id": "dk-law",
+      "url": "https://www.retsinformation.dk/eli/lta/2023/214/pdf",
+      "expectedSha256": "07230b62744a29cfeeda3cd18fc031da5074f7d3054ed9ed357dd8f6bfd23cf1",
+      "actualSha256": "07230b62744a29cfeeda3cd18fc031da5074f7d3054ed9ed357dd8f6bfd23cf1",
+      "bytes": 145270,
+      "passed": true
+    },
+    {
+      "id": "dk-visitdenmark-christmas",
+      "url": "https://www.visitdenmark.com/denmark/inspiration/christmas/traditions",
+      "expectedSha256": "a55a8428269b904139ce96b70321f0762a79e7b5cdae379f78f0cc52a673706b",
+      "actualSha256": "a55a8428269b904139ce96b70321f0762a79e7b5cdae379f78f0cc52a673706b",
+      "bytes": 191361,
+      "passed": true
+    },
+    {
+      "id": "no-bank",
+      "url": "https://www.norges-bank.no/tema/Norges-Banks-oppgjorssystem/Oppgjorsdager/",
+      "expectedSha256": "96d6465ae1bdcd0006d3f0d045c69524bac93e6187645fbfb7e65a5727217684",
+      "actualSha256": "96d6465ae1bdcd0006d3f0d045c69524bac93e6187645fbfb7e65a5727217684",
+      "bytes": 31646,
+      "passed": true
+    },
+    {
+      "id": "no-law",
+      "url": "https://lovdata.no/nav/lov/1995-02-24-12",
+      "expectedSha256": "12bd37e5cea52774f7853c0aeeb30ef1111c2f6729aa973b50bd796dc6923ce1",
+      "actualSha256": "12bd37e5cea52774f7853c0aeeb30ef1111c2f6729aa973b50bd796dc6923ce1",
+      "bytes": 29501,
+      "passed": true
+    },
+    {
+      "id": "no-visitnorway-christmas",
+      "url": "https://www.visitnorway.com/typically-norwegian/christmas/",
+      "expectedSha256": "2d939b0c591e4d3005302dcb112d3fe6e3d493c885332b61ddb3fc181b395766",
+      "actualSha256": "2d939b0c591e4d3005302dcb112d3fe6e3d493c885332b61ddb3fc181b395766",
+      "bytes": 861565,
+      "passed": true
+    },
+    {
+      "id": "nz-employment-public",
+      "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+      "expectedSha256": "de61c95481d5b1ce92f6aa06d78204d19633430f51e0e9def3940d9b44ae24fb",
+      "actualSha256": "de61c95481d5b1ce92f6aa06d78204d19633430f51e0e9def3940d9b44ae24fb",
+      "bytes": 478321,
+      "passed": true
+    },
+    {
+      "id": "nz-tepapa-christmas",
+      "url": "https://collections.tepapa.govt.nz/topic/823",
+      "expectedSha256": "cb61791d41ab4f0a2f627b497d08c9504da795f712b17a309bd70686ba905541",
+      "actualSha256": "cb61791d41ab4f0a2f627b497d08c9504da795f712b17a309bd70686ba905541",
+      "bytes": 59828,
+      "passed": true
+    }
+  ],
+  "visibleSourceAnchorGroups": {
+    "ca-heritage-christmas-eve": "passed",
+    "ca-cra-public": "passed",
+    "au-qld-public": "passed",
+    "au-pm-christmas-eve": "passed",
+    "nz-tepapa-christmas": "passed",
+    "nz-employment-public": "passed",
+    "dk-visitdenmark-christmas": "passed",
+    "dk-bank": "passed",
+    "no-bank": "passed",
+    "no-law": "passed",
+    "no-visitnorway-christmas": "passed"
+  },
+  "pdfContentReview": "Danish statute reviewed in the independent Nordic review; original PDF bytes bound by the hash above",
+  "factualChecks": {
+    "countries": [
+      "CA",
+      "AU",
+      "NZ",
+      "DK",
+      "NO"
+    ],
+    "entries": 12,
+    "eachCountryHasChristmasEveDecember24AndChristmasDecember25": true,
+    "secondChristmasDayDecember26OnlyDKAndNO": true,
+    "everyEntryDeniesDayOffAndCoverageAuthority": true,
+    "empty202CaptureExcluded": true
+  },
+  "fullSourceBodiesIncluded": false
+}

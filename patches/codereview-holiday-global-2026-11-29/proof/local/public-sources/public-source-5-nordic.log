@@ -1,0 +1,3 @@
+Deterministic catalog bytes match
+source-byte verification not run (--without-captures)
+{"DK": 42, "NO": 48}

@@ -1,0 +1,312 @@
+[
+  {
+    "id": "jp-cabinet-csv",
+    "url": "https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv",
+    "finalUrl": "https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv",
+    "rawFile": "raw/jp-cabinet.csv",
+    "sha256": "cec37a743c96995cdb9cb52b685c9003634682a9b0e1a640a6b9b96881fe964a",
+    "fetchedAt": "2026-11-29T19:31:36.979197+00:00",
+    "contentType": "text/csv",
+    "bytes": 21538
+  },
+  {
+    "id": "jp-cabinet-html",
+    "url": "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html",
+    "finalUrl": "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html",
+    "rawFile": "raw/jp-cabinet.html",
+    "sha256": "565ed19991424566812ce202196adc2a5f7932d9e607940ce28df76456413e43",
+    "fetchedAt": "2026-11-29T19:31:36.974495+00:00",
+    "contentType": "text/html",
+    "bytes": 20682
+  },
+  {
+    "id": "jp-license-html",
+    "url": "https://data.e-gov.go.jp/data/dataset/cao_20190522_0002/resource/d9ad35a5-6c9c-4127-bdbe-aa138fdffe42",
+    "finalUrl": "https://data.e-gov.go.jp/data/dataset/cao_20190522_0002/resource/d9ad35a5-6c9c-4127-bdbe-aa138fdffe42",
+    "rawFile": "raw/jp-license.html",
+    "sha256": "6bfd8fff06cd197bd66467dc3ae0f32265c7eb5edaf10018922bdf5cf35ebe71",
+    "fetchedAt": "2026-11-29T19:31:37.182759+00:00",
+    "contentType": "text/html; charset=utf-8",
+    "bytes": 18653
+  },
+  {
+    "id": "cn-2026-html",
+    "url": "https://www.shache.gov.cn/scx/c118335/202511/5048185cc52b402eaf7115296e881827.shtml",
+    "finalUrl": "https://www.shache.gov.cn/scx/c118335/202511/5048185cc52b402eaf7115296e881827.shtml",
+    "rawFile": "raw/cn-2026.html",
+    "sha256": "21d7919e496ad5e0e4eeb0a5d86d0b62aaaeb98bdde060afbae3c2d20f93d2e8",
+    "fetchedAt": "2026-11-29T19:31:39.366964+00:00",
+    "contentType": "text/html; charset=utf-8",
+    "bytes": 41935
+  },
+  {
+    "id": "cn-2027-html",
+    "url": "https://www.shache.gov.cn/scx/c118335/202611/6dbd74b2ceba40f886c7decc9a81e527.shtml",
+    "finalUrl": "https://www.shache.gov.cn/scx/c118335/202611/6dbd74b2ceba40f886c7decc9a81e527.shtml",
+    "rawFile": "raw/cn-2027.html",
+    "sha256": "60e1317aad7b63d1292c1aedc9a6807bee1de8c7d2181ec633517f9fb1cbe364",
+    "fetchedAt": "2026-11-29T19:31:39.242130+00:00",
+    "contentType": "text/html; charset=utf-8",
+    "bytes": 39674
+  },
+  {
+    "id": "in-2026-html",
+    "url": "https://cgca.gov.in/ccadl/list-of-holiday",
+    "finalUrl": "https://cgca.gov.in/ccadl/list-of-holiday",
+    "rawFile": "raw/in-2026.html",
+    "sha256": "a358236ddb5104c75215c9598eab870e7c84e02049b8be418740c9755b4293aa",
+    "fetchedAt": "2026-11-29T19:31:39.863126+00:00",
+    "contentType": "text/html; charset=UTF-8",
+    "bytes": 92895
+  },
+  {
+    "id": "in-2027-pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s32d2ca7eedf739ef4c3800713ec482e1a/uploads/2026/11/2026112510.pdf",
+    "finalUrl": "https://cdnbbsr.s3waas.gov.in/s32d2ca7eedf739ef4c3800713ec482e1a/uploads/2026/11/2026112510.pdf",
+    "rawFile": "raw/in-2027.pdf",
+    "sha256": "cbf5fba667f408d9005f298555993f410908a4791de4d7d8a52293b45b1813ea",
+    "fetchedAt": "2026-11-29T19:31:41.316068+00:00",
+    "contentType": "application/pdf",
+    "bytes": 377942
+  },
+  {
+    "id": "ua-law2136-html",
+    "url": "https://zakon.rada.gov.ua/laws/show/2136-20/print",
+    "finalUrl": "https://zakon.rada.gov.ua/laws/show/2136-20/print",
+    "rawFile": "raw/ua-law2136.html",
+    "sha256": "e2f107724ab6ff20821adb50b7f6ee313cdc32a5f6df44507fe96e3651dcad92",
+    "fetchedAt": "2026-11-29T19:31:44.701210+00:00",
+    "contentType": "text/html; charset=utf-8",
+    "bytes": 84043
+  },
+  {
+    "id": "ua-labourcode-html",
+    "url": "https://zakon.rada.gov.ua/laws/show/322-08/print",
+    "finalUrl": "https://zakon.rada.gov.ua/laws/show/322-08/print",
+    "rawFile": "raw/ua-labourcode.html",
+    "sha256": "e1b196f57d417398c120681784d09138550f0d152c93a5ff5f4b65c0731cd9c4",
+    "fetchedAt": "2026-11-29T19:31:47.905529+00:00",
+    "contentType": "text/html; charset=utf-8",
+    "bytes": 915214
+  },
+  {
+    "id": "ua-status-html",
+    "url": "https://www.president.gov.ua/documents/10602026-62221",
+    "finalUrl": "https://www.president.gov.ua/documents/10602026-62221",
+    "rawFile": "raw/ua-status.html",
+    "sha256": "fe64983f7afad605678defb6bc1788e38c77e1513786e7e415ac64bde65320bd",
+    "fetchedAt": "2026-11-29T19:31:49.227109+00:00",
+    "contentType": "text/html; charset=UTF-8",
+    "bytes": 138863
+  },
+  {
+    "id": "ua-article73-html",
+    "url": "https://ukc.gov.ua/knowdledge/svyatkovi-ta-nerobochi-dni/",
+    "finalUrl": "https://ukc.gov.ua/knowdledge/svyatkovi-ta-nerobochi-dni/",
+    "rawFile": "raw/ua-article73.html",
+    "sha256": "9e84fdb240a953e8cae9af48ac18034bd574de1c65aa3b1a4ef6c8c6559c74db",
+    "fetchedAt": "2026-11-29T19:31:45.580335+00:00",
+    "contentType": "text/html; charset=UTF-8",
+    "bytes": 112559
+  },
+  {
+    "id": "ua-easter2026-html",
+    "url": "https://www.rada.gov.ua/news/Novyny/Parlamentskyj_dovidnyk_znamennykh_i_pamyatnykh_dat/271470.html",
+    "finalUrl": "https://www.rada.gov.ua/news/Novyny/Parlamentskyj_dovidnyk_znamennykh_i_pamyatnykh_dat/271470.html",
+    "rawFile": "raw/ua-easter2026.html",
+    "sha256": "31b90bd24a823d16eff32592ec7bf3cd3bff4f366abb4f9ae47aeee86a045570",
+    "fetchedAt": "2026-11-29T19:31:44.389796+00:00",
+    "contentType": "text/html; charset=UTF-8",
+    "bytes": 144624
+  },
+  {
+    "id": "ua-calendar2026-29-pdf",
+    "url": "https://shepetivka-rada.gov.ua/wp-content/uploads/2025/08/%E2%84%9639-pro-zatverdzhennya-programy-z-vidznachennya-derzhavnyh-miskyh-pofesijnyh-svyat-2026-2029.pdf",
+    "finalUrl": "https://shepetivka-rada.gov.ua/wp-content/uploads/2025/08/%E2%84%9639-pro-zatverdzhennya-programy-z-vidznachennya-derzhavnyh-miskyh-pofesijnyh-svyat-2026-2029.pdf",
+    "rawFile": "raw/ua-calendar2026-29.pdf",
+    "sha256": "4adc2d484002850ad5b4ca93da769e3128fa7c77d263b4688515ed13d7a88c4b",
+    "fetchedAt": "2026-11-29T19:31:46.395470+00:00",
+    "contentType": "application/pdf",
+    "bytes": 548118
+  },
+  {
+    "id": "in-bakrid-amendment2026-html",
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2264022&lang=2&reg=3",
+    "finalUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2264022&lang=2&reg=3",
+    "rawFile": "raw/in-bakrid-amendment2026.html",
+    "sha256": "41da85c15aaf4b14de14939cbd5b6942914c144d4b5665a7c236e077d33ac4e4",
+    "fetchedAt": "2026-11-29T19:32:43.447533+00:00",
+    "contentType": "text/html; charset=utf-8",
+    "bytes": 70959
+  },
+  {
+    "id": "in-bakrid-amendment2026-pdf",
+    "url": "https://www.icmr.gov.in/icmrobject/uploads/Circular/1779704410_changeofdateofholidayonaccountofid-u-zuha.pdf",
+    "finalUrl": "https://www.icmr.gov.in/icmrobject/uploads/Circular/1779704410_changeofdateofholidayonaccountofid-u-zuha.pdf",
+    "rawFile": "raw/in-bakrid-amendment2026.pdf",
+    "sha256": "1068516bd2a656b0c91ba27488673dca303a18017922a087ee63bd14878959a5",
+    "fetchedAt": "2026-11-29T19:32:48.169717+00:00",
+    "contentType": "application/pdf",
+    "bytes": 654531
+  },
+  {
+    "id": "in-eid-confirmation2026-html",
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2243238&lang=1&reg=3",
+    "finalUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2243238&lang=1&reg=3",
+    "rawFile": "raw/in-eid-confirmation2026.html",
+    "sha256": "e6bba05a5f683ef4a92f17ec765e7344bd7470c828ec4b2e9d50aaf6a3c9f753",
+    "fetchedAt": "2026-11-29T19:32:43.059526+00:00",
+    "contentType": "text/html; charset=utf-8",
+    "bytes": 75514
+  },
+  {
+    "id": "in-milad-confirmation2026-html",
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2303398&lang=2&reg=48",
+    "finalUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2303398&lang=2&reg=48",
+    "rawFile": "raw/in-milad-confirmation2026.html",
+    "sha256": "44abcc4ae36c05bae12947a8fb78d28bd7e10c435a08330185184e4fd9254980",
+    "fetchedAt": "2026-11-29T19:32:42.498553+00:00",
+    "contentType": "text/html; charset=utf-8",
+    "bytes": 80607
+  },
+  {
+    "id": "in-2026-pdf",
+    "url": "https://nhsrcindia.org/sites/default/files/Holidays_year_2026.pdf",
+    "finalUrl": "https://nhsrcindia.org/sites/default/files/Holidays_year_2026.pdf",
+    "rawFile": "raw/in-2026.pdf",
+    "sha256": "eee083efff2b4284fd96fb81af8ac0496ed5138cfc3ae3357531dd7f3d4df834",
+    "fetchedAt": "2026-11-29T19:33:21.311617+00:00",
+    "contentType": "application/pdf",
+    "bytes": 181324
+  },
+  {
+    "id": "in-ambedkar-amendment2026-pdf",
+    "url": "https://cdnbbsr.s3waas.gov.in/s32d2ca7eedf739ef4c3800713ec482e1a/uploads/2026/04/2026041350.pdf",
+    "finalUrl": "https://cdnbbsr.s3waas.gov.in/s32d2ca7eedf739ef4c3800713ec482e1a/uploads/2026/04/2026041350.pdf",
+    "rawFile": "raw/in-ambedkar-amendment2026.pdf",
+    "sha256": "fd0be1a068128fae7ebc7fdbfae69d44f45a3d9ecb5972e7c35c9c2b0486263b",
+    "fetchedAt": "2026-11-29T19:33:21.362980+00:00",
+    "contentType": "application/pdf",
+    "bytes": 267131
+  },
+  {
+    "id": "in-brics-amendment2026-pdf",
+    "url": "https://www.icmr.gov.in/icmrobject/uploads/Circular/1788945869_18thbricsleaderssummitfor11_09_2026.pdf",
+    "finalUrl": "https://www.icmr.gov.in/icmrobject/uploads/Circular/1788945869_18thbricsleaderssummitfor11_09_2026.pdf",
+    "rawFile": "raw/in-brics-amendment2026.pdf",
+    "sha256": "6f82c3e602ddf1e31244360fc230435c09dd318334c5a3854218f2e5afe4c2ac",
+    "fetchedAt": "2026-11-29T19:34:56.996986+00:00",
+    "contentType": "application/pdf",
+    "bytes": 863375
+  },
+  {
+    "id": "cn-newyear2026-html",
+    "url": "https://public.zhengzhou.gov.cn/D0104X/9884252.jhtml",
+    "finalUrl": "https://public.zhengzhou.gov.cn/D0104X/9884252.jhtml",
+    "rawFile": "raw/cn-newyear2026.html",
+    "sha256": "a5753d65008ae0d3f265a850323ba7ebf9aff71083c7383d12e6d64a86cca5ee",
+    "fetchedAt": "2026-11-29T19:34:51.767678+00:00",
+    "contentType": "text/html;charset=UTF-8",
+    "bytes": 35142
+  },
+  {
+    "id": "ua-calendar2026-html",
+    "url": "https://khersonrda.gov.ua/kalendar-na-2019/",
+    "finalUrl": "https://khersonrda.gov.ua/kalendar-na-2019/",
+    "rawFile": "raw/ua-calendar2026.html",
+    "sha256": "30c6a03feb6e95244abc1636bc9bb32a17c5dd9ef94bcd04699014814930dc14",
+    "fetchedAt": "2026-11-29T19:34:52.825079+00:00",
+    "contentType": "text/html; charset=UTF-8",
+    "bytes": 249253
+  },
+  {
+    "id": "in-muharram-confirmation2026-html",
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2278113&lang=1&reg=48",
+    "finalUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2278113&lang=1&reg=48",
+    "rawFile": "raw/in-muharram-confirmation2026.html",
+    "sha256": "e12546c650c26e20505d17ab137aaba9c0ce6b9da27919cdfd6c448a561cca87",
+    "fetchedAt": "2026-11-29T19:35:42.780727+00:00",
+    "contentType": "text/html; charset=utf-8",
+    "bytes": 77738
+  },
+  {
+    "id": "ua-approval-html",
+    "url": "https://www.rada.gov.ua/news/news_fr/276211.html",
+    "finalUrl": "https://www.rada.gov.ua/news/news_fr/276211.html",
+    "rawFile": "raw/ua-approval.html",
+    "sha256": "c6f6a5b41d3e123fab3e976494080911404db9402332ad9f7c0772972323a858",
+    "fetchedAt": "2026-11-29T19:35:39.973470+00:00",
+    "contentType": "text/html; charset=UTF-8",
+    "bytes": 133972
+  },
+  {
+    "id": "ua-trinity-rule-html",
+    "url": "https://dess.gov.ua/den-sviatoi-triytsi-piatydesiatnytsia/",
+    "finalUrl": "https://dess.gov.ua/den-sviatoi-triytsi-piatydesiatnytsia/",
+    "rawFile": "raw/ua-trinity-rule.html",
+    "sha256": "a96723a31d5e78a3440a5aaa13bebff3ef0c1e11886ce14c5bb7d8ecc694f7ea",
+    "fetchedAt": "2026-11-29T19:35:40.846881+00:00",
+    "contentType": "text/html; charset=UTF-8",
+    "bytes": 120340
+  },
+  {
+    "id": "in-ambedkar-icmr2026-pdf",
+    "url": "https://www.icmr.gov.in/icmrobject/uploads/Circular/1775813407_drbmambedkarjayanti2026.pdf",
+    "finalUrl": "https://www.icmr.gov.in/icmrobject/uploads/Circular/1775813407_drbmambedkarjayanti2026.pdf",
+    "rawFile": "raw/in-ambedkar-icmr2026.pdf",
+    "sha256": "4020408e66be4b86eedcd3ba5afb36d08279e7b1600a6c098b6448b6028d5e8e",
+    "fetchedAt": "2026-11-29T19:40:16.022684+00:00",
+    "contentType": "application/pdf",
+    "bytes": 541393
+  },
+  {
+    "id": "in-nhsrc-policy-html",
+    "url": "https://nhsrcindia.org/copyright-policy",
+    "finalUrl": "https://nhsrcindia.org/copyright-policy",
+    "rawFile": "raw/in-nhsrc-policy.html",
+    "sha256": "1c34041752f49bb602ea11b0dbc917f10883447af32709dfde6c9a7a22b29f98",
+    "fetchedAt": "2026-11-29T19:40:12.697101+00:00",
+    "contentType": "text/html; charset=UTF-8",
+    "bytes": 40379
+  },
+  {
+    "id": "in-icmr-policy-html",
+    "url": "https://www.icmr.gov.in/copyright-policy",
+    "finalUrl": "https://www.icmr.gov.in/copyright-policy",
+    "rawFile": "raw/in-icmr-policy.html",
+    "sha256": "fcd9352b652f5a4311ccd65a8a7b1dda0a4d82ef72053432dcf9655b811362a8",
+    "fetchedAt": "2026-11-29T19:40:14.710617+00:00",
+    "contentType": "text/html; charset=utf-8",
+    "bytes": 91053
+  },
+  {
+    "id": "in-kvs-policy-html",
+    "url": "https://kvsangathan.nic.in/en/website-policies/",
+    "finalUrl": "https://kvs.gov.in/",
+    "rawFile": "raw/in-kvs-policy.html",
+    "sha256": "e5c40e6d9f00b85b768cc240d4989aaa0ffc672002058209a5d6cba5c2a7f221",
+    "fetchedAt": "2026-11-29T19:40:22.406656+00:00",
+    "contentType": "text/html; charset=UTF-8",
+    "bytes": 247588
+  },
+  {
+    "id": "cn-policy-html",
+    "url": "https://www.shache.gov.cn/scx/c108080/jump_article.shtml",
+    "finalUrl": "https://www.shache.gov.cn/scx/c108080/jump_article.shtml",
+    "rawFile": "raw/cn-policy.html",
+    "sha256": "96195c86f2c53c4da481663ab4142a0c984e35080c281c6f6d8f34fc2fbbd917",
+    "fetchedAt": "2026-11-29T19:40:13.376603+00:00",
+    "contentType": "text/html; charset=utf-8",
+    "bytes": 1056
+  },
+  {
+    "id": "cn-copyright-html",
+    "url": "https://www.shache.gov.cn/scx/c108080/202203/50d83a4479cc4e76a7e3e6d1d349fd55.shtml",
+    "finalUrl": "https://www.shache.gov.cn/scx/c108080/202203/50d83a4479cc4e76a7e3e6d1d349fd55.shtml",
+    "rawFile": "raw/cn-copyright.html",
+    "sha256": "cc3e52fa4066a47199b916e0bc573e9d33560c0cbb0ae5c1f5999437bc6b9e81",
+    "fetchedAt": "2026-11-29T19:43:33.467218+00:00",
+    "contentType": "text/html; charset=utf-8",
+    "bytes": 23151
+  }
+]

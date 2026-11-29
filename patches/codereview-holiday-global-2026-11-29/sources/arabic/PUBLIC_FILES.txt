@@ -1,0 +1,13 @@
+arabic-country-shard.json
+reviewed_facts.json
+sources.json
+source_specs.json
+build.py
+verify.py
+capture_sources.py
+SOURCE_REPORT.md
+SOURCE_LICENSES.md
+source-attribution.json
+source-verification-local.json
+source-verification-public-mode.json
+PUBLIC_FILES.txt

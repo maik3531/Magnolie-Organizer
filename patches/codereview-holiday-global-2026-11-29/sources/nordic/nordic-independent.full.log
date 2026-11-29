@@ -1,0 +1,10 @@
+PASS original-source-bytes: All eight original byte hashes and sizes match; expected HTML/PDF bodies are present.
+PASS schema-and-geographic-boundaries: 90 rows checked; no foreign or national school promotion; no school completeness asserted; public replacement authority is national only and absent from all three school scopes.
+PASS independent-statutory-date-set: DK: ten named statutory dates per year. NO: twelve names per year; correct actual dates and no invented substitutes.
+PASS bank-days-not-statutory: Ten bank-only rows retain ProviderType Bank; they do not appear in the statutory set.
+PASS norway-two-labels-one-may17-date: Two public names, one unique 2027-05-17; eleven distinct public dates in 2027; May 18 remains ordinary.
+PASS vejle-inclusive-school-boundaries: Fourteen inclusive Vejle intervals match; unpublished 2028 summer endpoint and grade-nine-only markers are excluded.
+PASS oslo-gr-vgs-election-and-summer: GR has seventeen intervals; VGS sixteen. Election closure applies only to GR; both derived summers exclude actual school days.
+PASS school-markers-not-vacations: Five start/end markers remain separate provider types; not converted into School intervals.
+PASS original-html-table-and-legal-anchors: Vejle actual HTML table re-parsed exactly; Oslo scope/endpoints, Norwegian coincidence and statutory anchors, and Danish bank distinction confirmed from original HTML.
+RESULT: PASS {'pass': 9}

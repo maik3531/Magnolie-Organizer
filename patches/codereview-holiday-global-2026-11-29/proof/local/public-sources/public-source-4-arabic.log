@@ -1,0 +1,2 @@
+PASS: 23 countries, 259 rows; byte-identical offline rebuild; scope/date regressions passed
+Raw evidence: 0 hashes matched; 60 source captures NOT independently rechecked because raw bytes are unavailable

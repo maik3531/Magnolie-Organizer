@@ -1,0 +1,860 @@
+{
+  "au-fairwork-2026": {
+    "url": "https://www.fairwork.gov.au/employment-conditions/public-holidays/2026-public-holidays",
+    "error": "<HTTPError 503: 'Service Unavailable'>",
+    "attemptedAt": "2026-11-29T19:32:27.459619+00:00"
+  },
+  "au-fairwork-2027": {
+    "url": "https://www.fairwork.gov.au/employment-conditions/public-holidays/2027-public-holidays",
+    "error": "<HTTPError 503: 'Service Unavailable'>",
+    "attemptedAt": "2026-11-29T19:32:27.523473+00:00"
+  },
+  "au-nsw-public": {
+    "url": "https://www.nsw.gov.au/about-nsw/public-holidays",
+    "resolvedUrl": "https://www.nsw.gov.au/about-nsw/public-holidays",
+    "rawFile": "raw/au-nsw-public.html",
+    "sha256": "e952143ed0f5c9dd88257e9781e602e3274a10347c410001e0d9fb46ceb05b7f",
+    "bytes": 163816,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:28:00.057844+00:00"
+  },
+  "nz-employment-public": {
+    "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+    "resolvedUrl": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+    "rawFile": "raw/nz-employment-public.html",
+    "sha256": "de61c95481d5b1ce92f6aa06d78204d19633430f51e0e9def3940d9b44ae24fb",
+    "bytes": 478321,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:28:03.498074+00:00"
+  },
+  "nz-government-public": {
+    "url": "https://www.govt.nz/browse/work-and-tax/public-holidays-and-work/dates-for-public-holidays-and-anniversary-days/",
+    "resolvedUrl": "https://www.govt.nz/browse/work-and-tax/public-holidays-and-work/dates-for-public-holidays-and-anniversary-days/",
+    "rawFile": "raw/nz-government-public.html",
+    "sha256": "d765368cb86a8d16ac817f31dd0db786190df3c59010b404a9bd1fb15ae91b1d",
+    "bytes": 44501,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:28:03.198700+00:00"
+  },
+  "nz-school-terms": {
+    "url": "https://www.education.govt.nz/school-terms-and-holidays-dates",
+    "resolvedUrl": "https://www.education.govt.nz/school-terms-and-holidays-dates",
+    "rawFile": "raw/nz-school-terms.html",
+    "sha256": "5c258b927d1f7717000e614b900e8be184ed6b6e92b12bd4202c0125be68a2bc",
+    "bytes": 309821,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:28:00.620271+00:00"
+  },
+  "ca-federal-general": {
+    "url": "https://www.canada.ca/en/services/jobs/workplace/federal-labour-standards/vacations-holidays.html",
+    "resolvedUrl": "https://www.canada.ca/en/services/jobs/workplace/federal-labour-standards/vacations-holidays.html",
+    "rawFile": "raw/ca-federal-general.html",
+    "sha256": "5ea966fe9dc5a08ba974d4cf54b8ee41a93d9578e741a9d849f9db7b4c80cd20",
+    "bytes": 39874,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:27:59.726836+00:00"
+  },
+  "ca-cra-2026": {
+    "url": "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html",
+    "resolvedUrl": "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html",
+    "rawFile": "raw/ca-cra-2026.html",
+    "sha256": "51c2a1c0c5d1205f77c5e27bc8bb61d097ce50aff93f3e040d51fe4f189d8e76",
+    "bytes": 22284,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:27:59.662588+00:00"
+  },
+  "au-act-public": {
+    "url": "https://www.act.gov.au/living-in-the-act/public-holidays-school-terms-and-daylight-saving",
+    "resolvedUrl": "https://www.act.gov.au/living-in-the-act/public-holidays-school-terms-and-daylight-saving",
+    "rawFile": "raw/au-act-public.html",
+    "sha256": "2586e65dcc4c8a6d50d2f0beb7bbbc9679ffcd09eaa1583f0ecc9cb90f2647bd",
+    "bytes": 132660,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:27.516026+00:00"
+  },
+  "au-nt-public": {
+    "url": "https://nt.gov.au/nt-public-holidays",
+    "resolvedUrl": "https://nt.gov.au/nt-public-holidays",
+    "rawFile": "raw/au-nt-public.html",
+    "sha256": "eac338d125bcf2e8d8c3f87f16bfa3c7a937273135cd7f0f52af471b40e54286",
+    "bytes": 49084,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:28.098789+00:00"
+  },
+  "au-qld-public": {
+    "url": "https://www.qld.gov.au/recreation/travel/holidays/public",
+    "resolvedUrl": "https://www.qld.gov.au/recreation/travel/holidays/public",
+    "rawFile": "raw/au-qld-public.html",
+    "sha256": "28313e43c77117d4fc83a5678c91d97dee0d6e6c55d16c69dc56869865c99d79",
+    "bytes": 187705,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:28.122903+00:00"
+  },
+  "au-sa-public": {
+    "url": "https://safework.sa.gov.au/resources/public-holidays",
+    "resolvedUrl": "https://safework.sa.gov.au/resources/public-holidays",
+    "rawFile": "raw/au-sa-public.html",
+    "sha256": "cf6849f8b55be6522032f9127c2c4fe9d4335570f64136546d62f855939732da",
+    "bytes": 330561,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:28.127724+00:00"
+  },
+  "au-tas-public": {
+    "url": "https://worksafe.tas.gov.au/topics/laws-and-compliance/public-holidays",
+    "resolvedUrl": "https://worksafe.tas.gov.au/topics/laws-and-compliance/public-holidays",
+    "rawFile": "raw/au-tas-public.html",
+    "sha256": "6b822e6ee1729de4c09499e4ab7285a7088ff2a2220de6a83d895f0fe9fb7912",
+    "bytes": 226107,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:27.908525+00:00"
+  },
+  "au-vic-2026": {
+    "url": "https://business.vic.gov.au/business-information/public-holidays/victorian-public-holidays-2026",
+    "resolvedUrl": "https://business.vic.gov.au/business-information/public-holidays/victorian-public-holidays-2026",
+    "rawFile": "raw/au-vic-2026.html",
+    "sha256": "2849357591d97bf79e7d7828db78bb65f65fa9afa68b30c0c2d9c9eb7ec78ca2",
+    "bytes": 116684,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:27.961379+00:00"
+  },
+  "au-vic-2027": {
+    "url": "https://business.vic.gov.au/business-information/public-holidays/victorian-public-holidays-2027",
+    "resolvedUrl": "https://business.vic.gov.au/business-information/public-holidays/victorian-public-holidays-2027",
+    "rawFile": "raw/au-vic-2027.html",
+    "sha256": "53fdb98df852e2b049989225fc8d13cab865c6af85233df808f81fa37ffbec00",
+    "bytes": 116197,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:27.914518+00:00"
+  },
+  "au-wa-public": {
+    "url": "https://www.wa.gov.au/service/employment/workplace-arrangements/public-holidays-western-australia",
+    "resolvedUrl": "https://www.wa.gov.au/service/employment/workplace-arrangements/public-holidays-western-australia",
+    "rawFile": "raw/au-wa-public.html",
+    "sha256": "1baf8c22557a14713ff3ad7e5a938bf75c75e5f2e75c4bf0a2e9f14dc4817e98",
+    "bytes": 96951,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:33.677328+00:00"
+  },
+  "ca-ab-public": {
+    "url": "https://www.alberta.ca/alberta-general-holidays",
+    "resolvedUrl": "https://www.alberta.ca/alberta-general-holidays",
+    "rawFile": "raw/ca-ab-public.html",
+    "sha256": "374417672c6695b45f8e68317d9b000f812c26c396bed2259549b785ebba5f4b",
+    "bytes": 63533,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:32.598877+00:00"
+  },
+  "ca-bc-public": {
+    "url": "https://www2.gov.bc.ca/gov/content/employment-business/employment-standards-advice/employment-standards/statutory-holidays",
+    "resolvedUrl": "https://www2.gov.bc.ca/gov/content/employment-business/employment-standards-advice/employment-standards/statutory-holidays",
+    "rawFile": "raw/ca-bc-public.html",
+    "sha256": "142ba0c7e6a86e5793d8ddc91f284805aa498ade6dff9ee7989a994e9b1bbb02",
+    "bytes": 296934,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:32.082578+00:00"
+  },
+  "ca-mb-public": {
+    "url": "https://gov.mb.ca/labour/standards/print,doc,quick_guide,factsheet.html",
+    "resolvedUrl": "https://gov.mb.ca/labour/standards/print,doc,quick_guide,factsheet.html",
+    "rawFile": "raw/ca-mb-public.html",
+    "sha256": "2154c93723696ccf38b122e546768ac148e1bf8daa5fd57498bc15f9afdbf070",
+    "bytes": 84816,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:32.054819+00:00"
+  },
+  "ca-sk-public": {
+    "url": "https://www.saskatchewan.ca/business/employment-standards/public-statutory-holidays/list-of-saskatchewan-public-holidays",
+    "resolvedUrl": "https://www.saskatchewan.ca/business/employment-standards/public-statutory-holidays/list-of-saskatchewan-public-holidays",
+    "rawFile": "raw/ca-sk-public.html",
+    "sha256": "57a1b882299282936b352f982ec943080f24893f15317ac1c5037454d531438a",
+    "bytes": 53154,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:31.855629+00:00"
+  },
+  "ca-on-public": {
+    "url": "https://www.ontario.ca/document/your-guide-employment-standards-act-0/public-holidays",
+    "error": "<HTTPError 403: 'Forbidden'>",
+    "attemptedAt": "2026-11-29T19:32:32.892615+00:00"
+  },
+  "ca-qc-public": {
+    "url": "https://www.cnesst.gouv.qc.ca/en/working-conditions/leave/statutory-holidays/statutory-holidays",
+    "resolvedUrl": "https://www.cnesst.gouv.qc.ca/en/working-conditions/leave/statutory-holidays/statutory-holidays",
+    "rawFile": "raw/ca-qc-public.html",
+    "sha256": "d50a1069894024bd828355f30057d5993277153e570dd9b9eb883a0a7e5c8868",
+    "bytes": 104840,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:32.467046+00:00"
+  },
+  "ca-nb-public": {
+    "url": "https://www.gnb.ca/en/topic/jobs-workplaces/labour-market-workforce/employment-standards/holiday-vacation.html",
+    "error": "<HTTPError 403: 'Forbidden'>",
+    "attemptedAt": "2026-11-29T19:32:30.990524+00:00"
+  },
+  "ca-nb-dates": {
+    "url": "https://www2.gnb.ca/content/gnb/en/departments/elg/local_government/content/governance/content/days_of_rest_act.html",
+    "error": "<HTTPError 403: 'Forbidden'>",
+    "attemptedAt": "2026-11-29T19:32:33.966505+00:00"
+  },
+  "ca-ns-public": {
+    "url": "https://novascotia.ca/lae/employmentrights/holidaypay.asp",
+    "resolvedUrl": "https://novascotia.ca/lae/employmentrights/holidaypay.asp",
+    "rawFile": "raw/ca-ns-public.html",
+    "sha256": "554ffc8fc4ae06f9a79e7678949a819c3c97ac2d2a8acb1e40e7b56dc394e38e",
+    "bytes": 28917,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:35.274696+00:00"
+  },
+  "ca-pe-public": {
+    "url": "https://www.princeedwardisland.ca/en/information/workforce-and-advanced-learning/paid-holidays",
+    "resolvedUrl": "https://www.princeedwardisland.ca/en/information/workforce-and-advanced-learning/paid-holidays",
+    "rawFile": "raw/ca-pe-public.html",
+    "sha256": "9f0692aaf3b5e557bdeab309f5499ca453b83e0bc78d1eaf2fa402d4d04e33c4",
+    "bytes": 125534,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:35.318877+00:00",
+    "contentAvailable": false,
+    "retrievalOutcome": "blocked-interstitial",
+    "error": "HTTP 200 response contains only Radware verification, not publisher content."
+  },
+  "ca-nl-public": {
+    "url": "https://www.gov.nl.ca/gs/files/Your-Rights-At-Work.pdf",
+    "resolvedUrl": "https://www.gov.nl.ca/gs/files/Your-Rights-At-Work.pdf",
+    "rawFile": "raw/ca-nl-public.pdf",
+    "sha256": "e347fd5e23b7ec0d36fbfd9a150c0ea8c30d7856558943ecaeae11bcf883c756",
+    "bytes": 2897106,
+    "status": 200,
+    "mime": "application/pdf",
+    "fetchedAt": "2026-11-29T19:32:35.720427+00:00"
+  },
+  "ca-nt-public": {
+    "url": "https://www.ece.gov.nt.ca/en/services/employment-standards/frequently-asked-questions",
+    "resolvedUrl": "https://www.ece.gov.nt.ca/en/services/employment-standards/frequently-asked-questions",
+    "rawFile": "raw/ca-nt-public.html",
+    "sha256": "95479507064ede630edee828f718ff20025e0c38a6ce766f942450ebb3799045",
+    "bytes": 70309,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:36.770707+00:00"
+  },
+  "ca-nu-public": {
+    "url": "https://www.gov.nu.ca/en/employment-training-and-career-development/labour-and-employment-standards-nunavut",
+    "resolvedUrl": "https://www.gov.nu.ca/en/employment-training-and-career-development/labour-and-employment-standards-nunavut",
+    "rawFile": "raw/ca-nu-public.html",
+    "sha256": "a1626ce405a4e3ab8451ffa8ad5cf4d8b739293712efe929161e98573ca73314",
+    "bytes": 115048,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:37.972729+00:00"
+  },
+  "ca-nu-dates": {
+    "url": "https://www.gov.nu.ca/en/staff-resources/public-service-holidays",
+    "resolvedUrl": "https://www.gov.nu.ca/en/staff-resources/public-service-holidays",
+    "rawFile": "raw/ca-nu-dates.html",
+    "sha256": "7f886e7477848839cc4c415580c3bc034c762a6d7fe73557e942bf7c52bbeab0",
+    "bytes": 90204,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:36.526943+00:00"
+  },
+  "ca-yt-public": {
+    "url": "https://yukon.ca/en/find-yukon-statutory-holiday/",
+    "resolvedUrl": "https://yukon.ca/en/find-yukon-statutory-holiday/",
+    "rawFile": "raw/ca-yt-public.html",
+    "sha256": "6fb7b4d9fff1361e7f66c0b4e2e0d73240cea69f4d7870f35f92a84f2f3f5fd9",
+    "bytes": 57347,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:37.263534+00:00"
+  },
+  "ca-on-school": {
+    "url": "https://www.ontario.ca/page/school-year-calendars",
+    "error": "<HTTPError 403: 'Forbidden'>",
+    "attemptedAt": "2026-11-29T19:32:37.497771+00:00"
+  },
+  "ca-mb-school": {
+    "url": "https://www.edu.gov.mb.ca/k12/schools/schooldiv.html",
+    "resolvedUrl": "https://www.edu.gov.mb.ca/k12/schools/schooldiv.html",
+    "rawFile": "raw/ca-mb-school.html",
+    "sha256": "9ef9a7cc837b631923b14bfb59ba3ec43e0f99bc51d6485dd65f56df957e8456",
+    "bytes": 38587,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:32:38.856064+00:00"
+  },
+  "au-nsw-school": {
+    "url": "https://www.nsw.gov.au/about-nsw/school-holidays",
+    "resolvedUrl": "https://www.nsw.gov.au/about-nsw/school-holidays",
+    "rawFile": "raw/au-nsw-school.html",
+    "sha256": "4cab357ec307da14edaa26ae9e64652bb46f3003cece43b38d59a7e1e17c9385",
+    "bytes": 152899,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:33:14.395017+00:00"
+  },
+  "au-nsw-school-2026": {
+    "url": "https://education.nsw.gov.au/schooling/calendars/2026",
+    "resolvedUrl": "https://education.nsw.gov.au/schooling/calendars/2026",
+    "rawFile": "raw/au-nsw-school-2026.html",
+    "sha256": "3e953f5d4bd5935b9fce84977d6c6f56c042222640e4fc5f85033db03fab1df3",
+    "bytes": 105359,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:33:14.954152+00:00"
+  },
+  "au-nsw-school-2027": {
+    "url": "https://education.nsw.gov.au/schooling/calendars/2027",
+    "resolvedUrl": "https://education.nsw.gov.au/schooling/calendars/2027",
+    "rawFile": "raw/au-nsw-school-2027.html",
+    "sha256": "005bf756adb576c7f56b41312d57d2716332743a113d034889f49b86c1687ad6",
+    "bytes": 106593,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:33:15.169233+00:00"
+  },
+  "au-nt-school": {
+    "url": "https://nt.gov.au/learning/primary-and-secondary-students/school-term-dates-in-nt",
+    "resolvedUrl": "https://nt.gov.au/learning/primary-and-secondary-students/school-term-dates-in-nt",
+    "rawFile": "raw/au-nt-school.html",
+    "sha256": "af7622cf12d12516fcd7450eb1fa425532dc0fcd252711696a9931c786fa3a85",
+    "bytes": 53335,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:33:14.043049+00:00"
+  },
+  "au-qld-school-2026": {
+    "url": "https://education.qld.gov.au/about-us/calendar/term-dates",
+    "resolvedUrl": "https://education.qld.gov.au/about-us/calendar/term-dates",
+    "rawFile": "raw/au-qld-school-2026.html",
+    "sha256": "f8c5fafa62e9be64f0944eca8f102c51b4862528e1f84e14b32614873f07cce6",
+    "bytes": 193595,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:33:16.683821+00:00"
+  },
+  "au-qld-school-2027": {
+    "url": "https://education.qld.gov.au/about/Pages/futureDates.aspx",
+    "resolvedUrl": "https://education.qld.gov.au/about/Pages/futureDates.aspx",
+    "rawFile": "raw/au-qld-school-2027.html",
+    "sha256": "38a7accd8a29559e21803d26543a5ba498360f816419920d50d13bd6ef8fa070",
+    "bytes": 191389,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:33:16.683657+00:00"
+  },
+  "au-sa-school": {
+    "url": "https://www.education.sa.gov.au/students/term-dates-south-australian-state-schools",
+    "resolvedUrl": "https://www.education.sa.gov.au/students/term-dates-south-australian-state-schools",
+    "rawFile": "raw/au-sa-school.html",
+    "sha256": "746838f1cfe018b3773cdf96d29ea5764ec58aa97fa030d6fdd96191185ad2ad",
+    "bytes": 118030,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:33:13.615120+00:00"
+  },
+  "au-tas-school": {
+    "url": "https://www.decyp.tas.gov.au/learning/term-dates/",
+    "resolvedUrl": "https://www.decyp.tas.gov.au/learning/term-dates/",
+    "rawFile": "raw/au-tas-school.html",
+    "sha256": "5b092c9531cac5c2c9a8269b1146ddc890f646eeba51561666634040963cee12",
+    "bytes": 138377,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:33:16.152404+00:00"
+  },
+  "au-vic-school": {
+    "url": "https://www.vic.gov.au/school-term-dates-and-holidays-victoria",
+    "resolvedUrl": "https://www.vic.gov.au/school-term-dates-and-holidays-victoria",
+    "rawFile": "raw/au-vic-school.html",
+    "sha256": "d9b442393b224733d4b597145ee235554f139ec3644441349bab022921469e6b",
+    "bytes": 264508,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:33:18.595400+00:00"
+  },
+  "au-wa-school": {
+    "url": "https://www.education.wa.edu.au/future-term-dates/",
+    "resolvedUrl": "https://www.education.wa.edu.au/future-term-dates/",
+    "rawFile": "raw/au-wa-school.html",
+    "sha256": "4dc4ac62b0c9ec2fb994953bf011f9d6564ee79c0d996a2d6f9890c0f9e7093e",
+    "bytes": 323107,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:33:17.555387+00:00"
+  },
+  "ca-on-definitions": {
+    "url": "https://www.ontario.ca/document/employment-standard-act-policy-and-interpretation-manual/part-i-definitions",
+    "error": "<HTTPError 403: 'Forbidden'>",
+    "attemptedAt": "2026-11-29T19:35:35.869651+00:00"
+  },
+  "ca-nb-public-pdf": {
+    "url": "https://www2.gnb.ca/content/dam/gnb/Departments/petl-epft/PDF/es/FactSheets/PublicHolidaysVacation.pdf",
+    "error": "<HTTPError 403: 'Forbidden'>",
+    "attemptedAt": "2026-11-29T19:35:35.554644+00:00"
+  },
+  "ca-ns-heritage": {
+    "url": "https://novascotia.ca/just/regulations/regs/fholiday.htm",
+    "resolvedUrl": "https://novascotia.ca/just/regulations/regs/fholiday.htm",
+    "rawFile": "raw/ca-ns-heritage.html",
+    "sha256": "23298d7e635fc2fa48b1654b40c16ff7a3e812aef21f360f8132385592d5cfe2",
+    "bytes": 4121,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:35:36.555526+00:00"
+  },
+  "ca-nt-indigenous": {
+    "url": "https://www.justice.gov.nt.ca/en/files/legislation/national-indigenous-peoples-day/national-indigenous-peoples-day.a.pdf",
+    "resolvedUrl": "https://gnwt.ca/resources/national-indigenous-peoples-day-act?justice=en",
+    "rawFile": "raw/ca-nt-indigenous.html",
+    "sha256": "efc79b1de2d4c061a37c2aa34b471495589d51703877da77a63d1e68729c2408",
+    "bytes": 137274,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:35:48.044234+00:00"
+  },
+  "ca-mb-school-law": {
+    "url": "https://web2.gov.mb.ca/laws/regs/current/101-95.php?lang=en",
+    "resolvedUrl": "https://web2.gov.mb.ca/laws/regs/current/101-95.php?lang=en",
+    "rawFile": "raw/ca-mb-school-law.html",
+    "sha256": "53a7436e00c96a067b28ce154419c54ba0c5272bca91bf9fa3b75b076d9619b5",
+    "bytes": 53253,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:35:36.171469+00:00"
+  },
+  "ca-nb-law": {
+    "url": "https://laws.gnb.ca/en/document/cs/E-7.2?langcont=en",
+    "error": "<HTTPError 403: 'Forbidden'>",
+    "attemptedAt": "2026-11-29T19:36:19.114534+00:00"
+  },
+  "ca-on-poster": {
+    "url": "https://www.ontario.ca/files/2024-11/mlitsd-employment-standards-poster-en-2023-08-28.pdf",
+    "error": "<HTTPError 403: 'Forbidden'>",
+    "attemptedAt": "2026-11-29T19:36:18.967641+00:00"
+  },
+  "ca-on-definitions-indexed": {
+    "url": "https://www.ontario.ca/document/employment-standard-act-policy-and-interpretation-manual/part-i-definitions",
+    "rawFile": "raw/ca-on-nb-primary-search-response.json",
+    "sha256": "a64c46721cd9f287242c42e2822a97c9908798e775fe519f0be9f20e5051107a",
+    "bytes": 20145,
+    "mime": "application/json",
+    "captureKind": "official-page-indexed-search-response",
+    "fetchedAt": "2026-11-29T19:40:31.669905+00:00",
+    "originFetchedAt": null,
+    "status": "indexed-response",
+    "directRetrievalStatus": 403,
+    "note": "Unmodified search-service response to primary-source-only queries. This is not an original publisher HTML response. Direct original HTTP retrieval failed with 403. No complete-source coverage is certified from this fallback."
+  },
+  "ca-on-school-indexed": {
+    "url": "https://www.ontario.ca/page/school-year-calendars",
+    "rawFile": "raw/ca-on-nb-primary-search-response.json",
+    "sha256": "a64c46721cd9f287242c42e2822a97c9908798e775fe519f0be9f20e5051107a",
+    "bytes": 20145,
+    "mime": "application/json",
+    "captureKind": "official-page-indexed-search-response",
+    "fetchedAt": "2026-11-29T19:40:31.669905+00:00",
+    "originFetchedAt": null,
+    "status": "indexed-response",
+    "directRetrievalStatus": 403,
+    "note": "Unmodified search-service response to primary-source-only queries. This is not an original publisher HTML response. Direct original HTTP retrieval failed with 403. No complete-source coverage is certified from this fallback."
+  },
+  "ca-nb-public-indexed": {
+    "url": "https://www.gnb.ca/en/topic/jobs-workplaces/labour-market-workforce/employment-standards/holiday-vacation.html",
+    "rawFile": "raw/ca-on-nb-primary-search-response.json",
+    "sha256": "a64c46721cd9f287242c42e2822a97c9908798e775fe519f0be9f20e5051107a",
+    "bytes": 20145,
+    "mime": "application/json",
+    "captureKind": "official-page-indexed-search-response",
+    "fetchedAt": "2026-11-29T19:40:31.669905+00:00",
+    "originFetchedAt": null,
+    "status": "indexed-response",
+    "directRetrievalStatus": 403,
+    "note": "Unmodified search-service response to primary-source-only queries. This is not an original publisher HTML response. Direct original HTTP retrieval failed with 403. No complete-source coverage is certified from this fallback."
+  },
+  "ca-nb-dates-indexed": {
+    "url": "https://www2.gnb.ca/content/gnb/en/departments/elg/local_government/content/governance/content/days_of_rest_act.html",
+    "rawFile": "raw/ca-on-nb-primary-search-response.json",
+    "sha256": "a64c46721cd9f287242c42e2822a97c9908798e775fe519f0be9f20e5051107a",
+    "bytes": 20145,
+    "mime": "application/json",
+    "captureKind": "official-page-indexed-search-response",
+    "fetchedAt": "2026-11-29T19:40:31.669905+00:00",
+    "originFetchedAt": null,
+    "status": "indexed-response",
+    "directRetrievalStatus": 403,
+    "note": "Unmodified search-service response to primary-source-only queries. This is not an original publisher HTML response. Direct original HTTP retrieval failed with 403. No complete-source coverage is certified from this fallback."
+  },
+  "ca-nt-indigenous-act": {
+    "url": "https://gnwt.ca/sites/default/files/legacy_justice/files/legislation/national-indigenous-peoples-day/national-indigenous-peoples-day.a.pdf",
+    "resolvedUrl": "https://gnwt.ca/sites/default/files/legacy_justice/files/legislation/national-indigenous-peoples-day/national-indigenous-peoples-day.a.pdf",
+    "rawFile": "raw/ca-nt-indigenous-act.pdf",
+    "sha256": "38258b4a5156d648f35aa9bebef4c1818b18dbd9bda14949903dd140a9134d11",
+    "bytes": 94913,
+    "status": 200,
+    "mime": "application/pdf",
+    "fetchedAt": "2026-11-29T19:40:46.807205+00:00"
+  },
+  "lic-au-act": {
+    "url": "https://www.act.gov.au/copyright",
+    "resolvedUrl": "https://www.act.gov.au/copyright",
+    "rawFile": "raw/lic-au-act.html",
+    "sha256": "13e3495d5e564795a28b4813e6151c581ee08b69887f94ea1e74fbfc32784f95",
+    "bytes": 119366,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:41:59.339174+00:00"
+  },
+  "lic-au-nsw": {
+    "url": "https://www.nsw.gov.au/nsw-government/about-website/copyright",
+    "resolvedUrl": "https://www.nsw.gov.au/nsw-government/about-website/copyright",
+    "rawFile": "raw/lic-au-nsw.html",
+    "sha256": "2b1ae6d268f8b9ed0b49c5f885093417d0992da5f87298a901413659b54a5e2e",
+    "bytes": 133355,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:41:57.419783+00:00"
+  },
+  "lic-au-nt": {
+    "url": "https://nt.gov.au/page/copyright-disclaimer-and-privacy",
+    "resolvedUrl": "https://nt.gov.au/page/copyright-disclaimer-and-privacy",
+    "rawFile": "raw/lic-au-nt.html",
+    "sha256": "ea5925839f9950a76f3f807e6b5ac38f95dbe7d43bf7b9025c64b9e576e1fe77",
+    "bytes": 38876,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:41:57.220126+00:00"
+  },
+  "lic-au-qld": {
+    "url": "https://www.qld.gov.au/legal/copyright",
+    "resolvedUrl": "https://www.qld.gov.au/legal/copyright",
+    "rawFile": "raw/lic-au-qld.html",
+    "sha256": "e2292d811c0965add789345105d9c4e491c42fb60fbc7d81099d4f2a4ad3e20a",
+    "bytes": 182764,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:41:57.431772+00:00"
+  },
+  "lic-au-sa": {
+    "url": "https://safework.sa.gov.au/old-home/copyright",
+    "resolvedUrl": "https://safework.sa.gov.au/old-home/copyright",
+    "rawFile": "raw/lic-au-sa.html",
+    "sha256": "6847495b7f8ce47fb696fa7c3f34a00571a80cbc5166813b576347c21078a8c5",
+    "bytes": 314668,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:41:59.795607+00:00"
+  },
+  "lic-au-wa": {
+    "url": "https://www.wa.gov.au/terms-of-use",
+    "resolvedUrl": "https://www.wa.gov.au/terms-of-use",
+    "rawFile": "raw/lic-au-wa.html",
+    "sha256": "89405990f71370cef5a93808299db1f9ffdc493e39680f983003e0e1532c5ad9",
+    "bytes": 88952,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:41:57.833309+00:00"
+  },
+  "lic-au-vic": {
+    "url": "https://www.vic.gov.au/copyright",
+    "resolvedUrl": "https://www.vic.gov.au/copyright",
+    "rawFile": "raw/lic-au-vic.html",
+    "sha256": "191dea043ac1cea38358dcfa3a61f50698e03570f174ff280c85514794d4e082",
+    "bytes": 150401,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:42:00.700297+00:00"
+  },
+  "lic-au-nsw-education": {
+    "url": "https://education.nsw.gov.au/rights-and-accountability/copyright",
+    "resolvedUrl": "https://education.nsw.gov.au/rights-and-accountability/copyright",
+    "rawFile": "raw/lic-au-nsw-education.html",
+    "sha256": "6d3947aa247475b005df29d2fdfb508059327863183056ee8dce25e4af2e74e3",
+    "bytes": 109962,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:41:58.728188+00:00"
+  },
+  "lic-au-qld-education": {
+    "url": "https://qed.qld.gov.au/copyright-statement",
+    "resolvedUrl": "https://qed.qld.gov.au/copyright-statement",
+    "rawFile": "raw/lic-au-qld-education.html",
+    "sha256": "1c3175bbe4ce9f0f50f5d113113a865056a96f89a8b827de6e58ae24c3a8e217",
+    "bytes": 185074,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:42:04.286045+00:00"
+  },
+  "lic-au-sa-education": {
+    "url": "https://www.education.sa.gov.au/copyright",
+    "resolvedUrl": "https://www.education.sa.gov.au/copyright",
+    "rawFile": "raw/lic-au-sa-education.html",
+    "sha256": "bec7ce596a23bdaab7f195bd77e6f8744ec5b12e722df4d9781898bc1bc8a074",
+    "bytes": 110126,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:42:04.750940+00:00"
+  },
+  "lic-au-wa-education": {
+    "url": "https://www.education.wa.edu.au/copyright",
+    "resolvedUrl": "https://www.education.wa.edu.au/copyright",
+    "rawFile": "raw/lic-au-wa-education.html",
+    "sha256": "3cb61bb1a09060cbcea40eb14663aeca58e01ee4d83bc188a93fcfc951561a25",
+    "bytes": 309368,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:42:01.324082+00:00"
+  },
+  "lic-nz-govt": {
+    "url": "https://www.govt.nz/about/the-govt-nz-website/using-this-website/copyright-and-attribution/",
+    "resolvedUrl": "https://www.govt.nz/about/the-govt-nz-website/using-this-website/copyright-and-attribution/",
+    "rawFile": "raw/lic-nz-govt.html",
+    "sha256": "79acf8f7fae2aa16679f7a1c54d29a530c3e613a0e67144bb3926f229f631d89",
+    "bytes": 36006,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:42:04.732940+00:00"
+  },
+  "lic-nz-employment": {
+    "url": "https://www.employment.govt.nz/employment-new-zealand/copyright",
+    "resolvedUrl": "https://www.employment.govt.nz/employment-new-zealand/copyright",
+    "rawFile": "raw/lic-nz-employment.html",
+    "sha256": "f3ae616137e6b9447def55a29e8fd8686d864f62f35de90c4cf574c75c55a88d",
+    "bytes": 456031,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:42:04.965053+00:00"
+  },
+  "lic-nz-education": {
+    "url": "https://www.education.govt.nz/copyright",
+    "resolvedUrl": "https://www.education.govt.nz/copyright",
+    "rawFile": "raw/lic-nz-education.html",
+    "sha256": "bb56d741f5ce082e4a2299e414860f9d2a3e3d0292fa610769c53aa5f8ebdf4c",
+    "bytes": 199921,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:42:02.887600+00:00"
+  },
+  "lic-ca-federal": {
+    "url": "https://www.canada.ca/en/transparency/terms.html",
+    "resolvedUrl": "https://www.canada.ca/en/transparency/terms.html",
+    "rawFile": "raw/lic-ca-federal.html",
+    "sha256": "3a16d0e721c2899a792ebf5d8ba8ee8da1e672640b83922e9a6d171ba6f986bb",
+    "bytes": 35424,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:42:03.154469+00:00"
+  },
+  "lic-ca-bc": {
+    "url": "https://www2.gov.bc.ca/gov/content/home/copyright",
+    "resolvedUrl": "https://www2.gov.bc.ca/gov/content/home/copyright",
+    "rawFile": "raw/lic-ca-bc.html",
+    "sha256": "bd58423c2fd86e051c534caf20c1520471fdee0298f290f889bcc8dfc388b08f",
+    "bytes": 1836045,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:42:07.025194+00:00"
+  },
+  "lic-ca-sk": {
+    "url": "https://www.saskatchewan.ca/copyright",
+    "resolvedUrl": "https://www.saskatchewan.ca/copyright",
+    "rawFile": "raw/lic-ca-sk.html",
+    "sha256": "a352b64697967bca2bbf77257e85bd2683cba018475e7fc929e445092275be04",
+    "bytes": 47587,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:42:04.731297+00:00"
+  },
+  "lic-ca-nt": {
+    "url": "https://gnwt.ca/terms-use",
+    "resolvedUrl": "https://gnwt.ca/terms-use",
+    "rawFile": "raw/lic-ca-nt.html",
+    "sha256": "c77cf2bab96c5f61599fc2f17ceaef2d2bacbb224c8659ba5403490ae412602a",
+    "bytes": 163523,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:42:07.199076+00:00"
+  },
+  "lic-ca-nu": {
+    "url": "https://www.gov.nu.ca/en/copyright",
+    "resolvedUrl": "https://www.gov.nu.ca/en/copyright",
+    "rawFile": "raw/lic-ca-nu.html",
+    "sha256": "df6816a754962596309b7065cdbac0f185c95f98ca580c87de1254f0f8370abb",
+    "bytes": 77685,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:42:08.266629+00:00"
+  },
+  "lic-ca-yt": {
+    "url": "https://yukon.ca/en/copyright",
+    "resolvedUrl": "https://yukon.ca/en/copyright",
+    "rawFile": "raw/lic-ca-yt.html",
+    "sha256": "83bf84c1a90ff6ba5e5bfd6895a4b3d7ae5749603c31fede4af68b3638a93807",
+    "bytes": 46816,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:42:08.223837+00:00"
+  },
+  "lic-ca-mb": {
+    "url": "https://manitoba.ca/legal/copyright.html",
+    "resolvedUrl": "https://manitoba.ca/legal/copyright.html",
+    "rawFile": "raw/lic-ca-mb.html",
+    "sha256": "3f83e94e7f24d2a10ccefea364d11fb2ea6d19b4469d32a0741f17c28bd6e2ad",
+    "bytes": 18496,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:42:07.978776+00:00"
+  },
+  "lic-au-vic-business": {
+    "url": "https://business.vic.gov.au/copyright",
+    "resolvedUrl": "https://business.vic.gov.au/copyright",
+    "rawFile": "raw/lic-au-vic-business.html",
+    "sha256": "59dbdf6dec1ee0de8bb881a01030493d26810f8348737d4fe0ea2cf5ac618d8c",
+    "bytes": 221551,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:44:37.599466+00:00"
+  },
+  "lic-au-tas-general": {
+    "url": "https://www.tas.gov.au/codi",
+    "resolvedUrl": "https://www.tas.gov.au/codi",
+    "rawFile": "raw/lic-au-tas-general.html",
+    "sha256": "00e3a2e7da5c098a44e7f6d9cb7c8da551843902aeeb3f8692605d4206a92967",
+    "bytes": 19046,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:44:38.019045+00:00"
+  },
+  "lic-au-tas-education": {
+    "url": "https://www.decyp.tas.gov.au/about-us/using-this-website/copyright-and-disclaimer/",
+    "resolvedUrl": "https://www.decyp.tas.gov.au/about-us/using-this-website/copyright-and-disclaimer/",
+    "rawFile": "raw/lic-au-tas-education.html",
+    "sha256": "b5161120085ec290797efd05c1f38b6a625f6d050c03857a3d11c6bdda9d15f0",
+    "bytes": 147860,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:44:39.765206+00:00"
+  },
+  "lic-ca-ab": {
+    "url": "https://www.alberta.ca/disclaimer",
+    "resolvedUrl": "https://www.alberta.ca/disclaimer",
+    "rawFile": "raw/lic-ca-ab.html",
+    "sha256": "ffb4b587f76834ec6579eb6c6e4509231a0f24640f52506949077321a1bdffdd",
+    "bytes": 44402,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:44:36.895396+00:00"
+  },
+  "lic-ca-ns": {
+    "url": "https://novascotia.ca/terms/",
+    "resolvedUrl": "https://www.novascotia.ca/terms",
+    "rawFile": "raw/lic-ca-ns.html",
+    "sha256": "15ebb86afa0a0f1d3198a7a18806579cf084b47505e7e3dd48f06a16b6e629da",
+    "bytes": 17716,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:44:44.369495+00:00"
+  },
+  "lic-ca-qc": {
+    "url": "https://www.cnesst.gouv.qc.ca/fr/organisation/cnesst/politiques/droits-propriete-intellectuelle",
+    "resolvedUrl": "https://www.cnesst.gouv.qc.ca/fr/organisation/cnesst/politiques/droits-propriete-intellectuelle",
+    "rawFile": "raw/lic-ca-qc.html",
+    "sha256": "cf6e71a0fc5c8f10a6690c88b6bea3fd7480abafcdea235e11c011dc084d6013",
+    "bytes": 105022,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:44:37.335251+00:00"
+  },
+  "lic-ca-pe": {
+    "url": "https://www.princeedwardisland.ca/en/information/executive-council-office/website-disclaimer-and-copyright-policy",
+    "resolvedUrl": "https://www.princeedwardisland.ca/en/information/executive-council-office/website-disclaimer-and-copyright-policy",
+    "rawFile": "raw/lic-ca-pe.html",
+    "sha256": "2c7b871c44112ab37fcd3ae11b02ebe0f5dbd9308a491663830ec62d8cc20e29",
+    "bytes": 125534,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:45:52.175416+00:00",
+    "contentAvailable": false,
+    "retrievalOutcome": "blocked-interstitial",
+    "error": "HTTP 200 response contains only Radware verification, not publisher content."
+  },
+  "lic-ca-nl": {
+    "url": "https://www.gov.nl.ca/disclaimer/",
+    "resolvedUrl": "https://www.gov.nl.ca/disclaimer/",
+    "rawFile": "raw/lic-ca-nl.html",
+    "sha256": "faf6121a368846cffbb2a82ca20f4c90a673196c35621ef828bd3355824d6b9e",
+    "bytes": 63891,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:45:53.546155+00:00"
+  },
+  "lic-ca-ns-copyright": {
+    "url": "https://www.novascotia.ca/copyright",
+    "resolvedUrl": "https://www.novascotia.ca/copyright",
+    "rawFile": "raw/lic-ca-ns-copyright.html",
+    "sha256": "d7452731aa5c53412e05861ec8051b8f3f51eb0cab2803c2a59656a80314b39b",
+    "bytes": 10348,
+    "status": 200,
+    "mime": "text/html",
+    "fetchedAt": "2026-11-29T19:45:52.327073+00:00"
+  },
+  "ca-pe-guide": {
+    "url": "https://www.princeedwardisland.ca/sites/default/files/9e43/2026%20Employment%20Standards%20Guide%20%282%29.pdf",
+    "resolvedUrl": "https://www.princeedwardisland.ca/sites/default/files/9e43/2026%20Employment%20Standards%20Guide%20%282%29.pdf",
+    "rawFile": "raw/ca-pe-guide.pdf",
+    "sha256": "6108ec2b6d7586d790f297f23bb3b82eeda1de9fd0edc223516f27f2f67f6cb4",
+    "bytes": 869417,
+    "status": 200,
+    "mime": "application/pdf",
+    "fetchedAt": "2026-11-29T19:48:45.265322+00:00"
+  },
+  "ca-pe-act-current": {
+    "url": "https://www.princeedwardisland.ca/sites/default/files/b281/E-6.3-Employment%20Standards%20Act.pdf",
+    "resolvedUrl": "https://www.princeedwardisland.ca/sites/default/files/b281/E-6.3-Employment%20Standards%20Act.pdf",
+    "rawFile": "raw/ca-pe-act-current.pdf",
+    "sha256": "56b44f65d68bf7a389d3aa461a78a01d5e927d06f661087bc83f21ec25e5db08",
+    "bytes": 1118333,
+    "status": 200,
+    "mime": "application/pdf",
+    "fetchedAt": "2026-11-29T19:52:43.352941+00:00"
+  },
+  "ca-pe-act-old": {
+    "url": "https://www.princeedwardisland.ca/sites/default/files/legislation/e-06-2-employment_standards_act.pdf",
+    "resolvedUrl": "https://www.princeedwardisland.ca/sites/default/files/legislation/e-06-2-employment_standards_act.pdf",
+    "rawFile": "raw/ca-pe-act-old.pdf",
+    "sha256": "8a63122bacd1b55fe53f94c6f87ff3e1583d4c51a79f095eee4d6e6f124d6c89",
+    "bytes": 495236,
+    "status": 200,
+    "mime": "application/pdf",
+    "fetchedAt": "2026-11-29T19:51:07.388827+00:00"
+  },
+  "ca-pe-islander": {
+    "url": "https://www.princeedwardisland.ca/sites/default/files/legislation/I-10-01-Islander%20Day%20Act.pdf",
+    "resolvedUrl": "https://www.princeedwardisland.ca/sites/default/files/legislation/I-10-01-Islander%20Day%20Act.pdf",
+    "rawFile": "raw/ca-pe-islander.pdf",
+    "sha256": "e58695647162c525b97d076158dcf32223eefe544a4952ba626243a721d7e8fa",
+    "bytes": 227015,
+    "status": 200,
+    "mime": "application/pdf",
+    "fetchedAt": "2026-11-29T19:52:59.735392+00:00"
+  }
+}

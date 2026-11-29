@@ -1,0 +1,7 @@
+PASS: registry rebuilt; 35 original OpenHolidays JSON response hashes checked. Other original source bytes NOT rechecked in this public package.
+{
+  "rules": 98,
+  "countries": 52,
+  "sources": 72,
+  "sha256": "5bbd8dbc910feaeecb8287877bbddfceade7e05299a1212c8da20010c1ee45aa"
+}

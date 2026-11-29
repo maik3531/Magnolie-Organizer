@@ -1,0 +1,555 @@
+[
+  {
+    "id": "ae-law-27-2024",
+    "country": "AE",
+    "publisher": "United Arab Emirates legislation portal",
+    "url": "https://uaelegislation.gov.ae/en/legislations/2595",
+    "title": "Cabinet Resolution No. 27 of 2024 concerning public holidays"
+  },
+  {
+    "id": "bh-portal",
+    "country": "BH",
+    "publisher": "Bahrain national portal",
+    "url": "https://www.bahrain.bh/wps/portal/en/BNP/BahrainAtAGlance/AboutBahrain",
+    "title": "About Bahrain: public holidays"
+  },
+  {
+    "id": "dj-law-1980",
+    "country": "DJ",
+    "publisher": "Journal officiel de la République de Djibouti",
+    "url": "https://www.journalofficiel.dj/arabe/texte-juridique/arrete-n80-0931-pr-portant-rectificatif-de-larrete-n-77-347-pr-mi-du-4-10-1977-reglementant-les-jours-feries-chomes-et-payes-en-republique-de-djibouti/",
+    "title": "Arrêté 80-0931/PR: paid public holidays"
+  },
+  {
+    "id": "dz-labour-ministry",
+    "country": "DZ",
+    "publisher": "Ministère du Travail, de l’Emploi et de la Sécurité Sociale",
+    "url": "https://www.mtess.gov.dz/fr/legislation-du-travail/",
+    "title": "Législation du travail: fêtes légales"
+  },
+  {
+    "id": "dz-eid-amendment-2023",
+    "country": "DZ",
+    "publisher": "Journal officiel de la République algérienne",
+    "url": "https://www.joradp.dz/FTP/JO-FRANCAIS/2023/F2023043.pdf",
+    "title": "Loi 23-10 du 26 juin 2023"
+  },
+  {
+    "id": "eg-presidency-2026",
+    "country": "EG",
+    "publisher": "Presidency of the Arab Republic of Egypt",
+    "url": "https://www.presidency.eg/ar/مصر/العطلات-الرسمية/",
+    "title": "Official public holidays 2026"
+  },
+  {
+    "id": "eg-october-2026",
+    "country": "EG",
+    "publisher": "Egypt Cabinet",
+    "url": "https://cabinet.gov.eg/News/Details/86219",
+    "title": "8 October 2026 government holiday in lieu of 6 October"
+  },
+  {
+    "id": "iq-law-12-2024",
+    "country": "IQ",
+    "publisher": "Iraq General Secretariat for the Council of Ministers",
+    "url": "https://cabinet.iq/ar/static/mFTR4SIxc%21iRMmQ",
+    "title": "Public holidays law No. 12 of 2024"
+  },
+  {
+    "id": "jo-tourism-calendar",
+    "country": "JO",
+    "publisher": "Jordan official tourism calendar",
+    "url": "https://calendar.jo/Page/9/public-holidays",
+    "title": "Public holidays"
+  },
+  {
+    "id": "km-decree-25-147",
+    "country": "KM",
+    "publisher": "Munganyo public administration portal, Union of the Comoros",
+    "url": "https://munganyo.km/storage/K42ZcHuQLS46y1d4dzG50yhDlAlxjH-metaRMOpY3JldCBOwrAyNS0xNDdQUiBkdSAxOSBkw6ljIDIwMjUgZml4YW50IGxhIGxpc3RlIGRlcyBqb3VycyBmw6lyacOpcywgY2jDtG3DqXMgZXQgcGF5w6lzIGVuIFVuaW9uIGRlcyBDb21vcmVzLnBkZg==-.pdf",
+    "title": "Décret 25-147/PR du 19 décembre 2025"
+  },
+  {
+    "id": "kw-2026-february",
+    "country": "KW",
+    "publisher": "Kuwait Government Online / Civil Service Commission",
+    "url": "https://www.e.gov.kw/sites/kgoEnglish/Pages/ApplicationPages/NewsDetail.aspx?nid=34680827",
+    "title": "National and Liberation Day holidays, 25–26 February 2026"
+  },
+  {
+    "id": "kw-moci-holidays",
+    "country": "KW",
+    "publisher": "Kuwait Ministry of Commerce and Industry",
+    "url": "https://files.moci.gov.kw/mocisite/assets/content/uploads/2026/10/a7643f42-ecc1-4c40-80ad-d1331f8ec532.pdf",
+    "title": "Official holidays and rest days"
+  },
+  {
+    "id": "lb-cabinet-holidays",
+    "country": "LB",
+    "publisher": "Presidency of the Council of Ministers, Lebanon",
+    "url": "https://pcm.gov.lb/administration-and-institutions/official-holidays-and-public-holidays/",
+    "title": "Official holidays under Decree 15215/2005 and amendments"
+  },
+  {
+    "id": "lb-law-consolidated",
+    "country": "LB",
+    "publisher": "Lebanese University legal information centre",
+    "url": "https://legiliban.ul.edu.lb/LawView.aspx?LawID=211715&opt=view",
+    "title": "Decree 15215/2005 consolidated, including Decree 8007/2021"
+  },
+  {
+    "id": "ly-2026-february",
+    "country": "LY",
+    "publisher": "Libyan News Agency (LANA)",
+    "url": "https://lana.gov.ly/post.php?id=351138&lang=ar",
+    "title": "Government of National Unity decree 55/2026: 17 February holiday"
+  },
+  {
+    "id": "ma-gov-decree",
+    "country": "MA",
+    "publisher": "Morocco Ministry of Digital Transition and Administration Reform",
+    "url": "https://bdj.mmsp.gov.ma/Ar/Document/9417-Décret-n-2-77-169-du-9-rebia-I-1397-28-février-1.aspx?KeyPath=594%2F596%2F597%2F9417",
+    "title": "Decree 2-77-169: paid holidays in public administrations and institutions"
+  },
+  {
+    "id": "ma-national-portal",
+    "country": "MA",
+    "publisher": "Kingdom of Morocco national portal",
+    "url": "https://maroc.ma/fr/le-maroc/fetes-nationales-et-religieuses",
+    "title": "National and religious holidays, including Unity Day"
+  },
+  {
+    "id": "mr-law-92-018",
+    "country": "MR",
+    "publisher": "Mauritania Ministry of Public Service",
+    "url": "https://www.fonctionpublique.gov.mr/sites/default/files/2023-11/القانون%20رقم%2092.pdf",
+    "title": "Law 92-018 of 7 December 1992: official holidays"
+  },
+  {
+    "id": "om-government-2026",
+    "country": "OM",
+    "publisher": "Oman national government portal / Ministry of Labour",
+    "url": "https://gov.om/en/important-dates-and-holidays?entity=400196",
+    "title": "Important dates and holidays 2026"
+  },
+  {
+    "id": "ps-gazette-234-2026",
+    "country": "PS",
+    "publisher": "Palestinian News and Information Agency WAFA, official gazette reproduction",
+    "url": "https://info.wafa.ps/files/pdf/f7f1b97f-fee2-4312-b5a8-bad2628ce567.pdf",
+    "title": "Official Gazette No. 234, 28 January 2026: official holidays in Palestine"
+  },
+  {
+    "id": "qa-cabinet-holidays",
+    "country": "QA",
+    "publisher": "Qatar Council of Ministers",
+    "url": "https://www.cm.gov.qa/en/Pages/official_holidays.aspx",
+    "title": "Official holidays"
+  },
+  {
+    "id": "qa-sports-day-2026",
+    "country": "QA",
+    "publisher": "Amiri Diwan of the State of Qatar",
+    "url": "https://www.diwan.gov.qa/en/briefing-room/news/general/statements/2026/february/amiri-diwan-announces-national-sports-day-holiday",
+    "title": "National Sports Day holiday 10 February 2026"
+  },
+  {
+    "id": "sa-mfa",
+    "country": "SA",
+    "publisher": "Saudi Arabia Ministry of Foreign Affairs",
+    "url": "https://www.mofa.gov.sa/en/ksa/Pages/default.aspx",
+    "title": "Kingdom of Saudi Arabia: National Day and Founding Day"
+  },
+  {
+    "id": "sd-independence-2026",
+    "country": "SD",
+    "publisher": "Government of Sudan",
+    "url": "https://sudan.gov.sd/عطلة-ذكرى-أعياد-الاستقلال-المجيد/",
+    "title": "1 January 2026 Independence Day official holiday"
+  },
+  {
+    "id": "so-mfa",
+    "country": "SO",
+    "publisher": "Somalia Ministry of Foreign Affairs and International Cooperation",
+    "url": "https://web.mfa.gov.so/public-holidays/",
+    "title": "Public holidays"
+  },
+  {
+    "id": "sy-decree-188-2025",
+    "country": "SY",
+    "publisher": "Syrian Arab News Agency SANA / Presidency",
+    "url": "https://sana.sy/presidency/2299819/",
+    "title": "Presidential Decree 188/2025: paid public service holidays"
+  },
+  {
+    "id": "sy-nowruz-2026",
+    "country": "SY",
+    "publisher": "Syrian Arab News Agency SANA",
+    "url": "https://sana.sy/culture-and-arts/2431397/",
+    "title": "Nowruz holiday established by Decree 13 of 16 January 2026"
+  },
+  {
+    "id": "td-independence-2026",
+    "country": "TD",
+    "publisher": "Chad Ministry of Higher Education",
+    "url": "https://mesrsfp.gouv.td/2026/08/11/fete-de-lindependance-2026/",
+    "title": "Independence Day, 11 August 2026"
+  },
+  {
+    "id": "tn-government-fitr-2026",
+    "country": "TN",
+    "publisher": "Presidency of the Government of Tunisia",
+    "url": "https://pm.gov.tn/fr/article/avis-4",
+    "title": "Eid al-Fitr government holidays 20–22 March 2026"
+  },
+  {
+    "id": "tn-investment-authority",
+    "country": "TN",
+    "publisher": "Tunisia Investment Authority",
+    "url": "https://guide.tia.gov.tn/ar/tunisian_labor_law",
+    "title": "Tunisian labour law: official holiday list"
+  },
+  {
+    "id": "ye-law-2-2000",
+    "country": "YE",
+    "publisher": "Public Prosecution of Yemen",
+    "url": "https://agoye.gov.ye/page.php?id=394&lng=arabic",
+    "title": "Law 2 of 2000 on official holidays"
+  },
+  {
+    "id": "ye-independence-2026",
+    "country": "YE",
+    "publisher": "Prime Minister's Office, Yemen (Aden)",
+    "url": "https://pmo-ye.net/post/13373",
+    "title": "30 November 2026 Independence Day public and private sector holiday"
+  },
+  {
+    "id": "ae-law-pdf",
+    "country": "AE",
+    "publisher": "United Arab Emirates legislation portal",
+    "url": "https://www.uaelegislation.gov.ae/en/legislations/2595/download",
+    "title": "Cabinet Resolution No. 27 of 2024 PDF"
+  },
+  {
+    "id": "ae-school-2026-27",
+    "country": "AE",
+    "publisher": "United Arab Emirates Ministry of Education",
+    "url": "https://www.moe.gov.ae/en/guides/Documents/Academic-Calender-2026-2027/Academic-Calender-2026-2027-En.pdf",
+    "title": "Academic calendar 2026–2027 for public and private schools following the MOE curriculum, August 2026"
+  },
+  {
+    "id": "bh-newyear-2026",
+    "country": "BH",
+    "publisher": "Crown Prince and Prime Minister of Bahrain",
+    "url": "https://www.crownprince.bh/news/94551/",
+    "title": "Public administration holiday, 1 January 2026"
+  },
+  {
+    "id": "bh-labour-2026",
+    "country": "BH",
+    "publisher": "Crown Prince and Prime Minister of Bahrain",
+    "url": "https://www.crownprince.bh/news/99040/",
+    "title": "Labour Day 1 May 2026 and substitute holiday 3 May 2026"
+  },
+  {
+    "id": "dz-mfa-holidays",
+    "country": "DZ",
+    "publisher": "Ministry of Foreign Affairs, Consulate General of Algeria in Geneva",
+    "url": "https://cggeneva.mfa.gov.dz/fr/embassy/holidays",
+    "title": "Algerian national, legal and religious holidays (host-country closures not mixed in)"
+  },
+  {
+    "id": "dz-law-18-12",
+    "country": "DZ",
+    "publisher": "Algerian Official Gazette",
+    "url": "https://www.joradp.dz/FTP/JO-ARABE/2018/A2018046.pdf",
+    "title": "Law 18-12 adding 12 January Amazigh New Year"
+  },
+  {
+    "id": "iq-law-pdf",
+    "country": "IQ",
+    "publisher": "Iraq Ministry of Justice, Official Gazette",
+    "url": "https://moj.gov.iq/upload/pdf/4777_453.pdf",
+    "title": "Official Gazette 4777, Law 12/2024"
+  },
+  {
+    "id": "jo-independence-adha-2026",
+    "country": "JO",
+    "publisher": "Petra, Jordan News Agency",
+    "url": "https://petra.gov.jo/wk/index.php/ar/news/بموجب-بلاغين-لرئيس-الوزراء-عطلة-عيد-الاستقلال-في-25-أيار-وعطلة-عيد-الأضحى-من-26-30-أيار",
+    "title": "Prime Minister's official holiday announcements for 25 May and 26–30 May 2026"
+  },
+  {
+    "id": "mr-law-compendium",
+    "country": "MR",
+    "publisher": "Mauritania Ministry of Public Service",
+    "url": "https://fonctionpublique.gov.mr/sites/default/files/2023-10/textes_legislatifs_verision_2021.pdf",
+    "title": "Legislative texts, 2021 compilation: Law 92-018"
+  },
+  {
+    "id": "sa-civil-service-regulations",
+    "country": "SA",
+    "publisher": "Saudi Ministry of Human Resources and Social Development",
+    "url": "https://www.hrsd.gov.sa/sites/default/files/2026-01/lay-ht-almward-albshryt-fy-alkhdmt-almdnyt--mttb-t-29rjb-1447h.pdf",
+    "title": "Civil Service Human Resources Regulations, January 2026, Article 127"
+  },
+  {
+    "id": "sa-founding-2026",
+    "country": "SA",
+    "publisher": "Saudi Ministry of Human Resources and Social Development",
+    "url": "https://www.hrsd.gov.sa/media-center/news/إجازة-⁧‫يوم-التأسيس",
+    "title": "Founding Day 22 February 2026, all three employment sectors"
+  },
+  {
+    "id": "sy-decree-13-2026",
+    "country": "SY",
+    "publisher": "SANA / Presidency of Syria",
+    "url": "https://sana.sy/presidency/2376054/",
+    "title": "Presidential Decree 13 of 16 January 2026, Article 5: Nowruz"
+  },
+  {
+    "id": "ae-national-federal-2026",
+    "country": "AE",
+    "publisher": "Federal Authority for Government Human Resources",
+    "url": "https://www.fahr.gov.ae/en/news/federal-government-holiday-for-the-uaes-55th-eid-al-etihad-to-run-from-2-to-4-december-2026/",
+    "title": "Federal National Day holiday 2–4 December 2026"
+  },
+  {
+    "id": "ae-national-private-2026",
+    "country": "AE",
+    "publisher": "UAE Ministry of Human Resources and Emiratisation",
+    "url": "https://www.mohre.gov.ae/en/media-center/news/13/11/2026/2-and-3-december-2026-declared-as-official-holiday-for-the-private-sector",
+    "title": "Private-sector National Day holiday 2–3 December 2026"
+  },
+  {
+    "id": "tn-decree-2021-223",
+    "country": "TN",
+    "publisher": "Government of Tunisia, Journal officiel; original gazette pages hosted by ILO NATLEX",
+    "url": "https://natlex.ilo.org/dyn/natlex2/natlex2/files/download/112175/TUN-112175.pdf",
+    "title": "JORT 113 of 7 December 2021, Decree 2021-223, pp.2890–2891"
+  },
+  {
+    "id": "ly-prophet-2026",
+    "country": "LY",
+    "publisher": "Libyan News Agency (LANA)",
+    "url": "https://lana.gov.ly/post.php?id=364180&lang=ar",
+    "title": "Government of National Unity announces 25 August 2026 Prophet's Birthday holiday"
+  },
+  {
+    "id": "ly-martyrs-2026",
+    "country": "LY",
+    "publisher": "Libyan News Agency (LANA)",
+    "url": "https://lana.gov.ly/post.php?id=365520&lang=ar",
+    "title": "Martyrs' Day 16 September 2026; 17 September deducted from annual leave"
+  },
+  {
+    "id": "ly-hijri-2026",
+    "country": "LY",
+    "publisher": "Libyan News Agency (LANA)",
+    "url": "https://lana.gov.ly/post.php?id=359503&lang=ar",
+    "title": "Islamic New Year 16 June 2026; education examinations explicitly continue"
+  },
+  {
+    "id": "ae-fitr-federal-2026",
+    "country": "AE",
+    "publisher": "Federal Authority for Government Human Resources",
+    "url": "https://www.fahr.gov.ae/wp-content/uploads/2026/02/Circular-No.-2-of-2026-Regarding-the-Eid-Al-Fitr-Holiday-for-the-Year-1447H.pdf",
+    "title": "Circular 2/2026: federal Eid al-Fitr holiday 19–22 March 2026"
+  },
+  {
+    "id": "ae-adha-federal-2026",
+    "country": "AE",
+    "publisher": "Federal Authority for Government Human Resources",
+    "url": "https://www.fahr.gov.ae/en/news/the-federal-authority-for-human-resources-announces-the-eid-al-adha-holiday-for-the-federal-government-from-may-25-29-2026/",
+    "title": "Federal Eid al-Adha holiday 25–29 May 2026"
+  },
+  {
+    "id": "ae-fitr-private-2026",
+    "country": "AE",
+    "publisher": "Ministry of Human Resources and Emiratisation",
+    "url": "https://mohre.gov.ae/ar/media-center/news/23/2/2026/eid-al-fitr-holiday-announced-for-private-sector",
+    "title": "Private-sector Eid al-Fitr holiday announcement, 23 February 2026"
+  },
+  {
+    "id": "ae-fitr-confirmation-2026",
+    "country": "AE",
+    "publisher": "Emirates News Agency WAM / Presidential Court",
+    "url": "https://www.wam.ae/en/article/bz9l2ze-breaking-thursday-completes-ramadan-friday-marks",
+    "title": "Presidential Court confirms 20 March 2026 as first Eid al-Fitr day"
+  },
+  {
+    "id": "ae-adha-private-2026",
+    "country": "AE",
+    "publisher": "Ministry of Human Resources and Emiratisation",
+    "url": "https://mohre.gov.ae/en/media-center/news/18/5/2026/mohre-announces-private-sector-holiday-for-eid-al-adha-from-26-to-29-may",
+    "title": "Private-sector Eid al-Adha holiday 26–29 May 2026"
+  },
+  {
+    "id": "qa-fitr-2026",
+    "country": "QA",
+    "publisher": "Amiri Diwan of the State of Qatar",
+    "url": "https://www.diwan.gov.qa/Briefing-Room/News/General/Statements/2026/March/15/Amiri-Diwan-Announces-Eid-Al-Fitr-Holiday?sc_lang=en",
+    "title": "Government Eid al-Fitr holiday 17–23 March 2026"
+  },
+  {
+    "id": "qa-adha-2026",
+    "country": "QA",
+    "publisher": "Amiri Diwan of the State of Qatar",
+    "url": "https://www.diwan.gov.qa/en/briefing-room/news/general/statements/2026/may/24/amiri-diwan-announces-eid-al-adha-holiday",
+    "title": "Government Eid al-Adha holiday 26–30 May 2026"
+  },
+  {
+    "id": "bh-fitr-2026",
+    "country": "BH",
+    "publisher": "Crown Prince and Prime Minister of Bahrain",
+    "url": "https://www.crownprince.bh/news/98539/",
+    "title": "Government Eid al-Fitr circular with Friday/Saturday compensation"
+  },
+  {
+    "id": "bh-fitr-confirmation-2026",
+    "country": "BH",
+    "publisher": "Supreme Council for Islamic Affairs, Bahrain",
+    "url": "https://www.scia.gov.bh/MediaCenter/pressRelease/18032026.aspx",
+    "title": "Confirmation of first Eid al-Fitr day, Friday 20 March 2026"
+  },
+  {
+    "id": "bh-adha-2026",
+    "country": "BH",
+    "publisher": "Crown Prince and Prime Minister of Bahrain",
+    "url": "https://www.crownprince.bh/news/99561/",
+    "title": "Government Eid al-Adha 26–29 May and compensatory holiday 31 May 2026"
+  },
+  {
+    "id": "kw-fitr-2026",
+    "country": "KW",
+    "publisher": "Kuwait News Agency KUNA / Civil Service Commission",
+    "url": "https://www.kuna.net.kw/ar/News?newsId=3283372",
+    "title": "Government Eid al-Fitr holiday circular, 12 March 2026"
+  },
+  {
+    "id": "kw-adha-2026",
+    "country": "KW",
+    "publisher": "Kuwait News Agency KUNA / Civil Service Commission",
+    "url": "https://www.kuna.net.kw/en/News?newsId=3304369",
+    "title": "Government Eid al-Adha holiday 26–31 May 2026"
+  },
+  {
+    "id": "om-fitr-2026",
+    "country": "OM",
+    "publisher": "Oman News Agency",
+    "url": "https://omannews.gov.om/topics/ar/3/show/464721/",
+    "title": "Public and private-sector Eid al-Fitr holiday 19–23 March 2026"
+  },
+  {
+    "id": "om-adha-2026",
+    "country": "OM",
+    "publisher": "Oman News Agency",
+    "url": "https://www.omannews.gov.om/topics/ar/3/show/467897",
+    "title": "Public and private-sector Eid al-Adha holiday 26–30 May 2026"
+  },
+  {
+    "id": "om-annual-2026",
+    "country": "OM",
+    "publisher": "Oman News Agency",
+    "url": "https://omannews.gov.om/topics/en/79/show/126213/ona",
+    "title": "Announced national and religious holidays for 2026"
+  },
+  {
+    "id": "om-fitr-omandaily-2026",
+    "country": "OM",
+    "publisher": "Oman newspaper / Oman News Agency",
+    "url": "https://www.omandaily.om/print-article?articleId=1198546",
+    "title": "Official Oman News Agency announcement of Eid al-Fitr 2026"
+  },
+  {
+    "id": "om-annual-omandaily-2026",
+    "country": "OM",
+    "publisher": "Oman newspaper / Oman News Agency",
+    "url": "https://www.omandaily.om/print-article?articleId=1193325",
+    "title": "Official Oman News Agency announcement of 2026 dates"
+  },
+  {
+    "id": "sa-government-aic-2026",
+    "country": "SA",
+    "publisher": "Saudi Air Navigation Services",
+    "url": "https://aimss.sans.com.sa/assets/FileManagerFiles/AIC/OE-eAIC-2026-02-en-SA.pdf",
+    "title": "Aeronautical Information Circular 02/2026: government holidays 2026"
+  },
+  {
+    "id": "tn-school-radio-2026-27",
+    "country": "TN",
+    "publisher": "Tunisian National Radio / Ministry of Education announcement",
+    "url": "https://www.radionationale.tn/article/6a95c05c07af2054408ceb87/وزارة-التربية-تعلن-رزنامة-السنة-الدراسية-2026-2027-وتضبط-العودة-المدرسية-يوم-15-سبتمبر",
+    "title": "Ministry school calendar announcement for 2026–2027"
+  },
+  {
+    "id": "iq-krg-calendar-2026",
+    "country": "IQ",
+    "publisher": "Kurdistan Regional Government",
+    "url": "https://gov.krd/english/hot-topics/krg-calendar/krg-calendar-2026/",
+    "title": "KRG calendar 2026: regional and religious-community holidays"
+  },
+  {
+    "id": "iq-krg-calendar-pdf-2026",
+    "country": "IQ",
+    "publisher": "Kurdistan Regional Government",
+    "url": "https://govkrd.b-cdn.net/Government%20Calendar/KRG%20Calendar%202026/English/KRG%20%20Calendar%202026%20-%20%20English.pdf",
+    "title": "Official KRG calendar 2026 PDF"
+  },
+  {
+    "id": "sd-fitr-2026",
+    "country": "SD",
+    "publisher": "Government of Sudan / General Secretariat of the Council of Ministers",
+    "url": "https://sudan.gov.sd/مجلس-الوزراء-يعلن-عطلة-عيد-الفطر-المبا/",
+    "title": "Government Eid al-Fitr holiday 19–24 March 2026"
+  },
+  {
+    "id": "sd-adha-2026",
+    "country": "SD",
+    "publisher": "Government of Sudan / General Secretariat of the Council of Ministers",
+    "url": "https://sudan.gov.sd/عطلة-عيد-الأضحى-المبارك/",
+    "title": "Government Eid al-Adha holiday 26–30 May 2026"
+  },
+  {
+    "id": "sd-prophet-2026",
+    "country": "SD",
+    "publisher": "Government of Sudan / General Secretariat of the Council of Ministers",
+    "url": "https://sudan.gov.sd/عطلة-المولد-النبوي-الشريف-للعام-١٤٤٨ه/",
+    "title": "Government Prophet Birthday holiday 25 August 2026"
+  },
+  {
+    "id": "kw-fitr-confirmation-2026",
+    "country": "KW",
+    "publisher": "Kuwait News Agency KUNA",
+    "url": "https://www.kuna.net.kw/en/News?newsId=3284844",
+    "title": "19 March 2026 official report: Eid al-Fitr begins on Friday tomorrow"
+  },
+  {
+    "id": "kw-hijri-2026",
+    "country": "KW",
+    "publisher": "Kuwait News Agency KUNA / Civil Service Commission",
+    "url": "https://www.kuna.net.kw/ar/News?newsId=3309106",
+    "title": "Islamic New Year government holiday 16 June 2026"
+  },
+  {
+    "id": "kw-prophet-2026",
+    "country": "KW",
+    "publisher": "Kuwait News Agency KUNA / Civil Service Commission",
+    "url": "https://www.kuna.net.kw/en/News?newsId=3321115",
+    "title": "Government Prophet Birthday holiday 27 August 2026"
+  },
+  {
+    "id": "kw-isra-2026",
+    "country": "KW",
+    "publisher": "Kuwait News Agency KUNA / Civil Service Commission",
+    "url": "https://www.kuna.net.kw/ar/News?newsId=3269472",
+    "title": "Government Isra and Miraj holiday 18 January 2026"
+  },
+  {
+    "id": "om-adha-health-2026",
+    "country": "OM",
+    "publisher": "Oman Ministry of Health, Drug Safety Center",
+    "url": "https://www.moh.gov.om/media/yebbxre3/cirno54-of-2026-regarding-special-duty-timing-during-the-eid-al-adha-holiday-1447ah.pdf",
+    "title": "Circular 54/2026: special pharmacy duties during announced Eid al-Adha holiday 26–29 May 2026"
+  }
+]

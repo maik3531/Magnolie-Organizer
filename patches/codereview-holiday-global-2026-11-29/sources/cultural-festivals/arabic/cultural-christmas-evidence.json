@@ -1,0 +1,858 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-11-29",
+  "purpose": "Evidence and conservative activation recommendations for decorative festival identity, independent of working-time calculations",
+  "baseShard": {
+    "file": "arabic-country-shard.json",
+    "sha256": "c0c8a9980143aaffa5f2d3961661d012952e12e42e4d8dd9c55b35751416c3f4"
+  },
+  "semantics": {
+    "festivalId": "Stable event identity, not a translated-name substring and not a Gregorian-date alias.",
+    "motifRecommendation": {
+      "christmas": "santa",
+      "christmas-eve": "santa"
+    },
+    "workTimeEffect": "none: this file creates no holidays, paid leave, employment entitlement, school closure or annual coverage.",
+    "scopeSeparation": "Cultural scope and employment scope are distinct. A country cultural rule may be broader only where its own cultural source supports it. An employer choice never infers a religious community.",
+    "absence": "No entry means not established in this focused review; it does not mean that no residents celebrate Christmas.",
+    "deferredEntries": "recommendedForCurrentRegistry=false means positive date/identity evidence with no matching current community selection; do not automatically activate it.",
+    "dateRange": "Annual cultural or explicit statutory fixed-date rules are bounded to 2026–2028 for the proposed registry. Year-specific publications retain their explicit year limits.",
+    "rawEvidence": "Original pages/PDFs and retrieval text remain local. Public consumers can inspect URLs and hash metadata, but cannot independently recheck missing source bytes."
+  },
+  "entries": [
+    {
+      "id": "eg-coptic-christmas",
+      "country": "EG",
+      "regions": [],
+      "scope": {
+        "kind": "country-cultural-calendar",
+        "description": "Egyptian public Christmas tradition; does not assert that every resident follows the same religious calendar."
+      },
+      "festivalId": "christmas",
+      "date": {
+        "kind": "fixed-month-day",
+        "calendar": "gregorian",
+        "month": 1,
+        "day": 7,
+        "fromYear": 2026,
+        "toYear": 2028
+      },
+      "sourceIds": [
+        "eg-sis-christmas-culture",
+        "eg-presidency-2026"
+      ],
+      "sourceUrls": [
+        "https://sis.gov.eg/en/egypt/society/days-and-occasions/christmas-in-egypt/",
+        "https://www.presidency.eg/ar/مصر/العطلات-الرسمية/"
+      ],
+      "reason": "The State Information Service presents 7 January as Christmas in Egypt in a public cultural account, including widespread festive decorations and interfaith participation. This supports a country cultural motif independently of an employer selection. The existing dated government holiday row is additional identity evidence, not the reason for broadening the decorative scope.",
+      "decorativeOnly": true,
+      "workTimeEffect": "none",
+      "nationwideDecoration": true,
+      "recommendedForCurrentRegistry": true,
+      "legalCalendarScope": {
+        "regions": [
+          "EG-GOV"
+        ],
+        "dates": [
+          "2026-01-07"
+        ],
+        "note": "The existing work-time catalogue remains limited to its reviewed government/public-sector row."
+      }
+    },
+    {
+      "id": "eg-coptic-christmas-eve",
+      "country": "EG",
+      "regions": [],
+      "scope": {
+        "kind": "religious-community",
+        "community": "Coptic Orthodox Church in Egypt",
+        "locality": "Cathedral of the Nativity of Christ, New Administrative Capital",
+        "matchingExistingRegions": []
+      },
+      "festivalId": "christmas-eve",
+      "date": {
+        "kind": "iso-date",
+        "date": "2026-01-06"
+      },
+      "sourceIds": [
+        "eg-coptic-nativity-eve-2026"
+      ],
+      "sourceUrls": [
+        "https://copticorthodox.church/2026/01/06/%D9%82%D8%AF%D8%A7%D8%B3%D8%A9-%D8%A7%D9%84%D8%A8%D8%A7%D8%A8%D8%A7-%D8%AA%D9%88%D8%A7%D8%B6%D8%B1%D9%88%D8%B3-%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A-%D9%8A%D8%B5%D9%84%D9%8A-%D9%82%D8%AF%D8%A7%D8%B3-57/"
+      ],
+      "reason": "The Church reports a Nativity liturgy beginning on Tuesday evening 6 January 2026 and ending in the early hours of Wednesday 7 January. The evening is Christmas Eve in this specific Coptic setting, not Christmas Day. The evidence directly describes a religious service; it is not a general day-off declaration.",
+      "decorativeOnly": true,
+      "workTimeEffect": "none",
+      "nationwideDecoration": false,
+      "recommendedForCurrentRegistry": false,
+      "inference": "Festival identity christmas-eve is the normalization of the explicitly dated evening vigil before the separately documented 7 January Christmas Day.",
+      "notEnabledBecause": "No Coptic community selection exists in the current profile. EG-GOV is an employer scope and must not be used to infer religious adherence. A future explicit cultural choice may use this evidence; automatic country-level eve expansion is not recommended from this service report alone."
+    },
+    {
+      "id": "iq-krg-christmas",
+      "country": "IQ",
+      "regions": [
+        "IQ-KRG",
+        "IQ-KRG-CHRISTIAN",
+        "IQ-KRG-ASSYRIAN",
+        "IQ-KRG-YAZIDI"
+      ],
+      "scope": {
+        "kind": "regional-calendar",
+        "description": "Kurdistan Regional Government general calendar, including each existing community variant"
+      },
+      "festivalId": "christmas",
+      "date": {
+        "kind": "iso-date",
+        "date": "2026-12-25"
+      },
+      "sourceIds": [
+        "iq-krg-calendar-pdf-2026"
+      ],
+      "sourceUrls": [
+        "https://govkrd.b-cdn.net/Government%20Calendar/KRG%20Calendar%202026/English/KRG%20%20Calendar%202026%20-%20%20English.pdf"
+      ],
+      "reason": "The KRG 2026 National Holidays list identifies 25 December as the Birthday of Jesus Christ and a public holiday. All existing KRG calendar variants include this general regional date. The federal Iraq law has a separate, narrower Christian provision and does not turn this regional row into an IQ-FED rule.",
+      "decorativeOnly": true,
+      "workTimeEffect": "none",
+      "nationwideDecoration": false,
+      "recommendedForCurrentRegistry": true,
+      "legalCalendarScope": {
+        "regions": [
+          "IQ-KRG",
+          "IQ-KRG-CHRISTIAN",
+          "IQ-KRG-ASSYRIAN",
+          "IQ-KRG-YAZIDI"
+        ],
+        "dates": [
+          "2026-12-25"
+        ]
+      },
+      "sourceLocator": "KRG Calendar 2026, National Holidays list, 25 December line",
+      "yearLimitReason": "The captured KRG publication is a 2026 calendar. This evidence file does not silently certify a 2027–2028 calendar or community-leave rule."
+    },
+    {
+      "id": "iq-krg-christian-christmas-additional-day",
+      "country": "IQ",
+      "regions": [
+        "IQ-KRG-CHRISTIAN"
+      ],
+      "scope": {
+        "kind": "regional-religious-community-calendar",
+        "community": "Christians in the Kurdistan Regional Government calendar"
+      },
+      "festivalId": "christmas",
+      "date": {
+        "kind": "iso-date",
+        "date": "2026-12-26"
+      },
+      "sourceIds": [
+        "iq-krg-calendar-pdf-2026"
+      ],
+      "sourceUrls": [
+        "https://govkrd.b-cdn.net/Government%20Calendar/KRG%20Calendar%202026/English/KRG%20%20Calendar%202026%20-%20%20English.pdf"
+      ],
+      "reason": "The same line explicitly states a 25–26 December holiday for Christians. The second day belongs to the named Christmas period and may share festivalId christmas for the existing Christian selection. It is not labelled Boxing Day and is not a universal 26 December rule.",
+      "decorativeOnly": true,
+      "workTimeEffect": "none",
+      "nationwideDecoration": false,
+      "recommendedForCurrentRegistry": true,
+      "festivalPart": "additional-day",
+      "sourceLocator": "KRG Calendar 2026, National Holidays list: 25–26 December holiday for Christians",
+      "yearLimitReason": "Only 2026 is dated by the captured KRG calendar."
+    },
+    {
+      "id": "jo-christmas",
+      "country": "JO",
+      "regions": [],
+      "scope": {
+        "kind": "country-cultural-calendar",
+        "description": "Official Jordan tourism/event calendar"
+      },
+      "festivalId": "christmas",
+      "date": {
+        "kind": "fixed-month-day",
+        "calendar": "gregorian",
+        "month": 12,
+        "day": 25,
+        "fromYear": 2026,
+        "toYear": 2028
+      },
+      "sourceIds": [
+        "jo-tourism-calendar"
+      ],
+      "sourceUrls": [
+        "https://calendar.jo/Page/9/public-holidays"
+      ],
+      "reason": "Jordan Tourism Board publishes Christmas on 25 December in its official public events/calendar material. This supports a country cultural display; the existing catalogue already treats the date as Observance and does not infer work-time reduction from the tourism table.",
+      "decorativeOnly": true,
+      "workTimeEffect": "none",
+      "nationwideDecoration": true,
+      "recommendedForCurrentRegistry": true,
+      "legalCalendarScope": {
+        "providerType": "Observance",
+        "workTimeEffect": "none"
+      },
+      "dateRuleBasis": "Fixed Gregorian festival date in the existing reviewed facts. This display rule does not validate all other dates or typographical errors on the tourism page."
+    },
+    {
+      "id": "lb-armenian-christmas",
+      "country": "LB",
+      "regions": [],
+      "scope": {
+        "kind": "national-calendar",
+        "description": "General Lebanese calendar, with the named Armenian Orthodox Christmas date"
+      },
+      "festivalId": "christmas",
+      "date": {
+        "kind": "fixed-month-day",
+        "calendar": "gregorian",
+        "month": 1,
+        "day": 6,
+        "fromYear": 2026,
+        "toYear": 2028
+      },
+      "sourceIds": [
+        "lb-cabinet-holidays"
+      ],
+      "sourceUrls": [
+        "https://pcm.gov.lb/administration-and-institutions/official-holidays-and-public-holidays/"
+      ],
+      "reason": "The Cabinet table explicitly names Christmas of the Armenian Orthodox communities on 6 January under its list covering public administrations, municipalities and private establishments. The festival is Christmas, even though the same Gregorian date is Epiphany in another tradition and Christmas Eve in the Coptic tradition. The general table is not restricted to Armenian employees.",
+      "decorativeOnly": true,
+      "workTimeEffect": "none",
+      "nationwideDecoration": true,
+      "recommendedForCurrentRegistry": true,
+      "legalCalendarScope": {
+        "nationwide": true,
+        "coveredSectors": [
+          "public administrations",
+          "public institutions",
+          "municipalities",
+          "private establishments"
+        ]
+      }
+    },
+    {
+      "id": "lb-christmas",
+      "country": "LB",
+      "regions": [],
+      "scope": {
+        "kind": "national-calendar",
+        "description": "General Lebanese calendar"
+      },
+      "festivalId": "christmas",
+      "date": {
+        "kind": "fixed-month-day",
+        "calendar": "gregorian",
+        "month": 12,
+        "day": 25,
+        "fromYear": 2026,
+        "toYear": 2028
+      },
+      "sourceIds": [
+        "lb-cabinet-holidays"
+      ],
+      "sourceUrls": [
+        "https://pcm.gov.lb/administration-and-institutions/official-holidays-and-public-holidays/"
+      ],
+      "reason": "The same general Cabinet table lists Christmas on 25 December. It shares the same festival identity and motif with the separately listed 6 January Christmas, without requiring name matching or a date-specific image.",
+      "decorativeOnly": true,
+      "workTimeEffect": "none",
+      "nationwideDecoration": true,
+      "recommendedForCurrentRegistry": true,
+      "legalCalendarScope": {
+        "nationwide": true,
+        "coveredSectors": [
+          "public administrations",
+          "public institutions",
+          "municipalities",
+          "private establishments"
+        ]
+      }
+    },
+    {
+      "id": "lb-armenian-christmas-eve",
+      "country": "LB",
+      "regions": [],
+      "scope": {
+        "kind": "religious-community",
+        "community": "Armenian Apostolic / Armenian Orthodox tradition",
+        "locality": "Antelias, Lebanon",
+        "matchingExistingRegions": []
+      },
+      "festivalId": "christmas-eve",
+      "date": {
+        "kind": "fixed-month-day",
+        "calendar": "gregorian",
+        "month": 1,
+        "day": 5,
+        "fromYear": 2026,
+        "toYear": 2027
+      },
+      "sourceIds": [
+        "lb-mecc-armenian-vigil-2025",
+        "armenian-prelacy-calendar-2026"
+      ],
+      "sourceUrls": [
+        "https://www.mecc.org/news-en/2025/1/7/christmas-vigil-jrakaluytsi-badarak-in-antelias-on-the-eve-of-the-feast-of-the-nativity-and-theophany-of-our-lord-jesus-christ",
+        "https://armenianprelacy.org/liturgical-calendar-of-the-armenian-apostolic-church/"
+      ],
+      "reason": "The Middle East Council of Churches reproduces the Armenian Catholicosate of Cilicia report of the 5 January 2025 Christmas Eve vigil in Antelias. The official Armenian Eastern Prelacy calendar explicitly identifies Christmas Eve on 5 January 2026 and 5 January 2027. Together these identify the Armenian vigil tradition, with the local report establishing its presence in Lebanon; they do not establish a nationwide Lebanese holiday on 5 January.",
+      "decorativeOnly": true,
+      "workTimeEffect": "none",
+      "nationwideDecoration": false,
+      "recommendedForCurrentRegistry": false,
+      "inference": "Applying the published Armenian church calendar to the locally documented Cilician/Antelias tradition is a community-level inference, not a statutory calendar import.",
+      "notEnabledBecause": "The Lebanese profile has no existing religious-community selector. Do not promote this eve date to a country default solely because the following Christmas Day is in the general holiday table.",
+      "historicalObservationDate": "2025-01-05"
+    },
+    {
+      "id": "ps-eastern-christmas",
+      "country": "PS",
+      "regions": [
+        "PS-GOV"
+      ],
+      "scope": {
+        "kind": "public-service-calendar",
+        "description": "Palestinian Authority civil-service general calendar"
+      },
+      "festivalId": "christmas",
+      "date": {
+        "kind": "iso-date",
+        "date": "2026-01-07"
+      },
+      "sourceIds": [
+        "ps-gazette-234-2026"
+      ],
+      "sourceUrls": [
+        "https://info.wafa.ps/files/pdf/f7f1b97f-fee2-4312-b5a8-bad2628ce567.pdf"
+      ],
+      "reason": "Table 1 of the Palestinian Authority 2026 civil-service decision expressly names Eastern Christmas on 7 January. This exact scope is already represented in the reviewed calendar. Table 2 has additional Eastern-Christian employee leave, which is not the general table and does not justify an automatic country-wide extra date.",
+      "decorativeOnly": true,
+      "workTimeEffect": "none",
+      "nationwideDecoration": false,
+      "recommendedForCurrentRegistry": true,
+      "sourceLocator": "Gazette 234, Cabinet Decision 5/2025 for 2026; printed page 23, table 1",
+      "yearLimitReason": "Decision and tables explicitly cover 2026 only; neither all territories nor private employment are certified."
+    },
+    {
+      "id": "ps-western-christmas",
+      "country": "PS",
+      "regions": [
+        "PS-GOV"
+      ],
+      "scope": {
+        "kind": "public-service-calendar",
+        "description": "Palestinian Authority civil-service general calendar"
+      },
+      "festivalId": "christmas",
+      "date": {
+        "kind": "iso-date",
+        "date": "2026-12-25"
+      },
+      "sourceIds": [
+        "ps-gazette-234-2026"
+      ],
+      "sourceUrls": [
+        "https://info.wafa.ps/files/pdf/f7f1b97f-fee2-4312-b5a8-bad2628ce567.pdf"
+      ],
+      "reason": "The same general 2026 civil-service table expressly names Western Christmas on 25 December. Its festival identity is the same as Eastern Christmas. The Western-Christian employee table separately gives a two-day Christmas period and must not be generalized to every PS-GOV user.",
+      "decorativeOnly": true,
+      "workTimeEffect": "none",
+      "nationwideDecoration": false,
+      "recommendedForCurrentRegistry": true,
+      "sourceLocator": "Gazette 234, Cabinet Decision 5/2025 for 2026; printed page 23, table 1",
+      "yearLimitReason": "Decision and tables explicitly cover 2026 only."
+    },
+    {
+      "id": "sy-state-calendar-christmas",
+      "country": "SY",
+      "regions": [
+        "SY-GOV"
+      ],
+      "scope": {
+        "kind": "state-employee-calendar",
+        "description": "State employees covered by Decree 188/2025"
+      },
+      "festivalId": "christmas",
+      "date": {
+        "kind": "fixed-month-day",
+        "calendar": "gregorian",
+        "month": 12,
+        "day": 25,
+        "fromYear": 2026,
+        "toYear": 2028
+      },
+      "sourceIds": [
+        "sy-decree-188-2025"
+      ],
+      "sourceUrls": [
+        "https://sana.sy/presidency/2299819/"
+      ],
+      "reason": "Decree 188/2025 article 1 fixes a Christmas day on 25 December for employees governed by the Basic Law for State Employees. Its wording about all Christian denominations describes the state leave date. It does not establish that every Syrian church celebrates Nativity that day, nor does it cancel a distinct community observance on 6 January.",
+      "decorativeOnly": true,
+      "workTimeEffect": "none",
+      "nationwideDecoration": false,
+      "recommendedForCurrentRegistry": true,
+      "sourceLocator": "Decree 188/2025, article 1 Christmas row and opening employee-scope clause",
+      "culturalScopeLimit": "No separate country-wide cultural source was used to broaden this state-calendar evidence. A future cultural source could support a wider decorative display without altering working hours."
+    },
+    {
+      "id": "sy-armenian-christmas",
+      "country": "SY",
+      "regions": [],
+      "scope": {
+        "kind": "religious-community",
+        "community": "Armenian Orthodox community of Damascus",
+        "locality": "Damascus, Syria",
+        "matchingExistingRegions": []
+      },
+      "festivalId": "christmas",
+      "date": {
+        "kind": "fixed-month-day",
+        "calendar": "gregorian",
+        "month": 1,
+        "day": 6,
+        "fromYear": 2026,
+        "toYear": 2028
+      },
+      "sourceIds": [
+        "sy-sana-armenian-nativity-2026"
+      ],
+      "sourceUrls": [
+        "https://sana.sy/locals/2368238/"
+      ],
+      "reason": "SANA reports the Armenian Orthodox Christmas and Theophany celebration at St Sarkis church in Damascus on 6 January 2026 and expressly states the community observes both on 6 January. This demonstrates a real Christmas date distinct from the 25 December state leave rule. It is not evidence for assigning 6 or 7 January to all Syrians or all Eastern churches.",
+      "decorativeOnly": true,
+      "workTimeEffect": "none",
+      "nationwideDecoration": false,
+      "recommendedForCurrentRegistry": false,
+      "notEnabledBecause": "SY-GOV is a state-employment selector, not an Armenian community selector. No matching community selection currently exists; retain this evidence for an explicit future cultural/community choice."
+    }
+  ],
+  "recommendedRegistryRules": [
+    {
+      "evidenceId": "eg-coptic-christmas",
+      "festivalId": "christmas",
+      "countries": [
+        "EG"
+      ],
+      "month": 1,
+      "day": 7,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "eg-sis-christmas-culture",
+        "eg-presidency-2026"
+      ]
+    },
+    {
+      "evidenceId": "iq-krg-christmas",
+      "festivalId": "christmas",
+      "countries": [
+        "IQ"
+      ],
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2026,
+      "sourceIds": [
+        "iq-krg-calendar-pdf-2026"
+      ],
+      "regions": [
+        "IQ-KRG",
+        "IQ-KRG-CHRISTIAN",
+        "IQ-KRG-ASSYRIAN",
+        "IQ-KRG-YAZIDI"
+      ]
+    },
+    {
+      "evidenceId": "iq-krg-christian-christmas-additional-day",
+      "festivalId": "christmas",
+      "countries": [
+        "IQ"
+      ],
+      "month": 12,
+      "day": 26,
+      "fromYear": 2026,
+      "toYear": 2026,
+      "sourceIds": [
+        "iq-krg-calendar-pdf-2026"
+      ],
+      "regions": [
+        "IQ-KRG-CHRISTIAN"
+      ]
+    },
+    {
+      "evidenceId": "jo-christmas",
+      "festivalId": "christmas",
+      "countries": [
+        "JO"
+      ],
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "jo-tourism-calendar"
+      ]
+    },
+    {
+      "evidenceId": "lb-armenian-christmas",
+      "festivalId": "christmas",
+      "countries": [
+        "LB"
+      ],
+      "month": 1,
+      "day": 6,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "lb-cabinet-holidays"
+      ]
+    },
+    {
+      "evidenceId": "lb-christmas",
+      "festivalId": "christmas",
+      "countries": [
+        "LB"
+      ],
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "lb-cabinet-holidays"
+      ]
+    },
+    {
+      "evidenceId": "ps-eastern-christmas",
+      "festivalId": "christmas",
+      "countries": [
+        "PS"
+      ],
+      "month": 1,
+      "day": 7,
+      "fromYear": 2026,
+      "toYear": 2026,
+      "sourceIds": [
+        "ps-gazette-234-2026"
+      ],
+      "regions": [
+        "PS-GOV"
+      ]
+    },
+    {
+      "evidenceId": "ps-western-christmas",
+      "festivalId": "christmas",
+      "countries": [
+        "PS"
+      ],
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2026,
+      "sourceIds": [
+        "ps-gazette-234-2026"
+      ],
+      "regions": [
+        "PS-GOV"
+      ]
+    },
+    {
+      "evidenceId": "sy-state-calendar-christmas",
+      "festivalId": "christmas",
+      "countries": [
+        "SY"
+      ],
+      "month": 12,
+      "day": 25,
+      "fromYear": 2026,
+      "toYear": 2028,
+      "sourceIds": [
+        "sy-decree-188-2025"
+      ],
+      "regions": [
+        "SY-GOV"
+      ]
+    }
+  ],
+  "notEstablished": [
+    {
+      "country": "IQ",
+      "regions": [
+        "IQ-FED"
+      ],
+      "sourceIds": [
+        "iq-law-pdf"
+      ],
+      "reason": "Federal Law 12/2024 article 2(a) calls the Nativity of Christ a special Christian holiday but provides no Gregorian date in that clause. Do not transfer KRG 25/26 December or invent a nationwide federal date from this source."
+    },
+    {
+      "country": "IQ",
+      "regions": [
+        "IQ-KRG",
+        "IQ-KRG-CHRISTIAN",
+        "IQ-KRG-ASSYRIAN",
+        "IQ-KRG-YAZIDI"
+      ],
+      "dates": [
+        "2026-12-24"
+      ],
+      "reason": "Christmas Eve on 24 December is not documented by the existing KRG calendar row. No automatic previous-day derivation is recommended."
+    },
+    {
+      "countries": [
+        "JO",
+        "LB",
+        "PS",
+        "SY"
+      ],
+      "month": 12,
+      "day": 24,
+      "reason": "This focused source review did not establish a matching broad or existing-scope Christmas Eve rule for these countries. Christmas Day evidence alone is not treated as a separate eve source."
+    },
+    {
+      "country": "PS",
+      "reason": "Additional denominational leave appears in Gazette tables 2 and 3. Existing PS-GOV alone cannot express religious affiliation; no extra Christmas-period endpoints are activated here."
+    },
+    {
+      "countries": [
+        "AE",
+        "BH",
+        "DJ",
+        "DZ",
+        "KM",
+        "KW",
+        "LY",
+        "MA",
+        "MR",
+        "OM",
+        "QA",
+        "SA",
+        "SD",
+        "SO",
+        "TD",
+        "TN",
+        "YE"
+      ],
+      "reason": "No Christmas or Christmas Eve entry occurs in these existing reviewed profiles; this task did not search every local church or resident tradition and creates no country-wide Christmas rule by language/religion inference."
+    },
+    {
+      "festival": "boxing-day",
+      "reason": "No generic Boxing Day to christmas mapping. KRG 26 December is supported only because its primary source explicitly includes that day in the Christian Christmas period."
+    }
+  ],
+  "sources": [
+    {
+      "id": "armenian-prelacy-calendar-2026",
+      "publisher": "Armenian Apostolic Church, Eastern Prelacy",
+      "url": "https://armenianprelacy.org/liturgical-calendar-of-the-armenian-apostolic-church/",
+      "title": "Liturgical Calendar 2026; Christmas Eve 5 January 2026 and 2027",
+      "fetchedAt": "2026-11-29T20:22:23.739019+00:00",
+      "captureMethod": "http-response-bytes",
+      "rawFile": "cultural-christmas/armenian-prelacy-calendar-2026.html",
+      "sha256": "5433fb58ea84384b9e1f96e4da9eae5f8456b1f9406bbaf2198490b9f035f635",
+      "byteLength": 313439,
+      "contentType": "text/html; charset=UTF-8",
+      "resolvedUrl": "https://armenianprelacy.org/liturgical-calendar-of-the-armenian-apostolic-church/",
+      "license": "No general redistribution licence asserted. Only independently expressed date facts, scope findings and original translations are supplied; original page bytes stay outside the public package.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "eg-coptic-nativity-eve-2026",
+      "publisher": "Coptic Orthodox Church Media Centre",
+      "url": "https://copticorthodox.church/2026/01/06/%D9%82%D8%AF%D8%A7%D8%B3%D8%A9-%D8%A7%D9%84%D8%A8%D8%A7%D8%A8%D8%A7-%D8%AA%D9%88%D8%A7%D8%B6%D8%B1%D9%88%D8%B3-%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A-%D9%8A%D8%B5%D9%84%D9%8A-%D9%82%D8%AF%D8%A7%D8%B3-57/",
+      "title": "Nativity liturgy, 6 January 2026 evening until 7 January early morning",
+      "fetchedAt": "2026-11-29T20:22:23.737024+00:00",
+      "captureMethod": "http-response-bytes",
+      "rawFile": "cultural-christmas/eg-coptic-nativity-eve-2026.html",
+      "sha256": "7a06b47f81bba931069429924d7bbde7138f96334744754ceafbc26df7e232d3",
+      "byteLength": 437864,
+      "contentType": "text/html; charset=UTF-8",
+      "resolvedUrl": "https://copticorthodox.church/2026/01/06/%D9%82%D8%AF%D8%A7%D8%B3%D8%A9-%D8%A7%D9%84%D8%A8%D8%A7%D8%A8%D8%A7-%D8%AA%D9%88%D8%A7%D8%B6%D8%B1%D9%88%D8%B3-%D8%A7%D9%84%D8%AB%D8%A7%D9%86%D9%8A-%D9%8A%D8%B5%D9%84%D9%8A-%D9%82%D8%AF%D8%A7%D8%B3-57/",
+      "license": "No general redistribution licence asserted. Only independently expressed date facts, scope findings and original translations are supplied; original page bytes stay outside the public package.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "eg-presidency-2026",
+      "country": "EG",
+      "publisher": "Presidency of the Arab Republic of Egypt",
+      "url": "https://www.presidency.eg/ar/مصر/العطلات-الرسمية/",
+      "title": "Official public holidays 2026",
+      "fetchedAt": "2026-11-29T19:34:27.689882+00:00",
+      "sha256": "9871d513d1f50500bd3abaf79911320f19b7c1bf411fdaf72fa315b1499faad8",
+      "rawFile": "eg-presidency-2026.html",
+      "contentType": "text/html; charset=utf-8",
+      "byteLength": 92482,
+      "resolvedUrl": "https://www.presidency.eg/ar/%D9%85%D8%B5%D8%B1/%D8%A7%D9%84%D8%B9%D8%B7%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A%D8%A9/",
+      "captureMethod": "http-response-bytes",
+      "license": "Official source; no general redistribution licence asserted. Only calendar facts and original translations are integrated into the product.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "eg-sis-christmas-culture",
+      "publisher": "Egypt State Information Service",
+      "url": "https://sis.gov.eg/en/egypt/society/days-and-occasions/christmas-in-egypt/",
+      "title": "Christmas in Egypt",
+      "fetchedAt": "2026-11-29T20:23:03.671298+00:00",
+      "httpFetchError": "HTTP Error 503: Service Unavailable",
+      "captureMethod": "search-service-retrieval-text",
+      "rawFile": "cultural-christmas/eg-sis-christmas-culture.retrieval.txt",
+      "sha256": "41a4ad64812c440cbfd0291199b4fbd4d5af02883dd8edd357ba0ea84595acc6",
+      "byteLength": 4445,
+      "contentType": "text/plain; charset=utf-8",
+      "retrievalRef": "turn762821821search0",
+      "license": "No general redistribution licence asserted. Only independently expressed date facts, scope findings and original translations are supplied; original page bytes stay outside the public package.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "iq-krg-calendar-pdf-2026",
+      "country": "IQ",
+      "publisher": "Kurdistan Regional Government",
+      "url": "https://govkrd.b-cdn.net/Government%20Calendar/KRG%20Calendar%202026/English/KRG%20%20Calendar%202026%20-%20%20English.pdf",
+      "title": "Official KRG calendar 2026 PDF",
+      "fetchedAt": "2026-11-29T19:53:43.421192+00:00",
+      "sha256": "1cda4e660aea60e5cded0c6fb5b0008910eaba97006570d5923951b993238d11",
+      "rawFile": "iq-krg-calendar-pdf-2026.pdf",
+      "contentType": "application/pdf",
+      "byteLength": 775933,
+      "resolvedUrl": "https://govkrd.b-cdn.net/Government%20Calendar/KRG%20Calendar%202026/English/KRG%20%20Calendar%202026%20-%20%20English.pdf",
+      "captureMethod": "http-response-bytes",
+      "license": "Official source; no general redistribution licence asserted. Only calendar facts and original translations are integrated into the product.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "iq-law-pdf",
+      "country": "IQ",
+      "publisher": "Iraq Ministry of Justice, Official Gazette",
+      "url": "https://moj.gov.iq/upload/pdf/4777_453.pdf",
+      "title": "Official Gazette 4777, Law 12/2024",
+      "fetchedAt": "2026-11-29T19:37:11.410042+00:00",
+      "sha256": "cf18cdbf4b090f1c1156cb32ef71a8c6249cc698895cdb1ec5736a5c87abe2cb",
+      "rawFile": "iq-law-pdf.pdf",
+      "contentType": "application/pdf",
+      "byteLength": 4354692,
+      "resolvedUrl": "https://moj.gov.iq/upload/pdf/4777_453.pdf",
+      "captureMethod": "http-response-bytes",
+      "license": "Official source; no general redistribution licence asserted. Only calendar facts and original translations are integrated into the product.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "jo-tourism-calendar",
+      "country": "JO",
+      "publisher": "Jordan official tourism calendar",
+      "url": "https://calendar.jo/Page/9/public-holidays",
+      "title": "Public holidays",
+      "fetchedAt": "2026-11-29T19:34:29.701416+00:00",
+      "sha256": "8b11a42327d97ddb373439cdbd37378108d94ee3221170eaedd41115ceaf0135",
+      "rawFile": "jo-tourism-calendar.html",
+      "contentType": "text/html; charset=utf-8",
+      "byteLength": 26088,
+      "resolvedUrl": "https://calendar.jo/Page/9/public-holidays",
+      "captureMethod": "http-response-bytes",
+      "license": "Official source; no general redistribution licence asserted. Only calendar facts and original translations are integrated into the product.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "lb-cabinet-holidays",
+      "country": "LB",
+      "publisher": "Presidency of the Council of Ministers, Lebanon",
+      "url": "https://pcm.gov.lb/administration-and-institutions/official-holidays-and-public-holidays/",
+      "title": "Official holidays under Decree 15215/2005 and amendments",
+      "fetchedAt": "2026-11-29T19:34:31.776509+00:00",
+      "sha256": "02d801f3ec53d0edd27105a84b19d63f4ad51fba9c44f34f37b26a5278f32266",
+      "rawFile": "lb-cabinet-holidays.html",
+      "contentType": "text/html; charset=UTF-8",
+      "byteLength": 121265,
+      "resolvedUrl": "https://pcm.gov.lb/administration-and-institutions/official-holidays-and-public-holidays/",
+      "captureMethod": "http-response-bytes",
+      "license": "Official source; no general redistribution licence asserted. Only calendar facts and original translations are integrated into the product.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "lb-mecc-armenian-vigil-2025",
+      "publisher": "Middle East Council of Churches / Armenian Catholicosate of Cilicia",
+      "url": "https://www.mecc.org/news-en/2025/1/7/christmas-vigil-jrakaluytsi-badarak-in-antelias-on-the-eve-of-the-feast-of-the-nativity-and-theophany-of-our-lord-jesus-christ",
+      "title": "Christmas Eve vigil in Antelias on 5 January 2025",
+      "fetchedAt": "2026-11-29T20:22:23.738227+00:00",
+      "captureMethod": "http-response-bytes",
+      "rawFile": "cultural-christmas/lb-mecc-armenian-vigil-2025.html",
+      "sha256": "7b0b0b96d382c5a30f955f2bb50240270de0610fa4c5039d1c14aca382436840",
+      "byteLength": 205427,
+      "contentType": "text/html;charset=utf-8",
+      "resolvedUrl": "https://www.mecc.org/news-en/2025/1/7/christmas-vigil-jrakaluytsi-badarak-in-antelias-on-the-eve-of-the-feast-of-the-nativity-and-theophany-of-our-lord-jesus-christ",
+      "license": "No general redistribution licence asserted. Only independently expressed date facts, scope findings and original translations are supplied; original page bytes stay outside the public package.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "ps-gazette-234-2026",
+      "country": "PS",
+      "publisher": "Palestinian News and Information Agency WAFA, official gazette reproduction",
+      "url": "https://info.wafa.ps/files/pdf/f7f1b97f-fee2-4312-b5a8-bad2628ce567.pdf",
+      "title": "Official Gazette No. 234, 28 January 2026: official holidays in Palestine",
+      "fetchedAt": "2026-11-29T19:34:35.056084+00:00",
+      "sha256": "dac10bf6bbda7c0e0fbf52aaa33ad98efbdcfe64a4c8c6a74d0b3b294efe5a97",
+      "rawFile": "ps-gazette-234-2026.pdf",
+      "contentType": "application/pdf",
+      "byteLength": 6111929,
+      "resolvedUrl": "https://info.wafa.ps/files/pdf/f7f1b97f-fee2-4312-b5a8-bad2628ce567.pdf",
+      "captureMethod": "http-response-bytes",
+      "license": "Official source; no general redistribution licence asserted. Only calendar facts and original translations are integrated into the product.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "sy-decree-188-2025",
+      "country": "SY",
+      "publisher": "Syrian Arab News Agency SANA / Presidency",
+      "url": "https://sana.sy/presidency/2299819/",
+      "title": "Presidential Decree 188/2025: paid public service holidays",
+      "fetchedAt": "2026-11-29T19:34:38.955092+00:00",
+      "sha256": "23e2523c23f995a8949027aa679c87b5fe1163f8e08934fd359e9dd402e73d64",
+      "rawFile": "sy-decree-188-2025.html",
+      "contentType": "text/html; charset=UTF-8",
+      "byteLength": 193936,
+      "resolvedUrl": "https://sana.sy/presidency/2299819/",
+      "captureMethod": "http-response-bytes",
+      "license": "Official source; no general redistribution licence asserted. Only calendar facts and original translations are integrated into the product.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    },
+    {
+      "id": "sy-sana-armenian-nativity-2026",
+      "publisher": "Syrian Arab News Agency SANA",
+      "url": "https://sana.sy/locals/2368238/",
+      "title": "Armenian community of Damascus celebrates Christmas and Theophany on 6 January",
+      "fetchedAt": "2026-11-29T20:22:23.737553+00:00",
+      "captureMethod": "http-response-bytes",
+      "rawFile": "cultural-christmas/sy-sana-armenian-nativity-2026.html",
+      "sha256": "17af22fdae9cf014ac5636ec017a892a1c30cfc9a17964f2b2fe9f85290f6daf",
+      "byteLength": 201313,
+      "contentType": "text/html; charset=UTF-8",
+      "resolvedUrl": "https://sana.sy/locals/2368238/",
+      "license": "No general redistribution licence asserted. Only independently expressed date facts, scope findings and original translations are supplied; original page bytes stay outside the public package.",
+      "localRawVerification": "sha256-matched",
+      "publicRawAvailability": "not-bundled"
+    }
+  ],
+  "validation": {
+    "existingChristmasRowsAccountedFor": 13,
+    "usedSourceCount": 12,
+    "localRawHashesMatched": 12,
+    "positiveIdentityEvidenceCount": 12,
+    "recommendedRuleCount": 9,
+    "deferredCommunityEvidenceCount": 3
+  }
+}

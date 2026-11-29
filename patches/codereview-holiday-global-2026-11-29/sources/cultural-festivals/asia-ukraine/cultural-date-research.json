@@ -1,0 +1,290 @@
+{
+  "issue": 860,
+  "reviewedAt": "2026-11-29",
+  "purpose": "Evidence for explicit cultural feast identities; not holiday-provider data or automatic time-off authority",
+  "status": "Research proposal awaiting the parent-owned registry decision",
+  "dateWindow": [
+    2026,
+    2027,
+    2028
+  ],
+  "sharedIdentity": "christmas",
+  "eveIdentity": "christmas-eve",
+  "rules": [
+    {
+      "country": "RU",
+      "scope": "Russian Orthodox Julian-calendar tradition",
+      "eve": "01-06",
+      "feast": "01-07",
+      "proposedCountryDefault": true,
+      "sources": [
+        "ru-eve",
+        "ru-feast"
+      ],
+      "note": "Country default is a cultural representation, not a statement about every resident. Do not also infer December Christmas or Western Advent. January 6/7 is bounded to the reviewed civil-date window, not an unbounded Julian conversion."
+    },
+    {
+      "country": "UA",
+      "scope": "Current national date and OCU/UGCC new-calendar practice",
+      "eve": "12-24",
+      "feast": "12-25",
+      "proposedCountryDefault": true,
+      "sources": [
+        "ua-ocu-reform",
+        "ua-ugcc-reform",
+        "ua-current-law",
+        "ua-fixed-calendar"
+      ],
+      "note": "Do not label all Orthodox Christmas as January 7. These are cultural dates; the existing martial-law observance-only employment treatment remains independent."
+    },
+    {
+      "country": "UA",
+      "scope": "UOC and specifically selected old-calendar communities",
+      "eve": "01-06",
+      "feast": "01-07",
+      "proposedCountryDefault": false,
+      "requiresExplicitCulturalScope": true,
+      "sources": [
+        "ua-old-eve",
+        "ua-old-feast",
+        "ua-ocu-reform"
+      ],
+      "note": "The national country code alone does not determine this alternative community calendar. OCU permits old-calendar communities; the 2023 UGCC temporary exception ended in September 2025 and must not be presented as a continuing 2026/2027 blanket exception."
+    },
+    {
+      "country": "JP",
+      "scope": "Documented secular Japanese Christmas custom",
+      "eve": "12-24",
+      "feast": "12-25",
+      "proposedCountryDefault": true,
+      "sources": [
+        "jp-jnto"
+      ],
+      "note": "JNTO documents both dates, gifts and decorations, while expressly saying Christmas is not a national holiday. This supports seasonal Christmas decoration, not a national religious identity or a Western Advent series."
+    },
+    {
+      "country": "CN",
+      "scope": "Documented Christian communities in mainland China",
+      "eve": "12-24",
+      "feast": "12-25",
+      "proposedCountryDefault": false,
+      "requiresExplicitCulturalScope": true,
+      "sources": [
+        "cn-protestant",
+        "cn-local-eve"
+      ],
+      "note": "Sources establish church observance, not a uniformly customary mainland national festival. Without an explicit cultural scope leave the default empty. The absence of a national public holiday alone is not the reason (compare Japan)."
+    },
+    {
+      "country": "IN",
+      "scope": "Christmas as documented by the Ministry of Tourism; Christian celebration and wider cultural participation",
+      "eve": "12-24",
+      "feast": "12-25",
+      "proposedCountryDefault": true,
+      "sources": [
+        "in-tourism",
+        "in-cg-2026",
+        "in-eve-community"
+      ],
+      "note": "Tourism source describes Christmas across India and Christmas Eve services. The official employment calendar has its own narrower central-government scope; neither source makes every Indian a participant or grants all-state/private-sector leave coverage. No automatic Western Advent inference."
+    },
+    {
+      "country": "GB",
+      "scope": "UK Christmas custom; Church of England confirms liturgical dates",
+      "eve": "12-24",
+      "feast": "12-25",
+      "proposedCountryDefault": true,
+      "sources": [
+        "gb-culture",
+        "gb-church"
+      ],
+      "note": "Christmas remains December 25 when the bank-holiday substitute is December 27 (2027). A substitution does not create a second feast."
+    },
+    {
+      "country": "US",
+      "scope": "US Christmas custom; Catholic primary sources confirm feast and eve",
+      "eve": "12-24",
+      "feast": "12-25",
+      "proposedCountryDefault": true,
+      "sources": [
+        "us-eve",
+        "us-feast"
+      ],
+      "note": "The 2027 federal pay/leave holiday on Friday December 24 is an in-lieu-of day. The cultural eve on that same date and actual Christmas on December 25 remain distinct identities; the provider name cannot move the feast."
+    }
+  ],
+  "counterexamples": [
+    {
+      "country": "US",
+      "date": "2027-12-24",
+      "expectedIdentity": "christmas-eve",
+      "notIdentity": "christmas",
+      "reason": "Christmas Day observed for federal pay/leave is not the feast date",
+      "source": "us-substitute"
+    },
+    {
+      "country": "US",
+      "date": "2027-12-25",
+      "expectedIdentity": "christmas",
+      "source": "us-feast"
+    },
+    {
+      "country": "GB",
+      "date": "2027-12-27",
+      "expectedIdentity": null,
+      "reason": "Bank-holiday substitute is not a shifted Christmas festival",
+      "source": "gb-substitute"
+    },
+    {
+      "country": "RU",
+      "date": "2026-01-07",
+      "expectedIdentity": "christmas",
+      "source": "ru-feast"
+    },
+    {
+      "country": "UA",
+      "date": "2026-01-07",
+      "expectedCountryDefaultIdentity": null,
+      "reason": "Old-calendar religious community needs explicit scope; current national/OCU/UGCC Christmas is December 25",
+      "source": "ua-ocu-reform"
+    },
+    {
+      "country": "CN",
+      "date": "2026-12-25",
+      "expectedCountryDefaultIdentity": null,
+      "reason": "Available primary evidence supports specific Christian communities rather than a nationwide cultural default",
+      "source": "cn-protestant"
+    }
+  ],
+  "sources": [
+    {
+      "id": "ru-eve",
+      "publisher": "Russian Orthodox Church",
+      "url": "https://patriarchia.ru/document/119150",
+      "fact": "Official report of Christmas Eve service in Moscow on January 6, 2026."
+    },
+    {
+      "id": "ru-feast",
+      "publisher": "Russian Orthodox Church",
+      "url": "https://patriarchia.ru/bu/2026-01-07",
+      "fact": "Official 2026 calendar identifies civil January 7 as December 25 old style and the Nativity."
+    },
+    {
+      "id": "ua-ocu-reform",
+      "publisher": "Orthodox Church of Ukraine",
+      "url": "https://www.pomisna.info/uk/document-post/202245/",
+      "fact": "New-Julian calendar reform; traditional paschal calculation retained; parishes/monasteries may retain old calendar through the stated church procedure."
+    },
+    {
+      "id": "ua-ugcc-reform",
+      "publisher": "Ukrainian Greek Catholic Church",
+      "url": "https://ugcc.ua/data/istorychne-rishennya-ugkts-v-ukrayni-perehodyt-na-novyy-kalendar-2056/",
+      "fact": "New fixed-feast calendar from September 2023, Christmas December 25; exceptional old-style permission stated only until September 2025."
+    },
+    {
+      "id": "ua-current-law",
+      "publisher": "Verkhovna Rada",
+      "url": "https://zakon.rada.gov.ua/laws/show/322-08/print",
+      "existingCapture": "ua-labourcode-html",
+      "fact": "Current Article 73 names Christmas December 25; employment suspension is covered separately in the existing holiday catalog."
+    },
+    {
+      "id": "ua-old-eve",
+      "publisher": "Bila Tserkva Diocese, Ukrainian Orthodox Church",
+      "url": "https://bilatserkva.church.ua/2026/01/06/6-sichnya-navechirya-rizdva-xristovogo/",
+      "fact": "Christmas Eve service on January 6, 2026."
+    },
+    {
+      "id": "ua-old-feast",
+      "publisher": "Ukrainian Orthodox Church",
+      "url": "https://news.church.ua/2026/01/07/u-den-rizdva-xristovogo-predstoyatel-zvershiv-bozhestvennu-liturgiyu-u-kijevo-pecherskij-lavri-2026/",
+      "fact": "Christmas Nativity liturgy in Kyiv on January 7, 2026."
+    },
+    {
+      "id": "jp-jnto",
+      "publisher": "Japan National Tourism Organization",
+      "url": "https://www.japan.travel/en/blog/finding-new-traditions-with-christmas-and-new-year-s-eve-in-japan/",
+      "fact": "Christmas customs on December 24/25; gifts, couples/friends, decorations; not an official national holiday."
+    },
+    {
+      "id": "cn-protestant",
+      "publisher": "China Christian Council / Three-Self Patriotic Movement",
+      "url": "https://www.ccctspm.org/newsinfo/19910",
+      "fact": "December 25 Christian Christmas and church celebrations in Guangdong; Christmas Eve mentioned."
+    },
+    {
+      "id": "cn-local-eve",
+      "publisher": "Hohhot Christian Three-Self Patriotic Movement; original report by Qingshuihe church",
+      "url": "https://www.hhhtjdj.com/sys-nd/352.html",
+      "fact": "The church held Christmas Eve and Christmas services on December 24 and 25, 2025; source is community-specific."
+    },
+    {
+      "id": "in-tourism",
+      "publisher": "Ministry of Tourism, India",
+      "url": "https://www.incredibleindia.gov.in/en/festivals-and-events/christmas",
+      "fact": "Christmas December 25, 2026, celebrated across India; midnight mass on Christmas Eve."
+    },
+    {
+      "id": "in-cg-2026",
+      "publisher": "National Health Systems Resource Centre / DoPT order",
+      "url": "https://nhsrcindia.org/sites/default/files/Holidays_year_2026.pdf",
+      "existingCapture": "in-2026-pdf",
+      "fact": "Christmas Day December 25, 2026, in the central-government holiday calendar; independent employment scope."
+    },
+    {
+      "id": "gb-culture",
+      "publisher": "British Council",
+      "url": "https://study-uk.britishcouncil.org/why-study/about-uk/holidays",
+      "fact": "Christmas is a major annual UK celebration; December 25 and 26 are Christmas Day and Boxing Day."
+    },
+    {
+      "id": "gb-church",
+      "publisher": "Church of England",
+      "url": "https://www.churchofengland.org/liturgy/common-worship/calendar-and-date-easter-and-other-variable-dates",
+      "fact": "Calendar lists Christmas Eve December 24 and Christmas Day December 25; four Advent Sundays are distinct."
+    },
+    {
+      "id": "gb-substitute",
+      "publisher": "UK Government",
+      "url": "https://www.gov.uk/bank-holidays",
+      "fact": "2027 Christmas substitute bank holiday Monday December 27; actual feast does not shift."
+    },
+    {
+      "id": "us-eve",
+      "publisher": "United States Conference of Catholic Bishops",
+      "url": "https://www.usccb.org/prayer-and-worship/liturgical-year/advent/advent-december-24",
+      "fact": "Page explicitly labels December 24 Christmas Eve."
+    },
+    {
+      "id": "us-feast",
+      "publisher": "United States Conference of Catholic Bishops",
+      "url": "https://bible.usccb.org/bible/readings/122526.cfm",
+      "fact": "December 25, 2026 is the Nativity of the Lord (Christmas)."
+    },
+    {
+      "id": "us-substitute",
+      "publisher": "US Office of Personnel Management",
+      "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+      "fact": "2027 federal Christmas pay/leave date December 24 follows the Saturday in-lieu-of rule."
+    },
+    {
+      "id": "ua-fixed-calendar",
+      "publisher": "Ukrainian Greek Catholic Church, official documents",
+      "url": "https://docs.ugcc.ua/1686/",
+      "fact": "Official fixed calendar explicitly pairs December 24 Christmas Eve with December 25 Nativity."
+    },
+    {
+      "id": "in-eve-community",
+      "publisher": "Ramakrishna Math and Ramakrishna Mission, Mumbai",
+      "url": "https://mumbairkm.org/event/christmas-eve-7/",
+      "fact": "The community announces Christmas Eve on Thursday December 24, 2026, with worship of Jesus, carols and a discourse on Christmas Eve in the Ramakrishna Order."
+    }
+  ],
+  "limitations": [
+    "This is a reviewed cultural-mapping proposal, not a description of an already implemented registry.",
+    "Country defaults represent documented customary dates, never the religion or preferences of every resident.",
+    "A country or provider language does not choose a religious calendar or a replacement date.",
+    "No Christmas source grants implicit Advent, Saint Nicholas, Easter, school-closure, time-off, or other motif authority.",
+    "Full source pages, photographs and PDFs are not licensed for redistribution by this research record and are excluded from public review artifacts. Only URLs, capture hashes and original concise factual summaries are included."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "reviewedOn": "2026-11-29",
+  "issue": 860,
+  "files": {
+    "check_mac_isolated.py": {
+      "sha256": "f22c2b3b423d46b38f6dcd3db4d1324bb8be429eef3b69a5e3b226c256370335",
+      "bytes": 9771
+    },
+    "tablet-projector-probe.cjs": {
+      "sha256": "44d4fcacc27cc65231d24b13d520f48fd95b1d106398bf5d8e05162b26dfd3f3",
+      "bytes": 7566
+    },
+    "mac-projection-result.json": {
+      "sha256": "6d6090b93e9310c1d4cc0e6b24cc113667544b2d2d4892fe6d3ea123e56b117d",
+      "bytes": 2581
+    },
+    "tablet-projection-result.json": {
+      "sha256": "535cb435436f96c6909933796ee28cd9157f93249f9a4fa91d21a3b549fb7e8d",
+      "bytes": 1485
+    },
+    "mac-isolated-projection-check.log": {
+      "sha256": "36961d33ceb6f00ebbbd4b03c3a5c667d177d8b8a4e19876e1ba9e560ff76b17",
+      "bytes": 403
+    },
+    "tablet-projection-check.log": {
+      "sha256": "f12bf29dbd46d3078ea3d13944b38f1265705a624cab3b48c1f240a620be7f74",
+      "bytes": 226
+    },
+    "projection-comparison.json": {
+      "sha256": "4919f7819867b2e9ebb32645f2ff355535c3d928aa746870f1dfb8b4e31724db",
+      "bytes": 5237
+    }
+  },
+  "oldFailedPreparationLogsAndDependencyCacheNotIncluded": true
+}

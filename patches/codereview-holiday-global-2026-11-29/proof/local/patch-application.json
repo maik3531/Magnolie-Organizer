@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "baseCommit": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+  "patchSHA256": "1a5188250a8eebc91815b3be763d3a98767f8789711c4f3dee750e81f1fd7de2",
+  "filesCompared": 102,
+  "forwardApply": true,
+  "allAppliedBytesMatch": true,
+  "reverseRestoresCleanBaseline": true,
+  "generatedCatalogCheck": true
+}

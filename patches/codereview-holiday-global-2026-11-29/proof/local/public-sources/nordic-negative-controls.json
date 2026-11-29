@@ -1,0 +1,59 @@
+{
+  "catalogSha256": "e1cf8558b6bd98dbc9913b3e8bdaf39dbf1a7300dcfc297abb17f9d6773f5023",
+  "checkerSha256": "263acba599b5caca6fbd4f7634faf26eea95cd1920072eb9c7ff5c8a3c5fdee4",
+  "sourceCatalogUnmodified": true,
+  "success": true,
+  "results": [
+    {
+      "mutation": "Danish bank closure promoted to statutory",
+      "detected": true,
+      "failingChecks": [
+        "FAIL independent-statutory-date-set: Statutory dates or labels differ: DK 2026; [('2026-05-15', 'Bank closing day after Ascension')]",
+        "FAIL bank-days-not-statutory: Wrong informational bank dates: DK"
+      ]
+    },
+    {
+      "mutation": "Oslo election closure leaks to upper-secondary schools",
+      "detected": true,
+      "failingChecks": [
+        "FAIL oslo-gr-vgs-election-and-summer: Oslo school boundaries differ: NO-OSLO-VGS"
+      ]
+    },
+    {
+      "mutation": "Vejle inclusive summer extended by one day",
+      "detected": true,
+      "failingChecks": [
+        "FAIL vejle-inclusive-school-boundaries: Vejle inclusive vacation boundaries differ"
+      ]
+    },
+    {
+      "mutation": "Coinciding Whit Monday incorrectly shifted to Tuesday",
+      "detected": true,
+      "failingChecks": [
+        "FAIL independent-statutory-date-set: Statutory dates or labels differ: NO 2027; [('2027-05-17', 'Whit Monday'), ('2027-05-18', 'Whit Monday')]",
+        "FAIL norway-two-labels-one-may17-date: May 17 labels lost or duplicated incorrectly"
+      ]
+    },
+    {
+      "mutation": "National public list incorrectly authorizes replacing local additions in DK-VEJLE",
+      "detected": true,
+      "failingChecks": [
+        "FAIL schema-and-geographic-boundaries: National public completeness must not grant replacement authority to school scopes: DK"
+      ]
+    },
+    {
+      "mutation": "National public list incorrectly authorizes replacing local additions in NO-OSLO-GR",
+      "detected": true,
+      "failingChecks": [
+        "FAIL schema-and-geographic-boundaries: National public completeness must not grant replacement authority to school scopes: NO"
+      ]
+    },
+    {
+      "mutation": "National public list incorrectly authorizes replacing local additions in NO-OSLO-VGS",
+      "detected": true,
+      "failingChecks": [
+        "FAIL schema-and-geographic-boundaries: National public completeness must not grant replacement authority to school scopes: NO"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "node": "v24.22.3",
+  "results": [
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "success",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "failed HTTP",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "failed save",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "France scoped",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "France foreign",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "Belgium scoped",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "Netherlands foreign",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "Poland held",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "Germany missing",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "Austria missing",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "Switzerland missing",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "Liechtenstein missing",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "Luxembourg missing",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "Italy missing",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "Spain empty",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "mode": "Germany unselected",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "success",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "failed HTTP",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "failed save",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "France scoped",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "France foreign",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "Belgium scoped",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "Netherlands foreign",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "Poland held",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "Germany missing",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "Austria missing",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "Switzerland missing",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "Liechtenstein missing",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "Luxembourg missing",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "Italy missing",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "Spain empty",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "mode": "Germany unselected",
+      "passed": true
+    }
+  ]
+}

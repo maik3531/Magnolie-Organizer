@@ -1,0 +1,1789 @@
+{
+  "reviewedOn": "2026-11-29",
+  "years": [
+    2026,
+    2027
+  ],
+  "countries": {
+    "AE": {
+      "regions": {
+        "AE-FED": {
+          "en": "Federal government employees",
+          "ar": "موظفو الحكومة الاتحادية"
+        },
+        "AE-MOE": {
+          "en": "Schools following the Ministry of Education curriculum — students",
+          "ar": "طلبة المدارس التي تتبع منهاج وزارة التربية والتعليم"
+        },
+        "AE-PRIVATE": {
+          "en": "Private-sector employees covered by MOHRE",
+          "ar": "العاملون في القطاع الخاص المشمولون بوزارة الموارد البشرية والتوطين"
+        }
+      },
+      "noticeMaps": {
+        "en": "Partial calendar. Fixed statutory dates apply generally; federal government, private employment and Ministry-curriculum school breaks use distinct scopes. The 2026 Eid periods follow dated announcements. Unconfirmed lunar dates, emirate-specific decisions and a complete 2027 year are not certified.",
+        "ar": "تقويم جزئي. التواريخ القانونية الثابتة عامة؛ إجازات الحكومة الاتحادية والقطاع الخاص وعطل مدارس منهاج الوزارة نطاقات منفصلة. تعتمد إجازات العيد في 2026 على إعلانات مؤرخة. لا تعتمد التواريخ القمرية غير المؤكدة أو قرارات الإمارات المحلية أو اكتمال سنة 2027."
+      },
+      "fixed": [
+        [
+          "01-01",
+          "New Year's Day",
+          "رأس السنة الميلادية",
+          "ae-law-pdf"
+        ],
+        [
+          "12-02",
+          "Eid Al Etihad — National Day",
+          "عيد الاتحاد — اليوم الوطني",
+          "ae-law-pdf"
+        ],
+        [
+          "12-03",
+          "Eid Al Etihad — second day",
+          "عيد الاتحاد — اليوم الثاني",
+          "ae-law-pdf"
+        ]
+      ],
+      "dated": [
+        {
+          "from": "2026-10-12",
+          "to": "2026-10-16",
+          "en": "Mid-term break — students",
+          "ar": "عطلة منتصف الفصل للطلبة",
+          "source": "ae-school-2026-27",
+          "type": "School",
+          "regions": [
+            "AE-MOE"
+          ],
+          "locator": "PDF p.3: 12–16 October 2026; student period, not staff training"
+        },
+        {
+          "from": "2026-12-14",
+          "to": "2027-01-01",
+          "en": "Winter break — students",
+          "ar": "عطلة الشتاء للطلبة",
+          "source": "ae-school-2026-27",
+          "type": "School",
+          "regions": [
+            "AE-MOE"
+          ],
+          "locator": "PDF p.3: 14 December–1 January; both endpoints inclusive"
+        },
+        {
+          "from": "2027-04-05",
+          "to": "2027-04-09",
+          "en": "Spring break — students",
+          "ar": "عطلة الربيع للطلبة",
+          "source": "ae-school-2026-27",
+          "type": "School",
+          "regions": [
+            "AE-MOE"
+          ],
+          "locator": "PDF p.4: 5–9 April 2027"
+        },
+        {
+          "from": "2026-03-19",
+          "en": "Eid al-Fitr — federal government",
+          "ar": "عيد الفطر — الحكومة الاتحادية",
+          "source": "ae-fitr-federal-2026",
+          "to": "2026-03-22",
+          "regions": [
+            "AE-FED"
+          ]
+        },
+        {
+          "from": "2026-03-19",
+          "en": "Eid al-Fitr — private sector",
+          "ar": "عيد الفطر — القطاع الخاص",
+          "source": "ae-fitr-private-2026",
+          "to": "2026-03-22",
+          "regions": [
+            "AE-PRIVATE"
+          ],
+          "supportingSources": [
+            "ae-fitr-confirmation-2026"
+          ],
+          "basis": "MOHRE announcement: 19–21 March, extended to 22 March when Ramadan has 30 days; Presidential Court confirmed 19 March as the final Ramadan day on 18 March 2026"
+        },
+        {
+          "from": "2026-05-25",
+          "en": "Eid al-Adha — federal government",
+          "ar": "عيد الأضحى — الحكومة الاتحادية",
+          "source": "ae-adha-federal-2026",
+          "to": "2026-05-29",
+          "regions": [
+            "AE-FED"
+          ]
+        },
+        {
+          "from": "2026-05-26",
+          "en": "Eid al-Adha — private sector",
+          "ar": "عيد الأضحى — القطاع الخاص",
+          "source": "ae-adha-private-2026",
+          "to": "2026-05-29",
+          "regions": [
+            "AE-PRIVATE"
+          ]
+        },
+        {
+          "from": "2026-12-04",
+          "en": "Eid Al Etihad — additional federal government day",
+          "ar": "عيد الاتحاد — يوم إضافي للحكومة الاتحادية",
+          "source": "ae-national-federal-2026",
+          "regions": [
+            "AE-FED"
+          ],
+          "supportingSources": [
+            "ae-national-private-2026"
+          ],
+          "note": {
+            "en": "The federal extension on 4 December does not apply to the MOHRE private-sector announcement, which specifies 2–3 December.",
+            "ar": "اليوم الإضافي في 4 ديسمبر خاص بالحكومة الاتحادية؛ يحدد إعلان القطاع الخاص يومي 2 و3 ديسمبر فقط."
+          }
+        }
+      ]
+    },
+    "BH": {
+      "regions": {
+        "BH-GOV": {
+          "en": "Government ministries, authorities and public institutions",
+          "ar": "الوزارات والهيئات والمؤسسات العامة"
+        }
+      },
+      "noticeMaps": {
+        "en": "Partial calendar. Confirmed 2026 government leave follows the dated circulars and the official Eid sighting. Other fixed dates remain informational observances. Future substitute days and private-sector leave are not certified.",
+        "ar": "تقويم جزئي. تتبع الإجازات الحكومية المؤكدة لعام 2026 التعاميم المؤرخة وبيان رؤية هلال العيد الرسمي. تبقى بقية التواريخ الثابتة مناسبات معلوماتية. لم تعتمد أيام التعويض المستقبلية أو إجازات القطاع الخاص."
+      },
+      "fixedType": "Observance",
+      "fixed": [
+        [
+          "01-01",
+          "New Year's Day — date of observance",
+          "رأس السنة الميلادية — تاريخ المناسبة",
+          "bh-portal"
+        ],
+        [
+          "05-01",
+          "Labour Day — date of observance",
+          "يوم العمال — تاريخ المناسبة",
+          "bh-portal"
+        ],
+        [
+          "12-16",
+          "National Day — date of observance",
+          "العيد الوطني — تاريخ المناسبة",
+          "bh-portal"
+        ],
+        [
+          "12-17",
+          "National Day — second day",
+          "العيد الوطني — اليوم الثاني",
+          "bh-portal"
+        ]
+      ],
+      "dated": [
+        {
+          "from": "2026-01-01",
+          "en": "New Year's Day — government holiday",
+          "ar": "عطلة رأس السنة الميلادية للحكومة",
+          "source": "bh-newyear-2026",
+          "regions": [
+            "BH-GOV"
+          ]
+        },
+        {
+          "from": "2026-05-01",
+          "en": "Labour Day — government holiday",
+          "ar": "عطلة يوم العمال للحكومة",
+          "source": "bh-labour-2026",
+          "regions": [
+            "BH-GOV"
+          ]
+        },
+        {
+          "from": "2026-05-03",
+          "en": "Labour Day — substitute government holiday",
+          "ar": "العطلة التعويضية ليوم العمال للحكومة",
+          "source": "bh-labour-2026",
+          "regions": [
+            "BH-GOV"
+          ],
+          "originalDate": "2026-05-01"
+        },
+        {
+          "from": "2026-03-20",
+          "en": "Eid al-Fitr — government holiday and compensation",
+          "ar": "عيد الفطر — إجازة الحكومة والتعويض",
+          "source": "bh-fitr-2026",
+          "to": "2026-03-24",
+          "regions": [
+            "BH-GOV"
+          ],
+          "supportingSources": [
+            "bh-fitr-confirmation-2026"
+          ],
+          "basis": "Official first Eid day is 20 March; the circular grants Eid plus two days and two additional compensatory days for Friday/Saturday, hence 20–24 March inclusive"
+        },
+        {
+          "from": "2026-05-26",
+          "en": "Arafat and Eid al-Adha — government holiday",
+          "ar": "عرفة وعيد الأضحى — إجازة الحكومة",
+          "source": "bh-adha-2026",
+          "to": "2026-05-29",
+          "regions": [
+            "BH-GOV"
+          ]
+        },
+        {
+          "from": "2026-05-31",
+          "en": "Eid al-Adha — substitute government holiday",
+          "ar": "عيد الأضحى — إجازة تعويضية للحكومة",
+          "source": "bh-adha-2026",
+          "regions": [
+            "BH-GOV"
+          ],
+          "basis": "The dated circular explicitly gives Sunday 31 May in compensation for Friday; Saturday 30 May is not separately materialised as a statutory holiday"
+        }
+      ]
+    },
+    "DJ": {
+      "noticeMaps": {
+        "en": "Partial statutory calendar: fixed holidays only. Islamic holidays and any exceptional replacement or bridge days require separate official confirmation.",
+        "ar": "تقويم قانوني جزئي يضم الأعياد الثابتة فقط. تحتاج الأعياد الإسلامية وأيام التعويض أو العطل الاستثنائية إلى إعلان رسمي مستقل."
+      },
+      "fixed": [
+        [
+          "01-01",
+          "New Year's Day",
+          "رأس السنة الميلادية",
+          "dj-law-1980"
+        ],
+        [
+          "05-01",
+          "Labour Day",
+          "عيد العمال",
+          "dj-law-1980"
+        ],
+        [
+          "06-27",
+          "Independence Day",
+          "عيد الاستقلال",
+          "dj-law-1980"
+        ],
+        [
+          "06-28",
+          "Independence Day — second day",
+          "عيد الاستقلال — اليوم الثاني",
+          "dj-law-1980"
+        ]
+      ]
+    },
+    "DZ": {
+      "noticeMaps": {
+        "en": "Partial statutory calendar. Fixed national dates include Yennayer on 12 January. Islamic holidays require official Gregorian confirmation; the 2023 law provides three days for each Eid, but no estimated lunar dates are imported.",
+        "ar": "تقويم قانوني جزئي يشمل الأعياد الوطنية الثابتة ومنها يناير في 12 جانفي. يلزم إعلان رسمي لتواريخ الأعياد الإسلامية؛ يقرر قانون 2023 ثلاثة أيام لكل من العيدين دون إدراج تواريخ قمرية تقديرية."
+      },
+      "fixed": [
+        [
+          "01-01",
+          "New Year's Day",
+          "رأس السنة الميلادية",
+          "dz-mfa-holidays"
+        ],
+        [
+          "01-12",
+          "Yennayer — Amazigh New Year",
+          "يناير — رأس السنة الأمازيغية",
+          "dz-law-18-12"
+        ],
+        [
+          "05-01",
+          "Labour Day",
+          "عيد العمال",
+          "dz-mfa-holidays"
+        ],
+        [
+          "07-05",
+          "Independence and Youth Day",
+          "عيد الاستقلال والشباب",
+          "dz-mfa-holidays"
+        ],
+        [
+          "11-01",
+          "Anniversary of the Revolution",
+          "ذكرى اندلاع الثورة",
+          "dz-mfa-holidays"
+        ]
+      ]
+    },
+    "EG": {
+      "regions": {
+        "EG-GOV": {
+          "en": "Government and public-sector employees covered by Cabinet decisions",
+          "ar": "العاملون بالحكومة والقطاع العام المشمولون بقرارات مجلس الوزراء"
+        }
+      },
+      "noticeMaps": {
+        "en": "Partial 2026 government calendar. The later Cabinet decision moves Armed Forces Day leave to 8 October; 6 October is not imported as a day off. Future years and all private-sector arrangements are not certified.",
+        "ar": "تقويم حكومي جزئي لعام 2026. القرار اللاحق ينقل إجازة عيد القوات المسلحة إلى 8 أكتوبر؛ لا يدرج 6 أكتوبر كيوم إجازة. السنوات القادمة وترتيبات القطاع الخاص لم تعتمد بالكامل."
+      },
+      "defaultRegions": [
+        "EG-GOV"
+      ],
+      "dated": [
+        {
+          "from": "2026-01-07",
+          "en": "Coptic Christmas",
+          "ar": "عيد الميلاد المجيد",
+          "source": "eg-presidency-2026"
+        },
+        {
+          "from": "2026-01-29",
+          "en": "January Revolution and Police Day — observed",
+          "ar": "إجازة ثورة 25 يناير وعيد الشرطة",
+          "source": "eg-presidency-2026",
+          "originalDate": "2026-01-25"
+        },
+        {
+          "from": "2026-03-19",
+          "to": "2026-03-23",
+          "en": "Eid al-Fitr",
+          "ar": "عيد الفطر المبارك",
+          "source": "eg-presidency-2026"
+        },
+        {
+          "from": "2026-04-13",
+          "en": "Sham El Nessim",
+          "ar": "عيد شم النسيم",
+          "source": "eg-presidency-2026"
+        },
+        {
+          "from": "2026-04-25",
+          "en": "Sinai Liberation Day",
+          "ar": "عيد تحرير سيناء",
+          "source": "eg-presidency-2026"
+        },
+        {
+          "from": "2026-05-07",
+          "en": "Labour Day — observed",
+          "ar": "إجازة عيد العمال",
+          "source": "eg-presidency-2026",
+          "originalDate": "2026-05-01"
+        },
+        {
+          "from": "2026-05-26",
+          "en": "Arafat Day",
+          "ar": "وقفة عيد الأضحى",
+          "source": "eg-presidency-2026"
+        },
+        {
+          "from": "2026-05-27",
+          "to": "2026-05-31",
+          "en": "Eid al-Adha",
+          "ar": "عيد الأضحى المبارك",
+          "source": "eg-presidency-2026"
+        },
+        {
+          "from": "2026-06-18",
+          "en": "Islamic New Year — observed",
+          "ar": "إجازة رأس السنة الهجرية",
+          "source": "eg-presidency-2026"
+        },
+        {
+          "from": "2026-07-02",
+          "en": "June Revolution Day — observed",
+          "ar": "إجازة ثورة 30 يونيو",
+          "source": "eg-presidency-2026",
+          "originalDate": "2026-06-30"
+        },
+        {
+          "from": "2026-07-23",
+          "en": "July Revolution Day",
+          "ar": "عيد ثورة 23 يوليو",
+          "source": "eg-presidency-2026"
+        },
+        {
+          "from": "2026-08-27",
+          "en": "Prophet's Birthday — observed",
+          "ar": "إجازة المولد النبوي الشريف",
+          "source": "eg-presidency-2026"
+        },
+        {
+          "from": "2026-10-08",
+          "en": "Armed Forces Day — observed",
+          "ar": "إجازة عيد القوات المسلحة",
+          "source": "eg-october-2026",
+          "originalDate": "2026-10-06"
+        }
+      ]
+    },
+    "IQ": {
+      "noticeMaps": {
+        "en": "Partial calendars with explicit federal, Kurdistan and religious-community selections. Federal fixed rules cover 2026–2027; the KRG source covers 2026 only. Community leave is never nationwide. KRG lunar estimates, other provincial closures and unspecified extra Easter days are omitted.",
+        "ar": "تقاويم جزئية باختيارات صريحة للاتحاد وإقليم كردستان والمكونات الدينية. القواعد الاتحادية الثابتة لعامي 2026 و2027؛ مصدر الإقليم لعام 2026 فقط. إجازات المكونات ليست وطنية عامة. تحذف تقديرات الإقليم القمرية والعطل الإضافية للمحافظات وأيام الفصح الإضافية غير المحددة."
+      },
+      "fixed": [
+        [
+          "01-01",
+          "New Year's Day",
+          "رأس السنة الميلادية",
+          "iq-law-pdf"
+        ],
+        [
+          "01-06",
+          "Army Day",
+          "عيد الجيش العراقي",
+          "iq-law-pdf"
+        ],
+        [
+          "03-16",
+          "Remembrance of the crimes of the Baath regime",
+          "ذكرى جرائم البعث الصدامي بحق الشعب العراقي",
+          "iq-law-pdf"
+        ],
+        [
+          "03-21",
+          "Nowruz",
+          "عيد نوروز",
+          "iq-law-pdf"
+        ],
+        [
+          "05-01",
+          "Labour Day",
+          "عيد العمال العالمي",
+          "iq-law-pdf"
+        ]
+      ],
+      "regions": {
+        "IQ-FED": {
+          "en": "Federal institutions under Law 12/2024",
+          "ar": "المؤسسات الاتحادية الخاضعة للقانون 12 لسنة 2024"
+        },
+        "IQ-KRG": {
+          "en": "Kurdistan Regional Government — general calendar",
+          "ar": "حكومة إقليم كردستان — التقويم العام"
+        },
+        "IQ-KRG-CHRISTIAN": {
+          "en": "Kurdistan — general calendar plus Christian leave",
+          "ar": "إقليم كردستان — التقويم العام وإجازات المسيحيين"
+        },
+        "IQ-KRG-ASSYRIAN": {
+          "en": "Kurdistan — general calendar plus Assyrian leave",
+          "ar": "إقليم كردستان — التقويم العام وإجازات الآشوريين"
+        },
+        "IQ-KRG-YAZIDI": {
+          "en": "Kurdistan — general calendar plus Yazidi leave",
+          "ar": "إقليم كردستان — التقويم العام وإجازات الإيزيديين"
+        }
+      },
+      "defaultRegions": [
+        "IQ-FED"
+      ],
+      "dated": [
+        {
+          "from": "2026-01-01",
+          "en": "New Year's Day",
+          "ar": "رأس السنة الميلادية",
+          "source": "iq-krg-calendar-pdf-2026",
+          "regions": [
+            "IQ-KRG",
+            "IQ-KRG-CHRISTIAN",
+            "IQ-KRG-ASSYRIAN",
+            "IQ-KRG-YAZIDI"
+          ],
+          "locator": "Official KRG 2026 PDF: National Holidays list, not the separate Key Dates list"
+        },
+        {
+          "from": "2026-03-05",
+          "en": "Uprising Day",
+          "ar": "عيد الانتفاضة",
+          "source": "iq-krg-calendar-pdf-2026",
+          "regions": [
+            "IQ-KRG",
+            "IQ-KRG-CHRISTIAN",
+            "IQ-KRG-ASSYRIAN",
+            "IQ-KRG-YAZIDI"
+          ],
+          "locator": "Official KRG 2026 PDF: National Holidays list, not the separate Key Dates list"
+        },
+        {
+          "from": "2026-03-11",
+          "en": "Anniversary of the 1970 agreement",
+          "ar": "ذكرى اتفاقية 11 آذار 1970",
+          "source": "iq-krg-calendar-pdf-2026",
+          "regions": [
+            "IQ-KRG",
+            "IQ-KRG-CHRISTIAN",
+            "IQ-KRG-ASSYRIAN",
+            "IQ-KRG-YAZIDI"
+          ],
+          "locator": "Official KRG 2026 PDF: National Holidays list, not the separate Key Dates list"
+        },
+        {
+          "from": "2026-03-14",
+          "en": "Birthday of Mustafa Barzani",
+          "ar": "ذكرى ميلاد مصطفى بارزاني",
+          "source": "iq-krg-calendar-pdf-2026",
+          "regions": [
+            "IQ-KRG",
+            "IQ-KRG-CHRISTIAN",
+            "IQ-KRG-ASSYRIAN",
+            "IQ-KRG-YAZIDI"
+          ],
+          "locator": "Official KRG 2026 PDF: National Holidays list, not the separate Key Dates list"
+        },
+        {
+          "from": "2026-04-01",
+          "en": "Assyrian New Year — Akitu",
+          "ar": "رأس السنة الآشورية — أكيتو",
+          "source": "iq-krg-calendar-pdf-2026",
+          "regions": [
+            "IQ-KRG",
+            "IQ-KRG-CHRISTIAN",
+            "IQ-KRG-ASSYRIAN",
+            "IQ-KRG-YAZIDI"
+          ],
+          "locator": "Official KRG 2026 PDF: National Holidays list, not the separate Key Dates list"
+        },
+        {
+          "from": "2026-04-09",
+          "en": "Baghdad Liberation Day",
+          "ar": "يوم تحرير بغداد",
+          "source": "iq-krg-calendar-pdf-2026",
+          "regions": [
+            "IQ-KRG",
+            "IQ-KRG-CHRISTIAN",
+            "IQ-KRG-ASSYRIAN",
+            "IQ-KRG-YAZIDI"
+          ],
+          "locator": "Official KRG 2026 PDF: National Holidays list, not the separate Key Dates list"
+        },
+        {
+          "from": "2026-05-01",
+          "en": "Labour Day",
+          "ar": "عيد العمال",
+          "source": "iq-krg-calendar-pdf-2026",
+          "regions": [
+            "IQ-KRG",
+            "IQ-KRG-CHRISTIAN",
+            "IQ-KRG-ASSYRIAN",
+            "IQ-KRG-YAZIDI"
+          ],
+          "locator": "Official KRG 2026 PDF: National Holidays list, not the separate Key Dates list"
+        },
+        {
+          "from": "2026-07-14",
+          "en": "Revolution Day",
+          "ar": "ذكرى ثورة 14 تموز",
+          "source": "iq-krg-calendar-pdf-2026",
+          "regions": [
+            "IQ-KRG",
+            "IQ-KRG-CHRISTIAN",
+            "IQ-KRG-ASSYRIAN",
+            "IQ-KRG-YAZIDI"
+          ],
+          "locator": "Official KRG 2026 PDF: National Holidays list, not the separate Key Dates list"
+        },
+        {
+          "from": "2026-12-25",
+          "en": "Christmas — KRG public holiday",
+          "ar": "الميلاد — عطلة عامة في الإقليم",
+          "source": "iq-krg-calendar-pdf-2026",
+          "regions": [
+            "IQ-KRG",
+            "IQ-KRG-CHRISTIAN",
+            "IQ-KRG-ASSYRIAN",
+            "IQ-KRG-YAZIDI"
+          ],
+          "locator": "Official KRG 2026 PDF: National Holidays list, not the separate Key Dates list"
+        },
+        {
+          "from": "2026-03-21",
+          "en": "Nowruz — Kurdistan",
+          "ar": "نوروز — إقليم كردستان",
+          "source": "iq-krg-calendar-pdf-2026",
+          "to": "2026-03-23",
+          "regions": [
+            "IQ-KRG",
+            "IQ-KRG-CHRISTIAN",
+            "IQ-KRG-ASSYRIAN",
+            "IQ-KRG-YAZIDI"
+          ]
+        },
+        {
+          "from": "2026-04-15",
+          "en": "Yazidi New Year",
+          "ar": "رأس السنة الإيزيدية",
+          "source": "iq-krg-calendar-pdf-2026",
+          "regions": [
+            "IQ-KRG-YAZIDI"
+          ],
+          "note": {
+            "en": "Restricted conservatively to the named community; the KRG calendar is not evidence of leave for every resident.",
+            "ar": "يقتصر احتياطياً على المكوّن المذكور؛ لا يعد التقويم دليلاً على استحقاق جميع السكان."
+          }
+        },
+        {
+          "from": "2026-04-05",
+          "en": "Easter — specified Christian date",
+          "ar": "الفصح — التاريخ المحدد للمسيحيين",
+          "source": "iq-krg-calendar-pdf-2026",
+          "regions": [
+            "IQ-KRG-CHRISTIAN"
+          ],
+          "note": {
+            "en": "Community-specific entry. For Easter, only the unambiguous published 5 April date is materialised; the source gives three days without exact additional endpoints.",
+            "ar": "قيد خاص بالمكوّن. في الفصح يدرج فقط تاريخ 5 أبريل المنشور بوضوح؛ يذكر المصدر ثلاثة أيام دون تحديد نهايتي الأيام الإضافية."
+          }
+        },
+        {
+          "from": "2026-05-14",
+          "en": "Ascension Day — Christians",
+          "ar": "الصعود — المسيحيون",
+          "source": "iq-krg-calendar-pdf-2026",
+          "regions": [
+            "IQ-KRG-CHRISTIAN"
+          ]
+        },
+        {
+          "from": "2026-12-26",
+          "en": "Christmas — additional Christian day",
+          "ar": "الميلاد — يوم إضافي للمسيحيين",
+          "source": "iq-krg-calendar-pdf-2026",
+          "regions": [
+            "IQ-KRG-CHRISTIAN"
+          ]
+        },
+        {
+          "from": "2026-07-12",
+          "en": "Nusrdel — Assyrians",
+          "ar": "نوسرديل — الآشوريون",
+          "source": "iq-krg-calendar-pdf-2026",
+          "regions": [
+            "IQ-KRG-ASSYRIAN"
+          ]
+        },
+        {
+          "from": "2026-07-31",
+          "en": "Yazidi Peak of Summer",
+          "ar": "أربعينية الصيف — الإيزيديون",
+          "source": "iq-krg-calendar-pdf-2026",
+          "to": "2026-08-02",
+          "regions": [
+            "IQ-KRG-YAZIDI"
+          ]
+        },
+        {
+          "from": "2026-10-06",
+          "en": "Jama Feast — Yazidis",
+          "ar": "عيد الجما — الإيزيديون",
+          "source": "iq-krg-calendar-pdf-2026",
+          "to": "2026-10-12",
+          "regions": [
+            "IQ-KRG-YAZIDI"
+          ]
+        },
+        {
+          "from": "2026-12-18",
+          "en": "Ezi Day Feast — Yazidis",
+          "ar": "عيد إيزي — الإيزيديون",
+          "source": "iq-krg-calendar-pdf-2026",
+          "regions": [
+            "IQ-KRG-YAZIDI"
+          ]
+        }
+      ]
+    },
+    "JO": {
+      "regions": {
+        "JO-GOV": {
+          "en": "Public authorities and entities covered by Prime Minister's circulars",
+          "ar": "الجهات العامة المشمولة ببلاغات رئيس الوزراء"
+        }
+      },
+      "noticeMaps": {
+        "en": "Partial calendar. Dated leave covers the public entities named in the Prime Minister's 2026 circulars. The tourism calendar's fixed anniversaries are informational; its erroneous Eid interval is not imported.",
+        "ar": "تقويم جزئي. الإجازات المؤرخة تخص الجهات العامة الواردة في بلاغات رئيس الوزراء لعام 2026. التواريخ الثابتة في تقويم السياحة معلومات عن المناسبات فقط؛ لم تدرج فترة العيد الخاطئة الواردة فيه."
+      },
+      "fixedType": "Observance",
+      "fixed": [
+        [
+          "01-01",
+          "New Year's Day — date of observance",
+          "رأس السنة الميلادية — تاريخ المناسبة",
+          "jo-tourism-calendar"
+        ],
+        [
+          "05-01",
+          "Labour Day — date of observance",
+          "عيد العمال — تاريخ المناسبة",
+          "jo-tourism-calendar"
+        ],
+        [
+          "05-25",
+          "Independence Day — date of observance",
+          "عيد الاستقلال — تاريخ المناسبة",
+          "jo-tourism-calendar"
+        ],
+        [
+          "12-25",
+          "Christmas — date of observance",
+          "عيد الميلاد المجيد — تاريخ المناسبة",
+          "jo-tourism-calendar"
+        ]
+      ],
+      "dated": [
+        {
+          "from": "2026-05-25",
+          "en": "Independence Day — public service",
+          "ar": "عطلة عيد الاستقلال للجهات العامة",
+          "source": "jo-independence-adha-2026",
+          "regions": [
+            "JO-GOV"
+          ]
+        },
+        {
+          "from": "2026-05-26",
+          "to": "2026-05-30",
+          "en": "Eid al-Adha — public service",
+          "ar": "عطلة عيد الأضحى للجهات العامة",
+          "source": "jo-independence-adha-2026",
+          "regions": [
+            "JO-GOV"
+          ]
+        }
+      ]
+    },
+    "KM": {
+      "noticeMaps": {
+        "en": "Partial calendar under Decree 25-147/PR of 19 December 2025. Includes the new 17 February and 7 July holidays. Lunar dates and optional bridge days require a separate decree; obsolete pre-2025 holidays are not carried forward.",
+        "ar": "تقويم جزئي وفق المرسوم 25-147 الصادر في 19 ديسمبر 2025. يشمل عطلتي 17 فبراير و7 يوليو الجديدتين. يلزم إعلان مستقل للتواريخ القمرية والعطل الاستثنائية؛ لم تنقل الأعياد الملغاة من القوائم القديمة."
+      },
+      "fixed": [
+        [
+          "01-01",
+          "New Year's Day",
+          "رأس السنة الميلادية",
+          "km-decree-25-147"
+        ],
+        [
+          "02-17",
+          "National Reconciliation Day",
+          "يوم المصالحة الوطنية",
+          "km-decree-25-147"
+        ],
+        [
+          "05-01",
+          "Labour Day",
+          "عيد العمال",
+          "km-decree-25-147"
+        ],
+        [
+          "07-06",
+          "Independence Day",
+          "عيد الاستقلال",
+          "km-decree-25-147"
+        ],
+        [
+          "07-07",
+          "Day after Independence Day",
+          "اليوم التالي لعيد الاستقلال",
+          "km-decree-25-147"
+        ],
+        [
+          "11-12",
+          "Admission of the Comoros to the United Nations",
+          "ذكرى انضمام جزر القمر إلى الأمم المتحدة",
+          "km-decree-25-147"
+        ]
+      ]
+    },
+    "KW": {
+      "regions": {
+        "KW-MOCI": {
+          "en": "Ministry of Commerce and Industry employees",
+          "ar": "موظفو وزارة التجارة والصناعة"
+        },
+        "KW-GOV": {
+          "en": "Government ministries, authorities and public institutions",
+          "ar": "الوزارات والجهات الحكومية والهيئات والمؤسسات العامة"
+        }
+      },
+      "defaultRegions": [
+        "KW-MOCI"
+      ],
+      "noticeMaps": {
+        "en": "Partial calendar. Annual fixed dates are evidenced for Ministry of Commerce employees. The separately published 2026 Eid closures apply to government institutions, including that ministry. Private employers and special-duty services are outside these scopes.",
+        "ar": "تقويم جزئي. التواريخ السنوية الثابتة موثقة لموظفي وزارة التجارة. إغلاقات العيد المعلنة لعام 2026 تخص الجهات الحكومية ومنها الوزارة. لا تشمل هذه النطاقات أرباب العمل الخاص أو ترتيبات الجهات ذات طبيعة العمل الخاصة."
+      },
+      "fixed": [
+        [
+          "01-01",
+          "New Year's Day",
+          "رأس السنة الميلادية",
+          "kw-moci-holidays"
+        ],
+        [
+          "02-25",
+          "National Day",
+          "العيد الوطني",
+          "kw-moci-holidays"
+        ],
+        [
+          "02-26",
+          "Liberation Day",
+          "عيد التحرير",
+          "kw-moci-holidays"
+        ]
+      ],
+      "dated": [
+        {
+          "from": "2026-03-19",
+          "en": "Eid al-Fitr — government closure",
+          "ar": "عيد الفطر — تعطيل الجهات الحكومية",
+          "source": "kw-fitr-2026",
+          "to": "2026-03-23",
+          "regions": [
+            "KW-MOCI",
+            "KW-GOV"
+          ],
+          "supportingSources": [
+            "kw-fitr-confirmation-2026"
+          ],
+          "basis": "The Civil Service Commission 30-day Ramadan branch is applied after KUNA confirmed Eid begins Friday 20 March; includes the explicitly declared rest and replacement days"
+        },
+        {
+          "from": "2026-05-26",
+          "en": "Arafat and Eid al-Adha — government closure",
+          "ar": "عرفة وعيد الأضحى — تعطيل الجهات الحكومية",
+          "source": "kw-adha-2026",
+          "to": "2026-05-31",
+          "regions": [
+            "KW-MOCI",
+            "KW-GOV"
+          ],
+          "note": {
+            "en": "Includes the rest days declared in the Cabinet closure; normal work resumes on 1 June. Special-duty institutions set their own arrangements.",
+            "ar": "يشمل أيام الراحة الواردة في قرار التعطيل؛ يستأنف الدوام في 1 يونيو. للجهات ذات طبيعة العمل الخاصة ترتيباتها."
+          }
+        }
+      ]
+    },
+    "LB": {
+      "noticeMaps": {
+        "en": "Partial statutory calendar. The Cabinet table explicitly covers public administrations, municipalities and private establishments, including both denominational Good Fridays. Islamic dates require confirmation. 4 August mourning is informational; exceptional closures and substitute leave remain unverified.",
+        "ar": "تقويم قانوني جزئي. يذكر جدول مجلس الوزراء صراحة الإدارات العامة والبلديات ومؤسسات القطاع الخاص، بما فيها الجمعة العظيمة للتقويمين. تحتاج التواريخ الإسلامية إلى تأكيد. حداد 4 آب معلوماتي؛ العطل الاستثنائية والتعويضية غير معتمدة بالكامل."
+      },
+      "fixed": [
+        [
+          "01-01",
+          "New Year's Day",
+          "رأس السنة الميلادية",
+          "lb-cabinet-holidays"
+        ],
+        [
+          "01-06",
+          "Armenian Orthodox Christmas",
+          "عيد الميلاد لدى الطوائف الأرمنية الأرثوذكسية",
+          "lb-cabinet-holidays"
+        ],
+        [
+          "02-09",
+          "Saint Maroun's Day",
+          "عيد مار مارون",
+          "lb-cabinet-holidays"
+        ],
+        [
+          "03-25",
+          "Annunciation",
+          "عيد بشارة السيدة مريم العذراء",
+          "lb-cabinet-holidays"
+        ],
+        [
+          "05-01",
+          "Labour Day",
+          "عيد العمل",
+          "lb-cabinet-holidays"
+        ],
+        [
+          "08-15",
+          "Assumption of Mary",
+          "عيد انتقال السيدة العذراء",
+          "lb-cabinet-holidays"
+        ],
+        [
+          "11-22",
+          "Independence Day",
+          "عيد الاستقلال",
+          "lb-cabinet-holidays"
+        ],
+        [
+          "12-25",
+          "Christmas",
+          "عيد الميلاد",
+          "lb-cabinet-holidays"
+        ]
+      ],
+      "dated": [
+        {
+          "from": "2026-04-03",
+          "en": "Good Friday — Catholic calendar",
+          "ar": "الجمعة العظيمة لدى الطوائف الكاثوليكية",
+          "source": "lb-cabinet-holidays",
+          "basis": "Gregorian Easter computus minus two days, applying the published annual Good Friday rule"
+        },
+        {
+          "from": "2026-04-10",
+          "en": "Good Friday — Orthodox calendar",
+          "ar": "الجمعة العظيمة لدى الطوائف الأرثوذكسية",
+          "source": "lb-cabinet-holidays",
+          "basis": "Julian Orthodox Easter computus, converted to Gregorian, minus two days"
+        },
+        {
+          "from": "2027-03-26",
+          "en": "Good Friday — Catholic calendar",
+          "ar": "الجمعة العظيمة لدى الطوائف الكاثوليكية",
+          "source": "lb-cabinet-holidays",
+          "basis": "Gregorian Easter computus minus two days, applying the published annual Good Friday rule"
+        },
+        {
+          "from": "2027-04-30",
+          "en": "Good Friday — Orthodox calendar",
+          "ar": "الجمعة العظيمة لدى الطوائف الأرثوذكسية",
+          "source": "lb-cabinet-holidays",
+          "basis": "Julian Orthodox Easter computus, converted to Gregorian, minus two days"
+        },
+        {
+          "from": "2026-08-04",
+          "en": "Beirut port explosion — national mourning",
+          "ar": "ذكرى انفجار مرفأ بيروت — يوم حداد وطني",
+          "source": "lb-law-consolidated",
+          "type": "Observance"
+        },
+        {
+          "from": "2027-08-04",
+          "en": "Beirut port explosion — national mourning",
+          "ar": "ذكرى انفجار مرفأ بيروت — يوم حداد وطني",
+          "source": "lb-law-consolidated",
+          "type": "Observance",
+          "basis": "Annual fixed commemoration under Decree 8007/2021; no automatic paid-leave inference"
+        }
+      ]
+    },
+    "LY": {
+      "regions": {
+        "LY-GNU": {
+          "en": "GNU public institutions outside education and essential-duty exceptions",
+          "ar": "المؤسسات العامة التابعة لحكومة الوحدة الوطنية باستثناء التعليم والخدمات المستثناة"
+        }
+      },
+      "noticeMaps": {
+        "en": "Partial calendar of dated Government of National Unity decisions. Scope is the named public institutions; this does not certify all authorities, private employers, schools or a complete year.",
+        "ar": "تقويم جزئي لقرارات حكومة الوحدة الوطنية المؤرخة. يقتصر على المؤسسات العامة المذكورة؛ لا يعتمد جميع السلطات أو أرباب العمل الخاص أو المدارس أو سنة كاملة."
+      },
+      "dated": [
+        {
+          "from": "2026-02-17",
+          "en": "Anniversary of the 17 February Revolution",
+          "ar": "ذكرى ثورة 17 فبراير",
+          "source": "ly-2026-february",
+          "regions": [
+            "LY-GNU"
+          ]
+        },
+        {
+          "from": "2026-06-16",
+          "en": "Islamic New Year — GNU administration",
+          "ar": "رأس السنة الهجرية — إدارات حكومة الوحدة",
+          "source": "ly-hijri-2026",
+          "regions": [
+            "LY-GNU"
+          ],
+          "note": {
+            "en": "Scheduled school examinations continue under the decision; the education sector is not included in this selected scope.",
+            "ar": "تستمر الامتحانات الدراسية المجدولة وفق القرار؛ لا يشمل النطاق المختار قطاع التعليم."
+          }
+        },
+        {
+          "from": "2026-08-25",
+          "en": "Prophet's Birthday — GNU administration",
+          "ar": "المولد النبوي — إدارات حكومة الوحدة",
+          "source": "ly-prophet-2026",
+          "regions": [
+            "LY-GNU"
+          ]
+        },
+        {
+          "from": "2026-09-16",
+          "en": "Martyrs' Day — GNU administration",
+          "ar": "يوم الشهيد — إدارات حكومة الوحدة",
+          "source": "ly-martyrs-2026",
+          "regions": [
+            "LY-GNU"
+          ]
+        },
+        {
+          "from": "2026-09-17",
+          "en": "Government closure charged to annual leave — information",
+          "ar": "إقفال إداري يخصم من الإجازة السنوية — معلومة",
+          "source": "ly-martyrs-2026",
+          "regions": [
+            "LY-GNU"
+          ],
+          "type": "Observance",
+          "basis": "The decision explicitly charges 17 September to annual leave; this is not an additional statutory public holiday",
+          "note": {
+            "en": "17 September consumes annual leave under this decision and is not counted as a public holiday.",
+            "ar": "يخصم 17 سبتمبر من الإجازة السنوية بموجب القرار ولا يحتسب عطلة رسمية إضافية."
+          }
+        }
+      ]
+    },
+    "MA": {
+      "regions": {
+        "MA-GOV": {
+          "en": "Public administrations, public institutions and concessionary services",
+          "ar": "الإدارات والمؤسسات العمومية والمصالح ذات الامتياز"
+        }
+      },
+      "defaultRegions": [
+        "MA-GOV"
+      ],
+      "noticeMaps": {
+        "en": "Partial public-service calendar under the consolidated government decree. Includes Unity Day on 31 October. Islamic dates, community-specific leave and the private-sector calendar require separate confirmation.",
+        "ar": "تقويم جزئي للقطاع العام وفق المرسوم الحكومي المحين، ويشمل عيد الوحدة في 31 أكتوبر. تحتاج التواريخ الإسلامية والعطل الخاصة بالطوائف وتقويم القطاع الخاص إلى تأكيد مستقل."
+      },
+      "fixed": [
+        [
+          "01-01",
+          "New Year's Day",
+          "رأس السنة الميلادية",
+          "ma-gov-decree"
+        ],
+        [
+          "01-11",
+          "Independence Manifesto Day",
+          "ذكرى تقديم وثيقة الاستقلال",
+          "ma-gov-decree"
+        ],
+        [
+          "01-14",
+          "Amazigh New Year",
+          "رأس السنة الأمازيغية",
+          "ma-gov-decree"
+        ],
+        [
+          "05-01",
+          "Labour Day",
+          "عيد الشغل",
+          "ma-gov-decree"
+        ],
+        [
+          "07-30",
+          "Throne Day",
+          "عيد العرش",
+          "ma-gov-decree"
+        ],
+        [
+          "08-14",
+          "Oued Ed-Dahab Day",
+          "يوم وادي الذهب",
+          "ma-gov-decree"
+        ],
+        [
+          "08-20",
+          "Revolution of the King and the People",
+          "ذكرى ثورة الملك والشعب",
+          "ma-gov-decree"
+        ],
+        [
+          "08-21",
+          "Youth Day — King's Birthday",
+          "عيد الشباب — عيد ميلاد الملك",
+          "ma-gov-decree"
+        ],
+        [
+          "10-31",
+          "Unity Day",
+          "عيد الوحدة",
+          "ma-gov-decree"
+        ],
+        [
+          "11-06",
+          "Green March Day",
+          "ذكرى المسيرة الخضراء",
+          "ma-gov-decree"
+        ],
+        [
+          "11-18",
+          "Independence Day",
+          "عيد الاستقلال",
+          "ma-gov-decree"
+        ]
+      ]
+    },
+    "MR": {
+      "noticeMaps": {
+        "en": "Partial calendar under Law 92-018 as reproduced in the ministry's legislative compilation. Fixed legal holidays only; Islamic dates and exceptional closures require dated announcements.",
+        "ar": "تقويم جزئي وفق القانون 92-018 الوارد في مجموعة النصوص المنشورة بالوزارة. يشمل الأعياد القانونية الثابتة فقط؛ التواريخ الإسلامية والعطل الاستثنائية تحتاج إلى إعلانات مؤرخة."
+      },
+      "fixed": [
+        [
+          "01-01",
+          "New Year's Day",
+          "رأس السنة الميلادية",
+          "mr-law-compendium"
+        ],
+        [
+          "05-01",
+          "Labour Day",
+          "عيد العمال",
+          "mr-law-compendium"
+        ],
+        [
+          "05-25",
+          "African Liberation Day",
+          "يوم تحرير إفريقيا",
+          "mr-law-compendium"
+        ],
+        [
+          "11-28",
+          "Independence Day",
+          "عيد الاستقلال الوطني",
+          "mr-law-compendium"
+        ]
+      ]
+    },
+    "OM": {
+      "noticeMaps": {
+        "en": "Partial 2026 calendar for public and private sectors using actual government announcements, including the shifted 15 January, 18 June and 25–26 November dates. Necessary services can work with compensation. Lunar forecasts and unannounced 2027 dates are omitted.",
+        "ar": "تقويم جزئي لعام 2026 للقطاعين العام والخاص يعتمد الإعلانات الحكومية الفعلية ومنها الإجازات المنقولة إلى 15 يناير و18 يونيو و25 و26 نوفمبر. يجوز استمرار الخدمات الضرورية مع التعويض. لا تدرج التقديرات القمرية أو تواريخ 2027 غير المعلنة."
+      },
+      "dated": [
+        {
+          "from": "2026-01-15",
+          "en": "Sultan's Accession Day — observed",
+          "ar": "عطلة تولي السلطان مقاليد الحكم",
+          "source": "om-annual-omandaily-2026"
+        },
+        {
+          "from": "2026-01-18",
+          "en": "Isra and Mi'raj — observed",
+          "ar": "عطلة الإسراء والمعراج",
+          "source": "om-annual-omandaily-2026"
+        },
+        {
+          "from": "2026-08-27",
+          "en": "Prophet's Birthday — observed",
+          "ar": "عطلة المولد النبوي الشريف",
+          "source": "om-annual-omandaily-2026"
+        },
+        {
+          "from": "2026-11-25",
+          "to": "2026-11-26",
+          "en": "National Day — observed",
+          "ar": "عطلة اليوم الوطني",
+          "source": "om-annual-omandaily-2026"
+        },
+        {
+          "from": "2026-06-18",
+          "en": "Islamic New Year — observed",
+          "ar": "عطلة رأس السنة الهجرية",
+          "source": "om-annual-omandaily-2026"
+        },
+        {
+          "from": "2026-03-19",
+          "en": "Eid al-Fitr",
+          "ar": "عيد الفطر",
+          "source": "om-fitr-omandaily-2026",
+          "to": "2026-03-23"
+        },
+        {
+          "from": "2026-05-26",
+          "en": "Arafat and Eid al-Adha",
+          "ar": "عرفة وعيد الأضحى",
+          "source": "om-adha-health-2026",
+          "to": "2026-05-29",
+          "basis": "Ministry of Health circular 54/2026 explicitly cites the previously declared holiday for the state apparatus and private establishments as 26–29 May; no extra Saturday leave is inferred",
+          "note": {
+            "en": "Essential work may continue subject to compensation; the pharmacy duty instructions do not mean every pharmacy is closed. Saturday 30 May is not imported as an additional holiday from a return-to-work date.",
+            "ar": "يجوز استمرار العمل الضروري مع التعويض؛ تعليمات مناوبات الصيدليات لا تعني إغلاقها جميعاً. لا يدرج السبت 30 مايو كعطلة إضافية اعتماداً على تاريخ العودة إلى العمل."
+          }
+        }
+      ]
+    },
+    "PS": {
+      "regions": {
+        "PS-GOV": {
+          "en": "Palestinian Authority public service — general calendar",
+          "ar": "الخدمة المدنية الفلسطينية — التقويم العام"
+        }
+      },
+      "defaultRegions": [
+        "PS-GOV"
+      ],
+      "noticeMaps": {
+        "en": "Partial 2026 Palestinian Authority civil-service calendar, Gazette 234, table 1. The Easter date is specific to 2026. Islamic dates and the additional denominational tables are not yet materialised; no private-sector or territory-wide entitlement is implied.",
+        "ar": "تقويم جزئي للخدمة المدنية الفلسطينية لعام 2026 من الجدول الأول في الوقائع رقم 234. تاريخ الفصح خاص بعام 2026. لم تحول التواريخ الإسلامية أو الجداول الطائفية الإضافية إلى بيانات؛ لا يفترض استحقاق القطاع الخاص أو تطبيقاً موحداً في جميع المناطق."
+      },
+      "fixedYears": [
+        2026
+      ],
+      "fixed": [
+        [
+          "01-01",
+          "New Year's Day",
+          "رأس السنة الميلادية",
+          "ps-gazette-234-2026"
+        ],
+        [
+          "01-07",
+          "Eastern Christmas",
+          "عيد الميلاد المجيد الشرقي",
+          "ps-gazette-234-2026"
+        ],
+        [
+          "03-08",
+          "International Women's Day",
+          "يوم المرأة العالمي",
+          "ps-gazette-234-2026"
+        ],
+        [
+          "05-01",
+          "Labour Day",
+          "عيد العمال",
+          "ps-gazette-234-2026"
+        ],
+        [
+          "11-15",
+          "Independence Day",
+          "عيد الاستقلال",
+          "ps-gazette-234-2026"
+        ],
+        [
+          "12-25",
+          "Western Christmas",
+          "عيد الميلاد المجيد الغربي",
+          "ps-gazette-234-2026"
+        ]
+      ],
+      "dated": [
+        {
+          "from": "2026-04-12",
+          "en": "Easter",
+          "ar": "عيد الفصح المجيد",
+          "source": "ps-gazette-234-2026",
+          "locator": "Gazette printed p.23, table 1; this date must not recur on 12 April in later years"
+        }
+      ]
+    },
+    "QA": {
+      "regions": {
+        "QA-GOV": {
+          "en": "Government holiday calendar",
+          "ar": "تقويم الإجازات الحكومية"
+        }
+      },
+      "defaultRegions": [
+        "QA-GOV"
+      ],
+      "noticeMaps": {
+        "en": "Partial government calendar. National Day and the annual second-Tuesday Sports Day rule are included. Private-sector leave, Islamic holidays, bridging and substitute days are not certified.",
+        "ar": "تقويم حكومي جزئي يشمل اليوم الوطني وقاعدة اليوم الرياضي في الثلاثاء الثاني من فبراير. لم تعتمد إجازات القطاع الخاص أو الأعياد الإسلامية أو العطل البينية والتعويضية."
+      },
+      "fixed": [
+        [
+          "12-18",
+          "National Day",
+          "اليوم الوطني",
+          "qa-cabinet-holidays"
+        ]
+      ],
+      "dated": [
+        {
+          "from": "2026-02-10",
+          "en": "National Sports Day",
+          "ar": "اليوم الرياضي للدولة",
+          "source": "qa-sports-day-2026"
+        },
+        {
+          "from": "2027-02-09",
+          "en": "National Sports Day",
+          "ar": "اليوم الرياضي للدولة",
+          "source": "qa-cabinet-holidays",
+          "basis": "Second Tuesday in February, applying the published annual rule"
+        },
+        {
+          "from": "2026-03-17",
+          "en": "Eid al-Fitr — government institutions",
+          "ar": "عيد الفطر — الجهات الحكومية",
+          "source": "qa-fitr-2026",
+          "to": "2026-03-23",
+          "regions": [
+            "QA-GOV"
+          ],
+          "note": {
+            "en": "Banks and regulated financial markets have separate dates set by the central-bank governor.",
+            "ar": "للبنوك والأسواق المالية الخاضعة للرقابة تواريخ منفصلة يحددها محافظ المصرف المركزي."
+          }
+        },
+        {
+          "from": "2026-05-26",
+          "en": "Eid al-Adha — government institutions",
+          "ar": "عيد الأضحى — الجهات الحكومية",
+          "source": "qa-adha-2026",
+          "to": "2026-05-30",
+          "regions": [
+            "QA-GOV"
+          ],
+          "note": {
+            "en": "Banks and regulated financial markets are outside this entry.",
+            "ar": "لا يشمل هذا القيد البنوك والأسواق المالية الخاضعة للرقابة."
+          }
+        }
+      ]
+    },
+    "SA": {
+      "regions": {
+        "SA-GOV": {
+          "en": "Civil-service employees under HRSD regulations",
+          "ar": "موظفو الخدمة المدنية المشمولون بلائحة الموارد البشرية"
+        }
+      },
+      "defaultRegions": [
+        "SA-GOV"
+      ],
+      "noticeMaps": {
+        "en": "Partial civil-service calendar under Article 127 of the January 2026 regulations. Confirmed Gregorian 2026 Eid periods come from official AIC 02/2026 and match the civil-service leave lengths. Government, bank and private-sector periods are not combined; unannounced 2027 lunar dates are omitted.",
+        "ar": "تقويم جزئي للخدمة المدنية وفق المادة 127 من لائحة يناير 2026. وردت فترتا العيد لعام 2026 في النشرة الرسمية 02/2026 وتطابقان مدة إجازة الخدمة المدنية. لا تجمع إجازات الحكومة والبنوك والقطاع الخاص؛ تحذف التواريخ القمرية غير المعلنة لعام 2027."
+      },
+      "fixed": [
+        [
+          "02-22",
+          "Founding Day",
+          "يوم التأسيس",
+          "sa-civil-service-regulations"
+        ],
+        [
+          "09-23",
+          "National Day",
+          "اليوم الوطني",
+          "sa-civil-service-regulations"
+        ]
+      ],
+      "dated": [
+        {
+          "from": "2026-03-14",
+          "en": "Eid al-Fitr — civil service",
+          "ar": "عيد الفطر — الخدمة المدنية",
+          "source": "sa-government-aic-2026",
+          "to": "2026-03-24",
+          "regions": [
+            "SA-GOV"
+          ],
+          "supportingSources": [
+            "sa-civil-service-regulations"
+          ],
+          "basis": "Official AIC 02/2026 published Gregorian 14–24 March (11 days); Article 127 defines civil-service Eid leave as 25 Ramadan through 5 Shawwal"
+        },
+        {
+          "from": "2026-05-22",
+          "en": "Eid al-Adha — civil service",
+          "ar": "عيد الأضحى — الخدمة المدنية",
+          "source": "sa-government-aic-2026",
+          "to": "2026-06-01",
+          "regions": [
+            "SA-GOV"
+          ],
+          "supportingSources": [
+            "sa-civil-service-regulations"
+          ],
+          "basis": "Official AIC 02/2026 published Gregorian 22 May–1 June (11 days); Article 127 defines civil-service Eid leave as 5 through 15 Dhu al-Hijjah"
+        }
+      ]
+    },
+    "SD": {
+      "regions": {
+        "SD-GOV": {
+          "en": "Government calendar announced by the Council of Ministers",
+          "ar": "التقويم الحكومي المعلن من مجلس الوزراء"
+        }
+      },
+      "noticeMaps": {
+        "en": "Partial calendar: the announced 1 January 2026 government holiday only. No complete national, regional, private-sector or future-year calendar is certified.",
+        "ar": "تقويم جزئي يضم الإجازة الحكومية المعلنة في 1 يناير 2026 فقط. لم يعتمد تقويم كامل وطني أو إقليمي أو للقطاع الخاص أو للسنوات القادمة."
+      },
+      "dated": [
+        {
+          "from": "2026-01-01",
+          "en": "Independence Day",
+          "ar": "عيد الاستقلال",
+          "source": "sd-independence-2026",
+          "regions": [
+            "SD-GOV"
+          ]
+        },
+        {
+          "from": "2026-03-19",
+          "en": "Eid al-Fitr — government employees",
+          "ar": "عيد الفطر — العاملون بالدولة",
+          "source": "sd-fitr-2026",
+          "to": "2026-03-24",
+          "regions": [
+            "SD-GOV"
+          ],
+          "note": {
+            "en": "Banking operations follow a separate Central Bank circular; other authorities and private workplaces are not certified.",
+            "ar": "تنظم أعمال المصارف بمنشور منفصل للبنك المركزي؛ لم تعتمد ترتيبات السلطات الأخرى وجهات العمل الخاص."
+          }
+        },
+        {
+          "from": "2026-05-26",
+          "en": "Eid al-Adha — government employees",
+          "ar": "عيد الأضحى — العاملون بالدولة",
+          "source": "sd-adha-2026",
+          "to": "2026-05-30",
+          "regions": [
+            "SD-GOV"
+          ],
+          "note": {
+            "en": "Banking operations follow a separate Central Bank circular; other authorities and private workplaces are not certified.",
+            "ar": "تنظم أعمال المصارف بمنشور منفصل للبنك المركزي؛ لم تعتمد ترتيبات السلطات الأخرى وجهات العمل الخاص."
+          }
+        },
+        {
+          "from": "2026-08-25",
+          "en": "Prophet's Birthday — government employees",
+          "ar": "المولد النبوي — العاملون بالدولة",
+          "source": "sd-prophet-2026",
+          "regions": [
+            "SD-GOV"
+          ],
+          "note": {
+            "en": "Banking operations follow a separate Central Bank circular; other authorities and private workplaces are not certified.",
+            "ar": "تنظم أعمال المصارف بمنشور منفصل للبنك المركزي؛ لم تعتمد ترتيبات السلطات الأخرى وجهات العمل الخاص."
+          }
+        }
+      ]
+    },
+    "SO": {
+      "regions": {
+        "SO-FED": {
+          "en": "Federal government's published holiday calendar",
+          "ar": "تقويم الأعياد المنشور من الحكومة الاتحادية"
+        }
+      },
+      "defaultRegions": [
+        "SO-FED"
+      ],
+      "noticeMaps": {
+        "en": "Partial federal-government calendar: fixed dates published by the Foreign Ministry. Regional administrations, private-employer practice, school breaks and confirmed Islamic Gregorian dates remain outside this reviewed subset.",
+        "ar": "تقويم اتحادي جزئي للتواريخ الثابتة المنشورة بوزارة الخارجية. تبقى إدارات الأقاليم وترتيبات أرباب العمل الخاص والعطل المدرسية والتواريخ الميلادية المؤكدة للأعياد الإسلامية خارج هذه المجموعة المراجعة."
+      },
+      "fixed": [
+        [
+          "05-01",
+          "Labour Day",
+          "عيد العمال",
+          "so-mfa"
+        ],
+        [
+          "06-26",
+          "Independence of the Northern Regions",
+          "ذكرى استقلال الأقاليم الشمالية",
+          "so-mfa"
+        ],
+        [
+          "07-01",
+          "Republic Day — Independence and Unification",
+          "عيد الجمهورية — الاستقلال والوحدة",
+          "so-mfa"
+        ]
+      ]
+    },
+    "SY": {
+      "regions": {
+        "SY-GOV": {
+          "en": "State employees covered by Decree 188/2025",
+          "ar": "العاملون في الدولة المشمولون بالمرسوم 188 لعام 2025"
+        }
+      },
+      "defaultRegions": [
+        "SY-GOV"
+      ],
+      "noticeMaps": {
+        "en": "Partial calendar using Decrees 188/2025 and 13/2026. The new Revolution and Liberation dates are included; Nowruz is a general paid holiday. Islamic dates, Christian Easter dates and additional closure circulars require separate verification.",
+        "ar": "تقويم جزئي وفق المرسومين 188 لعام 2025 و13 لعام 2026. يشمل تاريخي الثورة والتحرير الجديدين، والنوروز عطلة عامة مدفوعة الأجر. تحتاج التواريخ الإسلامية والفصح والتعاميم الإضافية إلى مراجعة مستقلة."
+      },
+      "fixed": [
+        [
+          "01-01",
+          "New Year's Day",
+          "رأس السنة الميلادية",
+          "sy-decree-188-2025"
+        ],
+        [
+          "03-18",
+          "Syrian Revolution Day",
+          "عيد الثورة السورية",
+          "sy-decree-188-2025"
+        ],
+        [
+          "03-21",
+          "Mother's Day",
+          "عيد الأم",
+          "sy-decree-188-2025"
+        ],
+        [
+          "04-17",
+          "Evacuation Day",
+          "عيد الجلاء",
+          "sy-decree-188-2025"
+        ],
+        [
+          "05-01",
+          "Labour Day",
+          "عيد العمال",
+          "sy-decree-188-2025"
+        ],
+        [
+          "12-08",
+          "Liberation Day",
+          "عيد التحرير",
+          "sy-decree-188-2025"
+        ],
+        [
+          "12-25",
+          "Christmas",
+          "عيد الميلاد",
+          "sy-decree-188-2025"
+        ]
+      ],
+      "dated": [
+        {
+          "from": "2026-03-21",
+          "en": "Nowruz",
+          "ar": "عيد النوروز",
+          "source": "sy-decree-13-2026",
+          "regions": [],
+          "locator": "Article 5: paid official holiday throughout Syria"
+        },
+        {
+          "from": "2027-03-21",
+          "en": "Nowruz",
+          "ar": "عيد النوروز",
+          "source": "sy-decree-13-2026",
+          "regions": [],
+          "basis": "Annual fixed date under Article 5; distinct from the civil-service Mother's Day rule"
+        }
+      ]
+    },
+    "TD": {
+      "noticeMaps": {
+        "en": "Informational calendar only: the official Independence Day anniversary on 11 August. No paid leave, substitute days, religious holidays or complete annual coverage is certified from this commemorative source.",
+        "ar": "تقويم معلوماتي فقط لذكرى الاستقلال الرسمية في 11 أغسطس. لا يعتمد هذا المصدر التذكاري إجازة مدفوعة أو أياماً تعويضية أو أعياداً دينية أو تغطية سنوية كاملة."
+      },
+      "fixedType": "Observance",
+      "fixed": [
+        [
+          "08-11",
+          "Independence Day — official anniversary",
+          "عيد الاستقلال — الذكرى الرسمية",
+          "td-independence-2026"
+        ]
+      ]
+    },
+    "TN": {
+      "regions": {
+        "TN-GOV": {
+          "en": "State, local government and administrative public institutions",
+          "ar": "أعوان الدولة والجماعات المحلية والمؤسسات العمومية ذات الصبغة الإدارية"
+        },
+        "TN-MOE": {
+          "en": "Primary, preparatory and secondary students following the national ministry calendar",
+          "ar": "تلاميذ الابتدائي والإعدادي والثانوي الذين يتبعون رزنامة وزارة التربية"
+        }
+      },
+      "noticeMaps": {
+        "en": "Partial calendar. Decree 2021-223 covers state, local-government and administrative public-institution employees; private-sector collective agreements are not inferred. The 2026–2027 school periods are a separate Ministry-calendar student scope. Revolution Day is 17 December.",
+        "ar": "تقويم جزئي. يشمل المرسوم 2021-223 أعوان الدولة والجماعات المحلية والمؤسسات العمومية الإدارية؛ لا يستنتج استحقاق القطاع الخاص من ذلك. العطل المدرسية 2026–2027 نطاق منفصل لتلاميذ رزنامة الوزارة. عيد الثورة في 17 ديسمبر."
+      },
+      "fixedType": "Public",
+      "fixed": [
+        [
+          "01-01",
+          "New Year's Day",
+          "رأس السنة الميلادية",
+          "tn-decree-2021-223"
+        ],
+        [
+          "03-20",
+          "Independence Day",
+          "عيد الاستقلال",
+          "tn-decree-2021-223"
+        ],
+        [
+          "04-09",
+          "Martyrs' Day",
+          "عيد الشهداء",
+          "tn-decree-2021-223"
+        ],
+        [
+          "05-01",
+          "Labour Day",
+          "عيد الشغل",
+          "tn-decree-2021-223"
+        ],
+        [
+          "07-25",
+          "Republic Day",
+          "عيد الجمهورية",
+          "tn-decree-2021-223"
+        ],
+        [
+          "08-13",
+          "Women's Day",
+          "عيد المرأة",
+          "tn-decree-2021-223"
+        ],
+        [
+          "10-15",
+          "Evacuation Day",
+          "عيد الجلاء",
+          "tn-decree-2021-223"
+        ],
+        [
+          "12-17",
+          "Revolution Day",
+          "عيد الثورة",
+          "tn-decree-2021-223"
+        ]
+      ],
+      "dated": [
+        {
+          "from": "2026-03-20",
+          "to": "2026-03-22",
+          "en": "Eid al-Fitr — public administration",
+          "ar": "عطلة عيد الفطر للإدارة العامة",
+          "source": "tn-government-fitr-2026",
+          "regions": [
+            "TN-GOV"
+          ]
+        },
+        {
+          "from": "2026-10-26",
+          "en": "First mid-term break",
+          "ar": "عطلة نصف الثلاثي الأول",
+          "source": "tn-school-radio-2026-27",
+          "to": "2026-11-01",
+          "regions": [
+            "TN-MOE"
+          ],
+          "type": "School",
+          "note": {
+            "en": "The ministry announced these fixed school breaks; Eid and Islamic New Year school breaks will be announced separately and are omitted here.",
+            "ar": "أعلنت الوزارة هذه العطل المدرسية الثابتة؛ تضبط عطل العيدين ورأس السنة الهجرية لاحقاً ولم تدرج هنا."
+          }
+        },
+        {
+          "from": "2026-12-14",
+          "en": "Winter break",
+          "ar": "عطلة الشتاء",
+          "source": "tn-school-radio-2026-27",
+          "to": "2026-12-27",
+          "regions": [
+            "TN-MOE"
+          ],
+          "type": "School",
+          "note": {
+            "en": "The ministry announced these fixed school breaks; Eid and Islamic New Year school breaks will be announced separately and are omitted here.",
+            "ar": "أعلنت الوزارة هذه العطل المدرسية الثابتة؛ تضبط عطل العيدين ورأس السنة الهجرية لاحقاً ولم تدرج هنا."
+          }
+        },
+        {
+          "from": "2027-02-01",
+          "en": "Second mid-term break",
+          "ar": "عطلة نصف الثلاثي الثاني",
+          "source": "tn-school-radio-2026-27",
+          "to": "2027-02-07",
+          "regions": [
+            "TN-MOE"
+          ],
+          "type": "School",
+          "note": {
+            "en": "The ministry announced these fixed school breaks; Eid and Islamic New Year school breaks will be announced separately and are omitted here.",
+            "ar": "أعلنت الوزارة هذه العطل المدرسية الثابتة؛ تضبط عطل العيدين ورأس السنة الهجرية لاحقاً ولم تدرج هنا."
+          }
+        },
+        {
+          "from": "2027-03-15",
+          "en": "Spring break",
+          "ar": "عطلة الربيع",
+          "source": "tn-school-radio-2026-27",
+          "to": "2027-03-28",
+          "regions": [
+            "TN-MOE"
+          ],
+          "type": "School",
+          "note": {
+            "en": "The ministry announced these fixed school breaks; Eid and Islamic New Year school breaks will be announced separately and are omitted here.",
+            "ar": "أعلنت الوزارة هذه العطل المدرسية الثابتة؛ تضبط عطل العيدين ورأس السنة الهجرية لاحقاً ولم تدرج هنا."
+          }
+        }
+      ],
+      "defaultRegions": [
+        "TN-GOV"
+      ]
+    },
+    "YE": {
+      "regions": {
+        "YE-ADEN": {
+          "en": "Calendar under the law cited by the government in Aden",
+          "ar": "التقويم وفق القانون الذي تستند إليه الحكومة في عدن"
+        }
+      },
+      "defaultRegions": [
+        "YE-ADEN"
+      ],
+      "noticeMaps": {
+        "en": "Partial calendar under Law 2/2000, still cited by the government in Aden in November 2026. Fixed statutory dates only; replacement days depend on the applicable working week and official announcements. Other authorities' calendars and lunar dates are not certified.",
+        "ar": "تقويم جزئي وفق القانون 2 لسنة 2000 الذي استندت إليه الحكومة في عدن في نوفمبر 2026. يشمل التواريخ القانونية الثابتة فقط؛ تعتمد الأيام التعويضية على أسبوع العمل والإعلانات الرسمية. لم تعتمد تقاويم السلطات الأخرى أو التواريخ القمرية."
+      },
+      "fixed": [
+        [
+          "05-01",
+          "Labour Day",
+          "عيد العمال العالمي",
+          "ye-law-2-2000"
+        ],
+        [
+          "05-22",
+          "National Unity Day",
+          "اليوم الوطني للجمهورية — عيد الوحدة",
+          "ye-law-2-2000"
+        ],
+        [
+          "09-26",
+          "September Revolution Day",
+          "ذكرى ثورة 26 سبتمبر",
+          "ye-law-2-2000"
+        ],
+        [
+          "10-14",
+          "October Revolution Day",
+          "ذكرى ثورة 14 أكتوبر",
+          "ye-law-2-2000"
+        ],
+        [
+          "11-30",
+          "Independence Day",
+          "عيد الاستقلال",
+          "ye-law-2-2000"
+        ]
+      ],
+      "supportingSources": [
+        "ye-independence-2026"
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "platform": "Android Tablet",
+  "status": "pass",
+  "nativeBuildOrDeviceRun": false,
+  "projector": "Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs",
+  "projectorSha256": "cdd4e5337c1ff3eed6f3e9799809e3847603ef2b78b1a665a7dbd42c0ec53486",
+  "method": "Unchanged existing projector in VM; only generated-output writes redirected to temporary directory; candidate bookkeeping unavailable; unreviewed writes rejected.",
+  "canonicalAppSha256": "65c481abc93ab56ae75322a2cc39b32dd480417e2eaf9e8e346c67a09aae5c10",
+  "projectedAppSha256": "5a7afc3f5cc8076fcc0b330df178c7fb5ec13313075a14db3c4c212a894df2fe",
+  "restoredAppSha256": "65c481abc93ab56ae75322a2cc39b32dd480417e2eaf9e8e346c67a09aae5c10",
+  "wholeAppRestoredToCanonical": true,
+  "noticeSha256": "5270cbcf08a1130e278b829997c80203284a11ddc4e99e71ba747974ece81355",
+  "noticeBytes": 9691,
+  "noticeByteIdentical": true,
+  "appearanceSha256": "98b2adfd108cc08f4e5a3d7a6f5fa98a104809bc5a5a0975a1f7c7691bfda739",
+  "appearanceBytes": 55736,
+  "appearanceByteIdentical": true,
+  "desktopAppearanceSourcesIdentical": true,
+  "festivalIdentityContractSha256": "5bbd8dbc910feaeecb8287877bbddfceade7e05299a1212c8da20010c1ee45aa",
+  "projectionSourceHash": "e5703044ecd6d225cc68ef6bd39cf281974621fa5cc31826aab01a2076551722",
+  "inputManifestBindsCurrentNoticeAndApp": true,
+  "outputWriteOperations": 170,
+  "logs": [
+    "Generated desktop projection: e5703044ecd6d225cc68ef6bd39cf281974621fa5cc31826aab01a2076551722"
+  ]
+}

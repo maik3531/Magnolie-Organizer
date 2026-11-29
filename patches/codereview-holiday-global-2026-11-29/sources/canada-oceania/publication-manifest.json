@@ -1,0 +1,28 @@
+{
+  "reviewedOn": "2026-11-29",
+  "publisherFullTextIncluded": false,
+  "excluded": [
+    "raw/",
+    "review-text/",
+    "complete indexed search responses"
+  ],
+  "files": {
+    "holiday-official-catalog.canada-oceania.json": "a6c27c7a76ffae382ed90e33c729cb8f253c2f58cda265bfc51569dd8894c1f5",
+    "build_catalog.py": "8aba4f9599fbe71636b7eb18cda8406718fd0640e2ab9720a58b7b580a0dc529",
+    "verify_catalog.py": "cfeadc220cdaaaf1c142fd41688944ab9671db388b1d7b84926242f46caa1dc1",
+    "capture_sources.py": "a222e576406224af80815a93f4dceadf1eea11b42474f2456c4b0364007604d4",
+    "inspect_sources.py": "3bbbaac606ce34b0a61ffd3708a655195c66fb3d68faa54acdd3baafd49d7c23",
+    "write_review_artifacts.py": "925d7516a5c530251d0f0c64ef6f075c87c0cda80ca6cea82bb5cc759e7deb27",
+    "export_public.py": "e895c742a97b97da4a6edbe9b5b02c6cbadb8c4b6c0915dc56067202aa6d5a06",
+    "sources.json": "2fde50bd6b5908ef44df3776a9a3f6246d019fa27f5c7cd28bce5035d7189bd7",
+    "source_urls.json": "3ddc8d52ade2fadf459d1b64bd663978bf8ce18efb3e9e6a94b55d1cc2871709",
+    "source_licenses.json": "30085a3b7981dc824a60f87f75de1d1fb20da1e38ac41d34399e35a7d78c175c",
+    "facts-manifest.json": "c9dbc781d09672bb512e47929499866741b68794ac806a2d9fc6f6cb75f8db8f",
+    "ATTRIBUTION.md": "5b686d25593f4209d9c6851be447a01b6c056229f71674027a7506ce4605716d",
+    "SOURCE_REVIEW.md": "315a89d8a370a43ad2beeab589f3e2d84f58edd97d23a7b70992a9c1758a940f",
+    "review-verification.full.json": "9d2fe203192b914f8d092fead8094014a00afa1a30b05e6a83a472c08d9648f0",
+    "review-verification.full.log": "06c34511299ef73c8614e5ae6b3caaf57bd606e2452bced6e493ad18ea4dd2aa",
+    "review-verification.facts.json": "750693ca52bba52ea4aad40d0db5cc35edc14a416e517887b6ce8ff40e2aa288",
+    "review-verification.facts.log": "035364d50c4dfdd26089a68d5323755e6565a187493c4c5f0a73281859890499"
+  }
+}

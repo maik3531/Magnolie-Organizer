@@ -1,0 +1,826 @@
+{
+  "AD": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=AD&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "564065baf8f42964ac25d92314795e7be3b3a7f254840cb12abd4b55050dba9b",
+    "bytes": 3245,
+    "capturedAt": "2026-11-29T20:22:44.643888+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "0fd1e575-e981-43d4-b7d9-2c2a8c8a985f"
+      }
+    ]
+  },
+  "AL": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=AL&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "b5e822b913eadecb1b8e84162caf476650f97cdaab88fdeb45482b5662fc3fcf",
+    "bytes": 3792,
+    "capturedAt": "2026-11-29T20:22:44.634107+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "cbda713e-b112-41d4-94c9-f0ee3075c47a"
+      }
+    ]
+  },
+  "AT": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=AT&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "19785f0f195597e37c17c6efb345c25450390d0fb24631217768951720b62574",
+    "bytes": 3014,
+    "capturedAt": "2026-11-29T20:22:44.668574+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "c2d59f2d-d1bf-42b5-bb2b-6fb9ed915025"
+      }
+    ]
+  },
+  "BE": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=BE&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "ae05e5a9660b46896ff63c1e149d82e91af2b3d2d8305b1b7ae203b86a0d9b18",
+    "bytes": 2764,
+    "capturedAt": "2026-11-29T20:22:44.733073+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "d90e5f53-bc92-4860-bdae-f7e75935848d"
+      }
+    ]
+  },
+  "BG": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=BG&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "6f7013815009a576f6910df9dc47e06248b24ec3f4616e4309ab77fd2b308034",
+    "bytes": 4369,
+    "capturedAt": "2026-11-29T20:22:44.468446+00:00",
+    "matches": [
+      {
+        "date": "2026-12-24",
+        "endDate": "2026-12-24",
+        "name": "Christmas Eve",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "4fcbaf08-3f11-4b26-92d4-6e5bbd8b5909"
+      },
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "ddc88f1a-bebe-46cf-9e3e-049368ce8c92"
+      },
+      {
+        "date": "2026-12-26",
+        "endDate": "2026-12-26",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "6e44e8f4-3704-439d-b63f-8054dc798b34"
+      },
+      {
+        "date": "2026-12-28",
+        "endDate": "2026-12-28",
+        "name": "Christmas Day (Observed)",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "5c83dc63-4798-4765-bf1d-e85b76a4e301"
+      }
+    ]
+  },
+  "BY": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=BY&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "a776c34b53ef7c65b0fc5808b5cedd8b169e23e90a0a46e75724a5bbaa4a7309",
+    "bytes": 2107,
+    "capturedAt": "2026-11-29T20:22:44.735214+00:00",
+    "matches": [
+      {
+        "date": "2026-01-07",
+        "endDate": "2026-01-07",
+        "name": "Christmas (Orthodox Christmas)",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "2ee1b97e-e98a-4c40-874c-f07fbd688d78"
+      },
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Catholic Christmas",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "ec260b5a-47e8-4f3a-acce-cf8eb6297e50"
+      }
+    ]
+  },
+  "CH": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=CH&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "70c932c9c85a7dbc1cd4d6c3b91eebc4318fe41450d7218a1b80b486d488c291",
+    "bytes": 24042,
+    "capturedAt": "2026-11-29T20:22:44.646868+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "e550a49b-c824-41c9-ac68-02996c9760b8"
+      }
+    ]
+  },
+  "CZ": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=CZ&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "13c43ed96a8359913a41cda4b374d4f6e44916a82a84c9c07f03459f2a1e5818",
+    "bytes": 3346,
+    "capturedAt": "2026-11-29T20:22:44.602078+00:00",
+    "matches": [
+      {
+        "date": "2026-12-24",
+        "endDate": "2026-12-24",
+        "name": "Christmas Eve",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "14871b68-af2f-4b02-9f19-7ac689cf1497"
+      },
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "dae4bd8a-d57a-47eb-8a18-68a6a03e3a5a"
+      },
+      {
+        "date": "2026-12-26",
+        "endDate": "2026-12-26",
+        "name": "Second Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "e8b07646-d6a5-41d2-a490-d97d55eee008"
+      }
+    ]
+  },
+  "DE": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=DE&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "63951ba366bbe76cf702fc03ee3bbe7948442f77187c628b83141277163ff8c7",
+    "bytes": 5955,
+    "capturedAt": "2026-11-29T20:22:49.516371+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "b37c8536-925e-455c-9e61-8e2b984a74d1"
+      },
+      {
+        "date": "2026-12-26",
+        "endDate": "2026-12-26",
+        "name": "2nd Day of Christmas",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "fafc28cf-c8fc-4290-97b0-99904f920d4f"
+      }
+    ]
+  },
+  "EE": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=EE&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "24561b18d70495127f228f8907173a46aa3356d29fd544d6219814249c6f3521",
+    "bytes": 2784,
+    "capturedAt": "2026-11-29T20:22:49.375896+00:00",
+    "matches": [
+      {
+        "date": "2026-12-24",
+        "endDate": "2026-12-24",
+        "name": "Christmas Eve",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "74482a7c-7d4f-47ed-85ea-36e615583c4b"
+      },
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "b2ff764c-7bfe-43fe-ace0-172a934e0b1b"
+      }
+    ]
+  },
+  "ES": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=ES&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "032177e9c4be52fdaac7b07cad6c7b62a49a5737cdb9bfad3fe3856c0e891a67",
+    "bytes": 16785,
+    "capturedAt": "2026-11-29T20:22:49.555224+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "c28833fa-7679-4a40-8a51-a7123bbf60a5"
+      }
+    ]
+  },
+  "FR": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=FR&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "bd6a7de8b4f04afd1ccc26318ed1f43866c6489bd5bc0a18d8fc2a92bfe2d7e7",
+    "bytes": 5053,
+    "capturedAt": "2026-11-29T20:22:49.376436+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "8fa33274-271d-4f62-a3bc-bcf991245bb3"
+      },
+      {
+        "date": "2026-12-26",
+        "endDate": "2026-12-26",
+        "name": "2nd day of Christmas",
+        "type": "Public",
+        "nationwide": false,
+        "subdivisions": [
+          {
+            "code": "FR-GE-BR",
+            "shortName": "GE-BR"
+          },
+          {
+            "code": "FR-GE-HR",
+            "shortName": "GE-HR"
+          },
+          {
+            "code": "FR-GE-MO",
+            "shortName": "GE-MO"
+          }
+        ],
+        "sourceRecordId": "2217e34a-91d9-4ad5-94f3-3bd8a735a3d6"
+      }
+    ]
+  },
+  "HR": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=HR&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "f21523d54e6569443df4a753acb6d4b72fe2f2b81bd81a3236ed300eb4914ce4",
+    "bytes": 3065,
+    "capturedAt": "2026-11-29T20:22:49.516878+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "9130bfc1-745d-4555-9cad-a23de9261c25"
+      },
+      {
+        "date": "2026-12-26",
+        "endDate": "2026-12-26",
+        "name": "Christmas",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "af07dc8d-4965-400e-b4bb-c5c51a8ed9a4"
+      }
+    ]
+  },
+  "HU": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=HU&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "6cab8b6629ae525923c30b131399981d02f37cdd0cf396a6d86a34dae20e915e",
+    "bytes": 2558,
+    "capturedAt": "2026-11-29T20:22:49.241081+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "366252b4-573a-42ab-9b2d-c279c1916bc6"
+      },
+      {
+        "date": "2026-12-26",
+        "endDate": "2026-12-26",
+        "name": "Second Day of Christmas",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "4f686a21-0053-434a-8421-0f70a576b62a"
+      }
+    ]
+  },
+  "IE": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=IE&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "1d6650beeea50bb7e30023f14e46c98853a47b36fb34408db8e1402a71853d59",
+    "bytes": 2323,
+    "capturedAt": "2026-11-29T20:22:49.515461+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "c5bbcfd2-cc3f-4592-b684-15968257152c"
+      }
+    ]
+  },
+  "IT": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=IT&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "ed8d6589f817f5e758cfef37a87bf6852ad6d09d43bf8a77ee9b9b26239e25ff",
+    "bytes": 6074,
+    "capturedAt": "2026-11-29T20:22:49.274752+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "cef0fac0-00e5-4680-a86a-8792a3f5c08d"
+      }
+    ]
+  },
+  "LI": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=LI&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "9afaea545a9a2118a25a22a3e1d701f0bac863c0cf35440387e079d13b021071",
+    "bytes": 3030,
+    "capturedAt": "2026-11-29T20:22:52.963236+00:00",
+    "matches": [
+      {
+        "date": "2026-09-08",
+        "endDate": "2026-09-08",
+        "name": "Nativity of Mary",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "fdbc76ad-8bc7-4bbc-8318-e8d457890393"
+      },
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "e9f1a040-7331-451d-bf7a-139ca963fb5c"
+      }
+    ]
+  },
+  "LT": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=LT&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "b55357682ffe92f7d332a09263392ec168e6eade7a86f9c8dbe186fbfcad40f6",
+    "bytes": 3306,
+    "capturedAt": "2026-11-29T20:22:53.138554+00:00",
+    "matches": [
+      {
+        "date": "2026-12-24",
+        "endDate": "2026-12-24",
+        "name": "Christmas Eve",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "2ea64763-dbbc-4c08-b996-5a298c49f97a"
+      },
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "770672ff-763f-44a8-b313-6abec685afb6"
+      },
+      {
+        "date": "2026-12-26",
+        "endDate": "2026-12-26",
+        "name": "2nd Day of Christmas",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "62b8be47-e265-45fa-9b16-8f2bcd307b44"
+      }
+    ]
+  },
+  "LU": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=LU&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "dadb194fb63d58bdafbc68e9025bee730a8217fac92d54ab268e6bbd2bcd503d",
+    "bytes": 2751,
+    "capturedAt": "2026-11-29T20:22:53.041447+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "a3ed09af-36d2-4466-9049-413d49b7e0ea"
+      }
+    ]
+  },
+  "LV": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=LV&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "28bf364847232551358120ea3a3251a5672a6237b735366e54eedb7a11d496e0",
+    "bytes": 3528,
+    "capturedAt": "2026-11-29T20:22:53.079795+00:00",
+    "matches": [
+      {
+        "date": "2026-12-24",
+        "endDate": "2026-12-24",
+        "name": "Christmas Eve",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "889bee78-cf36-4091-994c-b8fbce982a89"
+      },
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "f8e1a602-0d03-48f8-bb33-6d1ec393dd9d"
+      },
+      {
+        "date": "2026-12-26",
+        "endDate": "2026-12-26",
+        "name": "2nd Day of Christmas",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "30e614f5-1afc-437f-a889-6909d001ad20"
+      }
+    ]
+  },
+  "MC": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=MC&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "04707bea357743bff2b0347b39f261138e85164879ffd864a9da95a109ff2c77",
+    "bytes": 2796,
+    "capturedAt": "2026-11-29T20:22:53.107090+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "14dfb0c8-e363-4a53-8f0c-07d0aa701541"
+      }
+    ]
+  },
+  "MD": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=MD&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "24fca3402c3239efdf89b1987a770df4257163eb40d9721e7701797935a766b9",
+    "bytes": 3148,
+    "capturedAt": "2026-11-29T20:22:53.171756+00:00",
+    "matches": [
+      {
+        "date": "2026-01-07",
+        "endDate": "2026-01-08",
+        "name": "Birth of Jesus Christ (Christmas in the old style)",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "660c6a45-b13c-4b9e-8fc1-797507b541b3"
+      },
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Birth of Jesus Christ (Christmas in a new style)",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "9a97b007-9f77-44bb-b577-aa7827f2a49d"
+      }
+    ]
+  },
+  "MT": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=MT&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "d3ffd028066465ecb66152b31c3564533cf3d7ef317ef913767142bca2820122",
+    "bytes": 3381,
+    "capturedAt": "2026-11-29T20:22:53.272256+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "​​​​Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "70a132a8-9ccc-4388-8c8d-a85fd7cb1172"
+      }
+    ]
+  },
+  "MX": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=MX&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "6b0e081c47e518c281d36214e92bf2e3b10f991431a45175777113aa36bf5b5b",
+    "bytes": 1635,
+    "capturedAt": "2026-11-29T20:22:52.949900+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "a102328e-d20d-4ce0-97a3-d16eb0711eb8"
+      }
+    ]
+  },
+  "NL": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=NL&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "7e8fc510fac64cdd8665c99cc7a1f35b47aba68d719f59e08cc8375a826149ed",
+    "bytes": 2536,
+    "capturedAt": "2026-11-29T20:22:56.549609+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "c913ea3b-34db-422e-855b-f27103db33b9"
+      }
+    ]
+  },
+  "PL": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=PL&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "07f546202875468a720a22ba05d8068b89e08c1d8b1f081a53ca339952c1d89c",
+    "bytes": 3241,
+    "capturedAt": "2026-11-29T20:22:56.924077+00:00",
+    "matches": [
+      {
+        "date": "2026-12-24",
+        "endDate": "2026-12-24",
+        "name": "Christmas Eve",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "156364f1-7ef4-4894-8e38-1be6a1805865"
+      },
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "205423a7-f6d3-418f-8e11-b28382e550a4"
+      },
+      {
+        "date": "2026-12-26",
+        "endDate": "2026-12-26",
+        "name": "2nd Day of Christmas",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "2d419bad-922f-40ab-892e-de89e9919fbc"
+      }
+    ]
+  },
+  "PT": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=PT&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "7786ba3758df9b54cdc4a4838f3b3ea1b4d342126d6ca10fe8ba15eeee545b68",
+    "bytes": 51999,
+    "capturedAt": "2026-11-29T20:22:56.925539+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "eb3e78ec-59bd-4f81-beb5-c3a492ef53d7"
+      }
+    ]
+  },
+  "RO": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=RO&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "7c9d6753080135af25be92c2192bc35c41fdb2cf8fbc5cc0945b53a40d25d8af",
+    "bytes": 3816,
+    "capturedAt": "2026-11-29T20:22:56.644460+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "First Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "34bc3299-d3c9-407c-a34f-8beea94290e2"
+      },
+      {
+        "date": "2026-12-26",
+        "endDate": "2026-12-26",
+        "name": "Second Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "b9648c89-8eb8-4baf-a708-1a418ec9ab2f"
+      }
+    ]
+  },
+  "RS": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=RS&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "7803cd23cbaddbb30cc4b68470f93d91b10eb98a6c1dbb3a285362d8e4dbec65",
+    "bytes": 2131,
+    "capturedAt": "2026-11-29T20:22:56.925677+00:00",
+    "matches": [
+      {
+        "date": "2026-01-07",
+        "endDate": "2026-01-07",
+        "name": "Christmas (Orthodox)",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "6d7ef3cc-6840-4b3e-b826-add4a60004b6"
+      }
+    ]
+  },
+  "SE": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=SE&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "a174cc2cea7bbabcb53d54a5a3f1013ac52ca5053da0710ed332c31e4e37a779",
+    "bytes": 2991,
+    "capturedAt": "2026-11-29T20:22:56.510332+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "c01c27f5-b7f8-4b33-8d51-04a580dcbbd8"
+      }
+    ]
+  },
+  "SI": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=SI&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "4a59cadcde04ed769f16f5684ba4da247fe677dbf160f3a1b0931848c68a2868",
+    "bytes": 3289,
+    "capturedAt": "2026-11-29T20:22:56.742582+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "5d5362dc-9b39-4536-aaf4-b56702bee2d8"
+      }
+    ]
+  },
+  "SK": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=SK&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "8c9dcf8c34006fe4ead1b0795661d7a4f4b625b8e641a5216289f7c608dddd49",
+    "bytes": 3351,
+    "capturedAt": "2026-11-29T20:22:56.645472+00:00",
+    "matches": [
+      {
+        "date": "2026-12-24",
+        "endDate": "2026-12-24",
+        "name": "Christmas Eve",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "888fae9f-7ac0-4b23-9ea3-f35510a6ffbe"
+      },
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "64ecfed7-aafd-4450-ac61-2cd7fce42f8d"
+      },
+      {
+        "date": "2026-12-26",
+        "endDate": "2026-12-26",
+        "name": "Second Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "343e6e8d-2735-4da7-a5a4-27ffe2deb93a"
+      }
+    ]
+  },
+  "SM": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=SM&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "e709daa4984c414152ce2c80f4a2ae4f05773d59676b814795cd9ee149ef53c6",
+    "bytes": 4432,
+    "capturedAt": "2026-11-29T20:22:59.891686+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "68948148-7d79-4dea-969a-ff86f68c4eb4"
+      }
+    ]
+  },
+  "VA": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=VA&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "28549c08b8f21df6b006ea750638e73e745576e76e02474025dbf48493267f22",
+    "bytes": 6178,
+    "capturedAt": "2026-11-29T20:22:59.936680+00:00",
+    "matches": [
+      {
+        "date": "2026-09-08",
+        "endDate": "2026-09-08",
+        "name": "Nativity of Mary",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "3b71a06b-abb3-4ba9-9e90-fe44644adb91"
+      },
+      {
+        "date": "2026-12-24",
+        "endDate": "2026-12-24",
+        "name": "Christmas Eve",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "0b7155ad-0a01-48fb-a632-8bd096f36d51"
+      },
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "d56dfbd1-41e1-4f98-b5e4-dc3a394f8ced"
+      }
+    ]
+  },
+  "ZA": {
+    "url": "https://openholidaysapi.org/PublicHolidays?countryIsoCode=ZA&languageIsoCode=EN&validFrom=2026-01-01&validTo=2026-12-31",
+    "sha256": "c435241ffb35541f8d4bdd1abad72bd0b43ba1c5eae0a8c362c3cbf773a58e99",
+    "bytes": 3030,
+    "capturedAt": "2026-11-29T20:22:59.966421+00:00",
+    "matches": [
+      {
+        "date": "2026-12-25",
+        "endDate": "2026-12-25",
+        "name": "Christmas Day",
+        "type": "Public",
+        "nationwide": true,
+        "subdivisions": null,
+        "sourceRecordId": "1810aeca-73ef-4863-b317-8c81fdecb058"
+      }
+    ]
+  }
+}

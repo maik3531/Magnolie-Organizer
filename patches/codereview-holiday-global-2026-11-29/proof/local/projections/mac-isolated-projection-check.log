@@ -1,0 +1,4 @@
+PASS Mac: exact pinned wheel prepared in isolated cache, no installation or gate bypass
+PASS Mac: final notice byte-identical; current country/source, rendering and replacement blocks byte-identical
+PASS Mac: complete appearance.js including current festival identities is byte-identical to both desktop sources
+PASS Mac: canonical inputs, source freeze and candidate unchanged; disposable tree removed

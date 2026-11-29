@@ -1,0 +1,163 @@
+{
+  "originalSourceBytesRechecked": false,
+  "originalSourceStatus": "NOT RUN: no original capture archive in public package",
+  "canonicalSHA256": "c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2",
+  "integration": {
+    "canada-oceania": {
+      "sha256": "a6c27c7a76ffae382ed90e33c729cb8f253c2f58cda265bfc51569dd8894c1f5",
+      "countries": [
+        "CA",
+        "AU",
+        "NZ"
+      ],
+      "entries": 657
+    },
+    "asia-ukraine": {
+      "sha256": "fbe7b34f5a38537547c541cb197612148350498708c0c4324722d2cf0ce461b0",
+      "countries": [
+        "CN",
+        "IN",
+        "JP",
+        "UA"
+      ],
+      "entries": 107
+    },
+    "nordic": {
+      "sha256": "e1cf8558b6bd98dbc9913b3e8bdaf39dbf1a7300dcfc297abb17f9d6773f5023",
+      "countries": [
+        "DK",
+        "NO"
+      ],
+      "entries": 90
+    },
+    "arabic": {
+      "sha256": "c0c8a9980143aaffa5f2d3961661d012952e12e42e4d8dd9c55b35751416c3f4",
+      "countries": [
+        "AE",
+        "BH",
+        "DJ",
+        "DZ",
+        "EG",
+        "IQ",
+        "JO",
+        "KM",
+        "KW",
+        "LB",
+        "LY",
+        "MA",
+        "MR",
+        "OM",
+        "PS",
+        "QA",
+        "SA",
+        "SD",
+        "SO",
+        "SY",
+        "TD",
+        "TN",
+        "YE"
+      ],
+      "entries": 259
+    }
+  },
+  "checks": [
+    {
+      "group": "canada-oceania",
+      "command": [
+        "verify_catalog.py",
+        "--without-raw",
+        "--report",
+        "/workspace/scratch/06016c199cdc/global-calendar-proof/local/public-sources/canada-oceania-public.json"
+      ],
+      "exitCode": 0,
+      "log": "public-source-1-canada-oceania.log",
+      "outputSHA256": "8c4b156999ff1bb4b464594bc398ef965568bfec4b9b956ae1e8b32171ebabbf"
+    },
+    {
+      "group": "asia-ukraine",
+      "command": [
+        "verify.py",
+        "--without-captures"
+      ],
+      "exitCode": 0,
+      "log": "public-source-2-asia-ukraine.log",
+      "outputSHA256": "ef8714ee0aaa7214d204132b238a3a30646879e15c43f7fa1f9144f89ea987b1"
+    },
+    {
+      "group": "arabic",
+      "command": [
+        "build.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "log": "public-source-3-arabic.log",
+      "outputSHA256": "cf594c5e72b2771f9ef54829e9b25e3bd3e6b8b1a42791e2d6907c95da8141bb"
+    },
+    {
+      "group": "arabic",
+      "command": [
+        "verify.py",
+        "--report",
+        "/workspace/scratch/06016c199cdc/global-calendar-proof/local/public-sources/arabic-public.json"
+      ],
+      "exitCode": 0,
+      "log": "public-source-4-arabic.log",
+      "outputSHA256": "ea2e5365e44ec8f72d284c7b9ad8ea3dda82162adcc300a59014261c6ff8211e"
+    },
+    {
+      "group": "nordic",
+      "command": [
+        "build.py",
+        "--without-captures",
+        "--check"
+      ],
+      "exitCode": 0,
+      "log": "public-source-5-nordic.log",
+      "outputSHA256": "37c74f3d8c0b02062c4d6a5a959bb214fde82668c389b45e8f4b6159b680d78d"
+    },
+    {
+      "group": "nordic",
+      "command": [
+        "verify_nordic_independent.py",
+        "--without-captures",
+        "--report",
+        "/workspace/scratch/06016c199cdc/global-calendar-proof/local/public-sources/nordic-public.json"
+      ],
+      "exitCode": 0,
+      "log": "public-source-6-nordic.log",
+      "outputSHA256": "3c5da1fec17b17d99819399e22db4d42b12393f77f90aa816ef813e993e97cb8"
+    },
+    {
+      "group": "nordic",
+      "command": [
+        "check_negative_controls.py",
+        "--report",
+        "/workspace/scratch/06016c199cdc/global-calendar-proof/local/public-sources/nordic-negative-controls.json"
+      ],
+      "exitCode": 0,
+      "log": "public-source-7-nordic.log",
+      "outputSHA256": "aff34887153e3bdd5fe37945814ffbe5f317e818d99b4798440780bc1e6aac52"
+    },
+    {
+      "group": "nordic",
+      "command": [
+        "verify_public_package.py"
+      ],
+      "exitCode": 0,
+      "log": "public-source-8-nordic.log",
+      "outputSHA256": "2147f3abea8bfeb161e6caf27bfd981f02d73236199b65d506309fca48997f05"
+    },
+    {
+      "group": "cultural-festivals",
+      "command": [
+        "build_reviewed_registry.py"
+      ],
+      "exitCode": 0,
+      "log": "public-source-9-cultural-festivals.log",
+      "outputSHA256": "2df10274a69269b3530382a2f29248e3362fec3168557b210155b8412a385d42"
+    }
+  ],
+  "festivalIdentitySHA256": "5bbd8dbc910feaeecb8287877bbddfceade7e05299a1212c8da20010c1ee45aa",
+  "culturalSourceStatus": "35 licensed original OpenHolidays JSON responses rechecked; other cultural original captures NOT rechecked here",
+  "ok": true
+}

@@ -1,0 +1,126 @@
+{
+  "reviewDate": "2026-11-29",
+  "reviewer": "independent-canada-oceania-agent",
+  "catalogSha256": "e1cf8558b6bd98dbc9913b3e8bdaf39dbf1a7300dcfc297abb17f9d6773f5023",
+  "sourceManifestSha256": "0befe9764028199ad771c43ec15b6141ec17e9b9e49fcabfe03d9c5a95892ec3",
+  "checkerSha256": "263acba599b5caca6fbd4f7634faf26eea95cd1920072eb9c7ff5c8a3c5fdee4",
+  "sourceByteVerification": "verified",
+  "method": "Independent primary-source read; no import of Nordic build.py; negative scope and date assertions; direct HTML-table/list reparse in full mode.",
+  "groups": [
+    {
+      "name": "original-source-bytes",
+      "status": "pass",
+      "detail": "All eight original byte hashes and sizes match; expected HTML/PDF bodies are present."
+    },
+    {
+      "name": "schema-and-geographic-boundaries",
+      "status": "pass",
+      "detail": "90 rows checked; no foreign or national school promotion; no school completeness asserted; public replacement authority is national only and absent from all three school scopes."
+    },
+    {
+      "name": "independent-statutory-date-set",
+      "status": "pass",
+      "detail": "DK: ten named statutory dates per year. NO: twelve names per year; correct actual dates and no invented substitutes."
+    },
+    {
+      "name": "bank-days-not-statutory",
+      "status": "pass",
+      "detail": "Ten bank-only rows retain ProviderType Bank; they do not appear in the statutory set."
+    },
+    {
+      "name": "norway-two-labels-one-may17-date",
+      "status": "pass",
+      "detail": "Two public names, one unique 2027-05-17; eleven distinct public dates in 2027; May 18 remains ordinary."
+    },
+    {
+      "name": "vejle-inclusive-school-boundaries",
+      "status": "pass",
+      "detail": "Fourteen inclusive Vejle intervals match; unpublished 2028 summer endpoint and grade-nine-only markers are excluded."
+    },
+    {
+      "name": "oslo-gr-vgs-election-and-summer",
+      "status": "pass",
+      "detail": "GR has seventeen intervals; VGS sixteen. Election closure applies only to GR; both derived summers exclude actual school days."
+    },
+    {
+      "name": "school-markers-not-vacations",
+      "status": "pass",
+      "detail": "Five start/end markers remain separate provider types; not converted into School intervals."
+    },
+    {
+      "name": "original-html-table-and-legal-anchors",
+      "status": "pass",
+      "detail": "Vejle actual HTML table re-parsed exactly; Oslo scope/endpoints, Norwegian coincidence and statutory anchors, and Danish bank distinction confirmed from original HTML."
+    }
+  ],
+  "sources": [
+    {
+      "id": "dk-law",
+      "url": "https://www.retsinformation.dk/eli/lta/2023/214/pdf",
+      "sha256": "07230b62744a29cfeeda3cd18fc031da5074f7d3054ed9ed357dd8f6bfd23cf1",
+      "bytes": 145270,
+      "fetchedAt": "2026-11-29T19:36:48.293907+00:00"
+    },
+    {
+      "id": "dk-prayer-abolition",
+      "url": "https://www.retsinformation.dk/eli/lta/2023/270/pdf",
+      "sha256": "900e2132980d70abd9dc111703d1c8a92cc47225dd1c37230fe7c677d2124305",
+      "bytes": 122270,
+      "fetchedAt": "2026-11-29T19:36:48.138817+00:00"
+    },
+    {
+      "id": "dk-bank",
+      "url": "https://www.nationalbanken.dk/en/what-we-do/stable-prices-monetary-policy-and-the-danish-economy/bank-holidays",
+      "sha256": "0153be677c8ea4c1dbd5691ee0bd5e3545efd97bb951f236797a22cb6aad00d9",
+      "bytes": 31349,
+      "fetchedAt": "2026-11-29T19:36:46.404831+00:00"
+    },
+    {
+      "id": "dk-vejle-school",
+      "url": "https://www.vejle.dk/da/service-og-selvbetjening/borger/boern-skole-og-familie/skole-og-uddannelse/skoleliv/ferier-og-andre-fridage-i-skoleaaret/",
+      "sha256": "621bc681e59e47d07ed623d70a2006070db0c600f9dc04d59379dd551fb9a7de",
+      "bytes": 498024,
+      "fetchedAt": "2026-11-29T19:36:48.380887+00:00"
+    },
+    {
+      "id": "no-law",
+      "url": "https://lovdata.no/nav/lov/1995-02-24-12",
+      "sha256": "12bd37e5cea52774f7853c0aeeb30ef1111c2f6729aa973b50bd796dc6923ce1",
+      "bytes": 29501,
+      "fetchedAt": "2026-11-29T19:36:47.502420+00:00"
+    },
+    {
+      "id": "no-bank",
+      "url": "https://www.norges-bank.no/tema/Norges-Banks-oppgjorssystem/Oppgjorsdager/",
+      "sha256": "96d6465ae1bdcd0006d3f0d045c69524bac93e6187645fbfb7e65a5727217684",
+      "bytes": 31646,
+      "fetchedAt": "2026-11-29T19:36:47.496652+00:00"
+    },
+    {
+      "id": "no-oslo-school",
+      "url": "https://www.oslo.kommune.no/skole-og-utdanning/ferie-og-fridager-i-skolen",
+      "sha256": "acc9541e83e6941ceeb4db43ff5ac30aca38af4e2558d0aeb6ad89be06ea187b",
+      "bytes": 15535,
+      "fetchedAt": "2026-11-29T19:36:48.682857+00:00"
+    },
+    {
+      "id": "no-may-law",
+      "url": "https://www.arbeidstilsynet.no/regelverk/lover/lov-om-1-og-17-mai/",
+      "sha256": "94b1a0a2abae97dfa2ef625d8f218cb615aca5a921e43b1a17491f869a692d88",
+      "bytes": 123248,
+      "fetchedAt": "2026-11-29T19:41:49.132096+00:00"
+    }
+  ],
+  "integrationRequirements": [
+    "ProviderType Bank is informational and must not deduct a full statutory holiday.",
+    "BackToSchool and EndOfLessons are markers and must not become vacation days.",
+    "Two Norwegian Public labels on 2027-05-17 represent one calendar date, with no substitute on May 18.",
+    "School periods apply only to DK-VEJLE or the selected NO-OSLO-GR / NO-OSLO-VGS scope; schoolCoverage remains empty.",
+    "Public replacement authority belongs only to the national empty scope. School-region selections cannot certify local public additions and must preserve imported regional public dates.",
+    "Denmark excludes Greenland/Faroe Islands; Norway ordinary Sundays remain in the user's work schedule."
+  ],
+  "success": true,
+  "groupCounts": {
+    "pass": 9
+  }
+}

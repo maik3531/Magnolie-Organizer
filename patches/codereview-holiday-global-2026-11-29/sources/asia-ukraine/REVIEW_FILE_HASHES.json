@@ -1,0 +1,17 @@
+{
+  "build.py": "a5a1ee93232be3cf4251952b1f1a8e9b5410359905564dc84a2cf4974ea67538",
+  "verify.py": "15c31fce0c747aa1c97d68f17c55575b0b8723c1d340df166c7bf90ab3d94be3",
+  "fetch_sources.py": "c59619a9b7e92a61cadc20aed17c7d9084aa875841889fd6bc73233c1d625fd9",
+  "make_review_bundle.py": "92ec37390b1b728eb19feaa09dca25ea8bca4da39c85c102cc36a469c6be5dcc",
+  "catalog-shard.json": "fbe7b34f5a38537547c541cb197612148350498708c0c4324722d2cf0ce461b0",
+  "sources.json": "3f1e59aacccc3df1fb3ab4f16d612c86a0d6162aa44f780ad2c0a232555b07c8",
+  "reviewed-pdfs.json": "df4322b6679ac4a151d0fe78e5bb85dd09bea816ec849c6dd55588c76fbe6846",
+  "SOURCE_REPORT.md": "f6ff9e3b9d71f3ef4c4d7846986e309862b8989b6d1b9b34e9872d3c6ee143b1",
+  "ATTRIBUTION.md": "846195c71fa2913bf836dcadd167f4a05f9f56d5bd8b1cade69ac0d697cf0ec8",
+  "ui-translations.json": "3416f4c4a5c4e91a353384418f084318582ba41c13a0ea7caad7202fb0a49c74",
+  "adapter-tests/test_asia_ukraine.py": "1da2ff6747180085bb8fe5a9352720f8df3e3829e64e8a71d7479743758f9067",
+  "adapter-tests/AsiaUkraineProbe.cs": "825550614550c77d1758eb80e019a17c54e9e17239e910a13f26b522f2e17f63",
+  "adapter-tests/AsiaUkraineProbe.swift": "45474d0631064ba81d08e4578610b755a820bc4e300d02c437d32ed72b6caab5",
+  "adapter-tests/AsiaUkraineProbe.kt": "bd32f3a1ea797f257b2c7885edd2a1fc31f33e640aadff5437a5cb6ea13b93c3",
+  "_note": "No raw/ source bodies, PDFs, screenshots or extracted texts. Semantic-only verification available with --without-captures."
+}

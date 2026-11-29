@@ -1,0 +1,198 @@
+{
+  "indiaAnnual": [
+    {
+      "sourceId": "in-2026-pdf",
+      "sourceSha256": "eee083efff2b4284fd96fb81af8ac0496ed5138cfc3ae3357531dd7f3d4df834",
+      "page": 4,
+      "reviewMethod": "visual-table-review",
+      "reviewedOn": "2026-11-29",
+      "year": 2026,
+      "table": "Annexure I - Central Government administrative offices Delhi/New Delhi",
+      "rows": [
+        {
+          "date": "2026-01-26",
+          "name": "Republic Day"
+        },
+        {
+          "date": "2026-03-04",
+          "name": "Holi"
+        },
+        {
+          "date": "2026-03-21",
+          "name": "Id-ul-Fitr"
+        },
+        {
+          "date": "2026-03-26",
+          "name": "Ram Navami"
+        },
+        {
+          "date": "2026-03-31",
+          "name": "Mahavir Jayanti"
+        },
+        {
+          "date": "2026-04-03",
+          "name": "Good Friday"
+        },
+        {
+          "date": "2026-05-01",
+          "name": "Buddha Purnima"
+        },
+        {
+          "date": "2026-05-27",
+          "name": "Id-ul-Zuha (Bakrid)"
+        },
+        {
+          "date": "2026-06-26",
+          "name": "Muharram"
+        },
+        {
+          "date": "2026-08-15",
+          "name": "Independence Day"
+        },
+        {
+          "date": "2026-08-26",
+          "name": "Milad-un-Nabi (Birthday of Prophet Mohammad)"
+        },
+        {
+          "date": "2026-09-04",
+          "name": "Janmashtami"
+        },
+        {
+          "date": "2026-10-02",
+          "name": "Mahatma Gandhi's Birthday"
+        },
+        {
+          "date": "2026-10-20",
+          "name": "Dussehra"
+        },
+        {
+          "date": "2026-11-08",
+          "name": "Diwali (Deepavali)"
+        },
+        {
+          "date": "2026-11-24",
+          "name": "Guru Nanak's Birthday"
+        },
+        {
+          "date": "2026-12-25",
+          "name": "Christmas Day"
+        }
+      ]
+    },
+    {
+      "sourceId": "in-2027-pdf",
+      "sourceSha256": "cbf5fba667f408d9005f298555993f410908a4791de4d7d8a52293b45b1813ea",
+      "page": 4,
+      "reviewMethod": "visual-table-review",
+      "reviewedOn": "2026-11-29",
+      "year": 2027,
+      "table": "Annexure I - Central Government administrative offices Delhi/New Delhi",
+      "rows": [
+        {
+          "date": "2027-01-26",
+          "name": "Republic Day"
+        },
+        {
+          "date": "2027-03-10",
+          "name": "Id-ul-Fitr"
+        },
+        {
+          "date": "2027-03-23",
+          "name": "Holi"
+        },
+        {
+          "date": "2027-03-26",
+          "name": "Good Friday"
+        },
+        {
+          "date": "2027-04-15",
+          "name": "Ram Navami"
+        },
+        {
+          "date": "2027-04-19",
+          "name": "Mahavir Jayanti"
+        },
+        {
+          "date": "2027-05-17",
+          "name": "Id-ul-Zuha (Bakrid)"
+        },
+        {
+          "date": "2027-05-20",
+          "name": "Buddha Purnima"
+        },
+        {
+          "date": "2027-06-16",
+          "name": "Muharram"
+        },
+        {
+          "date": "2027-08-15",
+          "name": "Independence Day"
+        },
+        {
+          "date": "2027-08-15",
+          "name": "Milad-un-Nabi (Birthday of Prophet Mohammad)"
+        },
+        {
+          "date": "2027-08-25",
+          "name": "Janmashtami"
+        },
+        {
+          "date": "2027-10-02",
+          "name": "Mahatma Gandhi's Birthday"
+        },
+        {
+          "date": "2027-10-09",
+          "name": "Dussehra"
+        },
+        {
+          "date": "2027-10-29",
+          "name": "Diwali (Deepavali)"
+        },
+        {
+          "date": "2027-11-14",
+          "name": "Guru Nanak's Birthday"
+        },
+        {
+          "date": "2027-12-25",
+          "name": "Christmas Day"
+        }
+      ]
+    }
+  ],
+  "indiaAdditional": [
+    {
+      "sourceId": "in-ambedkar-icmr2026-pdf",
+      "sourceSha256": "4020408e66be4b86eedcd3ba5afb36d08279e7b1600a6c098b6448b6028d5e8e",
+      "page": 2,
+      "reviewMethod": "visual-table-review",
+      "reviewedOn": "2026-11-29",
+      "date": "2026-04-14",
+      "name": "Birthday of Dr. B. R. Ambedkar",
+      "comment": "DoPT OM 12/4/2020-JCA of 9 April 2026 adds a holiday for Central Government offices including industrial establishments. This profile applies it only to the selected Central Government Delhi scope."
+    },
+    {
+      "sourceId": "in-brics-amendment2026-pdf",
+      "sourceSha256": "6f82c3e602ddf1e31244360fc230435c09dd318334c5a3854218f2e5afe4c2ac",
+      "page": 2,
+      "reviewMethod": "visual-table-review",
+      "reviewedOn": "2026-11-29",
+      "date": "2026-09-11",
+      "name": "Central Government office closure for BRICS Summit",
+      "comment": "DoPT OM 12/7/2023-JCA of 3 September 2026 closes Central Government offices in Delhi/New Delhi on 11 September 2026. Not a nationwide public holiday."
+    }
+  ],
+  "ukraineEaster": [
+    {
+      "sourceId": "ua-calendar2026-29-pdf",
+      "sourceSha256": "4adc2d484002850ad5b4ca93da769e3128fa7c77d263b4688515ed13d7a88c4b",
+      "page": 12,
+      "reviewMethod": "visual-table-review",
+      "reviewedOn": "2026-11-29",
+      "table": "Annex 2, row 14, Easter dates; unrelated municipal commemorations are not imported",
+      "dates": {
+        "2026": "2026-04-12",
+        "2027": "2027-05-02"
+      }
+    }
+  ]
+}

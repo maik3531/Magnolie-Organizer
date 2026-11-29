@@ -1,0 +1,23 @@
+NOTICE: --without-captures checks dataset semantics only. NO raw-byte SHA verification and NO source rebuild were performed.
+{
+  "result": "PASS",
+  "sourceManifestRecords": 31,
+  "rawByteHashVerification": "NOT RUN",
+  "sourceRebuild": "NOT RUN",
+  "totals": {
+    "CN": {
+      "Public": 14
+    },
+    "IN": {
+      "Public": 32,
+      "Observance": 4
+    },
+    "JP": {
+      "Public": 35
+    },
+    "UA": {
+      "Observance": 22
+    }
+  },
+  "semanticChecks": "scope coverage, corrected dates, provisional dates, lunar/equinox dates, working-day separation, martial-law expiry"
+}

@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-11-29",
+  "issue": 860,
+  "purpose": "Cultural festival identity and watermark evidence only; no statutory holiday, school holiday or replacement authority",
+  "entries": [
+    {
+      "country": "CA",
+      "festivalId": "christmas-eve",
+      "festivalFamily": "christmas",
+      "month": 12,
+      "day": 24,
+      "recurrence": "annual",
+      "calendar": "gregorian",
+      "name": "Christmas Eve",
+      "scope": {
+        "kind": "cultural-date",
+        "country": "CA",
+        "tradition": "Gregorian/Western Christmas tradition; other communities may follow another calendar",
+        "audience": "People observing this festival; no claim that every resident celebrates it",
+        "employmentOrSchoolScope": "none; this evidence grants no holiday or school-closure entitlement"
+      },
+      "sourceURL": "https://www.canada.ca/en/canadian-heritage/news/2021/12/statement-by-minister-hussen-on-christmas.html",
+      "sourceIds": [
+        "ca-heritage-christmas-eve"
+      ],
+      "supportingSourceURLs": [],
+      "reason": "Canadian Heritage bezeichnet den 24. Dezember ausdrücklich als Christmas Eve und beschreibt Weihnachtsvorbereitungen im ganzen Land. Das belegt die kulturelle Identität; es schafft keinen allgemeinen arbeitsfreien Tag.",
+      "dayOffInference": false,
+      "publicCoverageAuthority": false,
+      "schoolCoverageAuthority": false,
+      "fixedFestivalDateMustNotFollowObservedHoliday": true
+    },
+    {
+      "country": "CA",
+      "festivalId": "christmas",
+      "festivalFamily": "christmas",
+      "month": 12,
+      "day": 25,
+      "recurrence": "annual",
+      "calendar": "gregorian",
+      "name": "Christmas Day",
+      "scope": {
+        "kind": "cultural-date",
+        "country": "CA",
+        "tradition": "Gregorian/Western Christmas tradition; other communities may follow another calendar",
+        "audience": "People observing this festival; no claim that every resident celebrates it",
+        "employmentOrSchoolScope": "none; this evidence grants no holiday or school-closure entitlement"
+      },
+      "sourceURL": "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html",
+      "sourceIds": [
+        "ca-cra-public",
+        "ca-heritage-christmas-eve"
+      ],
+      "supportingSourceURLs": [
+        "https://www.canada.ca/en/canadian-heritage/news/2021/12/statement-by-minister-hussen-on-christmas.html"
+      ],
+      "reason": "Die CRA nennt Christmas Day am 25. Dezember; Canadian Heritage ordnet das Fest der christlichen Weihnachtstradition zu. Die CRA-Seite wird hier nur als Datumsbeleg verwendet, nicht als Arbeitsrechtskalender für alle Beschäftigten.",
+      "dayOffInference": false,
+      "publicCoverageAuthority": false,
+      "schoolCoverageAuthority": false,
+      "fixedFestivalDateMustNotFollowObservedHoliday": true
+    },
+    {
+      "country": "AU",
+      "festivalId": "christmas-eve",
+      "festivalFamily": "christmas",
+      "month": 12,
+      "day": 24,
+      "recurrence": "annual",
+      "calendar": "gregorian",
+      "name": "Christmas Eve",
+      "scope": {
+        "kind": "cultural-date",
+        "country": "AU",
+        "tradition": "Gregorian/Western Christmas tradition; other communities may follow another calendar",
+        "audience": "People observing this festival; no claim that every resident celebrates it",
+        "employmentOrSchoolScope": "none; this evidence grants no holiday or school-closure entitlement"
+      },
+      "sourceURL": "https://www.qld.gov.au/recreation/travel/holidays/public",
+      "sourceIds": [
+        "au-qld-public",
+        "au-pm-christmas-eve",
+        "au-nt-public",
+        "au-sa-public"
+      ],
+      "supportingSourceURLs": [
+        "https://www.pm.gov.au/media/doorstop-interview-darwin-1",
+        "https://nt.gov.au/nt-public-holidays",
+        "https://safework.sa.gov.au/resources/public-holidays"
+      ],
+      "reason": "Die Queensland-Quelle benennt Christmas Eve ausdrücklich als 24. Dezember; die australische Regierungsbotschaft bestätigt den Festzusammenhang. Das kulturelle Datum ist vom regionalen Teilfeiertagsrecht zu trennen.",
+      "dayOffInference": false,
+      "publicCoverageAuthority": false,
+      "schoolCoverageAuthority": false,
+      "fixedFestivalDateMustNotFollowObservedHoliday": true,
+      "statutoryScopeCaution": "Vorhandene amtliche Teilfeiertage bleiben ausschließlich QLD ab 18 Uhr sowie NT/SA ab 19 Uhr. Die Motividentität erteilt keine landesweite oder ganztägige Freistellung."
+    },
+    {
+      "country": "AU",
+      "festivalId": "christmas",
+      "festivalFamily": "christmas",
+      "month": 12,
+      "day": 25,
+      "recurrence": "annual",
+      "calendar": "gregorian",
+      "name": "Christmas Day",
+      "scope": {
+        "kind": "cultural-date",
+        "country": "AU",
+        "tradition": "Gregorian/Western Christmas tradition; other communities may follow another calendar",
+        "audience": "People observing this festival; no claim that every resident celebrates it",
+        "employmentOrSchoolScope": "none; this evidence grants no holiday or school-closure entitlement"
+      },
+      "sourceURL": "https://www.qld.gov.au/recreation/travel/holidays/public",
+      "sourceIds": [
+        "au-qld-public",
+        "au-nt-public",
+        "au-sa-public",
+        "au-pm-christmas-eve"
+      ],
+      "supportingSourceURLs": [
+        "https://nt.gov.au/nt-public-holidays",
+        "https://safework.sa.gov.au/resources/public-holidays",
+        "https://www.pm.gov.au/media/doorstop-interview-darwin-1"
+      ],
+      "reason": "Die amtlichen Tabellen nennen Weihnachten am 25. Dezember und führen gegebenenfalls zusätzliche oder beobachtete öffentliche Termine gesondert. Der Festtag bleibt der 25. Dezember, auch wenn ein rechtlicher Ersatztermin auf den 27. Dezember fällt.",
+      "dayOffInference": false,
+      "publicCoverageAuthority": false,
+      "schoolCoverageAuthority": false,
+      "fixedFestivalDateMustNotFollowObservedHoliday": true
+    },
+    {
+      "country": "NZ",
+      "festivalId": "christmas-eve",
+      "festivalFamily": "christmas",
+      "month": 12,
+      "day": 24,
+      "recurrence": "annual",
+      "calendar": "gregorian",
+      "name": "Christmas Eve",
+      "scope": {
+        "kind": "cultural-date",
+        "country": "NZ",
+        "tradition": "Gregorian/Western Christmas tradition; other communities may follow another calendar",
+        "audience": "People observing this festival; no claim that every resident celebrates it",
+        "employmentOrSchoolScope": "none; this evidence grants no holiday or school-closure entitlement"
+      },
+      "sourceURL": "https://collections.tepapa.govt.nz/topic/823",
+      "sourceIds": [
+        "nz-tepapa-christmas"
+      ],
+      "supportingSourceURLs": [],
+      "reason": "Das Nationalmuseum Te Papa beschreibt den Weihnachts-Adventskalender vom 1. bis 24. Dezember und dessen Ende an Christmas Eve. Dies ist ein Kulturbeleg für den Vorabend, keine zusätzliche gesetzliche Ferien- oder Feiertagsregel.",
+      "dayOffInference": false,
+      "publicCoverageAuthority": false,
+      "schoolCoverageAuthority": false,
+      "fixedFestivalDateMustNotFollowObservedHoliday": true,
+      "derivation": "Der 24. Dezember ergibt sich aus dem ausdrücklich beschriebenen 24-tägigen Kalender vom 1. Dezember bis Christmas Eve; kein arbeitsrechtlicher Termin wird daraus abgeleitet."
+    },
+    {
+      "country": "NZ",
+      "festivalId": "christmas",
+      "festivalFamily": "christmas",
+      "month": 12,
+      "day": 25,
+      "recurrence": "annual",
+      "calendar": "gregorian",
+      "name": "Christmas Day",
+      "scope": {
+        "kind": "cultural-date",
+        "country": "NZ",
+        "tradition": "Gregorian/Western Christmas tradition; other communities may follow another calendar",
+        "audience": "People observing this festival; no claim that every resident celebrates it",
+        "employmentOrSchoolScope": "none; this evidence grants no holiday or school-closure entitlement"
+      },
+      "sourceURL": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+      "sourceIds": [
+        "nz-employment-public"
+      ],
+      "supportingSourceURLs": [],
+      "reason": "Employment New Zealand unterscheidet ausdrücklich das tatsächliche Weihnachtsdatum 25. Dezember von seinem arbeitsabhängig beobachteten Feiertag. Das Wasserzeichen für das feste Festdatum darf nicht durch einen Montagsersatz verschoben werden.",
+      "dayOffInference": false,
+      "publicCoverageAuthority": false,
+      "schoolCoverageAuthority": false,
+      "fixedFestivalDateMustNotFollowObservedHoliday": true
+    },
+    {
+      "country": "DK",
+      "festivalId": "christmas-eve",
+      "festivalFamily": "christmas",
+      "month": 12,
+      "day": 24,
+      "recurrence": "annual",
+      "calendar": "gregorian",
+      "name": "Juleaften / Christmas Eve",
+      "scope": {
+        "kind": "cultural-date",
+        "country": "DK",
+        "tradition": "Gregorian/Western Christmas tradition; other communities may follow another calendar",
+        "audience": "People observing this festival; no claim that every resident celebrates it",
+        "employmentOrSchoolScope": "none; this evidence grants no holiday or school-closure entitlement"
+      },
+      "sourceURL": "https://www.visitdenmark.com/denmark/inspiration/christmas/traditions",
+      "sourceIds": [
+        "dk-visitdenmark-christmas",
+        "dk-bank"
+      ],
+      "supportingSourceURLs": [
+        "https://www.nationalbanken.dk/en/what-we-do/stable-prices-monetary-policy-and-the-danish-economy/bank-holidays"
+      ],
+      "reason": "VisitDenmark beschreibt die zentrale dänische Weihnachtsfeier am 24. Dezember mit Essen und Bescherung und nennt das Fest jul; die Nationalbank benennt denselben Tag als Christmas Eve. Kulturelle Bedeutung macht daraus keinen allgemeinen gesetzlichen Volltagfeiertag.",
+      "dayOffInference": false,
+      "publicCoverageAuthority": false,
+      "schoolCoverageAuthority": false,
+      "fixedFestivalDateMustNotFollowObservedHoliday": true,
+      "celebrationRole": "main Christmas family celebration in the evening; shares the Christmas motif family"
+    },
+    {
+      "country": "DK",
+      "festivalId": "christmas",
+      "festivalFamily": "christmas",
+      "month": 12,
+      "day": 25,
+      "recurrence": "annual",
+      "calendar": "gregorian",
+      "name": "Juledag / First day of Christmas",
+      "scope": {
+        "kind": "cultural-date",
+        "country": "DK",
+        "tradition": "Gregorian/Western Christmas tradition; other communities may follow another calendar",
+        "audience": "People observing this festival; no claim that every resident celebrates it",
+        "employmentOrSchoolScope": "none; this evidence grants no holiday or school-closure entitlement"
+      },
+      "sourceURL": "https://www.retsinformation.dk/eli/lta/2023/214/pdf",
+      "sourceIds": [
+        "dk-law",
+        "dk-bank",
+        "dk-visitdenmark-christmas"
+      ],
+      "supportingSourceURLs": [
+        "https://www.nationalbanken.dk/en/what-we-do/stable-prices-monetary-policy-and-the-danish-economy/bank-holidays",
+        "https://www.visitdenmark.com/denmark/inspiration/christmas/traditions"
+      ],
+      "reason": "Das Gesetz nennt den ersten Weihnachtstag, der datierte Nationalbankkalender den 25. Dezember. Die Feier am Vorabend und der erste Weihnachtstag gehören zur selben Festfamilie, behalten aber ihre unterschiedlichen Tagesbezeichnungen.",
+      "dayOffInference": false,
+      "publicCoverageAuthority": false,
+      "schoolCoverageAuthority": false,
+      "fixedFestivalDateMustNotFollowObservedHoliday": true
+    },
+    {
+      "country": "DK",
+      "festivalId": "christmas",
+      "festivalFamily": "christmas",
+      "month": 12,
+      "day": 26,
+      "recurrence": "annual",
+      "calendar": "gregorian",
+      "name": "Anden juledag / Second day of Christmas",
+      "scope": {
+        "kind": "cultural-date",
+        "country": "DK",
+        "tradition": "Gregorian/Western Christmas tradition; other communities may follow another calendar",
+        "audience": "People observing this festival; no claim that every resident celebrates it",
+        "employmentOrSchoolScope": "none; this evidence grants no holiday or school-closure entitlement"
+      },
+      "sourceURL": "https://www.retsinformation.dk/eli/lta/2023/214/pdf",
+      "sourceIds": [
+        "dk-law",
+        "dk-bank"
+      ],
+      "supportingSourceURLs": [
+        "https://www.nationalbanken.dk/en/what-we-do/stable-prices-monetary-policy-and-the-danish-economy/bank-holidays"
+      ],
+      "reason": "Das dänische Gesetz bezeichnet den Termin ausdrücklich als zweiten Weihnachtstag; der amtliche Datumsabgleich ergibt den 26. Dezember. Die gleiche Weihnachtsmotivfamilie beruht auf dieser Identität, nicht bloß auf einer Datumsübereinstimmung mit Boxing Day.",
+      "dayOffInference": false,
+      "publicCoverageAuthority": false,
+      "schoolCoverageAuthority": false,
+      "fixedFestivalDateMustNotFollowObservedHoliday": true,
+      "observancePart": "second day of Christmas"
+    },
+    {
+      "country": "NO",
+      "festivalId": "christmas-eve",
+      "festivalFamily": "christmas",
+      "month": 12,
+      "day": 24,
+      "recurrence": "annual",
+      "calendar": "gregorian",
+      "name": "Julaften / Christmas Eve",
+      "scope": {
+        "kind": "cultural-date",
+        "country": "NO",
+        "tradition": "Gregorian/Western Christmas tradition; other communities may follow another calendar",
+        "audience": "People observing this festival; no claim that every resident celebrates it",
+        "employmentOrSchoolScope": "none; this evidence grants no holiday or school-closure entitlement"
+      },
+      "sourceURL": "https://www.norges-bank.no/tema/Norges-Banks-oppgjorssystem/Oppgjorsdager/",
+      "sourceIds": [
+        "no-bank",
+        "no-visitnorway-christmas"
+      ],
+      "supportingSourceURLs": [
+        "https://www.visitnorway.com/typically-norwegian/christmas/"
+      ],
+      "reason": "Norges Bank benennt Julaften am 24. Dezember; VisitNorway beschreibt das gemeinsame Weihnachtsessen und die Bescherung an diesem Abend. Bankenschließung und gesetzliche Ruhe-/Öffnungszeiten werden nicht in einen allgemeinen freien Volltag umgedeutet.",
+      "dayOffInference": false,
+      "publicCoverageAuthority": false,
+      "schoolCoverageAuthority": false,
+      "fixedFestivalDateMustNotFollowObservedHoliday": true,
+      "celebrationRole": "Christmas family meal and gift-giving in the evening; shares the Christmas motif family"
+    },
+    {
+      "country": "NO",
+      "festivalId": "christmas",
+      "festivalFamily": "christmas",
+      "month": 12,
+      "day": 25,
+      "recurrence": "annual",
+      "calendar": "gregorian",
+      "name": "Første juledag / First day of Christmas",
+      "scope": {
+        "kind": "cultural-date",
+        "country": "NO",
+        "tradition": "Gregorian/Western Christmas tradition; other communities may follow another calendar",
+        "audience": "People observing this festival; no claim that every resident celebrates it",
+        "employmentOrSchoolScope": "none; this evidence grants no holiday or school-closure entitlement"
+      },
+      "sourceURL": "https://lovdata.no/nav/lov/1995-02-24-12",
+      "sourceIds": [
+        "no-law",
+        "no-bank",
+        "no-visitnorway-christmas"
+      ],
+      "supportingSourceURLs": [
+        "https://www.norges-bank.no/tema/Norges-Banks-oppgjorssystem/Oppgjorsdager/",
+        "https://www.visitnorway.com/typically-norwegian/christmas/"
+      ],
+      "reason": "Das norwegische Gesetz nennt den ersten Weihnachtstag ausdrücklich am 25. Dezember. Der Name jul und die Festbräuche sind durch VisitNorway als Weihnachtszusammenhang belegt.",
+      "dayOffInference": false,
+      "publicCoverageAuthority": false,
+      "schoolCoverageAuthority": false,
+      "fixedFestivalDateMustNotFollowObservedHoliday": true
+    },
+    {
+      "country": "NO",
+      "festivalId": "christmas",
+      "festivalFamily": "christmas",
+      "month": 12,
+      "day": 26,
+      "recurrence": "annual",
+      "calendar": "gregorian",
+      "name": "Annen juledag / Second day of Christmas",
+      "scope": {
+        "kind": "cultural-date",
+        "country": "NO",
+        "tradition": "Gregorian/Western Christmas tradition; other communities may follow another calendar",
+        "audience": "People observing this festival; no claim that every resident celebrates it",
+        "employmentOrSchoolScope": "none; this evidence grants no holiday or school-closure entitlement"
+      },
+      "sourceURL": "https://lovdata.no/nav/lov/1995-02-24-12",
+      "sourceIds": [
+        "no-law",
+        "no-bank"
+      ],
+      "supportingSourceURLs": [
+        "https://www.norges-bank.no/tema/Norges-Banks-oppgjorssystem/Oppgjorsdager/"
+      ],
+      "reason": "Das norwegische Gesetz nennt den zweiten Weihnachtstag ausdrücklich am 26. Dezember. Er kann dieselbe Weihnachtsmotivfamilie verwenden; ein Ersatzmontag wird weder als Festdatum noch als zusätzlicher gesetzlicher Tag erfunden.",
+      "dayOffInference": false,
+      "publicCoverageAuthority": false,
+      "schoolCoverageAuthority": false,
+      "fixedFestivalDateMustNotFollowObservedHoliday": true,
+      "observancePart": "second day of Christmas"
+    }
+  ],
+  "sources": [
+    {
+      "id": "au-nt-public",
+      "url": "https://nt.gov.au/nt-public-holidays",
+      "sha256": "eac338d125bcf2e8d8c3f87f16bfa3c7a937273135cd7f0f52af471b40e54286",
+      "bytes": 49084,
+      "fetchedAt": "2026-11-29T19:32:28.098789+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "au-pm-christmas-eve",
+      "url": "https://www.pm.gov.au/media/doorstop-interview-darwin-1",
+      "sha256": "cd6e0b4e6ce7105773af0f60add554be81ebe76b9c940e120628738bc6f6dd52",
+      "bytes": 47162,
+      "fetchedAt": "2026-11-29T20:20:21.028842+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "au-qld-public",
+      "url": "https://www.qld.gov.au/recreation/travel/holidays/public",
+      "sha256": "28313e43c77117d4fc83a5678c91d97dee0d6e6c55d16c69dc56869865c99d79",
+      "bytes": 187705,
+      "fetchedAt": "2026-11-29T19:32:28.122903+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "au-sa-public",
+      "url": "https://safework.sa.gov.au/resources/public-holidays",
+      "sha256": "cf6849f8b55be6522032f9127c2c4fe9d4335570f64136546d62f855939732da",
+      "bytes": 330561,
+      "fetchedAt": "2026-11-29T19:32:28.127724+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "ca-cra-public",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html",
+      "sha256": "619ddcca8deb08a7a5f4161586753e2e7f4fd4945680889d5ff53b301aa01264",
+      "bytes": 22283,
+      "fetchedAt": "2026-11-29T20:20:21.023969+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "ca-heritage-christmas-eve",
+      "url": "https://www.canada.ca/en/canadian-heritage/news/2021/12/statement-by-minister-hussen-on-christmas.html",
+      "sha256": "e48946e10df6e03880e038373df226c22d0ed7af0e008d5a7fff54de905db004",
+      "bytes": 25457,
+      "fetchedAt": "2026-11-29T20:20:21.023239+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "dk-bank",
+      "url": "https://www.nationalbanken.dk/en/what-we-do/stable-prices-monetary-policy-and-the-danish-economy/bank-holidays",
+      "sha256": "0153be677c8ea4c1dbd5691ee0bd5e3545efd97bb951f236797a22cb6aad00d9",
+      "bytes": 31349,
+      "fetchedAt": "2026-11-29T19:36:46.404831+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "dk-law",
+      "url": "https://www.retsinformation.dk/eli/lta/2023/214/pdf",
+      "sha256": "07230b62744a29cfeeda3cd18fc031da5074f7d3054ed9ed357dd8f6bfd23cf1",
+      "bytes": 145270,
+      "fetchedAt": "2026-11-29T19:36:48.293907+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "dk-visitdenmark-christmas",
+      "url": "https://www.visitdenmark.com/denmark/inspiration/christmas/traditions",
+      "sha256": "a55a8428269b904139ce96b70321f0762a79e7b5cdae379f78f0cc52a673706b",
+      "bytes": 191361,
+      "fetchedAt": "2026-11-29T20:20:21.026373+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "no-bank",
+      "url": "https://www.norges-bank.no/tema/Norges-Banks-oppgjorssystem/Oppgjorsdager/",
+      "sha256": "96d6465ae1bdcd0006d3f0d045c69524bac93e6187645fbfb7e65a5727217684",
+      "bytes": 31646,
+      "fetchedAt": "2026-11-29T19:36:47.496652+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "no-law",
+      "url": "https://lovdata.no/nav/lov/1995-02-24-12",
+      "sha256": "12bd37e5cea52774f7853c0aeeb30ef1111c2f6729aa973b50bd796dc6923ce1",
+      "bytes": 29501,
+      "fetchedAt": "2026-11-29T19:36:47.502420+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "no-visitnorway-christmas",
+      "url": "https://www.visitnorway.com/typically-norwegian/christmas/",
+      "sha256": "2d939b0c591e4d3005302dcb112d3fe6e3d493c885332b61ddb3fc181b395766",
+      "bytes": 861565,
+      "fetchedAt": "2026-11-29T20:20:21.027258+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "nz-employment-public",
+      "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+      "sha256": "de61c95481d5b1ce92f6aa06d78204d19633430f51e0e9def3940d9b44ae24fb",
+      "bytes": 478321,
+      "fetchedAt": "2026-11-29T19:28:03.498074+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    },
+    {
+      "id": "nz-tepapa-christmas",
+      "url": "https://collections.tepapa.govt.nz/topic/823",
+      "sha256": "cb61791d41ab4f0a2f627b497d08c9504da795f712b17a309bd70686ba905541",
+      "bytes": 59828,
+      "fetchedAt": "2026-11-29T20:20:21.024630+00:00",
+      "rawIncluded": false,
+      "rawRights": "No blanket republication licence asserted; originals retained locally only"
+    }
+  ],
+  "integrationRules": [
+    "Use festival identity/family for motif selection rather than locale-specific name substrings.",
+    "christmas-eve keeps its precise observance identity but belongs to the christmas motif family; do not create two duplicate overlays on the same date.",
+    "A cultural overlay is not a Public row, a FullDay entitlement, a working-day deduction, a vacation, or complete calendar coverage.",
+    "Fixed festival dates remain December 24/25 regardless of observed employment substitute dates; keep each statutory scope and part-day time unchanged.",
+    "Denmark/Norway explicitly name December 26 as a second Christmas day. Do not infer that every country-specific Boxing Day or South Australian Proclamation Day is the identical festival merely from the date.",
+    "These Gregorian Christmas references do not suppress other Christian traditions or calendars; the country selection is not a claim about every resident's religion."
+  ],
+  "verification": {
+    "sourceBytesVerified": 14,
+    "visibleSourceAnchorGroupsPassed": 11,
+    "evidenceRows": 12,
+    "fullSourceBodiesPublished": false,
+    "excludedCapture": "Christchurch Libraries returned an empty HTTP 202 response; it was not used as captured evidence."
+  }
+}

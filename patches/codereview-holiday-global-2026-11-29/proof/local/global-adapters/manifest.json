@@ -1,0 +1,78 @@
+{
+  "issue": 860,
+  "scope": "Small final local proof reports; no raw responses, installation acceptance or local native-compiler execution claim",
+  "files": {
+    "CULTURAL_DATE_RESEARCH.md": {
+      "sha256": "52daa81312bad3d2eb35131b121ebf356883b041f77f56e11be248cc7caba72c",
+      "bytes": 8062
+    },
+    "README.md": {
+      "sha256": "02b89e4acf73d12967c13d3f635154c998ca2d023ad3dd3a78089d0dd20650a2",
+      "bytes": 5225
+    },
+    "appearance-catalogs.cjs.log": {
+      "sha256": "466d157e680d2a0f5597ab6a384aab27d2bb38ea34102a71a81e0a2832c2d1bc",
+      "bytes": 132
+    },
+    "appearance-model.cjs.log": {
+      "sha256": "edb6ba54492f3d376861324b47b5ef610543be8fa1c99b6730b505d3cdd116f4",
+      "bytes": 153
+    },
+    "appearance-national-de-at.cjs.log": {
+      "sha256": "8b86f3bf763fd0441abc846fed0b618a686363c5b6069ef4ae28aa2f6765bb84",
+      "bytes": 6266
+    },
+    "appearance-ui.cjs.log": {
+      "sha256": "9b86f009a22124e1a50671ce62caafc3776d2b3a2dcf5d7c5fd0132ddda97cc6",
+      "bytes": 6888
+    },
+    "csharp-prepared-source-bindings.json": {
+      "sha256": "60ae62f29db5505ce9f1534cd4e5716f0ec473ed9010f5fb82ee140868d76c31",
+      "bytes": 818
+    },
+    "cultural-date-research.json": {
+      "sha256": "4db8da8b688b169e3827a463c5e3c7d33c275269a8dff1bf0e266ffd9a80dc10",
+      "bytes": 12604
+    },
+    "cultural-source-captures.json": {
+      "sha256": "fc141ad5f449c12c22107d7da2e985ec487ffe75a31163e429e5043d8d05f7d0",
+      "bytes": 9371
+    },
+    "existing-appearance-review.json": {
+      "sha256": "d1c64ba36c483853cfc3b3d687b3ffa9a387bfbe75e96a53250b6f52cf9779f2",
+      "bytes": 2925
+    },
+    "global-web-final-report.json": {
+      "sha256": "4fb1fe73028d4f6e4dbcc7ce567f83d38c0bd998b91225ea2699f33451abe0f8",
+      "bytes": 45036
+    },
+    "holiday-cultural-motifs.json": {
+      "sha256": "d5dafd6ffcfc4935ca414fac128e12f1b6fbc915a3bef4dd7e7cb325380af640",
+      "bytes": 28025
+    },
+    "holiday-cultural-motifs.log": {
+      "sha256": "672784e7813b3475c753812f1f2a768a08cb0911eb0fca66dab4146e912d2614",
+      "bytes": 55
+    },
+    "kotlin-prepare-only-manifest.json": {
+      "sha256": "bb2a5459c2a1c4cb0a3f3f13d7f4602503777183ca022ef37fc78377bfee2ac6",
+      "bytes": 1820
+    },
+    "python-global.json": {
+      "sha256": "9aaed8d80b7d64615cd41da6648d57b9e325a17e120768b4558eb99ed3c273c6",
+      "bytes": 1187
+    },
+    "python-global.log": {
+      "sha256": "d663156d02815454e7c5174990b92b5327151fb48ca9ddbfde73858b78f91db6",
+      "bytes": 2448
+    },
+    "regional-cache-review-report.json": {
+      "sha256": "c56b27555aac17f5b25811ea5337531371a92d01d58058c7f3bab25bd77b78d2",
+      "bytes": 3122
+    },
+    "workflow-static-review.json": {
+      "sha256": "8324c5039e00448322c101810bd4f5733645ef7bdb6d6334ae0fb8b328db16a1",
+      "bytes": 834
+    }
+  }
+}

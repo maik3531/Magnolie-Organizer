@@ -1,0 +1,59 @@
+{
+  "platform": "macOS",
+  "status": "pass",
+  "nativeBuildOrDeviceRun": false,
+  "projector": "Magnolie-Organizer-macOS-Beta/tools/project_ui.py",
+  "projectorSha256": "7efa58d41e8af4cce4bf8911e8492d4d4ac9814b3887dad3d8407e8f1690a24d",
+  "method": "Unmodified existing prepare_dependencies(isolatedRepo), inputs(), and project(snapshot, temporaryTarget); exact copied canonical bytes; no freeze/generate CLI action.",
+  "dependency": {
+    "url": "https://files.pythonhosted.org/packages/b2/09/6df2574777489592b37e6b9cda72962709af2e121b122bf6aae19bcce7b4/phonenumbers-9.0.38-py2.py3-none-any.whl",
+    "sha256": "f3cbeb1a42bf226060c60fc6277f5431755d325eddc23fbf2c72ef7e156113c6",
+    "version": "9.0.38",
+    "filename": "phonenumbers-9.0.38-py2.py3-none-any.whl",
+    "preparedInIsolatedCache": true,
+    "isolatedCacheReused": true,
+    "installed": false,
+    "sourceGateBypassed": false
+  },
+  "gettext": {
+    "version": "msgfmt (GNU gettext-tools) 0.23.1",
+    "selectedPackageVersion": "0.23.1-2",
+    "binarySha256": "2a1214966a394cf5cd0643763d83bd27d62c35657c988e9b2929aac729a71da6",
+    "existingToolReused": true
+  },
+  "copiedSourceFiles": 771,
+  "copiedSourceBytes": 48901651,
+  "canonicalAppSha256": "65c481abc93ab56ae75322a2cc39b32dd480417e2eaf9e8e346c67a09aae5c10",
+  "projectedAppSha256": "95c6529a7dbfa123a178e6c2a7c2b1d33cca9a602dda878fe45523215d97d9b6",
+  "noticeSha256": "5270cbcf08a1130e278b829997c80203284a11ddc4e99e71ba747974ece81355",
+  "noticeBytes": 9691,
+  "noticeByteIdentical": true,
+  "appearanceSha256": "98b2adfd108cc08f4e5a3d7a6f5fa98a104809bc5a5a0975a1f7c7691bfda739",
+  "appearanceBytes": 55736,
+  "appearanceByteIdentical": true,
+  "desktopAppearanceSourcesIdentical": true,
+  "festivalIdentityContractSha256": "5bbd8dbc910feaeecb8287877bbddfceade7e05299a1212c8da20010c1ee45aa",
+  "calendarBlocks": [
+    {
+      "section": "country-region-registry-and-source-notices",
+      "bytes": 125998,
+      "sha256": "eec764558cc105bdee013210fd291305f82f9c001d6ead683e24832317b34666",
+      "byteIdentical": true
+    },
+    {
+      "section": "holiday-classification-and-rendering",
+      "bytes": 7201,
+      "sha256": "3888c5852f8bdcb3063adb96a7f9481de9bd3a6f7eb5e8e6caf58fbf10255f8e",
+      "byteIdentical": true
+    },
+    {
+      "section": "holiday-replacement-authority-and-merge",
+      "bytes": 13058,
+      "sha256": "56eb93cabe838eb7e5dcae24ba8d1c499f8d6bd266a68627bec8349f53239fd9",
+      "byteIdentical": true
+    }
+  ],
+  "canonicalInputBytesUnchanged": true,
+  "sourceFreezeAndCandidateUnchanged": true,
+  "isolatedTreeRemoved": true
+}

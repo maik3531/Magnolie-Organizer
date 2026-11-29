@@ -1,0 +1,94 @@
+{
+  "reviewedOn": "2026-11-29",
+  "publicationBoundary": "Own normalized calendar facts and metadata only; no HTML/PDF/text source bodies, images or logos. Official origin is not a blanket reuse licence.",
+  "sources": [
+    {
+      "id": "dk-law",
+      "publisher": "Retsinformation / Danish legislature",
+      "sourceUrl": "https://www.retsinformation.dk/eli/lta/2023/214/pdf",
+      "sourceSha256": "07230b62744a29cfeeda3cd18fc031da5074f7d3054ed9ed357dd8f6bfd23cf1",
+      "fetchedAt": "2026-11-29T19:36:48.293907+00:00",
+      "rawIncluded": false,
+      "rawRedistributionPermission": "not asserted; full source bodies excluded",
+      "rightsAssessment": "No blanket republication licence verified for the captured page/PDF; the project licence does not extend to third-party originals.",
+      "ownChanges": "Finite factual dates selected, normalized and annotated; no official endorsement claimed."
+    },
+    {
+      "id": "dk-prayer-abolition",
+      "publisher": "Retsinformation / Danish Ministry of Ecclesiastical Affairs",
+      "sourceUrl": "https://www.retsinformation.dk/eli/lta/2023/270/pdf",
+      "sourceSha256": "900e2132980d70abd9dc111703d1c8a92cc47225dd1c37230fe7c677d2124305",
+      "fetchedAt": "2026-11-29T19:36:48.138817+00:00",
+      "rawIncluded": false,
+      "rawRedistributionPermission": "not asserted; full source bodies excluded",
+      "rightsAssessment": "No blanket republication licence verified for the captured page/PDF; the project licence does not extend to third-party originals.",
+      "ownChanges": "Finite factual dates selected, normalized and annotated; no official endorsement claimed."
+    },
+    {
+      "id": "dk-bank",
+      "publisher": "Danmarks Nationalbank",
+      "sourceUrl": "https://www.nationalbanken.dk/en/what-we-do/stable-prices-monetary-policy-and-the-danish-economy/bank-holidays",
+      "sourceSha256": "0153be677c8ea4c1dbd5691ee0bd5e3545efd97bb951f236797a22cb6aad00d9",
+      "fetchedAt": "2026-11-29T19:36:46.404831+00:00",
+      "rawIncluded": false,
+      "rawRedistributionPermission": "not asserted; full source bodies excluded",
+      "rightsAssessment": "No blanket republication licence verified for the captured page/PDF; the project licence does not extend to third-party originals.",
+      "ownChanges": "Finite factual dates selected, normalized and annotated; no official endorsement claimed."
+    },
+    {
+      "id": "dk-vejle-school",
+      "publisher": "Vejle Kommune",
+      "sourceUrl": "https://www.vejle.dk/da/service-og-selvbetjening/borger/boern-skole-og-familie/skole-og-uddannelse/skoleliv/ferier-og-andre-fridage-i-skoleaaret/",
+      "sourceSha256": "621bc681e59e47d07ed623d70a2006070db0c600f9dc04d59379dd551fb9a7de",
+      "fetchedAt": "2026-11-29T19:36:48.380887+00:00",
+      "rawIncluded": false,
+      "rawRedistributionPermission": "not asserted; full source bodies excluded",
+      "rightsAssessment": "No blanket republication licence verified for the captured page/PDF; the project licence does not extend to third-party originals.",
+      "ownChanges": "Finite factual dates selected, normalized and annotated; no official endorsement claimed."
+    },
+    {
+      "id": "no-law",
+      "publisher": "Lovdata / NAV; Norwegian legislation",
+      "sourceUrl": "https://lovdata.no/nav/lov/1995-02-24-12",
+      "sourceSha256": "12bd37e5cea52774f7853c0aeeb30ef1111c2f6729aa973b50bd796dc6923ce1",
+      "fetchedAt": "2026-11-29T19:36:47.502420+00:00",
+      "rawIncluded": false,
+      "rawRedistributionPermission": "not asserted; full source bodies excluded",
+      "rightsAssessment": "No blanket republication licence verified for the captured page/PDF; the project licence does not extend to third-party originals.",
+      "ownChanges": "Finite factual dates selected, normalized and annotated; no official endorsement claimed."
+    },
+    {
+      "id": "no-bank",
+      "publisher": "Norges Bank",
+      "sourceUrl": "https://www.norges-bank.no/tema/Norges-Banks-oppgjorssystem/Oppgjorsdager/",
+      "sourceSha256": "96d6465ae1bdcd0006d3f0d045c69524bac93e6187645fbfb7e65a5727217684",
+      "fetchedAt": "2026-11-29T19:36:47.496652+00:00",
+      "rawIncluded": false,
+      "rawRedistributionPermission": "not asserted; full source bodies excluded",
+      "rightsAssessment": "No blanket republication licence verified for the captured page/PDF; the project licence does not extend to third-party originals.",
+      "ownChanges": "Finite factual dates selected, normalized and annotated; no official endorsement claimed."
+    },
+    {
+      "id": "no-oslo-school",
+      "publisher": "Oslo kommune",
+      "sourceUrl": "https://www.oslo.kommune.no/skole-og-utdanning/ferie-og-fridager-i-skolen",
+      "sourceSha256": "acc9541e83e6941ceeb4db43ff5ac30aca38af4e2558d0aeb6ad89be06ea187b",
+      "fetchedAt": "2026-11-29T19:36:48.682857+00:00",
+      "rawIncluded": false,
+      "rawRedistributionPermission": "not asserted; full source bodies excluded",
+      "rightsAssessment": "No blanket republication licence verified for the captured page/PDF; the project licence does not extend to third-party originals.",
+      "ownChanges": "Finite factual dates selected, normalized and annotated; no official endorsement claimed."
+    },
+    {
+      "id": "no-may-law",
+      "publisher": "Arbeidstilsynet; Norwegian legislation",
+      "sourceUrl": "https://www.arbeidstilsynet.no/regelverk/lover/lov-om-1-og-17-mai/",
+      "sourceSha256": "94b1a0a2abae97dfa2ef625d8f218cb615aca5a921e43b1a17491f869a692d88",
+      "fetchedAt": "2026-11-29T19:41:49.132096+00:00",
+      "rawIncluded": false,
+      "rawRedistributionPermission": "not asserted; full source bodies excluded",
+      "rightsAssessment": "No blanket republication licence verified for the captured page/PDF; the project licence does not extend to third-party originals.",
+      "ownChanges": "Finite factual dates selected, normalized and annotated; no official endorsement claimed."
+    }
+  ]
+}

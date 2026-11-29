@@ -1,0 +1,222 @@
+{
+  "issue": 860,
+  "purpose": "Original response hashes for cultural-date research; raw captures are private and excluded from public review artifacts",
+  "captures": [
+    {
+      "id": "ru-eve",
+      "url": "https://patriarchia.ru/document/119150",
+      "fetchedAt": "2026-11-29T20:20:12.393951+00:00",
+      "status": "captured",
+      "finalUrl": "https://patriarchia.ru/document/119150",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "sha256": "a50f2d469cbef85f4c9d2938422c4355b1acb8a421bcd7e675bbe3bf989f0ecd",
+      "bytes": 19618
+    },
+    {
+      "id": "ru-feast",
+      "url": "https://patriarchia.ru/bu/2026-01-07",
+      "fetchedAt": "2026-11-29T20:20:12.394716+00:00",
+      "status": "captured",
+      "finalUrl": "https://patriarchia.ru/bu/2026-01-07",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "sha256": "aa73b9c951e3fffb2554b2fa8a589c98985b6d46d6ffca171247c38f53903a21",
+      "bytes": 26907
+    },
+    {
+      "id": "ua-ocu-reform",
+      "url": "https://www.pomisna.info/uk/document-post/202245/",
+      "fetchedAt": "2026-11-29T20:20:12.395261+00:00",
+      "status": "captured",
+      "finalUrl": "https://www.pomisna.info/uk/document-post/202245/",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "sha256": "0d5bc459d5ce2b434e2bc1be083caf55f70c1582c7a6ffb8dff5446da2588a69",
+      "bytes": 61827
+    },
+    {
+      "id": "ua-ugcc-reform",
+      "url": "https://ugcc.ua/data/istorychne-rishennya-ugkts-v-ukrayni-perehodyt-na-novyy-kalendar-2056/",
+      "fetchedAt": "2026-11-29T20:20:12.395738+00:00",
+      "status": "captured",
+      "finalUrl": "https://ugcc.ua/data/istorychne-rishennya-ugkts-v-ukrayni-perehodyt-na-novyy-kalendar-2056/",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "sha256": "b88cdba107538a135bb92b31243044391a3ec25add0bbae48f5dfa6fef82fab1",
+      "bytes": 31394
+    },
+    {
+      "id": "ua-current-law",
+      "url": "https://zakon.rada.gov.ua/laws/show/322-08/print",
+      "status": "verified-existing-capture",
+      "sha256": "e1b196f57d417398c120681784d09138550f0d152c93a5ff5f4b65c0731cd9c4",
+      "fetchedAt": "2026-11-29T19:31:47.905529+00:00",
+      "bytes": 915214
+    },
+    {
+      "id": "ua-old-eve",
+      "url": "https://bilatserkva.church.ua/2026/01/06/6-sichnya-navechirya-rizdva-xristovogo/",
+      "fetchedAt": "2026-11-29T20:20:12.396636+00:00",
+      "status": "captured",
+      "finalUrl": "https://bilatserkva.church.ua/2026/01/06/6-sichnya-navechirya-rizdva-xristovogo/",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "sha256": "31ca41820415bfa76cff94df90dad458e15692ad4b82a9d70855c002ab7396ab",
+      "bytes": 80506
+    },
+    {
+      "id": "ua-old-feast",
+      "url": "https://news.church.ua/2026/01/07/u-den-rizdva-xristovogo-predstoyatel-zvershiv-bozhestvennu-liturgiyu-u-kijevo-pecherskij-lavri-2026/",
+      "fetchedAt": "2026-11-29T20:20:12.398704+00:00",
+      "status": "captured",
+      "finalUrl": "https://news.church.ua/2026/01/07/u-den-rizdva-xristovogo-predstoyatel-zvershiv-bozhestvennu-liturgiyu-u-kijevo-pecherskij-lavri-2026/",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "sha256": "9c4514bbb670d5d30042ea4a7ff4d3401bd64b5036da7ddef2b0eda1a00d660f",
+      "bytes": 84957
+    },
+    {
+      "id": "jp-jnto",
+      "url": "https://www.japan.travel/en/blog/finding-new-traditions-with-christmas-and-new-year-s-eve-in-japan/",
+      "fetchedAt": "2026-11-29T20:20:18.683831+00:00",
+      "status": "captured",
+      "finalUrl": "https://www.japan.travel/en/blog/finding-new-traditions-with-christmas-and-new-year-s-eve-in-japan/",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "sha256": "cc55b612a3dac1c19b04d553d83f45e5c93290b4c4e90c9199ff6958adaebbd9",
+      "bytes": 166636
+    },
+    {
+      "id": "cn-protestant",
+      "url": "https://www.ccctspm.org/newsinfo/19910",
+      "fetchedAt": "2026-11-29T20:20:18.747256+00:00",
+      "status": "captured",
+      "finalUrl": "https://www.ccctspm.org/newsinfo/19910",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "sha256": "af0aac13d22665d70db483028beba438ff8b6d2d5917d36d2ec9739a34c4883c",
+      "bytes": 36332
+    },
+    {
+      "id": "cn-local-eve",
+      "url": "https://www.hhhtjdj.com/sys-nd/352.html",
+      "fetchedAt": "2026-11-29T20:20:19.651201+00:00",
+      "status": "captured",
+      "finalUrl": "https://www.hhhtjdj.com/sys-nd/352.html",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "sha256": "3a11c359ccda6c00633a428d0f9839329974fc558f6888a48ce19c10894c6e4d",
+      "bytes": 23821,
+      "storedContentEncoding": "gzip",
+      "hashRepresentation": "Original compressed HTTP body; decode gzip to inspect HTML."
+    },
+    {
+      "id": "in-tourism",
+      "url": "https://www.incredibleindia.gov.in/en/festivals-and-events/christmas",
+      "fetchedAt": "2026-11-29T20:20:20.203216+00:00",
+      "status": "captured",
+      "finalUrl": "https://www.incredibleindia.gov.in/en/festivals-and-events/christmas",
+      "httpStatus": 200,
+      "contentType": "text/html;charset=utf-8",
+      "sha256": "bb45bab4a9e14c0c1b67466a88d5755829bea55f51a3bd89870bf87cbc5c39b2",
+      "bytes": 487259
+    },
+    {
+      "id": "in-cg-2026",
+      "url": "https://nhsrcindia.org/sites/default/files/Holidays_year_2026.pdf",
+      "status": "verified-existing-capture",
+      "sha256": "eee083efff2b4284fd96fb81af8ac0496ed5138cfc3ae3357531dd7f3d4df834",
+      "fetchedAt": "2026-11-29T19:33:21.311617+00:00",
+      "bytes": 181324
+    },
+    {
+      "id": "gb-culture",
+      "url": "https://study-uk.britishcouncil.org/why-study/about-uk/holidays",
+      "fetchedAt": "2026-11-29T20:20:20.268643+00:00",
+      "status": "captured",
+      "finalUrl": "https://study-uk.britishcouncil.org/why-study/about-uk/holidays",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "sha256": "e0e27347e36d9dc3ae1a99f55e9b8c1692b95a45ceebb5322f899c45ab9384b0",
+      "bytes": 218783
+    },
+    {
+      "id": "gb-church",
+      "url": "https://www.churchofengland.org/liturgy/common-worship/calendar-and-date-easter-and-other-variable-dates",
+      "fetchedAt": "2026-11-29T20:20:20.351172+00:00",
+      "status": "captured",
+      "finalUrl": "https://www.churchofengland.org/liturgy/common-worship/calendar-and-date-easter-and-other-variable-dates",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "sha256": "e3383ade005f230422244800ca6f0f2049c9b0188b452a5d5f67fbfed79dfc78",
+      "bytes": 106611
+    },
+    {
+      "id": "gb-substitute",
+      "url": "https://www.gov.uk/bank-holidays",
+      "fetchedAt": "2026-11-29T20:20:24.623220+00:00",
+      "status": "captured",
+      "finalUrl": "https://www.gov.uk/bank-holidays",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "sha256": "8f93e5f71c5a0a57a6dc8e5074b8af4a000a308df7f72d553608dc61e296b067",
+      "bytes": 175926
+    },
+    {
+      "id": "us-eve",
+      "url": "https://www.usccb.org/prayer-and-worship/liturgical-year/advent/advent-december-24",
+      "fetchedAt": "2026-11-29T20:20:24.626154+00:00",
+      "status": "captured",
+      "finalUrl": "https://www.usccb.org/prayer-and-worship/liturgical-year/advent/advent-december-24",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "sha256": "d3b8ed7f7d13957f3bbb49a7fa222c7ddf7a5fcf9c7c0ed6cfb737a38932424e",
+      "bytes": 43644
+    },
+    {
+      "id": "us-feast",
+      "url": "https://bible.usccb.org/bible/readings/122526.cfm",
+      "fetchedAt": "2026-11-29T20:20:25.675108+00:00",
+      "status": "captured",
+      "finalUrl": "https://bible.usccb.org/bible/readings/122526.cfm",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "sha256": "3d54013f28e23cbfdeb58e0bcc66a77fff673edb6adedebfd3b33134beb78486",
+      "bytes": 51425
+    },
+    {
+      "id": "us-substitute",
+      "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+      "fetchedAt": "2026-11-29T20:20:26.100576+00:00",
+      "status": "captured",
+      "finalUrl": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "sha256": "43ec44d688fe58880cc286cd16e3a6e9d639d07a48dfea4f5daed09504853f29",
+      "bytes": 152569
+    },
+    {
+      "id": "ua-fixed-calendar",
+      "url": "https://docs.ugcc.ua/1686/",
+      "status": "captured",
+      "fetchedAt": "2026-11-29T20:22:55.145378+00:00",
+      "finalUrl": "https://docs.ugcc.ua/1686/",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "sha256": "4dc6c5b455981cbaba85818f5f130b4136004921e8c10914f502f36411a17b6b",
+      "bytes": 83086
+    },
+    {
+      "id": "in-eve-community",
+      "url": "https://mumbairkm.org/event/christmas-eve-7/",
+      "status": "captured",
+      "fetchedAt": "2026-11-29T20:23:01.601354+00:00",
+      "finalUrl": "https://mumbairkm.org/event/christmas-eve-7/",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "sha256": "00d104e6e7467ca46a8edcbd38d3d3085980fd8ec46d7068b31dcc56dbcbd9b4",
+      "bytes": 207992
+    }
+  ]
+}

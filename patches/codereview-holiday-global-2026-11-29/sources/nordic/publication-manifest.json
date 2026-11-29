@@ -1,0 +1,88 @@
+{
+  "reviewedOn": "2026-11-29",
+  "issue": 860,
+  "containsOriginalSourceBodies": false,
+  "manifestSelfExcluded": true,
+  "files": {
+    ".gitignore": {
+      "sha256": "12ff2baf07b008712e606040cd94277bbcec6b6b36a1d51a3be5bd86d0b40860",
+      "bytes": 50
+    },
+    "NORDIC_INDEPENDENT_REVIEW.md": {
+      "sha256": "90b7e579a29465154dbae2af9bce87fd60e19a2f7568793c4be53555eff93237",
+      "bytes": 10819
+    },
+    "README.md": {
+      "sha256": "45239ba94014779db75b1b1549688fe58e88b13e6c6f311434d1bce88e0b50a2",
+      "bytes": 6482
+    },
+    "SOURCE_NOTICES.md": {
+      "sha256": "607a858f261cfbd7dab920f666d3f703f1069f5eaeef08b7803629a4aa06f964",
+      "bytes": 4667
+    },
+    "build.py": {
+      "sha256": "4ccdb6ecdef4e9d77933f7a77753f93080864e865dbbcd7b5314d76aea5ae3ed",
+      "bytes": 15208
+    },
+    "builder.facts.log": {
+      "sha256": "37c74f3d8c0b02062c4d6a5a959bb214fde82668c389b45e8f4b6159b680d78d",
+      "bytes": 109
+    },
+    "builder.full.log": {
+      "sha256": "1d96ac6340707ca876cf08fb21e251666039fb4d0bb9960180276ccc57338d3a",
+      "bytes": 114
+    },
+    "capture-mode-guard.json": {
+      "sha256": "76ca3a3a3dbbec9872348603be9eec520021f8f76d8bd67eb803a9b5c629d35d",
+      "bytes": 739
+    },
+    "catalog-shard.json": {
+      "sha256": "e1cf8558b6bd98dbc9913b3e8bdaf39dbf1a7300dcfc297abb17f9d6773f5023",
+      "bytes": 67463
+    },
+    "check_negative_controls.py": {
+      "sha256": "c87959c61d2a72a2782573910544e3c30fcf66c04c42412b992cfe3ff9e01b2c",
+      "bytes": 3588
+    },
+    "negative-control-results.json": {
+      "sha256": "8978e2ac39c386a33ab999a9f8f3e76401a8beb2f15117963f79a2192a50dceb",
+      "bytes": 2391
+    },
+    "negative-control-results.log": {
+      "sha256": "aff34887153e3bdd5fe37945814ffbe5f317e818d99b4798440780bc1e6aac52",
+      "bytes": 480
+    },
+    "nordic-independent.facts.json": {
+      "sha256": "63cd92c4a300eff133d872a605931d51d70314de654e23c06f9c2672e554969e",
+      "bytes": 5479
+    },
+    "nordic-independent.facts.log": {
+      "sha256": "3c5da1fec17b17d99819399e22db4d42b12393f77f90aa816ef813e993e97cb8",
+      "bytes": 1352
+    },
+    "nordic-independent.full.json": {
+      "sha256": "ec3133d1235e84492ed5a8953a1a7de2753d1082fe3f75fd0ae51ef2f929ee32",
+      "bytes": 5727
+    },
+    "nordic-independent.full.log": {
+      "sha256": "44cd9f20fc14dcf388991e75a4c9327a57ffe1a3009112a1dd2cb94c4724afeb",
+      "bytes": 1430
+    },
+    "source-manifest.json": {
+      "sha256": "0befe9764028199ad771c43ec15b6141ec17e9b9e49fcabfe03d9c5a95892ec3",
+      "bytes": 3766
+    },
+    "source-rights.json": {
+      "sha256": "d9ec45fce6c839ae8700db71b36daab6d3ae3aa4081fc20b5bbb5153bfe08811",
+      "bytes": 5962
+    },
+    "verify_nordic_independent.py": {
+      "sha256": "263acba599b5caca6fbd4f7634faf26eea95cd1920072eb9c7ff5c8a3c5fdee4",
+      "bytes": 20697
+    },
+    "verify_public_package.py": {
+      "sha256": "0ba131794a2d416cc886eff88fa0507fbe2707b49ad2d62c3790822a77367b2d",
+      "bytes": 4817
+    }
+  }
+}
