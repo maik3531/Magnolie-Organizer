@@ -35,6 +35,7 @@ TEST = 120
 PROGRESS = 30
 GRACE = 5
 STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', 'print', 'services', 'calendar-files', 'calendar-watermarks', 'domains', 'timezone-interop', 'system-records',
+          'calendar-occurrence-save', 'calendar-occurrence-reopen',
           'permissions', 'permissions-revoked', 'print-contacts', 'print-tasks', 'print-calendar',
           'print-anniversaries', 'print-planner-month',
           'notifications', 'absolute-notifications', 'seed-reboot', 'verify-reboot')
@@ -546,6 +547,7 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
 
 BETA_PACKAGE = 'io.gitlab.maik3531.magnolieorganizer.tablet.beta'
 COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigation', 'calendar-files', 'calendar-watermarks', 'domains',
+                              'calendar-occurrence-save', 'calendar-occurrence-reopen',
                               'timezone-interop', 'permissions', 'permissions-revoked',
                               'print-contacts', 'print-tasks', 'print-calendar',
                               'print-anniversaries', 'print-planner-month'))

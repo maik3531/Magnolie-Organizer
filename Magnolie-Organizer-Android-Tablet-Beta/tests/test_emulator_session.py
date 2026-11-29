@@ -422,6 +422,7 @@ class LifecycleTest(unittest.TestCase):
             for stage in session.STAGES: session.run_test(session.Owner(),{},stage,12)
         self.assertEqual([call.args[2] for call in prepare.call_args_list],
                          ['basics','restart','layout','time','navigation','calendar-files','calendar-watermarks','domains','timezone-interop',
+                          'calendar-occurrence-save','calendar-occurrence-reopen',
                           'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar',
                           'print-anniversaries','print-planner-month'])
 

@@ -19,6 +19,7 @@ SUITES = {
     'services': ['services'],
     'files': ['calendar-files'],
     'calendar-watermarks': ['calendar-watermarks'],
+    'calendar-occurrence-reopen': ['calendar-occurrence-save', 'calendar-occurrence-reopen'],
     'domains': ['domains'],
     'timezone': ['timezone-interop'],
     'system-records': ['system-records'],

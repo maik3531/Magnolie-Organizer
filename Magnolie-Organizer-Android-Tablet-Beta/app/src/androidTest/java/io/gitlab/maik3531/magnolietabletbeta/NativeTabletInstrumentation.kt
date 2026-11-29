@@ -84,6 +84,8 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "saf" -> saf()
                 "calendar-files" -> calendarFiles()
                 "calendar-watermarks" -> calendarWatermarks()
+                "calendar-occurrence-save" -> calendarOccurrence(reopen = false)
+                "calendar-occurrence-reopen" -> calendarOccurrence(reopen = true)
                 "timezone-interop" -> timezoneInterop()
                 "fault" -> fault()
                 "print" -> printPdf()
@@ -603,6 +605,84 @@ class NativeTabletInstrumentation : Instrumentation() {
         pass("complete native book and feature graph preserve all fields through save and reopen",JSONObject()
             .put("bookSHA256",NativeDomainAcceptance.hash(persisted)).put("featureSHA256",NativeDomainAcceptance.hash(drawing.getJSONObject("expectedFeatures"))))
     }
+
+    private fun calendarOccurrence(reopen: Boolean) {
+        val fixture = context.assets.open("fixtures/distinct-rid-same-slot.json").bufferedReader().use {
+            JSONObject(it.readText()).getJSONArray("cases").getJSONObject(0)
+        }
+        check(fixture.getString("name") == "distinct-rids")
+        val document = fixture.getJSONObject("document")
+        val receipt = File(out, "calendar-occurrence-saved.json")
+        val expectedOnReopen = if (reopen) {
+            val previous = JSONObject(receipt.readText())
+            check(android.os.Process.myPid() != previous.getInt("process")) { "Occurrence reopen reused the save process" }
+            previous.getJSONObject("rows").also { expected ->
+                requireOccurrenceRows(expected, calendarOccurrenceRows(vault().read()!!.getJSONObject("data")), "Before WebView startup")
+            }
+        } else null
+        launch()
+        if (expectedOnReopen == null) {
+            val expected = scenario("""
+                (async () => {
+                    await App.importErgebnis($document);
+                    const book = OrganizerTest.daten();
+                    const exceptions = book.termine.filter(entry => entry.datum === '2030-05-10');
+                    if (book.termine.length !== 3 || exceptions.length !== 2 || book.aufgaben.length !== 0) {
+                        throw Error('Unexpected imported rows');
+                    }
+                    const tasks = OrganizerTest.normalisiere({aufgaben: exceptions.map((entry, index) => ({
+                        id: 'retained-task-local-' + index, uid: 'retained-task-uid-' + index,
+                        titel: 'Retained linked task ' + index, faellig: '2030-05-10', vonTermin: entry.id,
+                        angelegt: Date.UTC(2030, 4, 1), prio: 2
+                    }))}).aufgaben;
+                    book.aufgaben.push(...tasks);
+                    exceptions.forEach((entry, index) => {
+                        entry.aufgaben = [tasks[index].id];
+                        entry.futureIdentity = { marker: 'retained-' + index };
+                    });
+                    OrganizerTest.planeSpeichern();
+                    return {termine: book.termine, aufgaben: book.aufgaben};
+                })()
+            """.trimIndent())
+            saved()
+            val actual = vault().read()!!.getJSONObject("data")
+            requireOccurrenceRows(expected, calendarOccurrenceRows(actual), "Native SaveACK")
+            receipt.writeText(JSONObject().put("process", android.os.Process.myPid()).put("rows", expected).toString())
+        } else {
+            requireOccurrenceRows(expectedOnReopen, calendarOccurrenceRows(vault().read()!!.getJSONObject("data")), "After WebView startup")
+            requireOccurrenceRows(expectedOnReopen, calendarOccurrenceRows(data()), "Strict WebView loaded rows")
+        }
+        val visible = JSONArray(value("OrganizerTest.termineAm('2030-05-10', true).map(entry => entry.id)"))
+        val book = data()
+        val rows = book.getJSONArray("termine")
+        val tasks = book.getJSONArray("aufgaben")
+        check(tasks.length() == 2)
+        val sameSlot = (0 until rows.length()).map(rows::getJSONObject)
+            .filter { it.getString("datum") == "2030-05-10" && it.getString("zeit") == "12:00" }
+        check(visible.length() == 2 && sameSlot.size == 2 && (0 until visible.length()).map(visible::getString).toSet() ==
+            sameSlot.map { it.getString("id") }.toSet())
+        for (index in 1..2) {
+            val source = document.getJSONArray("termine").getJSONObject(index)
+            val row = sameSlot.single { it.getString("uid") == source.getString("uid") }
+            for (field in listOf("icsQuelleId", "icsSerienUid")) check(row.getString(field) == source.getString(field))
+            check(source.getJSONArray("icsRoundtrip").toString() == row.getJSONArray("icsRoundtrip").toString())
+            val task = (0 until tasks.length()).map(tasks::getJSONObject).single {
+                it.getString("vonTermin") == row.getString("id")
+            }
+            val references = row.getJSONArray("aufgaben")
+            check(references.length() == 1 && references.getString(0) == task.getString("id"))
+        }
+        pass(if (reopen) "cold WebView and encrypted vault preserve separate same-slot calendar exceptions"
+            else "native SaveACK preserves separate same-slot calendar exceptions",
+            JSONObject().put("visibleOccurrenceCount", visible.length()).put("linkedTaskCount", tasks.length())
+                .put("coldProcess", reopen))
+    }
+
+    private fun calendarOccurrenceRows(book: JSONObject) =
+        JSONObject().put("termine", book.getJSONArray("termine")).put("aufgaben", book.getJSONArray("aufgaben"))
+
+    private fun requireOccurrenceRows(expected: JSONObject, actual: JSONObject, boundary: String) =
+        NativeDomainAcceptance.requireEqual(expected, actual, "$boundary changed calendar or linked task rows")
 
     private fun basics() {
         launch(); pass("real AssetLoader/WebMessage initialization")
