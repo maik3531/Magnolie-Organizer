@@ -1,0 +1,19 @@
+{
+  "previousRun": 46355605059,
+  "currentRun": 46357786627,
+  "previousPatchSHA256": "fc6cb4c7bf9e36f4e36923ba34165f9c76b0ca36f1dfb03d38c823b3b532125e",
+  "currentPatchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+  "unchangedPreviouslyPatchedFiles": 173,
+  "changedPreviouslyPatchedFiles": 0,
+  "additionalPatchedPaths": [
+    {
+      "path": "magnolie-organizer-windows/tests/CoreTests.csproj",
+      "previouslyUnchangedFileSHA256": "5c3c88fac65e08437ca9ea2ac40a449b9d4847f3814fe5d4d7a3d76105b43ac3",
+      "patchedSHA256": "08d39acca910baa3df29bfc4d148bddfa878414c6c59934183865b76d802e280",
+      "change": "One Compile Include for the existing OfficialHolidayCatalogData.Generated.cs in the existing CoreTests project."
+    }
+  ],
+  "workflowUnchanged": true,
+  "workflowSHA256": "9f7c5cbd3e6480f1448682b8dc9c4e5777696c02dddaf545a14af808e14c5853",
+  "expectedManifestSHA256": "1fa654ebb7461a955012c131970c38855ca0dee33a76cecce2be9856283e78ae"
+}

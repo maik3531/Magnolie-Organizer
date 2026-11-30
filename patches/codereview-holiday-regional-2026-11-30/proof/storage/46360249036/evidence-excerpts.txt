@@ -1,0 +1,15 @@
+2026-11-30T05:32:33.4009878Z {"base": "8b319a8fa90a59f3124554b5275a3b340b1cdc62", "commits_checked": 6, "entries_checked": 541, "head": "ce1427f4264d6eb5e363526cfcf69b04c569cb6a", "safe": true, "violations": []}
+2026-11-30T05:32:35.6993342Z Ran 66 tests in 2.131s
+2026-11-30T05:32:35.6993733Z OK
+2026-11-30T05:32:59.3344709Z 336 passed in 18.37s
+2026-11-30T05:33:02.6862911Z Magnolie CoreTests: 1 Gruppen
+2026-11-30T05:33:02.9260143Z   OK     Windows-Update / Manifest / Download / Installation (0.24 s)
+2026-11-30T05:33:02.9262131Z CoreTests: 1/1 Gruppen bestanden.
+2026-11-30T05:32:40.7780228Z ##[group]Run "$RUNNER_TEMP/release-storage-python/bin/python" -B -m pytest -q \
+2026-11-30T05:32:40.7780730Z [36;1m"$RUNNER_TEMP/release-storage-python/bin/python" -B -m pytest -q \[0m
+2026-11-30T05:32:40.7781152Z [36;1m  magnolie-organizer/pruefungen/test_release_storage_candidate.py \[0m
+2026-11-30T05:32:40.7781531Z [36;1m  magnolie-organizer/pruefungen/test_release_packaging.py \[0m
+2026-11-30T05:32:40.7781884Z [36;1m  magnolie-organizer/pruefungen/test_release_signatur.py \[0m
+2026-11-30T05:32:40.7782233Z [36;1m  magnolie-organizer/pruefungen/test_release_authorization.py \[0m
+2026-11-30T05:32:40.7782588Z [36;1m  magnolie-organizer/pruefungen/test_update_security.py[0m
+2026-11-30T05:32:40.7812129Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}

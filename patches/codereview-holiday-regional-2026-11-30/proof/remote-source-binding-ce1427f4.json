@@ -1,0 +1,1805 @@
+{
+  "verifiedAtUtc": "2026-11-30T05:35:55.459841+00:00",
+  "publishedCommit": "ce1427f4264d6eb5e363526cfcf69b04c569cb6a",
+  "publishedTree": "c05201345edef81aced61bcdd0cd1989dae5418f",
+  "parentCommit": "4c011edcf74c1d8fcb3631e85ce01ca9f087d0ce",
+  "guardedCandidateTree": "c05201345edef81aced61bcdd0cd1989dae5418f",
+  "treesIdentical": true,
+  "verifiedDeliveredFiles": 298,
+  "allDeliveredGitBlobHashesMatch": true,
+  "excludedGitPathsAbsent": [
+    "patches/codereview-holiday-regional-2026-11-30/product-regional-expansion-860.patch",
+    "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/provider-captures.zip"
+  ],
+  "method": "Read back the newly fetched immutable commit and its complete tree; compare all prepared file blob identities and exclusions with the guarded candidate. Product behavior is covered by the separate CI reports.",
+  "files": [
+    {
+      "path": ".github/workflows/holiday-regional-860.yml",
+      "bytes": 37017,
+      "sha256": "381439dd8105ef2f75462ee8448858479ae71febb399c727f9f73349120b5cb0",
+      "gitBlob": "f263e14e2cde117798e160049c20c0b32379dfd7"
+    },
+    {
+      "path": "ARBEITSSTAND.md",
+      "bytes": 179237,
+      "sha256": "f257a8f6871a2641dfd954535f276c19f8c225cc1d90b9d099e9256cddc5ec29",
+      "gitBlob": "3b894335822509021ed6b7b87bc973f65ed36ce1"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/README.md",
+      "bytes": 8526,
+      "sha256": "50521e04894ee6684786e7bf803c99c34069bea7d9b26884f01587c54dec58ee",
+      "gitBlob": "28e2b24871b8f9c34fcf911bad8e2918182cb0f5"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/coverage-inventory.json",
+      "bytes": 345843,
+      "sha256": "bd375500c90d37347c83a56a287d6f72b7065ee268c23c00aa7a16f9ac041ac8",
+      "gitBlob": "b759cac8b32705ad3555efbfb4622139e4948dd0"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/product-regional-expansion-860.part-01.patch",
+      "bytes": 989427,
+      "sha256": "4ae14256be4ca3c6c48e3f52608744e7495b463d006f03497a68bf233973ded2",
+      "gitBlob": "5f5999711ba26bc4e866bec78a99b669f3d91ca1"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/product-regional-expansion-860.part-02.patch",
+      "bytes": 4145125,
+      "sha256": "8f914116804db1108bd23b6257fb9aeabeb19317e2cf6520f91516cd14275a9b",
+      "gitBlob": "78d03c2234468bfa022241395b0d0e86bf4fbf96"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/product-regional-expansion-860.part-03.patch",
+      "bytes": 2985236,
+      "sha256": "9ee71eef755cddad04ed5025204bfd9c3fc1c7587c9cdc90dbd60fa160e30f44",
+      "gitBlob": "77f1ed62699c29071772f36c1f7c864884bdd035"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/product-source-manifest.json",
+      "bytes": 33802,
+      "sha256": "2faf31059275bef63cd649e427d90f4a9e93ef391f5c122f1725b27c1534a757",
+      "gitBlob": "00a1f3a4c00c49c8b81a75eefcb378a8190ab0d6"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/CI-CORRECTIONS.md",
+      "bytes": 6823,
+      "sha256": "5829a7e97cfac6b053fd562c01e3312ec7c8be85e4faeda3de8558b4cdf982b4",
+      "gitBlob": "97dc21dd65d4d838975af78e092a14ca8e779e76"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/INDEPENDENT-REVIEW.md",
+      "bytes": 12449,
+      "sha256": "4fc603f57d82559210e43dc996c7887795c2720a8058de62aa08f7b20ce60678",
+      "gitBlob": "a2956ea1e2e05192ed47cb57de31678ada633dfb"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/STORAGE-CORRECTION.md",
+      "bytes": 4231,
+      "sha256": "d684a2fd442f688a0bec622800cd1423367ec48eb46b440c724c8fb5a00d1a07",
+      "gitBlob": "5f6c8a37ad3bcd128d2dbea8524330ad8b409ae4"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/VERIFICATION.md",
+      "bytes": 1322,
+      "sha256": "294099112ee5b1e9965a9c040658439406ae0e1f5a0c3a4f904306178d4a43b9",
+      "gitBlob": "c766d1d20e51463c10c5e17b44d4f44aa3097b9e"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/artifact-file-sha256.json",
+      "bytes": 8645,
+      "sha256": "e152484908f1a47fec181df20355226acffdfb66db3d9823da63e1bb17895d3f",
+      "gitBlob": "a8777a43d3447d74b2496dba1d18e54cdeaaa912"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/desktop-csharp-coverage-source-bindings.json",
+      "bytes": 6197,
+      "sha256": "326350e19cb5269289823babd69cc3bc4de8363f14a29eafa0b6e4ff1ddc893d",
+      "gitBlob": "74b4f3cc5866ee963d8af85e21c70023d10577c6"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/desktop-csharp-groups-source-bindings.json",
+      "bytes": 2163,
+      "sha256": "f4b54d4e6161349cd8570966f6d3a8eeab1f7001b9756321c9fb47dff2ecd26d",
+      "gitBlob": "cbd06567ae89aa0b6e0a4f08a9b332ba01240483"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/desktop-evidence-excerpts.txt",
+      "bytes": 2875,
+      "sha256": "7c1412d6b18513fe34d3ad530c1981648017c8fff4d7e3024abf71efade4568e",
+      "gitBlob": "d22c02b76ebb66a48e865099e7f62484c9b00b6f"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/desktop-provider-applied-sources.json",
+      "bytes": 22667,
+      "sha256": "71c739d0d6c83e4018704efdbf3e2a853b58c3a1665738ba941de6109a18355a",
+      "gitBlob": "819cb75402fd3338b847185e2cb43b6ee32278f1"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/expected-product-source-manifest.json",
+      "bytes": 33049,
+      "sha256": "b00dec5cebdf63712b82f0f526313b04f16d6c8465b5c692bae57f0a1976ba56",
+      "gitBlob": "a278f00cbb1b20127c317799263c15095bc5da9f"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/handbook-build-assets.json",
+      "bytes": 441,
+      "sha256": "341766e6806cf2bf81471bf05b3b4716a2d897723a9e0759e00d550decf41e8c",
+      "gitBlob": "537ff9fabf4e281918de4071ab33b2abe15354b6"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/handbook-catalogs.json",
+      "bytes": 6099,
+      "sha256": "e4bb0635652b55730ab3be39e906359f9bc6277e23f181c3ecd35960abf7ec79",
+      "gitBlob": "d9e9cae075b526b2a83e073b0c73856c4ea64a83"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/independent-readonly-audit.json",
+      "bytes": 1252,
+      "sha256": "3b03693469b7b4c3fb861bbe07777056e1561d0305bcd362c31e0a79047a0eba",
+      "gitBlob": "66c50ef473ee8c9dc7cf6edf7ab5db44fedfe4a2"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/macos-swift-service-applied-sources.json",
+      "bytes": 22667,
+      "sha256": "71c739d0d6c83e4018704efdbf3e2a853b58c3a1665738ba941de6109a18355a",
+      "gitBlob": "819cb75402fd3338b847185e2cb43b6ee32278f1"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/public-source-integration.json",
+      "bytes": 15784,
+      "sha256": "1634b820b386558b2f3013d97aa14b7afb9e754732ff86561909eee486e1b58e",
+      "gitBlob": "f63f59236167b277a23ce24e5f5f0eebb02c324e"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/summary.json",
+      "bytes": 48281,
+      "sha256": "5c551c374367abbc0ea3d624129aada1120046e6cf56ffd2bd25247de0397d2f",
+      "gitBlob": "e0f7f0b18b0f1ddbdf61381e434c8db1e03f16cd"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/tablet-jvm-service-applied-sources.json",
+      "bytes": 22667,
+      "sha256": "71c739d0d6c83e4018704efdbf3e2a853b58c3a1665738ba941de6109a18355a",
+      "gitBlob": "819cb75402fd3338b847185e2cb43b6ee32278f1"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/tablet-jvm-test-results.xml",
+      "bytes": 8728,
+      "sha256": "85f2d3041910885e9af661adbc98ab0c4e43cdb4f383d3168f8786562867fd6a",
+      "gitBlob": "c1ae2f17d30ea7744200ef7b68b53ff0412b17d6"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/windows-setup-applied-sources.json",
+      "bytes": 22851,
+      "sha256": "451998aa627f635df4736592b50b6a81d9e5c71d717d19eeda1aeb1fddce939b",
+      "gitBlob": "441a9e76a8719f19d40459baa822581870ef6f3b"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/windows-setup-timezone-source-bindings.json",
+      "bytes": 872,
+      "sha256": "939caf166986c715857d2c7a33d4d123e0431197f118fc813dcca2e62815947a",
+      "gitBlob": "e49fb2c5432ade2da48d4d5a33aa8595b67b6783"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46353453106/workflow-next-run-change.json",
+      "bytes": 744,
+      "sha256": "06cd14aca9839c659fb0656f0a36a3f825c9beb2eef0e119c750791920603cf9",
+      "gitBlob": "24024971fda75ea1be7667d9f0e974f59849e0a2"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/artifact-file-sha256.json",
+      "bytes": 10300,
+      "sha256": "c32a4c61e4e9c349fb8b77f75db7dc3229071899e40fdef021f1a6465479e861",
+      "gitBlob": "0b926aa9810e90ea4d8e6b7ce011e8edb1c21cde"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/coretests-project-at-review-commit.csproj",
+      "bytes": 36527,
+      "sha256": "5c3c88fac65e08437ca9ea2ac40a449b9d4847f3814fe5d4d7a3d76105b43ac3",
+      "gitBlob": "0c1797c2894e68df3343fc5d8dd1cef55e4d2e5d"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/csharp-ods-compile-error.log",
+      "bytes": 367,
+      "sha256": "2f19c74c7425113cf8b3a2cde05969024f7e218c79fc4fc6aa2e58c191253c01",
+      "gitBlob": "e1635832aa825432de5fc1742114157ccffc88cc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/desktop-csharp-coverage-source-bindings.json",
+      "bytes": 6197,
+      "sha256": "6546db506a252749c1e1bd6c54ea0c22ae9704ac60a7bb945516c0cdaca2bfdd",
+      "gitBlob": "31f5224f788a21036d21a40173266464182281ca"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/desktop-csharp-groups-source-bindings.json",
+      "bytes": 2163,
+      "sha256": "f4b54d4e6161349cd8570966f6d3a8eeab1f7001b9756321c9fb47dff2ecd26d",
+      "gitBlob": "cbd06567ae89aa0b6e0a4f08a9b332ba01240483"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/desktop-evidence-excerpts.txt",
+      "bytes": 3003,
+      "sha256": "2bdf67bf5a508c75c4f1f1a827927ec47a4c712709b6f1a158364aae17ebb70b",
+      "gitBlob": "f921b5fce49e65d2e1c47ba6e1ac55d1281a28bf"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/desktop-provider-applied-sources.json",
+      "bytes": 22667,
+      "sha256": "272419f75752ddac5baec38e200aa8746c4c50f960bd2e88c87eb8d569fd14d1",
+      "gitBlob": "39818df4ac8dda562f18352b13a9d80e80ad2581"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/expected-product-source-manifest.json",
+      "bytes": 33050,
+      "sha256": "821c5a4662fd4d910e3e8a1d90fa9c2e87c7b609f8b240c410c88d173ee2906d",
+      "gitBlob": "6f4869ca55e79b2fe471d5cc2b955c4a1340eeb6"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/handbook-build-assets.json",
+      "bytes": 441,
+      "sha256": "341766e6806cf2bf81471bf05b3b4716a2d897723a9e0759e00d550decf41e8c",
+      "gitBlob": "537ff9fabf4e281918de4071ab33b2abe15354b6"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/handbook-catalogs.json",
+      "bytes": 6099,
+      "sha256": "e4bb0635652b55730ab3be39e906359f9bc6277e23f181c3ecd35960abf7ec79",
+      "gitBlob": "d9e9cae075b526b2a83e073b0c73856c4ea64a83"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/independent-readonly-audit.json",
+      "bytes": 1538,
+      "sha256": "568b2c833d153708bbc3e53d418eb08d64009c26cd709d581216b8ea389b6f99",
+      "gitBlob": "8dd31cd1bcdab0742970bead0a7fec87b50c99ff"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/macos-swift-service-applied-sources.json",
+      "bytes": 22667,
+      "sha256": "272419f75752ddac5baec38e200aa8746c4c50f960bd2e88c87eb8d569fd14d1",
+      "gitBlob": "39818df4ac8dda562f18352b13a9d80e80ad2581"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/public-source-integration.json",
+      "bytes": 15784,
+      "sha256": "998c87f9fc4038bc4621998a96b0f77aca4c4764754f9a35f8f4fc4c5f33dc73",
+      "gitBlob": "df83adc454de11100d158558cf686cbe168cb714"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/revision-comparison.json",
+      "bytes": 2123,
+      "sha256": "5d77e164934433e7c0e1478e901a632eb37ab986b89a44c24c31396364b85213",
+      "gitBlob": "86aab9887304a18c6f3363596299abcf9487eec3"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/summary.json",
+      "bytes": 53751,
+      "sha256": "9e8beaa6f4fd4286e034ccdd762410bfe6d4090f4e5364fda85240d72f465b15",
+      "gitBlob": "22822b88193231239d5672cca2f1a730770c3e0b"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/tablet-jvm-service-applied-sources.json",
+      "bytes": 22667,
+      "sha256": "272419f75752ddac5baec38e200aa8746c4c50f960bd2e88c87eb8d569fd14d1",
+      "gitBlob": "39818df4ac8dda562f18352b13a9d80e80ad2581"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/tablet-jvm-test-results.xml",
+      "bytes": 8722,
+      "sha256": "95c7e5856ef75c5a6e7a37951a384aee7aa1ed54947f93ac325b47da3fa3b225",
+      "gitBlob": "ced2265b3bd1f5a3cbfeaf80de9e91cc52d40fe5"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/windows-setup-applied-sources.json",
+      "bytes": 22851,
+      "sha256": "eded146b8b6f805799ac519f558bf90e89570f388d21a8d13dad2dbff936b6ab",
+      "gitBlob": "73b4c2656e8ce872810684e6be0e6cda752ac8de"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/ci/46355605059/windows-setup-timezone-source-bindings.json",
+      "bytes": 872,
+      "sha256": "939caf166986c715857d2c7a33d4d123e0431197f118fc813dcca2e62815947a",
+      "gitBlob": "e49fb2c5432ade2da48d4d5a33aa8595b67b6783"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/README.md",
+      "bytes": 741,
+      "sha256": "477b6575d820215ac2c287a1f01e08735084a15d90e92354ae175acf9aa226ba",
+      "gitBlob": "562203d9850081e1e7feb26948a11b4293312618"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/cache-corrected.json",
+      "bytes": 31039,
+      "sha256": "01576d332016b706cde0024ac12070f534a8d9bc03a509a98bce7131820ebf3e",
+      "gitBlob": "9f381290c6e79f1ce5de9513467c90c55911d1f2"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/cache-mcp-corrected.json",
+      "bytes": 4060,
+      "sha256": "7a504dc9961ca7dc595ba1a88558cf2e6914c9e2253da004d7aca0ffc7730fb4",
+      "gitBlob": "536c465a97904bf1a9dcbc3658ba3eb9961d8aca"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/country-expansion.json",
+      "bytes": 28945,
+      "sha256": "1d809527538eff8e8e07e5fe787811548c3e8da72addab61cdbb481aa811e6aa",
+      "gitBlob": "edad9065046890462811e47b3ea786b7c6a14cd9"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/coverage-contract-corrected.json",
+      "bytes": 7170,
+      "sha256": "d5d6a850f998271b18a9c5834a9f6541d25e3186dbe67942eff86e421d1b80b5",
+      "gitBlob": "009888ebc1fc803f1edbf9ce45c2f50a17b9ae8b"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/csharp-prepare-japan.json",
+      "bytes": 6335,
+      "sha256": "ec8fd182afc1e92640dea33ea04ffa26a7bdc10a42910ac066e4d78cc7057bdb",
+      "gitBlob": "e9d47424d937ca2d389771d06f0abfe7d415accc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/csharp-prepare.json",
+      "bytes": 6335,
+      "sha256": "5076d2399a88593a8d6d7e6b51dc9109e6ef5640e3d26bc94253c3c3e1c15d30",
+      "gitBlob": "c1c10803dca96419bf90de60ac6a99ff8ea2e805"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/cultural-motifs.json",
+      "bytes": 28141,
+      "sha256": "ebba17090f2c684b8e0b9aa3675b900ac57ccaf67fb1c5ec58ad140cb8d77c50",
+      "gitBlob": "cd617e23cd6666381c261355db1452ae43c34c8c"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/cultural-regions-latest.json",
+      "bytes": 13242,
+      "sha256": "9defc643a48c94964c0a0b0ecaa72bcdf2b6001e2e7219e0e1f0fae1ce799632",
+      "gitBlob": "ff3ce0d0499fc839b2555f5f72a7d77da9864942"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/cultural-regions.json",
+      "bytes": 13242,
+      "sha256": "fe19802115f2d1888c5985a3328245622792afd26b7cad9aee1c8a7d86df59f3",
+      "gitBlob": "d969cdad37c51b2328895ab8b45868a0d6edc5c8"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/global-web.json",
+      "bytes": 45761,
+      "sha256": "9c49368851ce48bd0bd4daa8dc6ff4bcfa28012acbc996ca0b4da7c3f7db774d",
+      "gitBlob": "1768ae0bd2a7c63a61fe437aa909cffa0360c73b"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/japan-2028-counterprobe.json",
+      "bytes": 4968,
+      "sha256": "f88623307ee1e44144c5bd1954679c8e73bc02daba87419c7db2e5f5fd3f0aa9",
+      "gitBlob": "a91de2d951de10271825ba64d3343a163eed2254"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/openholidays-direct-files.json",
+      "bytes": 589,
+      "sha256": "02627250fb6f8a8cd62ef9dce22a360506adea3dcbdac5e7448da0c5831576fb",
+      "gitBlob": "a73aa9319f5d7d21c2918da5d479026f23112524"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/patch-roundtrip-coretests.json",
+      "bytes": 798,
+      "sha256": "f409f4b76b7a7a4db023e294cef5103cc779762d5045792e581f7e131fe12e38",
+      "gitBlob": "71f23560d3e7281e967d28a5f19200bb9777991f"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/patch-roundtrip-final.json",
+      "bytes": 336,
+      "sha256": "4b7d928d6397e97587064e1e8b10958d3326bec344c1ce7e8366baedeb1f5a2c",
+      "gitBlob": "120e69523ba23851054f551dd1f22cedd1a09d52"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/patch-roundtrip.json",
+      "bytes": 386,
+      "sha256": "49a237f063f084d308979d54450ee18cf8cfb7d77960f7fbae229c640bf21df4",
+      "gitBlob": "22dca2c73cdede918b20487892dd828f31f7e15d"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/patch-transport-application.json",
+      "bytes": 652,
+      "sha256": "b7fbe56ac60b7b7ec897ab0e7206b1988f19e005fc78900c2a54717b1a8c24eb",
+      "gitBlob": "43cf1e3e04675600f60487c481241ea249ffaebb"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/patch-transport-materializer.json",
+      "bytes": 3499,
+      "sha256": "fb30daffbf3671d9f4316eef6f9a6a23b3ac594c66ccacebfca18fe45664c034",
+      "gitBlob": "6e519cbb8633f660c2166a7d332126bb2ddf27a5"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/patch-transport-workflow.json",
+      "bytes": 259,
+      "sha256": "d18279e5127d9edf42a557e1e838ecd1d24047f4b101e6f06359e69b19b2e749",
+      "gitBlob": "1d81f52ee878a9a813e414ec05dad97df9da4de1"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/provider-regions-latest.json",
+      "bytes": 13076,
+      "sha256": "5ad0a99a21b07378fdf3fd8d6429a7dae471f1c8b58be1dd5a3b736c074d30e1",
+      "gitBlob": "a8677dbea57033241ac768b71fafe60705d63512"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/anglophone-public.json",
+      "bytes": 4643,
+      "sha256": "aaffb6e53e965f6b776e9f4d17aadf19d2da6fa11950279d5d67bdb9908706e7",
+      "gitBlob": "8b78953d57301c9fee76a2f73cec775313c530b2"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/asia-arabic-public.json",
+      "bytes": 1857,
+      "sha256": "a9a6e9ad26df2808071081dad0159f4af775cb5d5695fdf4396c369a8267e77f",
+      "gitBlob": "cb69e5b98041d7c5711b9932c64ab8d803276808"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/culture-public.json",
+      "bytes": 3019,
+      "sha256": "a4a8922fc2e3ee6e166b7115f94a60aebc01b0cf688dd5b57a93c5e046c0ab01",
+      "gitBlob": "714819f886832cab6032c89dfcf6d6f4bff39125"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/integration-negative-controls.json",
+      "bytes": 542,
+      "sha256": "6a8bb6482a73649b6280716e74f6dc4dc0ad22947f6a914960f9ed4b1221945c",
+      "gitBlob": "31bc76cf5316d96e6307533f7e41c7934a2cabea"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/nordic-public.json",
+      "bytes": 1169,
+      "sha256": "c6f4dbbc047a7a12bcc608107d2e8a69aef9eb31a031af3bdfbbe05843835e69",
+      "gitBlob": "de9a0dce0f5f0c1d0b3323004572c2d5aa94240d"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/provider-public.json",
+      "bytes": 541,
+      "sha256": "13ce0f2c4e2c4f2f06964d1e3c682ff2752d06d681c52aa56bdef0b11eff7fb4",
+      "gitBlob": "95e50b83adb6d0dd6323a35650d29d9be305850a"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/public-source-1-nordic-british.log",
+      "bytes": 254,
+      "sha256": "2e9d918eded86797d19c9890e25e828e0089ed3de7adb07b0b1fccaf0e46ed67",
+      "gitBlob": "ac3a699fe47698ac593017d8b779932518cb442a"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/public-source-2-nordic-british.log",
+      "bytes": 1169,
+      "sha256": "c6f4dbbc047a7a12bcc608107d2e8a69aef9eb31a031af3bdfbbe05843835e69",
+      "gitBlob": "de9a0dce0f5f0c1d0b3323004572c2d5aa94240d"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/public-source-3-asia-arabic.log",
+      "bytes": 1857,
+      "sha256": "a9a6e9ad26df2808071081dad0159f4af775cb5d5695fdf4396c369a8267e77f",
+      "gitBlob": "cb69e5b98041d7c5711b9932c64ab8d803276808"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/public-source-4-anglophone.log",
+      "bytes": 4643,
+      "sha256": "aaffb6e53e965f6b776e9f4d17aadf19d2da6fa11950279d5d67bdb9908706e7",
+      "gitBlob": "8b78953d57301c9fee76a2f73cec775313c530b2"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/public-source-5-easter-regions.log",
+      "bytes": 3019,
+      "sha256": "a4a8922fc2e3ee6e166b7115f94a60aebc01b0cf688dd5b57a93c5e046c0ab01",
+      "gitBlob": "714819f886832cab6032c89dfcf6d6f4bff39125"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/public-source-6-openholidays.log",
+      "bytes": 541,
+      "sha256": "13ce0f2c4e2c4f2f06964d1e3c682ff2752d06d681c52aa56bdef0b11eff7fb4",
+      "gitBlob": "95e50b83adb6d0dd6323a35650d29d9be305850a"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/public-source-integration.json",
+      "bytes": 15753,
+      "sha256": "901e7d14b757690b7432388fd311f1ed43033f0788eb33862d3abf43c8f35657",
+      "gitBlob": "da690ebfbbfa1d9f882ae289deae9c6dbfde8533"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/workflow-static-verification.json",
+      "bytes": 596,
+      "sha256": "2dc0185cfecb409eb31cea3cb4ad91f5bdca05de21f4e7b9a76df6908cbddfc1",
+      "gitBlob": "4b8ef415119c19a58c04fd2a9a2ecdf304852d92"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/python-unittest.log",
+      "bytes": 99,
+      "sha256": "4fd3ba99b2d8c8b63de1d83025dd94e6479d3686a6e5af376c36ac8e63195f1e",
+      "gitBlob": "ffc96eb2699be4b436acb8a7ac96e4fed0fd2141"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/regional-schools.json",
+      "bytes": 13162,
+      "sha256": "36ef061b4e310387563c68da6acc6898338dfc29f10afb97543323c8b42a3d8b",
+      "gitBlob": "519c14f4b545c767d1e96d229ccfa1f1024f6eb4"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/regional-time.json",
+      "bytes": 8878,
+      "sha256": "12cd562574b8a0c0354fc39bb874248e7e4d9e2bb2464fc19342b18fe2c5f86c",
+      "gitBlob": "8f74a205361f849f47980c5e3485b8c1d0b36160"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/semantics-corrected.json",
+      "bytes": 15531,
+      "sha256": "3adc7655218bb989debd533c322334695b5c7bfa847a60d9a62483764ceb169a",
+      "gitBlob": "9a2c0f12bd8af0727fc3c661d43672a95bec5e09"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/setup-country-catalogs-partial.json",
+      "bytes": 15324,
+      "sha256": "f5883a0b213ea4e47f5ee32ae50410483c891146744ef6799ac0e9c8247a0f24",
+      "gitBlob": "846877fefd28012b12f14c09508d4477a97d9731"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/workflow-corrections.json",
+      "bytes": 744,
+      "sha256": "06cd14aca9839c659fb0656f0a36a3f825c9beb2eef0e119c750791920603cf9",
+      "gitBlob": "24024971fda75ea1be7667d9f0e974f59849e0a2"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/remote-source-binding-33740c1b.json",
+      "bytes": 45158,
+      "sha256": "56ccf72460bc9828c8af6bf0f195361d548c580a1b1593120fe464e0ccbd2169",
+      "gitBlob": "40c50056c24949e2155e5a45bd4e24b6b6dfe944"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/remote-source-binding-4e9c7d4d.json",
+      "bytes": 1755,
+      "sha256": "652cc76c1d19131f609d8cfacfa2185942803aac82a6feddf3339bf872189316",
+      "gitBlob": "45bb321fb9d1bbc88ef911651fc4b934d3ebe757"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/storage/46357786426/summary.json",
+      "bytes": 2587,
+      "sha256": "551dd48288e174bab026d797ad93b4956449dd902d0c75a5959cfc57bc62b57d",
+      "gitBlob": "0893fc48f88be8a06f66537406e3d8eef2a3d166"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/storage/clean-review-base.json",
+      "bytes": 465,
+      "sha256": "a41d19d543e9e7242bd9d9a01ebabc69a56fd2af4300f156d1b696744f597c68",
+      "gitBlob": "03157b5904bc6a4eaa5e19d9f5f6cb1ced1d3a0b"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/README.md",
+      "bytes": 11317,
+      "sha256": "9685ba47e7eeaa3db6f585e25559df0c29dedc4773af4891279240052f22e671",
+      "gitBlob": "83c8a20f5e11a48ac9b42e122e25f28aad9ab09f"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/SOURCE_REVIEW.md",
+      "bytes": 12205,
+      "sha256": "c0427a4394a349c1d09d6238bf93c907466e506fbf2c83fecbb607b5730a898e",
+      "gitBlob": "275211548f3de93bcfe5ff15eac1b6db37b086fd"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/build_catalog.py",
+      "bytes": 5967,
+      "sha256": "e8bfe2914cba54bf4a7987cf725e84b642ffaae65940710d22e348a2b41b3125",
+      "gitBlob": "ce071390828af5f6141fa2723954f7071a34be70"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/holiday-official-catalog.anglophone-regional.json",
+      "bytes": 1911380,
+      "sha256": "aa43f6db645d7767053ef8de046db85781f11051193a1df51a2e9311bb825d0e",
+      "gitBlob": "1898ab5681f40708f6baa1e66476ce40a26bc6c5"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/monitoring-gaps.json",
+      "bytes": 140529,
+      "sha256": "2fefd2959026fe88bc9f2147a7729277884e1f7cc024e361b6b9104e7419a263",
+      "gitBlob": "e408935e8683b963b27cf6d4158de14494a83399"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/publication-manifest.json",
+      "bytes": 2211,
+      "sha256": "3151d74aed2cb5a67c713040979df6c5f09972678fec82b70b3181d653e52963",
+      "gitBlob": "aaf05a14ad02ae5a50cfdfc4ab42d9d7d6e8b9bb"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/regional-facts.json",
+      "bytes": 1060323,
+      "sha256": "131d47f03430a7d60787e83b8914d812dd3360f7e0c33eb4c795693b432632e6",
+      "gitBlob": "74aa2f9a337cf929c9572af80c4b511a834cea98"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/scope-compatibility.json",
+      "bytes": 135457,
+      "sha256": "50dc25e0194974c7c926554cfabd6a6541c06cbb7db4e198566ffb5557357354",
+      "gitBlob": "baa7d599b0a67da4bfe873fe1405958eef1b82c9"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/semantic-oracle.json",
+      "bytes": 54104,
+      "sha256": "24dd6ab20e0ceec5fbcd91f5bc11660c80f14ae3646005888c1aa85eda151c43",
+      "gitBlob": "46d45294bae0df27241f3c6e75753d44669847e0"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/sources.json",
+      "bytes": 36137,
+      "sha256": "c56213f85fb1b3e924e019811cb418bc4e1851b9efffcc1f42f1e876b52e429d",
+      "gitBlob": "3f57e8c3ce1a00b8af520ac936f2cb7227ad6c67"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/verification.json",
+      "bytes": 4644,
+      "sha256": "3ab19a86ebd33236d74f7c7e6fc0b597cc56bccee5a1fb5d5f6a972c5867cc07",
+      "gitBlob": "b8fbcf56c71c977290864313ca31789da0b5b7df"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/verify_catalog.py",
+      "bytes": 20076,
+      "sha256": "730826a81e2d6dba7808f1d6b875efe62be6ad623c38307e84ec769ecfc8ff04",
+      "gitBlob": "69168820b7119b9f1432110770938d2117251d39"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/MONITORING_GAPS.md",
+      "bytes": 19985,
+      "sha256": "0dabc92b2fbf1cf18ae2d2eec673af6abbc07458f7009a5747a1e8c42dc17f4b",
+      "gitBlob": "9fd8d235b0f2cb8658a152cb1aafd090c1c32f54"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/PUBLIC_FILES.txt",
+      "bytes": 334,
+      "sha256": "8c93b63578f07590cf8f4f26ab934306de9f4ff986a083105338c77720d0b562",
+      "gitBlob": "b8e4cfd88faa9769e1b1c8a50ff144c289d5bb80"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/SOURCE_LICENSES.md",
+      "bytes": 976,
+      "sha256": "ceb55faa00e359a2d6545160d25b6228acca89830b26dfca3ff5b8bc25fc042f",
+      "gitBlob": "803622d07862ea0ea2a4c813f2b160dc67fcf77a"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/SOURCE_REPORT.md",
+      "bytes": 11727,
+      "sha256": "bba9e0c5c71079dcec3db67a31cb39aad5d58f82e6e2d68138d325db91f1335f",
+      "gitBlob": "a485a6893d5c369884fca94f3598f6513071d3b7"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/additions.json",
+      "bytes": 91372,
+      "sha256": "5b055e78349b2b044e38d8645a996528c2194d42831671a942efed31fea2386c",
+      "gitBlob": "b2c8ec22daae58158e7542831fe385675206f8d3"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/asia-arabic-country-shard.json",
+      "bytes": 329820,
+      "sha256": "6382cbd12d172257f4eda203126371b66f1d4c570116280d2c80d53d87d675c3",
+      "gitBlob": "3dbb6fd07d6dc800b479457888f2e479cd639489"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/build.py",
+      "bytes": 6557,
+      "sha256": "dbead0a9c785d7f1691f91b9d8bc00c0e7357bf29cb061e5619ad2e7ffe7e3aa",
+      "gitBlob": "9e2a74951ec3a5a502e9fd4ea4201f29de08e682"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/integration-contract.json",
+      "bytes": 1411,
+      "sha256": "0e586f047717bb8eb61b4d1f37031730f853659289f0427aee71fd811f579577",
+      "gitBlob": "242d57014de242d200c6841c272b959107e1c339"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/package-manifest.json",
+      "bytes": 2379,
+      "sha256": "a83030bcddbbf38377a23f6a99dd1e0189bb44c7051f2c2007d102fe57e8cf39",
+      "gitBlob": "9a9603523019bc2ae7e67571453b1daeb415029f"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/profile-notice-deltas.json",
+      "bytes": 24273,
+      "sha256": "1820f8a5f7319f16ab511ebf9fd999e8a5849d482a711a7125cba7139af53832",
+      "gitBlob": "96d175a75ad6ffd6125eafaf6c56a3b7ce865048"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/research-disposition.json",
+      "bytes": 31539,
+      "sha256": "fc9d64c25c221f3a82ded487f72769e9d18ae1127831a9446f949f0e977da579",
+      "gitBlob": "bff7d23d7ebbe3a491b12499cdb01500ac9de892"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/reviewed_facts.json",
+      "bytes": 47848,
+      "sha256": "9b10cb8a8a07187de41f64cf1fcfad0b8e13d934de505d22467a8a77a91dd57c",
+      "gitBlob": "69e359ac07554a6e2f5a61a2e6367dbcd2af0098"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/source-verification-local.json",
+      "bytes": 1868,
+      "sha256": "01ced4cccc9eed6983d93e865670636a1704b76bde644bb9bfed7f7068be6728",
+      "gitBlob": "91652fd782e413eacab5c4bf5e7f0e35616a64fb"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/source-verification-public.json",
+      "bytes": 1857,
+      "sha256": "a9a6e9ad26df2808071081dad0159f4af775cb5d5695fdf4396c369a8267e77f",
+      "gitBlob": "cb69e5b98041d7c5711b9932c64ab8d803276808"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/sources.json",
+      "bytes": 8286,
+      "sha256": "f27172e70308ca837866b3b1254d303dc5eeb8a2541eb68ab2a194ad7e3072da",
+      "gitBlob": "ce06af6feea808f994e22ae0b90a5ac47d5fb3c1"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/verify.py",
+      "bytes": 14573,
+      "sha256": "dcbcb14417a04d127a320116dd6d289b3bafe27e0a30a197b26b1c88a2f358a7",
+      "gitBlob": "10aaa1add7ee81880a5dd452edf6aec03c90d27d"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/README.md",
+      "bytes": 14292,
+      "sha256": "36680e20cc2342784bd50eba536548b55fcceee2b5b2a4be53c99b6cf2ebc734",
+      "gitBlob": "a4a29d5e81bf2b6f75e28b8f277f7ca0760cbadb"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/coverage-gaps.json",
+      "bytes": 45795,
+      "sha256": "c7d229ee956d25f5fc417dde2d4351f300d66757445c189fd89572b9f51bdbd0",
+      "gitBlob": "f1dd5d902fe990f125a90ebd8e6682d5a458f21e"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/culture-cases.json",
+      "bytes": 45829,
+      "sha256": "35cfa16f7dbca3fa44edfd41e156c859575cd8d3972729815f455f4edb15c17d",
+      "gitBlob": "ae33c96f191d269c1d2558ee49d838bfee030164"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/culture-rules.json",
+      "bytes": 37392,
+      "sha256": "5cdf2f58257aa9fc686d27c85ac2e9399ed95520fb932d7d3ac1a588b8c3edaf",
+      "gitBlob": "3de67a34d7dea2cd99790ae3f32d0c2cf559f10b"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/inactive-research.json",
+      "bytes": 5030,
+      "sha256": "393397fa4f942c8ff08a096cf914e52925d05b13d6ce94402501162ebc0581e4",
+      "gitBlob": "46a8e2eee821095de03ee731b2e7d77ecb30ddf0"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/publication-manifest.json",
+      "bytes": 1684,
+      "sha256": "100d5689ae79c96a1b257d7adf78336eb608ae1fa790ffb099a564b3e341aa2b",
+      "gitBlob": "cd7de5151e50d50dc97f7bac0966e5281ce69547"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/source-manifest.json",
+      "bytes": 26747,
+      "sha256": "38b292dd16c4dee33c828f8282f8eb88ec4731a900fda5891ee6ec51a4df9f08",
+      "gitBlob": "cd4f891d97b0eeacdc515ae3f1a2d4d5855ba7af"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/test-region-parents.json",
+      "bytes": 2916,
+      "sha256": "f6405a3f89a2c532dcadf638d4809d4932497752c3f4c0ab6442dde946135d23",
+      "gitBlob": "f5551558433da6076b550e9a4f9beebfb1e027e6"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/verification-results.json",
+      "bytes": 3019,
+      "sha256": "0e418dba996683322734afc61a25f63012c5aa580a431ead32e223021eebb4be",
+      "gitBlob": "ce858b7264dde64540b5c56e65a32661546c0155"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/verify.py",
+      "bytes": 14676,
+      "sha256": "a2cc001ec5e7ec3969f7fd58b3701f695d352f99beb4bbe603076dadd163c810",
+      "gitBlob": "3a8be42d967cb879263627c319371dedc2ca3aeb"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/README.md",
+      "bytes": 10686,
+      "sha256": "928174bde974efea99149e296c9fb31148904b992868e82854c704cbb31bb913",
+      "gitBlob": "ced9425058fbac2d621b1a06fbcad511a09d7df6"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/baseline-countries.json",
+      "bytes": 107085,
+      "sha256": "bc1a2e0afdc3cb37529b1532a1529a37eb1f7c5db85cb66aadfc50dece96d2bc",
+      "gitBlob": "e9cb1650ad6676b2a45c75ee743557076f11e37e"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/build.py",
+      "bytes": 6066,
+      "sha256": "5176d7a66865b938f9cba578985eb085a60d092fd79e40a368187f442bad39dc",
+      "gitBlob": "cdebd78a8562f9e907275538680c15ed5cc3d3c3"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/catalog-shard.json",
+      "bytes": 549626,
+      "sha256": "48cfa9579b3542a041ec6e5bf9e8d93aa92a526f79f64b3b1945d80194401129",
+      "gitBlob": "00e595843d9592994c808e432447f26e135fea05"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/fetch_sources.py",
+      "bytes": 2358,
+      "sha256": "2368f418b622b6c8fd3d4f66b6a80ecefe850cfdbc94e694b50ac0c408fa81c0",
+      "gitBlob": "0a6a5ce18d993b23ded97bb849e8b7c8da507576"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/inactive-research.json",
+      "bytes": 12150,
+      "sha256": "484e31ec1b98784bbb0ceaf204aa49c7c72fc2c85ca8bf2aa82ad492488f3344",
+      "gitBlob": "f07f3607a88921c9869d9109e7f935692c3ad4c2"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/publication-manifest.json",
+      "bytes": 1608,
+      "sha256": "cc33c4bd30c71cdb4ba30ae791a935bbd569a546f81b5354bc8806a29eeaee12",
+      "gitBlob": "c075f31d9160b34f73a215b93735d58244446e06"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/school-facts.json",
+      "bytes": 347871,
+      "sha256": "a0fed7051afa2303e59e352dc1e7cd3f5e8bff96df0bed7417c5fbbc8d33c075",
+      "gitBlob": "39ffc2f070bafd3e8640e8ee4f4840539b75ed08"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/source-manifest.json",
+      "bytes": 11671,
+      "sha256": "fcf18ffb6a43a9d88f12b6be1ab036ff0932ad12dad17889d45e3c1f50128c70",
+      "gitBlob": "e168825d0b62c7f5bf5c9c34d3d7e878b78b14b6"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/verification-results.json",
+      "bytes": 1942,
+      "sha256": "9b173830424f49e63a4c0aefed05b90a5cb3d3b1d188bd80f9d20d6053a58657",
+      "gitBlob": "473143bc0588d34ae1182f6bcdadfbe63b517ff0"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/verify.py",
+      "bytes": 17288,
+      "sha256": "5bd51cf51e21b088af81ca6577c2d4053c6c01c515e2418eb98756054e227009",
+      "gitBlob": "f1ecd92dc0dd6498efeb2457fc25bcea3b528b5e"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/OPENHOLIDAYS-DATA-LICENSE.txt",
+      "bytes": 25241,
+      "sha256": "d93f996262c15e7cf9d6b54f9f48e3f9d8b9c3a47fa2308dc8ef1f0f5cb88611",
+      "gitBlob": "43c8963d276d61b5a425c921cb8e03c755c4da72"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/README.md",
+      "bytes": 3921,
+      "sha256": "8eced00dad5e215f38b9635a6d3816675018e1b6cab6bf1b421144d2000d5bec",
+      "gitBlob": "4755f1ce98bc28fb5e59a35ae06cc84a63c2a83d"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/build.py",
+      "bytes": 6169,
+      "sha256": "2ded7fd8f234b309d980b990d5b9761f463fbc405ca61c2156240167f41d7f12",
+      "gitBlob": "c209afa7066d64143f9bee29f0193b2ca70b18e1"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/capture.py",
+      "bytes": 3058,
+      "sha256": "438b5cb801ce6987e49771e07171d97bfa4e176a227f25c02a7d1f61950b9a8c",
+      "gitBlob": "b91d1a40a4b918082c7e42deb6bbcefc8fb77854"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/capture_scopes.py",
+      "bytes": 1976,
+      "sha256": "715dad9ebb558355f01e3778463fbe35502b8d76ffc660cef49c56c020f4d9d6",
+      "gitBlob": "64ee2a2982684304cf58b57e5004c3b4cddc6291"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/name-corrections.json",
+      "bytes": 1063,
+      "sha256": "e2d0156f3a206a02b008491f959ab2da9615e1d07ab2df554b8a5983893f34fd",
+      "gitBlob": "91d562c3eb50d96ca9e424beee1de9b250204f75"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/provider-availability.json",
+      "bytes": 15478,
+      "sha256": "596c047e98a1ee932f859a94cff172d3e88fc01b23a98cf18efa1eeaef0336e9",
+      "gitBlob": "06073f9a1c622701eb6de882f21c3026fce36c16"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/publication-manifest.json",
+      "bytes": 24086,
+      "sha256": "aab1d22fc7c43e79843cb04d85c32e052bc72b7d8937bb2f387be43f557d747d",
+      "gitBlob": "fc8dd54738a9c5bfa353cf850f57d43077ce2447"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/AD-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/AD-PublicHolidays.json",
+      "bytes": 13213,
+      "sha256": "e955bf77d4b3ee57228a1be69038af4cb6fad39e7947d88a52ab3fe083b8c681",
+      "gitBlob": "2dccc373eac97cd51939aff3f75368fbc36e56a3"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/AD-SchoolHolidays.json",
+      "bytes": 3575,
+      "sha256": "78f892e8d1e0581a964abff34cd0a0929342533aac4dc5852bb98898057c4446",
+      "gitBlob": "d5bce4ff45f5ca01208cd8881916813ffe38e718"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/AD-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/AL-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/AL-PublicHolidays.json",
+      "bytes": 16249,
+      "sha256": "aa4fe3ab13eb1d9eead14a4b82214cc95d994743cec2b2b27f8b0617cbd9a6c2",
+      "gitBlob": "fde22a34411032d2721131a4f81a2265673a6f39"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/AL-SchoolHolidays.json",
+      "bytes": 978,
+      "sha256": "d0da44f0846b04f68f569fbaaaaa32cbf54308a8810826e6169a831c5cc81cea",
+      "gitBlob": "bc0e264e2a536ed7f353520b25bde82115b2f6ff"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/AL-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/AT-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/AT-PublicHolidays.json",
+      "bytes": 10672,
+      "sha256": "5982c5907e9bc44cd5bd50b67f952dd0346afb406046cb5213807ef96faf96c5",
+      "gitBlob": "734d15cf687aa20de171017e25966d6fd509e1cf"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/AT-SchoolHolidays.json",
+      "bytes": 14783,
+      "sha256": "d1d0113bbb4ba3965802ed3e84dd6d7803e57ab2573fc6645c60a44faefd4090",
+      "gitBlob": "9a6afe2e75a97e3622e5cd964f2cea15dbed7b4f"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/AT-Subdivisions.json",
+      "bytes": 2217,
+      "sha256": "b7e717a3f2d74eefe7bc9c6337b5f7d727bfaf5c176cb5587bc2c758ae30b592",
+      "gitBlob": "01161700bca04db5b49065de01213f96c325a095"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/BE-Groups.json",
+      "bytes": 1232,
+      "sha256": "554b36cbbd48df66b3a1f14ea07018d91a70d6349be2f94f8c67fd1cfc3209f0",
+      "gitBlob": "25daff728138c8e19083af72e498ea82e1ccaa10"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/BE-PublicHolidays.json",
+      "bytes": 12721,
+      "sha256": "844498554f15fe81e9bdffc238979c66e270eb60a69b8debe54e6068756e6ad9",
+      "gitBlob": "a11c4f255738cc540157bd9b885820afb206398a"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/BE-SchoolHolidays.json",
+      "bytes": 12134,
+      "sha256": "ac2263ab4b23feac48b0aaba59b8bddc71e0e5f1d395a8d8f595577bc38cad2d",
+      "gitBlob": "7321504197ad18e6fa4233472e6da3aebd42865f"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/BE-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/BG-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/BG-PublicHolidays.json",
+      "bytes": 16827,
+      "sha256": "1a13077aa2d2f741bae3f271e70d160f8788e534a4e51de35bdbe6958cca3fa3",
+      "gitBlob": "04d660f37bf55974a1483f9db6f97b4001f9d310"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/BG-SchoolHolidays.json",
+      "bytes": 4291,
+      "sha256": "aabd571860ea2b40f300a539682f24eb279656e8634f9cde67d24ef64ce3f981",
+      "gitBlob": "f14eab63e57ffdb7eae3ed6eee41c157acec3dc4"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/BG-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/BY-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/BY-PublicHolidays.json",
+      "bytes": 10582,
+      "sha256": "05058919cdc4b8fa8ac41d0e641d77613bf9cf2a17ce440f0a3970cbc9a8d524",
+      "gitBlob": "fbccc7ff0084c119242569af92dfa6abba69301e"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/BY-SchoolHolidays.json",
+      "bytes": 1177,
+      "sha256": "349671813dabbf21a9e9ae527a50d4ce8d5013ec8558b07a759e5aeabb0b8f15",
+      "gitBlob": "95279173ec7ca434769087ba8ef247f2d9391c83"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/BY-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/CH-Groups.json",
+      "bytes": 65219,
+      "sha256": "2c7a71ff43582d4e0000989637531579beac0bc1bbac0f80752be700dbe3e4de",
+      "gitBlob": "6df1b68af89aefd2369a9c983c9d9d7adac39edb"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/CH-PublicHolidays.json",
+      "bytes": 88076,
+      "sha256": "9c7c825a5c00358f869ec6160224c988d01deea632d2232cf275d62ec325ed2f",
+      "gitBlob": "5d589cc734fb2a386a34b296c9eb7a920aaa4a83"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/CH-SchoolHolidays.json",
+      "bytes": 155957,
+      "sha256": "a6d3190ef3c7aa61cec0685c601eeb492e63c8d59b73f1c0e09417b4e5296c59",
+      "gitBlob": "c47fc2758f43f8d91a3b1201728f8ed0d2b4ec09"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/CH-Subdivisions.json",
+      "bytes": 659418,
+      "sha256": "10cf930f46c5419a0dbd0de6be799cd8d46364a4657587d67520f8095ff0d20d",
+      "gitBlob": "38201f31cf89602bed0cc977fcd9b1eadd67aea3"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/CZ-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/CZ-PublicHolidays.json",
+      "bytes": 14593,
+      "sha256": "370c007805c9efaa2802e16e9d3098df3eb429043c588afaa560f7579d8407a1",
+      "gitBlob": "d9de618670d505df307abde604f0093baf6d6a46"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/CZ-SchoolHolidays.json",
+      "bytes": 23044,
+      "sha256": "3355d423fdc4d7cd4c4d4ed3bd75067bda71de609f9d95a0ab11e88cb4b603c9",
+      "gitBlob": "aa444784490388990ab69e05718e64653312ac14"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/CZ-Subdivisions.json",
+      "bytes": 26868,
+      "sha256": "3ec26904009b540386a2c7717c135804732813095d77ed6821b6de42f105c308",
+      "gitBlob": "d958ae06b090f69b3c131a4efd4228d212efb0e5"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/Countries.json",
+      "bytes": 6055,
+      "sha256": "7cccf5c10a910ff7207ff8155fe5d11343d3698dcdce1ef4643139dd437b764a",
+      "gitBlob": "acb107bb49c6b898411ffbc4900922786e3fdf2d"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/DE-Groups.json",
+      "bytes": 569,
+      "sha256": "0d1190d1fafac54685e14bb5842084e01178b47e76ced79bc773981317a71c3d",
+      "gitBlob": "7328d5050b9aa2ba1f44f603dca7e1029f11f056"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/DE-PublicHolidays.json",
+      "bytes": 20895,
+      "sha256": "c917b402590c2ecc03f8be6459332fd43f3b4fd10238e105fb423bc18656019a",
+      "gitBlob": "cfe63800afc67e6c48ce4ffaa87315c957d2c107"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/DE-SchoolHolidays.json",
+      "bytes": 114195,
+      "sha256": "05fcf31f324ec15f47ad2560d450cd80bd2e69cabbc30e2a9d881888d647564e",
+      "gitBlob": "f3a6c5e3c315a94988bd3c797ea9ef38a3032ce2"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/DE-Subdivisions.json",
+      "bytes": 4518,
+      "sha256": "34448b144019a25aaaa0b707edba370654992e8f57541ed498bf6e4beb00066a",
+      "gitBlob": "b83e13f88db7c198db7b79ec5574031b01b9b464"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/EE-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/EE-PublicHolidays.json",
+      "bytes": 11482,
+      "sha256": "4d31c33ed6df91146202567315acee349fc3371e1a2b56fe5192cc7bd5e0545e",
+      "gitBlob": "c1bd2e9fc404948839a2bdee87ab33f36abd2e09"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/EE-SchoolHolidays.json",
+      "bytes": 2832,
+      "sha256": "d769e0111712bde1223018b6fca4f1ee9e71eca61b60f8e4c6f0a27caf9938d8",
+      "gitBlob": "c9126ae23e7e2b628cd3b8e9a2733a48be91e9be"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/EE-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/ES-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/ES-PublicHolidays.json",
+      "bytes": 24140,
+      "sha256": "3e6a0d065c4cc41f164b8a3ee7f02bb2172b50aa9ede823f73b317b02264edb9",
+      "gitBlob": "a836bd20c9bb48e3667015a7c73e54dfa14aaf72"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/ES-SchoolHolidays.json",
+      "bytes": 51625,
+      "sha256": "4be6a1a09ec46ef8d5042b6cbf7d442063dc3fd28b91a55880bb490356debad2",
+      "gitBlob": "669c3543aa5d8ef1252e62d6ede3be8a6f4c0b97"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/ES-Subdivisions.json",
+      "bytes": 31996,
+      "sha256": "5c8318eca86dde20843fc77ec5b27cc872c9ed048d5878c24bd22bb4abb0f1b3",
+      "gitBlob": "29f8fde44ca66d525c71da9e8184dc6eacbd4d62"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/FR-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/FR-PublicHolidays.json",
+      "bytes": 20302,
+      "sha256": "5743c6d91db22a4a34c52937db3d18026a13e0a492346e527604c209101e18a0",
+      "gitBlob": "19073a60a65089a46c465713b76cae82d2cf098d"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/FR-SchoolHolidays.json",
+      "bytes": 24958,
+      "sha256": "e394706221d1f9725c0c5984f318cb367f9b7e78ca0f517b454a1d899591e872",
+      "gitBlob": "2e8796c61831875d239f09b5064b987ee49c66ed"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/FR-Subdivisions.json",
+      "bytes": 38789,
+      "sha256": "daea9c002669b530a564b5a094a3286021debc161040a92fa1a4213d49640778",
+      "gitBlob": "a8b4c72548a5cf0b028b7ed5fb9517c619f2972a"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/HR-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/HR-PublicHolidays.json",
+      "bytes": 13102,
+      "sha256": "0531b29decc4f60eb5b972c8e645364f9958855a843d93acfaa9ec7abf025c23",
+      "gitBlob": "b6081d7be4aa848ac81fcaaa0efc58a81e09a998"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/HR-SchoolHolidays.json",
+      "bytes": 947,
+      "sha256": "253df808d29a3b74222d07c93304e68f7c1e111f3defbc0d3a3469f7c1d1ee99",
+      "gitBlob": "feec925ddd4dc913d16d1f156fa99068e3f66961"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/HR-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/HU-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/HU-PublicHolidays.json",
+      "bytes": 10438,
+      "sha256": "223c16b00f72a6f2af0ff69cec7aeee54d158cc14646b02e224604e5710e036a",
+      "gitBlob": "7225b45048679a7137b3c0f18fa986b6a6b7d7ab"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/HU-SchoolHolidays.json",
+      "bytes": 950,
+      "sha256": "62227c8e3d3af6a5e13351c230de2d57f124892c93e9067aba21042e6581861b",
+      "gitBlob": "eabb1d63d0e6e0ab49a4c9246b5f68fe24e24b14"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/HU-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/IE-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/IE-PublicHolidays.json",
+      "bytes": 9637,
+      "sha256": "a864b02e4b87f32c5be68fc4ebb6b940edfd0d216941cae89f714015fbc4a505",
+      "gitBlob": "0ffb255ccc9fea1e75c308f392d6ccc60ecb7ef2"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/IE-SchoolHolidays.json",
+      "bytes": 1585,
+      "sha256": "1543e20e669d682e25bc8ac24f863643828f126ea1730c405cbf2fde56978cc7",
+      "gitBlob": "5ffd7801749688a72375a15ff3acd5a28d961311"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/IE-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/IT-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/IT-PublicHolidays.json",
+      "bytes": 24367,
+      "sha256": "8e82a3e7dcac1d5f6412a694132703cdfdf8e422fc635a720ec72b19446ed87d",
+      "gitBlob": "71f54d45b93fd4eee6353f6399aa6418f655bd76"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/IT-SchoolHolidays.json",
+      "bytes": 10434,
+      "sha256": "a99a58346cc6344e38e8cb4a81fa6c9ff6982bef75299232d2ca98de1d3d48ec",
+      "gitBlob": "52b269eb7469aea1491f1da274f86eb180d67d78"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/IT-Subdivisions.json",
+      "bytes": 41647,
+      "sha256": "a14368ff2d17a2fa3e872b289a15566c158f2d76ed20fa22bf915b275b7cb392",
+      "gitBlob": "ffa66df09fbe0eaa9d9f3562608ffa7791f34c9c"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LI-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LI-PublicHolidays.json",
+      "bytes": 10768,
+      "sha256": "ff9ef1e278623368760c0dd40e525523188a56168e766e1f168d787629278aa5",
+      "gitBlob": "dd326f7b56d4f12b4af04f2989538b94049c00d4"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LI-SchoolHolidays.json",
+      "bytes": 2528,
+      "sha256": "bdbc72d7ebe5dc7ca4142f9fb317cb78a5ab7f21f3a84fc221431b3aea61ecbe",
+      "gitBlob": "e825766b9463e1765bc496bc3a7016a60fdf6763"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LI-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LT-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LT-PublicHolidays.json",
+      "bytes": 13852,
+      "sha256": "89678bc7cb4eba2124b92bf220e7c1c1f3212cfef630507382e0bef68b98f8fa",
+      "gitBlob": "6eefd85683e93b592d510b6e582516cb5380339f"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LT-SchoolHolidays.json",
+      "bytes": 4256,
+      "sha256": "2edde1fdd5f7e1116a4c7f0c82e6c7151157c672e92f6fe4861bf7db6e4c465d",
+      "gitBlob": "8e21a9a3dbb4b10502b12dd608527e4dac3e9ec3"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LT-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LU-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LU-PublicHolidays.json",
+      "bytes": 13000,
+      "sha256": "54c394653125291eda1e6ba421d27c71ba00251601cf8bfb76b589dce9ccca05",
+      "gitBlob": "0beb22ea26a05e4846625224519c228e9e51772e"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LU-SchoolHolidays.json",
+      "bytes": 4052,
+      "sha256": "68b6187025706afdb39d505f986efcab0d90c171a7422f08aa747cde5251f384",
+      "gitBlob": "9e57db1bf3aab442f64ee95c7e0c8a59e5ba5779"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LU-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LV-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LV-PublicHolidays.json",
+      "bytes": 14683,
+      "sha256": "6893a940393adcbd6bb25d4c4a370d8fbe617b7a3339c3638b3f2afb5d39e108",
+      "gitBlob": "e2c052a7fde77c14e1d76ebbd89555cad03fc46b"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LV-SchoolHolidays.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/LV-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/Languages.json",
+      "bytes": 4171,
+      "sha256": "fb17d1a0085b7432fea12fd9b0356b7621065d363865288b7d26e9fe981237e9",
+      "gitBlob": "0c23944feab7815777738aad911436dec311f2ea"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MC-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MC-PublicHolidays.json",
+      "bytes": 11479,
+      "sha256": "690713fa9435ed5b2a2abd8de6f3736c8d0baf96eace6c413d8a88c1696631d2",
+      "gitBlob": "dc29c2607d1408f1986e4f3d9d7b98b852a53350"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MC-SchoolHolidays.json",
+      "bytes": 1675,
+      "sha256": "48e3384ac3ec9ece67ae2e20f40c7a2293c3d9a7d6ac336f1bb0b90c84dc262a",
+      "gitBlob": "b9688d2514579288edeccbb3d149c9d54d5dfa72"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MC-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MD-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MD-PublicHolidays.json",
+      "bytes": 14113,
+      "sha256": "d6b6efbfb06ec6f064ab2753dbc59a9e410c6b1c5e7a0369da6bec0cfaa4400d",
+      "gitBlob": "3035a88934ebf7eee3eeb2766a661ad7d8e4957b"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MD-SchoolHolidays.json",
+      "bytes": 1284,
+      "sha256": "d5a4d18b8bbea907fd77f35b1d2cda2af99a3d89a2a7c902f772a20f4d36b5d1",
+      "gitBlob": "3a2fcc383e7b5bb2e029a7b5c45e60c0b4c5037f"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MD-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MT-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MT-PublicHolidays.json",
+      "bytes": 14068,
+      "sha256": "ee515182ff432386298d91ff240a655e712b560958e22aba9e7ba9bf416b22d7",
+      "gitBlob": "3f531dfc9b28dbb6390f195c65af35f669c60358"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MT-SchoolHolidays.json",
+      "bytes": 2081,
+      "sha256": "4cc8af722c327507d3895c13bbd87cf6d78bcd161facf4114d218255c4a33bb4",
+      "gitBlob": "c147fe94a0ec50e944dd293351f41f0f4841234d"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MT-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MX-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MX-PublicHolidays.json",
+      "bytes": 6775,
+      "sha256": "b492cb866472f22ac38f7bf950a30004c82909e9b71a066aa225754a62a187a6",
+      "gitBlob": "f55bc8ab553a0e8444cdc55eb2a3da8457724dd5"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MX-SchoolHolidays.json",
+      "bytes": 973,
+      "sha256": "f7cd74631325ebe9abf3a86f75813a9e3959f573f4c0c14d409f8dd1adfa6df4",
+      "gitBlob": "23dae616a091b5b1a0063dac46adb04bed42feef"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/MX-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/NL-Groups.json",
+      "bytes": 15366,
+      "sha256": "df2c3fb161fa241df7cfc6fc90d8fb62c5f7df7809ebcb011e7124d951b0c631",
+      "gitBlob": "45aeb9c5b81eed73d0b69ee8f104c44cdd4d95ee"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/NL-PublicHolidays.json",
+      "bytes": 10369,
+      "sha256": "e76d7ed0077204d4d06aea6b9ba0698974e8df3904a5ed4a7810e7ed3aeb5430",
+      "gitBlob": "c566b33f810abc38b77bd8e2b5f309aab25d73da"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/NL-SchoolHolidays.json",
+      "bytes": 148071,
+      "sha256": "b474e990868d1149bbaa3433b6e2bec2df3a60b1b28c99115edcd9cc5945f619",
+      "gitBlob": "72f950c009bf18830b45c325ac49e2d7cd6d2cdc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/NL-Subdivisions.json",
+      "bytes": 116613,
+      "sha256": "a47ae9a0ae5e9e1e244bc211ec19de279b36db28e7423a891920a77411257665",
+      "gitBlob": "0102e6e9caf22a0b01d9e790d73e136db41527be"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/PL-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/PL-PublicHolidays.json",
+      "bytes": 13621,
+      "sha256": "4cca5389540eabad7356fdd0cdcba8d01e1bb201ba05d245957b590503b063fa",
+      "gitBlob": "8990b26fd4ac9c3fa03cfb714f8cdbc4c4dd178e"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/PL-SchoolHolidays.json",
+      "bytes": 4809,
+      "sha256": "13838c76ec732b852e6ca10c845229507f7475a4b159c98d77e7cec9ac3e24e8",
+      "gitBlob": "f6474b8efb693d7c51e81df10fb7179a40120e99"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/PL-Subdivisions.json",
+      "bytes": 5383,
+      "sha256": "7a960391604f163a0ef2d25f7758490b4a943232ba421eee22f5699e2d3c1f7e",
+      "gitBlob": "368348e7f6f76162207f8c4d1c7cf2cc6b8371a3"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/PT-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/PT-PublicHolidays.json",
+      "bytes": 199232,
+      "sha256": "cfd71077366df1f922b2702fdc265287f2fe61e04c2a9d0fc6a1e871fa42eb37",
+      "gitBlob": "27c833b8ca94d36386cde087ae229cfa8080696c"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/PT-SchoolHolidays.json",
+      "bytes": 7854,
+      "sha256": "f0da5a83044da43a9e4c509dad534ccf4dd6c091fb1f7fbdd4d55ac9299d6584",
+      "gitBlob": "668dd271983e44ffd760d0dd5c7715c3b5a67f0d"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/PT-Subdivisions.json",
+      "bytes": 109019,
+      "sha256": "ae6cb575cef3e38fee1f808b41bfb5634b04481e2522cd67cd3eec77f1f59e03",
+      "gitBlob": "2431bff51b9bbe5a34ef75827cef166114073c0a"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/RO-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/RO-PublicHolidays.json",
+      "bytes": 16108,
+      "sha256": "67012e548d56871f643f4d1e9b9ebf852d4d59e9261e108405182b31ab3502b0",
+      "gitBlob": "dc2fd8acdfc5ff0daece33ca34bc942bb67f7722"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/RO-SchoolHolidays.json",
+      "bytes": 3381,
+      "sha256": "4967c4fd6675b40264e51b403405a98704f7fcbc571356e86f72f5c14933554c",
+      "gitBlob": "d628bfcb6055c03ae235019f2e64c8dd5dd13925"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/RO-Subdivisions.json",
+      "bytes": 12941,
+      "sha256": "762c748a893c66a2949244aa86fa5b97ffb5050c5993ba22e17b2fa31921b222",
+      "gitBlob": "cdbc7268ba7cd0ec9994c625b83eb6c6e2055c09"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/RS-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/RS-PublicHolidays.json",
+      "bytes": 9229,
+      "sha256": "b7ba5b818dfee6ad48b622d26e60ff7c8ecd1b5d3ecb3a0a90040e571997c70f",
+      "gitBlob": "26ad6d806cccb8efd9d8b13dd2b6e2400691d656"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/RS-SchoolHolidays.json",
+      "bytes": 1966,
+      "sha256": "39642db1af9774e210456149829ec749435c6073779e720a5e624a1f80c7cab9",
+      "gitBlob": "f341ccb3fb2092fc9f99f3339adc6fe5e9a78da6"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/RS-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SE-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SE-PublicHolidays.json",
+      "bytes": 12199,
+      "sha256": "db4f3b28b5b9ee468df6be556f36311566f6344a59c00c589d8f4f2898a88c5d",
+      "gitBlob": "4565e47245b241230b29d2752745f16e6a2858f5"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SE-SchoolHolidays.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SE-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SI-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SI-PublicHolidays.json",
+      "bytes": 13660,
+      "sha256": "61448908e8e389435f521c808e6e58a0868c56a778fee24671d40b6a51dc8b79",
+      "gitBlob": "84dd57cb49fbece167ce2b78913755be64ed5531"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SI-SchoolHolidays.json",
+      "bytes": 2426,
+      "sha256": "9bd22b029a4cb3fa9af208b7b85d8723b3eea95260cfb12c5a7e49b5f3af0495",
+      "gitBlob": "f43b43b9c5de5da7700297f4b5ac996437c31626"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SI-Subdivisions.json",
+      "bytes": 55973,
+      "sha256": "7dc3b4a79edf1fd5b1d657428ed66392d7a9bde5f24c2da0d2ef3b1c00be7e95",
+      "gitBlob": "dce884d08c2507f81419d5b465a939440968ca6d"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SK-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SK-PublicHolidays.json",
+      "bytes": 14536,
+      "sha256": "e11cda34f1eb72622e8bf200b607262cb7663c593c211c920c0e135f15756fdd",
+      "gitBlob": "a3c017fc5f33fa520c43a95f39462421b1ac64d4"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SK-SchoolHolidays.json",
+      "bytes": 10620,
+      "sha256": "459eed8120403e0b4d4454adee6fdd07201a6b8f4da8e86af3de178e826efde2",
+      "gitBlob": "ca87df79d7c6ba81eb59eca803ac165684ffeaba"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SK-Subdivisions.json",
+      "bytes": 2696,
+      "sha256": "a8ee43efac7cf5acca22a4e24bf54254585191d8e37e0a0860247820d5710d84",
+      "gitBlob": "e54a2e3bc7bef53e8aa7f5cd2765564360bdc0cd"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SM-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SM-PublicHolidays.json",
+      "bytes": 18904,
+      "sha256": "58785298e54959f165f48885725caf1356c041daaf855178e8a89e594416b3fd",
+      "gitBlob": "0ca720f145125263fe238e4a030c8c28c5913066"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SM-SchoolHolidays.json",
+      "bytes": 969,
+      "sha256": "9ecdbe6b83d0b87903f7999eabe98ae690a4b7a1e17e1328e0e3ae03b9de99b3",
+      "gitBlob": "8c970164f5d94b50428e157bfce4a8db5284c981"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SM-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/VA-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/VA-PublicHolidays.json",
+      "bytes": 26173,
+      "sha256": "df94500317f9c97f479524c51d3e67ff644286214937d37b48f6dc9082f90552",
+      "gitBlob": "be622d581222f720150f7ef290da7a7169ac368b"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/VA-SchoolHolidays.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/VA-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/ZA-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/ZA-PublicHolidays.json",
+      "bytes": 10883,
+      "sha256": "7d55344f65a908fc15e5b15661e9bf51ec1f91c75ab7ac5c1d3998b7e2bf7924",
+      "gitBlob": "96409c1e6ae36caa727bc5ea02c93441f717e570"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/ZA-SchoolHolidays.json",
+      "bytes": 3288,
+      "sha256": "429fcc7b3d111d28a27c7e1fcd35552796cb781a8faf23b90529873a6427c066",
+      "gitBlob": "088cdc4fea2ddb52832e4065ad231c4796e03b98"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/ZA-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "gitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/source-manifest.json",
+      "bytes": 58330,
+      "sha256": "8c2b83f837e1c903666088cc4376fd8dbd38e09ce68da475dc5fc57974d2f2bd",
+      "gitBlob": "2f49d9519591b8414b2160f0034acf51b3d485a2"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/verification.json",
+      "bytes": 795,
+      "sha256": "dafa43116cd536a716a2b2c0c5da578301dd2d0664af3f760c294370dfb0ddce",
+      "gitBlob": "8ca2195ba6069deeeeb0a00ea7efaff9f0567493"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/verify.py",
+      "bytes": 9099,
+      "sha256": "30305c2cc923eb3ff9265d2599f90c40ebf8cf18fd8228919a9a51db10fe577a",
+      "gitBlob": "7ff87923c1097ead112d052ade6b5bdd1112b48d"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/verification/build-coverage-inventory.py",
+      "bytes": 8147,
+      "sha256": "a9bcf76984dace9e66634ada303309f8cdd6b7ce3481c2244f9840c800856159",
+      "gitBlob": "f72e25d111acf8d1fd88b96d051fc48f0ea38199"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/verification/kotlin-holiday-host-860.py",
+      "bytes": 7733,
+      "sha256": "13fa8f0715b8eb4ac79808d7b9faaf5f882f742a61dd3518c957dee1cfeaf8c5",
+      "gitBlob": "addb2fbb9f64e71cec809cd92cfc145597fcb91c"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/verification/materialize-patch.py",
+      "bytes": 5474,
+      "sha256": "1fb6d919827367dbad3c509ae6239003b10ef3983746b650e6866cf8a7198303",
+      "gitBlob": "d2185949df6fa62179960695b32d11da61d4040f"
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/verification/verify-public-sources.py",
+      "bytes": 18824,
+      "sha256": "985ad2f05342bba9847d5a0a26af6ce33acbbfa2489dc5dc0355be5909b9b4cd",
+      "gitBlob": "e3585cef7d675d6227344de8d35571cbddd5dc25"
+    }
+  ]
+}

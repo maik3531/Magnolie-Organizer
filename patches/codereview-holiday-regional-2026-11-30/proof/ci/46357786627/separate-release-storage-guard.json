@@ -1,0 +1,57 @@
+{
+  "run": {
+    "id": 46357786426,
+    "name": "Release storage guard",
+    "status": "completed",
+    "conclusion": "failure",
+    "head_sha": "4e9c7d4d18312d222e9d7475202cde81a447a81b",
+    "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46357786426",
+    "startedAt": "2026-11-30T05:10:15Z",
+    "updatedAt": "2026-11-30T05:11:15Z"
+  },
+  "storageGuardReport": {
+    "base": "33740c1bdfe208fbb4d5de702e98c29e23dd1b6e",
+    "commits_checked": 1,
+    "entries_checked": 5,
+    "head": "4e9c7d4d18312d222e9d7475202cde81a447a81b",
+    "safe": false,
+    "violations": [
+      {
+        "commit": "4e9c7d4d18312d222e9d7475202cde81a447a81b",
+        "object_id": "ba6ea935b17893622c36d2f31b472cc354172141",
+        "path": "patches/codereview-holiday-regional-2026-11-30/product-regional-expansion-860.patch",
+        "reason": "Git blob is 8119788 bytes; maximum is 5242880"
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "name": "windows-update",
+      "jobId": 141645821511,
+      "jobURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46357786426/job/141645821511",
+      "conclusion": "success",
+      "failedSteps": [],
+      "skippedSteps": []
+    },
+    {
+      "name": "storage",
+      "jobId": 141645821842,
+      "jobURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46357786426/job/141645821842",
+      "conclusion": "failure",
+      "failedSteps": [
+        "Check every introduced commit against a trusted base"
+      ],
+      "skippedSteps": [
+        "Exercise storage transaction and Git boundary failures",
+        "Prepare the existing release-gate test dependencies",
+        "Verify storage export and existing release authorization"
+      ]
+    }
+  ],
+  "evidenceLine": "2026-11-30T05:10:33.4844041Z {\"base\": \"33740c1bdfe208fbb4d5de702e98c29e23dd1b6e\", \"commits_checked\": 1, \"entries_checked\": 5, \"head\": \"4e9c7d4d18312d222e9d7475202cde81a447a81b\", \"safe\": false, \"violations\": [{\"commit\": \"4e9c7d4d18312d222e9d7475202cde81a447a81b\", \"object_id\": \"ba6ea935b17893622c36d2f31b472cc354172141\", \"path\": \"patches/codereview-holiday-regional-2026-11-30/product-regional-expansion-860.patch\", \"reason\": \"Git blob is 8119788 bytes; maximum is 5242880\"}]}",
+  "scope": "Separate release-storage workflow; not one of the four calendar jobs. No release or deployment was requested or started.",
+  "decodedLogSHA256": {
+    "windows-update": "d628324b6d9463385e27082d3f6bf796afcb2ab5de8364dd9544ce01e281c1e3",
+    "storage": "85cae824a25d439447fc8411a5fd026c4868e7eebe59979d2e239416d82ea02a"
+  }
+}

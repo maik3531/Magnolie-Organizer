@@ -128,7 +128,18 @@ werden tatsächlich ausgeführt; der vollständige bestehende Handbuchschritt
 bleibt erhalten. Der endgültige Laufstand, konkrete Commit-/Patchbindung und
 Grenzen stehen in `proof/VERIFICATION.md`.
 
-**Aktuell: endgültiger Remote-CI-Lauf noch ausstehend.** Lokale Quellen-/Web- und
-Python-Ergebnisse sind Vorprüfungen und werden nicht als nativer Compiler- oder
-installierter Geräteerfolg ausgegeben. Diese Zeile wird erst nach dem tatsächlichen
-Lauf durch den nachgewiesenen Übergabestand ersetzt.
+**Abschließende automatisierte Prüfung bestanden:**
+[Kalenderlauf 46360249053](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46360249053)
+mit vier erfolgreichen Jobs und
+[Repository-Prüfung 46360249036](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46360249036)
+mit beiden erfolgreichen Jobs auf Reviewcommit
+`ce1427f4264d6eb5e363526cfcf69b04c569cb6a`. Alle vier Kalenderjobs haben die
+Teilpatches tatsächlich zu denselben Gesamtbytes rekonstruiert und sämtliche
+174 angewendeten Produktdateien geprüft. Beide nativen ODS-Exporter haben
+jeweils 20 tatsächliche Archive erfolgreich geprüft.
+
+Der vorherige Kalenderlauf 46357786627 bestand bereits mit demselben
+174-Dateien-Produktstand. Frühere Fehler und die Ablagekorrektur bleiben mit
+ihren ursprünglichen Belegen dokumentiert. Die vollständige Abdeckung aller
+71 Länder, weitere Regionen/Jahre/Bräuche sowie installierte GUI-/Geräteabnahme
+und Produktübernahme bleiben ausdrücklich offen.

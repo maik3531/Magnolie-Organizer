@@ -1,0 +1,22 @@
+{
+  "scope": "Independent final read-only audit against actual run/jobs/artifact API, four original ZIPs, all extracted members and compact summary",
+  "runId": 46360249053,
+  "reviewCommit": "ce1427f4264d6eb5e363526cfcf69b04c569cb6a",
+  "branch": "review/holiday-regional-860-20261130",
+  "patchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+  "result": "No factual discrepancy found",
+  "checks": [
+    "All four jobs succeeded on the new review commit and branch.",
+    "All four ZIP digests match the GitHub API and all99 extracted members exactly match their original ZIP bytes.",
+    "All four applied-source maps equal the174-file immutable manifest2faf3105; all174 product files are unchanged from the preceding green calendar run.",
+    "All four actual materializer JSON records match the manifest exactly: freshly generated output,three part hashes4ae14256/8f914116/9ee71eef,8119788 bytes,174 product files.",
+    "The source report checks142 individual raw/*.json originals,3350 assertions,three original-file mutations and seven semantic mutations. All142 original hashes were independently read; no old source-ZIP check is claimed.",
+    "Actual current-run logs confirm20 native C# ODS archives and CoreTests1/1 groups,20 actual Python ODS archives,20 desktop cases and20 unique handoff IDs (eight positive,twelve negative).",
+    "C# provider coverage136/136 and school groups90/90; Kotlin52; Swift42 passed plus one explicit live-HTTP skip; handbook170 English/170 German pages,20 languages,nine Python tests.",
+    "All13 desktop report counters match actual reports.",
+    "Separately embedded guard46360249036 exactly matches its independently audited green report:full main-to-ce range6 commits/541 entries/safe:true,66 unittest/336 pytest/CoreTests1/1. It is not confused with the historical failed guard."
+  ],
+  "mutationsPerformed": false,
+  "productTestsExecuted": false,
+  "remoteActionsPerformed": false
+}

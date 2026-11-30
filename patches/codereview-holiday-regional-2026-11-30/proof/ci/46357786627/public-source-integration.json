@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "issue": 860,
+  "ok": true,
+  "checks": [
+    {
+      "group": "nordic-british",
+      "command": [
+        "build.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "log": "public-source-1-nordic-british.log",
+      "outputSHA256": "2e9d918eded86797d19c9890e25e828e0089ed3de7adb07b0b1fccaf0e46ed67"
+    },
+    {
+      "group": "nordic-british",
+      "command": [
+        "verify.py",
+        "--report",
+        "/home/runner/work/_temp/holiday-regional-860-proof/public-sources/nordic-public.json"
+      ],
+      "exitCode": 0,
+      "log": "public-source-2-nordic-british.log",
+      "outputSHA256": "c6f4dbbc047a7a12bcc608107d2e8a69aef9eb31a031af3bdfbbe05843835e69"
+    },
+    {
+      "group": "asia-arabic",
+      "command": [
+        "verify.py",
+        "--base-catalog",
+        "/tmp/holiday-regional-baseline-e1ubldi5/contracts/holiday-official-catalog.json",
+        "--output",
+        "/home/runner/work/_temp/holiday-regional-860-proof/public-sources/asia-arabic-public.json"
+      ],
+      "exitCode": 0,
+      "log": "public-source-3-asia-arabic.log",
+      "outputSHA256": "a9a6e9ad26df2808071081dad0159f4af775cb5d5695fdf4396c369a8267e77f"
+    },
+    {
+      "group": "anglophone",
+      "command": [
+        "verify_catalog.py",
+        "--base-catalog",
+        "/tmp/holiday-regional-baseline-e1ubldi5/contracts/holiday-official-catalog.json",
+        "--report",
+        "/home/runner/work/_temp/holiday-regional-860-proof/public-sources/anglophone-public.json"
+      ],
+      "exitCode": 0,
+      "log": "public-source-4-anglophone.log",
+      "outputSHA256": "2e1fadef8d2216c7c34813c38af4e7a2064dc70c7bd23465a1ede569556dca6d"
+    },
+    {
+      "group": "easter-regions",
+      "command": [
+        "verify.py",
+        "--product-root",
+        "/home/runner/work/Magnolie-Organizer/Magnolie-Organizer",
+        "--report",
+        "/home/runner/work/_temp/holiday-regional-860-proof/public-sources/culture-public.json"
+      ],
+      "exitCode": 0,
+      "log": "public-source-5-easter-regions.log",
+      "outputSHA256": "a4a8922fc2e3ee6e166b7115f94a60aebc01b0cf688dd5b57a93c5e046c0ab01"
+    },
+    {
+      "group": "openholidays",
+      "command": [
+        "verify.py",
+        "--product-root",
+        "/home/runner/work/Magnolie-Organizer/Magnolie-Organizer",
+        "--report",
+        "/home/runner/work/_temp/holiday-regional-860-proof/public-sources/provider-public.json"
+      ],
+      "exitCode": 0,
+      "log": "public-source-6-openholidays.log",
+      "outputSHA256": "13ce0f2c4e2c4f2f06964d1e3c682ff2752d06d681c52aa56bdef0b11eff7fb4"
+    }
+  ],
+  "privateOriginalSourceBytesRechecked": false,
+  "privateOriginalSourceStatus": "NOT RUN: private government and church captures are absent from this public package",
+  "legacySourceVerifierExecutedAgainstExpandedCatalog": false,
+  "scope": "Offline normalized-fact, source-reproduction and exact product-data integration checks; no new live HTTP, native GUI or device acceptance",
+  "reviewHead": "4e9c7d4d18312d222e9d7475202cde81a447a81b",
+  "sourceInputSHA256": {
+    "sources/anglophone/README.md": "9685ba47e7eeaa3db6f585e25559df0c29dedc4773af4891279240052f22e671",
+    "sources/anglophone/SOURCE_REVIEW.md": "c0427a4394a349c1d09d6238bf93c907466e506fbf2c83fecbb607b5730a898e",
+    "sources/anglophone/build_catalog.py": "e8bfe2914cba54bf4a7987cf725e84b642ffaae65940710d22e348a2b41b3125",
+    "sources/anglophone/holiday-official-catalog.anglophone-regional.json": "aa43f6db645d7767053ef8de046db85781f11051193a1df51a2e9311bb825d0e",
+    "sources/anglophone/monitoring-gaps.json": "2fefd2959026fe88bc9f2147a7729277884e1f7cc024e361b6b9104e7419a263",
+    "sources/anglophone/publication-manifest.json": "3151d74aed2cb5a67c713040979df6c5f09972678fec82b70b3181d653e52963",
+    "sources/anglophone/regional-facts.json": "131d47f03430a7d60787e83b8914d812dd3360f7e0c33eb4c795693b432632e6",
+    "sources/anglophone/scope-compatibility.json": "50dc25e0194974c7c926554cfabd6a6541c06cbb7db4e198566ffb5557357354",
+    "sources/anglophone/semantic-oracle.json": "24dd6ab20e0ceec5fbcd91f5bc11660c80f14ae3646005888c1aa85eda151c43",
+    "sources/anglophone/sources.json": "c56213f85fb1b3e924e019811cb418bc4e1851b9efffcc1f42f1e876b52e429d",
+    "sources/anglophone/verification.json": "3ab19a86ebd33236d74f7c7e6fc0b597cc56bccee5a1fb5d5f6a972c5867cc07",
+    "sources/anglophone/verify_catalog.py": "730826a81e2d6dba7808f1d6b875efe62be6ad623c38307e84ec769ecfc8ff04",
+    "sources/asia-arabic/MONITORING_GAPS.md": "0dabc92b2fbf1cf18ae2d2eec673af6abbc07458f7009a5747a1e8c42dc17f4b",
+    "sources/asia-arabic/PUBLIC_FILES.txt": "8c93b63578f07590cf8f4f26ab934306de9f4ff986a083105338c77720d0b562",
+    "sources/asia-arabic/SOURCE_LICENSES.md": "ceb55faa00e359a2d6545160d25b6228acca89830b26dfca3ff5b8bc25fc042f",
+    "sources/asia-arabic/SOURCE_REPORT.md": "bba9e0c5c71079dcec3db67a31cb39aad5d58f82e6e2d68138d325db91f1335f",
+    "sources/asia-arabic/additions.json": "5b055e78349b2b044e38d8645a996528c2194d42831671a942efed31fea2386c",
+    "sources/asia-arabic/asia-arabic-country-shard.json": "6382cbd12d172257f4eda203126371b66f1d4c570116280d2c80d53d87d675c3",
+    "sources/asia-arabic/build.py": "dbead0a9c785d7f1691f91b9d8bc00c0e7357bf29cb061e5619ad2e7ffe7e3aa",
+    "sources/asia-arabic/integration-contract.json": "0e586f047717bb8eb61b4d1f37031730f853659289f0427aee71fd811f579577",
+    "sources/asia-arabic/package-manifest.json": "a83030bcddbbf38377a23f6a99dd1e0189bb44c7051f2c2007d102fe57e8cf39",
+    "sources/asia-arabic/profile-notice-deltas.json": "1820f8a5f7319f16ab511ebf9fd999e8a5849d482a711a7125cba7139af53832",
+    "sources/asia-arabic/research-disposition.json": "fc9d64c25c221f3a82ded487f72769e9d18ae1127831a9446f949f0e977da579",
+    "sources/asia-arabic/reviewed_facts.json": "9b10cb8a8a07187de41f64cf1fcfad0b8e13d934de505d22467a8a77a91dd57c",
+    "sources/asia-arabic/source-verification-local.json": "01ced4cccc9eed6983d93e865670636a1704b76bde644bb9bfed7f7068be6728",
+    "sources/asia-arabic/source-verification-public.json": "a9a6e9ad26df2808071081dad0159f4af775cb5d5695fdf4396c369a8267e77f",
+    "sources/asia-arabic/sources.json": "f27172e70308ca837866b3b1254d303dc5eeb8a2541eb68ab2a194ad7e3072da",
+    "sources/asia-arabic/verify.py": "dcbcb14417a04d127a320116dd6d289b3bafe27e0a30a197b26b1c88a2f358a7",
+    "sources/easter-regions/README.md": "36680e20cc2342784bd50eba536548b55fcceee2b5b2a4be53c99b6cf2ebc734",
+    "sources/easter-regions/coverage-gaps.json": "c7d229ee956d25f5fc417dde2d4351f300d66757445c189fd89572b9f51bdbd0",
+    "sources/easter-regions/culture-cases.json": "35cfa16f7dbca3fa44edfd41e156c859575cd8d3972729815f455f4edb15c17d",
+    "sources/easter-regions/culture-rules.json": "5cdf2f58257aa9fc686d27c85ac2e9399ed95520fb932d7d3ac1a588b8c3edaf",
+    "sources/easter-regions/inactive-research.json": "393397fa4f942c8ff08a096cf914e52925d05b13d6ce94402501162ebc0581e4",
+    "sources/easter-regions/publication-manifest.json": "100d5689ae79c96a1b257d7adf78336eb608ae1fa790ffb099a564b3e341aa2b",
+    "sources/easter-regions/source-manifest.json": "38b292dd16c4dee33c828f8282f8eb88ec4731a900fda5891ee6ec51a4df9f08",
+    "sources/easter-regions/test-region-parents.json": "f6405a3f89a2c532dcadf638d4809d4932497752c3f4c0ab6442dde946135d23",
+    "sources/easter-regions/verification-results.json": "0e418dba996683322734afc61a25f63012c5aa580a431ead32e223021eebb4be",
+    "sources/easter-regions/verify.py": "a2cc001ec5e7ec3969f7fd58b3701f695d352f99beb4bbe603076dadd163c810",
+    "sources/nordic-british/README.md": "928174bde974efea99149e296c9fb31148904b992868e82854c704cbb31bb913",
+    "sources/nordic-british/baseline-countries.json": "bc1a2e0afdc3cb37529b1532a1529a37eb1f7c5db85cb66aadfc50dece96d2bc",
+    "sources/nordic-british/build.py": "5176d7a66865b938f9cba578985eb085a60d092fd79e40a368187f442bad39dc",
+    "sources/nordic-british/catalog-shard.json": "48cfa9579b3542a041ec6e5bf9e8d93aa92a526f79f64b3b1945d80194401129",
+    "sources/nordic-british/fetch_sources.py": "2368f418b622b6c8fd3d4f66b6a80ecefe850cfdbc94e694b50ac0c408fa81c0",
+    "sources/nordic-british/inactive-research.json": "484e31ec1b98784bbb0ceaf204aa49c7c72fc2c85ca8bf2aa82ad492488f3344",
+    "sources/nordic-british/publication-manifest.json": "cc33c4bd30c71cdb4ba30ae791a935bbd569a546f81b5354bc8806a29eeaee12",
+    "sources/nordic-british/school-facts.json": "a0fed7051afa2303e59e352dc1e7cd3f5e8bff96df0bed7417c5fbbc8d33c075",
+    "sources/nordic-british/source-manifest.json": "fcf18ffb6a43a9d88f12b6be1ab036ff0932ad12dad17889d45e3c1f50128c70",
+    "sources/nordic-british/verification-results.json": "9b173830424f49e63a4c0aefed05b90a5cb3d3b1d188bd80f9d20d6053a58657",
+    "sources/nordic-british/verify.py": "5bd51cf51e21b088af81ca6577c2d4053c6c01c515e2418eb98756054e227009",
+    "sources/openholidays/OPENHOLIDAYS-DATA-LICENSE.txt": "d93f996262c15e7cf9d6b54f9f48e3f9d8b9c3a47fa2308dc8ef1f0f5cb88611",
+    "sources/openholidays/README.md": "c97bfcdc5d138dec95779382f331ced488558e2c457dbd432bbc95225bcfda5b",
+    "sources/openholidays/build.py": "bbb094341b01117853f71d2fd329424efc58d8fe54602095d6ae11520b190bff",
+    "sources/openholidays/capture.py": "438b5cb801ce6987e49771e07171d97bfa4e176a227f25c02a7d1f61950b9a8c",
+    "sources/openholidays/capture_scopes.py": "715dad9ebb558355f01e3778463fbe35502b8d76ffc660cef49c56c020f4d9d6",
+    "sources/openholidays/name-corrections.json": "e2d0156f3a206a02b008491f959ab2da9615e1d07ab2df554b8a5983893f34fd",
+    "sources/openholidays/provider-availability.json": "596c047e98a1ee932f859a94cff172d3e88fc01b23a98cf18efa1eeaef0336e9",
+    "sources/openholidays/provider-captures.zip": "7e22351859bd8e27b25947e0a5e9ce5246cc5a2ff96b1ee8a6b6c9747ac66775",
+    "sources/openholidays/publication-manifest.json": "adb5d78a27468b1c320b0dd65a686ad70ee565658a756f279d272274a09f3e90",
+    "sources/openholidays/raw/ES-Groups.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "sources/openholidays/raw/ES-Subdivisions.json": "5c8318eca86dde20843fc77ec5b27cc872c9ed048d5878c24bd22bb4abb0f1b3",
+    "sources/openholidays/raw/IT-Groups.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "sources/openholidays/raw/IT-Subdivisions.json": "a14368ff2d17a2fa3e872b289a15566c158f2d76ed20fa22bf915b275b7cb392",
+    "sources/openholidays/raw/PT-Groups.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "sources/openholidays/raw/PT-Subdivisions.json": "ae6cb575cef3e38fee1f808b41bfb5634b04481e2522cd67cd3eec77f1f59e03",
+    "sources/openholidays/raw/RO-Groups.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "sources/openholidays/raw/RO-Subdivisions.json": "762c748a893c66a2949244aa86fa5b97ffb5050c5993ba22e17b2fa31921b222",
+    "sources/openholidays/raw/SI-Groups.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "sources/openholidays/raw/SI-Subdivisions.json": "7dc3b4a79edf1fd5b1d657428ed66392d7a9bde5f24c2da0d2ef3b1c00be7e95",
+    "sources/openholidays/raw/SK-Groups.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "sources/openholidays/raw/SK-Subdivisions.json": "a8ee43efac7cf5acca22a4e24bf54254585191d8e37e0a0860247820d5710d84",
+    "sources/openholidays/source-manifest.json": "8c2b83f837e1c903666088cc4376fd8dbd38e09ce68da475dc5fc57974d2f2bd",
+    "sources/openholidays/verification.json": "13ce0f2c4e2c4f2f06964d1e3c682ff2752d06d681c52aa56bdef0b11eff7fb4",
+    "sources/openholidays/verify.py": "395381d54100116e7bff304b9c076a9554e9b8d0a9a50f65ce30e7bf4141ebae"
+  },
+  "verifierSHA256": "4507acab03df5872e0ecb3bf7663561c24da4718008d663fdbffe7736f450f38",
+  "catalogSHA256": "bb31d7865bdfbf953723fa57a88664f49f2a100fc3df977b88b254eeda45d771",
+  "baseline": {
+    "catalogSHA256": "c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2",
+    "catalogBytes": 1552305,
+    "method": "git show HEAD:contracts/holiday-official-catalog.json; git apply --include for the archived global patch in a temporary directory",
+    "headCatalogSHA256": "c44feb2f2deaafd3fef12a06694e7ada9c882df555dfd22a472da5655c8a1856",
+    "oldPatch": "patches/codereview-holiday-global-2026-11-29/product-global-expansion-860.patch",
+    "oldPatchSHA256": "bba85c596c8b63c8a6fba372cdea2efe4a16de212919fa404f57bd2874e2b815",
+    "archivedCI": {
+      "run": {
+        "id": 46312169927,
+        "attempt": 1,
+        "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46312169927",
+        "conclusion": "success"
+      },
+      "reviewCommit": "757dcd449c510b401487cbfe37ae84b3cca330ae",
+      "jobs": 4,
+      "appliedSourceBindingsPerJob": 127,
+      "executedAgain": false
+    },
+    "archivedInputSHA256": {
+      "patches/codereview-holiday-global-2026-11-29/product-source-manifest.json": "79ae3f0ed873f119bdbbaea2c0201b169c8aa5ca587cf7239b8e52ee07fbdfe6",
+      "patches/codereview-holiday-global-2026-11-29/proof/ci/46312169927/ci-summary-46312169927.json": "3dfc74b542b518b7e0099cf17fe77ac10979af06d25c59c035268074affa1d91",
+      "patches/codereview-holiday-global-2026-11-29/proof/ci/46312169927/desktop-applied-sources.json": "0dad20e8872daf8933abb89a1d8282a465b204256895b62e79720a3693132ab8",
+      "patches/codereview-holiday-global-2026-11-29/proof/ci/46312169927/tablet-applied-sources.json": "0dad20e8872daf8933abb89a1d8282a465b204256895b62e79720a3693132ab8",
+      "patches/codereview-holiday-global-2026-11-29/proof/ci/46312169927/macos-applied-sources.json": "0dad20e8872daf8933abb89a1d8282a465b204256895b62e79720a3693132ab8",
+      "patches/codereview-holiday-global-2026-11-29/proof/ci/46312169927/windows-applied-sources.json": "6de268c58b1546b482e1669938dcb5c2996049c99e3a45d52062deca9d4ca63f"
+    }
+  },
+  "shards": {
+    "nordic-british": {
+      "sha256": "48cfa9579b3542a041ec6e5bf9e8d93aa92a526f79f64b3b1945d80194401129",
+      "countries": [
+        "DK",
+        "GB",
+        "NO"
+      ],
+      "entries": 618
+    },
+    "asia-arabic": {
+      "sha256": "6382cbd12d172257f4eda203126371b66f1d4c570116280d2c80d53d87d675c3",
+      "countries": [
+        "AE",
+        "CN",
+        "EG",
+        "IN",
+        "JO",
+        "JP",
+        "KW",
+        "SD",
+        "SY"
+      ],
+      "entries": 181
+    },
+    "anglophone": {
+      "sha256": "aa43f6db645d7767053ef8de046db85781f11051193a1df51a2e9311bb825d0e",
+      "countries": [
+        "AU",
+        "CA",
+        "NZ",
+        "US"
+      ],
+      "entries": 1934
+    }
+  },
+  "publicParentMaterialization": {
+    "changedEntries": 314,
+    "addedRegionMemberships": 1975
+  },
+  "integration": {
+    "completeCatalogEqual": true,
+    "affectedCountries": [
+      "AE",
+      "AU",
+      "CA",
+      "CN",
+      "DK",
+      "EG",
+      "GB",
+      "IN",
+      "JO",
+      "JP",
+      "KW",
+      "NO",
+      "NZ",
+      "SD",
+      "SY",
+      "US"
+    ],
+    "untouchedCountries": [
+      "BH",
+      "DJ",
+      "DZ",
+      "IQ",
+      "KM",
+      "LB",
+      "LY",
+      "MA",
+      "MR",
+      "OM",
+      "PS",
+      "QA",
+      "RU",
+      "SA",
+      "SO",
+      "TD",
+      "TN",
+      "TR",
+      "UA",
+      "YE"
+    ],
+    "oldCoverageKeysPreserved": true,
+    "newCoverageKeys": 204,
+    "newCoverageKeysAreEmpty": true,
+    "countries": 36,
+    "entries": 3028,
+    "explicitScopes": 237
+  },
+  "unchangedChristmasRegistry": {
+    "path": "contracts/holiday-festival-identities.json",
+    "sha256": "5bbd8dbc910feaeecb8287877bbddfceade7e05299a1212c8da20010c1ee45aa",
+    "bytes": 73984
+  },
+  "licensedProviderOriginals": {
+    "originalResponsesRehashed": 142,
+    "archiveSHA256": "7e22351859bd8e27b25947e0a5e9ce5246cc5a2ff96b1ee8a6b6c9747ac66775",
+    "manifestSHA256": "8c2b83f837e1c903666088cc4376fd8dbd38e09ce68da475dc5fc57974d2f2bd"
+  },
+  "inputsUnchanged": true
+}

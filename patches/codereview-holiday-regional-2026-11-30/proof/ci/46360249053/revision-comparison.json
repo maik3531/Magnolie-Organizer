@@ -1,0 +1,28 @@
+{
+  "previousRun": 46357786627,
+  "currentRun": 46360249053,
+  "patchSHA256Unchanged": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+  "unchangedProductFileCount": 174,
+  "changedProductFileCount": 0,
+  "sourceDeliveryChange": "Complete-file unified diffs in reviewed patch parts; 142 direct licensed original JSON responses replace the previous source ZIP. No product or test file byte changed.",
+  "patchParts": [
+    {
+      "path": "product-regional-expansion-860.part-01.patch",
+      "sha256": "4ae14256be4ca3c6c48e3f52608744e7495b463d006f03497a68bf233973ded2",
+      "bytes": 989427
+    },
+    {
+      "path": "product-regional-expansion-860.part-02.patch",
+      "sha256": "8f914116804db1108bd23b6257fb9aeabeb19317e2cf6520f91516cd14275a9b",
+      "bytes": 4145125
+    },
+    {
+      "path": "product-regional-expansion-860.part-03.patch",
+      "sha256": "9ee71eef755cddad04ed5025204bfd9c3fc1c7587c9cdc90dbd60fa160e30f44",
+      "bytes": 2985236
+    }
+  ],
+  "previousWorkflowSHA256": "9f7c5cbd3e6480f1448682b8dc9c4e5777696c02dddaf545a14af808e14c5853",
+  "currentWorkflowSHA256": "381439dd8105ef2f75462ee8448858479ae71febb399c727f9f73349120b5cb0",
+  "expectedManifestSHA256": "2faf31059275bef63cd649e427d90f4a9e93ef391f5c122f1725b27c1534a757"
+}

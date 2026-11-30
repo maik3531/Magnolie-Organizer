@@ -1,0 +1,14 @@
+{
+  "base": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+  "commits_checked": 6,
+  "entries_checked": 541,
+  "head": "a127e2de10539467c76755aaaeb105bd319398a2",
+  "safe": true,
+  "violations": [],
+  "preparedTree": "c05201345edef81aced61bcdd0cd1989dae5418f",
+  "scope": "Full main-to-prepared-tree history with the unchanged repository guard; local preflight commit has the same intended tree and clean parent as the upcoming remote commit.",
+  "publishedCommit": "ce1427f4264d6eb5e363526cfcf69b04c569cb6a",
+  "publishedTree": "c05201345edef81aced61bcdd0cd1989dae5418f",
+  "publishedTreeEqualsPreparedTree": true,
+  "remotePublishedAtTimeOfPreflight": false
+}

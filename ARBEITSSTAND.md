@@ -16,10 +16,16 @@ Bereich ab main geprüften früheren Reviewbasis `4c011edc`. Er übernimmt die
 späteren problematischen Gitblobs und ihre Zwischencommits nicht. Die frühere
 Prüfhistorie bleibt auf ihrem Zweig erhalten; Originalantworten liegen jetzt
 als 142 direkt prüfbare JSON-Dateien vor. Produktcode und Daten entsprechen
-weiterhin genau dem 174-Dateien-Kandidaten. Die abschließenden Ergebnisse der
-Kalender- und Ablageprüfung werden im [Prüfbericht](patches/codereview-holiday-regional-2026-11-30/proof/VERIFICATION.md)
-an ihre tatsächlichen Runs und Quellen gebunden. Die endgültige Übergabe
-steht bis zu deren Abschluss noch aus.
+weiterhin genau dem 174-Dateien-Kandidaten. Der [Prüfbericht](patches/codereview-holiday-regional-2026-11-30/proof/VERIFICATION.md)
+bindet die abschließenden Ergebnisse an Reviewcommit
+`ce1427f4264d6eb5e363526cfcf69b04c569cb6a`: Kalenderlauf 46360249053 mit vier
+bestandenen Jobs, Repository-Prüfung 46360249036 mit beiden bestandenen Jobs.
+97 Python-, 136 C#-Kalender-, 90 C#-Schulgruppen-, 52 Kotlin- und 42 Swift-Fälle
+bestanden; ein optionaler Swift-Live-HTTP-Fall blieb ausdrücklich aus.
+Je 20 echte Python- und C#-ODS-Archive sowie das vollständige Handbuch und alle
+20 UI-Sprachen wurden geprüft. Die konkrete geprüfte Patchlieferung ist damit
+zur Übernahme im bestehenden Issue #860 übergeben; die vollständige Abdeckung
+und spätere Produktübernahme bleiben offen.
 
 Die bestehende stündliche Automation „Magnolie-Code weiter prüfen“ verfolgt
 weiter alle 71 Länder. Land → eigene Regionen, konkrete Schulträger/-gruppen,

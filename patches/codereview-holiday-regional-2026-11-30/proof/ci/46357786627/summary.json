@@ -1,0 +1,1425 @@
+{
+  "schemaVersion": 1,
+  "issue": 860,
+  "runId": 46357786627,
+  "runAttempt": 1,
+  "runURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46357786627",
+  "reviewCommit": "4e9c7d4d18312d222e9d7475202cde81a447a81b",
+  "reviewBranch": "review/holiday-global-860-20261129",
+  "runStatus": "completed",
+  "runConclusion": "success",
+  "runStartedAt": "2026-11-30T05:10:15Z",
+  "runUpdatedAt": "2026-11-30T05:29:55Z",
+  "collectedAtUTC": "2026-11-30T05:31:26.611306+00:00",
+  "patchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+  "expectedManifestSHA256": "1fa654ebb7461a955012c131970c38855ca0dee33a76cecce2be9856283e78ae",
+  "workflowSHA256": "9f7c5cbd3e6480f1448682b8dc9c4e5777696c02dddaf545a14af808e14c5853",
+  "allFourJobsAppliedIdentical174SourceHashes": true,
+  "allFourArtifactZIPDigestsIndependentlyVerified": true,
+  "revisionComparison": {
+    "previousRun": 46355605059,
+    "currentRun": 46357786627,
+    "previousPatchSHA256": "fc6cb4c7bf9e36f4e36923ba34165f9c76b0ca36f1dfb03d38c823b3b532125e",
+    "currentPatchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+    "unchangedPreviouslyPatchedFiles": 173,
+    "changedPreviouslyPatchedFiles": 0,
+    "additionalPatchedPaths": [
+      {
+        "path": "magnolie-organizer-windows/tests/CoreTests.csproj",
+        "previouslyUnchangedFileSHA256": "5c3c88fac65e08437ca9ea2ac40a449b9d4847f3814fe5d4d7a3d76105b43ac3",
+        "patchedSHA256": "08d39acca910baa3df29bfc4d148bddfa878414c6c59934183865b76d802e280",
+        "change": "One Compile Include for the existing OfficialHolidayCatalogData.Generated.cs in the existing CoreTests project."
+      }
+    ],
+    "workflowUnchanged": true,
+    "workflowSHA256": "9f7c5cbd3e6480f1448682b8dc9c4e5777696c02dddaf545a14af808e14c5853",
+    "expectedManifestSHA256": "1fa654ebb7461a955012c131970c38855ca0dee33a76cecce2be9856283e78ae"
+  },
+  "jobs": [
+    {
+      "name": "tablet-jvm-service",
+      "jobId": 141645822761,
+      "jobURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46357786627/job/141645822761",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-11-30T05:10:18Z",
+      "completedAt": "2026-11-30T05:12:07Z",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:18Z",
+          "completed_at": "2026-11-30T05:10:19Z"
+        },
+        {
+          "number": 2,
+          "name": "Initialize diagnostic paths",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:19Z",
+          "completed_at": "2026-11-30T05:10:19Z"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:19Z",
+          "completed_at": "2026-11-30T05:10:27Z"
+        },
+        {
+          "number": 4,
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:27Z",
+          "completed_at": "2026-11-30T05:10:27Z"
+        },
+        {
+          "number": 5,
+          "name": "Apply and bind the review patch",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:27Z",
+          "completed_at": "2026-11-30T05:10:29Z"
+        },
+        {
+          "number": 6,
+          "name": "Select the existing product Java 21 toolchain",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:29Z",
+          "completed_at": "2026-11-30T05:10:35Z"
+        },
+        {
+          "number": 7,
+          "name": "Compile and run the exact Tablet HolidayService JUnit class",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:35Z",
+          "completed_at": "2026-11-30T05:12:04Z"
+        },
+        {
+          "number": 8,
+          "name": "Preserve proof and failure logs",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:12:04Z",
+          "completed_at": "2026-11-30T05:12:05Z"
+        },
+        {
+          "number": 15,
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:12:05Z",
+          "completed_at": "2026-11-30T05:12:05Z"
+        },
+        {
+          "number": 16,
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:12:05Z",
+          "completed_at": "2026-11-30T05:12:05Z"
+        },
+        {
+          "number": 17,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:12:05Z",
+          "completed_at": "2026-11-30T05:12:05Z"
+        }
+      ],
+      "appliedSourceCount": 174,
+      "allAppliedHashesMatchImmutableManifest": true,
+      "appliedSourcesSHA256": "ea498af53b7c9062c19fe10022b1a0b5e1f490dd3cbd2a0225df29c98210be36",
+      "decodedLogExportSHA256": "3f803e6e37f376c4a7d411b4dabad559fd325c13d61fc94225b31c8dcf2aaa00",
+      "artifact": {
+        "id": 15348744057,
+        "name": "holiday-regional-860-tablet-jvm-service-46357786627-1",
+        "URL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46357786627/artifacts/15348744057",
+        "apiURL": "https://api.github.com/repos/maik3531/Magnolie-Organizer/actions/artifacts/15348744057",
+        "archiveDownloadAPI": "https://api.github.com/repos/maik3531/Magnolie-Organizer/actions/artifacts/15348744057/zip",
+        "createdAt": "2026-11-30T05:12:05Z",
+        "expiresAt": "2026-12-14T05:12:04Z",
+        "bytes": 25801,
+        "zipSHA256": "56420f8f07c7319961c5b9fee8a69d56ed04fae6ab0e1d4ef6ca7e79a79f1f2e",
+        "apiDigest": "sha256:56420f8f07c7319961c5b9fee8a69d56ed04fae6ab0e1d4ef6ca7e79a79f1f2e",
+        "digestVerified": true,
+        "allExtractedMemberBytesVerified": true,
+        "extractedFileCount": 9
+      }
+    },
+    {
+      "name": "windows-setup",
+      "jobId": 141645822927,
+      "jobURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46357786627/job/141645822927",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-11-30T05:10:18Z",
+      "completedAt": "2026-11-30T05:10:50Z",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:19Z",
+          "completed_at": "2026-11-30T05:10:20Z"
+        },
+        {
+          "number": 2,
+          "name": "Initialize diagnostic paths",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:20Z",
+          "completed_at": "2026-11-30T05:10:22Z"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:22Z",
+          "completed_at": "2026-11-30T05:10:29Z"
+        },
+        {
+          "number": 4,
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:29Z",
+          "completed_at": "2026-11-30T05:10:29Z"
+        },
+        {
+          "number": 5,
+          "name": "Apply and bind the review patch",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:29Z",
+          "completed_at": "2026-11-30T05:10:33Z"
+        },
+        {
+          "number": 6,
+          "name": "Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:33Z",
+          "completed_at": "2026-11-30T05:10:35Z"
+        },
+        {
+          "number": 7,
+          "name": "Compile actual setup form and execute state/provider assertions",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:35Z",
+          "completed_at": "2026-11-30T05:10:46Z"
+        },
+        {
+          "number": 8,
+          "name": "Preserve native setup compiler proof",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:46Z",
+          "completed_at": "2026-11-30T05:10:47Z"
+        },
+        {
+          "number": 14,
+          "name": "Post Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:47Z",
+          "completed_at": "2026-11-30T05:10:47Z"
+        },
+        {
+          "number": 15,
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:47Z",
+          "completed_at": "2026-11-30T05:10:47Z"
+        },
+        {
+          "number": 16,
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:47Z",
+          "completed_at": "2026-11-30T05:10:48Z"
+        },
+        {
+          "number": 17,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:48Z",
+          "completed_at": "2026-11-30T05:10:48Z"
+        }
+      ],
+      "appliedSourceCount": 174,
+      "allAppliedHashesMatchImmutableManifest": true,
+      "appliedSourcesSHA256": "5ec5c1286bf1e0ca213cd502ac656a7ef679c350112f55901d11459c1b59297d",
+      "decodedLogExportSHA256": "8d5d31b8349f5d86471847e18cfe635d1f665f662dc3469ee47aef279cdd8935",
+      "artifact": {
+        "id": 15349575509,
+        "name": "holiday-regional-860-windows-setup-46357786627-1",
+        "URL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46357786627/artifacts/15349575509",
+        "apiURL": "https://api.github.com/repos/maik3531/Magnolie-Organizer/actions/artifacts/15349575509",
+        "archiveDownloadAPI": "https://api.github.com/repos/maik3531/Magnolie-Organizer/actions/artifacts/15349575509/zip",
+        "createdAt": "2026-11-30T05:10:47Z",
+        "expiresAt": "2026-12-14T05:10:46Z",
+        "bytes": 20916,
+        "zipSHA256": "34460b0ab441e676f67b5beb62cf4978fc887630d99715b27f04f43fea873328",
+        "apiDigest": "sha256:34460b0ab441e676f67b5beb62cf4978fc887630d99715b27f04f43fea873328",
+        "digestVerified": true,
+        "allExtractedMemberBytesVerified": true,
+        "extractedFileCount": 7
+      }
+    },
+    {
+      "name": "macos-swift-service",
+      "jobId": 141645822960,
+      "jobURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46357786627/job/141645822960",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-11-30T05:10:19Z",
+      "completedAt": "2026-11-30T05:14:11Z",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:19Z",
+          "completed_at": "2026-11-30T05:10:21Z"
+        },
+        {
+          "number": 2,
+          "name": "Initialize diagnostic paths",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:21Z",
+          "completed_at": "2026-11-30T05:10:21Z"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:21Z",
+          "completed_at": "2026-11-30T05:10:33Z"
+        },
+        {
+          "number": 4,
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:33Z",
+          "completed_at": "2026-11-30T05:10:33Z"
+        },
+        {
+          "number": 5,
+          "name": "Apply and bind the review patch",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:33Z",
+          "completed_at": "2026-11-30T05:10:35Z"
+        },
+        {
+          "number": 6,
+          "name": "Record the actual Apple toolchain",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:35Z",
+          "completed_at": "2026-11-30T05:10:39Z"
+        },
+        {
+          "number": 7,
+          "name": "Compile and execute the existing Swift HolidayServiceTests",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:39Z",
+          "completed_at": "2026-11-30T05:14:03Z"
+        },
+        {
+          "number": 8,
+          "name": "Preserve proof and failure logs",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:14:03Z",
+          "completed_at": "2026-11-30T05:14:06Z"
+        },
+        {
+          "number": 15,
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:14:06Z",
+          "completed_at": "2026-11-30T05:14:06Z"
+        },
+        {
+          "number": 16,
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:14:06Z",
+          "completed_at": "2026-11-30T05:14:07Z"
+        },
+        {
+          "number": 17,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:14:07Z",
+          "completed_at": "2026-11-30T05:14:09Z"
+        }
+      ],
+      "appliedSourceCount": 174,
+      "allAppliedHashesMatchImmutableManifest": true,
+      "appliedSourcesSHA256": "ea498af53b7c9062c19fe10022b1a0b5e1f490dd3cbd2a0225df29c98210be36",
+      "decodedLogExportSHA256": "ea0b78fdeffea94b08ca7e2be534db33f9dfa91dc7750f0daf9a20c70ee5a1ec",
+      "artifact": {
+        "id": 15349785619,
+        "name": "holiday-regional-860-macos-swift-service-46357786627-1",
+        "URL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46357786627/artifacts/15349785619",
+        "apiURL": "https://api.github.com/repos/maik3531/Magnolie-Organizer/actions/artifacts/15349785619",
+        "archiveDownloadAPI": "https://api.github.com/repos/maik3531/Magnolie-Organizer/actions/artifacts/15349785619/zip",
+        "createdAt": "2026-11-30T05:14:06Z",
+        "expiresAt": "2026-12-14T05:14:04Z",
+        "bytes": 34771,
+        "zipSHA256": "9e6247438c8abdc4015910230d37b9d058fe92782e82e96debd3dffe257803f4",
+        "apiDigest": "sha256:9e6247438c8abdc4015910230d37b9d058fe92782e82e96debd3dffe257803f4",
+        "digestVerified": true,
+        "allExtractedMemberBytesVerified": true,
+        "extractedFileCount": 6
+      }
+    },
+    {
+      "name": "desktop-provider",
+      "jobId": 141645823117,
+      "jobURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46357786627/job/141645823117",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-11-30T05:10:18Z",
+      "completedAt": "2026-11-30T05:29:54Z",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:19Z",
+          "completed_at": "2026-11-30T05:10:20Z"
+        },
+        {
+          "number": 2,
+          "name": "Initialize diagnostic paths",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:20Z",
+          "completed_at": "2026-11-30T05:10:21Z"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:21Z",
+          "completed_at": "2026-11-30T05:10:28Z"
+        },
+        {
+          "number": 4,
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:28Z",
+          "completed_at": "2026-11-30T05:10:28Z"
+        },
+        {
+          "number": 5,
+          "name": "Apply and bind the review patch",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:28Z",
+          "completed_at": "2026-11-30T05:10:30Z"
+        },
+        {
+          "number": 6,
+          "name": "Verify public source facts and exact catalog integration",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:30Z",
+          "completed_at": "2026-11-30T05:10:33Z"
+        },
+        {
+          "number": 7,
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:33Z",
+          "completed_at": "2026-11-30T05:10:36Z"
+        },
+        {
+          "number": 8,
+          "name": "Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:36Z",
+          "completed_at": "2026-11-30T05:10:37Z"
+        },
+        {
+          "number": 9,
+          "name": "Select the installed .NET 8 SDK explicitly",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:37Z",
+          "completed_at": "2026-11-30T05:10:40Z"
+        },
+        {
+          "number": 10,
+          "name": "Prepare the existing jsdom harness dependency",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:40Z",
+          "completed_at": "2026-11-30T05:10:43Z"
+        },
+        {
+          "number": 11,
+          "name": "Install the actual gettext catalog compiler",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:43Z",
+          "completed_at": "2026-11-30T05:10:54Z"
+        },
+        {
+          "number": 12,
+          "name": "Generate the actual Linux language catalogs",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:54Z",
+          "completed_at": "2026-11-30T05:10:56Z"
+        },
+        {
+          "number": 13,
+          "name": "Generate canonical desktop timezone assets",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:56Z",
+          "completed_at": "2026-11-30T05:10:56Z"
+        },
+        {
+          "number": 14,
+          "name": "Desktop request and cache coverage",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:10:56Z",
+          "completed_at": "2026-11-30T05:11:44Z"
+        },
+        {
+          "number": 15,
+          "name": "Desktop holiday semantics and print exports",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:11:44Z",
+          "completed_at": "2026-11-30T05:12:34Z"
+        },
+        {
+          "number": 16,
+          "name": "Desktop MCP routing and durable SaveACK",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:12:34Z",
+          "completed_at": "2026-11-30T05:12:43Z"
+        },
+        {
+          "number": 17,
+          "name": "Desktop provider coverage contract",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:12:43Z",
+          "completed_at": "2026-11-30T05:12:57Z"
+        },
+        {
+          "number": 18,
+          "name": "Official source catalog and complete country display paths",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:12:57Z",
+          "completed_at": "2026-11-30T05:14:15Z"
+        },
+        {
+          "number": 19,
+          "name": "Prepare the actual native Python ODS runtime dependency",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:14:15Z",
+          "completed_at": "2026-11-30T05:14:18Z"
+        },
+        {
+          "number": 20,
+          "name": "Global scopes, display, partial dates and regional cache preservation",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:14:18Z",
+          "completed_at": "2026-11-30T05:19:03Z"
+        },
+        {
+          "number": 21,
+          "name": "Actual C# ODS export of regional desktop time sheets",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:19:03Z",
+          "completed_at": "2026-11-30T05:19:50Z"
+        },
+        {
+          "number": 22,
+          "name": "Rebuild and check the affected handbook catalogs",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:19:50Z",
+          "completed_at": "2026-11-30T05:28:30Z"
+        },
+        {
+          "number": 23,
+          "name": "Linux actual provider language and coverage tests",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:28:30Z",
+          "completed_at": "2026-11-30T05:29:37Z"
+        },
+        {
+          "number": 24,
+          "name": "Windows actual C# holiday bridge and parser",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:29:37Z",
+          "completed_at": "2026-11-30T05:29:46Z"
+        },
+        {
+          "number": 25,
+          "name": "Windows actual C# school group and region tests",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:29:46Z",
+          "completed_at": "2026-11-30T05:29:50Z"
+        },
+        {
+          "number": 26,
+          "name": "Collect C# source bindings and build diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:29:50Z",
+          "completed_at": "2026-11-30T05:29:50Z"
+        },
+        {
+          "number": 27,
+          "name": "Preserve proof and failure logs",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:29:50Z",
+          "completed_at": "2026-11-30T05:29:51Z"
+        },
+        {
+          "number": 51,
+          "name": "Post Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:29:51Z",
+          "completed_at": "2026-11-30T05:29:52Z"
+        },
+        {
+          "number": 52,
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:29:52Z",
+          "completed_at": "2026-11-30T05:29:52Z"
+        },
+        {
+          "number": 53,
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:29:52Z",
+          "completed_at": "2026-11-30T05:29:52Z"
+        },
+        {
+          "number": 54,
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:29:52Z",
+          "completed_at": "2026-11-30T05:29:52Z"
+        },
+        {
+          "number": 55,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T05:29:52Z",
+          "completed_at": "2026-11-30T05:29:52Z"
+        }
+      ],
+      "appliedSourceCount": 174,
+      "allAppliedHashesMatchImmutableManifest": true,
+      "appliedSourcesSHA256": "ea498af53b7c9062c19fe10022b1a0b5e1f490dd3cbd2a0225df29c98210be36",
+      "decodedLogExportSHA256": "18285cf47f77869bf4ba68c2598636623013b0c4aa6bb6b03a2a5b607c54fd9e",
+      "artifact": {
+        "id": 15350097569,
+        "name": "holiday-regional-860-desktop-provider-46357786627-1",
+        "URL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46357786627/artifacts/15350097569",
+        "apiURL": "https://api.github.com/repos/maik3531/Magnolie-Organizer/actions/artifacts/15350097569",
+        "archiveDownloadAPI": "https://api.github.com/repos/maik3531/Magnolie-Organizer/actions/artifacts/15350097569/zip",
+        "createdAt": "2026-11-30T05:29:51Z",
+        "expiresAt": "2026-12-14T05:29:50Z",
+        "bytes": 95364,
+        "zipSHA256": "28c3bc04200af8a8319a7897d0150eea7e95543e32c4ad47e6f1b3ae7de30c4f",
+        "apiDigest": "sha256:28c3bc04200af8a8319a7897d0150eea7e95543e32c4ad47e6f1b3ae7de30c4f",
+        "digestVerified": true,
+        "allExtractedMemberBytesVerified": true,
+        "extractedFileCount": 77
+      }
+    }
+  ],
+  "evidenceScope": [
+    "Actual GitHub Actions results from this run and commit only; earlier runs are not substituted.",
+    "Each of the four applied-source maps equals the immutable 174-file manifest fetched from this review commit.",
+    "Original artifact ZIPs are independently SHA-256 verified against their GitHub API digest; extracted member hashes are archived separately.",
+    "Complete original ZIPs and decoded logs are retained outside the compact repository evidence. Decoded text exports have BOM removed and CRLF normalized; their hashes do not claim wire-byte identity.",
+    "Stable GitHub job/artifact links and recorded expiry dates identify the original artifacts; indefinite retention at GitHub is not assumed.",
+    "No installed package, native GUI, Android device, or manual user-interface acceptance is claimed.",
+    "The optional Swift live-HTTP test is explicitly skipped. All other native counts refer to actual executed cases in this run.",
+    "Private government and church captures are not rechecked in public CI; normalized source facts and all 142 licensed provider response bodies are checked."
+  ],
+  "nativeResults": {
+    "windows-setup": {
+      "all174AppliedSourceHashesMatch": true,
+      "appliedSourceCount": 174,
+      "appliedSourcesSHA256": "5ec5c1286bf1e0ca213cd502ac656a7ef679c350112f55901d11459c1b59297d",
+      "artifactZIP_SHA256": "34460b0ab441e676f67b5beb62cf4978fc887630d99715b27f04f43fea873328",
+      "timeZoneSourceBindings": {
+        "source": "magnolie-organizer-windows/TimeZoneManagement.cs",
+        "sourceSHA256": "810c17656a4eda8b9ef7d2fd76f274516ab2e37cad8c58ce1bba6f30dfc372cb",
+        "extractedSource": "setup-timezone-source.cs",
+        "extractedSHA256": "d8e929b1daeb95fee43679e1afbf36e21c32c0fa3f6fc8de631f4238785d704a",
+        "methods": [
+          {
+            "name": "ZoneId",
+            "sourceStart": 719,
+            "sourceLength": 678,
+            "sha256": "160fc95dd3e0b9653be79f5601000608600d9652eea268d2f18aa8d793aad4d7"
+          },
+          {
+            "name": "SystemZone",
+            "sourceStart": 1397,
+            "sourceLength": 250,
+            "sha256": "1b414a4fe2c35aa27ae5792ac1b533afef012b32fb7f0312adf317cce24d0480"
+          }
+        ],
+        "powerShellVersion": "7.6.10",
+        "coreRuntime": ".NET 10.0.15",
+        "roslynVersion": "5.0.0.0",
+        "scope": "Verbatim product methods for WinForms compilation; no GUI or device execution."
+      },
+      "productSourceBoundToReviewCommit": true,
+      "unchangedSourceOutside174FilePatch": true,
+      "methodSlicesIndependentlyVerified": 2,
+      "scalarTestTotal": null,
+      "evidenceLines": [
+        "Compiled Windows setup state: lifecycle, bound consent, JSON/atomic restart, and 20 native gettext languages passed.",
+        "Compiled actual Windows OpenHolidays provider: DE-SN, AT-9, CH-ZH, opt-out, empty availability, mismatched state passed offline."
+      ]
+    },
+    "macos-swift-service": {
+      "all174AppliedSourceHashesMatch": true,
+      "appliedSourceCount": 174,
+      "appliedSourcesSHA256": "ea498af53b7c9062c19fe10022b1a0b5e1f490dd3cbd2a0225df29c98210be36",
+      "artifactZIP_SHA256": "9e6247438c8abdc4015910230d37b9d058fe92782e82e96debd3dffe257803f4",
+      "xctestTotal": 43,
+      "passed": 42,
+      "skipped": 1,
+      "failures": 0,
+      "skippedTest": "testLivePublicHolidayServiceWhenRequested",
+      "evidenceLines": [
+        "/Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift:881: -[BetaCoreTests.HolidayServiceTests testLivePublicHolidayServiceWhenRequested] : Test skipped - Enable the explicit read-only public holiday integration check on a network-enabled Mac runner.",
+        "Executed 43 tests, with 1 test skipped and 0 failures (0 unexpected) in 14.120 (14.125) seconds",
+        "Executed 43 tests, with 1 test skipped and 0 failures (0 unexpected) in 14.120 (14.127) seconds"
+      ],
+      "toolchainEvidenceLines": [
+        "arm64",
+        "ProductName:\t\tmacOS",
+        "ProductVersion:\t\t15.8.2",
+        "BuildVersion:\t\t24H232",
+        "Xcode 16.4",
+        "Build version 16F6",
+        "swift-driver version: 1.120.5 Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)",
+        "Target: arm64-apple-macosx15.0"
+      ],
+      "separateSwiftTestingRunner": "0 tests; actual 43 cases are XCTest console results."
+    },
+    "tablet-jvm-service": {
+      "all174AppliedSourceHashesMatch": true,
+      "appliedSourceCount": 174,
+      "appliedSourcesSHA256": "ea498af53b7c9062c19fe10022b1a0b5e1f490dd3cbd2a0225df29c98210be36",
+      "artifactZIP_SHA256": "56420f8f07c7319961c5b9fee8a69d56ed04fae6ab0e1d4ef6ca7e79a79f1f2e",
+      "junit": {
+        "tests": 52,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "durationSeconds": 12.272,
+      "actualXMLTestcases": 52,
+      "expectedTests": 52,
+      "executed": true,
+      "sourcesUnchanged": true,
+      "kotlinVersionFromBoundHost": "2.4.21",
+      "toolchainEvidenceLines": [
+        "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+        "OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)",
+        "OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)",
+        "Welcome to Gradle 9.6.0!",
+        "BUILD SUCCESSFUL in 1m 28s"
+      ]
+    }
+  },
+  "separateReleaseStorageGuard": {
+    "run": {
+      "id": 46357786426,
+      "name": "Release storage guard",
+      "status": "completed",
+      "conclusion": "failure",
+      "head_sha": "4e9c7d4d18312d222e9d7475202cde81a447a81b",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46357786426",
+      "startedAt": "2026-11-30T05:10:15Z",
+      "updatedAt": "2026-11-30T05:11:15Z"
+    },
+    "storageGuardReport": {
+      "base": "33740c1bdfe208fbb4d5de702e98c29e23dd1b6e",
+      "commits_checked": 1,
+      "entries_checked": 5,
+      "head": "4e9c7d4d18312d222e9d7475202cde81a447a81b",
+      "safe": false,
+      "violations": [
+        {
+          "commit": "4e9c7d4d18312d222e9d7475202cde81a447a81b",
+          "object_id": "ba6ea935b17893622c36d2f31b472cc354172141",
+          "path": "patches/codereview-holiday-regional-2026-11-30/product-regional-expansion-860.patch",
+          "reason": "Git blob is 8119788 bytes; maximum is 5242880"
+        }
+      ]
+    },
+    "jobs": [
+      {
+        "name": "windows-update",
+        "jobId": 141645821511,
+        "jobURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46357786426/job/141645821511",
+        "conclusion": "success",
+        "failedSteps": [],
+        "skippedSteps": []
+      },
+      {
+        "name": "storage",
+        "jobId": 141645821842,
+        "jobURL": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46357786426/job/141645821842",
+        "conclusion": "failure",
+        "failedSteps": [
+          "Check every introduced commit against a trusted base"
+        ],
+        "skippedSteps": [
+          "Exercise storage transaction and Git boundary failures",
+          "Prepare the existing release-gate test dependencies",
+          "Verify storage export and existing release authorization"
+        ]
+      }
+    ],
+    "evidenceLine": "2026-11-30T05:10:33.4844041Z {\"base\": \"33740c1bdfe208fbb4d5de702e98c29e23dd1b6e\", \"commits_checked\": 1, \"entries_checked\": 5, \"head\": \"4e9c7d4d18312d222e9d7475202cde81a447a81b\", \"safe\": false, \"violations\": [{\"commit\": \"4e9c7d4d18312d222e9d7475202cde81a447a81b\", \"object_id\": \"ba6ea935b17893622c36d2f31b472cc354172141\", \"path\": \"patches/codereview-holiday-regional-2026-11-30/product-regional-expansion-860.patch\", \"reason\": \"Git blob is 8119788 bytes; maximum is 5242880\"}]}",
+    "scope": "Separate release-storage workflow; not one of the four calendar jobs. No release or deployment was requested or started.",
+    "decodedLogSHA256": {
+      "windows-update": "d628324b6d9463385e27082d3f6bf796afcb2ab5de8364dd9544ce01e281c1e3",
+      "storage": "85cae824a25d439447fc8411a5fd026c4868e7eebe59979d2e239416d82ea02a"
+    }
+  },
+  "desktopResults": {
+    "failedStepCount": 0,
+    "failedSteps": [],
+    "passingReports": {
+      "holiday-cache.json": {
+        "sourceRef": "working-tree",
+        "node": "v22.23.5",
+        "jsdom": "26.1.0",
+        "passed": 188,
+        "total": 188,
+        "actualCaseRows": 188,
+        "allActualCasesPassed": true,
+        "matchingPatchedSourceBindings": 0
+      },
+      "holiday-cache-mcp.json": {
+        "node": "v22.23.5",
+        "actualCaseRows": 36,
+        "allActualCasesPassed": true,
+        "matchingPatchedSourceBindings": 0
+      },
+      "holiday-semantics.json": {
+        "sourceRef": "working-tree",
+        "sourceCommit": "4e9c7d4d18312d222e9d7475202cde81a447a81b",
+        "node": "v22.23.5",
+        "jsdom": "26.1.0",
+        "passed": 90,
+        "total": 90,
+        "actualCaseRows": 90,
+        "allActualCasesPassed": true,
+        "matchingPatchedSourceBindings": 0
+      },
+      "holiday-coverage-contract.json": {
+        "at": "2026-11-30T05:12:57.215Z",
+        "passed": 44,
+        "total": 44,
+        "actualCaseRows": 44,
+        "allActualCasesPassed": true,
+        "matchingPatchedSourceBindings": 0
+      },
+      "setup-country-catalogs.json": {
+        "total": 351,
+        "passed": 351,
+        "failed": 0,
+        "actualCaseRows": 351,
+        "allActualCasesPassed": true,
+        "matchingPatchedSourceBindings": 0
+      },
+      "holiday-country-expansion.json": {
+        "ok": true,
+        "passed": 182,
+        "total": 182,
+        "actualCaseRows": 182,
+        "allActualCasesPassed": true,
+        "matchingPatchedSourceBindings": 3
+      },
+      "holiday-global-expansion.json": {
+        "ok": true,
+        "passed": 244,
+        "total": 244,
+        "filter": null,
+        "actualNativeResponses": 546,
+        "countryCount": 32,
+        "explicitOfficialScopes": 237,
+        "actualCaseRows": 244,
+        "allActualCasesPassed": true,
+        "matchingPatchedSourceBindings": 9
+      },
+      "holiday-provider-regions.json": {
+        "ok": true,
+        "cases": 78,
+        "actualCapturedResponses": 32,
+        "selectedScopes": 16,
+        "selectableRegions": 794,
+        "actualCaseRows": 78,
+        "allActualCasesPassed": true,
+        "matchingPatchedSourceBindings": 0
+      },
+      "holiday-cultural-regions.json": {
+        "ok": true,
+        "passed": 36,
+        "total": 36,
+        "scope": "Both complete desktop scripts, actual settings events and calendar renderer in existing host; no native GUI or screenshot acceptance",
+        "actualCaseRows": 36,
+        "allActualCasesPassed": true,
+        "matchingPatchedSourceBindings": 28
+      },
+      "holiday-regional-schools.json": {
+        "ok": true,
+        "passed": 56,
+        "total": 56,
+        "filter": null,
+        "actualPythonReplies": 32,
+        "liveHttpRequests": 0,
+        "scope": "Actual Python adapter and both complete desktop scripts with settings/callback/cache/SaveACK/reopen, calendar/planner and time-export payloads in JSDOM. No installed/native GUI execution or live HTTP claim.",
+        "actualCaseRows": 56,
+        "allActualCasesPassed": true,
+        "matchingPatchedSourceBindings": 9
+      },
+      "holiday-regional-time.json": {
+        "ok": true,
+        "desktopPassed": 20,
+        "desktopTotal": 20,
+        "realPythonOdsPassed": 20,
+        "realPythonOdsTotal": 20,
+        "scope": "Both complete desktop scripts and actual in-memory Python ODS exports; C# exporter inspected only, no native C# execution claimed",
+        "actualCaseRows": 20,
+        "allActualCasesPassed": true,
+        "matchingPatchedSourceBindings": 9
+      },
+      "holiday-regional-separation.json": {
+        "passed": 16,
+        "scope": "Actual Python provider responses through both complete desktop scripts",
+        "actualCaseRows": 16,
+        "allActualCasesPassed": true,
+        "matchingPatchedSourceBindings": 0
+      },
+      "holiday-cultural-motifs.json": {
+        "ok": true,
+        "passed": 110,
+        "total": 110,
+        "festivalCountryMatrix": 71,
+        "positiveFestivalCountries": 52,
+        "actualNativeResponses": 546,
+        "scope": "Both complete desktop scripts in the existing appearance host; no native GUI or visual screenshot acceptance",
+        "actualCaseRows": 110,
+        "allActualCasesPassed": true,
+        "matchingPatchedSourceBindings": 32
+      }
+    },
+    "actualPythonHolidayTests": {
+      "total": 97,
+      "passed": 97,
+      "durationSeconds": 67.336
+    },
+    "actualCSharpHolidayCoverage": {
+      "total": 136,
+      "passed": 136,
+      "failed": 0,
+      "runtime": "8.0.34",
+      "scope": "actual C# methods / offline HTTP / Linux source host"
+    },
+    "actualCSharpSchoolGroups": {
+      "total": 90,
+      "passed": 90,
+      "failed": 0,
+      "runtime": "8.0.34",
+      "scope": "actual C# methods and full parser / offline HTTP / host runtime"
+    },
+    "actualCSharpProviderCompilations": {
+      "succeeded": true,
+      "errorsPerHost": 0,
+      "sdk": "8.0.428"
+    },
+    "regionalTimePythonODS": {
+      "status": "passed",
+      "actualDesktopProjections": 20,
+      "actualPythonODSArchives": 20,
+      "nativeVerdicts": [
+        {
+          "id": "magnolie-organizer/web: Catalonia to Barcelona",
+          "style": "dateHoliday",
+          "expectedStyle": "dateHoliday",
+          "ok": true,
+          "namePresent": true
+        },
+        {
+          "id": "magnolie-organizer/web: Catalonia exact parent",
+          "style": "dateHoliday",
+          "expectedStyle": "dateHoliday",
+          "ok": true,
+          "namePresent": true
+        },
+        {
+          "id": "magnolie-organizer/web: Catalonia does not become Madrid",
+          "style": "date",
+          "expectedStyle": "date",
+          "ok": true,
+          "namePresent": false
+        },
+        {
+          "id": "magnolie-organizer/web: Empty Spain is no regional entitlement",
+          "style": "date",
+          "expectedStyle": "date",
+          "ok": true,
+          "namePresent": false
+        },
+        {
+          "id": "magnolie-organizer/web: Florence local feast stays in Florence",
+          "style": "dateHoliday",
+          "expectedStyle": "dateHoliday",
+          "ok": true
+        },
+        {
+          "id": "magnolie-organizer/web: Florence does not become all Tuscany",
+          "style": "date",
+          "expectedStyle": "date",
+          "ok": true
+        },
+        {
+          "id": "magnolie-organizer/web: Florence does not become Siena",
+          "style": "date",
+          "expectedStyle": "date",
+          "ok": true
+        },
+        {
+          "id": "magnolie-organizer/web: Slovenian parent school break does not become a public holiday",
+          "style": "date",
+          "expectedStyle": "date",
+          "ok": true
+        },
+        {
+          "id": "magnolie-organizer/web: Explicit two-level Canary parent applies to El Hierro",
+          "style": "dateHoliday",
+          "expectedStyle": "dateHoliday",
+          "ok": true,
+          "namePresent": true
+        },
+        {
+          "id": "magnolie-organizer/web: Canary parent does not apply to Balearic sibling",
+          "style": "date",
+          "expectedStyle": "date",
+          "ok": true,
+          "namePresent": false
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Catalonia to Barcelona",
+          "style": "dateHoliday",
+          "expectedStyle": "dateHoliday",
+          "ok": true,
+          "namePresent": true
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Catalonia exact parent",
+          "style": "dateHoliday",
+          "expectedStyle": "dateHoliday",
+          "ok": true,
+          "namePresent": true
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Catalonia does not become Madrid",
+          "style": "date",
+          "expectedStyle": "date",
+          "ok": true,
+          "namePresent": false
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Empty Spain is no regional entitlement",
+          "style": "date",
+          "expectedStyle": "date",
+          "ok": true,
+          "namePresent": false
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Florence local feast stays in Florence",
+          "style": "dateHoliday",
+          "expectedStyle": "dateHoliday",
+          "ok": true
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Florence does not become all Tuscany",
+          "style": "date",
+          "expectedStyle": "date",
+          "ok": true
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Florence does not become Siena",
+          "style": "date",
+          "expectedStyle": "date",
+          "ok": true
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Slovenian parent school break does not become a public holiday",
+          "style": "date",
+          "expectedStyle": "date",
+          "ok": true
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Explicit two-level Canary parent applies to El Hierro",
+          "style": "dateHoliday",
+          "expectedStyle": "dateHoliday",
+          "ok": true,
+          "namePresent": true
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Canary parent does not apply to Balearic sibling",
+          "style": "date",
+          "expectedStyle": "date",
+          "ok": true,
+          "namePresent": false
+        }
+      ],
+      "sourceBindings": {
+        "magnolie-organizer/web/anwendung.js": "10c09b96aec9915cbb35251411180cba90f4f9d81de75ee2be3d9689b34659d9",
+        "magnolie-organizer/web/appearance.js": "b7ff6369c567bd3d75345335bcccb9ce40d1c789aecb872364125f08b43712d1",
+        "magnolie-organizer/web/normative-timezones.js": "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b",
+        "magnolie-organizer-windows/app/web/anwendung.js": "287b2f47355c17c496df6aefc0b988469aa0768400897f4a0a4521b8464d72b1",
+        "magnolie-organizer-windows/app/web/appearance.js": "b7ff6369c567bd3d75345335bcccb9ce40d1c789aecb872364125f08b43712d1",
+        "magnolie-organizer-windows/app/web/normative-timezones.js": "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b",
+        "magnolie-organizer-windows/tests/holiday-regional-time.js": "3ae290f86cbb5a86fbbfb21341176e0a5f6ec84e0e5b5f8a95b454e957002450",
+        "magnolie-organizer-windows/tests/desktop-state-regressions.js": "f681eebcbf18379aef7cffd3a0acb705f92a5329d43a5344f1d4a5c7c7728ca4",
+        "magnolie-organizer-windows/tests/TimeSheetExportTests.cs": "14ad33cc08b40078fee547afdc369ca8f4cec14b799ecdb33d91ffc8e2993724",
+        "magnolie-organizer-windows/tests/CoreTests.csproj": "08d39acca910baa3df29bfc4d148bddfa878414c6c59934183865b76d802e280",
+        "magnolie-organizer-windows/tests/Program.cs": "ec27819d2e60a3df1c4e3db9a8e31206ff7037ae5bfc25ac75433ef5a8ae1d93",
+        "magnolie-organizer/pruefungen/test_holiday_provider_regions.py": "62433d6465638bca26861bc61c46f025e9f171a8b72aa4a2afc43b3b45045f0c",
+        "magnolie-organizer/pruefungen/test_holiday_fetch_coverage.py": "c0a5f15f6641dbca4b328e7e4be45641b2036fef405bbb378963c36548e82220",
+        "magnolie-organizer/pruefungen/modul_laden.py": "336d97f966f66d528f03a35c49584895e613062013e988900122bcf4f0709cef",
+        "magnolie-organizer/bin/magnolie-organizer": "1b1921f2b618f23379769f50a03afccfeaca145b139eb200aae43e2204ecce4f",
+        "magnolie-organizer-windows/DocumentExportService.Time.cs": "aa631a8ee5602b4f2a2047fcd2ec67bea9fcee5143997805a14f066a10327864",
+        "contracts/holiday-provider-regions.json": "7a5b19dc814b8c5f3142fe88fc1c0ff030b18d46cf249aae8c306f0e4877d5d5"
+      }
+    },
+    "regionalTimeSheetHandoff": {
+      "caseCount": 20,
+      "uniqueCaseIds": 20,
+      "positiveHolidayCases": 8,
+      "negativeHolidayCases": 12,
+      "fileSHA256": "2b1f01a97b8b49d6343174f86ac4b32a1edba2351776cae0a646cd15b4655588",
+      "expectations": [
+        {
+          "id": "magnolie-organizer/web: Catalonia to Barcelona",
+          "date": "2026-04-06",
+          "holiday": true,
+          "name": "Easter Monday"
+        },
+        {
+          "id": "magnolie-organizer/web: Catalonia exact parent",
+          "date": "2026-04-06",
+          "holiday": true,
+          "name": "Easter Monday"
+        },
+        {
+          "id": "magnolie-organizer/web: Catalonia does not become Madrid",
+          "date": "2026-04-06",
+          "holiday": false,
+          "name": "Easter Monday"
+        },
+        {
+          "id": "magnolie-organizer/web: Empty Spain is no regional entitlement",
+          "date": "2026-04-06",
+          "holiday": false,
+          "name": "Easter Monday"
+        },
+        {
+          "id": "magnolie-organizer/web: Florence local feast stays in Florence",
+          "date": "2026-06-24",
+          "holiday": true
+        },
+        {
+          "id": "magnolie-organizer/web: Florence does not become all Tuscany",
+          "date": "2026-06-24",
+          "holiday": false
+        },
+        {
+          "id": "magnolie-organizer/web: Florence does not become Siena",
+          "date": "2026-06-24",
+          "holiday": false
+        },
+        {
+          "id": "magnolie-organizer/web: Slovenian parent school break does not become a public holiday",
+          "date": "2026-02-27",
+          "holiday": false
+        },
+        {
+          "id": "magnolie-organizer/web: Explicit two-level Canary parent applies to El Hierro",
+          "date": "2026-07-02",
+          "holiday": true,
+          "name": "Synthetic two-level ancestry guard"
+        },
+        {
+          "id": "magnolie-organizer/web: Canary parent does not apply to Balearic sibling",
+          "date": "2026-07-02",
+          "holiday": false,
+          "name": "Synthetic two-level ancestry guard"
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Catalonia to Barcelona",
+          "date": "2026-04-06",
+          "holiday": true,
+          "name": "Easter Monday"
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Catalonia exact parent",
+          "date": "2026-04-06",
+          "holiday": true,
+          "name": "Easter Monday"
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Catalonia does not become Madrid",
+          "date": "2026-04-06",
+          "holiday": false,
+          "name": "Easter Monday"
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Empty Spain is no regional entitlement",
+          "date": "2026-04-06",
+          "holiday": false,
+          "name": "Easter Monday"
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Florence local feast stays in Florence",
+          "date": "2026-06-24",
+          "holiday": true
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Florence does not become all Tuscany",
+          "date": "2026-06-24",
+          "holiday": false
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Florence does not become Siena",
+          "date": "2026-06-24",
+          "holiday": false
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Slovenian parent school break does not become a public holiday",
+          "date": "2026-02-27",
+          "holiday": false
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Explicit two-level Canary parent applies to El Hierro",
+          "date": "2026-07-02",
+          "holiday": true,
+          "name": "Synthetic two-level ancestry guard"
+        },
+        {
+          "id": "magnolie-organizer-windows/app/web: Canary parent does not apply to Balearic sibling",
+          "date": "2026-07-02",
+          "holiday": false,
+          "name": "Synthetic two-level ancestry guard"
+        }
+      ]
+    },
+    "regionalTimeCSharpODS": {
+      "status": "passed",
+      "executedCaseCount": 20,
+      "expectedCases": 20,
+      "evidenceLines": [
+        "Magnolie CoreTests: 1 Gruppen",
+        "PASS regional time: 20 actual desktop projections rendered and checked as native C# ODS archives.",
+        "  OK     Time sheet / formulas and regional layout (0.35 s)",
+        "CoreTests: 1/1 Gruppen bestanden."
+      ],
+      "filteredCoreTestGroupsPassed": 1,
+      "filteredCoreTestGroupsTotal": 1,
+      "fullExecutionLogSHA256": "5906a5a4f064eda426b304745bfece4606b9cc39b3b87f1c30a29137863e10f4",
+      "restoreLog": [
+        "  Determining projects to restore...",
+        "  Restored /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/CoreTests.csproj (in 2.16 sec)."
+      ],
+      "patchedCoreTestsProjectSHA256": "08d39acca910baa3df29bfc4d148bddfa878414c6c59934183865b76d802e280",
+      "note": "The existing CoreTests host executed its Time sheet filter with the same 20 desktop projections. Real in-memory native C# ODS archives were inspected for positive and negative date styles and names. No installed GUI is claimed."
+    },
+    "setupHolidays": {
+      "passed": 110,
+      "uiLanguages": 20,
+      "evidenceLine": "Setup holidays: 110 cross-desktop cases passed; 20 languages."
+    },
+    "appearanceModel": {
+      "status": "passed",
+      "evidenceLine": "Appearance model PASS: actual-boolean color matrix, seasonal boundaries, Gregorian Easter, 24 isolated icon variants and passive original vector shapes.",
+      "scalarCaseTotal": null
+    },
+    "appearanceNationalDE_AT": {
+      "status": "passed",
+      "casesPerDesktop": [
+        34,
+        34
+      ],
+      "totalPassed": 68
+    },
+    "handbook": {
+      "status": "passed",
+      "uiLanguages": 20,
+      "generatedNonEnglishPO_MO_JS_Catalogs": 19,
+      "englishBasePlusLocalizedJavaScriptLanguages": 20,
+      "messagesPerCatalog": 465,
+      "englishPages": 170,
+      "germanPages": 170,
+      "pythonTestsPassed": 9,
+      "pythonDurationSeconds": 5.19,
+      "existingAndRegeneratedQRBytesEqual": true,
+      "qrOutputSHA256": "57d6c5eaf51d6aa01b2e116fbbf2d0dcd2ddf50450cb9e85d72745030c003404",
+      "evidenceLines": [
+        "Notes chapter PASS: 20 languages, standalone/embedded navigation, labeled references, search and native print figures",
+        "EDITORIAL RUNTIME CHECKS PASSED (20 languages, both platforms, exact English pin and negative probe)",
+        "ALL HANDBOOK CHECKS PASSED (170 English + 170 German pages; complete source and rendered-text catalogs)",
+        "9 passed in 5.19s"
+      ],
+      "runtimeDependencies": [
+        {
+          "name": "cffi",
+          "version": "2.1.1"
+        },
+        {
+          "name": "cryptography",
+          "version": "50.0.2"
+        },
+        {
+          "name": "iniconfig",
+          "version": "2.3.1"
+        },
+        {
+          "name": "lxml",
+          "version": "6.2.1"
+        },
+        {
+          "name": "packaging",
+          "version": "26.4"
+        },
+        {
+          "name": "pillow",
+          "version": "13.0.0"
+        },
+        {
+          "name": "pip",
+          "version": "26.3"
+        },
+        {
+          "name": "pluggy",
+          "version": "1.7.0"
+        },
+        {
+          "name": "pycparser",
+          "version": "3.12"
+        },
+        {
+          "name": "Pygments",
+          "version": "2.21.0"
+        },
+        {
+          "name": "pytest",
+          "version": "9.2.0"
+        },
+        {
+          "name": "pyzbar",
+          "version": "0.1.9"
+        },
+        {
+          "name": "qrcode",
+          "version": "8.2"
+        }
+      ]
+    },
+    "publicSourceIntegration": {
+      "ok": true,
+      "checksPassed": 6,
+      "catalogSHA256": "bb31d7865bdfbf953723fa57a88664f49f2a100fc3df977b88b254eeda45d771",
+      "inputsUnchanged": true,
+      "privateOriginalSourceBytesRechecked": false,
+      "licensedProviderEvidence": {
+        "ok": true,
+        "actualOriginalResponses": 142,
+        "auditedProviderCountries": 35,
+        "selectableCountriesAdded": 0,
+        "newRegionCountries": 6,
+        "newRegionChoices": 794,
+        "independentAssertions": 3350,
+        "rejectedMutations": [
+          "foreign-region",
+          "missing-region",
+          "wrong-parent",
+          "prefix-parent-invention",
+          "invented-future-dates",
+          "all-levels-unioned",
+          "wrong-island-label"
+        ],
+        "archiveSHA256": "7e22351859bd8e27b25947e0a5e9ce5246cc5a2ff96b1ee8a6b6c9747ac66775",
+        "completeWorldwideSchoolCoverage": false
+      }
+    },
+    "tools": {
+      "node": "v22.23.5",
+      "python": "Python 3.12.16",
+      "dotnetSDK": "8.0.428",
+      "actualCSharpProviderRuntime": "8.0.34",
+      "preGlobalPythonCrypto": "cryptography runtime 50.0.2"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "scope": "Independent read-only audit of the third calendar run against final job API, all original ZIPs, extracted files and compact summary",
+  "runId": 46357786627,
+  "reviewCommit": "4e9c7d4d18312d222e9d7475202cde81a447a81b",
+  "patchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+  "result": "No factual discrepancy found",
+  "checks": [
+    "All four calendar jobs and all their steps succeeded.",
+    "All four API ZIP digests matched; all99 extracted members matched original ZIP bytes (9+7+6+77 files).",
+    "All four applied-source maps exactly match the174-file immutable manifest1fa654; all prior173 product hashes are unchanged and the additional CoreTests project matches08d39.",
+    "Original C# log contains PASS for20 native ODS archives and CoreTests1/1 groups. Handoff has20 unique cases,8 positive and12 negative, with matching hash and source bindings. JavaScript and actual Python ODS both passed20/20.",
+    "Native C# provider coverage136/136 and school groups90/90 passed. Swift has42 passed plus1 explicit live-HTTP skip; Kotlin JUnit XML52/52.",
+    "Handbook170 English+170 German pages,20 languages and9 Python tests are confirmed.",
+    "Separate storage guard46357786426 is correctly failure because the patch blob is8119788 bytes, above5242880; it is not counted as a successful calendar job."
+  ],
+  "mutationsPerformed": false,
+  "productTestsExecuted": false,
+  "remoteActionsPerformed": false
+}

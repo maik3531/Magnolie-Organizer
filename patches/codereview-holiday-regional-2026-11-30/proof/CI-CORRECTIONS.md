@@ -109,3 +109,23 @@ Vorwärts-/Rückwärtsanwendung und alle 174 Dateihashes sind in
 [`local/patch-roundtrip-coretests.json`](local/patch-roundtrip-coretests.json)
 gebunden. Die Belege beider älteren Läufe behalten jeweils ihre ursprüngliche
 Commit-, Patch- und Dateibindung.
+
+
+## Abschließender Nachweis der korrigierten Fassung
+
+Kalenderlauf [46357786627](ci/46357786627/summary.json) führte erstmals alle vier
+Jobs erfolgreich aus, einschließlich der 20 tatsächlichen C#-ODS-Archive und
+136/136 C#-Providerfälle. Die getrennte Ablageprüfung wies jedoch die einzelne
+8-MB-Patchdatei zurück. Die [Ablagekorrektur](STORAGE-CORRECTION.md) erhält sämtliche
+Produktbytes und führt eine saubere Branchbasis, vollständige Teilpatches sowie
+direkte Original-JSON-Dateien ein.
+
+Auf der endgültigen Lieferfassung `ce1427f4264d6eb5e363526cfcf69b04c569cb6a`
+bestanden [Kalenderlauf 46360249053](ci/46360249053/summary.json) und
+[Repository-Prüfung 46360249036](storage/46360249036/summary.json) vollständig.
+Alle vier Kalenderjobs rekonstruierten den identischen Gesamtpatch und
+bestätigten alle 174 Dateihashes. Je 20 tatsächliche Python-/C#-ODS-Archive,
+136 C#-Providerfälle und 90 C#-Schulgruppenfälle wurden erfolgreich geprüft.
+Die vorher dokumentierten ausstehenden Compiler-/ODS-Prüfungen dieser konkreten
+Fassung sind damit ausgeführt. Die gesamte Länder-/Regions-/Kulturabdeckung
+bleibt gemäß Nutzerauftrag im Monitoring offen.

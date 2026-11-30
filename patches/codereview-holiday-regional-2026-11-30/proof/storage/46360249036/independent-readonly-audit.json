@@ -1,0 +1,16 @@
+{
+  "scope": "Independent read-only audit of the mandatory new release-storage workflow from original run/jobs metadata and both decoded logs",
+  "runId": 46360249036,
+  "reviewCommit": "ce1427f4264d6eb5e363526cfcf69b04c569cb6a",
+  "result": "No factual discrepancy found",
+  "checks": [
+    "Run metadata and both jobs match the summary; each job has eight completed/success steps.",
+    "Both saved decoded-log SHA-256 values match.",
+    "The actual guard JSON covers full main8b319a8f to review headce1427f:6 commits,541 entries,safe:true,0 violations.",
+    "There are66 individual unittest-ok records plus Ran66/OK;336 pytest cases passed; the actual Windows-Update filter and CoreTests1/1 are confirmed.",
+    "Repository/storage/update checks are correctly separate from the174-file calendar patch validation. No release, deployment or device installation is claimed."
+  ],
+  "mutationsPerformed": false,
+  "productTestsExecuted": false,
+  "remoteActionsPerformed": false
+}
