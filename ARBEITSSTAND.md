@@ -115,6 +115,12 @@ aufgeführt.
   bleiben gültig; ein fehlender separater Foto-Handshake blockiert den
   Empfang. Produktcode und Buildschalter blieben unverändert.
 
+- [#666](https://github.com/maik3531/Magnolie-Organizer/issues/666): Die
+  Galerie-Testklasse verwendet eine eigene Robolectric-Sandbox, damit
+  sie gleich nach Bildschirmtests keinen bereits initialisierten
+  Standard-Linux-Shadow übernimmt. Der geordnete Lauf bestand mit elf
+  Bildschirm- und allen 91 Galerietests im selben Testprozess.
+
 - [#269](https://github.com/maik3531/Magnolie-Organizer/issues/269):
   Bei einem neuen direkten Linux-SSHFS-Mount wird der authentifizierte
   Gerätename als bereinigter Mountquellenname übernommen. Ein echter
