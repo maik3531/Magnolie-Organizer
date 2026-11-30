@@ -168,11 +168,12 @@ assert.ok(completeText.includes("folgt automatisch der Sprache und Formatregion"
   completeText.includes("magnolie-organizer --language CODE"),
 "Die gemeinsame Regionaldokumentation ist unter Windows unvollständig");
 const timeRegion = pages.find((page) => page.id === "settings-time-week-region");
-assert.ok(timeRegion && ["Zeitzonenmanagement", "manuelle Zone", "automatische Erkennung", "manuellem Ersatzwert",
+assert.ok(timeRegion, "Handbuchseite zum Zeitzonenmanagement fehlt");
+for (const phrase of ["Zeitzonenmanagement", "Einschalten", "Manuell", "Automatisch", "Erweitert", "Ersatzzeitzone",
   "Telefon-, GPS- oder IP-Informationen", "Systemuhr und Betriebssystemzeitzone werden nicht verändert",
-  "Zeitpunkt beibehalten", "Ortszeit planen", "Sommerzeit", "UTC/TZID", "Serienausnahmen"]
-  .every((phrase) => timeRegion.inhalt.includes(phrase)),
-"Das aktuelle Zeitzonenmanagement und seine Erhaltungsgrenzen fehlen unter Windows");
+  "Zeitpunkt beibehalten", "Ortszeit planen", "Sommerzeit", "UTC/TZID", "Serienausnahmen"]) {
+  assert.ok(timeRegion.inhalt.includes(phrase), `Zeitzonenmanagement: Handbuchtext fehlt unter Windows: ${phrase}`);
+}
 for (const image of ["kaffee-qr.mga", "maik-walter.mga", "01.jpg", "02.jpg", "03.jpg",
   "02-woche.png", "03-aufgaben.png", "06-jahrestage.png", "10-pin-abfrage.png",
   "11-stand.png", "14-karteikarte.png", "15-rechtsklick-anrufen.png",
@@ -183,7 +184,11 @@ assert.ok(!fs.existsSync(path.join(handbook, "kaffee-qr.png")) &&
   !fs.existsSync(path.join(handbook, "maik-walter.jpg")),
 "Handbuch darf keine Klartext-Personenassets enthalten");
 assert.ok(fs.existsSync(path.join(handbook, "maik-walter-FOTO-NUTZUNG.txt")));
-for (const marker of [`Windows ${expectedVersion}`, "Magnolie Notes für Android 1.0.13",
+const notesVersions = pages.find((page) => page.id === "android-notes-print-version");
+assert.ok(notesVersions && notesVersions.inhalt.includes("Installierte und tatsächlich veröffentlichte Notes-Version stehen getrennt") &&
+  notesVersions.inhalt.includes("eine Desktopversionsnummer ist keine Notes-Version"),
+"Die Notes-Seite muss installierte, veröffentlichte und Desktopversion unterscheiden");
+for (const marker of [`Windows ${expectedVersion}`,
   "Kontakte synchronisieren", "2.800.000", "stabile technische Bindung",
   "12.000.000", "24.000.000", "FileProvider", "256 MiB", "512 MiB",
   "Freiwilliger Löschabgleich", "höchstens 10 Löschungen", "höchstens 10 %",

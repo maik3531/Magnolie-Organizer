@@ -33630,7 +33630,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const knopfFeld = $("#ort-abrufen");
     if (knopfFeld) knopfFeld.disabled = true;
     ortStandAktualisieren();
-    Bruecke.sende({ cmd: "feiertage", ...feiertagsAbrufDaten(o, land, jahre) });
+    const { land: landCode, region, regionen, regionErforderlich, ferien } = feiertagsAbrufDaten(o, land, jahre);
+    Bruecke.sende({ cmd: "feiertage", land: landCode, region, regionen, regionErforderlich, jahre, ferien });
   }
 
   function zeitZeileLetzterSync() {

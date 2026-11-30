@@ -1049,7 +1049,10 @@ let declaredContracts;
         Object.assign(b.t.daten().einstellungen.ort, { land: "DE", region: "DE-BE", ferien: false, alleRegionen: false });
         b.t.daten().feiertage = [{ id: "owned-old-holiday", von: "2027-01-01", bis: "2027-01-01", name: "Owned previous year", art: "public-holiday" }];
         const before = (await call(request(590, "tools/call", { name: "organizer_holidays_read" }))).result.structuredContent;
-        onHoliday = message => b.w.App.feiertageErgebnis({ requestId: message.requestId, jahre: message.jahre, feiertage: [{ von: "2028-01-01", name: "Owned holiday", country: "DE", nationwide: true }] });
+        onHoliday = message => b.w.App.feiertageErgebnis({ requestId: message.requestId, jahre: message.jahre, feiertage: [{
+          von: "2028-01-01", bis: "2028-01-01", name: "Owned holiday", art: "public-holiday",
+          country: "DE", nationwide: true, regions: [], region: ""
+        }] });
         const imported = await persisted(591, "organizer_holidays_retrieve", { expected_revision: before.revision, years: [2028] });
         assert.equal(imported.imported_count, 1); assert.equal(b.t.daten().feiertage.length, 2);
         assert.ok(b.t.daten().feiertage.some(item => item.id === "owned-old-holiday"));
