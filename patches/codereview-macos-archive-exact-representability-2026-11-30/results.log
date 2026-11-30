@@ -1,0 +1,27 @@
+raw fallback: underflow=0.0, JS double=9007199254740992.0
+PASS schema 1 no migration
+PASS schema 2 no migration
+PASS schema 3 no migration
+PASS reject 1e-324
+PASS reject 9007199254740993
+PASS reject 0.123456789012345678901
+PASS reject -0
+PASS reject -0.00e+2
+PASS reject 1e309
+PASS wrong source digest
+PASS wrong archive hash
+PASS wrong receipt kind
+PASS wrong schema
+PASS wrong receipt version
+PASS wrong marker
+PASS numeric marker
+PASS wrong platform
+PASS missing book arrays
+PASS nested envelope marker
+PASS duplicate keys
+PASS equivalent unicode keys
+PASS safe maximum integer
+PASS ordinary negative zero unchanged
+PASS ordinary rejects exact
+24/24 passed
+patch forward/reverse cmp: PASS
