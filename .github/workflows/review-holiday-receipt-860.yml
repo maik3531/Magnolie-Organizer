@@ -32,6 +32,9 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/holiday-js/node_modules" >> "$GITHUB_ENV"
           python3 -I -B magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py
           python3 -I -B magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer-windows/app/web
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gettext
+          mkdir -p magnolie-organizer/web/i18n
           while read -r locale; do
             python3 -B magnolie-organizer/werkzeuge/po_zu_js.py "$locale" "magnolie-organizer/po/$locale.po" "magnolie-organizer/web/i18n/$locale.js"
           done < magnolie-organizer/po/LINGUAS
