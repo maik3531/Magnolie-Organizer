@@ -1,0 +1,181 @@
+{
+  "reviewedOn": "2026-12-01",
+  "main": "5e9ebd3f90f3bb9623f933d6ab1521f54ee38f38",
+  "priorEvidenceBlob": "59104c4d1ef1de2c821077cc76e2e629d694acdd",
+  "providerBlob": "2e8796c61831875d239f09b5064b987ee49c66ed",
+  "authority": "https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000052416065",
+  "central": "https://www.education.gouv.fr/calendrier-scolaire-toutes-les-dates-des-cours-et-des-vacances-100148",
+  "licenseCatalog": "https://www.data.gouv.fr/datasets/le-calendrier-scolaire",
+  "profiles": [
+    {
+      "region": "FR-GP",
+      "year": "2027-2028",
+      "source": "https://www.ac-guadeloupe.fr/media/22357/download",
+      "html": "https://www.ac-guadeloupe.fr/calendriers/calendrier_vacances_scolaires",
+      "revision": "Arrêté 2026-104, 2026-11-20, RAA 971-2026-11-20-00001",
+      "pageNumbers": [
+        2,
+        3
+      ],
+      "pairs": [
+        [
+          "autumn",
+          "2027-10-23",
+          "2027-11-08"
+        ],
+        [
+          "christmas",
+          "2027-12-18",
+          "2028-01-03"
+        ],
+        [
+          "carnival",
+          "2028-02-19",
+          "2028-03-06"
+        ],
+        [
+          "spring",
+          "2028-04-13",
+          "2028-05-02"
+        ]
+      ],
+      "classClosures": [
+        "2028-05-26",
+        "2028-05-27"
+      ],
+      "summerDeparture": "2028-07-04",
+      "summerResumption": null,
+      "territorial": [
+        [
+          "mi-careme",
+          "2028-03-23",
+          "GP/MF per regional HTML"
+        ],
+        [
+          "abolition",
+          "2028-05-27",
+          "GP"
+        ],
+        [
+          "abolition",
+          "2028-05-28",
+          "MF"
+        ],
+        [
+          "abolition",
+          "2027-10-09",
+          "BL"
+        ]
+      ],
+      "centralPublication": "central summary still says unknown",
+      "state": "regional decree published; provider capture outside horizon"
+    },
+    {
+      "region": "FR-MQ",
+      "year": "2026-2027",
+      "source": "https://www.ac-martinique.fr/media/24520/download",
+      "html": "https://www.ac-martinique.fr/le-calendrier-scolaire-121727",
+      "revision": "replacement decree, article 3 explicitly repeals 2026-03-02 decree; signature date partially obscured; academy page updated April 2026",
+      "pageNumbers": [
+        1
+      ],
+      "pairs": [
+        [
+          "autumn",
+          "2026-10-20",
+          "2026-11-03"
+        ],
+        [
+          "christmas",
+          "2026-12-19",
+          "2027-01-04"
+        ],
+        [
+          "carnival",
+          "2027-02-06",
+          "2027-02-22"
+        ],
+        [
+          "easter-observance",
+          "2027-03-24",
+          "2027-04-01"
+        ],
+        [
+          "spring",
+          "2027-04-20",
+          "2027-05-03"
+        ]
+      ],
+      "classClosures": [
+        "2027-05-07",
+        "2027-05-08"
+      ],
+      "summerDeparture": "2027-07-03",
+      "summerResumption": null,
+      "state": "replacement decree and academy HTML agree; not independent issuing authorities"
+    },
+    {
+      "region": "FR-GY",
+      "year": "2026-2027",
+      "source": "https://clg-paul-suitman.eta.ac-guyane.fr/IMG/pdf/calendrierscolaire20262027guyane.pdf",
+      "html": "https://www.ac-guyane.fr/le-calendrier-scolaire-121444",
+      "revision": "regional calendar V2, school page updated 2026-10-26; signed decree not obtained",
+      "pageNumbers": [
+        1
+      ],
+      "pairs": [
+        [
+          "autumn",
+          "2026-10-17",
+          "2026-11-03"
+        ],
+        [
+          "christmas",
+          "2026-12-19",
+          "2027-01-04"
+        ],
+        [
+          "carnival",
+          "2027-02-06",
+          "2027-02-18"
+        ],
+        [
+          "spring",
+          "2027-03-25",
+          "2027-04-12"
+        ]
+      ],
+      "classClosures": [],
+      "summerDeparture": "2027-07-03",
+      "summerResumption": null,
+      "unresolved": [
+        {
+          "event": "ascension",
+          "start": "2027-04-30",
+          "end": "2027-05-10",
+          "reason": "regional HTML describes days without classes through May 10; PDF text and graphic do not establish May 10 as resumption; graphic marks May 10 holiday. Do not normalize endpoint as resumption."
+        }
+      ],
+      "state": "carnival supported by regional V2 PDF and HTML, central resumption 2027-02-22 still conflicts"
+    }
+  ],
+  "remaining": [
+    {
+      "region": "FR-GP",
+      "year": "2026-2027",
+      "event": "spring",
+      "localDeparture": "2027-03-25",
+      "centralDeparture": "2027-03-26",
+      "state": "signed decree for this year not obtained; 2027/28 decree does not resolve 2026/27"
+    }
+  ],
+  "rawICS": {
+    "state": "unavailable",
+    "web": "all three .ics URLs inaccessible via web reader",
+    "container": "Guadeloupe curl exit 6: DNS resolution failed",
+    "license": "Open Licence 2.0 applies to ministerial dataset; raw feed not verified"
+  },
+  "productApproval": false,
+  "deleteAuthority": false,
+  "workTimeAuthority": false
+}
