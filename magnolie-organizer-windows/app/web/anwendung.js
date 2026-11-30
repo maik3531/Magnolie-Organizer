@@ -6906,15 +6906,16 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
         App.gespeichert({ id: save.id, ok: false });
     });
     if (batches) {
-      const antwort = { kennung: batch.device_id, messageId: batch.pending_message_id, token: batch.commit_token,
-        batches };
+      const { device_id: kennung, pending_message_id: messageId, commit_token: token } = batch;
       if (full) {
         if (DATEN === live && (!needsSave || (letzterSpeicherSha256 === expectedHash && letzterSpeicherText === text)) &&
             JSON.stringify(live) === text) {
-          if (initial) Bruecke.sende({ cmd: "telefon_personal_connection_content_initial", ...antwort, sha256: expectedHash });
-          else Bruecke.sende({ cmd: "telefon_personal_connection_content_reply", ...antwort, conflicts, oversized, sha256: expectedHash });
+          if (initial) Bruecke.sende({ cmd: "telefon_personal_connection_content_initial",
+            kennung, messageId, token, batches, sha256: expectedHash });
+          else Bruecke.sende({ cmd: "telefon_personal_connection_content_reply",
+            kennung, messageId, token, batches, conflicts, oversized, sha256: expectedHash });
         }
-      } else Bruecke.sende({ cmd: "telefon_personal_connection_reply", ...antwort, conflicts, oversized });
+      } else Bruecke.sende({ cmd: "telefon_personal_connection_reply", kennung, messageId, token, batches, conflicts, oversized });
     }
     if (!gesperrt && !editorIstGeaendert()) zeichneAlles();
   }
