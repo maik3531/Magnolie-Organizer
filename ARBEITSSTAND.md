@@ -96,7 +96,9 @@ aufgeführt.
   Lizenzbeileger der Kalender-Fixtures bytegleich. Andere TXT-Dateien
   bleiben ausgeschlossen. Gemeinsame und eigenständige Quellen sowie
   die Binärgrenze wurden geprüft; 115 Paket- und Vertragsprüfungen
-  bestanden. Der Debian-Gesamtlauf wird unter #113 fortgesetzt.
+  bestanden. Die Windows-Quellarchive übernehmen denselben Beileger
+  ebenfalls bytegleich; die Paketfixtures weisen falschen Pfad,
+  leeren Text und ungültiges UTF-8 ab. Paketabnahme unter #113.
 
 - [#876](https://github.com/maik3531/Magnolie-Organizer/issues/876): Der
   Debian-Ersteinrichtungstest prüft die vollständige Reihenfolge aller 39
