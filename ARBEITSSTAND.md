@@ -103,6 +103,11 @@ aufgeführt.
   vorhandenen Kalenderländer. 54 Ersteinrichtungs- und Kalenderkatalogfälle
   bestanden. Die Produktauswahl blieb unverändert.
 
+- [#878](https://github.com/maik3531/Magnolie-Organizer/issues/878): Der
+  Cloud-Sicherungstest prüft den lokalen Aufruf nach erfolgreichem
+  Speichern und die Grenze zum Hintergrunddienst. Je sechs Fälle auf
+  öffentlicher Basis und privater Quellzusammenstellung bestanden.
+
 - [#269](https://github.com/maik3531/Magnolie-Organizer/issues/269):
   Bei einem neuen direkten Linux-SSHFS-Mount wird der authentifizierte
   Gerätename als bereinigter Mountquellenname übernommen. Ein echter
