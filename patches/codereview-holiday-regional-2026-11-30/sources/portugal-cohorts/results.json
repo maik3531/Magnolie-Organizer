@@ -1,0 +1,196 @@
+{
+  "baseMain": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+  "review": "853c6f61d6d39b321ebf061f4d9df6b358556d52",
+  "providerBlobs": {
+    "school": "668dd271983e44ffd760d0dd5c7715c3b5a67f0d",
+    "groups": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+    "patchPart1": "5f5999711ba26bc4e866bec78a99b669f3d91ca1"
+  },
+  "checks": [
+    {
+      "name": "cohort 2026/1",
+      "pass": true,
+      "detail": [
+        "58d5990c-fe9d-4c18-a0c5-bd795f9f5eea"
+      ]
+    },
+    {
+      "name": "cohort 2026/2",
+      "pass": true,
+      "detail": [
+        "67da3e11-22de-4f72-956d-ccc835298faf"
+      ]
+    },
+    {
+      "name": "cohort 2026/3",
+      "pass": true,
+      "detail": [
+        "8a68174d-36d9-4581-ad3b-be1499de0fd3"
+      ]
+    },
+    {
+      "name": "cohort 2027/1",
+      "pass": true,
+      "detail": [
+        "545ea139-ceb8-4dcd-8b35-c393d784682a"
+      ]
+    },
+    {
+      "name": "cohort 2027/2",
+      "pass": true,
+      "detail": [
+        "e5b50f11-ae1e-4418-ac03-a5a7be60a3cb"
+      ]
+    },
+    {
+      "name": "cohort 2027/3",
+      "pass": true,
+      "detail": [
+        "bd0c9414-a8f9-433f-a4cb-84ca9c3beed9"
+      ]
+    },
+    {
+      "name": "cohort 2028/1",
+      "pass": true,
+      "detail": [
+        "41bf0a9b-2341-43e8-8080-8a050bd2b54b"
+      ]
+    },
+    {
+      "name": "cohort 2028/2",
+      "pass": true,
+      "detail": [
+        "e58e44dd-17fb-455d-8e75-506f95dde867"
+      ]
+    },
+    {
+      "name": "cohort 2028/3",
+      "pass": true,
+      "detail": [
+        "17fbcbbf-6e8f-4309-9b19-c81a40b1fbc3"
+      ]
+    },
+    {
+      "name": "official 2025-12-17 Christmas",
+      "pass": false,
+      "detail": []
+    },
+    {
+      "name": "official 2026-02-16 Carnival",
+      "pass": true,
+      "detail": [
+        "310f386f-3ad2-4410-adcd-43e211e4361d"
+      ]
+    },
+    {
+      "name": "official 2026-03-30 Easter",
+      "pass": true,
+      "detail": [
+        "31e7ca3f-80b1-4f5c-8267-bdef875c141d"
+      ]
+    },
+    {
+      "name": "official 2026-12-16 Christmas",
+      "pass": true,
+      "detail": [
+        "d3a3ab26-8346-4998-b29d-205252266453"
+      ]
+    },
+    {
+      "name": "official 2027-02-08 Carnival",
+      "pass": true,
+      "detail": [
+        "bd1107c9-187c-490a-bee2-b3f6e5c4218b"
+      ]
+    },
+    {
+      "name": "official 2027-03-22 Easter",
+      "pass": true,
+      "detail": [
+        "a6d346c3-d759-4ada-ba41-b9647892353f"
+      ]
+    },
+    {
+      "name": "official 2027-12-20 Christmas",
+      "pass": true,
+      "detail": [
+        "39eb3434-997b-4061-85be-09452024cbbb"
+      ]
+    },
+    {
+      "name": "official 2028-02-28 Carnival",
+      "pass": true,
+      "detail": [
+        "8e9ebdcf-8b3f-4e76-8397-147e3c43bad1"
+      ]
+    },
+    {
+      "name": "official 2028-04-03 Easter",
+      "pass": true,
+      "detail": [
+        "ca54b0ab-45c8-45f6-b157-138dadce233b"
+      ]
+    },
+    {
+      "name": "no structured provider groups",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "both cities have all alternatives",
+      "pass": true,
+      "detail": [
+        7,
+        7
+      ]
+    },
+    {
+      "name": "stale row identified",
+      "pass": true,
+      "detail": {
+        "id": "d5ea568d-f5ad-4cc3-849f-8dd7ae7c23ce",
+        "startDate": "2025-12-16",
+        "endDate": "2026-01-05",
+        "type": "School",
+        "name": [
+          {
+            "language": "PT",
+            "text": "Férias de Natal"
+          },
+          {
+            "language": "EN",
+            "text": "Christmas holidays"
+          },
+          {
+            "language": "DE",
+            "text": "Weihnachtsferien"
+          }
+        ],
+        "regionalScope": "National",
+        "temporalScope": "FullDay",
+        "nationwide": true
+      }
+    },
+    {
+      "name": "2028 lesson-end not summer interval",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "pass": 21,
+  "fail": 1,
+  "mutations": [
+    {
+      "name": "shift cohort",
+      "detected": true
+    },
+    {
+      "name": "remove city alternative",
+      "detected": true
+    },
+    {
+      "name": "invent group",
+      "detected": true
+    }
+  ]
+}

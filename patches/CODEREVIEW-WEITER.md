@@ -1,3 +1,9 @@
+## 30.11.2026 – #860 Portugal: neuer Quellenbefund, Produktpatch offen
+
+Main unverändert 8b319a8f; geprüfter Belegstand 853c6f61d6d39b321ebf061f4d9df6b358556d52, vier CI-Jobs frisch bestätigt. [Quellenbericht](codereview-holiday-regional-2026-11-30/sources/portugal-cohorts/README.md), [Prüfprogramm](codereview-holiday-regional-2026-11-30/sources/portugal-cohorts/audit.cjs), [Ergebnisse](codereview-holiday-regional-2026-11-30/sources/portugal-cohorts/results.json), [PT-Inventurergänzung](codereview-holiday-regional-2026-11-30/sources/portugal-cohorts/coverage-overlay.json). 21/22 Quellchecks; amtliche Weihnachtsferien 17.12.2025–02.01.2026 statt Anbieter 16.12.–05.01.; 3/3 Negativmutationen erkannt. Drei Klassenstufengruppen, keine strukturierten Providergruppen; beide Stadtfixtures liefern alle Alternativen. 2028 nur Unterrichtsende; Madeira/Azoren und Sonder-/Semesterschulen getrennt prüfen. Kein Live-API-/Produkt-/Native-Test. Der alte Lieferstand bleibt unverändert. Nächster freier Schritt: tatsächliche PT-Schulträger-/Typ-/Kohortenwahl getrennt von Gemeinde und Feiertag integrieren, quellgebundene Korrektur ohne Cache-Löschbefugnis, alle Plattformen und Sprachen prüfen. PL/CZ unverändert. Keine neuen Issues, kein main-Merge, keine Pause; vollständige Abdeckung bleibt offen.
+
+---
+
 ## 30.11.2026 – #860: geprüfte regionale Patchübergabe, Vollständigkeitsmonitoring bleibt offen
 
 **Die konkrete manuelle Patchlieferung ist geprüft übergeben; ihre Reservierung ist beendet.** Die gesamte Länder-/Regions-/Schulgruppen-/Jahres- und Kulturabdeckung bleibt offen. Dieser aktuelle Stand ersetzt ältere #860-Hinweise auf den ersten fehlgeschlagenen Lauf oder die noch laufende manuelle Bearbeitung. Alle anderen nachfolgenden Aufgaben und Zuständigkeiten bleiben erhalten.
