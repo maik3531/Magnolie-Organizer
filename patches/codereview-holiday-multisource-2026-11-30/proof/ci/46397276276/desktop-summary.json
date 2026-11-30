@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "issue": 860,
+  "repository": "maik3531/Magnolie-Organizer",
+  "headSha": "ffa40f55861b0307aacfda733ff675ca3915dd50",
+  "runId": 46397276276,
+  "runAttempt": 1,
+  "runUrl": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46397276276",
+  "jobId": 141774948664,
+  "jobName": "desktop-provider",
+  "jobStatus": "completed",
+  "jobConclusion": "success",
+  "jobUrl": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46397276276/job/141774948664",
+  "collectedAtUtc": "2026-11-30T10:17:23.871373+00:00",
+  "patchBinding": {
+    "sha256": "b8b626028ca0a6d8449a3c22a4acd7a46122db5852bc787aaa6c482398783d1c",
+    "basePatchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+    "verifiedSourceFiles": 25,
+    "reviewRef": "refs/heads/review/holiday-multisource-860-20261130"
+  },
+  "javascript": {
+    "scripts": [
+      {
+        "script": "holiday-multisource",
+        "passed": 74,
+        "total": 74
+      },
+      {
+        "script": "holiday-cache",
+        "passed": 188,
+        "total": 188
+      },
+      {
+        "script": "holiday-cache-mcp",
+        "passed": 36,
+        "total": 36
+      },
+      {
+        "script": "holiday-coverage-contract",
+        "passed": 44,
+        "total": 44
+      },
+      {
+        "script": "holiday-semantics",
+        "passed": 90,
+        "total": 90
+      },
+      {
+        "script": "holiday-provider-regions",
+        "passed": 78,
+        "total": 78,
+        "capturedResponses": 32,
+        "selectedScopes": 16,
+        "selectableRegions": 794
+      },
+      {
+        "script": "holiday-cultural-regions",
+        "ok": true,
+        "passed": 36,
+        "total": 36,
+        "generatorGuards": 2,
+        "uiLocales": 20
+      },
+      {
+        "script": "holiday-cultural-motifs",
+        "ok": true,
+        "passed": 110,
+        "total": 110,
+        "newCountries": 32
+      }
+    ],
+    "passed": 656,
+    "total": 656,
+    "allEightCompleted": true
+  },
+  "python": {
+    "tests": 113,
+    "seconds": 48.511,
+    "result": "OK"
+  },
+  "csharp": [
+    {
+      "total": 144,
+      "passed": 144,
+      "failed": 0,
+      "runtime": "8.0.34",
+      "scope": "actual C# methods / offline HTTP / Linux source host"
+    },
+    {
+      "total": 90,
+      "passed": 90,
+      "failed": 0,
+      "runtime": "8.0.34",
+      "scope": "actual C# methods and full parser / offline HTTP / host runtime"
+    }
+  ],
+  "setup": {
+    "passed": 373,
+    "total": 373,
+    "linuxCatalogsGenerated": 19,
+    "culturalUiLocalesChecked": 20
+  },
+  "sourceBinding": {
+    "ok": true,
+    "source": "pl-men-general",
+    "revision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6",
+    "intervals": 15,
+    "regions": 16,
+    "fullYearReplacementAuthority": false
+  },
+  "generator": {
+    "checks": 51,
+    "rejectedMutations": 31,
+    "legacyCountries": 36,
+    "legacyEntries": 3028
+  },
+  "log": {
+    "path": "desktop-provider.log",
+    "bytes": 115867,
+    "sha256": "223c1a470bcf4a9a99105f3e365dce5e35ead2febc469e2cf060a77cec0259be"
+  },
+  "scope": "Both complete desktop JavaScript apps in their existing host harnesses; actual Python and C# provider/parser paths with controlled HTTP. C# executed on Linux with .NET 8.0.34. No native GUI, packaged-app, device or release acceptance.",
+  "findings": []
+}

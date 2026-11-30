@@ -53,11 +53,12 @@ Normalisierte Quellenfakten, Original-URLs, Abrufzeiten, Originalhashes und Repr
 
 Die lokalen Prüfungen umfassen die tatsächlichen Python-Abrufpfade, beide Desktop-Apps mit realem Cache-/Speicherharness, Quellfakten und Generator-Gegenproben. Die zugehörige Workflowdatei `holiday-multisource-860.yml` führt zusätzlich die tatsächliche C#-Bridge sowie die Swift- und Kotlin-Diensttests mit den jeweiligen Compilern aus. Ein vorbereiteter Testhost gilt nicht als ausgeführter Test.
 
-**CI und abschließende Übergabe sind zum Zeitpunkt dieser Vorbereitung noch offen.** Verbindliche abgeschlossene Nachweise werden nach den tatsächlichen Läufen unter `proof` und im bestehenden Issue #860 ergänzt. Diese Lieferung behauptet weder eine Freigabe aller Länder noch eine Paket-/Geräteabnahme.
+**Abgeschlossen:** [CI-Lauf 46397276276](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46397276276) auf `ffa40f55861b0307aacfda733ff675ca3915dd50`, alle drei Jobs grün. 656/656 Desktopfälle, 113/113 Python-, 144/144 C#-Abruf-, 90/90 C#-Schulgruppen- und 62/62 Kotlin-Fälle; Swift 52 bestanden und ein ausdrücklich optionaler Live-HTTP-Skip. 373 Setup-/Katalogprüfungen über alle 20 UI-Sprachen bestanden. Native Compilerläufe sind zweimal belegt. Vollständige Logs, Quellbindungen und Grenzen stehen im [dauerhaften Prüfbericht](proof/VERIFICATION.md). Der anfänglich fehlgeschlagene MCP-Test und seine gezielte Korrektur sind dort ebenfalls erhalten.
+
+Der Repository-Guard ist grün, einschließlich des vollständig geprüften Bereichs von Produkt-main bis zum finalen Prüfcommit. Der geprüfte Zusatzpatch umfasst 25 Dateien, SHA-256 `b8b626028ca0a6d8449a3c22a4acd7a46122db5852bc787aaa6c482398783d1c`. Die Lieferung bleibt eine Reviewübergabe in #860; weltweite Vollständigkeit, Produktübernahme und installierte Paket-/Geräteabnahme sind damit nicht abgeschlossen.
 
 ## Weiter offen und im Monitoring zu erhalten
 
-* Native Compilerläufe und abschließende Wiederholung des genauen Patchstands.
 * Übernahme des geprüften Patches durch Codex; kein automatischer main-Merge und kein Release.
 * Herkunftsklärung und sichere Behandlung vorhandener quellenloser Ferien.
 * Weitere geprüfte Quellenprofile nach Land, Region, Schulart und Jahr; insbesondere die in der Quellenstrategie benannten Alternativen.

@@ -1,0 +1,1198 @@
+﻿2026-11-30T10:01:31.6011625Z Current runner version: '2.338.2'
+2026-11-30T10:01:31.6029106Z ##[group]Runner Image Provisioner
+2026-11-30T10:01:31.6029752Z Hosted Compute Agent
+2026-11-30T10:01:31.6030223Z Version: 20261111.635
+2026-11-30T10:01:31.6030692Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T10:01:31.6031208Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T10:01:31.6031721Z Worker ID: {5b5f26ae-5701-41dd-8cc7-73cdb0827520}
+2026-11-30T10:01:31.6032253Z Region: us-west-2
+2026-11-30T10:01:31.6032677Z Cloud: AWS
+2026-11-30T10:01:31.6033053Z ##[endgroup]
+2026-11-30T10:01:31.6033939Z ##[group]Operating System
+2026-11-30T10:01:31.6034388Z Ubuntu
+2026-11-30T10:01:31.6034750Z 24.04.5
+2026-11-30T10:01:31.6035116Z LTS
+2026-11-30T10:01:31.6035499Z ##[endgroup]
+2026-11-30T10:01:31.6035943Z ##[group]Runner Image
+2026-11-30T10:01:31.6036406Z Image: ubuntu-24.04
+2026-11-30T10:01:31.6036803Z Version: 20261122.23.1
+2026-11-30T10:01:31.6037885Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-30T10:01:31.6039046Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-30T10:01:31.6039757Z ##[endgroup]
+2026-11-30T10:01:31.6040534Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T10:01:31.6042183Z Contents: read
+2026-11-30T10:01:31.6042587Z Metadata: read
+2026-11-30T10:01:31.6042979Z ##[endgroup]
+2026-11-30T10:01:31.6044701Z Secret source: Actions
+2026-11-30T10:01:31.6045477Z Cache mode: write
+2026-11-30T10:01:31.6046112Z Prepare workflow directory
+2026-11-30T10:01:31.6329140Z Prepare all required actions
+2026-11-30T10:01:31.6365464Z Getting action download info
+2026-11-30T10:01:31.9834205Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-11-30T10:01:33.0240008Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-11-30T10:01:33.1293630Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-11-30T10:01:33.2399977Z Download action repository 'actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9' (SHA:67a3573c9a986a3f9c594539f4ab511d57bb3ce9)
+2026-11-30T10:01:33.6191506Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-30T10:01:33.8211981Z Complete job name: desktop-provider
+2026-11-30T10:01:33.8808484Z ##[group]Run set -euo pipefail
+2026-11-30T10:01:33.8808977Z [36;1mset -euo pipefail[0m
+2026-11-30T10:01:33.8809426Z [36;1mmkdir -p "$RUNNER_TEMP/holiday-multisource-860-proof"[0m
+2026-11-30T10:01:33.8809935Z [36;1mecho "PROOF=$RUNNER_TEMP/holiday-multisource-860-proof" >> "$GITHUB_ENV"[0m
+2026-11-30T10:01:33.8810458Z [36;1mecho "NODE_PATH=$RUNNER_TEMP/holiday-js/node_modules" >> "$GITHUB_ENV"[0m
+2026-11-30T10:01:33.8811021Z [36;1mecho "$GITHUB_SHA" > "$RUNNER_TEMP/holiday-multisource-860-proof/review-commit.txt"[0m
+2026-11-30T10:01:34.3970723Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:01:34.3971610Z env:
+2026-11-30T10:01:34.3972012Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:01:34.3972446Z   TZ: UTC
+2026-11-30T10:01:34.3972769Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:01:34.3973059Z   DOTNET_NOLOGO: 1
+2026-11-30T10:01:34.3973323Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:01:34.3973772Z ##[endgroup]
+2026-11-30T10:01:34.4247033Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-11-30T10:01:34.4247478Z with:
+2026-11-30T10:01:34.4247997Z   persist-credentials: false
+2026-11-30T10:01:34.4248331Z   fetch-depth: 1
+2026-11-30T10:01:34.4248639Z   repository: maik3531/Magnolie-Organizer
+2026-11-30T10:01:34.4250706Z   token: ***
+2026-11-30T10:01:34.4250955Z   ssh-strict: true
+2026-11-30T10:01:34.4251223Z   ssh-user: git
+2026-11-30T10:01:34.4251646Z   clean: true
+2026-11-30T10:01:34.4251933Z   sparse-checkout-cone-mode: true
+2026-11-30T10:01:34.4252249Z   fetch-tags: false
+2026-11-30T10:01:34.4252540Z   show-progress: true
+2026-11-30T10:01:34.4252801Z   lfs: false
+2026-11-30T10:01:34.4253062Z   submodules: false
+2026-11-30T10:01:34.4253313Z   set-safe-directory: true
+2026-11-30T10:01:34.4253618Z env:
+2026-11-30T10:01:34.4253979Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:01:34.4254378Z   TZ: UTC
+2026-11-30T10:01:34.4254739Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:01:34.4255017Z   DOTNET_NOLOGO: 1
+2026-11-30T10:01:34.4255320Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:01:34.4255658Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:01:34.4256067Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:01:34.4256406Z ##[endgroup]
+2026-11-30T10:01:37.0943680Z Syncing repository: maik3531/Magnolie-Organizer
+2026-11-30T10:01:37.0944976Z ##[group]Getting Git version info
+2026-11-30T10:01:37.0945447Z Working directory is '/home/runner/work/Magnolie-Organizer/Magnolie-Organizer'
+2026-11-30T10:01:37.0946053Z [command]/usr/bin/git version
+2026-11-30T10:01:37.3672996Z git version 2.56.1
+2026-11-30T10:01:37.3687955Z ##[endgroup]
+2026-11-30T10:01:37.3699044Z Temporarily overriding HOME='/home/runner/work/_temp/8bf7001f-99a7-428b-83de-57d0bdc05ed3' before making global git config changes
+2026-11-30T10:01:37.3699872Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T10:01:37.3702917Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-11-30T10:01:37.3759229Z Deleting the contents of '/home/runner/work/Magnolie-Organizer/Magnolie-Organizer'
+2026-11-30T10:01:37.3764173Z ##[group]Initializing the repository
+2026-11-30T10:01:37.3767186Z [command]/usr/bin/git init /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-11-30T10:01:37.3964390Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-30T10:01:37.3964918Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-30T10:01:37.3965471Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-30T10:01:37.3965859Z hint: call:
+2026-11-30T10:01:37.3966056Z hint:
+2026-11-30T10:01:37.3966403Z hint: 	git config --global init.defaultBranch <name>
+2026-11-30T10:01:37.3966693Z hint:
+2026-11-30T10:01:37.3967063Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-30T10:01:37.3967525Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-30T10:01:37.3968236Z hint:
+2026-11-30T10:01:37.3968571Z hint: 	git branch -m <name>
+2026-11-30T10:01:37.3968864Z hint:
+2026-11-30T10:01:37.3969214Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-30T10:01:37.3978267Z Initialized empty Git repository in /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/.git/
+2026-11-30T10:01:37.3985318Z [command]/usr/bin/git remote add origin https://github.com/maik3531/Magnolie-Organizer
+2026-11-30T10:01:37.4044719Z ##[endgroup]
+2026-11-30T10:01:37.4045201Z ##[group]Disabling automatic garbage collection
+2026-11-30T10:01:37.4047418Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-30T10:01:37.4069513Z ##[endgroup]
+2026-11-30T10:01:37.4069876Z ##[group]Setting up auth
+2026-11-30T10:01:37.4074424Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T10:01:37.4102432Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T10:01:37.6365599Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T10:01:37.6391237Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T10:01:37.6543066Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-30T10:01:37.6571673Z ##[endgroup]
+2026-11-30T10:01:37.6572357Z ##[group]Fetching the repository
+2026-11-30T10:01:37.6584629Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +fc1dab34f201484a0c89ddf5373bc06d9cda8da7:refs/remotes/origin/review/holiday-multisource-860-20261130
+2026-11-30T10:01:44.6336378Z From https://github.com/maik3531/Magnolie-Organizer
+2026-11-30T10:01:44.6337055Z  * [new ref]         fc1dab34f201484a0c89ddf5373bc06d9cda8da7 -> origin/review/holiday-multisource-860-20261130
+2026-11-30T10:01:44.6341379Z ##[endgroup]
+2026-11-30T10:01:44.6342020Z ##[group]Determining the checkout info
+2026-11-30T10:01:44.6342838Z ##[endgroup]
+2026-11-30T10:01:44.6348112Z [command]/usr/bin/git sparse-checkout disable
+2026-11-30T10:01:44.6417398Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-30T10:01:44.6438554Z ##[group]Checking out the ref
+2026-11-30T10:01:44.6441892Z [command]/usr/bin/git checkout --progress --force -B review/holiday-multisource-860-20261130 refs/remotes/origin/review/holiday-multisource-860-20261130
+2026-11-30T10:01:45.3139697Z Switched to a new branch 'review/holiday-multisource-860-20261130'
+2026-11-30T10:01:45.3148161Z branch 'review/holiday-multisource-860-20261130' set up to track 'origin/review/holiday-multisource-860-20261130'.
+2026-11-30T10:01:45.3176177Z ##[endgroup]
+2026-11-30T10:01:45.3215992Z [command]/usr/bin/git log -1 --format=%H
+2026-11-30T10:01:45.3235655Z fc1dab34f201484a0c89ddf5373bc06d9cda8da7
+2026-11-30T10:01:45.3245316Z ##[group]Removing auth
+2026-11-30T10:01:45.3246624Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T10:01:45.3268961Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T10:01:45.3426038Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T10:01:45.3450431Z http.https://github.com/.extraheader
+2026-11-30T10:01:45.3455340Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-30T10:01:45.3479466Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T10:01:45.3626717Z ##[endgroup]
+2026-11-30T10:01:45.3781258Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-11-30T10:01:45.3781598Z with:
+2026-11-30T10:01:45.3781861Z   python-version: 3.12
+2026-11-30T10:01:45.3782087Z   check-latest: false
+2026-11-30T10:01:45.3784007Z   token: ***
+2026-11-30T10:01:45.3784237Z   update-environment: true
+2026-11-30T10:01:45.3784475Z   allow-prereleases: false
+2026-11-30T10:01:45.3784733Z   freethreaded: false
+2026-11-30T10:01:45.3784976Z env:
+2026-11-30T10:01:45.3785300Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:01:45.3785663Z   TZ: UTC
+2026-11-30T10:01:45.3785888Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:01:45.3786147Z   DOTNET_NOLOGO: 1
+2026-11-30T10:01:45.3786368Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:01:45.3786667Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:01:45.3787032Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:01:45.3787400Z ##[endgroup]
+2026-11-30T10:01:45.4819710Z ##[group]Installed versions
+2026-11-30T10:01:45.8055779Z (node:2199) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T10:01:45.8056427Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T10:01:45.8057091Z Successfully set up CPython (3.12.16)
+2026-11-30T10:01:45.8058495Z ##[endgroup]
+2026-11-30T10:01:45.8153943Z ##[group]Run set -euo pipefail
+2026-11-30T10:01:45.8154253Z [36;1mset -euo pipefail[0m
+2026-11-30T10:01:45.8154679Z [36;1mpython3 -B "$REVIEW_VERIFICATION/apply-review.py" --proof "$PROOF" 2>&1 | tee "$PROOF/apply-patch.log"[0m
+2026-11-30T10:01:45.8579184Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:01:45.8579542Z env:
+2026-11-30T10:01:45.8579892Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:01:45.8580276Z   TZ: UTC
+2026-11-30T10:01:45.8580481Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:01:45.8580728Z   DOTNET_NOLOGO: 1
+2026-11-30T10:01:45.8580962Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:01:45.8581293Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:01:45.8581651Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:01:45.8582005Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:45.8582501Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:01:45.8582886Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:45.8583206Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:45.8583528Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:45.8583856Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:01:45.8584149Z ##[endgroup]
+2026-11-30T10:01:47.5373474Z {
+2026-11-30T10:01:47.5373926Z   "ok": true,
+2026-11-30T10:01:47.5374277Z   "patch": "product-regional-expansion-860.patch",
+2026-11-30T10:01:47.5374747Z   "patchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+2026-11-30T10:01:47.5375189Z   "bytes": 8119788,
+2026-11-30T10:01:47.5375409Z   "patchParts": [
+2026-11-30T10:01:47.5375698Z     {
+2026-11-30T10:01:47.5376035Z       "path": "product-regional-expansion-860.part-01.patch",
+2026-11-30T10:01:47.5376452Z       "sha256": "4ae14256be4ca3c6c48e3f52608744e7495b463d006f03497a68bf233973ded2",
+2026-11-30T10:01:47.5376824Z       "bytes": 989427
+2026-11-30T10:01:47.5377091Z     },
+2026-11-30T10:01:47.5377272Z     {
+2026-11-30T10:01:47.5377541Z       "path": "product-regional-expansion-860.part-02.patch",
+2026-11-30T10:01:47.5378127Z       "sha256": "8f914116804db1108bd23b6257fb9aeabeb19317e2cf6520f91516cd14275a9b",
+2026-11-30T10:01:47.5378531Z       "bytes": 4145125
+2026-11-30T10:01:47.5378744Z     },
+2026-11-30T10:01:47.5378919Z     {
+2026-11-30T10:01:47.5379187Z       "path": "product-regional-expansion-860.part-03.patch",
+2026-11-30T10:01:47.5379580Z       "sha256": "9ee71eef755cddad04ed5025204bfd9c3fc1c7587c9cdc90dbd60fa160e30f44",
+2026-11-30T10:01:47.5379936Z       "bytes": 2985236
+2026-11-30T10:01:47.5380153Z     }
+2026-11-30T10:01:47.5380338Z   ],
+2026-11-30T10:01:47.5380547Z   "productFiles": 174,
+2026-11-30T10:01:47.5380791Z   "existingIdenticalOutput": false
+2026-11-30T10:01:47.5381084Z }
+2026-11-30T10:01:48.8902366Z {
+2026-11-30T10:01:48.8903991Z   "reviewCommit": "fc1dab34f201484a0c89ddf5373bc06d9cda8da7",
+2026-11-30T10:01:48.8905003Z   "reviewRef": "refs/heads/review/holiday-multisource-860-20261130",
+2026-11-30T10:01:48.8905793Z   "basePatchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+2026-11-30T10:01:48.8906573Z   "patchSHA256": "85ac25718f3f1e1b8f5b0ed015aeba2c4e0d9844e87af1cc160e5b1e3ac82c07",
+2026-11-30T10:01:48.8907189Z   "appliedSourceSHA256": {
+2026-11-30T10:01:48.8908479Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "a594aa9b9a719a42f04358bd107bb463dce249a78bba332996721ec7ffb37b25",
+2026-11-30T10:01:48.8909539Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "ab3710b412d4d78bcd48dfe9aa81ac3243dcc2276b5d761107cf77e7d35229ee",
+2026-11-30T10:01:48.8911113Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "513d3635a27d9e1ec2b1d42639680a69268aaa5f72bef0f225ec6855cbcc6fa0",
+2026-11-30T10:01:48.8912118Z     "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift": "e68d431c515a8eec6b394cbcc2369acd0ee86ed317f76fe1abb09c6d99630f12",
+2026-11-30T10:01:48.8913072Z     "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift": "71652dd8bcf54e466583db2bf6ecd91148d786229f857ef4b9276765c84f2c65",
+2026-11-30T10:01:48.8914158Z     "Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift": "66bd4dcf1b7b75f2cd3f80eb3c0445d96d79c325b8c07ba99fa378a2a1f86b26",
+2026-11-30T10:01:48.8915133Z     "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift": "406b3ddb4a4f10949dd7cc963e2918e824dbede79764c2b31aa69fceb2bdbaa3",
+2026-11-30T10:01:48.8916169Z     "Magnolie-Organizer-macOS-Beta/tests/holiday-groups-live/Doubles.swift": "79b7698bec6539817a699f286fbc1575a6b59ae5cbd0abaaf663e37d098bce7c",
+2026-11-30T10:01:48.8917092Z     "contracts/holiday-source-routing.json": "b0b3061a5b7b19b71a7918238ad1fadc872e4e9a43e499d5cdc396e9d25fd9a0",
+2026-11-30T10:01:48.8918064Z     "magnolie-organizer-windows/BridgeDispatcher.cs": "5507b2e9ad36e1d00c9c93327ef9ce667d03598c9518d5e84e44ce695f5aa1ee",
+2026-11-30T10:01:48.8918980Z     "magnolie-organizer-windows/OfficialHolidayCatalog.cs": "a66a2c7fc949f02b476fce87f6788e63eae02713ec3689fdaca3974bd7676d57",
+2026-11-30T10:01:48.8919837Z     "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs": "75775b6976f478b56496849aec3956369f7d8a4777ee9c1a08082151f220cadc",
+2026-11-30T10:01:48.8920788Z     "magnolie-organizer-windows/OpenHolidayData.cs": "adcc7500c3e68874fd2df8f7340f6c8dc50a831392c769294c912c25a7116cbd",
+2026-11-30T10:01:48.8921731Z     "magnolie-organizer-windows/app/web/anwendung.js": "994cba9ac7fc2812bb171dd8a476f70b59255db1a022becac9e616caed7e92e2",
+2026-11-30T10:01:48.8922755Z     "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt": "0a0ff1f807c49391fc495af164a298021876a5790f67a50a1dfb3a1e750595e2",
+2026-11-30T10:01:48.8923827Z     "magnolie-organizer-windows/tests/holiday-multisource.js": "683d92ccb0cde85ef6c57e0568dd07f9b23967ca6793e79a10e08d796f65d23e",
+2026-11-30T10:01:48.8924811Z     "magnolie-organizer-windows/tests/setup-country-catalogs.py": "f1c8c2377d90691ca00fecca71362a1bc1ac706e7988a85a457b269b71db28ea",
+2026-11-30T10:01:48.8925561Z     "magnolie-organizer/bin/magnolie-organizer": "e412e70000c16d1ce23509a32eab6ffaa52be9994ada6e873a5e25fde8aa4443",
+2026-11-30T10:01:48.8926201Z     "magnolie-organizer/bin/magnolie_holiday_catalog.py": "f18c6f127290b97abc7070617e0c4782b949ebdc2c48aa3cd012743337028fca",
+2026-11-30T10:01:48.8926837Z     "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "2d9ffb0fe1edf35da0a170090f44136ab8041ea1ea083c51d7b13cc40b6ac9d5",
+2026-11-30T10:01:48.8927523Z     "magnolie-organizer/pruefungen/test_holiday_fetch_coverage.py": "31d2318d8c24bd2ddce4ebe3794e6f74679606382e7ce129f0e387515882a7b9",
+2026-11-30T10:01:48.8928425Z     "magnolie-organizer/pruefungen/test_holiday_multisource.py": "571c7d1e2c6ccfc5869cc5c0268f394dfb514173bde5e9a8fa09d0d1dbe969f1",
+2026-11-30T10:01:48.8929057Z     "magnolie-organizer/web/anwendung.js": "1fc9668e6c3e32d53d0b32773ef79d1ef5cf2200a6cc8e917071604902007194",
+2026-11-30T10:01:48.8929809Z     "tools/generate_holiday_catalog.py": "5d323604d45a309b82658f0eaf41a9a7d5f6abb8d803f91a65091279c13104bd"
+2026-11-30T10:01:48.8930304Z   },
+2026-11-30T10:01:48.8930798Z   "scope": "Exact regional base plus incremental review patch, disposable runner checkout only"
+2026-11-30T10:01:48.8931321Z }
+2026-11-30T10:01:48.9022351Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-11-30T10:01:48.9022723Z with:
+2026-11-30T10:01:48.9022965Z   node-version: 22
+2026-11-30T10:01:48.9023185Z   always-auth: false
+2026-11-30T10:01:48.9023457Z   check-latest: false
+2026-11-30T10:01:48.9025508Z   token: ***
+2026-11-30T10:01:48.9025704Z env:
+2026-11-30T10:01:48.9026066Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:01:48.9026442Z   TZ: UTC
+2026-11-30T10:01:48.9026694Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:01:48.9026977Z   DOTNET_NOLOGO: 1
+2026-11-30T10:01:48.9027201Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:01:48.9027547Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:01:48.9028318Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:01:48.9028700Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:48.9029234Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:01:48.9029618Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:48.9029968Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:48.9030324Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:48.9030709Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:01:48.9031005Z ##[endgroup]
+2026-11-30T10:01:49.0869009Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-11-30T10:01:49.0872726Z (node:2229) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T10:01:49.0873542Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T10:01:49.0875292Z ##[group]Environment details
+2026-11-30T10:01:53.9144295Z node: v22.23.5
+2026-11-30T10:01:53.9144711Z npm: 10.9.9
+2026-11-30T10:01:53.9145024Z yarn: 1.22.22
+2026-11-30T10:01:53.9145758Z ##[endgroup]
+2026-11-30T10:01:53.9256369Z ##[group]Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+2026-11-30T10:01:53.9256717Z with:
+2026-11-30T10:01:53.9256954Z   dotnet-version: 8.0.x
+2026-11-30T10:01:53.9257324Z   cache: false
+2026-11-30T10:01:53.9257522Z env:
+2026-11-30T10:01:53.9258039Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:01:53.9258444Z   TZ: UTC
+2026-11-30T10:01:53.9258677Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:01:53.9258961Z   DOTNET_NOLOGO: 1
+2026-11-30T10:01:53.9259192Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:01:53.9259521Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:01:53.9259898Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:01:53.9260261Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:53.9260633Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:01:53.9261097Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:53.9261453Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:53.9261792Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:53.9262172Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:01:53.9262463Z ##[endgroup]
+2026-11-30T10:01:54.0341333Z (node:2263) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T10:01:54.0342457Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T10:01:54.0353818Z [command]/home/runner/work/_actions/actions/setup-dotnet/67a3573c9a986a3f9c594539f4ab511d57bb3ce9/externals/install-dotnet.sh --skip-non-versioned-files --runtime dotnet --channel LTS
+2026-11-30T10:01:54.5032989Z dotnet-install: .NET Core Runtime with version '10.0.15' is already installed.
+2026-11-30T10:01:54.5053809Z [command]/home/runner/work/_actions/actions/setup-dotnet/67a3573c9a986a3f9c594539f4ab511d57bb3ce9/externals/install-dotnet.sh --skip-non-versioned-files --channel 8.0
+2026-11-30T10:01:54.9032487Z dotnet-install: .NET Core SDK with version '8.0.428' is already installed.
+2026-11-30T10:01:54.9143630Z ##[group]Run set -euo pipefail
+2026-11-30T10:01:54.9143974Z [36;1mset -euo pipefail[0m
+2026-11-30T10:01:54.9144346Z [36;1mmkdir -p "$RUNNER_TEMP/holiday-dotnet-sdk"[0m
+2026-11-30T10:01:54.9144663Z [36;1mpython3 - <<'PY'[0m
+2026-11-30T10:01:54.9144913Z [36;1mimport json, os, pathlib, re[0m
+2026-11-30T10:01:54.9145202Z [36;1mversion = os.environ['SELECTED_DOTNET_SDK'][0m
+2026-11-30T10:01:54.9145514Z [36;1mif not re.fullmatch(r'8\.0\.\d+', version):[0m
+2026-11-30T10:01:54.9145906Z [36;1m    raise SystemExit('Expected the installed stable .NET 8 SDK, got: ' + version)[0m
+2026-11-30T10:01:54.9146419Z [36;1mselection = {'sdk': {'version': version, 'rollForward': 'disable', 'allowPrerelease': False}}[0m
+2026-11-30T10:01:54.9146818Z [36;1mtext = json.dumps(selection, indent=2) + '\n'[0m
+2026-11-30T10:01:54.9147231Z [36;1mpathlib.Path(os.environ['RUNNER_TEMP'], 'holiday-dotnet-sdk/global.json').write_text(text)[0m
+2026-11-30T10:01:54.9147976Z [36;1mpathlib.Path(os.environ['PROOF'], 'dotnet-sdk-selection.json').write_text(text)[0m
+2026-11-30T10:01:54.9148342Z [36;1mPY[0m
+2026-11-30T10:01:54.9148591Z [36;1mcd "$RUNNER_TEMP/holiday-dotnet-sdk"[0m
+2026-11-30T10:01:54.9148908Z [36;1mtest "$(dotnet --version)" = "$SELECTED_DOTNET_SDK"[0m
+2026-11-30T10:01:54.9149257Z [36;1mdotnet --info 2>&1 | tee "$PROOF/dotnet-info.log"[0m
+2026-11-30T10:01:54.9605576Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:01:54.9605913Z env:
+2026-11-30T10:01:54.9606246Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:01:54.9606674Z   TZ: UTC
+2026-11-30T10:01:54.9606900Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:01:54.9607160Z   DOTNET_NOLOGO: 1
+2026-11-30T10:01:54.9607403Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:01:54.9607885Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:01:54.9608296Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:01:54.9608664Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:54.9609037Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:01:54.9609416Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:54.9609758Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:54.9610132Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:54.9610472Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:01:54.9610807Z   DOTNET_ROOT: /usr/share/dotnet
+2026-11-30T10:01:54.9611071Z   SELECTED_DOTNET_SDK: 8.0.428
+2026-11-30T10:01:54.9611312Z ##[endgroup]
+2026-11-30T10:01:57.3548775Z .NET SDK:
+2026-11-30T10:01:57.3549323Z  Version:           8.0.428
+2026-11-30T10:01:57.3549663Z  Commit:            742a7a66c3
+2026-11-30T10:01:58.4424007Z  Workload version:  8.0.400-manifests.f31e7955
+2026-11-30T10:01:58.5247129Z  MSBuild version:   17.11.71+2613e0705
+2026-11-30T10:01:58.5247643Z 
+2026-11-30T10:01:58.5259855Z Runtime Environment:
+2026-11-30T10:01:58.5260235Z  OS Name:     ubuntu
+2026-11-30T10:01:58.5260765Z  OS Version:  24.04
+2026-11-30T10:01:58.5281610Z  OS Platform: Linux
+2026-11-30T10:01:58.5353116Z  RID:         linux-x64
+2026-11-30T10:01:58.5353475Z  Base Path:   /usr/share/dotnet/sdk/8.0.428/
+2026-11-30T10:01:58.5353681Z 
+2026-11-30T10:01:58.5353895Z .NET workloads installed:
+2026-11-30T10:01:58.5386472Z Configured to use loose manifests when installing new manifests.
+2026-11-30T10:01:58.5386998Z There are no installed workloads to display.
+2026-11-30T10:01:59.0657492Z 
+2026-11-30T10:01:59.0658520Z Host:
+2026-11-30T10:01:59.0658927Z   Version:      11.0.0
+2026-11-30T10:01:59.0659441Z   Architecture: x64
+2026-11-30T10:01:59.0659755Z   Commit:       297acf930f
+2026-11-30T10:01:59.0659882Z 
+2026-11-30T10:01:59.0660059Z .NET SDKs installed:
+2026-11-30T10:01:59.0660321Z   8.0.134 [/usr/share/dotnet/sdk]
+2026-11-30T10:01:59.0660605Z   8.0.206 [/usr/share/dotnet/sdk]
+2026-11-30T10:01:59.0661179Z   8.0.319 [/usr/share/dotnet/sdk]
+2026-11-30T10:01:59.0661472Z   8.0.428 [/usr/share/dotnet/sdk]
+2026-11-30T10:01:59.0661849Z   9.0.124 [/usr/share/dotnet/sdk]
+2026-11-30T10:01:59.0662126Z   9.0.205 [/usr/share/dotnet/sdk]
+2026-11-30T10:01:59.0662381Z   9.0.321 [/usr/share/dotnet/sdk]
+2026-11-30T10:01:59.0662739Z   10.0.115 [/usr/share/dotnet/sdk]
+2026-11-30T10:01:59.0663046Z   10.0.204 [/usr/share/dotnet/sdk]
+2026-11-30T10:01:59.0663318Z   10.0.303 [/usr/share/dotnet/sdk]
+2026-11-30T10:01:59.0663597Z   10.0.404 [/usr/share/dotnet/sdk]
+2026-11-30T10:01:59.0663853Z   11.0.100 [/usr/share/dotnet/sdk]
+2026-11-30T10:01:59.0664036Z 
+2026-11-30T10:01:59.0664151Z .NET runtimes installed:
+2026-11-30T10:01:59.0664587Z   Microsoft.AspNetCore.App 8.0.6 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]
+2026-11-30T10:01:59.0665110Z   Microsoft.AspNetCore.App 8.0.22 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]
+2026-11-30T10:01:59.0665620Z   Microsoft.AspNetCore.App 8.0.34 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]
+2026-11-30T10:01:59.0666601Z   Microsoft.AspNetCore.App 9.0.6 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]
+2026-11-30T10:01:59.0667145Z   Microsoft.AspNetCore.App 9.0.23 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]
+2026-11-30T10:01:59.0667626Z   Microsoft.AspNetCore.App 10.0.8 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]
+2026-11-30T10:01:59.0668373Z   Microsoft.AspNetCore.App 10.0.11 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]
+2026-11-30T10:01:59.0668985Z   Microsoft.AspNetCore.App 10.0.15 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]
+2026-11-30T10:01:59.0669642Z   Microsoft.AspNetCore.App 11.0.0 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]
+2026-11-30T10:01:59.0670292Z   Microsoft.NETCore.App 8.0.6 [/usr/share/dotnet/shared/Microsoft.NETCore.App]
+2026-11-30T10:01:59.0670881Z   Microsoft.NETCore.App 8.0.22 [/usr/share/dotnet/shared/Microsoft.NETCore.App]
+2026-11-30T10:01:59.0671486Z   Microsoft.NETCore.App 8.0.34 [/usr/share/dotnet/shared/Microsoft.NETCore.App]
+2026-11-30T10:01:59.0672104Z   Microsoft.NETCore.App 9.0.6 [/usr/share/dotnet/shared/Microsoft.NETCore.App]
+2026-11-30T10:01:59.0672660Z   Microsoft.NETCore.App 9.0.23 [/usr/share/dotnet/shared/Microsoft.NETCore.App]
+2026-11-30T10:01:59.0673207Z   Microsoft.NETCore.App 10.0.8 [/usr/share/dotnet/shared/Microsoft.NETCore.App]
+2026-11-30T10:01:59.0673774Z   Microsoft.NETCore.App 10.0.11 [/usr/share/dotnet/shared/Microsoft.NETCore.App]
+2026-11-30T10:01:59.0674432Z   Microsoft.NETCore.App 10.0.15 [/usr/share/dotnet/shared/Microsoft.NETCore.App]
+2026-11-30T10:01:59.0674972Z   Microsoft.NETCore.App 11.0.0 [/usr/share/dotnet/shared/Microsoft.NETCore.App]
+2026-11-30T10:01:59.0675259Z 
+2026-11-30T10:01:59.0675443Z Other architectures found:
+2026-11-30T10:01:59.0675739Z   None
+2026-11-30T10:01:59.0675892Z 
+2026-11-30T10:01:59.0676019Z Environment variables:
+2026-11-30T10:01:59.0676418Z   DOTNET_CLI_TELEMETRY_OPTOUT              [1]
+2026-11-30T10:01:59.0676817Z   DOTNET_MULTILEVEL_LOOKUP                 [0]
+2026-11-30T10:01:59.0677223Z   DOTNET_NOLOGO                            [1]
+2026-11-30T10:01:59.0677670Z   DOTNET_ROOT                              [/usr/share/dotnet]
+2026-11-30T10:01:59.0678248Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE        [1]
+2026-11-30T10:01:59.0678523Z 
+2026-11-30T10:01:59.0678676Z global.json file:
+2026-11-30T10:01:59.0679041Z   /home/runner/work/_temp/holiday-dotnet-sdk/global.json
+2026-11-30T10:01:59.0679313Z 
+2026-11-30T10:01:59.0679426Z Learn more:
+2026-11-30T10:01:59.0679728Z   https://aka.ms/dotnet/info
+2026-11-30T10:01:59.0679936Z 
+2026-11-30T10:01:59.0680059Z Download .NET:
+2026-11-30T10:01:59.0680414Z   https://aka.ms/dotnet/download
+2026-11-30T10:01:59.0736565Z ##[group]Run set -euo pipefail
+2026-11-30T10:01:59.0736891Z [36;1mset -euo pipefail[0m
+2026-11-30T10:01:59.0737343Z [36;1mnpm install --prefix "$RUNNER_TEMP/holiday-js" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0 \[0m
+2026-11-30T10:01:59.0738283Z [36;1m  2>&1 | tee "$PROOF/jsdom-install.log"[0m
+2026-11-30T10:01:59.0738620Z [36;1mnode --version | tee "$PROOF/node-version.log"[0m
+2026-11-30T10:01:59.0739082Z [36;1mpython3 --version | tee "$PROOF/python-version.log"[0m
+2026-11-30T10:01:59.0763612Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:01:59.0763983Z env:
+2026-11-30T10:01:59.0764419Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:01:59.0764802Z   TZ: UTC
+2026-11-30T10:01:59.0765055Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:01:59.0765356Z   DOTNET_NOLOGO: 1
+2026-11-30T10:01:59.0765607Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:01:59.0766057Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:01:59.0766443Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:01:59.0766867Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:59.0767228Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:01:59.0767623Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:59.0768145Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:59.0768512Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:01:59.0768865Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:01:59.0769159Z   DOTNET_ROOT: /usr/share/dotnet
+2026-11-30T10:01:59.0769422Z ##[endgroup]
+2026-11-30T10:02:02.1026159Z npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+2026-11-30T10:02:02.3959854Z 
+2026-11-30T10:02:02.3960617Z added 39 packages in 3s
+2026-11-30T10:02:02.4168895Z v22.23.5
+2026-11-30T10:02:02.4190455Z Python 3.12.16
+2026-11-30T10:02:02.4222279Z ##[group]Run set -euo pipefail
+2026-11-30T10:02:02.4222587Z [36;1mset -euo pipefail[0m
+2026-11-30T10:02:02.4222820Z [36;1m{[0m
+2026-11-30T10:02:02.4223049Z [36;1m  sudo apt-get update[0m
+2026-11-30T10:02:02.4223393Z [36;1m  sudo apt-get install --yes --no-install-recommends gettext[0m
+2026-11-30T10:02:02.4223711Z [36;1m  msgfmt --version[0m
+2026-11-30T10:02:02.4223992Z [36;1m} 2>&1 | tee "$PROOF/gettext-install.log"[0m
+2026-11-30T10:02:02.4248526Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:02:02.4248896Z env:
+2026-11-30T10:02:02.4249229Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:02:02.4249636Z   TZ: UTC
+2026-11-30T10:02:02.4249873Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:02:02.4250106Z   DOTNET_NOLOGO: 1
+2026-11-30T10:02:02.4250363Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:02:02.4250677Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:02:02.4251136Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:02:02.4251497Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:02.4251858Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:02:02.4252226Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:02.4252571Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:02.4252959Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:02.4253292Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:02:02.4253597Z   DOTNET_ROOT: /usr/share/dotnet
+2026-11-30T10:02:02.4253841Z ##[endgroup]
+2026-11-30T10:02:02.4979544Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-11-30T10:02:02.5209359Z Hit:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble InRelease
+2026-11-30T10:02:02.5240526Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-11-30T10:02:02.5312257Z Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-11-30T10:02:02.5390238Z Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-11-30T10:02:02.6043153Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-11-30T10:02:02.6246292Z Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1501 kB]
+2026-11-30T10:02:02.6505465Z Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [321 kB]
+2026-11-30T10:02:02.6589711Z Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1716 kB]
+2026-11-30T10:02:02.6841716Z Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1968 kB]
+2026-11-30T10:02:02.7013445Z Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [448 kB]
+2026-11-30T10:02:02.7120647Z Get:12 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1244 kB]
+2026-11-30T10:02:02.7322838Z Get:13 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/main Translation-en [243 kB]
+2026-11-30T10:02:02.7364780Z Get:14 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1241 kB]
+2026-11-30T10:02:02.7457362Z Get:15 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [249 kB]
+2026-11-30T10:02:02.7494219Z Get:16 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1874 kB]
+2026-11-30T10:02:02.7495117Z Get:18 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [804 kB]
+2026-11-30T10:02:02.7614718Z Get:17 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [429 kB]
+2026-11-30T10:02:02.8385111Z Get:19 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [882 kB]
+2026-11-30T10:02:09.1245075Z Fetched 13.3 MB in 1s (11.9 MB/s)
+2026-11-30T10:02:10.1761400Z Reading package lists...
+2026-11-30T10:02:10.2099685Z Reading package lists...
+2026-11-30T10:02:10.4435902Z Building dependency tree...
+2026-11-30T10:02:10.4440296Z Reading state information...
+2026-11-30T10:02:10.5934815Z Suggested packages:
+2026-11-30T10:02:10.5935519Z   autopoint gettext-doc libasprintf-dev libgettextpo-dev
+2026-11-30T10:02:10.6776736Z The following NEW packages will be installed:
+2026-11-30T10:02:10.6784973Z   gettext
+2026-11-30T10:02:10.6948360Z 0 upgraded, 1 newly installed, 0 to remove and 43 not upgraded.
+2026-11-30T10:02:10.6948956Z Need to get 864 kB of archives.
+2026-11-30T10:02:10.6949642Z After this operation, 2695 kB of additional disk space will be used.
+2026-11-30T10:02:10.6950268Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-11-30T10:02:10.7800046Z Get:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 gettext amd64 0.21-14ubuntu2 [864 kB]
+2026-11-30T10:02:11.3641404Z Fetched 864 kB in 0s (4916 kB/s)
+2026-11-30T10:02:11.3855451Z Selecting previously unselected package gettext.
+2026-11-30T10:02:11.6523886Z (Reading database ... 
+2026-11-30T10:02:11.6524448Z (Reading database ... 5%
+2026-11-30T10:02:11.6524836Z (Reading database ... 10%
+2026-11-30T10:02:11.6525147Z (Reading database ... 15%
+2026-11-30T10:02:11.6525402Z (Reading database ... 20%
+2026-11-30T10:02:11.6525731Z (Reading database ... 25%
+2026-11-30T10:02:11.6525989Z (Reading database ... 30%
+2026-11-30T10:02:11.6526261Z (Reading database ... 35%
+2026-11-30T10:02:11.6526516Z (Reading database ... 40%
+2026-11-30T10:02:11.6526762Z (Reading database ... 45%
+2026-11-30T10:02:11.6526997Z (Reading database ... 50%
+2026-11-30T10:02:11.6625339Z (Reading database ... 55%
+2026-11-30T10:02:11.9237211Z (Reading database ... 60%
+2026-11-30T10:02:12.0093827Z (Reading database ... 65%
+2026-11-30T10:02:12.1254673Z (Reading database ... 70%
+2026-11-30T10:02:12.2172731Z (Reading database ... 75%
+2026-11-30T10:02:12.6826246Z (Reading database ... 80%
+2026-11-30T10:02:13.5463107Z (Reading database ... 85%
+2026-11-30T10:02:14.2376483Z (Reading database ... 90%
+2026-11-30T10:02:15.4220293Z (Reading database ... 95%
+2026-11-30T10:02:15.4220767Z (Reading database ... 100%
+2026-11-30T10:02:15.4221176Z (Reading database ... 216824 files and directories currently installed.)
+2026-11-30T10:02:15.4266308Z Preparing to unpack .../gettext_0.21-14ubuntu2_amd64.deb ...
+2026-11-30T10:02:15.4294361Z Unpacking gettext (0.21-14ubuntu2) ...
+2026-11-30T10:02:15.6675011Z Setting up gettext (0.21-14ubuntu2) ...
+2026-11-30T10:02:15.6688572Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-11-30T10:02:15.6719806Z Not building database; man-db/auto-update is not 'true'.
+2026-11-30T10:02:15.6727370Z Processing triggers for install-info (7.1-3build2) ...
+2026-11-30T10:02:15.8045775Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-11-30T10:02:19.6576992Z 
+2026-11-30T10:02:19.6578332Z Running kernel seems to be up-to-date.
+2026-11-30T10:02:19.6578706Z 
+2026-11-30T10:02:19.6578983Z No services need to be restarted.
+2026-11-30T10:02:19.6579191Z 
+2026-11-30T10:02:19.6579430Z No containers need to be restarted.
+2026-11-30T10:02:19.6579653Z 
+2026-11-30T10:02:19.6579924Z No user sessions are running outdated binaries.
+2026-11-30T10:02:19.6580203Z 
+2026-11-30T10:02:19.6580546Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-11-30T10:02:20.5654409Z msgfmt (GNU gettext-tools) 0.21
+2026-11-30T10:02:20.5654939Z Copyright (C) 1995-2020 Free Software Foundation, Inc.
+2026-11-30T10:02:20.5655670Z License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>
+2026-11-30T10:02:20.5656305Z This is free software: you are free to change and redistribute it.
+2026-11-30T10:02:20.5656884Z There is NO WARRANTY, to the extent permitted by law.
+2026-11-30T10:02:20.5657232Z Written by Ulrich Drepper.
+2026-11-30T10:02:20.5696817Z ##[group]Run set -euo pipefail
+2026-11-30T10:02:20.5697278Z [36;1mset -euo pipefail[0m
+2026-11-30T10:02:20.5698389Z [36;1mpython3 - <<'PYTHON' 2>&1 | tee "$PROOF/linux-catalog-generation.log"[0m
+2026-11-30T10:02:20.5698939Z [36;1mimport pathlib, subprocess, sys[0m
+2026-11-30T10:02:20.5699372Z [36;1mroot = pathlib.Path('magnolie-organizer')[0m
+2026-11-30T10:02:20.5699859Z [36;1mlocales = (root / 'po/LINGUAS').read_text().split()[0m
+2026-11-30T10:02:20.5700280Z [36;1mfor locale in locales:[0m
+2026-11-30T10:02:20.5700758Z [36;1m    subprocess.run([sys.executable, str(root / 'werkzeuge/po_zu_js.py'), locale,[0m
+2026-11-30T10:02:20.5701479Z [36;1m                    str(root / 'po' / (locale + '.po')), str(root / 'web/i18n' / (locale + '.js'))], check=True)[0m
+2026-11-30T10:02:20.5702180Z [36;1mprint(f'Generated {len(locales)} actual Linux web catalogs from the reviewed PO sources.')[0m
+2026-11-30T10:02:20.5702738Z [36;1mPYTHON[0m
+2026-11-30T10:02:20.5733172Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:02:20.5733493Z env:
+2026-11-30T10:02:20.5733841Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:02:20.5734216Z   TZ: UTC
+2026-11-30T10:02:20.5734455Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:02:20.5734743Z   DOTNET_NOLOGO: 1
+2026-11-30T10:02:20.5734973Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:02:20.5735287Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:02:20.5735659Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:02:20.5736017Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:20.5736389Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:02:20.5736748Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:20.5737114Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:20.5737467Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:20.5737974Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:02:20.5738303Z   DOTNET_ROOT: /usr/share/dotnet
+2026-11-30T10:02:20.5738544Z ##[endgroup]
+2026-11-30T10:02:21.6080999Z Generated 19 actual Linux web catalogs from the reviewed PO sources.
+2026-11-30T10:02:21.6153278Z ##[group]Run set -euo pipefail
+2026-11-30T10:02:21.6153588Z [36;1mset -euo pipefail[0m
+2026-11-30T10:02:21.6153814Z [36;1m{[0m
+2026-11-30T10:02:21.6154146Z [36;1m  python3 -I -B magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py[0m
+2026-11-30T10:02:21.6154780Z [36;1m  python3 -I -B magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer-windows/app/web[0m
+2026-11-30T10:02:21.6155264Z [36;1m} 2>&1 | tee "$PROOF/timezone-generation.log"[0m
+2026-11-30T10:02:21.6179374Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:02:21.6179720Z env:
+2026-11-30T10:02:21.6180063Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:02:21.6180448Z   TZ: UTC
+2026-11-30T10:02:21.6180669Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:02:21.6180919Z   DOTNET_NOLOGO: 1
+2026-11-30T10:02:21.6181173Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:02:21.6181598Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:02:21.6181998Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:02:21.6182355Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:21.6182739Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:02:21.6183098Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:21.6183423Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:21.6183779Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:21.6184108Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:02:21.6184462Z   DOTNET_ROOT: /usr/share/dotnet
+2026-11-30T10:02:21.6184695Z ##[endgroup]
+2026-11-30T10:02:21.6982458Z ##[group]Run set -euo pipefail
+2026-11-30T10:02:21.6982804Z [36;1mset -euo pipefail[0m
+2026-11-30T10:02:21.6983201Z [36;1mpython3 -B "$REVIEW_VERIFICATION/verify-source-binding.py" 2>&1 | tee "$PROOF/source-binding.log"[0m
+2026-11-30T10:02:21.6983751Z [36;1mpython3 -B tools/generate_holiday_catalog.py --check 2>&1 | tee "$PROOF/generated-routing.log"[0m
+2026-11-30T10:02:21.6984572Z [36;1mpython3 -B patches/codereview-holiday-multisource-2026-11-30/sources/men/verify_generator.py "$GITHUB_WORKSPACE" --baseline-source "$PROOF/legacy-catalog-data.py" 2>&1 | tee "$PROOF/generator-mutations.log"[0m
+2026-11-30T10:02:21.6985494Z [36;1mcp patches/codereview-holiday-multisource-2026-11-30/sources/men/generator-verification.json "$PROOF/generator-verification.json"[0m
+2026-11-30T10:02:21.7009813Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:02:21.7010172Z env:
+2026-11-30T10:02:21.7010600Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:02:21.7010971Z   TZ: UTC
+2026-11-30T10:02:21.7011189Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:02:21.7011445Z   DOTNET_NOLOGO: 1
+2026-11-30T10:02:21.7011679Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:02:21.7011989Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:02:21.7012334Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:02:21.7012738Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:21.7013114Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:02:21.7013486Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:21.7013817Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:21.7014378Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:21.7014736Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:02:21.7015051Z   DOTNET_ROOT: /usr/share/dotnet
+2026-11-30T10:02:21.7015336Z ##[endgroup]
+2026-11-30T10:02:21.7245051Z {"ok": true, "source": "pl-men-general", "revision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6", "intervals": 15, "regions": 16, "fullYearReplacementAuthority": false}
+2026-11-30T10:02:22.2766214Z {"ok": true, "countries": 36, "entries": 3028, "generatedFiles": 10, "checkOnly": true}
+2026-11-30T10:02:23.8550504Z {
+2026-11-30T10:02:23.8550995Z   "ok": true,
+2026-11-30T10:02:23.8551759Z   "checks": 51,
+2026-11-30T10:02:23.8552075Z   "mutationCount": 31,
+2026-11-30T10:02:23.8552349Z   "legacyCountries": 36,
+2026-11-30T10:02:23.8552607Z   "legacyEntries": 3028,
+2026-11-30T10:02:23.8553058Z   "calendarRevision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6",
+2026-11-30T10:02:23.8553605Z   "routingContractSha256": "b0b3061a5b7b19b71a7918238ad1fadc872e4e9a43e499d5cdc396e9d25fd9a0",
+2026-11-30T10:02:23.8554195Z   "baselineSourceSha256": "7eb5f4f83d62f700008c18be371ad8035d5f5e17ad93b8f3e68c3d1574faa34a",
+2026-11-30T10:02:23.8554596Z   "baselineMode": "file",
+2026-11-30T10:02:23.8554884Z   "nativeCompilationClaimed": false
+2026-11-30T10:02:23.8555176Z }
+2026-11-30T10:02:23.8797412Z ##[group]Run set -euo pipefail
+2026-11-30T10:02:23.8797891Z [36;1mset -euo pipefail[0m
+2026-11-30T10:02:23.8798542Z [36;1mMAGNOLIE_SETUP_COUNTRY_REPORT="$PROOF/setup-country-catalogs.json" python3 -B magnolie-organizer-windows/tests/setup-country-catalogs.py 2>&1 | tee "$PROOF/setup-country-catalogs.log"[0m
+2026-11-30T10:02:23.8823620Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:02:23.8824005Z env:
+2026-11-30T10:02:23.8824359Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:02:23.8824730Z   TZ: UTC
+2026-11-30T10:02:23.8824979Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:02:23.8825212Z   DOTNET_NOLOGO: 1
+2026-11-30T10:02:23.8825488Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:02:23.8825818Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:02:23.8826183Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:02:23.8826627Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:23.8826989Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:02:23.8827382Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:23.8827864Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:23.8828387Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:23.8828734Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:02:23.8829048Z   DOTNET_ROOT: /usr/share/dotnet
+2026-11-30T10:02:23.8829316Z ##[endgroup]
+2026-11-30T10:02:26.8699922Z Native country/catalog contract: 373/373 passed.
+2026-11-30T10:02:26.8854590Z ##[group]Run set -euo pipefail
+2026-11-30T10:02:26.8854852Z [36;1mset -euo pipefail[0m
+2026-11-30T10:02:26.8855434Z [36;1mfor test in holiday-multisource holiday-cache holiday-cache-mcp holiday-coverage-contract holiday-semantics holiday-provider-regions holiday-cultural-regions holiday-cultural-motifs; do[0m
+2026-11-30T10:02:26.8856313Z [36;1m  MAGNOLIE_HOLIDAY_REPORT="$PROOF/$test.json" node --expose-gc "magnolie-organizer-windows/tests/$test.js" 2>&1 | tee "$PROOF/$test.log"[0m
+2026-11-30T10:02:26.8856738Z [36;1mdone[0m
+2026-11-30T10:02:26.8880621Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:02:26.8880898Z env:
+2026-11-30T10:02:26.8881173Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:02:26.8881490Z   TZ: UTC
+2026-11-30T10:02:26.8881645Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:02:26.8881828Z   DOTNET_NOLOGO: 1
+2026-11-30T10:02:26.8882000Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:02:26.8882303Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:02:26.8882595Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:02:26.8882876Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:26.8883180Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:02:26.8883487Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:26.8883780Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:26.8884052Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:02:26.8884559Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:02:26.8884809Z   DOTNET_ROOT: /usr/share/dotnet
+2026-11-30T10:02:26.8884994Z ##[endgroup]
+2026-11-30T10:02:42.6889369Z Holiday multi-source contract: 74/74 checks passed.
+2026-11-30T10:03:16.9050567Z Holiday cache: 188/188 cases passed (full desktop scripts, controlled native responses).
+2026-11-30T10:03:18.6619635Z AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+2026-11-30T10:03:18.6623402Z 
+2026-11-30T10:03:18.6623780Z true !== false
+2026-11-30T10:03:18.6624090Z 
+2026-11-30T10:03:18.6624776Z     at /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/holiday-cache-mcp.js:61:16 {
+2026-11-30T10:03:18.6625593Z   generatedMessage: true,
+2026-11-30T10:03:18.6625958Z   code: 'ERR_ASSERTION',
+2026-11-30T10:03:18.6626300Z   actual: true,
+2026-11-30T10:03:18.6626612Z   expected: false,
+2026-11-30T10:03:18.6626967Z   operator: 'strictEqual',
+2026-11-30T10:03:18.6627352Z   diff: 'simple'
+2026-11-30T10:03:18.6627951Z }
+2026-11-30T10:03:18.6802968Z ##[error]Process completed with exit code 1.
+2026-11-30T10:03:18.6839374Z ##[group]Run set -euo pipefail
+2026-11-30T10:03:18.6839600Z [36;1mset -euo pipefail[0m
+2026-11-30T10:03:18.6839929Z [36;1mpython3 -B -m unittest discover -s magnolie-organizer/pruefungen -p 'test_holiday*.py' -v \[0m
+2026-11-30T10:03:18.6840313Z [36;1m  2>&1 | tee "$PROOF/python-holiday-tests.log"[0m
+2026-11-30T10:03:18.6865473Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:03:18.6865735Z env:
+2026-11-30T10:03:18.6866019Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:03:18.6866340Z   TZ: UTC
+2026-11-30T10:03:18.6866498Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:03:18.6866680Z   DOTNET_NOLOGO: 1
+2026-11-30T10:03:18.6866847Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:03:18.6867103Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:03:18.6867414Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:03:18.6867869Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:03:18.6868194Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:03:18.6868493Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:03:18.6868765Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:03:18.6869031Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:03:18.6869306Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:03:18.6869543Z   DOTNET_ROOT: /usr/share/dotnet
+2026-11-30T10:03:18.6869718Z ##[endgroup]
+2026-11-30T10:03:20.4159164Z test_all_nine_austrian_requests_use_provider_codes_with_iso_coverage (test_holiday_fetch_coverage.HolidayCoverageTests.test_all_nine_austrian_requests_use_provider_codes_with_iso_coverage) ... ok
+2026-11-30T10:03:20.7536425Z test_all_nine_austrian_response_aliases_return_to_iso_identity (test_holiday_fetch_coverage.HolidayCoverageTests.test_all_nine_austrian_response_aliases_return_to_iso_identity) ... ok
+2026-11-30T10:03:21.0896639Z test_austrian_all_regions_and_opt_out_keep_original_scope_contract (test_holiday_fetch_coverage.HolidayCoverageTests.test_austrian_all_regions_and_opt_out_keep_original_scope_contract) ... ok
+2026-11-30T10:03:21.4325892Z test_blank_or_partly_malformed_names_do_not_certify_coverage (test_holiday_fetch_coverage.HolidayCoverageTests.test_blank_or_partly_malformed_names_do_not_certify_coverage) ... ok
+2026-11-30T10:03:21.7629994Z test_byte_limit_failure_is_not_downgraded_to_school_absence (test_holiday_fetch_coverage.HolidayCoverageTests.test_byte_limit_failure_is_not_downgraded_to_school_absence) ... ok
+2026-11-30T10:03:22.1164059Z test_country_query_remains_distinct_from_a_subdivision (test_holiday_fetch_coverage.HolidayCoverageTests.test_country_query_remains_distinct_from_a_subdivision) ... ok
+2026-11-30T10:03:22.4456927Z test_cross_year_full_dates_survive_inclusive_query (test_holiday_fetch_coverage.HolidayCoverageTests.test_cross_year_full_dates_survive_inclusive_query) ... ok
+2026-11-30T10:03:22.7716344Z test_each_year_region_and_kind_has_its_own_success_scope (test_holiday_fetch_coverage.HolidayCoverageTests.test_each_year_region_and_kind_has_its_own_success_scope) ... ok
+2026-11-30T10:03:23.0960248Z test_empty_pages_do_not_certify_unpublished_years (test_holiday_fetch_coverage.HolidayCoverageTests.test_empty_pages_do_not_certify_unpublished_years) ... ok
+2026-11-30T10:03:23.4221908Z test_every_austrian_response_scope_must_be_known_even_if_nationwide (test_holiday_fetch_coverage.HolidayCoverageTests.test_every_austrian_response_scope_must_be_known_even_if_nationwide) ... ok
+2026-11-30T10:03:23.7408279Z test_failed_later_school_year_preserves_successful_other_years (test_holiday_fetch_coverage.HolidayCoverageTests.test_failed_later_school_year_preserves_successful_other_years) ... ok
+2026-11-30T10:03:24.0681444Z test_invalid_end_correction_does_not_certify_coverage (test_holiday_fetch_coverage.HolidayCoverageTests.test_invalid_end_correction_does_not_certify_coverage) ... ok
+2026-11-30T10:03:24.3968441Z test_invalid_requested_subdivision_fails_before_http (test_holiday_fetch_coverage.HolidayCoverageTests.test_invalid_requested_subdivision_fails_before_http) ... ok
+2026-11-30T10:03:24.7270560Z test_known_austrian_iso_responses_and_unicode_normalization_remain_valid (test_holiday_fetch_coverage.HolidayCoverageTests.test_known_austrian_iso_responses_and_unicode_normalization_remain_valid) ... ok
+2026-11-30T10:03:25.0504668Z test_missing_required_end_keeps_point_fallback_without_coverage (test_holiday_fetch_coverage.HolidayCoverageTests.test_missing_required_end_keeps_point_fallback_without_coverage) ... ok
+2026-11-30T10:03:25.3668370Z test_missing_required_nationwide_keeps_row_without_coverage (test_holiday_fetch_coverage.HolidayCoverageTests.test_missing_required_nationwide_keeps_row_without_coverage) ... ok
+2026-11-30T10:03:25.6851524Z test_missing_required_region_does_not_certify_school (test_holiday_fetch_coverage.HolidayCoverageTests.test_missing_required_region_does_not_certify_school) ... ok
+2026-11-30T10:03:26.0172299Z test_mixed_known_and_unknown_austrian_response_is_not_complete (test_holiday_fetch_coverage.HolidayCoverageTests.test_mixed_known_and_unknown_austrian_response_is_not_complete) ... ok
+2026-11-30T10:03:26.3362849Z test_nationwide_row_can_be_returned_by_subdivision_query (test_holiday_fetch_coverage.HolidayCoverageTests.test_nationwide_row_can_be_returned_by_subdivision_query) ... ok
+2026-11-30T10:03:26.6589159Z test_one_failed_school_region_does_not_certify_that_region (test_holiday_fetch_coverage.HolidayCoverageTests.test_one_failed_school_region_does_not_certify_that_region) ... ok
+2026-11-30T10:03:26.9870028Z test_opt_out_certifies_only_public_holidays (test_holiday_fetch_coverage.HolidayCoverageTests.test_opt_out_certifies_only_public_holidays) ... ok
+2026-11-30T10:03:27.3115446Z test_original_parser_list_call_remains_supported (test_holiday_fetch_coverage.HolidayCoverageTests.test_original_parser_list_call_remains_supported) ... ok
+2026-11-30T10:03:27.6403763Z test_parent_child_and_short_region_codes_are_related (test_holiday_fetch_coverage.HolidayCoverageTests.test_parent_child_and_short_region_codes_are_related) ... ok
+2026-11-30T10:03:27.9612089Z test_polish_managed_school_source_never_falls_back_without_region (test_holiday_fetch_coverage.HolidayCoverageTests.test_polish_managed_school_source_never_falls_back_without_region) ... ok
+2026-11-30T10:03:28.2874557Z test_public_failure_keeps_existing_whole_operation_error (test_holiday_fetch_coverage.HolidayCoverageTests.test_public_failure_keeps_existing_whole_operation_error) ... ok
+2026-11-30T10:03:28.6149036Z test_rows_outside_requested_year_do_not_certify_it (test_holiday_fetch_coverage.HolidayCoverageTests.test_rows_outside_requested_year_do_not_certify_it) ... ok
+2026-11-30T10:03:28.9344388Z test_skipped_invalid_row_keeps_valid_rows_without_coverage (test_holiday_fetch_coverage.HolidayCoverageTests.test_skipped_invalid_row_keeps_valid_rows_without_coverage) ... ok
+2026-11-30T10:03:29.2515615Z test_tolerated_bad_scope_metadata_does_not_certify_coverage (test_holiday_fetch_coverage.HolidayCoverageTests.test_tolerated_bad_scope_metadata_does_not_certify_coverage) ... ok
+2026-11-30T10:03:29.5679064Z test_unknown_austrian_request_fails_before_network (test_holiday_fetch_coverage.HolidayCoverageTests.test_unknown_austrian_request_fails_before_network) ... ok
+2026-11-30T10:03:29.8951444Z test_unknown_austrian_response_codes_never_confirm_region_or_country (test_holiday_fetch_coverage.HolidayCoverageTests.test_unknown_austrian_response_codes_never_confirm_region_or_country) ... ok
+2026-11-30T10:03:30.2120915Z test_unreadable_school_payload_is_not_a_successful_empty_page (test_holiday_fetch_coverage.HolidayCoverageTests.test_unreadable_school_payload_is_not_a_successful_empty_page) ... ok
+2026-11-30T10:03:30.5283864Z test_unscoped_regional_row_cannot_certify_countrywide_response (test_holiday_fetch_coverage.HolidayCoverageTests.test_unscoped_regional_row_cannot_certify_countrywide_response) ... ok
+2026-11-30T10:03:30.8463451Z test_valid_empty_wrapper_has_no_replacement_authority (test_holiday_fetch_coverage.HolidayCoverageTests.test_valid_empty_wrapper_has_no_replacement_authority) ... ok
+2026-11-30T10:03:31.1643703Z test_vienna_group_preserves_lower_austria_and_burgenland_iso_scopes (test_holiday_fetch_coverage.HolidayCoverageTests.test_vienna_group_preserves_lower_austria_and_burgenland_iso_scopes) ... ok
+2026-11-30T10:03:31.4887400Z test_wrong_country_or_unrelated_region_does_not_certify_query (test_holiday_fetch_coverage.HolidayCoverageTests.test_wrong_country_or_unrelated_region_does_not_certify_query) ... ok
+2026-11-30T10:03:31.8174352Z test_wrong_json_shapes_never_authorize_cache_removal (test_holiday_fetch_coverage.HolidayCoverageTests.test_wrong_json_shapes_never_authorize_cache_removal) ... ok
+2026-11-30T10:03:40.3589560Z test_all_32_new_countries_use_the_actual_official_adapter (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_all_32_new_countries_use_the_actual_official_adapter) ... ok
+2026-11-30T10:03:40.5692738Z test_alternative_employer_school_and_local_scopes_cannot_be_combined (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_alternative_employer_school_and_local_scopes_cannot_be_combined) ... ok
+2026-11-30T10:03:40.5695186Z test_arabic_school_authorities_preserve_exact_midyear_periods (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_arabic_school_authorities_preserve_exact_midyear_periods) ... ok
+2026-11-30T10:03:40.5699020Z test_australian_partial_evenings_retain_times_without_full_day_conversion (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_australian_partial_evenings_retain_times_without_full_day_conversion) ... ok
+2026-11-30T10:03:40.5700305Z test_china_rest_periods_and_extra_workdays_are_separate (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_china_rest_periods_and_extra_workdays_are_separate) ... ok
+2026-11-30T10:03:40.5704376Z test_chinese_school_levels_keep_their_distinct_breaks_and_workday_status (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_chinese_school_levels_keep_their_distinct_breaks_and_workday_status) ... ok
+2026-11-30T10:03:45.3302066Z test_every_region_retains_geography_and_only_its_own_coverage (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_every_region_retains_geography_and_only_its_own_coverage) ... ok
+2026-11-30T10:03:45.3303826Z test_india_delhi_amendments_and_unconfirmed_moon_dates (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_india_delhi_amendments_and_unconfirmed_moon_dates) ... ok
+2026-11-30T10:03:45.3305082Z test_japanese_substitute_citizens_holiday_and_unpublished_year (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_japanese_substitute_citizens_holiday_and_unpublished_year) ... ok
+2026-11-30T10:03:45.3306358Z test_kvs_regions_do_not_inherit_central_office_holidays (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_kvs_regions_do_not_inherit_central_office_holidays) ... ok
+2026-11-30T10:03:45.3310841Z test_oslo_election_day_is_a_compulsory_school_closure_only (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_oslo_election_day_is_a_compulsory_school_closure_only) ... ok
+2026-11-30T10:03:45.3612541Z test_published_uae_school_periods_extend_to_2029_without_annual_replacement_authority (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_published_uae_school_periods_extend_to_2029_without_annual_replacement_authority) ... ok
+2026-11-30T10:03:45.3614365Z test_quebec_easter_choices_do_not_accumulate (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_quebec_easter_choices_do_not_accumulate) ... ok
+2026-11-30T10:03:45.3615792Z test_queensland_show_day_requires_the_brisbane_scope (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_queensland_show_day_requires_the_brisbane_scope) ... ok
+2026-11-30T10:03:45.3617488Z test_ukraine_information_never_grants_a_day_off_or_annual_coverage (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_ukraine_information_never_grants_a_day_off_or_annual_coverage) ... ok
+2026-11-30T10:03:45.8260913Z test_unknown_region_is_rejected_in_every_official_country (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_unknown_region_is_rejected_in_every_official_country) ... ok
+2026-11-30T10:03:46.2839617Z test_unpublished_2029_public_calendar_has_no_entries_or_coverage (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_unpublished_2029_public_calendar_has_no_entries_or_coverage) ... ok
+2026-11-30T10:03:46.2968073Z test_yokohama_published_school_rules_survive_unpublished_2028_public_calendar (test_holiday_global_catalog.GlobalHolidayCatalogTests.test_yokohama_published_school_rules_survive_unpublished_2028_public_calendar) ... ok
+2026-11-30T10:03:46.6358451Z test_foreign_and_unreviewed_provider_region_codes_fail_before_http (test_holiday_global_catalog.RegionalProviderFixtureTests.test_foreign_and_unreviewed_provider_region_codes_fail_before_http) ... ok
+2026-11-30T10:03:46.9876133Z test_original_regional_responses_keep_dates_types_and_geography (test_holiday_global_catalog.RegionalProviderFixtureTests.test_original_regional_responses_keep_dates_types_and_geography) ... ok
+2026-11-30T10:03:47.3202723Z test_portuguese_school_cohorts_optional_days_and_italian_end_markers_remain_distinct (test_holiday_global_catalog.RegionalProviderFixtureTests.test_portuguese_school_cohorts_optional_days_and_italian_end_markers_remain_distinct) ... ok
+2026-11-30T10:03:47.6546308Z test_all_twenty_ui_languages_preserve_country_dates_and_types (test_holiday_languages.HolidayLanguageTests.test_all_twenty_ui_languages_preserve_country_dates_and_types) ... ok
+2026-11-30T10:03:47.9862586Z test_empty_country_years_never_authorize_public_or_school_deletion (test_holiday_languages.HolidayLanguageTests.test_empty_country_years_never_authorize_public_or_school_deletion) ... ok
+2026-11-30T10:03:48.3224802Z test_invalid_explicit_semantics_never_gain_cache_authority (test_holiday_languages.HolidayLanguageTests.test_invalid_explicit_semantics_never_gain_cache_authority) ... ok
+2026-11-30T10:03:48.6558281Z test_locale_variants_and_unknown_languages_have_explicit_fallback (test_holiday_languages.HolidayLanguageTests.test_locale_variants_and_unknown_languages_have_explicit_fallback) ... ok
+2026-11-30T10:03:48.9915909Z test_positive_public_and_missing_school_remain_independent (test_holiday_languages.HolidayLanguageTests.test_positive_public_and_missing_school_remain_independent) ... ok
+2026-11-30T10:03:49.3248042Z test_preferred_name_then_english_then_first_nonblank (test_holiday_languages.HolidayLanguageTests.test_preferred_name_then_english_then_first_nonblank) ... ok
+2026-11-30T10:03:49.6753100Z test_provider_types_half_days_and_comments_never_merge_into_full_days (test_holiday_languages.HolidayLanguageTests.test_provider_types_half_days_and_comments_never_merge_into_full_days) ... ok
+2026-11-30T10:03:50.0050774Z test_school_information_retains_its_type (test_holiday_languages.HolidayLanguageTests.test_school_information_retains_its_type) ... ok
+2026-11-30T10:03:50.3612685Z test_2025_christmas_ends_december31_and_does_not_invent_new_year (test_holiday_multisource.MultiSourceTests.test_2025_christmas_ends_december31_and_does_not_invent_new_year) ... ok
+2026-11-30T10:03:50.7073117Z test_2028_has_only_published_winter_not_invented_whole_year (test_holiday_multisource.MultiSourceTests.test_2028_has_only_published_winter_not_invented_whole_year) ... ok
+2026-11-30T10:03:51.0552502Z test_bad_record_identity_fails_closed (test_holiday_multisource.MultiSourceTests.test_bad_record_identity_fails_closed) ... ok
+2026-11-30T10:03:51.3872820Z test_blocked_unverified_retired_sources_do_not_use_old_school_endpoint (test_holiday_multisource.MultiSourceTests.test_blocked_unverified_retired_sources_do_not_use_old_school_endpoint) ... ok
+2026-11-30T10:03:51.7183849Z test_failure_without_any_verified_data_remains_operation_error (test_holiday_multisource.MultiSourceTests.test_failure_without_any_verified_data_remains_operation_error) ... ok
+2026-11-30T10:03:52.0479016Z test_invalid_metadata_and_absent_calendar_fail_closed (test_holiday_multisource.MultiSourceTests.test_invalid_metadata_and_absent_calendar_fail_closed) ... ok
+2026-11-30T10:03:52.3850947Z test_legacy_polish_hold_remains_when_policy_is_deliberately_absent (test_holiday_multisource.MultiSourceTests.test_legacy_polish_hold_remains_when_policy_is_deliberately_absent) ... ok
+2026-11-30T10:03:52.7381489Z test_malformed_public_date_types_do_not_discard_verified_school_source (test_holiday_multisource.MultiSourceTests.test_malformed_public_date_types_do_not_discard_verified_school_source) ... ok
+2026-11-30T10:03:53.0620905Z test_missing_region_foreign_region_and_unpublished_year_stay_unavailable (test_holiday_multisource.MultiSourceTests.test_missing_region_foreign_region_and_unpublished_year_stay_unavailable) ... ok
+2026-11-30T10:03:53.4237448Z test_multiple_regions_keep_independent_record_and_receipt_identity (test_holiday_multisource.MultiSourceTests.test_multiple_regions_keep_independent_record_and_receipt_identity) ... ok
+2026-11-30T10:03:53.7701731Z test_only_explicitly_eligible_secondary_source_may_be_selected (test_holiday_multisource.MultiSourceTests.test_only_explicitly_eligible_secondary_source_may_be_selected) ... ok
+2026-11-30T10:03:54.1835683Z test_provider_codes_bind_real_voivodeships_without_letter_guessing (test_holiday_multisource.MultiSourceTests.test_provider_codes_bind_real_voivodeships_without_letter_guessing) ... ok
+2026-11-30T10:03:54.5319334Z test_real_entry_point_combines_public_api_and_ministry_school_facts (test_holiday_multisource.MultiSourceTests.test_real_entry_point_combines_public_api_and_ministry_school_facts) ... ok
+2026-11-30T10:03:54.9040303Z test_resource_limits_and_wrapped_timeouts_are_not_successful_partial_imports (test_holiday_multisource.MultiSourceTests.test_resource_limits_and_wrapped_timeouts_are_not_successful_partial_imports) ... ok
+2026-11-30T10:03:55.2536724Z test_school_facts_survive_independent_public_service_failure (test_holiday_multisource.MultiSourceTests.test_school_facts_survive_independent_public_service_failure) ... ok
+2026-11-30T10:03:55.5916815Z test_school_opt_out_leaves_public_fetch_unchanged (test_holiday_multisource.MultiSourceTests.test_school_opt_out_leaves_public_fetch_unchanged) ... ok
+2026-11-30T10:03:55.9931302Z test_all_four_unpublished_years_have_no_http_entries_or_replacement (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_all_four_unpublished_years_have_no_http_entries_or_replacement) ... ok
+2026-11-30T10:03:56.5574702Z test_foreign_catalog_country_is_rejected_in_each_country (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_foreign_catalog_country_is_rejected_in_each_country) ... ok
+2026-11-30T10:03:56.9159953Z test_gb_country_only_retains_regional_facts_without_coverage (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_gb_country_only_retains_regional_facts_without_coverage) ... ok
+2026-11-30T10:03:57.2846683Z test_gb_england_and_wales_share_the_official_calendar (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_gb_england_and_wales_share_the_official_calendar) ... ok
+2026-11-30T10:03:57.7981154Z test_gb_four_regions_match_published_year_counts (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_gb_four_regions_match_published_year_counts) ... ok
+2026-11-30T10:03:58.1839330Z test_gb_school_alternatives_require_one_scope_and_keep_original_names (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_gb_school_alternatives_require_one_scope_and_keep_original_names) ... ok
+2026-11-30T10:03:58.5792428Z test_gb_special_scottish_day_does_not_leak (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_gb_special_scottish_day_does_not_leak) ... ok
+2026-11-30T10:03:58.9759087Z test_gb_substitute_notes_survive (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_gb_substitute_notes_survive) ... ok
+2026-11-30T10:03:59.3428652Z test_generated_python_catalog_matches_canonical_json (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_generated_python_catalog_matches_canonical_json) ... ok
+2026-11-30T10:04:02.6387422Z test_installed_catalog_modules_and_full_entry_point_use_only_declared_payload (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_installed_catalog_modules_and_full_entry_point_use_only_declared_payload) ... ok
+2026-11-30T10:04:03.5528104Z test_invalid_explicit_catalog_metadata_fails_closed (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_invalid_explicit_catalog_metadata_fails_closed) ... ok
+2026-11-30T10:04:03.9107844Z test_mixed_valid_invalid_region_list_fails_as_a_whole (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_mixed_valid_invalid_region_list_fails_as_a_whole) ... ok
+2026-11-30T10:04:04.2714080Z test_mixed_years_keep_requested_years_without_unpublished_scope (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_mixed_years_keep_requested_years_without_unpublished_scope) ... ok
+2026-11-30T10:04:04.6760290Z test_name_and_comment_language_maps_keep_canonical_fallback (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_name_and_comment_language_maps_keep_canonical_fallback) ... ok
+2026-11-30T10:04:05.0531366Z test_positive_turkish_school_periods_do_not_claim_full_school_year (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_positive_turkish_school_periods_do_not_claim_full_school_year) ... ok
+2026-11-30T10:04:05.4202783Z test_ru_and_tr_keep_national_public_coverage (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_ru_and_tr_keep_national_public_coverage) ... ok
+2026-11-30T10:04:05.7776311Z test_turkish_half_days_remain_half_days_with_comments (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_turkish_half_days_remain_half_days_with_comments) ... ok
+2026-11-30T10:04:06.1550923Z test_us_country_only_has_information_without_country_authority (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_us_country_only_has_information_without_country_authority) ... ok
+2026-11-30T10:04:06.5369992Z test_us_federal_observed_counts_and_exact_region (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_us_federal_observed_counts_and_exact_region) ... ok
+2026-11-30T10:04:06.9075151Z test_us_juneteenth_christmas_and_new_year_cross_year (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_us_juneteenth_christmas_and_new_year_cross_year) ... ok
+2026-11-30T10:04:07.2761626Z test_us_observed_independence_day_2026 (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_us_observed_independence_day_2026) ... ok
+2026-11-30T10:04:07.6909750Z test_wrong_regions_are_rejected_before_http (test_holiday_official_catalog.OfficialHolidayCatalogTests.test_wrong_regions_are_rejected_before_http) ... ok
+2026-11-30T10:04:08.0255195Z test_independently_recorded_local_dates_and_school_boundaries (test_holiday_provider_regions.ProviderRegionTests.test_independently_recorded_local_dates_and_school_boundaries) ... ok
+2026-11-30T10:04:08.0520854Z test_native_setup_uses_exact_same_country_bound_regions (test_holiday_provider_regions.ProviderRegionTests.test_native_setup_uses_exact_same_country_bound_regions) ... ok
+2026-11-30T10:04:08.0523138Z test_parent_tree_uses_actual_metadata_instead_of_prefix_guessing (test_holiday_provider_regions.ProviderRegionTests.test_parent_tree_uses_actual_metadata_instead_of_prefix_guessing) ... ok
+2026-11-30T10:04:08.0524871Z test_real_capture_integrity_and_exact_provider_route (test_holiday_provider_regions.ProviderRegionTests.test_real_capture_integrity_and_exact_provider_route) ... ok
+2026-11-30T10:04:08.3858797Z test_unknown_foreign_and_previous_country_regions_fail_before_http (test_holiday_provider_regions.ProviderRegionTests.test_unknown_foreign_and_previous_country_regions_fail_before_http) ... ok
+2026-11-30T10:04:08.7174621Z test_unpublished_empty_year_cannot_erase_existing_calendar (test_holiday_provider_regions.ProviderRegionTests.test_unpublished_empty_year_cannot_erase_existing_calendar) ... ok
+2026-11-30T10:04:08.7176576Z test_captured_provider_bytes_match_reviewed_hashes (test_holiday_region_separation.RegionalHolidaySeparationTests.test_captured_provider_bytes_match_reviewed_hashes) ... ok
+2026-11-30T10:04:09.3727868Z test_coverage_is_bound_to_the_requested_state (test_holiday_region_separation.RegionalHolidaySeparationTests.test_coverage_is_bound_to_the_requested_state) ... ok
+2026-11-30T10:04:10.0418211Z test_repentance_day_is_saxon_not_lower_saxon_or_national (test_holiday_region_separation.RegionalHolidaySeparationTests.test_repentance_day_is_saxon_not_lower_saxon_or_national) ... ok
+2026-11-30T10:04:10.7048738Z test_school_boundaries_are_inclusive_and_region_specific (test_holiday_region_separation.RegionalHolidaySeparationTests.test_school_boundaries_are_inclusive_and_region_specific) ... ok
+2026-11-30T10:04:10.7050155Z 
+2026-11-30T10:04:10.7050649Z ----------------------------------------------------------------------
+2026-11-30T10:04:10.7051338Z Ran 113 tests in 50.682s
+2026-11-30T10:04:10.7051594Z 
+2026-11-30T10:04:10.7051745Z OK
+2026-11-30T10:04:10.7709870Z ##[group]Run set -euo pipefail
+2026-11-30T10:04:10.7710126Z [36;1mset -euo pipefail[0m
+2026-11-30T10:04:10.7710326Z [36;1mcd "$RUNNER_TEMP/holiday-dotnet-sdk"[0m
+2026-11-30T10:04:10.7710701Z [36;1mpython3 -B "$GITHUB_WORKSPACE/magnolie-organizer-windows/tests/holiday-fetch-coverage.py" \[0m
+2026-11-30T10:04:10.7711181Z [36;1m  --source-root "$GITHUB_WORKSPACE" --build-dir "$RUNNER_TEMP/holiday-dotnet-coverage" \[0m
+2026-11-30T10:04:10.7711547Z [36;1m  2>&1 | tee "$PROOF/dotnet-holiday-coverage.log"[0m
+2026-11-30T10:04:10.7735135Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:04:10.7735392Z env:
+2026-11-30T10:04:10.7735668Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:04:10.7735975Z   TZ: UTC
+2026-11-30T10:04:10.7736137Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:04:10.7736318Z   DOTNET_NOLOGO: 1
+2026-11-30T10:04:10.7736488Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:04:10.7736777Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:04:10.7737132Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:04:10.7737418Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:10.7737855Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:04:10.7738159Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:10.7738426Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:10.7738692Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:10.7738968Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:04:10.7739213Z   DOTNET_ROOT: /usr/share/dotnet
+2026-11-30T10:04:10.7739390Z ##[endgroup]
+2026-11-30T10:04:22.5949258Z   Determining projects to restore...
+2026-11-30T10:04:22.5949810Z   Restored /home/runner/work/_temp/holiday-dotnet-coverage/HolidayCoverage.csproj (in 50 ms).
+2026-11-30T10:04:22.5950502Z   HolidayCoverage -> /home/runner/work/_temp/holiday-dotnet-coverage/bin/Release/net8.0/HolidayCoverage.dll
+2026-11-30T10:04:22.5953738Z 
+2026-11-30T10:04:22.5953975Z Build succeeded.
+2026-11-30T10:04:22.5954349Z     0 Warning(s)
+2026-11-30T10:04:22.5954606Z     0 Error(s)
+2026-11-30T10:04:22.5954724Z 
+2026-11-30T10:04:22.5954892Z Time Elapsed 00:00:06.97
+2026-11-30T10:04:22.5955263Z PASS empty pages do not certify unpublished years
+2026-11-30T10:04:22.5955639Z PASS opt-out certifies public only
+2026-11-30T10:04:22.5956070Z PASS Polish managed source cannot fall back without a concrete region
+2026-11-30T10:04:22.5956607Z PASS real bridge combines MEN school and existing public source
+2026-11-30T10:04:22.5957056Z PASS MEN only published 2028 winter and bounded 2025 Christmas
+2026-11-30T10:04:22.5957585Z PASS mixed-source public failure keeps ministry facts without public authority
+2026-11-30T10:04:22.5958390Z PASS mixed-source cancellation and byte limits remain fatal
+2026-11-30T10:04:22.5958943Z PASS multiple selected MEN regions keep independent source records
+2026-11-30T10:04:22.5959497Z PASS source router excludes unpublished unknown or unverified scopes
+2026-11-30T10:04:22.5959973Z PASS only matching verified secondary source can be selected
+2026-11-30T10:04:22.5960443Z PASS source calendar and stable IDs cannot be absent or malformed
+2026-11-30T10:04:22.5960860Z PASS missing required region certifies no school
+2026-11-30T10:04:22.5961268Z PASS country request remains separate from subdivisions
+2026-11-30T10:04:22.5961659Z PASS each year region and kind gets independent success
+2026-11-30T10:04:22.5962045Z PASS failed school region does not certify it
+2026-11-30T10:04:22.5962411Z PASS failed later school year preserves other success
+2026-11-30T10:04:22.5962835Z PASS unreadable school JSON retains whole failure contract
+2026-11-30T10:04:22.5963275Z PASS wrong JSON shapes never authorize removal
+2026-11-30T10:04:22.5963705Z PASS valid empty wrapper has no replacement authority
+2026-11-30T10:04:22.5964607Z PASS skipped invalid row retains valid data without coverage
+2026-11-30T10:04:22.5965143Z PASS corrected end dates do not certify coverage
+2026-11-30T10:04:22.5965634Z PASS absent required end keeps point fallback without coverage
+2026-11-30T10:04:22.5966154Z PASS absent required nationwide keeps row without coverage
+2026-11-30T10:04:22.5966664Z PASS unscoped regional row cannot certify country response
+2026-11-30T10:04:22.5967165Z PASS malformed scope metadata cannot certify response
+2026-11-30T10:04:22.5968080Z PASS blank or partly malformed names cannot certify response
+2026-11-30T10:04:22.5968711Z PASS cross-year dates are returned intact
+2026-11-30T10:04:22.5969247Z PASS out-of-year response cannot certify requested year
+2026-11-30T10:04:22.5969929Z PASS unrelated or foreign scopes cannot certify query
+2026-11-30T10:04:22.5970439Z PASS parent child and relative scope codes remain compatible
+2026-11-30T10:04:22.5971026Z PASS nationwide record belongs to subdivision response
+2026-11-30T10:04:22.5971619Z PASS invalid requested subdivision fails before HTTP
+2026-11-30T10:04:22.5972143Z PASS public HTTP failure yields no successful partial response
+2026-11-30T10:04:22.5972634Z PASS size failure is not downgraded to school absence
+2026-11-30T10:04:22.5973109Z PASS existing parser entry point remains compatible
+2026-11-30T10:04:22.5973639Z PASS all twenty UI languages preserve country dates and holiday kinds
+2026-11-30T10:04:22.5974234Z PASS missing translation prefers English over unrelated first language
+2026-11-30T10:04:22.5974856Z PASS empty years in all twelve countries cannot erase cached calendars
+2026-11-30T10:04:22.5975478Z PASS positive public and empty school scopes stay independent
+2026-11-30T10:04:22.5976062Z PASS bank optional half-day and comment metadata remain distinct
+2026-11-30T10:04:22.5976649Z PASS school boundary dates preserve informative types
+2026-11-30T10:04:22.5977278Z PASS invalid explicit semantics authorize no deletion
+2026-11-30T10:04:22.5988221Z PASS Austrian ISO AT-1 queries AT-BL and preserves ISO coverage
+2026-11-30T10:04:22.5989368Z PASS Austrian ISO AT-2 queries AT-KÄ and preserves ISO coverage
+2026-11-30T10:04:22.5989976Z PASS Austrian ISO AT-3 queries AT-NÖ and preserves ISO coverage
+2026-11-30T10:04:22.5990550Z PASS Austrian ISO AT-4 queries AT-OÖ and preserves ISO coverage
+2026-11-30T10:04:22.5991257Z PASS Austrian ISO AT-5 queries AT-SB and preserves ISO coverage
+2026-11-30T10:04:22.5991800Z PASS Austrian ISO AT-6 queries AT-SM and preserves ISO coverage
+2026-11-30T10:04:22.5992335Z PASS Austrian ISO AT-7 queries AT-TI and preserves ISO coverage
+2026-11-30T10:04:22.5992879Z PASS Austrian ISO AT-8 queries AT-VA and preserves ISO coverage
+2026-11-30T10:04:22.5993499Z PASS Austrian ISO AT-9 queries AT-WI and preserves ISO coverage
+2026-11-30T10:04:22.5994212Z PASS country response normalizes all nine Austrian provider aliases
+2026-11-30T10:04:22.5994871Z PASS known Austrian ISO response codes remain accepted
+2026-11-30T10:04:22.5995379Z PASS unknown Austrian response codes never certify coverage
+2026-11-30T10:04:22.5995952Z PASS known plus unknown Austrian response cannot certify partial geography
+2026-11-30T10:04:22.5996490Z PASS unknown Austrian request is rejected before HTTP
+2026-11-30T10:04:22.5997004Z PASS German and Swiss subdivision wire and coverage are unchanged
+2026-11-30T10:04:22.5997655Z PASS Austrian aliases are not normalized inside a foreign country response
+2026-11-30T10:04:22.5998634Z PASS all-state Austrian retrieval keeps ISO aggregate and per-region coverage
+2026-11-30T10:04:22.5999384Z PASS reviewed provider registry exposes all 794 exact codes to the native setup
+2026-11-30T10:04:22.6000060Z PASS original provider responses ES-AN-SE: exact route, rows and coverage
+2026-11-30T10:04:22.6000685Z PASS original provider responses ES-CT: exact route, rows and coverage
+2026-11-30T10:04:22.6001302Z PASS original provider responses ES-MD: exact route, rows and coverage
+2026-11-30T10:04:22.6001930Z PASS original provider responses IT-TO: exact route, rows and coverage
+2026-11-30T10:04:22.6002852Z PASS original provider responses IT-TO-FI: exact route, rows and coverage
+2026-11-30T10:04:22.6003513Z PASS original provider responses IT-TR-BZ: exact route, rows and coverage
+2026-11-30T10:04:22.6004132Z PASS original provider responses IT-TR-TN: exact route, rows and coverage
+2026-11-30T10:04:22.6004835Z PASS original provider responses PT-LI-LI: exact route, rows and coverage
+2026-11-30T10:04:22.6005408Z PASS original provider responses PT-PO-PO: exact route, rows and coverage
+2026-11-30T10:04:22.6005966Z PASS original provider responses RO-BU: exact route, rows and coverage
+2026-11-30T10:04:22.6006571Z PASS original provider responses RO-CJ: exact route, rows and coverage
+2026-11-30T10:04:22.6007181Z PASS original provider responses SI-VR: exact route, rows and coverage
+2026-11-30T10:04:22.6007964Z PASS original provider responses SI-VR-SA-LU: exact route, rows and coverage
+2026-11-30T10:04:22.6008585Z PASS original provider responses SI-ZR: exact route, rows and coverage
+2026-11-30T10:04:22.6009104Z PASS original provider responses SK-BL: exact route, rows and coverage
+2026-11-30T10:04:22.6009636Z PASS original provider responses SK-KI: exact route, rows and coverage
+2026-11-30T10:04:22.6010285Z PASS original provider dates distinguish provinces municipalities and winter groups
+2026-11-30T10:04:22.6010898Z PASS original provider local types and student term boundaries remain informative
+2026-11-30T10:04:22.6011466Z PASS provider IT: invalid selection and empty year confer no authority
+2026-11-30T10:04:22.6011972Z PASS provider ES: invalid selection and empty year confer no authority
+2026-11-30T10:04:22.6012476Z PASS provider PT: invalid selection and empty year confer no authority
+2026-11-30T10:04:22.6012990Z PASS provider RO: invalid selection and empty year confer no authority
+2026-11-30T10:04:22.6013516Z PASS provider SI: invalid selection and empty year confer no authority
+2026-11-30T10:04:22.6014016Z PASS provider SK: invalid selection and empty year confer no authority
+2026-11-30T10:04:22.6014542Z PASS provider school opt-out uses original public response without school request
+2026-11-30T10:04:22.6015273Z PASS official US federal observed dates use exact federal scope without HTTP
+2026-11-30T10:04:22.6015900Z PASS official US public-only country response keeps federal facts without national authority
+2026-11-30T10:04:22.6016511Z PASS official GB four regions have independently verified counts
+2026-11-30T10:04:22.6017015Z PASS official GB substitutes and Scottish one-off remain in their own regions
+2026-11-30T10:04:22.6017484Z PASS official GB country aggregate has no national coverage
+2026-11-30T10:04:22.6018357Z PASS official GB alternatives reject unions and individual England and Wales retain canonical names
+2026-11-30T10:04:22.6019018Z PASS official catalog absent years never request another source or certify replacement
+2026-11-30T10:04:22.6019623Z PASS official mixed years preserve requested years and only certify published years
+2026-11-30T10:04:22.6020149Z PASS official invalid regions fail before HTTP without partial authority
+2026-11-30T10:04:22.6020640Z PASS official RU and TR certify national public calendars only
+2026-11-30T10:04:22.6021208Z PASS official Turkish half days retain their comments and duration
+2026-11-30T10:04:22.6021768Z PASS official positive Turkish school periods do not certify the whole school year
+2026-11-30T10:04:22.6022281Z PASS official catalog rejects a foreign country row in each country
+2026-11-30T10:04:22.6022684Z PASS official global matrix US: every scope is isolated
+2026-11-30T10:04:22.6023004Z PASS official global matrix GB: every scope is isolated
+2026-11-30T10:04:22.6023327Z PASS official global matrix RU: every scope is isolated
+2026-11-30T10:04:22.6023636Z PASS official global matrix TR: every scope is isolated
+2026-11-30T10:04:22.6023936Z PASS official global matrix CN: every scope is isolated
+2026-11-30T10:04:22.6024241Z PASS official global matrix IN: every scope is isolated
+2026-11-30T10:04:22.6024636Z PASS official global matrix JP: every scope is isolated
+2026-11-30T10:04:22.6024951Z PASS official global matrix UA: every scope is isolated
+2026-11-30T10:04:22.6025277Z PASS official global matrix CA: every scope is isolated
+2026-11-30T10:04:22.6025830Z PASS official global matrix AU: every scope is isolated
+2026-11-30T10:04:22.6026226Z PASS official global matrix NZ: every scope is isolated
+2026-11-30T10:04:22.6026615Z PASS official global matrix DK: every scope is isolated
+2026-11-30T10:04:22.6026986Z PASS official global matrix NO: every scope is isolated
+2026-11-30T10:04:22.6027296Z PASS official global matrix AE: every scope is isolated
+2026-11-30T10:04:22.6027596Z PASS official global matrix BH: every scope is isolated
+2026-11-30T10:04:22.6028087Z PASS official global matrix DJ: every scope is isolated
+2026-11-30T10:04:22.6028387Z PASS official global matrix DZ: every scope is isolated
+2026-11-30T10:04:22.6028682Z PASS official global matrix EG: every scope is isolated
+2026-11-30T10:04:22.6028984Z PASS official global matrix IQ: every scope is isolated
+2026-11-30T10:04:22.6029299Z PASS official global matrix JO: every scope is isolated
+2026-11-30T10:04:22.6029599Z PASS official global matrix KM: every scope is isolated
+2026-11-30T10:04:22.6029906Z PASS official global matrix KW: every scope is isolated
+2026-11-30T10:04:22.6030283Z PASS official global matrix LB: every scope is isolated
+2026-11-30T10:04:22.6030592Z PASS official global matrix LY: every scope is isolated
+2026-11-30T10:04:22.6030920Z PASS official global matrix MA: every scope is isolated
+2026-11-30T10:04:22.6031219Z PASS official global matrix MR: every scope is isolated
+2026-11-30T10:04:22.6031517Z PASS official global matrix OM: every scope is isolated
+2026-11-30T10:04:22.6031825Z PASS official global matrix PS: every scope is isolated
+2026-11-30T10:04:22.6032126Z PASS official global matrix QA: every scope is isolated
+2026-11-30T10:04:22.6032430Z PASS official global matrix SA: every scope is isolated
+2026-11-30T10:04:22.6032726Z PASS official global matrix SD: every scope is isolated
+2026-11-30T10:04:22.6033028Z PASS official global matrix SO: every scope is isolated
+2026-11-30T10:04:22.6033409Z PASS official global matrix SY: every scope is isolated
+2026-11-30T10:04:22.6033708Z PASS official global matrix TD: every scope is isolated
+2026-11-30T10:04:22.6034009Z PASS official global matrix TN: every scope is isolated
+2026-11-30T10:04:22.6034308Z PASS official global matrix YE: every scope is isolated
+2026-11-30T10:04:22.6034741Z PASS official Ontario school selection receives compatible public dates without yearly authority
+2026-11-30T10:04:22.6035290Z PASS official Quebec youth selection preserves common public scope and separate Easter alternatives
+2026-11-30T10:04:22.6035764Z PASS official US school scopes never inherit federal-employee observations
+2026-11-30T10:04:22.6036200Z PASS official NYC remote teaching grades and Chicago election closure stay distinct
+2026-11-30T10:04:22.6036669Z PASS official early school dismissals retain PartDay information without invented hours
+2026-11-30T10:04:22.6037123Z PASS all 31 reviewed school PartDay records survive the actual catalog bridge
+2026-11-30T10:04:22.6037558Z PASS official special school calendars preserve summer and regional boundaries
+2026-11-30T10:04:22.6038161Z PASS official Nunavut actual student boundaries and NB pilot distinctions survive
+2026-11-30T10:04:22.6038552Z PASS global source exceptions survive the actual C# bridge
+2026-11-30T10:04:22.6039026Z PASS official Yokohama school periods reach 2028 without public or annual school authority
+2026-11-30T10:04:22.6039613Z {"total":144,"passed":144,"failed":0,"runtime":"8.0.34","scope":"actual C# methods / offline HTTP / Linux source host"}
+2026-11-30T10:04:22.6062996Z ##[group]Run set -euo pipefail
+2026-11-30T10:04:22.6063237Z [36;1mset -euo pipefail[0m
+2026-11-30T10:04:22.6063440Z [36;1mcd "$RUNNER_TEMP/holiday-dotnet-sdk"[0m
+2026-11-30T10:04:22.6063799Z [36;1mpython3 -B "$GITHUB_WORKSPACE/magnolie-organizer-windows/tests/holiday-school-groups.py" \[0m
+2026-11-30T10:04:22.6064194Z [36;1m  --source-root "$GITHUB_WORKSPACE" --framework net8.0 \[0m
+2026-11-30T10:04:22.6064491Z [36;1m  --build-dir "$RUNNER_TEMP/holiday-dotnet-groups" \[0m
+2026-11-30T10:04:22.6064773Z [36;1m  2>&1 | tee "$PROOF/dotnet-holiday-groups.log"[0m
+2026-11-30T10:04:22.6090139Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:04:22.6090394Z env:
+2026-11-30T10:04:22.6090662Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:04:22.6090972Z   TZ: UTC
+2026-11-30T10:04:22.6091130Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:04:22.6091316Z   DOTNET_NOLOGO: 1
+2026-11-30T10:04:22.6091518Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:04:22.6091774Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:04:22.6092061Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:04:22.6092335Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:22.6092639Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:04:22.6092949Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:22.6093230Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:22.6093500Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:22.6093775Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:04:22.6094014Z   DOTNET_ROOT: /usr/share/dotnet
+2026-11-30T10:04:22.6094190Z ##[endgroup]
+2026-11-30T10:04:25.3917944Z   Determining projects to restore...
+2026-11-30T10:04:25.3918526Z   Restored /home/runner/work/_temp/holiday-dotnet-groups/HolidayCoverage.csproj (in 46 ms).
+2026-11-30T10:04:25.3919054Z   HolidayCoverage -> /home/runner/work/_temp/holiday-dotnet-groups/bin/Release/net8.0/HolidayCoverage.dll
+2026-11-30T10:04:25.3919344Z 
+2026-11-30T10:04:25.3919416Z Build succeeded.
+2026-11-30T10:04:25.3919580Z     0 Warning(s)
+2026-11-30T10:04:25.3919731Z     0 Error(s)
+2026-11-30T10:04:25.3919827Z 
+2026-11-30T10:04:25.3920074Z Time Elapsed 00:00:02.33
+2026-11-30T10:04:25.3920439Z PASS BE: captured 2026 country HTTP JSON preserves every school period and group
+2026-11-30T10:04:25.3920869Z PASS BE-DE: captured groupCode HTTP JSON preserves every school period
+2026-11-30T10:04:25.3921277Z PASS BE-DE: group endpoint, country public scope and explicit row identity
+2026-11-30T10:04:25.3921681Z PASS BE-FR: captured groupCode HTTP JSON preserves every school period
+2026-11-30T10:04:25.3922075Z PASS BE-FR: group endpoint, country public scope and explicit row identity
+2026-11-30T10:04:25.3922467Z PASS BE-NL: captured groupCode HTTP JSON preserves every school period
+2026-11-30T10:04:25.3922863Z PASS BE-NL: group endpoint, country public scope and explicit row identity
+2026-11-30T10:04:25.3923273Z PASS BE: all groups request public holidays once and aggregate explicit names
+2026-11-30T10:04:25.3923662Z PASS BE: country request preserves and certifies all explicit groups
+2026-11-30T10:04:25.3924056Z PASS BE: partial country response keeps rows without replacement authority
+2026-11-30T10:04:25.3924530Z PASS BE: missing group identities cannot be inferred from selected group
+2026-11-30T10:04:25.3924932Z PASS BE: empty school response cannot authorize replacement
+2026-11-30T10:04:25.3925302Z PASS BE: national-only school rows do not prove group coverage
+2026-11-30T10:04:25.3925681Z PASS BE: nationwide row with every explicit group may certify school
+2026-11-30T10:04:25.3926085Z PASS BE: nationwide all-group row allows derived subdivision enumeration
+2026-11-30T10:04:25.3926467Z PASS BE: nationwide plus partial group claim is contradictory
+2026-11-30T10:04:25.3926929Z PASS BE: another known group cannot be attributed to requested group
+2026-11-30T10:04:25.3927290Z PASS BE: multi-group response preserves every explicit group
+2026-11-30T10:04:25.3927630Z PASS BE: malformed groups null neither relabel nor authorize
+2026-11-30T10:04:25.3928137Z PASS BE: malformed groups string neither relabel nor authorize
+2026-11-30T10:04:25.3928482Z PASS BE: malformed groups number neither relabel nor authorize
+2026-11-30T10:04:25.3928825Z PASS BE: malformed groups object neither relabel nor authorize
+2026-11-30T10:04:25.3929187Z PASS BE: malformed groups scalar element neither relabel nor authorize
+2026-11-30T10:04:25.3929563Z PASS BE: malformed groups missing code neither relabel nor authorize
+2026-11-30T10:04:25.3929956Z PASS BE: malformed groups non-string code neither relabel nor authorize
+2026-11-30T10:04:25.3930323Z PASS BE: malformed groups unknown neither relabel nor authorize
+2026-11-30T10:04:25.3930669Z PASS BE: malformed groups foreign neither relabel nor authorize
+2026-11-30T10:04:25.3931029Z PASS BE: malformed groups prefixless neither relabel nor authorize
+2026-11-30T10:04:25.3931387Z PASS BE: malformed groups lowercase neither relabel nor authorize
+2026-11-30T10:04:25.3931773Z PASS BE: malformed groups known plus foreign neither relabel nor authorize
+2026-11-30T10:04:25.3932137Z PASS BE: malformed groups empty neither relabel nor authorize
+2026-11-30T10:04:25.3932512Z PASS BE: accompanying subdivision enumeration preserves explicit group
+2026-11-30T10:04:25.3932944Z PASS BE: country request uses explicit group identities over enumerated subdivisions
+2026-11-30T10:04:25.3933371Z PASS BE: subdivision-only country rows stay local without group coverage
+2026-11-30T10:04:25.3933770Z PASS BE: explicitly Local records cannot authorize a whole school group
+2026-11-30T10:04:25.3934157Z PASS BE: Exception tag alone does not erase an explicit regional group
+2026-11-30T10:04:25.3934544Z PASS BE: malformed or future regional scope cannot authorize replacement
+2026-11-30T10:04:25.3934937Z PASS BE: malformed subdivision metadata cannot be hidden by valid group
+2026-11-30T10:04:25.3935343Z PASS BE: foreign and prefixless municipal scopes are not assigned to country
+2026-11-30T10:04:25.3935735Z PASS BE: group and subdivision selections are rejected before HTTP
+2026-11-30T10:04:25.3936095Z PASS BE: school opt-out retains one nationwide public request
+2026-11-30T10:04:25.3936468Z PASS BE: school HTTP failure cannot certify group
+2026-11-30T10:04:25.3936783Z PASS BE: cross-year group periods retain both boundaries
+2026-11-30T10:04:25.3937146Z PASS BE: unrelated public group metadata cannot invent public group scope
+2026-11-30T10:04:25.3937632Z PASS NL: captured 2026 country HTTP JSON preserves every school period and group
+2026-11-30T10:04:25.3938216Z PASS NL-NO: captured groupCode HTTP JSON preserves every school period
+2026-11-30T10:04:25.3938634Z PASS NL-NO: group endpoint, country public scope and explicit row identity
+2026-11-30T10:04:25.3939048Z PASS NL-MI: captured groupCode HTTP JSON preserves every school period
+2026-11-30T10:04:25.3939459Z PASS NL-MI: group endpoint, country public scope and explicit row identity
+2026-11-30T10:04:25.3939863Z PASS NL-ZU: captured groupCode HTTP JSON preserves every school period
+2026-11-30T10:04:25.3940283Z PASS NL-ZU: group endpoint, country public scope and explicit row identity
+2026-11-30T10:04:25.3940708Z PASS NL: all groups request public holidays once and aggregate explicit names
+2026-11-30T10:04:25.3941124Z PASS NL: country request preserves and certifies all explicit groups
+2026-11-30T10:04:25.3941533Z PASS NL: partial country response keeps rows without replacement authority
+2026-11-30T10:04:25.3941942Z PASS NL: missing group identities cannot be inferred from selected group
+2026-11-30T10:04:25.3942337Z PASS NL: empty school response cannot authorize replacement
+2026-11-30T10:04:25.3942701Z PASS NL: national-only school rows do not prove group coverage
+2026-11-30T10:04:25.3943084Z PASS NL: nationwide row with every explicit group may certify school
+2026-11-30T10:04:25.3943555Z PASS NL: nationwide all-group row allows derived subdivision enumeration
+2026-11-30T10:04:25.3943938Z PASS NL: nationwide plus partial group claim is contradictory
+2026-11-30T10:04:25.3944328Z PASS NL: another known group cannot be attributed to requested group
+2026-11-30T10:04:25.3944696Z PASS NL: multi-group response preserves every explicit group
+2026-11-30T10:04:25.3945056Z PASS NL: malformed groups null neither relabel nor authorize
+2026-11-30T10:04:25.3945408Z PASS NL: malformed groups string neither relabel nor authorize
+2026-11-30T10:04:25.3945762Z PASS NL: malformed groups number neither relabel nor authorize
+2026-11-30T10:04:25.3946132Z PASS NL: malformed groups object neither relabel nor authorize
+2026-11-30T10:04:25.3946513Z PASS NL: malformed groups scalar element neither relabel nor authorize
+2026-11-30T10:04:25.3946906Z PASS NL: malformed groups missing code neither relabel nor authorize
+2026-11-30T10:04:25.3947305Z PASS NL: malformed groups non-string code neither relabel nor authorize
+2026-11-30T10:04:25.3947806Z PASS NL: malformed groups unknown neither relabel nor authorize
+2026-11-30T10:04:25.3948183Z PASS NL: malformed groups foreign neither relabel nor authorize
+2026-11-30T10:04:25.3948567Z PASS NL: malformed groups prefixless neither relabel nor authorize
+2026-11-30T10:04:25.3948948Z PASS NL: malformed groups lowercase neither relabel nor authorize
+2026-11-30T10:04:25.3949349Z PASS NL: malformed groups known plus foreign neither relabel nor authorize
+2026-11-30T10:04:25.3949766Z PASS NL: malformed groups empty neither relabel nor authorize
+2026-11-30T10:04:25.3950152Z PASS NL: accompanying subdivision enumeration preserves explicit group
+2026-11-30T10:04:25.3950616Z PASS NL: country request uses explicit group identities over enumerated subdivisions
+2026-11-30T10:04:25.3951055Z PASS NL: subdivision-only country rows stay local without group coverage
+2026-11-30T10:04:25.3951460Z PASS NL: explicitly Local records cannot authorize a whole school group
+2026-11-30T10:04:25.3951866Z PASS NL: Exception tag alone does not erase an explicit regional group
+2026-11-30T10:04:25.3952266Z PASS NL: malformed or future regional scope cannot authorize replacement
+2026-11-30T10:04:25.3952679Z PASS NL: malformed subdivision metadata cannot be hidden by valid group
+2026-11-30T10:04:25.3953097Z PASS NL: foreign and prefixless municipal scopes are not assigned to country
+2026-11-30T10:04:25.3953568Z PASS NL: group and subdivision selections are rejected before HTTP
+2026-11-30T10:04:25.3953937Z PASS NL: school opt-out retains one nationwide public request
+2026-11-30T10:04:25.3954267Z PASS NL: school HTTP failure cannot certify group
+2026-11-30T10:04:25.3954614Z PASS NL: cross-year group periods retain both boundaries
+2026-11-30T10:04:25.3955001Z PASS NL: unrelated public group metadata cannot invent public group scope
+2026-11-30T10:04:25.3955410Z PASS Austrian aliases retain provider encoding and ISO identities
+2026-11-30T10:04:25.3955791Z PASS German and Swiss subdivision behavior remains compatible
+2026-11-30T10:04:25.3956351Z {"total":90,"passed":90,"failed":0,"runtime":"8.0.34","scope":"actual C# methods and full parser / offline HTTP / host runtime"}
+2026-11-30T10:04:25.3997411Z ##[group]Run python3 - <<'PY'
+2026-11-30T10:04:25.3997636Z [36;1mpython3 - <<'PY'[0m
+2026-11-30T10:04:25.3998738Z [36;1mimport os, pathlib, shutil[0m
+2026-11-30T10:04:25.3999054Z [36;1mproof = pathlib.Path(os.environ['PROOF']); proof.mkdir(parents=True, exist_ok=True)[0m
+2026-11-30T10:04:25.3999397Z [36;1mfor kind in ['coverage', 'groups']:[0m
+2026-11-30T10:04:25.3999700Z [36;1m    source = pathlib.Path(os.environ['RUNNER_TEMP'], 'holiday-dotnet-' + kind)[0m
+2026-11-30T10:04:25.4000050Z [36;1m    target = proof / ('dotnet-' + kind)[0m
+2026-11-30T10:04:25.4000319Z [36;1m    for name in ['source-bindings.json', 'build.log', 'run.log']:[0m
+2026-11-30T10:04:25.4000583Z [36;1m        path = source / name[0m
+2026-11-30T10:04:25.4000774Z [36;1m        if path.is_file():[0m
+2026-11-30T10:04:25.4000971Z [36;1m            target.mkdir(exist_ok=True)[0m
+2026-11-30T10:04:25.4001200Z [36;1m            shutil.copyfile(path, target / name)[0m
+2026-11-30T10:04:25.4001439Z [36;1mPY[0m
+2026-11-30T10:04:25.4025913Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:04:25.4026162Z env:
+2026-11-30T10:04:25.4026425Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:04:25.4026745Z   TZ: UTC
+2026-11-30T10:04:25.4026900Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:04:25.4027081Z   DOTNET_NOLOGO: 1
+2026-11-30T10:04:25.4027246Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:04:25.4027496Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:04:25.4028123Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:04:25.4028424Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:25.4028725Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:04:25.4029023Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:25.4029304Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:25.4029583Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:25.4029853Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:04:25.4030091Z   DOTNET_ROOT: /usr/share/dotnet
+2026-11-30T10:04:25.4030260Z ##[endgroup]
+2026-11-30T10:04:25.4321804Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-11-30T10:04:25.4322099Z with:
+2026-11-30T10:04:25.4322331Z   name: holiday-multisource-860-desktop-provider-46396043834-1
+2026-11-30T10:04:25.4322663Z   path: /home/runner/work/_temp/holiday-multisource-860-proof/
+2026-11-30T10:04:25.4322922Z   if-no-files-found: warn
+2026-11-30T10:04:25.4323107Z   retention-days: 14
+2026-11-30T10:04:25.4323290Z   compression-level: 6
+2026-11-30T10:04:25.4323458Z   overwrite: false
+2026-11-30T10:04:25.4323628Z   include-hidden-files: false
+2026-11-30T10:04:25.4323812Z env:
+2026-11-30T10:04:25.4324082Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:04:25.4324401Z   TZ: UTC
+2026-11-30T10:04:25.4324659Z   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+2026-11-30T10:04:25.4324847Z   DOTNET_NOLOGO: 1
+2026-11-30T10:04:25.4325022Z   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+2026-11-30T10:04:25.4325420Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:04:25.4325717Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:04:25.4326006Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:25.4326318Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:04:25.4326628Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:25.4326917Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:25.4327198Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:04:25.4327475Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:04:25.4327866Z   DOTNET_ROOT: /usr/share/dotnet
+2026-11-30T10:04:25.4328057Z ##[endgroup]
+2026-11-30T10:04:25.5551976Z (node:3319) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T10:04:25.5552893Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T10:04:25.5633457Z With the provided path, there will be 32 files uploaded
+2026-11-30T10:04:25.5637123Z Artifact name is valid!
+2026-11-30T10:04:25.5637526Z Root directory input is valid!
+2026-11-30T10:04:26.1659387Z Beginning upload of artifact content to blob storage
+2026-11-30T10:04:26.2701343Z (node:3319) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-30T10:04:26.9105243Z Uploaded bytes 226157
+2026-11-30T10:04:27.0020698Z Finished uploading artifact content to blob storage!
+2026-11-30T10:04:27.0021365Z SHA256 digest of uploaded artifact zip is e4ac872ef268b4516d269720f087d86144599ca306de06e57c2815264f3ee18c
+2026-11-30T10:04:27.0021779Z Finalizing artifact upload
+2026-11-30T10:04:27.3993909Z Artifact holiday-multisource-860-desktop-provider-46396043834-1.zip successfully finalized. Artifact ID 15367956010
+2026-11-30T10:04:27.3995079Z Artifact holiday-multisource-860-desktop-provider-46396043834-1 has been successfully uploaded! Final size is 226157 bytes. Artifact ID is 15367956010
+2026-11-30T10:04:27.3999214Z Artifact download URL: https://github.com/maik3531/Magnolie-Organizer/actions/runs/46396043834/artifacts/15367956010
+2026-11-30T10:04:27.4169611Z Post job cleanup.
+2026-11-30T10:04:27.4803787Z [command]/usr/bin/git version
+2026-11-30T10:04:27.4840776Z git version 2.56.1
+2026-11-30T10:04:27.4871371Z Temporarily overriding HOME='/home/runner/work/_temp/e010f9b2-2e06-4ceb-87e8-df0274dce56c' before making global git config changes
+2026-11-30T10:04:27.4872028Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T10:04:27.4876247Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-11-30T10:04:27.4907169Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T10:04:27.4931688Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T10:04:27.5113284Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T10:04:27.5139988Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T10:04:27.5448895Z Cleaning up orphan processes
+2026-11-30T10:04:27.5711110Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+

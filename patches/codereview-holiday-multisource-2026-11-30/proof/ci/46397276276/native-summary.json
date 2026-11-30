@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "verifiedAtUTC": "2026-11-30 10:15:14 UTC",
+  "repository": "maik3531/Magnolie-Organizer",
+  "workflow": ".github/workflows/holiday-multisource-860.yml",
+  "runId": 46397276276,
+  "runAttempt": 1,
+  "commit": "ffa40f55861b0307aacfda733ff675ca3915dd50",
+  "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46397276276",
+  "status": "native-success",
+  "jobs": {
+    "kotlin": {
+      "id": 141774948550,
+      "name": "tablet-jvm-service",
+      "status": "completed",
+      "conclusion": "success",
+      "executed": true,
+      "compiled": true,
+      "tests": {
+        "expected": 62,
+        "executed": 62,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "scope": "Actual Kotlin/JUnit HolidayService host tests; no Android runtime, APK or device acceptance.",
+      "sourcesUnchanged": true,
+      "inputSHA256": {
+        "HolidayService.kt": "a594aa9b9a719a42f04358bd107bb463dce249a78bba332996721ec7ffb37b25",
+        "OfficialHolidayCatalogData.kt": "ab3710b412d4d78bcd48dfe9aa81ac3243dcc2276b5d761107cf77e7d35229ee",
+        "HolidayServiceTest.kt": "513d3635a27d9e1ec2b1d42639680a69268aaa5f72bef0f225ec6855cbcc6fa0"
+      },
+      "log": {
+        "file": "native-tablet-job-141774948550.log",
+        "sha256": "dfa558c33e138397d5a890a53208f8e44e1d5cd25b0f5ced904b7bb4ca85e933",
+        "format": "Decoded UTF-8 job log; initial BOM removed."
+      },
+      "artifact": {
+        "id": 15367712325,
+        "name": "holiday-multisource-860-tablet-jvm-service-46397276276-1",
+        "zipSHA256": "915c0b65ddac3be07b7530a36c3f51a1fd6abb02bca4ce9877766828d266aeab",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46397276276/artifacts/15367712325"
+      },
+      "matchesPreviousRunInputHashes": true
+    },
+    "swift": {
+      "id": 141774948636,
+      "name": "macos-swift-service",
+      "status": "completed",
+      "conclusion": "success",
+      "executed": true,
+      "compiled": true,
+      "tests": {
+        "reportedTotal": 53,
+        "passed": 52,
+        "failures": 0,
+        "unexpectedFailures": 0,
+        "skipped": 1,
+        "skippedTest": "testLivePublicHolidayServiceWhenRequested",
+        "skipReason": "The pre-existing opt-in live HTTP check is disabled by MACOS_BETA_LIVE_HOLIDAYS=0."
+      },
+      "scope": "Actual release Swift package compilation and HolidayServiceTests on macOS arm64. No packaged-app, interactive WebKit or device acceptance claim.",
+      "toolchain": {
+        "runnerImage": "macos-15-arm64",
+        "xcode": "16.4",
+        "swift": "6.1.2"
+      },
+      "inputSHA256": {
+        "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift": "e68d431c515a8eec6b394cbcc2369acd0ee86ed317f76fe1abb09c6d99630f12",
+        "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift": "71652dd8bcf54e466583db2bf6ecd91148d786229f857ef4b9276765c84f2c65",
+        "Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift": "66bd4dcf1b7b75f2cd3f80eb3c0445d96d79c325b8c07ba99fa378a2a1f86b26",
+        "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift": "406b3ddb4a4f10949dd7cc963e2918e824dbede79764c2b31aa69fceb2bdbaa3"
+      },
+      "matchesPreviousRunInputHashes": true,
+      "log": {
+        "file": "native-macos-job-141774948636.log",
+        "sha256": "f49c5ca3686ef519edbb94b44a157e529a86c2e3bd883a306da10990e77a8966",
+        "format": "Decoded UTF-8 job log; initial BOM removed."
+      },
+      "artifact": {
+        "id": 15368841426,
+        "name": "holiday-multisource-860-macos-swift-service-46397276276-1",
+        "zipSHA256": "8a11be7ef54a07036bb9a180c81d42c57806f08ecae41bc349d7bf92faefd6e4",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46397276276/artifacts/15368841426"
+      }
+    }
+  },
+  "previousNativeRun": {
+    "id": 46396043834,
+    "commit": "fc1dab34f201484a0c89ddf5373bc06d9cda8da7",
+    "status": "native-success"
+  }
+}

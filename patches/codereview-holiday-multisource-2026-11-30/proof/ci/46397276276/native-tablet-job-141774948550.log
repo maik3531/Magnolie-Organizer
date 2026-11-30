@@ -1,0 +1,507 @@
+2026-11-30T10:10:18.4352538Z Current runner version: '2.338.2'
+2026-11-30T10:10:18.4381045Z ##[group]Runner Image Provisioner
+2026-11-30T10:10:18.4382030Z Hosted Compute Agent
+2026-11-30T10:10:18.4382758Z Version: 20261111.635
+2026-11-30T10:10:18.4383470Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T10:10:18.4384800Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T10:10:18.4385663Z Worker ID: {edf8a494-fc63-47ed-b95c-286fc5021337}
+2026-11-30T10:10:18.4386886Z Region: centralus
+2026-11-30T10:10:18.4387590Z Cloud: Azure
+2026-11-30T10:10:18.4388246Z ##[endgroup]
+2026-11-30T10:10:18.4389931Z ##[group]Operating System
+2026-11-30T10:10:18.4390713Z Ubuntu
+2026-11-30T10:10:18.4391316Z 24.04.5
+2026-11-30T10:10:18.4391997Z LTS
+2026-11-30T10:10:18.4392611Z ##[endgroup]
+2026-11-30T10:10:18.4393358Z ##[group]Runner Image
+2026-11-30T10:10:18.4394134Z Image: ubuntu-24.04
+2026-11-30T10:10:18.4394868Z Version: 20261122.23.1
+2026-11-30T10:10:18.4396630Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-30T10:10:18.4398795Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-30T10:10:18.4400119Z ##[endgroup]
+2026-11-30T10:10:18.4401594Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T10:10:18.4403756Z Contents: read
+2026-11-30T10:10:18.4404479Z Metadata: read
+2026-11-30T10:10:18.4405232Z ##[endgroup]
+2026-11-30T10:10:18.4407974Z Secret source: Actions
+2026-11-30T10:10:18.4409107Z Cache mode: write
+2026-11-30T10:10:18.4410280Z Prepare workflow directory
+2026-11-30T10:10:18.5733928Z Prepare all required actions
+2026-11-30T10:10:18.5789085Z Getting action download info
+2026-11-30T10:10:18.8225557Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-11-30T10:10:18.9206537Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-11-30T10:10:19.0461307Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-30T10:10:19.2886659Z Complete job name: tablet-jvm-service
+2026-11-30T10:10:19.3508928Z ##[group]Run set -euo pipefail
+2026-11-30T10:10:19.3509533Z [36;1mset -euo pipefail[0m
+2026-11-30T10:10:19.3510135Z [36;1mmkdir -p "$RUNNER_TEMP/holiday-multisource-860-proof"[0m
+2026-11-30T10:10:19.3510950Z [36;1mecho "PROOF=$RUNNER_TEMP/holiday-multisource-860-proof" >> "$GITHUB_ENV"[0m
+2026-11-30T10:10:19.3511839Z [36;1mecho "NODE_PATH=$RUNNER_TEMP/holiday-js/node_modules" >> "$GITHUB_ENV"[0m
+2026-11-30T10:10:19.3512742Z [36;1mecho "$GITHUB_SHA" > "$RUNNER_TEMP/holiday-multisource-860-proof/review-commit.txt"[0m
+2026-11-30T10:10:19.3555844Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:10:19.3556820Z env:
+2026-11-30T10:10:19.3557438Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:10:19.3558175Z   TZ: UTC
+2026-11-30T10:10:19.3558525Z ##[endgroup]
+2026-11-30T10:10:19.3874219Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-11-30T10:10:19.3874941Z with:
+2026-11-30T10:10:19.3875353Z   persist-credentials: false
+2026-11-30T10:10:19.3875812Z   fetch-depth: 1
+2026-11-30T10:10:19.3876375Z   repository: maik3531/Magnolie-Organizer
+2026-11-30T10:10:19.3879623Z   token: ***
+2026-11-30T10:10:19.3880012Z   ssh-strict: true
+2026-11-30T10:10:19.3880401Z   ssh-user: git
+2026-11-30T10:10:19.3880775Z   clean: true
+2026-11-30T10:10:19.3881185Z   sparse-checkout-cone-mode: true
+2026-11-30T10:10:19.3881927Z   fetch-tags: false
+2026-11-30T10:10:19.3882326Z   show-progress: true
+2026-11-30T10:10:19.3882720Z   lfs: false
+2026-11-30T10:10:19.3883081Z   submodules: false
+2026-11-30T10:10:19.3883476Z   set-safe-directory: true
+2026-11-30T10:10:19.3883914Z env:
+2026-11-30T10:10:19.3884511Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:10:19.3885461Z   TZ: UTC
+2026-11-30T10:10:19.3885990Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:10:19.3886787Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:10:19.3887335Z ##[endgroup]
+2026-11-30T10:10:19.5926227Z Syncing repository: maik3531/Magnolie-Organizer
+2026-11-30T10:10:19.5928235Z ##[group]Getting Git version info
+2026-11-30T10:10:19.5929054Z Working directory is '/home/runner/work/Magnolie-Organizer/Magnolie-Organizer'
+2026-11-30T10:10:19.5930266Z [command]/usr/bin/git version
+2026-11-30T10:10:19.5964880Z git version 2.56.1
+2026-11-30T10:10:19.5982088Z ##[endgroup]
+2026-11-30T10:10:19.5995421Z Temporarily overriding HOME='/home/runner/work/_temp/61bd2bc6-32bb-47ea-b788-deed5cb1e6cc' before making global git config changes
+2026-11-30T10:10:19.5997119Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T10:10:19.6003029Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-11-30T10:10:19.6044332Z Deleting the contents of '/home/runner/work/Magnolie-Organizer/Magnolie-Organizer'
+2026-11-30T10:10:19.6049472Z ##[group]Initializing the repository
+2026-11-30T10:10:19.6052592Z [command]/usr/bin/git init /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-11-30T10:10:19.6137549Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-30T10:10:19.6139120Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-30T10:10:19.6143041Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-30T10:10:19.6146556Z hint: call:
+2026-11-30T10:10:19.6147378Z hint:
+2026-11-30T10:10:19.6148289Z hint: 	git config --global init.defaultBranch <name>
+2026-11-30T10:10:19.6149365Z hint:
+2026-11-30T10:10:19.6151198Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-30T10:10:19.6152764Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-30T10:10:19.6154147Z hint:
+2026-11-30T10:10:19.6154786Z hint: 	git branch -m <name>
+2026-11-30T10:10:19.6155348Z hint:
+2026-11-30T10:10:19.6156270Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-30T10:10:19.6158389Z Initialized empty Git repository in /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/.git/
+2026-11-30T10:10:19.6161549Z [command]/usr/bin/git remote add origin https://github.com/maik3531/Magnolie-Organizer
+2026-11-30T10:10:19.6202788Z ##[endgroup]
+2026-11-30T10:10:19.6204176Z ##[group]Disabling automatic garbage collection
+2026-11-30T10:10:19.6210741Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-30T10:10:19.6249822Z ##[endgroup]
+2026-11-30T10:10:19.6250816Z ##[group]Setting up auth
+2026-11-30T10:10:19.6255658Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T10:10:19.6294341Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T10:10:19.6623066Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T10:10:19.6671493Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T10:10:19.6903101Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-30T10:10:19.6949114Z ##[endgroup]
+2026-11-30T10:10:19.6950291Z ##[group]Fetching the repository
+2026-11-30T10:10:19.6960484Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +ffa40f55861b0307aacfda733ff675ca3915dd50:refs/remotes/origin/review/holiday-multisource-860-20261130
+2026-11-30T10:10:26.3393318Z From https://github.com/maik3531/Magnolie-Organizer
+2026-11-30T10:10:26.3396296Z  * [new ref]         ffa40f55861b0307aacfda733ff675ca3915dd50 -> origin/review/holiday-multisource-860-20261130
+2026-11-30T10:10:26.3399100Z ##[endgroup]
+2026-11-30T10:10:26.3400006Z ##[group]Determining the checkout info
+2026-11-30T10:10:26.3400965Z ##[endgroup]
+2026-11-30T10:10:26.3404421Z [command]/usr/bin/git sparse-checkout disable
+2026-11-30T10:10:26.3871254Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-30T10:10:26.3908117Z ##[group]Checking out the ref
+2026-11-30T10:10:26.3913367Z [command]/usr/bin/git checkout --progress --force -B review/holiday-multisource-860-20261130 refs/remotes/origin/review/holiday-multisource-860-20261130
+2026-11-30T10:10:27.0920594Z Switched to a new branch 'review/holiday-multisource-860-20261130'
+2026-11-30T10:10:27.0923179Z branch 'review/holiday-multisource-860-20261130' set up to track 'origin/review/holiday-multisource-860-20261130'.
+2026-11-30T10:10:27.0961486Z ##[endgroup]
+2026-11-30T10:10:27.1024838Z [command]/usr/bin/git log -1 --format=%H
+2026-11-30T10:10:27.1053942Z ffa40f55861b0307aacfda733ff675ca3915dd50
+2026-11-30T10:10:27.1138478Z ##[group]Removing auth
+2026-11-30T10:10:27.1139109Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T10:10:27.1148737Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T10:10:27.1321417Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T10:10:27.1352639Z http.https://github.com/.extraheader
+2026-11-30T10:10:27.1360296Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-30T10:10:27.1397340Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T10:10:27.1602903Z ##[endgroup]
+2026-11-30T10:10:27.1778062Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-11-30T10:10:27.1778397Z with:
+2026-11-30T10:10:27.1778566Z   python-version: 3.12
+2026-11-30T10:10:27.1778767Z   check-latest: false
+2026-11-30T10:10:27.1780633Z   token: ***
+2026-11-30T10:10:27.1780820Z   update-environment: true
+2026-11-30T10:10:27.1781019Z   allow-prereleases: false
+2026-11-30T10:10:27.1781248Z   freethreaded: false
+2026-11-30T10:10:27.1781448Z env:
+2026-11-30T10:10:27.1781737Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:10:27.1782079Z   TZ: UTC
+2026-11-30T10:10:27.1782305Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:10:27.1782628Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:10:27.1782878Z ##[endgroup]
+2026-11-30T10:10:27.3033144Z ##[group]Installed versions
+2026-11-30T10:10:27.3113875Z (node:2157) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T10:10:27.3114819Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T10:10:27.3115324Z Successfully set up CPython (3.12.16)
+2026-11-30T10:10:27.3116820Z ##[endgroup]
+2026-11-30T10:10:27.3290758Z ##[group]Run set -euo pipefail
+2026-11-30T10:10:27.3291143Z [36;1mset -euo pipefail[0m
+2026-11-30T10:10:27.3291771Z [36;1mpython3 -B "$REVIEW_VERIFICATION/apply-review.py" --proof "$PROOF" 2>&1 | tee "$PROOF/apply-patch.log"[0m
+2026-11-30T10:10:27.3354946Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:10:27.3355249Z env:
+2026-11-30T10:10:27.3355627Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:10:27.3356386Z   TZ: UTC
+2026-11-30T10:10:27.3356804Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:10:27.3357439Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:10:27.3358201Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:10:27.3358797Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:10:27.3359338Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:10:27.3359875Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:10:27.3360377Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:10:27.3360881Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:10:27.3361299Z ##[endgroup]
+2026-11-30T10:10:27.5126515Z {
+2026-11-30T10:10:27.5126822Z   "ok": true,
+2026-11-30T10:10:27.5127134Z   "patch": "product-regional-expansion-860.patch",
+2026-11-30T10:10:27.5127564Z   "patchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+2026-11-30T10:10:27.5127909Z   "bytes": 8119788,
+2026-11-30T10:10:27.5128092Z   "patchParts": [
+2026-11-30T10:10:27.5128262Z     {
+2026-11-30T10:10:27.5128565Z       "path": "product-regional-expansion-860.part-01.patch",
+2026-11-30T10:10:27.5128947Z       "sha256": "4ae14256be4ca3c6c48e3f52608744e7495b463d006f03497a68bf233973ded2",
+2026-11-30T10:10:27.5129267Z       "bytes": 989427
+2026-11-30T10:10:27.5129441Z     },
+2026-11-30T10:10:27.5129616Z     {
+2026-11-30T10:10:27.5129849Z       "path": "product-regional-expansion-860.part-02.patch",
+2026-11-30T10:10:27.5130215Z       "sha256": "8f914116804db1108bd23b6257fb9aeabeb19317e2cf6520f91516cd14275a9b",
+2026-11-30T10:10:27.5130544Z       "bytes": 4145125
+2026-11-30T10:10:27.5130722Z     },
+2026-11-30T10:10:27.5130874Z     {
+2026-11-30T10:10:27.5131111Z       "path": "product-regional-expansion-860.part-03.patch",
+2026-11-30T10:10:27.5131477Z       "sha256": "9ee71eef755cddad04ed5025204bfd9c3fc1c7587c9cdc90dbd60fa160e30f44",
+2026-11-30T10:10:27.5131802Z       "bytes": 2985236
+2026-11-30T10:10:27.5131974Z     }
+2026-11-30T10:10:27.5132123Z   ],
+2026-11-30T10:10:27.5132281Z   "productFiles": 174,
+2026-11-30T10:10:27.5132492Z   "existingIdenticalOutput": false
+2026-11-30T10:10:27.5132718Z }
+2026-11-30T10:10:28.6685835Z {
+2026-11-30T10:10:28.6686390Z   "reviewCommit": "ffa40f55861b0307aacfda733ff675ca3915dd50",
+2026-11-30T10:10:28.6686911Z   "reviewRef": "refs/heads/review/holiday-multisource-860-20261130",
+2026-11-30T10:10:28.6687578Z   "basePatchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+2026-11-30T10:10:28.6688274Z   "patchSHA256": "b8b626028ca0a6d8449a3c22a4acd7a46122db5852bc787aaa6c482398783d1c",
+2026-11-30T10:10:28.6688789Z   "appliedSourceSHA256": {
+2026-11-30T10:10:28.6689744Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "a594aa9b9a719a42f04358bd107bb463dce249a78bba332996721ec7ffb37b25",
+2026-11-30T10:10:28.6691399Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "ab3710b412d4d78bcd48dfe9aa81ac3243dcc2276b5d761107cf77e7d35229ee",
+2026-11-30T10:10:28.6693233Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "513d3635a27d9e1ec2b1d42639680a69268aaa5f72bef0f225ec6855cbcc6fa0",
+2026-11-30T10:10:28.6695068Z     "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift": "e68d431c515a8eec6b394cbcc2369acd0ee86ed317f76fe1abb09c6d99630f12",
+2026-11-30T10:10:28.6696558Z     "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift": "71652dd8bcf54e466583db2bf6ecd91148d786229f857ef4b9276765c84f2c65",
+2026-11-30T10:10:28.6697853Z     "Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift": "66bd4dcf1b7b75f2cd3f80eb3c0445d96d79c325b8c07ba99fa378a2a1f86b26",
+2026-11-30T10:10:28.6699116Z     "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift": "406b3ddb4a4f10949dd7cc963e2918e824dbede79764c2b31aa69fceb2bdbaa3",
+2026-11-30T10:10:28.6700414Z     "Magnolie-Organizer-macOS-Beta/tests/holiday-groups-live/Doubles.swift": "79b7698bec6539817a699f286fbc1575a6b59ae5cbd0abaaf663e37d098bce7c",
+2026-11-30T10:10:28.6701666Z     "contracts/holiday-source-routing.json": "b0b3061a5b7b19b71a7918238ad1fadc872e4e9a43e499d5cdc396e9d25fd9a0",
+2026-11-30T10:10:28.6702285Z     "magnolie-organizer-windows/BridgeDispatcher.cs": "5507b2e9ad36e1d00c9c93327ef9ce667d03598c9518d5e84e44ce695f5aa1ee",
+2026-11-30T10:10:28.6702942Z     "magnolie-organizer-windows/OfficialHolidayCatalog.cs": "a66a2c7fc949f02b476fce87f6788e63eae02713ec3689fdaca3974bd7676d57",
+2026-11-30T10:10:28.6703686Z     "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs": "75775b6976f478b56496849aec3956369f7d8a4777ee9c1a08082151f220cadc",
+2026-11-30T10:10:28.6704405Z     "magnolie-organizer-windows/OpenHolidayData.cs": "adcc7500c3e68874fd2df8f7340f6c8dc50a831392c769294c912c25a7116cbd",
+2026-11-30T10:10:28.6705033Z     "magnolie-organizer-windows/app/web/anwendung.js": "994cba9ac7fc2812bb171dd8a476f70b59255db1a022becac9e616caed7e92e2",
+2026-11-30T10:10:28.6705693Z     "magnolie-organizer-windows/tests/holiday-cache-mcp.js": "e7742bb199db6e2a469615372f44ef5fad48dc04530b51682efad8a4d515d83e",
+2026-11-30T10:10:28.6706776Z     "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt": "0a0ff1f807c49391fc495af164a298021876a5790f67a50a1dfb3a1e750595e2",
+2026-11-30T10:10:28.6707534Z     "magnolie-organizer-windows/tests/holiday-multisource.js": "683d92ccb0cde85ef6c57e0568dd07f9b23967ca6793e79a10e08d796f65d23e",
+2026-11-30T10:10:28.6708235Z     "magnolie-organizer-windows/tests/setup-country-catalogs.py": "f1c8c2377d90691ca00fecca71362a1bc1ac706e7988a85a457b269b71db28ea",
+2026-11-30T10:10:28.6708885Z     "magnolie-organizer/bin/magnolie-organizer": "e412e70000c16d1ce23509a32eab6ffaa52be9994ada6e873a5e25fde8aa4443",
+2026-11-30T10:10:28.6709518Z     "magnolie-organizer/bin/magnolie_holiday_catalog.py": "f18c6f127290b97abc7070617e0c4782b949ebdc2c48aa3cd012743337028fca",
+2026-11-30T10:10:28.6710149Z     "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "2d9ffb0fe1edf35da0a170090f44136ab8041ea1ea083c51d7b13cc40b6ac9d5",
+2026-11-30T10:10:28.6710831Z     "magnolie-organizer/pruefungen/test_holiday_fetch_coverage.py": "31d2318d8c24bd2ddce4ebe3794e6f74679606382e7ce129f0e387515882a7b9",
+2026-11-30T10:10:28.6711503Z     "magnolie-organizer/pruefungen/test_holiday_multisource.py": "571c7d1e2c6ccfc5869cc5c0268f394dfb514173bde5e9a8fa09d0d1dbe969f1",
+2026-11-30T10:10:28.6712190Z     "magnolie-organizer/web/anwendung.js": "1fc9668e6c3e32d53d0b32773ef79d1ef5cf2200a6cc8e917071604902007194",
+2026-11-30T10:10:28.6712746Z     "tools/generate_holiday_catalog.py": "5d323604d45a309b82658f0eaf41a9a7d5f6abb8d803f91a65091279c13104bd"
+2026-11-30T10:10:28.6713100Z   },
+2026-11-30T10:10:28.6713393Z   "scope": "Exact regional base plus incremental review patch, disposable runner checkout only"
+2026-11-30T10:10:28.6713727Z }
+2026-11-30T10:10:28.6804749Z ##[group]Run set -euo pipefail
+2026-11-30T10:10:28.6805007Z [36;1mset -euo pipefail[0m
+2026-11-30T10:10:28.6805209Z [36;1m{[0m
+2026-11-30T10:10:28.6805483Z [36;1m  HOLIDAY_JAVA_HOME="${JAVA_HOME_21_X64:-/usr/lib/jvm/java-21-openjdk-amd64}"[0m
+2026-11-30T10:10:28.6805835Z [36;1m  test -x "$HOLIDAY_JAVA_HOME/bin/java"[0m
+2026-11-30T10:10:28.6806277Z [36;1m  "$HOLIDAY_JAVA_HOME/bin/java" -version[0m
+2026-11-30T10:10:28.6806629Z [36;1m  echo "JAVA_HOME=$HOLIDAY_JAVA_HOME" >> "$GITHUB_ENV"[0m
+2026-11-30T10:10:28.6806903Z [36;1m} 2>&1 | tee "$PROOF/java-setup.log"[0m
+2026-11-30T10:10:28.6845950Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:10:28.6846415Z env:
+2026-11-30T10:10:28.6846714Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:10:28.6847068Z   TZ: UTC
+2026-11-30T10:10:28.6847300Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:10:28.6847660Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:10:28.6847962Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:10:28.6848462Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:10:28.6848789Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:10:28.6849084Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:10:28.6849391Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:10:28.6849695Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:10:28.6849951Z ##[endgroup]
+2026-11-30T10:10:28.8139965Z openjdk version "21.0.13.1" 2026-11-17 LTS
+2026-11-30T10:10:28.8140898Z OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+2026-11-30T10:10:28.8142296Z OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+2026-11-30T10:10:28.8223162Z ##[group]Run set -euo pipefail
+2026-11-30T10:10:28.8223410Z [36;1mset -euo pipefail[0m
+2026-11-30T10:10:28.8223811Z [36;1mtest -f "$GITHUB_WORKSPACE/contracts/fixtures/holiday-provider-regions-2026-11-30/source-manifest.json"[0m
+2026-11-30T10:10:28.8224417Z [36;1mpython3 -B "patches/codereview-holiday-regional-2026-11-30/verification/kotlin-holiday-host-860.py" \[0m
+2026-11-30T10:10:28.8224933Z [36;1m  --repository "$GITHUB_WORKSPACE" --expected-commit "$GITHUB_SHA" \[0m
+2026-11-30T10:10:28.8225249Z [36;1m  --output "$PROOF/kotlin-host" \[0m
+2026-11-30T10:10:28.8225510Z [36;1m  2>&1 | tee "$PROOF/kotlin-holiday-host.log"[0m
+2026-11-30T10:10:28.8264786Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T10:10:28.8265060Z env:
+2026-11-30T10:10:28.8265350Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:10:28.8265686Z   TZ: UTC
+2026-11-30T10:10:28.8265958Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:10:28.8266526Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:10:28.8266829Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:10:28.8267156Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:10:28.8267491Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:10:28.8267788Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:10:28.8268086Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:10:28.8268372Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:10:28.8268644Z   JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
+2026-11-30T10:10:28.8268867Z ##[endgroup]
+2026-11-30T10:10:28.9219693Z Compiling whole source files with the product wrapper and Kotlin version
+2026-11-30T10:10:29.0332527Z Downloading https://services.gradle.org/distributions/gradle-9.6.0-bin.zip
+2026-11-30T10:10:30.2935399Z .............10%.............20%..............30%.............40%..............50%.............60%.............70%..............80%.............90%..............100%
+2026-11-30T10:10:31.4940075Z 
+2026-11-30T10:10:31.4950089Z Welcome to Gradle 9.6.0!
+2026-11-30T10:10:31.4950592Z 
+2026-11-30T10:10:31.4950943Z Here are the highlights of this release:
+2026-11-30T10:10:31.4951506Z  - Improved Configuration Cache hit rates
+2026-11-30T10:10:31.4952074Z  - Additional CLI rendering options
+2026-11-30T10:10:31.4952625Z  - Important project hierarchy lookup deprecations
+2026-11-30T10:10:31.4953049Z 
+2026-11-30T10:10:31.4953432Z For more details see https://docs.gradle.org/9.6.0/release-notes.html
+2026-11-30T10:10:31.4953921Z 
+2026-11-30T10:10:31.5945466Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-11-30T10:10:32.4940228Z Daemon will be stopped at the end of the build 
+2026-11-30T10:10:58.9957379Z > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+2026-11-30T10:11:15.7940323Z 
+2026-11-30T10:11:15.7942863Z > Task :compileKotlin
+2026-11-30T10:11:15.7943780Z w: file:///tmp/magnolie-holiday-host-651n7uxs/src/main/kotlin/io/gitlab/maik3531/magnolietabletbeta/DAV.kt:41:69 Expression is unused.
+2026-11-30T10:11:16.1936371Z 
+2026-11-30T10:11:16.1945365Z > Task :compileJava NO-SOURCE
+2026-11-30T10:11:16.1947985Z > Task :processResources NO-SOURCE
+2026-11-30T10:11:16.1948517Z > Task :classes UP-TO-DATE
+2026-11-30T10:11:16.1948948Z > Task :jar
+2026-11-30T10:11:19.5938812Z > Task :compileTestKotlin
+2026-11-30T10:11:19.5940894Z > Task :compileTestJava NO-SOURCE
+2026-11-30T10:11:19.5941516Z > Task :processTestResources NO-SOURCE
+2026-11-30T10:11:19.5941884Z > Task :testClasses UP-TO-DATE
+2026-11-30T10:11:19.5942177Z > Task :verifyThreeTenRuntime
+2026-11-30T10:11:21.5947460Z 
+2026-11-30T10:11:21.5961161Z > Task :test
+2026-11-30T10:11:21.5986492Z 
+2026-11-30T10:11:21.6017618Z HolidayServiceTest > providerScopesUnionAndAllExceptLabelsPreserveSelection PASSED
+2026-11-30T10:11:21.6023443Z 
+2026-11-30T10:11:21.6024147Z HolidayServiceTest > officialCountryCalendarsDispatchWithoutHttpAndCertifyOnlySupportedScopes PASSED
+2026-11-30T10:11:21.6024792Z 
+2026-11-30T10:11:21.6025139Z HolidayServiceTest > foreignAndUnreviewedRegionalProviderCodesFailBeforeHttp PASSED
+2026-11-30T10:11:21.6025615Z 
+2026-11-30T10:11:21.6025879Z HolidayServiceTest > queryBoundsNormalizationAndDeduplication PASSED
+2026-11-30T10:11:21.6026364Z 
+2026-11-30T10:11:21.6026814Z HolidayServiceTest > sourceRecordIdentitySurvivesTranslationAndDistinctRecordsDoNotCollapse PASSED
+2026-11-30T10:11:21.6027367Z 
+2026-11-30T10:11:21.6027768Z HolidayServiceTest > officialCatalogStillHonorsCancellationAndDeadlineBeforePublishing PASSED
+2026-11-30T10:11:21.6028290Z 
+2026-11-30T10:11:21.6028676Z HolidayServiceTest > officialUsFederalCalendarPreservesObservedDatesAndEmploymentScope PASSED
+2026-11-30T10:11:21.6029224Z 
+2026-11-30T10:11:21.6029616Z HolidayServiceTest > arabicSchoolAuthoritiesAndFutureUaePeriodsKeepExactLimitedScope PASSED
+2026-11-30T10:11:21.6030139Z 
+2026-11-30T10:11:21.6030522Z HolidayServiceTest > austrianProviderRepliesBecomeCanonicalIsoBeforeCoverageChecks PASSED
+2026-11-30T10:11:21.6031023Z 
+2026-11-30T10:11:21.6031389Z HolidayServiceTest > canonicalNamesMergeAndLanguageFallsBackToFirstNonempty PASSED
+2026-11-30T10:11:21.6031852Z 
+2026-11-30T10:11:21.6032207Z HolidayServiceTest > yokohamaSchoolRulesKeepChangedSummerAndPublished2028Periods PASSED
+2026-11-30T10:11:21.6032687Z 
+2026-11-30T10:11:21.6033062Z HolidayServiceTest > austrianQueriesTranslateAllNineIsoCodesAndEncodeProviderUnicode PASSED
+2026-11-30T10:11:21.6033570Z 
+2026-11-30T10:11:21.6033940Z HolidayServiceTest > blockedSourceAndOrderedVerifiedAlternativeAreSelectedPerKind PASSED
+2026-11-30T10:11:21.6034419Z 
+2026-11-30T10:11:21.6034763Z HolidayServiceTest > officialTurkishHalfDaysReligiousDatesAndPartialSchoolData PASSED
+2026-11-30T10:11:21.6035270Z 
+2026-11-30T10:11:21.6035572Z HolidayServiceTest > transportErrorsExposeNoRemoteOrSensitiveMessage PASSED
+2026-11-30T10:11:21.6035983Z 
+2026-11-30T10:11:21.6036466Z HolidayServiceTest > unknownAndForeignAustrianReplyCodesNeverCertifyCacheReplacement PASSED
+2026-11-30T10:11:21.6036981Z 
+2026-11-30T10:11:21.6037414Z HolidayServiceTest > regionalProviderOriginalResponsesKeepExactCodesDatesAndSourceGeography PASSED
+2026-11-30T10:11:21.6037970Z 
+2026-11-30T10:11:21.6038290Z HolidayServiceTest > canonicalMessageParsesSingleAndAllRegionsWithAuthority PASSED
+2026-11-30T10:11:21.6038736Z 
+2026-11-30T10:11:21.6039129Z HolidayServiceTest > successfulNonemptyResponsesCertifyOnlyTheirActualRequestedScopes PASSED
+2026-11-30T10:11:21.6039634Z 
+2026-11-30T10:11:21.6040027Z HolidayServiceTest > failedSchoolOrLaterYearReturnsNoPartialResultAndNoPersistentCache PASSED
+2026-11-30T10:11:21.6040537Z 
+2026-11-30T10:11:21.6040971Z HolidayServiceTest > swissPublicOptionalAndHalfDayRowsRemainSeparateWithLocalizedComments PASSED
+2026-11-30T10:11:21.6041513Z 
+2026-11-30T10:11:21.6041779Z HolidayServiceTest > deadlineAndCancellationAlsoFenceJsonParsing PASSED
+2026-11-30T10:11:21.6042164Z 
+2026-11-30T10:11:21.6042389Z HolidayServiceTest > wrapperDatesAndDeterministicOrdering PASSED
+2026-11-30T10:11:21.6042988Z 
+2026-11-30T10:11:21.6043306Z HolidayServiceTest > differentProviderCommentsDoNotMergeIdenticalHalfDays PASSED
+2026-11-30T10:11:21.6043738Z 
+2026-11-30T10:11:21.6043966Z HolidayServiceTest > unknownAustrianQueryNeverStartsHttp PASSED
+2026-11-30T10:11:21.6044296Z 
+2026-11-30T10:11:21.6044632Z HolidayServiceTest > groupedRowsRetainEveryFallbackRegionAndNationwideBoolean PASSED
+2026-11-30T10:11:21.6045088Z 
+2026-11-30T10:11:21.6045531Z HolidayServiceTest > missingRegionForeignSubregionAndUnpublishedYearNeverFallBackToSchoolHttp PASSED
+2026-11-30T10:11:21.6046220Z 
+2026-11-30T10:11:21.6046602Z HolidayServiceTest > officialUnpublishedYearsStayEmptyWithoutHttpOrReplacementScopes PASSED
+2026-11-30T10:11:21.6047110Z 
+2026-11-30T10:11:21.6047629Z HolidayServiceTest > kvsRegionalSchoolCalendarsDoNotInheritCentralOfficeHolidays PASSED
+2026-11-30T10:11:21.6048100Z 
+2026-11-30T10:11:21.6048477Z HolidayServiceTest > austrianOptOutCountryAndSwissQueriesKeepTheirCoverageBoundaries PASSED
+2026-11-30T10:11:21.6048970Z 
+2026-11-30T10:11:21.6049284Z HolidayServiceTest > missingSchoolRegionStillFetchesCountryPublicHolidays PASSED
+2026-11-30T10:11:21.6049709Z 
+2026-11-30T10:11:21.6050125Z HolidayServiceTest > austrianSharedPeriodsKeepAllCanonicalRegionsAndDeduplicateSelections PASSED
+2026-11-30T10:11:21.6050654Z 
+2026-11-30T10:11:21.6050983Z HolidayServiceTest > emptyPublicAndSchoolResponsesNeverCertifyCacheReplacement PASSED
+2026-11-30T10:11:21.6051447Z 
+2026-11-30T10:11:21.6051795Z HolidayServiceTest > languageTagVariantsAndUnavailableTranslationsUseSafeFallback PASSED
+2026-11-30T10:11:21.6052280Z 
+2026-11-30T10:11:21.6052643Z HolidayServiceTest > failedSecondPublicRegionDoesNotMutateEarlierSuccessfulScope PASSED
+2026-11-30T10:11:21.6053132Z 
+2026-11-30T10:11:21.6053425Z HolidayServiceTest > officialRegionsRejectUnsupportedAndForeignCodes PASSED
+2026-11-30T10:11:21.6053831Z 
+2026-11-30T10:11:21.6054189Z HolidayServiceTest > chineseSchoolLevelsKeepDistinctBreaksAndPublicWorkdayStatus PASSED
+2026-11-30T10:11:21.6054667Z 
+2026-11-30T10:11:21.6055018Z HolidayServiceTest > mixedSourcesDoNotSwallowCancellationTimeoutOrResourceLimits PASSED
+2026-11-30T10:11:21.6055498Z 
+2026-11-30T10:11:21.6055870Z HolidayServiceTest > failedPublicPartKeepsVerifiedSchoolDatesAndRollsBackItsOwnRows PASSED
+2026-11-30T10:11:21.6056514Z 
+2026-11-30T10:11:21.6056840Z HolidayServiceTest > unrelatedYearsOrRegionsNeverCertifyTheRequestedScope PASSED
+2026-11-30T10:11:21.6057294Z 
+2026-11-30T10:11:21.6057607Z HolidayServiceTest > redirectsAndMalformedDataCannotProducePartialRows PASSED
+2026-11-30T10:11:21.6058029Z 
+2026-11-30T10:11:21.6058307Z HolidayServiceTest > wrongBridgeTypesAndUnrequestedUrlsAreRejected PASSED
+2026-11-30T10:11:21.6058669Z 
+2026-11-30T10:11:21.6059026Z HolidayServiceTest > providerSchoolCohortsOptionalDaysAndEndMarkersAreNotPromoted PASSED
+2026-11-30T10:11:21.6059492Z 
+2026-11-30T10:11:21.6059811Z HolidayServiceTest > totalDeadlineBoundsLaterRequestAndRejectsItsLateResponse PASSED
+2026-11-30T10:11:21.6060269Z 
+2026-11-30T10:11:21.6060648Z HolidayServiceTest > failedOnlineRequestWithoutVerifiedRowsRemainsAnOperationFailure PASSED
+2026-11-30T10:11:21.6061161Z 
+2026-11-30T10:11:21.6061456Z HolidayServiceTest > fixedOriginEndpointLanguageAndInclusiveLeapDates PASSED
+2026-11-30T10:11:21.6061865Z 
+2026-11-30T10:11:21.6062246Z HolidayServiceTest > globalPartialDaysAndInformationalStatusNeverBecomeFullDayLeave PASSED
+2026-11-30T10:11:21.6062741Z 
+2026-11-30T10:11:21.6063091Z HolidayServiceTest > luxembourgBankHolidayAndSchoolBoundaryTypesArePreserved PASSED
+2026-11-30T10:11:21.6063546Z 
+2026-11-30T10:11:21.6064015Z HolidayServiceTest > missingSemanticFieldsKeepLegacyDefaultsButExplicitInvalidValuesDenyCoverage PASSED
+2026-11-30T10:11:21.6064614Z 
+2026-11-30T10:11:21.6064984Z HolidayServiceTest > corruptVerifiedSourceFailsClosedAndLegacyPolishGuardRemains PASSED
+2026-11-30T10:11:21.6065470Z 
+2026-11-30T10:11:21.6065897Z HolidayServiceTest > nameFallbackPrefersEnglishThenFirstNonemptyAndSkipsBlankPreferredNames PASSED
+2026-11-30T10:11:21.6066860Z 
+2026-11-30T10:11:21.6067262Z HolidayServiceTest > everyVerifiedPolishRegionUsesOfficialWinterDatesWithoutSchoolHttp PASSED
+2026-11-30T10:11:21.6067783Z 
+2026-11-30T10:11:21.6068118Z HolidayServiceTest > cancellationBeforeAndDuringTransportNeverPublishesData PASSED
+2026-11-30T10:11:27.5935267Z 
+2026-11-30T10:11:27.5936800Z HolidayServiceTest > globalCatalogEveryCountryAndRegionPreservesScopeAndCertifiedYears PASSED
+2026-11-30T10:11:27.7934962Z 
+2026-11-30T10:11:27.7940130Z HolidayServiceTest > officialBritishNationSelectionRejectsCombinedScopesAndKeepsExactRegions PASSED
+2026-11-30T10:11:27.7940985Z 
+2026-11-30T10:11:27.7941647Z HolidayServiceTest > schoolOptOutAndMissingRequiredRegionNeverCertifySchoolScopes PASSED
+2026-11-30T10:11:27.8935556Z 
+2026-11-30T10:11:27.8937096Z HolidayServiceTest > officialRussianStatutoryAndTransferredDaysExcludeWorkingSaturday PASSED
+2026-11-30T10:11:27.8937915Z 
+2026-11-30T10:11:27.8938924Z HolidayServiceTest > toleratedMalformedMetadataNeverCertifiesCacheReplacement PASSED
+2026-11-30T10:11:27.8961822Z 
+2026-11-30T10:11:27.8963876Z HolidayServiceTest > allProductLanguagesSelectProviderNamesIndependentlyOfCountry PASSED
+2026-11-30T10:11:27.8967279Z 
+2026-11-30T10:11:27.8967848Z HolidayServiceTest > osloElectionSchoolDayDependsOnSchoolLevel PASSED
+2026-11-30T10:11:27.8968458Z 
+2026-11-30T10:11:27.8969049Z HolidayServiceTest > mixedPolishSourcesKeepExactRegionsProvenanceAndIndependentCoverage PASSED
+2026-11-30T10:11:28.0934465Z 
+2026-11-30T10:11:28.0935007Z HolidayServiceTest > responseByteTotalRowAndDepthLimitsAreEnforced PASSED
+2026-11-30T10:11:28.2566734Z 
+2026-11-30T10:11:28.2567923Z [Incubating] Problems report is available at: file:///tmp/magnolie-holiday-host-651n7uxs/build/reports/problems/problems-report.html
+2026-11-30T10:11:28.2568927Z 
+2026-11-30T10:11:28.2569296Z BUILD SUCCESSFUL in 59s
+2026-11-30T10:11:28.2569771Z 5 actionable tasks: 5 executed
+2026-11-30T10:11:28.2570707Z Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+2026-11-30T10:11:28.4238993Z {
+2026-11-30T10:11:28.4239617Z   "scope": "actual Kotlin/JUnit service host tests; no Android runtime, APK or device acceptance",
+2026-11-30T10:11:28.4240313Z   "checkoutCommit": "ffa40f55861b0307aacfda733ff675ca3915dd50",
+2026-11-30T10:11:28.4240732Z   "inputSHA256": {
+2026-11-30T10:11:28.4241630Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DAV.kt": "6ba73b3361e36684fd5949cfba05c712fe349d299a93248167cfad3d52b4a753",
+2026-11-30T10:11:28.4242785Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/StandardBase64.kt": "782141a3693546cbaddf03248ae35ff226f4635b8f61967a05397596933ac4b5",
+2026-11-30T10:11:28.4243789Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "a594aa9b9a719a42f04358bd107bb463dce249a78bba332996721ec7ffb37b25",
+2026-11-30T10:11:28.4244862Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "ab3710b412d4d78bcd48dfe9aa81ac3243dcc2276b5d761107cf77e7d35229ee",
+2026-11-30T10:11:28.4245903Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "513d3635a27d9e1ec2b1d42639680a69268aaa5f72bef0f225ec6855cbcc6fa0",
+2026-11-30T10:11:28.4246950Z     "Magnolie-Organizer-Android-Tablet-Beta/build.gradle.kts": "31dbddd1c1db50a88ce0777f6bf6e75cdcdde59f19ad6b7932bbeeaf2cf949bc",
+2026-11-30T10:11:28.4247644Z     "Magnolie-Organizer-Android-Tablet-Beta/app/build.gradle.kts": "dbf657e3fe7c56b50588d8320496b3a300ac199bac0ce0d1566d613d76218a7f",
+2026-11-30T10:11:28.4248242Z     "magnolie-notes/gradlew": "734b3879d3501dce471cf0522d3bcbafe76873d9fc5129345b67fb43bd15e933",
+2026-11-30T10:11:28.4248814Z     "magnolie-notes/gradle/wrapper/gradle-wrapper.jar": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f",
+2026-11-30T10:11:28.4249702Z     "magnolie-notes/gradle/wrapper/gradle-wrapper.properties": "f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0"
+2026-11-30T10:11:28.4250138Z   },
+2026-11-30T10:11:28.4250295Z   "expectedTests": 62,
+2026-11-30T10:11:28.4250485Z   "executed": true,
+2026-11-30T10:11:28.4250659Z   "prepareOnly": false,
+2026-11-30T10:11:28.4250839Z   "exitCode": 0,
+2026-11-30T10:11:28.4251002Z   "junit": {
+2026-11-30T10:11:28.4251164Z     "tests": 62,
+2026-11-30T10:11:28.4251328Z     "failures": 0,
+2026-11-30T10:11:28.4251485Z     "errors": 0,
+2026-11-30T10:11:28.4251649Z     "skipped": 0
+2026-11-30T10:11:28.4251809Z   },
+2026-11-30T10:11:28.4251971Z   "sourcesUnchanged": true
+2026-11-30T10:11:28.4252152Z }
+2026-11-30T10:11:28.4590962Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-11-30T10:11:28.4591285Z with:
+2026-11-30T10:11:28.4591536Z   name: holiday-multisource-860-tablet-jvm-service-46397276276-1
+2026-11-30T10:11:28.4591892Z   path: /home/runner/work/_temp/holiday-multisource-860-proof/
+2026-11-30T10:11:28.4592197Z   if-no-files-found: warn
+2026-11-30T10:11:28.4592394Z   retention-days: 14
+2026-11-30T10:11:28.4592575Z   compression-level: 6
+2026-11-30T10:11:28.4592754Z   overwrite: false
+2026-11-30T10:11:28.4592935Z   include-hidden-files: false
+2026-11-30T10:11:28.4593132Z env:
+2026-11-30T10:11:28.4593419Z   REVIEW_VERIFICATION: patches/codereview-holiday-multisource-2026-11-30/verification
+2026-11-30T10:11:28.4593750Z   TZ: UTC
+2026-11-30T10:11:28.4593964Z   PROOF: /home/runner/work/_temp/holiday-multisource-860-proof
+2026-11-30T10:11:28.4594276Z   NODE_PATH: /home/runner/work/_temp/holiday-js/node_modules
+2026-11-30T10:11:28.4594602Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:11:28.4594927Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-11-30T10:11:28.4595249Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:11:28.4595542Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:11:28.4595838Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-11-30T10:11:28.4596371Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-11-30T10:11:28.4596668Z   JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
+2026-11-30T10:11:28.4596897Z ##[endgroup]
+2026-11-30T10:11:28.5966714Z (node:2474) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T10:11:28.5967380Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T10:11:28.6062669Z With the provided path, there will be 10 files uploaded
+2026-11-30T10:11:28.6063508Z Artifact name is valid!
+2026-11-30T10:11:28.6063798Z Root directory input is valid!
+2026-11-30T10:11:28.9155398Z Beginning upload of artifact content to blob storage
+2026-11-30T10:11:28.9855316Z (node:2474) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-30T10:11:29.2272930Z Uploaded bytes 202802
+2026-11-30T10:11:29.2709353Z Finished uploading artifact content to blob storage!
+2026-11-30T10:11:29.2710162Z SHA256 digest of uploaded artifact zip is 915c0b65ddac3be07b7530a36c3f51a1fd6abb02bca4ce9877766828d266aeab
+2026-11-30T10:11:29.2711307Z Finalizing artifact upload
+2026-11-30T10:11:29.6324841Z Artifact holiday-multisource-860-tablet-jvm-service-46397276276-1.zip successfully finalized. Artifact ID 15367712325
+2026-11-30T10:11:29.6325929Z Artifact holiday-multisource-860-tablet-jvm-service-46397276276-1 has been successfully uploaded! Final size is 202802 bytes. Artifact ID is 15367712325
+2026-11-30T10:11:29.6330479Z Artifact download URL: https://github.com/maik3531/Magnolie-Organizer/actions/runs/46397276276/artifacts/15367712325
+2026-11-30T10:11:29.6507717Z Post job cleanup.
+2026-11-30T10:11:29.7482961Z (node:2486) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-30T10:11:29.7483931Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T10:11:29.7598657Z Post job cleanup.
+2026-11-30T10:11:29.8356770Z [command]/usr/bin/git version
+2026-11-30T10:11:29.8385367Z git version 2.56.1
+2026-11-30T10:11:29.8415978Z Temporarily overriding HOME='/home/runner/work/_temp/24916698-1b29-4118-96c8-154adc0a2cb6' before making global git config changes
+2026-11-30T10:11:29.8417639Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T10:11:29.8421133Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-11-30T10:11:29.8455420Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T10:11:29.8487815Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T10:11:29.8731764Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T10:11:29.8773185Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T10:11:29.9181150Z Cleaning up orphan processes
+2026-11-30T10:11:29.9530433Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+

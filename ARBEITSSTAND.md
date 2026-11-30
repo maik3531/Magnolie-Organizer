@@ -1,5 +1,13 @@
 # Aktueller Arbeitsstand
 
+## 30.11.2026 – #860: Mehrquellenwahl mit geprüftem MEN-Schulferienprofil
+
+Der Reviewzweig `review/holiday-multisource-860-20261130` enthält den [Mehrquellen-Zusatzpatch](patches/codereview-holiday-multisource-2026-11-30/README.md) zur unveränderten Regionalbasis. Die Auswahl trennt Datenart, Land, konkrete Region, Schulbereich, Jahr und Quellenrevision. Polen verwendet im geprüften allgemeinen Schulbereich MEN-Fakten, während der Feiertagsabruf getrennt bleibt. Die 16 polnischen Regionen sind in Oberfläche und Setup verfügbar; Quellen- und Datensatzidentität bleiben beim Speichern erhalten. Gesperrte oder ungeprüfte verwaltete Quellen aktivieren keinen stillen Schulferienfallback.
+
+Der Zusatzpatch umfasst 25 Dateien, SHA-256 `b8b626028ca0a6d8449a3c22a4acd7a46122db5852bc787aaa6c482398783d1c`. Aktueller Prüfcommit ist `ffa40f55861b0307aacfda733ff675ca3915dd50`. Die [dauerhaften Prüfnachweise](patches/codereview-holiday-multisource-2026-11-30/proof/VERIFICATION.md) trennen tatsächliche Compiler-/Dienst-/Desktopprüfungen von weiterhin offenen installierten GUI-/Geräteabnahmen.
+
+MEN liefert 15 veröffentlichte Grundferienintervalle, keine vollständige individuelle Schulplanung: 2025 nur Weihnachten, 2028 nur Winterferien. Schuljahres-Löschfreigaben bleiben leer. Quellenlose Altbestände behalten eine Herkunftswarnung und bleiben ein offener Abgleichs-/Quarantänepunkt. Die globale 71-Länder-/Regions-/Jahres-/Kulturabdeckung und die Produktübernahme bleiben offen; Festwasserzeichen bleiben von gesetzlichen Feiertagen und Schulferien getrennt. Der bestehende Monitoringauftrag wird fortgeführt, Quellenstrategie und übrige Aufgaben bleiben erhalten. Vor weiterer Arbeit frischen main, #860 und Zuständigkeiten lesen; Übergabe weiter über #860, Produkt-main unverändert `8b319a8fa90a59f3124554b5275a3b340b1cdc62`.
+
 <!-- REGIONAL-860-HANDOFF-BEGIN -->
 ## #860 – regionale Fortsetzung und offenes Monitoring, 30. November 2026
 

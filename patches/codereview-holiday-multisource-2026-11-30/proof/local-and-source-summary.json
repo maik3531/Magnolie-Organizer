@@ -1,0 +1,36 @@
+{
+  "issue": 860,
+  "productMain": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+  "candidateCommit": "ffa40f55861b0307aacfda733ff675ca3915dd50",
+  "patchSHA256": "b8b626028ca0a6d8449a3c22a4acd7a46122db5852bc787aaa6c482398783d1c",
+  "files": 25,
+  "review": {
+    "beforeAndAfterHashesIndependentlyChecked": 24,
+    "initialReplayAllSourceHashesMatched": true,
+    "subsequentDifference": "Only holiday-cache-mcp.js assertion changed to require the concrete Polish school region; product code and native test inputs unchanged"
+  },
+  "localTests": {
+    "pythonInitialFullSuite": 112,
+    "pythonFinalTargeted": 16,
+    "javascript": {
+      "multisource": 74,
+      "cache": 188,
+      "mcp": 36,
+      "coverageContract": 44,
+      "semantics": 90
+    }
+  },
+  "sourceEvidence": {
+    "factChecks": 119,
+    "factNegativeMutations": 5,
+    "profileChecks": 69,
+    "generatorChecks": 51,
+    "generatorNegativeMutations": 31,
+    "sourceRevision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6"
+  },
+  "limits": [
+    "Finite offline/controlled-response and compiler checks, no installed-app or device acceptance",
+    "MEN general public-school scope, no complete school-year replacement authority",
+    "Unknown-source legacy records retained with warning, not quarantined or verified"
+  ]
+}
