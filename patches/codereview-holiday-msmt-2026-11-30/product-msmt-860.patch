@@ -3359,7 +3359,7 @@ index 6f61469e..12e7a369 100644
                  var result = await Fetch(country: "PL", region: "", years: [2026, 2027, 2028]);
                  EqualScopes(result, Scope(region: "", year: 2026, country: "PL"),
 diff --git a/magnolie-organizer-windows/tests/setup-country-catalogs.py b/magnolie-organizer-windows/tests/setup-country-catalogs.py
-index 6b1c9d33..0723da43 100644
+index 6b1c9d33..c29772bd 100644
 --- a/magnolie-organizer-windows/tests/setup-country-catalogs.py
 +++ b/magnolie-organizer-windows/tests/setup-country-catalogs.py
 @@ -65,7 +65,7 @@ DACH_REGIONS = {
@@ -3414,7 +3414,7 @@ index 6b1c9d33..0723da43 100644
      region_block = re.search(r"RegionChoice\[\] Regions\s*=\s*\[(.*?)\];", form, re.S)
      literal_regions = re.findall(r'new\("([A-Z]{2})", "([^"]+)", "([^"]+)"\)', region_block[1]) if region_block else []
      legacy_regions = [(country, code, name) for country, rows in DACH_REGIONS.items() for code, name in rows]
-@@ -148,9 +157,9 @@ def main():
+@@ -148,18 +157,18 @@ def main():
                                for country, rows in country_rows}
      check(len(country_rows) == len(PROVIDER_REGION_COUNTS) + len(ROUTED_REGION_COUNTS) and
            windows_provider_names == runtime_provider_names == ui.PROVIDER_REGION_NAMES and
@@ -3426,6 +3426,17 @@ index 6b1c9d33..0723da43 100644
      check(region_block is not None and bool(re.search(
          r"\.\.\s*OfficialHolidayCatalogData\.ProviderRegionNames\.SelectMany\(country\s*=>\s*"
          r"country\.Value\.Select\(region\s*=>\s*new RegionChoice\(country\.Key,\s*region\.Code,\s*region\.Name\)\)\)",
+         region_block[1])), "WinForms appends its actual generated provider choices to the original DACH choices")
+     expected_regions = legacy_regions + [(country, code, name) for country, rows in runtime_provider_names.items() for code, name in rows]
+     actual_regions = [(country, code, name) for country, rows in ui.REGIONS_BY_COUNTRY.items() for code, name in rows]
+-    check(actual_regions == expected_regions and len(actual_regions) == 861 and
++    check(actual_regions == expected_regions and len(actual_regions) == 939 and
+           all(country not in {"US", "GB"} and code != "US-FED" for country, code, _ in actual_regions),
+-          "Native address choices total 861 geographic subdivisions without US employee or British calendar scopes")
++          "Native address choices total 939 geographic subdivisions without US employee or British calendar scopes")
+     check("REGIONS_BY_COUNTRY.get(country.get_active_id(), ())" in ui_source and
+           "Regions.Where(item => item.Country == country)" in form and
+           "if (!Regions.Any(item => item.Country == country && item.Code == region)) region = \"\";" in form,
 diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
 index 45add073..4bda6669 100755
 --- a/magnolie-organizer/bin/magnolie-organizer

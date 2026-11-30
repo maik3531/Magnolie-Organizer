@@ -30,7 +30,7 @@ Produktbasis: `8b319a8fa90a59f3124554b5275a3b340b1cdc62`. Aufsetzpunkt ist zuers
 
 Drei sehr große generierte Quelldateien haben absichtlich keinen Diff-Kontext. Deshalb ist `git apply --unidiff-zero` nur zusammen mit den vollständigen Vorher-/Nachher-Hashes im Manifest vorgesehen. Alle übrigen vorhandenen Dateien behalten normalen Patchkontext.
 
-Zusatzpatch: 24 Dateien, SHA-256 `4e2a26b3564d1b3f4cb136d040bacd7f7bb922b945663fdcd17eb02372dc8246`.
+Zusatzpatch: 24 Dateien, SHA-256 `b7969665a3445081e4b9f745877b1e6599bd94d3507d867b51d59be105e0f442`.
 
 ## Offener Gesamtauftrag
 

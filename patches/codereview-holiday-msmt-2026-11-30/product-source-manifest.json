@@ -7,7 +7,7 @@
   "basePatchSHA256": "b8b626028ca0a6d8449a3c22a4acd7a46122db5852bc787aaa6c482398783d1c",
   "includedSchoolScopeGuardSHA256": "17735685f0627badebfee56140cb40d59f3a88375d6bec1ec00d6bda515d7766",
   "patch": "product-msmt-860.patch",
-  "patchSHA256": "4e2a26b3564d1b3f4cb136d040bacd7f7bb922b945663fdcd17eb02372dc8246",
+  "patchSHA256": "b7969665a3445081e4b9f745877b1e6599bd94d3507d867b51d59be105e0f442",
   "files": [
     {
       "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt",
@@ -97,7 +97,7 @@
     {
       "path": "magnolie-organizer-windows/tests/setup-country-catalogs.py",
       "beforeSHA256": "f1c8c2377d90691ca00fecca71362a1bc1ac706e7988a85a457b269b71db28ea",
-      "sha256": "46be0f53c39980e5bf05f6c1f72f5cdc91668d2af31e658ade19b7ba41999e47"
+      "sha256": "7b8878b27bb94e5e9e72b5ca874a200d14ab1f89ec976a600f8de0b0899d3a4b"
     },
     {
       "path": "magnolie-organizer/bin/magnolie-organizer",
