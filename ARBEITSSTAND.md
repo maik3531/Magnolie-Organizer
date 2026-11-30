@@ -91,6 +91,13 @@ aufgeführt.
   die geprüfte Lizenz- bzw. Web-Projektion. Die Paketabnahme auf finalen
   Bytes und gehostete Providerkorrekturen bleiben offen.
 
+- [#875](https://github.com/maik3531/Magnolie-Organizer/issues/875): Die
+  Linux-Quellprojektion übernimmt den genau benannten OpenHolidays-
+  Lizenzbeileger der Kalender-Fixtures bytegleich. Andere TXT-Dateien
+  bleiben ausgeschlossen. Gemeinsame und eigenständige Quellen sowie
+  die Binärgrenze wurden geprüft; 115 Paket- und Vertragsprüfungen
+  bestanden. Der Debian-Gesamtlauf wird unter #113 fortgesetzt.
+
 - [#269](https://github.com/maik3531/Magnolie-Organizer/issues/269):
   Bei einem neuen direkten Linux-SSHFS-Mount wird der authentifizierte
   Gerätename als bereinigter Mountquellenname übernommen. Ein echter
