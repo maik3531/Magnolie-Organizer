@@ -98,6 +98,11 @@ aufgeführt.
   die Binärgrenze wurden geprüft; 115 Paket- und Vertragsprüfungen
   bestanden. Der Debian-Gesamtlauf wird unter #113 fortgesetzt.
 
+- [#876](https://github.com/maik3531/Magnolie-Organizer/issues/876): Der
+  Debian-Ersteinrichtungstest prüft die vollständige Reihenfolge aller 39
+  vorhandenen Kalenderländer. 54 Ersteinrichtungs- und Kalenderkatalogfälle
+  bestanden. Die Produktauswahl blieb unverändert.
+
 - [#269](https://github.com/maik3531/Magnolie-Organizer/issues/269):
   Bei einem neuen direkten Linux-SSHFS-Mount wird der authentifizierte
   Gerätename als bereinigter Mountquellenname übernommen. Ein echter
