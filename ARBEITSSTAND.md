@@ -12,6 +12,13 @@ aufgeführt.
   entsprechenden Build-Option übersetzt. CoreTests kompiliert in beiden
   Konfigurationen. Die reguläre Paketprüfung läuft unter #113 weiter.
 
+- [#883](https://github.com/maik3531/Magnolie-Organizer/issues/883): Der
+  Live-Paritätsprüfer erkennt die vorhandenen, gebundenen Speicher-,
+  Antwort-, Erinnerungs- und Feiertagsumschläge. Ungebundene Spreads bleiben
+  Fehler. Die öffentliche Vertragsfixture wurde reproduzierbar aus der
+  Quelle erzeugt; Live- und Vollvergleich mit 156 Befehlen und 97 Rückrufen
+  bestanden. Die Prüfung des Gesamtkandidaten bleibt unter #113.
+
 - [#887](https://github.com/maik3531/Magnolie-Organizer/issues/887): Der
   Windows-Bridge-Parser akzeptiert die vorhandenen Prepare- und Start-Befehle
   der persönlichen Verbindung mit ihren jeweiligen Pflichtfeldern. Gültige

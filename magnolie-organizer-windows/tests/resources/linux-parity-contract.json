@@ -1,8 +1,8 @@
 {
   "schema": "magnolie-linux-parity-v1",
   "sources": {
-    "web/anwendung.js": "79ae636139dbcac89d63418ad5aa89f03eb27f1e8ec7d85d300ace0d620bd181",
-    "bin/magnolie-organizer": "df9c093ea8d18f98f0ec7e947c32b7df13dc53514c5fa12ca815e75d6447c46d"
+    "web/anwendung.js": "a3bb42ba8352a121ed3eb9f6cd1c7bbdb95b314d19369ef6078e174ba8e38cb2",
+    "bin/magnolie-organizer": "3856668c688abb1d5d5e97c116f5b712f559907fe5599d59f9f5666550ee2401"
   },
   "commands": [
     "ablage_holen",
@@ -136,6 +136,11 @@
     "telefon_pairing_abbrechen",
     "telefon_pairing_bestaetigen",
     "telefon_pairing_oeffnen",
+    "telefon_personal_connection_content_initial",
+    "telefon_personal_connection_content_reply",
+    "telefon_personal_connection_prepare",
+    "telefon_personal_connection_reply",
+    "telefon_personal_connection_start",
     "telefon_personal_sync_commit",
     "telefon_sammlungsordner",
     "telefon_sms_benachrichtigen",
@@ -639,5 +644,5 @@
       ]
     ]
   ],
-  "contractSha256": "1cf1d12b994ee388c4cde54e0086d44b6066085be62ccf31ad9e6689bb71e40f"
+  "contractSha256": "7bd401790b0c34452d02cdc22e5df55c9af297043f23209122b7a7b77d013e1c"
 }
