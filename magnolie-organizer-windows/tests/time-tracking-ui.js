@@ -89,7 +89,9 @@ for (const web of sources) {
   const names = () => Array.from(t.feiertageAm("2026-10-04"), value => value.name).sort();
   assert.deepEqual(names(), ["Bavaria", "National"]);
   d.einstellungen.ort.region = "";
-  assert.deepEqual(names(), ["Bavaria", "Berlin", "National"]);
+  assert.deepEqual(names(), ["Bavaria (Region: DE-BY)", "Berlin (Region: DE-BE)", "National"]);
+  assert.deepEqual(Array.from(d.feiertage, item => item.name), ["National", "Bavaria", "Berlin", "Other country"],
+    "Regional display labels must not rewrite the saved holiday names");
   d.einstellungen.ort.feiertage = false;
   assert.deepEqual(names(), []);
   const selected = t.zeitOdsNutzlast(2026, 9, "<Synthetic name>", [4]);

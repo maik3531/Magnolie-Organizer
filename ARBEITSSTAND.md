@@ -13,6 +13,12 @@ aufgeführt.
   Layout; der Ländertest verwendete jeweils 20 echte Offline-Antworten
   des Linux-Adapters. Der vollständige Paketlauf bleibt unter #113 offen.
 
+- [#882](https://github.com/maik3531/Magnolie-Organizer/issues/882): Der
+  Windows-Feiertagsaufruf benennt die vorhandenen Bridge-Felder
+  ausdrücklich. Die gezielten Prüfungen für SaveACK,
+  Regionsbeschriftung, Handbuch und Bridge-Vertrag bestanden im Checkout.
+  Der vollständige private Paketlauf bleibt unter #113 offen.
+
 - [#873](https://github.com/maik3531/Magnolie-Organizer/issues/873): Linux
   und Windows behalten angebotene SFTP-Speicherpfade und Namen in
   unveränderlichen Metadaten; der bisherige Mountpfad bleibt gleich.
