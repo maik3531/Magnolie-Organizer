@@ -69,6 +69,9 @@ function sendObjects(source) {
   const native = /function mcpNativeAufruf\(cmd, args, callback, signal, beimStart = null\) \{/.exec(source);
   const nativeStart = native ? native.index + native[0].length : -1;
   const nativeEnd = native ? nativeStart + scanJavaScript(source, nativeStart, true).join(",").length : -1;
+  const personalSave = /function personalConnectionSpeichern\(live,\s*before,\s*candidate,\s*text,\s*lauf(?:,\s*expectedHash\s*=\s*null)?\)\s*\{/.exec(source);
+  const saveStart = personalSave ? personalSave.index + personalSave[0].length : -1;
+  const saveEnd = personalSave ? saveStart + scanJavaScript(source, saveStart, true).join(",").length : -1;
   for (const match of source.matchAll(/Bruecke\.sende\s*\(\s*\{/g)) {
     const properties = new Map();
     for (const part of scanJavaScript(source, match.index + match[0].length, true)) {
@@ -87,6 +90,14 @@ function sendObjects(source) {
         const key = "...(mcp)";
         if (properties.has(key)) throw new Error("Doppelte Bruecke.sende-Eigenschaft: optionale MCP-Markierung");
         properties.set(key, "mcp ? { mcp: true } : {}");
+        continue;
+      }
+      if (/^\s*\.\.\.\(\s*lauf\s*\?\s*\{\s*personalConnectionLauf\s*:\s*lauf\s*\}\s*:\s*\{\s*\}\s*\)\s*$/.test(part)) {
+        const boundSave = match.index >= saveStart && match.index < saveEnd &&
+          properties.size === 3 && literal(properties.get("cmd")) === "speichern" &&
+          properties.get("id") === "auftrag.id" && properties.get("text") === "text";
+        if (!boundSave) throw new Error("Bruecke.sende-Eigenschaft: ungebundener Personal-Connection-Speicherumschlag");
+        properties.set("...(lauf)", "lauf ? { personalConnectionLauf: lauf } : {}");
         continue;
       }
       if (spread) {
@@ -112,6 +123,8 @@ function sendObjects(source) {
       if (properties.has(property[1] || property[2] || property[3])) throw new Error("Doppelte Bruecke.sende-Eigenschaft");
       properties.set(property[1] || property[2] || property[3], property[4].trim());
     }
+    if (properties.has("...(lauf)") && properties.size !== 4)
+      throw new Error("Bruecke.sende-Eigenschaft: unerwartete Felder im Personal-Connection-Speicherumschlag");
     objects.push(properties);
   }
   return objects;
@@ -139,6 +152,23 @@ const literal = value => {
   const match = /^(?:"([^"]*)"|'([^']*)')$/.exec(value || "");
   return match && (match[1] ?? match[2]);
 };
+const saveEnvelope = '...(lauf ? { personalConnectionLauf: lauf } : {})';
+const saveSender = payload => 'function personalConnectionSpeichern(live, before, candidate, text, lauf, expectedHash = null) { ' +
+  'Bruecke.sende({ cmd: "speichern", id: auftrag.id, text, ' + payload + ' }); }';
+const saveProbe = sendObjects(saveSender(saveEnvelope))[0];
+require("node:assert/strict").deepEqual([...saveProbe], [
+  ["cmd", '"speichern"'], ["id", "auftrag.id"], ["text", "text"],
+  ["...(lauf)", "lauf ? { personalConnectionLauf: lauf } : {}"]
+]);
+require("node:assert/strict").deepEqual(sendObjects(saveSender(saveEnvelope).replace(", expectedHash = null", ""))[0], saveProbe);
+for (const unbound of [saveSender(saveEnvelope).replace("personalConnectionSpeichern", "otherSave"),
+                       saveSender(saveEnvelope).replace("auftrag.id", "other.id"),
+                       saveSender(saveEnvelope + ", " + saveEnvelope)]) {
+  require("node:assert/strict").throws(() => sendObjects(unbound), /ungebundener/);
+}
+require("node:assert/strict").throws(() => sendObjects(saveSender(saveEnvelope + ", personalConnectionLauf: other")), /unerwartete Felder/);
+require("node:assert/strict").throws(() => sendObjects(saveSender(saveEnvelope.replace("? {", "=== other ? {"))), /nicht gelesen/);
+
 const payloadShape = object => [...object.entries()].map(([key, value]) => [key, value.replace(/\s+/g, " ")]);
 const personalSyncPayloads = source => sendObjects(source)
   .filter(object => ["personal_sync_senden", "personal_sync_lauf_senden"].includes(literal(object.get("cmd"))))
