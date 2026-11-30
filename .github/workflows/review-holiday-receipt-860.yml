@@ -1,0 +1,63 @@
+name: Review holiday receipt roundtrip 860
+on:
+  push:
+    branches: [review/holiday-receipt-roundtrip-860-20261130]
+    paths:
+      - .github/workflows/review-holiday-receipt-860.yml
+      - patches/codereview-holiday-receipt-roundtrip-2026-11-30/**
+permissions:
+  contents: read
+jobs:
+  roundtrip:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Replay exact earlier product patches
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/receipt-proof"
+          p=patches/codereview-holiday-msmt-2026-11-30/verification
+          sed 's@refs/heads/review/holiday-msmt-860-20261130@refs/heads/review/holiday-receipt-roundtrip-860-20261130@g' "$p/apply-review.py" > "$p/apply-receipt-review.py"
+          python3 -B "$p/apply-receipt-review.py" --proof "$RUNNER_TEMP/receipt-proof"
+      - name: Prepare existing DOM host dependencies
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/holiday-js" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          echo "NODE_PATH=$RUNNER_TEMP/holiday-js/node_modules" >> "$GITHUB_ENV"
+          python3 -I -B magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py
+          python3 -I -B magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer-windows/app/web
+          while read -r locale; do
+            python3 -B magnolie-organizer/werkzeuge/po_zu_js.py "$locale" "magnolie-organizer/po/$locale.po" "magnolie-organizer/web/i18n/$locale.js"
+          done < magnolie-organizer/po/LINGUAS
+      - name: Baseline and final receipt cases
+        run: |
+          set -euo pipefail
+          d=patches/codereview-holiday-receipt-roundtrip-2026-11-30/
+          export REPORT="$RUNNER_TEMP/receipt-proof/before.json"
+          node --expose-gc "$d/roundtrip.cjs" 2>&1 | tee "$RUNNER_TEMP/receipt-proof/before.log" || true
+          test -s "$REPORT"
+          python3 -c 'import json,os; r=json.load(open(os.environ["REPORT"])); assert r["total"]==40; assert all(x["pass"] for x in r["results"] if x["kind"]=="current"); assert r["passed"]<r["total"]'
+          test "$(git hash-object "$d/source-revocation-display-860.patch")" = "08241f9cf89d7c4bdd3cdbd80c78b12dd5c1bc5a"
+          git apply --check "$d/source-revocation-display-860.patch"
+          git apply "$d/source-revocation-display-860.patch"
+          test "$(git hash-object "$d/historical-receipts-860.patch")" = "a27e91a9d1bdd1d6dc26bd1e00cd4ab9efa63335"
+          git apply --check "$d/historical-receipts-860.patch"
+          git apply "$d/historical-receipts-860.patch"
+          test "$(git hash-object "$d/retired-region-receipts-860.patch")" = "01cb6beee831a8dfc7d78169246c2da49ba33a3a"
+          git apply --check "$d/retired-region-receipts-860.patch"
+          git apply "$d/retired-region-receipts-860.patch"
+          export REPORT="$RUNNER_TEMP/receipt-proof/after.json"
+          node --expose-gc "$d/roundtrip.cjs" 2>&1 | tee "$RUNNER_TEMP/receipt-proof/after.log"
+      - name: Preserve proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: holiday-receipt-roundtrip-860
+          path: ${{ runner.temp }}/receipt-proof/
+          retention-days: 14
