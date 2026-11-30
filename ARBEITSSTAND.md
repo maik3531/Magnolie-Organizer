@@ -13,6 +13,11 @@ aufgeführt.
   WebKit-Sandbox und nachgewiesenem Rendern bestand am unveränderten
   AppImage 2.0.31. Die nativen Distributionsprüfungen laufen unter #113.
 
+- [#886](https://github.com/maik3531/Magnolie-Organizer/issues/886): Die
+  Flatpak-Prüfung liest die AppStream-Metadaten unter dem vom Builder
+  exportierten Namen aus dem Bundle. Versionsprüfung und identischer
+  OSTree-Commit im zweiten Bau bestanden; Startabnahme unter #113.
+
 - [#881](https://github.com/maik3531/Magnolie-Organizer/issues/881): Die
   Windows-Feiertags- und Medienprüfungen finden ihre Quellen auch im
   entpackten Windows-Quellarchiv. Sieben Testprogramme bestanden je

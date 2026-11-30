@@ -68,8 +68,15 @@ def bundle_commit(bundle):
         assert ref in refs
         commit = subprocess.check_output(
             [*ostree, f"--repo={repo}", "rev-parse", ref], text=True).strip()
-        check_appstream(subprocess.check_output([*ostree, f"--repo={repo}", "cat", commit,
-            f"/files/share/metainfo/{APP_ID}.appdata.xml"]))
+        tree = [*ostree, f"--repo={repo}"]
+        directory = "/files/share/metainfo"
+        entries = subprocess.check_output([*tree, "ls", commit, directory], text=True).splitlines()
+        names = {line.rsplit(maxsplit=1)[-1] for line in entries}
+        # Flatpak Builder versions either retain appdata.xml or rename it.
+        candidates = names & {f"{directory}/{APP_ID}.{suffix}.xml" for suffix in ("appdata", "metainfo")}
+        assert len(candidates) == 1, "Expected exactly one packaged AppStream file for the application"
+        [metadata] = candidates
+        check_appstream(subprocess.check_output([*tree, "cat", commit, metadata]))
         return commit
 
 
