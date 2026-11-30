@@ -1,14 +1,10 @@
 "use strict";
 // Refs #855: real desktop request/callback/import/save paths, synthetic native HTTP replies.
-const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict");
-const { execFileSync } = require("node:child_process");
+const fs = require("node:fs"), assert = require("node:assert/strict");
 const { JSDOM } = require("jsdom");
-const root = path.resolve(__dirname, "../..");
-const ref = process.env.MAGNOLIE_HOLIDAY_SOURCE_REF || "";
-const read = relative => ref ? execFileSync("git", ["show", `${ref}:${relative}`], { cwd: root, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 })
-  : fs.readFileSync(path.join(root, relative), "utf8");
-const tzRoot = path.join(root, "port-adapters/timezones");
-const timezones = require(path.join(tzRoot, "projection-assets.cjs"))(name => fs.readFileSync(path.join(tzRoot, name)))["normative-timezones.js"].toString();
+const inputs = require("./holiday-test-inputs")();
+const { read, ref, webRoots } = inputs;
+const timezones = inputs.timezones();
 const plain = value => JSON.parse(JSON.stringify(value));
 const fixedNow = Date.parse("2026-11-28T12:00:00Z");
 const entry = (id, values = {}) => ({ id, von: "2026-10-12", bis: "2026-10-24", name: "Autumn fixture", art: "school-holiday",
@@ -554,7 +550,7 @@ for (const land of ["DE", "AT", "CH", "LI", "LU", "IT", "ES"]) test(`${land}: na
 
 async function run() {
   const results = [];
-  for (const web of ["magnolie-organizer/web", "magnolie-organizer-windows/app/web"]) {
+  for (const web of webRoots) {
     for (const { name, fn } of cases) {
       try { await fn(web); results.push({ web, name, passed: true }); }
       catch (error) { results.push({ web, name, passed: false, error: error.message }); console.error(`FAIL ${web}: ${name}\n${error.stack}`); }

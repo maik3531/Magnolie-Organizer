@@ -72,6 +72,16 @@ try {
     $license = 'contracts/fixtures/holiday-groups-2026-11-28/OPENHOLIDAYS-DATA-LICENSE.txt'
     $licensePath = Join-Path $root $license
     Write-Fixture $licensePath 'OpenHolidays data attribution'
+    $holidayInputs = @(
+        'shared/magnolie-organizer/pruefungen/holiday-backend/magnolie-organizer',
+        'shared/magnolie-organizer/pruefungen/holiday-backend/magnolie_holiday_catalog.py',
+        'shared/magnolie-organizer/pruefungen/holiday-backend/magnolie_holiday_catalog_data.py',
+        'shared/magnolie-organizer/pruefungen/test_holiday_official_catalog.py',
+        'shared/magnolie-organizer/pruefungen/test_holiday_fetch_coverage.py'
+    )
+    foreach ($relative in $holidayInputs) {
+        Write-Fixture (Join-Path $root $relative) '# Synthetic holiday input'
+    }
     foreach ($relative in 'local.token', 'local.secret', 'local.pem', '.private-testing/personal.json',
         'an-claude.md', 'shared/magnolie-handbuch/web/.private-testing/personal.json',
         'shared/magnolie-handbuch/web/local.token', 'shared/magnolie-organizer/web/local.token',
@@ -94,6 +104,9 @@ try {
     }
     $files = @(Get-ReleaseArchiveSources $root)
     $names = @($files | ForEach-Object Relative)
+    foreach ($relative in $holidayInputs) {
+        if ($names -cnotcontains $relative) { throw "Missing calendar adapter test input: $relative" }
+    }
     if (@($names | Where-Object { $_ -cmatch '^contracts/(macos-issue-publication-2026-11-26|macos-verification-2026-11-26)/' }).Count) {
         throw 'Public handoff evidence entered release source enumeration.'
     }

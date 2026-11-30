@@ -166,6 +166,17 @@ function Get-ReleaseArchiveSources([string] $Root) {
     $linuxRoot = Split-Path -Parent $linuxWeb
     Get-SharedLinuxLocaleInputs $linuxRoot
     Get-SharedLinuxTimezoneInputs $linuxRoot
+    # The country expansion test obtains offline responses from the actual
+    # Linux calendar adapter in both the checkout and standalone test layouts.
+    $holidayBackend = Join-Path $linuxRoot 'bin'
+    if (-not (Test-Path -LiteralPath $holidayBackend -PathType Container)) {
+        $holidayBackend = Join-Path $linuxRoot 'pruefungen/holiday-backend'
+    }
+    foreach ($name in 'magnolie-organizer', 'magnolie_holiday_catalog.py', 'magnolie_holiday_catalog_data.py') {
+        $file = Get-Item -LiteralPath (Join-Path $holidayBackend $name)
+        Assert-SourceFileSafe $file
+        [pscustomobject]@{ Source = $file.FullName; Relative = "shared/magnolie-organizer/pruefungen/holiday-backend/$name" }
+    }
     # The cross-engine forecast test needs this one Linux source, not Linux executables.
     $cycleReference = Join-Path $linuxRoot 'bin/magnolie_cycle.py'
     if (-not (Test-Path -LiteralPath $cycleReference -PathType Leaf)) {
@@ -178,7 +189,8 @@ function Get-ReleaseArchiveSources([string] $Root) {
     # source archives must carry them instead of reaching outside the archive.
     $sharedTests = Join-Path (Split-Path -Parent $Root) 'magnolie-organizer/pruefungen'
     if (-not (Test-Path -LiteralPath $sharedTests -PathType Container)) { $sharedTests = Join-Path $Root 'shared/magnolie-organizer/pruefungen' }
-    foreach ($name in 'phone-personal-status-ui.cjs', 'appointment-occurrence-delete.cjs', 'appointment-replacement.cjs', 'waste-holiday-authority.cjs', 'media-trash-ui.cjs', 'task-context-sort-ui.cjs') {
+    foreach ($name in 'phone-personal-status-ui.cjs', 'appointment-occurrence-delete.cjs', 'appointment-replacement.cjs', 'waste-holiday-authority.cjs', 'media-trash-ui.cjs', 'task-context-sort-ui.cjs',
+        'test_holiday_official_catalog.py', 'test_holiday_fetch_coverage.py') {
         $file = Get-Item -LiteralPath (Join-Path $sharedTests $name)
         Assert-SourceFileSafe $file
         [pscustomobject]@{ Source = $file.FullName; Relative = "shared/magnolie-organizer/pruefungen/$name" }

@@ -2,16 +2,14 @@
 // Both real desktop scripts, a recording bridge, isolated JSON restart snapshots.
 const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict");
 const { JSDOM } = require("jsdom");
-const root = path.resolve(__dirname, "../..");
+const inputs = require("./holiday-test-inputs")();
 // Refs #790: a fresh checkout has no generated desktop cache. Validate and build
 // the shared timezone assets in memory, without changing the canonical sources.
-const timezoneRoot = path.join(root, "port-adapters/timezones");
-const normativeTimezones = require(path.join(timezoneRoot, "projection-assets.cjs"))(
-  name => fs.readFileSync(path.join(timezoneRoot, name)))["normative-timezones.js"].toString("utf8");
+const normativeTimezones = inputs.timezones();
 const key = "Show school holidays for %(state)s in the calendar?";
 const unavailable = "School holidays are not available for this region.";
 const plain = x => JSON.parse(JSON.stringify(x));
-const locales = ["en", ...fs.readdirSync(path.join(root, "magnolie-organizer/po"))
+const locales = ["en", ...fs.readdirSync(inputs.resolve("magnolie-organizer/po"))
   .filter(p => p.endsWith(".po")).map(p => p.slice(0, -3))];
 let count = 0;
 function boot(web, data = {}, setup, language = "en") {
@@ -60,14 +58,14 @@ function selectLocation(app, doc, selector, value) {
   assert.equal(select.value, value);
   select.dispatchEvent(new app.w.Event("change"));
 }
-for (const web of [path.join(root, "magnolie-organizer/web"), path.join(root, "magnolie-organizer-windows/app/web")]) {
+for (const web of inputs.webRoots.map(inputs.resolve)) {
   for (const language of locales) {
     const b = boot(web, {}, selection({ schoolHolidays: true, schoolHolidayRegion: "DE-SN" }), language);
     try {
       assert.equal(b.t.daten().einstellungen.adressen.route, true);
       assert.equal(b.t.daten().einstellungen.ort.region, "DE-SN");
-      const catalog = language === "en" ? null : JSON.parse(fs.readFileSync(path.join(root,
-        "magnolie-organizer-windows/app/native-i18n.json"))).locales[language];
+      const catalog = language === "en" ? null : JSON.parse(inputs.read(
+         "magnolie-organizer-windows/app/native-i18n.json")).locales[language];
       if (catalog) {
         assert.notEqual(catalog[key], key); assert.notEqual(catalog[unavailable], unavailable);
         assert.ok(catalog[key].includes("%(state)s"));

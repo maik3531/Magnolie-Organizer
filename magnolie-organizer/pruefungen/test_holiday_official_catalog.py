@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from test_holiday_fetch_coverage import product_functions, expected_scope
+from test_holiday_fetch_coverage import BACKEND, product_functions, expected_scope
 
 
 class OfficialHolidayCatalogTests(unittest.TestCase):
@@ -266,13 +266,16 @@ def emit_responses(output):
                 forbidden, regionen=regions)
             cases.append({"query": query, "response": response})
     root = Path(__file__).resolve().parents[1]
-    sources = [root / "bin" / name for name in ("magnolie-organizer", "magnolie_holiday_catalog.py", "magnolie_holiday_catalog_data.py")]
-    sources += [Path(__file__), Path(__file__).with_name("test_holiday_fetch_coverage.py")]
-    bindings = {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources}
+    sources = {f"bin/{name}": BACKEND / name for name in
+               ("magnolie-organizer", "magnolie_holiday_catalog.py", "magnolie_holiday_catalog_data.py")}
+    sources.update((path.relative_to(root).as_posix(), path) for path in
+                   [Path(__file__), Path(__file__).with_name("test_holiday_fetch_coverage.py")])
+    bindings = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in sources.items()}
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(output.suffix + ".tmp")
-    temporary.write_text(json.dumps({"sourceBindings": bindings, "cases": cases}, ensure_ascii=False, indent=2) + "\n")
+    temporary.write_text(json.dumps({"sourceBindings": bindings, "cases": cases}, ensure_ascii=False, indent=2) + "\n",
+                         encoding="utf-8")
     temporary.replace(output)
     return len(cases)
 
