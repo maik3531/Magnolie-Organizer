@@ -1,5 +1,15 @@
 # Aktueller Arbeitsstand
 
+## 30.11.2026 – #860: Nutzer verlangt mehrere geprüfte Quellen vor weiteren Anbieterreparaturen
+
+**Neue vorrangige Nutzerlenkung:** [Einwand und Mehrquellenanforderung](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7273885147). Vor weiteren OpenHolidays-Datenreparaturpatches geeignete Originalquellen vergleichen und eine Quellenentscheidung treffen. Mehrere Quellen verwalten; ausschließlich den jeweils geprüften passenden Umfang nach Land, Region/Schulträger/-gruppe, Datenart, Zeitraum und Version verwenden. Feiertage und Ferien desselben Landes dürfen verschiedene Quellen haben. Fehlerhafte Teilbereiche sperren, geeignete andere Bereiche erhalten; kein ungeprüfter Anbieterwechsel.
+
+[Konkreter Quellenvergleich und Umsetzungsschritte](patches/codereview-holiday-regional-2026-11-30/SOURCE-STRATEGY.md). Amtliche Alternativen: KMK-ICS/Landesquellen, MEN PL, MŠMT CZ, PT-Basisregelung samt Änderungen, französischer Ministeriumskalender und GOV.UK-JSON. Der amtliche Datenpfad ist im geprüften Regionalpatch bereits vorhanden; landesweises Routing muss für die Mehrquellenwahl genauer werden. PL/CZ/PT priorisieren, aktuelle Zuständigkeiten beachten; DE/Sachsen eignet sich als begrenzter Maschinenfeed-Pilot. Keine weiteren bloßen Anbieterwertkorrekturen als Erfüllung dieser neuen Priorität.
+
+Geprüft wurden aktuelle Quellen/Dokumentationen, bestehende Architektur und jüngste #860-Befunde. Quellenkandidaten sind noch keine Produktfreigabe. Nachvollziehbare Datenfreigaben, Quellenabhängigkeiten, Cache-/Importersetzung, fachliche Datumsgeltung und echte Plattformpfade müssen geprüft werden; kulturelle Motive bleiben getrennt. Produkt-main zuletzt 8b319a8fa90a59f3124554b5275a3b340b1cdc62. Bisherige Belege/Schutzmechanismen und andere Aufgaben bleiben erhalten. Diese jüngste Priorität ersetzt widersprechende ältere Fortsetzungshinweise; die Recherche-/Dokumentationsreservierung ist mit der Übergabe beendet. Gesamtabdeckung weiterhin offen, bestehendes Monitoring aktiv.
+
+---
+
 ## 30.11.2026 – #860: geprüfte regionale Patchübergabe, Vollständigkeitsmonitoring bleibt offen
 
 **Die konkrete manuelle Patchlieferung ist geprüft übergeben; ihre Reservierung ist beendet.** Die gesamte Länder-/Regions-/Schulgruppen-/Jahres- und Kulturabdeckung bleibt offen. Dieser aktuelle Stand ersetzt ältere #860-Hinweise auf den ersten fehlgeschlagenen Lauf oder die noch laufende manuelle Bearbeitung. Alle anderen nachfolgenden Aufgaben und Zuständigkeiten bleiben erhalten.
