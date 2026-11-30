@@ -1,0 +1,340 @@
+[
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "blob": "d5ec6a37e637baed7c7a4f0d5f5b60683fa7255b",
+    "outer": "  function normalisiereFeiertagsAbrufNachweis(value) {\n    if (!value || typeof value !== \"object\" || Array.isArray(value) ||\n      typeof value.land !== \"string\" || typeof value.region !== \"string\" ||\n      typeof value.ferien !== \"boolean\" || typeof value.alleRegionen !== \"boolean\") return null;\n    const land = LAENDER.find(item => item.code === value.land);\n    if (!land || value.region && !land.regionen.some(item => item[0] === value.region) ||\n      value.alleRegionen && (!land.regionen.length || schulferienOhneRegion(land.code) || land.allowAllRegions === false)) return null;\n    const jahre = value.jahre;\n    if (!Array.isArray(jahre) || !jahre.length || jahre.length > 3 ||\n      !jahre.every(jahr => Number.isInteger(jahr) && jahr >= 1900 && jahr <= 2200) ||\n      new Set(jahre).size !== jahre.length) return null;\n    const istTeilmenge = list => Array.isArray(list) && list.length <= jahre.length &&\n      new Set(list).size === list.length && list.every(jahr => jahre.includes(jahr));\n    if (!istTeilmenge(value.offeneJahre) || !istTeilmenge(value.offeneFeiertagsJahre)) return null;\n    // Display evidence only. Persisted status never authorizes cache replacement.\n    return { land: value.land, region: value.region, ferien: value.ferien, alleRegionen: value.alleRegionen,\n      jahre: jahre.slice().sort((a, b) => a - b), offeneJahre: value.offeneJahre.slice().sort((a, b) => a - b),\n      offeneFeiertagsJahre: value.offeneFeiertagsJahre.slice().sort((a, b) => a - b),\n      ...(Array.isArray(value.quellen) ? { quellen: normalisiereFeiertagsQuellenNachweise(value.quellen, value) } : {}) };\n  }",
+    "after": "  function normalisiereFeiertagsAbrufNachweis(value, historisch = false) {\n    if (!value || typeof value !== \"object\" || Array.isArray(value) ||\n      typeof value.land !== \"string\" || typeof value.region !== \"string\" ||\n      typeof value.ferien !== \"boolean\" || typeof value.alleRegionen !== \"boolean\") return null;\n    const land = LAENDER.find(item => item.code === value.land);\n    const regionEntfallen = !!land && !!value.region && !land.regionen.some(item => item[0] === value.region);\n    // Only the book-load path may keep a retired exact region's display evidence.\n    const historischesGebiet = historisch && regionEntfallen && !value.alleRegionen &&\n      /^[A-Z0-9-]{1,64}$/.test(value.region) && value.region.startsWith(value.land + \"-\");\n    if (!land || regionEntfallen && !historischesGebiet ||\n      value.alleRegionen && (!land.regionen.length || schulferienOhneRegion(land.code) || land.allowAllRegions === false)) return null;\n    const jahre = value.jahre;\n    if (!Array.isArray(jahre) || !jahre.length || jahre.length > 3 ||\n      !jahre.every(jahr => Number.isInteger(jahr) && jahr >= 1900 && jahr <= 2200) ||\n      new Set(jahre).size !== jahre.length) return null;\n    const istTeilmenge = list => Array.isArray(list) && list.length <= jahre.length &&\n      new Set(list).size === list.length && list.every(jahr => jahre.includes(jahr));\n    if (!istTeilmenge(value.offeneJahre) || !istTeilmenge(value.offeneFeiertagsJahre)) return null;\n    const quellen = Array.isArray(value.quellen) ? normalisiereFeiertagsQuellenNachweise(value.quellen, value) : null;\n    if (historischesGebiet && !quellen?.some(proof => proof.region === value.region)) return null;\n    // Display evidence only. Persisted status never authorizes cache replacement.\n    return { land: value.land, region: value.region, ferien: value.ferien, alleRegionen: value.alleRegionen,\n      jahre: jahre.slice().sort((a, b) => a - b), offeneJahre: value.offeneJahre.slice().sort((a, b) => a - b),\n      offeneFeiertagsJahre: value.offeneFeiertagsJahre.slice().sort((a, b) => a - b),\n      ...(quellen ? { quellen } : {}) };\n  }",
+    "helpers": "  function kalenderQuellenRegel(country, art) {\n    const routing = typeof holidaySourceRouting === \"object\" ? holidaySourceRouting : null;\n    return routing?.policies?.find(rule => rule.country === country && rule.art === art) || null;\n  }\n\n  function kalenderQuelle(sourceId) {\n    const sources = typeof holidaySourceRouting === \"object\" ? holidaySourceRouting.sources : null;\n    return sources && Object.prototype.hasOwnProperty.call(sources, sourceId) ? sources[sourceId] : null;\n  }\n\n  function normalisiereFeiertagsQuellenNachweise(value, anfrage, aktuell = false) {\n    if (!Array.isArray(value)) return [];\n    const land = LAENDER.find(item => item.code === anfrage.land);\n    const targets = new Set(anfrage.alleRegionen ? (land?.regionen || []).map(item => item[0]) : [anfrage.region]);\n    const years = new Set(anfrage.jahre || []), result = [], seen = new Set();\n    for (const item of value.slice(0, 4096)) {\n      if (!item || item.country !== anfrage.land || ![\"public-holiday\", \"school-holiday\"].includes(item.art) ||\n        item.art === \"school-holiday\" && !anfrage.ferien || !Number.isInteger(item.year) || !years.has(item.year) ||\n        typeof item.region !== \"string\" || ![\"verified\", \"unavailable\", \"failed\"].includes(item.status) ||\n        typeof item.sourceRevision !== \"string\" || !/^[a-f0-9]{64}$/.test(item.sourceRevision)) continue;\n      const source = kalenderQuelle(item.sourceId), rule = kalenderQuellenRegel(item.country, item.art);\n      if (aktuell) {\n        if (!source || !rule?.sources?.includes(item.sourceId) || source.country !== item.country || source.art !== item.art ||\n          source.scope !== item.scope || !targets.has(item.region) && (source.requiresRegion || item.region !== \"\")) continue;\n      } else {\n        // Persisted receipts are historical display evidence, not current import authority.\n        // Keep their original source/scope even after a policy or source is withdrawn.\n        const id = v => typeof v === \"string\" && /^[A-Za-z0-9._:-]{1,128}$/.test(v);\n        if (!id(item.sourceId) || !id(item.scope) || !targets.has(item.region) && item.region !== \"\") continue;\n      }\n      if (aktuell && (source.revision !== item.sourceRevision || item.status === \"verified\" &&\n        (source.status !== \"verified\" || !source.years?.includes(item.year) ||\n          source.requiresRegion && (!item.region || !source.regions?.includes(item.region))))) continue;\n      const clean = { country: item.country, region: item.region, art: item.art, year: item.year,\n        sourceId: item.sourceId, sourceRevision: item.sourceRevision, status: item.status, scope: item.scope };\n      const key = JSON.stringify(clean);\n      if (!seen.has(key)) { seen.add(key); result.push(clean); }\n    }\n    return result;\n  }",
+    "routing": {
+      "schemaVersion": 1,
+      "sources": {
+        "pl-men-general": {
+          "name": "Ministerstwo Edukacji Narodowej (MEN)",
+          "url": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego",
+          "provider": "official-catalog",
+          "country": "PL",
+          "art": "school-holiday",
+          "status": "verified",
+          "revision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6",
+          "reviewedOn": "2026-11-30",
+          "requiresRegion": true,
+          "regions": [
+            "PL-DS",
+            "PL-KP",
+            "PL-LB",
+            "PL-LD",
+            "PL-LU",
+            "PL-MA",
+            "PL-MZ",
+            "PL-OP",
+            "PL-PD",
+            "PL-PK",
+            "PL-PM",
+            "PL-SK",
+            "PL-SL",
+            "PL-WN",
+            "PL-WP",
+            "PL-ZP"
+          ],
+          "years": [
+            2025,
+            2026,
+            2027,
+            2028
+          ],
+          "scope": "general-public-school"
+        },
+        "cz-msmt-general": {
+          "name": "Ministerstvo školství, mládeže a tělovýchovy (MŠMT)",
+          "url": "https://msmt.gov.cz/vzdelavani/organizace-roku",
+          "provider": "official-catalog",
+          "country": "CZ",
+          "art": "school-holiday",
+          "status": "verified",
+          "revision": "311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1",
+          "reviewedOn": "2026-11-30",
+          "requiresRegion": true,
+          "regions": [
+            "CZ-JC-CB",
+            "CZ-JC-CK",
+            "CZ-JC-JH",
+            "CZ-JC-PI",
+            "CZ-JC-PT",
+            "CZ-JC-ST",
+            "CZ-JC-TA",
+            "CZ-JM-BK",
+            "CZ-JM-BM",
+            "CZ-JM-BO",
+            "CZ-JM-BV",
+            "CZ-JM-HO",
+            "CZ-JM-VY",
+            "CZ-JM-ZN",
+            "CZ-KA-CH",
+            "CZ-KA-KV",
+            "CZ-KA-SO",
+            "CZ-KR-HK",
+            "CZ-KR-JC",
+            "CZ-KR-NA",
+            "CZ-KR-RK",
+            "CZ-KR-TU",
+            "CZ-LI-CL",
+            "CZ-LI-JN",
+            "CZ-LI-LB",
+            "CZ-LI-SM",
+            "CZ-MO-BR",
+            "CZ-MO-FM",
+            "CZ-MO-KI",
+            "CZ-MO-NJ",
+            "CZ-MO-OP",
+            "CZ-MO-OV",
+            "CZ-OL-JE",
+            "CZ-OL-OC",
+            "CZ-OL-PR",
+            "CZ-OL-PV",
+            "CZ-OL-SU",
+            "CZ-PA-CR",
+            "CZ-PA-PU",
+            "CZ-PA-SY",
+            "CZ-PA-UO",
+            "CZ-PL-DO",
+            "CZ-PL-KT",
+            "CZ-PL-PJ",
+            "CZ-PL-PM",
+            "CZ-PL-PS",
+            "CZ-PL-RO",
+            "CZ-PL-TC",
+            "CZ-PR-1-5",
+            "CZ-PR-6-10",
+            "CZ-ST-BE",
+            "CZ-ST-BN",
+            "CZ-ST-KH",
+            "CZ-ST-KL",
+            "CZ-ST-KO",
+            "CZ-ST-MB",
+            "CZ-ST-ME",
+            "CZ-ST-NB",
+            "CZ-ST-PB",
+            "CZ-ST-PH",
+            "CZ-ST-PZ",
+            "CZ-ST-RA",
+            "CZ-US-CV",
+            "CZ-US-DC",
+            "CZ-US-LN",
+            "CZ-US-LT",
+            "CZ-US-MO",
+            "CZ-US-TP",
+            "CZ-US-UL",
+            "CZ-VY-HB",
+            "CZ-VY-JI",
+            "CZ-VY-PE",
+            "CZ-VY-TR",
+            "CZ-VY-ZR",
+            "CZ-ZL-KM",
+            "CZ-ZL-UH",
+            "CZ-ZL-VS",
+            "CZ-ZL-ZL"
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "scope": "general-school-calendar"
+        }
+      },
+      "policies": [
+        {
+          "country": "PL",
+          "art": "school-holiday",
+          "sources": [
+            "pl-men-general"
+          ]
+        },
+        {
+          "country": "CZ",
+          "art": "school-holiday",
+          "sources": [
+            "cz-msmt-general"
+          ]
+        }
+      ],
+      "publicRegionAliases": {
+        "CZ": {
+          "CZ-PR-1-5": "CZ-PR",
+          "CZ-PR-6-10": "CZ-PR"
+        }
+      }
+    },
+    "call": "    const abrufNachweis = normalisiereFeiertagsAbrufNachweis(or.abrufNachweis);\n    if (abrufNachweis) o.abrufNachweis = abrufNachweis;",
+    "callAfter": "    const abrufNachweis = normalisiereFeiertagsAbrufNachweis(or.abrufNachweis, true);\n    if (abrufNachweis) o.abrufNachweis = abrufNachweis;"
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "blob": "bd4494a517ebb868d4dabfb82cb88f7b5c57c97a",
+    "outer": "  function normalisiereFeiertagsAbrufNachweis(value) {\n    if (!value || typeof value !== \"object\" || Array.isArray(value) ||\n      typeof value.land !== \"string\" || typeof value.region !== \"string\" ||\n      typeof value.ferien !== \"boolean\" || typeof value.alleRegionen !== \"boolean\") return null;\n    const land = LAENDER.find(item => item.code === value.land);\n    if (!land || value.region && !land.regionen.some(item => item[0] === value.region) ||\n      value.alleRegionen && (!land.regionen.length || schulferienOhneRegion(land.code) || land.allowAllRegions === false)) return null;\n    const jahre = value.jahre;\n    if (!Array.isArray(jahre) || !jahre.length || jahre.length > 3 ||\n      !jahre.every(jahr => Number.isInteger(jahr) && jahr >= 1900 && jahr <= 2200) ||\n      new Set(jahre).size !== jahre.length) return null;\n    const istTeilmenge = list => Array.isArray(list) && list.length <= jahre.length &&\n      new Set(list).size === list.length && list.every(jahr => jahre.includes(jahr));\n    if (!istTeilmenge(value.offeneJahre) || !istTeilmenge(value.offeneFeiertagsJahre)) return null;\n    // Display evidence only. Persisted status never authorizes cache replacement.\n    return { land: value.land, region: value.region, ferien: value.ferien, alleRegionen: value.alleRegionen,\n      jahre: jahre.slice().sort((a, b) => a - b), offeneJahre: value.offeneJahre.slice().sort((a, b) => a - b),\n      offeneFeiertagsJahre: value.offeneFeiertagsJahre.slice().sort((a, b) => a - b),\n      ...(Array.isArray(value.quellen) ? { quellen: normalisiereFeiertagsQuellenNachweise(value.quellen, value) } : {}) };\n  }",
+    "after": "  function normalisiereFeiertagsAbrufNachweis(value, historisch = false) {\n    if (!value || typeof value !== \"object\" || Array.isArray(value) ||\n      typeof value.land !== \"string\" || typeof value.region !== \"string\" ||\n      typeof value.ferien !== \"boolean\" || typeof value.alleRegionen !== \"boolean\") return null;\n    const land = LAENDER.find(item => item.code === value.land);\n    const regionEntfallen = !!land && !!value.region && !land.regionen.some(item => item[0] === value.region);\n    // Only the book-load path may keep a retired exact region's display evidence.\n    const historischesGebiet = historisch && regionEntfallen && !value.alleRegionen &&\n      /^[A-Z0-9-]{1,64}$/.test(value.region) && value.region.startsWith(value.land + \"-\");\n    if (!land || regionEntfallen && !historischesGebiet ||\n      value.alleRegionen && (!land.regionen.length || schulferienOhneRegion(land.code) || land.allowAllRegions === false)) return null;\n    const jahre = value.jahre;\n    if (!Array.isArray(jahre) || !jahre.length || jahre.length > 3 ||\n      !jahre.every(jahr => Number.isInteger(jahr) && jahr >= 1900 && jahr <= 2200) ||\n      new Set(jahre).size !== jahre.length) return null;\n    const istTeilmenge = list => Array.isArray(list) && list.length <= jahre.length &&\n      new Set(list).size === list.length && list.every(jahr => jahre.includes(jahr));\n    if (!istTeilmenge(value.offeneJahre) || !istTeilmenge(value.offeneFeiertagsJahre)) return null;\n    const quellen = Array.isArray(value.quellen) ? normalisiereFeiertagsQuellenNachweise(value.quellen, value) : null;\n    if (historischesGebiet && !quellen?.some(proof => proof.region === value.region)) return null;\n    // Display evidence only. Persisted status never authorizes cache replacement.\n    return { land: value.land, region: value.region, ferien: value.ferien, alleRegionen: value.alleRegionen,\n      jahre: jahre.slice().sort((a, b) => a - b), offeneJahre: value.offeneJahre.slice().sort((a, b) => a - b),\n      offeneFeiertagsJahre: value.offeneFeiertagsJahre.slice().sort((a, b) => a - b),\n      ...(quellen ? { quellen } : {}) };\n  }",
+    "helpers": "  function kalenderQuellenRegel(country, art) {\n    const routing = typeof holidaySourceRouting === \"object\" ? holidaySourceRouting : null;\n    return routing?.policies?.find(rule => rule.country === country && rule.art === art) || null;\n  }\n\n  function kalenderQuelle(sourceId) {\n    const sources = typeof holidaySourceRouting === \"object\" ? holidaySourceRouting.sources : null;\n    return sources && Object.prototype.hasOwnProperty.call(sources, sourceId) ? sources[sourceId] : null;\n  }\n\n  function normalisiereFeiertagsQuellenNachweise(value, anfrage, aktuell = false) {\n    if (!Array.isArray(value)) return [];\n    const land = LAENDER.find(item => item.code === anfrage.land);\n    const targets = new Set(anfrage.alleRegionen ? (land?.regionen || []).map(item => item[0]) : [anfrage.region]);\n    const years = new Set(anfrage.jahre || []), result = [], seen = new Set();\n    for (const item of value.slice(0, 4096)) {\n      if (!item || item.country !== anfrage.land || ![\"public-holiday\", \"school-holiday\"].includes(item.art) ||\n        item.art === \"school-holiday\" && !anfrage.ferien || !Number.isInteger(item.year) || !years.has(item.year) ||\n        typeof item.region !== \"string\" || ![\"verified\", \"unavailable\", \"failed\"].includes(item.status) ||\n        typeof item.sourceRevision !== \"string\" || !/^[a-f0-9]{64}$/.test(item.sourceRevision)) continue;\n      const source = kalenderQuelle(item.sourceId), rule = kalenderQuellenRegel(item.country, item.art);\n      if (aktuell) {\n        if (!source || !rule?.sources?.includes(item.sourceId) || source.country !== item.country || source.art !== item.art ||\n          source.scope !== item.scope || !targets.has(item.region) && (source.requiresRegion || item.region !== \"\")) continue;\n      } else {\n        // Persisted receipts are historical display evidence, not current import authority.\n        // Keep their original source/scope even after a policy or source is withdrawn.\n        const id = v => typeof v === \"string\" && /^[A-Za-z0-9._:-]{1,128}$/.test(v);\n        if (!id(item.sourceId) || !id(item.scope) || !targets.has(item.region) && item.region !== \"\") continue;\n      }\n      if (aktuell && (source.revision !== item.sourceRevision || item.status === \"verified\" &&\n        (source.status !== \"verified\" || !source.years?.includes(item.year) ||\n          source.requiresRegion && (!item.region || !source.regions?.includes(item.region))))) continue;\n      const clean = { country: item.country, region: item.region, art: item.art, year: item.year,\n        sourceId: item.sourceId, sourceRevision: item.sourceRevision, status: item.status, scope: item.scope };\n      const key = JSON.stringify(clean);\n      if (!seen.has(key)) { seen.add(key); result.push(clean); }\n    }\n    return result;\n  }",
+    "routing": {
+      "schemaVersion": 1,
+      "sources": {
+        "pl-men-general": {
+          "name": "Ministerstwo Edukacji Narodowej (MEN)",
+          "url": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego",
+          "provider": "official-catalog",
+          "country": "PL",
+          "art": "school-holiday",
+          "status": "verified",
+          "revision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6",
+          "reviewedOn": "2026-11-30",
+          "requiresRegion": true,
+          "regions": [
+            "PL-DS",
+            "PL-KP",
+            "PL-LB",
+            "PL-LD",
+            "PL-LU",
+            "PL-MA",
+            "PL-MZ",
+            "PL-OP",
+            "PL-PD",
+            "PL-PK",
+            "PL-PM",
+            "PL-SK",
+            "PL-SL",
+            "PL-WN",
+            "PL-WP",
+            "PL-ZP"
+          ],
+          "years": [
+            2025,
+            2026,
+            2027,
+            2028
+          ],
+          "scope": "general-public-school"
+        },
+        "cz-msmt-general": {
+          "name": "Ministerstvo školství, mládeže a tělovýchovy (MŠMT)",
+          "url": "https://msmt.gov.cz/vzdelavani/organizace-roku",
+          "provider": "official-catalog",
+          "country": "CZ",
+          "art": "school-holiday",
+          "status": "verified",
+          "revision": "311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1",
+          "reviewedOn": "2026-11-30",
+          "requiresRegion": true,
+          "regions": [
+            "CZ-JC-CB",
+            "CZ-JC-CK",
+            "CZ-JC-JH",
+            "CZ-JC-PI",
+            "CZ-JC-PT",
+            "CZ-JC-ST",
+            "CZ-JC-TA",
+            "CZ-JM-BK",
+            "CZ-JM-BM",
+            "CZ-JM-BO",
+            "CZ-JM-BV",
+            "CZ-JM-HO",
+            "CZ-JM-VY",
+            "CZ-JM-ZN",
+            "CZ-KA-CH",
+            "CZ-KA-KV",
+            "CZ-KA-SO",
+            "CZ-KR-HK",
+            "CZ-KR-JC",
+            "CZ-KR-NA",
+            "CZ-KR-RK",
+            "CZ-KR-TU",
+            "CZ-LI-CL",
+            "CZ-LI-JN",
+            "CZ-LI-LB",
+            "CZ-LI-SM",
+            "CZ-MO-BR",
+            "CZ-MO-FM",
+            "CZ-MO-KI",
+            "CZ-MO-NJ",
+            "CZ-MO-OP",
+            "CZ-MO-OV",
+            "CZ-OL-JE",
+            "CZ-OL-OC",
+            "CZ-OL-PR",
+            "CZ-OL-PV",
+            "CZ-OL-SU",
+            "CZ-PA-CR",
+            "CZ-PA-PU",
+            "CZ-PA-SY",
+            "CZ-PA-UO",
+            "CZ-PL-DO",
+            "CZ-PL-KT",
+            "CZ-PL-PJ",
+            "CZ-PL-PM",
+            "CZ-PL-PS",
+            "CZ-PL-RO",
+            "CZ-PL-TC",
+            "CZ-PR-1-5",
+            "CZ-PR-6-10",
+            "CZ-ST-BE",
+            "CZ-ST-BN",
+            "CZ-ST-KH",
+            "CZ-ST-KL",
+            "CZ-ST-KO",
+            "CZ-ST-MB",
+            "CZ-ST-ME",
+            "CZ-ST-NB",
+            "CZ-ST-PB",
+            "CZ-ST-PH",
+            "CZ-ST-PZ",
+            "CZ-ST-RA",
+            "CZ-US-CV",
+            "CZ-US-DC",
+            "CZ-US-LN",
+            "CZ-US-LT",
+            "CZ-US-MO",
+            "CZ-US-TP",
+            "CZ-US-UL",
+            "CZ-VY-HB",
+            "CZ-VY-JI",
+            "CZ-VY-PE",
+            "CZ-VY-TR",
+            "CZ-VY-ZR",
+            "CZ-ZL-KM",
+            "CZ-ZL-UH",
+            "CZ-ZL-VS",
+            "CZ-ZL-ZL"
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "scope": "general-school-calendar"
+        }
+      },
+      "policies": [
+        {
+          "country": "PL",
+          "art": "school-holiday",
+          "sources": [
+            "pl-men-general"
+          ]
+        },
+        {
+          "country": "CZ",
+          "art": "school-holiday",
+          "sources": [
+            "cz-msmt-general"
+          ]
+        }
+      ],
+      "publicRegionAliases": {
+        "CZ": {
+          "CZ-PR-1-5": "CZ-PR",
+          "CZ-PR-6-10": "CZ-PR"
+        }
+      }
+    },
+    "call": "    const abrufNachweis = normalisiereFeiertagsAbrufNachweis(or.abrufNachweis);\n    if (abrufNachweis) o.abrufNachweis = abrufNachweis;",
+    "callAfter": "    const abrufNachweis = normalisiereFeiertagsAbrufNachweis(or.abrufNachweis, true);\n    if (abrufNachweis) o.abrufNachweis = abrufNachweis;"
+  }
+]

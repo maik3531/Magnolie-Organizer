@@ -1,0 +1,687 @@
+{
+  "basis": {
+    "main": "ac7f8c3d4e8a1716841d6bf8c3e391c1c1483b45",
+    "regional": "853c6f61d6d39b321ebf061f4d9df6b358556d52",
+    "menPatchBlob": "f0b5e53b96e6dedf0460465991625e28e3b10978",
+    "cz": "5dd4674bd4b56e0d605509fe6599d3e82b791e1c",
+    "historical": "734d2778c5caadbfb50b1e5e7ffc447235778ef4"
+  },
+  "runtime": "controlled V8 host; actual extracted functions, not native SaveACK",
+  "textRoundtrip": true,
+  "results": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "total": 36,
+      "before": 30,
+      "after": 36,
+      "repeat": 36,
+      "strict": 36,
+      "unchanged": 36,
+      "retiredStrict": 36,
+      "failed": [],
+      "cases": [
+        {
+          "name": "PL:ordinary current",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:removed exact region",
+          "before": false,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:removed region and source",
+          "before": false,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:removed region and source, failed receipt",
+          "before": false,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:removed source, still valid region",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired region no receipt",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired region national receipt only",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired region wrong year",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired region wrong country",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired region foreign region",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired region malformed",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired all regions",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired unknown country",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired school opted out",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired duplicate years",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired malformed source revision",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired wrong receipt scope syntax",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:current no source proof",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:ordinary current",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:removed exact region",
+          "before": false,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:removed region and source",
+          "before": false,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:removed region and source, failed receipt",
+          "before": false,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:removed source, still valid region",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired region no receipt",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired region national receipt only",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired region wrong year",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired region wrong country",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired region foreign region",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired region malformed",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired all regions",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired unknown country",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired school opted out",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired duplicate years",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired malformed source revision",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired wrong receipt scope syntax",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:current no source proof",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "total": 36,
+      "before": 30,
+      "after": 36,
+      "repeat": 36,
+      "strict": 36,
+      "unchanged": 36,
+      "retiredStrict": 36,
+      "failed": [],
+      "cases": [
+        {
+          "name": "PL:ordinary current",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:removed exact region",
+          "before": false,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:removed region and source",
+          "before": false,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:removed region and source, failed receipt",
+          "before": false,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:removed source, still valid region",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired region no receipt",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired region national receipt only",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired region wrong year",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired region wrong country",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired region foreign region",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired region malformed",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired all regions",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired unknown country",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired school opted out",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired duplicate years",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired malformed source revision",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:retired wrong receipt scope syntax",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "PL:current no source proof",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:ordinary current",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:removed exact region",
+          "before": false,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:removed region and source",
+          "before": false,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:removed region and source, failed receipt",
+          "before": false,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:removed source, still valid region",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired region no receipt",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired region national receipt only",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired region wrong year",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired region wrong country",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired region foreign region",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired region malformed",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired all regions",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired unknown country",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired school opted out",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired duplicate years",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired malformed source revision",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:retired wrong receipt scope syntax",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        },
+        {
+          "name": "CZ:current no source proof",
+          "before": true,
+          "after": true,
+          "repeat": true,
+          "strict": true,
+          "unchanged": true,
+          "retiredStrict": true
+        }
+      ]
+    }
+  ]
+}
