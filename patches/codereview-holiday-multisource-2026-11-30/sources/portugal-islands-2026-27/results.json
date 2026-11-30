@@ -1,0 +1,304 @@
+{
+  "checks": [
+    {
+      "name": "provider snapshot count",
+      "ok": true,
+      "detail": 18
+    },
+    {
+      "name": "all provider rows declare national scope",
+      "ok": true,
+      "detail": 18
+    },
+    {
+      "name": "selectable PT-MA",
+      "ok": true,
+      "detail": "PT-MA"
+    },
+    {
+      "name": "selectable PT-MA-FU",
+      "ok": true,
+      "detail": "PT-MA-FU"
+    },
+    {
+      "name": "selectable PT-AC",
+      "ok": true,
+      "detail": "PT-AC"
+    },
+    {
+      "name": "selectable PT-AC-PV",
+      "ok": true,
+      "detail": "PT-AC-PV"
+    },
+    {
+      "name": "selectable PT-LI",
+      "ok": true,
+      "detail": "PT-LI"
+    },
+    {
+      "name": "PT-MA Christmas holidays",
+      "ok": true,
+      "detail": {
+        "expected": "different",
+        "actual": "different",
+        "authorityPeriod": [
+          "2026-12-17",
+          "2026-12-31"
+        ],
+        "providerPeriods": [
+          {
+            "id": "d3a3ab26-8346-4998-b29d-205252266453",
+            "dates": [
+              "2026-12-16",
+              "2026-12-31"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "PT-MA Carnival holidays",
+      "ok": true,
+      "detail": {
+        "expected": "equal",
+        "actual": "equal",
+        "authorityPeriod": [
+          "2027-02-08",
+          "2027-02-10"
+        ],
+        "providerPeriods": [
+          {
+            "id": "bd1107c9-187c-490a-bee2-b3f6e5c4218b",
+            "dates": [
+              "2027-02-08",
+              "2027-02-10"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "PT-MA Easter holidays",
+      "ok": true,
+      "detail": {
+        "expected": "different",
+        "actual": "different",
+        "authorityPeriod": [
+          "2027-03-22",
+          "2027-04-01"
+        ],
+        "providerPeriods": [
+          {
+            "id": "a6d346c3-d759-4ada-ba41-b9647892353f",
+            "dates": [
+              "2027-03-22",
+              "2027-04-02"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "PT-AC Christmas holidays",
+      "ok": true,
+      "detail": {
+        "expected": "different",
+        "actual": "different",
+        "authorityPeriod": [
+          "2026-12-21",
+          "2026-12-31"
+        ],
+        "providerPeriods": [
+          {
+            "id": "d3a3ab26-8346-4998-b29d-205252266453",
+            "dates": [
+              "2026-12-16",
+              "2026-12-31"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "PT-AC Carnival holidays",
+      "ok": true,
+      "detail": {
+        "expected": "equal",
+        "actual": "equal",
+        "authorityPeriod": [
+          "2027-02-08",
+          "2027-02-10"
+        ],
+        "providerPeriods": [
+          {
+            "id": "bd1107c9-187c-490a-bee2-b3f6e5c4218b",
+            "dates": [
+              "2027-02-08",
+              "2027-02-10"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "PT-AC Easter holidays",
+      "ok": true,
+      "detail": {
+        "expected": "equal",
+        "actual": "equal",
+        "authorityPeriod": [
+          "2027-03-22",
+          "2027-04-02"
+        ],
+        "providerPeriods": [
+          {
+            "id": "a6d346c3-d759-4ada-ba41-b9647892353f",
+            "dates": [
+              "2027-03-22",
+              "2027-04-02"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "PT-AC semester interruption",
+      "ok": true,
+      "detail": {
+        "expected": "missing",
+        "actual": "missing",
+        "authorityPeriod": [
+          "2027-01-25",
+          "2027-01-26"
+        ],
+        "providerPeriods": []
+      }
+    },
+    {
+      "name": "PT-AC-PV Christmas holidays",
+      "ok": true,
+      "detail": {
+        "expected": "different",
+        "actual": "different",
+        "authorityPeriod": [
+          "2026-12-21",
+          "2026-12-31"
+        ],
+        "providerPeriods": [
+          {
+            "id": "d3a3ab26-8346-4998-b29d-205252266453",
+            "dates": [
+              "2026-12-16",
+              "2026-12-31"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "PT-AC-PV Carnival holidays",
+      "ok": true,
+      "detail": {
+        "expected": "equal",
+        "actual": "equal",
+        "authorityPeriod": [
+          "2027-02-08",
+          "2027-02-10"
+        ],
+        "providerPeriods": [
+          {
+            "id": "bd1107c9-187c-490a-bee2-b3f6e5c4218b",
+            "dates": [
+              "2027-02-08",
+              "2027-02-10"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "PT-AC-PV Easter holidays",
+      "ok": true,
+      "detail": {
+        "expected": "equal",
+        "actual": "equal",
+        "authorityPeriod": [
+          "2027-03-22",
+          "2027-04-02"
+        ],
+        "providerPeriods": [
+          {
+            "id": "a6d346c3-d759-4ada-ba41-b9647892353f",
+            "dates": [
+              "2027-03-22",
+              "2027-04-02"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "term end difference is not a summer interval",
+      "ok": true,
+      "detail": {
+        "madeiraGrades5to8and10": "2027-06-09",
+        "mainlandGrades5to8and10": "2027-06-11"
+      }
+    }
+  ],
+  "passed": 18,
+  "total": 18,
+  "negativeMutations": [
+    {
+      "name": "wrong national flag",
+      "detected": true,
+      "failed": [
+        "all provider rows declare national scope"
+      ]
+    },
+    {
+      "name": "missing selectable island",
+      "detected": true,
+      "failed": [
+        "selectable PT-MA"
+      ]
+    },
+    {
+      "name": "unexpected date change to regional Christmas",
+      "detected": true,
+      "failed": [
+        "PT-MA Christmas holidays"
+      ]
+    },
+    {
+      "name": "missing Carnival",
+      "detected": true,
+      "failed": [
+        "provider snapshot count",
+        "PT-MA Carnival holidays",
+        "PT-AC Carnival holidays",
+        "PT-AC-PV Carnival holidays"
+      ]
+    },
+    {
+      "name": "duplicate Easter",
+      "detected": true,
+      "failed": [
+        "provider snapshot count",
+        "PT-MA Easter holidays",
+        "PT-AC Easter holidays",
+        "PT-AC-PV Easter holidays"
+      ]
+    },
+    {
+      "name": "unexpected semester row",
+      "detected": true,
+      "failed": [
+        "provider snapshot count",
+        "PT-AC semester interruption"
+      ]
+    }
+  ],
+  "detected": 6,
+  "execution": "V8, actual frozen provider and inventory blobs; source facts manually transcribed; no product or CI run"
+}
