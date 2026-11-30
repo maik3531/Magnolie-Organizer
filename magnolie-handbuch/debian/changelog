@@ -1,3 +1,10 @@
+magnolie-handbuch (2.0.31) unstable; urgency=medium
+
+  * Gleicht Paket- und Versionsverweise an Magnolie Organizer 2.0.31 an.
+  * Erläutert Kalender-Motive und die vereinfachten Zeitzoneneinstellungen.
+
+ -- Maik Walter <maik3531@gmail.com>  Mon, 30 Nov 2026 12:56:00 +0100
+
 magnolie-handbuch (2.0.30) unstable; urgency=high
 
   * Gleicht Versions- und Paketverweise an die Korrekturveröffentlichung an.

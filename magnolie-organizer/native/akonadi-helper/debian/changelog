@@ -1,3 +1,9 @@
+magnolie-organizer-kde (2.0.31) unstable; urgency=medium
+
+  * Gleicht die optionale Akonadi-Erweiterung an Magnolie Organizer 2.0.31 an.
+
+ -- Maik Walter <maik3531@gmail.com>  Mon, 30 Nov 2026 12:56:00 +0100
+
 magnolie-organizer-kde (2.0.30) unstable; urgency=high
 
   * Gleicht die optionale Akonadi-Erweiterung an Magnolie Organizer 2.0.30 an.

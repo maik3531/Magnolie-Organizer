@@ -15,110 +15,90 @@
 (function () {
 
   /* Die Fassung erscheint auf der Seite „Über". */
-const FASSUNG = "2.0.30";
+const FASSUNG = "2.0.31";
 const S = (x) => (x === undefined || x === null) ? "" : String(x);
 
-const NEU_IN_DIESER_FASSUNG_FASSUNG = "2.0.30";
+const NEU_IN_DIESER_FASSUNG_FASSUNG = "2.0.31";
 const NEU_IN_DIESER_FASSUNG = {
   "de": [
     "Neu in dieser Version",
-    "Stellt einheitliche Linux-Einstellungsreiter wieder her und korrigiert die Downloadfrist des Windows-Installers",
-    "Magnolie Notes 1.0.21 — unverändert"
+    "Magnolie Notes 1.0.22"
   ],
   "en": [
     "What's new in this version",
-    "Restores uniform Linux settings tabs and corrects the Windows installer download timeout",
-    "Magnolie Notes 1.0.21 — unchanged"
+    "Magnolie Notes 1.0.22"
   ],
   "fr": [
     "Nouveautés de cette version",
-    "Rétablit des onglets de paramètres Linux uniformes et corrige le délai de téléchargement du programme d’installation Windows",
-    "Magnolie Notes 1.0.21 — inchangé"
+    "Magnolie Notes 1.0.22"
   ],
   "es": [
     "Novedades de esta versión",
-    "Restaura las pestañas uniformes de ajustes en Linux y corrige el plazo de descarga del instalador de Windows",
-    "Magnolie Notes 1.0.21 — sin cambios"
+    "Magnolie Notes 1.0.22"
   ],
   "it": [
     "Novità di questa versione",
-    "Ripristina le schede uniformi delle impostazioni Linux e corregge il limite di tempo per il download del programma di installazione Windows",
-    "Magnolie Notes 1.0.21 — invariato"
+    "Magnolie Notes 1.0.22"
   ],
   "nl": [
     "Nieuw in deze versie",
-    "Herstelt uniforme Linux-instellingentabbladen en corrigeert de downloadtermijn van het Windows-installatieprogramma",
-    "Magnolie Notes 1.0.21 — ongewijzigd"
+    "Magnolie Notes 1.0.22"
   ],
   "pt": [
     "Novidades desta versão",
-    "Repõe os separadores uniformes das definições Linux e corrige o prazo de transferência do instalador Windows",
-    "Magnolie Notes 1.0.21 — sem alterações"
+    "Magnolie Notes 1.0.22"
   ],
   "ru": [
     "Новое в этой версии",
-    "Восстанавливает одинаковые вкладки настроек Linux и исправляет время ожидания загрузки установщика Windows",
-    "Magnolie Notes 1.0.21 — без изменений"
+    "Magnolie Notes 1.0.22"
   ],
   "cs": [
     "Co je nového v této verzi",
-    "Obnovuje jednotné karty nastavení Linuxu a opravuje časový limit stahování instalátoru Windows",
-    "Magnolie Notes 1.0.21 — beze změn"
+    "Magnolie Notes 1.0.22"
   ],
   "pl": [
     "Nowości w tej wersji",
-    "Przywraca jednolite karty ustawień Linuksa i poprawia limit czasu pobierania instalatora Windows",
-    "Magnolie Notes 1.0.21 — bez zmian"
+    "Magnolie Notes 1.0.22"
   ],
   "hsb": [
     "Nowe w tutej wersiji",
-    "Wobnowja jednotne rajtarki nastajenjow Linuxa a koriguje časowy limit za sćehnjenje instalaciskeho programa Windows",
-    "Magnolie Notes 1.0.21 — njezměnjeny"
+    "Magnolie Notes 1.0.22"
   ],
   "da": [
     "Nyt i denne version",
-    "Gendanner ensartede Linux-indstillingsfaner og retter tidsgrænsen for download af Windows-installationsprogrammet",
-    "Magnolie Notes 1.0.21 — uændret"
+    "Magnolie Notes 1.0.22"
   ],
   "nb": [
     "Nytt i denne versjonen",
-    "Gjenoppretter ensartede Linux-innstillingsfaner og retter tidsgrensen for nedlasting av Windows-installasjonsprogrammet",
-    "Magnolie Notes 1.0.21 — uendret"
+    "Magnolie Notes 1.0.22"
   ],
   "hi": [
     "इस संस्करण में नया",
-    "Linux सेटिंग टैब का एकसमान रूप बहाल करता है और Windows इंस्टॉलर डाउनलोड की समय-सीमा ठीक करता है",
-    "Magnolie Notes 1.0.21 — अपरिवर्तित"
+    "Magnolie Notes 1.0.22"
   ],
   "zh-cn": [
     "此版本的新功能",
-    "恢复统一的 Linux 设置选项卡，并修正 Windows 安装程序的下载时限",
-    "Magnolie Notes 1.0.21 — 未更改"
+    "Magnolie Notes 1.0.22"
   ],
   "ja": [
     "このバージョンの新機能",
-    "Linux 設定タブの統一表示を復元し、Windows インストーラーのダウンロード制限時間を修正",
-    "Magnolie Notes 1.0.21 — 変更なし"
+    "Magnolie Notes 1.0.22"
   ],
   "ar": [
     "ما الجديد في هذا الإصدار",
-    "يستعيد علامات تبويب إعدادات Linux المتناسقة ويصحح المهلة الزمنية لتنزيل مثبّت Windows",
-    "Magnolie Notes 1.0.21 — دون تغيير"
+    "Magnolie Notes 1.0.22"
   ],
   "uk": [
     "Нове в цій версії",
-    "Відновлює однакові вкладки налаштувань Linux і виправляє час очікування завантаження інсталятора Windows",
-    "Magnolie Notes 1.0.21 — без змін"
+    "Magnolie Notes 1.0.22"
   ],
   "be": [
     "Што новага ў гэтай версіі",
-    "Аднаўляе аднолькавыя ўкладкі налад Linux і выпраўляе час чакання спампоўвання ўсталёўшчыка Windows",
-    "Magnolie Notes 1.0.21 — без змен"
+    "Magnolie Notes 1.0.22"
   ],
   "tr": [
     "Bu sürümdeki yenilikler",
-    "Linux ayar sekmelerinin tutarlı görünümünü geri getirir ve Windows yükleyicisinin indirme zaman aşımını düzeltir",
-    "Magnolie Notes 1.0.21 — değişmedi"
+    "Magnolie Notes 1.0.22"
   ]
 };
 if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {

@@ -1,3 +1,10 @@
+magnolie-organizer (2.0.31) unstable; urgency=medium
+
+  * Vorbereitung des Gesamtkandidaten mit Kalender-, Import- und
+    Verbindungskorrekturen für die getrennte Paketabnahme.
+
+ -- Maik Walter <maik3531@gmail.com>  Mon, 30 Nov 2026 12:56:00 +0100
+
 magnolie-organizer (2.0.30) unstable; urgency=high
 
   * Stellt gleichmäßige einzeilige Einstellungsreiter unter Linux wieder her.

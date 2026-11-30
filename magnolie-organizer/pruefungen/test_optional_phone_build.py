@@ -212,7 +212,7 @@ def test_public_wrapper_executes_real_private_program_with_same_cli_and_without_
     bindir, data = payload(tmp_path); stage(bindir, data)
     env = environment(tmp_path)
     env['PYTHONPATH'] = str(ROOT / 'bin') # Deliberate wrong-source fallback must not be needed.
-    for arguments, expected in ((['--version'], '2.0.30'), (['--language', 'en', '--help'], 'Usage:')):
+    for arguments, expected in ((['--version'], '2.0.31'), (['--language', 'en', '--help'], 'Usage:')):
         result = subprocess.run([sys.executable, '-I', '-B', str(bindir / 'magnolie-organizer'), *arguments],
             cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30)
         assert result.returncode == 0, result.stdout + result.stderr

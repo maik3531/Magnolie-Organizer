@@ -15,110 +15,90 @@
 (function () {
 
   /* Die Fassung erscheint auf der Seite „Über". */
-const FASSUNG = "2.0.30";
+const FASSUNG = "2.0.31";
 const S = (x) => (x === undefined || x === null) ? "" : String(x);
-const NEU_IN_DIESER_FASSUNG_VERSION = "2.0.30";
+const NEU_IN_DIESER_FASSUNG_VERSION = "2.0.31";
 
 const NEU_IN_DIESER_FASSUNG = {
   "de": [
     "Neu in dieser Version",
-    "Korrigiert die Downloadfrist für Windows-Updateinstaller",
-    "Magnolie Notes 1.0.21 — unverändert"
+    "Magnolie Notes 1.0.22"
   ],
   "en": [
     "What's new in this version",
-    "Corrects the timeout for downloading Windows update installers",
-    "Magnolie Notes 1.0.21 — unchanged"
+    "Magnolie Notes 1.0.22"
   ],
   "fr": [
     "Nouveautés de cette version",
-    "Corrige le délai de téléchargement des programmes de mise à jour Windows",
-    "Magnolie Notes 1.0.21 — inchangé"
+    "Magnolie Notes 1.0.22"
   ],
   "es": [
     "Novedades de esta versión",
-    "Corrige el plazo de descarga de los instaladores de actualizaciones de Windows",
-    "Magnolie Notes 1.0.21 — sin cambios"
+    "Magnolie Notes 1.0.22"
   ],
   "it": [
     "Novità di questa versione",
-    "Corregge il limite di tempo per il download degli aggiornamenti Windows",
-    "Magnolie Notes 1.0.21 — invariato"
+    "Magnolie Notes 1.0.22"
   ],
   "nl": [
     "Nieuw in deze versie",
-    "Corrigeert de downloadtermijn van Windows-update-installatieprogramma’s",
-    "Magnolie Notes 1.0.21 — ongewijzigd"
+    "Magnolie Notes 1.0.22"
   ],
   "pt": [
     "Novidades desta versão",
-    "Corrige o prazo de transferência dos instaladores de atualizações Windows",
-    "Magnolie Notes 1.0.21 — sem alterações"
+    "Magnolie Notes 1.0.22"
   ],
   "ru": [
     "Новое в этой версии",
-    "Исправляет время ожидания загрузки установщиков обновлений Windows",
-    "Magnolie Notes 1.0.21 — без изменений"
+    "Magnolie Notes 1.0.22"
   ],
   "cs": [
     "Co je nového v této verzi",
-    "Opravuje časový limit stahování instalačních programů aktualizací Windows",
-    "Magnolie Notes 1.0.21 — beze změn"
+    "Magnolie Notes 1.0.22"
   ],
   "pl": [
     "Nowości w tej wersji",
-    "Poprawia limit czasu pobierania instalatorów aktualizacji Windows",
-    "Magnolie Notes 1.0.21 — bez zmian"
+    "Magnolie Notes 1.0.22"
   ],
   "hsb": [
     "Nowe w tutej wersiji",
-    "Koriguje časowy limit za sćehnjenje aktualizaciskich instalatorow Windows",
-    "Magnolie Notes 1.0.21 — njezměnjeny"
+    "Magnolie Notes 1.0.22"
   ],
   "da": [
     "Nyt i denne version",
-    "Retter tidsgrænsen for download af Windows-opdateringsprogrammer",
-    "Magnolie Notes 1.0.21 — uændret"
+    "Magnolie Notes 1.0.22"
   ],
   "nb": [
     "Nytt i denne versjonen",
-    "Retter tidsgrensen for nedlasting av Windows-oppdateringsprogrammer",
-    "Magnolie Notes 1.0.21 — uendret"
+    "Magnolie Notes 1.0.22"
   ],
   "hi": [
     "इस संस्करण में नया",
-    "Windows अपडेट इंस्टॉलर डाउनलोड की समय-सीमा ठीक करता है",
-    "Magnolie Notes 1.0.21 — अपरिवर्तित"
+    "Magnolie Notes 1.0.22"
   ],
   "zh-cn": [
     "此版本的新功能",
-    "修正 Windows 更新安装程序的下载时限",
-    "Magnolie Notes 1.0.21 — 未更改"
+    "Magnolie Notes 1.0.22"
   ],
   "ja": [
     "このバージョンの新機能",
-    "Windows 更新インストーラーのダウンロード制限時間を修正",
-    "Magnolie Notes 1.0.21 — 変更なし"
+    "Magnolie Notes 1.0.22"
   ],
   "ar": [
     "ما الجديد في هذا الإصدار",
-    "يصحح المهلة الزمنية لتنزيل مثبّتات تحديث Windows",
-    "Magnolie Notes 1.0.21 — دون تغيير"
+    "Magnolie Notes 1.0.22"
   ],
   "uk": [
     "Нове в цій версії",
-    "Виправляє час очікування завантаження інсталяторів оновлень Windows",
-    "Magnolie Notes 1.0.21 — без змін"
+    "Magnolie Notes 1.0.22"
   ],
   "be": [
     "Што новага ў гэтай версіі",
-    "Выпраўляе час чакання спампоўвання ўсталёўшчыкаў абнаўленняў Windows",
-    "Magnolie Notes 1.0.21 — без змен"
+    "Magnolie Notes 1.0.22"
   ],
   "tr": [
     "Bu sürümdeki yenilikler",
-    "Windows güncelleme yükleyicilerinin indirme zaman aşımını düzeltir",
-    "Magnolie Notes 1.0.21 — değişmedi"
+    "Magnolie Notes 1.0.22"
   ]
 };
 if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes version mismatch");
