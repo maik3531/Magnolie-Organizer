@@ -6,7 +6,7 @@
   "baseManifestSHA256": "2faf31059275bef63cd649e427d90f4a9e93ef391f5c122f1725b27c1534a757",
   "basePatchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
   "patch": "product-multisource-860.patch",
-  "patchSHA256": "85ac25718f3f1e1b8f5b0ed015aeba2c4e0d9844e87af1cc160e5b1e3ac82c07",
+  "patchSHA256": "b8b626028ca0a6d8449a3c22a4acd7a46122db5852bc787aaa6c482398783d1c",
   "files": [
     {
       "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt",
@@ -77,6 +77,11 @@
       "path": "magnolie-organizer-windows/app/web/anwendung.js",
       "beforeSHA256": "287b2f47355c17c496df6aefc0b988469aa0768400897f4a0a4521b8464d72b1",
       "sha256": "994cba9ac7fc2812bb171dd8a476f70b59255db1a022becac9e616caed7e92e2"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-cache-mcp.js",
+      "beforeSHA256": "633581ba65b4aa6d812befba4292c56a13dd26ca0f94c2a91e65c17d219c19e9",
+      "sha256": "e7742bb199db6e2a469615372f44ef5fad48dc04530b51682efad8a4d515d83e"
     },
     {
       "path": "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt",

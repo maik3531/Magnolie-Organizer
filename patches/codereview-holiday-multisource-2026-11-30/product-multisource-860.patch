@@ -3203,6 +3203,22 @@ index 39380137a53398cf5dd03baa58c57e5816a9e5d8..9aa1d45c116eee4b0a7e8eeb83583f38
      ortStandAktualisieren();
      return imported;
    }
+diff --git a/magnolie-organizer-windows/tests/holiday-cache-mcp.js b/magnolie-organizer-windows/tests/holiday-cache-mcp.js
+index bf243cc1b1b65fe4024d41d8e8c0b868e739f7a9..8cdc5fba3f58fe681835b1ff9336d80bb0de80c6 100644
+--- a/magnolie-organizer-windows/tests/holiday-cache-mcp.js
++++ b/magnolie-organizer-windows/tests/holiday-cache-mcp.js
+@@ -58,7 +58,10 @@ const results = [];
+         const response = await call(request(3, "tools/call", { name: "organizer_holidays_retrieve", arguments: { expected_revision: read.revision, years: [2026] } }));
+         assert.deepEqual(nativeRequest.jahre, [2026]);
+         assert.equal(nativeRequest.region, region); assert.equal(nativeRequest.ferien, school);
+-        assert.equal(nativeRequest.regionErforderlich, ["DE", "AT", "CH", "IT", "ES"].includes(land));
++        // MEN school calendars now use an explicit Polish province, including
++        // when this fixture deliberately leaves the country selection unscoped.
++        assert.equal(nativeRequest.regionErforderlich, ["DE", "AT", "CH", "IT", "ES", "PL"].includes(land),
++          `${mode}: the native request must retain the country's region requirement`);
+         assert.deepEqual(nativeRequest.regionen, [], "MCP retains one explicit school area or the unselected country view");
+         if (mode === "success" || land === "PL" || mode.endsWith("missing") || empty || mode.endsWith("unselected")) {
+           assert.equal(response.result.isError, false, JSON.stringify(response)); assert.equal(response.result.structuredContent.persisted, true);
 diff --git a/magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt b/magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt
 index 78926a4de83d924b697b49283a51f56248ad45dd..6f61469e827b5c28f4803a45fc56d1d65fd288f5 100644
 --- a/magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt

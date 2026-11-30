@@ -1,6 +1,6 @@
 # Poland: independent MEN school-holiday source for #860
 
-Reviewed on **30 November 2026**. This directory is source research and an isolated, reviewable data shard. It does not edit the product or publish anything to GitHub.
+Reviewed on **30 November 2026**. This directory records source research and a bounded, reviewable data profile; product integration and its separate runtime tests are documented in the parent review package.
 
 ## Deliverable and limits
 
@@ -74,7 +74,7 @@ Both calendar PDFs are independently extracted with **pypdf and Poppler**. Their
 
 Stable logical IDs have forms such as `winter-2026-group-1` and `christmas-2025-2026`. They do not embed returned date bounds, translated display labels, OpenHolidays record IDs or an extraction revision. An importer must preserve this identity separately from its source revision.
 
-The profile's `revision` is the SHA-256 of `calendar` encoded as UTF-8 JSON with `ensure_ascii=False`, `sort_keys=True`, `separators=(',', ':')`, and no trailing newline. `canonical-calendar.json` contains those exact bytes.
+The profile's `revision` is the SHA-256 of `calendar` encoded as UTF-8 JSON with `ensure_ascii=False`, `sort_keys=True`, `separators=(',', ':')`, and no trailing newline. `build_profile.py` can reproduce those exact bytes as the local output `canonical-calendar.json`; that derived file is not included in this package.
 
 ## Publication boundary and attribution
 
@@ -85,7 +85,7 @@ Gov.pl states that official materials can be used without permission of the Mini
 ## Files
 
 - `source-profile.json`: routing profile for parent integration.
-- `canonical-calendar.json`: canonical bytes that determine the routing revision.
+- `canonical-calendar.json`: reproducible local output, omitted from the package; its hash is the routing revision.
 - `source-facts.json`: full positive facts, region mapping, scope and provenance.
 - `source-manifest.json`: original-source capture metadata and hashes.
 - `verification.json`, `profile-verification.json`: check results.
