@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "license": "ODbL-1.0 for provider data; licence text trailing whitespace normalized only",
+  "source": "https://www.openholidaysapi.org/en/",
+  "files": [
+    {
+      "path": "OPENHOLIDAYS-DATA-LICENSE.txt",
+      "bytes": 25241,
+      "sha256": "d93f996262c15e7cf9d6b54f9f48e3f9d8b9c3a47fa2308dc8ef1f0f5cb88611"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3419,
+      "sha256": "c97bfcdc5d138dec95779382f331ced488558e2c457dbd432bbc95225bcfda5b"
+    },
+    {
+      "path": "build.py",
+      "bytes": 6132,
+      "sha256": "bbb094341b01117853f71d2fd329424efc58d8fe54602095d6ae11520b190bff"
+    },
+    {
+      "path": "capture.py",
+      "bytes": 3058,
+      "sha256": "438b5cb801ce6987e49771e07171d97bfa4e176a227f25c02a7d1f61950b9a8c"
+    },
+    {
+      "path": "capture_scopes.py",
+      "bytes": 1976,
+      "sha256": "715dad9ebb558355f01e3778463fbe35502b8d76ffc660cef49c56c020f4d9d6"
+    },
+    {
+      "path": "name-corrections.json",
+      "bytes": 1063,
+      "sha256": "e2d0156f3a206a02b008491f959ab2da9615e1d07ab2df554b8a5983893f34fd"
+    },
+    {
+      "path": "provider-availability.json",
+      "bytes": 15478,
+      "sha256": "596c047e98a1ee932f859a94cff172d3e88fc01b23a98cf18efa1eeaef0336e9"
+    },
+    {
+      "path": "provider-captures.zip",
+      "bytes": 268109,
+      "sha256": "7e22351859bd8e27b25947e0a5e9ce5246cc5a2ff96b1ee8a6b6c9747ac66775"
+    },
+    {
+      "path": "raw/ES-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/ES-Subdivisions.json",
+      "bytes": 31996,
+      "sha256": "5c8318eca86dde20843fc77ec5b27cc872c9ed048d5878c24bd22bb4abb0f1b3"
+    },
+    {
+      "path": "raw/IT-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/IT-Subdivisions.json",
+      "bytes": 41647,
+      "sha256": "a14368ff2d17a2fa3e872b289a15566c158f2d76ed20fa22bf915b275b7cb392"
+    },
+    {
+      "path": "raw/PT-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/PT-Subdivisions.json",
+      "bytes": 109019,
+      "sha256": "ae6cb575cef3e38fee1f808b41bfb5634b04481e2522cd67cd3eec77f1f59e03"
+    },
+    {
+      "path": "raw/RO-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/RO-Subdivisions.json",
+      "bytes": 12941,
+      "sha256": "762c748a893c66a2949244aa86fa5b97ffb5050c5993ba22e17b2fa31921b222"
+    },
+    {
+      "path": "raw/SI-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/SI-Subdivisions.json",
+      "bytes": 55973,
+      "sha256": "7dc3b4a79edf1fd5b1d657428ed66392d7a9bde5f24c2da0d2ef3b1c00be7e95"
+    },
+    {
+      "path": "raw/SK-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/SK-Subdivisions.json",
+      "bytes": 2696,
+      "sha256": "a8ee43efac7cf5acca22a4e24bf54254585191d8e37e0a0860247820d5710d84"
+    },
+    {
+      "path": "source-manifest.json",
+      "bytes": 58330,
+      "sha256": "8c2b83f837e1c903666088cc4376fd8dbd38e09ce68da475dc5fc57974d2f2bd"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 541,
+      "sha256": "13ce0f2c4e2c4f2f06964d1e3c682ff2752d06d681c52aa56bdef0b11eff7fb4"
+    },
+    {
+      "path": "verify.py",
+      "bytes": 7241,
+      "sha256": "395381d54100116e7bff304b9c076a9554e9b8d0a9a50f65ce30e7bf4141ebae"
+    }
+  ]
+}

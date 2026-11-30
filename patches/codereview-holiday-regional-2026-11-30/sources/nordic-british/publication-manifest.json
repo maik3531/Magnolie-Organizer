@@ -1,0 +1,56 @@
+{
+  "reviewedOn": "2026-11-30",
+  "rawSourcesIncluded": false,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 10686,
+      "sha256": "928174bde974efea99149e296c9fb31148904b992868e82854c704cbb31bb913"
+    },
+    {
+      "path": "baseline-countries.json",
+      "bytes": 107085,
+      "sha256": "bc1a2e0afdc3cb37529b1532a1529a37eb1f7c5db85cb66aadfc50dece96d2bc"
+    },
+    {
+      "path": "build.py",
+      "bytes": 6066,
+      "sha256": "5176d7a66865b938f9cba578985eb085a60d092fd79e40a368187f442bad39dc"
+    },
+    {
+      "path": "catalog-shard.json",
+      "bytes": 549626,
+      "sha256": "48cfa9579b3542a041ec6e5bf9e8d93aa92a526f79f64b3b1945d80194401129"
+    },
+    {
+      "path": "fetch_sources.py",
+      "bytes": 2358,
+      "sha256": "2368f418b622b6c8fd3d4f66b6a80ecefe850cfdbc94e694b50ac0c408fa81c0"
+    },
+    {
+      "path": "inactive-research.json",
+      "bytes": 12150,
+      "sha256": "484e31ec1b98784bbb0ceaf204aa49c7c72fc2c85ca8bf2aa82ad492488f3344"
+    },
+    {
+      "path": "school-facts.json",
+      "bytes": 347871,
+      "sha256": "a0fed7051afa2303e59e352dc1e7cd3f5e8bff96df0bed7417c5fbbc8d33c075"
+    },
+    {
+      "path": "source-manifest.json",
+      "bytes": 11671,
+      "sha256": "fcf18ffb6a43a9d88f12b6be1ab036ff0932ad12dad17889d45e3c1f50128c70"
+    },
+    {
+      "path": "verification-results.json",
+      "bytes": 1942,
+      "sha256": "9b173830424f49e63a4c0aefed05b90a5cb3d3b1d188bd80f9d20d6053a58657"
+    },
+    {
+      "path": "verify.py",
+      "bytes": 17288,
+      "sha256": "5bd51cf51e21b088af81ca6577c2d4053c6c01c515e2418eb98756054e227009"
+    }
+  ]
+}

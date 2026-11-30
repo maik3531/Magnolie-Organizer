@@ -1,0 +1,56 @@
+{
+  "reviewedOn": "2026-11-30",
+  "purpose": "Own normalized cultural facts, tests and source metadata only. Original pages/images are excluded.",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 14292,
+      "sha256": "36680e20cc2342784bd50eba536548b55fcceee2b5b2a4be53c99b6cf2ebc734"
+    },
+    {
+      "path": "coverage-gaps.json",
+      "bytes": 45795,
+      "sha256": "c7d229ee956d25f5fc417dde2d4351f300d66757445c189fd89572b9f51bdbd0"
+    },
+    {
+      "path": "culture-cases.json",
+      "bytes": 45829,
+      "sha256": "35cfa16f7dbca3fa44edfd41e156c859575cd8d3972729815f455f4edb15c17d"
+    },
+    {
+      "path": "culture-rules.json",
+      "bytes": 37392,
+      "sha256": "5cdf2f58257aa9fc686d27c85ac2e9399ed95520fb932d7d3ac1a588b8c3edaf"
+    },
+    {
+      "path": "inactive-research.json",
+      "bytes": 5030,
+      "sha256": "393397fa4f942c8ff08a096cf914e52925d05b13d6ce94402501162ebc0581e4"
+    },
+    {
+      "path": "source-manifest.json",
+      "bytes": 26747,
+      "sha256": "38b292dd16c4dee33c828f8282f8eb88ec4731a900fda5891ee6ec51a4df9f08"
+    },
+    {
+      "path": "test-region-parents.json",
+      "bytes": 2916,
+      "sha256": "f6405a3f89a2c532dcadf638d4809d4932497752c3f4c0ab6442dde946135d23"
+    },
+    {
+      "path": "verification-results.json",
+      "bytes": 3019,
+      "sha256": "0e418dba996683322734afc61a25f63012c5aa580a431ead32e223021eebb4be"
+    },
+    {
+      "path": "verify.py",
+      "bytes": 14676,
+      "sha256": "a2cc001ec5e7ec3969f7fd58b3701f695d352f99beb4bbe603076dadd163c810"
+    }
+  ],
+  "activeSources": 34,
+  "easterRules": 18,
+  "activeEasterCountries": 17,
+  "newAdventCountries": 4,
+  "christmasRulesUnchanged": 98
+}

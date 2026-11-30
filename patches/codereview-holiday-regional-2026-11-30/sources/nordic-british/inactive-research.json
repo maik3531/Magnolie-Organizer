@@ -1,0 +1,318 @@
+{
+  "status": "INACTIVE-NOT-FOR-PRODUCT-IMPORT",
+  "reason": "Council HTML and official admissions PDF could not be directly captured (HTTP 403). Product integration requires a real SHA-256-verified original source. No checksum is invented or computed from our normalized facts.",
+  "source": {
+    "id": "gb-birmingham",
+    "url": "https://www.birmingham.gov.uk/term-dates",
+    "error": "HTTP Error 403: Forbidden",
+    "captureStatus": "primary-web-search-extraction",
+    "retrievedOn": "2026-11-30",
+    "rawFileIncluded": false,
+    "evidence": "Official page text retrieved by web search; direct HTTP capture returned 403. Dates cross-checked against the official council admissions document indexed with the same table. No raw-file checksum is claimed.",
+    "verificationLimit": "No independently hash-verifiable raw capture in this session.",
+    "use": "calendar-facts-or-scope"
+  },
+  "alternateOfficialUrl": "https://www.birmingham.gov.uk/download/downloads/id/27978/primary_school_admissions_arrangements_2025.pdf",
+  "provisionalScope": {
+    "names": {
+      "en": "Birmingham — council school calendar",
+      "de": "Birmingham – kommunaler Schulkalender"
+    },
+    "publicParentRegions": [
+      "GB-ENG"
+    ],
+    "sourceIds": [
+      "gb-birmingham"
+    ],
+    "noticeMaps": {
+      "en": "Only schools following the Birmingham council calendar. Academies, free, foundation and voluntary-aided schools may set different dates; their calendars are not merged here. School-specific INSET days are additional and not certified.",
+      "de": "Nur Schulen, die dem Kalender der Kommune Birmingham folgen. Academies, Free Schools, Foundation Schools und Voluntary-aided Schools können andere Termine festlegen; ihre Kalender werden nicht vereinigt. Zusätzliche schulindividuelle Fortbildungstage sind nicht bestätigt."
+    },
+    "sourceLanguage": "en"
+  },
+  "provisionalFacts": [
+    {
+      "id": "gb-eng-birmingham-la-2026-02-16-winter",
+      "scope": "GB-ENG-BIRMINGHAM-LA",
+      "kind": "winter",
+      "from": "2026-02-16",
+      "to": "2026-02-20",
+      "providerType": "School",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien"
+      },
+      "sourceIds": [
+        "gb-birmingham"
+      ],
+      "dateBasis": "published-inclusive",
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified."
+    },
+    {
+      "id": "gb-eng-birmingham-la-2026-03-28-easter",
+      "scope": "GB-ENG-BIRMINGHAM-LA",
+      "kind": "easter",
+      "from": "2026-03-28",
+      "to": "2026-04-12",
+      "providerType": "School",
+      "names": {
+        "EN": "Easter break",
+        "DE": "Osterferien"
+      },
+      "sourceIds": [
+        "gb-birmingham"
+      ],
+      "dateBasis": "between-published-boundaries",
+      "comment": "Days strictly between the published last term/school day and next term/school start; both teaching boundary dates excluded. Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified.",
+      "publishedBoundaries": [
+        "2026-03-27",
+        "2026-04-13"
+      ]
+    },
+    {
+      "id": "gb-eng-birmingham-la-2026-05-25-summer-half",
+      "scope": "GB-ENG-BIRMINGHAM-LA",
+      "kind": "summer-half",
+      "from": "2026-05-25",
+      "to": "2026-05-29",
+      "providerType": "School",
+      "names": {
+        "EN": "Summer half-term break",
+        "DE": "Ferien im Mai/Juni"
+      },
+      "sourceIds": [
+        "gb-birmingham"
+      ],
+      "dateBasis": "published-inclusive",
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified."
+    },
+    {
+      "id": "gb-eng-birmingham-la-2026-07-21-summer",
+      "scope": "GB-ENG-BIRMINGHAM-LA",
+      "kind": "summer",
+      "from": "2026-07-21",
+      "to": "2026-08-31",
+      "providerType": "School",
+      "names": {
+        "EN": "Summer break",
+        "DE": "Sommerferien"
+      },
+      "sourceIds": [
+        "gb-birmingham"
+      ],
+      "dateBasis": "between-published-boundaries",
+      "comment": "Days strictly between the published last term/school day and next term/school start; both teaching boundary dates excluded. Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified.",
+      "publishedBoundaries": [
+        "2026-07-20",
+        "2026-09-01"
+      ]
+    },
+    {
+      "id": "gb-eng-birmingham-la-2026-10-26-autumn",
+      "scope": "GB-ENG-BIRMINGHAM-LA",
+      "kind": "autumn",
+      "from": "2026-10-26",
+      "to": "2026-10-30",
+      "providerType": "School",
+      "names": {
+        "EN": "Autumn break",
+        "DE": "Herbstferien"
+      },
+      "sourceIds": [
+        "gb-birmingham"
+      ],
+      "dateBasis": "published-inclusive",
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified."
+    },
+    {
+      "id": "gb-eng-birmingham-la-2026-12-19-christmas",
+      "scope": "GB-ENG-BIRMINGHAM-LA",
+      "kind": "christmas",
+      "from": "2026-12-19",
+      "to": "2027-01-03",
+      "providerType": "School",
+      "names": {
+        "EN": "Christmas break",
+        "DE": "Weihnachtsferien"
+      },
+      "sourceIds": [
+        "gb-birmingham"
+      ],
+      "dateBasis": "between-published-boundaries",
+      "comment": "Days strictly between the published last term/school day and next term/school start; both teaching boundary dates excluded. Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified.",
+      "publishedBoundaries": [
+        "2026-12-18",
+        "2027-01-04"
+      ]
+    },
+    {
+      "id": "gb-eng-birmingham-la-2027-02-15-winter",
+      "scope": "GB-ENG-BIRMINGHAM-LA",
+      "kind": "winter",
+      "from": "2027-02-15",
+      "to": "2027-02-19",
+      "providerType": "School",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien"
+      },
+      "sourceIds": [
+        "gb-birmingham"
+      ],
+      "dateBasis": "published-inclusive",
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified."
+    },
+    {
+      "id": "gb-eng-birmingham-la-2027-03-26-easter",
+      "scope": "GB-ENG-BIRMINGHAM-LA",
+      "kind": "easter",
+      "from": "2027-03-26",
+      "to": "2027-04-11",
+      "providerType": "School",
+      "names": {
+        "EN": "Easter break",
+        "DE": "Osterferien"
+      },
+      "sourceIds": [
+        "gb-birmingham"
+      ],
+      "dateBasis": "between-published-boundaries",
+      "comment": "Days strictly between the published last term/school day and next term/school start; both teaching boundary dates excluded. Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified.",
+      "publishedBoundaries": [
+        "2027-03-25",
+        "2027-04-12"
+      ]
+    },
+    {
+      "id": "gb-eng-birmingham-la-2027-05-31-summer-half",
+      "scope": "GB-ENG-BIRMINGHAM-LA",
+      "kind": "summer-half",
+      "from": "2027-05-31",
+      "to": "2027-06-04",
+      "providerType": "School",
+      "names": {
+        "EN": "Summer half-term break",
+        "DE": "Ferien im Mai/Juni"
+      },
+      "sourceIds": [
+        "gb-birmingham"
+      ],
+      "dateBasis": "published-inclusive",
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified."
+    },
+    {
+      "id": "gb-eng-birmingham-la-2027-07-22-summer",
+      "scope": "GB-ENG-BIRMINGHAM-LA",
+      "kind": "summer",
+      "from": "2027-07-22",
+      "to": "2027-09-01",
+      "providerType": "School",
+      "names": {
+        "EN": "Summer break",
+        "DE": "Sommerferien"
+      },
+      "sourceIds": [
+        "gb-birmingham"
+      ],
+      "dateBasis": "between-published-boundaries",
+      "comment": "Days strictly between the published last term/school day and next term/school start; both teaching boundary dates excluded. Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified.",
+      "publishedBoundaries": [
+        "2027-07-21",
+        "2027-09-02"
+      ]
+    },
+    {
+      "id": "gb-eng-birmingham-la-2027-10-25-autumn",
+      "scope": "GB-ENG-BIRMINGHAM-LA",
+      "kind": "autumn",
+      "from": "2027-10-25",
+      "to": "2027-10-29",
+      "providerType": "School",
+      "names": {
+        "EN": "Autumn break",
+        "DE": "Herbstferien"
+      },
+      "sourceIds": [
+        "gb-birmingham"
+      ],
+      "dateBasis": "published-inclusive",
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified."
+    },
+    {
+      "id": "gb-eng-birmingham-la-2027-12-18-christmas",
+      "scope": "GB-ENG-BIRMINGHAM-LA",
+      "kind": "christmas",
+      "from": "2027-12-18",
+      "to": "2028-01-03",
+      "providerType": "School",
+      "names": {
+        "EN": "Christmas break",
+        "DE": "Weihnachtsferien"
+      },
+      "sourceIds": [
+        "gb-birmingham"
+      ],
+      "dateBasis": "between-published-boundaries",
+      "comment": "Days strictly between the published last term/school day and next term/school start; both teaching boundary dates excluded. Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified.",
+      "publishedBoundaries": [
+        "2027-12-17",
+        "2028-01-04"
+      ]
+    },
+    {
+      "id": "gb-eng-birmingham-la-2028-02-14-winter",
+      "scope": "GB-ENG-BIRMINGHAM-LA",
+      "kind": "winter",
+      "from": "2028-02-14",
+      "to": "2028-02-18",
+      "providerType": "School",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien"
+      },
+      "sourceIds": [
+        "gb-birmingham"
+      ],
+      "dateBasis": "published-inclusive",
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified."
+    },
+    {
+      "id": "gb-eng-birmingham-la-2028-04-08-easter",
+      "scope": "GB-ENG-BIRMINGHAM-LA",
+      "kind": "easter",
+      "from": "2028-04-08",
+      "to": "2028-04-23",
+      "providerType": "School",
+      "names": {
+        "EN": "Easter break",
+        "DE": "Osterferien"
+      },
+      "sourceIds": [
+        "gb-birmingham"
+      ],
+      "dateBasis": "between-published-boundaries",
+      "comment": "Days strictly between the published last term/school day and next term/school start; both teaching boundary dates excluded. Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified.",
+      "publishedBoundaries": [
+        "2028-04-07",
+        "2028-04-24"
+      ]
+    },
+    {
+      "id": "gb-eng-birmingham-la-2028-05-29-summer-half",
+      "scope": "GB-ENG-BIRMINGHAM-LA",
+      "kind": "summer-half",
+      "from": "2028-05-29",
+      "to": "2028-06-02",
+      "providerType": "School",
+      "names": {
+        "EN": "Summer half-term break",
+        "DE": "Ferien im Mai/Juni"
+      },
+      "sourceIds": [
+        "gb-birmingham"
+      ],
+      "dateBasis": "published-inclusive",
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified."
+    }
+  ]
+}

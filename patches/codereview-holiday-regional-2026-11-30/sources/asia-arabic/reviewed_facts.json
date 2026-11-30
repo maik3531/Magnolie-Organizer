@@ -1,0 +1,770 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-11-30",
+  "baseCatalogSha256": "c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2",
+  "scopes": {
+    "CN-BJ-COMPULSORY": {
+      "country": "CN",
+      "names": {
+        "en": "Beijing: compulsory education schools",
+        "de": "Beijing: Schulen der Pflichtschulstufe",
+        "zh": "北京市义务教育阶段学校"
+      },
+      "publicParentRegions": []
+    },
+    "CN-BJ-UPPER": {
+      "country": "CN",
+      "names": {
+        "en": "Beijing: non-compulsory secondary education",
+        "de": "Beijing: weiterführende Schulen außerhalb der Pflichtschulstufe",
+        "zh": "北京市非义务教育阶段学校"
+      },
+      "publicParentRegions": []
+    },
+    "CN-SH-SCHOOLS": {
+      "country": "CN",
+      "names": {
+        "en": "Shanghai: primary and secondary schools",
+        "de": "Shanghai: Grundschulen und weiterführende Schulen",
+        "zh": "上海市中小学"
+      },
+      "publicParentRegions": []
+    },
+    "IN-KVS-CHENNAI": {
+      "country": "IN",
+      "names": {
+        "en": "Kendriya Vidyalaya Sangathan: Chennai Region",
+        "de": "Kendriya Vidyalaya Sangathan: Regionalverband Chennai",
+        "hi": "केंद्रीय विद्यालय संगठन: चेन्नई संभाग"
+      },
+      "publicParentRegions": []
+    },
+    "IN-KVS-ERNAKULAM": {
+      "country": "IN",
+      "names": {
+        "en": "Kendriya Vidyalaya Sangathan: Ernakulam Region",
+        "de": "Kendriya Vidyalaya Sangathan: Regionalverband Ernakulam",
+        "hi": "केंद्रीय विद्यालय संगठन: एर्नाकुलम संभाग"
+      },
+      "publicParentRegions": []
+    },
+    "JP-YOKOHAMA-COMPULSORY": {
+      "country": "JP",
+      "names": {
+        "en": "Yokohama municipal compulsory schools: standard breaks, excluding attached junior high schools",
+        "de": "Yokohama: reguläre Ferien städtischer Pflichtschulen, ohne an Oberschulen angegliederte Mittelschulen",
+        "ja": "横浜市立小中学校等の標準休業期間（併設型中学校を除く）"
+      },
+      "publicParentRegions": []
+    },
+    "AE-MOE": {
+      "country": "AE",
+      "existing": true,
+      "names": {
+        "en": "Schools following the Ministry of Education curriculum — students",
+        "de": "Schulen nach dem Lehrplan des Bildungsministeriums – Schülerinnen und Schüler",
+        "ar": "طلبة المدارس التي تتبع منهاج وزارة التربية والتعليم"
+      }
+    },
+    "EG-MOE-SCHOOLS": {
+      "country": "EG",
+      "names": {
+        "en": "Schools following the Ministry pre-university calendar",
+        "de": "Schulen nach dem Kalender des Ministeriums für voruniversitäre Bildung",
+        "ar": "المدارس المتبعة للخريطة الزمنية للتعليم قبل الجامعي"
+      },
+      "publicParentRegions": []
+    },
+    "KW-MOE-SCHOOLS": {
+      "country": "KW",
+      "names": {
+        "en": "Schools following the Ministry of Education calendar",
+        "de": "Schulen nach dem Kalender des Bildungsministeriums",
+        "ar": "المدارس المتبعة للتقويم التربوي لوزارة التربية"
+      },
+      "publicParentRegions": []
+    },
+    "SY-MOE-SCHOOLS": {
+      "country": "SY",
+      "names": {
+        "en": "Schools covered by the Ministry of Education school calendar",
+        "de": "Schulen im Geltungsbereich des Kalenders des Bildungsministeriums",
+        "ar": "المدارس المشمولة بتقويم وزارة التربية والتعليم"
+      },
+      "publicParentRegions": []
+    },
+    "JO-MOE-SCHOOLS": {
+      "country": "JO",
+      "names": {
+        "en": "Public, private and UNRWA schools following the Ministry calendar",
+        "de": "Öffentliche, private und UNRWA-Schulen nach dem Ministeriumskalender",
+        "ar": "المدارس الحكومية والخاصة ووكالة الغوث المتبعة لتقويم الوزارة"
+      },
+      "publicParentRegions": []
+    },
+    "SD-GZ-SCHOOLS": {
+      "country": "SD",
+      "names": {
+        "en": "Gezira State: schools following the state Ministry calendar",
+        "de": "Bundesstaat Gezira: Schulen nach dem Kalender des Landesministeriums",
+        "ar": "ولاية الجزيرة: المدارس المتبعة لتقويم وزارة التربية بالولاية"
+      },
+      "publicParentRegions": []
+    }
+  },
+  "facts": [
+    {
+      "country": "CN",
+      "scope": "CN-BJ-COMPULSORY",
+      "von": "2027-01-18",
+      "bis": "2027-02-21",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien",
+        "ZH": "寒假"
+      },
+      "comments": {
+        "EN": "Beijing compulsory education only. The municipal 2026/27 calendar publishes both bounds; non-compulsory schools have different start dates. Later emergency adjustments remain possible.",
+        "DE": "Nur Pflichtschulstufe in Beijing. Beide Grenzen stammen aus dem städtischen Kalender 2026/27; andere Schulstufen beginnen ihre Ferien später. Spätere Notfallanpassungen sind möglich.",
+        "ZH": "仅适用于北京市义务教育阶段。起止日期按2026—2027学年度市教委校历；非义务教育阶段另有日期。特殊情况可另行调整。"
+      },
+      "sourceIds": [
+        "cn-beijing-2026-27"
+      ],
+      "sourceLocator": "Municipal notice 京教办〔2026〕4号, section I, the explicitly named education stage",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "CN",
+      "scope": "CN-BJ-COMPULSORY",
+      "von": "2027-07-06",
+      "bis": "2027-08-31",
+      "names": {
+        "EN": "Summer break",
+        "DE": "Sommerferien",
+        "ZH": "暑假"
+      },
+      "comments": {
+        "EN": "Beijing compulsory education only. The municipal 2026/27 calendar publishes both bounds; non-compulsory schools have different start dates. Later emergency adjustments remain possible.",
+        "DE": "Nur Pflichtschulstufe in Beijing. Beide Grenzen stammen aus dem städtischen Kalender 2026/27; andere Schulstufen beginnen ihre Ferien später. Spätere Notfallanpassungen sind möglich.",
+        "ZH": "仅适用于北京市义务教育阶段。起止日期按2026—2027学年度市教委校历；非义务教育阶段另有日期。特殊情况可另行调整。"
+      },
+      "sourceIds": [
+        "cn-beijing-2026-27"
+      ],
+      "sourceLocator": "Municipal notice 京教办〔2026〕4号, section I, the explicitly named education stage",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "CN",
+      "scope": "CN-BJ-UPPER",
+      "von": "2027-01-25",
+      "bis": "2027-02-21",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien",
+        "ZH": "寒假"
+      },
+      "comments": {
+        "EN": "Beijing non-compulsory secondary stage under the municipal primary/secondary and secondary-vocational calendar. Universities and adult education are outside this scope.",
+        "DE": "Nichtpflichtiger Sekundarbereich nach dem städtischen Schul- und Berufsschulkalender von Beijing. Hochschulen und Erwachsenenbildung sind nicht umfasst.",
+        "ZH": "适用于北京市普通中小学、中等职业学校校历中的非义务教育阶段，不适用于高校或成人教育。"
+      },
+      "sourceIds": [
+        "cn-beijing-2026-27"
+      ],
+      "sourceLocator": "Municipal notice 京教办〔2026〕4号, section I, the explicitly named education stage",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "CN",
+      "scope": "CN-BJ-UPPER",
+      "von": "2027-07-13",
+      "bis": "2027-08-31",
+      "names": {
+        "EN": "Summer break",
+        "DE": "Sommerferien",
+        "ZH": "暑假"
+      },
+      "comments": {
+        "EN": "Beijing non-compulsory secondary stage under the municipal primary/secondary and secondary-vocational calendar. Universities and adult education are outside this scope.",
+        "DE": "Nichtpflichtiger Sekundarbereich nach dem städtischen Schul- und Berufsschulkalender von Beijing. Hochschulen und Erwachsenenbildung sind nicht umfasst.",
+        "ZH": "适用于北京市普通中小学、中等职业学校校历中的非义务教育阶段，不适用于高校或成人教育。"
+      },
+      "sourceIds": [
+        "cn-beijing-2026-27"
+      ],
+      "sourceLocator": "Municipal notice 京教办〔2026〕4号, section I, the explicitly named education stage",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "CN",
+      "scope": "CN-SH-SCHOOLS",
+      "von": "2027-01-23",
+      "bis": "2027-02-21",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien",
+        "ZH": "寒假"
+      },
+      "comments": {
+        "EN": "Shanghai primary and secondary schools under the municipal 2026/27 calendar. This is not a national Chinese school calendar.",
+        "DE": "Grundschulen und weiterführende Schulen nach dem städtischen Kalender von Shanghai 2026/27. Keine landesweite Ferienregelung für China.",
+        "ZH": "按上海市中小学2026学年度校历，仅限该市中小学，不代表全国校历。"
+      },
+      "sourceIds": [
+        "cn-shanghai-2026-27"
+      ],
+      "sourceLocator": "沪教委基〔2026〕14号, sections I.1 and I.2",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "CN",
+      "scope": "CN-SH-SCHOOLS",
+      "von": "2027-07-01",
+      "bis": "2027-08-31",
+      "names": {
+        "EN": "Summer break",
+        "DE": "Sommerferien",
+        "ZH": "暑假"
+      },
+      "comments": {
+        "EN": "Shanghai primary and secondary schools under the municipal 2026/27 calendar. This is not a national Chinese school calendar.",
+        "DE": "Grundschulen und weiterführende Schulen nach dem städtischen Kalender von Shanghai 2026/27. Keine landesweite Ferienregelung für China.",
+        "ZH": "按上海市中小学2026学年度校历，仅限该市中小学，不代表全国校历。"
+      },
+      "sourceIds": [
+        "cn-shanghai-2026-27"
+      ],
+      "sourceLocator": "沪教委基〔2026〕14号, sections I.1 and I.2",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "IN",
+      "scope": "IN-KVS-CHENNAI",
+      "von": "2026-05-03",
+      "bis": "2026-06-20",
+      "names": {
+        "EN": "Summer break",
+        "DE": "Sommerferien",
+        "HI": "ग्रीष्मकालीन अवकाश"
+      },
+      "comments": {
+        "EN": "KVS Chennai Region schools only, using the exact published 2026/27 inclusive dates. This does not cover all Tamil Nadu schools or Central Government offices in Delhi.",
+        "DE": "Nur Schulen des KVS-Regionalverbands Chennai; die veröffentlichten Grenzen 2026/27 gelten einschließlich. Keine Verallgemeinerung auf Tamil Nadu oder Zentralbehörden in Delhi.",
+        "HI": "केवल केवीएस चेन्नई संभाग के विद्यालयों की प्रकाशित 2026/27 की समावेशी तिथियाँ। यह तमिलनाडु के सभी विद्यालयों या दिल्ली के केंद्रीय कार्यालयों का कैलेंडर नहीं है।"
+      },
+      "sourceIds": [
+        "in-kvs-chennai-2026-27"
+      ],
+      "sourceLocator": "Regional KVS holiday-list page: three vacation/break rows with explicit start, end and day count",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "IN",
+      "scope": "IN-KVS-CHENNAI",
+      "von": "2026-10-15",
+      "bis": "2026-10-24",
+      "names": {
+        "EN": "Autumn break",
+        "DE": "Herbstferien",
+        "HI": "शरदकालीन अवकाश"
+      },
+      "comments": {
+        "EN": "KVS Chennai Region schools only, using the exact published 2026/27 inclusive dates. This does not cover all Tamil Nadu schools or Central Government offices in Delhi.",
+        "DE": "Nur Schulen des KVS-Regionalverbands Chennai; die veröffentlichten Grenzen 2026/27 gelten einschließlich. Keine Verallgemeinerung auf Tamil Nadu oder Zentralbehörden in Delhi.",
+        "HI": "केवल केवीएस चेन्नई संभाग के विद्यालयों की प्रकाशित 2026/27 की समावेशी तिथियाँ। यह तमिलनाडु के सभी विद्यालयों या दिल्ली के केंद्रीय कार्यालयों का कैलेंडर नहीं है।"
+      },
+      "sourceIds": [
+        "in-kvs-chennai-2026-27"
+      ],
+      "sourceLocator": "Regional KVS holiday-list page: three vacation/break rows with explicit start, end and day count",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "IN",
+      "scope": "IN-KVS-CHENNAI",
+      "von": "2026-12-23",
+      "bis": "2027-01-02",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien",
+        "HI": "शीतकालीन अवकाश"
+      },
+      "comments": {
+        "EN": "KVS Chennai Region schools only, using the exact published 2026/27 inclusive dates. This does not cover all Tamil Nadu schools or Central Government offices in Delhi.",
+        "DE": "Nur Schulen des KVS-Regionalverbands Chennai; die veröffentlichten Grenzen 2026/27 gelten einschließlich. Keine Verallgemeinerung auf Tamil Nadu oder Zentralbehörden in Delhi.",
+        "HI": "केवल केवीएस चेन्नई संभाग के विद्यालयों की प्रकाशित 2026/27 की समावेशी तिथियाँ। यह तमिलनाडु के सभी विद्यालयों या दिल्ली के केंद्रीय कार्यालयों का कैलेंडर नहीं है।"
+      },
+      "sourceIds": [
+        "in-kvs-chennai-2026-27"
+      ],
+      "sourceLocator": "Regional KVS holiday-list page: three vacation/break rows with explicit start, end and day count",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "IN",
+      "scope": "IN-KVS-ERNAKULAM",
+      "von": "2026-04-09",
+      "bis": "2026-05-28",
+      "names": {
+        "EN": "Summer break",
+        "DE": "Sommerferien",
+        "HI": "ग्रीष्मकालीन अवकाश"
+      },
+      "comments": {
+        "EN": "KVS Ernakulam Region schools only. Its published winter break ends on 1 January 2027, one day earlier than Chennai. No adjoining weekends or optional holidays are added.",
+        "DE": "Nur Schulen des KVS-Regionalverbands Ernakulam. Die Winterferien enden am 1. Januar 2027, einen Tag vor Chennai. Angrenzende Wochenenden und Wahlfeiertage werden nicht ergänzt.",
+        "HI": "केवल केवीएस एर्नाकुलम संभाग के विद्यालय। प्रकाशित शीतकालीन अवकाश 1 जनवरी 2027 को समाप्त होता है, चेन्नई से एक दिन पहले। आसपास के सप्ताहांत नहीं जोड़े गए हैं।"
+      },
+      "sourceIds": [
+        "in-kvs-ernakulam-2026-27"
+      ],
+      "sourceLocator": "Regional KVS holiday-list page: three vacation/break rows with explicit start, end and day count",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "IN",
+      "scope": "IN-KVS-ERNAKULAM",
+      "von": "2026-10-15",
+      "bis": "2026-10-24",
+      "names": {
+        "EN": "Autumn break",
+        "DE": "Herbstferien",
+        "HI": "शरदकालीन अवकाश"
+      },
+      "comments": {
+        "EN": "KVS Ernakulam Region schools only. Its published winter break ends on 1 January 2027, one day earlier than Chennai. No adjoining weekends or optional holidays are added.",
+        "DE": "Nur Schulen des KVS-Regionalverbands Ernakulam. Die Winterferien enden am 1. Januar 2027, einen Tag vor Chennai. Angrenzende Wochenenden und Wahlfeiertage werden nicht ergänzt.",
+        "HI": "केवल केवीएस एर्नाकुलम संभाग के विद्यालय। प्रकाशित शीतकालीन अवकाश 1 जनवरी 2027 को समाप्त होता है, चेन्नई से एक दिन पहले। आसपास के सप्ताहांत नहीं जोड़े गए हैं।"
+      },
+      "sourceIds": [
+        "in-kvs-ernakulam-2026-27"
+      ],
+      "sourceLocator": "Regional KVS holiday-list page: three vacation/break rows with explicit start, end and day count",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "IN",
+      "scope": "IN-KVS-ERNAKULAM",
+      "von": "2026-12-23",
+      "bis": "2027-01-01",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien",
+        "HI": "शीतकालीन अवकाश"
+      },
+      "comments": {
+        "EN": "KVS Ernakulam Region schools only. Its published winter break ends on 1 January 2027, one day earlier than Chennai. No adjoining weekends or optional holidays are added.",
+        "DE": "Nur Schulen des KVS-Regionalverbands Ernakulam. Die Winterferien enden am 1. Januar 2027, einen Tag vor Chennai. Angrenzende Wochenenden und Wahlfeiertage werden nicht ergänzt.",
+        "HI": "केवल केवीएस एर्नाकुलम संभाग के विद्यालय। प्रकाशित शीतकालीन अवकाश 1 जनवरी 2027 को समाप्त होता है, चेन्नई से एक दिन पहले। आसपास के सप्ताहांत नहीं जोड़े गए हैं।"
+      },
+      "sourceIds": [
+        "in-kvs-ernakulam-2026-27"
+      ],
+      "sourceLocator": "Regional KVS holiday-list page: three vacation/break rows with explicit start, end and day count",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "JP",
+      "scope": "JP-YOKOHAMA-COMPULSORY",
+      "von": "2026-04-01",
+      "bis": "2026-04-06",
+      "names": {
+        "EN": "Spring break",
+        "DE": "Frühlingsferien",
+        "JA": "春季休業"
+      },
+      "comments": {
+        "EN": "Standard periods under Yokohama municipal-school regulation Article 4, bounded here to school years 2026 and 2027. Principals or the education authority may approve different periods. The adopted 2027 amendment extends summer to 31 August. Attached junior high schools under Article 49 are excluded by the Article 3 definition.",
+        "DE": "Reguläre Ferien nach Artikel 4 der Yokohama-Schulordnung, hier auf die Schuljahre 2026 und 2027 begrenzt. Genehmigte Abweichungen einzelner Schulen sind möglich. Ab 2027 endet die Sommerpause gemäß beschlossener Änderung am 31. August. An Oberschulen angegliederte Mittelschulen nach Artikel 49 sind durch die Definition in Artikel 3 ausgeschlossen.",
+        "JA": "横浜市立学校管理運営規則第4条に基づく標準期間。対象は令和8・9年度に限定し、校長や教育長が認める変更を含まない。令和9年度から夏季休業は8月31日まで。第3条の定義により第49条の併設型中学校は対象外。"
+      },
+      "sourceIds": [
+        "jp-yokohama-rule"
+      ],
+      "sourceLocator": "Article 3 school definition (excludes Article 49 attached junior high schools); Municipal-school regulation Article 4(1)(3)–(6), with authorised exceptions under Article 4(2)–(5)",
+      "dateBasis": "Bounded application of published fixed municipal rules, including the adopted 2027 summer amendment"
+    },
+    {
+      "country": "JP",
+      "scope": "JP-YOKOHAMA-COMPULSORY",
+      "von": "2026-07-21",
+      "bis": "2026-08-26",
+      "names": {
+        "EN": "Summer break",
+        "DE": "Sommerferien",
+        "JA": "夏季休業"
+      },
+      "comments": {
+        "EN": "Standard periods under Yokohama municipal-school regulation Article 4, bounded here to school years 2026 and 2027. Principals or the education authority may approve different periods. The adopted 2027 amendment extends summer to 31 August. Attached junior high schools under Article 49 are excluded by the Article 3 definition.",
+        "DE": "Reguläre Ferien nach Artikel 4 der Yokohama-Schulordnung, hier auf die Schuljahre 2026 und 2027 begrenzt. Genehmigte Abweichungen einzelner Schulen sind möglich. Ab 2027 endet die Sommerpause gemäß beschlossener Änderung am 31. August. An Oberschulen angegliederte Mittelschulen nach Artikel 49 sind durch die Definition in Artikel 3 ausgeschlossen.",
+        "JA": "横浜市立学校管理運営規則第4条に基づく標準期間。対象は令和8・9年度に限定し、校長や教育長が認める変更を含まない。令和9年度から夏季休業は8月31日まで。第3条の定義により第49条の併設型中学校は対象外。"
+      },
+      "sourceIds": [
+        "jp-yokohama-rule"
+      ],
+      "sourceLocator": "Article 3 school definition (excludes Article 49 attached junior high schools); Municipal-school regulation Article 4(1)(3)–(6), with authorised exceptions under Article 4(2)–(5)",
+      "dateBasis": "Bounded application of published fixed municipal rules, including the adopted 2027 summer amendment"
+    },
+    {
+      "country": "JP",
+      "scope": "JP-YOKOHAMA-COMPULSORY",
+      "von": "2026-12-26",
+      "bis": "2027-01-06",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien",
+        "JA": "冬季休業"
+      },
+      "comments": {
+        "EN": "Standard periods under Yokohama municipal-school regulation Article 4, bounded here to school years 2026 and 2027. Principals or the education authority may approve different periods. The adopted 2027 amendment extends summer to 31 August. Attached junior high schools under Article 49 are excluded by the Article 3 definition.",
+        "DE": "Reguläre Ferien nach Artikel 4 der Yokohama-Schulordnung, hier auf die Schuljahre 2026 und 2027 begrenzt. Genehmigte Abweichungen einzelner Schulen sind möglich. Ab 2027 endet die Sommerpause gemäß beschlossener Änderung am 31. August. An Oberschulen angegliederte Mittelschulen nach Artikel 49 sind durch die Definition in Artikel 3 ausgeschlossen.",
+        "JA": "横浜市立学校管理運営規則第4条に基づく標準期間。対象は令和8・9年度に限定し、校長や教育長が認める変更を含まない。令和9年度から夏季休業は8月31日まで。第3条の定義により第49条の併設型中学校は対象外。"
+      },
+      "sourceIds": [
+        "jp-yokohama-rule"
+      ],
+      "sourceLocator": "Article 3 school definition (excludes Article 49 attached junior high schools); Municipal-school regulation Article 4(1)(3)–(6), with authorised exceptions under Article 4(2)–(5)",
+      "dateBasis": "Bounded application of published fixed municipal rules, including the adopted 2027 summer amendment"
+    },
+    {
+      "country": "JP",
+      "scope": "JP-YOKOHAMA-COMPULSORY",
+      "von": "2027-03-26",
+      "bis": "2027-03-31",
+      "names": {
+        "EN": "School year-end break",
+        "DE": "Ferien am Schuljahresende",
+        "JA": "学年末休業"
+      },
+      "comments": {
+        "EN": "Standard periods under Yokohama municipal-school regulation Article 4, bounded here to school years 2026 and 2027. Principals or the education authority may approve different periods. The adopted 2027 amendment extends summer to 31 August. Attached junior high schools under Article 49 are excluded by the Article 3 definition.",
+        "DE": "Reguläre Ferien nach Artikel 4 der Yokohama-Schulordnung, hier auf die Schuljahre 2026 und 2027 begrenzt. Genehmigte Abweichungen einzelner Schulen sind möglich. Ab 2027 endet die Sommerpause gemäß beschlossener Änderung am 31. August. An Oberschulen angegliederte Mittelschulen nach Artikel 49 sind durch die Definition in Artikel 3 ausgeschlossen.",
+        "JA": "横浜市立学校管理運営規則第4条に基づく標準期間。対象は令和8・9年度に限定し、校長や教育長が認める変更を含まない。令和9年度から夏季休業は8月31日まで。第3条の定義により第49条の併設型中学校は対象外。"
+      },
+      "sourceIds": [
+        "jp-yokohama-rule"
+      ],
+      "sourceLocator": "Article 3 school definition (excludes Article 49 attached junior high schools); Municipal-school regulation Article 4(1)(3)–(6), with authorised exceptions under Article 4(2)–(5)",
+      "dateBasis": "Bounded application of published fixed municipal rules, including the adopted 2027 summer amendment"
+    },
+    {
+      "country": "JP",
+      "scope": "JP-YOKOHAMA-COMPULSORY",
+      "von": "2027-04-01",
+      "bis": "2027-04-06",
+      "names": {
+        "EN": "Spring break",
+        "DE": "Frühlingsferien",
+        "JA": "春季休業"
+      },
+      "comments": {
+        "EN": "Standard periods under Yokohama municipal-school regulation Article 4, bounded here to school years 2026 and 2027. Principals or the education authority may approve different periods. The adopted 2027 amendment extends summer to 31 August. Attached junior high schools under Article 49 are excluded by the Article 3 definition.",
+        "DE": "Reguläre Ferien nach Artikel 4 der Yokohama-Schulordnung, hier auf die Schuljahre 2026 und 2027 begrenzt. Genehmigte Abweichungen einzelner Schulen sind möglich. Ab 2027 endet die Sommerpause gemäß beschlossener Änderung am 31. August. An Oberschulen angegliederte Mittelschulen nach Artikel 49 sind durch die Definition in Artikel 3 ausgeschlossen.",
+        "JA": "横浜市立学校管理運営規則第4条に基づく標準期間。対象は令和8・9年度に限定し、校長や教育長が認める変更を含まない。令和9年度から夏季休業は8月31日まで。第3条の定義により第49条の併設型中学校は対象外。"
+      },
+      "sourceIds": [
+        "jp-yokohama-rule"
+      ],
+      "sourceLocator": "Article 3 school definition (excludes Article 49 attached junior high schools); Municipal-school regulation Article 4(1)(3)–(6), with authorised exceptions under Article 4(2)–(5)",
+      "dateBasis": "Bounded application of published fixed municipal rules, including the adopted 2027 summer amendment"
+    },
+    {
+      "country": "JP",
+      "scope": "JP-YOKOHAMA-COMPULSORY",
+      "von": "2027-07-21",
+      "bis": "2027-08-31",
+      "names": {
+        "EN": "Summer break",
+        "DE": "Sommerferien",
+        "JA": "夏季休業"
+      },
+      "comments": {
+        "EN": "Standard periods under Yokohama municipal-school regulation Article 4, bounded here to school years 2026 and 2027. Principals or the education authority may approve different periods. The adopted 2027 amendment extends summer to 31 August. Attached junior high schools under Article 49 are excluded by the Article 3 definition.",
+        "DE": "Reguläre Ferien nach Artikel 4 der Yokohama-Schulordnung, hier auf die Schuljahre 2026 und 2027 begrenzt. Genehmigte Abweichungen einzelner Schulen sind möglich. Ab 2027 endet die Sommerpause gemäß beschlossener Änderung am 31. August. An Oberschulen angegliederte Mittelschulen nach Artikel 49 sind durch die Definition in Artikel 3 ausgeschlossen.",
+        "JA": "横浜市立学校管理運営規則第4条に基づく標準期間。対象は令和8・9年度に限定し、校長や教育長が認める変更を含まない。令和9年度から夏季休業は8月31日まで。第3条の定義により第49条の併設型中学校は対象外。"
+      },
+      "sourceIds": [
+        "jp-yokohama-rule",
+        "jp-yokohama-amendment"
+      ],
+      "sourceLocator": "Article 3 school definition (excludes Article 49 attached junior high schools); Municipal-school regulation Article 4(1)(3)–(6), with authorised exceptions under Article 4(2)–(5); adopted amendment announcement updated 2026-10-05, effective school year 2027",
+      "dateBasis": "Bounded application of published fixed municipal rules, including the adopted 2027 summer amendment"
+    },
+    {
+      "country": "JP",
+      "scope": "JP-YOKOHAMA-COMPULSORY",
+      "von": "2027-12-26",
+      "bis": "2028-01-06",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien",
+        "JA": "冬季休業"
+      },
+      "comments": {
+        "EN": "Standard periods under Yokohama municipal-school regulation Article 4, bounded here to school years 2026 and 2027. Principals or the education authority may approve different periods. The adopted 2027 amendment extends summer to 31 August. Attached junior high schools under Article 49 are excluded by the Article 3 definition.",
+        "DE": "Reguläre Ferien nach Artikel 4 der Yokohama-Schulordnung, hier auf die Schuljahre 2026 und 2027 begrenzt. Genehmigte Abweichungen einzelner Schulen sind möglich. Ab 2027 endet die Sommerpause gemäß beschlossener Änderung am 31. August. An Oberschulen angegliederte Mittelschulen nach Artikel 49 sind durch die Definition in Artikel 3 ausgeschlossen.",
+        "JA": "横浜市立学校管理運営規則第4条に基づく標準期間。対象は令和8・9年度に限定し、校長や教育長が認める変更を含まない。令和9年度から夏季休業は8月31日まで。第3条の定義により第49条の併設型中学校は対象外。"
+      },
+      "sourceIds": [
+        "jp-yokohama-rule"
+      ],
+      "sourceLocator": "Article 3 school definition (excludes Article 49 attached junior high schools); Municipal-school regulation Article 4(1)(3)–(6), with authorised exceptions under Article 4(2)–(5)",
+      "dateBasis": "Bounded application of published fixed municipal rules, including the adopted 2027 summer amendment"
+    },
+    {
+      "country": "JP",
+      "scope": "JP-YOKOHAMA-COMPULSORY",
+      "von": "2028-03-26",
+      "bis": "2028-03-31",
+      "names": {
+        "EN": "School year-end break",
+        "DE": "Ferien am Schuljahresende",
+        "JA": "学年末休業"
+      },
+      "comments": {
+        "EN": "Standard periods under Yokohama municipal-school regulation Article 4, bounded here to school years 2026 and 2027. Principals or the education authority may approve different periods. The adopted 2027 amendment extends summer to 31 August. Attached junior high schools under Article 49 are excluded by the Article 3 definition.",
+        "DE": "Reguläre Ferien nach Artikel 4 der Yokohama-Schulordnung, hier auf die Schuljahre 2026 und 2027 begrenzt. Genehmigte Abweichungen einzelner Schulen sind möglich. Ab 2027 endet die Sommerpause gemäß beschlossener Änderung am 31. August. An Oberschulen angegliederte Mittelschulen nach Artikel 49 sind durch die Definition in Artikel 3 ausgeschlossen.",
+        "JA": "横浜市立学校管理運営規則第4条に基づく標準期間。対象は令和8・9年度に限定し、校長や教育長が認める変更を含まない。令和9年度から夏季休業は8月31日まで。第3条の定義により第49条の併設型中学校は対象外。"
+      },
+      "sourceIds": [
+        "jp-yokohama-rule"
+      ],
+      "sourceLocator": "Article 3 school definition (excludes Article 49 attached junior high schools); Municipal-school regulation Article 4(1)(3)–(6), with authorised exceptions under Article 4(2)–(5)",
+      "dateBasis": "Bounded application of published fixed municipal rules, including the adopted 2027 summer amendment"
+    },
+    {
+      "country": "AE",
+      "scope": "AE-MOE",
+      "von": "2027-10-11",
+      "bis": "2027-10-17",
+      "names": {
+        "EN": "First-term mid-term break — students",
+        "DE": "Ferien in der Mitte des ersten Schulhalbjahrs – Lernende",
+        "AR": "عطلة منتصف الفصل الأول للطلبة"
+      },
+      "comments": {
+        "EN": "Student break explicitly published in the Ministry three-year calendar. Limited to schools following the Ministry curriculum; this is not federal or private-sector employment leave. Headline periods include the weekends expressly stated by the source.",
+        "DE": "Ausdrücklich veröffentlichte Schülerferien des dreijährigen Ministeriumskalenders für Schulen nach dem Ministeriumslehrplan. Keine Arbeitnehmerfreistellung. Die Quelle schließt die genannten Wochenenden in die Zeitspanne ein.",
+        "AR": "عطلة للطلبة منشورة صراحة في تقويم الوزارة لثلاث سنوات، للمدارس المتبعة لمنهاج الوزارة. ليست إجازة وظيفية، وتشمل نهايات الأسبوع الواردة في الفترة المنشورة."
+      },
+      "sourceIds": [
+        "ae-moe-2026-29"
+      ],
+      "sourceLocator": "Ministry three-year overview: 2027–2028 or 2028–2029 student-break paragraph; published whole interval, including stated weekends",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "AE",
+      "scope": "AE-MOE",
+      "von": "2027-12-13",
+      "bis": "2028-01-02",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien",
+        "AR": "عطلة الشتاء"
+      },
+      "comments": {
+        "EN": "Student break explicitly published in the Ministry three-year calendar. Limited to schools following the Ministry curriculum; this is not federal or private-sector employment leave. Headline periods include the weekends expressly stated by the source.",
+        "DE": "Ausdrücklich veröffentlichte Schülerferien des dreijährigen Ministeriumskalenders für Schulen nach dem Ministeriumslehrplan. Keine Arbeitnehmerfreistellung. Die Quelle schließt die genannten Wochenenden in die Zeitspanne ein.",
+        "AR": "عطلة للطلبة منشورة صراحة في تقويم الوزارة لثلاث سنوات، للمدارس المتبعة لمنهاج الوزارة. ليست إجازة وظيفية، وتشمل نهايات الأسبوع الواردة في الفترة المنشورة."
+      },
+      "sourceIds": [
+        "ae-moe-2026-29"
+      ],
+      "sourceLocator": "Ministry three-year overview: 2027–2028 or 2028–2029 student-break paragraph; published whole interval, including stated weekends",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "AE",
+      "scope": "AE-MOE",
+      "von": "2028-03-27",
+      "bis": "2028-04-02",
+      "names": {
+        "EN": "Spring break",
+        "DE": "Frühlingsferien",
+        "AR": "عطلة الربيع"
+      },
+      "comments": {
+        "EN": "Student break explicitly published in the Ministry three-year calendar. Limited to schools following the Ministry curriculum; this is not federal or private-sector employment leave. Headline periods include the weekends expressly stated by the source.",
+        "DE": "Ausdrücklich veröffentlichte Schülerferien des dreijährigen Ministeriumskalenders für Schulen nach dem Ministeriumslehrplan. Keine Arbeitnehmerfreistellung. Die Quelle schließt die genannten Wochenenden in die Zeitspanne ein.",
+        "AR": "عطلة للطلبة منشورة صراحة في تقويم الوزارة لثلاث سنوات، للمدارس المتبعة لمنهاج الوزارة. ليست إجازة وظيفية، وتشمل نهايات الأسبوع الواردة في الفترة المنشورة."
+      },
+      "sourceIds": [
+        "ae-moe-2026-29"
+      ],
+      "sourceLocator": "Ministry three-year overview: 2027–2028 or 2028–2029 student-break paragraph; published whole interval, including stated weekends",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "AE",
+      "scope": "AE-MOE",
+      "von": "2028-10-16",
+      "bis": "2028-10-22",
+      "names": {
+        "EN": "First-term mid-term break — students",
+        "DE": "Ferien in der Mitte des ersten Schulhalbjahrs – Lernende",
+        "AR": "عطلة منتصف الفصل الأول للطلبة"
+      },
+      "comments": {
+        "EN": "Student break explicitly published in the Ministry three-year calendar. Limited to schools following the Ministry curriculum; this is not federal or private-sector employment leave. Headline periods include the weekends expressly stated by the source.",
+        "DE": "Ausdrücklich veröffentlichte Schülerferien des dreijährigen Ministeriumskalenders für Schulen nach dem Ministeriumslehrplan. Keine Arbeitnehmerfreistellung. Die Quelle schließt die genannten Wochenenden in die Zeitspanne ein.",
+        "AR": "عطلة للطلبة منشورة صراحة في تقويم الوزارة لثلاث سنوات، للمدارس المتبعة لمنهاج الوزارة. ليست إجازة وظيفية، وتشمل نهايات الأسبوع الواردة في الفترة المنشورة."
+      },
+      "sourceIds": [
+        "ae-moe-2026-29"
+      ],
+      "sourceLocator": "Ministry three-year overview: 2027–2028 or 2028–2029 student-break paragraph; published whole interval, including stated weekends",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "AE",
+      "scope": "AE-MOE",
+      "von": "2028-12-11",
+      "bis": "2029-01-01",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien",
+        "AR": "عطلة الشتاء"
+      },
+      "comments": {
+        "EN": "Student break explicitly published in the Ministry three-year calendar. Limited to schools following the Ministry curriculum; this is not federal or private-sector employment leave. Headline periods include the weekends expressly stated by the source.",
+        "DE": "Ausdrücklich veröffentlichte Schülerferien des dreijährigen Ministeriumskalenders für Schulen nach dem Ministeriumslehrplan. Keine Arbeitnehmerfreistellung. Die Quelle schließt die genannten Wochenenden in die Zeitspanne ein.",
+        "AR": "عطلة للطلبة منشورة صراحة في تقويم الوزارة لثلاث سنوات، للمدارس المتبعة لمنهاج الوزارة. ليست إجازة وظيفية، وتشمل نهايات الأسبوع الواردة في الفترة المنشورة."
+      },
+      "sourceIds": [
+        "ae-moe-2026-29"
+      ],
+      "sourceLocator": "Ministry three-year overview: 2027–2028 or 2028–2029 student-break paragraph; published whole interval, including stated weekends",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "AE",
+      "scope": "AE-MOE",
+      "von": "2029-03-29",
+      "bis": "2029-04-01",
+      "names": {
+        "EN": "Spring break",
+        "DE": "Frühlingsferien",
+        "AR": "عطلة الربيع"
+      },
+      "comments": {
+        "EN": "Student break explicitly published in the Ministry three-year calendar. Limited to schools following the Ministry curriculum; this is not federal or private-sector employment leave. Headline periods include the weekends expressly stated by the source.",
+        "DE": "Ausdrücklich veröffentlichte Schülerferien des dreijährigen Ministeriumskalenders für Schulen nach dem Ministeriumslehrplan. Keine Arbeitnehmerfreistellung. Die Quelle schließt die genannten Wochenenden in die Zeitspanne ein.",
+        "AR": "عطلة للطلبة منشورة صراحة في تقويم الوزارة لثلاث سنوات، للمدارس المتبعة لمنهاج الوزارة. ليست إجازة وظيفية، وتشمل نهايات الأسبوع الواردة في الفترة المنشورة."
+      },
+      "sourceIds": [
+        "ae-moe-2026-29"
+      ],
+      "sourceLocator": "Ministry three-year overview: 2027–2028 or 2028–2029 student-break paragraph; published whole interval, including stated weekends",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "EG",
+      "scope": "EG-MOE-SCHOOLS",
+      "von": "2027-01-23",
+      "bis": "2027-02-04",
+      "names": {
+        "EN": "Mid-year break",
+        "DE": "Halbjahresferien",
+        "AR": "عطلة منتصف العام الدراسي"
+      },
+      "comments": {
+        "EN": "Only the published mid-year interval in the approved 2026/27 pre-university school calendar. Examination dates and the end of lessons are not converted into summer holidays. Separate international-school arrangements are not certified.",
+        "DE": "Nur die veröffentlichte Halbjahrespause des beschlossenen Schulkalenders 2026/27. Prüfungen und Unterrichtsende werden nicht zu Sommerferien umgedeutet. Abweichende Kalender internationaler Schulen sind nicht zertifiziert.",
+        "AR": "فترة نصف السنة المنشورة في الخريطة الزمنية المعتمدة للتعليم قبل الجامعي 2026/27 فقط. لا تحول الامتحانات ونهاية الدراسة إلى عطلة صيفية؛ الترتيبات الخاصة للمدارس الدولية غير معتمدة هنا."
+      },
+      "sourceIds": [
+        "eg-scu-calendar-correct"
+      ],
+      "sourceLocator": "Supreme Council of Universities account of approved pre-university calendar, 31 March 2026: mid-year holiday bullet",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "KW",
+      "scope": "KW-MOE-SCHOOLS",
+      "von": "2027-01-24",
+      "bis": "2027-02-04",
+      "names": {
+        "EN": "Mid-year break",
+        "DE": "Halbjahresferien",
+        "AR": "عطلة منتصف العام الدراسي"
+      },
+      "comments": {
+        "EN": "Exact mid-year dates from the Ministry education calendar for 2026/27. Only schools following that calendar; staff summer leave and examination periods are excluded.",
+        "DE": "Genaue Halbjahresdaten des Ministeriumskalenders 2026/27 für Schulen, die diesem Kalender folgen. Sommerurlaub des Personals und Prüfungszeiten sind ausgeschlossen.",
+        "AR": "مواعيد منتصف العام الدقيقة من التقويم التربوي للوزارة 2026/27، للمدارس المتبعة له فقط. لا تشمل العطلة الصيفية للعاملين أو فترات الامتحانات."
+      },
+      "sourceIds": [
+        "kw-moe-calendar"
+      ],
+      "sourceLocator": "Ministry calendar: mid-year holiday 2026/27; following row starts second term on 7 February 2027",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "SY",
+      "scope": "SY-MOE-SCHOOLS",
+      "von": "2027-01-13",
+      "bis": "2027-01-21",
+      "names": {
+        "EN": "Mid-year break",
+        "DE": "Halbjahresferien",
+        "AR": "عطلة منتصف العام الدراسي"
+      },
+      "comments": {
+        "EN": "Published Ministry circular of 18 November 2026, reported by the official Syrian Arab News Agency, for schools covered by that circular. Only the stated mid-year break is imported; no summer or lunar dates are inferred.",
+        "DE": "Ministeriumsrundschreiben vom 18. November 2026, veröffentlicht durch die amtliche Nachrichtenagentur SANA. Nur die genannte Halbjahrespause der erfassten Schulen; keine abgeleiteten Sommer- oder Mondkalenderdaten.",
+        "AR": "العطلة الانتصافية المحددة في تعميم الوزارة بتاريخ 18 نوفمبر 2026 كما نشرته وكالة سانا الرسمية، للمدارس المشمولة به. لا تستنتج عطلة صيفية أو تواريخ قمرية."
+      },
+      "sourceIds": [
+        "sy-sana-midyear"
+      ],
+      "sourceLocator": "SANA, 18 November 2026: Ministry circular names both mid-year holiday dates",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "JO",
+      "scope": "JO-MOE-SCHOOLS",
+      "von": "2027-01-05",
+      "bis": "2027-01-23",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien",
+        "AR": "عطلة الشتاء"
+      },
+      "comments": {
+        "EN": "Published winter interval in the Ministry 2026/27 school calendar reported by the official Jordan News Agency. Scope is schools following that calendar; no summer end date is inferred from the announced summer start.",
+        "DE": "Veröffentlichte Winterpause des Ministeriumskalenders 2026/27 laut amtlicher Nachrichtenagentur Petra. Nur Schulen nach diesem Kalender; aus dem Sommerbeginn wird kein Ferienende abgeleitet.",
+        "AR": "عطلة الشتاء المنشورة في تقويم الوزارة 2026/27 كما نقلتها وكالة بترا الرسمية، للمدارس المتبعة له. لا يستنتج تاريخ نهاية الصيف من إعلان بدايته."
+      },
+      "sourceIds": [
+        "jo-petra-bands-calendar"
+      ],
+      "sourceLocator": "Petra, 30 June 2026: winter break after first-term examinations; second term resumes on 24 January 2027",
+      "dateBasis": "Explicit inclusive dates in the cited education calendar"
+    },
+    {
+      "country": "SD",
+      "scope": "SD-GZ-SCHOOLS",
+      "von": "2027-02-07",
+      "bis": "2027-02-13",
+      "names": {
+        "EN": "First-period break",
+        "DE": "Ferien nach dem ersten Schulabschnitt",
+        "AR": "عطلة الفترة الأولى"
+      },
+      "comments": {
+        "EN": "Gezira State schools following the state Ministry timetable only. Signed decision 105/2026 specifies this first-period break for all education stages. Sudan is not assigned a national school calendar; examinations and the unbounded second-period break are excluded.",
+        "DE": "Nur Schulen im Bundesstaat Gezira nach dem Kalender des Landesministeriums. Der unterzeichnete Entscheid 105/2026 bestimmt diese Pause für alle Schulstufen. Kein landesweiter Schulkalender für Sudan; Prüfungen und die zweite Pause ohne Enddatum werden nicht als Ferienintervalle übernommen.",
+        "AR": "لمدارس ولاية الجزيرة المتبعة لتقويم وزارة التربية بالولاية فقط. يحدد القرار الموقع 105 لسنة 2026 عطلة الفترة الأولى لجميع المراحل. لا يعمم على السودان، ولا تدرج الامتحانات أو عطلة الفترة الثانية بلا تاريخ نهاية."
+      },
+      "sourceIds": [
+        "sd-gezira-calendar-page",
+        "sd-gezira-calendar-image"
+      ],
+      "sourceLocator": "Signed Gezira Ministry decision 105/2026, dated 2026-10-08, timetable row: first-period break for all stages, Sunday 2027-02-07 through Saturday 2027-02-13; visually reviewed original image",
+      "dateBasis": "Explicit inclusive dates in the signed state-school timetable, independently read from the original image"
+    }
+  ]
+}

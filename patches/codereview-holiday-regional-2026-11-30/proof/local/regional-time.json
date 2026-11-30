@@ -1,0 +1,263 @@
+{
+  "ok": true,
+  "desktopPassed": 20,
+  "desktopTotal": 20,
+  "realPythonOdsPassed": 20,
+  "realPythonOdsTotal": 20,
+  "results": [
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Catalonia to Barcelona",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Catalonia exact parent",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Catalonia does not become Madrid",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Empty Spain is no regional entitlement",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Florence local feast stays in Florence",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Florence does not become all Tuscany",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Florence does not become Siena",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Slovenian parent school break does not become a public holiday",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Explicit two-level Canary parent applies to El Hierro",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Canary parent does not apply to Balearic sibling",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Catalonia to Barcelona",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Catalonia exact parent",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Catalonia does not become Madrid",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Empty Spain is no regional entitlement",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Florence local feast stays in Florence",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Florence does not become all Tuscany",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Florence does not become Siena",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Slovenian parent school break does not become a public holiday",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Explicit two-level Canary parent applies to El Hierro",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Canary parent does not apply to Balearic sibling",
+      "ok": true
+    }
+  ],
+  "native": [
+    {
+      "id": "magnolie-organizer/web: Catalonia to Barcelona",
+      "style": "dateHoliday",
+      "expectedStyle": "dateHoliday",
+      "ok": true,
+      "namePresent": true
+    },
+    {
+      "id": "magnolie-organizer/web: Catalonia exact parent",
+      "style": "dateHoliday",
+      "expectedStyle": "dateHoliday",
+      "ok": true,
+      "namePresent": true
+    },
+    {
+      "id": "magnolie-organizer/web: Catalonia does not become Madrid",
+      "style": "date",
+      "expectedStyle": "date",
+      "ok": true,
+      "namePresent": false
+    },
+    {
+      "id": "magnolie-organizer/web: Empty Spain is no regional entitlement",
+      "style": "date",
+      "expectedStyle": "date",
+      "ok": true,
+      "namePresent": false
+    },
+    {
+      "id": "magnolie-organizer/web: Florence local feast stays in Florence",
+      "style": "dateHoliday",
+      "expectedStyle": "dateHoliday",
+      "ok": true
+    },
+    {
+      "id": "magnolie-organizer/web: Florence does not become all Tuscany",
+      "style": "date",
+      "expectedStyle": "date",
+      "ok": true
+    },
+    {
+      "id": "magnolie-organizer/web: Florence does not become Siena",
+      "style": "date",
+      "expectedStyle": "date",
+      "ok": true
+    },
+    {
+      "id": "magnolie-organizer/web: Slovenian parent school break does not become a public holiday",
+      "style": "date",
+      "expectedStyle": "date",
+      "ok": true
+    },
+    {
+      "id": "magnolie-organizer/web: Explicit two-level Canary parent applies to El Hierro",
+      "style": "dateHoliday",
+      "expectedStyle": "dateHoliday",
+      "ok": true,
+      "namePresent": true
+    },
+    {
+      "id": "magnolie-organizer/web: Canary parent does not apply to Balearic sibling",
+      "style": "date",
+      "expectedStyle": "date",
+      "ok": true,
+      "namePresent": false
+    },
+    {
+      "id": "magnolie-organizer-windows/app/web: Catalonia to Barcelona",
+      "style": "dateHoliday",
+      "expectedStyle": "dateHoliday",
+      "ok": true,
+      "namePresent": true
+    },
+    {
+      "id": "magnolie-organizer-windows/app/web: Catalonia exact parent",
+      "style": "dateHoliday",
+      "expectedStyle": "dateHoliday",
+      "ok": true,
+      "namePresent": true
+    },
+    {
+      "id": "magnolie-organizer-windows/app/web: Catalonia does not become Madrid",
+      "style": "date",
+      "expectedStyle": "date",
+      "ok": true,
+      "namePresent": false
+    },
+    {
+      "id": "magnolie-organizer-windows/app/web: Empty Spain is no regional entitlement",
+      "style": "date",
+      "expectedStyle": "date",
+      "ok": true,
+      "namePresent": false
+    },
+    {
+      "id": "magnolie-organizer-windows/app/web: Florence local feast stays in Florence",
+      "style": "dateHoliday",
+      "expectedStyle": "dateHoliday",
+      "ok": true
+    },
+    {
+      "id": "magnolie-organizer-windows/app/web: Florence does not become all Tuscany",
+      "style": "date",
+      "expectedStyle": "date",
+      "ok": true
+    },
+    {
+      "id": "magnolie-organizer-windows/app/web: Florence does not become Siena",
+      "style": "date",
+      "expectedStyle": "date",
+      "ok": true
+    },
+    {
+      "id": "magnolie-organizer-windows/app/web: Slovenian parent school break does not become a public holiday",
+      "style": "date",
+      "expectedStyle": "date",
+      "ok": true
+    },
+    {
+      "id": "magnolie-organizer-windows/app/web: Explicit two-level Canary parent applies to El Hierro",
+      "style": "dateHoliday",
+      "expectedStyle": "dateHoliday",
+      "ok": true,
+      "namePresent": true
+    },
+    {
+      "id": "magnolie-organizer-windows/app/web: Canary parent does not apply to Balearic sibling",
+      "style": "date",
+      "expectedStyle": "date",
+      "ok": true,
+      "namePresent": false
+    }
+  ],
+  "sourceSHA256": {
+    "magnolie-organizer/web/anwendung.js": "10c09b96aec9915cbb35251411180cba90f4f9d81de75ee2be3d9689b34659d9",
+    "magnolie-organizer/web/appearance.js": "b7ff6369c567bd3d75345335bcccb9ce40d1c789aecb872364125f08b43712d1",
+    "magnolie-organizer/web/normative-timezones.js": "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b",
+    "magnolie-organizer-windows/app/web/anwendung.js": "287b2f47355c17c496df6aefc0b988469aa0768400897f4a0a4521b8464d72b1",
+    "magnolie-organizer-windows/app/web/appearance.js": "b7ff6369c567bd3d75345335bcccb9ce40d1c789aecb872364125f08b43712d1",
+    "magnolie-organizer-windows/app/web/normative-timezones.js": "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b",
+    "magnolie-organizer-windows/tests/holiday-regional-time.js": "3ae290f86cbb5a86fbbfb21341176e0a5f6ec84e0e5b5f8a95b454e957002450",
+    "magnolie-organizer-windows/tests/desktop-state-regressions.js": "f681eebcbf18379aef7cffd3a0acb705f92a5329d43a5344f1d4a5c7c7728ca4",
+    "magnolie-organizer-windows/tests/TimeSheetExportTests.cs": "14ad33cc08b40078fee547afdc369ca8f4cec14b799ecdb33d91ffc8e2993724",
+    "magnolie-organizer-windows/tests/CoreTests.csproj": "5c3c88fac65e08437ca9ea2ac40a449b9d4847f3814fe5d4d7a3d76105b43ac3",
+    "magnolie-organizer-windows/tests/Program.cs": "ec27819d2e60a3df1c4e3db9a8e31206ff7037ae5bfc25ac75433ef5a8ae1d93",
+    "magnolie-organizer/pruefungen/test_holiday_provider_regions.py": "62433d6465638bca26861bc61c46f025e9f171a8b72aa4a2afc43b3b45045f0c",
+    "magnolie-organizer/pruefungen/test_holiday_fetch_coverage.py": "c0a5f15f6641dbca4b328e7e4be45641b2036fef405bbb378963c36548e82220",
+    "magnolie-organizer/pruefungen/modul_laden.py": "336d97f966f66d528f03a35c49584895e613062013e988900122bcf4f0709cef",
+    "magnolie-organizer/bin/magnolie-organizer": "1b1921f2b618f23379769f50a03afccfeaca145b139eb200aae43e2204ecce4f",
+    "magnolie-organizer-windows/DocumentExportService.Time.cs": "aa631a8ee5602b4f2a2047fcd2ec67bea9fcee5143997805a14f066a10327864",
+    "contracts/holiday-provider-regions.json": "7a5b19dc814b8c5f3142fe88fc1c0ff030b18d46cf249aae8c306f0e4877d5d5"
+  },
+  "scope": "Both complete desktop scripts and actual in-memory Python ODS exports; C# exporter inspected only, no native C# execution claimed"
+}

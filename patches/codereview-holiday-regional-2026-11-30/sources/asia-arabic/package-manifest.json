@@ -1,0 +1,80 @@
+{
+  "reviewedOn": "2026-11-30",
+  "files": [
+    {
+      "path": "MONITORING_GAPS.md",
+      "bytes": 19985,
+      "sha256": "0dabc92b2fbf1cf18ae2d2eec673af6abbc07458f7009a5747a1e8c42dc17f4b"
+    },
+    {
+      "path": "PUBLIC_FILES.txt",
+      "bytes": 334,
+      "sha256": "8c93b63578f07590cf8f4f26ab934306de9f4ff986a083105338c77720d0b562"
+    },
+    {
+      "path": "SOURCE_LICENSES.md",
+      "bytes": 976,
+      "sha256": "ceb55faa00e359a2d6545160d25b6228acca89830b26dfca3ff5b8bc25fc042f"
+    },
+    {
+      "path": "SOURCE_REPORT.md",
+      "bytes": 11727,
+      "sha256": "bba9e0c5c71079dcec3db67a31cb39aad5d58f82e6e2d68138d325db91f1335f"
+    },
+    {
+      "path": "additions.json",
+      "bytes": 91372,
+      "sha256": "5b055e78349b2b044e38d8645a996528c2194d42831671a942efed31fea2386c"
+    },
+    {
+      "path": "asia-arabic-country-shard.json",
+      "bytes": 329820,
+      "sha256": "6382cbd12d172257f4eda203126371b66f1d4c570116280d2c80d53d87d675c3"
+    },
+    {
+      "path": "build.py",
+      "bytes": 6557,
+      "sha256": "dbead0a9c785d7f1691f91b9d8bc00c0e7357bf29cb061e5619ad2e7ffe7e3aa"
+    },
+    {
+      "path": "integration-contract.json",
+      "bytes": 1411,
+      "sha256": "0e586f047717bb8eb61b4d1f37031730f853659289f0427aee71fd811f579577"
+    },
+    {
+      "path": "profile-notice-deltas.json",
+      "bytes": 24273,
+      "sha256": "1820f8a5f7319f16ab511ebf9fd999e8a5849d482a711a7125cba7139af53832"
+    },
+    {
+      "path": "research-disposition.json",
+      "bytes": 31539,
+      "sha256": "fc9d64c25c221f3a82ded487f72769e9d18ae1127831a9446f949f0e977da579"
+    },
+    {
+      "path": "reviewed_facts.json",
+      "bytes": 47848,
+      "sha256": "9b10cb8a8a07187de41f64cf1fcfad0b8e13d934de505d22467a8a77a91dd57c"
+    },
+    {
+      "path": "source-verification-local.json",
+      "bytes": 1868,
+      "sha256": "01ced4cccc9eed6983d93e865670636a1704b76bde644bb9bfed7f7068be6728"
+    },
+    {
+      "path": "source-verification-public.json",
+      "bytes": 1857,
+      "sha256": "a9a6e9ad26df2808071081dad0159f4af775cb5d5695fdf4396c369a8267e77f"
+    },
+    {
+      "path": "sources.json",
+      "bytes": 8286,
+      "sha256": "f27172e70308ca837866b3b1254d303dc5eeb8a2541eb68ab2a194ad7e3072da"
+    },
+    {
+      "path": "verify.py",
+      "bytes": 14573,
+      "sha256": "dcbcb14417a04d127a320116dd6d289b3bafe27e0a30a197b26b1c88a2f358a7"
+    }
+  ]
+}

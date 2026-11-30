@@ -1,0 +1,1084 @@
+{
+  "reviewedOn": "2026-11-30",
+  "existingMonitoringOnly": true,
+  "stopCondition": "Keep remaining items in the existing monitoring until each relevant country/region/community/year is supported by multiple appropriate sources and repeated independent checks. This ledger does not mark any country universally complete.",
+  "noMatchMeaning": "No enabled automatic approval in this bounded data set; never evidence that a custom does not exist.",
+  "countries": {
+    "AD": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "AE": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "AL": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "AT": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "western",
+          "regions": [],
+          "dayOffsets": [
+            0,
+            1
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-at-national-01"
+        }
+      ],
+      "adventStatus": "existing-DE-AT-history-preserved",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "AU": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "BE": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "western",
+          "regions": [],
+          "dayOffsets": [
+            0
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-be-national-0"
+        }
+      ],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "BG": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "BH": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "BY": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "CA": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "CH": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "western",
+          "regions": [],
+          "dayOffsets": [
+            0
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-ch-national-0"
+        }
+      ],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "CN": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "CZ": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "western",
+          "regions": [],
+          "dayOffsets": [
+            0,
+            1
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-cz-national-01"
+        }
+      ],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "DE": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "western",
+          "regions": [],
+          "dayOffsets": [
+            0,
+            1
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-de-national-01"
+        }
+      ],
+      "adventStatus": "existing-DE-AT-history-preserved",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "DJ": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "DK": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "western",
+          "regions": [],
+          "dayOffsets": [
+            0
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-dk-national-0"
+        }
+      ],
+      "adventStatus": "positive-2026-2028",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "DZ": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "EE": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "EG": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "ES": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "western",
+          "regions": [
+            "ES-CT",
+            "ES-VC",
+            "ES-IB",
+            "ES-MC"
+          ],
+          "dayOffsets": [
+            1
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-es-regional-1"
+        },
+        {
+          "calendar": "western",
+          "regions": [
+            "ES-MC"
+          ],
+          "dayOffsets": [
+            0
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-es-regional-0"
+        }
+      ],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "FR": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "western",
+          "regions": [],
+          "dayOffsets": [
+            0,
+            1
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-fr-national-01"
+        }
+      ],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "GB": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "HR": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "HU": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "IE": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "IN": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "IQ": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "IT": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "western",
+          "regions": [],
+          "dayOffsets": [
+            0,
+            1
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-it-national-01"
+        }
+      ],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "JO": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "JP": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "KM": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "KW": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "LB": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "LI": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "western",
+          "regions": [],
+          "dayOffsets": [
+            0
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-li-national-0"
+        }
+      ],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "LT": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "LU": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "western",
+          "regions": [],
+          "dayOffsets": [
+            0
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-lu-national-0"
+        }
+      ],
+      "adventStatus": "positive-2026-2028",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "LV": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "LY": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "MA": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "MC": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "MD": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "MR": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "MT": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "MX": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "NL": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "western",
+          "regions": [],
+          "dayOffsets": [
+            0,
+            1
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-nl-national-01"
+        }
+      ],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "NO": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "western",
+          "regions": [],
+          "dayOffsets": [
+            0
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-no-national-0"
+        }
+      ],
+      "adventStatus": "positive-2026-2028",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "NZ": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "OM": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "PL": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "western",
+          "regions": [],
+          "dayOffsets": [
+            0,
+            1
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-pl-national-01"
+        }
+      ],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "PS": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "PT": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "QA": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "RO": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "orthodox",
+          "regions": [],
+          "dayOffsets": [
+            0
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-ro-national-0"
+        }
+      ],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "RS": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "RU": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "SA": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "SD": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "SE": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "western",
+          "regions": [],
+          "dayOffsets": [
+            0,
+            1
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-se-national-01"
+        }
+      ],
+      "adventStatus": "positive-2026-2028",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "SI": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "SK": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "SM": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "SO": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "SY": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "TD": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "TN": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "TR": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "UA": {
+      "complete": false,
+      "positiveEasterScopes": [
+        {
+          "calendar": "orthodox",
+          "regions": [],
+          "dayOffsets": [
+            0
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "ruleId": "easter-ua-national-0"
+        }
+      ],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "US": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "VA": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "YE": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    },
+    "ZA": {
+      "complete": false,
+      "positiveEasterScopes": [],
+      "adventStatus": "unreviewed-no-automatic-approval",
+      "remaining": [
+        "Further regional and community practices and alternate church calendars require explicit evidence and appropriate selectable scopes.",
+        "Dates and customs outside 2026–2028 are not newly certified.",
+        "Broader country holiday/school/public-date completeness remains governed by the separate holiday-source monitoring."
+      ]
+    }
+  },
+  "specificRemaining": [
+    {
+      "area": "ES",
+      "positive": [
+        "Monday ES-CT, ES-VC, ES-IB, ES-MC and explicit descendants",
+        "Sunday ES-MC and explicit descendants"
+      ],
+      "negativeAutomaticScopes": [
+        "ES without a selected scope",
+        "ES-MD and descendants",
+        "ES-AN and descendants",
+        "unrecognized region strings"
+      ],
+      "remaining": "Other Spanish areas and Sunday egg/display customs need their own cultural evidence. No inference from regional public-holiday availability."
+    },
+    {
+      "area": "CH",
+      "positive": [
+        "Easter Sunday nationwide"
+      ],
+      "negativeAutomaticScopes": [
+        "Easter Monday with CH-ZH canton selection or any other currently selectable canton"
+      ],
+      "remaining": "Zurich city Monday Zwanzgerle is documented but no city-level selector exists. Other canton/municipal Monday practices and finer scopes remain open."
+    },
+    {
+      "area": "LI",
+      "positive": [
+        "Easter Sunday"
+      ],
+      "negativeAutomaticScopes": [
+        "country-wide Easter Monday default"
+      ],
+      "remaining": "Triesenberg Monday egg hunt is municipal. LI has no selectable municipal scopes in the current UI; do not apply it nationally."
+    },
+    {
+      "area": "LU",
+      "positive": [
+        "Easter Sunday",
+        "four Advent Sundays 2026–2028"
+      ],
+      "negativeAutomaticScopes": [
+        "country-wide Easter Monday egg default"
+      ],
+      "remaining": "Eimaischen is specifically Luxembourg City and Nospelt and uses pottery/bird customs; do not turn those places into an all-country Monday egg authorization."
+    },
+    {
+      "area": "BE",
+      "positive": [
+        "Easter Sunday"
+      ],
+      "negativeAutomaticScopes": [
+        "automatic nationwide Monday from public status alone"
+      ],
+      "remaining": "Day-specific Monday and community/local customs need further primary review; the documented Bokrijk event is not all Belgium."
+    },
+    {
+      "area": "SE",
+      "positive": [
+        "Easter Sunday/Monday",
+        "four Advent Sundays 2026–2028"
+      ],
+      "remaining": "Primary tourism source names Holy Saturday as the main celebration; a separately reviewed dayOffset -1 and composite rendering case remain to be implemented if supported by the integration contract."
+    },
+    {
+      "area": "RO/UA",
+      "positive": [
+        "traditional eastern-Paschal Easter Sundays, not western dates"
+      ],
+      "negativeAutomaticScopes": [
+        "western dates automatically unioned because another Christian community exists"
+      ],
+      "remaining": "Selectable community alternatives need evidence and product scope design; a country calendar choice is not a statement of any user’s faith."
+    },
+    {
+      "area": "RU",
+      "remaining": "Cultural egg practice was found on the government cultural portal, but direct capture returned 503; no active rule is built from an unhashable source."
+    },
+    {
+      "area": "FI/GR",
+      "remaining": "These countries are not among the current 71 selectable countries. Researched cultural evidence stays inactive until real holiday/calendar country support is integrated."
+    }
+  ],
+  "sourceConflicts": [
+    {
+      "sourceId": "romanian-calendar-basilica",
+      "problem": "The western table prints 28 April for 2027, which is a Wednesday and contradicts the Church of England calendar.",
+      "decision": "Use only its Orthodox table. Western Easter 2027 remains 28 March; the bad 28 April value is explicitly rejected."
+    },
+    {
+      "sourceId": "orthodox-calendar",
+      "problem": "Primary Greek Orthodox paschalion independently agrees on 2026–2028 but direct capture returned 403.",
+      "decision": "Keep as corroborating research only; active dates cite the captured Romanian Patriarchate source, checked by independent computus."
+    },
+    {
+      "sourceId": "romanian-paschalion",
+      "problem": "Indexed Romanian Orthodox PDF was visible to web search; direct URL returned 404.",
+      "decision": "No invented capture/checksum; no active rule depends on this URL."
+    }
+  ]
+}

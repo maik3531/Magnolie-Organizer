@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-11-30",
+  "baseCatalogSha256": "c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2",
+  "countries": {
+    "AE": {
+      "before": {
+        "noticeMaps": {
+          "en": "Partial calendar. Fixed statutory dates apply generally; federal government, private employment and Ministry-curriculum school breaks use distinct scopes. The 2026 Eid periods follow dated announcements. Unconfirmed lunar dates, emirate-specific decisions and a complete 2027 year are not certified.",
+          "ar": "تقويم جزئي. التواريخ القانونية الثابتة عامة؛ إجازات الحكومة الاتحادية والقطاع الخاص وعطل مدارس منهاج الوزارة نطاقات منفصلة. تعتمد إجازات العيد في 2026 على إعلانات مؤرخة. لا تعتمد التواريخ القمرية غير المؤكدة أو قرارات الإمارات المحلية أو اكتمال سنة 2027."
+        },
+        "sourceLabel": "Federal Authority for Government Human Resources / Ministry of Human Resources and Emiratisation / Emirates News Agency WAM / Presidential Court / United Arab Emirates legislation portal / UAE Ministry of Human Resources and Emiratisation / United Arab Emirates Ministry of Education"
+      },
+      "after": {
+        "noticeMaps": {
+          "en": "Partial calendar. Fixed statutory dates apply generally; federal government, private employment and Ministry-curriculum school breaks use distinct scopes. The 2026 Eid periods follow dated announcements. Unconfirmed lunar dates, emirate-specific decisions and a complete 2027 year are not certified. Ministry-curriculum student breaks are also published for 2027/28 and 2028/29. This does not certify complete public-holiday years.",
+          "ar": "تقويم جزئي. التواريخ القانونية الثابتة عامة؛ إجازات الحكومة الاتحادية والقطاع الخاص وعطل مدارس منهاج الوزارة نطاقات منفصلة. تعتمد إجازات العيد في 2026 على إعلانات مؤرخة. لا تعتمد التواريخ القمرية غير المؤكدة أو قرارات الإمارات المحلية أو اكتمال سنة 2027. تشمل عطل طلبة منهاج الوزارة أيضا الفترات المنشورة للسنتين 2027/28 و2028/29، دون اعتماد اكتمال سنوات الأعياد الرسمية.",
+          "de": "Teilkalender: Gesetzliche Fixdaten, Bundesbeschäftigte, Privatbeschäftigte und Ministeriumsschulen haben getrennte Geltungsbereiche. Bestätigte Eid-Zeiträume 2026 bleiben erhalten; unbestätigte Mondtermine sind ausgeschlossen. Die Schülerferien umfassen zusätzlich die veröffentlichten Schuljahre 2027/28 und 2028/29, ohne vollständige Feiertagsjahre zu bestätigen."
+        },
+        "sourceLabel": "Federal Authority for Government Human Resources / Ministry of Human Resources and Emiratisation / Emirates News Agency WAM / Presidential Court / United Arab Emirates legislation portal / UAE Ministry of Human Resources and Emiratisation / United Arab Emirates Ministry of Education; reviewed scoped education calendars"
+      }
+    },
+    "CN": {
+      "before": {
+        "statusNoticeMaps": null,
+        "scopeNameMaps": {
+          "en": "Mainland China: State Council general holiday schedule",
+          "zh": "中国大陆：国务院统一放假调休安排"
+        },
+        "limitations": [
+          "Mainland State Council general holiday/rest schedule only; excludes Hong Kong, Macao, Taiwan, ethnic-autonomous local additions and person-specific partial-day entitlements.",
+          "Working-day overrides are positive workdays, never holidays. Statutory premium-pay dates differ from adjusted rest-day periods.",
+          "No national school-holiday schedule is asserted. No unpublished 2028 plan is generated."
+        ],
+        "sourceLabel": "State Council / gov.cn"
+      },
+      "after": {
+        "statusNoticeMaps": {
+          "en": "School periods are available only for the explicitly selected Beijing education stage or Shanghai schools, for 2026/27; no national school calendar is asserted.",
+          "de": "Amtliche nationale Feiertags- und Ausgleichszeiträume für Festlandchina. Schulferien 2026/27 gelten nur für die ausdrücklich gewählte Schulstufe in Beijing oder für Schulen in Shanghai. Kein landesweiter Schulkalender.",
+          "zh": "学校假期仅适用于所选北京市教育阶段或上海市中小学的2026—2027学年度，不代表全国校历。"
+        },
+        "scopeNameMaps": {
+          "en": "Mainland China: national public schedule and selected Beijing/Shanghai school calendars",
+          "de": "Festlandchina: nationale Feiertage und ausgewählte Schulkalender Beijing/Shanghai",
+          "zh": "中国大陆：全国放假调休及所选北京、上海学校校历"
+        },
+        "limitations": [
+          "Mainland State Council general holiday/rest schedule only; excludes Hong Kong, Macao, Taiwan, ethnic-autonomous local additions and person-specific partial-day entitlements.",
+          "Working-day overrides are positive workdays, never holidays. Statutory premium-pay dates differ from adjusted rest-day periods.",
+          "No national school-holiday schedule is asserted. No unpublished 2028 plan is generated.",
+          "School periods are limited to three explicitly selected Beijing/Shanghai education scopes for 2026/27. No national school-year completeness is granted."
+        ],
+        "sourceLabel": "State Council / gov.cn; reviewed scoped education calendars"
+      }
+    },
+    "IN": {
+      "before": {
+        "statusNoticeMaps": {
+          "en": "Select Central Government administrative offices in Delhi/New Delhi explicitly. The 2026 list includes reviewed amendments. Four 2027 moon-dependent dates are informational pending confirmation; 2027 is not complete for work projections.",
+          "hi": "दिल्ली/नई दिल्ली के केंद्रीय प्रशासनिक कार्यालयों का क्षेत्र स्पष्ट रूप से चुनें। 2026 के संशोधन शामिल हैं। 2027 की चंद्र-दर्शन पर निर्भर चार तिथियाँ पुष्टि तक केवल जानकारी के लिए हैं।"
+        },
+        "scopeNameMaps": {
+          "en": "India: Central Government administrative offices in Delhi/New Delhi",
+          "hi": "भारत: दिल्ली/नई दिल्ली में केंद्र सरकार के प्रशासनिक कार्यालय"
+        },
+        "limitations": [
+          "Explicit employment/location scope required. No claim to all Indian states, union territories, banks, schools or private employment.",
+          "Annexure II restricted holidays are choices for individuals, not common office closures, and are excluded.",
+          "2026 includes Ambedkar birthday (14 April), Bakrid moved to 28 May and the BRICS office closure (11 September).",
+          "2027 has 13 confirmed published Public entries and 4 provisional Observance entries; future official amendments must be reviewed.",
+          "No automatic substitute holiday is generated for weekends or overlapping holidays. No 2028 extrapolation or school coverage."
+        ],
+        "sourceLabel": "DoPT / PIB"
+      },
+      "after": {
+        "statusNoticeMaps": {
+          "en": "Select Central Government administrative offices in Delhi/New Delhi explicitly. The 2026 list includes reviewed amendments. Four 2027 moon-dependent dates are informational pending confirmation; 2027 is not complete for work projections. KVS Chennai and Ernakulam school regions are separate choices with reviewed 2026/27 breaks. Selecting either school scope does not select Delhi office holidays.",
+          "hi": "दिल्ली/नई दिल्ली के केंद्रीय प्रशासनिक कार्यालयों का क्षेत्र स्पष्ट रूप से चुनें। 2026 के संशोधन शामिल हैं। 2027 की चंद्र-दर्शन पर निर्भर चार तिथियाँ पुष्टि तक केवल जानकारी के लिए हैं। केवीएस चेन्नई और एर्नाकुलम के 2026/27 अवकाश अलग विद्यालय-क्षेत्रों में उपलब्ध हैं। उन्हें चुनने से दिल्ली कार्यालयों के अवकाश नहीं चुने जाते।",
+          "de": "Teilkalender mit getrennten Geltungsbereichen: Zentralbehörden Delhi/Neu-Delhi sowie Schulen der KVS-Regionalverbände Chennai und Ernakulam. Bürofeiertage 2026 enthalten geprüfte Änderungen; vier mondabhängige Daten 2027 bleiben informativ. KVS-Ferien 2026/27 übernehmen keine Delhi-Bürofeiertage."
+        },
+        "scopeNameMaps": {
+          "en": "India: Delhi Central Government offices or selected KVS school regions",
+          "de": "Indien: Zentralbehörden Delhi oder ausgewählte KVS-Schulregionalverbände",
+          "hi": "भारत: दिल्ली के केंद्रीय कार्यालय या चुनिंदा केवीएस विद्यालय संभाग"
+        },
+        "limitations": [
+          "Employment and school scopes are independent. No claim to all Indian states, union territories, banks, schools or private employment.",
+          "Annexure II restricted holidays are choices for individuals, not common office closures, and are excluded.",
+          "2026 includes Ambedkar birthday (14 April), Bakrid moved to 28 May and the BRICS office closure (11 September).",
+          "2027 has 13 confirmed published Public entries and 4 provisional Observance entries; future official amendments must be reviewed.",
+          "No automatic substitute holiday is generated for weekends or overlapping holidays. No unpublished public or school year is extrapolated.",
+          "School periods are limited to the KVS Chennai and Ernakulam regional calendars explicitly captured for 2026/27; no parent link to IN-CG-DL is permitted."
+        ],
+        "sourceLabel": "DoPT / PIB; reviewed scoped education calendars"
+      }
+    },
+    "JP": {
+      "before": {
+        "statusNoticeMaps": null,
+        "scopeNameMaps": {
+          "en": "Japan: Cabinet Office national holidays",
+          "ja": "日本：内閣府の国民の祝日・休日"
+        },
+        "limitations": [
+          "Only the Cabinet Office's published 2026 and 2027 dates are loaded. Its page schedules 2028 publication for February 2027.",
+          "School holidays are not nationally uniform and are not supplied by the national holiday list."
+        ],
+        "sourceLabel": "Cabinet Office / cao.go.jp"
+      },
+      "after": {
+        "statusNoticeMaps": {
+          "en": "Yokohama municipal compulsory schools have a separate scope with standard breaks for school years 2026 and 2027; authorised school exceptions are not included. The adopted summer extension begins in 2027.",
+          "de": "Nationale Feiertage bleiben auf die veröffentlichten Jahre 2026/27 begrenzt. Für städtische Pflichtschulen in Yokohama sind reguläre Ferien der Schuljahre 2026 und 2027 verfügbar; genehmigte Schulabweichungen sind nicht enthalten. Die beschlossene Sommerverlängerung gilt ab 2027.",
+          "ja": "横浜市立小学校・中学校・義務教育学校の令和8・9年度の標準休業期間を別の範囲で提供。承認された学校別の変更は含まない。夏季休業延長は令和9年度から。"
+        },
+        "scopeNameMaps": {
+          "en": "Japan: national public holidays and Yokohama municipal compulsory-school standard breaks",
+          "de": "Japan: nationale Feiertage und reguläre Ferien städtischer Pflichtschulen in Yokohama",
+          "ja": "日本：国民の祝日と横浜市立小中学校等の標準休業期間"
+        },
+        "limitations": [
+          "Only the Cabinet Office's published 2026 and 2027 dates are loaded. Its page schedules 2028 publication for February 2027.",
+          "School holidays are not nationally uniform and are not supplied by the national holiday list.",
+          "Yokohama municipal compulsory-school standard breaks are a separate bounded 2026/27 and 2027/28 rule snapshot; local exceptions are not certified. The adopted 2027 summer amendment is applied only from 2027."
+        ],
+        "sourceLabel": "Cabinet Office / cao.go.jp; reviewed scoped education calendars"
+      }
+    },
+    "EG": {
+      "before": {
+        "noticeMaps": {
+          "en": "Partial 2026 government calendar. The later Cabinet decision moves Armed Forces Day leave to 8 October; 6 October is not imported as a day off. Future years and all private-sector arrangements are not certified.",
+          "ar": "تقويم حكومي جزئي لعام 2026. القرار اللاحق ينقل إجازة عيد القوات المسلحة إلى 8 أكتوبر؛ لا يدرج 6 أكتوبر كيوم إجازة. السنوات القادمة وترتيبات القطاع الخاص لم تعتمد بالكامل."
+        },
+        "sourceLabel": "Egypt Cabinet / Presidency of the Arab Republic of Egypt"
+      },
+      "after": {
+        "noticeMaps": {
+          "en": "Partial 2026 government calendar. The later Cabinet decision moves Armed Forces Day leave to 8 October; 6 October is not imported as a day off. Future years and all private-sector arrangements are not certified. The Ministry pre-university school calendar adds only the confirmed mid-year break of 23 January–4 February 2027 in its own school scope.",
+          "ar": "تقويم حكومي جزئي لعام 2026. القرار اللاحق ينقل إجازة عيد القوات المسلحة إلى 8 أكتوبر؛ لا يدرج 6 أكتوبر كيوم إجازة. السنوات القادمة وترتيبات القطاع الخاص لم تعتمد بالكامل. تضاف فقط عطلة نصف السنة المؤكدة من 23 يناير إلى 4 فبراير 2027 في نطاق مستقل للمدارس المتبعة لخريطة التعليم قبل الجامعي.",
+          "de": "Teilkalender: Regierungsurlaub 2026 und Schulen nach dem Ministeriumskalender sind getrennte Bereiche. Die spätere Kabinettsentscheidung verschiebt den Urlaub zum Tag der Streitkräfte auf den 8. Oktober. Für Schulen ist zusätzlich nur die bestätigte Halbjahrespause vom 23. Januar bis 4. Februar 2027 enthalten; kein vollständiges Ferienjahr."
+        },
+        "sourceLabel": "Egypt Cabinet / Presidency of the Arab Republic of Egypt; reviewed scoped education calendars"
+      }
+    },
+    "KW": {
+      "before": {
+        "noticeMaps": {
+          "en": "Partial calendar. Annual fixed dates are evidenced for Ministry of Commerce employees. The separately published 2026 Eid closures apply to government institutions, including that ministry. Private employers and special-duty services are outside these scopes.",
+          "ar": "تقويم جزئي. التواريخ السنوية الثابتة موثقة لموظفي وزارة التجارة. إغلاقات العيد المعلنة لعام 2026 تخص الجهات الحكومية ومنها الوزارة. لا تشمل هذه النطاقات أرباب العمل الخاص أو ترتيبات الجهات ذات طبيعة العمل الخاصة."
+        },
+        "sourceLabel": "Kuwait News Agency KUNA / Civil Service Commission / Kuwait News Agency KUNA / Kuwait Ministry of Commerce and Industry"
+      },
+      "after": {
+        "noticeMaps": {
+          "en": "Partial calendar. Annual fixed dates are evidenced for Ministry of Commerce employees. The separately published 2026 Eid closures apply to government institutions, including that ministry. Private employers and special-duty services are outside these scopes. Schools following the Ministry education calendar have a separate 24 January–4 February 2027 mid-year break. It does not inherit employee-specific leave.",
+          "ar": "تقويم جزئي. التواريخ السنوية الثابتة موثقة لموظفي وزارة التجارة. إغلاقات العيد المعلنة لعام 2026 تخص الجهات الحكومية ومنها الوزارة. لا تشمل هذه النطاقات أرباب العمل الخاص أو ترتيبات الجهات ذات طبيعة العمل الخاصة. للمدارس المتبعة للتقويم التربوي نطاق مستقل لعطلة منتصف العام من 24 يناير إلى 4 فبراير 2027، دون توريث إجازات الموظفين الخاصة.",
+          "de": "Teilkalender mit getrennten Bereichen für Handelsministerium, Regierungsurlaub und Schulen nach dem Bildungskalender. Nur die bestätigte Schul-Halbjahrespause vom 24. Januar bis 4. Februar 2027 ist ergänzt; personalbezogener Sommerurlaub wird nicht als Schülerferien eingetragen."
+        },
+        "sourceLabel": "Kuwait News Agency KUNA / Civil Service Commission / Kuwait News Agency KUNA / Kuwait Ministry of Commerce and Industry; reviewed scoped education calendars"
+      }
+    },
+    "SY": {
+      "before": {
+        "noticeMaps": {
+          "en": "Partial calendar using Decrees 188/2025 and 13/2026. The new Revolution and Liberation dates are included; Nowruz is a general paid holiday. Islamic dates, Christian Easter dates and additional closure circulars require separate verification.",
+          "ar": "تقويم جزئي وفق المرسومين 188 لعام 2025 و13 لعام 2026. يشمل تاريخي الثورة والتحرير الجديدين، والنوروز عطلة عامة مدفوعة الأجر. تحتاج التواريخ الإسلامية والفصح والتعاميم الإضافية إلى مراجعة مستقلة."
+        },
+        "sourceLabel": "SANA / Presidency of Syria / Syrian Arab News Agency SANA / Presidency"
+      },
+      "after": {
+        "noticeMaps": {
+          "en": "Partial calendar using Decrees 188/2025 and 13/2026. The new Revolution and Liberation dates are included; Nowruz is a general paid holiday. Islamic dates, Christian Easter dates and additional closure circulars require separate verification. Schools covered by the Ministry circular of 18 November 2026 have a separate confirmed 13–21 January 2027 mid-year break; no complete school year is certified.",
+          "ar": "تقويم جزئي وفق المرسومين 188 لعام 2025 و13 لعام 2026. يشمل تاريخي الثورة والتحرير الجديدين، والنوروز عطلة عامة مدفوعة الأجر. تحتاج التواريخ الإسلامية والفصح والتعاميم الإضافية إلى مراجعة مستقلة. تضاف عطلة انتصافية مؤكدة للمدارس المشمولة بتعميم 18 نوفمبر 2026 من 13 إلى 21 يناير 2027 في نطاق مستقل؛ لا يعتمد اكتمال السنة المدرسية.",
+          "de": "Teilkalender nach den Dekreten 188/2025 und 13/2026 mit den neuen Revolutions- und Befreiungstagen sowie Nowruz. Mondtermine und zusätzliche Schließungen benötigen eigene Belege. Für Schulen im Geltungsbereich des Rundschreibens vom 18. November 2026 ist nur die Halbjahrespause 13.–21. Januar 2027 bestätigt."
+        },
+        "sourceLabel": "SANA / Presidency of Syria / Syrian Arab News Agency SANA / Presidency; reviewed scoped education calendars"
+      }
+    },
+    "JO": {
+      "before": {
+        "noticeMaps": {
+          "en": "Partial calendar. Dated leave covers the public entities named in the Prime Minister's 2026 circulars. The tourism calendar's fixed anniversaries are informational; its erroneous Eid interval is not imported.",
+          "ar": "تقويم جزئي. الإجازات المؤرخة تخص الجهات العامة الواردة في بلاغات رئيس الوزراء لعام 2026. التواريخ الثابتة في تقويم السياحة معلومات عن المناسبات فقط؛ لم تدرج فترة العيد الخاطئة الواردة فيه."
+        },
+        "sourceLabel": "Petra, Jordan News Agency / Jordan official tourism calendar"
+      },
+      "after": {
+        "noticeMaps": {
+          "en": "Partial calendar. Dated leave covers the public entities named in the Prime Minister's 2026 circulars. The tourism calendar's fixed anniversaries are informational; its erroneous Eid interval is not imported. The Ministry school-calendar scope includes the published winter break of 5–23 January 2027; the unbounded summer start is not converted into a vacation interval.",
+          "ar": "تقويم جزئي. الإجازات المؤرخة تخص الجهات العامة الواردة في بلاغات رئيس الوزراء لعام 2026. التواريخ الثابتة في تقويم السياحة معلومات عن المناسبات فقط؛ لم تدرج فترة العيد الخاطئة الواردة فيه. يشمل نطاق تقويم الوزارة المدرسي عطلة الشتاء المنشورة من 5 إلى 23 يناير 2027؛ لا يحول تاريخ بدء الصيف بلا نهاية منشورة إلى فترة عطلة كاملة.",
+          "de": "Teilkalender mit getrennten Regierungs- und Schulbereichen. Für öffentliche, private und UNRWA-Schulen nach dem Ministeriumskalender ist die Winterpause vom 5. bis 23. Januar 2027 enthalten. Aus dem veröffentlichten Sommerbeginn wird kein Ferienende abgeleitet."
+        },
+        "sourceLabel": "Petra, Jordan News Agency / Jordan official tourism calendar; reviewed scoped education calendars"
+      }
+    },
+    "SD": {
+      "before": {
+        "noticeMaps": {
+          "en": "Partial calendar: the announced 1 January 2026 government holiday only. No complete national, regional, private-sector or future-year calendar is certified.",
+          "ar": "تقويم جزئي يضم الإجازة الحكومية المعلنة في 1 يناير 2026 فقط. لم يعتمد تقويم كامل وطني أو إقليمي أو للقطاع الخاص أو للسنوات القادمة."
+        },
+        "sourceLabel": "Government of Sudan / General Secretariat of the Council of Ministers / Government of Sudan"
+      },
+      "after": {
+        "noticeMaps": {
+          "en": "Partial calendar: the announced 1 January 2026 government holiday only. No complete national, regional, private-sector or future-year calendar is certified. Gezira State schools following the state Ministry timetable have a separate confirmed first-period break of 7–13 February 2027. This is not a national Sudanese school calendar.",
+          "ar": "تقويم جزئي يضم الإجازة الحكومية المعلنة في 1 يناير 2026 فقط. لم يعتمد تقويم كامل وطني أو إقليمي أو للقطاع الخاص أو للسنوات القادمة. تضاف عطلة الفترة الأولى المؤكدة من 7 إلى 13 فبراير 2027 في نطاق مستقل لمدارس ولاية الجزيرة المتبعة لتقويم الوزارة بالولاية، ولا تعمم على السودان.",
+          "de": "Teilkalender mit getrennten öffentlichen und schulischen Bereichen. Für Schulen im Bundesstaat Gezira nach dem Kalender des Landesministeriums ist die Pause 7.–13. Februar 2027 bestätigt. Andere Bundesstaaten, ein vollständiges Ferienjahr und spätere lokale Änderungen sind nicht zertifiziert."
+        },
+        "sourceLabel": "Government of Sudan / General Secretariat of the Council of Ministers / Government of Sudan; reviewed Gezira State school calendar"
+      }
+    }
+  }
+}

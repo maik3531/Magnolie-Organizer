@@ -1,0 +1,516 @@
+{
+  "reviewedOn": "2026-11-30",
+  "purpose": "Concrete follow-up backlog for the existing #860 monitoring; no automation created by this subtask",
+  "scope": "IN,CN,JP,UA,RU,TR and all 23 Arabic profiles",
+  "policy": "Unverified, unavailable or unreviewed evidence never means no school holidays exist. Do not mark a country complete from one school/region.",
+  "records": [
+    {
+      "country": "AE",
+      "regionOrAuthority": "AE-MOE: Ministry-curriculum students; other private curricula and emirate decisions remain separate",
+      "schoolType": "Public and private schools following Ministry curriculum; staff leave excluded",
+      "years": [
+        "2026/27",
+        "2027/28",
+        "2028/29"
+      ],
+      "sourceUrls": [
+        "https://www.moe.gov.ae/en/guides/Pages/academic-calendar-2026-2028.aspx",
+        "https://www.moe.gov.ae/en/guides/Pages/Academic-calendar-2026-2027.aspx"
+      ],
+      "status": "partially-extended",
+      "includedInThisShard": "6 periods added to AE-MOE",
+      "blocker": "Future overview includes weekends while existing detailed 2026/27 PDF uses weekday bounds. Other-curriculum private schools and emirate-specific midterm variations require their own calendars.",
+      "nextStep": "Keep existing 2026/27 rows; monitor detailed 2027/28/2028/29 ministry schedules and separate local regulator/school approvals before widening scope.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "BH",
+      "regionOrAuthority": "Bahrain Ministry of Education; private/international school calendars separately",
+      "schoolType": "Public primary/secondary vs private curricula",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [],
+      "status": "follow-up-required",
+      "includedInThisShard": "",
+      "blocker": "Targeted official-domain search did not yield a fully reviewed dated holiday schedule in this pass. This is not a finding that dates are unpublished.",
+      "nextStep": "Search moe.gov.bh for the signed annual academic calendar; obtain student holiday bounds and distinguish staff, exams and private-school permissions.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist.",
+      "searchQuery": "official education ministry BH school calendar 2026 2027 2028 school holidays Bahrain Ministry of Education; private/international school calendars separately"
+    },
+    {
+      "country": "CN",
+      "regionOrAuthority": "Beijing (compulsory / non-compulsory) and Shanghai; other local education authorities remain separate",
+      "schoolType": "Published municipal primary/secondary and secondary-vocational calendars",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://jw.beijing.gov.cn/xxgk/2024zcwj/2024qtwj/202604/t20260417_4588623.html",
+        "https://edu.sh.gov.cn/xxgk2_zdgz_jcjy_05/20260605/19ca2cb2e10a47fe86047bcc0bfdd0e8.html"
+      ],
+      "status": "partially-extended",
+      "includedInThisShard": "6 periods / 3 scopes",
+      "blocker": "2026/27 added only for these three scopes. No 2027/28 school calendar verified; no coverage for other provinces/cities or universities.",
+      "nextStep": "Monitor each issuing municipal authority for 2027/28, and acquire separately scoped calendars from additional provincial/municipal education authorities.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "DJ",
+      "regionOrAuthority": "Djibouti MENFOP and IGEN; French/curriculum-specific schools separately",
+      "schoolType": "Basic and secondary education; authority ownership and circular annexes require verification",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://sites.google.com/view/igendjibouti/docs-officiels/menfop",
+        "https://lfdjibouti.org/15c42-web-agency-gb-portfolio/calendrier-scolaire-2/"
+      ],
+      "status": "follow-up-required",
+      "includedInThisShard": "",
+      "blocker": "A MENFOP document index and a French-school calendar were found, but primary publication provenance and the complete ministry annual circular were not verified.",
+      "nextStep": "Verify the IGEN index’s ministry ownership; retrieve the 19 July 2026 rentrée circular and September annual divisions. If adding the French school, use only its explicit school scope.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "DZ",
+      "regionOrAuthority": "Algerian Ministry of National Education; public and private schools under the announced calendar",
+      "schoolType": "Primary, middle and secondary; staff summer leave excluded",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://www.education.gov.dz/2026/10/05/بلاغ-حول-رزنامة-الاختبارات-الفصلية-وا/",
+        "https://www.education.gov.dz/الرزنامة/",
+        "https://www.aps.dz/algerie/education-et-technologie/muvl2ulo-وزارة-التربية-تعلن-عن-رزنامة-الاختبارات-الفصلية-والعطل-المدرسية-للسنة-الدراسية-2026-2027"
+      ],
+      "status": "source-transport-incomplete",
+      "includedInThisShard": "",
+      "blocker": "Ministry pages returned 503; official APS statement returned 500. Indexed statement uses evening departure/morning return, while generic calendar feed includes the return date. No original statement bytes captured.",
+      "nextStep": "Retrieve the original 5 October 2026 statement; verify full-day normalization (28 Oct–1 Nov; 18 Dec–2 Jan; 19 Mar–3 Apr). Do not add return mornings or staff summer dates.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "EG",
+      "regionOrAuthority": "Egypt Ministry pre-university schools; international and examination cohorts separate",
+      "schoolType": "Standard ministry school-year calendar, not universities",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://scu.eg/news/وزير-التربية-والتعليم-يترأس-اجتماع-ال-4/"
+      ],
+      "status": "partially-extended",
+      "includedInThisShard": "1 mid-year period / 1 scope",
+      "blocker": "Only the fixed mid-year interval is added. School/grade-specific exam completion and summer end are not established; no 2027/28 timetable verified.",
+      "nextStep": "Monitor the Ministry’s official calendar and amendments; acquire explicit summer bounds per category rather than deriving them from examination dates.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "IN",
+      "regionOrAuthority": "KVS Chennai and Ernakulam regional administrations; remaining KVS regions and state/UT boards",
+      "schoolType": "KVS schools; other government, board-specific and private school calendars must be separate",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://rochennai.kvs.gov.in/en/holiday-list/",
+        "https://roernakulam.kvs.gov.in/en/holiday-list/",
+        "https://cdnbbsr.s3waas.gov.in/s3kv016ca2c98ff2b30ea87147fd4010a6/uploads/2026/02/2026021727.pdf"
+      ],
+      "status": "partially-extended",
+      "includedInThisShard": "6 periods / 2 scopes",
+      "blocker": "Two KVS regional calendars added; no assumption that their dates cover Tamil Nadu/Kerala state schools or Delhi offices. Other KVS geographic categories and 2027/28 not reviewed.",
+      "nextStep": "Read the revised central KVS memorandum with its region/category annexes; acquire each state/UT-board calendar separately; check new annual regional publications.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "IQ",
+      "regionOrAuthority": "Federal Ministry of Education and Kurdistan education authorities separately",
+      "schoolType": "Public/private schools and regional calendars must remain distinct",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [],
+      "status": "follow-up-required",
+      "includedInThisShard": "",
+      "blocker": "Official-domain search did not produce a complete verified holiday calendar. Secondary reports alone were not accepted; federal/Kurdistan scope cannot be conflated.",
+      "nextStep": "Locate the original ministerial circular for half-year exams and holidays, including any amendments and distinct Kurdistan publication.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist.",
+      "searchQuery": "official education ministry IQ school calendar 2026 2027 2028 school holidays Federal Ministry of Education and Kurdistan education authorities separately"
+    },
+    {
+      "country": "JO",
+      "regionOrAuthority": "Ministry calendar followers: public, private and UNRWA schools",
+      "schoolType": "Published standard school calendar; other approved calendars separately",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://petra.gov.jo/bands/index.php/ar/news/2027-7"
+      ],
+      "status": "partially-extended",
+      "includedInThisShard": "1 winter period / 1 scope",
+      "blocker": "Winter period is verified. Summer announcement gives only a start, and category-specific official PDF/2027/28 calendar is not reviewed.",
+      "nextStep": "Obtain the Ministry’s signed category-specific calendar and published 2027/28 start/end dates; never infer summer end or attach government-employee holidays.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "JP",
+      "regionOrAuthority": "Yokohama municipal Article 3 schools; attached junior highs, high schools, private schools and other municipalities remain separate",
+      "schoolType": "Standard municipal compulsory-school breaks with approved local exceptions",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://cgi.city.yokohama.lg.jp/somu/reiki/reiki_honbun/g202RG00001153.html",
+        "https://www.city.yokohama.lg.jp/kosodate-kyoiku/kyoiku/plankoho/kyouikukoho/202604.html"
+      ],
+      "status": "partially-extended",
+      "includedInThisShard": "8 periods / 1 standard-rule scope",
+      "blocker": "Two school years of fixed standards added; school-specific exceptions and all other municipal authorities unverified. Article 49 attached junior highs are excluded.",
+      "nextStep": "Check later amendments and school notices; obtain the distinct rule/calendar for each additional municipality or excluded school category.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "KM",
+      "regionOrAuthority": "Comoros national education authorities; Moroni LFIHM is a distinct school candidate",
+      "schoolType": "National public/private calendars vs French international school",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://www.lfihm.org/fr/?id=13&option=com_content&view=article",
+        "https://www.lfihm.org/fr/pedagogie/secondaire?id=40&view=category",
+        "https://munganyo.km/decrees?tab=decrets"
+      ],
+      "status": "follow-up-required",
+      "includedInThisShard": "",
+      "blocker": "Primary LFIHM school calendar exists but original response/official attachment has not been captured and reviewed for admission. No national ministry schedule was verified; school-sector differences cannot be ignored.",
+      "nextStep": "Capture LFIHM original calendar if adding that named school; exclude after-class start dates from full-day intervals. Separately obtain the national education order and verify its school-sector scope.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "KW",
+      "regionOrAuthority": "Kuwait Ministry calendar followers; general, religious, adult and special education categories separately where different",
+      "schoolType": "Students; international/private curriculum approvals and staff leave separately",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://www.moe.edu.kw/pages/calendar",
+        "https://moe.edu.kw/News/GetNewsDetail?NewsId=1319"
+      ],
+      "status": "partially-extended",
+      "includedInThisShard": "1 mid-year period / 1 scope",
+      "blocker": "One student mid-year interval is verified. Ministry announces multi-year amendments but associated annexes and grade-specific summer intervals are not yet reviewed.",
+      "nextStep": "Retrieve all attachments to the 2 September 2026 calendar amendment; verify 2027/28 dates and category distinctions. Do not convert staff leave or transfer windows into student holidays.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "LB",
+      "regionOrAuthority": "Lebanon Ministry of Education and Higher Education; public/private/confessional school calendars separately",
+      "schoolType": "School-year closures, distinct from community-specific employment holidays",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [],
+      "status": "follow-up-required",
+      "includedInThisShard": "",
+      "blocker": "Targeted ministry-domain search did not yield an admitted dated holiday circular; external holiday sites were rejected as proof.",
+      "nextStep": "Locate MEHE annual-school circulars and later closure decisions; bind each to the named school categories and confirm any separate religious-community application.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist.",
+      "searchQuery": "official education ministry LB school calendar 2026 2027 2028 school holidays Lebanon Ministry of Education and Higher Education; public/private/confessional school calendars separately"
+    },
+    {
+      "country": "LY",
+      "regionOrAuthority": "Government of National Unity Ministry curriculum; competing authorities/private curricula not silently unified",
+      "schoolType": "Basic grades 1–5, promotion classes, terminal exam classes: distinct published tables",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://moe.gov.ly/documents/2026/07/قرار-وزير-التربية-والتعليم-رقم-1197-لسنة-2026.pdf/"
+      ],
+      "status": "source-transport-incomplete",
+      "includedInThisShard": "",
+      "blocker": "Official signed decision 1197/2026 is readable through the search service, but direct original PDF capture returned 403. The tables contain lunar forecasts in notes; not admitted without original-file verification.",
+      "nextStep": "Retrieve and visually verify original decision and annexes. Candidate fixed school breaks are 30–31 Dec 2026 and 21 Feb–11 Mar 2027; keep lunar forecast notes out of Public dates. 12 Sep 2027 school start remains a marker.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "MA",
+      "regionOrAuthority": "Moroccan MEN national curriculum; public/private/foreign-mission scope must follow the order",
+      "schoolType": "Preschool/primary/lower- and upper-secondary as applicable in decree annex",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://www.men.gov.ma/fr/مذكرات/Notes01-03072026",
+        "https://www.men.gov.ma/التذكير-بمواعيد-الدخول-المدرسي-2027/2026/المستجدات"
+      ],
+      "status": "source-transport-incomplete",
+      "includedInThisShard": "",
+      "blocker": "Official ministry index confirms decision 047.26, but note endpoint returned 503; a third-party-hosted PDF was not accepted without official attachment provenance.",
+      "nextStep": "Retrieve the ministry-linked original decision of 3 July 2026 and Annex 1; verify five dated school breaks. Do not convert its Hijri-only festival entries to Gregorian forecasts.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "MR",
+      "regionOrAuthority": "Mauritania Ministry of Education and regional authorities",
+      "schoolType": "Students not taking national exams vs exam candidates and staff",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [],
+      "status": "follow-up-required",
+      "includedInThisShard": "",
+      "blocker": "Secondary reports describe an order issued 12 November 2026; the original ministry order was not verified. Reports distinguish after-class departure, 08:00 return, and non-exam students.",
+      "nextStep": "Obtain the signed original order and exam calendar; preserve evening/morning full-day normalization and restrict any summer period to non-exam cohorts.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist.",
+      "searchQuery": "official education ministry MR school calendar 2026 2027 2028 school holidays Mauritania Ministry of Education and regional authorities"
+    },
+    {
+      "country": "OM",
+      "regionOrAuthority": "Oman Ministry education calendar; schools following government assessment system",
+      "schoolType": "General/vocational/technical students vs teaching staff and other private systems",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://home.moe.gov.om/ar/updates/3/show/1481?GetLang=ar"
+      ],
+      "status": "follow-up-required",
+      "includedInThisShard": "",
+      "blocker": "Official opening speech is not a holiday schedule. A secondary PDF listing staff leave was not admitted as student holiday evidence.",
+      "nextStep": "Obtain the official 2026/27 annual ministry timetable and annex with student dates; keep staff mid-year/summer leave separate from student breaks.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "PS",
+      "regionOrAuthority": "Palestinian Ministry and individual education authorities in West Bank, Gaza and Jerusalem",
+      "schoolType": "School attendance and emergency/alternative calendars require location-specific evidence",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [],
+      "status": "follow-up-required",
+      "includedInThisShard": "",
+      "blocker": "No fully reviewed primary dated holiday calendar captured; secondary start-of-year reports alone do not establish school-break intervals.",
+      "nextStep": "Find the Ministry’s signed annual calendar and locality-specific amendments; verify actual geographic applicability and avoid treating disrupted attendance as a scheduled holiday.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist.",
+      "searchQuery": "official education ministry PS school calendar 2026 2027 2028 school holidays Palestinian Ministry and individual education authorities in West Bank, Gaza and Jerusalem"
+    },
+    {
+      "country": "QA",
+      "regionOrAuthority": "Qatar Ministry school calendar; public and approved private-school calendars separately",
+      "schoolType": "Students and school employees distinguished in multi-year tables",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://moewebprod.edu.gov.qa/ar/News/Details/14514600",
+        "https://www.edu.gov.qa/?file=dea0e5f5-b198-4d40-910e-466bd87d95d8",
+        "https://www.edu.gov.qa/ar/Content/AnnualCalendar"
+      ],
+      "status": "source-transport-incomplete",
+      "includedInThisShard": "",
+      "blocker": "Official multi-year adoption announcement found, but original attachment and index returned 503/timeouts. Narrative about late-December timing is insufficient for exact bounds.",
+      "nextStep": "Retrieve the original 2025–2028 PDF and check every year/column visually; distinguish school-student breaks from staff summer leave and later exam amendments.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "RU",
+      "regionOrAuthority": "Moscow School 1517 and other independently adopting school authorities",
+      "schoolType": "Traditional vs modular schedules; first-grade-only extra break",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://edu.gov.ru/press/11820/minprosvescheniya-rossii-napravilo-v-regiony-rekomendacii-po-grafiku-kanikul-v-2026-27-uchebnomu-godu",
+        "https://school1517.ru/forms/kanikuli/trad.pdf?3=",
+        "https://school1517.ru/forms/kanikuli/"
+      ],
+      "status": "adoption-unverified",
+      "includedInThisShard": "",
+      "blocker": "Federal dates are recommendations. School 1517 PDF was captured and visually checked, but its parent section is a closed vote; no adoption result or signed approved calendar was established.",
+      "nextStep": "Obtain the school’s adopted educational calendar or governing decision; preserve grade/model distinction and avoid treating federal recommendations as national closures.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "SA",
+      "regionOrAuthority": "Royal Commission for Jubail and Yanbu calendar; national/Western-region school schedules remain distinct",
+      "schoolType": "General education calendars with regional additional days; staff dates separately",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://rcjy.gov.sa/ar/general-education-calendar/",
+        "https://rcjy.gov.sa/en/general-education-calendar/",
+        "https://moe.gov.sa/ar/education/academic-calendar"
+      ],
+      "status": "source-conflict-and-transport-incomplete",
+      "includedInThisShard": "",
+      "blocker": "Original national page captured but gives holiday starts without ends. RCJY pages returned 503; indexed EN/AR versions have conflicting Eid start dates, incorrect EN weekdays and inconsistent school-year start labels.",
+      "nextStep": "Obtain original RCJY/national dated tables and amendments. Cross-check autumn 20–28 Nov 2026 and mid-year 8–16 Jan 2027; do not import conflicting Eid periods or regional extra days without distinct evidence.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "SD",
+      "regionOrAuthority": "Gezira State Ministry calendar; Khartoum and all other state authorities separately",
+      "schoolType": "All education stages within the selected Gezira ministry calendar",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://gmoe.gov.sd/?page_id=2736",
+        "https://gmoe.gov.sd/wp-content/uploads/2026/11/1000028505-1.jpg"
+      ],
+      "status": "partially-extended",
+      "includedInThisShard": "1 first-period break / 1 state scope",
+      "blocker": "Signed Gezira decision provides one bounded first-period break. Its second-period break starts 8 May 2027 without an end; other states and future year not certified.",
+      "nextStep": "Monitor Gezira amendments and an explicit end for the second break; retrieve separate signed calendars for Khartoum and other states. Do not infer national uniformity.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "SO",
+      "regionOrAuthority": "Federal and member-state education ministries plus Banadir authority",
+      "schoolType": "School calendars must preserve state/authority scope",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [],
+      "status": "follow-up-required",
+      "includedInThisShard": "",
+      "blocker": "Secondary report points to a joint federal/state timetable, but original signed calendar and precise break bounds were not captured from an authority source.",
+      "nextStep": "Retrieve the federal 2026/27 timetable and participating member-state annexes from issuing ministries; independently verify any lunar-dependent dates before admission.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist.",
+      "searchQuery": "official education ministry SO school calendar 2026 2027 2028 school holidays Federal and member-state education ministries plus Banadir authority"
+    },
+    {
+      "country": "SY",
+      "regionOrAuthority": "Ministry circular schools; local deviations and other school authorities separately",
+      "schoolType": "Public/private or equivalent schools within the cited ministry circular",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://sana.sy/education/2638350/"
+      ],
+      "status": "partially-extended",
+      "includedInThisShard": "1 mid-year period / 1 scope",
+      "blocker": "Only the latest verified mid-year break is added. No final-term/summer interval or 2027/28 adopted timetable verified.",
+      "nextStep": "Monitor Ministry/SANA amendments and the second-term calendar; preserve this circular’s 13–21 January bounds unless superseded explicitly.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "TD",
+      "regionOrAuthority": "Chad Ministry of National Education, Bilingualism and Civic Promotion",
+      "schoolType": "National/public vs private/curriculum-specific schools",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://www.education.gouv.td/"
+      ],
+      "status": "follow-up-required",
+      "includedInThisShard": "",
+      "blocker": "Ministry primary homepage found; targeted search did not identify an admitted signed annual holiday schedule. This is not a publication-absence claim.",
+      "nextStep": "Locate and capture the annual education order, annexes and regional exceptions; verify term/holiday endpoints and exam-cohort scope.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "TN",
+      "regionOrAuthority": "Tunisia Ministry school calendar, existing TN-MOE scope",
+      "schoolType": "Ministry school calendar separate from government-employee leave",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://www.radionationale.tn/article/6a95c05c07af2054408ceb87/وزارة-التربية-تعلن-رزنامة-السنة-الدراسية-2026-2027-وتضبط-العودة-المدرسية-يوم-15-سبتمبر"
+      ],
+      "status": "existing-data-no-duplicate",
+      "includedInThisShard": "No duplicate added; preserve 4 existing intervals",
+      "blocker": "Four published 2026/27 school intervals already exist in the baseline. Additional religious school closures and 2027/28 were not verified in this pass.",
+      "nextStep": "Use existing TN-MOE source IDs from the baseline to monitor amendments and the next annual timetable; admit religious dates only after dated official confirmation.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "TR",
+      "regionOrAuthority": "Ministry of National Education schools",
+      "schoolType": "Published ministry school-year calendar",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://www.meb.gov.tr/2026-2027-egitim-ogretim-yili-takvimi-aciklandi/haber/41057/tr"
+      ],
+      "status": "existing-data-no-duplicate",
+      "includedInThisShard": "No duplicate added",
+      "blocker": "The published 2026/27 intervals already exist in the baseline. No new 2027/28 calendar was verified in this pass.",
+      "nextStep": "Monitor the ministry for 2027/28 publication and amendments; retain school-end markers as markers.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "UA",
+      "regionOrAuthority": "Kyiv city and each actual school governing body",
+      "schoolType": "General secondary schools; first-grade additional break differs",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://kyivcity.gov.ua/news/grafik_kanikul_20262027_kiv_rekomenduvav_strukturu_nastupnogo_shkilnogo_roku/",
+        "https://don.kyivcity.gov.ua/lysty-departamentu"
+      ],
+      "status": "recommendation-not-adopted",
+      "includedInThisShard": "",
+      "blocker": "Official 2026/27 city dates are recommendations, not proof of adoption by a particular school. Security conditions and school-board decisions can alter dates; no 2027/28 adopted calendar reviewed.",
+      "nextStep": "Read city letter 063-5855 of 17 August 2026 and obtain a named school’s adopted schedule or a binding local decision before importing School periods.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    },
+    {
+      "country": "YE",
+      "regionOrAuthority": "Each Yemeni education authority and geographic jurisdiction separately",
+      "schoolType": "Public, private and international-curriculum schools; multiple authorities not conflated",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "sourceUrls": [
+        "https://cms.hic.edu.ye/uploads/HIC_Academic_Calendar_2026_2027_644c908632.pdf"
+      ],
+      "status": "follow-up-required",
+      "includedInThisShard": "",
+      "blocker": "Only a named international-school PDF and secondary reports of ministerial decision 39/2026 surfaced; neither original decision nor authority/geographic applicability has been verified.",
+      "nextStep": "Retrieve the issuing Ministry’s signed decision 39/2026 and regional applicability. If using the school PDF, verify institution provenance and admit solely to that named school scope.",
+      "absenceInterpretation": "No missing source or incomplete review is evidence that school holidays do not exist."
+    }
+  ]
+}

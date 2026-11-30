@@ -1,0 +1,2323 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-11-30",
+  "policy": "Select exactly one alternative school/public scope. publicParentRegions is metadata in this source shard. Product integration must explicitly and verifiably project the listed parents onto only compatible Public date rows; an exact-membership adapter does not inherit automatically. Never project school rows, source completeness, employment entitlements or a union of alternate employee calendars. New publicCoverage and schoolCoverage arrays remain empty.",
+  "regions": [
+    {
+      "country": "AU",
+      "id": "AU-ACT-NEW-STUDENTS",
+      "names": {
+        "en": "ACT government schools — new students",
+        "de": "ACT: öffentliche Schulen – neu eintretende Schüler",
+        "fr": "ACT – nouveaux élèves"
+      },
+      "publicParentRegions": [
+        "AU-ACT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "au-act-2026-2030"
+      ],
+      "scopeNotices": {
+        "en": "Standard government schools only. Local school development days, border schools, early senior-year finishes and special calendars can differ; no complete school-year certificate. New-student starts apply to students new to their school, including Kindergarten and Years 7 and 11; college assessment arrangements may differ.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. ACT: öffentliche Schulen – neu eintretende Schüler.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "AU",
+      "id": "AU-ACT-CONTINUING",
+      "names": {
+        "en": "ACT government schools — continuing students",
+        "de": "ACT: öffentliche Schulen – fortsetzende Schüler",
+        "fr": "ACT – élèves déjà inscrits"
+      },
+      "publicParentRegions": [
+        "AU-ACT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "au-act-2026-2030"
+      ],
+      "scopeNotices": {
+        "en": "Standard government schools only. Local school development days, border schools, early senior-year finishes and special calendars can differ; no complete school-year certificate. New-student starts apply to students new to their school, including Kindergarten and Years 7 and 11; college assessment arrangements may differ.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. ACT: öffentliche Schulen – fortsetzende Schüler.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "AU",
+      "id": "AU-NT-GUNBALANYA",
+      "names": {
+        "en": "Gunbalanya Independent Public School",
+        "de": "Gunbalanya Independent Public School – Schulkalender",
+        "fr": "Gunbalanya Independent Public School – calendrier scolaire"
+      },
+      "publicParentRegions": [
+        "AU-NT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "au-nt-gunbalanya-2026",
+        "au-nt-gunbalanya-2027"
+      ],
+      "scopeNotices": {
+        "en": "Gunbalanya only; its early first term and extended midyear break are separate from the standard NT calendar. Regional show-day stars in the 2027 wall calendar do not make every NT show holiday applicable here.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Gunbalanya Independent Public School – Schulkalender.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "AU",
+      "id": "AU-TAS-NORTH-K10",
+      "names": {
+        "en": "Tasmania — North K–10 government schools",
+        "de": "Tasmanien – nördliche öffentliche Schulen K–10",
+        "fr": "Tasmanie – écoles publiques K–10 du Nord"
+      },
+      "publicParentRegions": [
+        "AU-TAS"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "au-tas-terms",
+        "au-tas-2026-pdf",
+        "au-tas-2027-pdf"
+      ],
+      "scopeNotices": {
+        "en": "K–10 government schools in the selected north/south area only. Colleges and their examination-dependent finishes are excluded. Statewide public-date parent excludes locally proclaimed show holidays.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Tasmanien – nördliche öffentliche Schulen K–10.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "AU",
+      "id": "AU-TAS-SOUTH-K10",
+      "names": {
+        "en": "Tasmania — South K–10 government schools",
+        "de": "Tasmanien – südliche öffentliche Schulen K–10",
+        "fr": "Tasmanie – écoles publiques K–10 du Sud"
+      },
+      "publicParentRegions": [
+        "AU-TAS"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "au-tas-terms",
+        "au-tas-2026-pdf",
+        "au-tas-2027-pdf"
+      ],
+      "scopeNotices": {
+        "en": "K–10 government schools in the selected north/south area only. Colleges and their examination-dependent finishes are excluded. Statewide public-date parent excludes locally proclaimed show holidays.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Tasmanien – südliche öffentliche Schulen K–10.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-ON-TDSB-ELEMENTARY",
+      "names": {
+        "en": "Toronto District School Board — elementary schools",
+        "de": "Toronto District School Board – Grundschulen",
+        "fr": "Toronto District School Board – écoles élémentaires"
+      },
+      "publicParentRegions": [
+        "CA-ON"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-tdsb-2026-27",
+        "ca-tdsb-key-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Adult, EdVance, modified RH King and exam-specific attendance are not represented.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Toronto District School Board – Grundschulen.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-ON-TDSB-SECONDARY",
+      "names": {
+        "en": "Toronto District School Board — standard secondary schools",
+        "de": "Toronto District School Board – reguläre Sekundarschulen",
+        "fr": "Toronto District School Board – écoles secondaires ordinaires"
+      },
+      "publicParentRegions": [
+        "CA-ON"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-tdsb-2026-27",
+        "ca-tdsb-key-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Adult, EdVance, modified RH King and exam-specific attendance are not represented.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Toronto District School Board – reguläre Sekundarschulen.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-BC-VSB",
+      "names": {
+        "en": "Vancouver School Board — published district dates",
+        "de": "Vancouver School Board – veröffentlichte Bezirkstermine",
+        "fr": "Vancouver School Board – dates communes du district"
+      },
+      "publicParentRegions": [
+        "CA-BC"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-vsb-approval",
+        "ca-vsb-2026-27",
+        "ca-vsb-2027-28"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. School-moveable professional development and school-specific schedules are not asserted. The district approved both school years on 25 February 2026.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Vancouver School Board – veröffentlichte Bezirkstermine.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-AB-CBE-K9",
+      "names": {
+        "en": "Calgary Board of Education — K–9",
+        "de": "Calgary Board of Education – Kindergarten bis Klasse 9",
+        "fr": "Calgary Board of Education – maternelle à 9e année"
+      },
+      "publicParentRegions": [
+        "CA-AB"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-cbe-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Grades 10–12 are excluded: final examinations and a graduation flex day can differ. 25 June is an early dismissal, not a full vacation day.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Calgary Board of Education – Kindergarten bis Klasse 9.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-AB-EPSB-STANDARD",
+      "names": {
+        "en": "Edmonton Public Schools — standard calendar",
+        "de": "Edmonton Public Schools – regulärer Schulkalender",
+        "fr": "Edmonton Public Schools – calendrier régulier"
+      },
+      "publicParentRegions": [
+        "CA-AB"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-epsb-calendars",
+        "ca-epsb-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Modified-calendar schools have different breaks/professional days and are excluded. Dates of significance printed alongside the calendar are not automatically school closures.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Edmonton Public Schools – regulärer Schulkalender.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-MB-WSD-NORQUAY",
+      "names": {
+        "en": "Winnipeg School Division — Norquay School",
+        "de": "Winnipeg School Division – Norquay School",
+        "fr": "Winnipeg School Division – école Norquay"
+      },
+      "publicParentRegions": [
+        "CA-MB"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-wsd-norquay-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Norquay School only; other Winnipeg schools have different locally selected professional days.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Winnipeg School Division – Norquay School.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-PE-PSB-K9",
+      "names": {
+        "en": "PEI — Public Schools Branch K–9",
+        "de": "Prince Edward Island – Public Schools Branch K–9",
+        "fr": "Île-du-Prince-Édouard – Public Schools Branch – maternelle à 9e année"
+      },
+      "publicParentRegions": [
+        "CA-PE"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-pe-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Current department page dated 3 July 2026; first student day is 8 September. Upper-school exam attendance is not converted to a holiday interval.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Prince Edward Island – Public Schools Branch K–9.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-PE-PSB-HIGH",
+      "names": {
+        "en": "PEI — Public Schools Branch high schools",
+        "de": "Prince Edward Island – Public Schools Branch – Highschools",
+        "fr": "Île-du-Prince-Édouard – Public Schools Branch – secondaire supérieur"
+      },
+      "publicParentRegions": [
+        "CA-PE"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-pe-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Current department page dated 3 July 2026; first student day is 8 September. Upper-school exam attendance is not converted to a holiday interval.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Prince Edward Island – Public Schools Branch – Highschools.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-PE-CSLF-K6",
+      "names": {
+        "en": "PEI — Commission scolaire de langue française K–6",
+        "de": "Prince Edward Island – Commission scolaire de langue française K–6",
+        "fr": "Île-du-Prince-Édouard – Commission scolaire de langue française – maternelle à 6e année"
+      },
+      "publicParentRegions": [
+        "CA-PE"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-pe-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Current department page dated 3 July 2026; first student day is 8 September. Upper-school exam attendance is not converted to a holiday interval.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Prince Edward Island – Commission scolaire de langue française K–6.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-PE-CSLF-7-12",
+      "names": {
+        "en": "PEI — Commission scolaire de langue française 7–12",
+        "de": "Prince Edward Island – Commission scolaire de langue française – Klassen 7–12",
+        "fr": "Île-du-Prince-Édouard – Commission scolaire de langue française – 7e à 12e année"
+      },
+      "publicParentRegions": [
+        "CA-PE"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-pe-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Current department page dated 3 July 2026; first student day is 8 September. Upper-school exam attendance is not converted to a holiday interval.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Prince Edward Island – Commission scolaire de langue française – Klassen 7–12.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NS-HRCE-ELEMENTARY-JUNIOR",
+      "names": {
+        "en": "Halifax Regional Centre for Education — elementary, middle and junior high",
+        "de": "Halifax Regional Centre for Education – Grund-, Mittel- und Junior-High-Schulen",
+        "fr": "Halifax Regional Centre for Education – primaire et secondaire inférieur"
+      },
+      "publicParentRegions": [
+        "CA-NS"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-ns-hrce-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Culturally significant dates with schools open are not closures; assessment weeks are not vacations.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Halifax Regional Centre for Education – Grund-, Mittel- und Junior-High-Schulen.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NS-HRCE-HIGH",
+      "names": {
+        "en": "Halifax Regional Centre for Education — high schools",
+        "de": "Halifax Regional Centre for Education – Highschools",
+        "fr": "Halifax Regional Centre for Education – secondaire supérieur"
+      },
+      "publicParentRegions": [
+        "CA-NS"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-ns-hrce-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Culturally significant dates with schools open are not closures; assessment weeks are not vacations.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Halifax Regional Centre for Education – Highschools.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NL-NLSCHOOLS",
+      "names": {
+        "en": "Newfoundland and Labrador — NLSchools calendar",
+        "de": "Neufundland und Labrador – NLSchools-Kalender",
+        "fr": "Terre-Neuve-et-Labrador – calendrier NLSchools"
+      },
+      "publicParentRegions": [
+        "CA-NL"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nl-schools-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. NLSchools only; no claim for the separate French school district. Direct publisher retrieval returned 503; positive official indexed dates only. The 30 September row is marked as still under consultation and is not asserted.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Neufundland und Labrador – NLSchools-Kalender.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-QC-CSSDM-YOUTH",
+      "names": {
+        "en": "Montréal CSSDM — general youth education",
+        "de": "Montréal CSSDM – reguläre Schulbildung für Kinder und Jugendliche",
+        "fr": "Montréal CSSDM – formation générale des jeunes"
+      },
+      "publicParentRegions": [
+        "CA-QC"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-qc-cssdm-index",
+        "ca-qc-cssdm-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Twelve additional pedagogical days are decided by individual schools. 23 June may become a weather make-up teaching day and is not asserted as a guaranteed holiday. September 30 is explicitly instructional. Adult and vocational calendars are excluded.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Montréal CSSDM – reguläre Schulbildung für Kinder und Jugendliche.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-SK-SPSD-PREK8",
+      "names": {
+        "en": "Saskatoon Public Schools — PreK–8",
+        "de": "Saskatoon Public Schools – Vorschule bis Klasse 8",
+        "fr": "Saskatoon Public Schools – prématernelle à 8e année"
+      },
+      "publicParentRegions": [
+        "CA-SK"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-sk-spsd-index",
+        "ca-sk-spsd-elementary-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Final assessments and report-card dates remain school activity. Diagonal elementary conference cells and early-dismissal dates are not full-day holidays. Locally modified school or program calendars are excluded.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Saskatoon Public Schools – Vorschule bis Klasse 8.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-SK-SPSD-COLLEGIATE",
+      "names": {
+        "en": "Saskatoon Public Schools — standard collegiate calendar",
+        "de": "Saskatoon Public Schools – regulärer Collegiate-Sekundarschulkalender",
+        "fr": "Saskatoon Public Schools – calendrier secondaire régulier"
+      },
+      "publicParentRegions": [
+        "CA-SK"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-sk-spsd-index",
+        "ca-sk-spsd-secondary-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Final assessments and report-card dates remain school activity. Diagonal elementary conference cells and early-dismissal dates are not full-day holidays. Locally modified school or program calendars are excluded.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Saskatoon Public Schools – regulärer Collegiate-Sekundarschulkalender.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NT-YK1-JK8",
+      "names": {
+        "en": "Yellowknife YK1 — Junior Kindergarten–Grade 8",
+        "de": "Yellowknife YK1 – Junior Kindergarten bis Klasse 8",
+        "fr": "Yellowknife YK1 – prématernelle à 8e année"
+      },
+      "publicParentRegions": [
+        "CA-NT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nt-yk1-index",
+        "ca-nt-yk1-jk8-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. YK1 only; other Yellowknife/NWT school bodies are not included. Evening parent conferences and report cards are not all-day closures.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yellowknife YK1 – Junior Kindergarten bis Klasse 8.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NT-YK1-HIGH",
+      "names": {
+        "en": "Yellowknife YK1 — École Sir John Franklin Grades 9–12",
+        "de": "Yellowknife YK1 – École Sir John Franklin, Klassen 9–12",
+        "fr": "Yellowknife YK1 – École Sir John Franklin, 9e à 12e année"
+      },
+      "publicParentRegions": [
+        "CA-NT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nt-yk1-index",
+        "ca-nt-yk1-high-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. YK1 only; other Yellowknife/NWT school bodies are not included. Evening parent conferences and report cards are not all-day closures.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yellowknife YK1 – École Sir John Franklin, Klassen 9–12.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NB-ASDE-STANDARD-K8",
+      "names": {
+        "en": "New Brunswick Anglophone East — non-pilot schools, K8",
+        "de": "New Brunswick Anglophone East – Schulen ohne Pilotkalender, K8",
+        "fr": "Nouveau-Brunswick, district anglophone Est – écoles hors projet pilote, K8"
+      },
+      "publicParentRegions": [
+        "CA-NB"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nb-asdeast-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Pilot schools are exactly: Beaverbrook, Birchmount, Harrison Trimble High, Havelock, Magnetic Hill, Maplehurst, Northrop Frye, Petitcodiac Regional, Queen Elizabeth, Salisbury Elementary and Salisbury Regional. Grade selection is required; exam weeks are not holidays.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. New Brunswick Anglophone East – Schulen ohne Pilotkalender, K8.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NB-ASDE-STANDARD-9-12",
+      "names": {
+        "en": "New Brunswick Anglophone East — non-pilot schools, 9-12",
+        "de": "New Brunswick Anglophone East – Schulen ohne Pilotkalender, 9-12",
+        "fr": "Nouveau-Brunswick, district anglophone Est – écoles hors projet pilote, 9-12"
+      },
+      "publicParentRegions": [
+        "CA-NB"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nb-asdeast-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Pilot schools are exactly: Beaverbrook, Birchmount, Harrison Trimble High, Havelock, Magnetic Hill, Maplehurst, Northrop Frye, Petitcodiac Regional, Queen Elizabeth, Salisbury Elementary and Salisbury Regional. Grade selection is required; exam weeks are not holidays.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. New Brunswick Anglophone East – Schulen ohne Pilotkalender, 9-12.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NB-ASDE-PILOT-K8",
+      "names": {
+        "en": "New Brunswick Anglophone East — pilot schools, K8",
+        "de": "New Brunswick Anglophone East – Pilotschulen, K8",
+        "fr": "Nouveau-Brunswick, district anglophone Est – écoles pilotes, K8"
+      },
+      "publicParentRegions": [
+        "CA-NB"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nb-asdeast-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Pilot schools are exactly: Beaverbrook, Birchmount, Harrison Trimble High, Havelock, Magnetic Hill, Maplehurst, Northrop Frye, Petitcodiac Regional, Queen Elizabeth, Salisbury Elementary and Salisbury Regional. Grade selection is required; exam weeks are not holidays.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. New Brunswick Anglophone East – Pilotschulen, K8.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NB-ASDE-PILOT-9-12",
+      "names": {
+        "en": "New Brunswick Anglophone East — pilot schools, 9-12",
+        "de": "New Brunswick Anglophone East – Pilotschulen, 9-12",
+        "fr": "Nouveau-Brunswick, district anglophone Est – écoles pilotes, 9-12"
+      },
+      "publicParentRegions": [
+        "CA-NB"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nb-asdeast-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Pilot schools are exactly: Beaverbrook, Birchmount, Harrison Trimble High, Havelock, Magnetic Hill, Maplehurst, Northrop Frye, Petitcodiac Regional, Queen Elizabeth, Salisbury Elementary and Salisbury Regional. Grade selection is required; exam weeks are not holidays.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. New Brunswick Anglophone East – Pilotschulen, 9-12.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NB-DSFNE-PRIMARY",
+      "names": {
+        "en": "New Brunswick Francophone Nord-Est — primary schools",
+        "de": "New Brunswick Francophone Nord-Est – Primarschulen",
+        "fr": "Nouveau-Brunswick, District scolaire francophone Nord-Est – primaire"
+      },
+      "publicParentRegions": [
+        "CA-NB"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nb-dsfne-primary-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Primary calendar only. Half-shaded professional-development dates are part-day records; secondary schools are not inferred from this calendar.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. New Brunswick Francophone Nord-Est – Primarschulen.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-CSFY-MERCIER",
+      "names": {
+        "en": "Yukon — CSSC Mercier",
+        "de": "Yukon – CSSC Mercier (Schulkalender)",
+        "fr": "Yukon – CSSC Mercier"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – CSSC Mercier (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-CSFY-EMILIE-TREMBLAY",
+      "names": {
+        "en": "Yukon — École Émilie-Tremblay",
+        "de": "Yukon – École Émilie-Tremblay (Schulkalender)",
+        "fr": "Yukon – École Émilie-Tremblay"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – École Émilie-Tremblay (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-CSFY-CONFLUENCE",
+      "names": {
+        "en": "Yukon — Programme Confluence",
+        "de": "Yukon – Programme Confluence (Schulkalender)",
+        "fr": "Yukon – Programme Confluence"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Programme Confluence (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-YEA-WHITEHORSE",
+      "names": {
+        "en": "Yukon — Whitehorse schools operated by the Department of Education",
+        "de": "Yukon – Whitehorse schools operated by the Department of Education (Bildungsministerium)",
+        "fr": "Yukon – Whitehorse schools operated by the Department of Education"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Whitehorse schools operated by the Department of Education (Bildungsministerium).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-YEA-DEL-VAN-GORDER",
+      "names": {
+        "en": "Yukon — Del Van Gorder",
+        "de": "Yukon – Del Van Gorder (Schulkalender)",
+        "fr": "Yukon – Del Van Gorder"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Del Van Gorder (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-YEA-JV-CLARK",
+      "names": {
+        "en": "Yukon — J.V. Clark",
+        "de": "Yukon – J.V. Clark (Schulkalender)",
+        "fr": "Yukon – J.V. Clark"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – J.V. Clark (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-YEA-KHATINAS",
+      "names": {
+        "en": "Yukon — Khatinas.axh Community",
+        "de": "Yukon – Khatinas.axh Community (Schulkalender)",
+        "fr": "Yukon – Khatinas.axh Community"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Khatinas.axh Community (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-YEA-ROBERT-SERVICE",
+      "names": {
+        "en": "Yukon — Robert Service",
+        "de": "Yukon – Robert Service (Schulkalender)",
+        "fr": "Yukon – Robert Service"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Robert Service (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-YEA-TANTALUS",
+      "names": {
+        "en": "Yukon — Tantalus Community",
+        "de": "Yukon – Tantalus Community (Schulkalender)",
+        "fr": "Yukon – Tantalus Community"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Tantalus Community (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-FNSB-GREY-MOUNTAIN",
+      "names": {
+        "en": "Yukon — Grey Mountain Primary",
+        "de": "Yukon – Grey Mountain Primary (Schulkalender)",
+        "fr": "Yukon – Grey Mountain Primary"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Grey Mountain Primary (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-FNSB-TAKHINI",
+      "names": {
+        "en": "Yukon — Takhini Elementary",
+        "de": "Yukon – Takhini Elementary (Schulkalender)",
+        "fr": "Yukon – Takhini Elementary"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Takhini Elementary (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-FNSB-CHIEF-ZZEH-GITTLIT",
+      "names": {
+        "en": "Yukon — Chief Zzeh Gittlit",
+        "de": "Yukon – Chief Zzeh Gittlit (Schulkalender)",
+        "fr": "Yukon – Chief Zzeh Gittlit"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Chief Zzeh Gittlit (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-FNSB-ELIZA-VAN-BIBBER",
+      "names": {
+        "en": "Yukon — Eliza Van Bibber",
+        "de": "Yukon – Eliza Van Bibber (Schulkalender)",
+        "fr": "Yukon – Eliza Van Bibber"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Eliza Van Bibber (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-FNSB-GHUCH-TLA",
+      "names": {
+        "en": "Yukon — Ghùch Tlâ Community",
+        "de": "Yukon – Ghùch Tlâ Community (Schulkalender)",
+        "fr": "Yukon – Ghùch Tlâ Community"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Ghùch Tlâ Community (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-FNSB-JOHNSON",
+      "names": {
+        "en": "Yukon — Johnson Elementary",
+        "de": "Yukon – Johnson Elementary (Schulkalender)",
+        "fr": "Yukon – Johnson Elementary"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Johnson Elementary (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-FNSB-KLUANE-LAKE",
+      "names": {
+        "en": "Yukon — Kluane Lake",
+        "de": "Yukon – Kluane Lake (Schulkalender)",
+        "fr": "Yukon – Kluane Lake"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Kluane Lake (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-FNSB-NELNAH-BESSIE-JOHN",
+      "names": {
+        "en": "Yukon — Nelnah Bessie John",
+        "de": "Yukon – Nelnah Bessie John (Schulkalender)",
+        "fr": "Yukon – Nelnah Bessie John"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Nelnah Bessie John (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-FNSB-ROSS-RIVER",
+      "names": {
+        "en": "Yukon — Ross River",
+        "de": "Yukon – Ross River (Schulkalender)",
+        "fr": "Yukon – Ross River"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Ross River (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-FNSB-ST-ELIAS",
+      "names": {
+        "en": "Yukon — St. Elias Community",
+        "de": "Yukon – St. Elias Community (Schulkalender)",
+        "fr": "Yukon – St. Elias Community"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – St. Elias Community (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-YT-FNSB-WATSON-LAKE",
+      "names": {
+        "en": "Yukon — Watson Lake Secondary",
+        "de": "Yukon – Watson Lake Secondary (Schulkalender)",
+        "fr": "Yukon – Watson Lake Secondary"
+      },
+      "publicParentRegions": [
+        "CA-YT"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. This exact row of the territorial synopsis only. CSFY, FNSB and the Department are separate authorities. Ambiguous weekday/date combinations are withheld rather than silently corrected.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Yukon – Watson Lake Secondary (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-INUUJAQ-SCHOOL",
+      "names": {
+        "en": "Nunavut — Inuujaq School",
+        "de": "Nunavut – Inuujaq School (Schulkalender)",
+        "fr": "Nunavut – Inuujaq School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Inuujaq School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-QULUAQ-SCHOOL",
+      "names": {
+        "en": "Nunavut — Quluaq School",
+        "de": "Nunavut – Quluaq School (Schulkalender)",
+        "fr": "Nunavut – Quluaq School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Quluaq School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-UMIMMAK-SCHOOL",
+      "names": {
+        "en": "Nunavut — Umimmak School",
+        "de": "Nunavut – Umimmak School (Schulkalender)",
+        "fr": "Nunavut – Umimmak School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Umimmak School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-ATAGUTTAALUK-ELEMENTARY-SCHOOL",
+      "names": {
+        "en": "Nunavut — Ataguttaaluk Elementary School",
+        "de": "Nunavut – Ataguttaaluk Elementary School (Schulkalender)",
+        "fr": "Nunavut – Ataguttaaluk Elementary School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Ataguttaaluk Elementary School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-IGLULIK-HIGH-SCHOOL",
+      "names": {
+        "en": "Nunavut — Iglulik High School",
+        "de": "Nunavut – Iglulik High School (Schulkalender)",
+        "fr": "Nunavut – Iglulik High School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Iglulik High School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-SIVUNIIT-MIDDLE-SCHOOL",
+      "names": {
+        "en": "Nunavut — Sivuniit Middle School",
+        "de": "Nunavut – Sivuniit Middle School (Schulkalender)",
+        "fr": "Nunavut – Sivuniit Middle School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Sivuniit Middle School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-AQSARNIIT-IIINNIARVIK-SCHOOL",
+      "names": {
+        "en": "Nunavut — Aqsarniit IIinniarvik School",
+        "de": "Nunavut – Aqsarniit IIinniarvik School (Schulkalender)",
+        "fr": "Nunavut – Aqsarniit IIinniarvik School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Aqsarniit IIinniarvik School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-INUKSUK-HIGH-SCHOOL",
+      "names": {
+        "en": "Nunavut — Inuksuk High School",
+        "de": "Nunavut – Inuksuk High School (Schulkalender)",
+        "fr": "Nunavut – Inuksuk High School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Inuksuk High School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-JOAMIE-ILINNIARVIK-SCHOOL",
+      "names": {
+        "en": "Nunavut — Joamie Ilinniarvik School",
+        "de": "Nunavut – Joamie Ilinniarvik School (Schulkalender)",
+        "fr": "Nunavut – Joamie Ilinniarvik School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Joamie Ilinniarvik School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-NAKASUK-SCHOOL",
+      "names": {
+        "en": "Nunavut — Nakasuk School",
+        "de": "Nunavut – Nakasuk School (Schulkalender)",
+        "fr": "Nunavut – Nakasuk School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Nakasuk School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-NANOOK-SCHOOL",
+      "names": {
+        "en": "Nunavut — Nanook School",
+        "de": "Nunavut – Nanook School (Schulkalender)",
+        "fr": "Nunavut – Nanook School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Nanook School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-QAQQALIK-SCHOOL",
+      "names": {
+        "en": "Nunavut — Qaqqalik School",
+        "de": "Nunavut – Qaqqalik School (Schulkalender)",
+        "fr": "Nunavut – Qaqqalik School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Qaqqalik School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-PETER-PITSEOLAK-HIGH-SCHOOL",
+      "names": {
+        "en": "Nunavut — Peter Pitseolak High School",
+        "de": "Nunavut – Peter Pitseolak High School (Schulkalender)",
+        "fr": "Nunavut – Peter Pitseolak High School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Peter Pitseolak High School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-SAM-PUDLAT-ELEMENTARY-SCHOOL",
+      "names": {
+        "en": "Nunavut — Sam Pudlat Elementary School",
+        "de": "Nunavut – Sam Pudlat Elementary School (Schulkalender)",
+        "fr": "Nunavut – Sam Pudlat Elementary School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Sam Pudlat Elementary School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-ALOOKIE-ELEMENTARY",
+      "names": {
+        "en": "Nunavut — Alookie Elementary",
+        "de": "Nunavut – Alookie Elementary (Schulkalender)",
+        "fr": "Nunavut – Alookie Elementary"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Alookie Elementary (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-ATTAGOYUK-ILISAVIK",
+      "names": {
+        "en": "Nunavut — Attagoyuk Ilisavik",
+        "de": "Nunavut – Attagoyuk Ilisavik (Schulkalender)",
+        "fr": "Nunavut – Attagoyuk Ilisavik"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Attagoyuk Ilisavik (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-NASIVVIK-HIGH-SCHOOL",
+      "names": {
+        "en": "Nunavut — Nasivvik High School",
+        "de": "Nunavut – Nasivvik High School (Schulkalender)",
+        "fr": "Nunavut – Nasivvik High School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Nasivvik High School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-ULAAJUK-SCHOOL",
+      "names": {
+        "en": "Nunavut — Ulaajuk School",
+        "de": "Nunavut – Ulaajuk School (Schulkalender)",
+        "fr": "Nunavut – Ulaajuk School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Ulaajuk School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-INUKSUIT-SCHOOL",
+      "names": {
+        "en": "Nunavut — Inuksuit School",
+        "de": "Nunavut – Inuksuit School (Schulkalender)",
+        "fr": "Nunavut – Inuksuit School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Inuksuit School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-QARMARTALIK-SCHOOL",
+      "names": {
+        "en": "Nunavut — Qarmartalik School",
+        "de": "Nunavut – Qarmartalik School (Schulkalender)",
+        "fr": "Nunavut – Qarmartalik School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Qarmartalik School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-NUIYAK-ELEMENTARY-SCHOOL",
+      "names": {
+        "en": "Nunavut — Nuiyak Elementary School",
+        "de": "Nunavut – Nuiyak Elementary School (Schulkalender)",
+        "fr": "Nunavut – Nuiyak Elementary School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Nuiyak Elementary School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-PAATSAALI-SCHOOL",
+      "names": {
+        "en": "Nunavut — Paatsaali School",
+        "de": "Nunavut – Paatsaali School (Schulkalender)",
+        "fr": "Nunavut – Paatsaali School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Paatsaali School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-ARNAQJUAQ-SCHOOL",
+      "names": {
+        "en": "Nunavut — Arnaqjuaq School",
+        "de": "Nunavut – Arnaqjuaq School (Schulkalender)",
+        "fr": "Nunavut – Arnaqjuaq School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Arnaqjuaq School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-ECOLE-DES-TROIS-SOLEILS",
+      "names": {
+        "en": "Nunavut — École des Trois-Soleils",
+        "de": "Nunavut – École des Trois-Soleils (Schulkalender)",
+        "fr": "Nunavut – École des Trois-Soleils"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – École des Trois-Soleils (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-KIILINIK-HIGH-SCHOOL",
+      "names": {
+        "en": "Nunavut — Kiilinik High School",
+        "de": "Nunavut – Kiilinik High School (Schulkalender)",
+        "fr": "Nunavut – Kiilinik High School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Kiilinik High School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-KULLIK-ILIHAKVIK",
+      "names": {
+        "en": "Nunavut — Kullik Ilihakvik",
+        "de": "Nunavut – Kullik Ilihakvik (Schulkalender)",
+        "fr": "Nunavut – Kullik Ilihakvik"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Kullik Ilihakvik (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-QIQIRTAQ-HIGH-SCHOOL",
+      "names": {
+        "en": "Nunavut — Qiqirtaq High School",
+        "de": "Nunavut – Qiqirtaq High School (Schulkalender)",
+        "fr": "Nunavut – Qiqirtaq High School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Qiqirtaq High School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-QUQSHUUN-ILIHAKVIK",
+      "names": {
+        "en": "Nunavut — Quqshuun Ilihakvik",
+        "de": "Nunavut – Quqshuun Ilihakvik (Schulkalender)",
+        "fr": "Nunavut – Quqshuun Ilihakvik"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Quqshuun Ilihakvik (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-ARVILIGRUAQ-ILINNIARVIK",
+      "names": {
+        "en": "Nunavut — Arviligruaq Ilinniarvik",
+        "de": "Nunavut – Arviligruaq Ilinniarvik (Schulkalender)",
+        "fr": "Nunavut – Arviligruaq Ilinniarvik"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Arviligruaq Ilinniarvik (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-JIMMY-HIKOK-ILIHAKVIK",
+      "names": {
+        "en": "Nunavut — Jimmy Hikok Ilihakvik",
+        "de": "Nunavut – Jimmy Hikok Ilihakvik (Schulkalender)",
+        "fr": "Nunavut – Jimmy Hikok Ilihakvik"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Jimmy Hikok Ilihakvik (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-KUGLUKTUK-HIGH-SCHOOL",
+      "names": {
+        "en": "Nunavut — Kugluktuk High School",
+        "de": "Nunavut – Kugluktuk High School (Schulkalender)",
+        "fr": "Nunavut – Kugluktuk High School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Kugluktuk High School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-NETSILIK-SCHOOL",
+      "names": {
+        "en": "Nunavut — Netsilik School",
+        "de": "Nunavut – Netsilik School (Schulkalender)",
+        "fr": "Nunavut – Netsilik School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Netsilik School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-JOHN-ARNALUKJUAK-HIGH-SCHOOL",
+      "names": {
+        "en": "Nunavut — John Arnalukjuak High School",
+        "de": "Nunavut – John Arnalukjuak High School (Schulkalender)",
+        "fr": "Nunavut – John Arnalukjuak High School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – John Arnalukjuak High School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-LEVI-ANGMAK-ELEMENTARY-SCHOOL",
+      "names": {
+        "en": "Nunavut — Levi Angmak Elementary School",
+        "de": "Nunavut – Levi Angmak Elementary School (Schulkalender)",
+        "fr": "Nunavut – Levi Angmak Elementary School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Levi Angmak Elementary School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-QITIQLIQ-MIDDLE-SCHOOL",
+      "names": {
+        "en": "Nunavut — Qitiqliq Middle School",
+        "de": "Nunavut – Qitiqliq Middle School (Schulkalender)",
+        "fr": "Nunavut – Qitiqliq Middle School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Qitiqliq Middle School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-JONAH-AMITNAAQ-SECONDARY-SCHOOL",
+      "names": {
+        "en": "Nunavut — Jonah Amitnaaq Secondary School",
+        "de": "Nunavut – Jonah Amitnaaq Secondary School (Schulkalender)",
+        "fr": "Nunavut – Jonah Amitnaaq Secondary School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Jonah Amitnaaq Secondary School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-RACHEL-ARNGNAMMAKTIQ-SCHOOL",
+      "names": {
+        "en": "Nunavut — Rachel Arngnammaktiq School",
+        "de": "Nunavut – Rachel Arngnammaktiq School (Schulkalender)",
+        "fr": "Nunavut – Rachel Arngnammaktiq School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Rachel Arngnammaktiq School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-VICTOR-SAMMURTOK-SCHOOL",
+      "names": {
+        "en": "Nunavut — Victor Sammurtok School",
+        "de": "Nunavut – Victor Sammurtok School (Schulkalender)",
+        "fr": "Nunavut – Victor Sammurtok School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Victor Sammurtok School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-SAKKU-SCHOOL",
+      "names": {
+        "en": "Nunavut — Sakku School",
+        "de": "Nunavut – Sakku School (Schulkalender)",
+        "fr": "Nunavut – Sakku School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Sakku School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-LEO-USSAK-SCHOOL",
+      "names": {
+        "en": "Nunavut — Leo Ussak School",
+        "de": "Nunavut – Leo Ussak School (Schulkalender)",
+        "fr": "Nunavut – Leo Ussak School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Leo Ussak School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-MAANI-ULUJUK-ILINNIARVIK",
+      "names": {
+        "en": "Nunavut — Maani Ulujuk Ilinniarvik",
+        "de": "Nunavut – Maani Ulujuk Ilinniarvik (Schulkalender)",
+        "fr": "Nunavut – Maani Ulujuk Ilinniarvik"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Maani Ulujuk Ilinniarvik (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-SIMON-ALAITTUQ-SCHOOL",
+      "names": {
+        "en": "Nunavut — Simon Alaittuq School",
+        "de": "Nunavut – Simon Alaittuq School (Schulkalender)",
+        "fr": "Nunavut – Simon Alaittuq School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Simon Alaittuq School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-TUSARVIK-SCHOOL",
+      "names": {
+        "en": "Nunavut — Tusarvik School",
+        "de": "Nunavut – Tusarvik School (Schulkalender)",
+        "fr": "Nunavut – Tusarvik School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Tusarvik School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-TUUGAALIK-HIGH-SCHOOL",
+      "names": {
+        "en": "Nunavut — Tuugaalik High School",
+        "de": "Nunavut – Tuugaalik High School (Schulkalender)",
+        "fr": "Nunavut – Tuugaalik High School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Tuugaalik High School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-INUGLAK-SCHOOL",
+      "names": {
+        "en": "Nunavut — Inuglak School",
+        "de": "Nunavut – Inuglak School (Schulkalender)",
+        "fr": "Nunavut – Inuglak School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Inuglak School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "CA",
+      "id": "CA-NU-PANGNIQ-HIGH-SCHOOL",
+      "names": {
+        "en": "Nunavut — Pangniq High School",
+        "de": "Nunavut – Pangniq High School (Schulkalender)",
+        "fr": "Nunavut – Pangniq High School"
+      },
+      "publicParentRegions": [
+        "CA-NU"
+      ],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school board and school level. Statutory dates use the named province/territory; employment entitlements and the school calendar are distinct. Positive published dates do not authorize a complete-year replacement. Concrete 2026/27 school row, not a generic statutory calendar option. School leaders’ and staff return dates are not student return dates. Additional local closures remain outside this selection.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Nunavut – Pangniq High School (Schulkalender).",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "US",
+      "id": "US-NY-NYCPS-ELEMENTARY-PREK",
+      "names": {
+        "en": "NYC Public Schools — 3-K, Pre-K and elementary schools",
+        "de": "NYC Public Schools – 3-K, Pre-K und Grundschulen",
+        "fr": "NYC Public Schools – 3-K, Pre-K and elementary schools"
+      },
+      "publicParentRegions": [],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "us-nyc-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school district and student group. These are school attendance dates, not an employment leave calendar. No US-FED inheritance. Private, charter and alternative programmes are excluded unless the source expressly includes them; local changes and emergency make-up dates may apply. Election Day 3 November 2026 is remote instruction. Regents examinations and evening conferences remain school activities; early dismissals are part-day only.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. NYC Public Schools – 3-K, Pre-K und Grundschulen.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "US",
+      "id": "US-NY-NYCPS-MIDDLE-D75",
+      "names": {
+        "en": "NYC Public Schools — middle schools and standalone D75 programmes",
+        "de": "NYC Public Schools – Mittelschulen und eigenständige D75-Programme",
+        "fr": "NYC Public Schools – middle schools and standalone D75 programmes"
+      },
+      "publicParentRegions": [],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "us-nyc-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school district and student group. These are school attendance dates, not an employment leave calendar. No US-FED inheritance. Private, charter and alternative programmes are excluded unless the source expressly includes them; local changes and emergency make-up dates may apply. Election Day 3 November 2026 is remote instruction. Regents examinations and evening conferences remain school activities; early dismissals are part-day only.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. NYC Public Schools – Mittelschulen und eigenständige D75-Programme.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "US",
+      "id": "US-NY-NYCPS-K12",
+      "names": {
+        "en": "NYC Public Schools — K–12 schools",
+        "de": "NYC Public Schools – K–12-Schulen",
+        "fr": "NYC Public Schools – K–12 schools"
+      },
+      "publicParentRegions": [],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "us-nyc-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school district and student group. These are school attendance dates, not an employment leave calendar. No US-FED inheritance. Private, charter and alternative programmes are excluded unless the source expressly includes them; local changes and emergency make-up dates may apply. Election Day 3 November 2026 is remote instruction. Regents examinations and evening conferences remain school activities; early dismissals are part-day only.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. NYC Public Schools – K–12-Schulen.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "US",
+      "id": "US-NY-NYCPS-HIGH-6-12",
+      "names": {
+        "en": "NYC Public Schools — high schools and standalone grades 6–12 schools",
+        "de": "NYC Public Schools – Highschools und eigenständige Schulen der Klassen 6–12",
+        "fr": "NYC Public Schools – high schools and standalone grades 6–12 schools"
+      },
+      "publicParentRegions": [],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "us-nyc-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school district and student group. These are school attendance dates, not an employment leave calendar. No US-FED inheritance. Private, charter and alternative programmes are excluded unless the source expressly includes them; local changes and emergency make-up dates may apply. Election Day 3 November 2026 is remote instruction. Regents examinations and evening conferences remain school activities; early dismissals are part-day only.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. NYC Public Schools – Highschools und eigenständige Schulen der Klassen 6–12.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "US",
+      "id": "US-IL-CPS-K12",
+      "names": {
+        "en": "Chicago Public Schools — Kindergarten–Grade 12",
+        "de": "Chicago Public Schools – Kindergarten bis Klasse 12",
+        "fr": "Chicago Public Schools – Kindergarten–Grade 12"
+      },
+      "publicParentRegions": [],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "us-cps-index",
+        "us-cps-2026-27",
+        "us-cps-2027-28"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school district and student group. These are school attendance dates, not an employment leave calendar. No US-FED inheritance. Private, charter and alternative programmes are excluded unless the source expressly includes them; local changes and emergency make-up dates may apply. Preschool has a different first/last student day. Reserved emergency days and optional/extended summer programmes prevent a guaranteed full summer interval.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Chicago Public Schools – Kindergarten bis Klasse 12.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "US",
+      "id": "US-IL-CPS-PREK",
+      "names": {
+        "en": "Chicago Public Schools — preschool",
+        "de": "Chicago Public Schools – Vorschule",
+        "fr": "Chicago Public Schools – preschool"
+      },
+      "publicParentRegions": [],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "us-cps-index",
+        "us-cps-2026-27",
+        "us-cps-2027-28"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school district and student group. These are school attendance dates, not an employment leave calendar. No US-FED inheritance. Private, charter and alternative programmes are excluded unless the source expressly includes them; local changes and emergency make-up dates may apply. Preschool has a different first/last student day. Reserved emergency days and optional/extended summer programmes prevent a guaranteed full summer interval.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Chicago Public Schools – Vorschule.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "US",
+      "id": "US-HI-HIDOE-STANDARD",
+      "names": {
+        "en": "Hawaiʻi public schools — standard HIDOE calendar",
+        "de": "Hawaiʻi – regulärer Kalender der öffentlichen HIDOE-Schulen",
+        "fr": "Hawaiʻi – calendrier régulier des écoles publiques HIDOE"
+      },
+      "publicParentRegions": [],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "us-hi-index",
+        "us-hi-2026-27",
+        "us-hi-2027-28"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school district and student group. These are school attendance dates, not an employment leave calendar. No US-FED inheritance. Private, charter and alternative programmes are excluded unless the source expressly includes them; local changes and emergency make-up dates may apply. Holomua Elementary multitrack and charter schools are excluded. One island-specific Institute Day and two local planning days are not dated by the statewide calendar and are not invented. 2027 Kūhiō school observance is 29 March, while the state holiday itself is 26 March.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Hawaiʻi – regulärer Kalender der öffentlichen HIDOE-Schulen.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    },
+    {
+      "country": "US",
+      "id": "US-CA-LAUSD",
+      "names": {
+        "en": "Los Angeles Unified — published instructional calendar",
+        "de": "Los Angeles Unified – veröffentlichter Unterrichtskalender",
+        "fr": "Los Angeles Unified – calendrier scolaire publié"
+      },
+      "publicParentRegions": [],
+      "schoolCoverage": [],
+      "publicCoverage": [],
+      "sourceIds": [
+        "us-lausd-index",
+        "us-lausd-2026-27"
+      ],
+      "scopeNotices": {
+        "en": "Only the named public school district and student group. These are school attendance dates, not an employment leave calendar. No US-FED inheritance. Private, charter and alternative programmes are excluded unless the source expressly includes them; local changes and emergency make-up dates may apply. 2026/27 district instructional dates from the current official Fingertip Facts publication. A separately indexed draft for later years is not treated as an approved 2027/28 calendar.",
+        "de": "Nur der ausdrücklich benannte Schulbereich; positive Teilabdeckung. Örtliche Änderungen und zusätzliche Schließtage bei der Schule prüfen. Los Angeles Unified – veröffentlichter Unterrichtskalender.",
+        "fr": "Dates positives pour les établissements expressément nommés. Calendrier partiel; vérifier les changements et journées locales auprès de l’école."
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-11-30",
+  "source": "raw/ES-Subdivisions.json",
+  "policy": "Retain the original response bytes. Correct only explicit conflicting labels by taking an unambiguous other original-language label from the same provider identity. No code or geographic scope changes.",
+  "corrections": [
+    {
+      "code": "ES-CN-LP-FV",
+      "language": "en",
+      "from": "Lanzarote",
+      "to": "Fuerteventura",
+      "evidenceLanguage": "es"
+    },
+    {
+      "code": "ES-CN-LP-FV",
+      "language": "ca",
+      "from": "Lanzarote",
+      "to": "Fuerteventura",
+      "evidenceLanguage": "es"
+    },
+    {
+      "code": "ES-CL-AV",
+      "language": "en",
+      "from": "ÁvilaDE",
+      "to": "Ávila",
+      "evidenceLanguage": "de"
+    },
+    {
+      "code": "ES-CT-GI",
+      "language": "en",
+      "from": "Gironad",
+      "to": "Girona",
+      "evidenceLanguage": "ca"
+    },
+    {
+      "code": "ES-CL-SO",
+      "language": "de",
+      "from": "Soria ",
+      "to": "Soria",
+      "evidenceLanguage": "en"
+    }
+  ]
+}

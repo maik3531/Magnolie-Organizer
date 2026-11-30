@@ -1,0 +1,2966 @@
+{
+  "schemaVersion": 1,
+  "issue": 860,
+  "reviewedOn": "2026-11-30",
+  "countries": [
+    "CA",
+    "AU",
+    "NZ",
+    "US"
+  ],
+  "status": "open",
+  "activation": "Handoff records for the existing parent monitoring task. This file does not itself create or update an automation.",
+  "completionRule": "Do not close on label counts, one successful generator run, or the existence of a selected school in each administrative jurisdiction. Complete the official scope inventory, verify each claimed school/public/cultural scope and year from primary sources, resolve source conflicts, run independent boundary/negative tests and obtain at least two successful independent reviews. Unpublished, draft, source-blocked and unreviewed scopes remain explicit open records.",
+  "reviewPolicy": {
+    "repeatUntilAllApplicableRecordsClosed": true,
+    "minimumIndependentSuccessfulReviews": 2,
+    "currentIndependentExhaustiveReviews": 0,
+    "neverPromoteByGeneratorAgreementAlone": true,
+    "noNewSchoolOrPublicCompletenessCertificates": true,
+    "unknownPublicationStateIsNotUnpublished": true
+  },
+  "jurisdictionInventory": {
+    "CA": [
+      {
+        "jurisdiction": "CA-AB",
+        "selectedSchoolScopes": [
+          "CA-AB-CBE-K9",
+          "CA-AB-EPSB-STANDARD"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false,
+        "publicDateScopeRetained": "CA-AB"
+      },
+      {
+        "jurisdiction": "CA-BC",
+        "selectedSchoolScopes": [
+          "CA-BC-VSB"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false,
+        "publicDateScopeRetained": "CA-BC"
+      },
+      {
+        "jurisdiction": "CA-MB",
+        "selectedSchoolScopes": [
+          "CA-MB-WSD-NORQUAY"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false,
+        "publicDateScopeRetained": "CA-MB"
+      },
+      {
+        "jurisdiction": "CA-NB",
+        "selectedSchoolScopes": [
+          "CA-NB-ASDE-STANDARD-K8",
+          "CA-NB-ASDE-STANDARD-9-12",
+          "CA-NB-ASDE-PILOT-K8",
+          "CA-NB-ASDE-PILOT-9-12",
+          "CA-NB-DSFNE-PRIMARY"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false,
+        "publicDateScopeRetained": "CA-NB"
+      },
+      {
+        "jurisdiction": "CA-NL",
+        "selectedSchoolScopes": [
+          "CA-NL-NLSCHOOLS"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false,
+        "publicDateScopeRetained": "CA-NL"
+      },
+      {
+        "jurisdiction": "CA-NS",
+        "selectedSchoolScopes": [
+          "CA-NS-HRCE-ELEMENTARY-JUNIOR",
+          "CA-NS-HRCE-HIGH"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false,
+        "publicDateScopeRetained": "CA-NS"
+      },
+      {
+        "jurisdiction": "CA-NT",
+        "selectedSchoolScopes": [
+          "CA-NT-YK1-JK8",
+          "CA-NT-YK1-HIGH"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false,
+        "publicDateScopeRetained": "CA-NT"
+      },
+      {
+        "jurisdiction": "CA-NU",
+        "selectedSchoolScopes": [
+          "CA-NU-INUUJAQ-SCHOOL",
+          "CA-NU-QULUAQ-SCHOOL",
+          "CA-NU-UMIMMAK-SCHOOL",
+          "CA-NU-ATAGUTTAALUK-ELEMENTARY-SCHOOL",
+          "CA-NU-IGLULIK-HIGH-SCHOOL",
+          "CA-NU-SIVUNIIT-MIDDLE-SCHOOL",
+          "CA-NU-AQSARNIIT-IIINNIARVIK-SCHOOL",
+          "CA-NU-INUKSUK-HIGH-SCHOOL",
+          "CA-NU-JOAMIE-ILINNIARVIK-SCHOOL",
+          "CA-NU-NAKASUK-SCHOOL",
+          "CA-NU-NANOOK-SCHOOL",
+          "CA-NU-QAQQALIK-SCHOOL",
+          "CA-NU-PETER-PITSEOLAK-HIGH-SCHOOL",
+          "CA-NU-SAM-PUDLAT-ELEMENTARY-SCHOOL",
+          "CA-NU-ALOOKIE-ELEMENTARY",
+          "CA-NU-ATTAGOYUK-ILISAVIK",
+          "CA-NU-NASIVVIK-HIGH-SCHOOL",
+          "CA-NU-ULAAJUK-SCHOOL",
+          "CA-NU-INUKSUIT-SCHOOL",
+          "CA-NU-QARMARTALIK-SCHOOL",
+          "CA-NU-NUIYAK-ELEMENTARY-SCHOOL",
+          "CA-NU-PAATSAALI-SCHOOL",
+          "CA-NU-ARNAQJUAQ-SCHOOL",
+          "CA-NU-ECOLE-DES-TROIS-SOLEILS",
+          "CA-NU-KIILINIK-HIGH-SCHOOL",
+          "CA-NU-KULLIK-ILIHAKVIK",
+          "CA-NU-QIQIRTAQ-HIGH-SCHOOL",
+          "CA-NU-QUQSHUUN-ILIHAKVIK",
+          "CA-NU-ARVILIGRUAQ-ILINNIARVIK",
+          "CA-NU-JIMMY-HIKOK-ILIHAKVIK",
+          "CA-NU-KUGLUKTUK-HIGH-SCHOOL",
+          "CA-NU-NETSILIK-SCHOOL",
+          "CA-NU-JOHN-ARNALUKJUAK-HIGH-SCHOOL",
+          "CA-NU-LEVI-ANGMAK-ELEMENTARY-SCHOOL",
+          "CA-NU-QITIQLIQ-MIDDLE-SCHOOL",
+          "CA-NU-JONAH-AMITNAAQ-SECONDARY-SCHOOL",
+          "CA-NU-RACHEL-ARNGNAMMAKTIQ-SCHOOL",
+          "CA-NU-VICTOR-SAMMURTOK-SCHOOL",
+          "CA-NU-SAKKU-SCHOOL",
+          "CA-NU-LEO-USSAK-SCHOOL",
+          "CA-NU-MAANI-ULUJUK-ILINNIARVIK",
+          "CA-NU-SIMON-ALAITTUQ-SCHOOL",
+          "CA-NU-TUSARVIK-SCHOOL",
+          "CA-NU-TUUGAALIK-HIGH-SCHOOL",
+          "CA-NU-INUGLAK-SCHOOL",
+          "CA-NU-PANGNIQ-HIGH-SCHOOL"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false,
+        "publicDateScopeRetained": "CA-NU"
+      },
+      {
+        "jurisdiction": "CA-ON",
+        "selectedSchoolScopes": [
+          "CA-ON-TDSB-ELEMENTARY",
+          "CA-ON-TDSB-SECONDARY"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false,
+        "publicDateScopeRetained": "CA-ON"
+      },
+      {
+        "jurisdiction": "CA-PE",
+        "selectedSchoolScopes": [
+          "CA-PE-PSB-K9",
+          "CA-PE-PSB-HIGH",
+          "CA-PE-CSLF-K6",
+          "CA-PE-CSLF-7-12"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false,
+        "publicDateScopeRetained": "CA-PE"
+      },
+      {
+        "jurisdiction": "CA-QC",
+        "selectedSchoolScopes": [
+          "CA-QC-CSSDM-YOUTH"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false,
+        "publicDateScopeRetained": "CA-QC"
+      },
+      {
+        "jurisdiction": "CA-SK",
+        "selectedSchoolScopes": [
+          "CA-SK-SPSD-PREK8",
+          "CA-SK-SPSD-COLLEGIATE"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false,
+        "publicDateScopeRetained": "CA-SK"
+      },
+      {
+        "jurisdiction": "CA-YT",
+        "selectedSchoolScopes": [
+          "CA-YT-CSFY-MERCIER",
+          "CA-YT-CSFY-EMILIE-TREMBLAY",
+          "CA-YT-CSFY-CONFLUENCE",
+          "CA-YT-YEA-WHITEHORSE",
+          "CA-YT-YEA-DEL-VAN-GORDER",
+          "CA-YT-YEA-JV-CLARK",
+          "CA-YT-YEA-KHATINAS",
+          "CA-YT-YEA-ROBERT-SERVICE",
+          "CA-YT-YEA-TANTALUS",
+          "CA-YT-FNSB-GREY-MOUNTAIN",
+          "CA-YT-FNSB-TAKHINI",
+          "CA-YT-FNSB-CHIEF-ZZEH-GITTLIT",
+          "CA-YT-FNSB-ELIZA-VAN-BIBBER",
+          "CA-YT-FNSB-GHUCH-TLA",
+          "CA-YT-FNSB-JOHNSON",
+          "CA-YT-FNSB-KLUANE-LAKE",
+          "CA-YT-FNSB-NELNAH-BESSIE-JOHN",
+          "CA-YT-FNSB-ROSS-RIVER",
+          "CA-YT-FNSB-ST-ELIAS",
+          "CA-YT-FNSB-WATSON-LAKE"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false,
+        "publicDateScopeRetained": "CA-YT"
+      }
+    ],
+    "AU": [
+      {
+        "jurisdiction": "AU-ACT",
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "AU-NSW",
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "AU-NT",
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "AU-QLD",
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "AU-SA",
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "AU-TAS",
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "AU-VIC",
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "AU-WA",
+        "schoolScopeCoverage": "selected-positive-partial",
+        "completeSchoolUniverseEstablished": false
+      }
+    ],
+    "NZ": {
+      "retainedCalendarChoices": [
+        "NZ-ACTUAL",
+        "NZ-MF",
+        "NZ-ANN-AUCKLAND",
+        "NZ-ANN-TARANAKI",
+        "NZ-ANN-HAWKES-BAY",
+        "NZ-ANN-WELLINGTON",
+        "NZ-ANN-MARLBOROUGH",
+        "NZ-ANN-NELSON",
+        "NZ-ANN-CANTERBURY",
+        "NZ-ANN-SOUTH-CANTERBURY",
+        "NZ-ANN-WESTLAND",
+        "NZ-ANN-OTAGO",
+        "NZ-ANN-SOUTHLAND",
+        "NZ-ANN-CHATHAM"
+      ],
+      "schoolScopeCoverage": "fixed-national-breaks-plus-local-gaps",
+      "completeSchoolUniverseEstablished": false
+    },
+    "US": [
+      {
+        "jurisdiction": "US-AL",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-AK",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-AZ",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-AR",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-CA",
+        "selectedSchoolScopes": [
+          "US-CA-LAUSD"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-CO",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-CT",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-DE",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-FL",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-GA",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-HI",
+        "selectedSchoolScopes": [
+          "US-HI-HIDOE-STANDARD"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-ID",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-IL",
+        "selectedSchoolScopes": [
+          "US-IL-CPS-K12",
+          "US-IL-CPS-PREK"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-IN",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-IA",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-KS",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-KY",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-LA",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-ME",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-MD",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-MA",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-MI",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-MN",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-MS",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-MO",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-MT",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-NE",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-NV",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-NH",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-NJ",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-NM",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-NY",
+        "selectedSchoolScopes": [
+          "US-NY-NYCPS-ELEMENTARY-PREK",
+          "US-NY-NYCPS-MIDDLE-D75",
+          "US-NY-NYCPS-K12",
+          "US-NY-NYCPS-HIGH-6-12"
+        ],
+        "schoolScopeCoverage": "selected-positive-partial",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-NC",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-ND",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-OH",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-OK",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-OR",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-PA",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-RI",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-SC",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-SD",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-TN",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-TX",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-UT",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-VT",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-VA",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-WA",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-WV",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-WI",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-WY",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-DC",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-AS",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-GU",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-MP",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-PR",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      },
+      {
+        "jurisdiction": "US-VI",
+        "selectedSchoolScopes": [],
+        "schoolScopeCoverage": "not_covered",
+        "stateOrTerritoryEmploymentHolidayProfile": "not_reviewed",
+        "completeSchoolUniverseEstablished": false
+      }
+    ]
+  },
+  "withheldSourceDecisions": [
+    {
+      "id": "ANGL-SOURCE-DECISION-01",
+      "sources": [
+        "au-sa-terms",
+        "au-sa-public-current"
+      ],
+      "issue": "2026/27 summer endpoint overlaps the 2027 term start on 27 January.",
+      "decision": "Retain only the undisputed 12 December–26 January interval. No automatic resolution or full-year coverage.",
+      "monitoringStatus": "retain-and-recheck",
+      "sourceUrls": [
+        "https://www.education.sa.gov.au/students/term-dates-south-australian-state-schools",
+        "https://www.safework.sa.gov.au/resources/public-holidays"
+      ]
+    },
+    {
+      "id": "ANGL-SOURCE-DECISION-02",
+      "sources": [
+        "ca-vsb-2026-27"
+      ],
+      "issue": "21 September 2026 is explicitly school-moveable.",
+      "decision": "Do not assert a universal VSB closure on that date; fixed district/provincial dates remain available.",
+      "monitoringStatus": "retain-and-recheck",
+      "sourceUrls": [
+        "https://media.vsb.bc.ca/media/Default/medialib/compact-vsb-calendar-2026-2027-final.20df0087560.pdf"
+      ]
+    },
+    {
+      "id": "ANGL-SOURCE-DECISION-03",
+      "sources": [
+        "ca-pe-2026-27"
+      ],
+      "issue": "Older MD2025-02 PDF has a 4 September first-student-day row; current official web calendar replaces that with no classes on 4 September and first day on 8 September.",
+      "decision": "Use current dated departmental publication; do not import the superseded first-day row or convert high-school examinations to holidays.",
+      "monitoringStatus": "retain-and-recheck",
+      "sourceUrls": [
+        "https://www.princeedwardisland.ca/en/information/education-and-early-years/school-calendars"
+      ]
+    },
+    {
+      "id": "ANGL-SOURCE-DECISION-04",
+      "sources": [
+        "ca-sk-spsd-secondary-2026-27"
+      ],
+      "issue": "9 October 2026 and 12 March 2027 are labelled CDM/Parent Teacher Conferences, without the explicit No students or No school legend used for other dates.",
+      "decision": "Do not assert a full-day student closure for those two dates without a school-specific confirmation. Retain explicitly marked closures, part-day early dismissals and breaks only; modified programs remain separate.",
+      "monitoringStatus": "retain-and-recheck",
+      "sourceUrls": [
+        "https://media.spsd.sk.ca/media/Default/medialib/2026-27-sps-collegiate-academic-calendar.b65a257820.pdf"
+      ]
+    },
+    {
+      "id": "ANGL-SOURCE-DECISION-05",
+      "sources": [
+        "ca-yt-2026-27"
+      ],
+      "issue": "Synopsis has internally impossible weekday/date pairs: Mercier Monday 27 April; Grey Mountain Wednesday 30 November and Monday 4 May; Takhini Monday 4 May; Eliza Wednesday 19 March; Nelnah Thursday 4 May.",
+      "decision": "The affected individual closure or range is not imported. Other dated rows, exact school boundaries and unambiguous professional days are retained. No full calendar certificate.",
+      "monitoringStatus": "retain-and-recheck",
+      "sourceUrls": [
+        "https://open.yukon.ca/information/eb57ddb3-cbb2-4083-aa7d-0dc3611e65f2/resource/3e960519-2244-476f-a69b-5b9e1de85542/download/edu-yukon-school-calendar-2026-27.pdf"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "CA-AB-SCHOOLS",
+      "country": "CA",
+      "scope": "CA-AB",
+      "kind": "school-authority-and-school-type",
+      "status": "open",
+      "coveredEvidence": "Calgary CBE K–9 and Edmonton EPSB standard-calendar schools",
+      "remainingWork": "CBE grades 10–12 and graduation/exam exceptions; EPSB modified calendars; other public, Catholic, francophone, First Nations and independent school authorities.",
+      "nextAction": "Use the provincial/territorial official school-authority directory to establish the complete board/school universe, then obtain and review each actual school calendar. Confirm boundaries and source status separately for each school year.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-cbe-2026-27",
+        "ca-epsb-calendars",
+        "ca-epsb-2026-27"
+      ],
+      "primarySources": [
+        "https://www.cbe.ab.ca/documents/1c8ce07f-83c5-4d07-ab1f-7e1941680812/2026-2027-Instructional-Calendar.pdf",
+        "https://epsb.ca/calendars/printablecalendars/",
+        "https://epsb.ca/media/epsb/calendars/EPSB_School_Year_Calendar_2026-27.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-AB-NEXT-YEAR",
+      "country": "CA",
+      "scope": "CA-AB",
+      "kind": "next-approved-school-year",
+      "status": "open",
+      "coveredEvidence": "Calgary CBE K–9 and Edmonton EPSB standard-calendar schools (2026/27 only for the newly added scopes).",
+      "remainingWork": "The selected new scopes have no reviewed 2027/28 record in this package; this is not a claim that no authority has already published one.",
+      "nextAction": "Check the named authority calendar page for an approved 2027/28 calendar; preserve grade/board distinctions and review all changes before import.",
+      "years": [
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-cbe-2026-27",
+        "ca-epsb-calendars",
+        "ca-epsb-2026-27"
+      ],
+      "primarySources": [
+        "https://www.cbe.ab.ca/documents/1c8ce07f-83c5-4d07-ab1f-7e1941680812/2026-2027-Instructional-Calendar.pdf",
+        "https://epsb.ca/calendars/printablecalendars/",
+        "https://epsb.ca/media/epsb/calendars/EPSB_School_Year_Calendar_2026-27.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-BC-SCHOOLS",
+      "country": "CA",
+      "scope": "CA-BC",
+      "kind": "school-authority-and-school-type",
+      "status": "open",
+      "coveredEvidence": "Vancouver district fixed dates for 2026/27 and 2027/28",
+      "remainingWork": "VSB school-moveable days (including 21 September 2026), local closures and special programmes; other BC districts, First Nations and independent schools.",
+      "nextAction": "Use the provincial/territorial official school-authority directory to establish the complete board/school universe, then obtain and review each actual school calendar. Confirm boundaries and source status separately for each school year.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-vsb-approval",
+        "ca-vsb-2026-27",
+        "ca-vsb-2027-28"
+      ],
+      "primarySources": [
+        "https://www.vsb.bc.ca/proposed-school-calendars-2026-2029",
+        "https://media.vsb.bc.ca/media/Default/medialib/compact-vsb-calendar-2026-2027-final.20df0087560.pdf",
+        "https://media.vsb.bc.ca/media/Default/medialib/compact-vsb-calendar-2027-2028-final.67522587559.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-MB-SCHOOLS",
+      "country": "CA",
+      "scope": "CA-MB",
+      "kind": "school-authority-and-school-type",
+      "status": "open",
+      "coveredEvidence": "Norquay School in Winnipeg School Division plus pre-existing provincial spring-break facts",
+      "remainingWork": "Other WSD schools and Manitoba divisions; school-specific noninstructional days, independent and First Nations schools. Norquay must not stand for all Winnipeg.",
+      "nextAction": "Use the provincial/territorial official school-authority directory to establish the complete board/school universe, then obtain and review each actual school calendar. Confirm boundaries and source status separately for each school year.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-wsd-norquay-2026-27"
+      ],
+      "primarySources": [
+        "https://www.winnipegsd.ca/norquay/2026-2027-norquay-school-calendar"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-MB-NEXT-YEAR",
+      "country": "CA",
+      "scope": "CA-MB",
+      "kind": "next-approved-school-year",
+      "status": "open",
+      "coveredEvidence": "Norquay School in Winnipeg School Division plus pre-existing provincial spring-break facts (2026/27 only for the newly added scopes).",
+      "remainingWork": "The selected new scopes have no reviewed 2027/28 record in this package; this is not a claim that no authority has already published one.",
+      "nextAction": "Check the named authority calendar page for an approved 2027/28 calendar; preserve grade/board distinctions and review all changes before import.",
+      "years": [
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-wsd-norquay-2026-27"
+      ],
+      "primarySources": [
+        "https://www.winnipegsd.ca/norquay/2026-2027-norquay-school-calendar"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-NB-SCHOOLS",
+      "country": "CA",
+      "scope": "CA-NB",
+      "kind": "school-authority-and-school-type",
+      "status": "open",
+      "coveredEvidence": "Anglophone East non-pilot/pilot K–8 and 9–12; Francophone Nord-Est primary",
+      "remainingWork": "Other three anglophone and other two francophone districts; DSFNE secondary, distinct Francophone Sud community calendars; exact conference hours and programme exceptions.",
+      "nextAction": "Use the provincial/territorial official school-authority directory to establish the complete board/school universe, then obtain and review each actual school calendar. Confirm boundaries and source status separately for each school year.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-nb-asdeast-2026-27",
+        "ca-nb-dsfne-primary-2026-27"
+      ],
+      "primarySources": [
+        "https://asdeast.nbed.ca/wp-content/uploads/sites/2/2026/06/2026-2027_Calendar.pdf",
+        "https://www.dsfne.ca/wp-content/uploads/2026/06/Calendrier-scolaire-2026-2027-Primaire_VF.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-NB-NEXT-YEAR",
+      "country": "CA",
+      "scope": "CA-NB",
+      "kind": "next-approved-school-year",
+      "status": "open",
+      "coveredEvidence": "Anglophone East non-pilot/pilot K–8 and 9–12; Francophone Nord-Est primary (2026/27 only for the newly added scopes).",
+      "remainingWork": "The selected new scopes have no reviewed 2027/28 record in this package; this is not a claim that no authority has already published one.",
+      "nextAction": "Check the named authority calendar page for an approved 2027/28 calendar; preserve grade/board distinctions and review all changes before import.",
+      "years": [
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-nb-asdeast-2026-27",
+        "ca-nb-dsfne-primary-2026-27"
+      ],
+      "primarySources": [
+        "https://asdeast.nbed.ca/wp-content/uploads/sites/2/2026/06/2026-2027_Calendar.pdf",
+        "https://www.dsfne.ca/wp-content/uploads/2026/06/Calendrier-scolaire-2026-2027-Primaire_VF.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-NL-SCHOOLS",
+      "country": "CA",
+      "scope": "CA-NL",
+      "kind": "school-authority-and-school-type",
+      "status": "open",
+      "coveredEvidence": "NLSchools published 2026/27 dates from an indexed official response",
+      "remainingWork": "Direct-source body verification; September 30 consultation result; French-language district, local PD, Labrador and other programme-specific changes.",
+      "nextAction": "Use the provincial/territorial official school-authority directory to establish the complete board/school universe, then obtain and review each actual school calendar. Confirm boundaries and source status separately for each school year.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-nl-schools-2026-27"
+      ],
+      "primarySources": [
+        "https://nlschools.ca/schools/schoolcalendar.jsp"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-NL-NEXT-YEAR",
+      "country": "CA",
+      "scope": "CA-NL",
+      "kind": "next-approved-school-year",
+      "status": "open",
+      "coveredEvidence": "NLSchools published 2026/27 dates from an indexed official response (2026/27 only for the newly added scopes).",
+      "remainingWork": "The selected new scopes have no reviewed 2027/28 record in this package; this is not a claim that no authority has already published one.",
+      "nextAction": "Check the named authority calendar page for an approved 2027/28 calendar; preserve grade/board distinctions and review all changes before import.",
+      "years": [
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-nl-schools-2026-27"
+      ],
+      "primarySources": [
+        "https://nlschools.ca/schools/schoolcalendar.jsp"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-NS-SCHOOLS",
+      "country": "CA",
+      "scope": "CA-NS",
+      "kind": "school-authority-and-school-type",
+      "status": "open",
+      "coveredEvidence": "Halifax Regional Centre for Education younger/high-school calendars",
+      "remainingWork": "Other regional centres, Conseil scolaire acadien provincial, First Nations/independent schools, local closures and exam attendance.",
+      "nextAction": "Use the provincial/territorial official school-authority directory to establish the complete board/school universe, then obtain and review each actual school calendar. Confirm boundaries and source status separately for each school year.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-ns-hrce-2026-27"
+      ],
+      "primarySources": [
+        "https://www.hrce.ca/families/calendars/list-significant-dates-2026-27"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-NS-NEXT-YEAR",
+      "country": "CA",
+      "scope": "CA-NS",
+      "kind": "next-approved-school-year",
+      "status": "open",
+      "coveredEvidence": "Halifax Regional Centre for Education younger/high-school calendars (2026/27 only for the newly added scopes).",
+      "remainingWork": "The selected new scopes have no reviewed 2027/28 record in this package; this is not a claim that no authority has already published one.",
+      "nextAction": "Check the named authority calendar page for an approved 2027/28 calendar; preserve grade/board distinctions and review all changes before import.",
+      "years": [
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-ns-hrce-2026-27"
+      ],
+      "primarySources": [
+        "https://www.hrce.ca/families/calendars/list-significant-dates-2026-27"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-NT-SCHOOLS",
+      "country": "CA",
+      "scope": "CA-NT",
+      "kind": "school-authority-and-school-type",
+      "status": "open",
+      "coveredEvidence": "Yellowknife YK1 JK–8 and Sir John Franklin high school",
+      "remainingWork": "Other NWT district education authorities, Yellowknife Catholic and francophone bodies, local/community calendars and unscheduled closures.",
+      "nextAction": "Use the provincial/territorial official school-authority directory to establish the complete board/school universe, then obtain and review each actual school calendar. Confirm boundaries and source status separately for each school year.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-nt-yk1-index",
+        "ca-nt-yk1-jk8-2026-27",
+        "ca-nt-yk1-high-2026-27"
+      ],
+      "primarySources": [
+        "https://yk1.nt.ca/school-calendars",
+        "https://media.yk1.nt.ca/media/Default/frf/2026-03-25-2026-2027-year-at-a-glance-jk-8-final.2db1ea129526.pdf",
+        "https://media.yk1.nt.ca/media/Default/frf/2026-03-25-2026-2027-year-at-a-glance-9-12-final.14d764129723.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-NT-NEXT-YEAR",
+      "country": "CA",
+      "scope": "CA-NT",
+      "kind": "next-approved-school-year",
+      "status": "open",
+      "coveredEvidence": "Yellowknife YK1 JK–8 and Sir John Franklin high school (2026/27 only for the newly added scopes).",
+      "remainingWork": "The selected new scopes have no reviewed 2027/28 record in this package; this is not a claim that no authority has already published one.",
+      "nextAction": "Check the named authority calendar page for an approved 2027/28 calendar; preserve grade/board distinctions and review all changes before import.",
+      "years": [
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-nt-yk1-index",
+        "ca-nt-yk1-jk8-2026-27",
+        "ca-nt-yk1-high-2026-27"
+      ],
+      "primarySources": [
+        "https://yk1.nt.ca/school-calendars",
+        "https://media.yk1.nt.ca/media/Default/frf/2026-03-25-2026-2027-year-at-a-glance-jk-8-final.2db1ea129526.pdf",
+        "https://media.yk1.nt.ca/media/Default/frf/2026-03-25-2026-2027-year-at-a-glance-9-12-final.14d764129723.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-NU-SCHOOLS",
+      "country": "CA",
+      "scope": "CA-NU",
+      "kind": "school-authority-and-school-type",
+      "status": "open",
+      "coveredEvidence": "46 individually named schools in the concrete 2026/27 territorial table",
+      "remainingWork": "Local changes and additional closures beyond the synopsis, complete school inventory reconciliation, cultural/community days, next approved territorial school calendar. Generic legal calendar options are not school assignments.",
+      "nextAction": "Use the provincial/territorial official school-authority directory to establish the complete board/school universe, then obtain and review each actual school calendar. Confirm boundaries and source status separately for each school year.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "primarySources": [
+        "https://www.gov.nu.ca/en/2026-27-nunavut-territorial-school-calendar",
+        "https://www.gov.nu.ca/sites/default/files/documents/2026-07/2026-27_Nunavut_Territorial_School_Calendar__2_.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-NU-NEXT-YEAR",
+      "country": "CA",
+      "scope": "CA-NU",
+      "kind": "next-approved-school-year",
+      "status": "open",
+      "coveredEvidence": "46 individually named schools in the concrete 2026/27 territorial table (2026/27 only for the newly added scopes).",
+      "remainingWork": "The selected new scopes have no reviewed 2027/28 record in this package; this is not a claim that no authority has already published one.",
+      "nextAction": "Check the named authority calendar page for an approved 2027/28 calendar; preserve grade/board distinctions and review all changes before import.",
+      "years": [
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-nu-index",
+        "ca-nu-2026-27"
+      ],
+      "primarySources": [
+        "https://www.gov.nu.ca/en/2026-27-nunavut-territorial-school-calendar",
+        "https://www.gov.nu.ca/sites/default/files/documents/2026-07/2026-27_Nunavut_Territorial_School_Calendar__2_.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-ON-SCHOOLS",
+      "country": "CA",
+      "scope": "CA-ON",
+      "kind": "school-authority-and-school-type",
+      "status": "open",
+      "coveredEvidence": "Toronto District School Board elementary and standard secondary; baseline ministry intervals",
+      "remainingWork": "Other English/French public and Catholic boards; TDSB adult, EdVance, RH King modified and other special programmes, local attendance and examination rules.",
+      "nextAction": "Use the provincial/territorial official school-authority directory to establish the complete board/school universe, then obtain and review each actual school calendar. Confirm boundaries and source status separately for each school year.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-tdsb-2026-27",
+        "ca-tdsb-key-2026-27"
+      ],
+      "primarySources": [
+        "https://www.tdsb.on.ca/About-Us/Calendar/StudentPlanners",
+        "https://www.tdsb.on.ca/Portals/0/docs/2026-27%20TDSB%20School%20Year%20Calendar%20Key%20Dates.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-ON-NEXT-YEAR",
+      "country": "CA",
+      "scope": "CA-ON",
+      "kind": "next-approved-school-year",
+      "status": "open",
+      "coveredEvidence": "Toronto District School Board elementary and standard secondary; baseline ministry intervals (2026/27 only for the newly added scopes).",
+      "remainingWork": "The selected new scopes have no reviewed 2027/28 record in this package; this is not a claim that no authority has already published one.",
+      "nextAction": "Check the named authority calendar page for an approved 2027/28 calendar; preserve grade/board distinctions and review all changes before import.",
+      "years": [
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-tdsb-2026-27",
+        "ca-tdsb-key-2026-27"
+      ],
+      "primarySources": [
+        "https://www.tdsb.on.ca/About-Us/Calendar/StudentPlanners",
+        "https://www.tdsb.on.ca/Portals/0/docs/2026-27%20TDSB%20School%20Year%20Calendar%20Key%20Dates.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-PE-SCHOOLS",
+      "country": "CA",
+      "scope": "CA-PE",
+      "kind": "school-authority-and-school-type",
+      "status": "open",
+      "coveredEvidence": "PSB K–9/high and CSLF K–6/7–12 distinctions on the current July 2026 departmental page",
+      "remainingWork": "Direct official-page capture (current response was a browser-verification challenge), local changes/closures, high-school exam attendance, future approved year.",
+      "nextAction": "Use the provincial/territorial official school-authority directory to establish the complete board/school universe, then obtain and review each actual school calendar. Confirm boundaries and source status separately for each school year.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-pe-2026-27"
+      ],
+      "primarySources": [
+        "https://www.princeedwardisland.ca/en/information/education-and-early-years/school-calendars"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-PE-NEXT-YEAR",
+      "country": "CA",
+      "scope": "CA-PE",
+      "kind": "next-approved-school-year",
+      "status": "open",
+      "coveredEvidence": "PSB K–9/high and CSLF K–6/7–12 distinctions on the current July 2026 departmental page (2026/27 only for the newly added scopes).",
+      "remainingWork": "The selected new scopes have no reviewed 2027/28 record in this package; this is not a claim that no authority has already published one.",
+      "nextAction": "Check the named authority calendar page for an approved 2027/28 calendar; preserve grade/board distinctions and review all changes before import.",
+      "years": [
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-pe-2026-27"
+      ],
+      "primarySources": [
+        "https://www.princeedwardisland.ca/en/information/education-and-early-years/school-calendars"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-QC-SCHOOLS",
+      "country": "CA",
+      "scope": "CA-QC",
+      "kind": "school-authority-and-school-type",
+      "status": "open",
+      "coveredEvidence": "Montréal CSSDM general youth education common dates",
+      "remainingWork": "Twelve school-allocated pedagogical days; conditional June 23 weather make-up; other centres and English school boards, adult/vocational and independent/Indigenous schools. Public Good Friday/Easter Monday employee alternatives remain distinct.",
+      "nextAction": "Use the provincial/territorial official school-authority directory to establish the complete board/school universe, then obtain and review each actual school calendar. Confirm boundaries and source status separately for each school year.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-qc-cssdm-index",
+        "ca-qc-cssdm-2026-27"
+      ],
+      "primarySources": [
+        "https://www.cssdm.gouv.qc.ca/admission-inscription/calendriers-scolaires/",
+        "https://www.cssdm.gouv.qc.ca/wp-content/uploads/Calendrier-FGJ-2026-27.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-QC-NEXT-YEAR",
+      "country": "CA",
+      "scope": "CA-QC",
+      "kind": "next-approved-school-year",
+      "status": "open",
+      "coveredEvidence": "Montréal CSSDM general youth education common dates (2026/27 only for the newly added scopes).",
+      "remainingWork": "The selected new scopes have no reviewed 2027/28 record in this package; this is not a claim that no authority has already published one.",
+      "nextAction": "Check the named authority calendar page for an approved 2027/28 calendar; preserve grade/board distinctions and review all changes before import.",
+      "years": [
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-qc-cssdm-index",
+        "ca-qc-cssdm-2026-27"
+      ],
+      "primarySources": [
+        "https://www.cssdm.gouv.qc.ca/admission-inscription/calendriers-scolaires/",
+        "https://www.cssdm.gouv.qc.ca/wp-content/uploads/Calendrier-FGJ-2026-27.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-SK-SCHOOLS",
+      "country": "CA",
+      "scope": "CA-SK",
+      "kind": "school-authority-and-school-type",
+      "status": "open",
+      "coveredEvidence": "Saskatoon Public Schools PreK–8 and standard collegiate calendar",
+      "remainingWork": "Locally modified programmes and other public/separate/francophone/First Nations schools; exact conference hours; unconfirmed all-day status of collegiate October 9 and March 12.",
+      "nextAction": "Use the provincial/territorial official school-authority directory to establish the complete board/school universe, then obtain and review each actual school calendar. Confirm boundaries and source status separately for each school year.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-sk-spsd-index",
+        "ca-sk-spsd-elementary-2026-27",
+        "ca-sk-spsd-secondary-2026-27"
+      ],
+      "primarySources": [
+        "https://www.spsd.sk.ca/school-year-calendar",
+        "https://media.spsd.sk.ca/media/Default/medialib/2026-27-sps-elementary-academic-calendar.6fb54b7819.pdf",
+        "https://media.spsd.sk.ca/media/Default/medialib/2026-27-sps-collegiate-academic-calendar.b65a257820.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-SK-NEXT-YEAR",
+      "country": "CA",
+      "scope": "CA-SK",
+      "kind": "next-approved-school-year",
+      "status": "open",
+      "coveredEvidence": "Saskatoon Public Schools PreK–8 and standard collegiate calendar (2026/27 only for the newly added scopes).",
+      "remainingWork": "The selected new scopes have no reviewed 2027/28 record in this package; this is not a claim that no authority has already published one.",
+      "nextAction": "Check the named authority calendar page for an approved 2027/28 calendar; preserve grade/board distinctions and review all changes before import.",
+      "years": [
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-sk-spsd-index",
+        "ca-sk-spsd-elementary-2026-27",
+        "ca-sk-spsd-secondary-2026-27"
+      ],
+      "primarySources": [
+        "https://www.spsd.sk.ca/school-year-calendar",
+        "https://media.spsd.sk.ca/media/Default/medialib/2026-27-sps-elementary-academic-calendar.6fb54b7819.pdf",
+        "https://media.spsd.sk.ca/media/Default/medialib/2026-27-sps-collegiate-academic-calendar.b65a257820.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-YT-SCHOOLS",
+      "country": "CA",
+      "scope": "CA-YT",
+      "kind": "school-authority-and-school-type",
+      "status": "open",
+      "coveredEvidence": "20 exact territorial synopsis rows for Department, CSFY and FNSB scopes",
+      "remainingWork": "Resolve contradictory weekday/date pairs at the named school; local changes and complete scope reconciliation; next approved school year. The Whitehorse department row excludes CSFY/FNSB.",
+      "nextAction": "Use the provincial/territorial official school-authority directory to establish the complete board/school universe, then obtain and review each actual school calendar. Confirm boundaries and source status separately for each school year.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "primarySources": [
+        "https://yukon.ca/school-calendar-and-holiday-dates",
+        "https://open.yukon.ca/information/eb57ddb3-cbb2-4083-aa7d-0dc3611e65f2/resource/3e960519-2244-476f-a69b-5b9e1de85542/download/edu-yukon-school-calendar-2026-27.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-YT-NEXT-YEAR",
+      "country": "CA",
+      "scope": "CA-YT",
+      "kind": "next-approved-school-year",
+      "status": "open",
+      "coveredEvidence": "20 exact territorial synopsis rows for Department, CSFY and FNSB scopes (2026/27 only for the newly added scopes).",
+      "remainingWork": "The selected new scopes have no reviewed 2027/28 record in this package; this is not a claim that no authority has already published one.",
+      "nextAction": "Check the named authority calendar page for an approved 2027/28 calendar; preserve grade/board distinctions and review all changes before import.",
+      "years": [
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "ca-yt-index",
+        "ca-yt-2026-27"
+      ],
+      "primarySources": [
+        "https://yukon.ca/school-calendar-and-holiday-dates",
+        "https://open.yukon.ca/information/eb57ddb3-cbb2-4083-aa7d-0dc3611e65f2/resource/3e960519-2244-476f-a69b-5b9e1de85542/download/edu-yukon-school-calendar-2026-27.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-PUBLIC-JURISDICTIONS",
+      "country": "CA",
+      "scope": "All 13 provinces/territories, federal labour scope and explicit Québec alternatives",
+      "kind": "public-holiday-scope-and-year",
+      "status": "open",
+      "coveredEvidence": "Pre-existing 2026/27 positive statutory-date lists and only their pre-existing publicCoverage assurances are retained.",
+      "remainingWork": "Ontario/New Brunswick original direct-source verification gaps; employment class and substitute-leave exceptions; newer official 2028 public dates; government-only/optional/community dates require their own scopes.",
+      "nextAction": "Recheck each retained public source and legal scope independently. Add distinct employer/local scopes only with positive official evidence; a school calendar cannot certify an employment calendar.",
+      "years": [
+        "2026",
+        "2027",
+        "2028"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "CA-CULTURAL-LOCAL",
+      "country": "CA",
+      "scope": "Indigenous, First Nations, Inuit, Métis, religious and community calendars",
+      "kind": "cultural-and-school-specific",
+      "status": "open",
+      "coveredEvidence": "Some named-school closures for National Indigenous Peoples Day, Truth and Reconciliation and locally dated breaks are included only where the school source says so.",
+      "remainingWork": "No complete community calendar inventory. Community observance, school closure, public holiday and paid-leave entitlement must remain separate; community/school-specific calendars and contemporary changes remain open.",
+      "nextAction": "Consult the actual education authority/community primary calendar and explicitly preserve its school/employee/community scope. Do not infer a nationwide holiday from a cultural observance.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "AU-ACT-LOCAL-SCHOOLS",
+      "country": "AU",
+      "scope": "AU-ACT",
+      "kind": "school-type-local-and-future",
+      "status": "open",
+      "coveredEvidence": "New/continuing student starts through the published 2028 school year; shared breaks",
+      "remainingWork": "Local development days, colleges, programme variations, non-government schools and exact new-student scope.",
+      "nextAction": "Check official state education and actual school calendars; add only the explicitly named school/grade/employee scope. Resolve locally allocated dates without widening the standard calendar.",
+      "years": [
+        "2026",
+        "2027",
+        "2028"
+      ],
+      "publicationState": "published_partial_through_2028",
+      "sourceIds": [
+        "au-act-2026-2030"
+      ],
+      "primarySources": [
+        "https://www.act.gov.au/__data/assets/pdf_file/0005/2827589/ACT-school-term-dates-2026-30-web-print-friendly.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "AU-NSW-LOCAL-SCHOOLS",
+      "country": "AU",
+      "scope": "AU-NSW",
+      "kind": "school-type-local-and-future",
+      "status": "open",
+      "coveredEvidence": "Eastern/western student starts and development days for 2026/27; published 2028 vacation windows",
+      "remainingWork": "2028 development-day/student-start details; border and special calendars; local variation and non-government schools.",
+      "nextAction": "Check official state education and actual school calendars; add only the explicitly named school/grade/employee scope. Resolve locally allocated dates without widening the standard calendar.",
+      "years": [
+        "2026",
+        "2027",
+        "2028"
+      ],
+      "publicationState": "published_partial_through_2028",
+      "sourceIds": [
+        "au-nsw-2026",
+        "au-nsw-future"
+      ],
+      "primarySources": [
+        "https://education.nsw.gov.au/schooling/calendars/2026",
+        "https://education.nsw.gov.au/schooling/calendars/future-and-past-nsw-term-and-vacation-dates"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "AU-NT-LOCAL-SCHOOLS",
+      "country": "AU",
+      "scope": "AU-NT",
+      "kind": "school-type-local-and-future",
+      "status": "open",
+      "coveredEvidence": "Standard system through 2028 and a separate 2026/27 Gunbalanya school calendar",
+      "remainingWork": "Gunbalanya 2028, local/regional show-day applicability, remote/special school changes, non-government schools.",
+      "nextAction": "Check official state education and actual school calendars; add only the explicitly named school/grade/employee scope. Resolve locally allocated dates without widening the standard calendar.",
+      "years": [
+        "2026",
+        "2027",
+        "2028"
+      ],
+      "publicationState": "published_partial_through_2028",
+      "sourceIds": [
+        "au-nt-terms",
+        "au-nt-gunbalanya-2026",
+        "au-nt-gunbalanya-2027"
+      ],
+      "primarySources": [
+        "https://nt.gov.au/learning/primary-and-secondary-students/school-term-dates-in-nt",
+        "https://nt.gov.au/__data/assets/pdf_file/0003/1583751/2026-calendar-for-gunbalanya-independent-public-school.pdf",
+        "https://nt.gov.au/__data/assets/pdf_file/0011/1626734/2027-calendar-for-gunbalanya-independent-public-school.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "AU-QLD-LOCAL-SCHOOLS",
+      "country": "AU",
+      "scope": "AU-QLD",
+      "kind": "school-type-local-and-future",
+      "status": "open",
+      "coveredEvidence": "Published standard vacations through 2028 plus annual September development days",
+      "remainingWork": "Remote-area early finish and Years 10–12 early finishes, school-specific development days, local show holidays, non-government schools.",
+      "nextAction": "Check official state education and actual school calendars; add only the explicitly named school/grade/employee scope. Resolve locally allocated dates without widening the standard calendar.",
+      "years": [
+        "2026",
+        "2027",
+        "2028"
+      ],
+      "publicationState": "published_partial_through_2028",
+      "sourceIds": [
+        "au-qld-2026",
+        "au-qld-future"
+      ],
+      "primarySources": [
+        "https://education.qld.gov.au/about-us/calendar/term-dates",
+        "https://education.qld.gov.au/about-us/calendar/future-dates"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "AU-SA-LOCAL-SCHOOLS",
+      "country": "AU",
+      "scope": "AU-SA",
+      "kind": "school-type-local-and-future",
+      "status": "open",
+      "coveredEvidence": "Standard breaks through 2028, with only the undisputed 2026/27 summer portion",
+      "remainingWork": "Conflicting 27 January 2027 summer/term boundary; local closure/development days and non-government calendars.",
+      "nextAction": "Check official state education and actual school calendars; add only the explicitly named school/grade/employee scope. Resolve locally allocated dates without widening the standard calendar.",
+      "years": [
+        "2026",
+        "2027",
+        "2028"
+      ],
+      "publicationState": "published_partial_through_2028",
+      "sourceIds": [
+        "au-sa-terms",
+        "au-sa-public-current"
+      ],
+      "primarySources": [
+        "https://www.education.sa.gov.au/students/term-dates-south-australian-state-schools",
+        "https://www.safework.sa.gov.au/resources/public-holidays"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "AU-TAS-LOCAL-SCHOOLS",
+      "country": "AU",
+      "scope": "AU-TAS",
+      "kind": "school-type-local-and-future",
+      "status": "open",
+      "coveredEvidence": "Published K–10 northern/southern professional days and breaks through 2027",
+      "remainingWork": "2028 calendars absent from the reviewed school sources; colleges/exam-dependent finishes; local show applicability; non-government schools.",
+      "nextAction": "Check official state education and actual school calendars; add only the explicitly named school/grade/employee scope. Resolve locally allocated dates without widening the standard calendar.",
+      "years": [
+        "2026",
+        "2027",
+        "2028"
+      ],
+      "publicationState": "2028_not_present_in_reviewed_sources",
+      "sourceIds": [
+        "au-tas-terms",
+        "au-tas-2026-pdf",
+        "au-tas-2027-pdf"
+      ],
+      "primarySources": [
+        "https://www.decyp.tas.gov.au/learning/term-dates/",
+        "https://documentcentre.education.tas.gov.au/_layouts/15/DocIdRedir.aspx?ID=TASED-1087178304-7747",
+        "https://documentcentre.education.tas.gov.au/_layouts/15/DocIdRedir.aspx?ID=TASED-1087178304-8256"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "AU-VIC-LOCAL-SCHOOLS",
+      "country": "AU",
+      "scope": "AU-VIC",
+      "kind": "school-type-local-and-future",
+      "status": "open",
+      "coveredEvidence": "Standard term-boundary vacations through 2028",
+      "remainingWork": "Additional school-selected curriculum/development days, senior-year/exam and non-government calendars; 2027 AFL Grand Final Friday public date remains outside the old completeness claim until officially announced.",
+      "nextAction": "Check official state education and actual school calendars; add only the explicitly named school/grade/employee scope. Resolve locally allocated dates without widening the standard calendar.",
+      "years": [
+        "2026",
+        "2027",
+        "2028"
+      ],
+      "publicationState": "published_partial_through_2028",
+      "sourceIds": [
+        "au-vic-terms"
+      ],
+      "primarySources": [
+        "https://www.vic.gov.au/school-term-dates-and-holidays-victoria"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "AU-WA-LOCAL-SCHOOLS",
+      "country": "AU",
+      "scope": "AU-WA",
+      "kind": "school-type-local-and-future",
+      "status": "open",
+      "coveredEvidence": "Standard student-boundary breaks through 2028",
+      "remainingWork": "School development days and early senior finish, regional alternative King’s Birthday dates, remote/non-government exceptions.",
+      "nextAction": "Check official state education and actual school calendars; add only the explicitly named school/grade/employee scope. Resolve locally allocated dates without widening the standard calendar.",
+      "years": [
+        "2026",
+        "2027",
+        "2028"
+      ],
+      "publicationState": "published_partial_through_2028",
+      "sourceIds": [
+        "au-wa-terms"
+      ],
+      "primarySources": [
+        "https://www.education.wa.edu.au/future-term-dates/"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "AU-PUBLIC-LOCAL-YEARS",
+      "country": "AU",
+      "scope": "All eight state/territory systems and retained named regional/local/employee alternatives",
+      "kind": "public-holiday-scope-and-year",
+      "status": "open",
+      "coveredEvidence": "Existing 2026/27 public entries and their exact prior assurances remain unchanged. New school scopes have publicCoverage=[] even when they display compatible parent dates.",
+      "remainingWork": "Unannounced 2027 Victorian AFL Friday; 2027 WA regional substitutions; local show/cup/employee-only boundaries; no new 2028 complete public calendar has been reviewed here.",
+      "nextAction": "Use state gazettes and primary public-holiday tables; keep actual/substitute/local dates and 18:00/19:00 part-day starts separate. Never certify all localities from the base state table.",
+      "years": [
+        "2026",
+        "2027",
+        "2028"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "AU-EXTERNAL-TERRITORIES",
+      "country": "AU",
+      "scope": "External territories / separate ISO country areas (Christmas Island CX, Cocos CC, Norfolk Island NF and other relevant administered areas)",
+      "kind": "geographic-inventory",
+      "status": "open",
+      "coveredEvidence": "This package covers the eight standard mainland/state/territory systems plus named local schools.",
+      "remainingWork": "No external-territory school or public-holiday completeness is asserted. Separate ISO country/territory and education arrangements must be inventoried.",
+      "nextAction": "Establish the correct country/territory identifier and responsible official authority before adding calendars. Do not map external territories silently to an arbitrary mainland school calendar.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_inventoried",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "AU-CULTURAL-COMMUNITY",
+      "country": "AU",
+      "scope": "Aboriginal, Torres Strait Islander, religious and local community/school calendars",
+      "kind": "cultural-and-school-specific",
+      "status": "open",
+      "coveredEvidence": "Gunbalanya is a named exceptional school calendar; some existing public cultural observances are scoped by the state source.",
+      "remainingWork": "No complete cultural/community school inventory or private/faith-school calendar coverage. Local observance and employee public-holiday status are separate.",
+      "nextAction": "Review the actual community/school/official regional calendar; preserve school attendance and employment scope independently.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "NZ-SCHOOL-SUMMER-LOCAL",
+      "country": "NZ",
+      "scope": "State/state-integrated and actual named school calendars",
+      "kind": "school-specific-boundaries",
+      "status": "open",
+      "coveredEvidence": "Three fixed Ministry breaks and return markers for 2028 added; baseline 2026/27 fixed breaks retained.",
+      "remainingWork": "Each school chooses start/finish within the Ministry window; summer dates, teacher-only/local closure days and private-school calendars are not established by the national table.",
+      "nextAction": "Obtain actual named-school calendars and verify final/first student dates. Calculate inclusive summer intervals only between two proven student boundaries. A Ministry window is not one universal summer range.",
+      "years": [
+        "2026",
+        "2027",
+        "2028"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "nz-moe-terms"
+      ],
+      "primarySources": [
+        "https://www.education.govt.nz/school-terms-and-holidays-dates"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "NZ-ANNIVERSARY-LOCAL",
+      "country": "NZ",
+      "scope": "12 historical anniversary areas and local customs within them",
+      "kind": "public-holiday-local-scope",
+      "status": "open",
+      "coveredEvidence": "Existing distinct anniversary choices and actual/Monday–Friday scopes are retained.",
+      "remainingWork": "Historical areas do not map one-to-one to modern ISO administrative subdivisions; local council/employer customs and exceptions need precise mapping; 2028 public dates were not added here.",
+      "nextAction": "Use Employment NZ and relevant council primary sources. Do not combine actual and Mondayised choices or infer full local coverage from an anniversary label.",
+      "years": [
+        "2026",
+        "2027",
+        "2028"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "NZ-CULTURAL-COMMUNITY",
+      "country": "NZ",
+      "scope": "Māori iwi/hapū, Matariki observance and other school/religious communities",
+      "kind": "cultural-and-school-specific",
+      "status": "open",
+      "coveredEvidence": "Previously sourced Matariki statutory dates retain their scope.",
+      "remainingWork": "No complete community/local observance or independent-school inventory. A lunar/seasonal cultural date does not automatically prove a national or school closure.",
+      "nextAction": "Review official legislation/publication plus the actual local community/school calendar; retain differences in holiday and observance semantics.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-AL-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-AL",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-AK-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-AK",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-AZ-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-AZ",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-AR-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-AR",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-CA-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-CA",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "Named district/student scopes: US-CA-LAUSD",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "us-lausd-2026-27",
+        "us-lausd-index"
+      ],
+      "primarySources": [
+        "https://4.files.edl.io/c825/08/04/26/184919-2f951cfc-40fc-49f4-a630-2a54f9f57a0d.pdf",
+        "https://communications.lausd.org/apps/pages/index.jsp?pREC_ID=2654752&type=d&uREC_ID=4401650"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-CO-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-CO",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-CT-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-CT",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-DE-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-DE",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-FL-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-FL",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-GA-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-GA",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-HI-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-HI",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "Named district/student scopes: US-HI-HIDOE-STANDARD",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "us-hi-2026-27",
+        "us-hi-2027-28",
+        "us-hi-index"
+      ],
+      "primarySources": [
+        "https://hawaiipublicschools.org/wp-content/uploads/2026-27-Official-School-Calendar-amended.pdf",
+        "https://hawaiipublicschools.org/wp-content/uploads/2027-28-Calendar.pdf",
+        "https://hawaiipublicschools.org/useful-links/school-calendar/"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-ID-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-ID",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-IL-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-IL",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "Named district/student scopes: US-IL-CPS-K12, US-IL-CPS-PREK",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "us-cps-2026-27",
+        "us-cps-2027-28",
+        "us-cps-index"
+      ],
+      "primarySources": [
+        "https://cdn.bfldr.com/MXCD21SV/as/pw6ckf4sckrxgv5xk9j59hsw/EDUC_District_Calendar_626857_Calend_Fam_SY26-27_D_EN_SP_02222026",
+        "https://cdn.bfldr.com/MXCD21SV/as/pkh92mgjjbpwqvzj5gcwwv/EDUC_District_Calendar_626857_Calend_Fam_SY27-28_D_EN_SP_01082026",
+        "https://www.cps.edu/calendar"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-IN-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-IN",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-IA-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-IA",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-KS-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-KS",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-KY-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-KY",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-LA-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-LA",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-ME-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-ME",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-MD-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-MD",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-MA-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-MA",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-MI-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-MI",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-MN-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-MN",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-MS-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-MS",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-MO-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-MO",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-MT-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-MT",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-NE-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-NE",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-NV-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-NV",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-NH-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-NH",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-NJ-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-NJ",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-NM-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-NM",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-NY-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-NY",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "Named district/student scopes: US-NY-NYCPS-ELEMENTARY-PREK, US-NY-NYCPS-MIDDLE-D75, US-NY-NYCPS-K12, US-NY-NYCPS-HIGH-6-12",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "us-nyc-2026-27"
+      ],
+      "primarySources": [
+        "https://www.schools.nyc.gov/calendar/2026-2027-school-year-calendar"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-NC-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-NC",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-ND-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-ND",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-OH-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-OH",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-OK-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-OK",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-OR-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-OR",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-PA-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-PA",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-RI-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-RI",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-SC-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-SC",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-SD-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-SD",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-TN-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-TN",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-TX-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-TX",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-UT-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-UT",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-VT-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-VT",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-VA-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-VA",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-WA-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-WA",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-WV-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-WV",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-WI-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-WI",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-WY-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-WY",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-DC-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-DC",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-AS-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-AS",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-GU-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-GU",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-MP-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-MP",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-PR-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-PR",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-VI-SCHOOLS-AND-PUBLIC",
+      "country": "US",
+      "scope": "US-VI",
+      "kind": "state-territory-school-and-public-scope",
+      "status": "open",
+      "coveredEvidence": "No school calendar for this jurisdiction is provided by this shard.",
+      "remainingWork": "All other district, charter, private/faith, tribal and alternative student calendars; jurisdiction/local public employment and other legally distinct holiday scopes. US-FED is not a substitute for these calendars.",
+      "nextAction": "Start from the state/territory education agency school/district directory and current official public-holiday/employment sources. Review actual named calendars, grade groups and years; retain remote teaching/exams/part days as such.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-NYC-YEAR-AND-GRADES",
+      "country": "US",
+      "scope": "US-NY-NYCPS",
+      "kind": "specific-retained-school-gap",
+      "status": "open",
+      "coveredEvidence": "Four explicit grade/school-type scopes for the published 2026/27 calendar.",
+      "remainingWork": "Approved 2027/28, further programme/school changes, attendance distinctions beyond the four supported groups.",
+      "nextAction": "Use NYCPS official yearly calendar and school-specific notices; preserve remote instruction and Regents attendance, distinct February/June closures and three-hour dismissals.",
+      "years": [
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "us-nyc-2026-27"
+      ],
+      "primarySources": [
+        "https://www.schools.nyc.gov/calendar/2026-2027-school-year-calendar"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-CPS-LOCAL-EMERGENCY",
+      "country": "US",
+      "scope": "US-IL-CPS",
+      "kind": "specific-retained-school-gap",
+      "status": "open",
+      "coveredEvidence": "K12/preschool starts and finishes for both 2026/27 and 2027/28.",
+      "remainingWork": "Reserved emergency days, locally altered programmes, preschool applicability of ES/HS conference text, extended-year/summer attendance.",
+      "nextAction": "Resolve actual emergency activation and programme calendars before asserting summer or preschool conference closures.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "us-cps-index",
+        "us-cps-2026-27",
+        "us-cps-2027-28"
+      ],
+      "primarySources": [
+        "https://www.cps.edu/calendar",
+        "https://cdn.bfldr.com/MXCD21SV/as/pw6ckf4sckrxgv5xk9j59hsw/EDUC_District_Calendar_626857_Calend_Fam_SY26-27_D_EN_SP_02222026",
+        "https://cdn.bfldr.com/MXCD21SV/as/pkh92mgjjbpwqvzj5gcwwv/EDUC_District_Calendar_626857_Calend_Fam_SY27-28_D_EN_SP_01082026"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-HI-ISLAND-SPECIAL",
+      "country": "US",
+      "scope": "US-HI-HIDOE-STANDARD",
+      "kind": "specific-retained-school-gap",
+      "status": "open",
+      "coveredEvidence": "Standard HIDOE calendar for both 2026/27 and 2027/28.",
+      "remainingWork": "Island-specific Institute Day within the published window, two local planning days, Holomua multitrack, charter and other nonstandard calendars.",
+      "nextAction": "Retrieve actual island/school and approved alternative calendars. One TBD institute day never becomes a week-long vacation.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "us-hi-index",
+        "us-hi-2026-27",
+        "us-hi-2027-28"
+      ],
+      "primarySources": [
+        "https://hawaiipublicschools.org/useful-links/school-calendar/",
+        "https://hawaiipublicschools.org/wp-content/uploads/2026-27-Official-School-Calendar-amended.pdf",
+        "https://hawaiipublicschools.org/wp-content/uploads/2027-28-Calendar.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-LAUSD-APPROVAL",
+      "country": "US",
+      "scope": "US-CA-LAUSD",
+      "kind": "specific-retained-school-gap",
+      "status": "open",
+      "coveredEvidence": "Approved 2026/27 instructional dates from the current official district publication.",
+      "remainingWork": "A later-year draft was observed but not promoted; approved 2027/28 and programme/local adjustments remain unverified.",
+      "nextAction": "Check the district approval/publication trail and replace no facts with a draft.",
+      "years": [
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [
+        "us-lausd-index",
+        "us-lausd-2026-27"
+      ],
+      "primarySources": [
+        "https://communications.lausd.org/apps/pages/index.jsp?pREC_ID=2654752&type=d&uREC_ID=4401650",
+        "https://4.files.edl.io/c825/08/04/26/184919-2f951cfc-40fc-49f4-a630-2a54f9f57a0d.pdf"
+      ],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-TRIBAL-CULTURAL",
+      "country": "US",
+      "scope": "Tribal/BIE, Indigenous, religious, cultural and community-specific calendars",
+      "kind": "cultural-and-school-specific",
+      "status": "open",
+      "coveredEvidence": "District-confirmed Yom Kippur/Eid/Indigenous Peoples’ Day and similar student closures are included only where the actual calendar specifies them.",
+      "remainingWork": "No complete tribal/community/religious/private-school inventory; no national religious-holiday leave rule or cultural closure inferred from these district dates.",
+      "nextAction": "Establish the actual tribal/BIE/community/school authority and approved calendar; separate cultural observance, student closure and employee entitlement.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_verified_in_this_package",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    },
+    {
+      "id": "US-UM-INVENTORY",
+      "country": "US",
+      "scope": "US minor outlying islands / separate area identifier UM",
+      "kind": "geographic-inventory",
+      "status": "open",
+      "coveredEvidence": "No ordinary resident-school calendar is asserted here.",
+      "remainingWork": "The relevant administered/employee/institution scope has not been inventoried; do not invent a school calendar or silently map it to US-FED.",
+      "nextAction": "Determine whether an applicable public employee or institutional calendar is actually required and source it from the responsible primary authority.",
+      "years": [
+        "2026/27",
+        "2027/28"
+      ],
+      "publicationState": "not_inventoried",
+      "sourceIds": [],
+      "primarySources": [],
+      "completedIndependentReviews": 0,
+      "requiredIndependentReviewsForClosure": 2
+    }
+  ],
+  "partDaySemantics": {
+    "records": 31,
+    "providerType": "School",
+    "temporalScope": "PartDay",
+    "absoluteTimes": "Not supplied where the source gives only relative early dismissal, morning attendance or a half-shaded school calendar cell. Do not invent clock times.",
+    "productRequirement": "One date and explanatory comment, informational without a full-day or arbitrary half-day target-hours deduction. Preserve PartDay in all adapters/UI; strict absolute-time checks for Public part-day holidays remain separate.",
+    "monitoringRequirement": "Where exact local hours matter, obtain the actual school schedule. Missing clock times are not permission to change School/PartDay into FullDay or HalfDay."
+  }
+}

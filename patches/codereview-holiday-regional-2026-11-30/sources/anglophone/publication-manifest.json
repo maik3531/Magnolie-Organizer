@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-11-30",
+  "issue": 860,
+  "baselineSha256": "c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2",
+  "catalogSha256": "aa43f6db645d7767053ef8de046db85781f11051193a1df51a2e9311bb825d0e",
+  "rawForeignContentIncluded": false,
+  "sourceCaptureFilesIncluded": false,
+  "contents": "Code, derived date facts, own documentation, scope/monitoring metadata, selected semantic oracle and actual local verification report.",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 11317,
+      "sha256": "9685ba47e7eeaa3db6f585e25559df0c29dedc4773af4891279240052f22e671"
+    },
+    {
+      "path": "SOURCE_REVIEW.md",
+      "bytes": 12205,
+      "sha256": "c0427a4394a349c1d09d6238bf93c907466e506fbf2c83fecbb607b5730a898e"
+    },
+    {
+      "path": "build_catalog.py",
+      "bytes": 5967,
+      "sha256": "e8bfe2914cba54bf4a7987cf725e84b642ffaae65940710d22e348a2b41b3125"
+    },
+    {
+      "path": "holiday-official-catalog.anglophone-regional.json",
+      "bytes": 1911380,
+      "sha256": "aa43f6db645d7767053ef8de046db85781f11051193a1df51a2e9311bb825d0e"
+    },
+    {
+      "path": "monitoring-gaps.json",
+      "bytes": 140529,
+      "sha256": "2fefd2959026fe88bc9f2147a7729277884e1f7cc024e361b6b9104e7419a263"
+    },
+    {
+      "path": "regional-facts.json",
+      "bytes": 1060323,
+      "sha256": "131d47f03430a7d60787e83b8914d812dd3360f7e0c33eb4c795693b432632e6"
+    },
+    {
+      "path": "scope-compatibility.json",
+      "bytes": 135457,
+      "sha256": "50dc25e0194974c7c926554cfabd6a6541c06cbb7db4e198566ffb5557357354"
+    },
+    {
+      "path": "semantic-oracle.json",
+      "bytes": 54104,
+      "sha256": "24dd6ab20e0ceec5fbcd91f5bc11660c80f14ae3646005888c1aa85eda151c43"
+    },
+    {
+      "path": "sources.json",
+      "bytes": 36137,
+      "sha256": "c56213f85fb1b3e924e019811cb418bc4e1851b9efffcc1f42f1e876b52e429d"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 4644,
+      "sha256": "3ab19a86ebd33236d74f7c7e6fc0b597cc56bccee5a1fb5d5f6a972c5867cc07"
+    },
+    {
+      "path": "verify_catalog.py",
+      "bytes": 20076,
+      "sha256": "730826a81e2d6dba7808f1d6b875efe62be6ad623c38307e84ec769ecfc8ff04"
+    }
+  ]
+}
