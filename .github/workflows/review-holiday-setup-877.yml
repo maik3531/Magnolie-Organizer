@@ -1,0 +1,36 @@
+name: Review setup provider fixture 877
+on:
+  push:
+    branches: [review/holiday-setup-fixture-877-20261130]
+    paths:
+      - magnolie-organizer/pruefungen/test_setup_holidays.py
+      - .github/workflows/review-holiday-setup-877.yml
+permissions:
+  contents: read
+jobs:
+  provider-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: python3 -m pip install pytest
+      - name: Reproduce immutable baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          target=magnolie-organizer/pruefungen/test_setup_holidays.py
+          trap 'git restore -- "$target"' EXIT
+          git show aba20ee63732c63432a19b6f55961fde9edf3cb7:"$target" > "$target"
+          set +e
+          python3 -m pytest -q "$target" -k test_actual_provider_url_and_empty_availability >/tmp/877-before.log 2>&1
+          status=$?
+          set -e
+          cat /tmp/877-before.log
+          test "$status" -eq 1
+          grep -F "NameError: name 're' is not defined" /tmp/877-before.log
+          grep -F "3 failed" /tmp/877-before.log
+      - name: Patched actual provider fixture
+        run: python3 -m pytest -q magnolie-organizer/pruefungen/test_setup_holidays.py -k test_actual_provider_url_and_empty_availability
+      - name: Existing actual provider coverage
+        run: python3 magnolie-organizer/pruefungen/test_holiday_fetch_coverage.py
