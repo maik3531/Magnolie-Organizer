@@ -1,5 +1,26 @@
 # Aktueller Arbeitsstand
 
+## 30.11.2026 – #860: geprüfte regionale Patchübergabe, Vollständigkeitsmonitoring bleibt offen
+
+**Die konkrete manuelle Patchlieferung ist geprüft übergeben; ihre Reservierung ist beendet.** Die gesamte Länder-/Regions-/Schulgruppen-/Jahres- und Kulturabdeckung bleibt offen. Dieser aktuelle Stand ersetzt ältere #860-Hinweise auf den ersten fehlgeschlagenen Lauf oder die noch laufende manuelle Bearbeitung. Alle anderen nachfolgenden Aufgaben und Zuständigkeiten bleiben erhalten.
+
+- [Maßgeblicher Handoff in #860](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7270203529)
+- [Paket und Anwendung](https://github.com/maik3531/Magnolie-Organizer/blob/853c6f61d6d39b321ebf061f4d9df6b358556d52/patches/codereview-holiday-regional-2026-11-30/README.md), [vollständiger Prüfbericht](https://github.com/maik3531/Magnolie-Organizer/blob/853c6f61d6d39b321ebf061f4d9df6b358556d52/patches/codereview-holiday-regional-2026-11-30/proof/VERIFICATION.md), [offene Abdeckungsinventur](https://github.com/maik3531/Magnolie-Organizer/blob/853c6f61d6d39b321ebf061f4d9df6b358556d52/patches/codereview-holiday-regional-2026-11-30/coverage-inventory.json)
+- Lieferzweig `review/holiday-regional-860-20261130`; Belegcommit `853c6f61d6d39b321ebf061f4d9df6b358556d52`; geprüfter Kandidat `ce1427f4264d6eb5e363526cfcf69b04c569cb6a`.
+- Kumulativer Patch gegen main `8b319a8fa90a59f3124554b5275a3b340b1cdc62`: drei geordnete Teilpatches, identische Gesamtbytes `8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d`, 174 Produktdateien. Er ersetzt den globalen Patch vom 29.11.; nicht beide anwenden.
+
+**Tatsächlich bestanden:** [Kalenderlauf 46360249053](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46360249053) mit vier Jobs, [vollständiger Repository-Guard 46360249036](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46360249036) auf main → Lieferstand (6 Commits / 541 Einträge, keine Verletzung) sowie [Dokumentations-Guard 46363113505](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46363113505). Alle vier Kalenderjobs rekonstruierten den Patch aus denselben Teilen und bestätigten 174 Dateihashes. 97 Python-, 136 C#-Kalender-, 90 C#-Schulgruppen-, 52 Kotlin- und 42 Swift-Fälle bestanden; ein optionaler Swift-Live-HTTP-Test blieb aus. Je 20 echte Python-/C#-ODS-Archive, 20 UI-Sprachen und das vollständige Handbuch wurden geprüft. Originalartefakte und Protokolle sind zusätzlich unabhängig gegengeprüft. Die älteren Fehler bleiben in ihren historischen Belegen dokumentiert.
+
+Die bestehende stündliche Automation **„Magnolie-Code weiter prüfen“** bleibt aktiv und wurde mit diesem Aufsetzpunkt ergänzt. **Alle 71 Länder und ihre kulturelle Abdeckung bleiben in der Inventur offen; 1.100 auswählbare Bereiche sind kein Vollständigkeitsnachweis.** Grüne CI beendet oder pausiert diesen Auftrag nicht.
+
+Weiterprüfen: Land → ausschließlich eigene Regionen und tatsächliche Elternbeziehungen; genaue Schulträger/-typen/-gruppen und veröffentlichte Jahrgänge. Feiertage, Schulferien und informative Typen getrennt halten; Alternativen nicht vereinigen. Festwasserzeichen brauchen eigene belegte Regeln nach Land, Region/Gemeinschaft und Datum, unabhängig von Feiertags-API und Arbeitsfreistellung. Advent ohne Feiertagsdatensatz, unterschiedliche Ostertermine und mehrere berechtigte Motive am selben Tag erhalten; insbesondere Advent und Heiligabend am 24.12.2028. Motive und Schulferien erzeugen keinen gesetzlichen Sollzeitabzug.
+
+Konkrete nächste Punkte: PT-Klassenstufenwahl; PL-Schulabrufsperre 2026/2027 erhalten und gesonderte Providerkorrektur koordinieren; CZ-Distriktwahl **und** abweichende Herbstferiendaten; weitere Regionen, Quellenjahre und Bräuche. Quelle, Status und nächsten überprüfbaren Schritt je Lücke führen. Fehlende Daten bedeuten nicht „keine Ferien“. Quellenabgleich, unabhängige positive/negative Produktprüfungen und erneute Prüfung der integrierten Fassung verlangen. Installierte GUI-/Geräteabnahme und spätere Produktübernahme bleiben getrennt offen.
+
+Vor weiterer Umsetzung frischen Produkt-main, letzten #860-Handoff und aktuelle Codex-Zuständigkeiten lesen. Bestehende reservierte PL-/CZ-Arbeiten nicht doppeln. Der Lieferweg bleibt in bestehenden Issues: kein neues Issue, kein eigener Produkt-main-Merge und kein Release.
+
+---
+
 Die geprüften Einzelissues sind abgeschlossen; die weiterhin benötigten
 Paket- und Geräteprüfungen sind in [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7215114176)
 und [#121](https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7215113730)
