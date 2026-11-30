@@ -313,7 +313,10 @@ def test_linux_setup_declares_all_specified_option_ids():
             "last-name", "first-name"):
         assert repr(option) in source or ('"%s"' % option) in source
     assert [code for code, _name in setup_ui.COUNTRY_CHOICES] == [
-        "DE", "AT", "CH", "LI", "LU", "BE", "NL", "FR", "IT", "PL", "CZ", "ES"]
+        "DE", "AT", "CH", "LI", "LU", "BE", "NL", "FR", "IT", "PL", "CZ", "ES",
+        "AD", "AL", "BG", "BY", "EE", "HR", "HU", "IE", "LT", "LV", "MC", "MD",
+        "MT", "MX", "PT", "RO", "RS", "SE", "SI", "SK", "SM", "VA", "ZA",
+        "US", "GB", "RU", "TR"]
     assert len(setup_ui.AUSTRIAN_REGIONS) == 9
     assert len(setup_ui.SWISS_REGIONS) == 26
     assert 'rhythm.set_active_id("weekly")' in source
