@@ -1,8 +1,11 @@
+import ast
+import inspect
 import os
 import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from textwrap import dedent
 
 import pytest
 
@@ -102,11 +105,21 @@ def test_secret_service_is_dedicated_and_fails_closed():
 
 
 def test_linux_save_routing_never_uses_background_daemon_for_cloud_backup():
-    source = (ROOT / "bin" / "magnolie-organizer").read_text(encoding="utf-8")
-    worker = source[source.index("    def _speicher_lauf(self):"):source.index("    def _darf_schreiben(self):")]
-    assert "_cloud_sicherung_nach_speichern(daten)" in worker
-    assert "background" not in worker and "daemon" not in worker
-    assert "_daten_sperre" in worker
+    worker = ast.parse(dedent(inspect.getsource(organizer.Fenster._speicher_lauf)))
+    backup = "self._cloud_sicherung_nach_speichern(daten)"
+    calls = [node for node in ast.walk(worker) if isinstance(node, ast.Call)]
+    assert sum(ast.unparse(node) == backup for node in calls) == 1
+    assert any(isinstance(node, ast.If) and ast.unparse(node.test) == "ergebnis['ok']"
+               and any(ast.unparse(child) == backup for body in node.body
+                       for child in ast.walk(body) if isinstance(child, ast.Call))
+               for node in ast.walk(worker))
+    assert any(isinstance(node, ast.Attribute) and node.attr == "_daten_sperre"
+               for node in ast.walk(worker))
+    local_backup = inspect.getsource(organizer.Fenster._cloud_sicherung_nach_speichern)
+    assert "automatische_sicherung_anlegen(" in local_backup
+    assert "background" not in local_backup and "daemon" not in local_backup
+    daemon = (ROOT / "bin" / "magnolie_hintergrund.py").read_text(encoding="utf-8")
+    assert "cloud_sicherung" not in daemon and "cloud_backup" not in daemon
 
 
 def cross_windows_dpapi_save_routing_and_readback_sources():
