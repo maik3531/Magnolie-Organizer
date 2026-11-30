@@ -1,0 +1,23 @@
+PASS legacy missing marker
+PASS explicit false
+FAIL exact true: assertion failed
+FAIL encrypted exact: assertion failed
+PASS encrypted ordinary ignores envelope marker
+PASS nested marker is not root marker
+FAIL invalid marker 1: expected rejection
+FAIL invalid marker 0: expected rejection
+FAIL invalid marker 1.0: expected rejection
+FAIL invalid marker "true": expected rejection
+FAIL invalid marker null: expected rejection
+FAIL invalid marker []: expected rejection
+FAIL invalid marker {}: expected rejection
+FAIL exact on linux: expected rejection
+FAIL duplicate escaped marker after decrypt: expected rejection
+FAIL invalid decrypted root: expected rejection
+FAIL invalid decrypted UTF8: expected rejection
+PASS oversize decrypted payload
+FAIL same hash wrong kind ordinary: expected rejection
+FAIL same hash wrong kind exact: expected rejection
+PASS helper rejection no fallback
+PASS file changed during exact check
+7/22 passed
