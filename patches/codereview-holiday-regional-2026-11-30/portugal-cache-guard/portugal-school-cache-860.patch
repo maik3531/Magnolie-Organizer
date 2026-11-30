@@ -1,0 +1,28 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -44092,6 +44092,10 @@
+       // #860: a country-wide CZ response cannot prove school-district coverage.
+       // Merge positive records, but preserve existing school holiday cache entries.
+       if (country === "CZ" && !region && scope.art === "school-holiday") continue;
++      // Refs #860: Portugal has exclusive school cohorts without structured
++      // provider group identities. A municipality alone cannot prove a complete
++      // school calendar. Keep positive rows, but never replace existing school data.
++      if (country === "PT" && scope.art === "school-holiday") continue;
+       if (unpassendeArten.has("") || unpassendeArten.has(scope.art)) continue;
+       const scopeRows = rows.filter(item => zeilenArt(item) === scope.art && passtZuScope(item, scope.region) &&
+         item.von <= scope.bis && item.bis >= scope.von);
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -42854,6 +42854,10 @@
+       // #860: a country-wide CZ response cannot prove school-district coverage.
+       // Merge positive records, but preserve existing school holiday cache entries.
+       if (country === "CZ" && !region && scope.art === "school-holiday") continue;
++      // Refs #860: Portugal has exclusive school cohorts without structured
++      // provider group identities. A municipality alone cannot prove a complete
++      // school calendar. Keep positive rows, but never replace existing school data.
++      if (country === "PT" && scope.art === "school-holiday") continue;
+       if (unpassendeArten.has("") || unpassendeArten.has(scope.art)) continue;
+       const scopeRows = rows.filter(item => zeilenArt(item) === scope.art && passtZuScope(item, scope.region) &&
+         item.von <= scope.bis && item.bis >= scope.von);
