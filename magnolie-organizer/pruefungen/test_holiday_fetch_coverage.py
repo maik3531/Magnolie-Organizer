@@ -15,12 +15,15 @@ import unittest
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "bin"))
-SOURCE = Path(os.environ.get("MAGNOLIE_HOLIDAY_SOURCE", ROOT / "bin/magnolie-organizer"))
+BACKEND = ROOT / "bin"
+if not BACKEND.is_dir():
+    BACKEND = Path(__file__).resolve().with_name("holiday-backend")
+sys.path.insert(0, str(BACKEND))
+SOURCE = Path(os.environ.get("MAGNOLIE_HOLIDAY_SOURCE", BACKEND / "magnolie-organizer"))
 
 
 def product_functions():
-    source = ast.parse(SOURCE.read_text())
+    source = ast.parse(SOURCE.read_text(encoding="utf-8"))
     names = {"_ist_iso", "kanonischer_text", "_feiertag_sprache", "_name_waehlen",
              "_openholidays_auswerten", "feiertage_abrufen"}
     optional_helpers = {"_openholidays_region_code", "_openholidays_schulgruppen"}  # Absent on earlier bases.

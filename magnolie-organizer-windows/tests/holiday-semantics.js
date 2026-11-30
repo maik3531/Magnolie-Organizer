@@ -2,23 +2,16 @@
 // Refs #860: exercise the complete Linux/Windows desktop scripts through their
 // actual settings request, native callback, save acknowledgement and restart.
 // HTTP is controlled here; native adapters have their own provider-level probes.
-const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict");
-const { execFileSync } = require("node:child_process");
+const fs = require("node:fs"), assert = require("node:assert/strict");
 const { createHash } = require("node:crypto");
 const { JSDOM } = require("jsdom");
-const root = path.resolve(__dirname, "../..");
-const ref = process.env.MAGNOLIE_HOLIDAY_SOURCE_REF || "";
-const read = relative => ref ? execFileSync("git", ["show", `${ref}:${relative}`], {
-  cwd: root, encoding: "utf8", maxBuffer: 16 * 1024 * 1024
-}) : fs.readFileSync(path.join(root, relative), "utf8");
-const webRoots = ["magnolie-organizer/web", "magnolie-organizer-windows/app/web"];
+const inputs = require("./holiday-test-inputs")();
+const { read, ref, webRoots } = inputs;
 const scriptHashes = () => Object.fromEntries(webRoots.map(web => [`${web}/anwendung.js`,
   createHash("sha256").update(read(`${web}/anwendung.js`)).digest("hex")]));
 const sourceSha256 = scriptHashes();
-const sourceCommit = execFileSync("git", ["rev-parse", ref || "HEAD"], { cwd: root, encoding: "utf8" }).trim();
-const tzRoot = path.join(root, "port-adapters/timezones");
-const timezones = require(path.join(tzRoot, "projection-assets.cjs"))(
-  name => fs.readFileSync(path.join(tzRoot, name)))["normative-timezones.js"].toString();
+const sourceCommit = inputs.sourceCommit();
+const timezones = inputs.timezones();
 const plain = value => JSON.parse(JSON.stringify(value));
 const fixedNow = Date.parse("2026-11-28T12:00:00Z");
 const row = (id, values = {}) => ({ id, von: "2026-10-12", bis: "2026-10-24", name: "Cached autumn period",

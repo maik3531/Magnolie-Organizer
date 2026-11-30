@@ -4,9 +4,10 @@
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os"), Module = require("node:module");
 const assert = require("node:assert/strict"), {execFileSync} = require("node:child_process");
 const {createHash} = require("node:crypto");
-const root = path.resolve(__dirname, "../.."), scratch = fs.mkdtempSync(path.join(os.tmpdir(), "holiday-countries-860-"));
+const inputs = require("./holiday-test-inputs")();
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "holiday-countries-860-"));
 function harness(relative, boundary, exports) {
-  const file = path.join(root, relative), text = fs.readFileSync(file, "utf8");
+  const file = inputs.resolve(relative), text = fs.readFileSync(file, "utf8");
   assert.equal(text.split(boundary).length, 2, "Real full-script harness boundary is unique");
   const mod = new Module(file, module); mod.filename = file; mod.paths = Module._nodeModulePaths(path.dirname(file));
   mod._compile(text.split(boundary)[0] + "\nmodule.exports = {" + exports + "};", file);
@@ -18,9 +19,9 @@ const visual = harness("magnolie-organizer-windows/tests/holiday-semantics.js",
   "const cases = [], test = (name, fn) => cases.push({ name, fn });",
   "calendarCell, assertCalendar, assertYearMini, assertAgenda, assertPlanner");
 const responseFile = path.join(scratch, "actual-python-responses.json");
-execFileSync(process.env.MAGNOLIE_PYTHON || process.env.PYTHON || "python3", ["-B", path.join(root,
-  "magnolie-organizer/pruefungen/test_holiday_official_catalog.py"), "--emit-responses", responseFile],
-  {cwd: root, encoding:"utf8", maxBuffer:8 * 1024 * 1024});
+execFileSync(process.env.MAGNOLIE_PYTHON || process.env.PYTHON || "python3", ["-B",
+  inputs.resolve("magnolie-organizer/pruefungen/test_holiday_official_catalog.py"), "--emit-responses", responseFile],
+  {encoding:"utf8", maxBuffer:8 * 1024 * 1024});
 const actual = JSON.parse(fs.readFileSync(responseFile, "utf8"));
 assert.equal(actual.cases.length, 20, "All actual service scopes and school opt-ins are captured");
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -70,7 +71,7 @@ for (const code of newCountries) test(`${code}: visible selection reaches the na
 });
 for (const [country, state] of [["US","US-FED"],["US","California"],["RU","Moscow"],["TR","Ankara"],["PT","Lisboa"]])
   test(`${country}: an address subdivision cannot invent a calendar scope (${state})`, web => {
-    const b = setupHarness.boot(path.join(root,web),{}, {addressChanged:true, address:{firstName:"Ada",lastName:"Example",
+    const b = setupHarness.boot(inputs.resolve(web),{}, {addressChanged:true, address:{firstName:"Ada",lastName:"Example",
       street:"Example 1",postalCode:"12345",city:"Example",country,state},schoolHolidays:false,schoolHolidayRegion:""});
     try {
       const place=b.t.daten().einstellungen.ort;
@@ -98,7 +99,7 @@ for (const failure of ["missing API", "unsupported locale", "formatter exception
     const b = boot(web, [], {land:"US", region:"", ferien:false});
     const original = b.w.Intl.DisplayNames;
     try {
-      b.w.eval(fs.readFileSync(path.join(root,web,"i18n/de.js"),"utf8"));
+      b.w.eval(fs.readFileSync(inputs.resolve(`${web}/i18n/de.js`), "utf8"));
       b.w.MagnolieI18n.setLocale("de");
       assert.equal(b.w.MagnolieI18n.gettext("United States"), "Vereinigte Staaten", "Actual German catalog is loaded");
       b.w.Intl.DisplayNames = failure === "missing API" ? undefined : class {
@@ -235,7 +236,7 @@ for(const country of ["US","GB","RU"]) test(`${country}: local school import rem
 (async () => {
   const results=[];
   try {
-    for (const web of ["magnolie-organizer/web","magnolie-organizer-windows/app/web"])
+    for (const web of inputs.webRoots)
       for (const item of cases) {
         try { await item.fn(web); results.push({web,name:item.name,ok:true}); }
         catch (error) { results.push({web,name:item.name,ok:false,error:error.stack}); console.error(`FAIL ${web}: ${item.name}\n${error.stack}`); }
@@ -243,7 +244,7 @@ for(const country of ["US","GB","RU"]) test(`${country}: local school import rem
       }
     const report={ok:results.every(r=>r.ok),passed:results.filter(r=>r.ok).length,total:results.length,
       sourceSHA256:Object.fromEntries(["magnolie-organizer/web/anwendung.js","magnolie-organizer-windows/app/web/anwendung.js",
-        "contracts/holiday-official-catalog.json"].map(file=>[file,createHash("sha256").update(fs.readFileSync(path.join(root,file))).digest("hex")])),
+        "contracts/holiday-official-catalog.json"].map(file=>[file,createHash("sha256").update(fs.readFileSync(inputs.resolve(file))).digest("hex")])),
       nativeSourceBindings:actual.sourceBindings,results};
     if(process.env.MAGNOLIE_HOLIDAY_REPORT)fs.writeFileSync(process.env.MAGNOLIE_HOLIDAY_REPORT,JSON.stringify(report,null,2)+"\n");
     console.log(JSON.stringify({ok:report.ok,passed:report.passed,total:report.total,actualNativeResponses:actual.cases.length}));

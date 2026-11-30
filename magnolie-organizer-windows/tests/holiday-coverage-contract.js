@@ -1,11 +1,13 @@
 'use strict';
-// Refs #860. Run against a real repository checkout; no product source edits.
+// Refs #860. Use real desktop sources from a checkout or Windows source archive.
 // node tests/holiday-coverage-contract.js [repository-root]
 // MAGNOLIE_HOLIDAY_REPORT optionally writes the same structured report format as other holiday tests.
 const fs = require('node:fs'), path = require('node:path'), Module = require('node:module');
 const assert = require('node:assert/strict'), { createHash } = require('node:crypto');
-const root = path.resolve(process.argv[2] || path.join(__dirname, '../..'));
-const file = path.join(root, 'magnolie-organizer-windows/tests/holiday-cache.js');
+// The Windows suite passes the version and installer name as generic arguments.
+const inputs = require('./holiday-test-inputs')(process.argv.length === 3
+  ? path.join(path.resolve(process.argv[2]), 'magnolie-organizer-windows') : undefined);
+const file = inputs.resolve('magnolie-organizer-windows/tests/holiday-cache.js');
 const source = fs.readFileSync(file, 'utf8'), split = 'const cases = [];';
 assert.equal(source.split(split).length, 2, 'Existing real desktop harness boundary is unambiguous');
 const harness = new Module(file, module); harness.filename = file; harness.paths = Module._nodeModulePaths(path.dirname(file));
@@ -124,14 +126,13 @@ test('School-calendar information alone is not counted as a holiday period', web
   finally { b.close(); }
 });
 const results = [], pattern = process.env.MAGNOLIE_COVERAGE_CASE ? new RegExp(process.env.MAGNOLIE_COVERAGE_CASE) : null;
-for (const web of ['magnolie-organizer/web', 'magnolie-organizer-windows/app/web']) for (const item of cases) {
+for (const web of inputs.webRoots) for (const item of cases) {
   if (pattern && !pattern.test(item.name)) continue;
   try { item.body(web); results.push({ web, name: item.name, passed: true }); }
   catch (error) { results.push({ web, name: item.name, passed: false, error: error.stack }); console.error(`${web}: ${item.name}\n${error.stack}`); }
 }
-const report = { at: new Date().toISOString(), source_sha256: Object.fromEntries([
-  'magnolie-organizer/web/anwendung.js', 'magnolie-organizer-windows/app/web/anwendung.js'].map(file =>
-  [file, createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex')])),
+const report = { at: new Date().toISOString(), source_sha256: Object.fromEntries(inputs.webRoots.map(web =>
+  [`${web}/anwendung.js`, createHash('sha256').update(inputs.read(`${web}/anwendung.js`)).digest('hex')])),
   passed: results.filter(row => row.passed).length, total: results.length, results };
 const reportPath = process.env.MAGNOLIE_HOLIDAY_REPORT || process.env.MAGNOLIE_COVERAGE_REPORT;
 if (reportPath) fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');

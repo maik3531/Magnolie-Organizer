@@ -1,8 +1,7 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict");
 const { JSDOM } = require("jsdom");
-const sourceRoot = process.env.MAGNOLIE_TEST_SOURCE_ROOT || path.resolve(__dirname, "../..");
-const source = fs.readFileSync(path.join(sourceRoot, "magnolie-organizer-windows/app/web/phone-media.js"), "utf8");
+const source = fs.readFileSync(path.join(__dirname, "../app/web/phone-media.js"), "utf8");
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const peer1 = "11111111-1111-4111-8111-111111111111", peer2 = "22222222-2222-4222-8222-222222222222";
 function boot() {

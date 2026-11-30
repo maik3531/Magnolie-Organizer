@@ -7,6 +7,12 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
+- [#881](https://github.com/maik3531/Magnolie-Organizer/issues/881): Die
+  Windows-Feiertags- und Medienprüfungen finden ihre Quellen auch im
+  entpackten Windows-Quellarchiv. Sieben Testprogramme bestanden je
+  Layout; der Ländertest verwendete jeweils 20 echte Offline-Antworten
+  des Linux-Adapters. Der vollständige Paketlauf bleibt unter #113 offen.
+
 - [#873](https://github.com/maik3531/Magnolie-Organizer/issues/873): Linux
   und Windows behalten angebotene SFTP-Speicherpfade und Namen in
   unveränderlichen Metadaten; der bisherige Mountpfad bleibt gleich.
