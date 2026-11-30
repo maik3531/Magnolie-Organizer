@@ -1,0 +1,83 @@
+2026-11-30T20:54:07.7472018Z   "patchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+2026-11-30T20:54:11.3731492Z   "reviewCommit": "52c0aca934580515e913632623ee67ee6aafce4c",
+2026-11-30T20:54:11.3732313Z   "productMain": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+2026-11-30T20:54:11.3732762Z   "regionalPatchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+2026-11-30T20:54:11.3733332Z   "multipleSourcePatchSHA256": "b8b626028ca0a6d8449a3c22a4acd7a46122db5852bc787aaa6c482398783d1c",
+2026-11-30T20:54:11.3733842Z   "patchSHA256": "b7969665a3445081e4b9f745877b1e6599bd94d3507d867b51d59be105e0f442",
+2026-11-30T20:54:24.8220343Z git apply --check "$d/source-revocation-display-860.patch"
+2026-11-30T20:54:24.8220675Z git apply "$d/source-revocation-display-860.patch"
+2026-11-30T20:54:24.8221547Z git apply --check "$d/historical-receipts-860.patch"
+2026-11-30T20:54:24.8221849Z git apply "$d/historical-receipts-860.patch"
+2026-11-30T20:54:24.8222809Z git apply --check "$d/retired-region-receipts-860.patch"
+2026-11-30T20:54:24.8223126Z git apply "$d/retired-region-receipts-860.patch"
+2026-11-30T20:54:24.8223427Z git apply --check "$d/multiple-retrieval-860.patch"
+2026-11-30T20:54:24.8223748Z git apply "$d/multiple-retrieval-860.patch"
+2026-11-30T20:54:24.8223993Z git diff --check
+2026-11-30T20:54:26.1624009Z PASS magnolie-organizer/web pl-men-general/current/receipt-only
+2026-11-30T20:54:26.4681834Z PASS magnolie-organizer/web pl-men-general/current/row
+2026-11-30T20:54:26.8186413Z PASS magnolie-organizer/web pl-men-general/removed/receipt-only
+2026-11-30T20:54:27.1537794Z PASS magnolie-organizer/web pl-men-general/removed/row
+2026-11-30T20:54:27.5050741Z PASS magnolie-organizer/web pl-men-general/revoked/receipt-only
+2026-11-30T20:54:27.8561259Z PASS magnolie-organizer/web pl-men-general/revoked/row
+2026-11-30T20:54:28.2166665Z PASS magnolie-organizer/web pl-men-general/scope/receipt-only
+2026-11-30T20:54:28.5695532Z PASS magnolie-organizer/web pl-men-general/scope/row
+2026-11-30T20:54:28.9412788Z PASS magnolie-organizer/web pl-men-general/revision/receipt-only
+2026-11-30T20:54:29.3251711Z PASS magnolie-organizer/web pl-men-general/revision/row
+2026-11-30T20:54:29.7803282Z PASS magnolie-organizer/web cz-msmt-general/current/receipt-only
+2026-11-30T20:54:30.1690150Z PASS magnolie-organizer/web cz-msmt-general/current/row
+2026-11-30T20:54:30.5493546Z PASS magnolie-organizer/web cz-msmt-general/removed/receipt-only
+2026-11-30T20:54:30.9418430Z PASS magnolie-organizer/web cz-msmt-general/removed/row
+2026-11-30T20:54:31.3389091Z PASS magnolie-organizer/web cz-msmt-general/revoked/receipt-only
+2026-11-30T20:54:31.7245689Z PASS magnolie-organizer/web cz-msmt-general/revoked/row
+2026-11-30T20:54:32.1078474Z PASS magnolie-organizer/web cz-msmt-general/scope/receipt-only
+2026-11-30T20:54:32.4954226Z PASS magnolie-organizer/web cz-msmt-general/scope/row
+2026-11-30T20:54:32.9006391Z PASS magnolie-organizer/web cz-msmt-general/revision/receipt-only
+2026-11-30T20:54:33.3075815Z PASS magnolie-organizer/web cz-msmt-general/revision/row
+2026-11-30T20:54:33.7117139Z PASS magnolie-organizer-windows/app/web pl-men-general/current/receipt-only
+2026-11-30T20:54:34.0892976Z PASS magnolie-organizer-windows/app/web pl-men-general/current/row
+2026-11-30T20:54:34.4975809Z PASS magnolie-organizer-windows/app/web pl-men-general/removed/receipt-only
+2026-11-30T20:54:35.0900675Z PASS magnolie-organizer-windows/app/web pl-men-general/removed/row
+2026-11-30T20:54:35.4982048Z PASS magnolie-organizer-windows/app/web pl-men-general/revoked/receipt-only
+2026-11-30T20:54:35.9160134Z PASS magnolie-organizer-windows/app/web pl-men-general/revoked/row
+2026-11-30T20:54:36.3279706Z PASS magnolie-organizer-windows/app/web pl-men-general/scope/receipt-only
+2026-11-30T20:54:36.7614931Z PASS magnolie-organizer-windows/app/web pl-men-general/scope/row
+2026-11-30T20:54:37.2081338Z PASS magnolie-organizer-windows/app/web pl-men-general/revision/receipt-only
+2026-11-30T20:54:37.6283301Z PASS magnolie-organizer-windows/app/web pl-men-general/revision/row
+2026-11-30T20:54:38.0689189Z PASS magnolie-organizer-windows/app/web cz-msmt-general/current/receipt-only
+2026-11-30T20:54:38.4975791Z PASS magnolie-organizer-windows/app/web cz-msmt-general/current/row
+2026-11-30T20:54:38.9550186Z PASS magnolie-organizer-windows/app/web cz-msmt-general/removed/receipt-only
+2026-11-30T20:54:39.4308893Z PASS magnolie-organizer-windows/app/web cz-msmt-general/removed/row
+2026-11-30T20:54:39.8804792Z PASS magnolie-organizer-windows/app/web cz-msmt-general/revoked/receipt-only
+2026-11-30T20:54:40.3556786Z PASS magnolie-organizer-windows/app/web cz-msmt-general/revoked/row
+2026-11-30T20:54:40.9153299Z PASS magnolie-organizer-windows/app/web cz-msmt-general/scope/receipt-only
+2026-11-30T20:54:41.3869342Z PASS magnolie-organizer-windows/app/web cz-msmt-general/scope/row
+2026-11-30T20:54:41.8950707Z PASS magnolie-organizer-windows/app/web cz-msmt-general/revision/receipt-only
+2026-11-30T20:54:42.4066940Z PASS magnolie-organizer-windows/app/web cz-msmt-general/revision/row
+2026-11-30T20:54:42.6192448Z {"passed":40,"total":40,"sources":{"contracts/holiday-source-routing.json":"f5d7bf60401009ade4570447f7d0a7ae675c5a59ad09f42de3accfd8cf0655e3","magnolie-organizer/web/anwendung.js":"678b3c1f7c9893076eb3fa8b65f7e29f698dcf225214cffb1c580b11a2176959","magnolie-organizer-windows/app/web/anwendung.js":"277bfd457c250544c26debee7bc7e212ca7c5b853e0c043bdf809f0534aa5bf5"}}
+2026-11-30T20:54:43.4930504Z PASS magnolie-organizer/web pl-men-general retry {"warning2026":false,"warning2027":false,"latest":{"land":"PL","region":"PL-DS","ferien":true,"alleRegionen":false,"jahre":[2026,2027],"offeneJahre":[2026,2027],"offeneFeiertagsJahre":[2026,2027],"quellen":[{"country":"PL","region":"PL-DS","art":"school-holiday","year":2026,"sourceId":"pl-men-general","sourceRevision":"415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6","status":"verified","scope":"general-public-school"},{"country":"PL","region":"PL-DS","art":"school-holiday","year":2027,"sourceId":"pl-men-general","sourceRevision":"415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6","status":"verified","scope":"general-public-school"}]}}
+2026-11-30T20:54:43.8708783Z PASS magnolie-organizer/web pl-men-general region {"warning2026":true,"warning2027":true,"latest":{"land":"PL","region":"PL-KP","ferien":true,"alleRegionen":false,"jahre":[2026],"offeneJahre":[2026],"offeneFeiertagsJahre":[2026],"quellen":[{"country":"PL","region":"PL-KP","art":"school-holiday","year":2026,"sourceId":"pl-men-general","sourceRevision":"415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6","status":"verified","scope":"general-public-school"}]}}
+2026-11-30T20:54:44.1984222Z PASS magnolie-organizer/web pl-men-general narrow-year {"warning2026":false,"warning2027":true,"latest":{"land":"PL","region":"PL-DS","ferien":true,"alleRegionen":false,"jahre":[2026],"offeneJahre":[2026],"offeneFeiertagsJahre":[2026],"quellen":[{"country":"PL","region":"PL-DS","art":"school-holiday","year":2026,"sourceId":"pl-men-general","sourceRevision":"415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6","status":"verified","scope":"general-public-school"}]}}
+2026-11-30T20:54:44.5343783Z PASS magnolie-organizer/web cz-msmt-general retry {"warning2026":false,"warning2027":false,"latest":{"land":"CZ","region":"CZ-JC-CB","ferien":true,"alleRegionen":false,"jahre":[2026,2027],"offeneJahre":[2026,2027],"offeneFeiertagsJahre":[2026,2027],"quellen":[{"country":"CZ","region":"CZ-JC-CB","art":"school-holiday","year":2026,"sourceId":"cz-msmt-general","sourceRevision":"311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1","status":"verified","scope":"general-school-calendar"},{"country":"CZ","region":"CZ-JC-CB","art":"school-holiday","year":2027,"sourceId":"cz-msmt-general","sourceRevision":"311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1","status":"verified","scope":"general-school-calendar"}]}}
+2026-11-30T20:54:44.9117069Z PASS magnolie-organizer/web cz-msmt-general region {"warning2026":true,"warning2027":true,"latest":{"land":"CZ","region":"CZ-JC-CK","ferien":true,"alleRegionen":false,"jahre":[2026],"offeneJahre":[2026],"offeneFeiertagsJahre":[2026],"quellen":[{"country":"CZ","region":"CZ-JC-CK","art":"school-holiday","year":2026,"sourceId":"cz-msmt-general","sourceRevision":"311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1","status":"verified","scope":"general-school-calendar"}]}}
+2026-11-30T20:54:45.2643852Z PASS magnolie-organizer/web cz-msmt-general narrow-year {"warning2026":false,"warning2027":true,"latest":{"land":"CZ","region":"CZ-JC-CB","ferien":true,"alleRegionen":false,"jahre":[2026],"offeneJahre":[2026],"offeneFeiertagsJahre":[2026],"quellen":[{"country":"CZ","region":"CZ-JC-CB","art":"school-holiday","year":2026,"sourceId":"cz-msmt-general","sourceRevision":"311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1","status":"verified","scope":"general-school-calendar"}]}}
+2026-11-30T20:54:45.6415017Z PASS magnolie-organizer-windows/app/web pl-men-general retry {"warning2026":false,"warning2027":false,"latest":{"land":"PL","region":"PL-DS","ferien":true,"alleRegionen":false,"jahre":[2026,2027],"offeneJahre":[2026,2027],"offeneFeiertagsJahre":[2026,2027],"quellen":[{"country":"PL","region":"PL-DS","art":"school-holiday","year":2026,"sourceId":"pl-men-general","sourceRevision":"415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6","status":"verified","scope":"general-public-school"},{"country":"PL","region":"PL-DS","art":"school-holiday","year":2027,"sourceId":"pl-men-general","sourceRevision":"415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6","status":"verified","scope":"general-public-school"}]}}
+2026-11-30T20:54:46.0088122Z PASS magnolie-organizer-windows/app/web pl-men-general region {"warning2026":true,"warning2027":true,"latest":{"land":"PL","region":"PL-KP","ferien":true,"alleRegionen":false,"jahre":[2026],"offeneJahre":[2026],"offeneFeiertagsJahre":[2026],"quellen":[{"country":"PL","region":"PL-KP","art":"school-holiday","year":2026,"sourceId":"pl-men-general","sourceRevision":"415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6","status":"verified","scope":"general-public-school"}]}}
+2026-11-30T20:54:46.3318933Z PASS magnolie-organizer-windows/app/web pl-men-general narrow-year {"warning2026":false,"warning2027":true,"latest":{"land":"PL","region":"PL-DS","ferien":true,"alleRegionen":false,"jahre":[2026],"offeneJahre":[2026],"offeneFeiertagsJahre":[2026],"quellen":[{"country":"PL","region":"PL-DS","art":"school-holiday","year":2026,"sourceId":"pl-men-general","sourceRevision":"415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6","status":"verified","scope":"general-public-school"}]}}
+2026-11-30T20:54:46.6805443Z PASS magnolie-organizer-windows/app/web cz-msmt-general retry {"warning2026":false,"warning2027":false,"latest":{"land":"CZ","region":"CZ-JC-CB","ferien":true,"alleRegionen":false,"jahre":[2026,2027],"offeneJahre":[2026,2027],"offeneFeiertagsJahre":[2026,2027],"quellen":[{"country":"CZ","region":"CZ-JC-CB","art":"school-holiday","year":2026,"sourceId":"cz-msmt-general","sourceRevision":"311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1","status":"verified","scope":"general-school-calendar"},{"country":"CZ","region":"CZ-JC-CB","art":"school-holiday","year":2027,"sourceId":"cz-msmt-general","sourceRevision":"311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1","status":"verified","scope":"general-school-calendar"}]}}
+2026-11-30T20:54:47.0728612Z PASS magnolie-organizer-windows/app/web cz-msmt-general region {"warning2026":true,"warning2027":true,"latest":{"land":"CZ","region":"CZ-JC-CK","ferien":true,"alleRegionen":false,"jahre":[2026],"offeneJahre":[2026],"offeneFeiertagsJahre":[2026],"quellen":[{"country":"CZ","region":"CZ-JC-CK","art":"school-holiday","year":2026,"sourceId":"cz-msmt-general","sourceRevision":"311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1","status":"verified","scope":"general-school-calendar"}]}}
+2026-11-30T20:54:47.4273447Z PASS magnolie-organizer-windows/app/web cz-msmt-general narrow-year {"warning2026":false,"warning2027":true,"latest":{"land":"CZ","region":"CZ-JC-CB","ferien":true,"alleRegionen":false,"jahre":[2026],"offeneJahre":[2026],"offeneFeiertagsJahre":[2026],"quellen":[{"country":"CZ","region":"CZ-JC-CB","art":"school-holiday","year":2026,"sourceId":"cz-msmt-general","sourceRevision":"311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1","status":"verified","scope":"general-school-calendar"}]}}
+2026-11-30T20:54:47.8130120Z PASS magnolie-organizer/web pl-men-general optout
+2026-11-30T20:54:48.1637278Z PASS magnolie-organizer/web pl-men-general legacy
+2026-11-30T20:54:48.5002346Z PASS magnolie-organizer/web pl-men-general retired
+2026-11-30T20:54:48.9270993Z PASS magnolie-organizer/web cz-msmt-general optout
+2026-11-30T20:54:49.3108266Z PASS magnolie-organizer/web cz-msmt-general legacy
+2026-11-30T20:54:49.6695096Z PASS magnolie-organizer/web cz-msmt-general retired
+2026-11-30T20:54:50.0917463Z PASS magnolie-organizer-windows/app/web pl-men-general optout
+2026-11-30T20:54:50.4926713Z PASS magnolie-organizer-windows/app/web pl-men-general legacy
+2026-11-30T20:54:50.8763396Z PASS magnolie-organizer-windows/app/web pl-men-general retired
+2026-11-30T20:54:51.3224236Z PASS magnolie-organizer-windows/app/web cz-msmt-general optout
+2026-11-30T20:54:51.7298889Z PASS magnolie-organizer-windows/app/web cz-msmt-general legacy
+2026-11-30T20:54:52.1259290Z PASS magnolie-organizer-windows/app/web cz-msmt-general retired
+2026-11-30T20:54:52.2393379Z {"passed":24,"gaps":0,"errors":0,"total":24,"sources":{"contracts/holiday-source-routing.json":"f5d7bf60401009ade4570447f7d0a7ae675c5a59ad09f42de3accfd8cf0655e3","magnolie-organizer/web/anwendung.js":"678b3c1f7c9893076eb3fa8b65f7e29f698dcf225214cffb1c580b11a2176959","magnolie-organizer-windows/app/web/anwendung.js":"277bfd457c250544c26debee7bc7e212ca7c5b853e0c043bdf809f0534aa5bf5"}}
+2026-11-30T20:54:53.4943729Z Artifact holiday-receipt-roundtrip-860.zip successfully finalized. Artifact ID 15423526333
+2026-11-30T20:54:53.4944899Z Artifact holiday-receipt-roundtrip-860 has been successfully uploaded! Final size is 396227 bytes. Artifact ID is 15423526333
