@@ -206,6 +206,7 @@ install -Dpm 0644 bin/magnolie_phone_ack.py %{buildroot}%{_bindir}/magnolie_phon
 install -Dpm 0644 bin/magnolie_drawing_svg.py %{buildroot}%{_bindir}/magnolie_drawing_svg.py
 install -Dpm 0644 bin/magnolie_versand.py %{buildroot}%{_bindir}/magnolie_versand.py
 install -Dpm 0644 bin/magnolie_kde_filesystem.py %{buildroot}%{_bindir}/magnolie_kde_filesystem.py
+install -Dpm 0644 bin/magnolie_kde_capacity.py %{buildroot}%{_bindir}/magnolie_kde_capacity.py
 install -Dpm 0644 bin/magnolie_kde_transfer.py %{buildroot}%{_bindir}/magnolie_kde_transfer.py
 install -Dpm 0644 bin/magnolie_optional_phone.py %{buildroot}%{_bindir}/magnolie_optional_phone.py
 install -Dpm 0644 bin/magnolie_kde_input.py %{buildroot}%{_bindir}/magnolie_kde_input.py

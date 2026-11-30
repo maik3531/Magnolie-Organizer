@@ -1,0 +1,181 @@
+{
+  "issue": "https://github.com/maik3531/Magnolie-Organizer/issues/873",
+  "verified_on": "2026-11-30",
+  "base_commit": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+  "review_branch": "review/873-capacity-20261130",
+  "main_merged": false,
+  "released": false,
+  "patch": {
+    "file": "capacity-873.patch",
+    "sha256": "597932625a02f01e87914b2a10d06deb772b358dbca16246618781993dc8a490",
+    "bytes": 234657,
+    "source_files": 23
+  },
+  "patch_roundtrip": {
+    "apply_check_on_base": true,
+    "applied_tree_equals_review_source": true,
+    "reverse_check_on_worktree": true,
+    "reverse_returns_base_tree": true,
+    "base_tree": "b93b452617beebe7a8ebe672c1b1d63715b24759",
+    "source_tree_without_handoff_artifacts": "432286df9b1901f8841be2c2c46e74700c4c904f"
+  },
+  "environment": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "python": "3.12.14",
+    "pytest": "9.2.0",
+    "paramiko": "5.1.0",
+    "cryptography": "50.0.2",
+    "dotnet_sdk": "8.0.428",
+    "openssh": "OpenSSH_10.0p2 Debian-7+deb13u4, OpenSSL 3.5.9 29 Sep 2026"
+  },
+  "python": {
+    "passed": 91,
+    "subtests_passed": 36,
+    "skipped": 2,
+    "deselected": 1,
+    "duration_seconds": 6.31,
+    "includes_packaging_variants": 4,
+    "packaging_test_cases": 2,
+    "shared_wire_vectors": 21,
+    "skips": [
+      {
+        "test": "magnolie-organizer.pruefungen.test_kde_capacity_fixture.CapacityFixtureNativeTests::test_pinned_master_serves_distinct_paths_and_reuses_authentication",
+        "reason": "Execution host denies OpenSSH ControlMaster Unix sockets"
+      },
+      {
+        "test": "magnolie-organizer.pruefungen.test_kde_capacity_native.CapacityNativeTests::test_product_mux_reuses_single_login_and_never_reauthenticates_missing_master",
+        "reason": "Execution host denies OpenSSH ControlMaster Unix sockets"
+      }
+    ],
+    "excluded_environment_case": {
+      "test": "test_kde_filesystem.py::test_explicit_encrypted_request_and_source_bound_reply_over_private_ipc[True]",
+      "first_run_result": "PermissionError: [Errno 1] Operation not permitted at socket(AF_UNIX, SOCK_STREAM)",
+      "reason": "Execution environment denies Unix sockets; product code and existing test remain unchanged. Exactly this case was deselected in the final run."
+    }
+  },
+  "csharp": {
+    "capacity_cases_passed": 71,
+    "independent_cases": 50,
+    "shared_wire_vectors": 21,
+    "full_CoreTests_build": "passed",
+    "warnings": 0,
+    "errors": 0,
+    "filesystem_tls_group": "1/1 passed",
+    "capacity_core_group": "1/1 passed",
+    "native_windows": false
+  },
+  "native_evidence": {
+    "loopback_ssh_sftp_with_pinned_host_key": true,
+    "wrong_pin_rejected_before_authentication": true,
+    "distinct_path_replies_exact_bytes": true,
+    "no_request_without_extension": true,
+    "mina_supported_and_supported2": true,
+    "actual_stream_deadline_and_revocation": true,
+    "full_multiplex_adapter": false,
+    "real_fuse_mount": false,
+    "android_device": false,
+    "nemo_ui": false,
+    "explorer_ui": false
+  },
+  "remaining": [
+    "Run full native ControlMaster/SFTP adapter test and actual FUSE lifecycle on Linux with permitted AF_UNIX.",
+    "Validate concrete Android storage and SAF/SD mapping.",
+    "Implement and natively validate Windows authenticated capacity transport; current production result remains unknown.",
+    "Integrate and validate native file-manager capacity display; this patch only exposes capacity evidence in the open result."
+  ],
+  "source_manifest": [
+    {
+      "path": "ARBEITSSTAND.md",
+      "sha256": "8363fc9f43223cbdc203cf7a98713de8687f582b3f1532ee598f6a88f6fd7660"
+    },
+    {
+      "path": "contracts/kde-sftp-capacity-v1-vectors.json",
+      "sha256": "b46a37c8a72d0765028e7d1a4e1c37562fa54c3b13505bd58c11e0eb5a7cfd63"
+    },
+    {
+      "path": "contracts/kde-sftp-capacity.md",
+      "sha256": "624e1f8711a5524264cafa734a79a65165872f7b04fe96358187d563729d7742"
+    },
+    {
+      "path": "magnolie-organizer-windows/KdeConnectDirectBackend.Filesystem.cs",
+      "sha256": "01a7f3c40ab75b48d944cb782e2b51a6d295d80a30bf6a7825fc45bbd71b6f4c"
+    },
+    {
+      "path": "magnolie-organizer-windows/KdeFilesystem.cs",
+      "sha256": "9f0ff6f370210f85533638f4309b22280dac61c686e43276c339f3cf524bed6b"
+    },
+    {
+      "path": "magnolie-organizer-windows/KdeSftpCapacity.cs",
+      "sha256": "cad9ace86503164a12a03e2ee3aac26f73a4fc51638aab7e91173bfbe68d9ee4"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/CoreTests.csproj",
+      "sha256": "5d3c2174000559f77d0afe483b77553c56086a327f2037397dd8d3d19c383369"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/KdeFilesystemTests.cs",
+      "sha256": "5fcaa592dc458964fd04cce00de0907e54f3418da997b2bec32258d8d6ae048e"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/KdeSftpCapacityTests.cs",
+      "sha256": "cb45b57cf6313bf14fb722c2a3da082d7253d20271ec324fe09306f43ddf71e5"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/Program.cs",
+      "sha256": "d6230bb6f8084fa2ebcaa276454e07ac83dc6b6123dd163ca7f81262c980ea69"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/kde-capacity-probe/KdeCapacityProbe.csproj",
+      "sha256": "c0f8588ce728e3fe7604ae98f1c3af8e0e4bb1b97533cf92c839343b89bdb46f"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/kde-capacity-probe/Program.cs",
+      "sha256": "aa7c6d3e770c4488e2d8211d8c4a39e897ce49b8c1cde4f3713de1f48339b5cf"
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_kde_capacity.py",
+      "sha256": "dfe61991ca6b6a7149cdf53c2578934a47bd1be1cfe1edb2d584afe2393d90ec"
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_kde_filesystem.py",
+      "sha256": "5408c9ce09c6f85c327f337c508f0548050ad918086a4f47b06dc239562913c1"
+    },
+    {
+      "path": "magnolie-organizer/debian/install",
+      "sha256": "344f929268db3ce1ab292f5133fb6ee302d747fa4811bf6a28355d86698a4890"
+    },
+    {
+      "path": "magnolie-organizer/flatpak/io.gitlab.maik3531.MagnolieOrganizer.json",
+      "sha256": "1499edcb1ee0812e55b91f9d61aeed55530bdf9d6c4fa400a3347b2e3a142e87"
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/kde_capacity_fixture.py",
+      "sha256": "a5f9b57f5150019aa7e02db4e7c0d4e3d3dc38933a7a780581c89f0dcec658b3"
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_kde_capacity_fixture.py",
+      "sha256": "a7a1fcc886a3720b24b538cdd36408a29db0d5e7a5e143c391c8721d26c8ff0a"
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_kde_capacity_native.py",
+      "sha256": "f8633f1e1237d02bc71b50f8940dcb118fd39a7bad1ee115499050270b489104"
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_kde_capacity_protocol.py",
+      "sha256": "b1d67af1e63b9670e04b1012d78e141f8c52c73b190903a3f1f84a00a49cb899"
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_kde_filesystem_capacity_binding.py",
+      "sha256": "61ad2cb5421c5e87c707145f5d7105879fa4da13d24a6004047273b5391e7e48"
+    },
+    {
+      "path": "magnolie-organizer/rpm/magnolie-organizer.spec",
+      "sha256": "0d1da5c60cba0128111d590e438dcb67512b9801e8e05def8136cc7122ce17f9"
+    },
+    {
+      "path": "magnolie-organizer/werkzeuge/appimage_bauen.sh",
+      "sha256": "e64bfa2b30e42c6150967bd014b80fe252d30902bbc9d6932f3f36fd18cb3eb4"
+    }
+  ]
+}

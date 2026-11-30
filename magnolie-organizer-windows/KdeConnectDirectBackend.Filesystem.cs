@@ -71,7 +71,12 @@ internal sealed partial class KdeConnectDirectBackend
             var publicKey = KdeSftpDescription.PublicHostKey(connection.Certificate);
             await filesystem.OpenAsync(connection.FilesystemToken, connection.Address, report, publicKey,
                 () => permitted?.Invoke() != false && FilesystemCurrent(connection), operation.Token).ConfigureAwait(false);
-            return new JsonObject { ["ok"] = true, ["state"] = "opened", ["device_id"] = id };
+            var capacity = await filesystem.CapacityAsync(connection.FilesystemToken, connection.Address, report, publicKey,
+                () => permitted?.Invoke() != false && FilesystemCurrent(connection), operation.Token).ConfigureAwait(false);
+            operation.Token.ThrowIfCancellationRequested();
+            if (!FilesystemCurrent(connection) || permitted?.Invoke() == false)
+                capacity = KdeSftpCapacity.Unknown(report, "source_changed");
+            return new JsonObject { ["ok"] = true, ["state"] = "opened", ["device_id"] = id, ["capacity"] = capacity };
         }
         finally
         {

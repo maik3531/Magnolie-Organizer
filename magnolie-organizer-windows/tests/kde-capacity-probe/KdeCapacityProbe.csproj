@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../KdeFilesystem.cs" Link="KdeFilesystem.cs" />
+    <Compile Include="../../KdeSftpCapacity.cs" Link="KdeSftpCapacity.cs" />
+    <Compile Include="../KdeSftpCapacityTests.cs" Link="KdeSftpCapacityTests.cs" />
+    <Compile Include="../TestRunner.cs" Link="TestRunner.cs" />
+  </ItemGroup>
+</Project>

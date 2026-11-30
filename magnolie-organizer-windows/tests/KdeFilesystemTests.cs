@@ -166,8 +166,13 @@ internal static class KdeFilesystemTests
             TestAssert.That(backend.FilesystemStatus()["devices"]!.AsArray().Count == 0, "Missing native client was exposed."); browser.Enabled = true;
             var read = backend.OpenFilesystemAsync(phone, token, deadline.Token);
             await Request(); await stream.WriteAsync(KdeConnectProtocol.Encode(KdeSftpDescription.Packet, Body()), deadline.Token);
-            TestAssert.That((await read)["state"]!.GetValue<string>() == "opened" && browser.Opens == 1 &&
+            var opened = await read;
+            TestAssert.That(opened["state"]!.GetValue<string>() == "opened" && browser.Opens == 1 &&
                 browser.LastPublicKey == KdeSftpDescription.PublicHostKey(certificate), "Result lost pinned host key or native result.");
+            TestAssert.That(opened["capacity"]?["state"]?.GetValue<string>() == "unknown" &&
+                opened["capacity"]?["reason"]?.GetValue<string>() == "authenticated_transport_unavailable" &&
+                opened["capacity"]?["total_bytes"] is null && !opened.ToJsonString().Contains("synthetic-only-password"),
+                "Missing capacity proof became a fabricated value or leaked its credential.");
             var allowed = true; browser.Before = () => allowed = false;
             var revoke = backend.OpenFilesystemAsync(phone, token, deadline.Token, () => allowed);
             await Request(); await stream.WriteAsync(KdeConnectProtocol.Encode(KdeSftpDescription.Packet, Body()), deadline.Token);

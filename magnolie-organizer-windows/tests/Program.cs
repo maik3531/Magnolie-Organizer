@@ -775,6 +775,7 @@ runner.Add("KDE digitizer / delta state / pressure / reset", KdeDigitizerTests.R
 runner.Add("KDE media / player lifetime / bounded metadata / commands", KdeMediaTests.RunAsync);
 runner.Add("KDE systemvolume / output mute / native receipts / pinned TLS", KdeSystemVolumeTests.RunAsync);
 runner.Add("KDE filesystem / pinned TLS source / native arguments / revocation", KdeFilesystemTests.RunAsync);
+runner.Add("KDE SFTP capacity / negotiated extensions / path binding / bounded frames", KdeSftpCapacityTests.RunAsync);
 runner.Add("KDE input / bounded packets / target lifetime / presenter", KdeInputTests.RunAsync);
 runner.Add("Drawing SVG / inline PNG / external reference rejection", DrawingSvgTests.RunAsync);
 runner.Add("WebView2 / Handbuch-Start / Navigationssicherheit", WebViewStartupSourceTests.RunAsync);

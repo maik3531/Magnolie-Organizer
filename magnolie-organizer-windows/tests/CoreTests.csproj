@@ -193,6 +193,7 @@
     <Compile Remove="cycle-forecast\**\*.cs" />
     <Compile Remove="notification-uninstall\**\*.cs" />
     <Compile Remove="kde-media-native\**\*.cs" />
+    <Compile Remove="kde-capacity-probe\**\*.cs" />
     <Compile Include="..\TelefonCallActions.cs" Link="TelefonCallActions.cs" />
     <Compile Include="..\PersonalSyncActorContract.cs" Link="PersonalSyncActorContract.cs" />
     <Compile Include="..\PersonalSyncActorStore.cs" Link="PersonalSyncActorStore.cs" />
@@ -240,6 +241,7 @@
     <Compile Include="..\KdeDigitizerState.cs" Link="KdeDigitizerState.cs" />
     <Compile Include="..\KdeMediaState.cs" Link="KdeMediaState.cs" />
     <Compile Include="..\KdeFilesystem.cs" Link="KdeFilesystem.cs" />
+    <Compile Include="..\KdeSftpCapacity.cs" Link="KdeSftpCapacity.cs" />
     <Compile Include="..\FilesystemRuntimeSetup.cs" Link="FilesystemRuntimeSetup.cs" />
     <EmbeddedResource Include="..\app\filesystem-runtime.json" LogicalName="Magnolie.FilesystemPrerequisites.json" />
     <Compile Include="..\KdeConnectDirectBackend.Filesystem.cs" Link="KdeConnectDirectBackend.Filesystem.cs" />

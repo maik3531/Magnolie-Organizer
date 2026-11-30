@@ -96,6 +96,11 @@ internal interface IKdeFilesystemBrowser : IAsyncDisposable
 {
     bool Available { get; }
     Task OpenAsync(string token, IPAddress address, KdeSftpDescription report, string publicKey, Func<bool> current, CancellationToken cancellation);
+    Task<JsonObject> CapacityAsync(string token, IPAddress address, KdeSftpDescription report, string publicKey, Func<bool> current, CancellationToken cancellation)
+    {
+        cancellation.ThrowIfCancellationRequested();
+        return Task.FromResult(KdeSftpCapacity.Unknown(report, current() ? "authenticated_transport_unavailable" : "source_changed"));
+    }
     Task CloseAsync(string? token = null);
 }
 
@@ -283,6 +288,29 @@ internal sealed class KdeWindowsFilesystemBrowser : IKdeFilesystemBrowser
         }
         finally { gate.Release(); }
     }
+
+    public async Task<JsonObject> CapacityAsync(string token, IPAddress address, KdeSftpDescription report, string publicKey,
+        Func<bool> current, CancellationToken cancellation)
+    {
+        await gate.WaitAsync(cancellation).ConfigureAwait(false);
+        try
+        {
+            var endpoint = address + "|" + report.Port + "|" + report.User + "|" + report.Path + "|" + publicKey;
+            if (disposed || !current() || !mounts.TryGetValue(token, out var mount) || mount.Endpoint != endpoint ||
+                mount.Process.HasExited || mount.NativeMountPath is null)
+                return KdeSftpCapacity.Unknown(report, "source_changed");
+            // SSHFS-Win's Cygwin transport cannot safely be assumed to support
+            // OpenSSH descriptor-passing multiplexing. Keep mount/authentication
+            // unchanged until a dedicated authenticated channel is natively proven.
+            // Never replace its missing response with WinFsp's synthetic capacity.
+            // An unknown result needs no additional, potentially remote filesystem
+            // I/O. A future positive probe must revalidate the native handle identity
+            // before and after its authenticated exchange.
+            return KdeSftpCapacity.Unknown(report, "authenticated_transport_unavailable");
+        }
+        finally { gate.Release(); }
+    }
+
     private async Task ReadDiagnosticsAsync(StreamReader reader, string password)
     {
         var buffer = new char[1024]; var tail = new StringBuilder(); int read;

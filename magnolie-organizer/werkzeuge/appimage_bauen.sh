@@ -198,6 +198,7 @@ install -m 0644 "$WURZEL/bin/magnolie_phone_ack.py" "$APPDIR/usr/bin/magnolie_ph
 install -m 0644 "$WURZEL/bin/magnolie_drawing_svg.py" "$APPDIR/usr/bin/magnolie_drawing_svg.py"
 install -m 0644 "$WURZEL/bin/magnolie_versand.py" "$APPDIR/usr/bin/magnolie_versand.py"
 install -m 0644 "$WURZEL/bin/magnolie_kde_filesystem.py" "$APPDIR/usr/bin/magnolie_kde_filesystem.py"
+install -m 0644 "$WURZEL/bin/magnolie_kde_capacity.py" "$APPDIR/usr/bin/magnolie_kde_capacity.py"
 install -m 0644 "$WURZEL/bin/magnolie_kde_transfer.py" "$APPDIR/usr/bin/magnolie_kde_transfer.py"
 install -m 0644 "$WURZEL/bin/magnolie_optional_phone.py" "$APPDIR/usr/bin/magnolie_optional_phone.py"
 install -m 0644 "$WURZEL/bin/magnolie_kde_input.py" "$APPDIR/usr/bin/magnolie_kde_input.py"

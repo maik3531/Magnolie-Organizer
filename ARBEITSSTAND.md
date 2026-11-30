@@ -21,6 +21,16 @@ aufgeführt.
   Geräteidentitäten. Ohne SFTP-Kapazitätsantwort meldet SSHFS einen
   synthetischen Wert. Explorer-Eintrag und nachgewiesene Telefon-Volume-Werte
   stehen aus.
+  Kapazitäts-Prüfpatch vom 30.11.2026 im Arbeitszweig
+  `review/873-capacity-20261130`, Basis `8b319a8fa90a59f3124554b5275a3b340b1cdc62`:
+  eigene SFTP-Abfragen für `statvfs@openssh.com` und `space-available`,
+  pfadgebundene Teilwerte, unbekannte virtuelle Gesamtwurzel und begrenzte
+  Antworten. Linux-Transport nur über den eigenen vorhandenen SSH-Master;
+  Windows meldet bis zum nativen Transportnachweis ausdrücklich unbekannt.
+  Der [Vertrag](contracts/kde-sftp-capacity.md) und der
+  [Prüfbericht](patches/codereview-sftp-capacity-2026-11-30/README.md) halten
+  Tests, offene native Grenzen und Übernahmebefehle fest. Der Arbeitszweig
+  ist ein Patchvorschlag für Codex, keine Produkt-main- oder Paketfreigabe.
 
 - [#380](https://github.com/maik3531/Magnolie-Organizer/issues/380): In
   manuellen Müllserien lassen sich einzelne Termine ausdrücklich auslassen,

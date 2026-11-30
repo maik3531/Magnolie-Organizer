@@ -6,6 +6,8 @@ import ipaddress
 import os
 import re
 import shutil
+import socket
+import stat
 import struct
 import subprocess
 import tempfile
@@ -15,6 +17,7 @@ from dataclasses import dataclass, field
 from urllib.parse import quote
 
 from cryptography.hazmat.primitives import serialization
+from magnolie_kde_capacity import probe_multiplexed_capacity, unknown_capacity
 
 PACKET = 'kdeconnect.sftp'
 REQUEST = 'kdeconnect.sftp.request'
@@ -185,6 +188,66 @@ class SshfsBrowser:
         return (entry['mount_id'] is not None and cls._owns_directory(entry) and
                 os.path.ismount(mount) and _mount_id(mount) == entry['mount_id'])
 
+    @staticmethod
+    def _control_path(directory):
+        """Optional Linux mux, tested before changing the working mount route."""
+        path = os.path.join(directory, '.capacity-ssh')
+        # OpenSSH temporarily appends a random suffix when binding the socket.
+        # Keep the existing mount path if the OS/sandbox cannot support mux.
+        if not shutil.which('ssh') or len(os.fsencode(path)) + 18 >= 104:
+            return None
+        probe = path + '.probe'
+        identity = None
+        available = False
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as channel:
+                channel.bind(probe)
+                created = os.stat(probe, follow_symlinks=False)
+                identity = created.st_dev, created.st_ino
+            available = True
+        except OSError:
+            pass
+        finally:
+            if identity is not None:
+                try:
+                    named = os.stat(probe, follow_symlinks=False)
+                    if identity == (named.st_dev, named.st_ino):
+                        os.unlink(probe)
+                    else:
+                        available = False
+                except OSError:
+                    available = False
+        return path if available else None
+
+    @staticmethod
+    def _control_identity(entry):
+        if not entry.get('control'):
+            return None
+        try:
+            info = os.stat(entry['control'], follow_symlinks=False)
+            if stat.S_ISSOCK(info.st_mode) and info.st_uid == os.geteuid():
+                return info.st_dev, info.st_ino
+        except OSError:
+            pass
+        return None
+
+    @classmethod
+    def _capacity_mount_current(cls, entry):
+        # A repeated ismount()/lstat() can issue a remote FUSE getattr and block
+        # past the probe's deadline. The recorded mount was already confirmed;
+        # compare its non-synchronising kernel identity instead.
+        return (entry['process'].poll() is None and entry['mount_id'] is not None and
+                cls._owns_directory(entry) and _mount_id(entry['mount']) == entry['mount_id'])
+
+    def _capacity(self, entry, address, report, current):
+        def same_source():
+            return (current() and self._capacity_mount_current(entry) and
+                    entry.get('control_identity') is not None and
+                    self._control_identity(entry) == entry['control_identity'])
+        if not entry.get('control_identity'):
+            return unknown_capacity(report, 'authenticated_transport_unavailable')
+        return probe_multiplexed_capacity(shutil.which('ssh'), entry['control'], address, report, same_source)
+
     def open(self, source, address, report, certificate, current, *, device_name=None):
         # Validates IP, port, username and path before constructing a native argument list.
         uri(address, report)
@@ -197,7 +260,10 @@ class SshfsBrowser:
             if (previous and previous['endpoint'] == endpoint and previous['process'].poll() is None and
                     self._owns_mount(previous)):
                 self._show(previous['mount'], lambda: current() and self._owns_mount(previous))
-                return {'ok': True, 'state': 'opened'}
+                capacity = self._capacity(previous, address, report, current)
+                if not current() or not self._capacity_mount_current(previous):
+                    raise FilesystemError('filesystem_source_changed')
+                return {'ok': True, 'state': 'opened', 'capacity': capacity}
             if previous:
                 self._cleanup(previous)
                 self.sessions.pop(source, None)
@@ -222,13 +288,19 @@ class SshfsBrowser:
             if label:
                 arguments.extend(['-o', 'fsname=' + label])
             entry = {'directory': directory, 'mount': mount, 'known': known, 'process': None,
-                     'endpoint': endpoint, 'mount_id': None, 'directory_fd': None}
+                     'endpoint': endpoint, 'mount_id': None, 'directory_fd': None,
+                     'control': None, 'control_identity': None}
             try:
                 directory_fd = os.open(directory, os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW)
                 entry['directory_fd'] = directory_fd
                 parent_mount = _mount_id(directory)
                 if parent_mount is None or not self._owns_directory(entry):
                     raise FilesystemError('filesystem_mount_unavailable')
+                control = self._control_path(directory)
+                entry['control'] = control
+                if control:
+                    option = 'ControlPath="' + control.replace('%', '%%').replace('\\', '\\\\').replace('"', '\\"').replace(',', '\\,') + '"'
+                    arguments.extend(['-o', 'ControlMaster=auto', '-o', option, '-o', 'ControlPersist=no'])
                 os.mkdir(os.path.basename(mount), 0o700, dir_fd=directory_fd)
                 known_fd = os.open('.known_hosts', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=directory_fd)
                 with open(known_fd, 'wb') as file:
@@ -253,9 +325,13 @@ class SshfsBrowser:
                         process.poll() is not None or not self._owns_directory(entry)):
                     raise FilesystemError('filesystem_mount_unavailable')
                 entry['mount_id'] = mount_id
+                entry['control_identity'] = self._control_identity(entry)
                 self._show(mount, lambda: current() and self._owns_mount(entry))
+                capacity = self._capacity(entry, address, report, current)
+                if not current() or not self._capacity_mount_current(entry):
+                    raise FilesystemError('filesystem_source_changed')
                 self.sessions[source] = entry
-                return {'ok': True, 'state': 'opened'}
+                return {'ok': True, 'state': 'opened', 'capacity': capacity}
             except Exception:
                 self._cleanup(entry)
                 raise
@@ -282,6 +358,9 @@ class SshfsBrowser:
             if cls._owns_directory(entry) and not os.path.ismount(mount):
                 # Never recursively remove a mount or follow a replaced directory.
                 try:
+                    if (entry.get('control_identity') is not None and
+                            cls._control_identity(entry) == entry['control_identity']):
+                        os.unlink(os.path.basename(entry['control']), dir_fd=directory_fd)
                     for remove, name in ((os.rmdir, os.path.basename(mount)), (os.unlink, '.known_hosts')):
                         try:
                             remove(name, dir_fd=directory_fd)
