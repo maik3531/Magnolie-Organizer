@@ -19,6 +19,8 @@ const PLATFORM_ONLY_CALLBACKS = new Set([
   "baumGefunden", "baumPaarung", "baumPartnerEinstellungen", "baumStand",
   "kdeEmpfangFehler", "kdeEmpfangFertig", "kdeEmpfangsordnerGewaehlt",
   "personalSyncAttachmentIndex", "personalSyncDecisionAccepted", "personalSyncFortschritt",
+  // GTK/WebKit chunks large saves; WebView2 sends the save envelope directly.
+  "speicherTextTeil",
   "telefonAntwort", "telefonEingehenderAnruf", "telefonMeldung",
   // Linux reports journal readback explicitly; Windows reports commit errors through syncFehler.
   "syncBestaetigt"
@@ -61,6 +63,18 @@ function scanJavaScript(source, start, stopAtClosingBrace) {
   throw new Error("Unvollstaendiges Bruecke.sende-Objekt");
 }
 
+const literal = value => {
+  const match = /^(?:"([^"]*)"|'([^']*)')$/.exec(value || "");
+  return match && (match[1] ?? match[2]);
+};
+
+function objectMembersMatch(source, opening, expected) {
+  if (!opening) return false;
+  const members = scanJavaScript(source, opening.index + opening[0].length, true);
+  return members.length === expected.length &&
+    members.every((member, index) => expected[index].test(member.trim()));
+}
+
 function sendObjects(source) {
   const objects = [];
   const media = /function kdeMedienAnfordern\(cmd, args = \{\}\) \{/.exec(source);
@@ -72,12 +86,36 @@ function sendObjects(source) {
   const personalSave = /function personalConnectionSpeichern\(live,\s*before,\s*candidate,\s*text,\s*lauf(?:,\s*expectedHash\s*=\s*null)?\)\s*\{/.exec(source);
   const saveStart = personalSave ? personalSave.index + personalSave[0].length : -1;
   const saveEnd = personalSave ? saveStart + scanJavaScript(source, saveStart, true).join(",").length : -1;
+  const reminder = objectMembersMatch(source,
+    /function erinnerungsdienstOptionen\(\{\s*an,\s*vorlauf,\s*wecken\s*\}\)\s*\{\s*return\s*\{/.exec(source),
+    [/^an$/, /^vorlauf$/, /^wecken$/, /^termine:\s*an && wecken \? DATEN\.termine\.concat\(customTermineFuerErinnerung\(\)\) : \[\]$/]);
+  const holiday = objectMembersMatch(source,
+    /function feiertagsAbrufDaten\(o,\s*land,\s*jahre\)\s*\{\s*return\s*\{/.exec(source),
+    [/^land:\s*o\.land$/, /^region:\s*o\.alleRegionen \? "" : o\.region$/, /^regionen:\s*o\.alleRegionen \? land\.regionen : \[\]$/,
+     /^regionErforderlich:\s*!schulferienOhneRegion\(land\.code\) && land\.regionen\.length > 0$/, /^jahre$/,
+     /^ferien:\s*!!o\.ferien && land\.ferienArt !== "local"$/]);
+  const replySender = /async function personalConnectionBatchSpeichern\(nutzlast,\s*peer\)\s*\{/.exec(source);
+  const replyStart = replySender ? replySender.index + replySender[0].length : -1;
+  const replyBody = replySender ? scanJavaScript(source, replyStart, true).join(",") : "";
+  const replyOpening = /\bconst reply\s*=\s*\{/.exec(replyBody);
+  const reply = objectMembersMatch(replyBody, replyOpening,
+    [/^kennung:\s*peer\.device_id$/, /^messageId:\s*nutzlast\.pending_message_id$/, /^token:\s*nutzlast\.commit_token$/,
+     /^batches$/, /^sources$/]);
   for (const match of source.matchAll(/Bruecke\.sende\s*\(\s*\{/g)) {
     const properties = new Map();
     for (const part of scanJavaScript(source, match.index + match[0].length, true)) {
       const property = /^\s*(?:([A-Za-z_$][\w$]*)|"([^"]+)"|'([^']+)')\s*:\s*([\s\S]*)$/.exec(part);
       const shorthand = /^\s*([A-Za-z_$][\w$]*)\s*$/.exec(part);
       const spread = /^\s*\.\.\.([A-Za-z_$][\w$]*)\s*$/.exec(part);
+      const command = literal(properties.get("cmd"));
+      const builder = part.trim();
+      if (properties.size === 1 &&
+          (reminder && command === "erinnerung_einrichten" &&
+            /^\.\.\.erinnerungsdienstOptionen\((?:e|DATEN\.einstellungen\.erinnerung)\)$/.test(builder) ||
+           holiday && command === "feiertage" && /^\.\.\.feiertagsAbrufDaten\(o,\s*land,\s*jahre\)$/.test(builder))) {
+        properties.set(builder, builder.slice(3));
+        continue;
+      }
       if (/^\s*\.\.\.\(originalKontaktSpeicher\?\.text === auftrag\.text \? \{ kontaktOriginalLauf: originalKontaktSpeicher\.token \} : \{\}\)\s*$/.test(part)) {
         const key = '...(originalKontaktSpeicher)';
         if (properties.has(key)) throw new Error('Doppelte Bruecke.sende-Eigenschaft: optionale Kontakt-Ursprungskennung');
@@ -94,7 +132,7 @@ function sendObjects(source) {
       }
       if (/^\s*\.\.\.\(\s*lauf\s*\?\s*\{\s*personalConnectionLauf\s*:\s*lauf\s*\}\s*:\s*\{\s*\}\s*\)\s*$/.test(part)) {
         const boundSave = match.index >= saveStart && match.index < saveEnd &&
-          properties.size === 3 && literal(properties.get("cmd")) === "speichern" &&
+          properties.size === 3 && command === "speichern" &&
           properties.get("id") === "auftrag.id" && properties.get("text") === "text";
         if (!boundSave) throw new Error("Bruecke.sende-Eigenschaft: ungebundener Personal-Connection-Speicherumschlag");
         properties.set("...(lauf)", "lauf ? { personalConnectionLauf: lauf } : {}");
@@ -104,7 +142,10 @@ function sendObjects(source) {
         const boundMedia = match.index >= mediaStart && match.index < mediaEnd && properties.size === 2 &&
           properties.get("cmd") === "cmd" && properties.get("requestId") === "requestId";
         const boundNative = match.index >= nativeStart && match.index < nativeEnd && properties.size === 1 && properties.get("cmd") === "cmd";
-        if (!(spread[1] === "args" && (boundMedia || boundNative)))
+        const boundReply = reply && properties.size === 1 &&
+          match.index > replyStart + replyOpening.index && match.index < replyStart + replyBody.length &&
+          ["telefon_personal_connection_reply", "telefon_personal_connection_content_reply"].includes(command);
+        if (!(spread[1] === "args" && (boundMedia || boundNative) || spread[1] === "reply" && boundReply))
           throw new Error("Bruecke.sende-Eigenschaft: ungebundene Objektverteilung " + spread[1] +
             " bei Zeile " + (source.slice(0, match.index).split("\n").length));
         // Preserve an explicit spread node in source order. Do not invent its
@@ -125,6 +166,12 @@ function sendObjects(source) {
     }
     if (properties.has("...(lauf)") && properties.size !== 4)
       throw new Error("Bruecke.sende-Eigenschaft: unerwartete Felder im Personal-Connection-Speicherumschlag");
+    if (properties.has("...reply")) {
+      const content = literal(properties.get("cmd")) === "telefon_personal_connection_content_reply";
+      if (properties.size !== (content ? 5 : 4) || properties.get("conflicts") !== "conflicts" ||
+          properties.get("oversized") !== "oversized" || (content && properties.get("sha256") !== "expectedHash"))
+        throw new Error("Bruecke.sende-Eigenschaft: unerwartete Felder im Personal-Connection-Antwortumschlag");
+    }
     objects.push(properties);
   }
   return objects;
@@ -148,10 +195,6 @@ for (const altered of [originalWitness.replace('===', '!=='), originalWitness.re
   require('node:assert/strict').throws(() => sendObjects('Bruecke.sende({ ' + altered + ' });'), /nicht gelesen/);
 }
 
-const literal = value => {
-  const match = /^(?:"([^"]*)"|'([^']*)')$/.exec(value || "");
-  return match && (match[1] ?? match[2]);
-};
 const saveEnvelope = '...(lauf ? { personalConnectionLauf: lauf } : {})';
 const saveSender = payload => 'function personalConnectionSpeichern(live, before, candidate, text, lauf, expectedHash = null) { ' +
   'Bruecke.sende({ cmd: "speichern", id: auftrag.id, text, ' + payload + ' }); }';
@@ -168,6 +211,22 @@ for (const unbound of [saveSender(saveEnvelope).replace("personalConnectionSpeic
 }
 require("node:assert/strict").throws(() => sendObjects(saveSender(saveEnvelope + ", personalConnectionLauf: other")), /unerwartete Felder/);
 require("node:assert/strict").throws(() => sendObjects(saveSender(saveEnvelope.replace("? {", "=== other ? {"))), /nicht gelesen/);
+
+const reminderSender = 'function erinnerungsdienstOptionen({ an, vorlauf, wecken }) { ' +
+  'return { an, vorlauf, wecken, termine: an && wecken ? DATEN.termine.concat(customTermineFuerErinnerung()) : [] }; } ' +
+  'Bruecke.sende({ cmd: "erinnerung_einrichten", ...erinnerungsdienstOptionen(e) });';
+require("node:assert/strict").equal(sendObjects(reminderSender)[0].get("...erinnerungsdienstOptionen(e)"), "erinnerungsdienstOptionen(e)");
+for (const changed of [reminderSender.replace("termine:", "cmd:"), reminderSender.replace('"erinnerung_einrichten"', '"speichern"')])
+  require("node:assert/strict").throws(() => sendObjects(changed), /nicht gelesen/);
+
+const replyShape = 'const reply = { kennung: peer.device_id, messageId: nutzlast.pending_message_id, ' +
+  'token: nutzlast.commit_token, batches, sources };';
+const replyCall = 'Bruecke.sende({ cmd: "telefon_personal_connection_content_reply", ...reply, sha256: expectedHash, conflicts, oversized });';
+const replyProbe = 'async function personalConnectionBatchSpeichern(nutzlast, peer) { ' + replyShape + replyCall + ' }';
+require("node:assert/strict").equal(sendObjects(replyProbe)[0].get("...reply"), "reply");
+for (const changed of [replyShape + replyCall, replyProbe.replace("peer.device_id", "other.device_id")])
+  require("node:assert/strict").throws(() => sendObjects(changed), /ungebundene Objektverteilung reply/);
+require("node:assert/strict").throws(() => sendObjects(replyProbe.replace("expectedHash", "unguardedHash")), /unerwartete Felder/);
 
 const payloadShape = object => [...object.entries()].map(([key, value]) => [key, value.replace(/\s+/g, " ")]);
 const personalSyncPayloads = source => sendObjects(source)
