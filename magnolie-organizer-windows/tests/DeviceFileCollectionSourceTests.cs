@@ -336,7 +336,7 @@ internal static class DeviceFileCollectionSourceTests
                 TestAssert.That(f.Native.Stream.Length == streamLength &&
                     JsonNode.DeepEquals(history, DeviceFileSourceSendTests.Exchange(f, prepared.JobId)),
                     "Routing to the wrong recovery path emitted a frame or changed the preserved intent.");
-                if (DesktopPhoneBuild.PrivateMediaSettings)
+#if MAGNOLIE_PRIVATE_MEDIA_SETTINGS
                 {
                     var store = f.Native.Store;
                     var peer = f.Native.Peer.Id;
@@ -384,6 +384,7 @@ internal static class DeviceFileCollectionSourceTests
                         DeviceFileSourceSendTests.ExchangeCipher(store, prepared.JobId).SequenceEqual(expected),
                         "The read-only retirement check emitted a frame or changed the protected exchange.");
                 }
+#endif
                 return;
             }
             var result = await send.WaitAsync(deadline.Token);

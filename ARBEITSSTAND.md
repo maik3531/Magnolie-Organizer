@@ -7,6 +7,11 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
+- [#880](https://github.com/maik3531/Magnolie-Organizer/issues/880): Der
+  zusätzliche Windows-Foto-Recovery-Testblock wird nur mit der
+  entsprechenden Build-Option übersetzt. CoreTests kompiliert in beiden
+  Konfigurationen. Die reguläre Paketprüfung läuft unter #113 weiter.
+
 - [#873](https://github.com/maik3531/Magnolie-Organizer/issues/873): Linux
   und Windows behalten angebotene SFTP-Speicherpfade und Namen in
   unveränderlichen Metadaten; der bisherige Mountpfad bleibt gleich.
