@@ -23,16 +23,28 @@ import org.junit.Assert.*
 import org.junit.Test
 import org.junit.Before
 import org.junit.runner.RunWith
+import org.junit.runners.model.FrameworkMethod
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.internal.bytecode.InstrumentationConfiguration
 import org.robolectric.shadows.ShadowContentResolver
 import org.robolectric.shadows.StorageVolumeBuilder
 import java.io.File
 
-@RunWith(RobolectricTestRunner::class)
+class GalleryIncomingRowsRunner(testClass: Class<*>) : RobolectricTestRunner(testClass) {
+    override fun createClassLoaderConfig(method: FrameworkMethod): InstrumentationConfiguration =
+        // Libcore keeps its initialized OS instance across tests in a reused
+        // sandbox. Keep this host runner outside its own sandbox so its config
+        // cannot match a sandbox that created the stock Linux shadow.
+        InstrumentationConfiguration.Builder(super.createClassLoaderConfig(method))
+            .doNotAcquireClass(GalleryIncomingRowsRunner::class.java)
+            .build()
+}
+
+@RunWith(GalleryIncomingRowsRunner::class)
 @Config(sdk = [35], application = Application::class, shadows = [NativeIncomingMediaInspectionTest.FixtureLinux::class,
     GalleryIncomingRowsTest.SameFileDescriptorDuplicate::class])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
