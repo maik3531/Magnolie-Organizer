@@ -1,3 +1,9 @@
+## 30.11.2026 – #860: Widerrufene Quellenfreigabe im Desktop-Status (Teilpatch)
+
+[Prüfbericht und Reproduktion](codereview-holiday-multisource-2026-11-30/source-revocation-display/README.md), [Einzelpatch](codereview-holiday-multisource-2026-11-30/source-revocation-display/source-revocation-display-860.patch). Basis MŠMT 5dd4674b auf MEN/Regional, main beim Publikationsabgleich ec7ef1d90c1c8d4f5016ae9a8d1077b86cfc9472. magnolie-organizer/web/anwendung.js: 12/38 vorher, 38/38 nachher; magnolie-organizer-windows/app/web/anwendung.js: 12/38 vorher, 38/38 nachher. Original-Statusausschnitte und Herkunfts-/Nachweisfunktionen in V8 mit synthetischen Freigabeänderungen, kontrollierte Hostdoubles; keine neue integrierte CI oder installierte Abnahme. Keine Lösch-/Quarantäneautorität. Eigene Reservierung 7279959955 nach Issue-Übergabe beendet. Nächster Schritt: integrierter Status-/Altbestandsabgleich inklusive beim Laden verworfener historischer Belege, Schulbereichsauswahl und regionale Quellenprofile (DE-SN/PT) nach aktueller Zuständigkeitsprüfung. Alle übrigen Aufgaben und #785 bleiben offen; keine neue Automation, keine Pause, kein neues Issue/main-Merge/Release.
+
+---
+
 ## 30.11.2026 – #860 PT-Inselkalender: Quellenvergleich, keine Produktfreigabe
 
 [Quellenbericht](codereview-holiday-multisource-2026-11-30/sources/portugal-islands-2026-27/README.md), [Prüfnachweis](codereview-holiday-multisource-2026-11-30/sources/portugal-islands-2026-27/results.json), [Abdeckung](codereview-holiday-multisource-2026-11-30/sources/portugal-islands-2026-27/coverage-overlay.json). Main 4b139a66d82735490633e4b33c1fc87cc4e0d76f (nur #875 gegenüber 8b319a8f). CZ-Lieferung [7277889389](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7277889389), Belegcommit 5dd4674bd4b56e0d605509fe6599d3e82b791e1c; enthält bereits Schulbereichsschutz, nicht doppelt anwenden. Keine neue integrierte CI von diesem Lauf.

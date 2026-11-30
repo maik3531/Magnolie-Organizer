@@ -1,0 +1,336 @@
+[
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "raw": "    }\n    const offeneFeiertage = ortPasst ? abruf.offeneFeiertagsJahre || [] : [];\n    const hinweise = [];\n    // Show the selected source's failures without mistaking its last good cache\n    // for a fresh, complete publication. Stored receipts are display-only.\n    if (ortPasst) for (const proof of abruf.quellen || []) {\n      if (proof.art === \"school-holiday\" && !o.ferien) continue;\n      const source = kalenderQuelle(proof.sourceId);\n      if (proof.status === \"verified\" && source?.revision === proof.sourceRevision) continue;\n      const text = _(\"Source\") + \": \" + (source?.name || proof.sourceId) + \" · \" +\n        (proof.status === \"verified\" ? _(\"Unknown\") : _(\"Unavailable\")) + \" (\" + proof.year + \")\";\n      if (!hinweise.includes(text)) hinweise.push(text);\n    }\n    if (offeneFeiertage.length) hinweise.push(uebersetzt(\"Public holiday coverage could not be confirmed for %(years)s.\",\n      { years: offeneFeiertage.join(\", \") }));\n    if (offen.length) hinweise.push(uebersetzt(\"School holiday coverage could not be confirmed for %(years)s.\",\n      { years: offen.join(\", \") }));\n    // The saved date and years are global. Only count rows whose geography matches this selection.\n    const records = DATEN.feiertage.filter(f => feiertagPasstZurAuswahl(f, true));\n    const unbekannteQuellen = records.filter(f => kalenderQuellenRegel(feiertagLand(f), f.art) && !feiertagHerkunft(f).sourceId).length;\n    if (unbekannteQuellen) hinweise.push(_(\"Unknown source\") + \": \" + unbekannteQuellen + \". \" +\n      _(\"Only some dates are confirmed. Existing calendar entries are kept.\"));\n    const hinweis = hinweise.length ? \" \" + hinweise.join(\" \") : \"\";\n    if (!records.length) return _(\"There are no holidays in the organizer for this selection yet.\") + hinweis;\n    const feier = records.filter(istGanzerGesetzlicherFeiertag).length;\n    const ferien = records.filter(istEchterFerientag).length;",
+    "after": "    }\n    const offeneFeiertage = ortPasst ? abruf.offeneFeiertagsJahre || [] : [];\n    const hinweise = [];\n    // Show the selected source's failures without mistaking its last good cache\n    // for a fresh, complete publication. Stored receipts are display-only.\n    if (ortPasst) for (const proof of abruf.quellen || []) {\n      if (proof.art === \"school-holiday\" && !o.ferien) continue;\n      const source = kalenderQuelle(proof.sourceId);\n      if (proof.status === \"verified\" && normalisiereFeiertagsQuellenNachweise([proof], abruf, true).length) continue;\n      const text = _(\"Source\") + \": \" + (source?.name || proof.sourceId) + \" · \" +\n        (proof.status === \"verified\" && source?.status === \"verified\" ? _(\"Unknown\") : _(\"Unavailable\")) + \" (\" + proof.year + \")\";\n      if (!hinweise.includes(text)) hinweise.push(text);\n    }\n    if (offeneFeiertage.length) hinweise.push(uebersetzt(\"Public holiday coverage could not be confirmed for %(years)s.\",\n      { years: offeneFeiertage.join(\", \") }));\n    if (offen.length) hinweise.push(uebersetzt(\"School holiday coverage could not be confirmed for %(years)s.\",\n      { years: offen.join(\", \") }));\n    // The saved date and years are global. Only count rows whose geography matches this selection.\n    const records = DATEN.feiertage.filter(f => feiertagPasstZurAuswahl(f, true));\n    const unbekannteQuellen = records.filter(f => {\n      const country = feiertagLand(f), rule = kalenderQuellenRegel(country, f.art);\n      const origin = feiertagHerkunft(f);\n      if (!rule && !origin.sourceId) return false;\n      const source = kalenderQuelle(origin.sourceId);\n      if (!source || source.status !== \"verified\" || source.revision !== origin.sourceRevision ||\n          source.country !== country || source.art !== f.art || source.scope !== origin.sourceScope ||\n          !rule?.sources?.includes(origin.sourceId) || !feiertagRegionsformGueltig(f, country)) return true;\n      const codes = feiertagRegionen(f);\n      if (source.requiresRegion && (f.nationwide === true || !codes.length) ||\n          codes.some(code => !source.regions?.includes(code))) return true;\n      if (!gueltigesISO(f.von) || !gueltigesISO(f.bis) || f.bis < f.von) return true;\n      const first = Number(f.von.slice(0, 4)), last = Number(f.bis.slice(0, 4));\n      if (!Array.isArray(source.years) || last - first + 1 > source.years.length) return true;\n      for (let year = first; year <= last; year++) if (!source.years.includes(year)) return true;\n      return false;\n    }).length;\n    if (unbekannteQuellen) hinweise.push(_(\"Unknown source\") + \": \" + unbekannteQuellen + \". \" +\n      _(\"Only some dates are confirmed. Existing calendar entries are kept.\"));\n    const hinweis = hinweise.length ? \" \" + hinweise.join(\" \") : \"\";\n    if (!records.length) return _(\"There are no holidays in the organizer for this selection yet.\") + hinweis;\n    const feier = records.filter(istGanzerGesetzlicherFeiertag).length;\n    const ferien = records.filter(istEchterFerientag).length;",
+    "start": 34990,
+    "funcs": "  function feiertagHerkunft(f) {\n    // The stored provenance survives a source revision. It is not proof that a\n    // cached row or a complete year has been checked against the current source.\n    const id = value => typeof value === \"string\" && /^[A-Za-z0-9._:-]{1,128}$/.test(value);\n    if (!f || !id(f.sourceId) || !id(f.sourceRecordId) || !id(f.sourceScope) ||\n      typeof f.sourceRevision !== \"string\" || !/^[a-f0-9]{64}$/.test(f.sourceRevision)) return {};\n    return { sourceId: f.sourceId, sourceRevision: f.sourceRevision,\n      sourceRecordId: f.sourceRecordId, sourceScope: f.sourceScope };\n  }\n\n  function kalenderQuellenRegel(country, art) {\n    const routing = typeof holidaySourceRouting === \"object\" ? holidaySourceRouting : null;\n    return routing?.policies?.find(rule => rule.country === country && rule.art === art) || null;\n  }\n\n  function kalenderQuelle(sourceId) {\n    const sources = typeof holidaySourceRouting === \"object\" ? holidaySourceRouting.sources : null;\n    return sources && Object.prototype.hasOwnProperty.call(sources, sourceId) ? sources[sourceId] : null;\n  }\n\n  function normalisiereFeiertagsQuellenNachweise(value, anfrage, aktuell = false) {\n    if (!Array.isArray(value)) return [];\n    const land = LAENDER.find(item => item.code === anfrage.land);\n    const targets = new Set(anfrage.alleRegionen ? (land?.regionen || []).map(item => item[0]) : [anfrage.region]);\n    const years = new Set(anfrage.jahre || []), result = [], seen = new Set();\n    for (const item of value.slice(0, 4096)) {\n      if (!item || item.country !== anfrage.land || ![\"public-holiday\", \"school-holiday\"].includes(item.art) ||\n        item.art === \"school-holiday\" && !anfrage.ferien || !Number.isInteger(item.year) || !years.has(item.year) ||\n        typeof item.region !== \"string\" || ![\"verified\", \"unavailable\", \"failed\"].includes(item.status) ||\n        typeof item.sourceRevision !== \"string\" || !/^[a-f0-9]{64}$/.test(item.sourceRevision)) continue;\n      const source = kalenderQuelle(item.sourceId), rule = kalenderQuellenRegel(item.country, item.art);\n      if (!source || !rule?.sources?.includes(item.sourceId) || source.country !== item.country || source.art !== item.art ||\n        source.scope !== item.scope || !targets.has(item.region) && (source.requiresRegion || item.region !== \"\")) continue;\n      if (aktuell && (source.revision !== item.sourceRevision || item.status === \"verified\" &&\n        (source.status !== \"verified\" || !source.years?.includes(item.year) ||\n          source.requiresRegion && (!item.region || !source.regions?.includes(item.region))))) continue;\n      const clean = { country: item.country, region: item.region, art: item.art, year: item.year,\n        sourceId: item.sourceId, sourceRevision: item.sourceRevision, status: item.status, scope: item.scope };\n      const key = JSON.stringify(clean);\n      if (!seen.has(key)) { seen.add(key); result.push(clean); }\n    }\n    return result;\n  }\n\n",
+    "routing": {
+      "schemaVersion": 1,
+      "sources": {
+        "pl-men-general": {
+          "name": "Ministerstwo Edukacji Narodowej (MEN)",
+          "url": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego",
+          "provider": "official-catalog",
+          "country": "PL",
+          "art": "school-holiday",
+          "status": "verified",
+          "revision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6",
+          "reviewedOn": "2026-11-30",
+          "requiresRegion": true,
+          "regions": [
+            "PL-DS",
+            "PL-KP",
+            "PL-LB",
+            "PL-LD",
+            "PL-LU",
+            "PL-MA",
+            "PL-MZ",
+            "PL-OP",
+            "PL-PD",
+            "PL-PK",
+            "PL-PM",
+            "PL-SK",
+            "PL-SL",
+            "PL-WN",
+            "PL-WP",
+            "PL-ZP"
+          ],
+          "years": [
+            2025,
+            2026,
+            2027,
+            2028
+          ],
+          "scope": "general-public-school"
+        },
+        "cz-msmt-general": {
+          "name": "Ministerstvo školství, mládeže a tělovýchovy (MŠMT)",
+          "url": "https://msmt.gov.cz/vzdelavani/organizace-roku",
+          "provider": "official-catalog",
+          "country": "CZ",
+          "art": "school-holiday",
+          "status": "verified",
+          "revision": "311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1",
+          "reviewedOn": "2026-11-30",
+          "requiresRegion": true,
+          "regions": [
+            "CZ-JC-CB",
+            "CZ-JC-CK",
+            "CZ-JC-JH",
+            "CZ-JC-PI",
+            "CZ-JC-PT",
+            "CZ-JC-ST",
+            "CZ-JC-TA",
+            "CZ-JM-BK",
+            "CZ-JM-BM",
+            "CZ-JM-BO",
+            "CZ-JM-BV",
+            "CZ-JM-HO",
+            "CZ-JM-VY",
+            "CZ-JM-ZN",
+            "CZ-KA-CH",
+            "CZ-KA-KV",
+            "CZ-KA-SO",
+            "CZ-KR-HK",
+            "CZ-KR-JC",
+            "CZ-KR-NA",
+            "CZ-KR-RK",
+            "CZ-KR-TU",
+            "CZ-LI-CL",
+            "CZ-LI-JN",
+            "CZ-LI-LB",
+            "CZ-LI-SM",
+            "CZ-MO-BR",
+            "CZ-MO-FM",
+            "CZ-MO-KI",
+            "CZ-MO-NJ",
+            "CZ-MO-OP",
+            "CZ-MO-OV",
+            "CZ-OL-JE",
+            "CZ-OL-OC",
+            "CZ-OL-PR",
+            "CZ-OL-PV",
+            "CZ-OL-SU",
+            "CZ-PA-CR",
+            "CZ-PA-PU",
+            "CZ-PA-SY",
+            "CZ-PA-UO",
+            "CZ-PL-DO",
+            "CZ-PL-KT",
+            "CZ-PL-PJ",
+            "CZ-PL-PM",
+            "CZ-PL-PS",
+            "CZ-PL-RO",
+            "CZ-PL-TC",
+            "CZ-PR-1-5",
+            "CZ-PR-6-10",
+            "CZ-ST-BE",
+            "CZ-ST-BN",
+            "CZ-ST-KH",
+            "CZ-ST-KL",
+            "CZ-ST-KO",
+            "CZ-ST-MB",
+            "CZ-ST-ME",
+            "CZ-ST-NB",
+            "CZ-ST-PB",
+            "CZ-ST-PH",
+            "CZ-ST-PZ",
+            "CZ-ST-RA",
+            "CZ-US-CV",
+            "CZ-US-DC",
+            "CZ-US-LN",
+            "CZ-US-LT",
+            "CZ-US-MO",
+            "CZ-US-TP",
+            "CZ-US-UL",
+            "CZ-VY-HB",
+            "CZ-VY-JI",
+            "CZ-VY-PE",
+            "CZ-VY-TR",
+            "CZ-VY-ZR",
+            "CZ-ZL-KM",
+            "CZ-ZL-UH",
+            "CZ-ZL-VS",
+            "CZ-ZL-ZL"
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "scope": "general-school-calendar"
+        }
+      },
+      "policies": [
+        {
+          "country": "PL",
+          "art": "school-holiday",
+          "sources": [
+            "pl-men-general"
+          ]
+        },
+        {
+          "country": "CZ",
+          "art": "school-holiday",
+          "sources": [
+            "cz-msmt-general"
+          ]
+        }
+      ],
+      "publicRegionAliases": {
+        "CZ": {
+          "CZ-PR-1-5": "CZ-PR",
+          "CZ-PR-6-10": "CZ-PR"
+        }
+      }
+    }
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "raw": "    }\n    const offeneFeiertage = ortPasst ? abruf.offeneFeiertagsJahre || [] : [];\n    const hinweise = [];\n    // Show the selected source's failures without mistaking its last good cache\n    // for a fresh, complete publication. Stored receipts are display-only.\n    if (ortPasst) for (const proof of abruf.quellen || []) {\n      if (proof.art === \"school-holiday\" && !o.ferien) continue;\n      const source = kalenderQuelle(proof.sourceId);\n      if (proof.status === \"verified\" && source?.revision === proof.sourceRevision) continue;\n      const text = _(\"Source\") + \": \" + (source?.name || proof.sourceId) + \" · \" +\n        (proof.status === \"verified\" ? _(\"Unknown\") : _(\"Unavailable\")) + \" (\" + proof.year + \")\";\n      if (!hinweise.includes(text)) hinweise.push(text);\n    }\n    if (offeneFeiertage.length) hinweise.push(uebersetzt(\"Public holiday coverage could not be confirmed for %(years)s.\",\n      { years: offeneFeiertage.join(\", \") }));\n    if (offen.length) hinweise.push(uebersetzt(\"School holiday coverage could not be confirmed for %(years)s.\",\n      { years: offen.join(\", \") }));\n    // The saved date and years are global. Only count rows whose geography matches this selection.\n    const records = DATEN.feiertage.filter(f => feiertagPasstZurAuswahl(f, true));\n    const unbekannteQuellen = records.filter(f => kalenderQuellenRegel(feiertagLand(f), f.art) && !feiertagHerkunft(f).sourceId).length;\n    if (unbekannteQuellen) hinweise.push(_(\"Unknown source\") + \": \" + unbekannteQuellen + \". \" +\n      _(\"Only some dates are confirmed. Existing calendar entries are kept.\"));\n    const hinweis = hinweise.length ? \" \" + hinweise.join(\" \") : \"\";\n    if (!records.length) return _(\"There are no holidays in the organizer for this selection yet.\") + hinweis;\n    const feier = records.filter(istGanzerGesetzlicherFeiertag).length;\n    const ferien = records.filter(istEchterFerientag).length;",
+    "after": "    }\n    const offeneFeiertage = ortPasst ? abruf.offeneFeiertagsJahre || [] : [];\n    const hinweise = [];\n    // Show the selected source's failures without mistaking its last good cache\n    // for a fresh, complete publication. Stored receipts are display-only.\n    if (ortPasst) for (const proof of abruf.quellen || []) {\n      if (proof.art === \"school-holiday\" && !o.ferien) continue;\n      const source = kalenderQuelle(proof.sourceId);\n      if (proof.status === \"verified\" && normalisiereFeiertagsQuellenNachweise([proof], abruf, true).length) continue;\n      const text = _(\"Source\") + \": \" + (source?.name || proof.sourceId) + \" · \" +\n        (proof.status === \"verified\" && source?.status === \"verified\" ? _(\"Unknown\") : _(\"Unavailable\")) + \" (\" + proof.year + \")\";\n      if (!hinweise.includes(text)) hinweise.push(text);\n    }\n    if (offeneFeiertage.length) hinweise.push(uebersetzt(\"Public holiday coverage could not be confirmed for %(years)s.\",\n      { years: offeneFeiertage.join(\", \") }));\n    if (offen.length) hinweise.push(uebersetzt(\"School holiday coverage could not be confirmed for %(years)s.\",\n      { years: offen.join(\", \") }));\n    // The saved date and years are global. Only count rows whose geography matches this selection.\n    const records = DATEN.feiertage.filter(f => feiertagPasstZurAuswahl(f, true));\n    const unbekannteQuellen = records.filter(f => {\n      const country = feiertagLand(f), rule = kalenderQuellenRegel(country, f.art);\n      const origin = feiertagHerkunft(f);\n      if (!rule && !origin.sourceId) return false;\n      const source = kalenderQuelle(origin.sourceId);\n      if (!source || source.status !== \"verified\" || source.revision !== origin.sourceRevision ||\n          source.country !== country || source.art !== f.art || source.scope !== origin.sourceScope ||\n          !rule?.sources?.includes(origin.sourceId) || !feiertagRegionsformGueltig(f, country)) return true;\n      const codes = feiertagRegionen(f);\n      if (source.requiresRegion && (f.nationwide === true || !codes.length) ||\n          codes.some(code => !source.regions?.includes(code))) return true;\n      if (!gueltigesISO(f.von) || !gueltigesISO(f.bis) || f.bis < f.von) return true;\n      const first = Number(f.von.slice(0, 4)), last = Number(f.bis.slice(0, 4));\n      if (!Array.isArray(source.years) || last - first + 1 > source.years.length) return true;\n      for (let year = first; year <= last; year++) if (!source.years.includes(year)) return true;\n      return false;\n    }).length;\n    if (unbekannteQuellen) hinweise.push(_(\"Unknown source\") + \": \" + unbekannteQuellen + \". \" +\n      _(\"Only some dates are confirmed. Existing calendar entries are kept.\"));\n    const hinweis = hinweise.length ? \" \" + hinweise.join(\" \") : \"\";\n    if (!records.length) return _(\"There are no holidays in the organizer for this selection yet.\") + hinweis;\n    const feier = records.filter(istGanzerGesetzlicherFeiertag).length;\n    const ferien = records.filter(istEchterFerientag).length;",
+    "start": 33691,
+    "funcs": "  function feiertagHerkunft(f) {\n    // The stored provenance survives a source revision. It is not proof that a\n    // cached row or a complete year has been checked against the current source.\n    const id = value => typeof value === \"string\" && /^[A-Za-z0-9._:-]{1,128}$/.test(value);\n    if (!f || !id(f.sourceId) || !id(f.sourceRecordId) || !id(f.sourceScope) ||\n      typeof f.sourceRevision !== \"string\" || !/^[a-f0-9]{64}$/.test(f.sourceRevision)) return {};\n    return { sourceId: f.sourceId, sourceRevision: f.sourceRevision,\n      sourceRecordId: f.sourceRecordId, sourceScope: f.sourceScope };\n  }\n\n  function kalenderQuellenRegel(country, art) {\n    const routing = typeof holidaySourceRouting === \"object\" ? holidaySourceRouting : null;\n    return routing?.policies?.find(rule => rule.country === country && rule.art === art) || null;\n  }\n\n  function kalenderQuelle(sourceId) {\n    const sources = typeof holidaySourceRouting === \"object\" ? holidaySourceRouting.sources : null;\n    return sources && Object.prototype.hasOwnProperty.call(sources, sourceId) ? sources[sourceId] : null;\n  }\n\n  function normalisiereFeiertagsQuellenNachweise(value, anfrage, aktuell = false) {\n    if (!Array.isArray(value)) return [];\n    const land = LAENDER.find(item => item.code === anfrage.land);\n    const targets = new Set(anfrage.alleRegionen ? (land?.regionen || []).map(item => item[0]) : [anfrage.region]);\n    const years = new Set(anfrage.jahre || []), result = [], seen = new Set();\n    for (const item of value.slice(0, 4096)) {\n      if (!item || item.country !== anfrage.land || ![\"public-holiday\", \"school-holiday\"].includes(item.art) ||\n        item.art === \"school-holiday\" && !anfrage.ferien || !Number.isInteger(item.year) || !years.has(item.year) ||\n        typeof item.region !== \"string\" || ![\"verified\", \"unavailable\", \"failed\"].includes(item.status) ||\n        typeof item.sourceRevision !== \"string\" || !/^[a-f0-9]{64}$/.test(item.sourceRevision)) continue;\n      const source = kalenderQuelle(item.sourceId), rule = kalenderQuellenRegel(item.country, item.art);\n      if (!source || !rule?.sources?.includes(item.sourceId) || source.country !== item.country || source.art !== item.art ||\n        source.scope !== item.scope || !targets.has(item.region) && (source.requiresRegion || item.region !== \"\")) continue;\n      if (aktuell && (source.revision !== item.sourceRevision || item.status === \"verified\" &&\n        (source.status !== \"verified\" || !source.years?.includes(item.year) ||\n          source.requiresRegion && (!item.region || !source.regions?.includes(item.region))))) continue;\n      const clean = { country: item.country, region: item.region, art: item.art, year: item.year,\n        sourceId: item.sourceId, sourceRevision: item.sourceRevision, status: item.status, scope: item.scope };\n      const key = JSON.stringify(clean);\n      if (!seen.has(key)) { seen.add(key); result.push(clean); }\n    }\n    return result;\n  }\n\n",
+    "routing": {
+      "schemaVersion": 1,
+      "sources": {
+        "pl-men-general": {
+          "name": "Ministerstwo Edukacji Narodowej (MEN)",
+          "url": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego",
+          "provider": "official-catalog",
+          "country": "PL",
+          "art": "school-holiday",
+          "status": "verified",
+          "revision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6",
+          "reviewedOn": "2026-11-30",
+          "requiresRegion": true,
+          "regions": [
+            "PL-DS",
+            "PL-KP",
+            "PL-LB",
+            "PL-LD",
+            "PL-LU",
+            "PL-MA",
+            "PL-MZ",
+            "PL-OP",
+            "PL-PD",
+            "PL-PK",
+            "PL-PM",
+            "PL-SK",
+            "PL-SL",
+            "PL-WN",
+            "PL-WP",
+            "PL-ZP"
+          ],
+          "years": [
+            2025,
+            2026,
+            2027,
+            2028
+          ],
+          "scope": "general-public-school"
+        },
+        "cz-msmt-general": {
+          "name": "Ministerstvo školství, mládeže a tělovýchovy (MŠMT)",
+          "url": "https://msmt.gov.cz/vzdelavani/organizace-roku",
+          "provider": "official-catalog",
+          "country": "CZ",
+          "art": "school-holiday",
+          "status": "verified",
+          "revision": "311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1",
+          "reviewedOn": "2026-11-30",
+          "requiresRegion": true,
+          "regions": [
+            "CZ-JC-CB",
+            "CZ-JC-CK",
+            "CZ-JC-JH",
+            "CZ-JC-PI",
+            "CZ-JC-PT",
+            "CZ-JC-ST",
+            "CZ-JC-TA",
+            "CZ-JM-BK",
+            "CZ-JM-BM",
+            "CZ-JM-BO",
+            "CZ-JM-BV",
+            "CZ-JM-HO",
+            "CZ-JM-VY",
+            "CZ-JM-ZN",
+            "CZ-KA-CH",
+            "CZ-KA-KV",
+            "CZ-KA-SO",
+            "CZ-KR-HK",
+            "CZ-KR-JC",
+            "CZ-KR-NA",
+            "CZ-KR-RK",
+            "CZ-KR-TU",
+            "CZ-LI-CL",
+            "CZ-LI-JN",
+            "CZ-LI-LB",
+            "CZ-LI-SM",
+            "CZ-MO-BR",
+            "CZ-MO-FM",
+            "CZ-MO-KI",
+            "CZ-MO-NJ",
+            "CZ-MO-OP",
+            "CZ-MO-OV",
+            "CZ-OL-JE",
+            "CZ-OL-OC",
+            "CZ-OL-PR",
+            "CZ-OL-PV",
+            "CZ-OL-SU",
+            "CZ-PA-CR",
+            "CZ-PA-PU",
+            "CZ-PA-SY",
+            "CZ-PA-UO",
+            "CZ-PL-DO",
+            "CZ-PL-KT",
+            "CZ-PL-PJ",
+            "CZ-PL-PM",
+            "CZ-PL-PS",
+            "CZ-PL-RO",
+            "CZ-PL-TC",
+            "CZ-PR-1-5",
+            "CZ-PR-6-10",
+            "CZ-ST-BE",
+            "CZ-ST-BN",
+            "CZ-ST-KH",
+            "CZ-ST-KL",
+            "CZ-ST-KO",
+            "CZ-ST-MB",
+            "CZ-ST-ME",
+            "CZ-ST-NB",
+            "CZ-ST-PB",
+            "CZ-ST-PH",
+            "CZ-ST-PZ",
+            "CZ-ST-RA",
+            "CZ-US-CV",
+            "CZ-US-DC",
+            "CZ-US-LN",
+            "CZ-US-LT",
+            "CZ-US-MO",
+            "CZ-US-TP",
+            "CZ-US-UL",
+            "CZ-VY-HB",
+            "CZ-VY-JI",
+            "CZ-VY-PE",
+            "CZ-VY-TR",
+            "CZ-VY-ZR",
+            "CZ-ZL-KM",
+            "CZ-ZL-UH",
+            "CZ-ZL-VS",
+            "CZ-ZL-ZL"
+          ],
+          "years": [
+            2026,
+            2027,
+            2028
+          ],
+          "scope": "general-school-calendar"
+        }
+      },
+      "policies": [
+        {
+          "country": "PL",
+          "art": "school-holiday",
+          "sources": [
+            "pl-men-general"
+          ]
+        },
+        {
+          "country": "CZ",
+          "art": "school-holiday",
+          "sources": [
+            "cz-msmt-general"
+          ]
+        }
+      ],
+      "publicRegionAliases": {
+        "CZ": {
+          "CZ-PR-1-5": "CZ-PR",
+          "CZ-PR-6-10": "CZ-PR"
+        }
+      }
+    }
+  }
+]
