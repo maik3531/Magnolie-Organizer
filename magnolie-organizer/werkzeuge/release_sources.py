@@ -11,6 +11,8 @@ import stat
 
 from source_selection import ARCHIVE, SECRET, PRIVATE_KEY, private_path, source_files
 
+HOLIDAY_FIXTURE_LICENSE = Path("fixtures/holiday-groups-2026-11-28/OPENHOLIDAYS-DATA-LICENSE.txt")
+
 
 def projection_files(root):
     """Canonical Linux source closure includes the bound portable timezone inputs."""
@@ -62,13 +64,15 @@ def sync_contracts(root):
     local = root / "contracts"
     source = shared if shared.is_dir() else local
     files = list(source_files(source))
-    if not files or any(relative.suffix not in {".json", ".md"} for relative, _ in files):
-        raise ValueError("Shared JSON/Markdown contracts are missing or invalid")
+    if not any(relative.suffix in {".json", ".md"} for relative, _ in files):
+        raise ValueError("Shared JSON/Markdown contracts are missing")
     for relative, path in files:
+        if relative.suffix not in {".json", ".md"} and relative != HOLIDAY_FIXTURE_LICENSE:
+            raise ValueError("Unexpected file in shared contracts: " + relative.as_posix())
         if relative.suffix == ".json":
             json.loads(path.read_text(encoding="utf-8"))
         elif not path.read_text(encoding="utf-8").strip():
-            raise ValueError("Empty contract documentation")
+            raise ValueError("Empty contract documentation or license: " + relative.as_posix())
     if source == local:
         return
     local.mkdir(exist_ok=True)

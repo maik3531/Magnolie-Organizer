@@ -28,6 +28,8 @@ class ContractEvidenceTests(unittest.TestCase):
         contracts = self.contracts(shared)
         expected = {"vectors.json": b'{"immutableGolden":true}',
                     "lifecycle.md": b"# Public protocol lifecycle",
+                    "fixtures/holiday-groups-2026-11-28/OPENHOLIDAYS-DATA-LICENSE.txt":
+                        b"OpenHolidays data attribution\n",
                     "nested/future-contract.json": b'{"newReviewedContract":true}'}
         for name, data in expected.items():
             path = contracts / name
@@ -72,9 +74,12 @@ class ContractEvidenceTests(unittest.TestCase):
     def test_unsupported_contract_and_malformed_content_remain_errors(self):
         contracts = self.contracts()
         for name, data in (("unexpected.sh", "not a contract"),
+                           ("OPENHOLIDAYS-DATA-LICENSE.txt", "wrong location"),
+                           ("fixtures/holiday-groups-2026-11-28/OPENHOLIDAYS-DATA-LICENSE.txt", "  "),
                            ("invalid.json", "not JSON"), ("empty.md", "")):
             with self.subTest(name=name):
                 path = contracts / name
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(data, encoding="utf-8")
                 try:
                     with self.assertRaises(ValueError):
