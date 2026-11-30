@@ -1,0 +1,868 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "startedAt": "2026-11-30T11:37:46.910950+00:00",
+  "finishedAt": "2026-11-30T11:37:54.921679+00:00",
+  "method": "Complete product generator imported and --check invoked; no extracted product validator",
+  "productRoot": "/workspace/scratch/0ddd385f7424/multi-source-product-860",
+  "generatorSha256": "03068255770a2e4623a92adcc3c17848285e18361b8f64066815f9b67a5602e0",
+  "verifierSha256": "2d3252c768a1a13795d933bdb64649e1a7a54a45a7eaf0324d5f739637857996",
+  "inputs": {
+    "tools/generate_holiday_catalog.py": "03068255770a2e4623a92adcc3c17848285e18361b8f64066815f9b67a5602e0",
+    "contracts/holiday-official-catalog.json": "bb31d7865bdfbf953723fa57a88664f49f2a100fc3df977b88b254eeda45d771",
+    "contracts/holiday-provider-regions.json": "7a5b19dc814b8c5f3142fe88fc1c0ff030b18d46cf249aae8c306f0e4877d5d5",
+    "contracts/holiday-source-routing.json": "f5d7bf60401009ade4570447f7d0a7ae675c5a59ad09f42de3accfd8cf0655e3",
+    "contracts/holiday-festival-identities.json": "5bbd8dbc910feaeecb8287877bbddfceade7e05299a1212c8da20010c1ee45aa",
+    "contracts/holiday-cultural-calendar.json": "5cdf2f58257aa9fc686d27c85ac2e9399ed95520fb932d7d3ac1a588b8c3edaf"
+  },
+  "generatedProductFiles": {
+    "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "6e7860f85e9d6e4fd94347ecd069d0e6d8457c260a163322369852d8ccef7663",
+    "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs": "f09234eb090cd54cf012b87ae2684c089f27e33cda44a67b509de792ed5c6716",
+    "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift": "157d1637d4ee402d938002f483b98efcc719efb30405fcce84f9e1d016cef78e",
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "41f5fb8ee44eddb30b528d2af3802469cd20f53cecb7800468fc8636d0c99701",
+    "magnolie-organizer/web/anwendung.js": "8a6e0edfe660cb80e30027cc98d31679c7e42ae50f88174502ed28418a00ec77",
+    "magnolie-organizer-windows/app/web/anwendung.js": "816d04d36b5b611c73969b08112dc6d7b6f6ea656ec80d3121921d395e58f543",
+    "magnolie-organizer/bin/magnolie_setup_ui.py": "c101802339b03376fac8896c7a766677f5e147e6a91499b3c6bee9930ba863df",
+    "magnolie-organizer-windows/FirstRunSetupForm.cs": "64fdd5989ab76eabc8cc0f1a273d66a4c5a962b5ce1d159205725f76b5376535",
+    "magnolie-organizer/web/appearance.js": "b7ff6369c567bd3d75345335bcccb9ce40d1c789aecb872364125f08b43712d1",
+    "magnolie-organizer-windows/app/web/appearance.js": "b7ff6369c567bd3d75345335bcccb9ce40d1c789aecb872364125f08b43712d1"
+  },
+  "rawJsonEvidence": {
+    "source-profile.json": "d2eafe137ae7c38388fe3517893fc88d843d7ccbed952f2bdd265881999fd007",
+    "source-facts.json": "ab7daf31860b15c933a1945e58b4126a11373932037ac572c682012af1a804bf",
+    "region-identity-evidence.json": "fa84b3007d611d3465c5e0f3ed55b473570df22e4dc1a6cdb8892b18c13fc02e",
+    "source-manifest.json": "c3b3fa85d9e45cc65a6a6487583e43ccf640bce4c8638d209bb5a5766fb3a8e2"
+  },
+  "baselineRoutingSha256": "b0b3061a5b7b19b71a7918238ad1fadc872e4e9a43e499d5cdc396e9d25fd9a0",
+  "historicalGuardCommit": "7bab368d8e0477c112598477fb88718d19af7947",
+  "historicalFixtureHashes": {
+    "probe.py": {
+      "sha256": "85617c864dbaa9f2b07054dbc060856d9cd51c9ce5ae9b185c8a687a33ffc464",
+      "gitBlob": "815cf772f0a5d714079dc88ceb042b6c27186662"
+    },
+    "test_full.py": {
+      "sha256": "8c78941521b693faede1b6cce3dde1ad80ffa9b92a1a88c3734e425de320d311",
+      "gitBlob": "3638ba8010770509141973ddb14922e44892391b"
+    }
+  },
+  "sourceRevision": "311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1",
+  "sourceScope": "general-school-calendar",
+  "legacyCountryCount": 36,
+  "legacyEntryCount": 3028,
+  "sections": {
+    "integration": {
+      "passed": 14,
+      "total": 14
+    },
+    "preservation": {
+      "passed": 4,
+      "total": 4
+    },
+    "historical-binding": {
+      "passed": 2,
+      "total": 2
+    },
+    "profile-facts": {
+      "passed": 13,
+      "total": 13
+    },
+    "profile-source-binding": {
+      "passed": 8,
+      "total": 8
+    },
+    "aliases": {
+      "passed": 2,
+      "total": 2
+    },
+    "profile-fact-mutations": {
+      "passed": 4,
+      "total": 4
+    },
+    "projection": {
+      "passed": 15,
+      "total": 15
+    },
+    "input-preservation": {
+      "passed": 4,
+      "total": 4
+    },
+    "scope-guard-17": {
+      "passed": 17,
+      "total": 17
+    },
+    "scope-guard-signature": {
+      "passed": 1,
+      "total": 1
+    },
+    "alias-full-generator": {
+      "passed": 20,
+      "total": 20
+    },
+    "profile-signature": {
+      "passed": 1,
+      "total": 1
+    }
+  },
+  "checks": [
+    {
+      "section": "integration",
+      "case": "Real routing accepted by complete imported module",
+      "passed": true
+    },
+    {
+      "section": "integration",
+      "case": "Generator remains deterministic",
+      "passed": true
+    },
+    {
+      "section": "integration",
+      "case": "Ten established output destinations",
+      "passed": true
+    },
+    {
+      "section": "integration",
+      "case": "Generated bytes current: magnolie-organizer/bin/magnolie_holiday_catalog_data.py",
+      "passed": true
+    },
+    {
+      "section": "integration",
+      "case": "Generated bytes current: magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs",
+      "passed": true
+    },
+    {
+      "section": "integration",
+      "case": "Generated bytes current: Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift",
+      "passed": true
+    },
+    {
+      "section": "integration",
+      "case": "Generated bytes current: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt",
+      "passed": true
+    },
+    {
+      "section": "integration",
+      "case": "Generated bytes current: magnolie-organizer/web/anwendung.js",
+      "passed": true
+    },
+    {
+      "section": "integration",
+      "case": "Generated bytes current: magnolie-organizer-windows/app/web/anwendung.js",
+      "passed": true
+    },
+    {
+      "section": "integration",
+      "case": "Generated bytes current: magnolie-organizer/bin/magnolie_setup_ui.py",
+      "passed": true
+    },
+    {
+      "section": "integration",
+      "case": "Generated bytes current: magnolie-organizer-windows/FirstRunSetupForm.cs",
+      "passed": true
+    },
+    {
+      "section": "integration",
+      "case": "Generated bytes current: magnolie-organizer/web/appearance.js",
+      "passed": true
+    },
+    {
+      "section": "integration",
+      "case": "Generated bytes current: magnolie-organizer-windows/app/web/appearance.js",
+      "passed": true
+    },
+    {
+      "section": "integration",
+      "case": "Actual full-generator --check entry point",
+      "passed": true,
+      "detail": {
+        "returncode": 0,
+        "stdout": "{\"ok\": true, \"countries\": 36, \"entries\": 3028, \"generatedFiles\": 10, \"checkOnly\": true}",
+        "stderr": ""
+      }
+    },
+    {
+      "section": "preservation",
+      "case": "Pinned previous PL routing JSON is exact",
+      "passed": true
+    },
+    {
+      "section": "preservation",
+      "case": "PL profile including its exact dates and revision unchanged",
+      "passed": true
+    },
+    {
+      "section": "preservation",
+      "case": "PL source policy unchanged",
+      "passed": true
+    },
+    {
+      "section": "preservation",
+      "case": "Only CZ profile added to old source registry",
+      "passed": true
+    },
+    {
+      "section": "historical-binding",
+      "case": "Exact published guard fixture: probe.py",
+      "passed": true
+    },
+    {
+      "section": "historical-binding",
+      "case": "Exact published guard fixture: test_full.py",
+      "passed": true
+    },
+    {
+      "section": "profile-facts",
+      "case": "Integrated CZ profile exactly matches independently prepared profile",
+      "passed": true
+    },
+    {
+      "section": "profile-facts",
+      "case": "CZ canonical calendar revision",
+      "passed": true
+    },
+    {
+      "section": "profile-facts",
+      "case": "Actual source scope and required selection",
+      "passed": true
+    },
+    {
+      "section": "profile-facts",
+      "case": "Exactly 78 distinct evidenced school selections",
+      "passed": true
+    },
+    {
+      "section": "profile-facts",
+      "case": "76 retained district identities plus two explicit Prague school areas",
+      "passed": true
+    },
+    {
+      "section": "profile-facts",
+      "case": "No administrative-parent inference for any CZ school area",
+      "passed": true
+    },
+    {
+      "section": "profile-facts",
+      "case": "Generic Prague and old provider groups are not school selections",
+      "passed": true
+    },
+    {
+      "section": "profile-facts",
+      "case": "Exactly the published calendar years and no school/public deletion grant",
+      "passed": true
+    },
+    {
+      "section": "profile-facts",
+      "case": "All 23 published intervals with exact dates and exact applicable areas",
+      "passed": true
+    },
+    {
+      "section": "profile-facts",
+      "case": "2026/2027 assigns every school area exactly once for spring",
+      "passed": true
+    },
+    {
+      "section": "profile-facts",
+      "case": "2026/2027 Prague groups are disjoint and include all 57 boroughs",
+      "passed": true
+    },
+    {
+      "section": "profile-facts",
+      "case": "2027/2028 assigns every school area exactly once for spring",
+      "passed": true
+    },
+    {
+      "section": "profile-facts",
+      "case": "2027/2028 Prague groups are disjoint and include all 57 boroughs",
+      "passed": true
+    },
+    {
+      "section": "profile-source-binding",
+      "case": "Ministry source binding: eki-iso-3166-cz",
+      "passed": true
+    },
+    {
+      "section": "profile-source-binding",
+      "case": "Ministry source binding: msmt-calendar-2026-2027-page",
+      "passed": true
+    },
+    {
+      "section": "profile-source-binding",
+      "case": "Ministry source binding: msmt-calendar-2026-2027-pdf",
+      "passed": true
+    },
+    {
+      "section": "profile-source-binding",
+      "case": "Ministry source binding: msmt-calendar-2027-2028-page",
+      "passed": true
+    },
+    {
+      "section": "profile-source-binding",
+      "case": "Ministry source binding: msmt-calendar-2027-2028-pdf",
+      "passed": true
+    },
+    {
+      "section": "profile-source-binding",
+      "case": "Ministry source binding: msmt-index",
+      "passed": true
+    },
+    {
+      "section": "profile-source-binding",
+      "case": "Ministry source binding: msmt-regulation-2022",
+      "passed": true
+    },
+    {
+      "section": "profile-source-binding",
+      "case": "Ministry source binding: msmt-school-year-exceptions",
+      "passed": true
+    },
+    {
+      "section": "aliases",
+      "case": "Exact two explicit public-region aliases",
+      "passed": true
+    },
+    {
+      "section": "aliases",
+      "case": "Only CZ school policy is newly added",
+      "passed": true
+    },
+    {
+      "section": "profile-fact-mutations",
+      "case": "Autumn interval wrongly includes public October 28 detected independently of valid hash",
+      "passed": true
+    },
+    {
+      "section": "profile-fact-mutations",
+      "case": "Summer 2028 wrongly clipped to August 31 detected independently of valid hash",
+      "passed": true
+    },
+    {
+      "section": "profile-fact-mutations",
+      "case": "Christmas wrongly clipped at calendar boundary detected independently of valid hash",
+      "passed": true
+    },
+    {
+      "section": "profile-fact-mutations",
+      "case": "Prague groups swapped detected independently of valid hash",
+      "passed": true
+    },
+    {
+      "section": "projection",
+      "case": "Native Python constant carries exact raw JSON contract",
+      "passed": true
+    },
+    {
+      "section": "projection",
+      "case": "CZ remains outside whole-country official-catalog routing",
+      "passed": true
+    },
+    {
+      "section": "projection",
+      "case": "Generated native provider choices carry all CZ school identities",
+      "passed": true
+    },
+    {
+      "section": "projection",
+      "case": "One source registry: magnolie-organizer/web/anwendung.js",
+      "passed": true
+    },
+    {
+      "section": "projection",
+      "case": "Public alias metadata exact: magnolie-organizer/web/anwendung.js",
+      "passed": true
+    },
+    {
+      "section": "projection",
+      "case": "Source policy exact and no dated source calendar in web metadata: magnolie-organizer/web/anwendung.js",
+      "passed": true
+    },
+    {
+      "section": "projection",
+      "case": "One existing CZ country row: magnolie-organizer/web/anwendung.js",
+      "passed": true
+    },
+    {
+      "section": "projection",
+      "case": "Country CZ exposes exact 78 school regions: magnolie-organizer/web/anwendung.js",
+      "passed": true
+    },
+    {
+      "section": "projection",
+      "case": "No country/all-regions school completeness implied: magnolie-organizer/web/anwendung.js",
+      "passed": true
+    },
+    {
+      "section": "projection",
+      "case": "One source registry: magnolie-organizer-windows/app/web/anwendung.js",
+      "passed": true
+    },
+    {
+      "section": "projection",
+      "case": "Public alias metadata exact: magnolie-organizer-windows/app/web/anwendung.js",
+      "passed": true
+    },
+    {
+      "section": "projection",
+      "case": "Source policy exact and no dated source calendar in web metadata: magnolie-organizer-windows/app/web/anwendung.js",
+      "passed": true
+    },
+    {
+      "section": "projection",
+      "case": "One existing CZ country row: magnolie-organizer-windows/app/web/anwendung.js",
+      "passed": true
+    },
+    {
+      "section": "projection",
+      "case": "Country CZ exposes exact 78 school regions: magnolie-organizer-windows/app/web/anwendung.js",
+      "passed": true
+    },
+    {
+      "section": "projection",
+      "case": "No country/all-regions school completeness implied: magnolie-organizer-windows/app/web/anwendung.js",
+      "passed": true
+    },
+    {
+      "section": "input-preservation",
+      "case": "All original parsed generator inputs remain unchanged",
+      "passed": true
+    },
+    {
+      "section": "input-preservation",
+      "case": "All actual input file bytes unchanged during verification",
+      "passed": true
+    },
+    {
+      "section": "input-preservation",
+      "case": "All actual generated output bytes unchanged during verification",
+      "passed": true
+    },
+    {
+      "section": "input-preservation",
+      "case": "All independently prepared evidence bytes unchanged",
+      "passed": true
+    }
+  ],
+  "scenarios": [
+    {
+      "section": "scope-guard-17",
+      "case": "single",
+      "expectedAcceptance": true,
+      "accepted": true,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "7bb15054b053b5e239d9e1082a3f4bd29eef5ccb6a5d1c93594c0c89d11a9829",
+      "completeGenerator": false,
+      "passed": true
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "equivalent fallback",
+      "expectedAcceptance": true,
+      "accepted": true,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "6779e905b665f61c7e3fe1889ef33f9fad58e52c8cab9c9e52cb0f5752cbcf8c",
+      "completeGenerator": false,
+      "passed": true
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "different class overlapping",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "467011417b628f4322feea57a3e50afb5fa36470029c71f4481778b35e8dbd9b",
+      "completeGenerator": false,
+      "passed": true,
+      "rejection": "AssertionError: ('DE', 'school-holiday', 'a', 'b', 'Overlapping exclusive school scopes require an explicit selector')"
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "reverse priority",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "df858e7881f6ecba96bf3ff8906bd5d6fda36e6060e6280d3817c3d0f2c4a213",
+      "completeGenerator": false,
+      "passed": true,
+      "rejection": "AssertionError: ('DE', 'school-holiday', 'a', 'b', 'Overlapping exclusive school scopes require an explicit selector')"
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "partial year overlap",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "febf80df12a3eecd87b2d3c68406154676affeb169db2ba57068752a2d8c9dcf",
+      "completeGenerator": false,
+      "passed": true,
+      "rejection": "AssertionError: ('DE', 'school-holiday', 'a', 'b', 'Overlapping exclusive school scopes require an explicit selector')"
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "disjoint year",
+      "expectedAcceptance": true,
+      "accepted": true,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "42c0e0f1c3e6ecd5567ea9b7e5a30f83646b5d831c7ad0f6e34e8ddc5e19cf25",
+      "completeGenerator": false,
+      "passed": true
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "disjoint region",
+      "expectedAcceptance": true,
+      "accepted": true,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "bc0887e5fd034985aefdc4964d0e1a594aa57255da26dbf2bbaecf9d49ca621e",
+      "completeGenerator": false,
+      "passed": true
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "multi-region overlap",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "16c921e1bbeaf29ffd5cf487e2da87bada3679ae9cd74f35a8a9d4c9b3119005",
+      "completeGenerator": false,
+      "passed": true,
+      "rejection": "AssertionError: ('DE', 'school-holiday', 'a', 'b', 'Overlapping exclusive school scopes require an explicit selector')"
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "unverified alternative",
+      "expectedAcceptance": true,
+      "accepted": true,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "59baf97b584dc35281f6c10a8b63f8c755746025119ee5411fec800be142f6fd",
+      "completeGenerator": false,
+      "passed": true
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "blocked alternative",
+      "expectedAcceptance": true,
+      "accepted": true,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "7d525b1d844b0a6e1725b4435665e523661ae573c75ce4ec396cfdc27d44815d",
+      "completeGenerator": false,
+      "passed": true
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "retired alternative",
+      "expectedAcceptance": true,
+      "accepted": true,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "57d89e224f225178ca4b3450549142cf4ecbc95da27a6012f9346a4f290227a4",
+      "completeGenerator": false,
+      "passed": true
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "national request overlap",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "41090d8834622a13dba95871311147eb3555636449f10eb813111227df9487e6",
+      "completeGenerator": false,
+      "passed": true,
+      "rejection": "AssertionError: ('DE', 'school-holiday', 'a', 'b', 'Overlapping exclusive school scopes require an explicit selector')"
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "national request even with disjoint regions",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "3dfff16ebcdfdf7da7117ab09c3319d9d9f023680fb1cd7fec4f656527a1d409",
+      "completeGenerator": false,
+      "passed": true,
+      "rejection": "AssertionError: ('DE', 'school-holiday', 'a', 'b', 'Overlapping exclusive school scopes require an explicit selector')"
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "national and regional disjoint",
+      "expectedAcceptance": true,
+      "accepted": true,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "b6ed44ea8dd63d2a639529cf2bc778f5df4e94a01769d4119f4775213a49e330",
+      "completeGenerator": false,
+      "passed": true
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "both regional overlap with optional region",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "695b61951a503a58d348f99056644cb3a3acd62d5467abc23bb37df7d1161dce",
+      "completeGenerator": false,
+      "passed": true,
+      "rejection": "AssertionError: ('DE', 'school-holiday', 'a', 'b', 'Overlapping exclusive school scopes require an explicit selector')"
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "separate public kind",
+      "expectedAcceptance": true,
+      "accepted": true,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "34b6e7586441c673a53233cd19920b9954d522521486e0b20991b1c3388031d6",
+      "completeGenerator": false,
+      "passed": true
+    },
+    {
+      "section": "scope-guard-17",
+      "case": "public alternative unaffected",
+      "expectedAcceptance": true,
+      "accepted": true,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "cf8eb24b8faf94802f6f580aca3129fc31e543324e34cc6af9c145dd8abb7e65",
+      "completeGenerator": false,
+      "passed": true
+    },
+    {
+      "section": "scope-guard-signature",
+      "case": "Historical fixture wrong canonical revision",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "ab4c03fdbd391de66579ea25f43b3fdbfee3f84bc8490ce97d35a479a78820eb",
+      "completeGenerator": false,
+      "passed": true,
+      "rejection": "AssertionError: a"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "Optional alias root absent",
+      "expectedAcceptance": true,
+      "accepted": true,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "166b2acd14f6c9abad9cea68c83816929fe77317648a53862b96d99443365fc0",
+      "completeGenerator": true,
+      "passed": true
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "Optional alias root empty",
+      "expectedAcceptance": true,
+      "accepted": true,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "b91ab8ef77f740dd9e387a739c5ceb293e3a2710398c7dcefb3929fd43411f06",
+      "completeGenerator": true,
+      "passed": true
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "Valid two-to-one mapping",
+      "expectedAcceptance": true,
+      "accepted": true,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "c0c142422cefb0a524d0183d2e1777c8b056b25efd445c857e71c622779a6885",
+      "completeGenerator": true,
+      "passed": true
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "Cross-country target",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "29f89daefe27f4cad8088c8fa49ad49884ce6f2abb490675411f53f25832ef02",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: ('CZ', 'CZ-PR-1-5', 'DE-SN')"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "Unknown origin school area",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "b6d4f4616567d65b51ad3d690f52a56141e65f122dc6a70e91c4bbbd8fbe28b4",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: ('CZ', 'CZ-UNKNOWN')"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "Origin from a foreign profile",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "cc428c214fd8b5d2c4ef49e93f93a13d263f3daa62f3deb90d75a65d4d7948d8",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: ('CZ', 'PL-MZ')"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "Alias chain",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "bcfc679996bedf364f3dd89134d22d26a1dbf4505cdac1a875c9758f574e5070",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: ('CZ', 'CZ-PR-1-5', 'No alias chains')"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "Alias cycle",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "9721aee22a6a2073223be8585aaa853f2a19274b0d4b13f2c2d4ac6af96cd8fb",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: ('CZ', 'CZ-PR-1-5', 'No alias chains')"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "Target equals origin",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "698aa2dbc56ff939847b6b5fddbb7590e04acf502b306f2caed7c67841cb61c6",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: ('CZ', 'CZ-PR-1-5', 'No alias chains')"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "Unknown country",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "d76f80ddaf548f1707c88e2cd6d65c84ac3c7b2781b5e00108fc6e1eb1256aa8",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: ZZ"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "non-dictionary root",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "ad6062ed271a187c5bb7dc359609b075c88109ce46383ed9ffde74707e76efa4",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: publicRegionAliases"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "null root",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "f32244f6691a7ae6a19e785a23992d9972c90ca8b458b02af75786d5f46a91c5",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: publicRegionAliases"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "empty country mapping",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "013f91c903b869122a7178957b790db7634e7d76a3aca3910a3188303878a5d6",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: CZ"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "non-dictionary country mapping",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "c1fdfa761c65741424629c8900be1dc36fb6054b1270a90d9d49e7fc712bb946",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: CZ"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "empty target",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "d625bb4b56a1528981e56b08bc5dbfd6de422be9f8181d9d4abecfe6f78c4680",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: ('CZ', 'CZ-PR-1-5', '')"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "bare country target",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "0298a5bf5b18bc0807cd70fb9e6f7ffe12f0a220da84c2d5c6d1a52cda9193db",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: ('CZ', 'CZ-PR-1-5', 'CZ')"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "lower-case target",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "06579b39bb1e3ad723bfe8aa7ff9383ea7a27cc862d259443fa56ce7386231e7",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: ('CZ', 'CZ-PR-1-5', 'cz-pr')"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "non-string target",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "d1bf876dbd9a05b9fdc2d4bcd2eaef5aa74883c2833bbb04dd66692aa715c15b",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: ('CZ', 'CZ-PR-1-5')"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "URL-like target",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "92c50e38f7ef5902bbd73b122f8086828e28e15163112065707fd4425472d928",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: ('CZ', 'CZ-PR-1-5', 'CZ-../PR')"
+    },
+    {
+      "section": "alias-full-generator",
+      "case": "Origin present only in unselected source",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "40125a0054d5bb86032921713878e61181dda0b62b8a66b17e61274a3e83607d",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: ('CZ', 'CZ-UNSELECTED')"
+    },
+    {
+      "section": "profile-signature",
+      "case": "CZ incorrect revision rejected by full generator",
+      "expectedAcceptance": false,
+      "accepted": false,
+      "inputsUnchanged": true,
+      "inputCanonicalSha256": "bd26d50e83f85dbf50e254774ebd5dad4d3668d9b92f0f585b2b0716abc8da92",
+      "completeGenerator": true,
+      "passed": true,
+      "rejection": "AssertionError: cz-msmt-general"
+    }
+  ],
+  "limitations": [
+    "The normalized ministry facts are independently compared, not re-researched here.",
+    "HTML and PDF publications have the same issuing authority.",
+    "No native compilation, installed GUI, live public API or provider deployment is claimed by this script.",
+    "A syntactically valid future alias target still requires external source evidence; the current exact CZ target is bound separately.",
+    "No product files, earlier PL verifier, Git commits or remote states are changed."
+  ]
+}

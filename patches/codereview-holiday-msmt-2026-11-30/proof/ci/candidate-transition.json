@@ -1,0 +1,13 @@
+{
+  "initialCandidate": "b78d1deb08b06eecc3fe711c73dc9e1e315ba561",
+  "finalCandidate": "84347a2a1ca7b2d53804cfa5e59e60bfc2fce827",
+  "initialPatchSHA256": "4e2a26b3564d1b3f4cb136d040bacd7f7bb922b945663fdcd17eb02372dc8246",
+  "finalPatchSHA256": "b7969665a3445081e4b9f745877b1e6599bd94d3507d867b51d59be105e0f442",
+  "sameProductFileSet": 24,
+  "changedProductFiles": [
+    "magnolie-organizer-windows/tests/setup-country-catalogs.py"
+  ],
+  "unchangedProductFiles": 23,
+  "samePreimageHashes": true,
+  "sourceProfileUnchanged": true
+}

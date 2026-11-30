@@ -1,0 +1,397 @@
+﻿2026-11-30T11:44:28.8183591Z Current runner version: '2.338.2'
+2026-11-30T11:44:28.8205014Z ##[group]Runner Image Provisioner
+2026-11-30T11:44:28.8205717Z Hosted Compute Agent
+2026-11-30T11:44:28.8206107Z Version: 20261111.635
+2026-11-30T11:44:28.8206516Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T11:44:28.8207017Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T11:44:28.8207503Z Worker ID: {098fb0bb-4b69-4a8a-9366-1a96e8c2d057}
+2026-11-30T11:44:28.8207940Z Region: centralus
+2026-11-30T11:44:28.8208340Z Cloud: Azure
+2026-11-30T11:44:28.8208693Z ##[endgroup]
+2026-11-30T11:44:28.8209828Z ##[group]Operating System
+2026-11-30T11:44:28.8210274Z Ubuntu
+2026-11-30T11:44:28.8210631Z 26.04.1
+2026-11-30T11:44:28.8211014Z LTS
+2026-11-30T11:44:28.8211351Z ##[endgroup]
+2026-11-30T11:44:28.8211986Z ##[group]Runner Image
+2026-11-30T11:44:28.8212408Z Image: ubuntu-26.04
+2026-11-30T11:44:28.8212770Z Version: 20261122.9.1
+2026-11-30T11:44:28.8213616Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-30T11:44:28.8214867Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-11-30T11:44:28.8215509Z ##[endgroup]
+2026-11-30T11:44:28.8216263Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T11:44:28.8217849Z Contents: read
+2026-11-30T11:44:28.8218262Z Metadata: read
+2026-11-30T11:44:28.8218716Z ##[endgroup]
+2026-11-30T11:44:28.8220239Z Secret source: Actions
+2026-11-30T11:44:28.8220901Z Cache mode: write
+2026-11-30T11:44:28.8221516Z Prepare workflow directory
+2026-11-30T11:44:28.8465285Z Prepare all required actions
+2026-11-30T11:44:28.8500395Z Getting action download info
+2026-11-30T11:44:29.0759019Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-30T11:44:29.2149783Z Complete job name: storage
+2026-11-30T11:44:29.2846489Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-30T11:44:29.2847088Z with:
+2026-11-30T11:44:29.2847423Z   ref: b78d1deb08b06eecc3fe711c73dc9e1e315ba561
+2026-11-30T11:44:29.2847795Z   fetch-depth: 0
+2026-11-30T11:44:29.2848085Z   persist-credentials: false
+2026-11-30T11:44:29.2848393Z   lfs: false
+2026-11-30T11:44:29.2848676Z   repository: maik3531/Magnolie-Organizer
+2026-11-30T11:44:29.2851016Z   token: ***
+2026-11-30T11:44:29.2851289Z   ssh-strict: true
+2026-11-30T11:44:29.2851570Z   ssh-user: git
+2026-11-30T11:44:29.2851839Z   clean: true
+2026-11-30T11:44:29.2852121Z   sparse-checkout-cone-mode: true
+2026-11-30T11:44:29.2852546Z   fetch-tags: false
+2026-11-30T11:44:29.2852826Z   show-progress: true
+2026-11-30T11:44:29.2853225Z   submodules: false
+2026-11-30T11:44:29.2853514Z   set-safe-directory: true
+2026-11-30T11:44:29.2853832Z   allow-unsafe-pr-checkout: false
+2026-11-30T11:44:29.2854347Z ##[endgroup]
+2026-11-30T11:44:29.5456867Z Syncing repository: maik3531/Magnolie-Organizer
+2026-11-30T11:44:29.5458371Z ##[group]Getting Git version info
+2026-11-30T11:44:29.5459097Z Working directory is '/home/runner/work/Magnolie-Organizer/Magnolie-Organizer'
+2026-11-30T11:44:29.5459840Z [command]/usr/bin/git version
+2026-11-30T11:44:29.5465057Z git version 2.56.1
+2026-11-30T11:44:29.5479434Z ##[endgroup]
+2026-11-30T11:44:29.5487105Z Temporarily overriding HOME='/home/runner/work/_temp/44bb1d47-3bee-44cd-8880-334afa0ade6e' before making global git config changes
+2026-11-30T11:44:29.5488290Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T11:44:29.5490500Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-11-30T11:44:29.5556285Z Deleting the contents of '/home/runner/work/Magnolie-Organizer/Magnolie-Organizer'
+2026-11-30T11:44:29.5557528Z ##[group]Determining repository object format
+2026-11-30T11:44:29.5558355Z ##[endgroup]
+2026-11-30T11:44:29.5558831Z ##[group]Initializing the repository
+2026-11-30T11:44:29.5559580Z [command]/usr/bin/git init /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-11-30T11:44:29.5659238Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-30T11:44:29.5660394Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-30T11:44:29.5661403Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-30T11:44:29.5662238Z hint: call:
+2026-11-30T11:44:29.5662866Z hint:
+2026-11-30T11:44:29.5663301Z hint: 	git config --global init.defaultBranch <name>
+2026-11-30T11:44:29.5663692Z hint:
+2026-11-30T11:44:29.5664337Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-30T11:44:29.5664893Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-30T11:44:29.5665337Z hint:
+2026-11-30T11:44:29.5665594Z hint: 	git branch -m <name>
+2026-11-30T11:44:29.5665884Z hint:
+2026-11-30T11:44:29.5666290Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-30T11:44:29.5671570Z Initialized empty Git repository in /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/.git/
+2026-11-30T11:44:29.5681372Z [command]/usr/bin/git remote add origin https://github.com/maik3531/Magnolie-Organizer
+2026-11-30T11:44:29.5732975Z ##[endgroup]
+2026-11-30T11:44:29.5733448Z ##[group]Disabling automatic garbage collection
+2026-11-30T11:44:29.5737548Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-30T11:44:29.5786241Z ##[endgroup]
+2026-11-30T11:44:29.5786697Z ##[group]Setting up auth
+2026-11-30T11:44:29.5787035Z Removing SSH command configuration
+2026-11-30T11:44:29.5789891Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T11:44:29.5828959Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T11:44:29.6287380Z Removing HTTP extra header
+2026-11-30T11:44:29.6291843Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T11:44:29.6322708Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T11:44:29.6555622Z Removing includeIf entries pointing to credentials config files
+2026-11-30T11:44:29.6560635Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T11:44:29.6596885Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T11:44:29.6833690Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-50bc5431-b773-451c-a561-ffe3a508e3e9.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-30T11:44:29.6867831Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/.git.path /home/runner/work/_temp/git-credentials-50bc5431-b773-451c-a561-ffe3a508e3e9.config
+2026-11-30T11:44:29.6899454Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-50bc5431-b773-451c-a561-ffe3a508e3e9.config
+2026-11-30T11:44:29.6935289Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-50bc5431-b773-451c-a561-ffe3a508e3e9.config
+2026-11-30T11:44:29.6963948Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-50bc5431-b773-451c-a561-ffe3a508e3e9.config
+2026-11-30T11:44:29.6990811Z ##[endgroup]
+2026-11-30T11:44:29.6991490Z ##[group]Fetching the repository
+2026-11-30T11:44:29.6996706Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-11-30T11:44:41.4345547Z From https://github.com/maik3531/Magnolie-Organizer
+2026-11-30T11:44:41.4348012Z  * [new branch]        chatgpt/issue395-tray-endurance-20261129 -> origin/chatgpt/issue395-tray-endurance-20261129
+2026-11-30T11:44:41.4350184Z  * [new branch]        codex/765-press-review-20261124 -> origin/codex/765-press-review-20261124
+2026-11-30T11:44:41.4352153Z  * [new branch]        codex/gitlab-release-storage-698 -> origin/codex/gitlab-release-storage-698
+2026-11-30T11:44:41.4353932Z  * [new branch]        codex/ports-2.0.30      -> origin/codex/ports-2.0.30
+2026-11-30T11:44:41.4356057Z  * [new branch]        codex/release-registry-compat-707 -> origin/codex/release-registry-compat-707
+2026-11-30T11:44:41.4358217Z  * [new branch]        codex/windows-ci-handbook -> origin/codex/windows-ci-handbook
+2026-11-30T11:44:41.4360336Z  * [new branch]        docs/central-press-maintenance-702 -> origin/docs/central-press-maintenance-702
+2026-11-30T11:44:41.4362581Z  * [new branch]        docs/fdroid-catalogue-2026-11-11 -> origin/docs/fdroid-catalogue-2026-11-11
+2026-11-30T11:44:41.4364820Z  * [new branch]        docs/gitlab-links-only-702 -> origin/docs/gitlab-links-only-702
+2026-11-30T11:44:41.4367210Z  * [new branch]        docs/linux-today-readmes-2026-11-19 -> origin/docs/linux-today-readmes-2026-11-19
+2026-11-30T11:44:41.4368907Z  * [new branch]        docs/press-evening-20261124 -> origin/docs/press-evening-20261124
+2026-11-30T11:44:41.4370451Z  * [new branch]        docs/press-list-2026-11-19 -> origin/docs/press-list-2026-11-19
+2026-11-30T11:44:41.4372202Z  * [new branch]        fix/758-java-connection-refusal -> origin/fix/758-java-connection-refusal
+2026-11-30T11:44:41.4373979Z  * [new branch]        fix/764-keine-mm-vorgabe -> origin/fix/764-keine-mm-vorgabe
+2026-11-30T11:44:41.4376985Z  * [new branch]        fix/flatpak-check-expectations-695 -> origin/fix/flatpak-check-expectations-695
+2026-11-30T11:44:41.4379124Z  * [new branch]        issue-245-mirror-readiness -> origin/issue-245-mirror-readiness
+2026-11-30T11:44:41.4380540Z  * [new branch]        main                    -> origin/main
+2026-11-30T11:44:41.4382006Z  * [new branch]        press/780-campaign-check-20261126 -> origin/press/780-campaign-check-20261126
+2026-11-30T11:44:41.4383861Z  * [new branch]        press/central-gitlab-link-730 -> origin/press/central-gitlab-link-730
+2026-11-30T11:44:41.4385920Z  * [new branch]        press/publication-review-2026-11-20 -> origin/press/publication-review-2026-11-20
+2026-11-30T11:44:41.4387864Z  * [new branch]        release-2.0.12          -> origin/release-2.0.12
+2026-11-30T11:44:41.4389673Z  * [new branch]        release-2.0.13          -> origin/release-2.0.13
+2026-11-30T11:44:41.4391601Z  * [new branch]        release-2.0.14          -> origin/release-2.0.14
+2026-11-30T11:44:41.4393505Z  * [new branch]        release-2.0.15          -> origin/release-2.0.15
+2026-11-30T11:44:41.4395687Z  * [new branch]        release-2.0.16          -> origin/release-2.0.16
+2026-11-30T11:44:41.4397655Z  * [new branch]        release-2.0.17          -> origin/release-2.0.17
+2026-11-30T11:44:41.4399696Z  * [new branch]        release-2.0.19          -> origin/release-2.0.19
+2026-11-30T11:44:41.4402558Z  * [new branch]        review/853-national-motifs-mac-tablet-20261129 -> origin/review/853-national-motifs-mac-tablet-20261129
+2026-11-30T11:44:41.4406397Z  * [new branch]        review/873-capacity-20261130 -> origin/review/873-capacity-20261130
+2026-11-30T11:44:41.4408576Z  * [new branch]        review/holiday-country-expansion-860-20261129 -> origin/review/holiday-country-expansion-860-20261129
+2026-11-30T11:44:41.4411062Z  * [new branch]        review/holiday-country-language-860-20261129 -> origin/review/holiday-country-language-860-20261129
+2026-11-30T11:44:41.4413249Z  * [new branch]        review/holiday-global-860-20261129 -> origin/review/holiday-global-860-20261129
+2026-11-30T11:44:41.4416037Z  * [new branch]        review/holiday-msmt-860-20261130 -> origin/review/holiday-msmt-860-20261130
+2026-11-30T11:44:41.4418108Z  * [new branch]        review/holiday-multisource-860-20261130 -> origin/review/holiday-multisource-860-20261130
+2026-11-30T11:44:41.4420480Z  * [new branch]        review/holiday-regional-860-20261130 -> origin/review/holiday-regional-860-20261130
+2026-11-30T11:44:41.4422624Z  * [new branch]        review/open-issue-patch-audit-20261129 -> origin/review/open-issue-patch-audit-20261129
+2026-11-30T11:44:41.4425048Z  * [new branch]        review/openholidays-198-polish-864-20261129 -> origin/review/openholidays-198-polish-864-20261129
+2026-11-30T11:44:41.4427366Z  * [new branch]        review/regional-school-display-20261128 -> origin/review/regional-school-display-20261128
+2026-11-30T11:44:41.4429295Z  * [new branch]        website-independent-702 -> origin/website-independent-702
+2026-11-30T11:44:41.4430804Z  * [new branch]        website/languages-713   -> origin/website/languages-713
+2026-11-30T11:44:41.4432342Z  * [new branch]        website/legal-notices-708 -> origin/website/legal-notices-708
+2026-11-30T11:44:41.4433919Z  * [new branch]        website/tray-favicon-715 -> origin/website/tray-favicon-715
+2026-11-30T11:44:41.4435777Z  * [new branch]        work/465-mac-occurrence-native-ci -> origin/work/465-mac-occurrence-native-ci
+2026-11-30T11:44:41.4437436Z  * [new branch]        work/721-macos-airplay  -> origin/work/721-macos-airplay
+2026-11-30T11:44:41.4439066Z  * [new branch]        work/753-linux-photo-measurement -> origin/work/753-linux-photo-measurement
+2026-11-30T11:44:41.4440870Z  * [new branch]        work/770-macos-calendar-import -> origin/work/770-macos-calendar-import
+2026-11-30T11:44:41.4442545Z  * [new branch]        work/772-apple-notes-copy -> origin/work/772-apple-notes-copy
+2026-11-30T11:44:41.4444712Z  * [new branch]        work/773-calendar-settings-entry -> origin/work/773-calendar-settings-entry
+2026-11-30T11:44:41.4447700Z  * [new branch]        work/774-notes-account-draft -> origin/work/774-notes-account-draft
+2026-11-30T11:44:41.4450332Z  * [new branch]        work/775-macos-contact-copy -> origin/work/775-macos-contact-copy
+2026-11-30T11:44:41.4452848Z  * [new branch]        work/777-macos-reminder-copy -> origin/work/777-macos-reminder-copy
+2026-11-30T11:44:41.4455027Z  * [new branch]        work/849-notes-mehrpartnertest -> origin/work/849-notes-mehrpartnertest
+2026-11-30T11:44:41.4456847Z  * [new branch]        work/853-national-motifs-wk-check -> origin/work/853-national-motifs-wk-check
+2026-11-30T11:44:41.4458599Z  * [new branch]        work/android-tablet-20261126 -> origin/work/android-tablet-20261126
+2026-11-30T11:44:41.4460478Z  * [new branch]        work/codereview-20261127-patches -> origin/work/codereview-20261127-patches
+2026-11-30T11:44:41.4462500Z  * [new branch]        work/codereview-20261127-round2-patches -> origin/work/codereview-20261127-round2-patches
+2026-11-30T11:44:41.4464805Z  * [new branch]        work/codereview-20261127-round3-patches -> origin/work/codereview-20261127-round3-patches
+2026-11-30T11:44:41.4466741Z  * [new branch]        work/codereview-854-fr-20261128 -> origin/work/codereview-854-fr-20261128
+2026-11-30T11:44:41.4468635Z  * [new branch]        work/issue-803-period-forecast-patch -> origin/work/issue-803-period-forecast-patch
+2026-11-30T11:44:41.4470860Z  * [new branch]        work/issue395-duration-test-20261128 -> origin/work/issue395-duration-test-20261128
+2026-11-30T11:44:41.4473488Z  * [new branch]        work/macos-issue-fixes-20261126 -> origin/work/macos-issue-fixes-20261126
+2026-11-30T11:44:41.4475526Z  * [new branch]        work/open-issues-audit-20261127 -> origin/work/open-issues-audit-20261127
+2026-11-30T11:44:41.4477292Z  * [new branch]        work/review-853-preview-20261128 -> origin/work/review-853-preview-20261128
+2026-11-30T11:44:41.4478680Z  * [new tag]           v2.0.14                 -> v2.0.14
+2026-11-30T11:44:41.4479701Z  * [new tag]           v2.0.15                 -> v2.0.15
+2026-11-30T11:44:41.4480681Z  * [new tag]           v2.0.16                 -> v2.0.16
+2026-11-30T11:44:41.4481654Z  * [new tag]           v2.0.17                 -> v2.0.17
+2026-11-30T11:44:41.4483115Z  * [new tag]           v2.0.18                 -> v2.0.18
+2026-11-30T11:44:41.4484701Z  * [new tag]           v2.0.19                 -> v2.0.19
+2026-11-30T11:44:41.4486123Z  * [new tag]           v2.0.20                 -> v2.0.20
+2026-11-30T11:44:41.4487627Z  * [new tag]           v2.0.21                 -> v2.0.21
+2026-11-30T11:44:41.4489180Z  * [new tag]           v2.0.22                 -> v2.0.22
+2026-11-30T11:44:41.4490723Z  * [new tag]           v2.0.23                 -> v2.0.23
+2026-11-30T11:44:41.4492365Z  * [new tag]           v2.0.24                 -> v2.0.24
+2026-11-30T11:44:41.4493809Z  * [new tag]           v2.0.25                 -> v2.0.25
+2026-11-30T11:44:41.4495368Z  * [new tag]           v2.0.26                 -> v2.0.26
+2026-11-30T11:44:41.4496791Z  * [new tag]           v2.0.27                 -> v2.0.27
+2026-11-30T11:44:41.4498206Z  * [new tag]           v2.0.28                 -> v2.0.28
+2026-11-30T11:44:41.4499857Z  * [new tag]           v2.0.29                 -> v2.0.29
+2026-11-30T11:44:41.4500899Z  * [new tag]           v2.0.30                 -> v2.0.30
+2026-11-30T11:44:41.4503465Z [command]/usr/bin/git rev-parse --verify --quiet b78d1deb08b06eecc3fe711c73dc9e1e315ba561^{object}
+2026-11-30T11:44:41.4505079Z b78d1deb08b06eecc3fe711c73dc9e1e315ba561
+2026-11-30T11:44:41.4507251Z ##[endgroup]
+2026-11-30T11:44:41.4508475Z ##[group]Determining the checkout info
+2026-11-30T11:44:41.4510151Z ##[endgroup]
+2026-11-30T11:44:41.4511364Z [command]/usr/bin/git sparse-checkout disable
+2026-11-30T11:44:41.4513792Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-30T11:44:41.4516373Z ##[group]Checking out the ref
+2026-11-30T11:44:41.4517511Z [command]/usr/bin/git checkout --progress --force b78d1deb08b06eecc3fe711c73dc9e1e315ba561
+2026-11-30T11:44:42.2254544Z Note: switching to 'b78d1deb08b06eecc3fe711c73dc9e1e315ba561'.
+2026-11-30T11:44:42.2255798Z 
+2026-11-30T11:44:42.2255975Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-30T11:44:42.2256379Z changes and commit them, and you can discard any commits you make in this
+2026-11-30T11:44:42.2256767Z state without impacting any branches by switching back to a branch.
+2026-11-30T11:44:42.2256968Z 
+2026-11-30T11:44:42.2257159Z If you want to create a new branch to retain commits you create, you may
+2026-11-30T11:44:42.2257528Z do so (now or later) by using -c with the switch command. Example:
+2026-11-30T11:44:42.2257722Z 
+2026-11-30T11:44:42.2257829Z   git switch -c <new-branch-name>
+2026-11-30T11:44:42.2257971Z 
+2026-11-30T11:44:42.2258176Z Or undo this operation with:
+2026-11-30T11:44:42.2258306Z 
+2026-11-30T11:44:42.2258392Z   git switch -
+2026-11-30T11:44:42.2258522Z 
+2026-11-30T11:44:42.2258771Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-30T11:44:42.2258998Z 
+2026-11-30T11:44:42.2259583Z HEAD is now at b78d1deb Refs #860: add direct MŠMT source patch and complete-platform verification gate
+2026-11-30T11:44:42.2380621Z ##[endgroup]
+2026-11-30T11:44:42.2430825Z [command]/usr/bin/git log -1 --format=%H
+2026-11-30T11:44:42.2456633Z b78d1deb08b06eecc3fe711c73dc9e1e315ba561
+2026-11-30T11:44:42.2464790Z ##[group]Removing auth
+2026-11-30T11:44:42.2465172Z Removing SSH command configuration
+2026-11-30T11:44:42.2468422Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T11:44:42.2497649Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T11:44:42.2747740Z Removing HTTP extra header
+2026-11-30T11:44:42.2748242Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T11:44:42.2780500Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T11:44:42.3028152Z Removing includeIf entries pointing to credentials config files
+2026-11-30T11:44:42.3028689Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T11:44:42.3052064Z includeif.gitdir:/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/.git.path
+2026-11-30T11:44:42.3052869Z includeif.gitdir:/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/.git/worktrees/*.path
+2026-11-30T11:44:42.3053416Z includeif.gitdir:/github/workspace/.git.path
+2026-11-30T11:44:42.3053826Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-30T11:44:42.3061600Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/.git.path
+2026-11-30T11:44:42.3087165Z /home/runner/work/_temp/git-credentials-50bc5431-b773-451c-a561-ffe3a508e3e9.config
+2026-11-30T11:44:42.3096036Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-50bc5431\-b773\-451c\-a561\-ffe3a508e3e9\.config
+2026-11-30T11:44:42.3129354Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/.git/worktrees/*.path
+2026-11-30T11:44:42.3151423Z /home/runner/work/_temp/git-credentials-50bc5431-b773-451c-a561-ffe3a508e3e9.config
+2026-11-30T11:44:42.3159733Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-50bc5431\-b773\-451c\-a561\-ffe3a508e3e9\.config
+2026-11-30T11:44:42.3191416Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-30T11:44:42.3215791Z /github/runner_temp/git-credentials-50bc5431-b773-451c-a561-ffe3a508e3e9.config
+2026-11-30T11:44:42.3222071Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-50bc5431\-b773\-451c\-a561\-ffe3a508e3e9\.config
+2026-11-30T11:44:42.3258526Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-30T11:44:42.3281037Z /github/runner_temp/git-credentials-50bc5431-b773-451c-a561-ffe3a508e3e9.config
+2026-11-30T11:44:42.3287154Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-50bc5431\-b773\-451c\-a561\-ffe3a508e3e9\.config
+2026-11-30T11:44:42.3320235Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T11:44:42.3564597Z Removing credentials config '/home/runner/work/_temp/git-credentials-50bc5431-b773-451c-a561-ffe3a508e3e9.config'
+2026-11-30T11:44:42.3574404Z ##[endgroup]
+2026-11-30T11:44:42.3768804Z ##[group]Run set -euo pipefail
+2026-11-30T11:44:42.3769138Z [36;1mset -euo pipefail[0m
+2026-11-30T11:44:42.3769361Z [36;1mbase="$EVENT_BASE"[0m
+2026-11-30T11:44:42.3769610Z [36;1mif [[ "$GITHUB_EVENT_NAME" == push && "$base" =~ ^0+$ ]]; then[0m
+2026-11-30T11:44:42.3769926Z [36;1m  # A new branch has no previous SHA. Require the actual default[0m
+2026-11-30T11:44:42.3770246Z [36;1m  # branch as ancestor; never substitute HEAD or an empty tree.[0m
+2026-11-30T11:44:42.3770554Z [36;1m  if [[ "$GITHUB_REF" == "refs/heads/$DEFAULT_BRANCH" ]]; then[0m
+2026-11-30T11:44:42.3770876Z [36;1m    echo "Initial default-branch push has no prior trusted baseline."[0m
+2026-11-30T11:44:42.3771148Z [36;1m    exit 1[0m
+2026-11-30T11:44:42.3771313Z [36;1m  fi[0m
+2026-11-30T11:44:42.3771521Z [36;1m  git check-ref-format "refs/heads/$DEFAULT_BRANCH"[0m
+2026-11-30T11:44:42.3771930Z [36;1m  base=$(git rev-parse --verify --end-of-options "refs/remotes/origin/$DEFAULT_BRANCH^{commit}")[0m
+2026-11-30T11:44:42.3772257Z [36;1mfi[0m
+2026-11-30T11:44:42.3772518Z [36;1mpython3 tools/release_git_guard.py --repo . --base "$base" --head "$CHECK_HEAD"[0m
+2026-11-30T11:44:42.3805271Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T11:44:42.3805528Z env:
+2026-11-30T11:44:42.3805716Z   EVENT_BASE: 0000000000000000000000000000000000000000
+2026-11-30T11:44:42.3805976Z   CHECK_HEAD: b78d1deb08b06eecc3fe711c73dc9e1e315ba561
+2026-11-30T11:44:42.3806203Z   DEFAULT_BRANCH: main
+2026-11-30T11:44:42.3806383Z ##[endgroup]
+2026-11-30T11:44:42.4841769Z {"base": "8b319a8fa90a59f3124554b5275a3b340b1cdc62", "commits_checked": 11, "entries_checked": 652, "head": "b78d1deb08b06eecc3fe711c73dc9e1e315ba561", "safe": true, "violations": []}
+2026-11-30T11:44:42.5033581Z ##[group]Run python3 -m unittest -v test_release_git_guard test_gitlab_release_storage test_gitlab_storage_api
+2026-11-30T11:44:42.5034269Z [36;1mpython3 -m unittest -v test_release_git_guard test_gitlab_release_storage test_gitlab_storage_api[0m
+2026-11-30T11:44:42.5064813Z shell: /usr/bin/bash -e {0}
+2026-11-30T11:44:42.5065099Z ##[endgroup]
+2026-11-30T11:44:42.6480792Z test_archive_and_platform_suffixes_are_case_insensitive (test_release_git_guard.ReleaseGitGuardTests.test_archive_and_platform_suffixes_are_case_insensitive) ... ok
+2026-11-30T11:44:42.6960384Z test_changed_historical_package_is_rejected (test_release_git_guard.ReleaseGitGuardTests.test_changed_historical_package_is_rejected) ... ok
+2026-11-30T11:44:42.7327937Z test_control_characters_in_path_cannot_inject_log_lines (test_release_git_guard.ReleaseGitGuardTests.test_control_characters_in_path_cannot_inject_log_lines) ... ok
+2026-11-30T11:44:42.8042608Z test_exact_limit_is_allowed_for_source (test_release_git_guard.ReleaseGitGuardTests.test_exact_limit_is_allowed_for_source) ... ok
+2026-11-30T11:44:42.8745613Z test_large_blob_cannot_hide_under_source_extension (test_release_git_guard.ReleaseGitGuardTests.test_large_blob_cannot_hide_under_source_extension) ... ok
+2026-11-30T11:44:42.9410949Z test_merge_does_not_reject_unchanged_baseline_archive (test_release_git_guard.ReleaseGitGuardTests.test_merge_does_not_reject_unchanged_baseline_archive) ... ok
+2026-11-30T11:44:43.0089752Z test_merge_side_history_with_deleted_package_is_checked (test_release_git_guard.ReleaseGitGuardTests.test_merge_side_history_with_deleted_package_is_checked) ... ok
+2026-11-30T11:44:43.0683394Z test_merged_unrelated_root_cannot_hide_deleted_package (test_release_git_guard.ReleaseGitGuardTests.test_merged_unrelated_root_cannot_hide_deleted_package) ... ok
+2026-11-30T11:44:43.1258897Z test_nonancestor_base_is_rejected (test_release_git_guard.ReleaseGitGuardTests.test_nonancestor_base_is_rejected) ... ok
+2026-11-30T11:44:43.2020564Z test_package_committed_then_deleted_is_still_rejected (test_release_git_guard.ReleaseGitGuardTests.test_package_committed_then_deleted_is_still_rejected) ... ok
+2026-11-30T11:44:43.2331304Z test_ref_option_injection_is_rejected (test_release_git_guard.ReleaseGitGuardTests.test_ref_option_injection_is_rejected) ... ok
+2026-11-30T11:44:43.2711651Z test_rename_of_existing_source_to_package_path_is_rejected (test_release_git_guard.ReleaseGitGuardTests.test_rename_of_existing_source_to_package_path_is_rejected) ... ok
+2026-11-30T11:44:43.3150722Z test_renamed_baseline_lfs_pointer_is_rejected (test_release_git_guard.ReleaseGitGuardTests.test_renamed_baseline_lfs_pointer_is_rejected) ... ok
+2026-11-30T11:44:43.3552895Z test_replace_ref_cannot_hide_package_commit (test_release_git_guard.ReleaseGitGuardTests.test_replace_ref_cannot_hide_package_commit) ... ok
+2026-11-30T11:44:43.4136061Z test_shallow_repository_is_rejected (test_release_git_guard.ReleaseGitGuardTests.test_shallow_repository_is_rejected) ... ok
+2026-11-30T11:44:43.4516314Z test_small_lfs_pointer_under_innocuous_name_is_rejected (test_release_git_guard.ReleaseGitGuardTests.test_small_lfs_pointer_under_innocuous_name_is_rejected) ... ok
+2026-11-30T11:44:43.4882656Z test_small_repository_metadata_and_checksums_remain_allowed (test_release_git_guard.ReleaseGitGuardTests.test_small_repository_metadata_and_checksums_remain_allowed) ... ok
+2026-11-30T11:44:43.5335397Z test_source_only_commits_pass (test_release_git_guard.ReleaseGitGuardTests.test_source_only_commits_pass) ... ok
+2026-11-30T11:44:43.5906982Z test_symlink_is_inspected_without_following_worktree_target (test_release_git_guard.ReleaseGitGuardTests.test_symlink_is_inspected_without_following_worktree_target) ... ok
+2026-11-30T11:44:43.6773403Z test_unchanged_historical_package_lfs_and_large_blob_pass (test_release_git_guard.ReleaseGitGuardTests.test_unchanged_historical_package_lfs_and_large_blob_pass) ... ok
+2026-11-30T11:44:43.7143226Z test_windows_trailing_dot_cannot_hide_installer (test_release_git_guard.ReleaseGitGuardTests.test_windows_trailing_dot_cannot_hide_installer) ... ok
+2026-11-30T11:44:43.7206562Z test_active_package_changed_after_activation_prevents_old_deletion (test_gitlab_release_storage.ReleaseStorageTests.test_active_package_changed_after_activation_prevents_old_deletion) ... ok
+2026-11-30T11:44:43.7289281Z test_ambiguous_successful_commits_are_recovered_by_readback (test_gitlab_release_storage.ReleaseStorageTests.test_ambiguous_successful_commits_are_recovered_by_readback) ... ok
+2026-11-30T11:44:43.7327904Z test_changed_deletion_inventory_after_activation_is_not_deleted (test_gitlab_release_storage.ReleaseStorageTests.test_changed_deletion_inventory_after_activation_is_not_deleted) ... ok
+2026-11-30T11:44:43.7349739Z test_completed_plan_replay_is_read_only (test_gitlab_release_storage.ReleaseStorageTests.test_completed_plan_replay_is_read_only) ... ok
+2026-11-30T11:44:43.7355837Z test_desktop_adapter_cannot_publish_checksums_as_update_manifest (test_gitlab_release_storage.ReleaseStorageTests.test_desktop_adapter_cannot_publish_checksums_as_update_manifest) ... ok
+2026-11-30T11:44:43.7398256Z test_detail_404_during_pending_deletion_is_not_reported_as_freed (test_gitlab_release_storage.ReleaseStorageTests.test_detail_404_during_pending_deletion_is_not_reported_as_freed) ... ok
+2026-11-30T11:44:43.7420832Z test_every_prior_metadata_path_is_required_and_owned (test_gitlab_release_storage.ReleaseStorageTests.test_every_prior_metadata_path_is_required_and_owned) ... ok
+2026-11-30T11:44:43.7454359Z test_existing_release_authorization_is_rechecked_before_activation (test_gitlab_release_storage.ReleaseStorageTests.test_existing_release_authorization_is_rechecked_before_activation) ... ok
+2026-11-30T11:44:43.7657380Z test_failed_remote_validation_never_activates_or_deletes (test_gitlab_release_storage.ReleaseStorageTests.test_failed_remote_validation_never_activates_or_deletes) ... ok
+2026-11-30T11:44:43.7676496Z test_first_publish_plan_is_read_only_and_activation_follows_full_verification (test_gitlab_release_storage.ReleaseStorageTests.test_first_publish_plan_is_read_only_and_activation_follows_full_verification) ... ok
+2026-11-30T11:44:43.7762716Z test_interrupted_cleanup_resumes_with_no_upload_or_rollback (test_gitlab_release_storage.ReleaseStorageTests.test_interrupted_cleanup_resumes_with_no_upload_or_rollback) ... ok
+2026-11-30T11:44:43.7791561Z test_metadata_changed_during_upload_stops_further_mutation (test_gitlab_release_storage.ReleaseStorageTests.test_metadata_changed_during_upload_stops_further_mutation) ... ok
+2026-11-30T11:44:43.7815310Z test_private_resume_identity_is_never_written_to_public_state (test_gitlab_release_storage.ReleaseStorageTests.test_private_resume_identity_is_never_written_to_public_state) ... ok
+2026-11-30T11:44:43.7847425Z test_report_failure_after_confirmed_deletion_preserves_evidence_on_resume (test_gitlab_release_storage.ReleaseStorageTests.test_report_failure_after_confirmed_deletion_preserves_evidence_on_resume) ... ok
+2026-11-30T11:44:43.7869383Z test_resume_budget_counts_only_bytes_still_missing (test_gitlab_release_storage.ReleaseStorageTests.test_resume_budget_counts_only_bytes_still_missing) ... ok
+2026-11-30T11:44:43.7888119Z test_same_plan_with_another_execution_id_cannot_take_over (test_gitlab_release_storage.ReleaseStorageTests.test_same_plan_with_another_execution_id_cannot_take_over) ... ok
+2026-11-30T11:44:43.7897772Z test_same_project_path_with_replacement_numeric_id_stops_before_mutation (test_gitlab_release_storage.ReleaseStorageTests.test_same_project_path_with_replacement_numeric_id_stops_before_mutation) ... ok
+2026-11-30T11:44:43.7933960Z test_second_publish_deletes_exact_previous_only_after_activation (test_gitlab_release_storage.ReleaseStorageTests.test_second_publish_deletes_exact_previous_only_after_activation) ... ok
+2026-11-30T11:44:43.8031630Z test_stale_or_invalid_plan_inputs_stop_before_any_mutation (test_gitlab_release_storage.ReleaseStorageTests.test_stale_or_invalid_plan_inputs_stop_before_any_mutation) ... ok
+2026-11-30T11:44:43.8042621Z test_state_compare_and_swap_conflict_cannot_activate (test_gitlab_release_storage.ReleaseStorageTests.test_state_compare_and_swap_conflict_cannot_activate) ... ok
+2026-11-30T11:44:43.8049700Z test_unknown_old_versions_are_never_automatically_adopted (test_gitlab_release_storage.ReleaseStorageTests.test_unknown_old_versions_are_never_automatically_adopted) ... ok
+2026-11-30T11:44:43.8091199Z test_upload_failure_preserves_active_metadata_then_resumes_without_duplicate_upload (test_gitlab_release_storage.ReleaseStorageTests.test_upload_failure_preserves_active_metadata_then_resumes_without_duplicate_upload) ... ok
+2026-11-30T11:44:43.8150858Z test_all_statuses_and_more_than_one_hundred_packages_without_headers (test_gitlab_storage_api.StorageAPITests.test_all_statuses_and_more_than_one_hundred_packages_without_headers) ... ok
+2026-11-30T11:44:43.8331192Z test_bad_next_page_or_wrong_current_page_is_rejected (test_gitlab_storage_api.StorageAPITests.test_bad_next_page_or_wrong_current_page_is_rejected) ... ok
+2026-11-30T11:44:43.8362907Z test_conflicting_ids_across_status_queries_fail (test_gitlab_storage_api.StorageAPITests.test_conflicting_ids_across_status_queries_fail) ... ok
+2026-11-30T11:44:43.8490531Z test_delete_requires_204_and_does_not_swallow_404 (test_gitlab_storage_api.StorageAPITests.test_delete_requires_204_and_does_not_swallow_404) ... ok
+2026-11-30T11:44:43.8659284Z test_download_checks_hash_size_truncation_and_oversize_streaming (test_gitlab_storage_api.StorageAPITests.test_download_checks_hash_size_truncation_and_oversize_streaming) ... ok
+2026-11-30T11:44:43.8766217Z test_encoded_segments_queries_and_commit_payload (test_gitlab_storage_api.StorageAPITests.test_encoded_segments_queries_and_commit_payload) ... ok
+2026-11-30T11:44:43.8801259Z test_file_pagination_reads_extra_empty_page_after_full_page (test_gitlab_storage_api.StorageAPITests.test_file_pagination_reads_extra_empty_page_after_full_page) ... ok
+2026-11-30T11:44:43.8836692Z test_identical_ids_across_status_queries_are_deduplicated (test_gitlab_storage_api.StorageAPITests.test_identical_ids_across_status_queries_are_deduplicated) ... ok
+2026-11-30T11:44:43.8934314Z test_inconsistent_totals_do_not_allow_a_partial_inventory (test_gitlab_storage_api.StorageAPITests.test_inconsistent_totals_do_not_allow_a_partial_inventory) ... ok
+2026-11-30T11:44:43.9325787Z test_invalid_ids_and_malformed_pages_fail (test_gitlab_storage_api.StorageAPITests.test_invalid_ids_and_malformed_pages_fail) ... ok
+2026-11-30T11:44:43.9358778Z test_invalid_project_or_path_rejected_before_request (test_gitlab_storage_api.StorageAPITests.test_invalid_project_or_path_rejected_before_request) ... ok
+2026-11-30T11:44:43.9541886Z test_json_limit_duplicate_keys_and_truncation (test_gitlab_storage_api.StorageAPITests.test_json_limit_duplicate_keys_and_truncation) ... ok
+2026-11-30T11:44:43.9573612Z test_malformed_package_identity_is_not_silently_omitted (test_gitlab_storage_api.StorageAPITests.test_malformed_package_identity_is_not_silently_omitted) ... ok
+2026-11-30T11:44:43.9750478Z test_missing_objects_are_only_404_not_403_or_500 (test_gitlab_storage_api.StorageAPITests.test_missing_objects_are_only_404_not_403_or_500) ... ok
+2026-11-30T11:44:43.9785152Z test_page_limit_does_not_return_partial_inventory (test_gitlab_storage_api.StorageAPITests.test_page_limit_does_not_return_partial_inventory) ... ok
+2026-11-30T11:44:43.9816988Z test_private_registry_does_not_pass_public_download_verification (test_gitlab_storage_api.StorageAPITests.test_private_registry_does_not_pass_public_download_verification) ... ok
+2026-11-30T11:44:43.9907847Z test_project_statistics_are_not_fabricated (test_gitlab_storage_api.StorageAPITests.test_project_statistics_are_not_fabricated) ... ok
+2026-11-30T11:44:43.9939380Z test_public_download_omits_publisher_token_but_inventory_keeps_it (test_gitlab_storage_api.StorageAPITests.test_public_download_omits_publisher_token_but_inventory_keeps_it) ... ok
+2026-11-30T11:44:44.0233635Z test_redirects_do_not_forward_credentials_to_any_target (test_gitlab_storage_api.StorageAPITests.test_redirects_do_not_forward_credentials_to_any_target) ... ok
+2026-11-30T11:44:44.0269051Z test_repeated_page_is_rejected (test_gitlab_storage_api.StorageAPITests.test_repeated_page_is_rejected) ... ok
+2026-11-30T11:44:44.0302585Z test_transport_errors_are_sanitized (test_gitlab_storage_api.StorageAPITests.test_transport_errors_are_sanitized) ... ok
+2026-11-30T11:44:44.0379228Z test_upload_rejects_changes_or_unconsumed_source (test_gitlab_storage_api.StorageAPITests.test_upload_rejects_changes_or_unconsumed_source) ... ok
+2026-11-30T11:44:44.0424284Z test_upload_uses_bounded_file_stream_and_content_length (test_gitlab_storage_api.StorageAPITests.test_upload_uses_bounded_file_stream_and_content_length) ... ok
+2026-11-30T11:44:44.0425125Z 
+2026-11-30T11:44:44.0425282Z ----------------------------------------------------------------------
+2026-11-30T11:44:44.0425642Z Ran 66 tests in 1.433s
+2026-11-30T11:44:44.0425763Z 
+2026-11-30T11:44:44.0425847Z OK
+2026-11-30T11:44:44.0863027Z ##[group]Run python3 -m venv "$RUNNER_TEMP/release-storage-python"
+2026-11-30T11:44:44.0863339Z [36;1mpython3 -m venv "$RUNNER_TEMP/release-storage-python"[0m
+2026-11-30T11:44:44.0863735Z [36;1m"$RUNNER_TEMP/release-storage-python/bin/python" -m pip install --disable-pip-version-check pytest==8.3.5 cryptography==50.0.0[0m
+2026-11-30T11:44:44.0893404Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T11:44:44.0893618Z ##[endgroup]
+2026-11-30T11:44:46.1499130Z Collecting pytest==8.3.5
+2026-11-30T11:44:46.1950314Z   Downloading pytest-8.3.5-py3-none-any.whl.metadata (7.6 kB)
+2026-11-30T11:44:46.3289734Z Collecting cryptography==50.0.0
+2026-11-30T11:44:46.3419448Z   Downloading cryptography-50.0.0-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.3 kB)
+2026-11-30T11:44:46.3637219Z Collecting iniconfig (from pytest==8.3.5)
+2026-11-30T11:44:46.3762927Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-11-30T11:44:46.4004959Z Collecting packaging (from pytest==8.3.5)
+2026-11-30T11:44:46.4131904Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-11-30T11:44:46.4363110Z Collecting pluggy<2,>=1.5 (from pytest==8.3.5)
+2026-11-30T11:44:46.4489335Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-30T11:44:46.5231061Z Collecting cffi>=2.0.0 (from cryptography==50.0.0)
+2026-11-30T11:44:46.5357937Z   Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-11-30T11:44:46.5572242Z Collecting pycparser (from cffi>=2.0.0->cryptography==50.0.0)
+2026-11-30T11:44:46.5695757Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-11-30T11:44:46.5862874Z Downloading pytest-8.3.5-py3-none-any.whl (343 kB)
+2026-11-30T11:44:46.6361139Z Downloading cryptography-50.0.0-cp311-abi3-manylinux_2_34_x86_64.whl (4.7 MB)
+2026-11-30T11:44:46.6947707Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.7/4.7 MB 82.5 MB/s eta 0:00:00
+2026-11-30T11:44:46.7075670Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-30T11:44:46.7221183Z Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+2026-11-30T11:44:46.7367167Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-11-30T11:44:46.7505395Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-11-30T11:44:46.7646675Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-11-30T11:44:46.7798924Z Installing collected packages: pycparser, pluggy, packaging, iniconfig, pytest, cffi, cryptography
+2026-11-30T11:44:47.1808834Z 
+2026-11-30T11:44:47.1819759Z Successfully installed cffi-2.1.1 cryptography-50.0.0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pycparser-3.12 pytest-8.3.5
+2026-11-30T11:44:47.2798162Z ##[group]Run "$RUNNER_TEMP/release-storage-python/bin/python" -B -m pytest -q \
+2026-11-30T11:44:47.2798543Z [36;1m"$RUNNER_TEMP/release-storage-python/bin/python" -B -m pytest -q \[0m
+2026-11-30T11:44:47.2798866Z [36;1m  magnolie-organizer/pruefungen/test_release_storage_candidate.py \[0m
+2026-11-30T11:44:47.2799157Z [36;1m  magnolie-organizer/pruefungen/test_release_packaging.py \[0m
+2026-11-30T11:44:47.2799435Z [36;1m  magnolie-organizer/pruefungen/test_release_signatur.py \[0m
+2026-11-30T11:44:47.2799712Z [36;1m  magnolie-organizer/pruefungen/test_release_authorization.py \[0m
+2026-11-30T11:44:47.2799992Z [36;1m  magnolie-organizer/pruefungen/test_update_security.py[0m
+2026-11-30T11:44:47.2829909Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T11:44:47.2830147Z ##[endgroup]
+2026-11-30T11:44:50.5355001Z ........................................................................ [ 21%]
+2026-11-30T11:45:01.5221105Z ........................................................................ [ 42%]
+2026-11-30T11:45:01.9467839Z ........................................................................ [ 64%]
+2026-11-30T11:45:02.2135359Z ........................................................................ [ 85%]
+2026-11-30T11:45:02.2825141Z ................................................                         [100%]
+2026-11-30T11:45:02.2825524Z 336 passed in 14.85s
+2026-11-30T11:45:02.3739436Z Post job cleanup.
+2026-11-30T11:45:02.4375823Z [command]/usr/bin/git version
+2026-11-30T11:45:02.4416897Z git version 2.56.1
+2026-11-30T11:45:02.4444794Z Temporarily overriding HOME='/home/runner/work/_temp/ee2d456d-58ad-4cae-89a4-c9fdbbc55912' before making global git config changes
+2026-11-30T11:45:02.4445600Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T11:45:02.4448990Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-11-30T11:45:02.4495099Z Removing SSH command configuration
+2026-11-30T11:45:02.4500458Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T11:45:02.4536642Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T11:45:02.4842644Z Removing HTTP extra header
+2026-11-30T11:45:02.4849081Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T11:45:02.4888288Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T11:45:02.5204740Z Removing includeIf entries pointing to credentials config files
+2026-11-30T11:45:02.5211807Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T11:45:02.5247248Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T11:45:02.5643757Z Cleaning up orphan processes

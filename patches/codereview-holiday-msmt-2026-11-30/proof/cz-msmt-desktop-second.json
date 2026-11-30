@@ -1,0 +1,153 @@
+{
+  "at": "2026-11-30T11:32:51.674Z",
+  "source_sha256": {
+    "contracts/holiday-source-routing.json": "f5d7bf60401009ade4570447f7d0a7ae675c5a59ad09f42de3accfd8cf0655e3",
+    "magnolie-organizer/web/anwendung.js": "8a6e0edfe660cb80e30027cc98d31679c7e42ae50f88174502ed28418a00ec77",
+    "magnolie-organizer-windows/app/web/anwendung.js": "816d04d36b5b611c73969b08112dc6d7b6f6ea656ec80d3121921d395e58f543",
+    "magnolie-organizer-windows/tests/holiday-cz-msmt.js": "e8c4466089f6efacb68f18bf32f9964e3828c3493d7a626a62b6e693a32710e9"
+  },
+  "passed": 28,
+  "total": 28,
+  "results": [
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Czech selection offers exactly 78 own districts offline and survives language/country changes",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CZ-PR-1-5: only the published district spring period is imported",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CZ-PR-6-10: only the published district spring period is imported",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CZ-ST-BN: only the published district spring period is imported",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CZ-PR-1-5: public administrative alias never revives ambiguous school cache",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CZ-PR-6-10: public administrative alias never revives ambiguous school cache",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Administrative Prague public response imports under a school selection and keeps public coverage separate",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "wrong-group: managed Czech school rows require current exact proof",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "wrong-receipt: managed Czech school rows require current exact proof",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "missing-receipt: managed Czech school rows require current exact proof",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "unknown-source: managed Czech school rows require current exact proof",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Country-only query preserves cached facts but cannot import any regional managed school period",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "2028 summer retains its published September end and Christmas keeps one stable cross-year record",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Failed public provider leaves independently verified MŠMT facts and no full school-year deletion claim",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Czech selection offers exactly 78 own districts offline and survives language/country changes",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CZ-PR-1-5: only the published district spring period is imported",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CZ-PR-6-10: only the published district spring period is imported",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CZ-ST-BN: only the published district spring period is imported",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CZ-PR-1-5: public administrative alias never revives ambiguous school cache",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CZ-PR-6-10: public administrative alias never revives ambiguous school cache",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Administrative Prague public response imports under a school selection and keeps public coverage separate",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "wrong-group: managed Czech school rows require current exact proof",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "wrong-receipt: managed Czech school rows require current exact proof",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "missing-receipt: managed Czech school rows require current exact proof",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "unknown-source: managed Czech school rows require current exact proof",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Country-only query preserves cached facts but cannot import any regional managed school period",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "2028 summer retains its published September end and Christmas keeps one stable cross-year record",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Failed public provider leaves independently verified MŠMT facts and no full school-year deletion claim",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,769 @@
+{
+  "candidates": {
+    "initial": {
+      "candidate": "b78d1deb08b06eecc3fe711c73dc9e1e315ba561",
+      "tree": "4c29cec27cf703855866384b844729003365dcc9",
+      "run": 46412062227,
+      "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46412062227",
+      "conclusion": "failure",
+      "patchSHA256": "4e2a26b3564d1b3f4cb136d040bacd7f7bb922b945663fdcd17eb02372dc8246",
+      "jobs": [
+        {
+          "id": 141825237527,
+          "name": "macos-swift-service",
+          "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46412062227/job/141825237527",
+          "conclusion": "success",
+          "log": "job-141825237527.log",
+          "logBytes": 219439,
+          "logSHA256": "f82bb4529fb5c9b4ed8ccfd5559b1e2fa2e0f2bb57ffe1f0526e84ab8bb26242",
+          "boundProductFiles": 24,
+          "binding": {
+            "reviewCommit": "b78d1deb08b06eecc3fe711c73dc9e1e315ba561",
+            "reviewRef": "refs/heads/review/holiday-msmt-860-20261130",
+            "productMain": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+            "regionalPatchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+            "multipleSourcePatchSHA256": "b8b626028ca0a6d8449a3c22a4acd7a46122db5852bc787aaa6c482398783d1c",
+            "patchSHA256": "4e2a26b3564d1b3f4cb136d040bacd7f7bb922b945663fdcd17eb02372dc8246",
+            "appliedSourceSHA256": {
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt": "0a154cd4b4838aa9dacc04a24e0c83565163ff751275cb35782770262d28f4d6",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "08b7877224a8e57ed4577bf2c242d4349cd68fb904c0c8ed54f1f976084948a2",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "41f5fb8ee44eddb30b528d2af3802469cd20f53cecb7800468fc8636d0c99701",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "94925cb4431cde83c89741dcae4683dd4c247efcc20acb5227b464407bd61708",
+              "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift": "237c3006e2c05485030c85b126ae4ab52119d2e770a4c9fa3dda44b4e96cf00e",
+              "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift": "157d1637d4ee402d938002f483b98efcc719efb30405fcce84f9e1d016cef78e",
+              "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift": "7b909c88db59876db935a60542c2ec7787b907c2d89b6a6aee44fae00359ae46",
+              "Magnolie-Organizer-macOS-Beta/tests/ui_host.mjs": "d5568c2a6c57c85ca4495a3a8aaae6be7ce7cb0e8dced2f420d508d12c31bfd9",
+              "contracts/holiday-source-routing.json": "f5d7bf60401009ade4570447f7d0a7ae675c5a59ad09f42de3accfd8cf0655e3",
+              "magnolie-organizer-windows/BridgeDispatcher.cs": "d2e71d406fefae4c5f48037aa235d1021f93a8dde5e56f821d10831fdf20cca2",
+              "magnolie-organizer-windows/OfficialHolidayCatalog.cs": "01ce5df44bc9dbc987cf91b82efd8375d4f11007f5b4d09e6695270cb8a820ff",
+              "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs": "f09234eb090cd54cf012b87ae2684c089f27e33cda44a67b509de792ed5c6716",
+              "magnolie-organizer-windows/app/web/anwendung.js": "816d04d36b5b611c73969b08112dc6d7b6f6ea656ec80d3121921d395e58f543",
+              "magnolie-organizer-windows/app/web/calendar-data-NOTICE.txt": "7bc6569254953ca48322f213e003a1bd7f3c506a96fe978a435b8e5139ba7547",
+              "magnolie-organizer-windows/tests/holiday-cache.js": "f7be553fc2cf6a3d03fb211e2ae1d5e11365ec54ca9cacdf47c1d3a2412ffbe9",
+              "magnolie-organizer-windows/tests/holiday-cz-msmt.js": "e8c4466089f6efacb68f18bf32f9964e3828c3493d7a626a62b6e693a32710e9",
+              "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt": "4a6542dedbbb2fb9a507acdd68d9614f113e3c547b28ad5eebcd8ebfecf58c21",
+              "magnolie-organizer-windows/tests/setup-country-catalogs.py": "46be0f53c39980e5bf05f6c1f72f5cdc91668d2af31e658ade19b7ba41999e47",
+              "magnolie-organizer/bin/magnolie-organizer": "dcde4a8ce83927625849a70fcef57c86019527beeec6ae56fd39834486ebb8b0",
+              "magnolie-organizer/bin/magnolie_holiday_catalog.py": "6f9bd266780ddbabdd98fc2afa97f7a0a5984f7ae469636593bd788504f5d8e1",
+              "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "6e7860f85e9d6e4fd94347ecd069d0e6d8457c260a163322369852d8ccef7663",
+              "magnolie-organizer/pruefungen/test_holiday_multisource.py": "aa6b41376085d85a7aa2d82cbbedc868ded62846610ea7044dc47e54000c56b6",
+              "magnolie-organizer/web/anwendung.js": "8a6e0edfe660cb80e30027cc98d31679c7e42ae50f88174502ed28418a00ec77",
+              "tools/generate_holiday_catalog.py": "03068255770a2e4623a92adcc3c17848285e18361b8f64066815f9b67a5602e0"
+            },
+            "scope": "Exact regional base, verified multiple-source stage, additional MŠMT patch; disposable checkout"
+          },
+          "baselineMEN": {
+            "ok": true,
+            "checks": 51,
+            "mutationCount": 31,
+            "legacyCountries": 36,
+            "legacyEntries": 3028,
+            "calendarRevision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6",
+            "routingContractSha256": "b0b3061a5b7b19b71a7918238ad1fadc872e4e9a43e499d5cdc396e9d25fd9a0",
+            "baselineSourceSha256": "7eb5f4f83d62f700008c18be371ad8035d5f5e17ad93b8f3e68c3d1574faa34a",
+            "baselineMode": "file",
+            "nativeCompilationClaimed": false
+          },
+          "failedSteps": [],
+          "result": {
+            "registered": 58,
+            "passed": 57,
+            "skipped": 1,
+            "failures": 0
+          },
+          "toolchainLines": [
+            "arm64",
+            "ProductName:\t\tmacOS",
+            "ProductVersion:\t\t15.8.2",
+            "BuildVersion:\t\t24H232",
+            "Xcode 16.4",
+            "Build version 16F6",
+            "swift-driver version: 1.120.5 Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)",
+            "Target: arm64-apple-macosx15.0"
+          ]
+        },
+        {
+          "id": 141825237651,
+          "name": "desktop-provider",
+          "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46412062227/job/141825237651",
+          "conclusion": "failure",
+          "log": "job-141825237651.log",
+          "logBytes": 122739,
+          "logSHA256": "0760f46c31bc115c0f93ce9741d16fdec029f1a0eda9f89d036f927dd82d2d4a",
+          "boundProductFiles": 24,
+          "binding": {
+            "reviewCommit": "b78d1deb08b06eecc3fe711c73dc9e1e315ba561",
+            "reviewRef": "refs/heads/review/holiday-msmt-860-20261130",
+            "productMain": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+            "regionalPatchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+            "multipleSourcePatchSHA256": "b8b626028ca0a6d8449a3c22a4acd7a46122db5852bc787aaa6c482398783d1c",
+            "patchSHA256": "4e2a26b3564d1b3f4cb136d040bacd7f7bb922b945663fdcd17eb02372dc8246",
+            "appliedSourceSHA256": {
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt": "0a154cd4b4838aa9dacc04a24e0c83565163ff751275cb35782770262d28f4d6",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "08b7877224a8e57ed4577bf2c242d4349cd68fb904c0c8ed54f1f976084948a2",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "41f5fb8ee44eddb30b528d2af3802469cd20f53cecb7800468fc8636d0c99701",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "94925cb4431cde83c89741dcae4683dd4c247efcc20acb5227b464407bd61708",
+              "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift": "237c3006e2c05485030c85b126ae4ab52119d2e770a4c9fa3dda44b4e96cf00e",
+              "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift": "157d1637d4ee402d938002f483b98efcc719efb30405fcce84f9e1d016cef78e",
+              "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift": "7b909c88db59876db935a60542c2ec7787b907c2d89b6a6aee44fae00359ae46",
+              "Magnolie-Organizer-macOS-Beta/tests/ui_host.mjs": "d5568c2a6c57c85ca4495a3a8aaae6be7ce7cb0e8dced2f420d508d12c31bfd9",
+              "contracts/holiday-source-routing.json": "f5d7bf60401009ade4570447f7d0a7ae675c5a59ad09f42de3accfd8cf0655e3",
+              "magnolie-organizer-windows/BridgeDispatcher.cs": "d2e71d406fefae4c5f48037aa235d1021f93a8dde5e56f821d10831fdf20cca2",
+              "magnolie-organizer-windows/OfficialHolidayCatalog.cs": "01ce5df44bc9dbc987cf91b82efd8375d4f11007f5b4d09e6695270cb8a820ff",
+              "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs": "f09234eb090cd54cf012b87ae2684c089f27e33cda44a67b509de792ed5c6716",
+              "magnolie-organizer-windows/app/web/anwendung.js": "816d04d36b5b611c73969b08112dc6d7b6f6ea656ec80d3121921d395e58f543",
+              "magnolie-organizer-windows/app/web/calendar-data-NOTICE.txt": "7bc6569254953ca48322f213e003a1bd7f3c506a96fe978a435b8e5139ba7547",
+              "magnolie-organizer-windows/tests/holiday-cache.js": "f7be553fc2cf6a3d03fb211e2ae1d5e11365ec54ca9cacdf47c1d3a2412ffbe9",
+              "magnolie-organizer-windows/tests/holiday-cz-msmt.js": "e8c4466089f6efacb68f18bf32f9964e3828c3493d7a626a62b6e693a32710e9",
+              "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt": "4a6542dedbbb2fb9a507acdd68d9614f113e3c547b28ad5eebcd8ebfecf58c21",
+              "magnolie-organizer-windows/tests/setup-country-catalogs.py": "46be0f53c39980e5bf05f6c1f72f5cdc91668d2af31e658ade19b7ba41999e47",
+              "magnolie-organizer/bin/magnolie-organizer": "dcde4a8ce83927625849a70fcef57c86019527beeec6ae56fd39834486ebb8b0",
+              "magnolie-organizer/bin/magnolie_holiday_catalog.py": "6f9bd266780ddbabdd98fc2afa97f7a0a5984f7ae469636593bd788504f5d8e1",
+              "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "6e7860f85e9d6e4fd94347ecd069d0e6d8457c260a163322369852d8ccef7663",
+              "magnolie-organizer/pruefungen/test_holiday_multisource.py": "aa6b41376085d85a7aa2d82cbbedc868ded62846610ea7044dc47e54000c56b6",
+              "magnolie-organizer/web/anwendung.js": "8a6e0edfe660cb80e30027cc98d31679c7e42ae50f88174502ed28418a00ec77",
+              "tools/generate_holiday_catalog.py": "03068255770a2e4623a92adcc3c17848285e18361b8f64066815f9b67a5602e0"
+            },
+            "scope": "Exact regional base, verified multiple-source stage, additional MŠMT patch; disposable checkout"
+          },
+          "baselineMEN": {
+            "ok": true,
+            "checks": 51,
+            "mutationCount": 31,
+            "legacyCountries": 36,
+            "legacyEntries": 3028,
+            "calendarRevision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6",
+            "routingContractSha256": "b0b3061a5b7b19b71a7918238ad1fadc872e4e9a43e499d5cdc396e9d25fd9a0",
+            "baselineSourceSha256": "7eb5f4f83d62f700008c18be371ad8035d5f5e17ad93b8f3e68c3d1574faa34a",
+            "baselineMode": "file",
+            "nativeCompilationClaimed": false
+          },
+          "failedSteps": [
+            "Verify country and concrete-region setup catalogs"
+          ],
+          "results": {
+            "setup": {
+              "passed": 396,
+              "total": 397,
+              "uiLanguages": 20
+            },
+            "javascriptSuites": {
+              "holiday-cz-msmt": 28,
+              "holiday-multisource": 74,
+              "holiday-cache": 188,
+              "holiday-cache-mcp": 36,
+              "holiday-coverage-contract": 44,
+              "holiday-semantics": 90,
+              "holiday-provider-regions": 78,
+              "holiday-cultural-regions": 36,
+              "holiday-cultural-motifs": 110
+            },
+            "javascriptPassed": 684,
+            "pythonTests": 119,
+            "csharp": [
+              {
+                "total": 149,
+                "passed": 149,
+                "failed": 0,
+                "runtime": "8.0.34",
+                "scope": "actual C# methods / offline HTTP / Linux source host"
+              },
+              {
+                "total": 90,
+                "passed": 90,
+                "failed": 0,
+                "runtime": "8.0.34",
+                "scope": "actual C# methods and full parser / offline HTTP / host runtime"
+              }
+            ],
+            "macosDomAssertions": 831,
+            "generator": {
+              "ok": true,
+              "passed": 105,
+              "total": 105,
+              "sections": {
+                "integration": {
+                  "passed": 14,
+                  "total": 14
+                },
+                "preservation": {
+                  "passed": 4,
+                  "total": 4
+                },
+                "historical-binding": {
+                  "passed": 2,
+                  "total": 2
+                },
+                "profile-facts": {
+                  "passed": 13,
+                  "total": 13
+                },
+                "profile-source-binding": {
+                  "passed": 8,
+                  "total": 8
+                },
+                "aliases": {
+                  "passed": 2,
+                  "total": 2
+                },
+                "profile-fact-mutations": {
+                  "passed": 4,
+                  "total": 4
+                },
+                "projection": {
+                  "passed": 15,
+                  "total": 15
+                },
+                "input-preservation": {
+                  "passed": 4,
+                  "total": 4
+                },
+                "scope-guard-17": {
+                  "passed": 17,
+                  "total": 17
+                },
+                "scope-guard-signature": {
+                  "passed": 1,
+                  "total": 1
+                },
+                "alias-full-generator": {
+                  "passed": 20,
+                  "total": 20
+                },
+                "profile-signature": {
+                  "passed": 1,
+                  "total": 1
+                }
+              },
+              "failed": []
+            },
+            "sourceFacts": {
+              "ok": true,
+              "positiveChecks": 404,
+              "mutationsRejected": 24,
+              "profileRevision": "311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1",
+              "profileFileSha256": "d2eafe137ae7c38388fe3517893fc88d843d7ccbed952f2bdd265881999fd007"
+            }
+          },
+          "soleFailure": "Outdated test expected 861 geographic selections; expanded setup has 939. Corrected in final candidate without changing product behavior."
+        },
+        {
+          "id": 141825237910,
+          "name": "tablet-jvm-service",
+          "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46412062227/job/141825237910",
+          "conclusion": "success",
+          "log": "job-141825237910.log",
+          "logBytes": 44647,
+          "logSHA256": "a00139bce0ffc0172353338a805def77642c9006aa775353c8f0069cdaebb036",
+          "boundProductFiles": 24,
+          "binding": {
+            "reviewCommit": "b78d1deb08b06eecc3fe711c73dc9e1e315ba561",
+            "reviewRef": "refs/heads/review/holiday-msmt-860-20261130",
+            "productMain": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+            "regionalPatchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+            "multipleSourcePatchSHA256": "b8b626028ca0a6d8449a3c22a4acd7a46122db5852bc787aaa6c482398783d1c",
+            "patchSHA256": "4e2a26b3564d1b3f4cb136d040bacd7f7bb922b945663fdcd17eb02372dc8246",
+            "appliedSourceSHA256": {
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt": "0a154cd4b4838aa9dacc04a24e0c83565163ff751275cb35782770262d28f4d6",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "08b7877224a8e57ed4577bf2c242d4349cd68fb904c0c8ed54f1f976084948a2",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "41f5fb8ee44eddb30b528d2af3802469cd20f53cecb7800468fc8636d0c99701",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "94925cb4431cde83c89741dcae4683dd4c247efcc20acb5227b464407bd61708",
+              "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift": "237c3006e2c05485030c85b126ae4ab52119d2e770a4c9fa3dda44b4e96cf00e",
+              "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift": "157d1637d4ee402d938002f483b98efcc719efb30405fcce84f9e1d016cef78e",
+              "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift": "7b909c88db59876db935a60542c2ec7787b907c2d89b6a6aee44fae00359ae46",
+              "Magnolie-Organizer-macOS-Beta/tests/ui_host.mjs": "d5568c2a6c57c85ca4495a3a8aaae6be7ce7cb0e8dced2f420d508d12c31bfd9",
+              "contracts/holiday-source-routing.json": "f5d7bf60401009ade4570447f7d0a7ae675c5a59ad09f42de3accfd8cf0655e3",
+              "magnolie-organizer-windows/BridgeDispatcher.cs": "d2e71d406fefae4c5f48037aa235d1021f93a8dde5e56f821d10831fdf20cca2",
+              "magnolie-organizer-windows/OfficialHolidayCatalog.cs": "01ce5df44bc9dbc987cf91b82efd8375d4f11007f5b4d09e6695270cb8a820ff",
+              "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs": "f09234eb090cd54cf012b87ae2684c089f27e33cda44a67b509de792ed5c6716",
+              "magnolie-organizer-windows/app/web/anwendung.js": "816d04d36b5b611c73969b08112dc6d7b6f6ea656ec80d3121921d395e58f543",
+              "magnolie-organizer-windows/app/web/calendar-data-NOTICE.txt": "7bc6569254953ca48322f213e003a1bd7f3c506a96fe978a435b8e5139ba7547",
+              "magnolie-organizer-windows/tests/holiday-cache.js": "f7be553fc2cf6a3d03fb211e2ae1d5e11365ec54ca9cacdf47c1d3a2412ffbe9",
+              "magnolie-organizer-windows/tests/holiday-cz-msmt.js": "e8c4466089f6efacb68f18bf32f9964e3828c3493d7a626a62b6e693a32710e9",
+              "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt": "4a6542dedbbb2fb9a507acdd68d9614f113e3c547b28ad5eebcd8ebfecf58c21",
+              "magnolie-organizer-windows/tests/setup-country-catalogs.py": "46be0f53c39980e5bf05f6c1f72f5cdc91668d2af31e658ade19b7ba41999e47",
+              "magnolie-organizer/bin/magnolie-organizer": "dcde4a8ce83927625849a70fcef57c86019527beeec6ae56fd39834486ebb8b0",
+              "magnolie-organizer/bin/magnolie_holiday_catalog.py": "6f9bd266780ddbabdd98fc2afa97f7a0a5984f7ae469636593bd788504f5d8e1",
+              "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "6e7860f85e9d6e4fd94347ecd069d0e6d8457c260a163322369852d8ccef7663",
+              "magnolie-organizer/pruefungen/test_holiday_multisource.py": "aa6b41376085d85a7aa2d82cbbedc868ded62846610ea7044dc47e54000c56b6",
+              "magnolie-organizer/web/anwendung.js": "8a6e0edfe660cb80e30027cc98d31679c7e42ae50f88174502ed28418a00ec77",
+              "tools/generate_holiday_catalog.py": "03068255770a2e4623a92adcc3c17848285e18361b8f64066815f9b67a5602e0"
+            },
+            "scope": "Exact regional base, verified multiple-source stage, additional MŠMT patch; disposable checkout"
+          },
+          "baselineMEN": {
+            "ok": true,
+            "checks": 51,
+            "mutationCount": 31,
+            "legacyCountries": 36,
+            "legacyEntries": 3028,
+            "calendarRevision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6",
+            "routingContractSha256": "b0b3061a5b7b19b71a7918238ad1fadc872e4e9a43e499d5cdc396e9d25fd9a0",
+            "baselineSourceSha256": "7eb5f4f83d62f700008c18be371ad8035d5f5e17ad93b8f3e68c3d1574faa34a",
+            "baselineMode": "file",
+            "nativeCompilationClaimed": false
+          },
+          "failedSteps": [],
+          "nativeResult": {
+            "scope": "actual Kotlin/JUnit service host tests; no Android runtime, APK or device acceptance",
+            "checkoutCommit": "b78d1deb08b06eecc3fe711c73dc9e1e315ba561",
+            "inputSHA256": {
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DAV.kt": "6ba73b3361e36684fd5949cfba05c712fe349d299a93248167cfad3d52b4a753",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/StandardBase64.kt": "782141a3693546cbaddf03248ae35ff226f4635b8f61967a05397596933ac4b5",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "08b7877224a8e57ed4577bf2c242d4349cd68fb904c0c8ed54f1f976084948a2",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "41f5fb8ee44eddb30b528d2af3802469cd20f53cecb7800468fc8636d0c99701",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "94925cb4431cde83c89741dcae4683dd4c247efcc20acb5227b464407bd61708",
+              "Magnolie-Organizer-Android-Tablet-Beta/build.gradle.kts": "31dbddd1c1db50a88ce0777f6bf6e75cdcdde59f19ad6b7932bbeeaf2cf949bc",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/build.gradle.kts": "dbf657e3fe7c56b50588d8320496b3a300ac199bac0ce0d1566d613d76218a7f",
+              "magnolie-notes/gradlew": "734b3879d3501dce471cf0522d3bcbafe76873d9fc5129345b67fb43bd15e933",
+              "magnolie-notes/gradle/wrapper/gradle-wrapper.jar": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f",
+              "magnolie-notes/gradle/wrapper/gradle-wrapper.properties": "f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0"
+            },
+            "expectedTests": 67,
+            "executed": true,
+            "prepareOnly": false,
+            "exitCode": 0,
+            "junit": {
+              "tests": 67,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "sourcesUnchanged": true
+          }
+        }
+      ],
+      "storageGuard": {
+        "run": 46412062093,
+        "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46412062093",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "id": 141825237027,
+            "name": "windows-update",
+            "log": "job-141825237027.log",
+            "logSHA256": "1d4c2946f79e36e280165f061639cf188ef5671acec58851e50295907dd23695",
+            "result": []
+          },
+          {
+            "id": 141825237383,
+            "name": "storage",
+            "log": "job-141825237383.log",
+            "logSHA256": "a2b2e053c5b6767d843b7189fcdf16ee6e029f1a905511479ff355257877ec16",
+            "result": [
+              {
+                "base": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+                "commits_checked": 11,
+                "entries_checked": 652,
+                "head": "b78d1deb08b06eecc3fe711c73dc9e1e315ba561",
+                "safe": true,
+                "violations": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "final": {
+      "candidate": "84347a2a1ca7b2d53804cfa5e59e60bfc2fce827",
+      "tree": "5b47f511691742145c057da1ab138cfa9b589bca",
+      "run": 46412845386,
+      "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46412845386",
+      "conclusion": "success",
+      "patchSHA256": "b7969665a3445081e4b9f745877b1e6599bd94d3507d867b51d59be105e0f442",
+      "jobs": [
+        {
+          "id": 141828927869,
+          "name": "macos-swift-service",
+          "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46412845386/job/141828927869",
+          "conclusion": "success",
+          "log": "job-141828927869.log",
+          "logBytes": 222229,
+          "logSHA256": "6d44ffbca5d607050ffdabe54a15b01aedab73b86e16e99e64112547876c6b9e",
+          "boundProductFiles": 24,
+          "binding": {
+            "reviewCommit": "84347a2a1ca7b2d53804cfa5e59e60bfc2fce827",
+            "reviewRef": "refs/heads/review/holiday-msmt-860-20261130",
+            "productMain": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+            "regionalPatchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+            "multipleSourcePatchSHA256": "b8b626028ca0a6d8449a3c22a4acd7a46122db5852bc787aaa6c482398783d1c",
+            "patchSHA256": "b7969665a3445081e4b9f745877b1e6599bd94d3507d867b51d59be105e0f442",
+            "appliedSourceSHA256": {
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt": "0a154cd4b4838aa9dacc04a24e0c83565163ff751275cb35782770262d28f4d6",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "08b7877224a8e57ed4577bf2c242d4349cd68fb904c0c8ed54f1f976084948a2",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "41f5fb8ee44eddb30b528d2af3802469cd20f53cecb7800468fc8636d0c99701",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "94925cb4431cde83c89741dcae4683dd4c247efcc20acb5227b464407bd61708",
+              "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift": "237c3006e2c05485030c85b126ae4ab52119d2e770a4c9fa3dda44b4e96cf00e",
+              "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift": "157d1637d4ee402d938002f483b98efcc719efb30405fcce84f9e1d016cef78e",
+              "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift": "7b909c88db59876db935a60542c2ec7787b907c2d89b6a6aee44fae00359ae46",
+              "Magnolie-Organizer-macOS-Beta/tests/ui_host.mjs": "d5568c2a6c57c85ca4495a3a8aaae6be7ce7cb0e8dced2f420d508d12c31bfd9",
+              "contracts/holiday-source-routing.json": "f5d7bf60401009ade4570447f7d0a7ae675c5a59ad09f42de3accfd8cf0655e3",
+              "magnolie-organizer-windows/BridgeDispatcher.cs": "d2e71d406fefae4c5f48037aa235d1021f93a8dde5e56f821d10831fdf20cca2",
+              "magnolie-organizer-windows/OfficialHolidayCatalog.cs": "01ce5df44bc9dbc987cf91b82efd8375d4f11007f5b4d09e6695270cb8a820ff",
+              "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs": "f09234eb090cd54cf012b87ae2684c089f27e33cda44a67b509de792ed5c6716",
+              "magnolie-organizer-windows/app/web/anwendung.js": "816d04d36b5b611c73969b08112dc6d7b6f6ea656ec80d3121921d395e58f543",
+              "magnolie-organizer-windows/app/web/calendar-data-NOTICE.txt": "7bc6569254953ca48322f213e003a1bd7f3c506a96fe978a435b8e5139ba7547",
+              "magnolie-organizer-windows/tests/holiday-cache.js": "f7be553fc2cf6a3d03fb211e2ae1d5e11365ec54ca9cacdf47c1d3a2412ffbe9",
+              "magnolie-organizer-windows/tests/holiday-cz-msmt.js": "e8c4466089f6efacb68f18bf32f9964e3828c3493d7a626a62b6e693a32710e9",
+              "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt": "4a6542dedbbb2fb9a507acdd68d9614f113e3c547b28ad5eebcd8ebfecf58c21",
+              "magnolie-organizer-windows/tests/setup-country-catalogs.py": "7b8878b27bb94e5e9e72b5ca874a200d14ab1f89ec976a600f8de0b0899d3a4b",
+              "magnolie-organizer/bin/magnolie-organizer": "dcde4a8ce83927625849a70fcef57c86019527beeec6ae56fd39834486ebb8b0",
+              "magnolie-organizer/bin/magnolie_holiday_catalog.py": "6f9bd266780ddbabdd98fc2afa97f7a0a5984f7ae469636593bd788504f5d8e1",
+              "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "6e7860f85e9d6e4fd94347ecd069d0e6d8457c260a163322369852d8ccef7663",
+              "magnolie-organizer/pruefungen/test_holiday_multisource.py": "aa6b41376085d85a7aa2d82cbbedc868ded62846610ea7044dc47e54000c56b6",
+              "magnolie-organizer/web/anwendung.js": "8a6e0edfe660cb80e30027cc98d31679c7e42ae50f88174502ed28418a00ec77",
+              "tools/generate_holiday_catalog.py": "03068255770a2e4623a92adcc3c17848285e18361b8f64066815f9b67a5602e0"
+            },
+            "scope": "Exact regional base, verified multiple-source stage, additional MŠMT patch; disposable checkout"
+          },
+          "baselineMEN": {
+            "ok": true,
+            "checks": 51,
+            "mutationCount": 31,
+            "legacyCountries": 36,
+            "legacyEntries": 3028,
+            "calendarRevision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6",
+            "routingContractSha256": "b0b3061a5b7b19b71a7918238ad1fadc872e4e9a43e499d5cdc396e9d25fd9a0",
+            "baselineSourceSha256": "7eb5f4f83d62f700008c18be371ad8035d5f5e17ad93b8f3e68c3d1574faa34a",
+            "baselineMode": "file",
+            "nativeCompilationClaimed": false
+          },
+          "failedSteps": [],
+          "result": {
+            "registered": 58,
+            "passed": 57,
+            "skipped": 1,
+            "failures": 0
+          },
+          "toolchainLines": [
+            "arm64",
+            "ProductName:\t\tmacOS",
+            "ProductVersion:\t\t15.8.2",
+            "BuildVersion:\t\t24H232",
+            "Xcode 16.4",
+            "Build version 16F6",
+            "swift-driver version: 1.120.5 Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)",
+            "Target: arm64-apple-macosx15.0"
+          ]
+        },
+        {
+          "id": 141828928240,
+          "name": "tablet-jvm-service",
+          "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46412845386/job/141828928240",
+          "conclusion": "success",
+          "log": "job-141828928240.log",
+          "logBytes": 44647,
+          "logSHA256": "37adbc748f2d71c53cb98b2f2b83acb05db8aa4583210a828fff373f7f6a40b2",
+          "boundProductFiles": 24,
+          "binding": {
+            "reviewCommit": "84347a2a1ca7b2d53804cfa5e59e60bfc2fce827",
+            "reviewRef": "refs/heads/review/holiday-msmt-860-20261130",
+            "productMain": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+            "regionalPatchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+            "multipleSourcePatchSHA256": "b8b626028ca0a6d8449a3c22a4acd7a46122db5852bc787aaa6c482398783d1c",
+            "patchSHA256": "b7969665a3445081e4b9f745877b1e6599bd94d3507d867b51d59be105e0f442",
+            "appliedSourceSHA256": {
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt": "0a154cd4b4838aa9dacc04a24e0c83565163ff751275cb35782770262d28f4d6",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "08b7877224a8e57ed4577bf2c242d4349cd68fb904c0c8ed54f1f976084948a2",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "41f5fb8ee44eddb30b528d2af3802469cd20f53cecb7800468fc8636d0c99701",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "94925cb4431cde83c89741dcae4683dd4c247efcc20acb5227b464407bd61708",
+              "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift": "237c3006e2c05485030c85b126ae4ab52119d2e770a4c9fa3dda44b4e96cf00e",
+              "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift": "157d1637d4ee402d938002f483b98efcc719efb30405fcce84f9e1d016cef78e",
+              "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift": "7b909c88db59876db935a60542c2ec7787b907c2d89b6a6aee44fae00359ae46",
+              "Magnolie-Organizer-macOS-Beta/tests/ui_host.mjs": "d5568c2a6c57c85ca4495a3a8aaae6be7ce7cb0e8dced2f420d508d12c31bfd9",
+              "contracts/holiday-source-routing.json": "f5d7bf60401009ade4570447f7d0a7ae675c5a59ad09f42de3accfd8cf0655e3",
+              "magnolie-organizer-windows/BridgeDispatcher.cs": "d2e71d406fefae4c5f48037aa235d1021f93a8dde5e56f821d10831fdf20cca2",
+              "magnolie-organizer-windows/OfficialHolidayCatalog.cs": "01ce5df44bc9dbc987cf91b82efd8375d4f11007f5b4d09e6695270cb8a820ff",
+              "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs": "f09234eb090cd54cf012b87ae2684c089f27e33cda44a67b509de792ed5c6716",
+              "magnolie-organizer-windows/app/web/anwendung.js": "816d04d36b5b611c73969b08112dc6d7b6f6ea656ec80d3121921d395e58f543",
+              "magnolie-organizer-windows/app/web/calendar-data-NOTICE.txt": "7bc6569254953ca48322f213e003a1bd7f3c506a96fe978a435b8e5139ba7547",
+              "magnolie-organizer-windows/tests/holiday-cache.js": "f7be553fc2cf6a3d03fb211e2ae1d5e11365ec54ca9cacdf47c1d3a2412ffbe9",
+              "magnolie-organizer-windows/tests/holiday-cz-msmt.js": "e8c4466089f6efacb68f18bf32f9964e3828c3493d7a626a62b6e693a32710e9",
+              "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt": "4a6542dedbbb2fb9a507acdd68d9614f113e3c547b28ad5eebcd8ebfecf58c21",
+              "magnolie-organizer-windows/tests/setup-country-catalogs.py": "7b8878b27bb94e5e9e72b5ca874a200d14ab1f89ec976a600f8de0b0899d3a4b",
+              "magnolie-organizer/bin/magnolie-organizer": "dcde4a8ce83927625849a70fcef57c86019527beeec6ae56fd39834486ebb8b0",
+              "magnolie-organizer/bin/magnolie_holiday_catalog.py": "6f9bd266780ddbabdd98fc2afa97f7a0a5984f7ae469636593bd788504f5d8e1",
+              "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "6e7860f85e9d6e4fd94347ecd069d0e6d8457c260a163322369852d8ccef7663",
+              "magnolie-organizer/pruefungen/test_holiday_multisource.py": "aa6b41376085d85a7aa2d82cbbedc868ded62846610ea7044dc47e54000c56b6",
+              "magnolie-organizer/web/anwendung.js": "8a6e0edfe660cb80e30027cc98d31679c7e42ae50f88174502ed28418a00ec77",
+              "tools/generate_holiday_catalog.py": "03068255770a2e4623a92adcc3c17848285e18361b8f64066815f9b67a5602e0"
+            },
+            "scope": "Exact regional base, verified multiple-source stage, additional MŠMT patch; disposable checkout"
+          },
+          "baselineMEN": {
+            "ok": true,
+            "checks": 51,
+            "mutationCount": 31,
+            "legacyCountries": 36,
+            "legacyEntries": 3028,
+            "calendarRevision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6",
+            "routingContractSha256": "b0b3061a5b7b19b71a7918238ad1fadc872e4e9a43e499d5cdc396e9d25fd9a0",
+            "baselineSourceSha256": "7eb5f4f83d62f700008c18be371ad8035d5f5e17ad93b8f3e68c3d1574faa34a",
+            "baselineMode": "file",
+            "nativeCompilationClaimed": false
+          },
+          "failedSteps": [],
+          "nativeResult": {
+            "scope": "actual Kotlin/JUnit service host tests; no Android runtime, APK or device acceptance",
+            "checkoutCommit": "84347a2a1ca7b2d53804cfa5e59e60bfc2fce827",
+            "inputSHA256": {
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DAV.kt": "6ba73b3361e36684fd5949cfba05c712fe349d299a93248167cfad3d52b4a753",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/StandardBase64.kt": "782141a3693546cbaddf03248ae35ff226f4635b8f61967a05397596933ac4b5",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "08b7877224a8e57ed4577bf2c242d4349cd68fb904c0c8ed54f1f976084948a2",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "41f5fb8ee44eddb30b528d2af3802469cd20f53cecb7800468fc8636d0c99701",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "94925cb4431cde83c89741dcae4683dd4c247efcc20acb5227b464407bd61708",
+              "Magnolie-Organizer-Android-Tablet-Beta/build.gradle.kts": "31dbddd1c1db50a88ce0777f6bf6e75cdcdde59f19ad6b7932bbeeaf2cf949bc",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/build.gradle.kts": "dbf657e3fe7c56b50588d8320496b3a300ac199bac0ce0d1566d613d76218a7f",
+              "magnolie-notes/gradlew": "734b3879d3501dce471cf0522d3bcbafe76873d9fc5129345b67fb43bd15e933",
+              "magnolie-notes/gradle/wrapper/gradle-wrapper.jar": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f",
+              "magnolie-notes/gradle/wrapper/gradle-wrapper.properties": "f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0"
+            },
+            "expectedTests": 67,
+            "executed": true,
+            "prepareOnly": false,
+            "exitCode": 0,
+            "junit": {
+              "tests": 67,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "sourcesUnchanged": true
+          }
+        },
+        {
+          "id": 141828928394,
+          "name": "desktop-provider",
+          "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46412845386/job/141828928394",
+          "conclusion": "success",
+          "log": "job-141828928394.log",
+          "logBytes": 123434,
+          "logSHA256": "3caf9d7b5397cfefc2855fd511d382d132fa6df5797e57fa476a1d9a389ac45c",
+          "boundProductFiles": 24,
+          "binding": {
+            "reviewCommit": "84347a2a1ca7b2d53804cfa5e59e60bfc2fce827",
+            "reviewRef": "refs/heads/review/holiday-msmt-860-20261130",
+            "productMain": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+            "regionalPatchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+            "multipleSourcePatchSHA256": "b8b626028ca0a6d8449a3c22a4acd7a46122db5852bc787aaa6c482398783d1c",
+            "patchSHA256": "b7969665a3445081e4b9f745877b1e6599bd94d3507d867b51d59be105e0f442",
+            "appliedSourceSHA256": {
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt": "0a154cd4b4838aa9dacc04a24e0c83565163ff751275cb35782770262d28f4d6",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "08b7877224a8e57ed4577bf2c242d4349cd68fb904c0c8ed54f1f976084948a2",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "41f5fb8ee44eddb30b528d2af3802469cd20f53cecb7800468fc8636d0c99701",
+              "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "94925cb4431cde83c89741dcae4683dd4c247efcc20acb5227b464407bd61708",
+              "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift": "237c3006e2c05485030c85b126ae4ab52119d2e770a4c9fa3dda44b4e96cf00e",
+              "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift": "157d1637d4ee402d938002f483b98efcc719efb30405fcce84f9e1d016cef78e",
+              "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift": "7b909c88db59876db935a60542c2ec7787b907c2d89b6a6aee44fae00359ae46",
+              "Magnolie-Organizer-macOS-Beta/tests/ui_host.mjs": "d5568c2a6c57c85ca4495a3a8aaae6be7ce7cb0e8dced2f420d508d12c31bfd9",
+              "contracts/holiday-source-routing.json": "f5d7bf60401009ade4570447f7d0a7ae675c5a59ad09f42de3accfd8cf0655e3",
+              "magnolie-organizer-windows/BridgeDispatcher.cs": "d2e71d406fefae4c5f48037aa235d1021f93a8dde5e56f821d10831fdf20cca2",
+              "magnolie-organizer-windows/OfficialHolidayCatalog.cs": "01ce5df44bc9dbc987cf91b82efd8375d4f11007f5b4d09e6695270cb8a820ff",
+              "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs": "f09234eb090cd54cf012b87ae2684c089f27e33cda44a67b509de792ed5c6716",
+              "magnolie-organizer-windows/app/web/anwendung.js": "816d04d36b5b611c73969b08112dc6d7b6f6ea656ec80d3121921d395e58f543",
+              "magnolie-organizer-windows/app/web/calendar-data-NOTICE.txt": "7bc6569254953ca48322f213e003a1bd7f3c506a96fe978a435b8e5139ba7547",
+              "magnolie-organizer-windows/tests/holiday-cache.js": "f7be553fc2cf6a3d03fb211e2ae1d5e11365ec54ca9cacdf47c1d3a2412ffbe9",
+              "magnolie-organizer-windows/tests/holiday-cz-msmt.js": "e8c4466089f6efacb68f18bf32f9964e3828c3493d7a626a62b6e693a32710e9",
+              "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt": "4a6542dedbbb2fb9a507acdd68d9614f113e3c547b28ad5eebcd8ebfecf58c21",
+              "magnolie-organizer-windows/tests/setup-country-catalogs.py": "7b8878b27bb94e5e9e72b5ca874a200d14ab1f89ec976a600f8de0b0899d3a4b",
+              "magnolie-organizer/bin/magnolie-organizer": "dcde4a8ce83927625849a70fcef57c86019527beeec6ae56fd39834486ebb8b0",
+              "magnolie-organizer/bin/magnolie_holiday_catalog.py": "6f9bd266780ddbabdd98fc2afa97f7a0a5984f7ae469636593bd788504f5d8e1",
+              "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "6e7860f85e9d6e4fd94347ecd069d0e6d8457c260a163322369852d8ccef7663",
+              "magnolie-organizer/pruefungen/test_holiday_multisource.py": "aa6b41376085d85a7aa2d82cbbedc868ded62846610ea7044dc47e54000c56b6",
+              "magnolie-organizer/web/anwendung.js": "8a6e0edfe660cb80e30027cc98d31679c7e42ae50f88174502ed28418a00ec77",
+              "tools/generate_holiday_catalog.py": "03068255770a2e4623a92adcc3c17848285e18361b8f64066815f9b67a5602e0"
+            },
+            "scope": "Exact regional base, verified multiple-source stage, additional MŠMT patch; disposable checkout"
+          },
+          "baselineMEN": {
+            "ok": true,
+            "checks": 51,
+            "mutationCount": 31,
+            "legacyCountries": 36,
+            "legacyEntries": 3028,
+            "calendarRevision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6",
+            "routingContractSha256": "b0b3061a5b7b19b71a7918238ad1fadc872e4e9a43e499d5cdc396e9d25fd9a0",
+            "baselineSourceSha256": "7eb5f4f83d62f700008c18be371ad8035d5f5e17ad93b8f3e68c3d1574faa34a",
+            "baselineMode": "file",
+            "nativeCompilationClaimed": false
+          },
+          "failedSteps": [],
+          "results": {
+            "setup": {
+              "passed": 397,
+              "total": 397,
+              "uiLanguages": 20
+            },
+            "javascriptSuites": {
+              "holiday-cz-msmt": 28,
+              "holiday-multisource": 74,
+              "holiday-cache": 188,
+              "holiday-cache-mcp": 36,
+              "holiday-coverage-contract": 44,
+              "holiday-semantics": 90,
+              "holiday-provider-regions": 78,
+              "holiday-cultural-regions": 36,
+              "holiday-cultural-motifs": 110
+            },
+            "javascriptPassed": 684,
+            "pythonTests": 119,
+            "csharp": [
+              {
+                "total": 149,
+                "passed": 149,
+                "failed": 0,
+                "runtime": "8.0.34",
+                "scope": "actual C# methods / offline HTTP / Linux source host"
+              },
+              {
+                "total": 90,
+                "passed": 90,
+                "failed": 0,
+                "runtime": "8.0.34",
+                "scope": "actual C# methods and full parser / offline HTTP / host runtime"
+              }
+            ],
+            "macosDomAssertions": 831,
+            "generator": {
+              "ok": true,
+              "passed": 105,
+              "total": 105,
+              "sections": {
+                "integration": {
+                  "passed": 14,
+                  "total": 14
+                },
+                "preservation": {
+                  "passed": 4,
+                  "total": 4
+                },
+                "historical-binding": {
+                  "passed": 2,
+                  "total": 2
+                },
+                "profile-facts": {
+                  "passed": 13,
+                  "total": 13
+                },
+                "profile-source-binding": {
+                  "passed": 8,
+                  "total": 8
+                },
+                "aliases": {
+                  "passed": 2,
+                  "total": 2
+                },
+                "profile-fact-mutations": {
+                  "passed": 4,
+                  "total": 4
+                },
+                "projection": {
+                  "passed": 15,
+                  "total": 15
+                },
+                "input-preservation": {
+                  "passed": 4,
+                  "total": 4
+                },
+                "scope-guard-17": {
+                  "passed": 17,
+                  "total": 17
+                },
+                "scope-guard-signature": {
+                  "passed": 1,
+                  "total": 1
+                },
+                "alias-full-generator": {
+                  "passed": 20,
+                  "total": 20
+                },
+                "profile-signature": {
+                  "passed": 1,
+                  "total": 1
+                }
+              },
+              "failed": []
+            },
+            "sourceFacts": {
+              "ok": true,
+              "positiveChecks": 404,
+              "mutationsRejected": 24,
+              "profileRevision": "311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1",
+              "profileFileSha256": "d2eafe137ae7c38388fe3517893fc88d843d7ccbed952f2bdd265881999fd007"
+            }
+          }
+        }
+      ],
+      "storageGuard": {
+        "run": 46412845388,
+        "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46412845388",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "id": 141827907122,
+            "name": "storage",
+            "log": "job-141827907122.log",
+            "logSHA256": "4eb610c9ebd8925d775933ce44f290eaf28f2bddcc3a37961320fd18f64dbed9",
+            "result": [
+              {
+                "base": "b78d1deb08b06eecc3fe711c73dc9e1e315ba561",
+                "commits_checked": 1,
+                "entries_checked": 3,
+                "head": "84347a2a1ca7b2d53804cfa5e59e60bfc2fce827",
+                "safe": true,
+                "violations": []
+              }
+            ]
+          },
+          {
+            "id": 141827907523,
+            "name": "windows-update",
+            "log": "job-141827907523.log",
+            "logSHA256": "5d705362520c8d61e1c96b998dfa6bd45964118c7adda61772390e07f25c0aa7",
+            "result": []
+          }
+        ]
+      }
+    }
+  },
+  "limits": [
+    "The Swift live HTTP case remains deliberately opt-in and was skipped.",
+    "C# is compiled against actual bridge methods under Linux/.NET; no installed Windows GUI claim.",
+    "Kotlin is compiled as the actual service/JUnit host, not an installed APK/device run.",
+    "macOS DOM assertions use jsdom/V8; they do not prove WKWebView geometry or installed application behavior.",
+    "CI source checks are offline consistency checks; repeated original-source captures are separately documented in the source package."
+  ],
+  "identicalKotlinInputHashesAcrossRuns": {
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DAV.kt": "6ba73b3361e36684fd5949cfba05c712fe349d299a93248167cfad3d52b4a753",
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/StandardBase64.kt": "782141a3693546cbaddf03248ae35ff226f4635b8f61967a05397596933ac4b5",
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "08b7877224a8e57ed4577bf2c242d4349cd68fb904c0c8ed54f1f976084948a2",
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "41f5fb8ee44eddb30b528d2af3802469cd20f53cecb7800468fc8636d0c99701",
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "94925cb4431cde83c89741dcae4683dd4c247efcc20acb5227b464407bd61708",
+    "Magnolie-Organizer-Android-Tablet-Beta/build.gradle.kts": "31dbddd1c1db50a88ce0777f6bf6e75cdcdde59f19ad6b7932bbeeaf2cf949bc",
+    "Magnolie-Organizer-Android-Tablet-Beta/app/build.gradle.kts": "dbf657e3fe7c56b50588d8320496b3a300ac199bac0ce0d1566d613d76218a7f",
+    "magnolie-notes/gradlew": "734b3879d3501dce471cf0522d3bcbafe76873d9fc5129345b67fb43bd15e933",
+    "magnolie-notes/gradle/wrapper/gradle-wrapper.jar": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f",
+    "magnolie-notes/gradle/wrapper/gradle-wrapper.properties": "f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0"
+  },
+  "candidateTransition": {
+    "initialCandidate": "b78d1deb08b06eecc3fe711c73dc9e1e315ba561",
+    "finalCandidate": "84347a2a1ca7b2d53804cfa5e59e60bfc2fce827",
+    "initialPatchSHA256": "4e2a26b3564d1b3f4cb136d040bacd7f7bb922b945663fdcd17eb02372dc8246",
+    "finalPatchSHA256": "b7969665a3445081e4b9f745877b1e6599bd94d3507d867b51d59be105e0f442",
+    "sameProductFileSet": 24,
+    "changedProductFiles": [
+      "magnolie-organizer-windows/tests/setup-country-catalogs.py"
+    ],
+    "unchangedProductFiles": 23,
+    "samePreimageHashes": true,
+    "sourceProfileUnchanged": true
+  },
+  "fullHistoryFinalGuard": {
+    "base": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+    "commits_checked": 12,
+    "entries_checked": 655,
+    "head": "84347a2a1ca7b2d53804cfa5e59e60bfc2fce827",
+    "safe": true,
+    "violations": []
+  }
+}

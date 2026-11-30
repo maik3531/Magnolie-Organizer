@@ -1,0 +1,346 @@
+{
+  "ok": true,
+  "method": "Actual product feiertage_abrufen extracted by unchanged source-bound AST harness; synthetic public responses only",
+  "checks": [
+    {
+      "case": "CZ-PR-1-5 mixed",
+      "passed": true,
+      "details": {
+        "requests": [
+          {
+            "endpoint": "/PublicHolidays",
+            "fields": {
+              "countryIsoCode": "CZ",
+              "languageIsoCode": "EN",
+              "validFrom": "2027-01-01",
+              "validTo": "2027-12-31",
+              "subdivisionCode": "CZ-PR"
+            }
+          }
+        ],
+        "schoolRows": 8,
+        "coverage": [
+          {
+            "country": "CZ",
+            "region": "CZ-PR-1-5",
+            "art": "public-holiday",
+            "von": "2027-01-01",
+            "bis": "2027-12-31"
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "case": "CZ-PR-1-5 public only",
+      "passed": true,
+      "details": {
+        "requests": [
+          {
+            "endpoint": "/PublicHolidays",
+            "fields": {
+              "countryIsoCode": "CZ",
+              "languageIsoCode": "EN",
+              "validFrom": "2027-01-01",
+              "validTo": "2027-12-31",
+              "subdivisionCode": "CZ-PR"
+            }
+          }
+        ],
+        "schoolRows": 0,
+        "coverage": [
+          {
+            "country": "CZ",
+            "region": "CZ-PR-1-5",
+            "art": "public-holiday",
+            "von": "2027-01-01",
+            "bis": "2027-12-31"
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "case": "CZ-PR-6-10 mixed",
+      "passed": true,
+      "details": {
+        "requests": [
+          {
+            "endpoint": "/PublicHolidays",
+            "fields": {
+              "countryIsoCode": "CZ",
+              "languageIsoCode": "EN",
+              "validFrom": "2027-01-01",
+              "validTo": "2027-12-31",
+              "subdivisionCode": "CZ-PR"
+            }
+          }
+        ],
+        "schoolRows": 8,
+        "coverage": [
+          {
+            "country": "CZ",
+            "region": "CZ-PR-6-10",
+            "art": "public-holiday",
+            "von": "2027-01-01",
+            "bis": "2027-12-31"
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "case": "CZ-PR-6-10 public only",
+      "passed": true,
+      "details": {
+        "requests": [
+          {
+            "endpoint": "/PublicHolidays",
+            "fields": {
+              "countryIsoCode": "CZ",
+              "languageIsoCode": "EN",
+              "validFrom": "2027-01-01",
+              "validTo": "2027-12-31",
+              "subdivisionCode": "CZ-PR"
+            }
+          }
+        ],
+        "schoolRows": 0,
+        "coverage": [
+          {
+            "country": "CZ",
+            "region": "CZ-PR-6-10",
+            "art": "public-holiday",
+            "von": "2027-01-01",
+            "bis": "2027-12-31"
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "case": "CZ-ST-BN mixed",
+      "passed": true,
+      "details": {
+        "requests": [
+          {
+            "endpoint": "/PublicHolidays",
+            "fields": {
+              "countryIsoCode": "CZ",
+              "languageIsoCode": "EN",
+              "validFrom": "2027-01-01",
+              "validTo": "2027-12-31",
+              "subdivisionCode": "CZ-ST-BN"
+            }
+          }
+        ],
+        "schoolRows": 8,
+        "coverage": [
+          {
+            "country": "CZ",
+            "region": "CZ-ST-BN",
+            "art": "public-holiday",
+            "von": "2027-01-01",
+            "bis": "2027-12-31"
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "case": "CZ-ST-BN public only",
+      "passed": true,
+      "details": {
+        "requests": [
+          {
+            "endpoint": "/PublicHolidays",
+            "fields": {
+              "countryIsoCode": "CZ",
+              "languageIsoCode": "EN",
+              "validFrom": "2027-01-01",
+              "validTo": "2027-12-31",
+              "subdivisionCode": "CZ-ST-BN"
+            }
+          }
+        ],
+        "schoolRows": 0,
+        "coverage": [
+          {
+            "country": "CZ",
+            "region": "CZ-ST-BN",
+            "art": "public-holiday",
+            "von": "2027-01-01",
+            "bis": "2027-12-31"
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "case": "CZ-UNKNOWN rejected mixed",
+      "passed": true,
+      "details": {
+        "error": "RuntimeError: School holidays are not available for this region.",
+        "requests": []
+      }
+    },
+    {
+      "case": "CZ-UNKNOWN rejected public only",
+      "passed": true,
+      "details": {
+        "error": "RuntimeError: School holidays are not available for this region.",
+        "requests": []
+      }
+    },
+    {
+      "case": "CZ-PR rejected mixed",
+      "passed": true,
+      "details": {
+        "error": "RuntimeError: School holidays are not available for this region.",
+        "requests": []
+      }
+    },
+    {
+      "case": "CZ-PR rejected public only",
+      "passed": true,
+      "details": {
+        "error": "RuntimeError: School holidays are not available for this region.",
+        "requests": []
+      }
+    },
+    {
+      "case": "CZ-PR15 rejected mixed",
+      "passed": true,
+      "details": {
+        "error": "RuntimeError: School holidays are not available for this region.",
+        "requests": []
+      }
+    },
+    {
+      "case": "CZ-PR15 rejected public only",
+      "passed": true,
+      "details": {
+        "error": "RuntimeError: School holidays are not available for this region.",
+        "requests": []
+      }
+    },
+    {
+      "case": "DE-SN rejected mixed",
+      "passed": true,
+      "details": {
+        "error": "RuntimeError: School holidays are not available for this region.",
+        "requests": []
+      }
+    },
+    {
+      "case": "DE-SN rejected public only",
+      "passed": true,
+      "details": {
+        "error": "RuntimeError: School holidays are not available for this region.",
+        "requests": []
+      }
+    },
+    {
+      "case": "country 2027 cannot fall back to school HTTP",
+      "passed": true,
+      "details": {
+        "requests": [
+          {
+            "endpoint": "/PublicHolidays",
+            "fields": {
+              "countryIsoCode": "CZ",
+              "languageIsoCode": "EN",
+              "validFrom": "2027-01-01",
+              "validTo": "2027-12-31"
+            }
+          }
+        ],
+        "sources": [
+          {
+            "country": "CZ",
+            "region": "",
+            "art": "school-holiday",
+            "year": 2027,
+            "sourceId": "",
+            "sourceRevision": "",
+            "status": "unavailable",
+            "scope": ""
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "case": "CZ-PR-1-5 2025 cannot fall back to school HTTP",
+      "passed": true,
+      "details": {
+        "requests": [
+          {
+            "endpoint": "/PublicHolidays",
+            "fields": {
+              "countryIsoCode": "CZ",
+              "languageIsoCode": "EN",
+              "validFrom": "2025-01-01",
+              "validTo": "2025-12-31",
+              "subdivisionCode": "CZ-PR"
+            }
+          }
+        ],
+        "sources": [
+          {
+            "country": "CZ",
+            "region": "CZ-PR-1-5",
+            "art": "school-holiday",
+            "year": 2025,
+            "sourceId": "",
+            "sourceRevision": "",
+            "status": "unavailable",
+            "scope": ""
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "case": "CZ-PR-6-10 2029 cannot fall back to school HTTP",
+      "passed": true,
+      "details": {
+        "requests": [
+          {
+            "endpoint": "/PublicHolidays",
+            "fields": {
+              "countryIsoCode": "CZ",
+              "languageIsoCode": "EN",
+              "validFrom": "2029-01-01",
+              "validTo": "2029-12-31",
+              "subdivisionCode": "CZ-PR"
+            }
+          }
+        ],
+        "sources": [
+          {
+            "country": "CZ",
+            "region": "CZ-PR-6-10",
+            "art": "school-holiday",
+            "year": 2029,
+            "sourceId": "",
+            "sourceRevision": "",
+            "status": "unavailable",
+            "scope": ""
+          }
+        ],
+        "error": null
+      }
+    }
+  ],
+  "passed": 17,
+  "total": 17,
+  "productSha256": {
+    "magnolie-organizer/bin/magnolie-organizer": "dcde4a8ce83927625849a70fcef57c86019527beeec6ae56fd39834486ebb8b0",
+    "magnolie-organizer/bin/magnolie_holiday_catalog.py": "6f9bd266780ddbabdd98fc2afa97f7a0a5984f7ae469636593bd788504f5d8e1",
+    "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "6e7860f85e9d6e4fd94347ecd069d0e6d8457c260a163322369852d8ccef7663",
+    "contracts/holiday-source-routing.json": "f5d7bf60401009ade4570447f7d0a7ae675c5a59ad09f42de3accfd8cf0655e3"
+  },
+  "liveApiClaimed": false,
+  "productFilesChanged": false
+}

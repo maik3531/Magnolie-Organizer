@@ -2,7 +2,7 @@
 
 ## Stand
 
-Geprüfte amtliche Quelldaten und lokal geprüfte Integration; native CI für diesen zusätzlichen Patch ist in Vorbereitung. Keine Produkt-main-Übernahme und kein Release.
+Geprüfte amtliche Quelldaten und Integration in die vier tatsächlichen Abrufpfade. Der vollständige Prüfstand, die gebundenen Kandidaten und die Grenzen stehen in [proof/VERIFICATION.md](proof/VERIFICATION.md). Keine Produkt-main-Übernahme und kein Release.
 
 Die Nutzerpriorität bleibt verbindlich: mehrere passende Quellen verwalten und ausschließlich den jeweils geprüften Umfang verwenden. Dieser Patch ergänzt einen direkten Ministeriumskalender, ohne Ferienwerte des bisherigen Onlineanbieters nachträglich zu korrigieren. Feiertage bleiben ein getrennter Abruf.
 
@@ -31,6 +31,10 @@ Produktbasis: `8b319a8fa90a59f3124554b5275a3b340b1cdc62`. Aufsetzpunkt ist zuers
 Drei sehr große generierte Quelldateien haben absichtlich keinen Diff-Kontext. Deshalb ist `git apply --unidiff-zero` nur zusammen mit den vollständigen Vorher-/Nachher-Hashes im Manifest vorgesehen. Alle übrigen vorhandenen Dateien behalten normalen Patchkontext.
 
 Zusatzpatch: 24 Dateien, SHA-256 `b7969665a3445081e4b9f745877b1e6599bd94d3507d867b51d59be105e0f442`.
+
+## Wiederholbare Quellenprüfung
+
+Der gespeicherte MŠMT-Snapshot wurde aus den offiziellen HTML- und PDF-Veröffentlichungen abgeleitet. Die Anwendung verwendet diese geprüften Fakten lokal; ein neuer Abruf in der Oberfläche lädt nicht ungeprüft eine inzwischen veränderte Ministeriumsseite nach. Quellenänderungen müssen neu geprüft und als neue Revision aufgenommen werden. Zwei erneute Abrufe der vier Originalressourcen waren identisch; beide Formate stammen weiterhin von derselben Behörde.
 
 ## Offener Gesamtauftrag
 
