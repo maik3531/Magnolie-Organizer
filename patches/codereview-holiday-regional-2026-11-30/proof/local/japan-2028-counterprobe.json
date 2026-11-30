@@ -1,0 +1,127 @@
+{
+  "ok": true,
+  "cases": [
+    {
+      "region": "",
+      "school": false,
+      "response": {
+        "feiertage": [],
+        "abrufbereiche": [],
+        "jahre": [
+          2028
+        ],
+        "bericht": "The service returned no entries for this selection."
+      }
+    },
+    {
+      "region": "",
+      "school": true,
+      "response": {
+        "feiertage": [
+          {
+            "von": "2027-12-26",
+            "bis": "2028-01-06",
+            "name": "Winter break",
+            "art": "school-holiday",
+            "providerType": "School",
+            "temporalScope": "FullDay",
+            "comment": "Standard periods under Yokohama municipal-school regulation Article 4, bounded here to school years 2026 and 2027. Principals or the education authority may approve different periods. The adopted 2027 amendment extends summer to 31 August. Attached junior high schools under Article 49 are excluded by the Article 3 definition.",
+            "country": "JP",
+            "nationwide": false,
+            "regions": [
+              "JP-YOKOHAMA-COMPULSORY"
+            ],
+            "region": "",
+            "regionName": ""
+          },
+          {
+            "von": "2028-03-26",
+            "bis": "2028-03-31",
+            "name": "School year-end break",
+            "art": "school-holiday",
+            "providerType": "School",
+            "temporalScope": "FullDay",
+            "comment": "Standard periods under Yokohama municipal-school regulation Article 4, bounded here to school years 2026 and 2027. Principals or the education authority may approve different periods. The adopted 2027 amendment extends summer to 31 August. Attached junior high schools under Article 49 are excluded by the Article 3 definition.",
+            "country": "JP",
+            "nationwide": false,
+            "regions": [
+              "JP-YOKOHAMA-COMPULSORY"
+            ],
+            "region": "",
+            "regionName": ""
+          }
+        ],
+        "abrufbereiche": [],
+        "jahre": [
+          2028
+        ],
+        "bericht": "The holidays were imported."
+      }
+    },
+    {
+      "region": "JP-YOKOHAMA-COMPULSORY",
+      "school": false,
+      "response": {
+        "feiertage": [],
+        "abrufbereiche": [],
+        "jahre": [
+          2028
+        ],
+        "bericht": "The service returned no entries for this selection."
+      }
+    },
+    {
+      "region": "JP-YOKOHAMA-COMPULSORY",
+      "school": true,
+      "response": {
+        "feiertage": [
+          {
+            "von": "2027-12-26",
+            "bis": "2028-01-06",
+            "name": "Winter break",
+            "art": "school-holiday",
+            "providerType": "School",
+            "temporalScope": "FullDay",
+            "comment": "Standard periods under Yokohama municipal-school regulation Article 4, bounded here to school years 2026 and 2027. Principals or the education authority may approve different periods. The adopted 2027 amendment extends summer to 31 August. Attached junior high schools under Article 49 are excluded by the Article 3 definition.",
+            "country": "JP",
+            "nationwide": false,
+            "regions": [
+              "JP-YOKOHAMA-COMPULSORY"
+            ],
+            "region": "JP-YOKOHAMA-COMPULSORY",
+            "regionName": ""
+          },
+          {
+            "von": "2028-03-26",
+            "bis": "2028-03-31",
+            "name": "School year-end break",
+            "art": "school-holiday",
+            "providerType": "School",
+            "temporalScope": "FullDay",
+            "comment": "Standard periods under Yokohama municipal-school regulation Article 4, bounded here to school years 2026 and 2027. Principals or the education authority may approve different periods. The adopted 2027 amendment extends summer to 31 August. Attached junior high schools under Article 49 are excluded by the Article 3 definition.",
+            "country": "JP",
+            "nationwide": false,
+            "regions": [
+              "JP-YOKOHAMA-COMPULSORY"
+            ],
+            "region": "JP-YOKOHAMA-COMPULSORY",
+            "regionName": ""
+          }
+        ],
+        "abrufbereiche": [],
+        "jahre": [
+          2028
+        ],
+        "bericht": "The holidays were imported."
+      }
+    }
+  ],
+  "httpRequests": [],
+  "sourceSHA256": {
+    "magnolie-organizer/bin/magnolie-organizer": "1b1921f2b618f23379769f50a03afccfeaca145b139eb200aae43e2204ecce4f",
+    "magnolie-organizer/bin/magnolie_holiday_catalog.py": "d47d4e1a130be8b990a6c57b39b6ca5283d53037a7e516fe26f51a7811ececcb",
+    "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "7eb5f4f83d62f700008c18be371ad8035d5f5e17ad93b8f3e68c3d1574faa34a",
+    "magnolie-organizer/pruefungen/test_holiday_fetch_coverage.py": "c0a5f15f6641dbca4b328e7e4be45641b2036fef405bbb378963c36548e82220"
+  },
+  "scope": "Actual Python adapter counterprobe. Does not claim execution or compilation of the changed C# host."
+}

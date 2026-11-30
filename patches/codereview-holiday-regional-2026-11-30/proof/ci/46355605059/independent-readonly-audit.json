@@ -1,0 +1,21 @@
+{
+  "scope": "Independent read-only comparison of second-run compact summary with original ZIP members, extracted artifacts and final job metadata",
+  "runId": 46355605059,
+  "reviewCommit": "33740c1bdfe208fbb4d5de702e98c29e23dd1b6e",
+  "patchSHA256": "fc6cb4c7bf9e36f4e36923ba34165f9c76b0ca36f1dfb03d38c823b3b532125e",
+  "result": "No factual discrepancy found",
+  "checks": [
+    "Exactly one failed desktop step: C# ODS compilation, step21; original compiler log confirms CS0103 at FirstRunSetupState(275,13), missing OfficialHolidayCatalogData.",
+    "C# ODS did not execute:0 executed cases. The20 desktop projections and20 real Python ODS results all passed.",
+    "The handoff contains20 unique IDs:8 positive and12 negative cases; its hash and IDs match.",
+    "Actual C# provider coverage136/136 and school groups90/90 passed.",
+    "Swift43 total consists of42 passed and1 explicit live-HTTP skip; Kotlin JUnit XML reports52 cases.",
+    "Setup351, Country182, SetupHolidays110 and full handbook170 English/170 German/20 languages/9 pytest are confirmed.",
+    "All four ZIP digests match; every extracted member byte was independently compared with its original ZIP member (desktop77,Swift6,Kotlin9,Windows7 files).",
+    "All four applied-source maps exactly equal the immutable173-file manifest from33740c/fc6cb; the original CoreTests project SHA5c3c88 remains bound.",
+    "No later174-file revision was substituted."
+  ],
+  "mutationsPerformed": false,
+  "productTestsExecuted": false,
+  "remoteActionsPerformed": false
+}

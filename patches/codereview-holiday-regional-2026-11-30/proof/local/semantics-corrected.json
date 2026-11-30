@@ -1,0 +1,464 @@
+{
+  "sourceRef": "working-tree",
+  "sourceCommit": "e61ba7fabb903bfbd41154133dc4516c6565988c",
+  "sourceSha256": {
+    "magnolie-organizer/web/anwendung.js": "10c09b96aec9915cbb35251411180cba90f4f9d81de75ee2be3d9689b34659d9",
+    "magnolie-organizer-windows/app/web/anwendung.js": "287b2f47355c17c496df6aefc0b988469aa0768400897f4a0a4521b8464d72b1"
+  },
+  "node": "v24.22.3",
+  "jsdom": "26.1.0",
+  "passed": 90,
+  "total": 90,
+  "results": [
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LU bank holiday is qualified, retained and excluded from whole-day accounting",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CH same-name same-date Public and Optional keep distinct regional identities",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CH HalfDay preserves its comment and never supplies a full holiday",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CH same-name full and half days are not merged, including repeated refresh",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "backToSchool: real school marker remains information in calendars and export",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "endOfLessons: real school marker remains information in calendars and export",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "school comments distinguish actual parallel language calendars",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "real full-day school holiday keeps its vacation background",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "BackToSchool and EndOfLessons at year boundaries cannot authorize school-cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "HalfDay school records at year boundaries cannot authorize school-cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "unknown or incompatible provider types and temporal scopes are rejected",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "legacy records without additive metadata retain their established full-day meaning",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "bank: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "bank: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "optional: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "optional: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "halfDay: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "halfDay: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "optionalHalfDay: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "optionalHalfDay: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "backToSchool: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "backToSchool: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "endOfLessons: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "endOfLessons: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "public: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "public: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "school: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "school: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "bank: matching synced all-day appointment cannot upgrade source semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "halfDay: matching synced all-day appointment cannot upgrade source semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "public: matching synced all-day appointment cannot upgrade source semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "numeric name: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "object name: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "array name: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "blank name: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "null comment: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "numeric comment: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "array comment: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "oversized comment: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IT with an unselected then explicit region: public keeps its proven geographic scope",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IT with an unselected then explicit region: school keeps its proven geographic scope",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IT with an unselected then explicit region: national keeps its proven geographic scope",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ES with an unselected then explicit region: public keeps its proven geographic scope",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ES with an unselected then explicit region: school keeps its proven geographic scope",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ES with an unselected then explicit region: national keeps its proven geographic scope",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LU bank holiday is qualified, retained and excluded from whole-day accounting",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CH same-name same-date Public and Optional keep distinct regional identities",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CH HalfDay preserves its comment and never supplies a full holiday",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CH same-name full and half days are not merged, including repeated refresh",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "backToSchool: real school marker remains information in calendars and export",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "endOfLessons: real school marker remains information in calendars and export",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "school comments distinguish actual parallel language calendars",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "real full-day school holiday keeps its vacation background",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "BackToSchool and EndOfLessons at year boundaries cannot authorize school-cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "HalfDay school records at year boundaries cannot authorize school-cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "unknown or incompatible provider types and temporal scopes are rejected",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "legacy records without additive metadata retain their established full-day meaning",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "bank: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "bank: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "optional: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "optional: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "halfDay: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "halfDay: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "optionalHalfDay: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "optionalHalfDay: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "backToSchool: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "backToSchool: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "endOfLessons: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "endOfLessons: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "public: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "public: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "school: year mini-calendar distinguishes information from days off",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "school: appointment overview retains qualified semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "bank: matching synced all-day appointment cannot upgrade source semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "halfDay: matching synced all-day appointment cannot upgrade source semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "public: matching synced all-day appointment cannot upgrade source semantics",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "numeric name: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "object name: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "array name: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "blank name: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "null comment: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "numeric comment: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "array comment: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "oversized comment: malformed bridge data cannot authorize cache deletion",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IT with an unselected then explicit region: public keeps its proven geographic scope",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IT with an unselected then explicit region: school keeps its proven geographic scope",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IT with an unselected then explicit region: national keeps its proven geographic scope",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ES with an unselected then explicit region: public keeps its proven geographic scope",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ES with an unselected then explicit region: school keeps its proven geographic scope",
+      "passed": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ES with an unselected then explicit region: national keeps its proven geographic scope",
+      "passed": true
+    }
+  ]
+}

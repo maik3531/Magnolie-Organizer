@@ -1,0 +1,140 @@
+{
+  "ok": true,
+  "uiLanguagesIncludingEnglish": 20,
+  "templateMessages": 465,
+  "generatedCatalogs": [
+    {
+      "locale": "de",
+      "messages": 465,
+      "poSHA256": "2c4a24429913d65544c51a139bca472a397725ad09acf06a841f4dfdbe3c90cc",
+      "jsSHA256": "46b60d15b9ac04d9d49e88b5f5804993bc01a341848710badc304d950a5182e3",
+      "moSHA256": "6e16d30581f0478a17cb0e1fc14f821c6d28171a5c7ccd390a950ecdb61a5d5d"
+    },
+    {
+      "locale": "fr",
+      "messages": 465,
+      "poSHA256": "af4c8ed535dbfae027328dc570a2378ecd78be567046f0f01d4e6a2b77d3d946",
+      "jsSHA256": "46b4e145730ad1d42c381d3a6dcb03f5f24760a6ace96f375635a79333ad365f",
+      "moSHA256": "a6b1b7822fe9767e64e5f6f7c2b12c367a9f0433123c283609625cee1e92b674"
+    },
+    {
+      "locale": "es",
+      "messages": 465,
+      "poSHA256": "d35183b9d328666c3cd1437358c7958cd48a899e2598afcaccfeaff506e76e6b",
+      "jsSHA256": "cbfe166112c0d29cd3ddfcbbde09a4cf9b165c59dfdcba69c193f5fc2bed4e06",
+      "moSHA256": "3aed0ba035d36144e6daa9aa730b025b9ccfa636b664c768999da84db07c223d"
+    },
+    {
+      "locale": "it",
+      "messages": 465,
+      "poSHA256": "0f6fafdbc18b63b972548e1d597dd60822831e50628a1510aaedbaeca14d62a2",
+      "jsSHA256": "a77e25dae0544faccd301c7bb842c9b3b28fcc3ce2c5215fd171fbc7ab1b1ab8",
+      "moSHA256": "98cf2a3830bbadcbd5b50e9e939167808b6404e913c4ca8e4d71ca3faf3cca79"
+    },
+    {
+      "locale": "nl",
+      "messages": 465,
+      "poSHA256": "b1a1874eacff42877dd7a9cbec69a0b208a4a05030f515e4d3f8910927ea072e",
+      "jsSHA256": "64f15dcbe2c810755681c3a1f9c24052859d989a087c2687ecbcb059824fa69b",
+      "moSHA256": "5262dec603052bd6fc625fa730cc37e696e581dcdd8e1982d7761251eb7dc483"
+    },
+    {
+      "locale": "pt",
+      "messages": 465,
+      "poSHA256": "74159d3f1eadd597da32c3ec639ede2e0c55f459d4ec7ff0d66d9ad15dafa01d",
+      "jsSHA256": "808ec37ce9613a44671d09e08fe50b49a44e5304926fa920426b91693f570ec9",
+      "moSHA256": "3fa5e7214eef139a07d6ebc4b80cc8d2ca00cc949857b13568cf923ba0ec73fe"
+    },
+    {
+      "locale": "ru",
+      "messages": 465,
+      "poSHA256": "2a44fb5e3c21c78d5e3465b96b5cc54dee0a9e7effe6634a18a5f60d3a67b320",
+      "jsSHA256": "44c9b5bd2e41b8354c80945efdce285296d846f00a4903f59bfdc827fb7aaebe",
+      "moSHA256": "ea4d92b80b1f172525d3f3eecc70b053ed4344140f32119f83f80ce98700f293"
+    },
+    {
+      "locale": "cs",
+      "messages": 465,
+      "poSHA256": "4d21c99cf4d89c2867ab3b5795a5ccb0cca07978d765cf9f93d6d18d8d026601",
+      "jsSHA256": "0495926616f657a892f5e526cba1eeaaa27b83db5ea6a9626d2219172e2cee64",
+      "moSHA256": "9f2186f073758592f343b36e8cf50698518a137c7f0d3a94ada37da1a6373417"
+    },
+    {
+      "locale": "pl",
+      "messages": 465,
+      "poSHA256": "2320f10f8d34394f05c90f2347403e24808fd5ae3508b2f2f8f779685e367cc4",
+      "jsSHA256": "a014ef003adbd95dcf70e5135df3d803812ca71c30254d1dd0a9e40a128a7e20",
+      "moSHA256": "515fc8a239b9370627baaa0f7157271d3ad7249633fc545180895190f3096f37"
+    },
+    {
+      "locale": "hsb",
+      "messages": 465,
+      "poSHA256": "66d8ec962d3badfc2e9553e7ff13db566bb3aeaec114288c9b9f0520e2a8576f",
+      "jsSHA256": "35a2d2de4adb367102eb7988c73ad0090ccd5cbe832a046a00c436f8a919a5fd",
+      "moSHA256": "a5eeae0a9e8d3fbcfb71591e31ddbd5115554b36adf08991e322feda3fefdeb5"
+    },
+    {
+      "locale": "da",
+      "messages": 465,
+      "poSHA256": "e32ce843d599e08ecc94cbaf8e078daed7a312e5c3164639814bafe161b92869",
+      "jsSHA256": "cba851cb4c7614d81ca7520b324197ab47e1e4e562f17d6738220ba567e68bb3",
+      "moSHA256": "fe0ccd7c8c185c1f6f4df8ef7bf41b947d85f4faaeaf28b9f0ee24fb84d9f764"
+    },
+    {
+      "locale": "nb",
+      "messages": 465,
+      "poSHA256": "5e6adb1c02834ee14b03df925be3694a3af492fa438f9c513fbcbc6092f6ed13",
+      "jsSHA256": "8c6a65e9770fe8e8bacb6784ffeb02278e51f4898a3a873471a3dfcbd3791ad5",
+      "moSHA256": "4e1157604b3f199043c4acff8339b5806cd1b70b97ef5a62491011f843eec41d"
+    },
+    {
+      "locale": "hi",
+      "messages": 465,
+      "poSHA256": "fa8b3010b7b95afa3aa662e281c69450b338f5953ca8aef47a946c4f0b470f4d",
+      "jsSHA256": "ef6759747d850b15affbb5193496dc41f8329650599e9239956272c37ce9f5dd",
+      "moSHA256": "2e98eb7665bf4c63aab9f520ff6fe2ac2727e0f532c273790f5aa38ce7c63531"
+    },
+    {
+      "locale": "zh_CN",
+      "messages": 465,
+      "poSHA256": "93973325a35e81faa0e225caee912f69551337707c0d728dd0b1d7d7a382cf0e",
+      "jsSHA256": "fc6290457d6f55545280ddda1e15766885cd9dcc641f284ab0d85eb0d06a2806",
+      "moSHA256": "8e61181aa910fec416e58ea884ba01dff72fe21b387ef037a8e97bf309498b1d"
+    },
+    {
+      "locale": "ja",
+      "messages": 465,
+      "poSHA256": "9613c259c3afd175dbfc14a4312f4f76c85fb013f2664752d510717a4a9df7a7",
+      "jsSHA256": "feef9797b0b48cf75fb909f5019ce2f025034dcb43a96c8d74a7ab6a0dd978a9",
+      "moSHA256": "5ebe71091409890ac14f85b56d421618970b632e6aee054c5b7111e6330501d5"
+    },
+    {
+      "locale": "ar",
+      "messages": 465,
+      "poSHA256": "457052422bb5eaa528dd27bec1567d58665abc13183f46a90d18c47381da7c34",
+      "jsSHA256": "5a7ab2c54745a4fce3f9d1c3ec4f54513794d0ae5e2f5801c43f4afa9e15ee58",
+      "moSHA256": "498a45adabdd198cd557ad89786176628e52d40e5c08461d9490d2b15b0523be"
+    },
+    {
+      "locale": "uk",
+      "messages": 465,
+      "poSHA256": "12e97ed1ab065e48c7c8f986262aa71a21842e2bf657a67dd1387731f8971f87",
+      "jsSHA256": "b1e7f2a9176b9cba4dfddfd715a9821fdbd61b026402570304f2af15db9d5261",
+      "moSHA256": "ab02df7e8e51b494ae91e8e4185460ea3c00b07fb936e36430607bcb9d1e6fdb"
+    },
+    {
+      "locale": "be",
+      "messages": 465,
+      "poSHA256": "3ba3efa34e98dfd95d56fbf3b82164490f589916afca30272163a0da1f6c15ea",
+      "jsSHA256": "a1c2f1e42f9ba68032b0faccbd9b079c11b19f62436a6296ac02c026dca5f5d5",
+      "moSHA256": "6ee52b6be652766e8a74beb6aca4b15311abc32806d1db662f3ac66900b8c367"
+    },
+    {
+      "locale": "tr",
+      "messages": 465,
+      "poSHA256": "a44fa4f39672017d011913c0a392c30889c7f2abe53ac4788722bf2e9e614af7",
+      "jsSHA256": "a8fe7ff727cca2677921b06fe3547365d25c9210bdbbba0908e88595aa79f15d",
+      "moSHA256": "48526b87c3c1d7b71839546e9d1ca9504859d07f6d46ff38cff202bba3bc4613"
+    }
+  ]
+}

@@ -1,0 +1,399 @@
+{
+  "ok": true,
+  "cases": 78,
+  "actualCapturedResponses": 32,
+  "selectedScopes": 16,
+  "selectableRegions": 794,
+  "results": [
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ES: only its real regions, change/reset, request and durable reopen",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IT: only its real regions, change/reset, request and durable reopen",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "PT: only its real regions, change/reset, request and durable reopen",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "RO: only its real regions, change/reset, request and durable reopen",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SI: only its real regions, change/reset, request and durable reopen",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SK: only its real regions, change/reset, request and durable reopen",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "en: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "de: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "fr: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "es: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "it: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "nl: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "pt: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ru: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "cs: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "pl: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "hsb: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "da: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "nb: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "hi: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "zh_CN: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ja: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ar: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "uk: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "be: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "tr: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IT-TR-BZ/IT-TR-TN: 2026-05-25 stays regional and retains Public time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "IT-TR-BZ/IT-TR-TN: 2026-02-14 stays regional and retains School time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "ES-CT/ES-MD: 2026-04-06 stays regional and retains Public time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "PT-LI-LI/PT-PO-PO: 2026-06-13 stays regional and retains Optional time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "PT-PO-PO/PT-LI-LI: 2026-06-24 stays regional and retains Optional time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "RO-BU/RO-CJ: 2026-02-16 stays regional and retains School time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "RO-CJ/RO-BU: 2026-02-09 stays regional and retains School time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SI-VR/SI-ZR: 2026-02-23 stays regional and retains School time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SI-ZR/SI-VR: 2026-02-16 stays regional and retains School time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SK-BL/SK-KI: 2026-02-16 stays regional and retains School time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SK-KI/SK-BL: 2026-03-02 stays regional and retains School time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Explicit parent hierarchy: Tuscany vacation applies to Florence; Florence's feast never becomes Tuscany-wide",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Madrid: Easter Monday can be school-free without public holiday or working-time deduction",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ES: only its real regions, change/reset, request and durable reopen",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IT: only its real regions, change/reset, request and durable reopen",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "PT: only its real regions, change/reset, request and durable reopen",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "RO: only its real regions, change/reset, request and durable reopen",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SI: only its real regions, change/reset, request and durable reopen",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SK: only its real regions, change/reset, request and durable reopen",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "en: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "de: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "fr: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "es: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "it: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "nl: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "pt: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ru: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "cs: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "pl: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "hsb: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "da: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "nb: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "hi: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "zh_CN: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ja: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ar: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "uk: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "be: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "tr: language preserves country/region and only valid geographic options",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IT-TR-BZ/IT-TR-TN: 2026-05-25 stays regional and retains Public time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "IT-TR-BZ/IT-TR-TN: 2026-02-14 stays regional and retains School time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "ES-CT/ES-MD: 2026-04-06 stays regional and retains Public time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "PT-LI-LI/PT-PO-PO: 2026-06-13 stays regional and retains Optional time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "PT-PO-PO/PT-LI-LI: 2026-06-24 stays regional and retains Optional time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "RO-BU/RO-CJ: 2026-02-16 stays regional and retains School time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "RO-CJ/RO-BU: 2026-02-09 stays regional and retains School time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SI-VR/SI-ZR: 2026-02-23 stays regional and retains School time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SI-ZR/SI-VR: 2026-02-16 stays regional and retains School time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SK-BL/SK-KI: 2026-02-16 stays regional and retains School time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SK-KI/SK-BL: 2026-03-02 stays regional and retains School time semantics",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Explicit parent hierarchy: Tuscany vacation applies to Florence; Florence's feast never becomes Tuscany-wide",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Madrid: Easter Monday can be school-free without public holiday or working-time deduction",
+      "ok": true
+    }
+  ]
+}

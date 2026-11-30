@@ -1,0 +1,114 @@
+{
+  "ok": true,
+  "materializerSHA256": "1fb6d919827367dbad3c509ae6239003b10ef3983746b650e6866cf8a7198303",
+  "freshMaterialization": {
+    "ok": true,
+    "patch": "product-regional-expansion-860.patch",
+    "patchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+    "bytes": 8119788,
+    "patchParts": [
+      {
+        "path": "product-regional-expansion-860.part-01.patch",
+        "sha256": "4ae14256be4ca3c6c48e3f52608744e7495b463d006f03497a68bf233973ded2",
+        "bytes": 989427
+      },
+      {
+        "path": "product-regional-expansion-860.part-02.patch",
+        "sha256": "8f914116804db1108bd23b6257fb9aeabeb19317e2cf6520f91516cd14275a9b",
+        "bytes": 4145125
+      },
+      {
+        "path": "product-regional-expansion-860.part-03.patch",
+        "sha256": "9ee71eef755cddad04ed5025204bfd9c3fc1c7587c9cdc90dbd60fa160e30f44",
+        "bytes": 2985236
+      }
+    ],
+    "productFiles": 174,
+    "existingIdenticalOutput": false
+  },
+  "byteIdenticalToFrozenPatch": true,
+  "identicalOutputReusePassed": true,
+  "negativeCases": [
+    {
+      "case": "changed part byte",
+      "rejected": true,
+      "reason": "Part SHA-256 mismatch: product-regional-expansion-860.part-01.patch"
+    },
+    {
+      "case": "extra part bytes",
+      "rejected": true,
+      "reason": "Expected an exact-size regular file: product-regional-expansion-860.part-03.patch"
+    },
+    {
+      "case": "extra bytes with updated part digest",
+      "rejected": true,
+      "reason": "Complete patch SHA-256 mismatch"
+    },
+    {
+      "case": "wrong complete digest",
+      "rejected": true,
+      "reason": "Complete patch SHA-256 mismatch"
+    },
+    {
+      "case": "part path traversal",
+      "rejected": true,
+      "reason": "Part paths must be consecutive plain filenames in manifest order"
+    },
+    {
+      "case": "reversed part order",
+      "rejected": true,
+      "reason": "Part paths must be consecutive plain filenames in manifest order"
+    },
+    {
+      "case": "duplicate part name",
+      "rejected": true,
+      "reason": "Part paths must be consecutive plain filenames in manifest order"
+    },
+    {
+      "case": "missing part",
+      "rejected": true,
+      "reason": "Missing or unlisted patch part"
+    },
+    {
+      "case": "unlisted extra part",
+      "rejected": true,
+      "reason": "Missing or unlisted patch part"
+    },
+    {
+      "case": "part symlink",
+      "rejected": true,
+      "reason": "Expected an exact-size regular file: product-regional-expansion-860.part-01.patch"
+    },
+    {
+      "case": "split inside a file diff",
+      "rejected": true,
+      "reason": "Part must start at a complete diff --git file boundary"
+    },
+    {
+      "case": "product path traversal",
+      "rejected": true,
+      "reason": "Product path escapes the checkout"
+    },
+    {
+      "case": "duplicate manifest key",
+      "rejected": true,
+      "reason": "Duplicate manifest key: patch"
+    },
+    {
+      "case": "existing output extra bytes",
+      "rejected": true,
+      "reason": "Expected an exact-size regular file: product-regional-expansion-860.patch"
+    },
+    {
+      "case": "output symlink",
+      "rejected": true,
+      "reason": "Expected an exact-size regular file: product-regional-expansion-860.patch"
+    },
+    {
+      "case": "boolean part size",
+      "rejected": true,
+      "reason": "Part exceeds its positive 4 MiB bound: product-regional-expansion-860.part-01.patch"
+    }
+  ],
+  "negativeCaseCount": 16
+}

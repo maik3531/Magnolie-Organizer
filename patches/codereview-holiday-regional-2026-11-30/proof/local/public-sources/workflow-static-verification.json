@@ -1,0 +1,19 @@
+{
+  "bashBlocks": 30,
+  "embeddedPythonBlocks": 9,
+  "manifestBindings": 4,
+  "actionPins": 15,
+  "nodePathsPresent": 16,
+  "fourJobs": [
+    "desktop-provider",
+    "tablet-jvm-service",
+    "macos-swift-service",
+    "windows-setup"
+  ],
+  "handbookUnchanged": true,
+  "sheetHandoffMatches": true,
+  "files": {
+    ".github/workflows/holiday-regional-860.yml": "a9db919a99c8226477d4d163cefa66f89c0cebe20adbe13a0a41df1a495a240b",
+    "patches/codereview-holiday-regional-2026-11-30/verification/verify-public-sources.py": "4507acab03df5872e0ecb3bf7663561c24da4718008d663fdbffe7736f450f38"
+  }
+}

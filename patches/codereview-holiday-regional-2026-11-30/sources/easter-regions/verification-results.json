@@ -1,0 +1,123 @@
+{
+  "status": "passed",
+  "testKind": "Independent source, date and scope data verification; not native/UI integration tests",
+  "assertions": 827,
+  "easterCases": 149,
+  "adventCases": 130,
+  "negativeMutationsRejected": 13,
+  "mutationResults": [
+    {
+      "case": "Spanish regional Monday broadened to all Spain",
+      "rejected": true
+    },
+    {
+      "case": "Madrid wrongly inherits Catalonia",
+      "rejected": true
+    },
+    {
+      "case": "Fabricated prefix descendant admitted",
+      "rejected": true
+    },
+    {
+      "case": "Zurich city Monday generalized to country",
+      "rejected": true
+    },
+    {
+      "case": "Romanian Easter silently switched to western date",
+      "rejected": true
+    },
+    {
+      "case": "Western source typo 28 April 2027 adopted",
+      "rejected": true
+    },
+    {
+      "case": "Unreviewed Saturday offset activated",
+      "rejected": true
+    },
+    {
+      "case": "Shared Easter identity split by calendar",
+      "rejected": true
+    },
+    {
+      "case": "New Advent window silently widened",
+      "rejected": true
+    },
+    {
+      "case": "Historical DE/AT Advent truncated",
+      "rejected": true
+    },
+    {
+      "case": "Fourth Advent 2028 shifted one week",
+      "rejected": true
+    },
+    {
+      "case": "Uncaptured original source passed as active",
+      "rejected": true
+    },
+    {
+      "case": "Christmas registry identity altered",
+      "rejected": true
+    }
+  ],
+  "activeSourceHashesChecked": 34,
+  "sourceDateTablesChecked": true,
+  "christmasRegistryBytesChecked": true,
+  "compositeDataCases": [
+    {
+      "country": "DE",
+      "date": "2028-12-24",
+      "expectedIndependentMatches": [
+        "christmas-eve",
+        "advent:4"
+      ],
+      "renderingTestRequiredInProduct": true
+    },
+    {
+      "country": "AT",
+      "date": "2028-12-24",
+      "expectedIndependentMatches": [
+        "christmas-eve",
+        "advent:4"
+      ],
+      "renderingTestRequiredInProduct": true
+    },
+    {
+      "country": "DK",
+      "date": "2028-12-24",
+      "expectedIndependentMatches": [
+        "christmas-eve",
+        "advent:4"
+      ],
+      "renderingTestRequiredInProduct": true
+    },
+    {
+      "country": "NO",
+      "date": "2028-12-24",
+      "expectedIndependentMatches": [
+        "christmas-eve",
+        "advent:4"
+      ],
+      "renderingTestRequiredInProduct": true
+    },
+    {
+      "country": "SE",
+      "date": "2028-12-24",
+      "expectedIndependentMatches": [
+        "christmas-eve",
+        "advent:4"
+      ],
+      "renderingTestRequiredInProduct": true
+    },
+    {
+      "country": "LU",
+      "date": "2028-12-24",
+      "expectedIndependentMatches": [
+        "christmas-eve",
+        "advent:4"
+      ],
+      "renderingTestRequiredInProduct": true
+    }
+  ],
+  "nativeRenderingAndContextChangeVerification": "required in parent product integration; not claimed by this data verifier",
+  "cultureRulesSha256": "5cdf2f58257aa9fc686d27c85ac2e9399ed95520fb932d7d3ac1a588b8c3edaf"
+}

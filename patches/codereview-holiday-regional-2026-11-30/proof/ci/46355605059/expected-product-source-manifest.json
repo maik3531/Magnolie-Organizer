@@ -1,0 +1,875 @@
+{
+  "schemaVersion": 1,
+  "issue": 860,
+  "baseCommit": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+  "patch": "product-regional-expansion-860.patch",
+  "patchSHA256": "fc6cb4c7bf9e36f4e36923ba34165f9c76b0ca36f1dfb03d38c823b3b532125e",
+  "supersedesPatch": "patches/codereview-holiday-global-2026-11-29/product-global-expansion-860.patch",
+  "files": [
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt",
+      "sha256": "a4e5734ecaa69873c05ad3bd7e8bec26bb9d74e1872df59653052767980d2e48",
+      "bytes": 37098
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt",
+      "sha256": "15ebecfe8a30ba7f6c2d765f71a1d0c1a56cd1ff016da2ec1b5996c48f7d06ff",
+      "bytes": 2632417
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt",
+      "sha256": "322f14d652c2a378710346672f0f48d3894e5a6feb4e1894b78a7c019caf528e",
+      "bytes": 63855
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift",
+      "sha256": "07fd1334ca316f7f6e9bfc2958e4a9d785f537263c44d0224d41ffc61ef9ff49",
+      "bytes": 32394
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift",
+      "sha256": "ed270d8116d09c40ca5edbfc3c6bc1b4f995d362a2d77548a95b797de5419129",
+      "bytes": 2411606
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift",
+      "sha256": "83055f2ddc411012daa122ecd0926280fe4efcfcc3ff9d2b151085ab5b5e7c86",
+      "bytes": 63658
+    },
+    {
+      "path": "contracts/appearance-v1.md",
+      "sha256": "17f5b5f79af789d1c74a7e74f6a631227c43bdca3b38d578c3114315531ea63b",
+      "bytes": 23764
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/ES-AN-SE-PublicHolidays-2026.json",
+      "sha256": "83433cb3b271888ba5559ee9ef987099849d6d8d796a5a2ff280fbfe5f74a557",
+      "bytes": 3439
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/ES-AN-SE-SchoolHolidays-2026.json",
+      "sha256": "f0d8eacd4919ad094c1238944bd59d5fd9803cb353ccb1a49a909c79f0dca74c",
+      "bytes": 1461
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/ES-CT-PublicHolidays-2026.json",
+      "sha256": "d3221bbe59ab3d771a1a0002f7ba65fa81bf8de7f47a6568536565352e3f18b9",
+      "bytes": 3814
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/ES-CT-SchoolHolidays-2026.json",
+      "sha256": "564078e2eec594538a640bcd587b11495b20ae7a7237995193d81ef0b9746859",
+      "bytes": 864
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/ES-MD-PublicHolidays-2026.json",
+      "sha256": "6fdee717c5e94024e0e5f637d04acd15a29bb07ccf2dbb6a4e7580feeb54a8b4",
+      "bytes": 4717
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/ES-MD-SchoolHolidays-2026.json",
+      "sha256": "7d7e5853d36a8c072497427390c9e19426d0f41f4aed18c8a5b5f6b4fab868a9",
+      "bytes": 1722
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TO-FI-PublicHolidays-2026.json",
+      "sha256": "568943d5ea6c3c049a547277629d72b514e07a9df9c125cf02b118d6a3b7f22a",
+      "bytes": 2923
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TO-FI-SchoolHolidays-2026.json",
+      "sha256": "2ff6066bce07989c98cbf0367744087a92d877f11c90655d8a4fb7e44beed34d",
+      "bytes": 1760
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TO-PublicHolidays-2026.json",
+      "sha256": "568943d5ea6c3c049a547277629d72b514e07a9df9c125cf02b118d6a3b7f22a",
+      "bytes": 2923
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TO-SchoolHolidays-2026.json",
+      "sha256": "2ff6066bce07989c98cbf0367744087a92d877f11c90655d8a4fb7e44beed34d",
+      "bytes": 1760
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TR-BZ-PublicHolidays-2026.json",
+      "sha256": "99e793d5a6ea9073429817d8b78c608d59bc31878efdccd6f40ec28623d85fb8",
+      "bytes": 2837
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TR-BZ-SchoolHolidays-2026.json",
+      "sha256": "26cbf6be330eb1c2b3dceff93fe9ea3a44df71478e80db226a805cfc7a42627f",
+      "bytes": 2057
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TR-TN-PublicHolidays-2026.json",
+      "sha256": "67c6c2e909573c7238e023ae72bdcc2250e6fe4fc6c56066e201fe64a89390f6",
+      "bytes": 2550
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TR-TN-SchoolHolidays-2026.json",
+      "sha256": "248c13eaf141de2d135ff15eb392c82fe081d24ad26cd2357b73e95c60d94bf4",
+      "bytes": 3389
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/OPENHOLIDAYS-DATA-LICENSE.txt",
+      "sha256": "d93f996262c15e7cf9d6b54f9f48e3f9d8b9c3a47fa2308dc8ef1f0f5cb88611",
+      "bytes": 25241
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/PT-LI-LI-PublicHolidays-2026.json",
+      "sha256": "a24e0f1cef1e62bb200a99c796c425ca35285c506da1634902b69834f465774c",
+      "bytes": 4049
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/PT-LI-LI-SchoolHolidays-2026.json",
+      "sha256": "dc95c8839e14f5675ea6a8728904d1304773496797a699a1ea16d210b1fc1eac",
+      "bytes": 1872
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/PT-PO-PO-PublicHolidays-2026.json",
+      "sha256": "2aba65d5a3af7f51f253092be182735609b978d39f4d59c1030da413271c5799",
+      "bytes": 4726
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/PT-PO-PO-SchoolHolidays-2026.json",
+      "sha256": "dc95c8839e14f5675ea6a8728904d1304773496797a699a1ea16d210b1fc1eac",
+      "bytes": 1872
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/README.md",
+      "sha256": "29e246f8b6faf3b1a2df2dded3a70eee53261c5ad50ce202816b90103e969819",
+      "bytes": 1263
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/RO-BU-PublicHolidays-2026.json",
+      "sha256": "7c9d6753080135af25be92c2192bc35c41fdb2cf8fbc5cc0945b53a40d25d8af",
+      "bytes": 3816
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/RO-BU-SchoolHolidays-2026.json",
+      "sha256": "134536d7e2b943cfb97a7526bc4882f2926d5a7e51ebd5e2f45ff64cf1392792",
+      "bytes": 1696
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/RO-CJ-PublicHolidays-2026.json",
+      "sha256": "7c9d6753080135af25be92c2192bc35c41fdb2cf8fbc5cc0945b53a40d25d8af",
+      "bytes": 3816
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/RO-CJ-SchoolHolidays-2026.json",
+      "sha256": "e341f91792252cb78a3ce6abd7e2194252c888cf528f9899bbf909ab5a028646",
+      "bytes": 1050
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/SI-VR-PublicHolidays-2026.json",
+      "sha256": "4a59cadcde04ed769f16f5684ba4da247fe677dbf160f3a1b0931848c68a2868",
+      "bytes": 3289
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/SI-VR-SA-LU-PublicHolidays-2026.json",
+      "sha256": "4a59cadcde04ed769f16f5684ba4da247fe677dbf160f3a1b0931848c68a2868",
+      "bytes": 3289
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/SI-VR-SA-LU-SchoolHolidays-2026.json",
+      "sha256": "c78327f94631028d8411af828da429d40db09912a9ce5b5ceb398224111bbd30",
+      "bytes": 1371
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/SI-VR-SchoolHolidays-2026.json",
+      "sha256": "c78327f94631028d8411af828da429d40db09912a9ce5b5ceb398224111bbd30",
+      "bytes": 1371
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/SI-ZR-PublicHolidays-2026.json",
+      "sha256": "4a59cadcde04ed769f16f5684ba4da247fe677dbf160f3a1b0931848c68a2868",
+      "bytes": 3289
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/SI-ZR-SchoolHolidays-2026.json",
+      "sha256": "21734e3f6c9639ea34100278cf47639b9b7646439981b59de994fde639ba6edb",
+      "bytes": 1371
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/SK-BL-PublicHolidays-2026.json",
+      "sha256": "8c9dcf8c34006fe4ead1b0795661d7a4f4b625b8e641a5216289f7c608dddd49",
+      "bytes": 3351
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/SK-BL-SchoolHolidays-2026.json",
+      "sha256": "2eb1f4bcbdf8b9865c2988a85b7ea39bf6ff09cf837532c12a178b521f0c048a",
+      "bytes": 2975
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/SK-KI-PublicHolidays-2026.json",
+      "sha256": "8c9dcf8c34006fe4ead1b0795661d7a4f4b625b8e641a5216289f7c608dddd49",
+      "bytes": 3351
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/SK-KI-SchoolHolidays-2026.json",
+      "sha256": "e1709e3ddc7bdcad84cc9af6acceb58dcaf6d93e7bc2cc394639e333de0bb9ae",
+      "bytes": 2941
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/source-manifest.json",
+      "sha256": "695907db638511ae4d2b611d477cb819447e570ba04b1c58ac09b4577d1560b8",
+      "bytes": 16171
+    },
+    {
+      "path": "contracts/fixtures/holiday-regions-2026-11-29/DE-NI-PublicHolidays-2026.json",
+      "sha256": "f3891dc60d7962b9e4a1e1963aadbdfbaf17d2b2ac772c04c2e053428ad666d8",
+      "bytes": 2661
+    },
+    {
+      "path": "contracts/fixtures/holiday-regions-2026-11-29/DE-NI-SchoolHolidays-2026.json",
+      "sha256": "1dc5dbefc9088c5e9cf7d9ba5a06341161b32eea4e59ec26702af798ab36591b",
+      "bytes": 2277
+    },
+    {
+      "path": "contracts/fixtures/holiday-regions-2026-11-29/DE-SN-PublicHolidays-2026.json",
+      "sha256": "8d3d98d6c862dca11c35f409a8e309c730f93e8e4957b2021c4a43383370a472",
+      "bytes": 2947
+    },
+    {
+      "path": "contracts/fixtures/holiday-regions-2026-11-29/DE-SN-SchoolHolidays-2026.json",
+      "sha256": "c8395b7423a89658b79fa4b28cba68dcb4002a8a9a0bc70946c9a3a8b0982463",
+      "bytes": 1991
+    },
+    {
+      "path": "contracts/fixtures/holiday-regions-2026-11-29/expected.json",
+      "sha256": "4c86717c223de4ec446dea1d200253290d809bfbe23739e612166369d84de0c5",
+      "bytes": 1364
+    },
+    {
+      "path": "contracts/fixtures/holiday-regions-2026-11-29/source-manifest.json",
+      "sha256": "9b594466ee2acb725c7b7a8dcf3f915947735ed58dc239ad0058e3b12eda86d0",
+      "bytes": 1461
+    },
+    {
+      "path": "contracts/holiday-country-sources.md",
+      "sha256": "8ca79c59a4c5454857f1c7ac704c47e2f6d4000037ef43d59cb086c7963cc39d",
+      "bytes": 21442
+    },
+    {
+      "path": "contracts/holiday-cultural-calendar.json",
+      "sha256": "5cdf2f58257aa9fc686d27c85ac2e9399ed95520fb932d7d3ac1a588b8c3edaf",
+      "bytes": 37392
+    },
+    {
+      "path": "contracts/holiday-festival-identities.json",
+      "sha256": "5bbd8dbc910feaeecb8287877bbddfceade7e05299a1212c8da20010c1ee45aa",
+      "bytes": 73984
+    },
+    {
+      "path": "contracts/holiday-official-catalog.json",
+      "sha256": "bb31d7865bdfbf953723fa57a88664f49f2a100fc3df977b88b254eeda45d771",
+      "bytes": 3369597
+    },
+    {
+      "path": "contracts/holiday-provider-regions.json",
+      "sha256": "7a5b19dc814b8c5f3142fe88fc1c0ff030b18d46cf249aae8c306f0e4877d5d5",
+      "bytes": 188865
+    },
+    {
+      "path": "magnolie-handbuch/LIESMICH.md",
+      "sha256": "7423ab71f753b3244b05b0b22f72f85a106bf797fe0b1c00bf1231b7f9543975",
+      "bytes": 7915
+    },
+    {
+      "path": "magnolie-handbuch/debian/control",
+      "sha256": "ef7a0a484127027c9c8394c88dae02b06568bdc91163b3ab2caa695c885714ac",
+      "bytes": 1581
+    },
+    {
+      "path": "magnolie-handbuch/po/ar.po",
+      "sha256": "457052422bb5eaa528dd27bec1567d58665abc13183f46a90d18c47381da7c34",
+      "bytes": 1378077
+    },
+    {
+      "path": "magnolie-handbuch/po/be.po",
+      "sha256": "3ba3efa34e98dfd95d56fbf3b82164490f589916afca30272163a0da1f6c15ea",
+      "bytes": 1511710
+    },
+    {
+      "path": "magnolie-handbuch/po/cs.po",
+      "sha256": "4d21c99cf4d89c2867ab3b5795a5ccb0cca07978d765cf9f93d6d18d8d026601",
+      "bytes": 1235066
+    },
+    {
+      "path": "magnolie-handbuch/po/da.po",
+      "sha256": "e32ce843d599e08ecc94cbaf8e078daed7a312e5c3164639814bafe161b92869",
+      "bytes": 1206948
+    },
+    {
+      "path": "magnolie-handbuch/po/de.po",
+      "sha256": "2c4a24429913d65544c51a139bca472a397725ad09acf06a841f4dfdbe3c90cc",
+      "bytes": 1336632
+    },
+    {
+      "path": "magnolie-handbuch/po/es.po",
+      "sha256": "d35183b9d328666c3cd1437358c7958cd48a899e2598afcaccfeaff506e76e6b",
+      "bytes": 1240900
+    },
+    {
+      "path": "magnolie-handbuch/po/fr.po",
+      "sha256": "af4c8ed535dbfae027328dc570a2378ecd78be567046f0f01d4e6a2b77d3d946",
+      "bytes": 1299213
+    },
+    {
+      "path": "magnolie-handbuch/po/hi.po",
+      "sha256": "fa8b3010b7b95afa3aa662e281c69450b338f5953ca8aef47a946c4f0b470f4d",
+      "bytes": 1711929
+    },
+    {
+      "path": "magnolie-handbuch/po/hsb.po",
+      "sha256": "66d8ec962d3badfc2e9553e7ff13db566bb3aeaec114288c9b9f0520e2a8576f",
+      "bytes": 1205468
+    },
+    {
+      "path": "magnolie-handbuch/po/it.po",
+      "sha256": "0f6fafdbc18b63b972548e1d597dd60822831e50628a1510aaedbaeca14d62a2",
+      "bytes": 1244107
+    },
+    {
+      "path": "magnolie-handbuch/po/ja.po",
+      "sha256": "9613c259c3afd175dbfc14a4312f4f76c85fb013f2664752d510717a4a9df7a7",
+      "bytes": 1290569
+    },
+    {
+      "path": "magnolie-handbuch/po/magnolie-handbuch.pot",
+      "sha256": "2a35e122fcce6921d7d82c2f6cc8451dae09067f02ad0f2110a9ace371e838e2",
+      "bytes": 465190
+    },
+    {
+      "path": "magnolie-handbuch/po/nb.po",
+      "sha256": "5e6adb1c02834ee14b03df925be3694a3af492fa438f9c513fbcbc6092f6ed13",
+      "bytes": 1206626
+    },
+    {
+      "path": "magnolie-handbuch/po/nl.po",
+      "sha256": "b1a1874eacff42877dd7a9cbec69a0b208a4a05030f515e4d3f8910927ea072e",
+      "bytes": 1233914
+    },
+    {
+      "path": "magnolie-handbuch/po/pl.po",
+      "sha256": "2320f10f8d34394f05c90f2347403e24808fd5ae3508b2f2f8f779685e367cc4",
+      "bytes": 1217298
+    },
+    {
+      "path": "magnolie-handbuch/po/pt.po",
+      "sha256": "74159d3f1eadd597da32c3ec639ede2e0c55f459d4ec7ff0d66d9ad15dafa01d",
+      "bytes": 1245633
+    },
+    {
+      "path": "magnolie-handbuch/po/ru.po",
+      "sha256": "2a44fb5e3c21c78d5e3465b96b5cc54dee0a9e7effe6634a18a5f60d3a67b320",
+      "bytes": 1527966
+    },
+    {
+      "path": "magnolie-handbuch/po/tr.po",
+      "sha256": "a44fa4f39672017d011913c0a392c30889c7f2abe53ac4788722bf2e9e614af7",
+      "bytes": 1254110
+    },
+    {
+      "path": "magnolie-handbuch/po/uk.po",
+      "sha256": "12e97ed1ab065e48c7c8f986262aa71a21842e2bf657a67dd1387731f8971f87",
+      "bytes": 1554724
+    },
+    {
+      "path": "magnolie-handbuch/po/zh_CN.po",
+      "sha256": "93973325a35e81faa0e225caee912f69551337707c0d728dd0b1d7d7a382cf0e",
+      "bytes": 1157819
+    },
+    {
+      "path": "magnolie-handbuch/web/i18n-markers.js",
+      "sha256": "bc725369683d6b470efa60424f2292ec1c5f4e2f69344ddf6443c957e428c572",
+      "bytes": 433526
+    },
+    {
+      "path": "magnolie-handbuch/web/inhalt.js",
+      "sha256": "b321b8ed02199a429d754cbe8caee2bbaac5403a71d04580d195b1f95d27fec4",
+      "bytes": 1469293
+    },
+    {
+      "path": "magnolie-organizer-windows/BridgeDispatcher.cs",
+      "sha256": "8f34e05cf2e35217db38086a8a78dfe17a846c6f148e68cd32a5d1b832cff1e6",
+      "bytes": 181376
+    },
+    {
+      "path": "magnolie-organizer-windows/FirstRunSetupForm.cs",
+      "sha256": "64fdd5989ab76eabc8cc0f1a273d66a4c5a962b5ce1d159205725f76b5376535",
+      "bytes": 68382
+    },
+    {
+      "path": "magnolie-organizer-windows/FirstRunSetupState.cs",
+      "sha256": "cab9228abd2c980dfdd5cf6a66a918bbba614153cfba305b24ee45e64ea621cb",
+      "bytes": 18659
+    },
+    {
+      "path": "magnolie-organizer-windows/OfficialHolidayCatalog.cs",
+      "sha256": "d98150f68c753ee3bcb08088faff2128f6df77f0c57c73e15fff3e6533006af0",
+      "bytes": 9938
+    },
+    {
+      "path": "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs",
+      "sha256": "7499e941c0eb3c40efa374938cf66ad03d9265921f6f96bff3b17ba18cb81706",
+      "bytes": 2443654
+    },
+    {
+      "path": "magnolie-organizer-windows/app/native-i18n.json",
+      "sha256": "d9c24d06eead3e592bd242993136a49c5549038ffb398bce1ba89a07932eef04",
+      "bytes": 3868376
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/ar.po",
+      "sha256": "9f7b18c0faca3b169b2f844c65425e3ab74c5d21c2baf59562d7fa844885627d",
+      "bytes": 312735
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/be.po",
+      "sha256": "6f5dffd7cfa1a88b03e719e40ce2d8566a5648e4aaec4d9cfb10e302def40648",
+      "bytes": 331143
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/cs.po",
+      "sha256": "989adf5738f1e847d9a40ab8e35dc2e6051fdbe2790bd1968ec37bddeb7d1e38",
+      "bytes": 259460
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/da.po",
+      "sha256": "c6b0ed20397f1a19e81336ecaca8be76aca498e2688050572eae27ec2c47f700",
+      "bytes": 251147
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/de.po",
+      "sha256": "e5a842e90b4254e0ade06c01ce7a0e78bc8246f71d367fdfd766cd927cb3d7e6",
+      "bytes": 262670
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/es.po",
+      "sha256": "b431f93cb6ee174b22ecad289180a8f7c81c663abaa7194c34e45f34c04c7cfc",
+      "bytes": 265253
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/fr.po",
+      "sha256": "2bdcbbea3c8f89e589ba7718365867ac1db126c121cdbce5ebbd9be36ac33374",
+      "bytes": 273600
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/hi.po",
+      "sha256": "4fc6214834ca3b881570c2f09c1f16d5e064cdfd997858d332ff884549473c4b",
+      "bytes": 383745
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/hsb.po",
+      "sha256": "509db6c57d4b39b9e3313a7f26cd14cc189232e12c7297ed7cd8f5c0d8639d4a",
+      "bytes": 266028
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/it.po",
+      "sha256": "50e29023b8402d60f1c67d91be8e995a6b7f7335e9c7b1a58e8f7ca2b0486a92",
+      "bytes": 264477
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/ja.po",
+      "sha256": "1cc72b0626b28fb1253855acc0882d752cf6ee9ea9f96db6f856a5c74da8a06d",
+      "bytes": 280150
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/magnolie-organizer.pot",
+      "sha256": "d9edf29e824b52038fcf606b5c47b25e5de1fa25412c0a5cc05ba66eb190c206",
+      "bytes": 138919
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/nb.po",
+      "sha256": "65a76b6efe01a62f60765605e98e852e94d7bbcc4745dfbf682089939e41a759",
+      "bytes": 251050
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/nl.po",
+      "sha256": "7952641e9804135c77541dcaafd32f6c6e2a624dfa9300cb70396f395d74fa7b",
+      "bytes": 259115
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/pl.po",
+      "sha256": "998d43c2f1288b1f121d3f15ad32dcf8dc42dabcdf07c5da4cae21e50e6b1ab7",
+      "bytes": 262340
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/pt.po",
+      "sha256": "756effee1cdcd2346a39a311541797382869f26a97f6d598a2444063068cb1b6",
+      "bytes": 265853
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/ru.po",
+      "sha256": "68538e2771a02503b1fbc213e0e4a18202b4f21e75d3991a7e04ee258e06492b",
+      "bytes": 337453
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/tr.po",
+      "sha256": "76df997fd5e3feb76deecfa7ab7bf6d1ba648433451539f8b02479da8c6583a4",
+      "bytes": 256852
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/uk.po",
+      "sha256": "5fd7b74b7d5a01be1d4217c833b5605a2152c947e9e4c8cd10b7e4a5bf14028a",
+      "bytes": 331706
+    },
+    {
+      "path": "magnolie-organizer-windows/app/po/zh_CN.po",
+      "sha256": "27eb54c0e6eade984bddc50954ba4f68b2f2ebd4f2ef095c7172e4804874ee87",
+      "bytes": 235891
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "sha256": "287b2f47355c17c496df6aefc0b988469aa0768400897f4a0a4521b8464d72b1",
+      "bytes": 3269120
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/appearance.js",
+      "sha256": "b7ff6369c567bd3d75345335bcccb9ce40d1c789aecb872364125f08b43712d1",
+      "bytes": 62373
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/calendar-data-NOTICE.txt",
+      "sha256": "5270cbcf08a1130e278b829997c80203284a11ddc4e99e71ba747974ece81355",
+      "bytes": 9691
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/ar.js",
+      "sha256": "6fcc4958b218fb4cf2730f371bf3e40d7742b035a82b0fd3a8e7ce8c4fad175f",
+      "bytes": 238555
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/be.js",
+      "sha256": "0d46d23865f5ac5d20a48cd6783fd30a0d1eb97052adf9810a94f230d9f06b1d",
+      "bytes": 256308
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/cs.js",
+      "sha256": "8edcd11b7ca45ff4ee0abe910908f8a307996f9a2891c1c9a03c0db6a08b4db8",
+      "bytes": 190130
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/da.js",
+      "sha256": "52af823c18e25fac247753bdbe9af1c28afd0ff8cf89ef83c79585834f701bbb",
+      "bytes": 183012
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/de.js",
+      "sha256": "45cef252a4c4edf888818149c96d1b6199d2233b9d2dc7a5b72377cda0c577d1",
+      "bytes": 192654
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/es.js",
+      "sha256": "50f20ca027bcc775f9b2de2a969a06a56fe632dc49f1ef5c8ed8b98d0ef96e87",
+      "bytes": 195681
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/fr.js",
+      "sha256": "598b9ffff098f9d36b01c30ebea1c2679609d7ae0e0cac2fde221519716ed1a8",
+      "bytes": 203142
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/hi.js",
+      "sha256": "670af3b500ee01c1bc159649220f94987b792c5e83e22c44e8d4c4f69923cae7",
+      "bytes": 306365
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/hsb.js",
+      "sha256": "56fa79dde52872a50e38ff9d1ec31d48d3f5b817b93931e05b99d2ce40add12e",
+      "bytes": 195592
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/it.js",
+      "sha256": "07df8627e5eb037b50436807a45cccb2dff284940ce63a9e9c18085a3c12877b",
+      "bytes": 194832
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/ja.js",
+      "sha256": "25d1f476692d4222c7b338492c502eba3091d14f0f06669cc90d05ca3906c2fc",
+      "bytes": 210439
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/nb.js",
+      "sha256": "fcd6ccf9d7568630e9aebcaf41a784197a99e76877e5b7e46943d7241374c3bf",
+      "bytes": 182778
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/nl.js",
+      "sha256": "1f0523057b5d560b28ebf36cadccddd800bee6e8d46a4700ab7dd01d760dcf0d",
+      "bytes": 189875
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/pl.js",
+      "sha256": "06e26db6be4faac4900ddfe1886466cce0216c46adbbbf3b342c0e501f4a0d81",
+      "bytes": 192451
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/pt.js",
+      "sha256": "a9b320a08d868c143b0c7f08e8e723d6f9617dad1b1bb99f0e229cbc87b8cb51",
+      "bytes": 196294
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/ru.js",
+      "sha256": "a4994bcad10b018cc75b3c3234686fddeb1ae539bd3c41759548f11c8ad8e15b",
+      "bytes": 261877
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/tr.js",
+      "sha256": "a84a321313465701240a8a34fab4ef7793c6c2e4088ccc56118d6a9c64a623e7",
+      "bytes": 188014
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/uk.js",
+      "sha256": "c5446fb3e13e1547616afdb074011f03993cf95fbf458645e9818f001a569db1",
+      "bytes": 256727
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/i18n/zh_CN.js",
+      "sha256": "ebbd8ffe63609180cb0d45e69bc01e4532d10cc406c703ec6e0e34d63d4dc871",
+      "bytes": 170381
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/TimeSheetExportTests.cs",
+      "sha256": "14ad33cc08b40078fee547afdc369ca8f4cec14b799ecdb33d91ffc8e2993724",
+      "bytes": 11739
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-cache-mcp.js",
+      "sha256": "633581ba65b4aa6d812befba4292c56a13dd26ca0f94c2a91e65c17d219c19e9",
+      "bytes": 9207
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-cache.js",
+      "sha256": "cb3b402a913fe252d30933151d93613e4579d03f5d6506bd9791d59966a5c583",
+      "bytes": 38737
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-country-expansion.js",
+      "sha256": "d82861e1eb5e0221775702a24954c27dd86575b7bae6049fc41f18655de6e101",
+      "bytes": 21291
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-coverage-contract.js",
+      "sha256": "0afa60abc6d3209865d037474f55cede36e9a5ef627be81dc4d4b50af6c74e9d",
+      "bytes": 12066
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-cultural-motifs.js",
+      "sha256": "0efe481e01d59721d7dd740653bc9073e8ea44196eaa0cbfa0f34ffbcd87d067",
+      "bytes": 19938
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-cultural-regions.js",
+      "sha256": "127b183dacf36fde74173e62fd666269f6d0ee2404738de03465c630aec9549b",
+      "bytes": 19036
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt",
+      "sha256": "146b4d7d3f10db1e1ff3f34951fb48ae4e4576b6d73cf815d7f00304a312b46d",
+      "bytes": 72287
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-fetch-coverage.py",
+      "sha256": "81d6c4f42c7489757210c42c4f695453a16a1b741df9d6976d6badf5b05e0a5e",
+      "bytes": 8205
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-global-expansion.js",
+      "sha256": "cffdf25311ac9005281efe98adfbcb15f5e1376412660e9c3569392432d1e4a0",
+      "bytes": 21460
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-provider-regions.js",
+      "sha256": "864e21f20e597f804b5c624c848a326180afd84d2721279329c302a71474568b",
+      "bytes": 8498
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-regional-schools.js",
+      "sha256": "3e8a6593c690cb473a9565c05c45f23fdeb3167a3d10871b9f6b2c146b6f9137",
+      "bytes": 22584
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-regional-separation.js",
+      "sha256": "1672ac78b802a523d2278c8d2d19493bc57e68bdcb0ad07704e83672faf7c7a5",
+      "bytes": 5076
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-regional-time.js",
+      "sha256": "3ae290f86cbb5a86fbbfb21341176e0a5f6ec84e0e5b5f8a95b454e957002450",
+      "bytes": 11416
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-semantics.js",
+      "sha256": "7eac3f84fa9a7f6ffafd70274c1701b7cec2b381a2be2e394a83027d8f410ae6",
+      "bytes": 38993
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/setup-country-catalogs.py",
+      "sha256": "1b05af7b8c776aefca5c5859f14ec4d07e4f8e787fb4662bd8d5ad54291982a8",
+      "bytes": 16618
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/setup-holidays-native.ps1",
+      "sha256": "fe7a0badb41f2a0d56583c1027da728df1624a5c5bbbf9ab55f01f069b811940",
+      "bytes": 8477
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_holiday_catalog.py",
+      "sha256": "d47d4e1a130be8b990a6c57b39b6ca5283d53037a7e516fe26f51a7811ececcb",
+      "bytes": 7021
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_holiday_catalog_data.py",
+      "sha256": "7eb5f4f83d62f700008c18be371ad8035d5f5e17ad93b8f3e68c3d1574faa34a",
+      "bytes": 2442951
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_setup_ui.py",
+      "sha256": "c101802339b03376fac8896c7a766677f5e147e6a91499b3c6bee9930ba863df",
+      "bytes": 71009
+    },
+    {
+      "path": "magnolie-organizer/debian/copyright",
+      "sha256": "8df7c90b089dddc956cad705fef60eaafe35da735026adc2ae2f40f827b92b9e",
+      "bytes": 13252
+    },
+    {
+      "path": "magnolie-organizer/po/ar.po",
+      "sha256": "e603810c16c9c1cab96c125706427be1b37eb5171b7fab23b25f45f7c8d72bad",
+      "bytes": 373501
+    },
+    {
+      "path": "magnolie-organizer/po/be.po",
+      "sha256": "bf2a6559b0ddd35f55f9cefb13d060c643fcd5c2ed867a0ede18f275d339aa4d",
+      "bytes": 393885
+    },
+    {
+      "path": "magnolie-organizer/po/cs.po",
+      "sha256": "bc4bb388b41749eb1c4fdd84b14bc838eecf2df0debbfdfcb8b493cd08b71f6c",
+      "bytes": 308998
+    },
+    {
+      "path": "magnolie-organizer/po/da.po",
+      "sha256": "f437ff741257ba6a8ffb181cff803ccef4e957171572b1a9b66e0d6c99549b69",
+      "bytes": 299258
+    },
+    {
+      "path": "magnolie-organizer/po/de.po",
+      "sha256": "e16e3dd58097753a0b36365b68b3f77482d361706693be270965a50d1f406e00",
+      "bytes": 313145
+    },
+    {
+      "path": "magnolie-organizer/po/es.po",
+      "sha256": "d08d9496679adbd9b04994b17ac547aee12e98f11b5ecb79eaa66c78f0e0fea9",
+      "bytes": 316964
+    },
+    {
+      "path": "magnolie-organizer/po/fr.po",
+      "sha256": "f81ceaeb244406215ff8394bbec027d73f73da02791d6c2fbc696c82918431ed",
+      "bytes": 326746
+    },
+    {
+      "path": "magnolie-organizer/po/hi.po",
+      "sha256": "01e4f8f3c1c54e8c1def576c794716d7066201d0120906cfab7f29f40c6a23bf",
+      "bytes": 456477
+    },
+    {
+      "path": "magnolie-organizer/po/hsb.po",
+      "sha256": "283ed5165bb643fc8f60a1511093e7ae4f27690b88441a737a8cc2fc34b09606",
+      "bytes": 316971
+    },
+    {
+      "path": "magnolie-organizer/po/it.po",
+      "sha256": "bc12da13b0faffbbfef3a0d1732811dcfc59c8dd43f904a1d699efbcdbb76625",
+      "bytes": 315518
+    },
+    {
+      "path": "magnolie-organizer/po/ja.po",
+      "sha256": "f599c046bf859b1b92e3f1023520e45d0cf1a3a1c5e029ddda176fa2480867cd",
+      "bytes": 336011
+    },
+    {
+      "path": "magnolie-organizer/po/magnolie-organizer.pot",
+      "sha256": "6f3c61b1826f5c6fca47e4c20c802bfc8e45a069bd901c6362019b575f747606",
+      "bytes": 167542
+    },
+    {
+      "path": "magnolie-organizer/po/nb.po",
+      "sha256": "5a506c06861fcf2887a26c4aa2fe8bcb439c9b8195c09b22dc0a0660ffe1c6b9",
+      "bytes": 298887
+    },
+    {
+      "path": "magnolie-organizer/po/nl.po",
+      "sha256": "9e652e25714f60c318cd9a9e69df499ed7a49bdcb3db7411cdbc1e0fd167c975",
+      "bytes": 308757
+    },
+    {
+      "path": "magnolie-organizer/po/pl.po",
+      "sha256": "f546e2194ea0b6a3ce6dca5ca9e64368e058b8157e75cc1f565e62efb37640f5",
+      "bytes": 312316
+    },
+    {
+      "path": "magnolie-organizer/po/pt.po",
+      "sha256": "291a4edba04f9b59adafc3e11ab4727a1916810390649cd678288d2dbf656e52",
+      "bytes": 317988
+    },
+    {
+      "path": "magnolie-organizer/po/ru.po",
+      "sha256": "253b9311ede36e38a44b387c3eb4e4eee2c807187ca088c637f821839c6968ee",
+      "bytes": 402074
+    },
+    {
+      "path": "magnolie-organizer/po/tr.po",
+      "sha256": "409ff3744e3e6efe41e442872853a2a8829ecf7cc6cd3796fe2bca36c8e736aa",
+      "bytes": 305221
+    },
+    {
+      "path": "magnolie-organizer/po/uk.po",
+      "sha256": "74e685402259e7e1903978697e49a0beb3ffb2ae0fb204a7508c70a5d8c60d34",
+      "bytes": 394291
+    },
+    {
+      "path": "magnolie-organizer/po/zh_CN.po",
+      "sha256": "771f81f0a8ea528292a49b8900b48a6ea5c277e717dad153aa7e4e84ace0f2e8",
+      "bytes": 280399
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_holiday_global_catalog.py",
+      "sha256": "326cb8b00dd6cad6a6997f991eaf1bb00b83861884b83a8b813a8c8f4148fb62",
+      "bytes": 26240
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_holiday_official_catalog.py",
+      "sha256": "19d2b711613545fb6ee0277059fcfa3bf27a1e2c87f116c577a80a7ab428d0bc",
+      "bytes": 16433
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_holiday_provider_regions.py",
+      "sha256": "62433d6465638bca26861bc61c46f025e9f171a8b72aa4a2afc43b3b45045f0c",
+      "bytes": 7918
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_holiday_region_separation.py",
+      "sha256": "d1012a10fa27aa47958805146befbecc905a65ae83839da71e15034fe684080b",
+      "bytes": 3334
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "sha256": "10c09b96aec9915cbb35251411180cba90f4f9d81de75ee2be3d9689b34659d9",
+      "bytes": 3342944
+    },
+    {
+      "path": "magnolie-organizer/web/appearance.js",
+      "sha256": "b7ff6369c567bd3d75345335bcccb9ce40d1c789aecb872364125f08b43712d1",
+      "bytes": 62373
+    },
+    {
+      "path": "tools/generate_holiday_catalog.py",
+      "sha256": "8fd7dbe3d49c8e64ca9ac9f0c3c67795c8e5ee0a05d39c4b1d2f41c9710f9cf3",
+      "bytes": 23536
+    }
+  ]
+}

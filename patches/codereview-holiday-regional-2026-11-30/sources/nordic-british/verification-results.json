@@ -1,0 +1,71 @@
+{
+  "status": "passed",
+  "mode": "facts-and-available-captures",
+  "assertions": 3944,
+  "negativeControls": [
+    {
+      "case": "nationalised-local-school",
+      "rejected": true
+    },
+    {
+      "case": "school-replacement-certificate",
+      "rejected": true
+    },
+    {
+      "case": "public-replacement-certificate",
+      "rejected": true
+    },
+    {
+      "case": "all-school-alternatives-unioned",
+      "rejected": true
+    },
+    {
+      "case": "wrong-public-parent",
+      "rejected": true
+    },
+    {
+      "case": "missing-old-regional-row",
+      "rejected": true
+    },
+    {
+      "case": "last-lesson-day-as-holiday",
+      "rejected": true
+    },
+    {
+      "case": "summer-return-day-included",
+      "rejected": true
+    },
+    {
+      "case": "wrexham-wrong-source-paragraph",
+      "rejected": true
+    },
+    {
+      "case": "powys-overwritten-by-cardiff",
+      "rejected": true
+    },
+    {
+      "case": "ni-optional-closure-promoted",
+      "rejected": true
+    },
+    {
+      "case": "rogoland-alternative-applied-to-akershus",
+      "rejected": true
+    },
+    {
+      "case": "ics-exclusive-end-not-converted",
+      "rejected": true
+    }
+  ],
+  "sourceChecks": {
+    "matchedCaptureHashes": 18,
+    "unavailableCaptures": [],
+    "welshSourceIntervals": 241,
+    "aarhusIntervalsCorroboratedByIcs": 16,
+    "documentedSourceDifferences": [
+      "Wrexham 2027 Christmas: GOV.WALES holiday-start paragraph contradicts term end; council PDF establishes 23 December through 5 January.",
+      "Trondheim winter 2028: HTML includes 21–27 February; ICS uses 21–25 February (exclusive DTEND 26 February). HTML interval retained explicitly.",
+      "Aarhus 1 May 2028 is present on municipal HTML and absent from ICS; HTML fact retained.",
+      "ICS summer-start, school-start/end, nursery/SFO closures and discretionary Sami leave must not be treated as generic school vacation periods."
+    ]
+  }
+}

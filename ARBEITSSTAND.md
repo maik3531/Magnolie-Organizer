@@ -1,5 +1,43 @@
 # Aktueller Arbeitsstand
 
+<!-- REGIONAL-860-HANDOFF-BEGIN -->
+## #860 – regionale Fortsetzung und offenes Monitoring, 30. November 2026
+
+Die aktuelle [regionale Patchlieferung](patches/codereview-holiday-regional-2026-11-30/README.md)
+liegt auf `review/holiday-regional-860-20261130`. Produktbasis ist weiterhin
+`8b319a8fa90a59f3124554b5275a3b340b1cdc62`. Die drei geordneten Teilpatches
+rekonstruieren bytegleich den kumulativen Patch
+`8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d`
+mit 174 Produktdateien. Er ersetzt den globalen Patch vom 29. November.
+
+Die zusammenhängende Datei wurde durch die bestehende Größenprüfung
+zurückgewiesen. Der neue Lieferzweig beginnt deshalb auf der im vollständigen
+Bereich ab main geprüften früheren Reviewbasis `4c011edc`. Er übernimmt die
+späteren problematischen Gitblobs und ihre Zwischencommits nicht. Die frühere
+Prüfhistorie bleibt auf ihrem Zweig erhalten; Originalantworten liegen jetzt
+als 142 direkt prüfbare JSON-Dateien vor. Produktcode und Daten entsprechen
+weiterhin genau dem 174-Dateien-Kandidaten. Die abschließenden Ergebnisse der
+Kalender- und Ablageprüfung werden im [Prüfbericht](patches/codereview-holiday-regional-2026-11-30/proof/VERIFICATION.md)
+an ihre tatsächlichen Runs und Quellen gebunden. Die endgültige Übergabe
+steht bis zu deren Abschluss noch aus.
+
+Die bestehende stündliche Automation „Magnolie-Code weiter prüfen“ verfolgt
+weiter alle 71 Länder. Land → eigene Regionen, konkrete Schulträger/-gruppen,
+Jahrgänge und eigenständige regionale Kulturregeln bleiben bis zur belegten
+Vollständigkeit und mehrfachen unabhängigen Prüfung offen. Grüne endliche
+Tests schließen die [Abdeckungsinventur](patches/codereview-holiday-regional-2026-11-30/coverage-inventory.json)
+nicht. Advent braucht keinen Feiertagsdatensatz; Kalenderdaten erzeugen
+kein Motiv und Festmotive keinen Sollzeitabzug.
+
+Konkrete Restpunkte: portugiesische Klassenstufenwahl, unveränderte polnische
+Schulabrufsperre 2026/2027, tschechische Distriktwahl und abweichende
+Herbstferiendaten sowie weitere Regionen, Veröffentlichungen und Bräuche.
+Installierte GUI-/Geräteabnahme und Produktübernahme bleiben gesondert offen.
+Vor Fortsetzung frischen main, aktuelle #860-Kommentare und Codex-Zuständigkeit
+lesen; keine doppelte Bearbeitung reservierter Providerarbeit. Lieferweg bleibt
+#860, kein neues Issue, kein eigener Produkt-main-Merge und kein Release.
+<!-- REGIONAL-860-HANDOFF-END -->
+
 ## Abgeschlossene Patchübergabe für #860 — 29. November 2026
 
 Der Zweig `review/holiday-global-860-20261129` enthält den getesteten

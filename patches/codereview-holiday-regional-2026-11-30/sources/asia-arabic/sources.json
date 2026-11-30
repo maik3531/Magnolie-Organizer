@@ -1,0 +1,162 @@
+{
+  "reviewedOn": "2026-11-30",
+  "sources": [
+    {
+      "id": "ae-moe-2026-29",
+      "url": "https://www.moe.gov.ae/en/guides/Pages/academic-calendar-2026-2028.aspx",
+      "finalUrl": "https://www.moe.gov.ae/en/guides/Pages/academic-calendar-2026-2028.aspx",
+      "bytes": 40091,
+      "sha256": "6a4aabc8ec2c84b21f6403c7617046a92f71ea58574b3b7d4a89c721a4c2bb14",
+      "contentType": "text/html; charset=utf-8",
+      "fetchedAt": "2026-11-30T03:21:46.541953+00:00",
+      "rawFile": "ae-moe-2026-29.html",
+      "rawFileIncluded": false,
+      "evidenceRole": "Official issuing authority or official government account of its adopted calendar"
+    },
+    {
+      "id": "cn-beijing-2026-27",
+      "url": "https://jw.beijing.gov.cn/xxgk/2024zcwj/2024qtwj/202604/t20260417_4588623.html",
+      "finalUrl": "https://jw.beijing.gov.cn/xxgk/2024zcwj/2024qtwj/202604/t20260417_4588623.html",
+      "bytes": 45571,
+      "sha256": "fd173b23f5e8aadb137ba10c209ed4db372b2ef038a1254a82ad3fd200efc91a",
+      "contentType": "text/html; charset=utf-8",
+      "fetchedAt": "2026-11-30T03:21:44.866557+00:00",
+      "rawFile": "cn-beijing-2026-27.html",
+      "rawFileIncluded": false,
+      "evidenceRole": "Official issuing authority or official government account of its adopted calendar"
+    },
+    {
+      "id": "cn-shanghai-2026-27",
+      "url": "https://edu.sh.gov.cn/xxgk2_zdgz_jcjy_05/20260605/19ca2cb2e10a47fe86047bcc0bfdd0e8.html",
+      "finalUrl": "https://edu.sh.gov.cn/xxgk2_zdgz_jcjy_05/20260605/19ca2cb2e10a47fe86047bcc0bfdd0e8.html",
+      "bytes": 17232,
+      "sha256": "7c1329825c246367bd5e2eb59758fa0ea83afd4f9297fa68a179626966ae3ad7",
+      "contentType": "text/html; charset=utf-8",
+      "fetchedAt": "2026-11-30T03:21:45.118810+00:00",
+      "rawFile": "cn-shanghai-2026-27.html",
+      "rawFileIncluded": false,
+      "evidenceRole": "Official issuing authority or official government account of its adopted calendar"
+    },
+    {
+      "id": "eg-scu-calendar-correct",
+      "url": "https://scu.eg/news/%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%AA%D8%B1%D8%A8%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85-%D9%8A%D8%AA%D8%B1%D8%A3%D8%B3-%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9-%D8%A7%D9%84-4/",
+      "finalUrl": "https://scu.eg/news/%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%AA%D8%B1%D8%A8%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85-%D9%8A%D8%AA%D8%B1%D8%A3%D8%B3-%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9-%D8%A7%D9%84-4/",
+      "bytes": 162056,
+      "sha256": "7632e5d2010b54c022ede726c749fe2fb4cc06b09a46dc99924a5d802d9b8f10",
+      "contentType": "text/html; charset=UTF-8",
+      "fetchedAt": "2026-11-30T03:28:50.142504+00:00",
+      "rawFile": "eg-scu-calendar-correct.html",
+      "rawFileIncluded": false,
+      "evidenceRole": "Official issuing authority or official government account of its adopted calendar"
+    },
+    {
+      "id": "in-kvs-chennai-2026-27",
+      "url": "https://rochennai.kvs.gov.in/en/holiday-list/",
+      "finalUrl": "https://rochennai.kvs.gov.in/en/holiday-list/",
+      "bytes": 107669,
+      "sha256": "d86ca79ffb7c9fc97214b8ca5db5ec1f3fdc2d8c2566ab9b1c3e9ea26068f0c7",
+      "contentType": "text/html; charset=UTF-8",
+      "fetchedAt": "2026-11-30T03:21:50.511927+00:00",
+      "rawFile": "in-kvs-chennai-2026-27.html",
+      "rawFileIncluded": false,
+      "evidenceRole": "Official issuing authority or official government account of its adopted calendar"
+    },
+    {
+      "id": "in-kvs-ernakulam-2026-27",
+      "url": "https://roernakulam.kvs.gov.in/en/holiday-list/",
+      "finalUrl": "https://roernakulam.kvs.gov.in/en/holiday-list/",
+      "bytes": 107306,
+      "sha256": "1ad2be2b6993aa5f8f361d4cb3f292f0c3e9c6e636854b0a20ad67ee4f66fad3",
+      "contentType": "text/html; charset=UTF-8",
+      "fetchedAt": "2026-11-30T03:21:51.915333+00:00",
+      "rawFile": "in-kvs-ernakulam-2026-27.html",
+      "rawFileIncluded": false,
+      "evidenceRole": "Official issuing authority or official government account of its adopted calendar"
+    },
+    {
+      "id": "jo-petra-bands-calendar",
+      "url": "https://petra.gov.jo/bands/index.php/ar/news/2027-7",
+      "finalUrl": "https://petra.gov.jo/bands/index.php/ar/news/2027-7",
+      "bytes": 163935,
+      "sha256": "435f6fa5d4c823a2efa0494eaaa78755e98409e7ec3fdccd022781256b736930",
+      "contentType": "text/html; charset=UTF-8",
+      "fetchedAt": "2026-11-30T03:31:17.208308+00:00",
+      "rawFile": "jo-petra-bands-calendar.html",
+      "rawFileIncluded": false,
+      "evidenceRole": "Official issuing authority or official government account of its adopted calendar"
+    },
+    {
+      "id": "jp-yokohama-amendment",
+      "url": "https://www.city.yokohama.lg.jp/kosodate-kyoiku/kyoiku/plankoho/kyouikukoho/202604.html",
+      "finalUrl": "https://www.city.yokohama.lg.jp/kosodate-kyoiku/kyoiku/plankoho/kyouikukoho/202604.html",
+      "bytes": 44783,
+      "sha256": "9e9762ec98f184eb171a4ab00a2d49b727a42f53a1186bccdbd295eb720ecd5c",
+      "contentType": "text/html",
+      "fetchedAt": "2026-11-30T03:25:45.150079+00:00",
+      "rawFile": "jp-yokohama-amendment.html",
+      "rawFileIncluded": false,
+      "evidenceRole": "Official issuing authority or official government account of its adopted calendar"
+    },
+    {
+      "id": "jp-yokohama-rule",
+      "url": "https://cgi.city.yokohama.lg.jp/somu/reiki/reiki_honbun/g202RG00001153.html",
+      "finalUrl": "https://cgi.city.yokohama.lg.jp/somu/reiki/reiki_honbun/g202RG00001153.html",
+      "bytes": 309620,
+      "sha256": "60991b0ea5ef2d062042d794cc83d5e63bfbb755c2fcea22e4ec4a1b6b86a075",
+      "contentType": "text/html",
+      "fetchedAt": "2026-11-30T03:25:44.322402+00:00",
+      "rawFile": "jp-yokohama-rule.html",
+      "rawFileIncluded": false,
+      "evidenceRole": "Official issuing authority or official government account of its adopted calendar"
+    },
+    {
+      "id": "kw-moe-calendar",
+      "url": "https://www.moe.edu.kw/pages/calendar",
+      "finalUrl": "https://www.moe.edu.kw/pages/calendar",
+      "bytes": 258996,
+      "sha256": "9fda569bd2504519e5503b0f4b16c0dfa5d9c10d479b26836ed385c7485fa2f9",
+      "contentType": "text/html; charset=utf-8",
+      "fetchedAt": "2026-11-30T03:28:49.254767+00:00",
+      "rawFile": "kw-moe-calendar.html",
+      "rawFileIncluded": false,
+      "evidenceRole": "Official issuing authority or official government account of its adopted calendar"
+    },
+    {
+      "id": "sd-gezira-calendar-image",
+      "url": "https://gmoe.gov.sd/wp-content/uploads/2026/11/1000028505-1.jpg",
+      "finalUrl": "https://gmoe.gov.sd/wp-content/uploads/2026/11/1000028505-1.jpg",
+      "bytes": 86643,
+      "sha256": "0b607cb981059008d7f012f95e0e9559699f3f213c1424b80240bd153dec65f5",
+      "contentType": "image/jpeg",
+      "fetchedAt": "2026-11-30T03:41:00.050634+00:00",
+      "rawFile": "sd-gezira-calendar-image.jpg",
+      "rawFileIncluded": false,
+      "evidenceRole": "Gezira State Ministry of Education official page and signed original timetable",
+      "visualReview": "Original signed image read on 2026-11-30: first-period break for all stages 7–13 February 2027; unbounded second-period break excluded"
+    },
+    {
+      "id": "sd-gezira-calendar-page",
+      "url": "https://gmoe.gov.sd/?page_id=2736",
+      "finalUrl": "https://gmoe.gov.sd/?page_id=2736",
+      "bytes": 92274,
+      "sha256": "e8427cfe5ab3312b1595818bb7b1e7366eaecf2064cd339c0d59f7addfa56471",
+      "contentType": "text/html; charset=UTF-8",
+      "fetchedAt": "2026-11-30T03:40:27.703808+00:00",
+      "rawFile": "sd-gezira-calendar-page.html",
+      "rawFileIncluded": false,
+      "evidenceRole": "Gezira State Ministry of Education official page and signed original timetable"
+    },
+    {
+      "id": "sy-sana-midyear",
+      "url": "https://sana.sy/education/2638350/",
+      "finalUrl": "https://sana.sy/education/2638350/",
+      "bytes": 193328,
+      "sha256": "77ff8b8ebb6ad8632558fde6b7e125de0cf546bcb00f16eca90b775f05b58aa2",
+      "contentType": "text/html; charset=UTF-8",
+      "fetchedAt": "2026-11-30T03:30:41.506021+00:00",
+      "rawFile": "sy-sana-midyear.html",
+      "rawFileIncluded": false,
+      "evidenceRole": "Official issuing authority or official government account of its adopted calendar"
+    }
+  ]
+}

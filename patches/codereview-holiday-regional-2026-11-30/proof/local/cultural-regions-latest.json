@@ -1,0 +1,279 @@
+{
+  "ok": true,
+  "passed": 36,
+  "total": 36,
+  "generatorGuards": [
+    {
+      "case": "missing-advent-source",
+      "rejected": true
+    },
+    {
+      "case": "invalid-original-hash",
+      "rejected": true
+    }
+  ],
+  "uiLocales": [
+    "en",
+    "ar",
+    "be",
+    "cs",
+    "da",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "hsb",
+    "it",
+    "ja",
+    "nb",
+    "nl",
+    "pl",
+    "pt",
+    "ru",
+    "tr",
+    "uk",
+    "zh_CN"
+  ],
+  "years": [
+    2026,
+    2027,
+    2028
+  ],
+  "sourceSHA256": {
+    "magnolie-organizer/web/anwendung.js": "10c09b96aec9915cbb35251411180cba90f4f9d81de75ee2be3d9689b34659d9",
+    "magnolie-organizer/web/appearance.js": "b7ff6369c567bd3d75345335bcccb9ce40d1c789aecb872364125f08b43712d1",
+    "magnolie-organizer/web/normative-timezones.js": "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b",
+    "magnolie-organizer/web/i18n.js": "3337cf3bd52f5c7b15440385f81929662c5b403e83b1268cb448fc7db7b59593",
+    "magnolie-organizer/web/i18n/ar.js": "64cb7af2742013e8eb0a422487f4aaf829bfae00a2eac8cb43bb91bc06e32ef1",
+    "magnolie-organizer/web/i18n/be.js": "97cab85ed23826c04dd27e48724947e7dbd8ed2e4b0b230dea246da943506c69",
+    "magnolie-organizer/web/i18n/cs.js": "8f3edcacdc0ef8b9125959f278d35fff4018841e7a12bbbefe9d20d26ceac431",
+    "magnolie-organizer/web/i18n/da.js": "45a0059259ec799f8450f21cdf3ed8b478b09ae5f73048dd1c1f77d88d8ebc55",
+    "magnolie-organizer/web/i18n/de.js": "0691a79ecb214effcfbcfb9a0d6663b8078b16f7f368deb344647a0111b4886c",
+    "magnolie-organizer/web/i18n/es.js": "91c21abb8ceab684f0e92a1f28b56b7c29d7551cd3e02d40c7e0803f3936c568",
+    "magnolie-organizer/web/i18n/fr.js": "f9b6a9c8cabf5d145e06abb51ece88a6b479e1e49fd608ff747110d0565c246e",
+    "magnolie-organizer/web/i18n/hi.js": "6080ed12476aa17ddc252e04f8d34dc24cb144616a5d0e5a70e20d9bbfecb3ef",
+    "magnolie-organizer/web/i18n/hsb.js": "c1be3a0989f0f3b9dc134ede92a4e14aaa4346ce14795b472c2e9f40fc0043b2",
+    "magnolie-organizer/web/i18n/it.js": "d8c1583527b224268ae8dff1ae5e0c96e6759fc4ee027e2cfd5fc1198af8e3d4",
+    "magnolie-organizer/web/i18n/ja.js": "9a9014782140632526a7cacc38a7f5557807c02e34b59b5cb19c1b24d9acd1f7",
+    "magnolie-organizer/web/i18n/nb.js": "7b33f50dff1294b7e7421ef7df6716cc752f7be7c5015ced269553bd4e24aa20",
+    "magnolie-organizer/web/i18n/nl.js": "9fd6859881dd1b87e2a91155459d6e4e14801487a342da21d4413fe75e6629e5",
+    "magnolie-organizer/web/i18n/pl.js": "d5724540dabdc4160b52aa9e5f8b436ad2b87bad0e0c050f474f8f055335b870",
+    "magnolie-organizer/web/i18n/pt.js": "a5a826a607a8d7886d27a6fd99d6110a78a84e7e8e4232cf8814ba7662bf7ccb",
+    "magnolie-organizer/web/i18n/ru.js": "05f15f5dcf162553f1c3add90b17556d253076791388b7f73045ae497d806d2f",
+    "magnolie-organizer/web/i18n/tr.js": "e37b98eab30b9264149c7e5ca56ec9bec823ecd940af7207ad803dade514c67a",
+    "magnolie-organizer/web/i18n/uk.js": "2128b22608767c3a54830caac1024c35da4f1eaee4c8cb9c31933bffd6dacf35",
+    "magnolie-organizer/web/i18n/zh_CN.js": "c9ef44e4f94c1393e9cb6e8d3aed5ccda19ae4b544665c664647866e80fe434f",
+    "magnolie-organizer-windows/app/web/anwendung.js": "287b2f47355c17c496df6aefc0b988469aa0768400897f4a0a4521b8464d72b1",
+    "magnolie-organizer-windows/app/web/appearance.js": "b7ff6369c567bd3d75345335bcccb9ce40d1c789aecb872364125f08b43712d1",
+    "magnolie-organizer-windows/app/web/normative-timezones.js": "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b",
+    "magnolie-organizer-windows/app/web/i18n.js": "3337cf3bd52f5c7b15440385f81929662c5b403e83b1268cb448fc7db7b59593",
+    "magnolie-organizer-windows/app/web/i18n/ar.js": "6fcc4958b218fb4cf2730f371bf3e40d7742b035a82b0fd3a8e7ce8c4fad175f",
+    "magnolie-organizer-windows/app/web/i18n/be.js": "0d46d23865f5ac5d20a48cd6783fd30a0d1eb97052adf9810a94f230d9f06b1d",
+    "magnolie-organizer-windows/app/web/i18n/cs.js": "8edcd11b7ca45ff4ee0abe910908f8a307996f9a2891c1c9a03c0db6a08b4db8",
+    "magnolie-organizer-windows/app/web/i18n/da.js": "52af823c18e25fac247753bdbe9af1c28afd0ff8cf89ef83c79585834f701bbb",
+    "magnolie-organizer-windows/app/web/i18n/de.js": "45cef252a4c4edf888818149c96d1b6199d2233b9d2dc7a5b72377cda0c577d1",
+    "magnolie-organizer-windows/app/web/i18n/es.js": "50f20ca027bcc775f9b2de2a969a06a56fe632dc49f1ef5c8ed8b98d0ef96e87",
+    "magnolie-organizer-windows/app/web/i18n/fr.js": "598b9ffff098f9d36b01c30ebea1c2679609d7ae0e0cac2fde221519716ed1a8",
+    "magnolie-organizer-windows/app/web/i18n/hi.js": "670af3b500ee01c1bc159649220f94987b792c5e83e22c44e8d4c4f69923cae7",
+    "magnolie-organizer-windows/app/web/i18n/hsb.js": "56fa79dde52872a50e38ff9d1ec31d48d3f5b817b93931e05b99d2ce40add12e",
+    "magnolie-organizer-windows/app/web/i18n/it.js": "07df8627e5eb037b50436807a45cccb2dff284940ce63a9e9c18085a3c12877b",
+    "magnolie-organizer-windows/app/web/i18n/ja.js": "25d1f476692d4222c7b338492c502eba3091d14f0f06669cc90d05ca3906c2fc",
+    "magnolie-organizer-windows/app/web/i18n/nb.js": "fcd6ccf9d7568630e9aebcaf41a784197a99e76877e5b7e46943d7241374c3bf",
+    "magnolie-organizer-windows/app/web/i18n/nl.js": "1f0523057b5d560b28ebf36cadccddd800bee6e8d46a4700ab7dd01d760dcf0d",
+    "magnolie-organizer-windows/app/web/i18n/pl.js": "06e26db6be4faac4900ddfe1886466cce0216c46adbbbf3b342c0e501f4a0d81",
+    "magnolie-organizer-windows/app/web/i18n/pt.js": "a9b320a08d868c143b0c7f08e8e723d6f9617dad1b1bb99f0e229cbc87b8cb51",
+    "magnolie-organizer-windows/app/web/i18n/ru.js": "a4994bcad10b018cc75b3c3234686fddeb1ae539bd3c41759548f11c8ad8e15b",
+    "magnolie-organizer-windows/app/web/i18n/tr.js": "a84a321313465701240a8a34fab4ef7793c6c2e4088ccc56118d6a9c64a623e7",
+    "magnolie-organizer-windows/app/web/i18n/uk.js": "c5446fb3e13e1547616afdb074011f03993cf95fbf458645e9818f001a569db1",
+    "magnolie-organizer-windows/app/web/i18n/zh_CN.js": "ebbd8ffe63609180cb0d45e69bc01e4532d10cc406c703ec6e0e34d63d4dc871",
+    "magnolie-organizer-windows/tests/holiday-cultural-regions.js": "127b183dacf36fde74173e62fd666269f6d0ee2404738de03465c630aec9549b",
+    "magnolie-organizer-windows/tests/desktop-state-regressions.js": "f681eebcbf18379aef7cffd3a0acb705f92a5329d43a5344f1d4a5c7c7728ca4",
+    "tools/generate_holiday_catalog.py": "8fd7dbe3d49c8e64ca9ac9f0c3c67795c8e5ee0a05d39c4b1d2f41c9710f9cf3",
+    "contracts/holiday-cultural-calendar.json": "5cdf2f58257aa9fc686d27c85ac2e9399ed95520fb932d7d3ac1a588b8c3edaf",
+    "contracts/holiday-festival-identities.json": "5bbd8dbc910feaeecb8287877bbddfceade7e05299a1212c8da20010c1ee45aa",
+    "contracts/holiday-provider-regions.json": "7a5b19dc814b8c5f3142fe88fc1c0ff030b18d46cf249aae8c306f0e4877d5d5"
+  },
+  "scope": "Both complete desktop scripts, actual settings events and calendar renderer in existing host; no native GUI or screenshot acceptance",
+  "results": [
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Spain: selected parent, explicit Barcelona child, Madrid and empty selection recompute the already visible day",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Spanish Mona: the four evidenced Monday areas inherit only their explicit child scopes",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Murcia: Sunday and Monday remain cultural with an empty holiday calendar in all three reviewed years",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CH: Sunday evidence does not make a country-wide Easter Monday rule",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LU: Sunday evidence does not make a country-wide Easter Monday rule",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LI: Sunday evidence does not make a country-wide Easter Monday rule",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DE, RO and UA: independently recorded western/eastern dates retain one Easter identity and the same SVG",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DK: four source-backed Advent Sundays without provider data; new dates stop at 2028",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NO: four source-backed Advent Sundays without provider data; new dates stop at 2028",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "SE: four source-backed Advent Sundays without provider data; new dates stop at 2028",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "LU: four source-backed Advent Sundays without provider data; new dates stop at 2028",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "DE/AT historical Advent survives; unreviewed country choices do not inherit it",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "24 December 2028: Christmas Eve and four Advent candles both survive rendering, SaveACK and cold reopen",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Public: a synthetic imported Easter/Advent label cannot authorize a Japanese cultural motif",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Bank: a synthetic imported Easter/Advent label cannot authorize a Japanese cultural motif",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "School: a synthetic imported Easter/Advent label cannot authorize a Japanese cultural motif",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Cultural rendering does not create target-time deductions or alter a real work record/ODS payload",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "All 20 UI languages retain the selected Spanish area and the same positive/negative watermarks",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Spain: selected parent, explicit Barcelona child, Madrid and empty selection recompute the already visible day",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Spanish Mona: the four evidenced Monday areas inherit only their explicit child scopes",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Murcia: Sunday and Monday remain cultural with an empty holiday calendar in all three reviewed years",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CH: Sunday evidence does not make a country-wide Easter Monday rule",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LU: Sunday evidence does not make a country-wide Easter Monday rule",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LI: Sunday evidence does not make a country-wide Easter Monday rule",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DE, RO and UA: independently recorded western/eastern dates retain one Easter identity and the same SVG",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DK: four source-backed Advent Sundays without provider data; new dates stop at 2028",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NO: four source-backed Advent Sundays without provider data; new dates stop at 2028",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "SE: four source-backed Advent Sundays without provider data; new dates stop at 2028",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "LU: four source-backed Advent Sundays without provider data; new dates stop at 2028",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "DE/AT historical Advent survives; unreviewed country choices do not inherit it",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "24 December 2028: Christmas Eve and four Advent candles both survive rendering, SaveACK and cold reopen",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Public: a synthetic imported Easter/Advent label cannot authorize a Japanese cultural motif",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Bank: a synthetic imported Easter/Advent label cannot authorize a Japanese cultural motif",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "School: a synthetic imported Easter/Advent label cannot authorize a Japanese cultural motif",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Cultural rendering does not create target-time deductions or alter a real work record/ODS payload",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "All 20 UI languages retain the selected Spanish area and the same positive/negative watermarks",
+      "ok": true
+    }
+  ]
+}

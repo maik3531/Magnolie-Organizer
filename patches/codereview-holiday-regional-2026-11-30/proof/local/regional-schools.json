@@ -1,0 +1,344 @@
+{
+  "ok": true,
+  "passed": 56,
+  "total": 56,
+  "filter": null,
+  "actualPythonReplies": 32,
+  "rejectedAlternativeUnions": [
+    {
+      "country": "CA",
+      "regions": [
+        "CA-ON-TDSB-ELEMENTARY",
+        "CA-ON-TDSB-SECONDARY"
+      ],
+      "rejected": true
+    },
+    {
+      "country": "US",
+      "regions": [
+        "US-FED",
+        "US-NY-NYCPS-ELEMENTARY-PREK"
+      ],
+      "rejected": true
+    },
+    {
+      "country": "GB",
+      "regions": [
+        "GB-WLS-CARDIFF",
+        "GB-ENG-LEEDS-LA"
+      ],
+      "rejected": true
+    },
+    {
+      "country": "GB",
+      "regions": [
+        "GB-ENG",
+        "GB-WLS",
+        "GB-SCT",
+        "GB-NIR"
+      ],
+      "rejected": true
+    }
+  ],
+  "liveHttpRequests": 0,
+  "sourceSHA256": {
+    "magnolie-organizer/web/anwendung.js": "10c09b96aec9915cbb35251411180cba90f4f9d81de75ee2be3d9689b34659d9",
+    "magnolie-organizer/web/index.html": "24e3806b8a057693e289ac94ebb879f851c317a27064b0bc307db10da0829ea0",
+    "magnolie-organizer-windows/app/web/anwendung.js": "287b2f47355c17c496df6aefc0b988469aa0768400897f4a0a4521b8464d72b1",
+    "magnolie-organizer-windows/app/web/index.html": "044e2e227eb1feb1f0fde090611de03e1fadaa7e9480736e141726ccbf70363c",
+    "magnolie-organizer-windows/tests/holiday-regional-schools.js": "3e8a6593c690cb473a9565c05c45f23fdeb3167a3d10871b9f6b2c146b6f9137",
+    "magnolie-organizer-windows/tests/holiday-cache.js": "58e3973c0a2449ddcdcd50b14244b4e9691d7b78c7a70c7db5a2ce69c71b84a8",
+    "magnolie-organizer-windows/tests/holiday-semantics.js": "2e655f3ef2b7cfbdcec2684de8b3d5c2474f19efc7037c08415f9674b5188ed8",
+    "contracts/holiday-official-catalog.json": "bb31d7865bdfbf953723fa57a88664f49f2a100fc3df977b88b254eeda45d771"
+  },
+  "nativeSourceBindings": {
+    "magnolie-organizer/pruefungen/test_holiday_fetch_coverage.py": "c0a5f15f6641dbca4b328e7e4be45641b2036fef405bbb378963c36548e82220",
+    "magnolie-organizer/bin/magnolie-organizer": "1b1921f2b618f23379769f50a03afccfeaca145b139eb200aae43e2204ecce4f",
+    "magnolie-organizer/bin/magnolie_holiday_catalog.py": "d47d4e1a130be8b990a6c57b39b6ca5283d53037a7e516fe26f51a7811ececcb",
+    "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "7eb5f4f83d62f700008c18be371ad8035d5f5e17ad93b8f3e68c3d1574faa34a",
+    "contracts/holiday-official-catalog.json": "bb31d7865bdfbf953723fa57a88664f49f2a100fc3df977b88b254eeda45d771"
+  },
+  "results": [
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CA-ON-TDSB-ELEMENTARY: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CA-ON-TDSB-SECONDARY: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CA-QC-CSSDM-YOUTH: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CA-SK-SPSD-PREK8: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CA-AB-CBE-K9: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CA-NB-DSFNE-PRIMARY: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "US-NY-NYCPS-ELEMENTARY-PREK: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "US-NY-NYCPS-HIGH-6-12: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "US-IL-CPS-K12: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "US-IL-CPS-PREK: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "GB-WLS-CARDIFF: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "GB-WLS-SWANSEA: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "GB-ENG-LEEDS-LA: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Ontario TDSB: correct public parent, grade-specific school day and independent public opt-out",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Québec youth: common public dates apply, employee Easter alternatives do not",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "US school selection does not apply cached federal employee holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "NYC remote teaching and Chicago election closure remain different school calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "US-NY-NYCPS-ELEMENTARY-PREK/2027-03-03: real School PartDay is informative in every view/export and survives SaveACK",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "US-NY-NYCPS-HIGH-6-12/2027-03-19: real School PartDay is informative in every view/export and survives SaveACK",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CA-SK-SPSD-PREK8/2026-09-02: real School PartDay is informative in every view/export and survives SaveACK",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CA-AB-CBE-K9/2027-06-25: real School PartDay is informative in every view/export and survives SaveACK",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CA-NB-DSFNE-PRIMARY/2026-11-06: real School PartDay is informative in every view/export and survives SaveACK",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Welsh and Leeds school calendars use exact selections with no all-region union",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CA-ON-TDSB-ELEMENTARY: forged annual coverage cannot erase separately imported school/public additions",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "CA-QC-CSSDM-YOUTH: forged annual coverage cannot erase separately imported school/public additions",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "US-NY-NYCPS-ELEMENTARY-PREK: forged annual coverage cannot erase separately imported school/public additions",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "GB-WLS-CARDIFF: forged annual coverage cannot erase separately imported school/public additions",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer/web",
+      "name": "Country switch cancels an old school response and preserves saved unrelated cache",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CA-ON-TDSB-ELEMENTARY: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CA-ON-TDSB-SECONDARY: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CA-QC-CSSDM-YOUTH: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CA-SK-SPSD-PREK8: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CA-AB-CBE-K9: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CA-NB-DSFNE-PRIMARY: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "US-NY-NYCPS-ELEMENTARY-PREK: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "US-NY-NYCPS-HIGH-6-12: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "US-IL-CPS-K12: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "US-IL-CPS-PREK: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "GB-WLS-CARDIFF: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "GB-WLS-SWANSEA: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "GB-ENG-LEEDS-LA: positive selected facts, no complete-year certificate, SaveACK and reopening",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Ontario TDSB: correct public parent, grade-specific school day and independent public opt-out",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Québec youth: common public dates apply, employee Easter alternatives do not",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "US school selection does not apply cached federal employee holidays",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "NYC remote teaching and Chicago election closure remain different school calendars",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "US-NY-NYCPS-ELEMENTARY-PREK/2027-03-03: real School PartDay is informative in every view/export and survives SaveACK",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "US-NY-NYCPS-HIGH-6-12/2027-03-19: real School PartDay is informative in every view/export and survives SaveACK",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CA-SK-SPSD-PREK8/2026-09-02: real School PartDay is informative in every view/export and survives SaveACK",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CA-AB-CBE-K9/2027-06-25: real School PartDay is informative in every view/export and survives SaveACK",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CA-NB-DSFNE-PRIMARY/2026-11-06: real School PartDay is informative in every view/export and survives SaveACK",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Welsh and Leeds school calendars use exact selections with no all-region union",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CA-ON-TDSB-ELEMENTARY: forged annual coverage cannot erase separately imported school/public additions",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "CA-QC-CSSDM-YOUTH: forged annual coverage cannot erase separately imported school/public additions",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "US-NY-NYCPS-ELEMENTARY-PREK: forged annual coverage cannot erase separately imported school/public additions",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "GB-WLS-CARDIFF: forged annual coverage cannot erase separately imported school/public additions",
+      "ok": true
+    },
+    {
+      "web": "magnolie-organizer-windows/app/web",
+      "name": "Country switch cancels an old school response and preserves saved unrelated cache",
+      "ok": true
+    }
+  ],
+  "scope": "Actual Python adapter and both complete desktop scripts with settings/callback/cache/SaveACK/reopen, calendar/planner and time-export payloads in JSDOM. No installed/native GUI execution or live HTTP claim."
+}

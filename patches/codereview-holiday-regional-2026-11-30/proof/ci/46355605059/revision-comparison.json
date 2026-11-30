@@ -1,0 +1,42 @@
+{
+  "previousRun": 46353453106,
+  "currentRun": 46355605059,
+  "previousPatchSHA256": "e8e5cb9591904ebadcad5230807bd754c845eca3b19a0d986d54629e69a46039",
+  "currentPatchSHA256": "fc6cb4c7bf9e36f4e36923ba34165f9c76b0ca36f1dfb03d38c823b3b532125e",
+  "unchangedFileCount": 167,
+  "changedFileCount": 6,
+  "changedFiles": [
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-cache-mcp.js",
+      "previousSHA256": "d24b760cf14cbab51decf557f3f0052487820da99a24ce0cc0492c6cde8791ac",
+      "currentSHA256": "633581ba65b4aa6d812befba4292c56a13dd26ca0f94c2a91e65c17d219c19e9"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-cache.js",
+      "previousSHA256": "58e3973c0a2449ddcdcd50b14244b4e9691d7b78c7a70c7db5a2ce69c71b84a8",
+      "currentSHA256": "cb3b402a913fe252d30933151d93613e4579d03f5d6506bd9791d59966a5c583"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-coverage-contract.js",
+      "previousSHA256": "599e0e96f0bbd31792447ec9fe5b923f17575e7258e5f5908e15ca22abd9a68e",
+      "currentSHA256": "0afa60abc6d3209865d037474f55cede36e9a5ef627be81dc4d4b50af6c74e9d"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt",
+      "previousSHA256": "c8f40a7b35cc3e039ab02c736b56da9ea6acb40efa4247f894d67421a1fcfcc5",
+      "currentSHA256": "146b4d7d3f10db1e1ff3f34951fb48ae4e4576b6d73cf815d7f00304a312b46d"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-semantics.js",
+      "previousSHA256": "2e655f3ef2b7cfbdcec2684de8b3d5c2474f19efc7037c08415f9674b5188ed8",
+      "currentSHA256": "7eac3f84fa9a7f6ffafd70274c1701b7cec2b381a2be2e394a83027d8f410ae6"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/setup-country-catalogs.py",
+      "previousSHA256": "50eeff6d0fbc86d7638adc65ca49e973a955d8b58343b70acd4165ad7579b806",
+      "currentSHA256": "1b05af7b8c776aefca5c5859f14ec4d07e4f8e787fb4662bd8d5ad54291982a8"
+    }
+  ],
+  "workflowSHA256": "9f7c5cbd3e6480f1448682b8dc9c4e5777696c02dddaf545a14af808e14c5853",
+  "expectedManifestSHA256": "821c5a4662fd4d910e3e8a1d90fa9c2e87c7b609f8b240c410c88d173ee2906d"
+}

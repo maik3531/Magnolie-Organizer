@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "cases": [
+    {
+      "case": "untouched-country-change",
+      "rejected": true
+    },
+    {
+      "case": "old-coverage-key-removed",
+      "rejected": true
+    },
+    {
+      "case": "old-coverage-year-expanded",
+      "rejected": true
+    },
+    {
+      "case": "new-school-annual-replacement-granted",
+      "rejected": true
+    },
+    {
+      "case": "declared-public-parent-membership-removed",
+      "rejected": true
+    },
+    {
+      "case": "recursive-child-as-public-parent",
+      "rejected": true
+    }
+  ]
+}

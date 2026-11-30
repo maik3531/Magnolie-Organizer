@@ -1,0 +1,605 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-11-30",
+  "scope": "Actual provider availability, not proof of complete years or all schools.",
+  "countries": {
+    "AD": {
+      "public": {
+        "2026": 14,
+        "2027": 14,
+        "2028": 14
+      },
+      "school": {
+        "2026": 7,
+        "2027": 5,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "e955bf77d4b3ee57228a1be69038af4cb6fad39e7947d88a52ab3fe083b8c681",
+        "School": "78f892e8d1e0581a964abff34cd0a0929342533aac4dc5852bb98898057c4446"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "AL": {
+      "public": {
+        "2026": 16,
+        "2027": 16,
+        "2028": 16
+      },
+      "school": {
+        "2026": 3,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "aa4fe3ab13eb1d9eead14a4b82214cc95d994743cec2b2b27f8b0617cbd9a6c2",
+        "School": "d0da44f0846b04f68f569fbaaaaa32cbf54308a8810826e6169a831c5cc81cea"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "AT": {
+      "public": {
+        "2026": 13,
+        "2027": 13,
+        "2028": 13
+      },
+      "school": {
+        "2026": 13,
+        "2027": 16,
+        "2028": 15
+      },
+      "sourceSHA256": {
+        "Public": "5982c5907e9bc44cd5bd50b67f952dd0346afb406046cb5213807ef96faf96c5",
+        "School": "d1d0113bbb4ba3965802ed3e84dd6d7803e57ab2573fc6645c60a44faefd4090"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "BE": {
+      "public": {
+        "2026": 12,
+        "2027": 12,
+        "2028": 12
+      },
+      "school": {
+        "2026": 16,
+        "2027": 10,
+        "2028": 6
+      },
+      "sourceSHA256": {
+        "Public": "844498554f15fe81e9bdffc238979c66e270eb60a69b8debe54e6068756e6ad9",
+        "School": "ac2263ab4b23feac48b0aaba59b8bddc71e0e5f1d395a8d8f595577bc38cad2d"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "BG": {
+      "public": {
+        "2026": 18,
+        "2027": 14,
+        "2028": 14
+      },
+      "school": {
+        "2026": 10,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "1a13077aa2d2f741bae3f271e70d160f8788e534a4e51de35bdbe6958cca3fa3",
+        "School": "aabd571860ea2b40f300a539682f24eb279656e8634f9cde67d24ef64ce3f981"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "BY": {
+      "public": {
+        "2026": 9,
+        "2027": 9,
+        "2028": 9
+      },
+      "school": {
+        "2026": 3,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "05058919cdc4b8fa8ac41d0e641d77613bf9cf2a17ce440f0a3970cbc9a8d524",
+        "School": "349671813dabbf21a9e9ae527a50d4ce8d5013ec8558b07a759e5aeabb0b8f15"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "CH": {
+      "public": {
+        "2026": 39,
+        "2027": 39,
+        "2028": 39
+      },
+      "school": {
+        "2026": 193,
+        "2027": 113,
+        "2028": 77
+      },
+      "sourceSHA256": {
+        "Public": "9c7c825a5c00358f869ec6160224c988d01deea632d2232cf275d62ec325ed2f",
+        "School": "a6d3190ef3c7aa61cec0685c601eeb492e63c8d59b73f1c0e09417b4e5296c59"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "CZ": {
+      "public": {
+        "2026": 14,
+        "2027": 14,
+        "2028": 14
+      },
+      "school": {
+        "2026": 14,
+        "2027": 14,
+        "2028": 12
+      },
+      "sourceSHA256": {
+        "Public": "370c007805c9efaa2802e16e9d3098df3eb429043c588afaa560f7579d8407a1",
+        "School": "3355d423fdc4d7cd4c4d4ed3bd75067bda71de609f9d95a0ab11e88cb4b603c9"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "DE": {
+      "public": {
+        "2026": 20,
+        "2027": 20,
+        "2028": 21
+      },
+      "school": {
+        "2026": 121,
+        "2027": 122,
+        "2028": 119
+      },
+      "sourceSHA256": {
+        "Public": "c917b402590c2ecc03f8be6459332fd43f3b4fd10238e105fb423bc18656019a",
+        "School": "05fcf31f324ec15f47ad2560d450cd80bd2e69cabbc30e2a9d881888d647564e"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "EE": {
+      "public": {
+        "2026": 12,
+        "2027": 12,
+        "2028": 12
+      },
+      "school": {
+        "2026": 6,
+        "2027": 4,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "4d31c33ed6df91146202567315acee349fc3371e1a2b56fe5192cc7bd5e0545e",
+        "School": "d769e0111712bde1223018b6fca4f1ee9e71eca61b60f8e4c6f0a27caf9938d8"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "ES": {
+      "public": {
+        "2026": 54,
+        "2027": 0,
+        "2028": 0
+      },
+      "school": {
+        "2026": 121,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "3e6a0d065c4cc41f164b8a3ee7f02bb2172b50aa9ede823f73b317b02264edb9",
+        "School": "4be6a1a09ec46ef8d5042b6cbf7d442063dc3fd28b91a55880bb490356debad2"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "FR": {
+      "public": {
+        "2026": 19,
+        "2027": 19,
+        "2028": 19
+      },
+      "school": {
+        "2026": 42,
+        "2027": 13,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "5743c6d91db22a4a34c52937db3d18026a13e0a492346e527604c209101e18a0",
+        "School": "e394706221d1f9725c0c5984f318cb367f9b7e78ca0f517b454a1d899591e872"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "HR": {
+      "public": {
+        "2026": 13,
+        "2027": 13,
+        "2028": 13
+      },
+      "school": {
+        "2026": 3,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "0531b29decc4f60eb5b972c8e645364f9958855a843d93acfaa9ec7abf025c23",
+        "School": "253df808d29a3b74222d07c93304e68f7c1e111f3defbc0d3a3469f7c1d1ee99"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "HU": {
+      "public": {
+        "2026": 11,
+        "2027": 11,
+        "2028": 11
+      },
+      "school": {
+        "2026": 3,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "223c16b00f72a6f2af0ff69cec7aeee54d158cc14646b02e224604e5710e036a",
+        "School": "62227c8e3d3af6a5e13351c230de2d57f124892c93e9067aba21042e6581861b"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "IE": {
+      "public": {
+        "2026": 10,
+        "2027": 10,
+        "2028": 10
+      },
+      "school": {
+        "2026": 4,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "a864b02e4b87f32c5be68fc4ebb6b940edfd0d216941cae89f714015fbc4a505",
+        "School": "1543e20e669d682e25bc8ac24f863643828f126ea1730c405cbf2fde56978cc7"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "IT": {
+      "public": {
+        "2026": 23,
+        "2027": 23,
+        "2028": 23
+      },
+      "school": {
+        "2026": 20,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "8e82a3e7dcac1d5f6412a694132703cdfdf8e422fc635a720ec72b19446ed87d",
+        "School": "a99a58346cc6344e38e8cb4a81fa6c9ff6982bef75299232d2ca98de1d3d48ec"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "LI": {
+      "public": {
+        "2026": 13,
+        "2027": 13,
+        "2028": 13
+      },
+      "school": {
+        "2026": 9,
+        "2027": 1,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "ff9ef1e278623368760c0dd40e525523188a56168e766e1f168d787629278aa5",
+        "School": "bdbc72d7ebe5dc7ca4142f9fb317cb78a5ab7f21f3a84fc221431b3aea61ecbe"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "LT": {
+      "public": {
+        "2026": 14,
+        "2027": 14,
+        "2028": 14
+      },
+      "school": {
+        "2026": 7,
+        "2027": 5,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "89678bc7cb4eba2124b92bf220e7c1c1f3212cfef630507382e0bef68b98f8fa",
+        "School": "2edde1fdd5f7e1116a4c7f0c82e6c7151157c672e92f6fe4861bf7db6e4c465d"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "LU": {
+      "public": {
+        "2026": 12,
+        "2027": 12,
+        "2028": 12
+      },
+      "school": {
+        "2026": 7,
+        "2027": 5,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "54c394653125291eda1e6ba421d27c71ba00251601cf8bfb76b589dce9ccca05",
+        "School": "68b6187025706afdb39d505f986efcab0d90c171a7422f08aa747cde5251f384"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "LV": {
+      "public": {
+        "2026": 15,
+        "2027": 15,
+        "2028": 15
+      },
+      "school": {
+        "2026": 0,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "6893a940393adcbd6bb25d4c4a370d8fbe617b7a3339c3638b3f2afb5d39e108",
+        "School": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "MC": {
+      "public": {
+        "2026": 12,
+        "2027": 12,
+        "2028": 12
+      },
+      "school": {
+        "2026": 5,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "690713fa9435ed5b2a2abd8de6f3736c8d0baf96eace6c413d8a88c1696631d2",
+        "School": "48e3384ac3ec9ece67ae2e20f40c7a2293c3d9a7d6ac336f1bb0b90c84dc262a"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "MD": {
+      "public": {
+        "2026": 13,
+        "2027": 13,
+        "2028": 13
+      },
+      "school": {
+        "2026": 4,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "d6b6efbfb06ec6f064ab2753dbc59a9e410c6b1c5e7a0369da6bec0cfaa4400d",
+        "School": "d5a4d18b8bbea907fd77f35b1d2cda2af99a3d89a2a7c902f772a20f4d36b5d1"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "MT": {
+      "public": {
+        "2026": 14,
+        "2027": 14,
+        "2028": 14
+      },
+      "school": {
+        "2026": 6,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "ee515182ff432386298d91ff240a655e712b560958e22aba9e7ba9bf416b22d7",
+        "School": "4cc8af722c327507d3895c13bbd87cf6d78bcd161facf4114d218255c4a33bb4"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "MX": {
+      "public": {
+        "2026": 7,
+        "2027": 7,
+        "2028": 7
+      },
+      "school": {
+        "2026": 3,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "b492cb866472f22ac38f7bf950a30004c82909e9b71a066aa225754a62a187a6",
+        "School": "f7cd74631325ebe9abf3a86f75813a9e3959f573f4c0c14d409f8dd1adfa6df4"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "NL": {
+      "public": {
+        "2026": 11,
+        "2027": 11,
+        "2028": 11
+      },
+      "school": {
+        "2026": 10,
+        "2027": 10,
+        "2028": 10
+      },
+      "sourceSHA256": {
+        "Public": "e76d7ed0077204d4d06aea6b9ba0698974e8df3904a5ed4a7810e7ed3aeb5430",
+        "School": "b474e990868d1149bbaa3433b6e2bec2df3a60b1b28c99115edcd9cc5945f619"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "PL": {
+      "public": {
+        "2026": 14,
+        "2027": 14,
+        "2028": 14
+      },
+      "school": {
+        "2026": 5,
+        "2027": 3,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "4cca5389540eabad7356fdd0cdcba8d01e1bb201ba05d245957b590503b063fa",
+        "School": "13838c76ec732b852e6ca10c845229507f7475a4b159c98d77e7cec9ac3e24e8"
+      },
+      "existingProductSchoolBlockYears": [
+        2026,
+        2027
+      ]
+    },
+    "PT": {
+      "public": {
+        "2026": 156,
+        "2027": 156,
+        "2028": 151
+      },
+      "school": {
+        "2026": 7,
+        "2027": 6,
+        "2028": 5
+      },
+      "sourceSHA256": {
+        "Public": "cfd71077366df1f922b2702fdc265287f2fe61e04c2a9d0fc6a1e871fa42eb37",
+        "School": "f0da5a83044da43a9e4c509dad534ccf4dd6c091fb1f7fbdd4d55ac9299d6584"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "RO": {
+      "public": {
+        "2026": 16,
+        "2027": 16,
+        "2028": 16
+      },
+      "school": {
+        "2026": 6,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "67012e548d56871f643f4d1e9b9ebf852d4d59e9261e108405182b31ab3502b0",
+        "School": "4967c4fd6675b40264e51b403405a98704f7fcbc571356e86f72f5c14933554c"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "RS": {
+      "public": {
+        "2026": 9,
+        "2027": 9,
+        "2028": 9
+      },
+      "school": {
+        "2026": 5,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "b7ba5b818dfee6ad48b622d26e60ff7c8ecd1b5d3ecb3a0a90040e571997c70f",
+        "School": "39642db1af9774e210456149829ec749435c6073779e720a5e624a1f80c7cab9"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "SE": {
+      "public": {
+        "2026": 13,
+        "2027": 13,
+        "2028": 13
+      },
+      "school": {
+        "2026": 0,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "db4f3b28b5b9ee468df6be556f36311566f6344a59c00c589d8f4f2898a88c5d",
+        "School": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "SI": {
+      "public": {
+        "2026": 14,
+        "2027": 14,
+        "2028": 14
+      },
+      "school": {
+        "2026": 6,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "61448908e8e389435f521c808e6e58a0868c56a778fee24671d40b6a51dc8b79",
+        "School": "9bd22b029a4cb3fa9af208b7b85d8723b3eea95260cfb12c5a7e49b5f3af0495"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "SK": {
+      "public": {
+        "2026": 14,
+        "2027": 14,
+        "2028": 14
+      },
+      "school": {
+        "2026": 8,
+        "2027": 8,
+        "2028": 6
+      },
+      "sourceSHA256": {
+        "Public": "e11cda34f1eb72622e8bf200b607262cb7663c593c211c920c0e135f15756fdd",
+        "School": "459eed8120403e0b4d4454adee6fdd07201a6b8f4da8e86af3de178e826efde2"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "SM": {
+      "public": {
+        "2026": 18,
+        "2027": 18,
+        "2028": 18
+      },
+      "school": {
+        "2026": 3,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "58785298e54959f165f48885725caf1356c041daaf855178e8a89e594416b3fd",
+        "School": "9ecdbe6b83d0b87903f7999eabe98ae690a4b7a1e17e1328e0e3ae03b9de99b3"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "VA": {
+      "public": {
+        "2026": 26,
+        "2027": 26,
+        "2028": 26
+      },
+      "school": {
+        "2026": 0,
+        "2027": 0,
+        "2028": 0
+      },
+      "sourceSHA256": {
+        "Public": "df94500317f9c97f479524c51d3e67ff644286214937d37b48f6dc9082f90552",
+        "School": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "existingProductSchoolBlockYears": []
+    },
+    "ZA": {
+      "public": {
+        "2026": 13,
+        "2027": 13,
+        "2028": 13
+      },
+      "school": {
+        "2026": 7,
+        "2027": 6,
+        "2028": 1
+      },
+      "sourceSHA256": {
+        "Public": "7d55344f65a908fc15e5b15661e9bf51ec1f91c75ab7ac5c1d3998b7e2bf7924",
+        "School": "429fcc7b3d111d28a27c7e1fcd35552796cb781a8faf23b90529873a6427c066"
+      },
+      "existingProductSchoolBlockYears": []
+    }
+  }
+}

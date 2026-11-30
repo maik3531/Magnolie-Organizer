@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "baseCommit": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+  "patchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+  "patchBytes": 8119788,
+  "partBytes": [
+    989427,
+    4145125,
+    2985236
+  ],
+  "partsAtCompleteFileBoundaries": true,
+  "untouchedExistingManifestFields": true,
+  "baselineAffectedFilesExtractedFromGit": 120,
+  "appliedProductFiles": 174,
+  "all174ResultHashesAndByteCountsMatch": true,
+  "reverseApplyCheckPassed": true,
+  "scope": "Reconstructed patch applied to an isolated checkout of all affected base files; no product tests, remote writes, or installed application actions."
+}

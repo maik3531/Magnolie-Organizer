@@ -1,0 +1,961 @@
+{
+  "verifiedAtUtc": "2026-11-30T04:59:05.094570+00:00",
+  "reviewCommit": "33740c1bdfe208fbb4d5de702e98c29e23dd1b6e",
+  "method": "Locally hash every candidate file with Git blob framing and compare to the immutable tree fetched from origin; SHA-256 included for independent content binding. This checks delivered source identity, not product behavior.",
+  "files": 119,
+  "allMatched": true,
+  "checks": [
+    {
+      "path": ".github/workflows/holiday-regional-860.yml",
+      "bytes": 35626,
+      "remoteGitBlob": "810f45592de6ef3d91346eff9e10ad5eb987143c",
+      "localGitBlob": "810f45592de6ef3d91346eff9e10ad5eb987143c",
+      "sha256": "9f7c5cbd3e6480f1448682b8dc9c4e5777696c02dddaf545a14af808e14c5853",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/README.md",
+      "bytes": 7002,
+      "remoteGitBlob": "e6700b4651b82c942555c48ab84fe875fa2c10dc",
+      "localGitBlob": "e6700b4651b82c942555c48ab84fe875fa2c10dc",
+      "sha256": "881ad7d561eba9f10fcef4e94f902d7e20c3bd51dce90826f34b2be7670880b0",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/coverage-inventory.json",
+      "bytes": 345843,
+      "remoteGitBlob": "b759cac8b32705ad3555efbfb4622139e4948dd0",
+      "localGitBlob": "b759cac8b32705ad3555efbfb4622139e4948dd0",
+      "sha256": "bd375500c90d37347c83a56a287d6f72b7065ee268c23c00aa7a16f9ac041ac8",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/product-regional-expansion-860.patch",
+      "bytes": 8118904,
+      "remoteGitBlob": "aca9c6d1ed97f1912e149f50d09ec12f7092595a",
+      "localGitBlob": "aca9c6d1ed97f1912e149f50d09ec12f7092595a",
+      "sha256": "fc6cb4c7bf9e36f4e36923ba34165f9c76b0ca36f1dfb03d38c823b3b532125e",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/product-source-manifest.json",
+      "bytes": 33050,
+      "remoteGitBlob": "6f4869ca55e79b2fe471d5cc2b955c4a1340eeb6",
+      "localGitBlob": "6f4869ca55e79b2fe471d5cc2b955c4a1340eeb6",
+      "sha256": "821c5a4662fd4d910e3e8a1d90fa9c2e87c7b609f8b240c410c88d173ee2906d",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/CI-CORRECTIONS.md",
+      "bytes": 4694,
+      "remoteGitBlob": "2e1ebdb262821aa81f40754fcf929075a42a897c",
+      "localGitBlob": "2e1ebdb262821aa81f40754fcf929075a42a897c",
+      "sha256": "c6663674e0b53f6bbee6742f9ca9fc345c393d4d7721076b6d3d59c16376523d",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/INDEPENDENT-REVIEW.md",
+      "bytes": 12449,
+      "remoteGitBlob": "a2956ea1e2e05192ed47cb57de31678ada633dfb",
+      "localGitBlob": "a2956ea1e2e05192ed47cb57de31678ada633dfb",
+      "sha256": "4fc603f57d82559210e43dc996c7887795c2720a8058de62aa08f7b20ce60678",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/VERIFICATION.md",
+      "bytes": 1322,
+      "remoteGitBlob": "c766d1d20e51463c10c5e17b44d4f44aa3097b9e",
+      "localGitBlob": "c766d1d20e51463c10c5e17b44d4f44aa3097b9e",
+      "sha256": "294099112ee5b1e9965a9c040658439406ae0e1f5a0c3a4f904306178d4a43b9",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/README.md",
+      "bytes": 741,
+      "remoteGitBlob": "562203d9850081e1e7feb26948a11b4293312618",
+      "localGitBlob": "562203d9850081e1e7feb26948a11b4293312618",
+      "sha256": "477b6575d820215ac2c287a1f01e08735084a15d90e92354ae175acf9aa226ba",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/cache-corrected.json",
+      "bytes": 31039,
+      "remoteGitBlob": "9f381290c6e79f1ce5de9513467c90c55911d1f2",
+      "localGitBlob": "9f381290c6e79f1ce5de9513467c90c55911d1f2",
+      "sha256": "01576d332016b706cde0024ac12070f534a8d9bc03a509a98bce7131820ebf3e",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/cache-mcp-corrected.json",
+      "bytes": 4060,
+      "remoteGitBlob": "536c465a97904bf1a9dcbc3658ba3eb9961d8aca",
+      "localGitBlob": "536c465a97904bf1a9dcbc3658ba3eb9961d8aca",
+      "sha256": "7a504dc9961ca7dc595ba1a88558cf2e6914c9e2253da004d7aca0ffc7730fb4",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/country-expansion.json",
+      "bytes": 28945,
+      "remoteGitBlob": "edad9065046890462811e47b3ea786b7c6a14cd9",
+      "localGitBlob": "edad9065046890462811e47b3ea786b7c6a14cd9",
+      "sha256": "1d809527538eff8e8e07e5fe787811548c3e8da72addab61cdbb481aa811e6aa",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/coverage-contract-corrected.json",
+      "bytes": 7170,
+      "remoteGitBlob": "009888ebc1fc803f1edbf9ce45c2f50a17b9ae8b",
+      "localGitBlob": "009888ebc1fc803f1edbf9ce45c2f50a17b9ae8b",
+      "sha256": "d5d6a850f998271b18a9c5834a9f6541d25e3186dbe67942eff86e421d1b80b5",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/csharp-prepare-japan.json",
+      "bytes": 6335,
+      "remoteGitBlob": "e9d47424d937ca2d389771d06f0abfe7d415accc",
+      "localGitBlob": "e9d47424d937ca2d389771d06f0abfe7d415accc",
+      "sha256": "ec8fd182afc1e92640dea33ea04ffa26a7bdc10a42910ac066e4d78cc7057bdb",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/csharp-prepare.json",
+      "bytes": 6335,
+      "remoteGitBlob": "c1c10803dca96419bf90de60ac6a99ff8ea2e805",
+      "localGitBlob": "c1c10803dca96419bf90de60ac6a99ff8ea2e805",
+      "sha256": "5076d2399a88593a8d6d7e6b51dc9109e6ef5640e3d26bc94253c3c3e1c15d30",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/cultural-motifs.json",
+      "bytes": 28141,
+      "remoteGitBlob": "cd617e23cd6666381c261355db1452ae43c34c8c",
+      "localGitBlob": "cd617e23cd6666381c261355db1452ae43c34c8c",
+      "sha256": "ebba17090f2c684b8e0b9aa3675b900ac57ccaf67fb1c5ec58ad140cb8d77c50",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/cultural-regions-latest.json",
+      "bytes": 13242,
+      "remoteGitBlob": "ff3ce0d0499fc839b2555f5f72a7d77da9864942",
+      "localGitBlob": "ff3ce0d0499fc839b2555f5f72a7d77da9864942",
+      "sha256": "9defc643a48c94964c0a0b0ecaa72bcdf2b6001e2e7219e0e1f0fae1ce799632",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/cultural-regions.json",
+      "bytes": 13242,
+      "remoteGitBlob": "d969cdad37c51b2328895ab8b45868a0d6edc5c8",
+      "localGitBlob": "d969cdad37c51b2328895ab8b45868a0d6edc5c8",
+      "sha256": "fe19802115f2d1888c5985a3328245622792afd26b7cad9aee1c8a7d86df59f3",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/global-web.json",
+      "bytes": 45761,
+      "remoteGitBlob": "1768ae0bd2a7c63a61fe437aa909cffa0360c73b",
+      "localGitBlob": "1768ae0bd2a7c63a61fe437aa909cffa0360c73b",
+      "sha256": "9c49368851ce48bd0bd4daa8dc6ff4bcfa28012acbc996ca0b4da7c3f7db774d",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/japan-2028-counterprobe.json",
+      "bytes": 4968,
+      "remoteGitBlob": "a91de2d951de10271825ba64d3343a163eed2254",
+      "localGitBlob": "a91de2d951de10271825ba64d3343a163eed2254",
+      "sha256": "f88623307ee1e44144c5bd1954679c8e73bc02daba87419c7db2e5f5fd3f0aa9",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/patch-roundtrip-final.json",
+      "bytes": 336,
+      "remoteGitBlob": "120e69523ba23851054f551dd1f22cedd1a09d52",
+      "localGitBlob": "120e69523ba23851054f551dd1f22cedd1a09d52",
+      "sha256": "4b7d928d6397e97587064e1e8b10958d3326bec344c1ce7e8366baedeb1f5a2c",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/patch-roundtrip.json",
+      "bytes": 386,
+      "remoteGitBlob": "22dca2c73cdede918b20487892dd828f31f7e15d",
+      "localGitBlob": "22dca2c73cdede918b20487892dd828f31f7e15d",
+      "sha256": "49a237f063f084d308979d54450ee18cf8cfb7d77960f7fbae229c640bf21df4",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/provider-regions-latest.json",
+      "bytes": 13076,
+      "remoteGitBlob": "a8677dbea57033241ac768b71fafe60705d63512",
+      "localGitBlob": "a8677dbea57033241ac768b71fafe60705d63512",
+      "sha256": "5ad0a99a21b07378fdf3fd8d6429a7dae471f1c8b58be1dd5a3b736c074d30e1",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/anglophone-public.json",
+      "bytes": 4643,
+      "remoteGitBlob": "8b78953d57301c9fee76a2f73cec775313c530b2",
+      "localGitBlob": "8b78953d57301c9fee76a2f73cec775313c530b2",
+      "sha256": "aaffb6e53e965f6b776e9f4d17aadf19d2da6fa11950279d5d67bdb9908706e7",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/asia-arabic-public.json",
+      "bytes": 1857,
+      "remoteGitBlob": "cb69e5b98041d7c5711b9932c64ab8d803276808",
+      "localGitBlob": "cb69e5b98041d7c5711b9932c64ab8d803276808",
+      "sha256": "a9a6e9ad26df2808071081dad0159f4af775cb5d5695fdf4396c369a8267e77f",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/culture-public.json",
+      "bytes": 3019,
+      "remoteGitBlob": "714819f886832cab6032c89dfcf6d6f4bff39125",
+      "localGitBlob": "714819f886832cab6032c89dfcf6d6f4bff39125",
+      "sha256": "a4a8922fc2e3ee6e166b7115f94a60aebc01b0cf688dd5b57a93c5e046c0ab01",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/integration-negative-controls.json",
+      "bytes": 542,
+      "remoteGitBlob": "31bc76cf5316d96e6307533f7e41c7934a2cabea",
+      "localGitBlob": "31bc76cf5316d96e6307533f7e41c7934a2cabea",
+      "sha256": "6a8bb6482a73649b6280716e74f6dc4dc0ad22947f6a914960f9ed4b1221945c",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/nordic-public.json",
+      "bytes": 1169,
+      "remoteGitBlob": "de9a0dce0f5f0c1d0b3323004572c2d5aa94240d",
+      "localGitBlob": "de9a0dce0f5f0c1d0b3323004572c2d5aa94240d",
+      "sha256": "c6f4dbbc047a7a12bcc608107d2e8a69aef9eb31a031af3bdfbbe05843835e69",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/provider-public.json",
+      "bytes": 541,
+      "remoteGitBlob": "95e50b83adb6d0dd6323a35650d29d9be305850a",
+      "localGitBlob": "95e50b83adb6d0dd6323a35650d29d9be305850a",
+      "sha256": "13ce0f2c4e2c4f2f06964d1e3c682ff2752d06d681c52aa56bdef0b11eff7fb4",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/public-source-1-nordic-british.log",
+      "bytes": 254,
+      "remoteGitBlob": "ac3a699fe47698ac593017d8b779932518cb442a",
+      "localGitBlob": "ac3a699fe47698ac593017d8b779932518cb442a",
+      "sha256": "2e9d918eded86797d19c9890e25e828e0089ed3de7adb07b0b1fccaf0e46ed67",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/public-source-2-nordic-british.log",
+      "bytes": 1169,
+      "remoteGitBlob": "de9a0dce0f5f0c1d0b3323004572c2d5aa94240d",
+      "localGitBlob": "de9a0dce0f5f0c1d0b3323004572c2d5aa94240d",
+      "sha256": "c6f4dbbc047a7a12bcc608107d2e8a69aef9eb31a031af3bdfbbe05843835e69",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/public-source-3-asia-arabic.log",
+      "bytes": 1857,
+      "remoteGitBlob": "cb69e5b98041d7c5711b9932c64ab8d803276808",
+      "localGitBlob": "cb69e5b98041d7c5711b9932c64ab8d803276808",
+      "sha256": "a9a6e9ad26df2808071081dad0159f4af775cb5d5695fdf4396c369a8267e77f",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/public-source-4-anglophone.log",
+      "bytes": 4643,
+      "remoteGitBlob": "8b78953d57301c9fee76a2f73cec775313c530b2",
+      "localGitBlob": "8b78953d57301c9fee76a2f73cec775313c530b2",
+      "sha256": "aaffb6e53e965f6b776e9f4d17aadf19d2da6fa11950279d5d67bdb9908706e7",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/public-source-5-easter-regions.log",
+      "bytes": 3019,
+      "remoteGitBlob": "714819f886832cab6032c89dfcf6d6f4bff39125",
+      "localGitBlob": "714819f886832cab6032c89dfcf6d6f4bff39125",
+      "sha256": "a4a8922fc2e3ee6e166b7115f94a60aebc01b0cf688dd5b57a93c5e046c0ab01",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/public-source-6-openholidays.log",
+      "bytes": 541,
+      "remoteGitBlob": "95e50b83adb6d0dd6323a35650d29d9be305850a",
+      "localGitBlob": "95e50b83adb6d0dd6323a35650d29d9be305850a",
+      "sha256": "13ce0f2c4e2c4f2f06964d1e3c682ff2752d06d681c52aa56bdef0b11eff7fb4",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/public-source-integration.json",
+      "bytes": 15753,
+      "remoteGitBlob": "da690ebfbbfa1d9f882ae289deae9c6dbfde8533",
+      "localGitBlob": "da690ebfbbfa1d9f882ae289deae9c6dbfde8533",
+      "sha256": "901e7d14b757690b7432388fd311f1ed43033f0788eb33862d3abf43c8f35657",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/public-sources/workflow-static-verification.json",
+      "bytes": 596,
+      "remoteGitBlob": "4b8ef415119c19a58c04fd2a9a2ecdf304852d92",
+      "localGitBlob": "4b8ef415119c19a58c04fd2a9a2ecdf304852d92",
+      "sha256": "2dc0185cfecb409eb31cea3cb4ad91f5bdca05de21f4e7b9a76df6908cbddfc1",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/python-unittest.log",
+      "bytes": 99,
+      "remoteGitBlob": "ffc96eb2699be4b436acb8a7ac96e4fed0fd2141",
+      "localGitBlob": "ffc96eb2699be4b436acb8a7ac96e4fed0fd2141",
+      "sha256": "4fd3ba99b2d8c8b63de1d83025dd94e6479d3686a6e5af376c36ac8e63195f1e",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/regional-schools.json",
+      "bytes": 13162,
+      "remoteGitBlob": "519c14f4b545c767d1e96d229ccfa1f1024f6eb4",
+      "localGitBlob": "519c14f4b545c767d1e96d229ccfa1f1024f6eb4",
+      "sha256": "36ef061b4e310387563c68da6acc6898338dfc29f10afb97543323c8b42a3d8b",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/regional-time.json",
+      "bytes": 8878,
+      "remoteGitBlob": "8f74a205361f849f47980c5e3485b8c1d0b36160",
+      "localGitBlob": "8f74a205361f849f47980c5e3485b8c1d0b36160",
+      "sha256": "12cd562574b8a0c0354fc39bb874248e7e4d9e2bb2464fc19342b18fe2c5f86c",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/semantics-corrected.json",
+      "bytes": 15531,
+      "remoteGitBlob": "9a2c0f12bd8af0727fc3c661d43672a95bec5e09",
+      "localGitBlob": "9a2c0f12bd8af0727fc3c661d43672a95bec5e09",
+      "sha256": "3adc7655218bb989debd533c322334695b5c7bfa847a60d9a62483764ceb169a",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/setup-country-catalogs-partial.json",
+      "bytes": 15324,
+      "remoteGitBlob": "846877fefd28012b12f14c09508d4477a97d9731",
+      "localGitBlob": "846877fefd28012b12f14c09508d4477a97d9731",
+      "sha256": "f5883a0b213ea4e47f5ee32ae50410483c891146744ef6799ac0e9c8247a0f24",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/workflow-corrections.json",
+      "bytes": 744,
+      "remoteGitBlob": "24024971fda75ea1be7667d9f0e974f59849e0a2",
+      "localGitBlob": "24024971fda75ea1be7667d9f0e974f59849e0a2",
+      "sha256": "06cd14aca9839c659fb0656f0a36a3f825c9beb2eef0e119c750791920603cf9",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/README.md",
+      "bytes": 11317,
+      "remoteGitBlob": "83c8a20f5e11a48ac9b42e122e25f28aad9ab09f",
+      "localGitBlob": "83c8a20f5e11a48ac9b42e122e25f28aad9ab09f",
+      "sha256": "9685ba47e7eeaa3db6f585e25559df0c29dedc4773af4891279240052f22e671",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/SOURCE_REVIEW.md",
+      "bytes": 12205,
+      "remoteGitBlob": "275211548f3de93bcfe5ff15eac1b6db37b086fd",
+      "localGitBlob": "275211548f3de93bcfe5ff15eac1b6db37b086fd",
+      "sha256": "c0427a4394a349c1d09d6238bf93c907466e506fbf2c83fecbb607b5730a898e",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/build_catalog.py",
+      "bytes": 5967,
+      "remoteGitBlob": "ce071390828af5f6141fa2723954f7071a34be70",
+      "localGitBlob": "ce071390828af5f6141fa2723954f7071a34be70",
+      "sha256": "e8bfe2914cba54bf4a7987cf725e84b642ffaae65940710d22e348a2b41b3125",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/holiday-official-catalog.anglophone-regional.json",
+      "bytes": 1911380,
+      "remoteGitBlob": "1898ab5681f40708f6baa1e66476ce40a26bc6c5",
+      "localGitBlob": "1898ab5681f40708f6baa1e66476ce40a26bc6c5",
+      "sha256": "aa43f6db645d7767053ef8de046db85781f11051193a1df51a2e9311bb825d0e",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/monitoring-gaps.json",
+      "bytes": 140529,
+      "remoteGitBlob": "e408935e8683b963b27cf6d4158de14494a83399",
+      "localGitBlob": "e408935e8683b963b27cf6d4158de14494a83399",
+      "sha256": "2fefd2959026fe88bc9f2147a7729277884e1f7cc024e361b6b9104e7419a263",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/publication-manifest.json",
+      "bytes": 2211,
+      "remoteGitBlob": "aaf05a14ad02ae5a50cfdfc4ab42d9d7d6e8b9bb",
+      "localGitBlob": "aaf05a14ad02ae5a50cfdfc4ab42d9d7d6e8b9bb",
+      "sha256": "3151d74aed2cb5a67c713040979df6c5f09972678fec82b70b3181d653e52963",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/regional-facts.json",
+      "bytes": 1060323,
+      "remoteGitBlob": "74aa2f9a337cf929c9572af80c4b511a834cea98",
+      "localGitBlob": "74aa2f9a337cf929c9572af80c4b511a834cea98",
+      "sha256": "131d47f03430a7d60787e83b8914d812dd3360f7e0c33eb4c795693b432632e6",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/scope-compatibility.json",
+      "bytes": 135457,
+      "remoteGitBlob": "baa7d599b0a67da4bfe873fe1405958eef1b82c9",
+      "localGitBlob": "baa7d599b0a67da4bfe873fe1405958eef1b82c9",
+      "sha256": "50dc25e0194974c7c926554cfabd6a6541c06cbb7db4e198566ffb5557357354",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/semantic-oracle.json",
+      "bytes": 54104,
+      "remoteGitBlob": "46d45294bae0df27241f3c6e75753d44669847e0",
+      "localGitBlob": "46d45294bae0df27241f3c6e75753d44669847e0",
+      "sha256": "24dd6ab20e0ceec5fbcd91f5bc11660c80f14ae3646005888c1aa85eda151c43",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/sources.json",
+      "bytes": 36137,
+      "remoteGitBlob": "3f57e8c3ce1a00b8af520ac936f2cb7227ad6c67",
+      "localGitBlob": "3f57e8c3ce1a00b8af520ac936f2cb7227ad6c67",
+      "sha256": "c56213f85fb1b3e924e019811cb418bc4e1851b9efffcc1f42f1e876b52e429d",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/verification.json",
+      "bytes": 4644,
+      "remoteGitBlob": "b8fbcf56c71c977290864313ca31789da0b5b7df",
+      "localGitBlob": "b8fbcf56c71c977290864313ca31789da0b5b7df",
+      "sha256": "3ab19a86ebd33236d74f7c7e6fc0b597cc56bccee5a1fb5d5f6a972c5867cc07",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/anglophone/verify_catalog.py",
+      "bytes": 20076,
+      "remoteGitBlob": "69168820b7119b9f1432110770938d2117251d39",
+      "localGitBlob": "69168820b7119b9f1432110770938d2117251d39",
+      "sha256": "730826a81e2d6dba7808f1d6b875efe62be6ad623c38307e84ec769ecfc8ff04",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/MONITORING_GAPS.md",
+      "bytes": 19985,
+      "remoteGitBlob": "9fd8d235b0f2cb8658a152cb1aafd090c1c32f54",
+      "localGitBlob": "9fd8d235b0f2cb8658a152cb1aafd090c1c32f54",
+      "sha256": "0dabc92b2fbf1cf18ae2d2eec673af6abbc07458f7009a5747a1e8c42dc17f4b",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/PUBLIC_FILES.txt",
+      "bytes": 334,
+      "remoteGitBlob": "b8e4cfd88faa9769e1b1c8a50ff144c289d5bb80",
+      "localGitBlob": "b8e4cfd88faa9769e1b1c8a50ff144c289d5bb80",
+      "sha256": "8c93b63578f07590cf8f4f26ab934306de9f4ff986a083105338c77720d0b562",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/SOURCE_LICENSES.md",
+      "bytes": 976,
+      "remoteGitBlob": "803622d07862ea0ea2a4c813f2b160dc67fcf77a",
+      "localGitBlob": "803622d07862ea0ea2a4c813f2b160dc67fcf77a",
+      "sha256": "ceb55faa00e359a2d6545160d25b6228acca89830b26dfca3ff5b8bc25fc042f",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/SOURCE_REPORT.md",
+      "bytes": 11727,
+      "remoteGitBlob": "a485a6893d5c369884fca94f3598f6513071d3b7",
+      "localGitBlob": "a485a6893d5c369884fca94f3598f6513071d3b7",
+      "sha256": "bba9e0c5c71079dcec3db67a31cb39aad5d58f82e6e2d68138d325db91f1335f",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/additions.json",
+      "bytes": 91372,
+      "remoteGitBlob": "b2c8ec22daae58158e7542831fe385675206f8d3",
+      "localGitBlob": "b2c8ec22daae58158e7542831fe385675206f8d3",
+      "sha256": "5b055e78349b2b044e38d8645a996528c2194d42831671a942efed31fea2386c",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/asia-arabic-country-shard.json",
+      "bytes": 329820,
+      "remoteGitBlob": "3dbb6fd07d6dc800b479457888f2e479cd639489",
+      "localGitBlob": "3dbb6fd07d6dc800b479457888f2e479cd639489",
+      "sha256": "6382cbd12d172257f4eda203126371b66f1d4c570116280d2c80d53d87d675c3",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/build.py",
+      "bytes": 6557,
+      "remoteGitBlob": "9e2a74951ec3a5a502e9fd4ea4201f29de08e682",
+      "localGitBlob": "9e2a74951ec3a5a502e9fd4ea4201f29de08e682",
+      "sha256": "dbead0a9c785d7f1691f91b9d8bc00c0e7357bf29cb061e5619ad2e7ffe7e3aa",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/integration-contract.json",
+      "bytes": 1411,
+      "remoteGitBlob": "242d57014de242d200c6841c272b959107e1c339",
+      "localGitBlob": "242d57014de242d200c6841c272b959107e1c339",
+      "sha256": "0e586f047717bb8eb61b4d1f37031730f853659289f0427aee71fd811f579577",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/package-manifest.json",
+      "bytes": 2379,
+      "remoteGitBlob": "9a9603523019bc2ae7e67571453b1daeb415029f",
+      "localGitBlob": "9a9603523019bc2ae7e67571453b1daeb415029f",
+      "sha256": "a83030bcddbbf38377a23f6a99dd1e0189bb44c7051f2c2007d102fe57e8cf39",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/profile-notice-deltas.json",
+      "bytes": 24273,
+      "remoteGitBlob": "96d175a75ad6ffd6125eafaf6c56a3b7ce865048",
+      "localGitBlob": "96d175a75ad6ffd6125eafaf6c56a3b7ce865048",
+      "sha256": "1820f8a5f7319f16ab511ebf9fd999e8a5849d482a711a7125cba7139af53832",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/research-disposition.json",
+      "bytes": 31539,
+      "remoteGitBlob": "bff7d23d7ebbe3a491b12499cdb01500ac9de892",
+      "localGitBlob": "bff7d23d7ebbe3a491b12499cdb01500ac9de892",
+      "sha256": "fc9d64c25c221f3a82ded487f72769e9d18ae1127831a9446f949f0e977da579",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/reviewed_facts.json",
+      "bytes": 47848,
+      "remoteGitBlob": "69e359ac07554a6e2f5a61a2e6367dbcd2af0098",
+      "localGitBlob": "69e359ac07554a6e2f5a61a2e6367dbcd2af0098",
+      "sha256": "9b10cb8a8a07187de41f64cf1fcfad0b8e13d934de505d22467a8a77a91dd57c",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/source-verification-local.json",
+      "bytes": 1868,
+      "remoteGitBlob": "91652fd782e413eacab5c4bf5e7f0e35616a64fb",
+      "localGitBlob": "91652fd782e413eacab5c4bf5e7f0e35616a64fb",
+      "sha256": "01ced4cccc9eed6983d93e865670636a1704b76bde644bb9bfed7f7068be6728",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/source-verification-public.json",
+      "bytes": 1857,
+      "remoteGitBlob": "cb69e5b98041d7c5711b9932c64ab8d803276808",
+      "localGitBlob": "cb69e5b98041d7c5711b9932c64ab8d803276808",
+      "sha256": "a9a6e9ad26df2808071081dad0159f4af775cb5d5695fdf4396c369a8267e77f",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/sources.json",
+      "bytes": 8286,
+      "remoteGitBlob": "ce06af6feea808f994e22ae0b90a5ac47d5fb3c1",
+      "localGitBlob": "ce06af6feea808f994e22ae0b90a5ac47d5fb3c1",
+      "sha256": "f27172e70308ca837866b3b1254d303dc5eeb8a2541eb68ab2a194ad7e3072da",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/asia-arabic/verify.py",
+      "bytes": 14573,
+      "remoteGitBlob": "10aaa1add7ee81880a5dd452edf6aec03c90d27d",
+      "localGitBlob": "10aaa1add7ee81880a5dd452edf6aec03c90d27d",
+      "sha256": "dcbcb14417a04d127a320116dd6d289b3bafe27e0a30a197b26b1c88a2f358a7",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/README.md",
+      "bytes": 14292,
+      "remoteGitBlob": "a4a29d5e81bf2b6f75e28b8f277f7ca0760cbadb",
+      "localGitBlob": "a4a29d5e81bf2b6f75e28b8f277f7ca0760cbadb",
+      "sha256": "36680e20cc2342784bd50eba536548b55fcceee2b5b2a4be53c99b6cf2ebc734",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/coverage-gaps.json",
+      "bytes": 45795,
+      "remoteGitBlob": "f1dd5d902fe990f125a90ebd8e6682d5a458f21e",
+      "localGitBlob": "f1dd5d902fe990f125a90ebd8e6682d5a458f21e",
+      "sha256": "c7d229ee956d25f5fc417dde2d4351f300d66757445c189fd89572b9f51bdbd0",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/culture-cases.json",
+      "bytes": 45829,
+      "remoteGitBlob": "ae33c96f191d269c1d2558ee49d838bfee030164",
+      "localGitBlob": "ae33c96f191d269c1d2558ee49d838bfee030164",
+      "sha256": "35cfa16f7dbca3fa44edfd41e156c859575cd8d3972729815f455f4edb15c17d",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/culture-rules.json",
+      "bytes": 37392,
+      "remoteGitBlob": "3de67a34d7dea2cd99790ae3f32d0c2cf559f10b",
+      "localGitBlob": "3de67a34d7dea2cd99790ae3f32d0c2cf559f10b",
+      "sha256": "5cdf2f58257aa9fc686d27c85ac2e9399ed95520fb932d7d3ac1a588b8c3edaf",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/inactive-research.json",
+      "bytes": 5030,
+      "remoteGitBlob": "46a8e2eee821095de03ee731b2e7d77ecb30ddf0",
+      "localGitBlob": "46a8e2eee821095de03ee731b2e7d77ecb30ddf0",
+      "sha256": "393397fa4f942c8ff08a096cf914e52925d05b13d6ce94402501162ebc0581e4",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/publication-manifest.json",
+      "bytes": 1684,
+      "remoteGitBlob": "cd7de5151e50d50dc97f7bac0966e5281ce69547",
+      "localGitBlob": "cd7de5151e50d50dc97f7bac0966e5281ce69547",
+      "sha256": "100d5689ae79c96a1b257d7adf78336eb608ae1fa790ffb099a564b3e341aa2b",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/source-manifest.json",
+      "bytes": 26747,
+      "remoteGitBlob": "cd4f891d97b0eeacdc515ae3f1a2d4d5855ba7af",
+      "localGitBlob": "cd4f891d97b0eeacdc515ae3f1a2d4d5855ba7af",
+      "sha256": "38b292dd16c4dee33c828f8282f8eb88ec4731a900fda5891ee6ec51a4df9f08",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/test-region-parents.json",
+      "bytes": 2916,
+      "remoteGitBlob": "f5551558433da6076b550e9a4f9beebfb1e027e6",
+      "localGitBlob": "f5551558433da6076b550e9a4f9beebfb1e027e6",
+      "sha256": "f6405a3f89a2c532dcadf638d4809d4932497752c3f4c0ab6442dde946135d23",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/verification-results.json",
+      "bytes": 3019,
+      "remoteGitBlob": "ce858b7264dde64540b5c56e65a32661546c0155",
+      "localGitBlob": "ce858b7264dde64540b5c56e65a32661546c0155",
+      "sha256": "0e418dba996683322734afc61a25f63012c5aa580a431ead32e223021eebb4be",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/easter-regions/verify.py",
+      "bytes": 14676,
+      "remoteGitBlob": "3a8be42d967cb879263627c319371dedc2ca3aeb",
+      "localGitBlob": "3a8be42d967cb879263627c319371dedc2ca3aeb",
+      "sha256": "a2cc001ec5e7ec3969f7fd58b3701f695d352f99beb4bbe603076dadd163c810",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/README.md",
+      "bytes": 10686,
+      "remoteGitBlob": "ced9425058fbac2d621b1a06fbcad511a09d7df6",
+      "localGitBlob": "ced9425058fbac2d621b1a06fbcad511a09d7df6",
+      "sha256": "928174bde974efea99149e296c9fb31148904b992868e82854c704cbb31bb913",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/baseline-countries.json",
+      "bytes": 107085,
+      "remoteGitBlob": "e9cb1650ad6676b2a45c75ee743557076f11e37e",
+      "localGitBlob": "e9cb1650ad6676b2a45c75ee743557076f11e37e",
+      "sha256": "bc1a2e0afdc3cb37529b1532a1529a37eb1f7c5db85cb66aadfc50dece96d2bc",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/build.py",
+      "bytes": 6066,
+      "remoteGitBlob": "cdebd78a8562f9e907275538680c15ed5cc3d3c3",
+      "localGitBlob": "cdebd78a8562f9e907275538680c15ed5cc3d3c3",
+      "sha256": "5176d7a66865b938f9cba578985eb085a60d092fd79e40a368187f442bad39dc",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/catalog-shard.json",
+      "bytes": 549626,
+      "remoteGitBlob": "00e595843d9592994c808e432447f26e135fea05",
+      "localGitBlob": "00e595843d9592994c808e432447f26e135fea05",
+      "sha256": "48cfa9579b3542a041ec6e5bf9e8d93aa92a526f79f64b3b1945d80194401129",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/fetch_sources.py",
+      "bytes": 2358,
+      "remoteGitBlob": "0a6a5ce18d993b23ded97bb849e8b7c8da507576",
+      "localGitBlob": "0a6a5ce18d993b23ded97bb849e8b7c8da507576",
+      "sha256": "2368f418b622b6c8fd3d4f66b6a80ecefe850cfdbc94e694b50ac0c408fa81c0",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/inactive-research.json",
+      "bytes": 12150,
+      "remoteGitBlob": "f07f3607a88921c9869d9109e7f935692c3ad4c2",
+      "localGitBlob": "f07f3607a88921c9869d9109e7f935692c3ad4c2",
+      "sha256": "484e31ec1b98784bbb0ceaf204aa49c7c72fc2c85ca8bf2aa82ad492488f3344",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/publication-manifest.json",
+      "bytes": 1608,
+      "remoteGitBlob": "c075f31d9160b34f73a215b93735d58244446e06",
+      "localGitBlob": "c075f31d9160b34f73a215b93735d58244446e06",
+      "sha256": "cc33c4bd30c71cdb4ba30ae791a935bbd569a546f81b5354bc8806a29eeaee12",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/school-facts.json",
+      "bytes": 347871,
+      "remoteGitBlob": "39ffc2f070bafd3e8640e8ee4f4840539b75ed08",
+      "localGitBlob": "39ffc2f070bafd3e8640e8ee4f4840539b75ed08",
+      "sha256": "a0fed7051afa2303e59e352dc1e7cd3f5e8bff96df0bed7417c5fbbc8d33c075",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/source-manifest.json",
+      "bytes": 11671,
+      "remoteGitBlob": "e168825d0b62c7f5bf5c9c34d3d7e878b78b14b6",
+      "localGitBlob": "e168825d0b62c7f5bf5c9c34d3d7e878b78b14b6",
+      "sha256": "fcf18ffb6a43a9d88f12b6be1ab036ff0932ad12dad17889d45e3c1f50128c70",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/verification-results.json",
+      "bytes": 1942,
+      "remoteGitBlob": "473143bc0588d34ae1182f6bcdadfbe63b517ff0",
+      "localGitBlob": "473143bc0588d34ae1182f6bcdadfbe63b517ff0",
+      "sha256": "9b173830424f49e63a4c0aefed05b90a5cb3d3b1d188bd80f9d20d6053a58657",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/verify.py",
+      "bytes": 17288,
+      "remoteGitBlob": "f1ecd92dc0dd6498efeb2457fc25bcea3b528b5e",
+      "localGitBlob": "f1ecd92dc0dd6498efeb2457fc25bcea3b528b5e",
+      "sha256": "5bd51cf51e21b088af81ca6577c2d4053c6c01c515e2418eb98756054e227009",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/OPENHOLIDAYS-DATA-LICENSE.txt",
+      "bytes": 25241,
+      "remoteGitBlob": "43c8963d276d61b5a425c921cb8e03c755c4da72",
+      "localGitBlob": "43c8963d276d61b5a425c921cb8e03c755c4da72",
+      "sha256": "d93f996262c15e7cf9d6b54f9f48e3f9d8b9c3a47fa2308dc8ef1f0f5cb88611",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/README.md",
+      "bytes": 3419,
+      "remoteGitBlob": "fc9ac24ceb552a08df7e4b97d0d2d737f6f6bf0d",
+      "localGitBlob": "fc9ac24ceb552a08df7e4b97d0d2d737f6f6bf0d",
+      "sha256": "c97bfcdc5d138dec95779382f331ced488558e2c457dbd432bbc95225bcfda5b",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/build.py",
+      "bytes": 6132,
+      "remoteGitBlob": "8bdd25c758f35b27ecd8887786b7a9fc6df69b8b",
+      "localGitBlob": "8bdd25c758f35b27ecd8887786b7a9fc6df69b8b",
+      "sha256": "bbb094341b01117853f71d2fd329424efc58d8fe54602095d6ae11520b190bff",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/capture.py",
+      "bytes": 3058,
+      "remoteGitBlob": "b91d1a40a4b918082c7e42deb6bbcefc8fb77854",
+      "localGitBlob": "b91d1a40a4b918082c7e42deb6bbcefc8fb77854",
+      "sha256": "438b5cb801ce6987e49771e07171d97bfa4e176a227f25c02a7d1f61950b9a8c",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/capture_scopes.py",
+      "bytes": 1976,
+      "remoteGitBlob": "64ee2a2982684304cf58b57e5004c3b4cddc6291",
+      "localGitBlob": "64ee2a2982684304cf58b57e5004c3b4cddc6291",
+      "sha256": "715dad9ebb558355f01e3778463fbe35502b8d76ffc660cef49c56c020f4d9d6",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/name-corrections.json",
+      "bytes": 1063,
+      "remoteGitBlob": "91d562c3eb50d96ca9e424beee1de9b250204f75",
+      "localGitBlob": "91d562c3eb50d96ca9e424beee1de9b250204f75",
+      "sha256": "e2d0156f3a206a02b008491f959ab2da9615e1d07ab2df554b8a5983893f34fd",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/provider-availability.json",
+      "bytes": 15478,
+      "remoteGitBlob": "06073f9a1c622701eb6de882f21c3026fce36c16",
+      "localGitBlob": "06073f9a1c622701eb6de882f21c3026fce36c16",
+      "sha256": "596c047e98a1ee932f859a94cff172d3e88fc01b23a98cf18efa1eeaef0336e9",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/provider-captures.zip",
+      "bytes": 268109,
+      "remoteGitBlob": "a0725eeef0579718acf50f113725e81745690c3e",
+      "localGitBlob": "a0725eeef0579718acf50f113725e81745690c3e",
+      "sha256": "7e22351859bd8e27b25947e0a5e9ce5246cc5a2ff96b1ee8a6b6c9747ac66775",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/publication-manifest.json",
+      "bytes": 3722,
+      "remoteGitBlob": "0f14685d50ef23462103cbde989706b2e88536cf",
+      "localGitBlob": "0f14685d50ef23462103cbde989706b2e88536cf",
+      "sha256": "adb5d78a27468b1c320b0dd65a686ad70ee565658a756f279d272274a09f3e90",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/ES-Groups.json",
+      "bytes": 2,
+      "remoteGitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "localGitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/ES-Subdivisions.json",
+      "bytes": 31996,
+      "remoteGitBlob": "29f8fde44ca66d525c71da9e8184dc6eacbd4d62",
+      "localGitBlob": "29f8fde44ca66d525c71da9e8184dc6eacbd4d62",
+      "sha256": "5c8318eca86dde20843fc77ec5b27cc872c9ed048d5878c24bd22bb4abb0f1b3",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/IT-Groups.json",
+      "bytes": 2,
+      "remoteGitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "localGitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/IT-Subdivisions.json",
+      "bytes": 41647,
+      "remoteGitBlob": "ffa66df09fbe0eaa9d9f3562608ffa7791f34c9c",
+      "localGitBlob": "ffa66df09fbe0eaa9d9f3562608ffa7791f34c9c",
+      "sha256": "a14368ff2d17a2fa3e872b289a15566c158f2d76ed20fa22bf915b275b7cb392",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/PT-Groups.json",
+      "bytes": 2,
+      "remoteGitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "localGitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/PT-Subdivisions.json",
+      "bytes": 109019,
+      "remoteGitBlob": "2431bff51b9bbe5a34ef75827cef166114073c0a",
+      "localGitBlob": "2431bff51b9bbe5a34ef75827cef166114073c0a",
+      "sha256": "ae6cb575cef3e38fee1f808b41bfb5634b04481e2522cd67cd3eec77f1f59e03",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/RO-Groups.json",
+      "bytes": 2,
+      "remoteGitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "localGitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/RO-Subdivisions.json",
+      "bytes": 12941,
+      "remoteGitBlob": "cdbc7268ba7cd0ec9994c625b83eb6c6e2055c09",
+      "localGitBlob": "cdbc7268ba7cd0ec9994c625b83eb6c6e2055c09",
+      "sha256": "762c748a893c66a2949244aa86fa5b97ffb5050c5993ba22e17b2fa31921b222",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SI-Groups.json",
+      "bytes": 2,
+      "remoteGitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "localGitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SI-Subdivisions.json",
+      "bytes": 55973,
+      "remoteGitBlob": "dce884d08c2507f81419d5b465a939440968ca6d",
+      "localGitBlob": "dce884d08c2507f81419d5b465a939440968ca6d",
+      "sha256": "7dc3b4a79edf1fd5b1d657428ed66392d7a9bde5f24c2da0d2ef3b1c00be7e95",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SK-Groups.json",
+      "bytes": 2,
+      "remoteGitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "localGitBlob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/SK-Subdivisions.json",
+      "bytes": 2696,
+      "remoteGitBlob": "e54a2e3bc7bef53e8aa7f5cd2765564360bdc0cd",
+      "localGitBlob": "e54a2e3bc7bef53e8aa7f5cd2765564360bdc0cd",
+      "sha256": "a8ee43efac7cf5acca22a4e24bf54254585191d8e37e0a0860247820d5710d84",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/source-manifest.json",
+      "bytes": 58330,
+      "remoteGitBlob": "2f49d9519591b8414b2160f0034acf51b3d485a2",
+      "localGitBlob": "2f49d9519591b8414b2160f0034acf51b3d485a2",
+      "sha256": "8c2b83f837e1c903666088cc4376fd8dbd38e09ce68da475dc5fc57974d2f2bd",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/verification.json",
+      "bytes": 541,
+      "remoteGitBlob": "95e50b83adb6d0dd6323a35650d29d9be305850a",
+      "localGitBlob": "95e50b83adb6d0dd6323a35650d29d9be305850a",
+      "sha256": "13ce0f2c4e2c4f2f06964d1e3c682ff2752d06d681c52aa56bdef0b11eff7fb4",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/verify.py",
+      "bytes": 7241,
+      "remoteGitBlob": "b2124764fe721c49ad57b5d732941d6b868ab24f",
+      "localGitBlob": "b2124764fe721c49ad57b5d732941d6b868ab24f",
+      "sha256": "395381d54100116e7bff304b9c076a9554e9b8d0a9a50f65ce30e7bf4141ebae",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/verification/build-coverage-inventory.py",
+      "bytes": 8248,
+      "remoteGitBlob": "5dafd8937bc9330fc321ea7e9ac21a90ec304fa3",
+      "localGitBlob": "5dafd8937bc9330fc321ea7e9ac21a90ec304fa3",
+      "sha256": "308d6bda3c469cba9717d558f03f7c4dcd8a3adf6995c75aaf81b602230714b4",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/verification/kotlin-holiday-host-860.py",
+      "bytes": 7733,
+      "remoteGitBlob": "addb2fbb9f64e71cec809cd92cfc145597fcb91c",
+      "localGitBlob": "addb2fbb9f64e71cec809cd92cfc145597fcb91c",
+      "sha256": "13fa8f0715b8eb4ac79808d7b9faaf5f882f742a61dd3518c957dee1cfeaf8c5",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/verification/verify-public-sources.py",
+      "bytes": 18669,
+      "remoteGitBlob": "7c6abc7a8a4bcb5bc4f060143680f23c72840077",
+      "localGitBlob": "7c6abc7a8a4bcb5bc4f060143680f23c72840077",
+      "sha256": "4507acab03df5872e0ecb3bf7663561c24da4718008d663fdbffe7736f450f38",
+      "match": true
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "scope": "Independent read-only cross-check of the archived first run against original downloaded artifacts and final job metadata",
+  "runId": 46353453106,
+  "reviewCommit": "5bf5fa182b8c909f8af6a6fc2e187e480e876b97",
+  "patchSHA256": "e8e5cb9591904ebadcad5230807bd754c845eca3b19a0d986d54629e69a46039",
+  "result": "No factual discrepancy found",
+  "checks": [
+    "Seven failed desktop steps exactly match final job API (14,15,16,17,18,19,23).",
+    "C# ODS step 20 was skipped; executedCaseCount is 0 and 20 appears only as expected count.",
+    "Actual C# bridge log reports 134/135 passed and one Japan failure, compilation succeeded with zero errors.",
+    "Swift reports 43 total: 42 passed and one explicit Live HTTP skip.",
+    "Kotlin JUnit XML contains 52 cases, zero failures, errors or skipped cases.",
+    "Handbook evidence records 170 English pages, 170 German pages, 20 languages and 9 Python tests.",
+    "All four applied-source maps equal the immutable 173-file manifest; all four original ZIP digests match.",
+    "Summary remains bound to original commit 5bf5fa and patch e8e5cb; it does not use the new fc6cb manifest."
+  ],
+  "mutationsPerformed": false,
+  "productTestsExecuted": false,
+  "remoteActionsPerformed": false
+}

@@ -1,0 +1,3486 @@
+{
+  "schemaVersion": 2,
+  "reviewedOn": "2026-11-29",
+  "originReviewCommit": "4c011edcf74c1d8fcb3631e85ce01ca9f087d0ce",
+  "countries": {
+    "DK": {
+      "displayName": "Denmark",
+      "sourceLabel": "Retsinformation / Danmarks Nationalbank / Vejle Kommune",
+      "regions": [
+        "DK-VEJLE"
+      ],
+      "regionNames": {
+        "DK-VEJLE": {
+          "en": "Vejle municipality schools",
+          "da": "Vejle Kommunes skoler",
+          "de": "Schulen der Kommune Vejle"
+        }
+      },
+      "allowAllRegions": false,
+      "publicYears": [
+        2026,
+        2027
+      ],
+      "schoolYears": [
+        2026,
+        2027,
+        2028
+      ],
+      "publicCoverage": {
+        "": [
+          2026,
+          2027
+        ]
+      },
+      "schoolCoverage": {},
+      "coverageStatus": "complete-national",
+      "nationalOnly": false,
+      "sources": [
+        {
+          "id": "dk-law",
+          "url": "https://www.retsinformation.dk/eli/lta/2023/214/pdf",
+          "finalUrl": "https://www.retsinformation.dk/eli/lta/2023/214/pdf",
+          "sha256": "07230b62744a29cfeeda3cd18fc031da5074f7d3054ed9ed357dd8f6bfd23cf1",
+          "bytes": 145270,
+          "fetchedAt": "2026-11-29T19:36:48.293907+00:00",
+          "rawFile": "raw/dk-law.pdf",
+          "captureFormat": "pdf",
+          "contentType": "application/pdf",
+          "rawFileIncluded": false
+        },
+        {
+          "id": "dk-prayer-abolition",
+          "url": "https://www.retsinformation.dk/eli/lta/2023/270/pdf",
+          "finalUrl": "https://www.retsinformation.dk/eli/lta/2023/270/pdf",
+          "sha256": "900e2132980d70abd9dc111703d1c8a92cc47225dd1c37230fe7c677d2124305",
+          "bytes": 122270,
+          "fetchedAt": "2026-11-29T19:36:48.138817+00:00",
+          "rawFile": "raw/dk-prayer-abolition.pdf",
+          "captureFormat": "pdf",
+          "contentType": "application/pdf",
+          "rawFileIncluded": false
+        },
+        {
+          "id": "dk-bank",
+          "url": "https://www.nationalbanken.dk/en/what-we-do/stable-prices-monetary-policy-and-the-danish-economy/bank-holidays",
+          "finalUrl": "https://www.nationalbanken.dk/en/what-we-do/stable-prices-monetary-policy-and-the-danish-economy/bank-holidays",
+          "sha256": "0153be677c8ea4c1dbd5691ee0bd5e3545efd97bb951f236797a22cb6aad00d9",
+          "bytes": 31349,
+          "fetchedAt": "2026-11-29T19:36:46.404831+00:00",
+          "rawFile": "raw/dk-bank.html",
+          "captureFormat": "html",
+          "contentType": "text/html; charset=utf-8",
+          "rawFileIncluded": false
+        },
+        {
+          "id": "dk-vejle-school",
+          "url": "https://www.vejle.dk/da/service-og-selvbetjening/borger/boern-skole-og-familie/skole-og-uddannelse/skoleliv/ferier-og-andre-fridage-i-skoleaaret/",
+          "finalUrl": "https://www.vejle.dk/da/service-og-selvbetjening/borger/boern-skole-og-familie/skole-og-uddannelse/skoleliv/ferier-og-andre-fridage-i-skoleaaret/",
+          "sha256": "621bc681e59e47d07ed623d70a2006070db0c600f9dc04d59379dd551fb9a7de",
+          "bytes": 498024,
+          "fetchedAt": "2026-11-29T19:36:48.380887+00:00",
+          "rawFile": "raw/dk-vejle-school.html",
+          "captureFormat": "html",
+          "contentType": "text/html;charset=utf-8",
+          "rawFileIncluded": false
+        }
+      ],
+      "entries": [
+        {
+          "country": "DK",
+          "von": "2026-01-01",
+          "bis": "2026-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "New Year’s Day",
+            "DA": "Nytårsdag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-04-02",
+          "bis": "2026-04-02",
+          "name": "Maundy Thursday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Maundy Thursday",
+            "DA": "Skærtorsdag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-04-03",
+          "bis": "2026-04-03",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Good Friday",
+            "DA": "Langfredag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-04-05",
+          "bis": "2026-04-05",
+          "name": "Easter Sunday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Easter Sunday",
+            "DA": "Påskedag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-04-06",
+          "bis": "2026-04-06",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Easter Monday",
+            "DA": "Anden påskedag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-05-14",
+          "bis": "2026-05-14",
+          "name": "Ascension Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Ascension Day",
+            "DA": "Kristi himmelfartsdag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-05-15",
+          "bis": "2026-05-15",
+          "name": "Bank closing day after Ascension",
+          "art": "public-holiday",
+          "providerType": "Bank",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "Danmarks Nationalbank closing day; not a general statutory public holiday. Employment agreements may differ.",
+          "names": {
+            "EN": "Bank closing day after Ascension",
+            "DA": "Banklukkedag efter Kristi himmelfartsdag"
+          },
+          "sourceIds": [
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-05-24",
+          "bis": "2026-05-24",
+          "name": "Whit Sunday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Whit Sunday",
+            "DA": "Pinsedag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-05-25",
+          "bis": "2026-05-25",
+          "name": "Whit Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Whit Monday",
+            "DA": "Anden pinsedag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-06-05",
+          "bis": "2026-06-05",
+          "name": "Constitution Day — bank closing day",
+          "art": "public-holiday",
+          "providerType": "Bank",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "Danmarks Nationalbank closing day; not a general statutory public holiday. Employment agreements may differ.",
+          "names": {
+            "EN": "Constitution Day — bank closing day",
+            "DA": "Grundlovsdag — banklukkedag"
+          },
+          "sourceIds": [
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-06-27",
+          "bis": "2026-08-10",
+          "name": "Summer holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "DK-VEJLE"
+          ],
+          "comment": "Vejle municipal school calendar; both published boundary dates are included. Other municipalities and individual schools may differ.",
+          "names": {
+            "EN": "Summer holidays",
+            "DA": "Sommerferie"
+          },
+          "sourceIds": [
+            "dk-vejle-school"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-10-10",
+          "bis": "2026-10-18",
+          "name": "Autumn holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "DK-VEJLE"
+          ],
+          "comment": "Vejle municipal school calendar; both published boundary dates are included. Other municipalities and individual schools may differ.",
+          "names": {
+            "EN": "Autumn holidays",
+            "DA": "Efterårsferie"
+          },
+          "sourceIds": [
+            "dk-vejle-school"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-12-19",
+          "bis": "2027-01-03",
+          "name": "Christmas holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "DK-VEJLE"
+          ],
+          "comment": "Vejle municipal school calendar; both published boundary dates are included. Other municipalities and individual schools may differ.",
+          "names": {
+            "EN": "Christmas holidays",
+            "DA": "Juleferie"
+          },
+          "sourceIds": [
+            "dk-vejle-school"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-12-24",
+          "bis": "2026-12-24",
+          "name": "Christmas Eve — bank closing day",
+          "art": "public-holiday",
+          "providerType": "Bank",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "Danmarks Nationalbank closing day; not a general statutory public holiday. Employment agreements may differ.",
+          "names": {
+            "EN": "Christmas Eve — bank closing day",
+            "DA": "Juleaftensdag — banklukkedag"
+          },
+          "sourceIds": [
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-12-25",
+          "bis": "2026-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Christmas Day",
+            "DA": "Juledag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-12-26",
+          "bis": "2026-12-26",
+          "name": "Second day of Christmas",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Second day of Christmas",
+            "DA": "Anden juledag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2026-12-31",
+          "bis": "2026-12-31",
+          "name": "New Year’s Eve — bank closing day",
+          "art": "public-holiday",
+          "providerType": "Bank",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "Danmarks Nationalbank closing day; not a general statutory public holiday. Employment agreements may differ.",
+          "names": {
+            "EN": "New Year’s Eve — bank closing day",
+            "DA": "Nytårsaftensdag — banklukkedag"
+          },
+          "sourceIds": [
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-01-01",
+          "bis": "2027-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "New Year’s Day",
+            "DA": "Nytårsdag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-02-13",
+          "bis": "2027-02-21",
+          "name": "Winter holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "DK-VEJLE"
+          ],
+          "comment": "Vejle municipal school calendar; both published boundary dates are included. Other municipalities and individual schools may differ.",
+          "names": {
+            "EN": "Winter holidays",
+            "DA": "Vinterferie"
+          },
+          "sourceIds": [
+            "dk-vejle-school"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-03-20",
+          "bis": "2027-03-29",
+          "name": "Easter holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "DK-VEJLE"
+          ],
+          "comment": "Vejle municipal school calendar; both published boundary dates are included. Other municipalities and individual schools may differ.",
+          "names": {
+            "EN": "Easter holidays",
+            "DA": "Påskeferie"
+          },
+          "sourceIds": [
+            "dk-vejle-school"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-03-25",
+          "bis": "2027-03-25",
+          "name": "Maundy Thursday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Maundy Thursday",
+            "DA": "Skærtorsdag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-03-26",
+          "bis": "2027-03-26",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Good Friday",
+            "DA": "Langfredag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-03-28",
+          "bis": "2027-03-28",
+          "name": "Easter Sunday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Easter Sunday",
+            "DA": "Påskedag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-03-29",
+          "bis": "2027-03-29",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Easter Monday",
+            "DA": "Anden påskedag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-05-06",
+          "bis": "2027-05-06",
+          "name": "Ascension Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Ascension Day",
+            "DA": "Kristi himmelfartsdag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-05-06",
+          "bis": "2027-05-09",
+          "name": "Ascension break",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "DK-VEJLE"
+          ],
+          "comment": "Vejle municipal school calendar; both published boundary dates are included. Other municipalities and individual schools may differ.",
+          "names": {
+            "EN": "Ascension break",
+            "DA": "Kristi himmelfartsferie"
+          },
+          "sourceIds": [
+            "dk-vejle-school"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-05-07",
+          "bis": "2027-05-07",
+          "name": "Bank closing day after Ascension",
+          "art": "public-holiday",
+          "providerType": "Bank",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "Danmarks Nationalbank closing day; not a general statutory public holiday. Employment agreements may differ.",
+          "names": {
+            "EN": "Bank closing day after Ascension",
+            "DA": "Banklukkedag efter Kristi himmelfartsdag"
+          },
+          "sourceIds": [
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-05-15",
+          "bis": "2027-05-17",
+          "name": "Whitsun holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "DK-VEJLE"
+          ],
+          "comment": "Vejle municipal school calendar; both published boundary dates are included. Other municipalities and individual schools may differ.",
+          "names": {
+            "EN": "Whitsun holidays",
+            "DA": "Pinseferie"
+          },
+          "sourceIds": [
+            "dk-vejle-school"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-05-16",
+          "bis": "2027-05-16",
+          "name": "Whit Sunday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Whit Sunday",
+            "DA": "Pinsedag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-05-17",
+          "bis": "2027-05-17",
+          "name": "Whit Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Whit Monday",
+            "DA": "Anden pinsedag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-06-05",
+          "bis": "2027-06-05",
+          "name": "Constitution Day — bank closing day",
+          "art": "public-holiday",
+          "providerType": "Bank",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "Danmarks Nationalbank closing day; not a general statutory public holiday. Employment agreements may differ.",
+          "names": {
+            "EN": "Constitution Day — bank closing day",
+            "DA": "Grundlovsdag — banklukkedag"
+          },
+          "sourceIds": [
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-06-26",
+          "bis": "2027-08-09",
+          "name": "Summer holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "DK-VEJLE"
+          ],
+          "comment": "Vejle municipal school calendar; both published boundary dates are included. Other municipalities and individual schools may differ.",
+          "names": {
+            "EN": "Summer holidays",
+            "DA": "Sommerferie"
+          },
+          "sourceIds": [
+            "dk-vejle-school"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-10-16",
+          "bis": "2027-10-24",
+          "name": "Autumn holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "DK-VEJLE"
+          ],
+          "comment": "Vejle municipal school calendar; both published boundary dates are included. Other municipalities and individual schools may differ.",
+          "names": {
+            "EN": "Autumn holidays",
+            "DA": "Efterårsferie"
+          },
+          "sourceIds": [
+            "dk-vejle-school"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-12-18",
+          "bis": "2028-01-02",
+          "name": "Christmas holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "DK-VEJLE"
+          ],
+          "comment": "Vejle municipal school calendar; both published boundary dates are included. Other municipalities and individual schools may differ.",
+          "names": {
+            "EN": "Christmas holidays",
+            "DA": "Juleferie"
+          },
+          "sourceIds": [
+            "dk-vejle-school"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-12-24",
+          "bis": "2027-12-24",
+          "name": "Christmas Eve — bank closing day",
+          "art": "public-holiday",
+          "providerType": "Bank",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "Danmarks Nationalbank closing day; not a general statutory public holiday. Employment agreements may differ.",
+          "names": {
+            "EN": "Christmas Eve — bank closing day",
+            "DA": "Juleaftensdag — banklukkedag"
+          },
+          "sourceIds": [
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-12-25",
+          "bis": "2027-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Christmas Day",
+            "DA": "Juledag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-12-26",
+          "bis": "2027-12-26",
+          "name": "Second day of Christmas",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Second day of Christmas",
+            "DA": "Anden juledag"
+          },
+          "sourceIds": [
+            "dk-law",
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2027-12-31",
+          "bis": "2027-12-31",
+          "name": "New Year’s Eve — bank closing day",
+          "art": "public-holiday",
+          "providerType": "Bank",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "Danmarks Nationalbank closing day; not a general statutory public holiday. Employment agreements may differ.",
+          "names": {
+            "EN": "New Year’s Eve — bank closing day",
+            "DA": "Nytårsaftensdag — banklukkedag"
+          },
+          "sourceIds": [
+            "dk-bank"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2028-02-12",
+          "bis": "2028-02-20",
+          "name": "Winter holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "DK-VEJLE"
+          ],
+          "comment": "Vejle municipal school calendar; both published boundary dates are included. Other municipalities and individual schools may differ.",
+          "names": {
+            "EN": "Winter holidays",
+            "DA": "Vinterferie"
+          },
+          "sourceIds": [
+            "dk-vejle-school"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2028-04-08",
+          "bis": "2028-04-17",
+          "name": "Easter holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "DK-VEJLE"
+          ],
+          "comment": "Vejle municipal school calendar; both published boundary dates are included. Other municipalities and individual schools may differ.",
+          "names": {
+            "EN": "Easter holidays",
+            "DA": "Påskeferie"
+          },
+          "sourceIds": [
+            "dk-vejle-school"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2028-05-25",
+          "bis": "2028-05-28",
+          "name": "Ascension break",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "DK-VEJLE"
+          ],
+          "comment": "Vejle municipal school calendar; both published boundary dates are included. Other municipalities and individual schools may differ.",
+          "names": {
+            "EN": "Ascension break",
+            "DA": "Kristi himmelfartsferie"
+          },
+          "sourceIds": [
+            "dk-vejle-school"
+          ]
+        },
+        {
+          "country": "DK",
+          "von": "2028-06-03",
+          "bis": "2028-06-05",
+          "name": "Whitsun holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "DK-VEJLE"
+          ],
+          "comment": "Vejle municipal school calendar; both published boundary dates are included. Other municipalities and individual schools may differ.",
+          "names": {
+            "EN": "Whitsun holidays",
+            "DA": "Pinseferie"
+          },
+          "sourceIds": [
+            "dk-vejle-school"
+          ]
+        }
+      ],
+      "workingDays": [],
+      "sourceNoticeMaps": {
+        "en": "Denmark only; Greenland and the Faroe Islands are outside this calendar. Great Prayer Day has not been a statutory holiday since 2024. Constitution Day, Christmas Eve and other bank closing days are information only. School periods are verified only for Vejle municipality.",
+        "de": "Kalender für Dänemark; Grönland und die Färöer sind nicht enthalten. Der Große Bettag ist seit 2024 kein gesetzlicher Feiertag. Verfassungstag, Heiligabend und weitere Bankschließtage werden nur als Hinweise angezeigt. Geprüfte Schulferien gelten nur für die Kommune Vejle.",
+        "da": "Kalenderen gælder Danmark, ikke Grønland eller Færøerne. Store bededag er ikke helligdag fra 2024. Grundlovsdag, juleaftensdag og andre banklukkedage er kun oplysninger. Skoleferier er kun kontrolleret for Vejle Kommune."
+      },
+      "limitations": [
+        "Only named statutory dates are listed; ordinary weekly Sundays remain part of the user's working schedule.",
+        "Published local school periods do not certify a complete national or calendar-year school calendar.",
+        "No unannounced replacement holidays or unpublished vacation endpoints are inferred."
+      ],
+      "sourceGroup": "nordic"
+    },
+    "NO": {
+      "displayName": "Norway",
+      "sourceLabel": "Lovdata / Arbeidstilsynet / Norges Bank / Oslo kommune",
+      "regions": [
+        "NO-OSLO-GR",
+        "NO-OSLO-VGS"
+      ],
+      "regionNames": {
+        "NO-OSLO-GR": {
+          "en": "Oslo public primary and lower-secondary schools",
+          "nb": "Oslo offentlige grunnskoler",
+          "de": "Öffentliche Grund- und Sekundarstufe-I-Schulen in Oslo"
+        },
+        "NO-OSLO-VGS": {
+          "en": "Oslo public upper-secondary schools",
+          "nb": "Oslo offentlige videregående skoler",
+          "de": "Öffentliche Schulen der Sekundarstufe II in Oslo"
+        }
+      },
+      "allowAllRegions": false,
+      "publicYears": [
+        2026,
+        2027
+      ],
+      "schoolYears": [
+        2026,
+        2027,
+        2028
+      ],
+      "publicCoverage": {
+        "": [
+          2026,
+          2027
+        ]
+      },
+      "schoolCoverage": {},
+      "coverageStatus": "complete-national",
+      "nationalOnly": false,
+      "sources": [
+        {
+          "id": "no-law",
+          "url": "https://lovdata.no/nav/lov/1995-02-24-12",
+          "finalUrl": "https://lovdata.no/nav/lov/1995-02-24-12",
+          "sha256": "12bd37e5cea52774f7853c0aeeb30ef1111c2f6729aa973b50bd796dc6923ce1",
+          "bytes": 29501,
+          "fetchedAt": "2026-11-29T19:36:47.502420+00:00",
+          "rawFile": "raw/no-law.html",
+          "captureFormat": "html",
+          "contentType": "text/html;charset=utf-8",
+          "rawFileIncluded": false
+        },
+        {
+          "id": "no-bank",
+          "url": "https://www.norges-bank.no/tema/Norges-Banks-oppgjorssystem/Oppgjorsdager/",
+          "finalUrl": "https://www.norges-bank.no/tema/Norges-Banks-oppgjorssystem/Oppgjorsdager/",
+          "sha256": "96d6465ae1bdcd0006d3f0d045c69524bac93e6187645fbfb7e65a5727217684",
+          "bytes": 31646,
+          "fetchedAt": "2026-11-29T19:36:47.496652+00:00",
+          "rawFile": "raw/no-bank.html",
+          "captureFormat": "html",
+          "contentType": "text/html; charset=utf-8",
+          "rawFileIncluded": false
+        },
+        {
+          "id": "no-oslo-school",
+          "url": "https://www.oslo.kommune.no/skole-og-utdanning/ferie-og-fridager-i-skolen",
+          "finalUrl": "https://www.oslo.kommune.no/skole-og-utdanning/ferie-og-fridager-i-skolen",
+          "sha256": "acc9541e83e6941ceeb4db43ff5ac30aca38af4e2558d0aeb6ad89be06ea187b",
+          "bytes": 15535,
+          "fetchedAt": "2026-11-29T19:36:48.682857+00:00",
+          "rawFile": "raw/no-oslo-school.html",
+          "captureFormat": "html",
+          "contentType": "text/html; charset=UTF-8",
+          "rawFileIncluded": false
+        },
+        {
+          "id": "no-may-law",
+          "url": "https://www.arbeidstilsynet.no/regelverk/lover/lov-om-1-og-17-mai/",
+          "sha256": "94b1a0a2abae97dfa2ef625d8f218cb615aca5a921e43b1a17491f869a692d88",
+          "rawFile": "raw/no-may-law.html",
+          "bytes": 123248,
+          "captureFormat": "html",
+          "fetchedAt": "2026-11-29T19:41:49.132096+00:00",
+          "rawFileIncluded": false
+        }
+      ],
+      "entries": [
+        {
+          "country": "NO",
+          "von": "2026-01-01",
+          "bis": "2026-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "New Year’s Day",
+            "NB": "Nyttårsdag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2026-04-02",
+          "bis": "2026-04-02",
+          "name": "Maundy Thursday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Maundy Thursday",
+            "NB": "Skjærtorsdag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2026-04-03",
+          "bis": "2026-04-03",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Good Friday",
+            "NB": "Langfredag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2026-04-05",
+          "bis": "2026-04-05",
+          "name": "Easter Sunday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Easter Sunday",
+            "NB": "Første påskedag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2026-04-06",
+          "bis": "2026-04-06",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Easter Monday",
+            "NB": "Andre påskedag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2026-05-01",
+          "bis": "2026-05-01",
+          "name": "Labour Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date under the Act on 1 and 17 May; no automatic substitute Monday.",
+          "names": {
+            "EN": "Labour Day",
+            "NB": "Arbeidernes dag"
+          },
+          "sourceIds": [
+            "no-may-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2026-05-14",
+          "bis": "2026-05-14",
+          "name": "Ascension Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Ascension Day",
+            "NB": "Kristi himmelfartsdag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2026-05-17",
+          "bis": "2026-05-17",
+          "name": "Constitution Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date under the Act on 1 and 17 May; no automatic substitute Monday.",
+          "names": {
+            "EN": "Constitution Day",
+            "NB": "Grunnlovsdagen"
+          },
+          "sourceIds": [
+            "no-may-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2026-05-24",
+          "bis": "2026-05-24",
+          "name": "Whit Sunday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Whit Sunday",
+            "NB": "Første pinsedag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2026-05-25",
+          "bis": "2026-05-25",
+          "name": "Whit Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Whit Monday",
+            "NB": "Andre pinsedag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2026-08-17",
+          "bis": "2026-08-17",
+          "name": "School resumes",
+          "art": "school-holiday",
+          "providerType": "BackToSchool",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "School-calendar marker, not a school vacation day. Oslo public schools only.",
+          "names": {
+            "EN": "School resumes",
+            "NB": "Skolestart"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2026-09-28",
+          "bis": "2026-10-02",
+          "name": "Autumn holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public school calendar; both published boundary dates are included. Does not apply to AKS after-school care.",
+          "names": {
+            "EN": "Autumn holidays",
+            "NB": "Høstferie"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2026-12-21",
+          "bis": "2027-01-01",
+          "name": "Christmas holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public school calendar; both published boundary dates are included. Does not apply to AKS after-school care.",
+          "names": {
+            "EN": "Christmas holidays",
+            "NB": "Juleferie"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2026-12-24",
+          "bis": "2026-12-24",
+          "name": "Christmas Eve — bank closing day",
+          "art": "public-holiday",
+          "providerType": "Bank",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "Norges Bank settlement closing day; not a general full-day statutory public holiday.",
+          "names": {
+            "EN": "Christmas Eve — bank closing day",
+            "NB": "Julaften — bankstengt"
+          },
+          "sourceIds": [
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2026-12-25",
+          "bis": "2026-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Christmas Day",
+            "NB": "Første juledag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2026-12-26",
+          "bis": "2026-12-26",
+          "name": "Second day of Christmas",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Second day of Christmas",
+            "NB": "Andre juledag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-01-01",
+          "bis": "2027-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "New Year’s Day",
+            "NB": "Nyttårsdag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-02-22",
+          "bis": "2027-02-26",
+          "name": "Winter holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public school calendar; both published boundary dates are included. Does not apply to AKS after-school care.",
+          "names": {
+            "EN": "Winter holidays",
+            "NB": "Vinterferie"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-03-22",
+          "bis": "2027-03-30",
+          "name": "Easter holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public school calendar; both published boundary dates are included. Does not apply to AKS after-school care.",
+          "names": {
+            "EN": "Easter holidays",
+            "NB": "Påskeferie"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-03-25",
+          "bis": "2027-03-25",
+          "name": "Maundy Thursday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Maundy Thursday",
+            "NB": "Skjærtorsdag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-03-26",
+          "bis": "2027-03-26",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Good Friday",
+            "NB": "Langfredag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-03-28",
+          "bis": "2027-03-28",
+          "name": "Easter Sunday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Easter Sunday",
+            "NB": "Første påskedag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-03-29",
+          "bis": "2027-03-29",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Easter Monday",
+            "NB": "Andre påskedag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-05-01",
+          "bis": "2027-05-01",
+          "name": "Labour Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date under the Act on 1 and 17 May; no automatic substitute Monday.",
+          "names": {
+            "EN": "Labour Day",
+            "NB": "Arbeidernes dag"
+          },
+          "sourceIds": [
+            "no-may-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-05-06",
+          "bis": "2027-05-06",
+          "name": "Ascension Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Ascension Day",
+            "NB": "Kristi himmelfartsdag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-05-06",
+          "bis": "2027-05-07",
+          "name": "Ascension and school closing day",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public school calendar; both published boundary dates are included. Does not apply to AKS after-school care.",
+          "names": {
+            "EN": "Ascension and school closing day",
+            "NB": "Kristi himmelfartsdag og fridag"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-05-16",
+          "bis": "2027-05-16",
+          "name": "Whit Sunday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Whit Sunday",
+            "NB": "Første pinsedag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-05-17",
+          "bis": "2027-05-17",
+          "name": "Constitution Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date under the Act on 1 and 17 May; no automatic substitute Monday.",
+          "names": {
+            "EN": "Constitution Day",
+            "NB": "Grunnlovsdagen"
+          },
+          "sourceIds": [
+            "no-may-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-05-17",
+          "bis": "2027-05-17",
+          "name": "Constitution Day / Whit Monday — school closing day",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public school calendar; both published boundary dates are included. Does not apply to AKS after-school care.",
+          "names": {
+            "EN": "Constitution Day / Whit Monday — school closing day",
+            "NB": "Grunnlovsdag / andre pinsedag — fridag"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-05-17",
+          "bis": "2027-05-17",
+          "name": "Whit Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Whit Monday",
+            "NB": "Andre pinsedag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-06-18",
+          "bis": "2027-06-18",
+          "name": "Last school day",
+          "art": "school-holiday",
+          "providerType": "EndOfLessons",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "School-calendar marker, not a school vacation day. Oslo public schools only.",
+          "names": {
+            "EN": "Last school day",
+            "NB": "Siste skoledag"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-06-19",
+          "bis": "2027-08-15",
+          "name": "Summer holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public schools only: interval after the officially published last school day 2027-06-18, ending before school resumes on 2027-08-16. AKS after-school care has a different calendar.",
+          "names": {
+            "EN": "Summer holidays",
+            "NB": "Sommerferie"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ],
+          "derivation": {
+            "lastSchoolDay": "2027-06-18",
+            "firstSchoolDay": "2027-08-16",
+            "boundaries": "exclusive school-day endpoints"
+          }
+        },
+        {
+          "country": "NO",
+          "von": "2027-08-16",
+          "bis": "2027-08-16",
+          "name": "School resumes",
+          "art": "school-holiday",
+          "providerType": "BackToSchool",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "School-calendar marker, not a school vacation day. Oslo public schools only.",
+          "names": {
+            "EN": "School resumes",
+            "NB": "Skolestart"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-09-13",
+          "bis": "2027-09-13",
+          "name": "Election day — compulsory schools closed",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR"
+          ],
+          "comment": "Oslo public primary/lower-secondary schools are closed. Upper-secondary schools have normal lessons and choose another day individually.",
+          "names": {
+            "EN": "Election day — compulsory schools closed",
+            "NB": "Valgdag — grunnskoler stengt"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-10-04",
+          "bis": "2027-10-08",
+          "name": "Autumn holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public school calendar; both published boundary dates are included. Does not apply to AKS after-school care.",
+          "names": {
+            "EN": "Autumn holidays",
+            "NB": "Høstferie"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-12-20",
+          "bis": "2028-01-03",
+          "name": "Christmas holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public school calendar; both published boundary dates are included. Does not apply to AKS after-school care.",
+          "names": {
+            "EN": "Christmas holidays",
+            "NB": "Juleferie"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-12-24",
+          "bis": "2027-12-24",
+          "name": "Christmas Eve — bank closing day",
+          "art": "public-holiday",
+          "providerType": "Bank",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "Norges Bank settlement closing day; not a general full-day statutory public holiday.",
+          "names": {
+            "EN": "Christmas Eve — bank closing day",
+            "NB": "Julaften — bankstengt"
+          },
+          "sourceIds": [
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-12-25",
+          "bis": "2027-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Christmas Day",
+            "NB": "Første juledag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2027-12-26",
+          "bis": "2027-12-26",
+          "name": "Second day of Christmas",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "nationwide": true,
+          "regions": [],
+          "comment": "National statutory date; no automatic substitute Monday for weekend holidays.",
+          "names": {
+            "EN": "Second day of Christmas",
+            "NB": "Andre juledag"
+          },
+          "sourceIds": [
+            "no-law",
+            "no-bank"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2028-02-21",
+          "bis": "2028-02-25",
+          "name": "Winter holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public school calendar; both published boundary dates are included. Does not apply to AKS after-school care.",
+          "names": {
+            "EN": "Winter holidays",
+            "NB": "Vinterferie"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2028-04-10",
+          "bis": "2028-04-18",
+          "name": "Easter holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public school calendar; both published boundary dates are included. Does not apply to AKS after-school care.",
+          "names": {
+            "EN": "Easter holidays",
+            "NB": "Påskeferie"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2028-05-01",
+          "bis": "2028-05-01",
+          "name": "Labour Day — school closing day",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public school calendar; both published boundary dates are included. Does not apply to AKS after-school care.",
+          "names": {
+            "EN": "Labour Day — school closing day",
+            "NB": "Offentlig høytidsdag — fridag"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2028-05-17",
+          "bis": "2028-05-17",
+          "name": "Constitution Day — school closing day",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public school calendar; both published boundary dates are included. Does not apply to AKS after-school care.",
+          "names": {
+            "EN": "Constitution Day — school closing day",
+            "NB": "Grunnlovsdag — fridag"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2028-05-25",
+          "bis": "2028-05-26",
+          "name": "Ascension and school closing day",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public school calendar; both published boundary dates are included. Does not apply to AKS after-school care.",
+          "names": {
+            "EN": "Ascension and school closing day",
+            "NB": "Kristi himmelfartsdag og inneklemt fridag"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2028-06-05",
+          "bis": "2028-06-05",
+          "name": "Whit Monday — school closing day",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public school calendar; both published boundary dates are included. Does not apply to AKS after-school care.",
+          "names": {
+            "EN": "Whit Monday — school closing day",
+            "NB": "Andre pinsedag — fridag"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2028-06-22",
+          "bis": "2028-06-22",
+          "name": "Last school day",
+          "art": "school-holiday",
+          "providerType": "EndOfLessons",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "School-calendar marker, not a school vacation day. Oslo public schools only.",
+          "names": {
+            "EN": "Last school day",
+            "NB": "Siste skoledag"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        },
+        {
+          "country": "NO",
+          "von": "2028-06-23",
+          "bis": "2028-08-20",
+          "name": "Summer holidays",
+          "art": "school-holiday",
+          "providerType": "School",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "Oslo public schools only: interval after the officially published last school day 2028-06-22, ending before school resumes on 2028-08-21. AKS after-school care has a different calendar.",
+          "names": {
+            "EN": "Summer holidays",
+            "NB": "Sommerferie"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ],
+          "derivation": {
+            "lastSchoolDay": "2028-06-22",
+            "firstSchoolDay": "2028-08-21",
+            "boundaries": "exclusive school-day endpoints"
+          }
+        },
+        {
+          "country": "NO",
+          "von": "2028-08-21",
+          "bis": "2028-08-21",
+          "name": "School resumes",
+          "art": "school-holiday",
+          "providerType": "BackToSchool",
+          "temporalScope": "FullDay",
+          "nationwide": false,
+          "regions": [
+            "NO-OSLO-GR",
+            "NO-OSLO-VGS"
+          ],
+          "comment": "School-calendar marker, not a school vacation day. Oslo public schools only.",
+          "names": {
+            "EN": "School resumes",
+            "NB": "Skolestart"
+          },
+          "sourceIds": [
+            "no-oslo-school"
+          ]
+        }
+      ],
+      "workingDays": [],
+      "sourceNoticeMaps": {
+        "en": "National statutory dates; weekend dates are not automatically moved to Monday. In 2027 Constitution Day and Whit Monday coincide on 17 May. School periods apply only to the selected Oslo public-school level; AKS after-school care is excluded.",
+        "de": "Landesweite gesetzliche Termine; Wochenendfeiertage werden nicht automatisch auf Montag verschoben. 2027 fallen Verfassungstag und Pfingstmontag beide auf den 17. Mai. Schulferien gelten nur für die gewählte öffentliche Schulstufe in Oslo; die Nachmittagsbetreuung AKS ist nicht enthalten.",
+        "nb": "Nasjonale lovbestemte datoer; helgedager flyttes ikke automatisk til mandag. I 2027 faller grunnlovsdagen og andre pinsedag på 17. mai. Skoleferier gjelder bare valgt offentlig skolenivå i Oslo; AKS er ikke omfattet."
+      },
+      "scopeNoticeMaps": {
+        "NO-OSLO-VGS": {
+          "en": "13 September 2027 is a normal school day in upper-secondary schools. Each school chooses a different closing day; that date must be imported locally.",
+          "nb": "13. september 2027 er ordinær skoledag i videregående. Den enkelte skolen velger en annen fridag som må importeres lokalt.",
+          "de": "Der 13. September 2027 ist in der Sekundarstufe II ein normaler Schultag. Den zusätzlichen freien Tag bestimmt jede Schule selbst; er muss aus ihrem Kalender importiert werden."
+        }
+      },
+      "limitations": [
+        "Only named statutory dates are listed; ordinary weekly Sundays remain part of the user's working schedule.",
+        "Published local school periods do not certify a complete national or calendar-year school calendar.",
+        "No unannounced replacement holidays or unpublished vacation endpoints are inferred."
+      ],
+      "sourceGroup": "nordic"
+    },
+    "GB": {
+      "regions": [
+        "GB-ENG",
+        "GB-WLS",
+        "GB-SCT",
+        "GB-NIR"
+      ],
+      "publicYears": [
+        2026,
+        2027,
+        2028
+      ],
+      "schoolYears": [],
+      "sources": [
+        {
+          "url": "https://www.gov.uk/bank-holidays.json",
+          "sha256": "538b3482c28b85ecd2db606a0d5ae6ad17248900b6498700ce0a48d26a3ecde6",
+          "fetchedAt": "2026-11-29T09:19:09.667899+00:00",
+          "rawFile": "govuk-bank-holidays.json"
+        }
+      ],
+      "yearManifests": [
+        {
+          "year": 2026,
+          "file": "GB-2026.json",
+          "sha256": "ad6aeead789545cebb88813cef52b23a420d86e924072965a99de8cf2d000d77",
+          "verifiedScope": {
+            "kind": "public-holidays-by-division",
+            "regions": [
+              "GB-ENG",
+              "GB-WLS",
+              "GB-SCT",
+              "GB-NIR"
+            ],
+            "sourceDivisions": {
+              "england-and-wales": [
+                "GB-ENG",
+                "GB-WLS"
+              ],
+              "scotland": [
+                "GB-SCT"
+              ],
+              "northern-ireland": [
+                "GB-NIR"
+              ]
+            },
+            "completeWithinPublishedSource": true,
+            "schoolHolidays": "not-covered",
+            "localPublicHolidays": "not-covered",
+            "employmentEntitlement": "No universal employer-closure or paid-leave claim."
+          }
+        },
+        {
+          "year": 2027,
+          "file": "GB-2027.json",
+          "sha256": "111d3f4b6f09051863709d58afb86b85d873946644b2af57228b98f375e42bf7",
+          "verifiedScope": {
+            "kind": "public-holidays-by-division",
+            "regions": [
+              "GB-ENG",
+              "GB-WLS",
+              "GB-SCT",
+              "GB-NIR"
+            ],
+            "sourceDivisions": {
+              "england-and-wales": [
+                "GB-ENG",
+                "GB-WLS"
+              ],
+              "scotland": [
+                "GB-SCT"
+              ],
+              "northern-ireland": [
+                "GB-NIR"
+              ]
+            },
+            "completeWithinPublishedSource": true,
+            "schoolHolidays": "not-covered",
+            "localPublicHolidays": "not-covered",
+            "employmentEntitlement": "No universal employer-closure or paid-leave claim."
+          }
+        },
+        {
+          "year": 2028,
+          "file": "GB-2028.json",
+          "sha256": "13fd88cc8f3a410086c3a18f30000c7968e5bcb63b49ecffe46c6068d27a8fed",
+          "verifiedScope": {
+            "kind": "public-holidays-by-division",
+            "regions": [
+              "GB-ENG",
+              "GB-WLS",
+              "GB-SCT",
+              "GB-NIR"
+            ],
+            "sourceDivisions": {
+              "england-and-wales": [
+                "GB-ENG",
+                "GB-WLS"
+              ],
+              "scotland": [
+                "GB-SCT"
+              ],
+              "northern-ireland": [
+                "GB-NIR"
+              ]
+            },
+            "completeWithinPublishedSource": true,
+            "schoolHolidays": "not-covered",
+            "localPublicHolidays": "not-covered",
+            "employmentEntitlement": "No universal employer-closure or paid-leave claim."
+          }
+        }
+      ],
+      "entries": [
+        {
+          "von": "2026-01-01",
+          "bis": "2026-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-01-01",
+          "bis": "2026-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-01-01",
+          "bis": "2026-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-01-02",
+          "bis": "2026-01-02",
+          "name": "2nd January",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-03-17",
+          "bis": "2026-03-17",
+          "name": "St Patrick’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-04-03",
+          "bis": "2026-04-03",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-04-03",
+          "bis": "2026-04-03",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-04-03",
+          "bis": "2026-04-03",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-04-06",
+          "bis": "2026-04-06",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-04-06",
+          "bis": "2026-04-06",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-05-04",
+          "bis": "2026-05-04",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-05-04",
+          "bis": "2026-05-04",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-05-04",
+          "bis": "2026-05-04",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-05-25",
+          "bis": "2026-05-25",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-05-25",
+          "bis": "2026-05-25",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-05-25",
+          "bis": "2026-05-25",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-06-15",
+          "bis": "2026-06-15",
+          "name": "World Cup bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-07-13",
+          "bis": "2026-07-13",
+          "name": "Battle of the Boyne (Orangemen’s Day)",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-08-03",
+          "bis": "2026-08-03",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-08-31",
+          "bis": "2026-08-31",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-08-31",
+          "bis": "2026-08-31",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-11-30",
+          "bis": "2026-11-30",
+          "name": "St Andrew’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-12-25",
+          "bis": "2026-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-12-25",
+          "bis": "2026-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-12-25",
+          "bis": "2026-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-12-28",
+          "bis": "2026-12-28",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2026-12-28",
+          "bis": "2026-12-28",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2026-12-28",
+          "bis": "2026-12-28",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-01-01",
+          "bis": "2027-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-01-01",
+          "bis": "2027-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-01-01",
+          "bis": "2027-01-01",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-01-04",
+          "bis": "2027-01-04",
+          "name": "2nd January",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-03-17",
+          "bis": "2027-03-17",
+          "name": "St Patrick’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-03-26",
+          "bis": "2027-03-26",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-03-26",
+          "bis": "2027-03-26",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-03-26",
+          "bis": "2027-03-26",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-03-29",
+          "bis": "2027-03-29",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-03-29",
+          "bis": "2027-03-29",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-05-03",
+          "bis": "2027-05-03",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-05-03",
+          "bis": "2027-05-03",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-05-03",
+          "bis": "2027-05-03",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-05-31",
+          "bis": "2027-05-31",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-05-31",
+          "bis": "2027-05-31",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-05-31",
+          "bis": "2027-05-31",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-07-12",
+          "bis": "2027-07-12",
+          "name": "Battle of the Boyne (Orangemen’s Day)",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-08-02",
+          "bis": "2027-08-02",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-08-30",
+          "bis": "2027-08-30",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-08-30",
+          "bis": "2027-08-30",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-11-30",
+          "bis": "2027-11-30",
+          "name": "St Andrew’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-12-27",
+          "bis": "2027-12-27",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-12-27",
+          "bis": "2027-12-27",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-12-27",
+          "bis": "2027-12-27",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-12-28",
+          "bis": "2027-12-28",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2027-12-28",
+          "bis": "2027-12-28",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2027-12-28",
+          "bis": "2027-12-28",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-01-03",
+          "bis": "2028-01-03",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-01-03",
+          "bis": "2028-01-03",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-01-03",
+          "bis": "2028-01-03",
+          "name": "New Year’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-01-04",
+          "bis": "2028-01-04",
+          "name": "2nd January",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "Substitute day",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-03-17",
+          "bis": "2028-03-17",
+          "name": "St Patrick’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-04-14",
+          "bis": "2028-04-14",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-04-14",
+          "bis": "2028-04-14",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-04-14",
+          "bis": "2028-04-14",
+          "name": "Good Friday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-04-17",
+          "bis": "2028-04-17",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-04-17",
+          "bis": "2028-04-17",
+          "name": "Easter Monday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-05-01",
+          "bis": "2028-05-01",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-05-01",
+          "bis": "2028-05-01",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-05-01",
+          "bis": "2028-05-01",
+          "name": "Early May bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-05-29",
+          "bis": "2028-05-29",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-05-29",
+          "bis": "2028-05-29",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-05-29",
+          "bis": "2028-05-29",
+          "name": "Spring bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-07-12",
+          "bis": "2028-07-12",
+          "name": "Battle of the Boyne (Orangemen’s Day)",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-08-07",
+          "bis": "2028-08-07",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-08-28",
+          "bis": "2028-08-28",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-08-28",
+          "bis": "2028-08-28",
+          "name": "Summer bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-11-30",
+          "bis": "2028-11-30",
+          "name": "St Andrew’s Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-12-25",
+          "bis": "2028-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-12-25",
+          "bis": "2028-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-12-25",
+          "bis": "2028-12-25",
+          "name": "Christmas Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-12-26",
+          "bis": "2028-12-26",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-ENG",
+            "GB-WLS"
+          ],
+          "sourceDivision": "england-and-wales",
+          "country": "GB"
+        },
+        {
+          "von": "2028-12-26",
+          "bis": "2028-12-26",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-NIR"
+          ],
+          "sourceDivision": "northern-ireland",
+          "country": "GB"
+        },
+        {
+          "von": "2028-12-26",
+          "bis": "2028-12-26",
+          "name": "Boxing Day",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ],
+          "sourceDivision": "scotland",
+          "country": "GB"
+        }
+      ],
+      "workingDayOverrides": [],
+      "limitations": [
+        "GOV.UK bank holidays for the four constituent countries, including substitute and exceptional dates.",
+        "No nationwide school calendar or local public-holiday additions are certified."
+      ],
+      "publicCoverage": {
+        "GB-ENG": [
+          2026,
+          2027,
+          2028
+        ],
+        "GB-WLS": [
+          2026,
+          2027,
+          2028
+        ],
+        "GB-SCT": [
+          2026,
+          2027,
+          2028
+        ],
+        "GB-NIR": [
+          2026,
+          2027,
+          2028
+        ]
+      },
+      "schoolCoverage": {},
+      "displayName": "United Kingdom",
+      "sourceLabel": "GOV.UK",
+      "regionNames": {
+        "GB-ENG": {
+          "en": "England"
+        },
+        "GB-WLS": {
+          "en": "Wales"
+        },
+        "GB-SCT": {
+          "en": "Scotland"
+        },
+        "GB-NIR": {
+          "en": "Northern Ireland"
+        }
+      },
+      "allowAllRegions": true,
+      "coverageStatus": "complete",
+      "nationalOnly": false
+    }
+  }
+}

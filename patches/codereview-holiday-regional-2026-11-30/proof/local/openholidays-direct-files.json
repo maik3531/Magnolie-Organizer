@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "publicProviderReader": {
+    "originalResponsesRehashed": 142,
+    "originalResponseLayout": "individual-json-files",
+    "manifestSHA256": "8c2b83f837e1c903666088cc4376fd8dbd38e09ce68da475dc5fc57974d2f2bd"
+  },
+  "rejectedOriginalFileMutations": [
+    "missing-original-file",
+    "changed-original-hash",
+    "unexpected-original-json"
+  ],
+  "verifierSHA256": "985ad2f05342bba9847d5a0a26af6ce33acbbfa2489dc5dc0355be5909b9b4cd",
+  "scope": "Only the OpenHolidays original-file reader of verify-public-sources.py; no repeat of other source groups or product suites."
+}

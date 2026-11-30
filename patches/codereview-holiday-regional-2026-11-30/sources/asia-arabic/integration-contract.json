@@ -1,0 +1,25 @@
+{
+  "reviewedOn": "2026-11-30",
+  "baseCatalogSha256": "c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2",
+  "fullShard": "asia-arabic-country-shard.json",
+  "additiveShard": "additions.json",
+  "countries": [
+    "AE",
+    "CN",
+    "EG",
+    "IN",
+    "JO",
+    "JP",
+    "KW",
+    "SD",
+    "SY"
+  ],
+  "newSchoolEntries": 31,
+  "newRegions": 11,
+  "scopeNames": "EN/DE and the local language are supplied for every added or updated scope",
+  "mergePolicy": "Replace the selected country profiles only against the pinned baseline; otherwise apply and review additions and profile-notice-deltas individually.",
+  "publicParentPolicy": "Every new school scope has an explicit empty additional-parent list. Existing nationwide Public rows still apply. Never infer an employee, community, or arbitrary country-scope parent.",
+  "coveragePolicy": "Preserve publicCoverage, schoolCoverage, publicYears, allowAllRegions, workingDays and workingDaySources exactly. schoolYears records years with entries, not certified complete years.",
+  "boundaryPolicy": "All imported rows are explicitly bounded full-day school breaks. School starts, examination periods, year ends and unbounded summer starts are not imported as holiday spans.",
+  "sourcePolicy": "Only private captures with recorded original-response SHA-256 are admitted. Third-party full pages and PDFs are excluded from this deliverable."
+}

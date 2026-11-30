@@ -1,0 +1,127 @@
+{
+  "result": "PASS",
+  "reviewedOn": "2026-11-30",
+  "baselineSha256": "c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2",
+  "catalogSha256": "aa43f6db645d7767053ef8de046db85781f11051193a1df51a2e9311bb825d0e",
+  "inputHashes": {
+    "build_catalog.py": "e8bfe2914cba54bf4a7987cf725e84b642ffaae65940710d22e348a2b41b3125",
+    "verify_catalog.py": "730826a81e2d6dba7808f1d6b875efe62be6ad623c38307e84ec769ecfc8ff04",
+    "regional-facts.json": "131d47f03430a7d60787e83b8914d812dd3360f7e0c33eb4c795693b432632e6",
+    "sources.json": "c56213f85fb1b3e924e019811cb418bc4e1851b9efffcc1f42f1e876b52e429d",
+    "semantic-oracle.json": "24dd6ab20e0ceec5fbcd91f5bc11660c80f14ae3646005888c1aa85eda151c43"
+  },
+  "checks": {
+    "countries": {
+      "CA": {
+        "regions": 105,
+        "newRegions": 89,
+        "entries": 1280,
+        "addedEntries": 1019
+      },
+      "AU": {
+        "regions": 33,
+        "newRegions": 5,
+        "entries": 417,
+        "addedEntries": 96
+      },
+      "NZ": {
+        "regions": 14,
+        "newRegions": 0,
+        "entries": 81,
+        "addedEntries": 6
+      },
+      "US": {
+        "regions": 9,
+        "newRegions": 8,
+        "entries": 156,
+        "addedEntries": 123
+      }
+    },
+    "newFacts": 1232,
+    "compatibleBaselineBreakCopies": 12,
+    "markerRegionDateChecks": 265,
+    "derivedIntervals": 98,
+    "partDayRecords": 31,
+    "literalSemanticCases": 159
+  },
+  "sources": {
+    "manifestRecords": 51,
+    "privateCaptureHashesVerified": 0,
+    "indexedOfficialResponses": [
+      "ca-pe-2026-27",
+      "ca-nl-schools-2026-27"
+    ],
+    "originBodyVerifiedForIndexedSources": false,
+    "liveHttpRevalidationPerformed": false
+  },
+  "mutationCases": [
+    {
+      "case": "NYC remote-instruction election day changed to holiday",
+      "rejected": true,
+      "reason": "Oracle ANGLO-SEM-001: US-NY-NYCPS-ELEMENTARY-PREK 2026-11-03 expected present=False"
+    },
+    {
+      "case": "NYC inherits federal-employee calendar",
+      "rejected": true,
+      "reason": "US-NY-NYCPS-ELEMENTARY-PREK: source/public scope mismatch"
+    },
+    {
+      "case": "NYC federal Juneteenth observation imposed on students",
+      "rejected": true,
+      "reason": "Oracle ANGLO-SEM-008: US-NY-NYCPS-HIGH-6-12 2027-06-18 expected present=False"
+    },
+    {
+      "case": "NYC early dismissal promoted to a full day",
+      "rejected": true,
+      "reason": "Oracle ANGLO-SEM-009: US-NY-NYCPS-ELEMENTARY-PREK 2027-03-03 expected present=True"
+    },
+    {
+      "case": "Nunavut winter break includes the returning student day",
+      "rejected": true,
+      "reason": "Oracle ANGLO-SEM-109: CA-NU-QARMARTALIK-SCHOOL 2026-12-23 expected present=True"
+    },
+    {
+      "case": "Tasmania southern professional day applied in north",
+      "rejected": true,
+      "reason": "Oracle ANGLO-SEM-142: AU-TAS-NORTH-K10 2027-10-22 expected present=False"
+    },
+    {
+      "case": "Gunbalanya merged into standard NT calendar",
+      "rejected": true,
+      "reason": "Oracle ANGLO-SEM-138: AU-NT-GUNBALANYA 2027-01-06 expected present=False"
+    },
+    {
+      "case": "ACT continuing-student first day collapsed onto new-student first day",
+      "rejected": true,
+      "reason": "Oracle ANGLO-SEM-125: AU-ACT-CONTINUING 2027-02-01 expected present=True"
+    },
+    {
+      "case": "NB pilot closure leaked into standard K8",
+      "rejected": true,
+      "reason": "Oracle ANGLO-SEM-092: CA-NB-ASDE-STANDARD-K8 2027-01-04 expected present=False"
+    },
+    {
+      "case": "Chicago preschool first student marker changed to a closure",
+      "rejected": true,
+      "reason": "Oracle ANGLO-SEM-023: US-IL-CPS-PREK 2026-08-25 expected present=True"
+    },
+    {
+      "case": "Partial school-year scope promoted to replaceable complete year",
+      "rejected": true,
+      "reason": "CA-ON-TDSB-ELEMENTARY: unsafe annual replacement authority"
+    },
+    {
+      "case": "Unverified 2028 public-holiday year promoted",
+      "rejected": true,
+      "reason": "AU: public years expanded without review"
+    }
+  ],
+  "byteIdenticalRebuild": true,
+  "durationSeconds": 0.627,
+  "limitations": [
+    "Selected source-fact oracle and structural/boundary tests; not an exhaustive second independent factual audit of every source cell.",
+    "Source captures were obtained for this review; this verifier performs no live HTTP requests.",
+    "No product generator, GUI, native application, device, installed package or integration CI execution is claimed by this shard verifier.",
+    "New scope completeness stays empty; all remaining coverage work is tracked in monitoring-gaps.json."
+  ]
+}

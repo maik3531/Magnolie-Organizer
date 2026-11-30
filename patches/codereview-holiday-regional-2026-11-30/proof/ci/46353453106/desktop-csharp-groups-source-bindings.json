@@ -1,0 +1,22 @@
+{
+  "magnolie-organizer-windows/BridgeDispatcher.cs": "8f34e05cf2e35217db38086a8a78dfe17a846c6f148e68cd32a5d1b832cff1e6",
+  "magnolie-organizer-windows/OpenHolidayData.cs": "bda9fc24a950fb5a3f3600f3a7e28f5145abfe8133f00dc8d97e0c3da90fb29c",
+  "magnolie-organizer-windows/FirstRunSetupState.cs": "cab9228abd2c980dfdd5cf6a66a918bbba614153cfba305b24ee45e64ea621cb",
+  "case_file_sha256": "4f42d8cf5ff8c90588704c628df9a3f490884912032704568c6df4db8c507f71",
+  "magnolie-organizer-windows/OfficialHolidayCatalog.cs": "d98150f68c753ee3bcb08088faff2128f6df77f0c57c73e15fff3e6533006af0",
+  "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs": "7499e941c0eb3c40efa374938cf66ad03d9265921f6f96bff3b17ba18cb81706",
+  "fixture/BE-DE-SchoolHolidays.json": "09402282e8e26e6c84ceda5239dc73d4af57df333abc3ec169a301a0dbf607c5",
+  "fixture/BE-FR-SchoolHolidays.json": "f5df683318eeec81fb48e904f3719bf1739e2d03d06f77ab4ef47abf5df81634",
+  "fixture/BE-Groups.json": "b3901720df3275fab7c15614d9d350fe4770b3878ed7695aa8eb38492e9f4380",
+  "fixture/BE-NL-SchoolHolidays.json": "a7d09040b5a6352243b0a0bbb483c6bdf2b96d8e049eb3e99171ff613ff0d550",
+  "fixture/BE-PublicHolidays.json": "ae05e5a9660b46896ff63c1e149d82e91af2b3d2d8305b1b7ae203b86a0d9b18",
+  "fixture/BE-SchoolHolidays.json": "c4f13dec2677986f9578e9ffc7d52a6c19a304f29b3f5b21703863b4831456f1",
+  "fixture/NL-Groups.json": "862c26e1c2fba547ab71b5a6cb3b6209feb7967f52986c2ba93f0fd0da6f3188",
+  "fixture/NL-MI-SchoolHolidays.json": "bf1ed653bdf4be06dd52dd74c7eefe7ffca5c2e8a8f07382320db9eb34b16870",
+  "fixture/NL-NO-SchoolHolidays.json": "d48d94ddda0c2cbe6ab8f27508dc8414cb027f830c97ff07ae669feadf76aba9",
+  "fixture/NL-PublicHolidays.json": "7e8fc510fac64cdd8665c99cc7a1f35b47aba68d719f59e08cc8375a826149ed",
+  "fixture/NL-SchoolHolidays.json": "83b2b067dbb9556148f2ab60e2e91105bf83c6d3a7fce294443f45e0c6df1edd",
+  "fixture/NL-ZU-SchoolHolidays.json": "ea4e335d45c17ef1704b92032623315b0791ba5f7ca80c697c77d3fdc3d44cb3",
+  "fixture/requests.json": "f9d2899c0e8835ba9622158a648b52c7613542cf235cf669a88c21809fe462ec",
+  "extracted_members_sha256": "545a490eb5792ae9384473080687c85648556a5b6003aaa12aadd04071f17053"
+}

@@ -1,0 +1,112 @@
+{
+  "status": "NOT-ACTIVE-RULES",
+  "sources": [
+    {
+      "id": "orthodox-calendar",
+      "url": "https://www.goarch.org/chapel/paschalion",
+      "rawIncluded": false,
+      "rawRights": "Own normalized facts only; no permission to republish original pages or images is asserted.",
+      "captureStatus": "unavailable",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "id": "romanian-paschalion",
+      "url": "https://roea.org/files/Calendar/2026/Paschalia.pdf",
+      "rawIncluded": false,
+      "rawRights": "Own normalized facts only; no permission to republish original pages or images is asserted.",
+      "captureStatus": "unavailable",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "id": "ch-zurich-easter-monday",
+      "url": "https://www.zuerich.com/en/events-nightlife/zurich-traditions/zwanzgerle",
+      "rawIncluded": false,
+      "rawRights": "Own normalized facts only; no permission to republish original pages or images is asserted.",
+      "sha256": "2c97ae633f7756313ea29958bb1788f8470bf554e92afb36c0513b7b6b082023",
+      "bytes": 216589,
+      "fetchedAt": "2026-11-30T03:44:40.461775+00:00",
+      "finalUrl": "https://www.zuerich.com/en/events-nightlife/zurich-traditions/zwanzgerle",
+      "rawFile": "ch-zurich-easter-monday.html",
+      "captureFormat": "html",
+      "captureStatus": "captured"
+    },
+    {
+      "id": "li-triesenberg-monday",
+      "url": "https://www.triesenberg.li/veranstaltung/osterhasensuche-2/",
+      "rawIncluded": false,
+      "rawRights": "Own normalized facts only; no permission to republish original pages or images is asserted.",
+      "sha256": "b508e0fdd68b5eed5b3b7e99400dccc0bda1e257daf50e006a967d9d76ad238e",
+      "bytes": 7214,
+      "fetchedAt": "2026-11-30T03:44:38.830485+00:00",
+      "finalUrl": "https://www.triesenberg.li/veranstaltung/osterhasensuche-2/",
+      "rawFile": "li-triesenberg-monday.html",
+      "captureFormat": "html",
+      "captureStatus": "captured"
+    },
+    {
+      "id": "fi-easter",
+      "url": "https://infofinland.fi/en/information-about-finland/finnish-holidays",
+      "rawIncluded": false,
+      "rawRights": "Own normalized facts only; no permission to republish original pages or images is asserted.",
+      "sha256": "29a6014e3502b5bbf6f322c04b9cec35b4d0cd188faf8c8136ece9e103ad9c80",
+      "bytes": 258637,
+      "fetchedAt": "2026-11-30T03:44:49.847360+00:00",
+      "finalUrl": "https://infofinland.fi/en/information-about-finland/finnish-holidays",
+      "rawFile": "fi-easter.html",
+      "captureFormat": "html",
+      "captureStatus": "captured"
+    },
+    {
+      "id": "fi-advent",
+      "url": "https://www.utu.fi/en/news/news/finnish-christmas-celebrations-advent",
+      "rawIncluded": false,
+      "rawRights": "Own normalized facts only; no permission to republish original pages or images is asserted.",
+      "sha256": "55e25ac1d6ab6b23bcce4292ca26a1c3d8e0d14cb38fff17df5a0270a15b93ba",
+      "bytes": 46071,
+      "fetchedAt": "2026-11-30T03:44:51.134809+00:00",
+      "finalUrl": "https://www.utu.fi/en/news/news/finnish-christmas-celebrations-advent",
+      "rawFile": "fi-advent.html",
+      "captureFormat": "html",
+      "captureStatus": "captured"
+    },
+    {
+      "id": "fi-advent-church",
+      "url": "https://evl.fi/en/life-events-traditions/attending-a-church-service/church-year/advent/",
+      "rawIncluded": false,
+      "rawRights": "Own normalized facts only; no permission to republish original pages or images is asserted.",
+      "sha256": "9915175b7c141bf26c4cbf594e0b9d0063f6947570cd5629d274ebc4196cf629",
+      "bytes": 331907,
+      "fetchedAt": "2026-11-30T03:44:50.980148+00:00",
+      "finalUrl": "https://evl.fi/en/life-events-traditions/attending-a-church-service/church-year/advent/",
+      "rawFile": "fi-advent-church.html",
+      "captureFormat": "html",
+      "captureStatus": "captured"
+    },
+    {
+      "id": "gr-easter",
+      "url": "https://www.visitgreece.gr/inspirations/easter-in-greece",
+      "rawIncluded": false,
+      "rawRights": "Own normalized facts only; no permission to republish original pages or images is asserted.",
+      "sha256": "c78e3981de3517949c57a4f741abdd2f978e2c72d6e64bd1110a857f26fb950b",
+      "bytes": 495452,
+      "fetchedAt": "2026-11-30T03:44:54.362217+00:00",
+      "finalUrl": "https://www.visitgreece.gr/en/inspirations/easter-in-greece",
+      "rawFile": "gr-easter.html",
+      "captureFormat": "html",
+      "captureStatus": "captured"
+    },
+    {
+      "id": "ru-easter",
+      "url": "https://www.culture.ru/materials/50422/paskha-svetloe-khristovo-voskresenie",
+      "rawIncluded": false,
+      "rawRights": "Own normalized facts only; originals not published.",
+      "captureStatus": "unavailable",
+      "error": "HTTP Error 503: Service Unavailable"
+    }
+  ],
+  "notes": [
+    "FI and GR are not selectable product countries.",
+    "City-only CH/LI and localized LU/BE customs require exact scopes.",
+    "No failed retrieval is supplied with a fake original checksum."
+  ]
+}

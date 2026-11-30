@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "actualOriginalResponses": 142,
+  "auditedProviderCountries": 35,
+  "selectableCountriesAdded": 0,
+  "newRegionCountries": 6,
+  "newRegionChoices": 794,
+  "independentAssertions": 3350,
+  "rejectedMutations": [
+    "foreign-region",
+    "missing-region",
+    "wrong-parent",
+    "prefix-parent-invention",
+    "invented-future-dates",
+    "all-levels-unioned",
+    "wrong-island-label"
+  ],
+  "rejectedOriginalFileMutations": [
+    "missing-original-file",
+    "changed-original-hash",
+    "unexpected-original-json"
+  ],
+  "originalResponseLayout": "142 individual raw/*.json files",
+  "sourceManifestSHA256": "8c2b83f837e1c903666088cc4376fd8dbd38e09ce68da475dc5fc57974d2f2bd",
+  "deterministicRegistryAndAvailabilityBytes": true,
+  "completeWorldwideSchoolCoverage": false
+}

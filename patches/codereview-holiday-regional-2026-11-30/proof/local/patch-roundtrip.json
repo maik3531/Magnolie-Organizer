@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "baseCommit": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+  "patchSHA256": "e8e5cb9591904ebadcad5230807bd754c845eca3b19a0d986d54629e69a46039",
+  "appliedFiles": 173,
+  "originalFilesRestored": 119,
+  "newFilesRemovedOnReverse": 54,
+  "scope": "Actual forward/reverse git apply with exact byte checks for all affected paths; no main or review product files changed."
+}

@@ -1,0 +1,57 @@
+{
+  "status": "passed",
+  "reviewedOn": "2026-11-30",
+  "baseCatalogSha256": "c34a78429f1fdd8747b5752642831d9921be05dc8f88f86ab52aef5c5e9464b2",
+  "mode": "private-original-response-verification",
+  "countries": {
+    "AE": 6,
+    "CN": 6,
+    "EG": 1,
+    "IN": 6,
+    "JO": 1,
+    "JP": 8,
+    "KW": 1,
+    "SD": 1,
+    "SY": 1
+  },
+  "newSchoolPeriods": 31,
+  "newRegions": 11,
+  "scopeCount": 12,
+  "independentBoundaryAndDurationCases": 31,
+  "mutationCasesRejected": 10,
+  "mutationCases": [
+    "Beijing upper-stage winter incorrectly copied from compulsory stage",
+    "KVS school scope changed into Delhi office scope",
+    "Yokohama 2027 amendment incorrectly applied to 2026",
+    "School break promoted to Public",
+    "School break broadened nationwide",
+    "Employment parent incorrectly inherited",
+    "Partial school evidence granted full-year completeness",
+    "Existing Public entry modified",
+    "Existing AE detailed weekday range overwritten by headline weekend range",
+    "Unpublished additional country added"
+  ],
+  "existingEntriesAndCoverageUnchanged": true,
+  "rawSourcesVerified": [
+    "ae-moe-2026-29",
+    "cn-beijing-2026-27",
+    "cn-shanghai-2026-27",
+    "eg-scu-calendar-correct",
+    "in-kvs-chennai-2026-27",
+    "in-kvs-ernakulam-2026-27",
+    "jo-petra-bands-calendar",
+    "jp-yokohama-amendment",
+    "jp-yokohama-rule",
+    "kw-moe-calendar",
+    "sd-gezira-calendar-image",
+    "sd-gezira-calendar-page",
+    "sy-sana-midyear"
+  ],
+  "rawSourceFactAnchorsVerified": 28,
+  "rawSourceChecksSkipped": [],
+  "visualReviewRecordedForSources": [
+    "sd-gezira-calendar-image"
+  ],
+  "runtimeSourceHashWarning": "HTML may include dynamic tokens; a fresh response can legitimately have a different digest and requires a new review. These digests identify the reviewed response bytes.",
+  "productIntegrationTestsRun": false
+}

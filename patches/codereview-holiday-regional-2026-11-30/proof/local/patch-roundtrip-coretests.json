@@ -1,0 +1,14 @@
+{
+  "verifiedAtUtc": "2026-11-30T05:03:25.659171+00:00",
+  "method": "Forward and reverse application in a disposable Git index; every resulting product file read from the applied index and checked against the manifest. No product working-tree mutation.",
+  "baseCommit": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+  "baseTree": "b93b452617beebe7a8ebe672c1b1d63715b24759",
+  "patchedTree": "08546aed17988cb753d3eaeaeda14399d3f70215",
+  "patchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+  "filesVerified": 174,
+  "forwardApply": true,
+  "allManifestHashesMatch": true,
+  "reverseApply": true,
+  "restoredExactBaseTree": true,
+  "onlyChangeFromSecondCICandidate": "magnolie-organizer-windows/tests/CoreTests.csproj (one missing generated catalog Compile Include)"
+}

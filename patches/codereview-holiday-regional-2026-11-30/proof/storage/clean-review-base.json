@@ -1,0 +1,9 @@
+{
+  "base": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+  "commits_checked": 5,
+  "entries_checked": 243,
+  "head": "4c011edcf74c1d8fcb3631e85ce01ca9f087d0ce",
+  "safe": true,
+  "violations": [],
+  "verification": "Observed output of the unmodified tools/release_git_guard.py on 2026-11-30 after fetching the genuine full history; no shallow-file or guard changes. This is the clean starting point for the corrected delivery branch, not yet its final preflight."
+}

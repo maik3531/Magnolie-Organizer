@@ -1,0 +1,74 @@
+[holiday-cache-mcp.log]
+Holiday MCP: 36/36 actual-protocol/SaveACK cases passed.
+
+[setup-country-catalogs.log]
+Native country/catalog contract: 351/351 passed.
+
+[holiday-country-expansion.log]
+{"ok":true,"passed":182,"total":182,"actualNativeResponses":20}
+
+[setup-holidays.log]
+Setup holidays: 110 cross-desktop cases passed; 20 languages.
+
+[holiday-global-expansion.log]
+{"ok":true,"passed":244,"total":244,"actualNativeResponses":546,"explicitOfficialScopes":237}
+
+[holiday-provider-regions.log]
+{"ok":true,"cases":78,"actualCapturedResponses":32,"selectedScopes":16,"selectableRegions":794}
+
+[holiday-cultural-regions.log]
+{"ok":true,"passed":36,"total":36,"generatorGuards":2,"uiLocales":20}
+
+[holiday-regional-schools.log]
+{"ok":true,"passed":56,"total":56,"actualPythonReplies":32}
+
+[holiday-regional-time.log]
+{"ok":true,"desktopPassed":20,"desktopTotal":20,"realPythonOdsPassed":20,"realPythonOdsTotal":20,"scope":"Both complete desktop scripts and actual in-memory Python ODS exports; C# exporter inspected only, no native C# execution claimed"}
+
+[holiday-regional-separation.log]
+{"ok":true,"passed":16,"scopes":["DE-SN","DE-NI"]}
+
+[holiday-cultural-motifs.log]
+{"ok":true,"passed":110,"total":110,"newCountries":32}
+
+[appearance-model.log]
+Appearance model PASS: actual-boolean color matrix, seasonal boundaries, Gregorian Easter, 24 isolated icon variants and passive original vector shapes.
+
+[native-python-ods-runtime.log]
+cryptography runtime 50.0.2
+
+[dotnet-time-sheet-restore.log]
+  Determining projects to restore...
+  Restored /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/CoreTests.csproj (in 2.49 sec).
+
+[dotnet-regional-time.log]
+/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/FirstRunSetupState.cs(275,13): error CS0103: The name 'OfficialHolidayCatalogData' does not exist in the current context [/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer-windows/tests/CoreTests.csproj]
+
+The build failed. Fix the build errors and run again.
+
+[handbook-web.log]
+Notes chapter PASS: 20 languages, standalone/embedded navigation, labeled references, search and native print figures
+EDITORIAL RUNTIME CHECKS PASSED (20 languages, both platforms, exact English pin and negative probe)
+ALL HANDBOOK CHECKS PASSED (170 English + 170 German pages; complete source and rendered-text catalogs)
+
+[handbook-pytest.log]
+.........                                                                [100%]
+9 passed in 5.32s
+
+[python-holiday-tests.log]
+Ran 97 tests in 71.758s
+OK
+
+[dotnet-coverage/build.log]
+Build succeeded.
+    0 Error(s)
+
+[dotnet-coverage/run.log]
+{"total":136,"passed":136,"failed":0,"runtime":"8.0.34","scope":"actual C# methods / offline HTTP / Linux source host"}
+
+[dotnet-groups/build.log]
+Build succeeded.
+    0 Error(s)
+
+[dotnet-groups/run.log]
+{"total":90,"passed":90,"failed":0,"runtime":"8.0.34","scope":"actual C# methods and full parser / offline HTTP / host runtime"}

@@ -1,0 +1,43 @@
+{
+  "reviewCommit": "4e9c7d4d18312d222e9d7475202cde81a447a81b",
+  "verifiedChangedFiles": 5,
+  "allMatched": true,
+  "method": "Compare local Git blob hashes to the immutable remote tree fetched from origin; no product execution is claimed.",
+  "files": [
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/product-regional-expansion-860.patch",
+      "bytes": 8119788,
+      "gitBlob": "ba6ea935b17893622c36d2f31b472cc354172141",
+      "sha256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/product-source-manifest.json",
+      "bytes": 33235,
+      "gitBlob": "d852245fe66675a02523de09e6728670ab077624",
+      "sha256": "1fa654ebb7461a955012c131970c38855ca0dee33a76cecce2be9856283e78ae",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/CI-CORRECTIONS.md",
+      "bytes": 6823,
+      "gitBlob": "97dc21dd65d4d838975af78e092a14ca8e779e76",
+      "sha256": "5829a7e97cfac6b053fd562c01e3312ec7c8be85e4faeda3de8558b4cdf982b4",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/local/patch-roundtrip-coretests.json",
+      "bytes": 798,
+      "gitBlob": "71f23560d3e7281e967d28a5f19200bb9777991f",
+      "sha256": "f409f4b76b7a7a4db023e294cef5103cc779762d5045792e581f7e131fe12e38",
+      "match": true
+    },
+    {
+      "path": "patches/codereview-holiday-regional-2026-11-30/proof/remote-source-binding-33740c1b.json",
+      "bytes": 45158,
+      "gitBlob": "40c50056c24949e2155e5a45bd4e24b6b6dfe944",
+      "sha256": "56ccf72460bc9828c8af6bf0f195361d548c580a1b1593120fe464e0ccbd2169",
+      "match": true
+    }
+  ]
+}

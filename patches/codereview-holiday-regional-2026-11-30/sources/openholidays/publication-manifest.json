@@ -1,0 +1,767 @@
+{
+  "schemaVersion": 1,
+  "license": "ODbL-1.0 for provider data; licence text trailing whitespace normalized only",
+  "source": "https://www.openholidaysapi.org/en/",
+  "files": [
+    {
+      "path": "OPENHOLIDAYS-DATA-LICENSE.txt",
+      "bytes": 25241,
+      "sha256": "d93f996262c15e7cf9d6b54f9f48e3f9d8b9c3a47fa2308dc8ef1f0f5cb88611"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3921,
+      "sha256": "8eced00dad5e215f38b9635a6d3816675018e1b6cab6bf1b421144d2000d5bec"
+    },
+    {
+      "path": "build.py",
+      "bytes": 6169,
+      "sha256": "2ded7fd8f234b309d980b990d5b9761f463fbc405ca61c2156240167f41d7f12"
+    },
+    {
+      "path": "capture.py",
+      "bytes": 3058,
+      "sha256": "438b5cb801ce6987e49771e07171d97bfa4e176a227f25c02a7d1f61950b9a8c"
+    },
+    {
+      "path": "capture_scopes.py",
+      "bytes": 1976,
+      "sha256": "715dad9ebb558355f01e3778463fbe35502b8d76ffc660cef49c56c020f4d9d6"
+    },
+    {
+      "path": "name-corrections.json",
+      "bytes": 1063,
+      "sha256": "e2d0156f3a206a02b008491f959ab2da9615e1d07ab2df554b8a5983893f34fd"
+    },
+    {
+      "path": "provider-availability.json",
+      "bytes": 15478,
+      "sha256": "596c047e98a1ee932f859a94cff172d3e88fc01b23a98cf18efa1eeaef0336e9"
+    },
+    {
+      "path": "raw/AD-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/AD-PublicHolidays.json",
+      "bytes": 13213,
+      "sha256": "e955bf77d4b3ee57228a1be69038af4cb6fad39e7947d88a52ab3fe083b8c681"
+    },
+    {
+      "path": "raw/AD-SchoolHolidays.json",
+      "bytes": 3575,
+      "sha256": "78f892e8d1e0581a964abff34cd0a0929342533aac4dc5852bb98898057c4446"
+    },
+    {
+      "path": "raw/AD-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/AL-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/AL-PublicHolidays.json",
+      "bytes": 16249,
+      "sha256": "aa4fe3ab13eb1d9eead14a4b82214cc95d994743cec2b2b27f8b0617cbd9a6c2"
+    },
+    {
+      "path": "raw/AL-SchoolHolidays.json",
+      "bytes": 978,
+      "sha256": "d0da44f0846b04f68f569fbaaaaa32cbf54308a8810826e6169a831c5cc81cea"
+    },
+    {
+      "path": "raw/AL-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/AT-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/AT-PublicHolidays.json",
+      "bytes": 10672,
+      "sha256": "5982c5907e9bc44cd5bd50b67f952dd0346afb406046cb5213807ef96faf96c5"
+    },
+    {
+      "path": "raw/AT-SchoolHolidays.json",
+      "bytes": 14783,
+      "sha256": "d1d0113bbb4ba3965802ed3e84dd6d7803e57ab2573fc6645c60a44faefd4090"
+    },
+    {
+      "path": "raw/AT-Subdivisions.json",
+      "bytes": 2217,
+      "sha256": "b7e717a3f2d74eefe7bc9c6337b5f7d727bfaf5c176cb5587bc2c758ae30b592"
+    },
+    {
+      "path": "raw/BE-Groups.json",
+      "bytes": 1232,
+      "sha256": "554b36cbbd48df66b3a1f14ea07018d91a70d6349be2f94f8c67fd1cfc3209f0"
+    },
+    {
+      "path": "raw/BE-PublicHolidays.json",
+      "bytes": 12721,
+      "sha256": "844498554f15fe81e9bdffc238979c66e270eb60a69b8debe54e6068756e6ad9"
+    },
+    {
+      "path": "raw/BE-SchoolHolidays.json",
+      "bytes": 12134,
+      "sha256": "ac2263ab4b23feac48b0aaba59b8bddc71e0e5f1d395a8d8f595577bc38cad2d"
+    },
+    {
+      "path": "raw/BE-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/BG-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/BG-PublicHolidays.json",
+      "bytes": 16827,
+      "sha256": "1a13077aa2d2f741bae3f271e70d160f8788e534a4e51de35bdbe6958cca3fa3"
+    },
+    {
+      "path": "raw/BG-SchoolHolidays.json",
+      "bytes": 4291,
+      "sha256": "aabd571860ea2b40f300a539682f24eb279656e8634f9cde67d24ef64ce3f981"
+    },
+    {
+      "path": "raw/BG-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/BY-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/BY-PublicHolidays.json",
+      "bytes": 10582,
+      "sha256": "05058919cdc4b8fa8ac41d0e641d77613bf9cf2a17ce440f0a3970cbc9a8d524"
+    },
+    {
+      "path": "raw/BY-SchoolHolidays.json",
+      "bytes": 1177,
+      "sha256": "349671813dabbf21a9e9ae527a50d4ce8d5013ec8558b07a759e5aeabb0b8f15"
+    },
+    {
+      "path": "raw/BY-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/CH-Groups.json",
+      "bytes": 65219,
+      "sha256": "2c7a71ff43582d4e0000989637531579beac0bc1bbac0f80752be700dbe3e4de"
+    },
+    {
+      "path": "raw/CH-PublicHolidays.json",
+      "bytes": 88076,
+      "sha256": "9c7c825a5c00358f869ec6160224c988d01deea632d2232cf275d62ec325ed2f"
+    },
+    {
+      "path": "raw/CH-SchoolHolidays.json",
+      "bytes": 155957,
+      "sha256": "a6d3190ef3c7aa61cec0685c601eeb492e63c8d59b73f1c0e09417b4e5296c59"
+    },
+    {
+      "path": "raw/CH-Subdivisions.json",
+      "bytes": 659418,
+      "sha256": "10cf930f46c5419a0dbd0de6be799cd8d46364a4657587d67520f8095ff0d20d"
+    },
+    {
+      "path": "raw/CZ-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/CZ-PublicHolidays.json",
+      "bytes": 14593,
+      "sha256": "370c007805c9efaa2802e16e9d3098df3eb429043c588afaa560f7579d8407a1"
+    },
+    {
+      "path": "raw/CZ-SchoolHolidays.json",
+      "bytes": 23044,
+      "sha256": "3355d423fdc4d7cd4c4d4ed3bd75067bda71de609f9d95a0ab11e88cb4b603c9"
+    },
+    {
+      "path": "raw/CZ-Subdivisions.json",
+      "bytes": 26868,
+      "sha256": "3ec26904009b540386a2c7717c135804732813095d77ed6821b6de42f105c308"
+    },
+    {
+      "path": "raw/Countries.json",
+      "bytes": 6055,
+      "sha256": "7cccf5c10a910ff7207ff8155fe5d11343d3698dcdce1ef4643139dd437b764a"
+    },
+    {
+      "path": "raw/DE-Groups.json",
+      "bytes": 569,
+      "sha256": "0d1190d1fafac54685e14bb5842084e01178b47e76ced79bc773981317a71c3d"
+    },
+    {
+      "path": "raw/DE-PublicHolidays.json",
+      "bytes": 20895,
+      "sha256": "c917b402590c2ecc03f8be6459332fd43f3b4fd10238e105fb423bc18656019a"
+    },
+    {
+      "path": "raw/DE-SchoolHolidays.json",
+      "bytes": 114195,
+      "sha256": "05fcf31f324ec15f47ad2560d450cd80bd2e69cabbc30e2a9d881888d647564e"
+    },
+    {
+      "path": "raw/DE-Subdivisions.json",
+      "bytes": 4518,
+      "sha256": "34448b144019a25aaaa0b707edba370654992e8f57541ed498bf6e4beb00066a"
+    },
+    {
+      "path": "raw/EE-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/EE-PublicHolidays.json",
+      "bytes": 11482,
+      "sha256": "4d31c33ed6df91146202567315acee349fc3371e1a2b56fe5192cc7bd5e0545e"
+    },
+    {
+      "path": "raw/EE-SchoolHolidays.json",
+      "bytes": 2832,
+      "sha256": "d769e0111712bde1223018b6fca4f1ee9e71eca61b60f8e4c6f0a27caf9938d8"
+    },
+    {
+      "path": "raw/EE-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/ES-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/ES-PublicHolidays.json",
+      "bytes": 24140,
+      "sha256": "3e6a0d065c4cc41f164b8a3ee7f02bb2172b50aa9ede823f73b317b02264edb9"
+    },
+    {
+      "path": "raw/ES-SchoolHolidays.json",
+      "bytes": 51625,
+      "sha256": "4be6a1a09ec46ef8d5042b6cbf7d442063dc3fd28b91a55880bb490356debad2"
+    },
+    {
+      "path": "raw/ES-Subdivisions.json",
+      "bytes": 31996,
+      "sha256": "5c8318eca86dde20843fc77ec5b27cc872c9ed048d5878c24bd22bb4abb0f1b3"
+    },
+    {
+      "path": "raw/FR-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/FR-PublicHolidays.json",
+      "bytes": 20302,
+      "sha256": "5743c6d91db22a4a34c52937db3d18026a13e0a492346e527604c209101e18a0"
+    },
+    {
+      "path": "raw/FR-SchoolHolidays.json",
+      "bytes": 24958,
+      "sha256": "e394706221d1f9725c0c5984f318cb367f9b7e78ca0f517b454a1d899591e872"
+    },
+    {
+      "path": "raw/FR-Subdivisions.json",
+      "bytes": 38789,
+      "sha256": "daea9c002669b530a564b5a094a3286021debc161040a92fa1a4213d49640778"
+    },
+    {
+      "path": "raw/HR-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/HR-PublicHolidays.json",
+      "bytes": 13102,
+      "sha256": "0531b29decc4f60eb5b972c8e645364f9958855a843d93acfaa9ec7abf025c23"
+    },
+    {
+      "path": "raw/HR-SchoolHolidays.json",
+      "bytes": 947,
+      "sha256": "253df808d29a3b74222d07c93304e68f7c1e111f3defbc0d3a3469f7c1d1ee99"
+    },
+    {
+      "path": "raw/HR-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/HU-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/HU-PublicHolidays.json",
+      "bytes": 10438,
+      "sha256": "223c16b00f72a6f2af0ff69cec7aeee54d158cc14646b02e224604e5710e036a"
+    },
+    {
+      "path": "raw/HU-SchoolHolidays.json",
+      "bytes": 950,
+      "sha256": "62227c8e3d3af6a5e13351c230de2d57f124892c93e9067aba21042e6581861b"
+    },
+    {
+      "path": "raw/HU-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/IE-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/IE-PublicHolidays.json",
+      "bytes": 9637,
+      "sha256": "a864b02e4b87f32c5be68fc4ebb6b940edfd0d216941cae89f714015fbc4a505"
+    },
+    {
+      "path": "raw/IE-SchoolHolidays.json",
+      "bytes": 1585,
+      "sha256": "1543e20e669d682e25bc8ac24f863643828f126ea1730c405cbf2fde56978cc7"
+    },
+    {
+      "path": "raw/IE-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/IT-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/IT-PublicHolidays.json",
+      "bytes": 24367,
+      "sha256": "8e82a3e7dcac1d5f6412a694132703cdfdf8e422fc635a720ec72b19446ed87d"
+    },
+    {
+      "path": "raw/IT-SchoolHolidays.json",
+      "bytes": 10434,
+      "sha256": "a99a58346cc6344e38e8cb4a81fa6c9ff6982bef75299232d2ca98de1d3d48ec"
+    },
+    {
+      "path": "raw/IT-Subdivisions.json",
+      "bytes": 41647,
+      "sha256": "a14368ff2d17a2fa3e872b289a15566c158f2d76ed20fa22bf915b275b7cb392"
+    },
+    {
+      "path": "raw/LI-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/LI-PublicHolidays.json",
+      "bytes": 10768,
+      "sha256": "ff9ef1e278623368760c0dd40e525523188a56168e766e1f168d787629278aa5"
+    },
+    {
+      "path": "raw/LI-SchoolHolidays.json",
+      "bytes": 2528,
+      "sha256": "bdbc72d7ebe5dc7ca4142f9fb317cb78a5ab7f21f3a84fc221431b3aea61ecbe"
+    },
+    {
+      "path": "raw/LI-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/LT-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/LT-PublicHolidays.json",
+      "bytes": 13852,
+      "sha256": "89678bc7cb4eba2124b92bf220e7c1c1f3212cfef630507382e0bef68b98f8fa"
+    },
+    {
+      "path": "raw/LT-SchoolHolidays.json",
+      "bytes": 4256,
+      "sha256": "2edde1fdd5f7e1116a4c7f0c82e6c7151157c672e92f6fe4861bf7db6e4c465d"
+    },
+    {
+      "path": "raw/LT-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/LU-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/LU-PublicHolidays.json",
+      "bytes": 13000,
+      "sha256": "54c394653125291eda1e6ba421d27c71ba00251601cf8bfb76b589dce9ccca05"
+    },
+    {
+      "path": "raw/LU-SchoolHolidays.json",
+      "bytes": 4052,
+      "sha256": "68b6187025706afdb39d505f986efcab0d90c171a7422f08aa747cde5251f384"
+    },
+    {
+      "path": "raw/LU-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/LV-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/LV-PublicHolidays.json",
+      "bytes": 14683,
+      "sha256": "6893a940393adcbd6bb25d4c4a370d8fbe617b7a3339c3638b3f2afb5d39e108"
+    },
+    {
+      "path": "raw/LV-SchoolHolidays.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/LV-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/Languages.json",
+      "bytes": 4171,
+      "sha256": "fb17d1a0085b7432fea12fd9b0356b7621065d363865288b7d26e9fe981237e9"
+    },
+    {
+      "path": "raw/MC-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/MC-PublicHolidays.json",
+      "bytes": 11479,
+      "sha256": "690713fa9435ed5b2a2abd8de6f3736c8d0baf96eace6c413d8a88c1696631d2"
+    },
+    {
+      "path": "raw/MC-SchoolHolidays.json",
+      "bytes": 1675,
+      "sha256": "48e3384ac3ec9ece67ae2e20f40c7a2293c3d9a7d6ac336f1bb0b90c84dc262a"
+    },
+    {
+      "path": "raw/MC-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/MD-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/MD-PublicHolidays.json",
+      "bytes": 14113,
+      "sha256": "d6b6efbfb06ec6f064ab2753dbc59a9e410c6b1c5e7a0369da6bec0cfaa4400d"
+    },
+    {
+      "path": "raw/MD-SchoolHolidays.json",
+      "bytes": 1284,
+      "sha256": "d5a4d18b8bbea907fd77f35b1d2cda2af99a3d89a2a7c902f772a20f4d36b5d1"
+    },
+    {
+      "path": "raw/MD-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/MT-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/MT-PublicHolidays.json",
+      "bytes": 14068,
+      "sha256": "ee515182ff432386298d91ff240a655e712b560958e22aba9e7ba9bf416b22d7"
+    },
+    {
+      "path": "raw/MT-SchoolHolidays.json",
+      "bytes": 2081,
+      "sha256": "4cc8af722c327507d3895c13bbd87cf6d78bcd161facf4114d218255c4a33bb4"
+    },
+    {
+      "path": "raw/MT-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/MX-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/MX-PublicHolidays.json",
+      "bytes": 6775,
+      "sha256": "b492cb866472f22ac38f7bf950a30004c82909e9b71a066aa225754a62a187a6"
+    },
+    {
+      "path": "raw/MX-SchoolHolidays.json",
+      "bytes": 973,
+      "sha256": "f7cd74631325ebe9abf3a86f75813a9e3959f573f4c0c14d409f8dd1adfa6df4"
+    },
+    {
+      "path": "raw/MX-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/NL-Groups.json",
+      "bytes": 15366,
+      "sha256": "df2c3fb161fa241df7cfc6fc90d8fb62c5f7df7809ebcb011e7124d951b0c631"
+    },
+    {
+      "path": "raw/NL-PublicHolidays.json",
+      "bytes": 10369,
+      "sha256": "e76d7ed0077204d4d06aea6b9ba0698974e8df3904a5ed4a7810e7ed3aeb5430"
+    },
+    {
+      "path": "raw/NL-SchoolHolidays.json",
+      "bytes": 148071,
+      "sha256": "b474e990868d1149bbaa3433b6e2bec2df3a60b1b28c99115edcd9cc5945f619"
+    },
+    {
+      "path": "raw/NL-Subdivisions.json",
+      "bytes": 116613,
+      "sha256": "a47ae9a0ae5e9e1e244bc211ec19de279b36db28e7423a891920a77411257665"
+    },
+    {
+      "path": "raw/PL-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/PL-PublicHolidays.json",
+      "bytes": 13621,
+      "sha256": "4cca5389540eabad7356fdd0cdcba8d01e1bb201ba05d245957b590503b063fa"
+    },
+    {
+      "path": "raw/PL-SchoolHolidays.json",
+      "bytes": 4809,
+      "sha256": "13838c76ec732b852e6ca10c845229507f7475a4b159c98d77e7cec9ac3e24e8"
+    },
+    {
+      "path": "raw/PL-Subdivisions.json",
+      "bytes": 5383,
+      "sha256": "7a960391604f163a0ef2d25f7758490b4a943232ba421eee22f5699e2d3c1f7e"
+    },
+    {
+      "path": "raw/PT-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/PT-PublicHolidays.json",
+      "bytes": 199232,
+      "sha256": "cfd71077366df1f922b2702fdc265287f2fe61e04c2a9d0fc6a1e871fa42eb37"
+    },
+    {
+      "path": "raw/PT-SchoolHolidays.json",
+      "bytes": 7854,
+      "sha256": "f0da5a83044da43a9e4c509dad534ccf4dd6c091fb1f7fbdd4d55ac9299d6584"
+    },
+    {
+      "path": "raw/PT-Subdivisions.json",
+      "bytes": 109019,
+      "sha256": "ae6cb575cef3e38fee1f808b41bfb5634b04481e2522cd67cd3eec77f1f59e03"
+    },
+    {
+      "path": "raw/RO-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/RO-PublicHolidays.json",
+      "bytes": 16108,
+      "sha256": "67012e548d56871f643f4d1e9b9ebf852d4d59e9261e108405182b31ab3502b0"
+    },
+    {
+      "path": "raw/RO-SchoolHolidays.json",
+      "bytes": 3381,
+      "sha256": "4967c4fd6675b40264e51b403405a98704f7fcbc571356e86f72f5c14933554c"
+    },
+    {
+      "path": "raw/RO-Subdivisions.json",
+      "bytes": 12941,
+      "sha256": "762c748a893c66a2949244aa86fa5b97ffb5050c5993ba22e17b2fa31921b222"
+    },
+    {
+      "path": "raw/RS-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/RS-PublicHolidays.json",
+      "bytes": 9229,
+      "sha256": "b7ba5b818dfee6ad48b622d26e60ff7c8ecd1b5d3ecb3a0a90040e571997c70f"
+    },
+    {
+      "path": "raw/RS-SchoolHolidays.json",
+      "bytes": 1966,
+      "sha256": "39642db1af9774e210456149829ec749435c6073779e720a5e624a1f80c7cab9"
+    },
+    {
+      "path": "raw/RS-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/SE-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/SE-PublicHolidays.json",
+      "bytes": 12199,
+      "sha256": "db4f3b28b5b9ee468df6be556f36311566f6344a59c00c589d8f4f2898a88c5d"
+    },
+    {
+      "path": "raw/SE-SchoolHolidays.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/SE-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/SI-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/SI-PublicHolidays.json",
+      "bytes": 13660,
+      "sha256": "61448908e8e389435f521c808e6e58a0868c56a778fee24671d40b6a51dc8b79"
+    },
+    {
+      "path": "raw/SI-SchoolHolidays.json",
+      "bytes": 2426,
+      "sha256": "9bd22b029a4cb3fa9af208b7b85d8723b3eea95260cfb12c5a7e49b5f3af0495"
+    },
+    {
+      "path": "raw/SI-Subdivisions.json",
+      "bytes": 55973,
+      "sha256": "7dc3b4a79edf1fd5b1d657428ed66392d7a9bde5f24c2da0d2ef3b1c00be7e95"
+    },
+    {
+      "path": "raw/SK-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/SK-PublicHolidays.json",
+      "bytes": 14536,
+      "sha256": "e11cda34f1eb72622e8bf200b607262cb7663c593c211c920c0e135f15756fdd"
+    },
+    {
+      "path": "raw/SK-SchoolHolidays.json",
+      "bytes": 10620,
+      "sha256": "459eed8120403e0b4d4454adee6fdd07201a6b8f4da8e86af3de178e826efde2"
+    },
+    {
+      "path": "raw/SK-Subdivisions.json",
+      "bytes": 2696,
+      "sha256": "a8ee43efac7cf5acca22a4e24bf54254585191d8e37e0a0860247820d5710d84"
+    },
+    {
+      "path": "raw/SM-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/SM-PublicHolidays.json",
+      "bytes": 18904,
+      "sha256": "58785298e54959f165f48885725caf1356c041daaf855178e8a89e594416b3fd"
+    },
+    {
+      "path": "raw/SM-SchoolHolidays.json",
+      "bytes": 969,
+      "sha256": "9ecdbe6b83d0b87903f7999eabe98ae690a4b7a1e17e1328e0e3ae03b9de99b3"
+    },
+    {
+      "path": "raw/SM-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/VA-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/VA-PublicHolidays.json",
+      "bytes": 26173,
+      "sha256": "df94500317f9c97f479524c51d3e67ff644286214937d37b48f6dc9082f90552"
+    },
+    {
+      "path": "raw/VA-SchoolHolidays.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/VA-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/ZA-Groups.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "raw/ZA-PublicHolidays.json",
+      "bytes": 10883,
+      "sha256": "7d55344f65a908fc15e5b15661e9bf51ec1f91c75ab7ac5c1d3998b7e2bf7924"
+    },
+    {
+      "path": "raw/ZA-SchoolHolidays.json",
+      "bytes": 3288,
+      "sha256": "429fcc7b3d111d28a27c7e1fcd35552796cb781a8faf23b90529873a6427c066"
+    },
+    {
+      "path": "raw/ZA-Subdivisions.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "source-manifest.json",
+      "bytes": 58330,
+      "sha256": "8c2b83f837e1c903666088cc4376fd8dbd38e09ce68da475dc5fc57974d2f2bd"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 795,
+      "sha256": "dafa43116cd536a716a2b2c0c5da578301dd2d0664af3f760c294370dfb0ddce"
+    },
+    {
+      "path": "verify.py",
+      "bytes": 9099,
+      "sha256": "30305c2cc923eb3ff9265d2599f90c40ebf8cf18fd8228919a9a51db10fe577a"
+    }
+  ]
+}

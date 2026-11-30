@@ -1,0 +1,204 @@
+{
+  "country": "ES",
+  "source": "contracts/holiday-provider-regions.json from the parent integration",
+  "license": "ODbL-1.0, OpenHolidays API; same attribution as the product provider catalog",
+  "regionParents": {
+    "ES-AN": [],
+    "ES-AN-GR": [
+      "ES-AN"
+    ],
+    "ES-AN-MA": [
+      "ES-AN"
+    ],
+    "ES-AN-CA": [
+      "ES-AN"
+    ],
+    "ES-AN-SE": [
+      "ES-AN"
+    ],
+    "ES-AN-AL": [
+      "ES-AN"
+    ],
+    "ES-AN-JA": [
+      "ES-AN"
+    ],
+    "ES-AN-CO": [
+      "ES-AN"
+    ],
+    "ES-AN-HL": [
+      "ES-AN"
+    ],
+    "ES-AR": [],
+    "ES-AR-TE": [
+      "ES-AR"
+    ],
+    "ES-AR-ZG": [
+      "ES-AR"
+    ],
+    "ES-AR-HU": [
+      "ES-AR"
+    ],
+    "ES-AS": [],
+    "ES-AS-AS": [
+      "ES-AS"
+    ],
+    "ES-CB": [],
+    "ES-CB-CB": [
+      "ES-CB"
+    ],
+    "ES-CE": [],
+    "ES-CL": [],
+    "ES-CL-LE": [
+      "ES-CL"
+    ],
+    "ES-CL-SG": [
+      "ES-CL"
+    ],
+    "ES-CL-PL": [
+      "ES-CL"
+    ],
+    "ES-CL-VA": [
+      "ES-CL"
+    ],
+    "ES-CL-SO": [
+      "ES-CL"
+    ],
+    "ES-CL-ZA": [
+      "ES-CL"
+    ],
+    "ES-CL-SA": [
+      "ES-CL"
+    ],
+    "ES-CL-AV": [
+      "ES-CL"
+    ],
+    "ES-CL-BU": [
+      "ES-CL"
+    ],
+    "ES-CM": [],
+    "ES-CM-TO": [
+      "ES-CM"
+    ],
+    "ES-CM-CR": [
+      "ES-CM"
+    ],
+    "ES-CM-CU": [
+      "ES-CM"
+    ],
+    "ES-CM-GU": [
+      "ES-CM"
+    ],
+    "ES-CM-AB": [
+      "ES-CM"
+    ],
+    "ES-CN": [],
+    "ES-CN-LP": [
+      "ES-CN"
+    ],
+    "ES-CN-LP-FV": [
+      "ES-CN-LP",
+      "ES-CN"
+    ],
+    "ES-CN-LP-GC": [
+      "ES-CN-LP",
+      "ES-CN"
+    ],
+    "ES-CN-LP-LA": [
+      "ES-CN-LP",
+      "ES-CN"
+    ],
+    "ES-CN-SC": [
+      "ES-CN"
+    ],
+    "ES-CN-SC-EH": [
+      "ES-CN-SC",
+      "ES-CN"
+    ],
+    "ES-CN-SC-LG": [
+      "ES-CN-SC",
+      "ES-CN"
+    ],
+    "ES-CN-SC-LP": [
+      "ES-CN-SC",
+      "ES-CN"
+    ],
+    "ES-CN-SC-TE": [
+      "ES-CN-SC",
+      "ES-CN"
+    ],
+    "ES-CT": [],
+    "ES-CT-TG": [
+      "ES-CT"
+    ],
+    "ES-CT-GI": [
+      "ES-CT"
+    ],
+    "ES-CT-BA": [
+      "ES-CT"
+    ],
+    "ES-CT-LD": [
+      "ES-CT"
+    ],
+    "ES-EX": [],
+    "ES-EX-CC": [
+      "ES-EX"
+    ],
+    "ES-EX-BA": [
+      "ES-EX"
+    ],
+    "ES-GA": [],
+    "ES-GA-OR": [
+      "ES-GA"
+    ],
+    "ES-GA-LG": [
+      "ES-GA"
+    ],
+    "ES-GA-PV": [
+      "ES-GA"
+    ],
+    "ES-GA-AC": [
+      "ES-GA"
+    ],
+    "ES-IB": [],
+    "ES-IB-PM": [
+      "ES-IB"
+    ],
+    "ES-MC": [],
+    "ES-MC-MU": [
+      "ES-MC"
+    ],
+    "ES-MD": [],
+    "ES-MD-MD": [
+      "ES-MD"
+    ],
+    "ES-ML": [],
+    "ES-NC": [],
+    "ES-NC-NA": [
+      "ES-NC"
+    ],
+    "ES-PV": [],
+    "ES-PV-AA": [
+      "ES-PV"
+    ],
+    "ES-PV-GP": [
+      "ES-PV"
+    ],
+    "ES-PV-VZ": [
+      "ES-PV"
+    ],
+    "ES-RI": [],
+    "ES-RI-LR": [
+      "ES-RI"
+    ],
+    "ES-VC": [],
+    "ES-VC-VN": [
+      "ES-VC"
+    ],
+    "ES-VC-CS": [
+      "ES-VC"
+    ],
+    "ES-VC-AN": [
+      "ES-VC"
+    ]
+  }
+}

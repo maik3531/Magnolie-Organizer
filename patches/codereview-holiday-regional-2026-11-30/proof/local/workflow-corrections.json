@@ -1,0 +1,14 @@
+{
+  "yamlParsed": true,
+  "bashBlocksValid": 31,
+  "oldWorkflowSHA256": "a9db919a99c8226477d4d163cefa66f89c0cebe20adbe13a0a41df1a495a240b",
+  "newWorkflowSHA256": "9f7c5cbd3e6480f1448682b8dc9c4e5777696c02dddaf545a14af808e14c5853",
+  "existingStepsAndGatesUnchanged": true,
+  "otherJobsUnchanged": true,
+  "desktopJobTimeoutMinutes": {
+    "before": 30,
+    "after": 45
+  },
+  "reason": "The expanded final run includes the previously skipped country/setup/motif checks and the actual C# CoreTests ODS export, in addition to the full handbook check. The first real run already exceeded 13 minutes.",
+  "newDependencyStep": "Install the existing cryptography runtime before the Global step that invokes the actual Python Organizer ODS export."
+}

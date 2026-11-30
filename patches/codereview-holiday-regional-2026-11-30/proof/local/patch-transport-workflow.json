@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "workflowSHA256": "381439dd8105ef2f75462ee8448858479ae71febb399c727f9f73349120b5cb0",
+  "bashBlocksValid": 31,
+  "jobs": 4,
+  "existingTestsGatesAndOtherStepsUnchanged": true,
+  "onlyApplyMaterializationAndBranchPathTriggersChanged": true
+}

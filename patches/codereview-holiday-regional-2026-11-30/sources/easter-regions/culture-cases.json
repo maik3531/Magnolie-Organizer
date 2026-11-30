@@ -1,0 +1,2260 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Expected source/scope cases prepared independently from culture-rules.json. Native UI/rendering checks are separate integration requirements.",
+  "easter": [
+    {
+      "id": "DE-2026-Sunday",
+      "date": "2026-04-05",
+      "country": "DE",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "DE-2026-Monday",
+      "date": "2026-04-06",
+      "country": "DE",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "DE-2027-Sunday",
+      "date": "2027-03-28",
+      "country": "DE",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "DE-2027-Monday",
+      "date": "2027-03-29",
+      "country": "DE",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "DE-2028-Sunday",
+      "date": "2028-04-16",
+      "country": "DE",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "DE-2028-Monday",
+      "date": "2028-04-17",
+      "country": "DE",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "AT-2026-Sunday",
+      "date": "2026-04-05",
+      "country": "AT",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "AT-2026-Monday",
+      "date": "2026-04-06",
+      "country": "AT",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "AT-2027-Sunday",
+      "date": "2027-03-28",
+      "country": "AT",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "AT-2027-Monday",
+      "date": "2027-03-29",
+      "country": "AT",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "AT-2028-Sunday",
+      "date": "2028-04-16",
+      "country": "AT",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "AT-2028-Monday",
+      "date": "2028-04-17",
+      "country": "AT",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "CH-2026-Sunday",
+      "date": "2026-04-05",
+      "country": "CH",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "CH-2026-Monday",
+      "date": "2026-04-06",
+      "country": "CH",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "CH-2027-Sunday",
+      "date": "2027-03-28",
+      "country": "CH",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "CH-2027-Monday",
+      "date": "2027-03-29",
+      "country": "CH",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "CH-2028-Sunday",
+      "date": "2028-04-16",
+      "country": "CH",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "CH-2028-Monday",
+      "date": "2028-04-17",
+      "country": "CH",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "LI-2026-Sunday",
+      "date": "2026-04-05",
+      "country": "LI",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "LI-2026-Monday",
+      "date": "2026-04-06",
+      "country": "LI",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "LI-2027-Sunday",
+      "date": "2027-03-28",
+      "country": "LI",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "LI-2027-Monday",
+      "date": "2027-03-29",
+      "country": "LI",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "LI-2028-Sunday",
+      "date": "2028-04-16",
+      "country": "LI",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "LI-2028-Monday",
+      "date": "2028-04-17",
+      "country": "LI",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "LU-2026-Sunday",
+      "date": "2026-04-05",
+      "country": "LU",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "LU-2026-Monday",
+      "date": "2026-04-06",
+      "country": "LU",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "LU-2027-Sunday",
+      "date": "2027-03-28",
+      "country": "LU",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "LU-2027-Monday",
+      "date": "2027-03-29",
+      "country": "LU",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "LU-2028-Sunday",
+      "date": "2028-04-16",
+      "country": "LU",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "LU-2028-Monday",
+      "date": "2028-04-17",
+      "country": "LU",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "BE-2026-Sunday",
+      "date": "2026-04-05",
+      "country": "BE",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "BE-2026-Monday",
+      "date": "2026-04-06",
+      "country": "BE",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "BE-2027-Sunday",
+      "date": "2027-03-28",
+      "country": "BE",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "BE-2027-Monday",
+      "date": "2027-03-29",
+      "country": "BE",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "BE-2028-Sunday",
+      "date": "2028-04-16",
+      "country": "BE",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "BE-2028-Monday",
+      "date": "2028-04-17",
+      "country": "BE",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "NL-2026-Sunday",
+      "date": "2026-04-05",
+      "country": "NL",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "NL-2026-Monday",
+      "date": "2026-04-06",
+      "country": "NL",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "NL-2027-Sunday",
+      "date": "2027-03-28",
+      "country": "NL",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "NL-2027-Monday",
+      "date": "2027-03-29",
+      "country": "NL",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "NL-2028-Sunday",
+      "date": "2028-04-16",
+      "country": "NL",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "NL-2028-Monday",
+      "date": "2028-04-17",
+      "country": "NL",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "FR-2026-Sunday",
+      "date": "2026-04-05",
+      "country": "FR",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "FR-2026-Monday",
+      "date": "2026-04-06",
+      "country": "FR",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "FR-2027-Sunday",
+      "date": "2027-03-28",
+      "country": "FR",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "FR-2027-Monday",
+      "date": "2027-03-29",
+      "country": "FR",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "FR-2028-Sunday",
+      "date": "2028-04-16",
+      "country": "FR",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "FR-2028-Monday",
+      "date": "2028-04-17",
+      "country": "FR",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "IT-2026-Sunday",
+      "date": "2026-04-05",
+      "country": "IT",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "IT-2026-Monday",
+      "date": "2026-04-06",
+      "country": "IT",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "IT-2027-Sunday",
+      "date": "2027-03-28",
+      "country": "IT",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "IT-2027-Monday",
+      "date": "2027-03-29",
+      "country": "IT",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "IT-2028-Sunday",
+      "date": "2028-04-16",
+      "country": "IT",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "IT-2028-Monday",
+      "date": "2028-04-17",
+      "country": "IT",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "PL-2026-Sunday",
+      "date": "2026-04-05",
+      "country": "PL",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "PL-2026-Monday",
+      "date": "2026-04-06",
+      "country": "PL",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "PL-2027-Sunday",
+      "date": "2027-03-28",
+      "country": "PL",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "PL-2027-Monday",
+      "date": "2027-03-29",
+      "country": "PL",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "PL-2028-Sunday",
+      "date": "2028-04-16",
+      "country": "PL",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "PL-2028-Monday",
+      "date": "2028-04-17",
+      "country": "PL",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "CZ-2026-Sunday",
+      "date": "2026-04-05",
+      "country": "CZ",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "CZ-2026-Monday",
+      "date": "2026-04-06",
+      "country": "CZ",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "CZ-2027-Sunday",
+      "date": "2027-03-28",
+      "country": "CZ",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "CZ-2027-Monday",
+      "date": "2027-03-29",
+      "country": "CZ",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "CZ-2028-Sunday",
+      "date": "2028-04-16",
+      "country": "CZ",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "CZ-2028-Monday",
+      "date": "2028-04-17",
+      "country": "CZ",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "DK-2026-Sunday",
+      "date": "2026-04-05",
+      "country": "DK",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "DK-2026-Monday",
+      "date": "2026-04-06",
+      "country": "DK",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "DK-2027-Sunday",
+      "date": "2027-03-28",
+      "country": "DK",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "DK-2027-Monday",
+      "date": "2027-03-29",
+      "country": "DK",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "DK-2028-Sunday",
+      "date": "2028-04-16",
+      "country": "DK",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "DK-2028-Monday",
+      "date": "2028-04-17",
+      "country": "DK",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "NO-2026-Sunday",
+      "date": "2026-04-05",
+      "country": "NO",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "NO-2026-Monday",
+      "date": "2026-04-06",
+      "country": "NO",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "NO-2027-Sunday",
+      "date": "2027-03-28",
+      "country": "NO",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "NO-2027-Monday",
+      "date": "2027-03-29",
+      "country": "NO",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "NO-2028-Sunday",
+      "date": "2028-04-16",
+      "country": "NO",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "NO-2028-Monday",
+      "date": "2028-04-17",
+      "country": "NO",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "SE-2026-Sunday",
+      "date": "2026-04-05",
+      "country": "SE",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "SE-2026-Monday",
+      "date": "2026-04-06",
+      "country": "SE",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "SE-2027-Sunday",
+      "date": "2027-03-28",
+      "country": "SE",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "SE-2027-Monday",
+      "date": "2027-03-29",
+      "country": "SE",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "SE-2028-Sunday",
+      "date": "2028-04-16",
+      "country": "SE",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "SE-2028-Monday",
+      "date": "2028-04-17",
+      "country": "SE",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Spanish-positive-Monday-ES-CT",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-CT",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Spanish-Sunday-ES-CT",
+      "date": "2027-03-28",
+      "country": "ES",
+      "region": "ES-CT",
+      "expected": []
+    },
+    {
+      "id": "Spanish-positive-Monday-ES-CT-BA",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-CT-BA",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Spanish-Sunday-ES-CT-BA",
+      "date": "2027-03-28",
+      "country": "ES",
+      "region": "ES-CT-BA",
+      "expected": []
+    },
+    {
+      "id": "Spanish-positive-Monday-ES-CT-TG",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-CT-TG",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Spanish-Sunday-ES-CT-TG",
+      "date": "2027-03-28",
+      "country": "ES",
+      "region": "ES-CT-TG",
+      "expected": []
+    },
+    {
+      "id": "Spanish-positive-Monday-ES-VC",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-VC",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Spanish-Sunday-ES-VC",
+      "date": "2027-03-28",
+      "country": "ES",
+      "region": "ES-VC",
+      "expected": []
+    },
+    {
+      "id": "Spanish-positive-Monday-ES-VC-AN",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-VC-AN",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Spanish-Sunday-ES-VC-AN",
+      "date": "2027-03-28",
+      "country": "ES",
+      "region": "ES-VC-AN",
+      "expected": []
+    },
+    {
+      "id": "Spanish-positive-Monday-ES-IB",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-IB",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Spanish-Sunday-ES-IB",
+      "date": "2027-03-28",
+      "country": "ES",
+      "region": "ES-IB",
+      "expected": []
+    },
+    {
+      "id": "Spanish-positive-Monday-ES-IB-PM",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-IB-PM",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Spanish-Sunday-ES-IB-PM",
+      "date": "2027-03-28",
+      "country": "ES",
+      "region": "ES-IB-PM",
+      "expected": []
+    },
+    {
+      "id": "Spanish-positive-Monday-ES-MC",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-MC",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Spanish-Sunday-ES-MC",
+      "date": "2027-03-28",
+      "country": "ES",
+      "region": "ES-MC",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Spanish-positive-Monday-ES-MC-MU",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-MC-MU",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Spanish-Sunday-ES-MC-MU",
+      "date": "2027-03-28",
+      "country": "ES",
+      "region": "ES-MC-MU",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Spanish-not-approved-Monday-no-region",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "Spanish-not-approved-Monday-ES-MD",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-MD",
+      "expected": []
+    },
+    {
+      "id": "Spanish-not-approved-Monday-ES-MD-MD",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-MD-MD",
+      "expected": []
+    },
+    {
+      "id": "Spanish-not-approved-Monday-ES-AN",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-AN",
+      "expected": []
+    },
+    {
+      "id": "Spanish-not-approved-Monday-ES-AN-SE",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-AN-SE",
+      "expected": []
+    },
+    {
+      "id": "Spanish-not-approved-Monday-ES-GA",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-GA",
+      "expected": []
+    },
+    {
+      "id": "Spanish-not-approved-Monday-ES-PV",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-PV",
+      "expected": []
+    },
+    {
+      "id": "Spanish-not-approved-Monday-ES-CT-FAKE",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-CT-FAKE",
+      "expected": []
+    },
+    {
+      "id": "Spanish-not-approved-Monday-ES-VC-UNKNOWN",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-VC-UNKNOWN",
+      "expected": []
+    },
+    {
+      "id": "Spanish-not-approved-Monday-CH-ZH",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "CH-ZH",
+      "expected": []
+    },
+    {
+      "id": "Swiss-national-Sunday-CH-ZH",
+      "date": "2026-04-05",
+      "country": "CH",
+      "region": "CH-ZH",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Swiss-no-countrywide-Monday-CH-ZH",
+      "date": "2026-04-06",
+      "country": "CH",
+      "region": "CH-ZH",
+      "expected": []
+    },
+    {
+      "id": "Swiss-national-Sunday-CH-GE",
+      "date": "2026-04-05",
+      "country": "CH",
+      "region": "CH-GE",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Swiss-no-countrywide-Monday-CH-GE",
+      "date": "2026-04-06",
+      "country": "CH",
+      "region": "CH-GE",
+      "expected": []
+    },
+    {
+      "id": "Swiss-national-Sunday-CH-TI",
+      "date": "2026-04-05",
+      "country": "CH",
+      "region": "CH-TI",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Swiss-no-countrywide-Monday-CH-TI",
+      "date": "2026-04-06",
+      "country": "CH",
+      "region": "CH-TI",
+      "expected": []
+    },
+    {
+      "id": "Swiss-national-Sunday-CH-VS",
+      "date": "2026-04-05",
+      "country": "CH",
+      "region": "CH-VS",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "Swiss-no-countrywide-Monday-CH-VS",
+      "date": "2026-04-06",
+      "country": "CH",
+      "region": "CH-VS",
+      "expected": []
+    },
+    {
+      "id": "RO-2026-eastern-Pascha",
+      "date": "2026-04-12",
+      "country": "RO",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "RO-2026-no-automatic-eastern-Monday",
+      "date": "2026-04-13",
+      "country": "RO",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "RO-2026-no-unioned-western-alternative",
+      "date": "2026-04-05",
+      "country": "RO",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "RO-2027-eastern-Pascha",
+      "date": "2027-05-02",
+      "country": "RO",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "RO-2027-no-automatic-eastern-Monday",
+      "date": "2027-05-03",
+      "country": "RO",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "RO-2027-no-unioned-western-alternative",
+      "date": "2027-03-28",
+      "country": "RO",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "RO-2028-eastern-Pascha",
+      "date": "2028-04-16",
+      "country": "RO",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "RO-2028-no-automatic-eastern-Monday",
+      "date": "2028-04-17",
+      "country": "RO",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "UA-2026-eastern-Pascha",
+      "date": "2026-04-12",
+      "country": "UA",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "UA-2026-no-automatic-eastern-Monday",
+      "date": "2026-04-13",
+      "country": "UA",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "UA-2026-no-unioned-western-alternative",
+      "date": "2026-04-05",
+      "country": "UA",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "UA-2027-eastern-Pascha",
+      "date": "2027-05-02",
+      "country": "UA",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "UA-2027-no-automatic-eastern-Monday",
+      "date": "2027-05-03",
+      "country": "UA",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "UA-2027-no-unioned-western-alternative",
+      "date": "2027-03-28",
+      "country": "UA",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "UA-2028-eastern-Pascha",
+      "date": "2028-04-16",
+      "country": "UA",
+      "region": "",
+      "expected": [
+        "easter"
+      ]
+    },
+    {
+      "id": "UA-2028-no-automatic-eastern-Monday",
+      "date": "2028-04-17",
+      "country": "UA",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "unapproved-or-unsupported-country-CN",
+      "date": "2026-04-05",
+      "country": "CN",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "unapproved-or-unsupported-country-JP",
+      "date": "2026-04-05",
+      "country": "JP",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "unapproved-or-unsupported-country-SA",
+      "date": "2026-04-05",
+      "country": "SA",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "unapproved-or-unsupported-country-GB",
+      "date": "2026-04-05",
+      "country": "GB",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "unapproved-or-unsupported-country-FI",
+      "date": "2026-04-05",
+      "country": "FI",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "unapproved-or-unsupported-country-GR",
+      "date": "2026-04-05",
+      "country": "GR",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "DE-date-boundary-2026-04-04",
+      "date": "2026-04-04",
+      "country": "DE",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "DE-date-boundary-2026-04-07",
+      "date": "2026-04-07",
+      "country": "DE",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "DE-date-boundary-2027-04-28",
+      "date": "2027-04-28",
+      "country": "DE",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "DE-date-boundary-2025-04-20",
+      "date": "2025-04-20",
+      "country": "DE",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "DE-date-boundary-2029-04-01",
+      "date": "2029-04-01",
+      "country": "DE",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "SE-Saturday-is-explicit-open-gap",
+      "date": "2027-03-27",
+      "country": "SE",
+      "region": "",
+      "expected": []
+    },
+    {
+      "id": "country-switch-invalidates-Spanish-rule",
+      "date": "2027-03-29",
+      "country": "CH",
+      "region": "ES-CT",
+      "expected": []
+    }
+  ],
+  "advent": [
+    {
+      "id": "DE-2026-Advent-1",
+      "date": "2026-11-29",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "DE-2026-Advent-2",
+      "date": "2026-12-06",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "DE-2026-Advent-3",
+      "date": "2026-12-13",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "DE-2026-Advent-4",
+      "date": "2026-12-20",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "DE-2026-before-first",
+      "date": "2026-11-22",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "DE-2026-weekday",
+      "date": "2026-11-30",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "DE-2027-Advent-1",
+      "date": "2027-11-28",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "DE-2027-Advent-2",
+      "date": "2027-12-05",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "DE-2027-Advent-3",
+      "date": "2027-12-12",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "DE-2027-Advent-4",
+      "date": "2027-12-19",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "DE-2027-before-first",
+      "date": "2027-11-21",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "DE-2027-weekday",
+      "date": "2027-11-29",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "DE-2028-Advent-1",
+      "date": "2028-12-03",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "DE-2028-Advent-2",
+      "date": "2028-12-10",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "DE-2028-Advent-3",
+      "date": "2028-12-17",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "DE-2028-Advent-4",
+      "date": "2028-12-24",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "DE-2028-before-first",
+      "date": "2028-11-26",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "DE-2028-weekday",
+      "date": "2028-12-04",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "AT-2026-Advent-1",
+      "date": "2026-11-29",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "AT-2026-Advent-2",
+      "date": "2026-12-06",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "AT-2026-Advent-3",
+      "date": "2026-12-13",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "AT-2026-Advent-4",
+      "date": "2026-12-20",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "AT-2026-before-first",
+      "date": "2026-11-22",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "AT-2026-weekday",
+      "date": "2026-11-30",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "AT-2027-Advent-1",
+      "date": "2027-11-28",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "AT-2027-Advent-2",
+      "date": "2027-12-05",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "AT-2027-Advent-3",
+      "date": "2027-12-12",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "AT-2027-Advent-4",
+      "date": "2027-12-19",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "AT-2027-before-first",
+      "date": "2027-11-21",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "AT-2027-weekday",
+      "date": "2027-11-29",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "AT-2028-Advent-1",
+      "date": "2028-12-03",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "AT-2028-Advent-2",
+      "date": "2028-12-10",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "AT-2028-Advent-3",
+      "date": "2028-12-17",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "AT-2028-Advent-4",
+      "date": "2028-12-24",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "AT-2028-before-first",
+      "date": "2028-11-26",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "AT-2028-weekday",
+      "date": "2028-12-04",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "DK-2026-Advent-1",
+      "date": "2026-11-29",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "DK-2026-Advent-2",
+      "date": "2026-12-06",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "DK-2026-Advent-3",
+      "date": "2026-12-13",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "DK-2026-Advent-4",
+      "date": "2026-12-20",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "DK-2026-before-first",
+      "date": "2026-11-22",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "DK-2026-weekday",
+      "date": "2026-11-30",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "DK-2027-Advent-1",
+      "date": "2027-11-28",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "DK-2027-Advent-2",
+      "date": "2027-12-05",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "DK-2027-Advent-3",
+      "date": "2027-12-12",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "DK-2027-Advent-4",
+      "date": "2027-12-19",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "DK-2027-before-first",
+      "date": "2027-11-21",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "DK-2027-weekday",
+      "date": "2027-11-29",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "DK-2028-Advent-1",
+      "date": "2028-12-03",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "DK-2028-Advent-2",
+      "date": "2028-12-10",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "DK-2028-Advent-3",
+      "date": "2028-12-17",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "DK-2028-Advent-4",
+      "date": "2028-12-24",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "DK-2028-before-first",
+      "date": "2028-11-26",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "DK-2028-weekday",
+      "date": "2028-12-04",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "NO-2026-Advent-1",
+      "date": "2026-11-29",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "NO-2026-Advent-2",
+      "date": "2026-12-06",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "NO-2026-Advent-3",
+      "date": "2026-12-13",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "NO-2026-Advent-4",
+      "date": "2026-12-20",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "NO-2026-before-first",
+      "date": "2026-11-22",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "NO-2026-weekday",
+      "date": "2026-11-30",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "NO-2027-Advent-1",
+      "date": "2027-11-28",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "NO-2027-Advent-2",
+      "date": "2027-12-05",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "NO-2027-Advent-3",
+      "date": "2027-12-12",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "NO-2027-Advent-4",
+      "date": "2027-12-19",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "NO-2027-before-first",
+      "date": "2027-11-21",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "NO-2027-weekday",
+      "date": "2027-11-29",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "NO-2028-Advent-1",
+      "date": "2028-12-03",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "NO-2028-Advent-2",
+      "date": "2028-12-10",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "NO-2028-Advent-3",
+      "date": "2028-12-17",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "NO-2028-Advent-4",
+      "date": "2028-12-24",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "NO-2028-before-first",
+      "date": "2028-11-26",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "NO-2028-weekday",
+      "date": "2028-12-04",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "SE-2026-Advent-1",
+      "date": "2026-11-29",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "SE-2026-Advent-2",
+      "date": "2026-12-06",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "SE-2026-Advent-3",
+      "date": "2026-12-13",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "SE-2026-Advent-4",
+      "date": "2026-12-20",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "SE-2026-before-first",
+      "date": "2026-11-22",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "SE-2026-weekday",
+      "date": "2026-11-30",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "SE-2027-Advent-1",
+      "date": "2027-11-28",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "SE-2027-Advent-2",
+      "date": "2027-12-05",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "SE-2027-Advent-3",
+      "date": "2027-12-12",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "SE-2027-Advent-4",
+      "date": "2027-12-19",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "SE-2027-before-first",
+      "date": "2027-11-21",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "SE-2027-weekday",
+      "date": "2027-11-29",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "SE-2028-Advent-1",
+      "date": "2028-12-03",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "SE-2028-Advent-2",
+      "date": "2028-12-10",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "SE-2028-Advent-3",
+      "date": "2028-12-17",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "SE-2028-Advent-4",
+      "date": "2028-12-24",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "SE-2028-before-first",
+      "date": "2028-11-26",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "SE-2028-weekday",
+      "date": "2028-12-04",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "LU-2026-Advent-1",
+      "date": "2026-11-29",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "LU-2026-Advent-2",
+      "date": "2026-12-06",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "LU-2026-Advent-3",
+      "date": "2026-12-13",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "LU-2026-Advent-4",
+      "date": "2026-12-20",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "LU-2026-before-first",
+      "date": "2026-11-22",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "LU-2026-weekday",
+      "date": "2026-11-30",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "LU-2027-Advent-1",
+      "date": "2027-11-28",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "LU-2027-Advent-2",
+      "date": "2027-12-05",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "LU-2027-Advent-3",
+      "date": "2027-12-12",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "LU-2027-Advent-4",
+      "date": "2027-12-19",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "LU-2027-before-first",
+      "date": "2027-11-21",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "LU-2027-weekday",
+      "date": "2027-11-29",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "LU-2028-Advent-1",
+      "date": "2028-12-03",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "LU-2028-Advent-2",
+      "date": "2028-12-10",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 2
+    },
+    {
+      "id": "LU-2028-Advent-3",
+      "date": "2028-12-17",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 3
+    },
+    {
+      "id": "LU-2028-Advent-4",
+      "date": "2028-12-24",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 4
+    },
+    {
+      "id": "LU-2028-before-first",
+      "date": "2028-11-26",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "LU-2028-weekday",
+      "date": "2028-12-04",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "DK-no-new-rule-before-window",
+      "date": "2025-11-30",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "DK-no-new-rule-after-window",
+      "date": "2029-12-02",
+      "country": "DK",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "NO-no-new-rule-before-window",
+      "date": "2025-11-30",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "NO-no-new-rule-after-window",
+      "date": "2029-12-02",
+      "country": "NO",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "SE-no-new-rule-before-window",
+      "date": "2025-11-30",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "SE-no-new-rule-after-window",
+      "date": "2029-12-02",
+      "country": "SE",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "LU-no-new-rule-before-window",
+      "date": "2025-11-30",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "LU-no-new-rule-after-window",
+      "date": "2029-12-02",
+      "country": "LU",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "DE-legacy-begins-1950",
+      "date": "1950-12-03",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "DE-no-pre-1950-legacy",
+      "date": "1949-11-27",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "DE-legacy-after-new-window",
+      "date": "2029-12-02",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "DE-legacy-before-new-window",
+      "date": "2025-11-30",
+      "country": "DE",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "AT-legacy-begins-1950",
+      "date": "1950-12-03",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "AT-no-pre-1950-legacy",
+      "date": "1949-11-27",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "AT-legacy-after-new-window",
+      "date": "2029-12-02",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "AT-legacy-before-new-window",
+      "date": "2025-11-30",
+      "country": "AT",
+      "region": "",
+      "expectedCandles": 1
+    },
+    {
+      "id": "CN-no-unreviewed-Advent",
+      "date": "2028-12-24",
+      "country": "CN",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "JP-no-unreviewed-Advent",
+      "date": "2028-12-24",
+      "country": "JP",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "ES-no-unreviewed-Advent",
+      "date": "2028-12-24",
+      "country": "ES",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "CH-no-unreviewed-Advent",
+      "date": "2028-12-24",
+      "country": "CH",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "FI-no-unreviewed-Advent",
+      "date": "2028-12-24",
+      "country": "FI",
+      "region": "",
+      "expectedCandles": 0
+    },
+    {
+      "id": "GR-no-unreviewed-Advent",
+      "date": "2028-12-24",
+      "country": "GR",
+      "region": "",
+      "expectedCandles": 0
+    }
+  ],
+  "integrationCases": [
+    {
+      "id": "region-switch",
+      "steps": [
+        {
+          "date": "2027-03-29",
+          "country": "ES",
+          "region": "ES-CT-BA",
+          "expected": [
+            "easter"
+          ]
+        },
+        {
+          "date": "2027-03-29",
+          "country": "ES",
+          "region": "ES-MD-MD",
+          "expected": []
+        },
+        {
+          "date": "2027-03-29",
+          "country": "ES",
+          "region": "ES-CT-BA",
+          "expected": [
+            "easter"
+          ]
+        }
+      ],
+      "requirement": "Changing selection immediately recomputes the motif; no old-region cache or merged alternatives."
+    },
+    {
+      "id": "empty-holiday-provider",
+      "date": "2026-11-29",
+      "country": "DK",
+      "publicRows": [],
+      "schoolRows": [],
+      "expected": [
+        "advent:1"
+      ],
+      "requirement": "A cultural Advent rule is sufficient even with no fetched holiday."
+    },
+    {
+      "id": "provider-row-not-cultural-approval",
+      "date": "2026-04-05",
+      "country": "JP",
+      "publicRows": [
+        {
+          "type": "Public",
+          "name": "Easter"
+        }
+      ],
+      "expected": [],
+      "requirement": "A Public/Bank/School row or translated holiday label cannot invent an eggs motif."
+    },
+    {
+      "id": "language-independent",
+      "date": "2027-03-29",
+      "country": "ES",
+      "region": "ES-MD-MD",
+      "languages": [
+        "de",
+        "en",
+        "es",
+        "uk",
+        "ar"
+      ],
+      "expected": [],
+      "requirement": "Changing UI language never selects another country, region or calendar tradition."
+    },
+    {
+      "id": "composite-2028",
+      "date": "2028-12-24",
+      "countries": [
+        "DE",
+        "AT",
+        "DK",
+        "NO",
+        "SE",
+        "LU"
+      ],
+      "expected": [
+        "christmas-eve",
+        "advent:4"
+      ],
+      "requirement": "Keep both independently matching motifs; fourth Advent must not erase Christmas Eve."
+    },
+    {
+      "id": "same-easter-identity-different-date",
+      "pairs": [
+        {
+          "country": "DE",
+          "date": "2026-04-05"
+        },
+        {
+          "country": "RO",
+          "date": "2026-04-12"
+        },
+        {
+          "country": "UA",
+          "date": "2026-04-12"
+        }
+      ],
+      "expectedFestivalId": "easter",
+      "requirement": "Different date traditions retain the same egg/festival identity."
+    },
+    {
+      "id": "same-day-2028-dedup",
+      "date": "2028-04-16",
+      "countries": [
+        "DE",
+        "RO",
+        "UA"
+      ],
+      "expectedFestivalId": "easter",
+      "expectedOccurrencesPerDay": 1,
+      "requirement": "Coincident western/eastern dates must not duplicate the same cultural motif."
+    },
+    {
+      "id": "no-work-calendar-mutation",
+      "requirement": "Adding/removing culture rules leaves public/school rows, full/partial-day entitlement, replace coverage, weekly hours and wage calculations unchanged."
+    },
+    {
+      "id": "substitute-rest-day",
+      "requirement": "Transferred/substitute public holidays do not move Easter or Christmas cultural identity away from its independently computed/source-documented date."
+    }
+  ]
+}
