@@ -69,6 +69,9 @@ try {
         'android-tablet-audit-2026-11-26.md') {
         Write-Fixture (Join-Path $root "contracts/$name") '# Synthetic public contract documentation'
     }
+    $license = 'contracts/fixtures/holiday-groups-2026-11-28/OPENHOLIDAYS-DATA-LICENSE.txt'
+    $licensePath = Join-Path $root $license
+    Write-Fixture $licensePath 'OpenHolidays data attribution'
     foreach ($relative in 'local.token', 'local.secret', 'local.pem', '.private-testing/personal.json',
         'an-claude.md', 'shared/magnolie-handbuch/web/.private-testing/personal.json',
         'shared/magnolie-handbuch/web/local.token', 'shared/magnolie-organizer/web/local.token',
@@ -94,12 +97,19 @@ try {
     if (@($names | Where-Object { $_ -cmatch '^contracts/(macos-issue-publication-2026-11-26|macos-verification-2026-11-26)/' }).Count) {
         throw 'Public handoff evidence entered release source enumeration.'
     }
-    foreach ($relative in 'unexpected.sh', 'macos-verification-2026-11-26-copy/unexpected.log',
+    foreach ($relative in 'unexpected.sh', 'OPENHOLIDAYS-DATA-LICENSE.txt', 'macos-verification-2026-11-26-copy/unexpected.log',
         'macos-verification-2026-11-27/unexpected.log', 'nested/macos-verification-2026-11-26/unexpected.log') {
         $unexpected = Join-Path $root "contracts/$relative"
         Write-Fixture $unexpected 'Not an approved contract or evidence path'
         try { Assert-Rejected { Get-ReleaseArchiveSources $root | Out-Null } }
         finally { Remove-Item -LiteralPath $unexpected }
+    }
+    $licenseBytes = [IO.File]::ReadAllBytes($licensePath)
+    foreach ($invalidLicense in @([byte[]]@(32), [byte[]]@(255))) {
+        try {
+            [IO.File]::WriteAllBytes($licensePath, $invalidLicense)
+            Assert-Rejected { Get-ReleaseArchiveSources $root | Out-Null }
+        } finally { [IO.File]::WriteAllBytes($licensePath, $licenseBytes) }
     }
     foreach ($required in 'kontakt-sync-contract.json', 'cycle-forecast-vectors.json', 'baum-1-receipt-v1.md') {
         $contract = Join-Path $root "contracts/$required"
@@ -115,7 +125,7 @@ try {
     foreach ($name in 'ProfileLease.cs', 'SmsSubmissionJournal.cs', 'BaumReceipt.cs', 'CloudBackupWorker.cs',
         'FirstRunSetupPhoneServices.cs', 'FirstRunPhoneStartup.cs', 'TelefonInvitation.cs',
         'WindowsCallNotifications.cs', 'TelefonCallActions.cs',
-        'contracts/device-status-v4.md', 'contracts/native-call-audio.md', 'contracts/call-alert-actions-v2.md',
+         $license, 'contracts/device-status-v4.md', 'contracts/native-call-audio.md', 'contracts/call-alert-actions-v2.md',
         'contracts/sms-plan-review-v1.md', 'contracts/media-recovery-preview.md',
         'contracts/baum-1-receipt-v1-vectors.json', 'contracts/phone-setup-daemon-lifecycle.md', 'contracts/cycle-forecast-vectors.json',
         'shared/magnolie-handbuch/web/i18n/en.js',

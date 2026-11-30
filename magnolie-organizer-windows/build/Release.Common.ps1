@@ -199,6 +199,7 @@ function Get-ReleaseArchiveSources([string] $Root) {
     # Refs #787: these exact public handoff/proof trees are not release inputs.
     # Keep new reviewed JSON/Markdown contracts and all existing safety checks.
     $evidenceDirectories = @('macos-issue-publication-2026-11-26', 'macos-verification-2026-11-26')
+    $holidayFixtureLicense = 'fixtures/holiday-groups-2026-11-28/OPENHOLIDAYS-DATA-LICENSE.txt'
     foreach ($entry in Get-ChildItem -LiteralPath $contracts -Force) {
         if ($entry.Name -cin $evidenceDirectories -and
             (-not $entry.PSIsContainer -or ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0)) {
@@ -215,11 +216,15 @@ function Get-ReleaseArchiveSources([string] $Root) {
             Assert-SourceFileSafe $file
             continue
         }
-        if ($file.Extension -cnotin @('.json', '.md')) { throw 'Only reviewed JSON/Markdown contracts may enter source archives.' }
+        if ($file.Extension -cnotin @('.json', '.md') -and $relative -cne $holidayFixtureLicense) {
+            throw "Unexpected file in shared contracts: $relative"
+        }
         Assert-SourceFileSafe $file
-        $content = [IO.File]::ReadAllText($file.FullName)
+        $content = if ($relative -ceq $holidayFixtureLicense) {
+            [Text.UTF8Encoding]::new($false, $true).GetString([IO.File]::ReadAllBytes($file.FullName))
+        } else { [IO.File]::ReadAllText($file.FullName) }
         if ($file.Extension -ceq '.json') { [void]($content | ConvertFrom-Json) }
-        elseif (-not $content.Trim()) { throw 'Empty contract documentation.' }
+        elseif (-not $content.Trim()) { throw "Empty contract documentation or license: $relative" }
         [pscustomobject]@{ Source = $file.FullName; Relative = "contracts/$relative" }
     }
     $oracle = Join-Path (Split-Path -Parent $Root) 'magnolie-organizer/pruefungen/fixtures/recurrence-rfc-oracle.json'
