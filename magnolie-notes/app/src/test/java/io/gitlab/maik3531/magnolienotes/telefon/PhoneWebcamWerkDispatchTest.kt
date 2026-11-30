@@ -257,7 +257,12 @@ class PhoneWebcamWerkDispatchTest {
             f.work.openNativeGalleryFileConnection(f.peer.device_id, f.peer.static_public, f.parent, 0) { true }.use { file ->
                 val token = checkNotNull(lane.incomingIntentFor(GalleryMediaType.IMAGES))
                 assertSame(lane, file.mediaAgreement)
-                assertSame(token, file.runtime.receiveConsentIntent(GalleryMediaType.IMAGES))
+                assertSame(originalIntent, token)
+                // The shared-settings Hello does not negotiate the separate photo transport.
+                val rejected = assertThrows(PhotoFolderScopeError::class.java) {
+                    file.runtime.receiveConsentIntent(GalleryMediaType.IMAGES)
+                }
+                assertEquals("gallery_incoming_handlers_unavailable", rejected.message)
                 assertNull(lane.intentFor(GalleryMediaType.IMAGES))
                 assertNull(lane.incomingIntentFor(GalleryMediaType.VIDEO))
                 assertNull(file.runtime.currentRequest()) // No file-control grant or actual transfer.

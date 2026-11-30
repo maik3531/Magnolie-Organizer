@@ -108,6 +108,13 @@ aufgeführt.
   Speichern und die Grenze zum Hintergrunddienst. Je sechs Fälle auf
   öffentlicher Basis und privater Quellzusammenstellung bestanden.
 
+- [#879](https://github.com/maik3531/Magnolie-Organizer/issues/879): Die
+  Notes-Prüfung trennt die Quittung gemeinsamer Medieneinstellungen von
+  der Aushandlung des nativen Fotoempfangs. Acht Dispatch- und elf
+  Screen-Testfälle bestanden ohne Skips. Die abgeglichenen Einstellungen
+  bleiben gültig; ein fehlender separater Foto-Handshake blockiert den
+  Empfang. Produktcode und Buildschalter blieben unverändert.
+
 - [#269](https://github.com/maik3531/Magnolie-Organizer/issues/269):
   Bei einem neuen direkten Linux-SSHFS-Mount wird der authentifizierte
   Gerätename als bereinigter Mountquellenname übernommen. Ein echter
