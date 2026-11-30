@@ -130340,6 +130340,18 @@ z@nI3Sa03CI5Vs=~0qF&|CK>_P6}JyC0VfT&Mm+&@2Dd##0e2La)mQ;Hw?J6|!y&g9
 zdjY~5xB8X=bqlxjq5<9kw{N8ZJrtJ~x&a`!;<*7r2)8xD0i6c7=Ewo|cDM3B0zUz_
 UM?nJA0k=&<0?snGEOr86BPCK<4gdfE
 
+diff --git a/magnolie-organizer-windows/tests/CoreTests.csproj b/magnolie-organizer-windows/tests/CoreTests.csproj
+index 0c1797c..242ce86 100644
+--- a/magnolie-organizer-windows/tests/CoreTests.csproj
++++ b/magnolie-organizer-windows/tests/CoreTests.csproj
+@@ -369,6 +369,7 @@
+     <Compile Include="..\WindowsFirewall.cs" Link="WindowsFirewall.cs" />
+     <Compile Include="..\NativeLocalization.cs" Link="NativeLocalization.cs" />
+     <Compile Include="..\FirstRunSetupState.cs" Link="FirstRunSetupState.cs" />
++    <Compile Include="..\OfficialHolidayCatalogData.Generated.cs" Link="OfficialHolidayCatalogData.Generated.cs" />
+     <Compile Include="..\FirstRunSetupPhoneServices.cs" Link="FirstRunSetupPhoneServices.cs" />
+     <Compile Include="..\FirstRunPhoneStartup.cs" Link="FirstRunPhoneStartup.cs" />
+     <Compile Include="..\ShellLauncher.cs" Link="ShellLauncher.cs" />
 diff --git a/magnolie-organizer-windows/tests/TimeSheetExportTests.cs b/magnolie-organizer-windows/tests/TimeSheetExportTests.cs
 index 4bd8821..a8dc66e 100644
 --- a/magnolie-organizer-windows/tests/TimeSheetExportTests.cs

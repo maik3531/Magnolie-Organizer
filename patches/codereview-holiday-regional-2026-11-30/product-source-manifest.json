@@ -3,7 +3,7 @@
   "issue": 860,
   "baseCommit": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
   "patch": "product-regional-expansion-860.patch",
-  "patchSHA256": "fc6cb4c7bf9e36f4e36923ba34165f9c76b0ca36f1dfb03d38c823b3b532125e",
+  "patchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
   "supersedesPatch": "patches/codereview-holiday-global-2026-11-29/product-global-expansion-860.patch",
   "files": [
     {
@@ -630,6 +630,11 @@
       "path": "magnolie-organizer-windows/app/web/i18n/zh_CN.js",
       "sha256": "ebbd8ffe63609180cb0d45e69bc01e4532d10cc406c703ec6e0e34d63d4dc871",
       "bytes": 170381
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/CoreTests.csproj",
+      "sha256": "08d39acca910baa3df29bfc4d148bddfa878414c6c59934183865b76d802e280",
+      "bytes": 36643
     },
     {
       "path": "magnolie-organizer-windows/tests/TimeSheetExportTests.cs",

@@ -72,3 +72,40 @@ Seiten in 20 UI-Sprachen/beiden Plattformen, neun Katalogtests und identischer
 QR-Bauhash. Diese Teilbelege machen den fehlgeschlagenen Gesamtlauf nicht grün.
 Die neue Revision wird vollständig erneut an ihren eigenen Patch-/Dateihashes
 gemessen. Lauf 1: sieben fehlgeschlagene Desktopschritte, C#-ODS übersprungen.
+
+## Zweiter Lauf: fehlende Generatorquelle im bestehenden C#-Testprojekt
+
+Der zweite Lauf [46355605059](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46355605059)
+prüft Reviewcommit `33740c1bdfe208fbb4d5de702e98c29e23dd1b6e` und Patch
+`fc6cb4c7bf9e36f4e36923ba34165f9c76b0ca36f1dfb03d38c823b3b532125e`.
+Er hat genau einen fehlgeschlagenen Schritt: den erstmals erreichten echten
+C#-ODS-Test. Alle anderen Desktop-Schritte sowie Swift, Kotlin und Windows-Setup
+bestanden. Das tatsächliche Protokoll meldet am 30.11.2026 um 04:57:58 UTC:
+
+```text
+FirstRunSetupState.cs(275,13): error CS0103: The name 'OfficialHolidayCatalogData' does not exist in the current context [.../tests/CoreTests.csproj]
+The build failed.
+```
+
+`CoreTests.csproj` kompiliert den tatsächlichen `FirstRunSetupState.cs`, dessen
+Regionsprüfung nun die generierten Providergebiete verwendet. Die zugehörige
+Datei `OfficialHolidayCatalogData.Generated.cs` fehlte in diesem Testprojekt.
+Der getrennte native Windows-Setup-Host hatte sie bereits korrekt eingebunden.
+Die C#-ODS-Fälle wurden in diesem zweiten Lauf deshalb noch nicht ausgeführt.
+
+Die Korrektur ergänzt genau eine `Compile Include`-Zeile direkt neben
+`FirstRunSetupState.cs`. Drei getrennte statische Prüfungen bestätigen den
+fehlenden Typbezug, die eigenständige Generatorquelle und unveränderte
+Assertions. Der Test ruft weiterhin den ursprünglichen
+`DocumentExportService.CreateTimeSpreadsheet` auf und prüft alle 20 tatsächlichen
+Desktop-Projektionen als ODS-Archive. Ein erfolgreicher Compiler-/ODS-Lauf steht
+für die korrigierte Fassung noch aus.
+
+Neuer kumulativer Patch:
+`8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d`,
+174 Produktdateien. Die bisherigen 173 Dateiinhalte sind gegenüber dem zweiten
+Lauf bytegleich; hinzu kommt ausschließlich die Korrektur von `CoreTests.csproj`.
+Vorwärts-/Rückwärtsanwendung und alle 174 Dateihashes sind in
+[`local/patch-roundtrip-coretests.json`](local/patch-roundtrip-coretests.json)
+gebunden. Die Belege beider älteren Läufe behalten jeweils ihre ursprüngliche
+Commit-, Patch- und Dateibindung.
