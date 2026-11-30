@@ -1,0 +1,138 @@
+Verification on a8c9d346d901c9ad2eda4df7a47239be3668ceaf, 2026-11-30.
+Python 3.12.14, pytest 9.2.0.
+Local paths are replaced by <test-python> and <previous-patch>.
+
+{
+  "command": [
+    "git",
+    "apply",
+    "--check",
+    "<previous-patch>/setup-provider-fixture-877.patch"
+  ],
+  "exit": 1,
+  "output": "error: patch failed: magnolie-organizer/pruefungen/test_setup_holidays.py:1\nerror: magnolie-organizer/pruefungen/test_setup_holidays.py: patch does not apply\n"
+}
+
+{
+  "command": [
+    "git",
+    "apply",
+    "--unidiff-zero",
+    "<previous-patch>/setup-provider-fixture-877.patch"
+  ],
+  "exit": 0,
+  "output": ""
+}
+
+{
+  "command": [
+    "git",
+    "hash-object",
+    "magnolie-organizer/pruefungen/test_setup_holidays.py"
+  ],
+  "exit": 0,
+  "output": "2c81adc10f5a1685adc8709167aea3a9a59f0abb\n"
+}
+
+{
+  "command": [
+    "git",
+    "apply",
+    "--reverse",
+    "--check",
+    "patches/codereview-holiday-setup-fixture-2026-11-30/setup-provider-fixture-877-v2.patch"
+  ],
+  "exit": 0,
+  "output": ""
+}
+
+{
+  "command": [
+    "git",
+    "apply",
+    "--reverse",
+    "patches/codereview-holiday-setup-fixture-2026-11-30/setup-provider-fixture-877-v2.patch"
+  ],
+  "exit": 0,
+  "output": ""
+}
+
+{
+  "command": [
+    "git",
+    "hash-object",
+    "magnolie-organizer/pruefungen/test_setup_holidays.py"
+  ],
+  "exit": 0,
+  "output": "c238d876cd4124de16a11ae6b46e93196a4b7fe5\n"
+}
+
+{
+  "command": [
+    "git",
+    "apply",
+    "--check",
+    "patches/codereview-holiday-setup-fixture-2026-11-30/setup-provider-fixture-877-v2.patch"
+  ],
+  "exit": 0,
+  "output": ""
+}
+
+{
+  "command": [
+    "git",
+    "apply",
+    "patches/codereview-holiday-setup-fixture-2026-11-30/setup-provider-fixture-877-v2.patch"
+  ],
+  "exit": 0,
+  "output": ""
+}
+
+{
+  "command": [
+    "git",
+    "hash-object",
+    "magnolie-organizer/pruefungen/test_setup_holidays.py"
+  ],
+  "exit": 0,
+  "output": "2c81adc10f5a1685adc8709167aea3a9a59f0abb\n"
+}
+
+{
+  "command": [
+    "git",
+    "diff",
+    "--check"
+  ],
+  "exit": 0,
+  "output": ""
+}
+
+{
+  "command": [
+    "<test-python>",
+    "-m",
+    "pytest",
+    "-q",
+    "magnolie-organizer/pruefungen/test_setup_holidays.py",
+    "-k",
+    "test_actual_provider_url_and_empty_availability"
+  ],
+  "exit": 0,
+  "output": "...                                                                      [100%]\n3 passed, 61 deselected in 1.60s\n"
+}
+
+{
+  "command": [
+    "git",
+    "hash-object",
+    "patches/codereview-holiday-setup-fixture-2026-11-30/setup-provider-fixture-877-v2.patch"
+  ],
+  "exit": 0,
+  "output": "93b79bed7a17bbb3e5196c3757588c124064d2d1\n"
+}
+
+{
+  "patch_sha256": "8a83f938d200bd0a4f52cb0e16713e0e2e2be6ec8648a9fe692d10420676a7df",
+  "patch_git_blob": "93b79bed7a17bbb3e5196c3757588c124064d2d1"
+}

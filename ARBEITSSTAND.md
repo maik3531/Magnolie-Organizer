@@ -7,6 +7,15 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
+- [#877](https://github.com/maik3531/Magnolie-Organizer/issues/877): Auf dem
+  Reviewzweig `review/holiday-hosttest-877-patch-20261130` liegt der korrigierte
+  Ferien-Hosttestpatch V2. Der Test verwendet den vorhandenen Provider-Testhost;
+  V2 ergänzt den zuvor fehlenden Patchkontext. Reguläres Anwenden/Rücknehmen
+  rekonstruiert die geprüften Quellblobs; drei Providerfälle erneut bestanden.
+  Frühere CI-Nachweise für 36 Provider-, 60 GTK- und eine Katalogprüfung sind
+  auf identischen Eingaben gebunden. [Übergabe und Einzelpatch](patches/codereview-holiday-setup-fixture-2026-11-30/PATCH-APPLY-VERIFICATION.md).
+  Produktübernahme durch Codex offen, keine Veröffentlichung.
+
 - [#883](https://github.com/maik3531/Magnolie-Organizer/issues/883): Der
   Live-Paritätsprüfer erkennt die vorhandenen, gebundenen Speicher-,
   Antwort-, Erinnerungs- und Feiertagsumschläge. Ungebundene Spreads bleiben

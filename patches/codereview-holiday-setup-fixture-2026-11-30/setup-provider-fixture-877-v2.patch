@@ -1,0 +1,67 @@
+diff --git a/magnolie-organizer/pruefungen/test_setup_holidays.py b/magnolie-organizer/pruefungen/test_setup_holidays.py
+index c238d876cd4124de16a11ae6b46e93196a4b7fe5..2c81adc10f5a1685adc8709167aea3a9a59f0abb 100644
+--- a/magnolie-organizer/pruefungen/test_setup_holidays.py
++++ b/magnolie-organizer/pruefungen/test_setup_holidays.py
+@@ -1,10 +1,10 @@
+ """Real GTK controls/loop and offline provider contracts, no host services."""
+-import ast
+ import gettext
+ import json
+ from pathlib import Path
+ import re
+ import sys
++from urllib.parse import parse_qs, urlsplit
+ 
+ import pytest
+ 
+@@ -185,29 +185,33 @@ def test_all_catalog_artifacts_and_placeholders():
+ 
+ @pytest.mark.parametrize("country,region", [("DE", "DE-SN"), ("AT", "AT-9"), ("CH", "CH-ZH")])
+ def test_actual_provider_url_and_empty_availability(country, region):
+-    # Compile actual provider functions only: importing the application would initialize host services.
+-    source = ast.parse((ROOT / "bin/magnolie-organizer").read_text())
+-    names = {"feiertage_abrufen", "_openholidays_auswerten", "_name_waehlen", "_feiertag_sprache",
+-             "_openholidays_region_code", "_openholidays_schulgruppen"}
+-    code = ast.Module(body=[node for node in source.body if isinstance(node, ast.FunctionDef) and node.name in names], type_ignores=[])
+-    scope = dict(json=json, _=lambda x: x, ngettext=lambda one, many, n: one if n == 1 else many,
+-                 _REGIONAL={"language": "en"}, _ist_iso=lambda x: bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", x)),
+-                 FEIERTAG_DIENST="https://openholidaysapi.org", FEIERTAG_ABRUF_MAX=8 * 1024 * 1024,
+-                 GroessenFehler=type("GroessenFehler", (RuntimeError,), {}), kanonischer_text=str.casefold)
+-    exec(compile(code, "actual-holiday-provider", "exec"), scope)
++    # Share the maintained AST host; do not import the running GTK application.
++    from test_holiday_fetch_coverage import product_functions
++
++    scope = product_functions()
+     urls = []
+     def fetch(url):
+-        urls.append(url)
+-        return "[]"  # No invented holiday records: empty/unavailable remains empty.
++        urls.append(urlsplit(url))
++        return "[]"  # Empty/unavailable is not verified coverage.
++    provider_region = "AT-WI" if region == "AT-9" else region
++    expected = {"countryIsoCode": [country], "subdivisionCode": [provider_region],
++                "languageIsoCode": ["EN"], "validFrom": ["2026-01-01"],
++                "validTo": ["2026-12-31"]}
++
++    def check_requests(paths):
++        assert [url.path for url in urls] == paths
++        assert all(url.scheme == "https" and url.netloc == "openholidaysapi.org"
++                   and parse_qs(url.query) == expected for url in urls)
++
+     result = scope["feiertage_abrufen"](country, region, [2026], True, fetch)
+     assert result["feiertage"] == []
++    assert result["abrufbereiche"] == []
+     assert result["bericht"] == "The service returned no entries for this selection."
+-    assert len(urls) == 2 and "/SchoolHolidays?" in urls[1]
+-    provider_region = "AT-WI" if region == "AT-9" else region
+-    assert all("countryIsoCode=" + country in url and "subdivisionCode=" + provider_region in url for url in urls)
++    check_requests(["/PublicHolidays", "/SchoolHolidays"])
+     urls.clear()
+-    scope["feiertage_abrufen"](country, region, [2026], False, fetch)
+-    assert len(urls) == 1 and "SchoolHolidays" not in urls[0]
++    result = scope["feiertage_abrufen"](country, region, [2026], False, fetch)
++    assert result["feiertage"] == [] and result["abrufbereiche"] == []
++    check_requests(["/PublicHolidays"])
+     urls.clear()
+     with pytest.raises(RuntimeError, match="not available"):
+         scope["feiertage_abrufen"](country, "US-XX", [2026], True, fetch)
