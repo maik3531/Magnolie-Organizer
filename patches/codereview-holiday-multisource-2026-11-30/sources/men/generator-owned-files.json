@@ -1,0 +1,56 @@
+{
+  "issue": 860,
+  "filesFrozen": true,
+  "files": [
+    {
+      "path": "contracts/holiday-source-routing.json",
+      "bytes": 31139,
+      "sha256": "b0b3061a5b7b19b71a7918238ad1fadc872e4e9a43e499d5cdc396e9d25fd9a0"
+    },
+    {
+      "path": "tools/generate_holiday_catalog.py",
+      "bytes": 36196,
+      "sha256": "5d323604d45a309b82658f0eaf41a9a7d5f6abb8d803f91a65091279c13104bd"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/setup-country-catalogs.py",
+      "bytes": 17829,
+      "sha256": "f1c8c2377d90691ca00fecca71362a1bc1ac706e7988a85a457b269b71db28ea"
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_holiday_catalog_data.py",
+      "bytes": 2463827,
+      "sha256": "2d9ffb0fe1edf35da0a170090f44136ab8041ea1ea083c51d7b13cc40b6ac9d5"
+    },
+    {
+      "path": "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs",
+      "bytes": 2464584,
+      "sha256": "75775b6976f478b56496849aec3956369f7d8a4777ee9c1a08082151f220cadc"
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift",
+      "bytes": 2432085,
+      "sha256": "71652dd8bcf54e466583db2bf6ecd91148d786229f857ef4b9276765c84f2c65"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt",
+      "bytes": 2655101,
+      "sha256": "ab3710b412d4d78bcd48dfe9aa81ac3243dcc2276b5d761107cf77e7d35229ee"
+    }
+  ],
+  "calendarRevision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6",
+  "fullSetupCountryCli": {
+    "status": "blocked",
+    "reason": "msgfmt executable is absent; full gettext/native/web translation contract was not completed",
+    "command": "python3 magnolie-organizer-windows/tests/setup-country-catalogs.py --report <report>"
+  },
+  "targetedGeneratorVerification": {
+    "positiveChecks": 51,
+    "rejectedMutations": 31,
+    "legacyCountries": 36,
+    "legacyEntries": 3028,
+    "setupChoices": 861,
+    "providerAndRoutedChoices": 810
+  },
+  "writesAfterFingerprint": false
+}

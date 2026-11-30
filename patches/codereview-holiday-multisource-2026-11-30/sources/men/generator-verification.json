@@ -1,0 +1,191 @@
+{
+  "ok": true,
+  "checks": 51,
+  "checkDescriptions": [
+    "Reviewed profile validates",
+    "Policy remains valid with status verified",
+    "Policy keeps ownership with status verified",
+    "Only verified status produces dated facts: verified",
+    "Policy remains valid with status blocked",
+    "Policy keeps ownership with status blocked",
+    "Only verified status produces dated facts: blocked",
+    "Policy remains valid with status unverified",
+    "Policy keeps ownership with status unverified",
+    "Only verified status produces dated facts: unverified",
+    "Policy remains valid with status retired",
+    "Policy keeps ownership with status retired",
+    "Only verified status produces dated facts: retired",
+    "128 ASCII character source ID is accepted",
+    "An unselected unverified registry record grants no selection",
+    "Existing ten generated destinations retained",
+    "Generated output current: magnolie-organizer/bin/magnolie_holiday_catalog_data.py",
+    "Generated output current: magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs",
+    "Generated output current: Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift",
+    "Generated output current: Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt",
+    "Generated output current: magnolie-organizer/web/anwendung.js",
+    "Generated output current: magnolie-organizer-windows/app/web/anwendung.js",
+    "Generated output current: magnolie-organizer/bin/magnolie_setup_ui.py",
+    "Generated output current: magnolie-organizer-windows/FirstRunSetupForm.cs",
+    "Generated output current: magnolie-organizer/web/appearance.js",
+    "Generated output current: magnolie-organizer-windows/app/web/appearance.js",
+    "Legacy CATALOG_JSON exact bytes unchanged",
+    "Legacy official country/region registry unchanged",
+    "Python carries exact routing contract",
+    "Existing provider regions unchanged",
+    "Only PL added to generated provider registry",
+    "PL setup registry carries exact 16 scopes",
+    "PL setup registry carries 16 names",
+    "Native setup exposes exactly 861 geographic choices",
+    "Native setup exposes original 794 provider choices plus 16 Polish provinces",
+    "Every Polish code and source name survives setup normalization",
+    "Native setup rejects foreign and unknown Polish selections",
+    "One routing metadata constant: magnolie-organizer/web/anwendung.js",
+    "JS policy exact: magnolie-organizer/web/anwendung.js",
+    "No dated calendar embedded in JS: magnolie-organizer/web/anwendung.js",
+    "One existing PL country row: magnolie-organizer/web/anwendung.js",
+    "PL UI exact scopes: magnolie-organizer/web/anwendung.js",
+    "PL mixed routing retains partial regional semantics: magnolie-organizer/web/anwendung.js",
+    "Metadata precedes country registry: magnolie-organizer/web/anwendung.js",
+    "One routing metadata constant: magnolie-organizer-windows/app/web/anwendung.js",
+    "JS policy exact: magnolie-organizer-windows/app/web/anwendung.js",
+    "No dated calendar embedded in JS: magnolie-organizer-windows/app/web/anwendung.js",
+    "One existing PL country row: magnolie-organizer-windows/app/web/anwendung.js",
+    "PL UI exact scopes: magnolie-organizer-windows/app/web/anwendung.js",
+    "PL mixed routing retains partial regional semantics: magnolie-organizer-windows/app/web/anwendung.js",
+    "Metadata precedes country registry: magnolie-organizer-windows/app/web/anwendung.js"
+  ],
+  "mutationCount": 31,
+  "mutations": [
+    {
+      "case": "source ID empty",
+      "rejected": true
+    },
+    {
+      "case": "source ID 129 ASCII characters",
+      "rejected": true
+    },
+    {
+      "case": "source ID non-ASCII",
+      "rejected": true
+    },
+    {
+      "case": "source ID separator injection",
+      "rejected": true
+    },
+    {
+      "case": "wrong canonical revision",
+      "rejected": true
+    },
+    {
+      "case": "nonhex canonical revision",
+      "rejected": true
+    },
+    {
+      "case": "uppercase canonical revision",
+      "rejected": true
+    },
+    {
+      "case": "non-ASCII scope ID",
+      "rejected": true
+    },
+    {
+      "case": "foreign row country",
+      "rejected": true
+    },
+    {
+      "case": "foreign row region",
+      "rejected": true
+    },
+    {
+      "case": "duplicate row region",
+      "rejected": true
+    },
+    {
+      "case": "false nationwide scope",
+      "rejected": true
+    },
+    {
+      "case": "empty required-region row",
+      "rejected": true
+    },
+    {
+      "case": "public kind in school source",
+      "rejected": true
+    },
+    {
+      "case": "public provider type in school source",
+      "rejected": true
+    },
+    {
+      "case": "unpublished 2029 row",
+      "rejected": true
+    },
+    {
+      "case": "reversed interval",
+      "rejected": true
+    },
+    {
+      "case": "duplicate logical record ID",
+      "rejected": true
+    },
+    {
+      "case": "invalid logical record ID",
+      "rejected": true
+    },
+    {
+      "case": "school-year deletion grant",
+      "rejected": true
+    },
+    {
+      "case": "public-year deletion grant in school source",
+      "rejected": true
+    },
+    {
+      "case": "unknown evidence source",
+      "rejected": true
+    },
+    {
+      "case": "invalid evidence SHA",
+      "rejected": true
+    },
+    {
+      "case": "missing province name",
+      "rejected": true
+    },
+    {
+      "case": "foreign parent region",
+      "rejected": true
+    },
+    {
+      "case": "policy country mismatch",
+      "rejected": true
+    },
+    {
+      "case": "policy kind mismatch",
+      "rejected": true
+    },
+    {
+      "case": "duplicate policy",
+      "rejected": true
+    },
+    {
+      "case": "unknown policy source",
+      "rejected": true
+    },
+    {
+      "case": "duplicate policy source",
+      "rejected": true
+    },
+    {
+      "case": "advertised year without positive facts",
+      "rejected": true
+    }
+  ],
+  "legacyCountries": 36,
+  "legacyEntries": 3028,
+  "calendarRevision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6",
+  "routingContractSha256": "b0b3061a5b7b19b71a7918238ad1fadc872e4e9a43e499d5cdc396e9d25fd9a0",
+  "baselineSourceSha256": "7eb5f4f83d62f700008c18be371ad8035d5f5e17ad93b8f3e68c3d1574faa34a",
+  "baselineMode": "file",
+  "nativeCompilationClaimed": false
+}

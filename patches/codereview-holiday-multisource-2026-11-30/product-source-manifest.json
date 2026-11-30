@@ -1,0 +1,137 @@
+{
+  "issue": 860,
+  "scope": "Reviewed MEN school source selected independently of public holidays, exact region/year and record provenance",
+  "productMain": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+  "basePackage": "patches/codereview-holiday-regional-2026-11-30",
+  "baseManifestSHA256": "2faf31059275bef63cd649e427d90f4a9e93ef391f5c122f1725b27c1534a757",
+  "basePatchSHA256": "8ba24948fc37f95989c742a4d43c7af5ac1074ceb72eaf411268488ea1fc8f2d",
+  "patch": "product-multisource-860.patch",
+  "patchSHA256": "85ac25718f3f1e1b8f5b0ed015aeba2c4e0d9844e87af1cc160e5b1e3ac82c07",
+  "files": [
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt",
+      "beforeSHA256": "a4e5734ecaa69873c05ad3bd7e8bec26bb9d74e1872df59653052767980d2e48",
+      "sha256": "a594aa9b9a719a42f04358bd107bb463dce249a78bba332996721ec7ffb37b25"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt",
+      "beforeSHA256": "15ebecfe8a30ba7f6c2d765f71a1d0c1a56cd1ff016da2ec1b5996c48f7d06ff",
+      "sha256": "ab3710b412d4d78bcd48dfe9aa81ac3243dcc2276b5d761107cf77e7d35229ee"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt",
+      "beforeSHA256": "322f14d652c2a378710346672f0f48d3894e5a6feb4e1894b78a7c019caf528e",
+      "sha256": "513d3635a27d9e1ec2b1d42639680a69268aaa5f72bef0f225ec6855cbcc6fa0"
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift",
+      "beforeSHA256": "07fd1334ca316f7f6e9bfc2958e4a9d785f537263c44d0224d41ffc61ef9ff49",
+      "sha256": "e68d431c515a8eec6b394cbcc2369acd0ee86ed317f76fe1abb09c6d99630f12"
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift",
+      "beforeSHA256": "ed270d8116d09c40ca5edbfc3c6bc1b4f995d362a2d77548a95b797de5419129",
+      "sha256": "71652dd8bcf54e466583db2bf6ecd91148d786229f857ef4b9276765c84f2c65"
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift",
+      "beforeSHA256": "40f3a7b1b1f6151eac055ae1fc51dee85b1580e023622bdc5fe4639e679f66be",
+      "sha256": "66bd4dcf1b7b75f2cd3f80eb3c0445d96d79c325b8c07ba99fa378a2a1f86b26"
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift",
+      "beforeSHA256": "83055f2ddc411012daa122ecd0926280fe4efcfcc3ff9d2b151085ab5b5e7c86",
+      "sha256": "406b3ddb4a4f10949dd7cc963e2918e824dbede79764c2b31aa69fceb2bdbaa3"
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/tests/holiday-groups-live/Doubles.swift",
+      "beforeSHA256": "973254fb69df7946fdb4ab88cf297028fd39970dd8a30e23d1f3d5d9908a199e",
+      "sha256": "79b7698bec6539817a699f286fbc1575a6b59ae5cbd0abaaf663e37d098bce7c"
+    },
+    {
+      "path": "contracts/holiday-source-routing.json",
+      "beforeSHA256": null,
+      "sha256": "b0b3061a5b7b19b71a7918238ad1fadc872e4e9a43e499d5cdc396e9d25fd9a0"
+    },
+    {
+      "path": "magnolie-organizer-windows/BridgeDispatcher.cs",
+      "beforeSHA256": "8f34e05cf2e35217db38086a8a78dfe17a846c6f148e68cd32a5d1b832cff1e6",
+      "sha256": "5507b2e9ad36e1d00c9c93327ef9ce667d03598c9518d5e84e44ce695f5aa1ee"
+    },
+    {
+      "path": "magnolie-organizer-windows/OfficialHolidayCatalog.cs",
+      "beforeSHA256": "d98150f68c753ee3bcb08088faff2128f6df77f0c57c73e15fff3e6533006af0",
+      "sha256": "a66a2c7fc949f02b476fce87f6788e63eae02713ec3689fdaca3974bd7676d57"
+    },
+    {
+      "path": "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs",
+      "beforeSHA256": "7499e941c0eb3c40efa374938cf66ad03d9265921f6f96bff3b17ba18cb81706",
+      "sha256": "75775b6976f478b56496849aec3956369f7d8a4777ee9c1a08082151f220cadc"
+    },
+    {
+      "path": "magnolie-organizer-windows/OpenHolidayData.cs",
+      "beforeSHA256": "bda9fc24a950fb5a3f3600f3a7e28f5145abfe8133f00dc8d97e0c3da90fb29c",
+      "sha256": "adcc7500c3e68874fd2df8f7340f6c8dc50a831392c769294c912c25a7116cbd"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "beforeSHA256": "287b2f47355c17c496df6aefc0b988469aa0768400897f4a0a4521b8464d72b1",
+      "sha256": "994cba9ac7fc2812bb171dd8a476f70b59255db1a022becac9e616caed7e92e2"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt",
+      "beforeSHA256": "146b4d7d3f10db1e1ff3f34951fb48ae4e4576b6d73cf815d7f00304a312b46d",
+      "sha256": "0a0ff1f807c49391fc495af164a298021876a5790f67a50a1dfb3a1e750595e2"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-multisource.js",
+      "beforeSHA256": null,
+      "sha256": "683d92ccb0cde85ef6c57e0568dd07f9b23967ca6793e79a10e08d796f65d23e"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/setup-country-catalogs.py",
+      "beforeSHA256": "1b05af7b8c776aefca5c5859f14ec4d07e4f8e787fb4662bd8d5ad54291982a8",
+      "sha256": "f1c8c2377d90691ca00fecca71362a1bc1ac706e7988a85a457b269b71db28ea"
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie-organizer",
+      "beforeSHA256": "1b1921f2b618f23379769f50a03afccfeaca145b139eb200aae43e2204ecce4f",
+      "sha256": "e412e70000c16d1ce23509a32eab6ffaa52be9994ada6e873a5e25fde8aa4443"
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_holiday_catalog.py",
+      "beforeSHA256": "d47d4e1a130be8b990a6c57b39b6ca5283d53037a7e516fe26f51a7811ececcb",
+      "sha256": "f18c6f127290b97abc7070617e0c4782b949ebdc2c48aa3cd012743337028fca"
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_holiday_catalog_data.py",
+      "beforeSHA256": "7eb5f4f83d62f700008c18be371ad8035d5f5e17ad93b8f3e68c3d1574faa34a",
+      "sha256": "2d9ffb0fe1edf35da0a170090f44136ab8041ea1ea083c51d7b13cc40b6ac9d5"
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_holiday_fetch_coverage.py",
+      "beforeSHA256": "c0a5f15f6641dbca4b328e7e4be45641b2036fef405bbb378963c36548e82220",
+      "sha256": "31d2318d8c24bd2ddce4ebe3794e6f74679606382e7ce129f0e387515882a7b9"
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_holiday_multisource.py",
+      "beforeSHA256": null,
+      "sha256": "571c7d1e2c6ccfc5869cc5c0268f394dfb514173bde5e9a8fa09d0d1dbe969f1"
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "beforeSHA256": "10c09b96aec9915cbb35251411180cba90f4f9d81de75ee2be3d9689b34659d9",
+      "sha256": "1fc9668e6c3e32d53d0b32773ef79d1ef5cf2200a6cc8e917071604902007194"
+    },
+    {
+      "path": "tools/generate_holiday_catalog.py",
+      "beforeSHA256": "8fd7dbe3d49c8e64ca9ac9f0c3c67795c8e5ee0a05d39c4b1d2f41c9710f9cf3",
+      "sha256": "5d323604d45a309b82658f0eaf41a9a7d5f6abb8d803f91a65091279c13104bd"
+    }
+  ],
+  "zeroContextGeneratedFiles": [
+    "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift",
+    "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs",
+    "magnolie-organizer/bin/magnolie_holiday_catalog_data.py"
+  ]
+}

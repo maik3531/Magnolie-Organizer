@@ -1,0 +1,716 @@
+{
+  "provider": "official-catalog",
+  "country": "PL",
+  "art": "school-holiday",
+  "status": "verified",
+  "revision": "415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6",
+  "reviewedOn": "2026-11-30",
+  "requiresRegion": true,
+  "regions": [
+    "PL-DS",
+    "PL-KP",
+    "PL-LB",
+    "PL-LD",
+    "PL-LU",
+    "PL-MA",
+    "PL-MZ",
+    "PL-OP",
+    "PL-PD",
+    "PL-PK",
+    "PL-PM",
+    "PL-SK",
+    "PL-SL",
+    "PL-WN",
+    "PL-WP",
+    "PL-ZP"
+  ],
+  "years": [
+    2025,
+    2026,
+    2027,
+    2028
+  ],
+  "scope": "general-public-school",
+  "calendar": {
+    "regions": [
+      "PL-DS",
+      "PL-KP",
+      "PL-LB",
+      "PL-LD",
+      "PL-LU",
+      "PL-MA",
+      "PL-MZ",
+      "PL-OP",
+      "PL-PD",
+      "PL-PK",
+      "PL-PM",
+      "PL-SK",
+      "PL-SL",
+      "PL-WN",
+      "PL-WP",
+      "PL-ZP"
+    ],
+    "publicYears": [],
+    "schoolYears": [
+      2025,
+      2026,
+      2027,
+      2028
+    ],
+    "publicCoverage": {},
+    "schoolCoverage": {},
+    "sources": [
+      {
+        "id": "men-index",
+        "url": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego",
+        "sha256": "4c4052c3e163aea9ea5544d1ae2da314448f3e6c4356dd0ecbf9991ee40dfdad",
+        "fetchedAt": "2026-11-30T09:29:54.339138+00:00",
+        "resolvedUrl": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego",
+        "status": 200,
+        "bytes": 26309,
+        "mime": "text/html;charset=UTF-8",
+        "rawFileIncluded": false,
+        "publicationMode": "Selected factual dates and source metadata only; original HTML, PDF, images and other assets are not redistributed."
+      },
+      {
+        "id": "men-calendar-2025-2026-page",
+        "url": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego-20252026",
+        "sha256": "e5fcfab7130d2d6eb790767c6172d4279c19d0cd5f8f3f8be149649c1c43b1f9",
+        "fetchedAt": "2026-11-30T09:29:54.174352+00:00",
+        "resolvedUrl": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego-20252026",
+        "status": 200,
+        "bytes": 23755,
+        "mime": "text/html;charset=UTF-8",
+        "rawFileIncluded": false,
+        "publicationMode": "Selected factual dates and source metadata only; original HTML, PDF, images and other assets are not redistributed.",
+        "publishedOrFileRevisionOn": "2025-04-29"
+      },
+      {
+        "id": "men-calendar-2025-2026-pdf",
+        "url": "https://www.gov.pl/attachment/7112b88a-0237-4f83-b133-0d72c4ac83dc",
+        "sha256": "f63fc779e3c1227f6ef42ebb7caba8b4e64b43c994ca5d8049d6cbcfa7a29579",
+        "fetchedAt": "2026-11-30T09:29:54.934965+00:00",
+        "resolvedUrl": "https://www.gov.pl/attachment/7112b88a-0237-4f83-b133-0d72c4ac83dc",
+        "status": 200,
+        "bytes": 215740,
+        "mime": "application/pdf",
+        "rawFileIncluded": false,
+        "publicationMode": "Selected factual dates and source metadata only; original HTML, PDF, images and other assets are not redistributed.",
+        "publishedOrFileRevisionOn": "2025-07-08",
+        "dateBasis": "revision token 20250708 in the attachment filename on the MEN landing page; not a second publication assertion"
+      },
+      {
+        "id": "men-calendar-2026-2027-page",
+        "url": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego-20262027",
+        "sha256": "90b5a9e01777af81606a19e68751b1b18b75bb72bb8ba41ecf0d4abeccf1d937",
+        "fetchedAt": "2026-11-30T09:29:54.174037+00:00",
+        "resolvedUrl": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego-20262027",
+        "status": 200,
+        "bytes": 23754,
+        "mime": "text/html;charset=UTF-8",
+        "rawFileIncluded": false,
+        "publicationMode": "Selected factual dates and source metadata only; original HTML, PDF, images and other assets are not redistributed.",
+        "publishedOrFileRevisionOn": "2026-05-15"
+      },
+      {
+        "id": "men-calendar-2026-2027-pdf",
+        "url": "https://www.gov.pl/attachment/07b00367-6dbc-48bf-a69e-eaf1da41e3b2",
+        "sha256": "88868e39afd1c423271341e63c920f73d346915637245ea81d3d2545fc937305",
+        "fetchedAt": "2026-11-30T09:29:54.656007+00:00",
+        "resolvedUrl": "https://www.gov.pl/attachment/07b00367-6dbc-48bf-a69e-eaf1da41e3b2",
+        "status": 200,
+        "bytes": 167698,
+        "mime": "application/pdf",
+        "rawFileIncluded": false,
+        "publicationMode": "Selected factual dates and source metadata only; original HTML, PDF, images and other assets are not redistributed.",
+        "publishedOrFileRevisionOn": "2026-05-15"
+      },
+      {
+        "id": "men-winter-2026",
+        "url": "https://www.gov.pl/web/edukacja/terminy-ferii-zimowych-w-roku-szkolnym-20252026",
+        "sha256": "07b058eb7f93db12adab9dad4baf1397d4ba676853269cb6d82fbf4e5969d8a0",
+        "fetchedAt": "2026-11-30T09:29:59.272576+00:00",
+        "resolvedUrl": "https://www.gov.pl/web/edukacja/terminy-ferii-zimowych-w-roku-szkolnym-20252026",
+        "status": 200,
+        "bytes": 24285,
+        "mime": "text/html;charset=UTF-8",
+        "rawFileIncluded": false,
+        "publicationMode": "Selected factual dates and source metadata only; original HTML, PDF, images and other assets are not redistributed.",
+        "publishedOrFileRevisionOn": "2024-06-25"
+      },
+      {
+        "id": "men-winter-2027",
+        "url": "https://www.gov.pl/web/edukacja/terminy-ferii-zimowych-w-roku-szkolnym-20262027",
+        "sha256": "b85c0f528168f4b1666b05dce62301ea0e1a6762588bdd3f1c8077e293b45bbd",
+        "fetchedAt": "2026-11-30T09:29:59.191612+00:00",
+        "resolvedUrl": "https://www.gov.pl/web/edukacja/terminy-ferii-zimowych-w-roku-szkolnym-20262027",
+        "status": 200,
+        "bytes": 24342,
+        "mime": "text/html;charset=UTF-8",
+        "rawFileIncluded": false,
+        "publicationMode": "Selected factual dates and source metadata only; original HTML, PDF, images and other assets are not redistributed.",
+        "publishedOrFileRevisionOn": "2025-05-16"
+      },
+      {
+        "id": "men-winter-2028",
+        "url": "https://www.gov.pl/web/edukacja/terminy-ferii-zimowych-w-roku-szkolnym-20272028",
+        "sha256": "317bc1d078fd88e7fb07b9fecb5a5eb178641a34ad07eaebbbf0b3dc2c824bd1",
+        "fetchedAt": "2026-11-30T09:29:59.273461+00:00",
+        "resolvedUrl": "https://www.gov.pl/web/edukacja/terminy-ferii-zimowych-w-roku-szkolnym-20272028",
+        "status": 200,
+        "bytes": 24311,
+        "mime": "text/html;charset=UTF-8",
+        "rawFileIncluded": false,
+        "publicationMode": "Selected factual dates and source metadata only; original HTML, PDF, images and other assets are not redistributed.",
+        "publishedOrFileRevisionOn": "2026-04-02"
+      },
+      {
+        "id": "men-announcement-2026-2027",
+        "url": "https://www.gov.pl/web/edukacja/ministerstwo-edukacji-narodowej-oglosilo-kalendarz-roku-szkolnego-20262027",
+        "sha256": "1fea0650ebf0425777eb8217e6212d9b14d29f795777026b8fd3a5c7ff9d60a3",
+        "fetchedAt": "2026-11-30T09:29:59.191718+00:00",
+        "resolvedUrl": "https://www.gov.pl/web/edukacja/ministerstwo-edukacji-narodowej-oglosilo-kalendarz-roku-szkolnego-20262027",
+        "status": 200,
+        "bytes": 26825,
+        "mime": "text/html;charset=UTF-8",
+        "rawFileIncluded": false,
+        "publicationMode": "Selected factual dates and source metadata only; original HTML, PDF, images and other assets are not redistributed.",
+        "publishedOrFileRevisionOn": "2026-05-15"
+      },
+      {
+        "id": "govpl-copyright",
+        "url": "https://www.gov.pl/web/gov/prawa-autorskie",
+        "sha256": "af24f976828d654df6f6949f96ccb7cb07bc5714585db715a9fae9fd9d7c0613",
+        "fetchedAt": "2026-11-30T09:29:59.191958+00:00",
+        "resolvedUrl": "https://www.gov.pl/web/gov/prawa-autorskie",
+        "status": 200,
+        "bytes": 12041,
+        "mime": "text/html;charset=UTF-8",
+        "rawFileIncluded": false,
+        "publicationMode": "Selected factual dates and source metadata only; original HTML, PDF, images and other assets are not redistributed."
+      },
+      {
+        "id": "men-school-year-regulation",
+        "url": "https://eli.gov.pl/api/acts/DU/2023/1211/text.pdf",
+        "sha256": "fa8dbd7d26528c1fb19c92619a2683135b33df3db361653bef9c6044cc472606",
+        "fetchedAt": "2026-11-30T09:31:28.974800+00:00",
+        "resolvedUrl": "https://eli.gov.pl/api/acts/DU/2023/1211/text.pdf",
+        "status": 200,
+        "bytes": 214370,
+        "mime": "application/pdf",
+        "rawFileIncluded": false,
+        "publicationMode": "Selected factual dates and source metadata only; original HTML, PDF, images and other assets are not redistributed.",
+        "publishedOrFileRevisionOn": "2023-06-27"
+      }
+    ],
+    "entries": [
+      {
+        "country": "PL",
+        "von": "2025-12-22",
+        "bis": "2025-12-31",
+        "name": "Zimowa przerwa świąteczna",
+        "names": {
+          "pl": "Zimowa przerwa świąteczna",
+          "en": "Christmas break",
+          "de": "Weihnachtsferien"
+        },
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": true,
+        "regions": [
+          "PL-DS",
+          "PL-KP",
+          "PL-LB",
+          "PL-LD",
+          "PL-LU",
+          "PL-MA",
+          "PL-MZ",
+          "PL-OP",
+          "PL-PD",
+          "PL-PK",
+          "PL-PM",
+          "PL-SK",
+          "PL-SL",
+          "PL-WN",
+          "PL-WP",
+          "PL-ZP"
+        ],
+        "comment": "MEN general public-school calendar, school year 2025/2026. School-local additional days and exceptional school calendars are not covered.",
+        "sourceRecordId": "christmas-2025-2026",
+        "sourceIds": [
+          "men-calendar-2025-2026-pdf"
+        ],
+        "schoolYear": "2025/2026"
+      },
+      {
+        "country": "PL",
+        "von": "2026-01-19",
+        "bis": "2026-02-01",
+        "name": "Ferie zimowe",
+        "names": {
+          "pl": "Ferie zimowe",
+          "en": "Winter holidays",
+          "de": "Winterferien"
+        },
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "PL-MZ",
+          "PL-PK",
+          "PL-PM",
+          "PL-SL",
+          "PL-WN"
+        ],
+        "comment": "MEN general public-school calendar, school year 2025/2026. School-local additional days and exceptional school calendars are not covered.",
+        "sourceRecordId": "winter-2026-group-1",
+        "sourceIds": [
+          "men-calendar-2025-2026-pdf",
+          "men-winter-2026"
+        ],
+        "schoolYear": "2025/2026"
+      },
+      {
+        "country": "PL",
+        "von": "2026-02-02",
+        "bis": "2026-02-15",
+        "name": "Ferie zimowe",
+        "names": {
+          "pl": "Ferie zimowe",
+          "en": "Winter holidays",
+          "de": "Winterferien"
+        },
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "PL-DS",
+          "PL-KP",
+          "PL-LD",
+          "PL-MA",
+          "PL-OP",
+          "PL-ZP"
+        ],
+        "comment": "MEN general public-school calendar, school year 2025/2026. School-local additional days and exceptional school calendars are not covered.",
+        "sourceRecordId": "winter-2026-group-2",
+        "sourceIds": [
+          "men-calendar-2025-2026-pdf",
+          "men-winter-2026"
+        ],
+        "schoolYear": "2025/2026"
+      },
+      {
+        "country": "PL",
+        "von": "2026-02-16",
+        "bis": "2026-03-01",
+        "name": "Ferie zimowe",
+        "names": {
+          "pl": "Ferie zimowe",
+          "en": "Winter holidays",
+          "de": "Winterferien"
+        },
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "PL-LB",
+          "PL-LU",
+          "PL-PD",
+          "PL-SK",
+          "PL-WP"
+        ],
+        "comment": "MEN general public-school calendar, school year 2025/2026. School-local additional days and exceptional school calendars are not covered.",
+        "sourceRecordId": "winter-2026-group-3",
+        "sourceIds": [
+          "men-calendar-2025-2026-pdf",
+          "men-winter-2026"
+        ],
+        "schoolYear": "2025/2026"
+      },
+      {
+        "country": "PL",
+        "von": "2026-04-02",
+        "bis": "2026-04-07",
+        "name": "Wiosenna przerwa świąteczna",
+        "names": {
+          "pl": "Wiosenna przerwa świąteczna",
+          "en": "Spring break",
+          "de": "Frühjahrsferien"
+        },
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": true,
+        "regions": [
+          "PL-DS",
+          "PL-KP",
+          "PL-LB",
+          "PL-LD",
+          "PL-LU",
+          "PL-MA",
+          "PL-MZ",
+          "PL-OP",
+          "PL-PD",
+          "PL-PK",
+          "PL-PM",
+          "PL-SK",
+          "PL-SL",
+          "PL-WN",
+          "PL-WP",
+          "PL-ZP"
+        ],
+        "comment": "MEN general public-school calendar, school year 2025/2026. School-local additional days and exceptional school calendars are not covered.",
+        "sourceRecordId": "spring-2025-2026",
+        "sourceIds": [
+          "men-calendar-2025-2026-pdf"
+        ],
+        "schoolYear": "2025/2026"
+      },
+      {
+        "country": "PL",
+        "von": "2026-06-27",
+        "bis": "2026-08-31",
+        "name": "Ferie letnie",
+        "names": {
+          "pl": "Ferie letnie",
+          "en": "Summer holidays",
+          "de": "Sommerferien"
+        },
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": true,
+        "regions": [
+          "PL-DS",
+          "PL-KP",
+          "PL-LB",
+          "PL-LD",
+          "PL-LU",
+          "PL-MA",
+          "PL-MZ",
+          "PL-OP",
+          "PL-PD",
+          "PL-PK",
+          "PL-PM",
+          "PL-SK",
+          "PL-SL",
+          "PL-WN",
+          "PL-WP",
+          "PL-ZP"
+        ],
+        "comment": "MEN general public-school calendar, school year 2025/2026. School-local additional days and exceptional school calendars are not covered.",
+        "sourceRecordId": "summer-2025-2026",
+        "sourceIds": [
+          "men-calendar-2025-2026-pdf"
+        ],
+        "schoolYear": "2025/2026"
+      },
+      {
+        "country": "PL",
+        "von": "2026-12-23",
+        "bis": "2026-12-31",
+        "name": "Zimowa przerwa świąteczna",
+        "names": {
+          "pl": "Zimowa przerwa świąteczna",
+          "en": "Christmas break",
+          "de": "Weihnachtsferien"
+        },
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": true,
+        "regions": [
+          "PL-DS",
+          "PL-KP",
+          "PL-LB",
+          "PL-LD",
+          "PL-LU",
+          "PL-MA",
+          "PL-MZ",
+          "PL-OP",
+          "PL-PD",
+          "PL-PK",
+          "PL-PM",
+          "PL-SK",
+          "PL-SL",
+          "PL-WN",
+          "PL-WP",
+          "PL-ZP"
+        ],
+        "comment": "MEN general public-school calendar, school year 2026/2027. School-local additional days and exceptional school calendars are not covered.",
+        "sourceRecordId": "christmas-2026-2027",
+        "sourceIds": [
+          "men-calendar-2026-2027-pdf"
+        ],
+        "schoolYear": "2026/2027"
+      },
+      {
+        "country": "PL",
+        "von": "2027-01-18",
+        "bis": "2027-01-31",
+        "name": "Ferie zimowe",
+        "names": {
+          "pl": "Ferie zimowe",
+          "en": "Winter holidays",
+          "de": "Winterferien"
+        },
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "PL-DS",
+          "PL-LD",
+          "PL-OP",
+          "PL-PD",
+          "PL-PK",
+          "PL-SK"
+        ],
+        "comment": "MEN general public-school calendar, school year 2026/2027. School-local additional days and exceptional school calendars are not covered.",
+        "sourceRecordId": "winter-2027-group-1",
+        "sourceIds": [
+          "men-calendar-2026-2027-pdf",
+          "men-winter-2027"
+        ],
+        "schoolYear": "2026/2027"
+      },
+      {
+        "country": "PL",
+        "von": "2027-02-01",
+        "bis": "2027-02-14",
+        "name": "Ferie zimowe",
+        "names": {
+          "pl": "Ferie zimowe",
+          "en": "Winter holidays",
+          "de": "Winterferien"
+        },
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "PL-LB",
+          "PL-MZ",
+          "PL-PM",
+          "PL-SL"
+        ],
+        "comment": "MEN general public-school calendar, school year 2026/2027. School-local additional days and exceptional school calendars are not covered.",
+        "sourceRecordId": "winter-2027-group-2",
+        "sourceIds": [
+          "men-calendar-2026-2027-pdf",
+          "men-winter-2027"
+        ],
+        "schoolYear": "2026/2027"
+      },
+      {
+        "country": "PL",
+        "von": "2027-02-15",
+        "bis": "2027-02-28",
+        "name": "Ferie zimowe",
+        "names": {
+          "pl": "Ferie zimowe",
+          "en": "Winter holidays",
+          "de": "Winterferien"
+        },
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "PL-KP",
+          "PL-LU",
+          "PL-MA",
+          "PL-WN",
+          "PL-WP",
+          "PL-ZP"
+        ],
+        "comment": "MEN general public-school calendar, school year 2026/2027. School-local additional days and exceptional school calendars are not covered.",
+        "sourceRecordId": "winter-2027-group-3",
+        "sourceIds": [
+          "men-calendar-2026-2027-pdf",
+          "men-winter-2027"
+        ],
+        "schoolYear": "2026/2027"
+      },
+      {
+        "country": "PL",
+        "von": "2027-03-25",
+        "bis": "2027-03-30",
+        "name": "Wiosenna przerwa świąteczna",
+        "names": {
+          "pl": "Wiosenna przerwa świąteczna",
+          "en": "Spring break",
+          "de": "Frühjahrsferien"
+        },
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": true,
+        "regions": [
+          "PL-DS",
+          "PL-KP",
+          "PL-LB",
+          "PL-LD",
+          "PL-LU",
+          "PL-MA",
+          "PL-MZ",
+          "PL-OP",
+          "PL-PD",
+          "PL-PK",
+          "PL-PM",
+          "PL-SK",
+          "PL-SL",
+          "PL-WN",
+          "PL-WP",
+          "PL-ZP"
+        ],
+        "comment": "MEN general public-school calendar, school year 2026/2027. School-local additional days and exceptional school calendars are not covered.",
+        "sourceRecordId": "spring-2026-2027",
+        "sourceIds": [
+          "men-calendar-2026-2027-pdf"
+        ],
+        "schoolYear": "2026/2027"
+      },
+      {
+        "country": "PL",
+        "von": "2027-06-26",
+        "bis": "2027-08-31",
+        "name": "Ferie letnie",
+        "names": {
+          "pl": "Ferie letnie",
+          "en": "Summer holidays",
+          "de": "Sommerferien"
+        },
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": true,
+        "regions": [
+          "PL-DS",
+          "PL-KP",
+          "PL-LB",
+          "PL-LD",
+          "PL-LU",
+          "PL-MA",
+          "PL-MZ",
+          "PL-OP",
+          "PL-PD",
+          "PL-PK",
+          "PL-PM",
+          "PL-SK",
+          "PL-SL",
+          "PL-WN",
+          "PL-WP",
+          "PL-ZP"
+        ],
+        "comment": "MEN general public-school calendar, school year 2026/2027. School-local additional days and exceptional school calendars are not covered.",
+        "sourceRecordId": "summer-2026-2027",
+        "sourceIds": [
+          "men-calendar-2026-2027-pdf"
+        ],
+        "schoolYear": "2026/2027"
+      },
+      {
+        "country": "PL",
+        "von": "2028-01-17",
+        "bis": "2028-01-30",
+        "name": "Ferie zimowe",
+        "names": {
+          "pl": "Ferie zimowe",
+          "en": "Winter holidays",
+          "de": "Winterferien"
+        },
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "PL-KP",
+          "PL-LU",
+          "PL-PK",
+          "PL-PM",
+          "PL-SL",
+          "PL-WP",
+          "PL-ZP"
+        ],
+        "comment": "MEN general public-school calendar, school year 2027/2028. School-local additional days and exceptional school calendars are not covered.",
+        "sourceRecordId": "winter-2028-group-1",
+        "sourceIds": [
+          "men-winter-2028"
+        ],
+        "schoolYear": "2027/2028"
+      },
+      {
+        "country": "PL",
+        "von": "2028-01-31",
+        "bis": "2028-02-13",
+        "name": "Ferie zimowe",
+        "names": {
+          "pl": "Ferie zimowe",
+          "en": "Winter holidays",
+          "de": "Winterferien"
+        },
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "PL-LD",
+          "PL-MZ",
+          "PL-PD",
+          "PL-WN"
+        ],
+        "comment": "MEN general public-school calendar, school year 2027/2028. School-local additional days and exceptional school calendars are not covered.",
+        "sourceRecordId": "winter-2028-group-2",
+        "sourceIds": [
+          "men-winter-2028"
+        ],
+        "schoolYear": "2027/2028"
+      },
+      {
+        "country": "PL",
+        "von": "2028-02-14",
+        "bis": "2028-02-27",
+        "name": "Ferie zimowe",
+        "names": {
+          "pl": "Ferie zimowe",
+          "en": "Winter holidays",
+          "de": "Winterferien"
+        },
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "PL-DS",
+          "PL-LB",
+          "PL-MA",
+          "PL-OP",
+          "PL-SK"
+        ],
+        "comment": "MEN general public-school calendar, school year 2027/2028. School-local additional days and exceptional school calendars are not covered.",
+        "sourceRecordId": "winter-2028-group-3",
+        "sourceIds": [
+          "men-winter-2028"
+        ],
+        "schoolYear": "2027/2028"
+      }
+    ],
+    "displayName": "Poland",
+    "sourceLabel": "Ministerstwo Edukacji Narodowej (MEN) — general public-school calendar",
+    "limitations": [
+      "Standard public primary and secondary school holidays only. School-specific, art-school, independent-school and exceptional special/boarding-school calendars are not certified.",
+      "2025 includes the December school break only. The 2025/26 and 2026/27 MEN school-year calendars are represented; years identify positive dated facts, not complete replacement coverage.",
+      "2027 facts end on 31 August. No general calendar for the later part of 2027 is established by these sources.",
+      "2028 contains only the three separately published winter holiday groups. No spring, summer or Christmas dates are inferred.",
+      "School-local additional free days, examination-free days and final-class or adult-school end-of-lessons dates are excluded. No complete-year deletion or replacement authority is granted.",
+      "The official December 2025 break ends on 31 December 2025. No extension to 1 January 2026 is inferred."
+    ],
+    "attribution": "Ministerstwo Edukacji Narodowej / Gov.pl; selected and normalized for Magnolie Organizer, retrieved 30 November 2026.",
+    "reusePolicyUrl": "https://www.gov.pl/web/gov/prawa-autorskie"
+  }
+}

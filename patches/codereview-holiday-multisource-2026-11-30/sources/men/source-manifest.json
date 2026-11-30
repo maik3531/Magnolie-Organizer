@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "men-index",
+      "url": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego",
+      "finalUrl": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego",
+      "httpStatus": 200,
+      "headers": {
+        "Content-Type": "text/html;charset=UTF-8",
+        "ETag": "W/\"04c4052c3e163aea9ea5544d1ae2da314\"",
+        "Date": "Mon, 30 Nov 2026 09:29:09 GMT"
+      },
+      "rawPath": "raw/men-index.html",
+      "bytes": 26309,
+      "sha256": "4c4052c3e163aea9ea5544d1ae2da314448f3e6c4356dd0ecbf9991ee40dfdad",
+      "retrievedAt": "2026-11-30T09:29:54.339138+00:00"
+    },
+    {
+      "id": "men-calendar-2025-2026-page",
+      "url": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego-20252026",
+      "finalUrl": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego-20252026",
+      "httpStatus": 200,
+      "headers": {
+        "Content-Type": "text/html;charset=UTF-8",
+        "ETag": "W/\"0e5fcfab7130d2d6eb790767c6172d427\"",
+        "Date": "Mon, 30 Nov 2026 09:26:46 GMT"
+      },
+      "rawPath": "raw/men-calendar-2025-2026-page.html",
+      "bytes": 23755,
+      "sha256": "e5fcfab7130d2d6eb790767c6172d4279c19d0cd5f8f3f8be149649c1c43b1f9",
+      "retrievedAt": "2026-11-30T09:29:54.174352+00:00"
+    },
+    {
+      "id": "men-calendar-2025-2026-pdf",
+      "url": "https://www.gov.pl/attachment/7112b88a-0237-4f83-b133-0d72c4ac83dc",
+      "finalUrl": "https://www.gov.pl/attachment/7112b88a-0237-4f83-b133-0d72c4ac83dc",
+      "httpStatus": 200,
+      "headers": {
+        "Content-Type": "application/pdf",
+        "Last-Modified": "Tue, 08 Jul 2025 10:11:42 GMT",
+        "Date": "Mon, 30 Nov 2026 08:59:39 GMT"
+      },
+      "rawPath": "raw/men-calendar-2025-2026-pdf.pdf",
+      "bytes": 215740,
+      "sha256": "f63fc779e3c1227f6ef42ebb7caba8b4e64b43c994ca5d8049d6cbcfa7a29579",
+      "retrievedAt": "2026-11-30T09:29:54.934965+00:00"
+    },
+    {
+      "id": "men-calendar-2026-2027-page",
+      "url": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego-20262027",
+      "finalUrl": "https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego-20262027",
+      "httpStatus": 200,
+      "headers": {
+        "Content-Type": "text/html;charset=UTF-8",
+        "ETag": "W/\"090b5a9e01777af81606a19e68751b1b1\"",
+        "Date": "Mon, 30 Nov 2026 09:28:52 GMT"
+      },
+      "rawPath": "raw/men-calendar-2026-2027-page.html",
+      "bytes": 23754,
+      "sha256": "90b5a9e01777af81606a19e68751b1b18b75bb72bb8ba41ecf0d4abeccf1d937",
+      "retrievedAt": "2026-11-30T09:29:54.174037+00:00"
+    },
+    {
+      "id": "men-calendar-2026-2027-pdf",
+      "url": "https://www.gov.pl/attachment/07b00367-6dbc-48bf-a69e-eaf1da41e3b2",
+      "finalUrl": "https://www.gov.pl/attachment/07b00367-6dbc-48bf-a69e-eaf1da41e3b2",
+      "httpStatus": 200,
+      "headers": {
+        "Content-Type": "application/pdf",
+        "Last-Modified": "Fri, 15 May 2026 12:12:01 GMT",
+        "Date": "Sat, 28 Nov 2026 14:59:31 GMT"
+      },
+      "rawPath": "raw/men-calendar-2026-2027-pdf.pdf",
+      "bytes": 167698,
+      "sha256": "88868e39afd1c423271341e63c920f73d346915637245ea81d3d2545fc937305",
+      "retrievedAt": "2026-11-30T09:29:54.656007+00:00"
+    },
+    {
+      "id": "men-winter-2026",
+      "url": "https://www.gov.pl/web/edukacja/terminy-ferii-zimowych-w-roku-szkolnym-20252026",
+      "finalUrl": "https://www.gov.pl/web/edukacja/terminy-ferii-zimowych-w-roku-szkolnym-20252026",
+      "httpStatus": 200,
+      "headers": {
+        "Content-Type": "text/html;charset=UTF-8",
+        "ETag": "W/\"007b058eb7f93db12adab9dad4baf1397\"",
+        "Date": "Mon, 30 Nov 2026 09:22:00 GMT"
+      },
+      "rawPath": "raw/men-winter-2026.html",
+      "bytes": 24285,
+      "sha256": "07b058eb7f93db12adab9dad4baf1397d4ba676853269cb6d82fbf4e5969d8a0",
+      "retrievedAt": "2026-11-30T09:29:59.272576+00:00"
+    },
+    {
+      "id": "men-winter-2027",
+      "url": "https://www.gov.pl/web/edukacja/terminy-ferii-zimowych-w-roku-szkolnym-20262027",
+      "finalUrl": "https://www.gov.pl/web/edukacja/terminy-ferii-zimowych-w-roku-szkolnym-20262027",
+      "httpStatus": 200,
+      "headers": {
+        "Content-Type": "text/html;charset=UTF-8",
+        "ETag": "W/\"0b85c0f528168f4b1666b05dce62301ea\"",
+        "Date": "Mon, 30 Nov 2026 09:22:22 GMT"
+      },
+      "rawPath": "raw/men-winter-2027.html",
+      "bytes": 24342,
+      "sha256": "b85c0f528168f4b1666b05dce62301ea0e1a6762588bdd3f1c8077e293b45bbd",
+      "retrievedAt": "2026-11-30T09:29:59.191612+00:00"
+    },
+    {
+      "id": "men-winter-2028",
+      "url": "https://www.gov.pl/web/edukacja/terminy-ferii-zimowych-w-roku-szkolnym-20272028",
+      "finalUrl": "https://www.gov.pl/web/edukacja/terminy-ferii-zimowych-w-roku-szkolnym-20272028",
+      "httpStatus": 200,
+      "headers": {
+        "Content-Type": "text/html;charset=UTF-8",
+        "ETag": "W/\"0317bc1d078fd88e7fb07b9fecb5a5eb1\"",
+        "Date": "Mon, 30 Nov 2026 09:27:19 GMT"
+      },
+      "rawPath": "raw/men-winter-2028.html",
+      "bytes": 24311,
+      "sha256": "317bc1d078fd88e7fb07b9fecb5a5eb178641a34ad07eaebbbf0b3dc2c824bd1",
+      "retrievedAt": "2026-11-30T09:29:59.273461+00:00"
+    },
+    {
+      "id": "men-announcement-2026-2027",
+      "url": "https://www.gov.pl/web/edukacja/ministerstwo-edukacji-narodowej-oglosilo-kalendarz-roku-szkolnego-20262027",
+      "finalUrl": "https://www.gov.pl/web/edukacja/ministerstwo-edukacji-narodowej-oglosilo-kalendarz-roku-szkolnego-20262027",
+      "httpStatus": 200,
+      "headers": {
+        "Content-Type": "text/html;charset=UTF-8",
+        "ETag": "W/\"01fea0650ebf0425777eb8217e6212d9b\"",
+        "Date": "Mon, 30 Nov 2026 08:48:29 GMT"
+      },
+      "rawPath": "raw/men-announcement-2026-2027.html",
+      "bytes": 26825,
+      "sha256": "1fea0650ebf0425777eb8217e6212d9b14d29f795777026b8fd3a5c7ff9d60a3",
+      "retrievedAt": "2026-11-30T09:29:59.191718+00:00"
+    },
+    {
+      "id": "govpl-copyright",
+      "url": "https://www.gov.pl/web/gov/prawa-autorskie",
+      "finalUrl": "https://www.gov.pl/web/gov/prawa-autorskie",
+      "httpStatus": 200,
+      "headers": {
+        "Content-Type": "text/html;charset=UTF-8",
+        "ETag": "W/\"0af24f976828d654df6f6949f96ccb7cb\"",
+        "Date": "Mon, 30 Nov 2026 09:22:39 GMT"
+      },
+      "rawPath": "raw/govpl-copyright.html",
+      "bytes": 12041,
+      "sha256": "af24f976828d654df6f6949f96ccb7cb07bc5714585db715a9fae9fd9d7c0613",
+      "retrievedAt": "2026-11-30T09:29:59.191958+00:00"
+    },
+    {
+      "id": "men-school-year-regulation",
+      "url": "https://eli.gov.pl/api/acts/DU/2023/1211/text.pdf",
+      "finalUrl": "https://eli.gov.pl/api/acts/DU/2023/1211/text.pdf",
+      "httpStatus": 200,
+      "headers": {
+        "Content-Type": "application/pdf",
+        "Date": "Mon, 30 Nov 2026 09:31:28 GMT"
+      },
+      "rawPath": "raw/men-school-year-regulation.pdf",
+      "bytes": 214370,
+      "sha256": "fa8dbd7d26528c1fb19c92619a2683135b33df3db361653bef9c6044cc472606",
+      "retrievedAt": "2026-11-30T09:31:28.974800+00:00"
+    }
+  ]
+}
