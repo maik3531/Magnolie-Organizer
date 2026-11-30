@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "actualOriginalResponses": 142,
+  "auditedProviderCountries": 35,
+  "selectableCountriesAdded": 0,
+  "newRegionCountries": 6,
+  "newRegionChoices": 794,
+  "independentAssertions": 3350,
+  "rejectedMutations": [
+    "foreign-region",
+    "missing-region",
+    "wrong-parent",
+    "prefix-parent-invention",
+    "invented-future-dates",
+    "all-levels-unioned",
+    "wrong-island-label"
+  ],
+  "archiveSHA256": "7e22351859bd8e27b25947e0a5e9ce5246cc5a2ff96b1ee8a6b6c9747ac66775",
+  "completeWorldwideSchoolCoverage": false
+}

@@ -1,0 +1,420 @@
+{
+  "checks": [
+    {
+      "name": "Linux setup offers exactly the reviewed 71 countries, without Brazil",
+      "passed": true
+    },
+    {
+      "name": "20 explicit interface languages remain independent of country choices",
+      "passed": true
+    },
+    {
+      "name": "Windows and Linux setup use identical country codes and source names",
+      "passed": true
+    },
+    {
+      "name": "Requested US, UK, Russian and Turkish calendars retain their exact source labels",
+      "passed": true
+    },
+    {
+      "name": "magnolie-organizer/web/anwendung.js country choices match both native setups",
+      "passed": true
+    },
+    {
+      "name": "magnolie-organizer-windows/app/web/anwendung.js country choices match both native setups",
+      "passed": true
+    },
+    {
+      "name": "Reviewed provider registry supplies 794 distinct subdivisions in exactly six matching countries",
+      "passed": true
+    },
+    {
+      "name": "Native address regions add only the six provider countries; explicit school areas remain separate",
+      "passed": true
+    },
+    {
+      "name": "Both native setups preserve all original 51 DACH codes, source names and ordering exactly",
+      "passed": true
+    },
+    {
+      "name": "All 794 generated Windows/Python code-name pairs match the reviewed provider registry exactly",
+      "passed": true
+    },
+    {
+      "name": "WinForms appends its actual generated provider choices to the original DACH choices",
+      "passed": true
+    },
+    {
+      "name": "Native address choices total 845 geographic subdivisions without US employee or British calendar scopes",
+      "passed": true
+    },
+    {
+      "name": "Both native region pickers filter by the selected country; WinForms clears a foreign previous region",
+      "passed": true
+    },
+    {
+      "name": "ES resolves every configured provider code and source name in its own country",
+      "passed": true
+    },
+    {
+      "name": "ES provider region is rejected under every other selectable country",
+      "passed": true
+    },
+    {
+      "name": "IT resolves every configured provider code and source name in its own country",
+      "passed": true
+    },
+    {
+      "name": "IT provider region is rejected under every other selectable country",
+      "passed": true
+    },
+    {
+      "name": "PT resolves every configured provider code and source name in its own country",
+      "passed": true
+    },
+    {
+      "name": "PT provider region is rejected under every other selectable country",
+      "passed": true
+    },
+    {
+      "name": "RO resolves every configured provider code and source name in its own country",
+      "passed": true
+    },
+    {
+      "name": "RO provider region is rejected under every other selectable country",
+      "passed": true
+    },
+    {
+      "name": "SI resolves every configured provider code and source name in its own country",
+      "passed": true
+    },
+    {
+      "name": "SI provider region is rejected under every other selectable country",
+      "passed": true
+    },
+    {
+      "name": "SK resolves every configured provider code and source name in its own country",
+      "passed": true
+    },
+    {
+      "name": "SK provider region is rejected under every other selectable country",
+      "passed": true
+    },
+    {
+      "name": "Resolving an address region never grants school-holiday consent; both setups retain explicit opt-in",
+      "passed": true
+    },
+    {
+      "name": "LI does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "LU does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "BE does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "NL does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "FR does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "IT does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "PL does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "CZ does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "ES does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "AD does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "AL does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "BG does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "BY does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "EE does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "HR does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "HU does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "IE does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "LT does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "LV does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "MC does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "MD does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "MT does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "MX does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "PT does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "RO does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "RS does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "SE does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "SI does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "SK does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "SM does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "VA does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "ZA does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "US does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "GB does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "RU does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "TR does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "CN does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "IN does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "JP does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "UA does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "CA does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "AU does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "NZ does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "DK does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "NO does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "AE does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "BH does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "DJ does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "DZ does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "EG does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "IQ does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "JO does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "KM does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "KW does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "LB does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "LY does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "MA does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "MR does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "OM does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "PS does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "QA does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "SA does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "SD does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "SO does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "SY does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "TD does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "TN does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "YE does not resolve an employer scope, foreign region or unknown address as a school region",
+      "passed": true
+    },
+    {
+      "name": "DE keeps existing explicit subdivision resolution",
+      "passed": true
+    },
+    {
+      "name": "AT keeps existing explicit subdivision resolution",
+      "passed": true
+    },
+    {
+      "name": "CH keeps existing explicit subdivision resolution",
+      "passed": true
+    },
+    {
+      "name": "Address country comes from the regional setting independently of interface language",
+      "passed": true
+    },
+    {
+      "name": "Windows native catalog contains all 19 translated locales",
+      "passed": true
+    }
+  ],
+  "sourceSha256": {
+    "magnolie-organizer/bin/magnolie_setup_ui.py": "c101802339b03376fac8896c7a766677f5e147e6a91499b3c6bee9930ba863df",
+    "magnolie-organizer-windows/FirstRunSetupForm.cs": "64fdd5989ab76eabc8cc0f1a273d66a4c5a962b5ce1d159205725f76b5376535",
+    "magnolie-organizer/web/anwendung.js": "10c09b96aec9915cbb35251411180cba90f4f9d81de75ee2be3d9689b34659d9",
+    "magnolie-organizer-windows/app/web/anwendung.js": "287b2f47355c17c496df6aefc0b988469aa0768400897f4a0a4521b8464d72b1",
+    "contracts/holiday-provider-regions.json": "7a5b19dc814b8c5f3142fe88fc1c0ff030b18d46cf249aae8c306f0e4877d5d5",
+    "magnolie-organizer/bin/magnolie_holiday_catalog_data.py": "7eb5f4f83d62f700008c18be371ad8035d5f5e17ad93b8f3e68c3d1574faa34a",
+    "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs": "7499e941c0eb3c40efa374938cf66ad03d9265921f6f96bff3b17ba18cb81706",
+    "magnolie-organizer-windows/FirstRunSetupState.cs": "cab9228abd2c980dfdd5cf6a66a918bbba614153cfba305b24ee45e64ea621cb",
+    "magnolie-organizer-windows/app/native-i18n.json": "d9c24d06eead3e592bd242993136a49c5549038ffb398bce1ba89a07932eef04",
+    "magnolie-organizer/po/de.po": "e16e3dd58097753a0b36365b68b3f77482d361706693be270965a50d1f406e00"
+  },
+  "limitations": [
+    "WinForms/GTK visual interaction is tested separately; this script does not claim a GUI run.",
+    "msgfmt is unavailable locally; the full default test must run in CI with gettext."
+  ],
+  "scope": "Partial execution through the first gettext compiler invocation; no compiled-catalog or GUI claim.",
+  "total": 99,
+  "passed": 99,
+  "failed": 0
+}

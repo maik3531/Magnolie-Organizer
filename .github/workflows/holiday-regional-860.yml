@@ -21,7 +21,7 @@ env:
 jobs:
   desktop-provider:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
@@ -202,6 +202,16 @@ jobs:
           node --expose-gc magnolie-organizer-windows/tests/holiday-country-expansion.js 2>&1 | tee "$PROOF/holiday-country-expansion.log"
         mkdir -p /tmp/opencode
         node magnolie-organizer-windows/tests/setup-holidays.js 2>&1 | tee "$PROOF/setup-holidays.log"
+    - name: Prepare the actual native Python ODS runtime dependency
+      if: ${{ !cancelled() && steps.patch.outcome == 'success' }}
+      timeout-minutes: 3
+      run: |
+        set -euo pipefail
+        # The actual Organizer ODS export imports its existing cryptography runtime.
+        python3 -m pip install --disable-pip-version-check cryptography \
+          2>&1 | tee "$PROOF/native-python-ods-dependency-install.log"
+        python3 -c 'import cryptography; print("cryptography runtime", cryptography.__version__)' \
+          2>&1 | tee "$PROOF/native-python-ods-runtime.log"
     - name: Global scopes, display, partial dates and regional cache preservation
       id: regionaldesktop
       if: ${{ !cancelled() && steps.patch.outcome == 'success' && steps.jsdeps.outcome == 'success' }}

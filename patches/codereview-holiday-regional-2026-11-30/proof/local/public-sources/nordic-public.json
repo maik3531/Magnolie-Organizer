@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "mode": "facts-only",
+  "assertions": 3944,
+  "negativeControls": [
+    {
+      "case": "nationalised-local-school",
+      "rejected": true
+    },
+    {
+      "case": "school-replacement-certificate",
+      "rejected": true
+    },
+    {
+      "case": "public-replacement-certificate",
+      "rejected": true
+    },
+    {
+      "case": "all-school-alternatives-unioned",
+      "rejected": true
+    },
+    {
+      "case": "wrong-public-parent",
+      "rejected": true
+    },
+    {
+      "case": "missing-old-regional-row",
+      "rejected": true
+    },
+    {
+      "case": "last-lesson-day-as-holiday",
+      "rejected": true
+    },
+    {
+      "case": "summer-return-day-included",
+      "rejected": true
+    },
+    {
+      "case": "wrexham-wrong-source-paragraph",
+      "rejected": true
+    },
+    {
+      "case": "powys-overwritten-by-cardiff",
+      "rejected": true
+    },
+    {
+      "case": "ni-optional-closure-promoted",
+      "rejected": true
+    },
+    {
+      "case": "rogoland-alternative-applied-to-akershus",
+      "rejected": true
+    },
+    {
+      "case": "ics-exclusive-end-not-converted",
+      "rejected": true
+    }
+  ]
+}

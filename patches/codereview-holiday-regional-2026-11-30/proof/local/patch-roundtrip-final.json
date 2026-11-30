@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "baseCommit": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+  "patchSHA256": "fc6cb4c7bf9e36f4e36923ba34165f9c76b0ca36f1dfb03d38c823b3b532125e",
+  "appliedFiles": 173,
+  "originalFilesRestored": 119,
+  "newFilesRemovedOnReverse": 54,
+  "scope": "Actual final forward/reverse git apply and exact affected-file hashes."
+}

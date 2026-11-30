@@ -1,0 +1,18 @@
+{
+  "deterministic": true,
+  "mode": "facts-only",
+  "countries": {
+    "DK": {
+      "regions": 6,
+      "entries": 131
+    },
+    "NO": {
+      "regions": 5,
+      "entries": 107
+    },
+    "GB": {
+      "regions": 29,
+      "entries": 380
+    }
+  }
+}
