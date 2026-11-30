@@ -12,6 +12,12 @@ aufgeführt.
   entsprechenden Build-Option übersetzt. CoreTests kompiliert in beiden
   Konfigurationen. Die reguläre Paketprüfung läuft unter #113 weiter.
 
+- [#885](https://github.com/maik3531/Magnolie-Organizer/issues/885): Die
+  AppImage-Prüfung verwendet die installierte private Python-Projektion
+  und die reguläre Paketkonfiguration. Der vollständige Hosttest mit
+  WebKit-Sandbox und nachgewiesenem Rendern bestand am unveränderten
+  AppImage 2.0.31. Die nativen Distributionsprüfungen laufen unter #113.
+
 - [#881](https://github.com/maik3531/Magnolie-Organizer/issues/881): Die
   Windows-Feiertags- und Medienprüfungen finden ihre Quellen auch im
   entpackten Windows-Quellarchiv. Sieben Testprogramme bestanden je

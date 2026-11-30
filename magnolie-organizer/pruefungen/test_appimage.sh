@@ -24,6 +24,7 @@ DISPLAY= WAYLAND_DISPLAY= timeout 20s "$APPIMAGE" --appimage-extract-and-run \
     --language en --help | grep -q 'Usage:'
 (cd "$ARBEIT" && "$APPIMAGE" --appimage-extract >/dev/null)
 APPDIR="$ARBEIT/squashfs-root"
+PROGRAMM_PFAD="$APPDIR/usr/share/magnolie-organizer/python"
 test -x "$APPDIR/AppRun"
 cmp "$APPDIR/usr/share/doc/magnolie-organizer/PROTECTED-ASSETS-LICENSE.txt" \
     "$(dirname -- "$0")/../PROTECTED-ASSETS-LICENSE.txt"
@@ -104,20 +105,32 @@ PY
 LD_LIBRARY_PATH="$APPDIR/usr/lib/x86_64-linux-gnu:$APPDIR/usr/lib" \
     "$APPDIR/usr/bin/xgettext" --version >/dev/null
 ! grep -Fq 'HardwareAccelerationPolicy.NEVER' \
-    "$APPDIR/usr/bin/magnolie-organizer"
-test -f "$APPDIR/usr/bin/magnolie_telefon.py"
-test -f "$APPDIR/usr/bin/magnolie_personal_sync.py"
-test -f "$APPDIR/usr/bin/magnolie_time_sync.py"
-test -f "$APPDIR/usr/bin/magnolie_cycle.py"
-test -f "$APPDIR/usr/bin/magnolie_nextcloud.py"
-test -f "$APPDIR/usr/bin/magnolie_cloud_backup.py"
-test -f "$APPDIR/usr/bin/magnolie_akonadi.py"
-test -f "$APPDIR/usr/bin/magnolie_recurrence.py"
+    "$PROGRAMM_PFAD/magnolie-organizer"
+for modul in telefon personal_sync time_sync cycle nextcloud cloud_backup akonadi recurrence; do
+    datei="magnolie_$modul.py"
+    test -f "$PROGRAMM_PFAD/$datei" &&
+        test ! -e "$APPDIR/usr/bin/$datei" || {
+        printf '%s\n' "AppImage-Python-Modul fehlt im privaten Laufzeitpfad oder liegt doppelt vor: $datei" >&2
+        exit 1
+    }
+done
 test -f "$APPDIR/usr/share/zoneinfo/Europe/Berlin"
 test -s "$APPDIR/usr/share/doc/magnolie-organizer/tzdata-copyright"
 test -f "$APPDIR/usr/share/magnolie-organizer/web/index.html"
-test "$(cat "$APPDIR/usr/share/magnolie-organizer/build-config.json")" = \
-    "{\"contributorHash\":\"$CONTRIBUTOR_HASH\"}"
+CONTRIBUTOR_HASH="$CONTRIBUTOR_HASH" python3 - "$APPDIR/usr/share/magnolie-organizer/build-config.json" <<'PY'
+import json
+import os
+from pathlib import Path
+import sys
+
+config = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+expected = {
+    "contributorHash": os.environ["CONTRIBUTOR_HASH"],
+    "phoneFeatures": {"phone_camera": True, "photo_sync": True},
+}
+if config != expected or any(value is not True for value in config["phoneFeatures"].values()):
+    raise SystemExit("Unexpected AppImage build composition")
+PY
 while read -r sprache; do
     test -f "$APPDIR/usr/share/magnolie-organizer/web/i18n/$sprache.js"
     test -f "$APPDIR/usr/share/locale/$sprache/LC_MESSAGES/magnolie-organizer.mo"
@@ -212,7 +225,7 @@ case "$bundled_font" in
 esac
 
 PYTHONHOME="$APPDIR/usr" \
-PYTHONPATH="$APPDIR/usr/bin:$APPDIR/usr/lib/python3/dist-packages" \
+PYTHONPATH="$PROGRAMM_PFAD:$APPDIR/usr/lib/python3/dist-packages" \
 PYTHONTZPATH="$APPDIR/usr/share/zoneinfo" \
 LD_LIBRARY_PATH="$APPDIR/usr/lib/x86_64-linux-gnu:$APPDIR/usr/lib" \
 GI_TYPELIB_PATH="$APPDIR/usr/lib/x86_64-linux-gnu/girepository-1.0" \
@@ -223,7 +236,7 @@ GST_PLUGIN_SCANNER="$APPDIR/usr/lib/x86_64-linux-gnu/gstreamer1.0/gstreamer-1.0/
 OPENSSL_CONF="$APPDIR/usr/share/magnolie-organizer/openssl/openssl.cnf" \
 OPENSSL_MODULES="$APPDIR/usr/lib/x86_64-linux-gnu/ossl-modules" \
 SSL_CERT_FILE="$APPDIR/usr/share/magnolie-organizer/certs/ca-certificates.crt" \
-    "$APPDIR/usr/bin/python3" - <<'PY'
+    "$APPDIR/usr/bin/python3" - "$PROGRAMM_PFAD" <<'PY'
 import gi
 import magnolie_phone_region
 import magnolie_personal_sync
@@ -234,6 +247,7 @@ import phonenumbers
 import qrcode
 import six
 import ssl
+import sys
 from OpenSSL import SSL
 from cryptography.hazmat.primitives.asymmetric import ec
 from qrcode.image.svg import SvgPathImage
@@ -241,7 +255,9 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-assert Path(magnolie_recurrence.__file__).parent == Path(magnolie_telefon.__file__).parent
+for modul in (magnolie_phone_region, magnolie_personal_sync, magnolie_telefon,
+              magnolie_cloud_backup, magnolie_recurrence):
+    assert Path(modul.__file__).resolve().parent == Path(sys.argv[1]).resolve(), modul.__name__
 start = datetime(2026, 9, 1, 9, tzinfo=ZoneInfo("Europe/Berlin"))
 assert [value.day for value in magnolie_recurrence.Rule("FREQ=DAILY;COUNT=2", start).between(start, start.replace(day=4))] == [1, 2]
 
@@ -315,8 +331,8 @@ OPENSSL_CONF=/nicht/vorhanden/openssl.cnf OPENSSL_MODULES=/nicht/vorhanden \
     "$APPDIR/AppRun" --language en --help | grep -q 'Usage:'
 DISPLAY= WAYLAND_DISPLAY= XDG_DATA_HOME="$ARBEIT/data" \
 XDG_CONFIG_HOME="$ARBEIT/config" XDG_STATE_HOME="$ARBEIT/state" \
-MAGNOLIE_PROGRAMM="$APPDIR/usr/bin/magnolie-organizer" \
-PYTHONHOME="$APPDIR/usr" PYTHONPATH="$APPDIR/usr/lib/python3/dist-packages" \
+MAGNOLIE_PROGRAMM="$PROGRAMM_PFAD/magnolie-organizer" \
+PYTHONHOME="$APPDIR/usr" PYTHONPATH="$PROGRAMM_PFAD:$APPDIR/usr/lib/python3/dist-packages" \
 LD_LIBRARY_PATH="$APPDIR/usr/lib/x86_64-linux-gnu:$APPDIR/usr/lib" \
 GI_TYPELIB_PATH="$APPDIR/usr/lib/x86_64-linux-gnu/girepository-1.0" \
 OPENSSL_CONF="$APPDIR/usr/share/magnolie-organizer/openssl/openssl.cnf" \
@@ -324,8 +340,8 @@ OPENSSL_MODULES="$APPDIR/usr/lib/x86_64-linux-gnu/ossl-modules" \
     "$APPDIR/usr/bin/python3" "$WURZEL/pruefungen/test_import_export_vertrag.py"
 DISPLAY= WAYLAND_DISPLAY= XDG_DATA_HOME="$ARBEIT/data" \
 XDG_CONFIG_HOME="$ARBEIT/config" XDG_STATE_HOME="$ARBEIT/state" \
-MAGNOLIE_PROGRAMM="$APPDIR/usr/bin/magnolie-organizer" \
-PYTHONHOME="$APPDIR/usr" PYTHONPATH="$APPDIR/usr/lib/python3/dist-packages" \
+MAGNOLIE_PROGRAMM="$PROGRAMM_PFAD/magnolie-organizer" \
+PYTHONHOME="$APPDIR/usr" PYTHONPATH="$PROGRAMM_PFAD:$APPDIR/usr/lib/python3/dist-packages" \
 LD_LIBRARY_PATH="$APPDIR/usr/lib/x86_64-linux-gnu:$APPDIR/usr/lib" \
 GI_TYPELIB_PATH="$APPDIR/usr/lib/x86_64-linux-gnu/girepository-1.0" \
 OPENSSL_CONF="$APPDIR/usr/share/magnolie-organizer/openssl/openssl.cnf" \
