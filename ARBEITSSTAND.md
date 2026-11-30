@@ -7,6 +7,12 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
+- [#887](https://github.com/maik3531/Magnolie-Organizer/issues/887): Der
+  Windows-Bridge-Parser akzeptiert die vorhandenen Prepare- und Start-Befehle
+  der persönlichen Verbindung mit ihren jeweiligen Pflichtfeldern. Gültige
+  und ungültige Umschläge sowie die gezielten SaveACK- und SaveAsync-Gruppen
+  sind geprüft. Windows-Paketneubau und installierte Abnahme bleiben in #113.
+
 - [#885](https://github.com/maik3531/Magnolie-Organizer/issues/885): Die
   AppImage-Prüfung verwendet die installierte private Python-Projektion
   und die reguläre Paketkonfiguration. Der vollständige Hosttest mit
