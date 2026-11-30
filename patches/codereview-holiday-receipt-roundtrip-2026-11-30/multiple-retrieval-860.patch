@@ -55,7 +55,8 @@ diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwend
 +    let offen = o.ferien && LAENDER.find(land => land.code === o.land)?.ferienArt !== "local"
 +      ? [...ferienJahre].filter(([year, item]) => item.offeneJahre.includes(year)).map(([year]) => year).sort((a, b) => a - b) : [];
      if (o.land === "CZ" && !o.region && o.ferien) {
-@@ -35007,8 +35045,14 @@
+@@ -35006,12 +35044,18 @@
+     }
 -    const offeneFeiertage = ortPasst ? abruf.offeneFeiertagsJahre || [] : [];
 -    const hinweise = [];
 -    // Show the selected source's failures without mistaking its last good cache
@@ -78,6 +79,9 @@ diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwend
 +    for (const [proof, scope] of quellenAnzeige) {
 +      const source = kalenderQuelle(proof.sourceId);
 +      if (proof.status === "verified" && normalisiereFeiertagsQuellenNachweise([proof], scope, true).length) continue;
+       const text = _("Source") + ": " + (source?.name || proof.sourceId) + " · " +
+         (proof.status === "verified" && source?.status === "verified" ? _("Unknown") : _("Unavailable")) + " (" + proof.year + ")";
+       if (!hinweise.includes(text)) hinweise.push(text);
 @@ -44170,3 +44214,4 @@
      delete DATEN.einstellungen.ort.abrufNachweis;
 +    delete DATEN.einstellungen.ort.abrufVerlauf;
@@ -149,7 +153,8 @@ diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organize
 +    let offen = o.ferien && LAENDER.find(land => land.code === o.land)?.ferienArt !== "local"
 +      ? [...ferienJahre].filter(([year, item]) => item.offeneJahre.includes(year)).map(([year]) => year).sort((a, b) => a - b) : [];
      if (o.land === "CZ" && !o.region && o.ferien) {
-@@ -33708,8 +33746,14 @@
+@@ -33707,12 +33745,18 @@
+     }
 -    const offeneFeiertage = ortPasst ? abruf.offeneFeiertagsJahre || [] : [];
 -    const hinweise = [];
 -    // Show the selected source's failures without mistaking its last good cache
@@ -172,6 +177,9 @@ diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organize
 +    for (const [proof, scope] of quellenAnzeige) {
 +      const source = kalenderQuelle(proof.sourceId);
 +      if (proof.status === "verified" && normalisiereFeiertagsQuellenNachweise([proof], scope, true).length) continue;
+       const text = _("Source") + ": " + (source?.name || proof.sourceId) + " · " +
+         (proof.status === "verified" && source?.status === "verified" ? _("Unknown") : _("Unavailable")) + " (" + proof.year + ")";
+       if (!hinweise.includes(text)) hinweise.push(text);
 @@ -42920,3 +42964,4 @@
      delete DATEN.einstellungen.ort.abrufNachweis;
 +    delete DATEN.einstellungen.ort.abrufVerlauf;
