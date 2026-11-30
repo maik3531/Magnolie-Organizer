@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "provider": "OpenHolidays API",
+  "providerSourceCommit": "a42b397470b265d3f588fe4d8ec59db04e1e9678",
+  "providerSourceBlob": "e0e0ab6619dac4dcb6d060daccbfc7a095de3e12",
+  "regionalEvidence": "853c6f61d6d39b321ebf061f4d9df6b358556d52",
+  "scope": "Evidence for public mainland baseline only; provider National/nationwide is not authority for islands, school types, local/semester calendars, exams or school starts. No deletion authority.",
+  "officialSources": [
+    "https://diariodarepublica.pt/dr/detalhe/despacho/8368-2024-873447631",
+    "https://diariodarepublica.pt/dr/detalhe/despacho/9989-2025-932720956",
+    "https://diariodarepublica.pt/dr/detalhe/despacho/10430-2026-1160677001"
+  ],
+  "groups": [
+    {
+      "code": "PT-MAINLAND-G09-11-12",
+      "grades": [
+        9,
+        11,
+        12
+      ],
+      "preschool": false
+    },
+    {
+      "code": "PT-MAINLAND-G05-08-10",
+      "grades": [
+        5,
+        6,
+        7,
+        8,
+        10
+      ],
+      "preschool": false
+    },
+    {
+      "code": "PT-MAINLAND-PRE-G01-04",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "preschool": true
+    }
+  ],
+  "rows": [
+    {
+      "id": "58d5990c-fe9d-4c18-a0c5-bd795f9f5eea",
+      "group": "PT-MAINLAND-G09-11-12",
+      "year": 2026,
+      "providerType": "School",
+      "providerStart": "2026-06-06",
+      "providerEnd": "2026-09-10",
+      "providerNationwide": true,
+      "holidayEndVerified": false
+    },
+    {
+      "id": "67da3e11-22de-4f72-956d-ccc835298faf",
+      "group": "PT-MAINLAND-G05-08-10",
+      "year": 2026,
+      "providerType": "School",
+      "providerStart": "2026-06-13",
+      "providerEnd": "2026-09-10",
+      "providerNationwide": true,
+      "holidayEndVerified": false
+    },
+    {
+      "id": "8a68174d-36d9-4581-ad3b-be1499de0fd3",
+      "group": "PT-MAINLAND-PRE-G01-04",
+      "year": 2026,
+      "providerType": "School",
+      "providerStart": "2026-07-01",
+      "providerEnd": "2026-09-10",
+      "providerNationwide": true,
+      "holidayEndVerified": false
+    },
+    {
+      "id": "545ea139-ceb8-4dcd-8b35-c393d784682a",
+      "group": "PT-MAINLAND-G09-11-12",
+      "year": 2027,
+      "providerType": "School",
+      "providerStart": "2027-06-05",
+      "providerEnd": "2027-09-12",
+      "providerNationwide": true,
+      "holidayEndVerified": false
+    },
+    {
+      "id": "e5b50f11-ae1e-4418-ac03-a5a7be60a3cb",
+      "group": "PT-MAINLAND-G05-08-10",
+      "year": 2027,
+      "providerType": "School",
+      "providerStart": "2027-06-12",
+      "providerEnd": "2027-09-12",
+      "providerNationwide": true,
+      "holidayEndVerified": false
+    },
+    {
+      "id": "bd0c9414-a8f9-433f-a4cb-84ca9c3beed9",
+      "group": "PT-MAINLAND-PRE-G01-04",
+      "year": 2027,
+      "providerType": "School",
+      "providerStart": "2027-07-01",
+      "providerEnd": "2027-09-12",
+      "providerNationwide": true,
+      "holidayEndVerified": false
+    },
+    {
+      "id": "41bf0a9b-2341-43e8-8080-8a050bd2b54b",
+      "group": "PT-MAINLAND-G09-11-12",
+      "year": 2028,
+      "providerType": "EndOfLessons",
+      "providerStart": "2028-06-07",
+      "providerEnd": "2028-06-07",
+      "providerNationwide": true,
+      "holidayEndVerified": false
+    },
+    {
+      "id": "e58e44dd-17fb-455d-8e75-506f95dde867",
+      "group": "PT-MAINLAND-G05-08-10",
+      "year": 2028,
+      "providerType": "EndOfLessons",
+      "providerStart": "2028-06-14",
+      "providerEnd": "2028-06-14",
+      "providerNationwide": true,
+      "holidayEndVerified": false
+    },
+    {
+      "id": "17fbcbbf-6e8f-4309-9b19-c81a40b1fbc3",
+      "group": "PT-MAINLAND-PRE-G01-04",
+      "year": 2028,
+      "providerType": "EndOfLessons",
+      "providerStart": "2028-06-30",
+      "providerEnd": "2028-06-30",
+      "providerNationwide": true,
+      "holidayEndVerified": false
+    }
+  ],
+  "correction": {
+    "id": "d5ea568d-f5ad-4cc3-849f-8dd7ae7c23ce",
+    "oldStart": "2025-12-16",
+    "oldEnd": "2026-01-05",
+    "start": "2025-12-17",
+    "end": "2026-01-02",
+    "type": "School",
+    "scope": "public mainland calendar, standard periods; no extension to islands or special-school calendars"
+  }
+}
