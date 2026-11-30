@@ -1,0 +1,15 @@
+{
+  "capturedFrom": "/workspace/scratch/0ddd385f7424/multi-source-product-860/contracts/holiday-source-routing.json",
+  "routingSha256": "b0b3061a5b7b19b71a7918238ad1fadc872e4e9a43e499d5cdc396e9d25fd9a0",
+  "scope": "PL profile frozen before addition of CZ; earlier delivery source unchanged",
+  "deliveredPatchSha256": "b8b626028ca0a6d8449a3c22a4acd7a46122db5852bc787aaa6c482398783d1c",
+  "historicalGuard": {
+    "commit": "7bab368d8e0477c112598477fb88718d19af7947",
+    "probeGitBlob": "815cf772f0a5d714079dc88ceb042b6c27186662",
+    "testFullGitBlob": "3638ba8010770509141973ddb14922e44892391b",
+    "files": {
+      "test_full.py": "8c78941521b693faede1b6cce3dde1ad80ffa9b92a1a88c3734e425de320d311",
+      "probe.py": "85617c864dbaa9f2b07054dbc060856d9cd51c9ce5ae9b185c8a687a33ffc464"
+    }
+  }
+}

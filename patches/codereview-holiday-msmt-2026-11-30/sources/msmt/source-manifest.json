@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "eki-iso-3166-cz",
+      "url": "https://teatmik.eki.ee/teatmik/iso-3166-2-euroopa-4-s-v/",
+      "resolvedUrl": "https://teatmik.eki.ee/teatmik/iso-3166-2-euroopa-4-s-v/",
+      "status": 200,
+      "mime": "text/html; charset=UTF-8",
+      "bytes": 254232,
+      "sha256": "5a3498de52ac21c48fcace2d59d56726b1f861c5c699ae57cc76022d87629f15",
+      "fetchedAt": "2026-11-30T11:25:25.062832+00:00",
+      "rawFileIncluded": false,
+      "publicationMode": "Selected factual dates, authority labels, source URLs and SHA-256 only; original HTML/PDF and extracted full texts stay in scratch."
+    },
+    {
+      "id": "msmt-calendar-2026-2027-page",
+      "url": "https://msmt.gov.cz/organizace-skolniho-roku",
+      "resolvedUrl": "https://msmt.gov.cz/organizace-skolniho-roku",
+      "status": 200,
+      "mime": "text/html; charset=utf-8",
+      "bytes": 886013,
+      "sha256": "b0ed30d93a2343378b150bd716ff9a66b5d73c0388768b2211bc80ee89f193f6",
+      "fetchedAt": "2026-11-30T11:25:18.157406+00:00",
+      "rawFileIncluded": false,
+      "publicationMode": "Selected factual dates, authority labels, source URLs and SHA-256 only; original HTML/PDF and extracted full texts stay in scratch."
+    },
+    {
+      "id": "msmt-calendar-2026-2027-pdf",
+      "url": "https://msmt.gov.cz/media/wp-content/uploads/2025/08/Organizace_skolniho_roku_2026_2027.pdf",
+      "resolvedUrl": "https://msmt.gov.cz/media/wp-content/uploads/2025/08/Organizace_skolniho_roku_2026_2027.pdf",
+      "status": 200,
+      "mime": "application/pdf",
+      "bytes": 224103,
+      "sha256": "b78ff9cd2783701124d61b6bbd18bbfc465309d13e3da377d1f5dc2f39c00f47",
+      "fetchedAt": "2026-11-30T11:25:18.165602+00:00",
+      "rawFileIncluded": false,
+      "publicationMode": "Selected factual dates, authority labels, source URLs and SHA-256 only; original HTML/PDF and extracted full texts stay in scratch."
+    },
+    {
+      "id": "msmt-calendar-2027-2028-page",
+      "url": "https://msmt.gov.cz/vzdelavani/organizace-roku/organizace-skolniho-roku-2027-2028-v-zs-ss-zus-a-konzervatorich",
+      "resolvedUrl": "https://msmt.gov.cz/vzdelavani/organizace-roku/organizace-skolniho-roku-2027-2028-v-zs-ss-zus-a-konzervatorich",
+      "status": 200,
+      "mime": "text/html; charset=utf-8",
+      "bytes": 307171,
+      "sha256": "59b5a58a921c49e1f706bdf085dd833c2235815ca65ebb20f9f62fd31a031da0",
+      "fetchedAt": "2026-11-30T11:25:17.975327+00:00",
+      "rawFileIncluded": false,
+      "publicationMode": "Selected factual dates, authority labels, source URLs and SHA-256 only; original HTML/PDF and extracted full texts stay in scratch."
+    },
+    {
+      "id": "msmt-calendar-2027-2028-pdf",
+      "url": "https://msmt.gov.cz/media/wp-content/uploads/2025/08/Organizace_skolniho_roku_2027_2028lv.pdf",
+      "resolvedUrl": "https://msmt.gov.cz/media/wp-content/uploads/2025/08/Organizace_skolniho_roku_2027_2028lv.pdf",
+      "status": 200,
+      "mime": "application/pdf",
+      "bytes": 227357,
+      "sha256": "f6a57bd49c0d74c5109a1286b9862cb4a8f2b5eabdb3e6b5c002f67a875a7387",
+      "fetchedAt": "2026-11-30T11:25:18.442843+00:00",
+      "rawFileIncluded": false,
+      "publicationMode": "Selected factual dates, authority labels, source URLs and SHA-256 only; original HTML/PDF and extracted full texts stay in scratch."
+    },
+    {
+      "id": "msmt-index",
+      "url": "https://msmt.gov.cz/vzdelavani/organizace-roku",
+      "resolvedUrl": "https://msmt.gov.cz/vzdelavani/organizace-roku",
+      "status": 200,
+      "mime": "text/html; charset=utf-8",
+      "bytes": 295636,
+      "sha256": "638c90faca7127369c80ff3a8d90d863f7d9a1b8d007dd9933405dc5b870632b",
+      "fetchedAt": "2026-11-30T11:25:18.175019+00:00",
+      "rawFileIncluded": false,
+      "publicationMode": "Selected factual dates, authority labels, source URLs and SHA-256 only; original HTML/PDF and extracted full texts stay in scratch."
+    },
+    {
+      "id": "msmt-regulation-2022",
+      "url": "https://msmt.gov.cz/media/wp-content/uploads/2025/08/V16_2005_ucinnost_od_1.9.2022.pdf",
+      "resolvedUrl": "https://msmt.gov.cz/media/wp-content/uploads/2025/08/V16_2005_ucinnost_od_1.9.2022.pdf",
+      "status": 200,
+      "mime": "application/pdf",
+      "bytes": 464511,
+      "sha256": "acff8e1105b0d3b6171d90a43c932ce42b068d3077dd0354cdf1c7d3dfd73699",
+      "fetchedAt": "2026-11-30T11:25:23.804331+00:00",
+      "rawFileIncluded": false,
+      "publicationMode": "Selected factual dates, authority labels, source URLs and SHA-256 only; original HTML/PDF and extracted full texts stay in scratch."
+    },
+    {
+      "id": "msmt-school-year-exceptions",
+      "url": "https://msmt.gov.cz/vzdelavani/organizace-roku/zadost-o-org",
+      "resolvedUrl": "https://msmt.gov.cz/vzdelavani/organizace-roku/zadost-o-org",
+      "status": 200,
+      "mime": "text/html; charset=utf-8",
+      "bytes": 303282,
+      "sha256": "fd596b4383f98ed5055689ceff616470926d52fa8cb75d4bbd959da47baa2486",
+      "fetchedAt": "2026-11-30T11:25:23.739218+00:00",
+      "rawFileIncluded": false,
+      "publicationMode": "Selected factual dates, authority labels, source URLs and SHA-256 only; original HTML/PDF and extracted full texts stay in scratch."
+    }
+  ],
+  "captureFailures": []
+}

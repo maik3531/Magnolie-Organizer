@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "deterministicRebuild": true,
+  "files": {
+    "source-profile.json": "d2eafe137ae7c38388fe3517893fc88d843d7ccbed952f2bdd265881999fd007",
+    "source-facts.json": "ab7daf31860b15c933a1945e58b4126a11373932037ac572c682012af1a804bf",
+    "region-identity-evidence.json": "fa84b3007d611d3465c5e0f3ed55b473570df22e4dc1a6cdb8892b18c13fc02e",
+    "routing-fragment.json": "a065c3d3df8c6ba5579aef0e9079ea9bc1f7daef44b2d32257075a87e4034464",
+    "canonical-calendar.json": "311c2e2bd724c7c25d82ba70b0c0ac4be37e9c8d7c88fca3eb42b79ecadb63f1"
+  },
+  "portabilityVerification": {
+    "ancestorRepositoryDiscovery": true,
+    "standaloneOfflineWithoutRawOrIdentityOriginals": true,
+    "standalonePositiveChecks": 404,
+    "standaloneMutationsRejected": 24,
+    "explicitIdentityOverrideWithOriginals": true,
+    "originalChecksWithOverride": 88,
+    "profileUnchanged": true,
+    "builderSha256": "4e64b5e044bc8fc8de89174f2c016fba931b0acd3c0edfb3ebea774bbb895914",
+    "verifierSha256": "ba21dbe1c82a423e185818eed9569cfd3d0d94dc16faab1d058b206b47b0d60d"
+  }
+}

@@ -1,0 +1,16 @@
+README.md
+PUBLIC_FILES.txt
+publication-manifest.json
+build_facts.py
+fetch_sources.py
+verify.py
+source-facts.json
+region-identity-evidence.json
+source-manifest.json
+source-profile.json
+routing-fragment.json
+canonical-calendar.json
+verification.json
+verification-round-1.json
+verification-round-2.json
+rebuild-verification.json
