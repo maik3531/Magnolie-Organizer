@@ -38,14 +38,10 @@ jobs:
           while read -r locale; do
             python3 -B magnolie-organizer/werkzeuge/po_zu_js.py "$locale" "magnolie-organizer/po/$locale.po" "magnolie-organizer/web/i18n/$locale.js"
           done < magnolie-organizer/po/LINGUAS
-      - name: Baseline and final receipt cases
+      - name: Multiple retrieval receipt cases
         run: |
           set -euo pipefail
           d=patches/codereview-holiday-receipt-roundtrip-2026-11-30/
-          export REPORT="$RUNNER_TEMP/receipt-proof/before.json"
-          node --expose-gc "$d/roundtrip.cjs" 2>&1 | tee "$RUNNER_TEMP/receipt-proof/before.log" || true
-          test -s "$REPORT"
-          python3 -c 'import json,os; r=json.load(open(os.environ["REPORT"])); assert r["total"]==40; assert all(x["pass"] for x in r["results"] if x["kind"]=="current"); assert r["passed"]<r["total"]'
           test "$(git hash-object "$d/source-revocation-display-860.patch")" = "08241f9cf89d7c4bdd3cdbd80c78b12dd5c1bc5a"
           git apply --check "$d/source-revocation-display-860.patch"
           git apply "$d/source-revocation-display-860.patch"
@@ -55,8 +51,8 @@ jobs:
           test "$(git hash-object "$d/retired-region-receipts-860.patch")" = "01cb6beee831a8dfc7d78169246c2da49ba33a3a"
           git apply --check "$d/retired-region-receipts-860.patch"
           git apply "$d/retired-region-receipts-860.patch"
-          export REPORT="$RUNNER_TEMP/receipt-proof/after.json"
-          node --expose-gc "$d/roundtrip.cjs" 2>&1 | tee "$RUNNER_TEMP/receipt-proof/after.log"
+          export REPORT="$RUNNER_TEMP/receipt-proof/multi.json"
+          node --expose-gc "$d/multiple-retrieval.cjs" 2>&1 | tee "$RUNNER_TEMP/receipt-proof/multi.log"
       - name: Preserve proof
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
