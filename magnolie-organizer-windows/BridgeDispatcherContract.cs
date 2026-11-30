@@ -146,6 +146,8 @@ internal static class BridgeDispatcherContract
         ["personal_sync_lauf_senden"] = S(T("kennung"), J("request"), A("batches"), A("sources"), O("report", JsonValueKind.Object), O("commit", JsonValueKind.Object)),
         ["personal_sync_attachment_index"] = S(T("kennung"), T("runId"), B("reply"), T("recordsHash"), A("sources")),
         ["telefon_personal_sync_commit"] = S(T("kennung"), T("messageId"), T("token"), B("erfolgreich"), O("outcome", JsonValueKind.String)),
+        ["telefon_personal_connection_prepare"] = S(T("kennung"), T("fingerprint"), T("requestId")),
+        ["telefon_personal_connection_start"] = S(T("kennung"), T("token"), T("sha256"), J("request"), A("batches")),
         ["telefon_personal_connection_reply"] = S(T("kennung"), T("messageId"), T("token"), A("batches"), N("conflicts"), N("oversized")),
         ["telefon_personal_connection_content_reply"] = S(T("kennung"), T("messageId"), T("token"), T("sha256"),
             A("batches"), N("conflicts"), N("oversized")),

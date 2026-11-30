@@ -20,6 +20,16 @@ internal static class BackgroundLifecycleTests
         var duplicateCommand = "{\"cmd\":\"speichern\",\"cmd\":\"beenden\",\"id\":1,\"text\":\"{}\"}";
         TestAssert.That(BridgeDispatcherContract.IsCompactSaveEnvelope(duplicateCommand), "Routing hint unexpectedly replaced validation.");
         TestAssert.Throws<InvalidDataException>(() => BridgeDispatcherContract.Parse(duplicateCommand), "Worker validation accepted a forged duplicate command.");
+        const string prepareConnection = """{"cmd":"telefon_personal_connection_prepare","kennung":"test-peer","fingerprint":"test-fingerprint","requestId":"prepare-id"}""";
+        const string startConnection = """{"cmd":"telefon_personal_connection_start","kennung":"test-peer","token":"test-plan","sha256":"saved-book-hash","request":{"format":14,"run_id":"test-run","trigger":"auto_connection","modules":["tasks"]},"batches":[]}""";
+        using (BridgeDispatcherContract.Parse(prepareConnection)) { }
+        using (BridgeDispatcherContract.Parse(startConnection)) { }
+        TestAssert.Throws<InvalidDataException>(() => BridgeDispatcherContract.Parse(prepareConnection.Replace(",\"requestId\":\"prepare-id\"", "")),
+            "Connection preparation must include the request ID used to correlate the native response.");
+        TestAssert.Throws<InvalidDataException>(() => BridgeDispatcherContract.Parse(startConnection.Replace("\"batches\":[]", "\"batches\":{}")),
+            "Connection start accepted a non-array batch list.");
+        TestAssert.Throws<InvalidDataException>(() => BridgeDispatcherContract.Parse(startConnection.Replace("\"batches\":[]", "\"batches\":[],\"approved\":true")),
+            "Connection start accepted a renderer-provided approval field.");
         const string raw = """{"einstellungen":{"regional":{"timeZone":"UTC"},"erinnerung":{"an":true}},"aufgaben":[{"id":"a","startDatum":"2026-09-09","startZeit":"10:00","faellig":"2026-09-09","faelligZeit":"11:00","erinnern":false,"alarme":[{"offsetMinuten":60,"aktiviert":true,"related":"END","aktion":"display"}]}]}""";
         using var data = JsonDocument.Parse(ReminderScheduler.SelectRuntimeData(raw));
         TestAssert.That(ReminderScheduler.DueTasks(data.RootElement, data.RootElement.GetProperty("einstellungen").GetProperty("erinnerung"),
