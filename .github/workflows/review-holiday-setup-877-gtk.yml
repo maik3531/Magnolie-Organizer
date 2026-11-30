@@ -1,0 +1,35 @@
+name: Review setup GTK and catalogs 877
+on:
+  push:
+    branches: [review/holiday-setup-fixture-877-20261130]
+    paths:
+      - .github/workflows/review-holiday-setup-877-gtk.yml
+permissions:
+  contents: read
+jobs:
+  gtk-catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system GTK and gettext test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gettext python3-gi gir1.2-gtk-3.0 python3-pytest xvfb xauth dbus-x11
+      - name: Build catalogs with regular Debian recipe
+        working-directory: magnolie-organizer
+        run: |
+          set -euo pipefail
+          mkdir -p web/i18n
+          while read -r sprache; do
+            mkdir -p "locale/$sprache/LC_MESSAGES"
+            msgfmt --check --check-format -o "locale/$sprache/LC_MESSAGES/magnolie-organizer.mo" "po/$sprache.po"
+            /usr/bin/python3 werkzeuge/po_zu_js.py "$sprache" "po/$sprache.po" "web/i18n/$sprache.js"
+          done < po/LINGUAS
+      - name: Catalog parity
+        run: /usr/bin/python3 -m pytest -q magnolie-organizer/pruefungen/test_setup_holidays.py -k test_all_catalog_artifacts_and_placeholders
+      - name: Real GTK consent matrix with virtual display
+        if: always() && !cancelled()
+        env:
+          TZ: Europe/Berlin
+        run: timeout 360s xvfb-run -a dbus-run-session -- /usr/bin/python3 -m pytest -q magnolie-organizer/pruefungen/test_setup_holidays.py -k test_actual_gtk_region_consent
