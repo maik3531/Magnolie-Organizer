@@ -51,6 +51,11 @@ jobs:
           test "$(git hash-object "$d/retired-region-receipts-860.patch")" = "01cb6beee831a8dfc7d78169246c2da49ba33a3a"
           git apply --check "$d/retired-region-receipts-860.patch"
           git apply "$d/retired-region-receipts-860.patch"
+          git apply --check "$d/multiple-retrieval-860.patch"
+          git apply "$d/multiple-retrieval-860.patch"
+          git diff --check
+          export REPORT="$RUNNER_TEMP/receipt-proof/regression.json"
+          node --expose-gc "$d/roundtrip.cjs" 2>&1 | tee "$RUNNER_TEMP/receipt-proof/regression.log"
           export REPORT="$RUNNER_TEMP/receipt-proof/multi.json"
           node --expose-gc "$d/multiple-retrieval.cjs" 2>&1 | tee "$RUNNER_TEMP/receipt-proof/multi.log"
       - name: Preserve proof

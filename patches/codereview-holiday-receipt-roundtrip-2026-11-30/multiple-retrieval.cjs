@@ -69,6 +69,56 @@ for(const web of ["magnolie-organizer/web","magnolie-organizer-windows/app/web"]
  catch(e){results.push({web,sourceId,mode,error:e.stack});console.log("HARNESS ERROR",web,sourceId,mode,e.stack);}
  if(global.gc)global.gc();
 }
+
+function extra(web,sourceId,mode) {
+ const source=routing.sources[sourceId],country=source.country,[a,z]=source.regions;
+ const first=receipt(country,a,sourceId,source,2026);
+ const b=boot(web,[],{land:country,region:a,ferien:true});
+ let saved;
+ try{
+  b.start(2);b.reply({jahre:[2026,2027],feiertage:[],quellen:[{...first,status:"failed"},{...first,year:2027,status:"failed"}],abrufbereiche:[]});
+  assert.ok(unavailable(b,2026)&&unavailable(b,2027));
+  if(mode==="optout"){
+   const toggle=value=>{open(b);const input=b.w.document.querySelector("#ort-ferien");input.checked=value;input.dispatchEvent(new b.w.Event("change",{bubbles:true}));};
+   toggle(false);assert.equal(b.t.daten().einstellungen.ort.ferien,false);
+   b.start();b.reply({jahre:[2026],feiertage:[],quellen:[],abrufbereiche:[]});
+   assert.ok(!unavailable(b,2026)&&!unavailable(b,2027));
+   toggle(true);assert.ok(unavailable(b,2026)&&unavailable(b,2027),"public-only retrieval cannot erase school evidence");
+  }
+  saved=b.save();
+ }finally{b.close();}
+ if(mode==="legacy")delete saved.einstellungen.ort.abrufVerlauf;
+ if(mode==="retired"){
+  const old=plain(saved.einstellungen.ort.abrufNachweis);
+  const reopened=boot(web,[],{},saved,s=>replaceOnce(s,"  function kalenderQuellenHinweis(land) {","  LAENDER.find(item => item.code === "+JSON.stringify(country)+").regionen = LAENDER.find(item => item.code === "+JSON.stringify(country)+").regionen.filter(item => item[0] !== "+JSON.stringify(a)+");\n  function kalenderQuellenHinweis(land) {"));
+  try{
+   open(reopened);
+   assert.ok(![...reopened.w.document.querySelector("#ort-region").options].some(o=>o.value===a),"retired region not offered");
+   assert.deepEqual(proof(reopened),old,"retired exact-region receipt survives");
+   assert.ok(reopened.t.daten().einstellungen.ort.abrufVerlauf.some(x=>x.region===a&&x.jahre.includes(2027)));
+   assert.ok(reopened.save().einstellungen.ort.abrufVerlauf.some(x=>x.region===a));
+  }finally{reopened.close();}
+  return;
+ }
+ const reopened=boot(web,[],{},saved);
+ try{
+  open(reopened);
+  assert.ok(unavailable(reopened,2026)&&unavailable(reopened,2027));
+  if(mode==="legacy"){
+   reopened.start();reopened.reply({jahre:[2026],feiertage:[],quellen:[first],abrufbereiche:[]});
+   assert.ok(!unavailable(reopened,2026)&&unavailable(reopened,2027),"legacy last request migrates by year");
+  }
+  const history=plain(reopened.t.daten().einstellungen.ort.abrufVerlauf);
+  assert.equal(new Set(history.map(x=>JSON.stringify([x.land,x.region,x.alleRegionen,x.ferien,x.jahre[0]]))).size,history.length);
+  assert.deepEqual(reopened.save().einstellungen.ort.abrufVerlauf,history);
+ }finally{reopened.close();}
+}
+for(const web of ["magnolie-organizer/web","magnolie-organizer-windows/app/web"]) for(const sourceId of ["pl-men-general","cz-msmt-general"]) for(const mode of ["optout","legacy","retired"]){
+ try{extra(web,sourceId,mode);results.push({web,sourceId,mode,expectationMet:true});console.log("PASS",web,sourceId,mode);}
+ catch(e){results.push({web,sourceId,mode,error:e.stack});console.log("HARNESS ERROR",web,sourceId,mode,e.stack);}
+ if(global.gc)global.gc();
+}
+
 const report={sources:Object.fromEntries(["contracts/holiday-source-routing.json","magnolie-organizer/web/anwendung.js","magnolie-organizer-windows/app/web/anwendung.js"].map(p=>[p,createHash("sha256").update(fs.readFileSync(p)).digest("hex")])),results,passed:results.filter(x=>x.expectationMet).length,gaps:results.filter(x=>x.expectationMet===false).length,errors:results.filter(x=>x.error).length,total:results.length};
 fs.writeFileSync(process.env.REPORT,JSON.stringify(report,null,2)+"\n");
 console.log(JSON.stringify({passed:report.passed,gaps:report.gaps,errors:report.errors,total:report.total,sources:report.sources}));

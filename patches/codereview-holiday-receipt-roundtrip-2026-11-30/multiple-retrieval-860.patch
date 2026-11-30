@@ -1,0 +1,188 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -9379,3 +9379,5 @@
+     const abrufNachweis = normalisiereFeiertagsAbrufNachweis(or.abrufNachweis, true);
+     if (abrufNachweis) o.abrufNachweis = abrufNachweis;
++    const abrufVerlauf = normalisiereFeiertagsAbrufVerlauf(or.abrufVerlauf, abrufNachweis);
++    if (abrufVerlauf.length) o.abrufVerlauf = abrufVerlauf;
+     const sch = (e.schrift && typeof e.schrift === "object") ? e.schrift : {};
+@@ -34964,4 +34966,31 @@
+       ...(quellen ? { quellen } : {}) };
+   }
+ 
++  function normalisiereFeiertagsAbrufVerlauf(value, letzter) {
++    // Latest display evidence per exact selection and year; never import/erase authority.
++    // Keep the legacy last-request receipt as the migration source and newest entry.
++    const inputs = [letzter, ...(Array.isArray(value) ? value.slice(-4096).reverse() : [])];
++    const seen = new Set(), result = [];
++    let proofCount = 0, inputProofCount = 0;
++    for (const raw of inputs) {
++      inputProofCount += Array.isArray(raw?.quellen) ? Math.min(raw.quellen.length, 4096) : 0;
++      if (inputProofCount > 32768) break;
++      const clean = normalisiereFeiertagsAbrufNachweis(raw, true);
++      if (!clean) continue;
++      for (const year of clean.jahre.slice().reverse()) {
++        const key = JSON.stringify([clean.land, clean.region, clean.alleRegionen, clean.ferien, year]);
++        if (seen.has(key)) continue;
++        const quellen = clean.quellen?.filter(proof => proof.year === year);
++        if (result.length >= 4096 || proofCount + (quellen?.length || 0) > 16384) return result.reverse();
++        seen.add(key);
++        proofCount += quellen?.length || 0;
++        result.push({ ...clean, jahre: [year],
++          offeneJahre: clean.offeneJahre.filter(item => item === year),
++          offeneFeiertagsJahre: clean.offeneFeiertagsJahre.filter(item => item === year),
++          ...(quellen ? { quellen } : {}) });
++      }
++    }
++    return result.reverse();
++  }
++
+   function feiertagsAuswahlPasst(anfrage, ferienPruefen = true) {
+@@ -34986,4 +35015,13 @@
+     const ortPasst = feiertagsAuswahlPasst(abruf, false);
+-    let offen = ortPasst && o.ferien && abruf.ferien && LAENDER.find(land => land.code === o.land)?.ferienArt !== "local"
+-      ? abruf.offeneJahre : [];
++    const verlauf = Array.isArray(o.abrufVerlauf) && o.abrufVerlauf.length ? o.abrufVerlauf : ortPasst ? [abruf] : [];
++    const feiertagsJahre = new Map(), ferienJahre = new Map();
++    for (const item of verlauf) {
++      if (!item || item.land !== o.land || item.region !== o.region || item.alleRegionen !== o.alleRegionen) continue;
++      for (const year of item.jahre || []) {
++        feiertagsJahre.set(year, item);
++        if (item.ferien) ferienJahre.set(year, item);
++      }
++    }
++    let offen = o.ferien && LAENDER.find(land => land.code === o.land)?.ferienArt !== "local"
++      ? [...ferienJahre].filter(([year, item]) => item.offeneJahre.includes(year)).map(([year]) => year).sort((a, b) => a - b) : [];
+     if (o.land === "CZ" && !o.region && o.ferien) {
+@@ -35007,8 +35045,14 @@
+-    const offeneFeiertage = ortPasst ? abruf.offeneFeiertagsJahre || [] : [];
+-    const hinweise = [];
+-    // Show the selected source's failures without mistaking its last good cache
+-    // for a fresh, complete publication. Stored receipts are display-only.
+-    if (ortPasst) for (const proof of abruf.quellen || []) {
+-      if (proof.art === "school-holiday" && !o.ferien) continue;
+-      const source = kalenderQuelle(proof.sourceId);
+-      if (proof.status === "verified" && normalisiereFeiertagsQuellenNachweise([proof], abruf, true).length) continue;
++    const offeneFeiertage = [...feiertagsJahre].filter(([year, item]) => item.offeneFeiertagsJahre.includes(year))
++      .map(([year]) => year).sort((a, b) => a - b);
++    const hinweise = [];
++    // Only the most recent request for each selected data kind/year supersedes earlier display evidence.
++    const quellenAnzeige = [];
++    for (const [art, yearMap] of [["public-holiday", feiertagsJahre], ["school-holiday", ferienJahre]]) {
++      if (art === "school-holiday" && !o.ferien) continue;
++      for (const [year, item] of yearMap)
++        for (const proof of item.quellen || [])
++          if (proof.art === art && proof.year === year) quellenAnzeige.push([proof, item]);
++    }
++    for (const [proof, scope] of quellenAnzeige) {
++      const source = kalenderQuelle(proof.sourceId);
++      if (proof.status === "verified" && normalisiereFeiertagsQuellenNachweise([proof], scope, true).length) continue;
+@@ -44170,3 +44214,4 @@
+     delete DATEN.einstellungen.ort.abrufNachweis;
++    delete DATEN.einstellungen.ort.abrufVerlauf;
+     ortStandAktualisieren();
+     return count;
+@@ -44350,3 +44395,7 @@
+     const nachweis = normalisiereFeiertagsAbrufNachweis({ ...anfrage, jahre: years, offeneJahre, offeneFeiertagsJahre, quellen });
+-    if (nachweis) settings.abrufNachweis = nachweis;
++    if (nachweis) {
++      const previous = Array.isArray(settings.abrufVerlauf) ? settings.abrufVerlauf : [];
++      settings.abrufVerlauf = normalisiereFeiertagsAbrufVerlauf([...previous, settings.abrufNachweis], nachweis);
++      settings.abrufNachweis = nachweis;
++    }
+     letzteSchulferienAbrufe.set(DATEN, { ...anfrage, offeneJahre, offeneFeiertagsJahre, quellen });
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -9100,3 +9100,5 @@
+     const abrufNachweis = normalisiereFeiertagsAbrufNachweis(or.abrufNachweis, true);
+     if (abrufNachweis) o.abrufNachweis = abrufNachweis;
++    const abrufVerlauf = normalisiereFeiertagsAbrufVerlauf(or.abrufVerlauf, abrufNachweis);
++    if (abrufVerlauf.length) o.abrufVerlauf = abrufVerlauf;
+     const sch = (e.schrift && typeof e.schrift === "object") ? e.schrift : {};
+@@ -33665,4 +33667,31 @@
+       ...(quellen ? { quellen } : {}) };
+   }
+ 
++  function normalisiereFeiertagsAbrufVerlauf(value, letzter) {
++    // Latest display evidence per exact selection and year; never import/erase authority.
++    // Keep the legacy last-request receipt as the migration source and newest entry.
++    const inputs = [letzter, ...(Array.isArray(value) ? value.slice(-4096).reverse() : [])];
++    const seen = new Set(), result = [];
++    let proofCount = 0, inputProofCount = 0;
++    for (const raw of inputs) {
++      inputProofCount += Array.isArray(raw?.quellen) ? Math.min(raw.quellen.length, 4096) : 0;
++      if (inputProofCount > 32768) break;
++      const clean = normalisiereFeiertagsAbrufNachweis(raw, true);
++      if (!clean) continue;
++      for (const year of clean.jahre.slice().reverse()) {
++        const key = JSON.stringify([clean.land, clean.region, clean.alleRegionen, clean.ferien, year]);
++        if (seen.has(key)) continue;
++        const quellen = clean.quellen?.filter(proof => proof.year === year);
++        if (result.length >= 4096 || proofCount + (quellen?.length || 0) > 16384) return result.reverse();
++        seen.add(key);
++        proofCount += quellen?.length || 0;
++        result.push({ ...clean, jahre: [year],
++          offeneJahre: clean.offeneJahre.filter(item => item === year),
++          offeneFeiertagsJahre: clean.offeneFeiertagsJahre.filter(item => item === year),
++          ...(quellen ? { quellen } : {}) });
++      }
++    }
++    return result.reverse();
++  }
++
+   function feiertagsAuswahlPasst(anfrage, ferienPruefen = true) {
+@@ -33687,4 +33716,13 @@
+     const ortPasst = feiertagsAuswahlPasst(abruf, false);
+-    let offen = ortPasst && o.ferien && abruf.ferien && LAENDER.find(land => land.code === o.land)?.ferienArt !== "local"
+-      ? abruf.offeneJahre : [];
++    const verlauf = Array.isArray(o.abrufVerlauf) && o.abrufVerlauf.length ? o.abrufVerlauf : ortPasst ? [abruf] : [];
++    const feiertagsJahre = new Map(), ferienJahre = new Map();
++    for (const item of verlauf) {
++      if (!item || item.land !== o.land || item.region !== o.region || item.alleRegionen !== o.alleRegionen) continue;
++      for (const year of item.jahre || []) {
++        feiertagsJahre.set(year, item);
++        if (item.ferien) ferienJahre.set(year, item);
++      }
++    }
++    let offen = o.ferien && LAENDER.find(land => land.code === o.land)?.ferienArt !== "local"
++      ? [...ferienJahre].filter(([year, item]) => item.offeneJahre.includes(year)).map(([year]) => year).sort((a, b) => a - b) : [];
+     if (o.land === "CZ" && !o.region && o.ferien) {
+@@ -33708,8 +33746,14 @@
+-    const offeneFeiertage = ortPasst ? abruf.offeneFeiertagsJahre || [] : [];
+-    const hinweise = [];
+-    // Show the selected source's failures without mistaking its last good cache
+-    // for a fresh, complete publication. Stored receipts are display-only.
+-    if (ortPasst) for (const proof of abruf.quellen || []) {
+-      if (proof.art === "school-holiday" && !o.ferien) continue;
+-      const source = kalenderQuelle(proof.sourceId);
+-      if (proof.status === "verified" && normalisiereFeiertagsQuellenNachweise([proof], abruf, true).length) continue;
++    const offeneFeiertage = [...feiertagsJahre].filter(([year, item]) => item.offeneFeiertagsJahre.includes(year))
++      .map(([year]) => year).sort((a, b) => a - b);
++    const hinweise = [];
++    // Only the most recent request for each selected data kind/year supersedes earlier display evidence.
++    const quellenAnzeige = [];
++    for (const [art, yearMap] of [["public-holiday", feiertagsJahre], ["school-holiday", ferienJahre]]) {
++      if (art === "school-holiday" && !o.ferien) continue;
++      for (const [year, item] of yearMap)
++        for (const proof of item.quellen || [])
++          if (proof.art === art && proof.year === year) quellenAnzeige.push([proof, item]);
++    }
++    for (const [proof, scope] of quellenAnzeige) {
++      const source = kalenderQuelle(proof.sourceId);
++      if (proof.status === "verified" && normalisiereFeiertagsQuellenNachweise([proof], scope, true).length) continue;
+@@ -42920,3 +42964,4 @@
+     delete DATEN.einstellungen.ort.abrufNachweis;
++    delete DATEN.einstellungen.ort.abrufVerlauf;
+     ortStandAktualisieren();
+     return count;
+@@ -43100,3 +43145,7 @@
+     const nachweis = normalisiereFeiertagsAbrufNachweis({ ...anfrage, jahre: years, offeneJahre, offeneFeiertagsJahre, quellen });
+-    if (nachweis) settings.abrufNachweis = nachweis;
++    if (nachweis) {
++      const previous = Array.isArray(settings.abrufVerlauf) ? settings.abrufVerlauf : [];
++      settings.abrufVerlauf = normalisiereFeiertagsAbrufVerlauf([...previous, settings.abrufNachweis], nachweis);
++      settings.abrufNachweis = nachweis;
++    }
+     letzteSchulferienAbrufe.set(DATEN, { ...anfrage, offeneJahre, offeneFeiertagsJahre, quellen });
