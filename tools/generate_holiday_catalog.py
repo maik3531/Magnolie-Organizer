@@ -131,7 +131,9 @@ def validated_routing(catalog, provider, source=None):
             assert (profile["country"], profile["art"]) == (country, art), source_id
         # Until requests carry a school-scope selector, ordered alternatives
         # must be equivalent in scope wherever they can answer the same request.
-        # Disjoint regions/years and disabled candidates remain admissible.
+        # A year is not a school-scope selector: the same saved geographic
+        # selection must not silently change its school type across years.
+        # Disjoint regions and disabled candidates remain admissible.
         if art == "school-holiday":
             active = [(sid, source["sources"][sid]) for sid in source_ids
                       if source["sources"][sid]["status"] == "verified"]
@@ -139,10 +141,9 @@ def validated_routing(catalog, provider, source=None):
                 for right_id, right in active[index + 1:]:
                     if left["scope"] == right["scope"]:
                         continue
-                    years = set(left["years"]) & set(right["years"])
                     regions = set(left["regions"]) & set(right["regions"])
                     national_request = not left["requiresRegion"] and not right["requiresRegion"]
-                    assert not years or not (regions or national_request), (
+                    assert not (regions or national_request), (
                         country, art, left_id, right_id,
                         "Overlapping exclusive school scopes require an explicit selector")
     # A school calendar may use named school districts that are not public

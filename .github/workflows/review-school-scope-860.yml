@@ -1,0 +1,38 @@
+name: Review school scope continuity 860
+on:
+  push:
+    branches: [review/holiday-school-scope-continuity-860-20261201]
+permissions:
+  contents: read
+jobs:
+  scope-continuity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify pinned patch and reproduce baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "daea7593985ca6f578039010e214b019f5c510298ffe56924308b8d74e7335fd  patches/codereview-holiday-school-scope-2026-12-01/holiday-school-scope-continuity-860.patch" | sha256sum -c -
+          git apply --reverse --check patches/codereview-holiday-school-scope-2026-12-01/holiday-school-scope-continuity-860.patch
+          git show 41fd5458ba5a120131de44f218b610a6ab05269d:tools/generate_holiday_catalog.py > tools/generate_holiday_catalog.py
+          set +e
+          python3 -B tools/test_holiday_school_scope_continuity.py -v > "$RUNNER_TEMP/scope-baseline.log" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/scope-baseline.log"
+          test "$rc" = 1
+          grep -F 'FAILED (failures=2)' "$RUNNER_TEMP/scope-baseline.log"
+          grep -F 'FAIL: test_same_region_disjoint_years_requires_selector' "$RUNNER_TEMP/scope-baseline.log"
+          grep -F 'FAIL: test_same_national_selection_disjoint_years_requires_selector' "$RUNNER_TEMP/scope-baseline.log"
+          git restore --source=HEAD -- tools/generate_holiday_catalog.py
+      - name: Test full generator and unchanged product data
+        run: |
+          set -euo pipefail
+          python3 -B tools/test_holiday_school_scope_continuity.py -v
+          python3 -B tools/generate_holiday_catalog.py --check
+          git diff --exit-code
