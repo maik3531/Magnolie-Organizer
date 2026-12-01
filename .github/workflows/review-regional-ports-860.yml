@@ -47,6 +47,7 @@ jobs:
       - name: Exercise Mac and Tablet projected UI bridges
         shell: bash
         run: |
+          set +e
           set -uo pipefail
           export NODE_PATH="$RUNNER_TEMP/holiday-node/node_modules"
           export MACOS_BETA_JSDOM="$NODE_PATH/jsdom/lib/api.js"

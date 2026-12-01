@@ -47,6 +47,6 @@ try {
     assert.deepEqual(plain(b.t.daten().feiertage),plain(a.t.daten().feiertage));check(true,"cold projected DOM reopen preserves rows");
     check(b.w.document.querySelector("#ort-stand").textContent.includes("OpenHolidays"),"negative source status visible on reopen");
     check(b.t.daten().notizen.some(r=>r.id==="keep"),"unrelated note retained");
-  } finally {b.close();}
+  } finally {await tick();b.close();}
 } finally {await tick();a.close();}
 console.log("Regional Mac projected DOM: "+assertions+" checks; not WKWebView or installed Mac.");
