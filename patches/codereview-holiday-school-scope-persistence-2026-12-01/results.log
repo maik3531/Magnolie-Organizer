@@ -2,9 +2,12 @@ magnolie-organizer/web/anwendung.js
 BEFORE FAIL PL exact legacy
 BEFORE FAIL round trip
 BEFORE FAIL CZ exact district
+BEFORE FAIL all 94 real profile regions migrate
 BEFORE PASS no foreign region
-BEFORE PASS no implicit opt-in
-BEFORE PASS no all-region migration
+BEFORE FAIL defaulted consent pending
+BEFORE FAIL defaulted consent remains pending after reload
+BEFORE FAIL retired all-region does not migrate
+BEFORE FAIL retired all-region remains pending after reload
 BEFORE PASS no DE inference
 BEFORE FAIL unknown explicit key preserved
 BEFORE FAIL malformed explicit choice stays unavailable
@@ -19,13 +22,52 @@ BEFORE PASS holiday-only GUI remains available
 BEFORE FAIL MCP read includes explicit key
 BEFORE FAIL MCP rejects unknown scope
 BEFORE PASS MCP legacy dispatch
+BEFORE FAIL address-only setup marks selection pending
+BEFORE FAIL address-only pending survives reload
+BEFORE FAIL address-only pending blocks school dispatch
+BEFORE FAIL explicit opt-in resolves pending existing legacy type
+BEFORE FAIL explicit setup opt-in binds known type
+BEFORE FAIL same setup does not replace unavailable type
 BEFORE FAIL future competing type fails closed
+MIDDLE PASS PL exact legacy
+MIDDLE PASS round trip
+MIDDLE PASS CZ exact district
+MIDDLE PASS all 94 real profile regions migrate
+MIDDLE PASS no foreign region
+MIDDLE FAIL defaulted consent pending
+MIDDLE FAIL defaulted consent remains pending after reload
+MIDDLE FAIL retired all-region does not migrate
+MIDDLE FAIL retired all-region remains pending after reload
+MIDDLE PASS no DE inference
+MIDDLE PASS unknown explicit key preserved
+MIDDLE PASS malformed explicit choice stays unavailable
+MIDDLE PASS opt-out keeps explicit key
+MIDDLE PASS explicit region changes bound key
+MIDDLE PASS change country clears previous key
+MIDDLE PASS toggle cannot replace unavailable choice
+MIDDLE PASS legacy GUI dispatch
+MIDDLE PASS unknown GUI scope rejected
+MIDDLE PASS mismatched stored key rejected
+MIDDLE PASS holiday-only GUI remains available
+MIDDLE PASS MCP read includes explicit key
+MIDDLE PASS MCP rejects unknown scope
+MIDDLE PASS MCP legacy dispatch
+MIDDLE FAIL address-only setup marks selection pending
+MIDDLE FAIL address-only pending survives reload
+MIDDLE FAIL address-only pending blocks school dispatch
+MIDDLE PASS explicit opt-in resolves pending existing legacy type
+MIDDLE PASS explicit setup opt-in binds known type
+MIDDLE PASS same setup does not replace unavailable type
+MIDDLE PASS future competing type fails closed
 AFTER PASS PL exact legacy
 AFTER PASS round trip
 AFTER PASS CZ exact district
+AFTER PASS all 94 real profile regions migrate
 AFTER PASS no foreign region
-AFTER PASS no implicit opt-in
-AFTER PASS no all-region migration
+AFTER PASS defaulted consent pending
+AFTER PASS defaulted consent remains pending after reload
+AFTER PASS retired all-region does not migrate
+AFTER PASS retired all-region remains pending after reload
 AFTER PASS no DE inference
 AFTER PASS unknown explicit key preserved
 AFTER PASS malformed explicit choice stays unavailable
@@ -40,15 +82,25 @@ AFTER PASS holiday-only GUI remains available
 AFTER PASS MCP read includes explicit key
 AFTER PASS MCP rejects unknown scope
 AFTER PASS MCP legacy dispatch
+AFTER PASS address-only setup marks selection pending
+AFTER PASS address-only pending survives reload
+AFTER PASS address-only pending blocks school dispatch
+AFTER PASS explicit opt-in resolves pending existing legacy type
+AFTER PASS explicit setup opt-in binds known type
+AFTER PASS same setup does not replace unavailable type
 AFTER PASS future competing type fails closed
+Forward candidate and reverse base byte-identical (context patch).
 
 magnolie-organizer-windows/app/web/anwendung.js
 BEFORE FAIL PL exact legacy
 BEFORE FAIL round trip
 BEFORE FAIL CZ exact district
+BEFORE FAIL all 94 real profile regions migrate
 BEFORE PASS no foreign region
-BEFORE PASS no implicit opt-in
-BEFORE PASS no all-region migration
+BEFORE FAIL defaulted consent pending
+BEFORE FAIL defaulted consent remains pending after reload
+BEFORE FAIL retired all-region does not migrate
+BEFORE FAIL retired all-region remains pending after reload
 BEFORE PASS no DE inference
 BEFORE FAIL unknown explicit key preserved
 BEFORE FAIL malformed explicit choice stays unavailable
@@ -63,13 +115,52 @@ BEFORE PASS holiday-only GUI remains available
 BEFORE FAIL MCP read includes explicit key
 BEFORE FAIL MCP rejects unknown scope
 BEFORE PASS MCP legacy dispatch
+BEFORE FAIL address-only setup marks selection pending
+BEFORE FAIL address-only pending survives reload
+BEFORE FAIL address-only pending blocks school dispatch
+BEFORE FAIL explicit opt-in resolves pending existing legacy type
+BEFORE FAIL explicit setup opt-in binds known type
+BEFORE FAIL same setup does not replace unavailable type
 BEFORE FAIL future competing type fails closed
+MIDDLE PASS PL exact legacy
+MIDDLE PASS round trip
+MIDDLE PASS CZ exact district
+MIDDLE PASS all 94 real profile regions migrate
+MIDDLE PASS no foreign region
+MIDDLE FAIL defaulted consent pending
+MIDDLE FAIL defaulted consent remains pending after reload
+MIDDLE FAIL retired all-region does not migrate
+MIDDLE FAIL retired all-region remains pending after reload
+MIDDLE PASS no DE inference
+MIDDLE PASS unknown explicit key preserved
+MIDDLE PASS malformed explicit choice stays unavailable
+MIDDLE PASS opt-out keeps explicit key
+MIDDLE PASS explicit region changes bound key
+MIDDLE PASS change country clears previous key
+MIDDLE PASS toggle cannot replace unavailable choice
+MIDDLE PASS legacy GUI dispatch
+MIDDLE PASS unknown GUI scope rejected
+MIDDLE PASS mismatched stored key rejected
+MIDDLE PASS holiday-only GUI remains available
+MIDDLE PASS MCP read includes explicit key
+MIDDLE PASS MCP rejects unknown scope
+MIDDLE PASS MCP legacy dispatch
+MIDDLE FAIL address-only setup marks selection pending
+MIDDLE FAIL address-only pending survives reload
+MIDDLE FAIL address-only pending blocks school dispatch
+MIDDLE PASS explicit opt-in resolves pending existing legacy type
+MIDDLE PASS explicit setup opt-in binds known type
+MIDDLE PASS same setup does not replace unavailable type
+MIDDLE PASS future competing type fails closed
 AFTER PASS PL exact legacy
 AFTER PASS round trip
 AFTER PASS CZ exact district
+AFTER PASS all 94 real profile regions migrate
 AFTER PASS no foreign region
-AFTER PASS no implicit opt-in
-AFTER PASS no all-region migration
+AFTER PASS defaulted consent pending
+AFTER PASS defaulted consent remains pending after reload
+AFTER PASS retired all-region does not migrate
+AFTER PASS retired all-region remains pending after reload
 AFTER PASS no DE inference
 AFTER PASS unknown explicit key preserved
 AFTER PASS malformed explicit choice stays unavailable
@@ -84,7 +175,11 @@ AFTER PASS holiday-only GUI remains available
 AFTER PASS MCP read includes explicit key
 AFTER PASS MCP rejects unknown scope
 AFTER PASS MCP legacy dispatch
+AFTER PASS address-only setup marks selection pending
+AFTER PASS address-only pending survives reload
+AFTER PASS address-only pending blocks school dispatch
+AFTER PASS explicit opt-in resolves pending existing legacy type
+AFTER PASS explicit setup opt-in binds known type
+AFTER PASS same setup does not replace unavailable type
 AFTER PASS future competing type fails closed
-
-magnolie-organizer/web/anwendung.js: context patch forward = tested candidate; reverse = original byte-identical
-magnolie-organizer-windows/app/web/anwendung.js: context patch forward = tested candidate; reverse = original byte-identical
+Forward candidate and reverse base byte-identical (context patch).
