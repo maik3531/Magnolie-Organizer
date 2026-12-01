@@ -1,23 +1,44 @@
 diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
 --- a/magnolie-organizer/web/anwendung.js
 +++ b/magnolie-organizer/web/anwendung.js
-@@ -9374,1 +9374,3 @@
+@@ -9371,7 +9371,9 @@
+     o.alleRegionen = LAENDER.find(land => land.code === o.land)?.allowAllRegions !== false && !schulferienOhneRegion(o.land) && !!or.alleRegionen;
+     Object.assign(o, motivOrtNachweis(o, or));
+     o.ferien = or.ferien === undefined ? true : !!or.ferien;
 -    o.feiertage = or.feiertage !== false;
 +    o.feiertage = or.feiertage !== false;
 +    const schulbereich = normalisiereSchulbereichAuswahl(or, o);
 +    if (schulbereich !== undefined) o.schulbereichAuswahl = schulbereich;
-@@ -27172,1 +27174,2 @@
+     o.setupFerienAbruf = or.setupFerienAbruf === true && o.ferien;
+     o.abgerufen = N(or.abgerufen);
+     o.jahre = (Array.isArray(or.jahre) ? or.jahre : [])
+@@ -27169,7 +27171,8 @@
+     const region = String(adresse.state || roh.state || "").trim();
+     const eigene = DATEN.einstellungen.adressen;
+     const ort = DATEN.einstellungen.ort;
 -    const vorherigeKalenderauswahl = [ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf];
 +    const vorherigeKalenderauswahl = [ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf];
 +    const vorherigerSchulbereich = { ...ort };
-@@ -27222,2 +27225,4 @@
+     const anschriftEingegeben = [adresse.firstName, adresse.lastName, adresse.street,
+       adresse.postalCode, adresse.city].some((wert) => String(wert || "").trim());
+     const ortUebernehmen = roh.addressChanged === true || anschriftEingegeben ||
+@@ -27219,8 +27222,10 @@
+       ort.ferien = ferienZustimmung;
+       ort.setupFerienAbruf = ferienZustimmung;
+     }
 -    if ([ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf]
 -        .some((wert, index) => wert !== vorherigeKalenderauswahl[index])) entwerteFeiertagsAbrufe();
 +    aktualisiereSchulbereichAuswahl(ort, vorherigerSchulbereich, ferienZustimmung);
 +    if ([ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf]
 +        .some((wert, index) => wert !== vorherigeKalenderauswahl[index]) ||
 +        JSON.stringify(ort.schulbereichAuswahl) !== JSON.stringify(vorherigerSchulbereich.schulbereichAuswahl)) entwerteFeiertagsAbrufe();
-@@ -34977,1 +34982,50 @@
+     DATEN.einstellungen.adressen.sortierung = roh.addressSort === "first-name"
+       ? "first-name" : "last-name";
+     if (typeof roh.backupPath === "string" && roh.backupPath.trim()) {
+@@ -34974,7 +34979,56 @@
+     wurzel.append(holen);
+   }
+ 
 -  function normalisiereFeiertagsAbrufNachweis(value, historisch = false) {
 +  // A school scope is a durable choice, not a provider, year or source revision.
 +  // This migration stage supports only the two pre-existing exact legacy profiles.
@@ -69,11 +90,23 @@ diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwend
 +  }
 +
 +  function normalisiereFeiertagsAbrufNachweis(value, historisch = false) {
-@@ -35042,1 +35096,2 @@
+     if (!value || typeof value !== "object" || Array.isArray(value) ||
+       typeof value.land !== "string" || typeof value.region !== "string" ||
+       typeof value.ferien !== "boolean" || typeof value.alleRegionen !== "boolean") return null;
+@@ -35039,7 +35093,8 @@
+         feiertageAnfrage.generation === feiertagsAuswahlGeneration()) {
+       return _("Retrieving holidays …");
+     }
 -    if (!o.land) return _("Choose a country first.");
 +    if (!o.land) return _("Choose a country first.");
 +    if (!schulbereichAbrufKompatibel(o)) return _("School holidays are not available for this region.");
-@@ -35152,3 +35207,4 @@
+     const gespeichert = normalisiereFeiertagsAbrufNachweis(o.abrufNachweis);
+     const abruf = letzteSchulferienAbrufe.get(DATEN) || (gespeichert ? { ...gespeichert, daten: DATEN } : null);
+     const ortPasst = feiertagsAuswahlPasst(abruf, false);
+@@ -35149,9 +35204,10 @@
+       zettel(_("School holidays are not available for this region."));
+       return;
+     }
 -    if (feiertageLaufen) return;
 -    feiertageLaufen = true;
 -    letzteSchulferienAbrufe.delete(DATEN);
@@ -81,7 +114,13 @@ diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwend
 +    if (feiertageLaufen) return;
 +    feiertageLaufen = true;
 +    letzteSchulferienAbrufe.delete(DATEN);
-@@ -44218,3 +44274,6 @@
+     feiertageAnfrage = { daten: DATEN, generation: feiertagsAuswahlGeneration(),
+       land: o.land, region: o.region, ferien: o.ferien,
+       alleRegionen: o.alleRegionen, jahre: Array.isArray(jahre) ? jahre.slice() : [] };
+@@ -44215,9 +44271,12 @@
+     if (values.feiertage !== undefined) next.feiertage = values.feiertage;
+     if (values.ferien !== undefined) { next.ferien = values.ferien; if (!next.ferien) next.setupFerienAbruf = false; }
+     Object.assign(next, motivOrtNachweis(next));
 -    if (["land", "region", "alleRegionen", "ferien"].some(key => current[key] !== next[key]))
 -      entwerteFeiertagsAbrufe();
 -    Object.assign(current, next);
@@ -91,30 +130,60 @@ diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwend
 +      entwerteFeiertagsAbrufe();
 +    if (!Object.prototype.hasOwnProperty.call(next, "schulbereichAuswahl")) delete current.schulbereichAuswahl;
 +    Object.assign(current, next);
-@@ -44484,1 +44543,2 @@
+     ortStandAktualisieren();
+     return true;
+   }
+@@ -44481,7 +44540,8 @@
+         inputSchema: { type: "object", properties: { expected_revision: revision, years: { type: "array", minItems: 1, maxItems: 3, items: { type: "integer", minimum: 1900, maximum: 2200 } } }, required: ["expected_revision", "years"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true }, call: async (args, signal) => mcpSchreiben(signal, async () => {
+           const { book, before, generation } = await checked(args, signal), settings = kopie(DATEN.einstellungen.ort), country = LAENDER.find(item => item.code === settings.land);
+           if (!country || settings.region && !country.regionen.some(item => item[0] === settings.region)) throw new MagnolieMcp.ToolError("invalid_region", "Select a supported country/region before retrieval");
 -          if (new Set(args.years).size !== args.years.length) throw new MagnolieMcp.ToolError("invalid_selection", "Holiday years must be unique");
 +          if (!schulbereichAbrufKompatibel(settings)) throw new MagnolieMcp.ToolError("invalid_selection", "School holidays are not available for this region");
 +          if (new Set(args.years).size !== args.years.length) throw new MagnolieMcp.ToolError("invalid_selection", "Holiday years must be unique");
+           feiertageLaufen = true;
+           letzteSchulferienAbrufe.delete(book);
+           try {
 diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
 --- a/magnolie-organizer-windows/app/web/anwendung.js
 +++ b/magnolie-organizer-windows/app/web/anwendung.js
-@@ -9095,1 +9095,3 @@
+@@ -9092,7 +9092,9 @@
+     o.alleRegionen = LAENDER.find(land => land.code === o.land)?.allowAllRegions !== false && !schulferienOhneRegion(o.land) && !!or.alleRegionen;
+     Object.assign(o, motivOrtNachweis(o, or));
+     o.ferien = or.ferien === undefined ? true : !!or.ferien;
 -    o.feiertage = or.feiertage !== false;
 +    o.feiertage = or.feiertage !== false;
 +    const schulbereich = normalisiereSchulbereichAuswahl(or, o);
 +    if (schulbereich !== undefined) o.schulbereichAuswahl = schulbereich;
-@@ -26836,1 +26838,2 @@
+     o.setupFerienAbruf = or.setupFerienAbruf === true && o.ferien;
+     o.abgerufen = N(or.abgerufen);
+     o.jahre = (Array.isArray(or.jahre) ? or.jahre : [])
+@@ -26833,7 +26835,8 @@
+     const region = String(adresse.state || roh.state || "").trim();
+     const eigene = DATEN.einstellungen.adressen;
+     const ort = DATEN.einstellungen.ort;
 -    const vorherigeKalenderauswahl = [ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf];
 +    const vorherigeKalenderauswahl = [ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf];
 +    const vorherigerSchulbereich = { ...ort };
-@@ -26884,2 +26887,4 @@
+     const anschriftEingegeben = [adresse.firstName, adresse.lastName, adresse.street,
+       adresse.postalCode, adresse.city].some((wert) => String(wert || "").trim());
+     const ortUebernehmen = roh.addressChanged === true || anschriftEingegeben ||
+@@ -26881,8 +26884,10 @@
+       ort.ferien = ferienZustimmung;
+       ort.setupFerienAbruf = ferienZustimmung;
+     }
 -    if ([ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf]
 -        .some((wert, index) => wert !== vorherigeKalenderauswahl[index])) entwerteFeiertagsAbrufe();
 +    aktualisiereSchulbereichAuswahl(ort, vorherigerSchulbereich, ferienZustimmung);
 +    if ([ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf]
 +        .some((wert, index) => wert !== vorherigeKalenderauswahl[index]) ||
 +        JSON.stringify(ort.schulbereichAuswahl) !== JSON.stringify(vorherigerSchulbereich.schulbereichAuswahl)) entwerteFeiertagsAbrufe();
-@@ -33678,1 +33683,50 @@
+     DATEN.einstellungen.adressen.sortierung = roh.addressSort === "first-name"
+       ? "first-name" : "last-name";
+     if (typeof roh.backupPath === "string" && roh.backupPath.trim()) {
+@@ -33675,7 +33680,56 @@
+     wurzel.append(holen);
+   }
+ 
 -  function normalisiereFeiertagsAbrufNachweis(value, historisch = false) {
 +  // A school scope is a durable choice, not a provider, year or source revision.
 +  // This migration stage supports only the two pre-existing exact legacy profiles.
@@ -166,11 +235,23 @@ diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organize
 +  }
 +
 +  function normalisiereFeiertagsAbrufNachweis(value, historisch = false) {
-@@ -33743,1 +33797,2 @@
+     if (!value || typeof value !== "object" || Array.isArray(value) ||
+       typeof value.land !== "string" || typeof value.region !== "string" ||
+       typeof value.ferien !== "boolean" || typeof value.alleRegionen !== "boolean") return null;
+@@ -33740,7 +33794,8 @@
+         feiertageAnfrage.generation === feiertagsAuswahlGeneration()) {
+       return _("Retrieving holidays …");
+     }
 -    if (!o.land) return _("Choose a country first.");
 +    if (!o.land) return _("Choose a country first.");
 +    if (!schulbereichAbrufKompatibel(o)) return _("School holidays are not available for this region.");
-@@ -33853,3 +33908,4 @@
+     const gespeichert = normalisiereFeiertagsAbrufNachweis(o.abrufNachweis);
+     const abruf = letzteSchulferienAbrufe.get(DATEN) || (gespeichert ? { ...gespeichert, daten: DATEN } : null);
+     const ortPasst = feiertagsAuswahlPasst(abruf, false);
+@@ -33850,9 +33905,10 @@
+       zettel(_("School holidays are not available for this region."));
+       return;
+     }
 -    if (feiertageLaufen) return;
 -    feiertageLaufen = true;
 -    letzteSchulferienAbrufe.delete(DATEN);
@@ -178,7 +259,13 @@ diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organize
 +    if (feiertageLaufen) return;
 +    feiertageLaufen = true;
 +    letzteSchulferienAbrufe.delete(DATEN);
-@@ -42981,3 +43037,6 @@
+     feiertageAnfrage = { daten: DATEN, generation: feiertagsAuswahlGeneration(),
+       land: o.land, region: o.region, ferien: o.ferien,
+       alleRegionen: o.alleRegionen, jahre: Array.isArray(jahre) ? jahre.slice() : [] };
+@@ -42978,9 +43034,12 @@
+     if (values.feiertage !== undefined) next.feiertage = values.feiertage;
+     if (values.ferien !== undefined) { next.ferien = values.ferien; if (!next.ferien) next.setupFerienAbruf = false; }
+     Object.assign(next, motivOrtNachweis(next));
 -    if (["land", "region", "alleRegionen", "ferien"].some(key => current[key] !== next[key]))
 -      entwerteFeiertagsAbrufe();
 -    Object.assign(current, next);
@@ -188,7 +275,16 @@ diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organize
 +      entwerteFeiertagsAbrufe();
 +    if (!Object.prototype.hasOwnProperty.call(next, "schulbereichAuswahl")) delete current.schulbereichAuswahl;
 +    Object.assign(current, next);
-@@ -43247,1 +43306,2 @@
+     ortStandAktualisieren();
+     return true;
+   }
+@@ -43244,7 +43303,8 @@
+         inputSchema: { type: "object", properties: { expected_revision: revision, years: { type: "array", minItems: 1, maxItems: 3, items: { type: "integer", minimum: 1900, maximum: 2200 } } }, required: ["expected_revision", "years"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true }, call: async (args, signal) => mcpSchreiben(signal, async () => {
+           const { book, before, generation } = await checked(args, signal), settings = kopie(DATEN.einstellungen.ort), country = LAENDER.find(item => item.code === settings.land);
+           if (!country || settings.region && !country.regionen.some(item => item[0] === settings.region)) throw new MagnolieMcp.ToolError("invalid_region", "Select a supported country/region before retrieval");
 -          if (new Set(args.years).size !== args.years.length) throw new MagnolieMcp.ToolError("invalid_selection", "Holiday years must be unique");
 +          if (!schulbereichAbrufKompatibel(settings)) throw new MagnolieMcp.ToolError("invalid_selection", "School holidays are not available for this region");
 +          if (new Set(args.years).size !== args.years.length) throw new MagnolieMcp.ToolError("invalid_selection", "Holiday years must be unique");
+           feiertageLaufen = true;
+           letzteSchulferienAbrufe.delete(book);
+           try {

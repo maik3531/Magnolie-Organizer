@@ -85,3 +85,6 @@ AFTER PASS MCP read includes explicit key
 AFTER PASS MCP rejects unknown scope
 AFTER PASS MCP legacy dispatch
 AFTER PASS future competing type fails closed
+
+magnolie-organizer/web/anwendung.js: context patch forward = tested candidate; reverse = original byte-identical
+magnolie-organizer-windows/app/web/anwendung.js: context patch forward = tested candidate; reverse = original byte-identical
