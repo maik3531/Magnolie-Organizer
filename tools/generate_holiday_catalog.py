@@ -231,6 +231,35 @@ def validated_catalog():
     return source, count
 
 
+def replace_provider_region_row(text, code, replacement, allowed_regions, *, preserve_existing=False):
+    """Replace the whole country row, including existing multiline region lists.
+
+    A limited source is not an authoritative inventory of selectable regions.
+    When routing is introduced, retain every existing selection; the independent
+    provider registry can describe more regions than the routed source covers.
+    """
+    pattern = r'^    \{ code: "' + re.escape(code) + r'", name: msgid\([^\n]*(?:\n      [^\n]*)*'
+    matches = list(re.finditer(pattern, text, flags=re.MULTILINE))
+    assert len(matches) == 1, (code, "Country row count", len(matches))
+    match = matches[0]
+    original = match.group()
+    assert original.rstrip().endswith("},"), (code, "Incomplete country row")
+    if preserve_existing:
+        # Country rows contain only literal region/name pairs; translated names
+        # can use msgid("..."). Fail closed if that grammar changes.
+        quoted = r'"(?:[^"\\]|\\.)*"'
+        pair = r'\[\s*' + quoted + r'\s*,\s*(?:' + quoted + r'|msgid\(\s*' + quoted + r'\s*\))\s*\]'
+        field = re.search(r'\bregionen:\s*\[\s*(' + pair + r'(?:\s*,\s*' + pair +
+                          r')*\s*,?)?\s*\]\s*(?=,|\})', original)
+        assert field is not None, (code, "Unreadable existing region list")
+        existing = {json.loads(value) for value in re.findall(
+            r'\[\s*(' + quoted + r')\s*,', field.group(1) or "")}
+        missing = existing - set(allowed_regions)
+        assert not missing, (code, "Routed source would remove existing regions; provide an independent region registry",
+                             sorted(missing))
+    return text[:match.start()] + replacement + text[match.end():]
+
+
 def generated_files(catalog):
     # Keep provenance in every edition; package-time projection has no network dependency.
     data = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))
@@ -266,7 +295,7 @@ def generated_files(catalog):
             }
         else:
             existing = provider_countries[code]
-            assert set(profile["regions"]) <= set(existing["regions"]), source_id
+            assert set(profile["regions"]) <= set(existing["regions"]), (source_id, "Provide one independent region registry for disjoint profiles")
             for scope in profile["regions"]:
                 assert profile["regionNames"][scope] == existing["regionNames"][scope], (source_id, scope)
                 assert profile["regionParents"][scope] == existing["regionParents"][scope], (source_id, scope)
@@ -380,6 +409,8 @@ def generated_files(catalog):
         before, rest = text.split(start)
         _, after = rest.split(end)
         files[relative] = before + start + "\n" + "\n".join(rows) + "\n" + end + after
+    routed_region_countries = {profile["country"] for source_id, profile in routing["sources"].items()
+                               if source_id in selected_sources and profile["requiresRegion"]}
     for relative in ("magnolie-organizer/web/anwendung.js", "magnolie-organizer-windows/app/web/anwendung.js"):
         for code, profile in provider_countries.items():
             fields = {"providerRegions": True, "allowAllRegions": False,
@@ -394,9 +425,9 @@ def generated_files(catalog):
             row = '    { code: ' + json.dumps(code) + ', name: msgid(' + json.dumps(profile["displayName"]) + "), regionen: "
             row += json.dumps(provider_names[code], ensure_ascii=False, separators=(",", ":")) + ', '
             row += json.dumps(fields, ensure_ascii=False, separators=(",", ":"))[1:-1] + ' },'
-            pattern = r'^    \{ code: "' + re.escape(code) + r'", name: msgid\([^\n]*$'
-            files[relative], matches = re.subn(pattern, lambda _match: row, files[relative], flags=re.MULTILINE)
-            assert matches == 1, (relative, code, matches)
+            files[relative] = replace_provider_region_row(
+                files[relative], code, row, provider_regions[code],
+                preserve_existing=code in routed_region_countries)
         # The browser receives source selection metadata, never the dated
         # calendar or a second country registry. Runtime imports stay native.
         source_metadata = {source_id: {key: profile[key] for key in (
