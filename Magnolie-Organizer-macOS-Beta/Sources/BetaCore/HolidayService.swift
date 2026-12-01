@@ -14,9 +14,7 @@ public struct HolidayService {
         austrianProviderRegions.map { ($0.value, $0.key) })
     // Refs #860: these calendars have a finite reviewed catalog, not an HTTP
     // fallback. US-FED means federal employees, never all US workers.
-    private static let officialRegions: [String: Set<String>] = [
-        "US": ["US-FED"], "GB": ["GB-ENG", "GB-WLS", "GB-SCT", "GB-NIR"], "RU": [], "TR": []
-    ]
+    private static let officialRegions = OfficialHolidayCatalogData.regions
     // Refs #854: school groups are not administrative subdivisions.
     private static func schoolGroups(_ country: String) -> Set<String> {
         switch country {
@@ -52,10 +50,14 @@ public struct HolidayService {
                 let code = region.code.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
                 guard HolidayService.matches(code, "^[A-Z0-9-]{1,64}$"), region.name.count <= 256,
                       country != "AT" || HolidayService.austrianProviderRegions[code] != nil,
-                      HolidayService.officialRegions[country]?.contains(code) ?? true else {
+                      HolidayService.officialRegions[country]?.contains(code) ?? true,
+                      OfficialHolidayCatalogData.providerRegions[country]?.contains(code) ?? true else {
                     throw BetaError("The selected holiday region is invalid.")
                 }
                 if seen.insert(code).inserted { selected.append(Region(code: code, name: region.name)) }
+            }
+            guard !OfficialHolidayCatalogData.exclusiveCountries.contains(country) || selected.count <= 1 else {
+                throw BetaError("The selected holiday region is invalid.")
             }
             self.country = country; self.regions = selected
             self.years = Set(years).sorted(); self.regionRequired = regionRequired
@@ -78,11 +80,20 @@ public struct HolidayService {
         public let providerType: String
         public let temporalScope: String
         public let comment: String
+        public var sourceId = ""
+        public var sourceRevision = ""
+        public var sourceRecordId = ""
+        public var sourceScope = ""
         public var organizerValue: [String: Any] {
-            ["von": start, "bis": end, "name": name, "art": kind, "country": country,
+            var value: [String: Any] = ["von": start, "bis": end, "name": name, "art": kind, "country": country,
              "nationwide": nationwide, "regions": regions,
              "region": selectedRegions.joined(separator: ","), "regionName": regionLabel,
              "providerType": providerType, "temporalScope": temporalScope, "comment": comment]
+            if !sourceId.isEmpty {
+                value["sourceId"] = sourceId; value["sourceRevision"] = sourceRevision
+                value["sourceRecordId"] = sourceRecordId; value["sourceScope"] = sourceScope
+            }
+            return value
         }
     }
     public struct Coverage: Equatable, Sendable {
@@ -95,22 +106,154 @@ public struct HolidayService {
             ["country": country, "region": region, "art": kind, "von": start, "bis": end]
         }
     }
+    public struct SourceState: Equatable, Sendable {
+        public let country: String
+        public let region: String
+        public let kind: String
+        public let year: Int
+        public let sourceId: String
+        public let sourceRevision: String
+        public let status: String
+        public let scope: String
+        public var organizerValue: [String: Any] {
+            ["country": country, "region": region, "art": kind, "year": year,
+             "sourceId": sourceId, "sourceRevision": sourceRevision, "status": status, "scope": scope]
+        }
+    }
     public struct Result: Sendable {
         public let entries: [Entry]
         public let coverage: [Coverage]
+        public var sources: [SourceState] = []
     }
     private struct GroupKey: Hashable {
         let start: String; let end: String; let name: String; let kind: String
         let providerType: String; let temporalScope: String; let comment: String
+        let nationwide: Bool?
+        var sourceId = ""; var sourceRevision = ""; var sourceRecordId = ""; var sourceScope = ""
+        var sourceRegion = ""
     }
     private struct Group {
         var start: String; var end: String; var name: String; var kind: String
         var providerType: String; var temporalScope: String; var comment: String
         var nationwide = false; var regions = Set<String>()
         var selected = Set<String>(); var names = Set<String>()
+        var sourceId = ""; var sourceRevision = ""; var sourceRecordId = ""; var sourceScope = ""
     }
     private let transport: BoundedHTTPTransport
-    public init(transport: BoundedHTTPTransport = URLSessionBoundedTransport()) { self.transport = transport }
+    private let routingJSON: String
+    public init(transport: BoundedHTTPTransport = URLSessionBoundedTransport()) {
+        self.transport = transport; routingJSON = OfficialHolidayCatalogData.routingJson
+    }
+    internal init(transport: BoundedHTTPTransport, routingJSON: String) {
+        self.transport = transport; self.routingJSON = routingJSON
+    }
+    private struct SourceProfile {
+        let id: String; let revision: String; let scope: String; let kind: String
+        let requiresRegion: Bool; let regions: Set<String>; let calendar: [String: Any]
+    }
+    /// The registry owns a country/kind even when every candidate is blocked or
+    /// outside the requested scope. An unavailable selection must not try HTTP.
+    private struct Routing {
+        let sources: [String: Any]
+        let policies: [String: [String]]
+        let publicRegionAliases: [String: String]
+        init(json: String, country: String) throws {
+            let parsed = try JSONSerialization.jsonObject(with: Data(json.utf8))
+            guard let root = parsed as? [String: Any], let version = root["schemaVersion"] as? NSNumber,
+                  CFGetTypeID(version) != CFBooleanGetTypeID(), version.doubleValue == 1,
+                  let sources = root["sources"] as? [String: Any], sources.count <= 256,
+                  let policies = root["policies"] as? [[String: Any]], policies.count <= 256 else {
+                throw BetaError("The holiday source registry is invalid.")
+            }
+            self.sources = sources
+            guard let aliases = (root["publicRegionAliases"] ?? [String: Any]()) as? [String: Any] else {
+                throw BetaError("The holiday source registry is invalid.")
+            }
+            var publicAliases: [String: String] = [:]
+            for (territory, value) in aliases {
+                guard HolidayService.matches(territory, "^[A-Z]{2}$"), let mappings = value as? [String: String] else {
+                    throw BetaError("The holiday source registry is invalid.")
+                }
+                for (selectedRegion, publicRegion) in mappings {
+                    let pattern = "^" + territory + "-[A-Z0-9-]{1,60}$"
+                    guard HolidayService.matches(selectedRegion, pattern), HolidayService.matches(publicRegion, pattern),
+                          selectedRegion != publicRegion, mappings[publicRegion] == nil else {
+                        throw BetaError("The holiday source registry is invalid.")
+                    }
+                    if territory == country { publicAliases[selectedRegion] = publicRegion }
+                }
+            }
+            self.publicRegionAliases = publicAliases
+            var selected: [String: [String]] = [:]
+            for policy in policies {
+                guard let policyCountry = policy["country"] as? String,
+                      HolidayService.matches(policyCountry, "^[A-Z]{2}$"),
+                      let kind = policy["art"] as? String, ["public-holiday", "school-holiday"].contains(kind),
+                      let ids = policy["sources"] as? [String], !ids.isEmpty, ids.count <= 32,
+                      Set(ids).count == ids.count, ids.allSatisfy(HolidayService.validSourceIdentifier) else {
+                    throw BetaError("The holiday source registry is invalid.")
+                }
+                if policyCountry == country {
+                    guard selected[kind] == nil else { throw BetaError("The holiday source registry is invalid.") }
+                    selected[kind] = ids
+                }
+            }
+            self.policies = selected
+        }
+        func source(country: String, kind: String, region: String, year: Int) throws -> SourceProfile? {
+            for id in policies[kind] ?? [] {
+                guard let raw = sources[id] as? [String: Any], raw["status"] as? String == "verified" else { continue }
+                guard raw["provider"] as? String == "official-catalog",
+                      let sourceCountry = raw["country"] as? String, HolidayService.matches(sourceCountry, "^[A-Z]{2}$"),
+                      let sourceKind = raw["art"] as? String, ["public-holiday", "school-holiday"].contains(sourceKind),
+                      let revision = raw["revision"] as? String, HolidayService.matches(revision, "^[a-f0-9]{64}$"),
+                      let scope = raw["scope"] as? String, HolidayService.validSourceIdentifier(scope),
+                      let reviewedOn = raw["reviewedOn"] as? String, HolidayService.validDate(reviewedOn),
+                      let requiresRegion = raw["requiresRegion"] as? NSNumber,
+                      CFGetTypeID(requiresRegion) == CFBooleanGetTypeID(),
+                      let regions = raw["regions"] as? [String], Set(regions).count == regions.count,
+                      regions.allSatisfy({ HolidayService.matches($0, "^[A-Z0-9-]{1,64}$") && $0.hasPrefix(sourceCountry + "-") }),
+                      let years = raw["years"] as? [NSNumber], !years.isEmpty,
+                      years.allSatisfy({ CFGetTypeID($0) != CFBooleanGetTypeID() &&
+                          $0.doubleValue == Double($0.intValue) && (1900...2200).contains($0.intValue) }),
+                      let calendar = raw["calendar"] as? [String: Any] else {
+                    throw BetaError("The verified holiday source is invalid.")
+                }
+                guard sourceCountry == country, sourceKind == kind, years.contains(where: { $0.intValue == year }),
+                      !requiresRegion.boolValue || !region.isEmpty,
+                      region.isEmpty || regions.contains(region) else { continue }
+                return SourceProfile(id: id, revision: revision, scope: scope, kind: kind,
+                    requiresRegion: requiresRegion.boolValue, regions: Set(regions), calendar: calendar)
+            }
+            return nil
+        }
+    }
+    private static func validSourceIdentifier(_ value: String) -> Bool {
+        matches(value, "^[A-Za-z0-9._:-]{1,128}$")
+    }
+    private static func entryPrecedes(_ left: Entry, _ right: Entry) -> Bool {
+        let first = (left.start, left.name, left.kind, left.providerType, left.temporalScope, left.comment)
+        let second = (right.start, right.name, right.kind, right.providerType, right.temporalScope, right.comment)
+        if first != second { return first < second }
+        return (left.sourceId, left.sourceRecordId, left.selectedRegions.joined(separator: ",")) <
+            (right.sourceId, right.sourceRecordId, right.selectedRegions.joined(separator: ","))
+    }
+    private enum RetrievalLimit: LocalizedError {
+        case deadline, bytes, entries
+        var errorDescription: String? {
+            switch self {
+            case .deadline: return "Holiday retrieval timed out; no partial result was applied."
+            case .bytes: return "The holiday service returned too much data."
+            case .entries: return "The holiday service returned too many entries."
+            }
+        }
+    }
+    private static func fatalRetrievalError(_ error: Error) -> Bool {
+        if error is CancellationError || error is RetrievalLimit { return true }
+        if let dav = error as? DAVError, dav == .timeout || dav == .responseTooLarge { return true }
+        if let url = error as? URLError, [.cancelled, .timedOut, .dataLengthExceedsMaximum].contains(url.code) { return true }
+        return false
+    }
     private static func matches(_ text: String, _ pattern: String) -> Bool {
         text.range(of: pattern, options: .regularExpression) != nil
     }
@@ -161,6 +304,7 @@ public struct HolidayService {
     public func fetchResult(_ query: Query) async throws -> Result {
         try Task.checkCancellation()
         if Self.officialRegions[query.country] != nil { return try Self.officialResult(query) }
+        let routing = try Routing(json: routingJSON, country: query.country)
         let selections: [Region?] = query.regions.isEmpty ? [nil] : query.regions.map { Optional($0) }
         let schoolGroups = Self.schoolGroups(query.country)
         let groupSelection = query.regions.contains { schoolGroups.contains($0.code) }
@@ -171,164 +315,222 @@ public struct HolidayService {
                                        : [("PublicHolidays", "public-holiday")]
         var groups: [GroupKey: Group] = [:]
         var coverage: [Coverage] = []
+        var sources: [SourceState] = []
+        var onlineFailures: [Error] = []
+        let mixedSources = kinds.contains { routing.policies[$0.1] != nil }
         var receivedBytes = 0
         let deadline = ProcessInfo.processInfo.systemUptime + 90
         for year in query.years {
             for (endpoint, kind) in kinds {
-                // Refs #864/#865: hold the known incorrect Polish school calendar years.
-                if kind == "school-holiday" && query.country == "PL" && (2026...2027).contains(year) { continue }
                 // Public holidays have no school-group filter.
                 let targets: [Region?] = groupSelection && kind == "public-holiday" ? [nil] : selections
+                if routing.policies[kind] != nil {
+                    for region in targets {
+                        try Task.checkCancellation()
+                        guard ProcessInfo.processInfo.systemUptime < deadline else { throw RetrievalLimit.deadline }
+                        guard let source = try routing.source(country: query.country, kind: kind,
+                            region: region?.code ?? "", year: year) else {
+                            sources.append(SourceState(country: query.country, region: region?.code ?? "", kind: kind,
+                                year: year, sourceId: "", sourceRevision: "", status: "unavailable", scope: ""))
+                            continue
+                        }
+                        let part = try Query(country: query.country, regions: region.map { [$0] } ?? [], years: [year],
+                            includeSchool: kind == "school-holiday", language: query.displayLanguage)
+                        let result = try Self.officialResult(part, source: source)
+                        for entry in result.entries {
+                            let key = GroupKey(start: entry.start, end: entry.end, name: entry.name, kind: entry.kind,
+                                providerType: entry.providerType, temporalScope: entry.temporalScope, comment: entry.comment,
+                                nationwide: entry.nationwide, sourceId: entry.sourceId, sourceRevision: entry.sourceRevision,
+                                sourceRecordId: entry.sourceRecordId, sourceScope: entry.sourceScope,
+                                sourceRegion: entry.selectedRegions.joined(separator: ","))
+                            var group = groups[key] ?? Group(start: entry.start, end: entry.end, name: entry.name, kind: entry.kind,
+                                providerType: entry.providerType, temporalScope: entry.temporalScope, comment: entry.comment,
+                                sourceId: entry.sourceId, sourceRevision: entry.sourceRevision,
+                                sourceRecordId: entry.sourceRecordId, sourceScope: entry.sourceScope)
+                            group.nationwide = entry.nationwide; group.regions.formUnion(entry.regions)
+                            group.selected.formUnion(entry.selectedRegions); group.names.formUnion(entry.regionNames)
+                            groups[key] = group
+                            guard groups.count <= 20_000 else { throw RetrievalLimit.entries }
+                        }
+                        coverage.append(contentsOf: result.coverage)
+                        sources.append(SourceState(country: query.country, region: region?.code ?? "", kind: kind,
+                            year: year, sourceId: source.id, sourceRevision: source.revision,
+                            status: result.entries.isEmpty ? "unavailable" : "verified", scope: source.scope))
+                    }
+                    continue
+                }
+                // Refs #864/#865: hold the known incorrect Polish school calendar years.
+                // This guard remains in force for the OpenHolidays source.
+                if kind == "school-holiday" && query.country == "PL" && (2026...2027).contains(year) { continue }
                 for region in targets {
+                    let selectedCode = region?.code ?? ""
+                    let queryRegionCode = kind == "public-holiday" ? (routing.publicRegionAliases[selectedCode] ?? selectedCode) : selectedCode
                     let groupScope = kind == "school-holiday" && !schoolGroups.isEmpty && (groupSelection || region == nil)
                     try Task.checkCancellation()
                     let remaining = deadline - ProcessInfo.processInfo.systemUptime
-                    guard remaining > 0 else { throw BetaError("Holiday retrieval timed out; no partial result was applied.") }
+                    guard remaining > 0 else { throw RetrievalLimit.deadline }
                     var url = URLComponents(string: "https://openholidaysapi.org/" + endpoint)!
                     url.queryItems = [URLQueryItem(name: "countryIsoCode", value: query.country),
                         URLQueryItem(name: "languageIsoCode", value: query.language),
                         URLQueryItem(name: "validFrom", value: String(format: "%04d-01-01", year)),
                         URLQueryItem(name: "validTo", value: String(format: "%04d-12-31", year))]
-                    if let region {
-                        let providerCode = query.country == "AT" ? Self.austrianProviderRegions[region.code] : region.code
+                    if region != nil {
+                        let providerCode = query.country == "AT" ? Self.austrianProviderRegions[queryRegionCode] : queryRegionCode
                         guard let providerCode else { throw BetaError("The selected holiday region is invalid.") }
                         url.queryItems!.append(URLQueryItem(name: groupScope ? "groupCode" : "subdivisionCode", value: providerCode))
                     }
-                    let response = try await transport.send(BoundedHTTPRequest(url: url.url!,
-                        headers: ["Accept": "application/json", "User-Agent": "Magnolie-Organizer-macOS/2.0.30"],
-                        timeout: min(20, remaining), maximumResponseBytes: 2 * 1024 * 1024))
-                    // No redirects are followed, including to a different public-data server.
-                    guard response.status == 200 else { throw BetaError("Holiday retrieval failed (HTTP \(response.status)); the existing calendar was retained.") }
-                    receivedBytes += response.body.count
-                    guard response.body.count <= 2 * 1024 * 1024, receivedBytes <= 16 * 1024 * 1024 else {
-                        throw BetaError("The holiday service returned too much data.")
-                    }
-                    let document = try JSONSerialization.jsonObject(with: response.body)
-                    let rows = (document as? [[String: Any]]) ?? ((document as? [String: Any])?["data"] as? [[String: Any]])
-                    guard let rows, rows.count <= 10_000 else { throw BetaError("The holiday service returned an unreadable response.") }
-                    // #860: an empty HTTP-200 response may mean that the provider has
-                    // not published this year yet, so it cannot authorize cache deletion.
-                    // An unfiltered Czech school response cannot certify every district.
-                    var complete = !rows.isEmpty && !(query.country == "CZ" && region == nil && kind == "school-holiday")
-                    var observedGroups = Set<String>()
-                    for row in rows {
-                        try Task.checkCancellation()
-                        guard ProcessInfo.processInfo.systemUptime < deadline else { throw BetaError("Holiday retrieval timed out; no partial result was applied.") }
-                        let start = String((row["startDate"] as? String ?? "").prefix(10))
-                        let rawEnd = String((row["endDate"] as? String ?? start).prefix(10))
-                        guard Self.validDate(start), Self.validDate(rawEnd), rawEnd >= start,
-                              let title = Self.name(row["name"], language: query.language), !title.isEmpty, title.count <= 1024 else {
-                            throw BetaError("The holiday service returned an invalid entry; no partial result was applied.")
+                    // A malformed/failed online part cannot publish its partially
+                    // accumulated rows or erase another source's verified dates.
+                    let previousGroups = mixedSources ? groups : nil
+                    let previousCoverageCount = coverage.count
+                    do {
+                        let response = try await transport.send(BoundedHTTPRequest(url: url.url!,
+                            headers: ["Accept": "application/json", "User-Agent": "Magnolie-Organizer-macOS/2.0.30"],
+                            timeout: min(20, remaining), maximumResponseBytes: 2 * 1024 * 1024))
+                        // No redirects are followed, including to a different public-data server.
+                        receivedBytes += response.body.count
+                        guard response.body.count <= 2 * 1024 * 1024, receivedBytes <= 16 * 1024 * 1024 else {
+                            throw RetrievalLimit.bytes
                         }
-                        // Refs #860: preserve bank/optional holidays, half-days and
-                        // school boundary markers instead of claiming full-day leave.
-                        let allowedTypes = kind == "public-holiday" ? ["Public", "Bank", "Optional"]
-                            : ["School", "BackToSchool", "EndOfLessons"]
-                        let rawType = row["type"] ?? (kind == "public-holiday" ? "Public" : "School")
-                        let rawTemporalScope = row["temporalScope"] ?? "FullDay"
-                        guard let providerType = rawType as? String, allowedTypes.contains(providerType),
-                              let temporalScope = rawTemporalScope as? String,
-                              ["FullDay", "HalfDay"].contains(temporalScope) else { complete = false; continue }
-                        if let raw = row["comment"], !(raw is String) && !(raw is [[String: Any]]) {
-                            complete = false; continue
-                        }
-                        if let comments = row["comment"] as? [[String: Any]], comments.count > 256 || comments.contains(where: {
-                            !($0["text"] is String) || ($0["language"] != nil && !($0["language"] is String))
-                        }) { complete = false; continue }
-                        let comment = Self.name(row["comment"], language: query.language) ?? ""
-                        guard comment.count <= 4096 else { complete = false; continue }
-                        // Refs #855: retain tolerant rows, but never certify malformed scope metadata.
-                        if !(row["endDate"] is String) { complete = false }
-                        if let raw = row["nationwide"] {
-                            if let number = raw as? NSNumber {
-                                if CFGetTypeID(number) != CFBooleanGetTypeID() { complete = false }
-                            } else { complete = false }
-                        } else { complete = false }
-                        if let raw = row["subdivisions"], !(raw is [[String: Any]]) { complete = false }
-                        if rawEnd < String(format: "%04d-01-01", year) || start > String(format: "%04d-12-31", year) { complete = false }
-                        if let names = row["name"] as? [[String: Any]], names.contains(where: {
-                            !($0["text"] is String) || ($0["language"] != nil && !($0["language"] is String))
-                        }) { complete = false }
-                        let key = GroupKey(start: start, end: rawEnd,
-                            name: title.precomposedStringWithCompatibilityMapping.lowercased(), kind: kind,
-                            providerType: providerType, temporalScope: temporalScope, comment: comment)
-                        var group = groups[key] ?? Group(start: start, end: rawEnd, name: title, kind: kind,
-                            providerType: providerType, temporalScope: temporalScope, comment: comment)
-                        var rowNationwide = false
-                        if let nationwide = row["nationwide"] as? NSNumber,
-                           CFGetTypeID(nationwide) == CFBooleanGetTypeID(), nationwide.boolValue { rowNationwide = true; group.nationwide = true }
-                        var rowRegions = Set<String>()
-                        if let subdivisions = row["subdivisions"] as? [[String: Any]] {
-                            for subdivision in subdivisions {
-                                guard let rawCode = subdivision["code"] as? String else {
-                                    throw BetaError("The holiday service returned invalid regional scope.")
-                                }
-                                let code = query.country == "AT" ? (Self.austrianISORegions[rawCode] ?? rawCode) : rawCode
-                                guard Self.matches(code, "^[A-Z0-9-]{1,64}$") else {
-                                    throw BetaError("The holiday service returned invalid regional scope.")
-                                }
-                                if query.country == "AT" && Self.austrianProviderRegions[code] == nil { complete = false }
-                                rowRegions.insert(code)
+                        guard response.status == 200 else { throw BetaError("Holiday retrieval failed (HTTP \(response.status)); the existing calendar was retained.") }
+                        let document = try JSONSerialization.jsonObject(with: response.body)
+                        let rows = (document as? [[String: Any]]) ?? ((document as? [String: Any])?["data"] as? [[String: Any]])
+                        guard let rows else { throw BetaError("The holiday service returned an unreadable response.") }
+                        guard rows.count <= 10_000 else { throw RetrievalLimit.entries }
+                        // #860: an empty HTTP-200 response may mean that the provider has
+                        // not published this year yet, so it cannot authorize cache deletion.
+                        // An unfiltered Czech school response cannot certify every district.
+                        var complete = !rows.isEmpty && !(query.country == "CZ" && region == nil && kind == "school-holiday")
+                        var observedGroups = Set<String>()
+                        for row in rows {
+                            try Task.checkCancellation()
+                            guard ProcessInfo.processInfo.systemUptime < deadline else { throw RetrievalLimit.deadline }
+                            let start = String((row["startDate"] as? String ?? "").prefix(10))
+                            let rawEnd = String((row["endDate"] as? String ?? start).prefix(10))
+                            guard Self.validDate(start), Self.validDate(rawEnd), rawEnd >= start,
+                                  let title = Self.name(row["name"], language: query.language), !title.isEmpty, title.count <= 1024 else {
+                                throw BetaError("The holiday service returned an invalid entry; no partial result was applied.")
                             }
-                        }
-                        if groupScope {
-                            // Refs #857: explicit groups are expanded into administrative
-                            // subdivisions by the provider. Both arrays are normal.
-                            if row["regionalScope"] != nil && !["National", "Regional", "Local"].contains(row["regionalScope"] as? String ?? "") {
-                                complete = false
-                            }
-                            let rawGroups = row["groups"] ?? []
-                            guard let refs = rawGroups as? [[String: Any]] else { complete = false; continue }
-                            let codes = Set(refs.compactMap { $0["code"] as? String })
-                            guard refs.allSatisfy({ ($0["code"] as? String).map { schoolGroups.contains($0) } == true }) else {
+                            // Refs #860: preserve bank/optional holidays, half-days and
+                            // school boundary markers instead of claiming full-day leave.
+                            let allowedTypes = kind == "public-holiday" ? ["Public", "Bank", "Optional"]
+                                : ["School", "BackToSchool", "EndOfLessons"]
+                            let rawType = row["type"] ?? (kind == "public-holiday" ? "Public" : "School")
+                            let rawTemporalScope = row["temporalScope"] ?? "FullDay"
+                            guard let providerType = rawType as? String, allowedTypes.contains(providerType),
+                                  let temporalScope = rawTemporalScope as? String,
+                                  ["FullDay", "HalfDay"].contains(temporalScope) else { complete = false; continue }
+                            if let raw = row["comment"], !(raw is String) && !(raw is [[String: Any]]) {
                                 complete = false; continue
                             }
-                            let hasSubdivisions = !rowRegions.isEmpty
-                            if (row["subdivisions"] != nil && !(row["subdivisions"] is [[String: Any]])) ||
-                                rowRegions.contains(where: { !$0.hasPrefix(query.country + "-") }) { complete = false; continue }
-                            // Local/subdivision-only rows may survive a country query,
-                            // without authorizing replacement of a school group.
-                            if row["regionalScope"] as? String == "Local" || (codes.isEmpty && hasSubdivisions) {
-                                complete = false
-                                if region != nil || rowNationwide || !hasSubdivisions { continue }
-                            } else {
-                                if rowNationwide {
-                                    if !codes.isEmpty && codes != schoolGroups { complete = false; continue }
-                                } else if codes.isEmpty || (region.map { !codes.contains($0.code) } ?? false) {
+                            if let comments = row["comment"] as? [[String: Any]], comments.count > 256 || comments.contains(where: {
+                                !($0["text"] is String) || ($0["language"] != nil && !($0["language"] is String))
+                            }) { complete = false; continue }
+                            let comment = Self.name(row["comment"], language: query.language) ?? ""
+                            guard comment.count <= 4096 else { complete = false; continue }
+                            // Refs #855: retain tolerant rows, but never certify malformed scope metadata.
+                            if !(row["endDate"] is String) { complete = false }
+                            if let raw = row["nationwide"] {
+                                if let number = raw as? NSNumber {
+                                    if CFGetTypeID(number) != CFBooleanGetTypeID() { complete = false }
+                                } else { complete = false }
+                            } else { complete = false }
+                            if let raw = row["subdivisions"], !(raw is [[String: Any]]) { complete = false }
+                            if rawEnd < String(format: "%04d-01-01", year) || start > String(format: "%04d-12-31", year) { complete = false }
+                            if let names = row["name"] as? [[String: Any]], names.contains(where: {
+                                !($0["text"] is String) || ($0["language"] != nil && !($0["language"] is String))
+                            }) { complete = false }
+                            let key = GroupKey(start: start, end: rawEnd,
+                                name: title.precomposedStringWithCompatibilityMapping.lowercased(), kind: kind,
+                                providerType: providerType, temporalScope: temporalScope, comment: comment, nationwide: nil)
+                            var group = groups[key] ?? Group(start: start, end: rawEnd, name: title, kind: kind,
+                                providerType: providerType, temporalScope: temporalScope, comment: comment)
+                            var rowNationwide = false
+                            if let nationwide = row["nationwide"] as? NSNumber,
+                               CFGetTypeID(nationwide) == CFBooleanGetTypeID(), nationwide.boolValue { rowNationwide = true; group.nationwide = true }
+                            var rowRegions = Set<String>()
+                            if let subdivisions = row["subdivisions"] as? [[String: Any]] {
+                                for subdivision in subdivisions {
+                                    guard let rawCode = subdivision["code"] as? String else {
+                                        throw BetaError("The holiday service returned invalid regional scope.")
+                                    }
+                                    let code = query.country == "AT" ? (Self.austrianISORegions[rawCode] ?? rawCode) : rawCode
+                                    guard Self.matches(code, "^[A-Z0-9-]{1,64}$") else {
+                                        throw BetaError("The holiday service returned invalid regional scope.")
+                                    }
+                                    if query.country == "AT" && Self.austrianProviderRegions[code] == nil { complete = false }
+                                    rowRegions.insert(code)
+                                }
+                            }
+                            if groupScope {
+                                // Refs #857: explicit groups are expanded into administrative
+                                // subdivisions by the provider. Both arrays are normal.
+                                if row["regionalScope"] != nil && !["National", "Regional", "Local"].contains(row["regionalScope"] as? String ?? "") {
+                                    complete = false
+                                }
+                                let rawGroups = row["groups"] ?? []
+                                guard let refs = rawGroups as? [[String: Any]] else { complete = false; continue }
+                                let codes = Set(refs.compactMap { $0["code"] as? String })
+                                guard refs.allSatisfy({ ($0["code"] as? String).map { schoolGroups.contains($0) } == true }) else {
                                     complete = false; continue
                                 }
-                                rowRegions = codes
-                                observedGroups.formUnion(codes)
+                                let hasSubdivisions = !rowRegions.isEmpty
+                                if (row["subdivisions"] != nil && !(row["subdivisions"] is [[String: Any]])) ||
+                                    rowRegions.contains(where: { !$0.hasPrefix(query.country + "-") }) { complete = false; continue }
+                                // Local/subdivision-only rows may survive a country query,
+                                // without authorizing replacement of a school group.
+                                if row["regionalScope"] as? String == "Local" || (codes.isEmpty && hasSubdivisions) {
+                                    complete = false
+                                    if region != nil || rowNationwide || !hasSubdivisions { continue }
+                                } else {
+                                    if rowNationwide {
+                                        if !codes.isEmpty && codes != schoolGroups { complete = false; continue }
+                                    } else if codes.isEmpty || (region.map { !codes.contains($0.code) } ?? false) {
+                                        complete = false; continue
+                                    }
+                                    rowRegions = codes
+                                    observedGroups.formUnion(codes)
+                                }
                             }
+                            if rowRegions.contains(where: { $0.contains("-") && !$0.hasPrefix(query.country + "-") }) { complete = false }
+                            if !rowNationwide && region == nil && rowRegions.isEmpty { complete = false }
+                            if !rowNationwide, region != nil, !rowRegions.isEmpty, !rowRegions.contains(where: {
+                                let code = $0.contains("-") || $0 == query.country ? $0 : query.country + "-" + $0
+                                return code == queryRegionCode || code.hasPrefix(queryRegionCode + "-") || queryRegionCode.hasPrefix(code + "-")
+                            }) { complete = false }
+                            if let region {
+                                group.selected.insert(region.code)
+                                if !region.name.isEmpty { group.names.insert(region.name) }
+                                if !groupScope && !rowNationwide && rowRegions.isEmpty { rowRegions.insert(queryRegionCode) }
+                            }
+                            group.regions.formUnion(rowRegions)
+                            groups[key] = group
+                            guard groups.count <= 20_000 else { throw RetrievalLimit.entries }
                         }
-                        if rowRegions.contains(where: { $0.contains("-") && !$0.hasPrefix(query.country + "-") }) { complete = false }
-                        if !rowNationwide && region == nil && rowRegions.isEmpty { complete = false }
-                        if !rowNationwide, let region, !rowRegions.isEmpty, !rowRegions.contains(where: {
-                            let code = $0.contains("-") || $0 == query.country ? $0 : query.country + "-" + $0
-                            return code == region.code || code.hasPrefix(region.code + "-") || region.code.hasPrefix(code + "-")
-                        }) { complete = false }
-                        if let region {
-                            group.selected.insert(region.code)
-                            if !region.name.isEmpty { group.names.insert(region.name) }
-                            if !groupScope && !rowNationwide && rowRegions.isEmpty { rowRegions.insert(region.code) }
+                        // A successful HTTP response alone is not evidence that all
+                        // requested school calendars were supplied.
+                        if groupScope {
+                            let required = region.map { Set([$0.code]) } ?? schoolGroups
+                            if !required.isSubset(of: observedGroups) { complete = false }
                         }
-                        group.regions.formUnion(rowRegions)
-                        groups[key] = group
-                        guard groups.count <= 20_000 else { throw BetaError("The holiday service returned too many entries.") }
-                    }
-                    // A successful HTTP response alone is not evidence that all
-                    // requested school calendars were supplied.
-                    if groupScope {
-                        let required = region.map { Set([$0.code]) } ?? schoolGroups
-                        if !required.isSubset(of: observedGroups) { complete = false }
-                    }
-                    if complete {
-                        coverage.append(Coverage(country: query.country, region: region?.code ?? "", kind: kind,
-                            start: String(format: "%04d-01-01", year), end: String(format: "%04d-12-31", year)))
+                        if complete {
+                            coverage.append(Coverage(country: query.country, region: region?.code ?? "", kind: kind,
+                                start: String(format: "%04d-01-01", year), end: String(format: "%04d-12-31", year)))
+                        }
+                    } catch {
+                        try Task.checkCancellation()
+                        guard ProcessInfo.processInfo.systemUptime < deadline else { throw RetrievalLimit.deadline }
+                        guard mixedSources, !Self.fatalRetrievalError(error), let previousGroups else { throw error }
+                        groups = previousGroups
+                        coverage.removeSubrange(previousCoverageCount..<coverage.count)
+                        sources.append(SourceState(country: query.country, region: region?.code ?? "", kind: kind,
+                            year: year, sourceId: "openholidays", sourceRevision: "", status: "failed", scope: ""))
+                        onlineFailures.append(error)
                     }
                 }
             }
         }
+        if !groups.values.contains(where: { !$0.sourceId.isEmpty }), let failure = onlineFailures.first { throw failure }
         let entries = groups.values.map { value in
             let names = value.names.sorted()
             var title = value.name
@@ -350,29 +552,37 @@ public struct HolidayService {
             return Entry(start: value.start, end: value.end, name: title, kind: value.kind,
                   country: query.country, nationwide: value.nationwide, regions: value.regions.sorted(),
                   selectedRegions: value.selected.sorted(), regionNames: value.names.sorted(), regionLabel: regionLabel,
-                  providerType: value.providerType, temporalScope: value.temporalScope, comment: value.comment)
-        }.sorted {
-            ($0.start, $0.name, $0.kind, $0.providerType, $0.temporalScope, $0.comment) <
-                ($1.start, $1.name, $1.kind, $1.providerType, $1.temporalScope, $1.comment)
-        }
+                  providerType: value.providerType, temporalScope: value.temporalScope, comment: value.comment,
+                  sourceId: value.sourceId, sourceRevision: value.sourceRevision,
+                  sourceRecordId: value.sourceRecordId, sourceScope: value.sourceScope)
+        }.sorted(by: Self.entryPrecedes)
         try Task.checkCancellation()
-        guard ProcessInfo.processInfo.systemUptime < deadline else { throw BetaError("Holiday retrieval timed out; no partial result was applied.") }
-        return Result(entries: entries, coverage: coverage)
+        guard ProcessInfo.processInfo.systemUptime < deadline else { throw RetrievalLimit.deadline }
+        return Result(entries: entries, coverage: coverage, sources: sources)
     }
 
     /// This is positive source data plus narrowly certified replacement scopes.
     /// Known school periods remain useful even when no whole school year is certified.
-    private static func officialResult(_ query: Query) throws -> Result {
+    private static func officialResult(_ query: Query, source: SourceProfile? = nil) throws -> Result {
         func require(_ condition: Bool) throws {
             if !condition { throw BetaError("The holiday service returned an unreadable response.") }
         }
-        let parsed = try JSONSerialization.jsonObject(with: Data(OfficialHolidayCatalogData.json.utf8))
-        guard let root = parsed as? [String: Any], let version = root["schemaVersion"] as? NSNumber,
-              CFGetTypeID(version) != CFBooleanGetTypeID(), version.intValue == 1,
+        let calendar: [String: Any]
+        let expectedRegions: Set<String>
+        if let source {
+            calendar = source.calendar; expectedRegions = source.regions
+        } else {
+            let parsed = try JSONSerialization.jsonObject(with: Data(OfficialHolidayCatalogData.json.utf8))
+            guard let root = parsed as? [String: Any], let version = root["schemaVersion"] as? NSNumber,
+              CFGetTypeID(version) != CFBooleanGetTypeID(), version.doubleValue == 2,
               let countries = root["countries"] as? [String: Any],
-              let calendar = countries[query.country] as? [String: Any],
-              let regionCodes = calendar["regions"] as? [String],
-              let expectedRegions = officialRegions[query.country], Set(regionCodes) == expectedRegions,
+              let selected = countries[query.country] as? [String: Any],
+              let regions = officialRegions[query.country] else {
+                throw BetaError("The holiday service returned an unreadable response.")
+            }
+            calendar = selected; expectedRegions = regions
+        }
+        guard let regionCodes = calendar["regions"] as? [String], Set(regionCodes) == expectedRegions,
               let rows = calendar["entries"] as? [[String: Any]], rows.count <= 20_000 else {
             throw BetaError("The holiday service returned an unreadable response.")
         }
@@ -384,7 +594,22 @@ public struct HolidayService {
                 $0.doubleValue == Double($0.intValue) && (1900...2200).contains($0.intValue) })
             return Set(values.map { $0.intValue })
         }
-        let publicYears = try years("publicYears"), schoolYears = try years("schoolYears")
+        func coverageMap(_ prefix: String) throws -> [String: Set<Int>] {
+            let available = try years(prefix + "Years")
+            guard let scopes = calendar[prefix + "Coverage"] as? [String: [NSNumber]] else {
+                throw BetaError("The holiday service returned an unreadable response.")
+            }
+            var result: [String: Set<Int>] = [:]
+            for (scope, values) in scopes {
+                try require((scope.isEmpty || expectedRegions.contains(scope)) && values.allSatisfy {
+                    CFGetTypeID($0) != CFBooleanGetTypeID() && $0.doubleValue == Double($0.intValue) &&
+                    available.contains($0.intValue)
+                })
+                result[scope] = Set(values.map { $0.intValue })
+            }
+            return result
+        }
+        let publicYears = try coverageMap("public"), schoolYears = try coverageMap("school")
         func localized(_ row: [String: Any], _ singular: String, _ plural: String) throws -> String {
             guard let canonical = row[singular] as? String, canonical.count <= 4096 else {
                 throw BetaError("The holiday service returned an unreadable response.")
@@ -401,6 +626,7 @@ public struct HolidayService {
             return canonical.trimmingCharacters(in: .whitespacesAndNewlines)
         }
         var groups: [GroupKey: Group] = [:]
+        var sourceRecords = Set<String>()
         for row in rows {
             try Task.checkCancellation()
             guard let start = row["von"] as? String, let end = row["bis"] as? String,
@@ -412,11 +638,19 @@ public struct HolidayService {
                   let regions = row["regions"] as? [String], Set(regions).isSubset(of: expectedRegions) else {
                 throw BetaError("The holiday service returned an unreadable response.")
             }
-            try require((kind == "public-holiday" && ["Public", "Bank", "Optional"].contains(providerType) ||
+            try require((kind == "public-holiday" && ["Public", "Bank", "Optional", "Observance"].contains(providerType) ||
                          kind == "school-holiday" && ["School", "BackToSchool", "EndOfLessons"].contains(providerType)) &&
-                        ["FullDay", "HalfDay"].contains(temporalScope))
+                        ["FullDay", "HalfDay", "PartDay"].contains(temporalScope))
+            let recordID: String
+            if let source {
+                guard kind == source.kind, let id = row["sourceRecordId"] as? String, validSourceIdentifier(id),
+                      sourceRecords.insert(id).inserted else {
+                    throw BetaError("The verified holiday source is invalid.")
+                }
+                recordID = id
+            } else { recordID = "" }
             let nationwide = nationwideValue.boolValue
-            try require(nationwide ? regions.isEmpty : !regions.isEmpty)
+            try require(nationwide ? (regions.isEmpty || source?.requiresRegion == true && Set(regions) == expectedRegions) : !regions.isEmpty)
             let title = try localized(row, "name", "names"), comment = try localized(row, "comment", "comments")
             try require(!title.isEmpty && title.count <= 1024)
             guard (kind != "school-holiday" || query.includeSchool), query.years.contains(where: {
@@ -424,12 +658,21 @@ public struct HolidayService {
             }) else { continue }
             let selected = query.regions.filter { nationwide || regions.contains($0.code) }
             if !query.regions.isEmpty && selected.isEmpty { continue }
+            let boundToSelection = source?.requiresRegion == true
+            if boundToSelection { try require(selected.count == 1) }
+            let effectiveNationwide = boundToSelection ? false : nationwide
+            let effectiveRegions = boundToSelection ? selected.map { $0.code } : regions
             let key = GroupKey(start: start, end: end, name: title, kind: kind,
-                providerType: providerType, temporalScope: temporalScope, comment: comment)
+                providerType: providerType, temporalScope: temporalScope, comment: comment, nationwide: effectiveNationwide,
+                sourceId: source?.id ?? "", sourceRevision: source?.revision ?? "",
+                sourceRecordId: recordID, sourceScope: source?.scope ?? "",
+                sourceRegion: boundToSelection ? selected[0].code : "")
             var group = groups[key] ?? Group(start: start, end: end, name: title, kind: kind,
-                providerType: providerType, temporalScope: temporalScope, comment: comment)
-            group.nationwide = nationwide
-            group.regions.formUnion(regions)
+                providerType: providerType, temporalScope: temporalScope, comment: comment,
+                sourceId: source?.id ?? "", sourceRevision: source?.revision ?? "",
+                sourceRecordId: recordID, sourceScope: source?.scope ?? "")
+            group.nationwide = effectiveNationwide
+            group.regions.formUnion(effectiveRegions)
             group.selected.formUnion(selected.map { $0.code })
             group.names.formUnion(selected.compactMap { $0.name.isEmpty ? nil : $0.name })
             groups[key] = group
@@ -439,19 +682,18 @@ public struct HolidayService {
                 country: query.country, nationwide: value.nationwide, regions: value.regions.sorted(),
                 selectedRegions: value.selected.sorted(), regionNames: value.names.sorted(),
                 regionLabel: value.names.sorted().joined(separator: ", "),
-                providerType: value.providerType, temporalScope: value.temporalScope, comment: value.comment)
-        }.sorted {
-            ($0.start, $0.name, $0.kind, $0.providerType, $0.temporalScope, $0.comment) <
-                ($1.start, $1.name, $1.kind, $1.providerType, $1.temporalScope, $1.comment)
-        }
+                providerType: value.providerType, temporalScope: value.temporalScope, comment: value.comment,
+                sourceId: value.sourceId, sourceRevision: value.sourceRevision,
+                sourceRecordId: value.sourceRecordId, sourceScope: value.sourceScope)
+        }.sorted(by: entryPrecedes)
         var coverage: [Coverage] = []
         let targets = query.regions.isEmpty ? [""] : query.regions.map { $0.code }
         for target in targets {
-            // A country-only US/GB request shows regional facts, without claiming
-            // a nationwide calendar or replacement authority for all regions.
-            if target.isEmpty && !expectedRegions.isEmpty { continue }
-            for (kind, published) in [("public-holiday", publicYears), ("school-holiday", schoolYears)] {
+            // Only an explicitly certified scope/year can replace old dates.
+            for (kind, byScope) in [("public-holiday", publicYears), ("school-holiday", schoolYears)] {
+                if let source, kind != source.kind { continue }
                 if kind == "school-holiday" && !query.includeSchool { continue }
+                let published = byScope[target] ?? []
                 for year in query.years where published.contains(year) {
                     coverage.append(Coverage(country: query.country, region: target, kind: kind,
                         start: String(format: "%04d-01-01", year), end: String(format: "%04d-12-31", year)))

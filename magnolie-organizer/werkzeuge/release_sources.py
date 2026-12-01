@@ -11,7 +11,10 @@ import stat
 
 from source_selection import ARCHIVE, SECRET, PRIVATE_KEY, private_path, source_files
 
-HOLIDAY_FIXTURE_LICENSE = Path("fixtures/holiday-groups-2026-11-28/OPENHOLIDAYS-DATA-LICENSE.txt")
+HOLIDAY_FIXTURE_LICENSES = {
+    Path("fixtures/holiday-groups-2026-11-28/OPENHOLIDAYS-DATA-LICENSE.txt"),
+    Path("fixtures/holiday-provider-regions-2026-11-30/OPENHOLIDAYS-DATA-LICENSE.txt"),
+}
 
 
 def projection_files(root):
@@ -67,7 +70,7 @@ def sync_contracts(root):
     if not any(relative.suffix in {".json", ".md"} for relative, _ in files):
         raise ValueError("Shared JSON/Markdown contracts are missing")
     for relative, path in files:
-        if relative.suffix not in {".json", ".md"} and relative != HOLIDAY_FIXTURE_LICENSE:
+        if relative.suffix not in {".json", ".md"} and relative not in HOLIDAY_FIXTURE_LICENSES:
             raise ValueError("Unexpected file in shared contracts: " + relative.as_posix())
         if relative.suffix == ".json":
             json.loads(path.read_text(encoding="utf-8"))

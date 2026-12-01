@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from urllib.parse import parse_qs, urlsplit
 
 
 def main():
@@ -55,17 +56,60 @@ def main():
             (target / source.name).write_bytes(source.read_bytes())
     fixture = Path(__file__).with_suffix(".cs.txt")
     (target / "Cases.cs").write_text(fixture.read_text())
+    # Refs #860: replay the original provider replies directly through the real
+    # C# bridge/parser. No Python parser output or regenerated holiday rows.
+    capture_root = args.source_root / "contracts/fixtures/holiday-provider-regions-2026-11-30"
+    manifest_path = capture_root / "source-manifest.json"
+    manifest_raw = manifest_path.read_bytes()
+    manifest = json.loads(manifest_raw)
+    capture_target = target / "provider-fixtures"
+    capture_target.mkdir(exist_ok=True)
+    (capture_target / "source-manifest.json").write_bytes(manifest_raw)
+    capture_bindings = {}
+    capture_keys = set()
+    for source in manifest["sources"]:
+        name = source["file"]
+        if Path(name).name != name or not name.endswith(".json"):
+            raise RuntimeError("Provider fixture path is not a plain JSON filename")
+        raw = (capture_root / name).read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        parsed = urlsplit(source["url"])
+        fields = parse_qs(parsed.query)
+        endpoint = {"public-holiday": "/PublicHolidays", "school-holiday": "/SchoolHolidays"}[source["kind"]]
+        expected_fields = {"countryIsoCode": [source["country"]], "subdivisionCode": [source["region"]],
+                           "languageIsoCode": ["EN"], "validFrom": [f'{source["year"]}-01-01'],
+                           "validTo": [f'{source["year"]}-12-31']}
+        if (digest != source["sha256"] or source["status"] != 200 or not source["fetchedAt"]
+                or parsed.scheme != "https" or parsed.netloc != "openholidaysapi.org"
+                or parsed.path != endpoint or fields != expected_fields):
+            raise RuntimeError("Provider capture binding mismatch: " + name)
+        rows = json.loads(raw)
+        if not isinstance(rows, list) or len(rows) != source["records"]:
+            raise RuntimeError("Provider capture row count mismatch: " + name)
+        key = (source["country"], source["region"], source["kind"], source["year"])
+        if key in capture_keys:
+            raise RuntimeError("Duplicate provider capture key: " + name)
+        capture_keys.add(key)
+        capture_bindings[str((capture_root / name).relative_to(args.source_root))] = digest
+        (capture_target / name).write_bytes(raw)
+    if (len(capture_keys) != 32 or sum(source["records"] for source in manifest["sources"]) != 301
+            or {source["country"] for source in manifest["sources"]} != {"IT", "ES", "PT", "RO", "SI", "SK"}):
+        raise RuntimeError("Unexpected provider capture corpus")
     (target / "GlobalUsings.cs").write_text("global using System.Globalization;\nglobal using System.Text.Json;\n")
     (target / "HolidayCoverage.csproj").write_text('''<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RestoreSources></RestoreSources></PropertyGroup>
+  <ItemGroup><None Update="provider-fixtures/**/*.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 </Project>
 ''')
     (target / "NuGet.Config").write_text('<configuration><packageSources><clear /></packageSources></configuration>\n')
     inputs = {str(path.relative_to(args.source_root)): hashlib.sha256(path.read_bytes()).hexdigest()
               for path in (project / "BridgeDispatcher.cs", project / "OpenHolidayData.cs", project / "FirstRunSetupState.cs")}
     inputs["case_file_sha256"] = hashlib.sha256(fixture.read_bytes()).hexdigest()
+    inputs["host_preparer_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    inputs[str(manifest_path.relative_to(args.source_root))] = hashlib.sha256(manifest_raw).hexdigest()
+    inputs.update(capture_bindings)
     inputs.update({str(path.relative_to(args.source_root)): hashlib.sha256(path.read_bytes()).hexdigest()
                    for path in catalog_sources if path.exists()})
     inputs["extracted_members_sha256"] = hashlib.sha256(actual.encode()).hexdigest()

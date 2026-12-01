@@ -25,7 +25,7 @@ execFileSync(process.env.MAGNOLIE_PYTHON || process.env.PYTHON || "python3", ["-
 const actual = JSON.parse(fs.readFileSync(responseFile, "utf8"));
 assert.equal(actual.cases.length, 20, "All actual service scopes and school opt-ins are captured");
 const plain = value => JSON.parse(JSON.stringify(value));
-const expectedCountries = "AD AL AT BE BG BY CH CZ DE EE ES FR GB HR HU IE IT LI LT LU LV MC MD MT MX NL PL PT RO RS RU SE SI SK SM TR US VA ZA".split(" ");
+const expectedCountries = "AD AE AL AT AU BE BG BH BY CA CH CN CZ DE DJ DK DZ EE EG ES FR GB HR HU IE IN IQ IT JO JP KM KW LB LI LT LU LV LY MA MC MD MR MT MX NL NO NZ OM PL PS PT QA RO RS RU SA SD SE SI SK SM SO SY TD TN TR UA US VA YE ZA".split(" ");
 const newCountries = "AD AL BG BY EE HR HU IE LT LV MC MD MT MX PT RO RS SE SI SK SM VA ZA US GB RU TR".split(" ");
 const locales = "en de fr es it nl pt ru cs pl hsb da nb hi zh_CN ja ar uk be tr".split(" ");
 const cases = [], test = (name, fn) => cases.push({name, fn});
@@ -38,14 +38,17 @@ const dates = b => plain(b.t.zeitKalenderProjektion()).holidays.map(row => row.d
 const responseCase = (country, region = "", school = false, all = false) => actual.cases.find(item =>
   item.query.land === country && item.query.region === region && item.query.ferien === school && !!item.query.regionen.length === all);
 function imported(web, sample, cached = []) {
+  assert.ok(sample, "Actual adapter reply exists for the requested concrete selection");
   const q = sample.query, b = boot(web, cached, {land:q.land, region:q.region, alleRegionen:!!q.regionen.length, ferien:q.ferien});
   const request = b.start(3);
   assert.deepEqual(request.jahre, q.jahre, "UI issues the exact three-year request exercised by the real adapter");
   assert.equal(request.land, q.land); assert.equal(request.region, q.region);
+  assert.deepEqual(request.regionen, [], "Official school/employee alternatives are never combined");
+  assert.equal(request.ferien, q.ferien && q.land !== "RU", "Published school opt-in and local-only school display remain distinct");
   b.reply(sample.response); return b;
 }
 
-test("Calendar list contains 39 verified provider countries, not empty Brazil or guessed language defaults", web => {
+test("Calendar list contains 71 reviewed calendar countries, not empty Brazil or guessed language defaults", web => {
   const b = boot(web, [], {land:"", region:""});
   try {
     settings(b);
@@ -58,11 +61,19 @@ for (const code of newCountries) test(`${code}: visible selection reaches the na
   try {
     choose(b, code); const request = b.start();
     assert.equal(request.land, code); assert.equal(request.region, "");
-    if (["US","GB","RU"].includes(code)) {
-      assert.equal(request.ferien, false, "No nationwide school calendar is silently requested");
+    if (code === "RU") {
+      assert.equal(request.ferien, false, "A local-only calendar cannot silently request a national school calendar");
       assert.equal(b.w.document.querySelector("#ort-ferien").disabled, false, "Deliberately imported local calendars remain displayable");
       assert.match(b.w.document.querySelector("#ort-ferien-text").textContent, /Show imported school holidays/);
       assert.match(b.w.document.querySelector("#ort-quelle").textContent, /local authority or school/);
+    }
+    if (["US","GB"].includes(code)) {
+      assert.equal(request.ferien, true, "An explicit school opt-in requests the published partial school facts");
+      assert.deepEqual(request.regionen, [], "Country information does not combine school authorities");
+      assert.equal(b.w.document.querySelector("#ort-ferien").disabled, false);
+      assert.match(b.w.document.querySelector("#ort-ferien-text").textContent, /Include school holidays/);
+      assert.match(b.w.document.querySelector("#ort-quelle").textContent, /Published school periods may not cover the whole selected year/);
+      assert.match(b.w.document.querySelector("#ort-quelle").textContent, /Alternative scopes cannot be combined/);
     }
     if (["US","GB","RU","TR"].includes(code))
       assert.match(b.w.document.querySelector("#ort-quelle").textContent, /Official calendar snapshot: 2026, 2027/);
@@ -204,24 +215,56 @@ test("TR half days, overlapping full holidays and real school markers retain dif
   } finally { b.close(); }
 });
 
-test("GB all-regions display identifies a holiday that belongs only to Scotland", async web => {
-  const b=imported(web,responseCase("GB","",false,true));
+test("GB separate Scotland and England selections preserve the Scottish holiday without a union", async web => {
+  const b=imported(web,responseCase("GB","GB-SCT"));
   try {
-    await visual.assertCalendar(b,"2026-06-15",["World Cup bank holiday","Scotland"],"public");
-    visual.assertPlanner(b,"2026-06-15",["World Cup bank holiday","Scotland"],"public");
+    assert.equal(b.w.document.querySelector("#ort-alle-regionen"),null);
+    assert.equal(b.t.daten().einstellungen.ort.region,"GB-SCT");
+    await visual.assertCalendar(b,"2026-06-15",["World Cup bank holiday"],"public");
+    visual.assertPlanner(b,"2026-06-15",["World Cup bank holiday"],"public");
+    settings(b);let area=b.w.document.querySelector("#ort-region");
+    area.value="GB-ENG";area.dispatchEvent(new b.w.Event("change",{bubbles:true}));
+    const request=b.start(3);assert.equal(request.region,"GB-ENG");assert.deepEqual(request.regionen,[]);
+    b.reply(responseCase("GB","GB-ENG").response);
+    assert.ok(!dates(b).includes("2026-06-15"),"The Scottish date never becomes an English holiday");
+    assert.ok(!b.t.feiertageAm("2026-06-15",true).some(row=>row.name.includes("World Cup bank holiday")));
+    assert.ok(b.entries().some(row=>row.von==="2026-06-15" && row.regions.includes("GB-SCT")),
+      "Changing constituent country preserves the separately scoped source fact");
     const saved=b.save(),reopened=boot(web,[],{},saved);
-    try {await visual.assertCalendar(reopened,"2026-06-15",["World Cup bank holiday","Scotland"],"public");}
+    try {
+      assert.equal(reopened.t.daten().einstellungen.ort.region,"GB-ENG");
+      assert.ok(!dates(reopened).includes("2026-06-15"));
+      settings(reopened);area=reopened.w.document.querySelector("#ort-region");
+      area.value="GB-SCT";area.dispatchEvent(new reopened.w.Event("change",{bubbles:true}));
+      await visual.assertCalendar(reopened,"2026-06-15",["World Cup bank holiday"],"public");
+    }
     finally {reopened.close();}
   } finally {b.close();}
 });
-for(const country of ["US","GB","RU"]) test(`${country}: local school import remains visible and switchable without requesting national school holidays`, async web => {
+for(const country of ["US","GB","RU"]) test(`${country}: local school import stays protected alongside the applicable school retrieval policy`, async web => {
   const old={id:"local-school-visibility",country,region:"",regions:[],nationwide:true,
     von:"2027-09-01",bis:"2027-09-03",name:"My local school holidays",art:"school-holiday",providerType:"School",temporalScope:"FullDay",comment:"Personally imported local school calendar"};
   const sample=responseCase(country,"",true),b=imported(web,sample,[old]);
   try {
-    const request=b.messages.filter(row=>row.cmd==="feiertage").at(-1);assert.equal(request.ferien,false);
+    const request=b.messages.filter(row=>row.cmd==="feiertage").at(-1);
+    assert.equal(request.ferien,country!=="RU","Only RU remains local-display-only; US/GB publish selected partial school calendars");
+    assert.deepEqual(request.regionen,[]);
     assert.equal(b.t.daten().einstellungen.ort.ferien,true);
-    assert.doesNotMatch(b.w.document.querySelector("#ort-stand").textContent,/School holiday coverage could not be confirmed/);
+    assert.ok(!sample.response.abrufbereiche.some(scope=>scope.art==="school-holiday"),
+      "Positive partial school facts do not certify a national or complete school year");
+    if(country==="RU") {
+      assert.doesNotMatch(b.w.document.querySelector("#ort-stand").textContent,/School holiday coverage could not be confirmed/);
+      assert.ok(!sample.response.feiertage.some(row=>row.art==="school-holiday"));
+    } else {
+      assert.doesNotMatch(b.w.document.querySelector("#ort-stand").textContent,/School holiday coverage could not be confirmed/,
+        "The country information view has no selected school authority to certify");
+      assert.match(b.w.document.querySelector("#ort-stand").textContent,/Additional information: [1-9]\d*/);
+      assert.match(b.w.document.querySelector("#ort-quelle").textContent,/Published school periods may not cover the whole selected year/);
+      assert.ok(sample.response.feiertage.some(row=>row.art==="school-holiday" && !row.nationwide && row.regions.length),
+        "Published school facts retain their specific source geography in the country information view");
+      assert.ok(!responseCase(country,"",false).response.feiertage.some(row=>row.art==="school-holiday"),
+        "School opt-out still excludes the newly published school facts");
+    }
     await visual.assertCalendar(b,"2027-09-01",[old.name],"school");
     settings(b);b.w.document.querySelector("#ort-ferien").click();
     assert.equal(b.t.daten().einstellungen.ort.ferien,false);

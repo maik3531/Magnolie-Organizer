@@ -18,9 +18,45 @@ kopiert oder als Programmbestandteil übernommen.
   und zusätzlich auf 1 cm CSS-Maß begrenzt; keine Animation/zusätzliche Uhr.
 - Wochen-Tagesfelder verwenden das ausdrücklich gewählte Feiertagsland und
   das Datum des dargestellten Tages. Ohne bekanntes Land erscheint kein
-  automatisches Festtagsmotiv. Für die zwölf derzeit auswählbaren Länder
-  bleiben die bisherigen westlichen Motive vorläufig erhalten; ihre genaue
-  regionale und kulturelle Zuordnung bleibt offen (#853).
+  automatisches Festtagsmotiv. Ostern folgt den ausdrücklich belegten Landes-,
+  Regions- und Jahresregeln in `holiday-cultural-calendar.json`; andere bestehende
+  Einzelmotive behalten ihre eigenen Regeln. Weitere regionale und kulturelle
+  Zuordnungen bleiben offen (#853/#860). Die Kalenderauswahl umfasst 71 Länder;
+  ein zusätzliches Kalenderland erhält dadurch keine Motive eines anderen Landes.
+- Festtagsmotive bezeichnen ausdrücklich zugeordnete landesübliche Feste und
+  Bräuche. Dazu gehören auch bewegliche Termine wie die vier Adventssonntage;
+  „Feste“ bedeutet hier nicht ausschließlich unbewegliche Kalendertage.
+  Heiligabend und die Adventsmotive sind dekorativ und erzeugen weder
+  Feiertags-/Ferieneinträge noch Arbeitszeitabzüge. Anbieterkennzeichnungen wie
+  `Observance`, `Bank`, Schulbeginn oder Unterrichtsende sowie unbestätigte
+  Feiertags-, Schul- und Behördenhinweise begründen kein Festtagsmotiv. Die
+  Motivregeln verwenden nur die ausdrücklich gewählte Landes-/Regionalzuordnung
+  und das Datum, unabhängig von Kalenderanbieterlisten und deren Namen.
+- Gemeinsame Weihnachtsidentitäten sind in
+  [holiday-festival-identities.json](holiday-festival-identities.json) mit eigenen
+  Quellen und Datums-/Bereichsregeln hinterlegt (Refs #860). `christmas` und
+  `christmas-eve` bleiben unterscheidbare Fest- bzw. Vorabendidentitäten und
+  verwenden dasselbe vorhandene Weihnachts-SVG (`santa`). Damit erscheint dasselbe
+  Fest unabhängig von seiner örtlichen Bezeichnung oder einem anderen Festdatum
+  mit demselben Wasserzeichen: beispielsweise Weihnachten am 25. Dezember in
+  Deutschland, Japan und den USA, am 7. Januar in Russland und Ägypten sowie am
+  6. Januar im libanesischen Kalender. Die Kennung steht am SVG als
+  `data-festival-id`, auch bei der Kombination von Heiligabend und viertem Advent.
+  Die neu geprüfte Zuordnung umfasst 52 der 71 Kalenderländer und ist auf
+  2026–2028 begrenzt; jahresbezogene IQ-/PS-Regeln gelten nur 2026. Die jeweiligen
+  expliziten Bereichseinschränkungen bleiben erhalten. Die übrigen bisherigen
+  Motivregeln behalten ihre eigenen Länder- und Jahresgrenzen.
+- Ein arbeitsfreier Ersatztermin verschiebt keine Festidentität. Der
+  US-Bundesbeschäftigten-Ersatzruhetag am 24. Dezember 2027 bleibt kulturell der
+  Weihnachtsabend; Weihnachten bleibt am 25. Dezember. Der britische
+  Ersatzbankfeiertag am 27. Dezember 2027 erhält dadurch kein Weihnachtsmotiv.
+  Ebenso wird Boxing Day nicht pauschal einem zweiten Weihnachtstag gleichgesetzt.
+  Aktuelle ukrainische Länderregeln verwenden den 24./25. Dezember; abweichende
+  Gemeindekalender dürfen ohne eigene kulturelle Wahl nicht allen Einwohnern
+  zugeordnet werden. Für China und die Türkei ist kein pauschaler
+  Weihnachtsstandard aktiviert. Japan erhält dagegen aufgrund des ausdrücklich
+  dokumentierten säkularen Weihnachtsbrauchs ein Motiv am 24./25. Dezember, ohne
+  dass ein gesetzlicher Feiertag oder eine Adventsserie daraus entsteht.
 - Neue verifizierte nationale Festidentitäten: Schweiz (1. August, Laterne,
   landesweit seit 1994); Frankreich (14. Juli seit 1880, Kokarde); Niederlande
   (Koningsdag, Krone, seit 2014 am 27. April bzw. am Samstag 26. April bei
@@ -120,6 +156,32 @@ kopiert oder als Programmbestandteil übernommen.
   für assistive Technik ausgeblendet. Sie werden nicht mitgedruckt. Die bestehende
   Datumswechselprüfung aktualisiert den Saisonhintergrund auch dann, wenn ein
   ungespeicherter Editor den normalen Seitenneubau verhindert.
+
+## Regionale Oster- und Adventsregeln (Refs #860)
+
+Die getrennte Kulturdatei enthält 18 Osterregeln für 17 Länder im belegten
+Zeitraum 2026–2028. Westliche und orthodoxe Termine verwenden dieselbe Identität
+`easter` und dasselbe Eiermotiv. Die konkrete Landes-/Regionalregel entscheidet
+über Datum und Geltung; Sprache, Kalendernamen und Providerlisten tun dies nicht.
+Spanische Montagstermine gelten nur für die ausdrücklich belegten Bereiche
+Katalonien, Valencia, Balearen und Murcia sowie ihre echten Unterregionen.
+Eine Ortskennung mit ähnlichem Präfix erzeugt keine zusätzliche Zugehörigkeit.
+Die Schweiz, Liechtenstein und Luxemburg erhalten durch ihre Sonntagsregel
+kein pauschales Ostermontagsmotiv.
+
+Dänemark, Norwegen, Schweden und Luxemburg erhalten vier eigenständig belegte
+Adventssonntage für 2026–2028. Die vorhandene DE-/AT-Regel bleibt erhalten.
+Ein Adventsmotiv braucht keinen gesetzlichen Feiertag und funktioniert ohne
+Online-Eintrag; ein Feiertags-, Bank- oder Schuldatensatz aktiviert umgekehrt
+kein Motiv. Diese Regeln erzeugen keinen Sollzeitabzug. Am 24. Dezember 2028
+bleiben vierter Advent und Heiligabend gleichzeitig dargestellt. Die bestehende
+Weihnachtsdatei mit 98 Regeln wird nicht verändert.
+
+Die Regeln beschreiben nachgewiesene Bräuche im gewählten Bereich, keine
+individuelle Religionszugehörigkeit. Für andere Bereiche oder Jahre wird aus
+fehlender Freigabe nicht geschlossen, dass ein Brauch dort nicht existiert.
+Die verbleibende kulturelle Abdeckung aller 71 Länder steht ausdrücklich weiter
+im bestehenden Monitoring, mit Quellen-, Regions-, Jahres- und Testlücken.
 
 ## Entwicklermodus
 

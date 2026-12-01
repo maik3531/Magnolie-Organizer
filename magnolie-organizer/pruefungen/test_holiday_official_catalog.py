@@ -69,7 +69,7 @@ class OfficialHolidayCatalogTests(unittest.TestCase):
         self.assertNotIn("2028-01-01", {row["von"] for row in self.fetch(years=[2028])["feiertage"]})
 
     def test_us_country_only_has_information_without_country_authority(self):
-        result = self.fetch(region="", years=[2027])
+        result = self.fetch(region="", years=[2027], school=False)
         self.assertEqual(len(result["feiertage"]), 12)
         self.assertEqual(self.scopes(result), set())
         self.assertTrue(all(not row["nationwide"] and row["regions"] == ["US-FED"] and row["region"] == ""
@@ -110,13 +110,16 @@ class OfficialHolidayCatalogTests(unittest.TestCase):
                 self.assertIn("Substitute", row["comment"])
             self.assertTrue({"2027-12-25", "2027-12-26"}.isdisjoint(row["von"] for row in rows))
 
-    def test_gb_multiple_regions_certify_only_requested_regions_and_keep_names(self):
-        result = self.fetch("GB", "", regions=[("GB-ENG", "England"), ("GB-WLS", "Wales")])
-        self.assertEqual(len(result["feiertage"]), 8)
-        self.assertEqual(self.scopes(result), {expected_scope(country="GB", region=code) for code in ("GB-ENG", "GB-WLS")})
-        self.assertTrue(all(row["regions"] == ["GB-ENG", "GB-WLS"] for row in result["feiertage"]))
+    def test_gb_school_alternatives_require_one_scope_and_keep_original_names(self):
+        with self.assertRaisesRegex(RuntimeError, "not available"):
+            self.fetch("GB", "", regions=[("GB-ENG", "England"), ("GB-WLS", "Wales")])
         official_names = {r["name"] for r in self.catalog["countries"]["GB"]["entries"]}
-        self.assertTrue(all(row["name"] in official_names for row in result["feiertage"]))
+        for code in ("GB-ENG", "GB-WLS"):
+            result = self.fetch("GB", code)
+            self.assertEqual(len(result["feiertage"]), 8)
+            self.assertEqual(self.scopes(result), {expected_scope(country="GB", region=code)})
+            self.assertTrue(all(code in row["regions"] for row in result["feiertage"]))
+            self.assertTrue(all(row["name"] in official_names for row in result["feiertage"]))
 
     def test_all_four_unpublished_years_have_no_http_entries_or_replacement(self):
         for country, region in (("US", "US-FED"), ("GB", "GB-ENG"), ("RU", ""), ("TR", "")):
@@ -184,7 +187,7 @@ class OfficialHolidayCatalogTests(unittest.TestCase):
 
     def test_invalid_explicit_catalog_metadata_fails_closed(self):
         for fields in ({"nationwide": "false"}, {"regions": [17]}, {"regions": ["US-CA"]},
-                       {"providerType": "Observance"}, {"providerType": {}}, {"temporalScope": "Night"},
+                       {"providerType": "Unsupported"}, {"providerType": {}}, {"temporalScope": "Night"},
                        {"von": "2026-02-30"}, {"bis": "1900-01-01"}, {"comment": None}, {"names": []}):
             with self.subTest(fields=fields):
                 broken = deepcopy(self.catalog)
@@ -254,8 +257,7 @@ def emit_responses(output):
         raise AssertionError("Official catalog unexpectedly requested HTTP: " + url)
     selections = [("US", "", []), ("US", "US-FED", []), ("GB", "", [])]
     selections += [("GB", code, []) for code in ("GB-ENG", "GB-WLS", "GB-SCT", "GB-NIR")]
-    selections += [("GB", "", [["GB-ENG", "England"], ["GB-WLS", "Wales"],
-                                ["GB-SCT", "Scotland"], ["GB-NIR", "Northern Ireland"]]),
+    selections += [("GB", "GB-WLS-CARDIFF", []),
                    ("RU", "", []), ("TR", "", [])]
     cases = []
     for country, region, regions in selections:

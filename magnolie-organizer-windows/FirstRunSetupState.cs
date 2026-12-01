@@ -272,6 +272,8 @@ internal static class FirstRunSetupSelectionNormalizer
     {
         var value = NormalizeRegion(country, region).ToUpperInvariant();
         var territory = Limited(country).ToUpperInvariant();
+        if (OfficialHolidayCatalogData.ProviderRegions.TryGetValue(territory, out var providerRegions))
+            return providerRegions.Contains(value, StringComparer.Ordinal) ? value : "";
         return territory switch
         {
             "DE" when GermanRegions.ContainsKey(value) => value,

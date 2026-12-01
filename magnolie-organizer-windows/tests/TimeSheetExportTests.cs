@@ -107,6 +107,39 @@ internal static class TimeSheetExportTests
                 TestAssert.Throws<ArgumentException>(() => Render(named), "Unknown ICU zone silently fell back to a default.");
             }
         }
+        // Refs #860. Consume the same complete-desktop projections already
+        // exercised by holiday-regional-time.js; render with this real exporter.
+        var regionalInput = Environment.GetEnvironmentVariable("MAGNOLIE_REGIONAL_TIME_SHEETS");
+        if (!string.IsNullOrEmpty(regionalInput))
+        {
+            var imported = JsonNode.Parse(File.ReadAllText(regionalInput))!.AsObject();
+            TestAssert.That(imported["schemaVersion"]!.GetValue<int>() == 1, "Unknown regional time fixture format.");
+            var cases = imported["cases"]!.AsArray();
+            TestAssert.That(cases.Count == 20, "The complete two-desktop projection matrix has 20 cases.");
+            foreach (var item in cases.OfType<JsonObject>())
+            {
+                var id = item["id"]!.GetValue<string>();
+                var date = item["date"]!.GetValue<string>();
+                var holiday = item["holiday"]!.GetValue<bool>();
+                using var regionalZip = new ZipArchive(new MemoryStream(Render(item["sheet"]!.AsObject())));
+                using var regionalStream = regionalZip.GetEntry("content.xml")!.Open();
+                var regionalXml = XDocument.Load(regionalStream);
+                var dateCell = regionalXml.Descendants(table + "table-cell")
+                    .FirstOrDefault(cell => (string?)cell.Attribute(office + "date-value") == date);
+                TestAssert.That(dateCell is not null, id + ": actual native ODS omitted the requested day.");
+                TestAssert.That((string?)dateCell!.Attribute(table + "style-name") == (holiday ? "dateHoliday" : "date"),
+                    id + ": native ODS changed the independently expected regional classification.");
+                if (item["name"] is JsonValue nameValue)
+                {
+                    var expectedName = nameValue.GetValue<string>();
+                    var contentText = string.Concat(regionalXml.DescendantNodes().OfType<XText>().Select(text => text.Value));
+                    TestAssert.That(contentText.Contains(expectedName, StringComparison.Ordinal) == holiday,
+                        id + ": native ODS changed the positive/negative holiday-name expectation.");
+                }
+            }
+            TestAssert.That(cases.All(item => item is JsonObject), "Malformed regional projection case.");
+            Console.WriteLine("PASS regional time: 20 actual desktop projections rendered and checked as native C# ODS archives.");
+        }
         var output = Environment.GetEnvironmentVariable("MAGNOLIE_ODS_FIXTURE_OUTPUT");
         if (!string.IsNullOrEmpty(output))
         {

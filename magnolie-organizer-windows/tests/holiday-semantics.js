@@ -65,7 +65,7 @@ const actual = {
 // These countries have no selectable subdivision in the organizer. Native
 // queries therefore leave region/regionName empty while preserving every
 // provider subdivision in regions; the displayed name must qualify that scope.
-const countriesWithoutRegion = {
+const regionalSourceSamples = {
   IT: {
     public: row("bae5e410-9aaa-43d6-a6b3-dc0f86f322af", { von: "2026-06-29", bis: "2026-06-29", name: "Saints Peter and Paul",
       art: "public-holiday", country: "IT", region: "", regionName: "", regions: ["IT-LA-RM"], nationwide: false,
@@ -467,9 +467,12 @@ for (const [label, invalid] of [
   } finally { b.close(); }
 });
 
-for (const [country, samples] of Object.entries(countriesWithoutRegion)) for (const [kind, sample] of Object.entries(samples)) {
-  test(`${country} without a selectable region: ${kind} keeps its proven geographic scope`, async web => {
-    const b = boot(web, [], { land: country, region: "", alleRegionen: false, ferien: true });
+for (const [country, samples] of Object.entries(regionalSourceSamples)) for (const [kind, sample] of Object.entries(samples)) {
+  test(`${country} with an unselected then explicit region: ${kind} keeps its proven geographic scope`, async web => {
+    // A previously imported scoped row remains qualified information while the
+    // user has not selected a region; a later explicit choice activates only
+    // its proven area. Empty provider replies must not erase that cached fact.
+    const b = boot(web, [sample], { land: country, region: "", alleRegionen: false, ferien: true });
     const fullDayKind = kind === "national" ? "public" : "";
     const check = async app => {
       assert.equal(app.t.daten().einstellungen.ort.region, "");
@@ -486,15 +489,34 @@ for (const [country, samples] of Object.entries(countriesWithoutRegion)) for (co
       assertPlanner(app, sample.von, labels, fullDayKind);
       const projected = plain(app.t.zeitKalenderProjektion()).holidays;
       assert.deepEqual(projected.map(item => item.date), kind === "national" ? [sample.von] : [],
-        "Only a nationwide holiday has whole-day authority when no region can be selected");
+        "Only a nationwide holiday has whole-day authority while no region is selected");
     };
     try {
       const request = b.start();
       assert.equal(request.land, country);
       const regionSelect = b.w.document.querySelector("#ort-region");
-      assert.ok(!regionSelect || [...regionSelect.options].every(option => !option.value),
-        "The tested country really has no selectable subdivision");
-      b.reply([sample]); await check(b); await restart(b, web, check);
+      assert.ok(regionSelect && [...regionSelect.options].some(option => option.value.startsWith(country + "-")),
+        "Reviewed subdivisions are actually selectable for this country");
+      assert.equal(regionSelect.value, "", "No subdivision is inferred for the user");
+      assert.equal(request.regionErforderlich, true, "Native school retrieval requires the explicit area");
+      b.reply([]); await check(b); await restart(b, web, check);
+      const selected = sample.regions[0] || (country === "IT" ? "IT-LA-RM" : "ES-MD");
+      b.selectRegion(selected);
+      const regionalRequest = b.start(); assert.equal(regionalRequest.region, selected);
+      b.reply([sample]);
+      const checkSelected = async app => {
+        assert.equal(app.t.daten().einstellungen.ort.region, selected);
+        assertMetadata(app, sample);
+        const selectedKind = kind === "school" ? "school" : "public";
+        await assertCalendar(app, sample.von, [sample.name], selectedKind);
+        await assertYearMini(app, sample.von, [sample.name], selectedKind);
+        const shown = plain(app.t.feiertageAm(sample.von, true)); assert.equal(shown.length, 1);
+        await assertAgenda(app, sample.von, shown[0].name, selectedKind);
+        assertPlanner(app, sample.von, [sample.name], selectedKind);
+        assert.deepEqual(plain(app.t.zeitKalenderProjektion()).holidays.map(item => item.date),
+          kind === "school" ? [] : [sample.von], "An explicitly applicable public date reaches time projection; school dates never do");
+      };
+      await checkSelected(b); await restart(b, web, checkSelected);
     } finally { b.close(); }
   });
 }
@@ -504,6 +526,7 @@ async function run() {
   for (const web of webRoots) for (const { name, fn } of cases) {
     try { await fn(web); results.push({ web, name, passed: true }); }
     catch (error) { results.push({ web, name, passed: false, error: error.message }); console.error(`FAIL ${web}: ${name}\n${error.stack}`); }
+    finally { await new Promise(resolve => setImmediate(resolve)); if (global.gc) global.gc(); }
   }
   assert.deepEqual(scriptHashes(), sourceSha256, "The tested desktop scripts must not change during the run");
   const passed = results.filter(item => item.passed).length;
