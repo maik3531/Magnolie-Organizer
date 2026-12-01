@@ -25,16 +25,20 @@ aufgeführt.
   CI-Transport-ZIPs von den regulären Windows-Selbsttests. Der reguläre
   Bau wartet auf den tatsächlichen Prozess-Exitcode. Der fehlende deutsche
   Windows-Wörterbuchbestand im gehosteten Selbsttest ist unter #891 erfasst.
-  Vier unzulässige Transport-Aufrufe und der Release-Audit sind geprüft;
-  die vollständige Transport-CI und die native GUI-Abnahme stehen aus.
+  Vier unzulässige Transport-Aufrufe und der Release-Audit sind geprüft.
+  Die [Transport-CI auf `9a1b9fb3`](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46602446394)
+  bestand auf Windows mit dreimal 597/597 CoreTests und dem ZIP-Inhaltsaudit.
+  Nur die Vorprüferbelege wurden hochgeladen. Die nativen Selbsttests und
+  die installierte Abnahme der endgültigen Windows-Pakete stehen aus.
   Umfang, Wiederholung und Grenzen stehen im
   [Übergabevertrag](contracts/windows-gui-preflight-884.md).
 
 - [#890](https://github.com/maik3531/Magnolie-Organizer/issues/890): Der
   Windows-Collection-Test gibt die optionalen Konstruktorargumente beim
   Reflexionsaufruf ausdrücklich mit. Die zuvor rote Gruppe und vier
-  Nachbargruppen bestanden auf Windows. Der vollständige Windows-Archivlauf
-  und die installierte Paketabnahme bleiben unter #113.
+  Nachbargruppen bestanden auf Windows; der vollständige Quellarchivlauf
+  bestand mit 597/597 CoreTests. Die installierte Paketabnahme bleibt unter
+  #113.
 
 - [#889](https://github.com/maik3531/Magnolie-Organizer/issues/889): Der
   Handbuchgenerator schreibt die Download-QR-Matrix in ein einheitliches SVG.
