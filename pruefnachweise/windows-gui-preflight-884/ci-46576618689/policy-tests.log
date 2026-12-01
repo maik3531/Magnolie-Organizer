@@ -1,0 +1,67 @@
+PASS ready snapshot is eligibility, not acceptance
+PASS issue 884 records both noninteractive and undersized desktop
+PASS Environment interactivity independently blocks
+PASS WinForms interactivity independently blocks
+PASS session zero never qualifies even when flags disagree
+PASS remote interactive session is not categorically rejected
+PASS client boundary 1199x700
+PASS client boundary 1200x699
+PASS client boundary 1199x699
+PASS client boundary 1200x700
+PASS client boundary 1440x890
+PASS exact work area including measured frame qualifies
+PASS work area one pixel too narrow blocks
+PASS work area one pixel too short blocks
+PASS large track extent does not combine monitor work areas
+PASS negative monitor origin remains valid
+PASS high DPI uses measured frame, not fixed 96-DPI margin
+PASS high DPI frame cannot be silently ignored
+PASS large frame arithmetic does not wrap into readiness
+PASS missing Environment flag
+PASS missing WinForms flag
+PASS missing session
+PASS negative session
+PASS missing window measurement is error
+PASS recorded measurement failure overrides blocked result
+PASS no HWND
+PASS visible probe
+PASS missing DPI
+PASS wrong DPI mode
+PASS zero client width
+PASS negative client height
+PASS outer width smaller than client
+PASS outer height smaller than client
+PASS missing work width
+PASS negative work height
+PASS missing monitor bounds
+PASS CLI blocked environment never launches a target
+PASS CLI malformed snapshot never launches
+PASS CLI capture exception is reported before launch
+PASS CLI ready without run only reports eligibility
+PASS help does not capture or launch
+PASS invalid arguments: --unknown
+PASS invalid arguments: --report
+PASS invalid arguments: --report <empty>
+PASS invalid arguments: --report --run
+PASS invalid arguments: --run
+PASS invalid arguments: --run relative.exe
+PASS invalid arguments: --help --unknown
+PASS nonexistent absolute target is rejected before capture
+PASS duplicate report argument cannot create evidence
+PASS existing report bytes survive without capture or launch
+PASS report creation failure prevents capture and launch
+PASS child exit 0 is preserved without claiming GUI acceptance
+PASS child exit 7 is preserved without claiming GUI acceptance
+PASS child exit 42 is preserved without claiming GUI acceptance
+PASS child target and each argument are preserved exactly
+PASS launch exception remains a wrapper error
+PASS unconfirmed child start is rejected
+PASS report write 1 failure prevents child launch
+PASS report write 2 failure prevents child launch
+PASS report write 3 failure still waits for started child
+PASS report write 4 failure still waits for started child
+PASS simultaneous output and diagnostic failure cannot abandon child
+PASS report timestamps are UTC and include evidence schema
+PASS source discovery supports repository and standalone archive layouts
+PASS probe constants remain bound to actual product source
+GUI-PREFLIGHT-HOST-TESTS: 66 passed, 0 failed, 220 assertions; native GUI not executed.

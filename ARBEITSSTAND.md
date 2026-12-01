@@ -15,7 +15,11 @@ aufgeführt.
   WinForms-Clientfläche nach HWND-Erzeugung und die Arbeitsfläche des
   ausgewählten Monitors. `BLOCKED` und Messfehler starten keinen GUI-Test;
   `READY` ist keine Abnahme. 66 Hostfälle mit 220 Prüfaussagen und der
-  Windows-Zielbau bestanden; der native Prüfernachweis folgt separat.
+  Windows-Zielbau bestanden. Der native Windows-CI-Job auf `9972c309`
+  bestätigt in interaktiver Session 2 die Begrenzung auf 1028 × 749
+  Clientpixel und `BLOCKED`/2 ohne Kindprozessstart. Originalberichte und
+  Quellbindung liegen unter `pruefnachweise/windows-gui-preflight-884/`.
+  Der native `READY`-Startpfad bleibt auf diesem kleinen CI-Desktop ungeprüft.
   Der bisherige installierte Handbuch-/Fensterschlussnachweis bleibt offen.
   Umfang, Wiederholung und Grenzen stehen im
   [Übergabevertrag](contracts/windows-gui-preflight-884.md).

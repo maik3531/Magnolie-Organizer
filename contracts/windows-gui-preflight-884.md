@@ -124,11 +124,38 @@ dotnet run --project tests/gui-preflight/policy-tests/GuiPreflightPolicyTests.cs
   oder Fehler. Das ist ein Kompiliernachweis, kein nativer WinForms-Lauf.
 - MSBuild-Quellmengenauswertung: keine Vorprüferquelle in der Produktassembly
   oder im CoreTests-Runner. Der bestehende Release-Audit 2.0.30 besteht.
-- Neuer getrennter Windows-CI-Job `gui-preflight`: echte unsichtbare HWND-
-  Messung und, nur bei `READY`, ein harmloser Kindprozess mit Exitcode 17.
-  Auch ein korrekt erklärtes natives `BLOCKED` bestätigt die Funktion des
-  Prüfers, nicht die Eignung des Desktops. Native Ausführung bei Erstellung
-  dieses Quellstands noch ausstehend; Ergebnisse werden im Issue nachgetragen.
+- Der native Windows-CI-Job `gui-preflight` auf Quellcommit
+  `9972c30913c72d14e582b2f775600209fb2d2de4` ist
+  [bestanden](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46576618689/job/142400587560).
+  Unter Windows Server 2022, .NET 8.0.34 x64, PerMonitorV2 und 96 DPI
+  bestehen erneut alle 66 Hostfälle/220 Prüfaussagen und der native Bau ohne
+  Warnungen/Fehler. Die tatsächliche HWND-Messung liefert folgende Werte:
+
+  | Messwert | Ergebnis |
+  | --- | ---: |
+  | Sitzung / Interaktivität | Session 2, beide Flags wahr |
+  | Client vor HWND-Erzeugung | 1440 × 890 |
+  | Client nach HWND-Erzeugung | 1028 × 749 |
+  | Fensteraußenmaß / MaxWindowTrackSize | 1044 × 788 |
+  | Monitor / Arbeitsfläche | 1024 × 768 / 1024 × 728 |
+  | Befund / Exitcode | `BLOCKED` / 2 |
+
+  Sowohl die reine Vorprüfung als auch der Aufruf mit angefordertem
+  Testkindprozess werden blockiert. Der zweite Bericht belegt
+  `childRequested=true`, `childStarted=false`, `childExitCode=null`.
+  Die Gründe lauten `CLIENT_AREA_TOO_SMALL` und `WORK_AREA_TOO_SMALL`;
+  die interaktive Sitzung wird korrekt nicht als nicht interaktiv eingestuft.
+  Damit sind native Größenablehnung und Verhinderung des Kindstarts belegt.
+  Ein echter `READY`-Kindstart mit Exitcode 17 wurde auf diesem zu kleinen
+  Desktop nicht ausgeführt und bleibt als native Gegenprobe offen.
+
+  Die acht unveränderten Dateien des CI-Artefakts stehen in
+  [`pruefnachweise/windows-gui-preflight-884/ci-46576618689`](../pruefnachweise/windows-gui-preflight-884/ci-46576618689).
+  `provenance.json` bindet Quelle, Job, Artefakt und sämtliche Dateihashes.
+  Das heruntergeladene Original-ZIP stimmt mit dem GitHub-SHA-256
+  `f7876ecc3795e18a036df4f5f6b2973e280518f3bc58bcda9cf5424bdb3f4e79`
+  überein. Dieser Nachweis gehört ausschließlich zum separaten Vorprüferjob;
+  ein Ergebnis des vollständigen Releasebaus wird daraus nicht abgeleitet.
 
 Der nächste Schritt zur installierten GUI-Abnahme bleibt ein freigegebener,
 interaktiver, ausreichend großer Windows-Desktop. Dort die Vorprüfung und den
