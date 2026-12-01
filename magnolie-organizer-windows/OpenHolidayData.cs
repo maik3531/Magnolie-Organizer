@@ -86,7 +86,7 @@ internal static class OpenHolidayData
             region, regionName, language, out _);
 
     internal static IReadOnlyList<HolidayEntry> Parse(JsonElement data, string kind, string country,
-        string region, string regionName, string language, out bool complete)
+        string region, string regionName, string language, out bool complete, bool exactRegional = false)
     {
         if (data.ValueKind == JsonValueKind.Object && data.TryGetProperty("data", out var nested)) data = nested;
         var result = new List<HolidayEntry>();
@@ -97,7 +97,9 @@ internal static class OpenHolidayData
         var groupScope = kind == "school-holiday" && schoolGroups.Count > 0 && (groupRequest || region.Length == 0);
         foreach (var item in data.EnumerateArray())
         {
-            complete &= CompleteShape(item, country);
+            var completeShape = CompleteShape(item, country);
+            complete &= completeShape;
+            if (exactRegional && !completeShape) continue;
             var fromText = Text(item, "startDate");
             var from = fromText[..Math.Min(10, fromText.Length)];
             var toText = Text(item, "endDate"); var to = toText.Length >= 10 ? toText[..10] : from;
@@ -105,7 +107,7 @@ internal static class OpenHolidayData
             if (!DateOnly.TryParseExact(from, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var start) || name.Length == 0)
             { complete = false; continue; }
             if (!DateOnly.TryParseExact(to, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end) || end < start)
-            { complete = false; to = from; }
+            { complete = false; if (exactRegional) continue; to = from; }
             var providerType = item.TryGetProperty("type", out _) ? Text(item, "type") : kind == "public-holiday" ? "Public" : "School";
             var temporalScope = item.TryGetProperty("temporalScope", out _) ? Text(item, "temporalScope") : "FullDay";
             if ((kind == "public-holiday" ? providerType is not ("Public" or "Bank" or "Optional") :
@@ -171,6 +173,8 @@ internal static class OpenHolidayData
                     regions = groupCodes;
                 }
             }
+            // In a split policy, missing geography is not positive evidence.
+            if (exactRegional && !nationwide && !regions.Contains(region, StringComparer.Ordinal)) continue;
             // Only legacy subdivision paths may infer the requested scope.
             if (!groupScope && !nationwide && regions.Length == 0 && region.Length > 0) regions = [region];
             result.Add(new HolidayEntry(from, to, name, kind, region, regionName, country, nationwide, regions,

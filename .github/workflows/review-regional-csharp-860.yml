@@ -1,0 +1,52 @@
+name: Review #860 CSharp regional ownership
+on:
+  push:
+    branches: [review/holiday-regional-csharp-860-20261201]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Record compiler
+        run: dotnet --info
+      - name: Baseline actual CSharp with candidate cases
+        shell: bash
+        run: |
+          set -o pipefail
+          git worktree add --detach /tmp/holiday-baseline 862de4bbd3f7077e529c3262e3b623b5aa2cf246
+          set +e
+          python3 magnolie-organizer-windows/tests/holiday-fetch-coverage.py --source-root /tmp/holiday-baseline --build-dir /tmp/holiday-baseline-build | tee /tmp/baseline.log
+          status=${PIPESTATUS[0]}
+          set -e
+          test "$status" -eq 1
+          grep -q '^FAIL regional policy sibling keeps positive rows only' /tmp/baseline.log
+          grep -q '^PASS regional policy exact owner and unpublished year' /tmp/baseline.log
+          grep -q '^PASS regional policy preserves school opt-out and countrywide PL/CZ' /tmp/baseline.log
+          if grep '^FAIL ' /tmp/baseline.log | grep -v '^FAIL regional policy '; then exit 1; fi
+      - name: Candidate actual CSharp all cases
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 magnolie-organizer-windows/tests/holiday-fetch-coverage.py --build-dir /tmp/holiday-candidate-build | tee /tmp/candidate.log
+          grep -q '^PASS regional policy rejects foreign wrong-year and ambiguous sibling rows' /tmp/candidate.log
+          grep -q '^PASS regional policy rejects invalid ownership before HTTP' /tmp/candidate.log
+      - name: Bind product delta
+        run: |
+          git diff --binary 862de4bbd3f7077e529c3262e3b623b5aa2cf246 HEAD -- magnolie-organizer-windows > /tmp/regional-ownership-csharp-860.patch
+          sha256sum /tmp/regional-ownership-csharp-860.patch
+          git -C /tmp/holiday-baseline apply --check /tmp/regional-ownership-csharp-860.patch
+          git apply --reverse --check /tmp/regional-ownership-csharp-860.patch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regional-ownership-csharp-860-evidence
+          path: |
+            /tmp/baseline.log
+            /tmp/candidate.log
+            /tmp/holiday-baseline-build/source-bindings.json
+            /tmp/holiday-candidate-build/source-bindings.json
+            /tmp/regional-ownership-csharp-860.patch

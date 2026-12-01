@@ -2456,13 +2456,14 @@ internal sealed partial class BridgeDispatcher : IDisposable
                         }
                         publicFetched = true;
                     }
-                    if (fetchSchool)
+                    if (fetchSchool && !sourcePlan.ManagedScopes.Contains(("school-holiday", target.Code)))
                     {
                         try
                         {
                             await AddHolidayEntriesAsync(entries, coverage, "SchoolHolidays", "school-holiday",
                                 country, target, year, HolidayDownloadMaxBytes - downloadedBytes,
-                                count => downloadedBytes += count);
+                                count => downloadedBytes += count,
+                                exactRegional: sourcePlan.RegionalKinds.Contains("school-holiday"));
                         }
                         catch (HttpRequestException) { }
                     }
@@ -2510,7 +2511,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
 
     private async Task<int> AddHolidayEntriesAsync(List<HolidayEntry> target, List<HolidayFetchScope> coverage, string path, string kind,
         string country, HolidayRegion region, int year, int remainingBytes, Action<int>? downloaded = null,
-        string? publicRegionCode = null)
+        string? publicRegionCode = null, bool exactRegional = false)
     {
         if (remainingBytes <= 0) throw new IOException(T("The holiday service returned too much data."));
         var language = OpenHolidayData.LanguageCode(CultureInfo.CurrentUICulture.Name);
@@ -2542,7 +2543,18 @@ internal sealed partial class BridgeDispatcher : IDisposable
         }
         buffer.Position = 0;
         using var document = await JsonDocument.ParseAsync(buffer);
-        var entries = OpenHolidayData.Parse(document.RootElement, kind, country, queryRegion, region.Name, language, out var complete);
+        var entries = OpenHolidayData.Parse(document.RootElement, kind, country, queryRegion, region.Name, language,
+            out var complete, exactRegional);
+        if (exactRegional)
+        {
+            // Only positive, explicitly applicable sibling rows. Never certify
+            // mixed-source replacement or leak nationwide/owned-region facts.
+            entries = entries.Where(entry => region.Code.Length > 0 &&
+                (entry.nationwide || entry.regions.Contains(region.Code, StringComparer.Ordinal)) &&
+                OpenHolidayData.ReturnedRowsMatchQuery([entry], country, queryRegion, year))
+                .Select(entry => entry with { nationwide = false, regions = [region.Code] }).ToArray();
+            complete = false;
+        }
         target.AddRange(entries.Select(entry => entry with { region = region.Code }));
         // A valid empty response can mean an unpublished year; retain cached
         // records and report unconfirmed coverage instead of deleting them.

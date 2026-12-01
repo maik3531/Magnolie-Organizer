@@ -42,6 +42,12 @@ def main():
     if bridge.count(record) != 1:
         raise RuntimeError("Actual HolidayRegion declaration changed")
     members.append(record)
+    # Test seam only: pass the optional registry fixture into the actual
+    # bridge's router call, leaving the generated production registry intact.
+    call = "CultureInfo.CurrentUICulture.Name, T);\n            var schoolGroups"
+    if members[0].count(call) != 1:
+        raise RuntimeError("Actual routing call boundary changed")
+    members[0] = members[0].replace(call, "CultureInfo.CurrentUICulture.Name, T, routingOverride);\n            var schoolGroups")
     actual = "#nullable enable\nnamespace MagnolieOrganizer.Windows; public sealed partial class HolidayFetchCoverageHost {\n" + "\n".join(members) + "\n}\n"
     (target / "ProviderMethods.g.cs").write_text(actual)
     setup = (project / "FirstRunSetupState.cs").read_text()

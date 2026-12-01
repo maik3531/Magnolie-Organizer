@@ -11,7 +11,8 @@ internal static class OfficialHolidayCatalog
     internal sealed record SourceContext(string Id, string Revision, string Scope, bool RequiresRegion);
     internal sealed record RoutedResult(IReadOnlySet<string> ManagedKinds, IReadOnlyList<HolidayEntry> Entries,
         IReadOnlyList<HolidayFetchScope> Coverage, IReadOnlyList<HolidaySourceState> Sources,
-        IReadOnlyDictionary<string, string> PublicRegionAliases);
+        IReadOnlyDictionary<string, string> PublicRegionAliases,
+        IReadOnlySet<(string Kind, string Region)> ManagedScopes, IReadOnlySet<string> RegionalKinds);
 
     internal static bool TryFetch(string country, IReadOnlyList<(string Code, string Name)> targets,
         IReadOnlyList<int> years, bool includeSchool, string language, Func<string, string> translate,
@@ -177,6 +178,8 @@ internal static class OfficialHolidayCatalog
             }
         }
         var managed = new HashSet<string>(StringComparer.Ordinal);
+        var managedScopes = new HashSet<(string Kind, string Region)>();
+        var regionalKinds = new HashSet<string>(StringComparer.Ordinal);
         var policyKeys = new HashSet<(string, string)>();
         var entries = new List<HolidayEntry>();
         var coverage = new List<HolidayFetchScope>();
@@ -191,9 +194,33 @@ internal static class OfficialHolidayCatalog
                     Regex.IsMatch(value.GetString() ?? "", "^[A-Za-z0-9._:-]{1,128}$") && sources.TryGetProperty(value.GetString()!, out _)));
             Require(policyKeys.Add((policyCountry, kind)));
             if (policyCountry != country) continue;
-            managed.Add(kind);
+            // A regional policy owns only its explicit school regions and
+            // the ambiguous national selection, independently of year/status.
+            var regional = policy.TryGetProperty("managedRegions", out var owned);
+            var ownedCodes = new HashSet<string>(StringComparer.Ordinal);
+            if (regional)
+            {
+                Require(kind == "school-holiday" && owned.ValueKind == JsonValueKind.Array &&
+                    owned.GetArrayLength() > 0 && owned.EnumerateArray().All(value =>
+                        value.ValueKind == JsonValueKind.String &&
+                        Regex.IsMatch(value.GetString() ?? "", "^" + Regex.Escape(country) + "-[A-Z0-9-]{1,60}$") &&
+                        ownedCodes.Add(value.GetString()!)));
+                foreach (var id in policy.GetProperty("sources").EnumerateArray())
+                {
+                    var profile = sources.GetProperty(id.GetString()!);
+                    Require(profile.ValueKind == JsonValueKind.Object &&
+                        profile.TryGetProperty("requiresRegion", out var required) && required.ValueKind == JsonValueKind.True &&
+                        profile.TryGetProperty("regions", out var profileRegions) && profileRegions.ValueKind == JsonValueKind.Array &&
+                        profileRegions.GetArrayLength() > 0 && profileRegions.EnumerateArray().All(value =>
+                            value.ValueKind == JsonValueKind.String && ownedCodes.Contains(value.GetString()!)));
+                }
+                regionalKinds.Add(kind);
+                foreach (var code in ownedCodes) managedScopes.Add((kind, code));
+                managedScopes.Add((kind, ""));
+            }
+            else managed.Add(kind);
             if (kind == "school-holiday" && !includeSchool) continue;
-            foreach (var target in targets)
+            foreach (var target in targets.Where(target => !regional || target.Code.Length == 0 || ownedCodes.Contains(target.Code)))
             foreach (var year in years)
             {
                 JsonElement? chosen = null;
@@ -234,7 +261,7 @@ internal static class OfficialHolidayCatalog
                     rows.Count > 0 ? "verified" : "unavailable", source.Scope));
             }
         }
-        return new RoutedResult(managed, entries, coverage, states, publicAliases);
+        return new RoutedResult(managed, entries, coverage, states, publicAliases, managedScopes, regionalKinds);
     }
 
     private static string Text(JsonElement value, string key) => value.TryGetProperty(key, out var node) &&
