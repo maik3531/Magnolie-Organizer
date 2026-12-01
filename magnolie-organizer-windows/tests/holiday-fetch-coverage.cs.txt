@@ -164,6 +164,92 @@ public sealed partial class HolidayFetchCoverageHost
                 var result = await Fetch(school: false); EqualScopes(result, Scope());
                 Check(result.Requests.Count == 1, "School endpoint requested after opt-out");
             }),
+            ("Czech Prague groups and district retain official spring dates and public query scopes", async () => {
+                foreach (var (region, year, start, end) in new[] {
+                    ("CZ-PR-1-5", 2027, "2027-02-22", "2027-02-28"), ("CZ-PR-1-5", 2028, "2028-03-06", "2028-03-12"),
+                    ("CZ-PR-6-10", 2027, "2027-03-01", "2027-03-07"), ("CZ-PR-6-10", 2028, "2028-03-13", "2028-03-19"),
+                    ("CZ-ST-BN", 2027, "2027-02-15", "2027-02-21"), ("CZ-ST-BN", 2028, "2028-02-28", "2028-03-05") }) {
+                    var publicRegion = region.StartsWith("CZ-PR-", StringComparison.Ordinal) ? "CZ-PR" : region;
+                    var result = await Fetch(request => {
+                        Check(request.Path == "/PublicHolidays" && request.Fields["subdivisionCode"] == publicRegion,
+                            "School identity leaked into public API request");
+                        var row = Row(); row["startDate"] = $"{year}-01-01"; row["endDate"] = $"{year}-01-01";
+                        row["subdivisions"] = new[] { new { code = publicRegion } };
+                        return Data(new[] { row });
+                    }, country: "CZ", region: region, years: [year]);
+                    EqualScopes(result, Scope(country: "CZ", region: region, year: year));
+                    Check(result.Requests.Count == 1, "Czech school source fell through to HTTP");
+                    var school = result.Value.GetProperty("feiertage").EnumerateArray()
+                        .Where(row => row.GetProperty("art").GetString() == "school-holiday").ToArray();
+                    Check(school.Length == (year == 2027 ? 8 : 5), "Published Czech intervals differ");
+                    var spring = school.Single(row => row.GetProperty("sourceRecordId").GetString()!.StartsWith("spring-", StringComparison.Ordinal));
+                    Check(spring.GetProperty("von").GetString() == start && spring.GetProperty("bis").GetString() == end,
+                        "Czech district or Prague spring group was mixed");
+                    Check(school.All(row => row.GetProperty("sourceId").GetString() == "cz-msmt-general" &&
+                        row.GetProperty("sourceScope").GetString() == "general-school-calendar" &&
+                        row.GetProperty("region").GetString() == region && !row.GetProperty("nationwide").GetBoolean() &&
+                        row.GetProperty("regions").EnumerateArray().Select(value => value.GetString()).SequenceEqual(new[] { region })),
+                        "Czech provenance or effective selection changed");
+                    Check(!school.Any(row => StringComparer.Ordinal.Compare(row.GetProperty("von").GetString(), "2027-10-28") <= 0 &&
+                        StringComparer.Ordinal.Compare(row.GetProperty("bis").GetString(), "2027-10-28") >= 0),
+                        "Statutory public holiday was invented as school-holiday");
+                    var publicRow = result.Value.GetProperty("feiertage").EnumerateArray().Single(row => row.GetProperty("art").GetString() == "public-holiday");
+                    Check(publicRow.GetProperty("region").GetString() == region &&
+                        publicRow.GetProperty("regions").EnumerateArray().Single().GetString() == publicRegion,
+                        "Public query geography replaced the user's cache selection");
+                }
+            }),
+            ("Czech missing scope and unpublished years never restore school provider", async () => {
+                foreach (var (region, year) in new[] { ("", 2027), ("CZ-PR-1-5", 2025), ("CZ-PR-6-10", 2029) }) {
+                    var result = await Fetch(country: "CZ", region: region, years: [year]);
+                    EqualScopes(result, Scope(country: "CZ", region: region, year: year));
+                    Check(result.Requests.Count == 1 && result.Requests[0].Path == "/PublicHolidays", "Unpublished source fell through");
+                    Check(!result.Value.GetProperty("feiertage").EnumerateArray().Any(row => row.GetProperty("art").GetString() == "school-holiday"),
+                        "Missing Czech scope acquired school facts");
+                    Check(result.Value.GetProperty("quellen").EnumerateArray().All(state => state.GetProperty("status").GetString() == "unavailable"),
+                        "Missing Czech scope was marked verified");
+                }
+                var bounded = await Fetch(country: "CZ", region: "CZ-ST-BN", years: [2026]);
+                var rows = bounded.Value.GetProperty("feiertage").EnumerateArray().Where(row => row.GetProperty("art").GetString() == "school-holiday").ToArray();
+                Check(rows.Length == 2 && rows.All(row => StringComparer.Ordinal.Compare(row.GetProperty("von").GetString(), "2026-09-01") >= 0),
+                    "Unpublished first half of 2026 was inferred");
+            }),
+            ("Czech public alias remains active when school calendar is disabled", async () => {
+                var result = await Fetch(request => {
+                    Check(request.Path == "/PublicHolidays" && request.Fields["subdivisionCode"] == "CZ-PR", "Public alias missing after opt-out");
+                    return Published(request);
+                }, country: "CZ", region: "CZ-PR-6-10", years: [2027], school: false);
+                EqualScopes(result, Scope(country: "CZ", region: "CZ-PR-6-10", year: 2027));
+                Check(Count(result) == 1 && result.Requests.Count == 1 && result.Value.GetProperty("quellen").GetArrayLength() == 0,
+                    "School opt-out did not preserve independent public retrieval");
+            }),
+            ("Czech invalid regions fail before HTTP and public failure retains school facts", async () => {
+                foreach (var region in new[] { "CZ-PR", "CZ-PR-UNKNOWN", "CZ-ST", "DE-SN" }) {
+                    var invalid = await Fetch(country: "CZ", region: region, years: [2027]);
+                    Check(invalid.Requests.Count == 0 && invalid.Value.TryGetProperty("fehler", out _), "Unknown Czech scope reached HTTP");
+                }
+                var result = await Fetch(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable),
+                    country: "CZ", region: "CZ-PR-1-5", years: [2027]);
+                EqualScopes(result);
+                Check(Count(result) == 8 && result.Value.GetProperty("feiertage").EnumerateArray().All(row =>
+                    row.GetProperty("sourceId").GetString() == "cz-msmt-general"), "Independent official school facts were lost");
+                Check(result.Value.GetProperty("quellen").EnumerateArray().All(state => state.GetProperty("region").GetString() == "CZ-PR-1-5") &&
+                    result.Value.GetProperty("quellen").EnumerateArray().Select(state => state.GetProperty("status").GetString()).ToHashSet()
+                    .SetEquals(new[] { "verified", "failed" }), "Failure receipt lost selected Prague scope");
+            }),
+            ("malformed public alias metadata fails closed", () => {
+                foreach (var malformed in new[] { "null", "[]", "{\"CZ\":[]}", "{\"CZ\":{\"CZ-PR-1-5\":7}}",
+                    "{\"CZ\":{\"CZ-PR-1-5\":\"DE-SN\"}}", "{\"CZ\":{\"CZ-PR-1-5\":\"CZ-PR-1-5\"}}",
+                    "{\"CZ\":{\"CZ-PR-1-5\":\"CZ-PR-6-10\",\"CZ-PR-6-10\":\"CZ-PR\"}}" }) {
+                    var routing = System.Text.Json.Nodes.JsonNode.Parse(OfficialHolidayCatalogData.RoutingJson)!;
+                    routing["publicRegionAliases"] = System.Text.Json.Nodes.JsonNode.Parse(malformed);
+                    var rejected = false;
+                    try { OfficialHolidayCatalog.FetchRouted("CZ", [("CZ-PR-1-5", "")], [2027], true, "en", T, routing.ToJsonString()); }
+                    catch (InvalidDataException) { rejected = true; }
+                    Check(rejected, "Malformed public alias registry accepted");
+                }
+                return Task.CompletedTask;
+            }),
             ("Polish managed source cannot fall back without a concrete region", async () => {
                 var result = await Fetch(country: "PL", region: "", years: [2026, 2027, 2028]);
                 EqualScopes(result, Scope(region: "", year: 2026, country: "PL"),

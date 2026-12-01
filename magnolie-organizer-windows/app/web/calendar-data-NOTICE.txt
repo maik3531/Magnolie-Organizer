@@ -153,3 +153,23 @@ Only factual date identities and original annotations are included. Original
 source pages, photographs and government/church logos are not bundled. The
 source review and the licensed OpenHolidays date evidence are in the #860 review
 package under sources/cultural-festivals, with their separate attribution.
+
+Czech school-calendar source routing (reviewed 2026-11-30)
+--------------------------------------------------------
+Source authority: Ministerstvo skolstvi, mladeze a telovychovy (MSMT),
+Czech Ministry of Education, Youth and Sports.
+https://msmt.gov.cz/organizace-skolniho-roku
+The managed cz-msmt-general profile contains selected, independently
+normalized factual dates and school-district memberships from the ministry's
+published 2026/2027 and 2027/2028 calendars. It includes original translations
+and scope annotations, not copies of ministry pages, PDFs, logos or artwork.
+No blanket open licence is claimed for ministry publications, and no official
+endorsement is implied. Source URLs and captured-document hashes are retained
+in contracts/holiday-source-routing.json and the #860 MŠMT review package.
+
+The 76 existing provider district identifiers remain compatibility identities
+from OpenHolidays, with the ODbL attribution above. CZ-PR-1-5 and CZ-PR-6-10
+are application-owned school-calendar group identifiers, not ISO subdivisions
+or OpenHolidays administrative codes. Their explicit ministry memberships
+must not be guessed from district numbers. Both groups use the existing
+CZ-PR administrative identity only for the separate public-holiday query.

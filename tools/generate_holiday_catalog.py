@@ -129,6 +129,36 @@ def validated_routing(catalog, provider, source=None):
             assert identifier(source_id) and source_id in source["sources"], (country, art, source_id)
             profile = source["sources"][source_id]
             assert (profile["country"], profile["art"]) == (country, art), source_id
+        # Until requests carry a school-scope selector, ordered alternatives
+        # must be equivalent in scope wherever they can answer the same request.
+        # Disjoint regions/years and disabled candidates remain admissible.
+        if art == "school-holiday":
+            active = [(sid, source["sources"][sid]) for sid in source_ids
+                      if source["sources"][sid]["status"] == "verified"]
+            for index, (left_id, left) in enumerate(active):
+                for right_id, right in active[index + 1:]:
+                    if left["scope"] == right["scope"]:
+                        continue
+                    years = set(left["years"]) & set(right["years"])
+                    regions = set(left["regions"]) & set(right["regions"])
+                    national_request = not left["requiresRegion"] and not right["requiresRegion"]
+                    assert not years or not (regions or national_request), (
+                        country, art, left_id, right_id,
+                        "Overlapping exclusive school scopes require an explicit selector")
+    # A school calendar may use named school districts that are not public
+    # provider subdivisions. Only this explicit, reviewed one-hop mapping may
+    # change an online public-holiday query. It never changes school identity.
+    aliases = source.get("publicRegionAliases", {})
+    assert isinstance(aliases, dict), "publicRegionAliases"
+    selected = {sid for policy in source["policies"] for sid in policy["sources"]}
+    for country, mappings in aliases.items():
+        assert country in known_countries and isinstance(mappings, dict) and mappings, country
+        regions = {region for sid in selected if source["sources"][sid]["country"] == country
+                   for region in source["sources"][sid]["regions"]}
+        for region, target in mappings.items():
+            assert region in regions and isinstance(target, str), (country, region)
+            assert re.fullmatch(re.escape(country) + r"-[A-Z0-9-]{1,60}", target), (country, region, target)
+            assert target != region and target not in mappings, (country, region, "No alias chains")
     return source
 
 
@@ -359,6 +389,8 @@ def generated_files(catalog):
                     fields["sourceNoticeMaps"] = routed["sourceNoticeMaps"]
                     fields["quelle"] = "OpenHolidays (public holidays) / " + routed["name"] + " (general school calendar)"
                     fields["schoolCoverage"] = {}
+                    if routed.get("scopeNoticeMaps"):
+                        fields["scopeNoticeMaps"] = routed["scopeNoticeMaps"]
             row = '    { code: ' + json.dumps(code) + ', name: msgid(' + json.dumps(profile["displayName"]) + "), regionen: "
             row += json.dumps(provider_names[code], ensure_ascii=False, separators=(",", ":")) + ', '
             row += json.dumps(fields, ensure_ascii=False, separators=(",", ":"))[1:-1] + ' },'
@@ -371,7 +403,8 @@ def generated_files(catalog):
             "name", "url", "provider", "country", "art", "status", "revision", "reviewedOn",
             "requiresRegion", "regions", "years", "scope")}
             for source_id, profile in routing["sources"].items()}
-        metadata = {"schemaVersion": routing["schemaVersion"], "sources": source_metadata, "policies": routing["policies"]}
+        metadata = {"schemaVersion": routing["schemaVersion"], "sources": source_metadata, "policies": routing["policies"],
+                    "publicRegionAliases": routing.get("publicRegionAliases", {})}
         start = "  // BEGIN GENERATED HOLIDAY SOURCE ROUTING"
         end = "  // END GENERATED HOLIDAY SOURCE ROUTING"
         block = start + "\n  const holidaySourceRouting = Object.freeze(" + json.dumps(

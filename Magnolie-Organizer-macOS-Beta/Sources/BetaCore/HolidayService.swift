@@ -156,6 +156,7 @@ public struct HolidayService {
     private struct Routing {
         let sources: [String: Any]
         let policies: [String: [String]]
+        let publicRegionAliases: [String: String]
         init(json: String, country: String) throws {
             let parsed = try JSONSerialization.jsonObject(with: Data(json.utf8))
             guard let root = parsed as? [String: Any], let version = root["schemaVersion"] as? NSNumber,
@@ -165,6 +166,24 @@ public struct HolidayService {
                 throw BetaError("The holiday source registry is invalid.")
             }
             self.sources = sources
+            guard let aliases = (root["publicRegionAliases"] ?? [String: Any]()) as? [String: Any] else {
+                throw BetaError("The holiday source registry is invalid.")
+            }
+            var publicAliases: [String: String] = [:]
+            for (territory, value) in aliases {
+                guard HolidayService.matches(territory, "^[A-Z]{2}$"), let mappings = value as? [String: String] else {
+                    throw BetaError("The holiday source registry is invalid.")
+                }
+                for (selectedRegion, publicRegion) in mappings {
+                    let pattern = "^" + territory + "-[A-Z0-9-]{1,60}$"
+                    guard HolidayService.matches(selectedRegion, pattern), HolidayService.matches(publicRegion, pattern),
+                          selectedRegion != publicRegion, mappings[publicRegion] == nil else {
+                        throw BetaError("The holiday source registry is invalid.")
+                    }
+                    if territory == country { publicAliases[selectedRegion] = publicRegion }
+                }
+            }
+            self.publicRegionAliases = publicAliases
             var selected: [String: [String]] = [:]
             for policy in policies {
                 guard let policyCountry = policy["country"] as? String,
@@ -344,6 +363,8 @@ public struct HolidayService {
                 // This guard remains in force for the OpenHolidays source.
                 if kind == "school-holiday" && query.country == "PL" && (2026...2027).contains(year) { continue }
                 for region in targets {
+                    let selectedCode = region?.code ?? ""
+                    let queryRegionCode = kind == "public-holiday" ? (routing.publicRegionAliases[selectedCode] ?? selectedCode) : selectedCode
                     let groupScope = kind == "school-holiday" && !schoolGroups.isEmpty && (groupSelection || region == nil)
                     try Task.checkCancellation()
                     let remaining = deadline - ProcessInfo.processInfo.systemUptime
@@ -353,8 +374,8 @@ public struct HolidayService {
                         URLQueryItem(name: "languageIsoCode", value: query.language),
                         URLQueryItem(name: "validFrom", value: String(format: "%04d-01-01", year)),
                         URLQueryItem(name: "validTo", value: String(format: "%04d-12-31", year))]
-                    if let region {
-                        let providerCode = query.country == "AT" ? Self.austrianProviderRegions[region.code] : region.code
+                    if region != nil {
+                        let providerCode = query.country == "AT" ? Self.austrianProviderRegions[queryRegionCode] : queryRegionCode
                         guard let providerCode else { throw BetaError("The selected holiday region is invalid.") }
                         url.queryItems!.append(URLQueryItem(name: groupScope ? "groupCode" : "subdivisionCode", value: providerCode))
                     }
@@ -473,14 +494,14 @@ public struct HolidayService {
                             }
                             if rowRegions.contains(where: { $0.contains("-") && !$0.hasPrefix(query.country + "-") }) { complete = false }
                             if !rowNationwide && region == nil && rowRegions.isEmpty { complete = false }
-                            if !rowNationwide, let region, !rowRegions.isEmpty, !rowRegions.contains(where: {
+                            if !rowNationwide, region != nil, !rowRegions.isEmpty, !rowRegions.contains(where: {
                                 let code = $0.contains("-") || $0 == query.country ? $0 : query.country + "-" + $0
-                                return code == region.code || code.hasPrefix(region.code + "-") || region.code.hasPrefix(code + "-")
+                                return code == queryRegionCode || code.hasPrefix(queryRegionCode + "-") || queryRegionCode.hasPrefix(code + "-")
                             }) { complete = false }
                             if let region {
                                 group.selected.insert(region.code)
                                 if !region.name.isEmpty { group.names.insert(region.name) }
-                                if !groupScope && !rowNationwide && rowRegions.isEmpty { rowRegions.insert(region.code) }
+                                if !groupScope && !rowNationwide && rowRegions.isEmpty { rowRegions.insert(queryRegionCode) }
                             }
                             group.regions.formUnion(rowRegions)
                             groups[key] = group

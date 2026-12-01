@@ -16,7 +16,7 @@ class MultiSourceTests(unittest.TestCase):
         self.requests = []
         self.routing = json.loads(data.ROUTING_JSON)
 
-    def fetch(self, region="PL-MZ", years=(2026,), school=True, regions=None, reply=None):
+    def fetch(self, region="PL-MZ", years=(2026,), school=True, regions=None, reply=None, country="PL"):
         def http(url):
             uri = urlsplit(url)
             fields = {key: value[0] for key, value in parse_qs(uri.query).items()}
@@ -24,7 +24,82 @@ class MultiSourceTests(unittest.TestCase):
             if reply is not None:
                 return reply(uri.path, fields)
             return json.dumps(published(fields))
-        return self.product["feiertage_abrufen"]("PL", region, list(years), school, http, regionen=regions)
+        return self.product["feiertage_abrufen"](country, region, list(years), school, http, regionen=regions)
+
+    def test_czech_prague_groups_and_district_keep_official_spring_dates(self):
+        expected = {
+            "CZ-PR-1-5": {2027: ("2027-02-22", "2027-02-28"), 2028: ("2028-03-06", "2028-03-12")},
+            "CZ-PR-6-10": {2027: ("2027-03-01", "2027-03-07"), 2028: ("2028-03-13", "2028-03-19")},
+            "CZ-ST-BN": {2027: ("2027-02-15", "2027-02-21"), 2028: ("2028-02-28", "2028-03-05")},
+        }
+        for region, years in expected.items():
+            for year, interval in years.items():
+                with self.subTest(region=region, year=year):
+                    self.requests.clear()
+                    result = self.fetch(region, (year,), country="CZ")
+                    self.assertEqual([(path, fields.get("subdivisionCode")) for path, fields in self.requests],
+                                     [("/PublicHolidays", "CZ-PR" if region.startswith("CZ-PR-") else region)])
+                    school = self.schools(result)
+                    self.assertEqual(len(school), 8 if year == 2027 else 5)
+                    spring = [row for row in school if row["sourceRecordId"].startswith("spring-")]
+                    self.assertEqual([(row["von"], row["bis"]) for row in spring], [interval])
+                    self.assertTrue(all(row["sourceId"] == "cz-msmt-general" and row["sourceScope"] == "general-school-calendar"
+                                        and row["region"] == region and row["regions"] == [region] and not row["nationwide"]
+                                        for row in school))
+                    self.assertTrue(all(scope["art"] == "public-holiday" and scope["region"] == region
+                                        for scope in result["abrufbereiche"]))
+                    self.assertFalse(any(row["von"] <= "2027-10-28" <= row["bis"] for row in school))
+
+    def test_czech_missing_and_unpublished_scopes_never_fall_back(self):
+        for region, year in (("", 2027), ("CZ-PR-1-5", 2025), ("CZ-PR-6-10", 2029)):
+            with self.subTest(region=region, year=year):
+                self.requests.clear()
+                result = self.fetch(region, (year,), country="CZ")
+                self.assertEqual(self.schools(result), [])
+                self.assertEqual([path for path, _ in self.requests], ["/PublicHolidays"])
+                self.assertTrue(all(state["status"] == "unavailable" for state in result["quellen"]))
+        result = self.fetch("CZ-ST-BN", (2026,), country="CZ")
+        self.assertEqual(len(self.schools(result)), 2)
+        self.assertTrue(all(row["von"] >= "2026-09-01" for row in self.schools(result)))
+
+    def test_czech_public_alias_works_without_school_and_keeps_administrative_scope(self):
+        def public(_path, fields):
+            rows = published(fields)
+            rows[0].update(nationwide=False, subdivisions=[{"code": "CZ-PR"}])
+            return json.dumps(rows)
+        result = self.fetch("CZ-PR-6-10", (2027,), school=False, reply=public, country="CZ")
+        self.assertEqual(self.requests[0][1]["subdivisionCode"], "CZ-PR")
+        self.assertEqual(len(result["feiertage"]), 1)
+        self.assertEqual(result["feiertage"][0]["region"], "CZ-PR-6-10")
+        self.assertEqual(result["feiertage"][0]["regions"], ["CZ-PR"])
+        self.assertEqual(result["abrufbereiche"][0]["region"], "CZ-PR-6-10")
+        self.assertEqual(result["quellen"], [])
+
+    def test_czech_unknown_regions_are_rejected_before_http(self):
+        for region in ("CZ-PR", "CZ-PR-UNKNOWN", "CZ-ST", "DE-SN"):
+            with self.subTest(region=region), self.assertRaisesRegex(RuntimeError, "not available"):
+                self.fetch(region, (2027,), country="CZ")
+        self.assertEqual(self.requests, [])
+
+    def test_czech_public_failure_retains_reviewed_school_and_selected_receipt(self):
+        def fail(*_):
+            raise RuntimeError("HTTP 503")
+        result = self.fetch("CZ-PR-1-5", (2027,), reply=fail, country="CZ")
+        self.assertEqual(len(self.schools(result)), 8)
+        self.assertEqual(result["abrufbereiche"], [])
+        self.assertEqual({state["status"] for state in result["quellen"]}, {"verified", "failed"})
+        self.assertTrue(all(state["region"] == "CZ-PR-1-5" for state in result["quellen"]))
+
+    def test_malformed_public_alias_metadata_fails_before_http(self):
+        for aliases in (None, [], {"CZ": []}, {"CZ": {"CZ-PR-1-5": 7}},
+                        {"CZ": {"CZ-PR-1-5": "DE-SN"}}, {"CZ": {"CZ-PR-1-5": "CZ-PR-1-5"}},
+                        {"CZ": {"CZ-PR-1-5": "CZ-PR-6-10", "CZ-PR-6-10": "CZ-PR"}}):
+            routing = deepcopy(self.routing)
+            routing["publicRegionAliases"] = aliases
+            with self.subTest(aliases=aliases), patch.object(data, "ROUTING_JSON", json.dumps(routing)), \
+                    self.assertRaisesRegex(RuntimeError, "unreadable"):
+                self.fetch("CZ-PR-1-5", (2027,), country="CZ")
+        self.assertEqual(self.requests, [])
 
     @staticmethod
     def schools(result):

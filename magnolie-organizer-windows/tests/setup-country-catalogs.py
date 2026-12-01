@@ -65,7 +65,7 @@ DACH_REGIONS = {
     ),
 }
 PROVIDER_REGION_COUNTS = {"ES": 76, "IT": 126, "PT": 328, "RO": 42, "SI": 214, "SK": 8}
-ROUTED_REGION_COUNTS = {"PL": 16}
+ROUTED_REGION_COUNTS = {"PL": 16, "CZ": 78}
 
 
 def main():
@@ -117,21 +117,30 @@ def main():
               for country, rows in provider_names.items()),
           "Reviewed provider registry supplies 794 distinct subdivisions in exactly six matching countries")
     routing = json.loads(source(root / "contracts/holiday-source-routing.json"))
-    routed_profile = routing["sources"]["pl-men-general"]
-    routed_names = {routed_profile["country"]: [(code, routed_profile["regionNames"][code]["en"])
-                     for code in routed_profile["regions"]]}
-    check(routing["schemaVersion"] == 1 and routed_profile["country"] == "PL" and
-          routed_profile["requiresRegion"] is True and
-          {country: len(rows) for country, rows in routed_names.items()} == ROUTED_REGION_COUNTS and
-          len(dict(routed_names["PL"])) == 16 and
-          all(code.startswith("PL-") for code, _ in routed_names["PL"]) and
-          any(policy["country"] == "PL" and policy["art"] == "school-holiday" and
-              "pl-men-general" in policy["sources"] for policy in routing["policies"]),
-          "Independent MEN routing contributes exactly 16 concrete Polish province choices")
+    routed_profiles = {country: routing["sources"][source_id] for country, source_id in
+                       (("PL", "pl-men-general"), ("CZ", "cz-msmt-general"))}
+    routed_names = {country: [(code, profile["regionNames"][code]["en"]) for code in profile["regions"]]
+                    for country, profile in routed_profiles.items()}
+    check(routing["schemaVersion"] == 1 and
+          {country: len(rows) for country, rows in routed_names.items()} == ROUTED_REGION_COUNTS,
+          "Independent MEN and MŠMT routing supplies 16 Polish provinces and 78 Czech school districts")
+    for country, profile in routed_profiles.items():
+        source_id = "pl-men-general" if country == "PL" else "cz-msmt-general"
+        check(profile["country"] == country and profile["requiresRegion"] is True and
+              len(dict(routed_names[country])) == ROUTED_REGION_COUNTS[country] and
+              all(code.startswith(country + "-") for code, _ in routed_names[country]) and
+              any(policy["country"] == country and policy["art"] == "school-holiday" and
+                  source_id in policy["sources"] for policy in routing["policies"]),
+              country + " has only its own concrete regions in an independent school policy")
+    check(set(routing["publicRegionAliases"]["CZ"]) == {"CZ-PR-1-5", "CZ-PR-6-10"} and
+          set(routing["publicRegionAliases"]["CZ"].values()) == {"CZ-PR"} and
+          "CZ-PR" not in dict(routed_names["CZ"]) and
+          all(not value for value in routed_profiles["CZ"]["regionParents"].values()),
+          "Two separate Prague school groups share only a public-query alias; no ambiguous school parent")
     runtime_provider_names = provider_names | routed_names
     check(set(ui.REGIONS_BY_COUNTRY) == set(DACH_REGIONS) | set(PROVIDER_REGION_COUNTS) | set(ROUTED_REGION_COUNTS) and
           set(ui.SCHOOL_HOLIDAY_AREAS) == {"BE", "NL", "FR"},
-          "Native address regions retain six provider countries and add Poland; explicit school areas remain separate")
+          "Native address regions retain six provider countries and add Poland/Czechia; explicit BE/NL/FR school areas remain separate")
     region_block = re.search(r"RegionChoice\[\] Regions\s*=\s*\[(.*?)\];", form, re.S)
     literal_regions = re.findall(r'new\("([A-Z]{2})", "([^"]+)", "([^"]+)"\)', region_block[1]) if region_block else []
     legacy_regions = [(country, code, name) for country, rows in DACH_REGIONS.items() for code, name in rows]
@@ -148,18 +157,18 @@ def main():
                               for country, rows in country_rows}
     check(len(country_rows) == len(PROVIDER_REGION_COUNTS) + len(ROUTED_REGION_COUNTS) and
           windows_provider_names == runtime_provider_names == ui.PROVIDER_REGION_NAMES and
-          sum(len(rows) for rows in runtime_provider_names.values()) == 810 and
+          sum(len(rows) for rows in runtime_provider_names.values()) == 888 and
           all(list(ui.REGIONS_BY_COUNTRY.get(country, ())) == rows for country, rows in runtime_provider_names.items()),
-          "All 810 generated Windows/Python code-name pairs match the six-country registry plus 16 MEN-routing provinces")
+          "All 888 generated Windows/Python pairs match six provider countries, 16 MEN provinces and 78 MŠMT districts")
     check(region_block is not None and bool(re.search(
         r"\.\.\s*OfficialHolidayCatalogData\.ProviderRegionNames\.SelectMany\(country\s*=>\s*"
         r"country\.Value\.Select\(region\s*=>\s*new RegionChoice\(country\.Key,\s*region\.Code,\s*region\.Name\)\)\)",
         region_block[1])), "WinForms appends its actual generated provider choices to the original DACH choices")
     expected_regions = legacy_regions + [(country, code, name) for country, rows in runtime_provider_names.items() for code, name in rows]
     actual_regions = [(country, code, name) for country, rows in ui.REGIONS_BY_COUNTRY.items() for code, name in rows]
-    check(actual_regions == expected_regions and len(actual_regions) == 861 and
+    check(actual_regions == expected_regions and len(actual_regions) == 939 and
           all(country not in {"US", "GB"} and code != "US-FED" for country, code, _ in actual_regions),
-          "Native address choices total 861 geographic subdivisions without US employee or British calendar scopes")
+          "Native address choices total 939 geographic subdivisions without US employee or British calendar scopes")
     check("REGIONS_BY_COUNTRY.get(country.get_active_id(), ())" in ui_source and
           "Regions.Where(item => item.Country == country)" in form and
           "if (!Regions.Any(item => item.Country == country && item.Code == region)) region = \"\";" in form,

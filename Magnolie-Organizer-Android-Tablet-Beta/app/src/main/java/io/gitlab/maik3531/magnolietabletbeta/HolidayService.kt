@@ -179,6 +179,7 @@ class HolidayService(
     private class Routing(json: String, country: String) {
         private val sources: JSONObject
         val policies: Map<String, List<String>>
+        val publicRegionAliases: Map<String, String>
         init {
             val root = try { JSONObject(json) } catch (_: Exception) { invalidResponse() }
             val version = root.opt("schemaVersion")
@@ -186,6 +187,21 @@ class HolidayService(
             sources = root.optJSONObject("sources") ?: invalidResponse()
             val values = root.optJSONArray("policies") ?: invalidResponse()
             if (sources.length() > 256 || values.length() > 256) invalidResponse()
+            val aliases = if (root.has("publicRegionAliases"))
+                root.optJSONObject("publicRegionAliases") ?: invalidResponse() else JSONObject()
+            val publicAliases = mutableMapOf<String, String>()
+            for (territory in aliases.keys()) {
+                if (!COUNTRY.matches(territory)) invalidResponse()
+                val mappings = aliases.optJSONObject(territory) ?: invalidResponse()
+                for (selectedRegion in mappings.keys()) {
+                    val publicRegion = mappings.opt(selectedRegion) as? String ?: invalidResponse()
+                    val pattern = Regex("^" + territory + "-[A-Z0-9-]{1,60}$")
+                    if (!pattern.matches(selectedRegion) || !pattern.matches(publicRegion) ||
+                        selectedRegion == publicRegion || mappings.has(publicRegion)) invalidResponse()
+                    if (territory == country) publicAliases[selectedRegion] = publicRegion
+                }
+            }
+            publicRegionAliases = publicAliases
             val selected = mutableMapOf<String, List<String>>()
             for (index in 0 until values.length()) {
                 val policy = values.optJSONObject(index) ?: invalidResponse()
@@ -306,12 +322,15 @@ class HolidayService(
             }
             // Refs #864/#865: hold the known incorrect Polish school calendar years.
             if (kind == "school-holiday" && query.country == "PL" && year in 2026..2027) continue
+            val selectedCode = region?.code.orEmpty()
+            val queryRegionCode = if (kind == "public-holiday")
+                routing.publicRegionAliases[selectedCode] ?: selectedCode else selectedCode
             val groupScope = kind == "school-holiday" && schoolGroups.isNotEmpty() && (groupSelection || region == null)
             val remaining = remainingMillis()
             val fields = linkedMapOf("countryIsoCode" to query.country, "languageIsoCode" to query.language,
                 "validFrom" to "%04d-01-01".format(Locale.ROOT, year), "validTo" to "%04d-12-31".format(Locale.ROOT, year))
             if (region != null) fields[if (groupScope) "groupCode" else "subdivisionCode"] = if (query.country == "AT")
-                AUSTRIAN_PROVIDER_REGIONS.getValue(region.code) else region.code
+                AUSTRIAN_PROVIDER_REGIONS.getValue(queryRegionCode) else queryRegionCode
             val uri = URI("https://openholidaysapi.org/$endpoint?" + fields.entries.joinToString("&") {
                 URLEncoder.encode(it.key, "UTF-8") + "=" + URLEncoder.encode(it.value, "UTF-8")
             })
@@ -442,12 +461,12 @@ class HolidayService(
                     if (!nationwide && region == null && scopes.isEmpty()) complete = false
                     if (!nationwide && region != null && scopes.isNotEmpty() && scopes.none {
                         val code = if ("-" in it || it == query.country) it else query.country + "-" + it
-                        code == region.code || code.startsWith(region.code + "-") || region.code.startsWith(code + "-")
+                        code == queryRegionCode || code.startsWith(queryRegionCode + "-") || queryRegionCode.startsWith(code + "-")
                     }) complete = false
                     if (region != null) {
                         group.selected.add(region.code)
                         if (region.name.isNotEmpty()) group.names.add(region.name)
-                        if (!groupScope && !nationwide && scopes.isEmpty()) scopes.add(region.code)
+                        if (!groupScope && !nationwide && scopes.isEmpty()) scopes.add(queryRegionCode)
                     }
                     group.nationwide = group.nationwide || nationwide
                     group.regions.addAll(scopes)

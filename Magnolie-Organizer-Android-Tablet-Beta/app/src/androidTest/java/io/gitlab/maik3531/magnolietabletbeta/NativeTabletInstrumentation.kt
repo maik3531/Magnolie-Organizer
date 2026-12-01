@@ -1343,7 +1343,9 @@ class NativeTabletInstrumentation : Instrumentation() {
                 }
                 change('#ort-land', 'value', 'CZ');
                 change('#ort-ferien', 'checked', true);
-                if (document.querySelector('#ort-region')) throw new Error('Unexpected Czech district selector');
+                if (document.querySelector('#ort-region')?.value !== '' ||
+                    [...document.querySelector('#ort-region').options].filter(option => option.value).length !== 78)
+                    throw new Error('Missing concrete Czech district choices');
                 function reply(feiertage, abrufbereiche = []) {
                     const period = document.querySelector('#ort-jahre');
                     const choice = [...period.options].find(option => {
@@ -1383,7 +1385,7 @@ class NativeTabletInstrumentation : Instrumentation() {
         val stored = vault().read()!!.getJSONObject("data").getJSONArray("feiertage")
         val districts = (0 until stored.length()).map { stored.getJSONObject(it) }.filter { it.optString("country") == "CZ" &&
             it.optJSONArray("regions")?.optString(0) == "CZ-PR" }
-        check(districts.map { it.getString("name") }.toSet() == setOf("Saved district", "Incoming district"))
+        check(districts.isEmpty()) // Unproved live school rows never acquire managed-source authority.
         reloadVerified()
         val proof = scenario("""
             (() => {
@@ -1398,11 +1400,11 @@ class NativeTabletInstrumentation : Instrumentation() {
                     summer:names('2027-07-01'), statutory:names('2027-10-28')};
             })()
         """.trimIndent())
-        check(proof.getString("country") == "CZ" && !proof.getBoolean("districtSelector") && proof.getBoolean("unconfirmed"))
+        check(proof.getString("country") == "CZ" && proof.getBoolean("districtSelector") && proof.getBoolean("unconfirmed"))
         check(proof.getJSONArray("first").length() == 0 && proof.getJSONArray("second").length() == 0)
-        check(proof.getJSONArray("summer").getString(0) == "Summer break" &&
+        check(proof.getJSONArray("summer").length() == 0 &&
             proof.getJSONArray("statutory").getString(0) == "National holiday")
-        pass("native WebView Czech country keeps district cache without displaying district holidays",
+        pass("native WebView Czech country offers exact districts and rejects unproved school responses",
             proof.put("savedDistrictRows", districts.size))
     }
 

@@ -12,6 +12,93 @@ final class HolidayServiceTests: XCTestCase {
         try body([["startDate": "\(year)-01-01", "endDate": "\(year)-01-01", "name": "Public fixture",
                    "type": "Public", "temporalScope": "FullDay", "nationwide": true, "subdivisions": []]])
     }
+    private func czechQuery(_ region: String = "CZ-PR-1-5", year: Int = 2027, school: Bool = true) throws -> HolidayService.Query {
+        try .init(country: "CZ", regions: region.isEmpty ? [] : [.init(code: region, name: region)],
+                  years: [year], includeSchool: school)
+    }
+    func testCzechPragueGroupsAndDistrictKeepOfficialSpringDatesAndPublicQueryScopes() async throws {
+        let expected = [("CZ-PR-1-5", 2027, "2027-02-22", "2027-02-28"), ("CZ-PR-1-5", 2028, "2028-03-06", "2028-03-12"),
+                        ("CZ-PR-6-10", 2027, "2027-03-01", "2027-03-07"), ("CZ-PR-6-10", 2028, "2028-03-13", "2028-03-19"),
+                        ("CZ-ST-BN", 2027, "2027-02-15", "2027-02-21"), ("CZ-ST-BN", 2028, "2028-02-28", "2028-03-05")]
+        for (region, year, start, end) in expected {
+            let publicRegion = region.hasPrefix("CZ-PR-") ? "CZ-PR" : region
+            let transport = Transport { request in
+                XCTAssertEqual(request.url.path, "/PublicHolidays")
+                let fields = URLComponents(url: request.url, resolvingAgainstBaseURL: false)!.queryItems!
+                XCTAssertEqual(fields.first { $0.name == "subdivisionCode" }?.value, publicRegion)
+                return BoundedHTTPResponse(status: 200, body: try self.body([
+                    ["startDate": "\(year)-01-01", "endDate": "\(year)-01-01", "name": "Regional public fixture",
+                     "nationwide": false, "subdivisions": [["code": publicRegion]]]]))
+            }
+            let result = try await HolidayService(transport: transport).fetchResult(czechQuery(region, year: year))
+            let school = result.entries.filter { $0.kind == "school-holiday" }
+            XCTAssertEqual(school.count, year == 2027 ? 8 : 5)
+            let spring = school.filter { $0.sourceRecordId.hasPrefix("spring-") }
+            XCTAssertEqual(spring.count, 1); XCTAssertEqual(spring.first?.start, start); XCTAssertEqual(spring.first?.end, end)
+            XCTAssertTrue(school.allSatisfy { $0.sourceId == "cz-msmt-general" && $0.sourceScope == "general-school-calendar" &&
+                $0.regions == [region] && $0.selectedRegions == [region] && !$0.nationwide })
+            XCTAssertFalse(school.contains { $0.start <= "2027-10-28" && $0.end >= "2027-10-28" })
+            XCTAssertEqual(transport.requests.count, 1); XCTAssertEqual(result.coverage.count, 1)
+            XCTAssertEqual(result.coverage.first?.region, region); XCTAssertEqual(result.coverage.first?.kind, "public-holiday")
+            let publicRow = result.entries.first { $0.kind == "public-holiday" }
+            XCTAssertEqual(publicRow?.selectedRegions, [region]); XCTAssertEqual(publicRow?.regions, [publicRegion])
+            XCTAssertEqual(result.sources.first?.region, region)
+        }
+    }
+    func testCzechMissingRegionAndUnpublishedYearsNeverFallBackToSchoolHTTP() async throws {
+        for (region, year) in [("", 2027), ("CZ-PR-1-5", 2025), ("CZ-PR-6-10", 2029)] {
+            let transport = Transport { request in
+                XCTAssertEqual(request.url.path, "/PublicHolidays")
+                return BoundedHTTPResponse(status: 200, body: Data("[]".utf8))
+            }
+            let result = try await HolidayService(transport: transport).fetchResult(czechQuery(region, year: year))
+            XCTAssertTrue(result.entries.isEmpty && result.coverage.isEmpty)
+            XCTAssertEqual(result.sources.map { $0.status }, ["unavailable"]); XCTAssertEqual(transport.requests.count, 1)
+        }
+        let result = try await HolidayService(transport: Transport { _ in BoundedHTTPResponse(status: 200, body: Data("[]".utf8)) })
+            .fetchResult(czechQuery("CZ-ST-BN", year: 2026))
+        XCTAssertEqual(result.entries.count, 2); XCTAssertTrue(result.entries.allSatisfy { $0.start >= "2026-09-01" })
+        XCTAssertTrue(result.coverage.isEmpty)
+    }
+    func testCzechPublicAliasesRemainActiveAfterSchoolOptOut() async throws {
+        let transport = Transport { request in
+            XCTAssertEqual(request.url.path, "/PublicHolidays")
+            XCTAssertEqual(URLComponents(url: request.url, resolvingAgainstBaseURL: false)!.queryItems!
+                .first { $0.name == "subdivisionCode" }?.value, "CZ-PR")
+            return BoundedHTTPResponse(status: 200, body: try self.body([
+                ["startDate": "2027-01-01", "endDate": "2027-01-01", "name": "Regional public fixture",
+                 "nationwide": false, "subdivisions": [["code": "CZ-PR"]]]]))
+        }
+        let result = try await HolidayService(transport: transport).fetchResult(czechQuery("CZ-PR-6-10", school: false))
+        XCTAssertEqual(result.entries.count, 1); XCTAssertEqual(transport.requests.count, 1); XCTAssertTrue(result.sources.isEmpty)
+        XCTAssertEqual(result.entries.first?.selectedRegions, ["CZ-PR-6-10"]); XCTAssertEqual(result.entries.first?.regions, ["CZ-PR"])
+        XCTAssertEqual(result.coverage.first?.region, "CZ-PR-6-10")
+    }
+    func testCzechUnknownRegionsFailBeforeHTTPAndPublicFailureKeepsReviewedSchool() async throws {
+        let transport = Transport { _ in BoundedHTTPResponse(status: 503) }
+        for region in ["CZ-PR", "CZ-PR-UNKNOWN", "CZ-ST", "DE-SN"] {
+            XCTAssertThrowsError(try czechQuery(region))
+        }
+        XCTAssertTrue(transport.requests.isEmpty)
+        let result = try await HolidayService(transport: transport).fetchResult(czechQuery())
+        XCTAssertEqual(result.entries.count, 8); XCTAssertTrue(result.entries.allSatisfy { $0.sourceId == "cz-msmt-general" })
+        XCTAssertTrue(result.coverage.isEmpty); XCTAssertEqual(Set(result.sources.map { $0.status }), ["verified", "failed"])
+        XCTAssertTrue(result.sources.allSatisfy { $0.region == "CZ-PR-1-5" })
+    }
+    func testMalformedPublicAliasMetadataFailsBeforeHTTP() async throws {
+        let malformed: [Any] = [NSNull(), [Any](), ["CZ": [Any]()], ["CZ": ["CZ-PR-1-5": 7]],
+            ["CZ": ["CZ-PR-1-5": "DE-SN"]], ["CZ": ["CZ-PR-1-5": "CZ-PR-1-5"]],
+            ["CZ": ["CZ-PR-1-5": "CZ-PR-6-10", "CZ-PR-6-10": "CZ-PR"]]]
+        for aliases in malformed {
+            let transport = Transport { _ in BoundedHTTPResponse(status: 200, body: Data("[]".utf8)) }
+            let json = try sourceRouting { $0["publicRegionAliases"] = aliases }
+            do {
+                _ = try await HolidayService(transport: transport, routingJSON: json).fetchResult(czechQuery())
+                XCTFail("Malformed public alias registry was accepted")
+            } catch { }
+            XCTAssertTrue(transport.requests.isEmpty)
+        }
+    }
     func testMixedPolishSourcesKeepExactRegionsProvenanceAndIndependentCoverage() async throws {
         let transport = Transport { request in
             XCTAssertEqual(request.url.host, "openholidaysapi.org")
@@ -752,7 +839,8 @@ final class HolidayServiceTests: XCTestCase {
             let result = try await HolidayService(transport: transport).fetchResult(query)
             XCTAssertTrue(result.entries.isEmpty, country)
             XCTAssertTrue(result.coverage.isEmpty, country)
-            XCTAssertEqual(transport.requests.count, 2, country)
+            XCTAssertEqual(transport.requests.count, country == "CZ" ? 1 : 2, country)
+            if country == "CZ" { XCTAssertEqual(result.sources.map { $0.status }, ["unavailable"]) }
         }
         for emptyEndpoint in ["/PublicHolidays", "/SchoolHolidays"] {
             let transport = Transport { request in

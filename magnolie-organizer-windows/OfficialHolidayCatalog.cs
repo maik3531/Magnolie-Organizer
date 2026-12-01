@@ -10,7 +10,8 @@ internal static class OfficialHolidayCatalog
 {
     internal sealed record SourceContext(string Id, string Revision, string Scope, bool RequiresRegion);
     internal sealed record RoutedResult(IReadOnlySet<string> ManagedKinds, IReadOnlyList<HolidayEntry> Entries,
-        IReadOnlyList<HolidayFetchScope> Coverage, IReadOnlyList<HolidaySourceState> Sources);
+        IReadOnlyList<HolidayFetchScope> Coverage, IReadOnlyList<HolidaySourceState> Sources,
+        IReadOnlyDictionary<string, string> PublicRegionAliases);
 
     internal static bool TryFetch(string country, IReadOnlyList<(string Code, string Name)> targets,
         IReadOnlyList<int> years, bool includeSchool, string language, Func<string, string> translate,
@@ -158,6 +159,23 @@ internal static class OfficialHolidayCatalog
             version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var number) && number == 1);
         Require(root.TryGetProperty("sources", out var sources) && sources.ValueKind == JsonValueKind.Object &&
             root.TryGetProperty("policies", out var policies) && policies.ValueKind == JsonValueKind.Array);
+        var publicAliases = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (root.TryGetProperty("publicRegionAliases", out var aliases))
+        {
+            Require(aliases.ValueKind == JsonValueKind.Object);
+            foreach (var territory in aliases.EnumerateObject())
+            {
+                Require(Regex.IsMatch(territory.Name, "^[A-Z]{2}$") && territory.Value.ValueKind == JsonValueKind.Object);
+                foreach (var alias in territory.Value.EnumerateObject())
+                {
+                    var actual = alias.Value.ValueKind == JsonValueKind.String ? alias.Value.GetString()! : "";
+                    var pattern = "^" + Regex.Escape(territory.Name) + "-[A-Z0-9-]{1,60}$";
+                    Require(Regex.IsMatch(alias.Name, pattern) && Regex.IsMatch(actual, pattern) &&
+                        alias.Name != actual && !territory.Value.TryGetProperty(actual, out _));
+                    if (territory.Name == country) Require(publicAliases.TryAdd(alias.Name, actual));
+                }
+            }
+        }
         var managed = new HashSet<string>(StringComparer.Ordinal);
         var policyKeys = new HashSet<(string, string)>();
         var entries = new List<HolidayEntry>();
@@ -216,7 +234,7 @@ internal static class OfficialHolidayCatalog
                     rows.Count > 0 ? "verified" : "unavailable", source.Scope));
             }
         }
-        return new RoutedResult(managed, entries, coverage, states);
+        return new RoutedResult(managed, entries, coverage, states, publicAliases);
     }
 
     private static string Text(JsonElement value, string key) => value.TryGetProperty(key, out var node) &&

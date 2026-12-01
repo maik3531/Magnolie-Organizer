@@ -163,6 +163,16 @@ def routed_holidays(country, targets, years, include_school, language="EN",
             and routing["schemaVersion"] == 1 and isinstance(routing.get("sources"), dict)
             and isinstance(routing.get("policies"), list))
     sources = routing["sources"]
+    aliases = routing.get("publicRegionAliases", {})
+    require(isinstance(aliases, dict))
+    for alias_country, mappings in aliases.items():
+        require(isinstance(alias_country, str) and re.fullmatch(r"[A-Z]{2}", alias_country)
+                and isinstance(mappings, dict))
+        for selected, public_region in mappings.items():
+            require(isinstance(selected, str) and isinstance(public_region, str)
+                    and re.fullmatch(re.escape(alias_country) + r"-[A-Z0-9-]{1,60}", selected)
+                    and re.fullmatch(re.escape(alias_country) + r"-[A-Z0-9-]{1,60}", public_region)
+                    and selected != public_region and public_region not in mappings)
     managed, rows, coverage, states = set(), [], [], []
     seen_policies = set()
     for policy in routing["policies"]:
@@ -215,4 +225,5 @@ def routed_holidays(country, targets, years, include_school, language="EN",
                     state.update(sourceId=chosen["id"], sourceRevision=chosen["revision"],
                                  status="verified" if result["feiertage"] else "unavailable", scope=chosen["scope"])
                 states.append(state)
-    return {"managedKinds": managed, "feiertage": rows, "abrufbereiche": coverage, "quellen": states}
+    return {"managedKinds": managed, "feiertage": rows, "abrufbereiche": coverage, "quellen": states,
+            "publicRegionAliases": dict(aliases.get(country, {}))}

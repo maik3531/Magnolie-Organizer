@@ -438,7 +438,7 @@ test("CZ national response preserves the school cache and hides district holiday
   const pragueB = school("Prague second district", "CZ-PR", "2027-03-01", "2027-03-07");
   const national = school("National summer break", "", "2027-07-01", "2027-08-31", { nationwide: true });
   const publicDay = school("National public holiday", "", "2027-10-28", "2027-10-28", { nationwide: true, art: "public-holiday" });
-  const b = boot(web, [old, foreign], { land: "CZ", region: "", ferien: true });
+  const b = boot(web, [old, foreign, national], { land: "CZ", region: "", ferien: true });
   const status = app => app.w.document.querySelector("#ort-stand").textContent;
   const checkCalendar = async app => {
     for (const [date, hidden, visible] of [
@@ -460,11 +460,14 @@ test("CZ national response preserves the school cache and hides district holiday
     const request = b.start(2);
     assert.equal(request.land, "CZ");
     assert.equal(request.region, "");
-    assert.equal(b.w.document.querySelector("#ort-region"), null);
+    assert.equal(b.w.document.querySelector("#ort-region").value, "");
+    assert.equal([...b.w.document.querySelector("#ort-region").options].filter(row => row.value).length, 78);
     b.reply({ jahre: [2026, 2027], feiertage: [pragueA, pragueB, national, publicDay],
       abrufbereiche: [scope("", "school-holiday", 2027, "CZ"), scope("", "public-holiday", 2027, "CZ")] });
     assert.deepEqual(find(b, old.id), before);
     assert.ok(find(b, foreign.id));
+    assert.equal(find(b, pragueA.id), undefined, "Managed school source rejects unproved online district rows");
+    assert.equal(find(b, pragueB.id), undefined);
     assert.match(status(b), /coverage could not be confirmed for 2026, 2027/);
     assert.doesNotMatch(status(b), /2029/);
     await checkCalendar(b);

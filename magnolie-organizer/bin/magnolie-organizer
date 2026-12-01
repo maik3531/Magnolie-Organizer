@@ -18743,14 +18743,18 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
             # for the country, never as a pseudo-administrative subdivision.
             abrufziele = [("", "")] if gruppenwahl and art == "public-holiday" else ziele
             for region_code, region_name in abrufziele:
+                # A school calendar area may share one administrative public
+                # scope. Keep the user's selection in receipts and cache keys.
+                abfrage_region = (quellenplan["publicRegionAliases"].get(region_code, region_code)
+                                  if art == "public-holiday" else region_code)
                 felder = [
                     ("countryIsoCode", land),
                     ("languageIsoCode", _feiertag_sprache()),
                     ("validFrom", "%d-01-01" % jahr),
                     ("validTo", "%d-12-31" % jahr)]
-                if region_code:
-                    provider_region = (_openholidays_region_code(region_code, zum_dienst=True)
-                                       if land == "AT" else region_code)
+                if abfrage_region:
+                    provider_region = (_openholidays_region_code(abfrage_region, zum_dienst=True)
+                                       if land == "AT" else abfrage_region)
                     if not provider_region:
                         raise RuntimeError(_("School holidays are not available for this region."))
                     felder.append(("groupCode" if gruppenwahl and art == "school-holiday"
@@ -18794,12 +18798,12 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
                         return False
                     if any("-" in code and not code.startswith(land + "-") for code in codes):
                         return False
-                    if not region_code and not eintrag["nationwide"] and not codes:
+                    if not abfrage_region and not eintrag["nationwide"] and not codes:
                         return False
-                    if not region_code or eintrag["nationwide"] or not codes:
+                    if not abfrage_region or eintrag["nationwide"] or not codes:
                         return True
-                    return any(code == region_code or code.startswith(region_code + "-")
-                        or region_code.startswith(code + "-") for code in
+                    return any(code == abfrage_region or code.startswith(abfrage_region + "-")
+                        or abfrage_region.startswith(code + "-") for code in
                         (code if "-" in code or code == land else land + "-" + code for code in codes))
                 # Empty or nationwide-only data does not prove the availability
                 # of a group calendar. A country query must show all known groups.
@@ -18816,8 +18820,8 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
                         "art": art, "von": anfang, "bis": ende})
                 for eintrag in eintraege:
                     eintrag["country"] = land
-                    if not eintrag["nationwide"] and not eintrag["regions"] and region_code:
-                        eintrag["regions"] = [region_code]
+                    if not eintrag["nationwide"] and not eintrag["regions"] and abfrage_region:
+                        eintrag["regions"] = [abfrage_region]
                     eintrag["region"] = region_code
                     eintrag["regionName"] = region_name
                     gesammelt.append(eintrag)
