@@ -12,11 +12,13 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Compose pinned patches and exercise generator boundary
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "862de4bbd3f7077e529c3262e3b623b5aa2cf246"
+          git merge-base --is-ancestor 862de4bbd3f7077e529c3262e3b623b5aa2cf246 HEAD
+          git diff --exit-code 862de4bbd3f7077e529c3262e3b623b5aa2cf246 HEAD -- . ':!.github/workflows/review-regional-integrated-860.yml' ':!patches/review-regional-integrated-860'
           cd "patches/review-regional-integrated-860"
           sha256sum -c SHA256SUMS
           cd ../..
