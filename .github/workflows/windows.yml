@@ -29,6 +29,50 @@ defaults:
     working-directory: magnolie-organizer-windows
 
 jobs:
+  gui-preflight:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Eigenständige Vorprüfungsbelege vorbereiten
+        shell: pwsh
+        run: |
+          $evidence = Join-Path $env:RUNNER_TEMP 'magnolie-gui-preflight'
+          if (Test-Path -LiteralPath $evidence) { throw 'Preflight evidence directory already exists.' }
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          'Native probe verification only; no application or package acceptance.' |
+            Set-Content -LiteralPath (Join-Path $evidence 'verification.log') -Encoding utf8
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: "8.0.408"
+      - name: Vorprüfungsregeln und Prozessgrenze testen
+        shell: pwsh
+        run: |
+          dotnet run --project tests/gui-preflight/policy-tests/GuiPreflightPolicyTests.csproj -c Release 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:RUNNER_TEMP 'magnolie-gui-preflight/policy-tests.log')
+          if ($LASTEXITCODE -ne 0) { throw 'GUI-preflight policy/command tests failed.' }
+      - name: Paketexternen WinForms-Prüfer bauen
+        shell: pwsh
+        run: |
+          dotnet build tests/gui-preflight/GuiPreflight.csproj -c Release --output "$env:RUNNER_TEMP\magnolie-gui-preflight\probe" 2>&1 |
+            Tee-Object -FilePath (Join-Path $env:RUNNER_TEMP 'magnolie-gui-preflight/build.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Standalone GUI-preflight build failed.' }
+      - name: Unsichtbares HWND und gesperrten oder gestarteten Prüfprozess nativ prüfen
+        shell: pwsh
+        run: |
+          ./tests/gui-preflight/native-smoke.ps1 `
+            -ProbePath "$env:RUNNER_TEMP\magnolie-gui-preflight\probe\GuiPreflight.exe" `
+            -EvidenceRoot "$env:RUNNER_TEMP\magnolie-gui-preflight"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: Windows-GUI-preflight-probe-evidence
+          path: |
+            ${{ runner.temp }}/magnolie-gui-preflight/*.json
+            ${{ runner.temp }}/magnolie-gui-preflight/*.log
+          if-no-files-found: error
   build:
     runs-on: windows-2022
     steps:

@@ -271,7 +271,9 @@ try {
             Invoke-NativeCommand $app @("--packaging-self-test")
         }
         Invoke-NativeCommand $app @("--self-test")
-        Invoke-NativeCommand $app @("--ui-self-test")
+        Invoke-NativeCommand "dotnet" @("run", "--project", (Join-Path $buildRoot "tests/gui-preflight/GuiPreflight.csproj"),
+            "--configuration", "Release", "--", "--report", (Join-Path $stage "gui-preflight.json"),
+            "--run", $app, "--ui-self-test")
     }
     Assert-BinaryPayloadFiles $publish
     New-DeterministicZip $publish $zipStage

@@ -7,6 +7,19 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
+- [#884](https://github.com/maik3531/Magnolie-Organizer/issues/884): Auf
+  dem Prüfzweig `work/issue-884-gui-preflight` ist eine paketexterne
+  GUI-Vorprüfung zur späteren Übernahme vorbereitet. Die Veröffentlichung
+  und native CI-Prüfung sind am 01.12.2026 ausdrücklich freigegeben.
+  Sie prüft Interaktivität, die tatsächliche
+  WinForms-Clientfläche nach HWND-Erzeugung und die Arbeitsfläche des
+  ausgewählten Monitors. `BLOCKED` und Messfehler starten keinen GUI-Test;
+  `READY` ist keine Abnahme. 66 Hostfälle mit 220 Prüfaussagen und der
+  Windows-Zielbau bestanden; der native Prüfernachweis folgt separat.
+  Der bisherige installierte Handbuch-/Fensterschlussnachweis bleibt offen.
+  Umfang, Wiederholung und Grenzen stehen im
+  [Übergabevertrag](contracts/windows-gui-preflight-884.md).
+
 - [#890](https://github.com/maik3531/Magnolie-Organizer/issues/890): Der
   Windows-Collection-Test gibt die optionalen Konstruktorargumente beim
   Reflexionsaufruf ausdrücklich mit. Die zuvor rote Gruppe und vier

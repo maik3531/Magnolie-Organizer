@@ -59,11 +59,78 @@ Der explizite Audit muss dies weiterhin ablehnen. Alte Benutzerartefakte und
 
 Der UI-Test benötigt Windows, eine interaktive Desktop-Sitzung und WebView2. Auf Linux wird das Windows-Ziel nur gebaut; ausgeführt wird der Test dort nicht. `vm/StartTest.ps1` schreibt zusätzlich `ReminderTestCodes`, `RecoveryTestCodes` und die zugehörigen Bestanden-Felder in `vm-result.json`.
 
+Vor einem Oberflächenlauf prüft der paketexterne Prüfer aus #884 die
+Interaktivität und die tatsächlich erreichbare WinForms-Clientfläche. Er läuft
+unter Windows x64 mit dem .NET-8-SDK und im selben Konto, derselben Sitzung und
+demselben Desktop wie der anschließende Test. Ein vorheriger Lauf in einer
+anderen SSH-, Administrator- oder RDP-Sitzung gilt dafür nicht als Nachweis.
+Der Prüfer wird separat aus der Quelle gebaut; er verändert weder den
+Installer noch die installierte Anwendung.
+
+Nur die Umgebung prüfen; der Zielordner muss bereits existieren, die
+Berichtsdatei muss für jeden Lauf neu sein. Vorhandene Berichte werden nicht
+überschrieben:
+
 ```powershell
-dotnet run --project MagnolieOrganizer.Windows.csproj -c Release --no-restore -- --ui-self-test
+dotnet run --project tests/gui-preflight/GuiPreflight.csproj -c Release -- --report C:\Magnolie-Test\gui-preflight-environment.json
 ```
 
-`build/Build.ps1` führt nach dem Publish sowohl `--self-test` als auch `--ui-self-test` aus. Der UI-Test verwendet ein temporäres `%LOCALAPPDATA%`, startet im Tray verborgen, hält das MainForm-HWND über wiederholtes Hide/Restore stabil, rauchtestet DWM und bereitet eine native NotifyIcon-Benachrichtigung ohne eigene Popup-Form vor. Nur der explizite Linux-Modus `-CrossCompile` überspringt die Ausführung dieser Windows-EXE und des offiziellen `--packaging-self-test`; seine ZIP- und Installer-Inhalte tragen dafür zwingend `WINDOWS-RUNTIME-UNVERIFIED.txt` mit `artifactTrust=UNSIGNED` und benötigen anschließend eine Windows-VM-Prüfung. Der Installer heißt in offiziellem und Cross-Modus stets `Magnolie-Organizer-Windows-<version>-Setup-x64.exe`; der Audit schließt einen `-UNSIGNED`-Ausgabenamen aus, ohne die Authenticode- und Zeitstempelpflicht offizieller Builds zu lockern.
+Eine bereits gebaute oder installierte Anwendung nach erfolgreicher Vorprüfung
+im selben Kontext starten:
+
+```powershell
+dotnet run --project tests/gui-preflight/GuiPreflight.csproj -c Release -- --report C:\Magnolie-Test\gui-preflight-ui.json --run "C:\Magnolie-Test\Magnolie Organizer.exe" --ui-self-test
+```
+
+Für einen vorhandenen paketexternen Organizer-/Handbuchprüfer wird nach
+`--run` dessen vollständiger EXE-Pfad mit seinen Argumenten angegeben. Alle
+Argumente nach `--run` gehören zum gestarteten Prozess; sie werden ohne Shell
+weitergereicht. Die Vorprüfung wechselt keine Sitzung, erhöht keine Rechte und
+ändert keine Anzeige- oder Profileinstellungen.
+
+| Befund | Exitcode ohne gestarteten Test | Bedeutung |
+| --- | ---: | --- |
+| `READY` | 0 | Die geprüften GUI-Voraussetzungen sind erfüllt. |
+| `BLOCKED` | 2 | Der Kontext ist für den GUI-Lauf ungeeignet; der Test wird nicht gestartet. |
+| `ERROR` | 1 | Die Vorprüfung konnte keinen verlässlichen Befund liefern. |
+
+Bei `--run` wird nach `READY` der Exitcode des gestarteten Tests weitergegeben.
+Kann der Vorprüfbericht nicht geschrieben werden, lautet der Wrapper-Exitcode
+stattdessen 1; ein bereits gestarteter Prozess wird trotzdem abgewartet.
+Der JSON-Bericht hält Phase und Testergebnis auseinander; ein
+Exitcode allein unterscheidet einen blockierten Start deshalb nicht von einem
+gleichlautenden Testfehler. `guiAcceptance` bleibt in jedem Vorprüfbericht
+`not-assessed`: Weder `READY` noch ein reiner Geometrienachweis ersetzt
+WebView2-, Handbuch-, Fensterschluss- oder installierte Paketprüfungen. Auch bei
+einem blockierten Lauf bleiben diese Abnahmen offen. Die vorhandene
+Größenanforderung von mindestens 1200 × 700 Clientpixeln bleibt bestehen. Sie
+muss nach der HWND-Erzeugung erreicht werden und mit dem gemessenen
+Fensterrahmen in die Arbeitsfläche des ausgewählten Monitors passen. Eine
+virtuelle Gesamtfläche mehrerer kleiner Monitore reicht dafür nicht.
+
+Die Messform wird nicht angezeigt. Die Vorprüfung belegt weder einen entsperrten Desktop
+noch eine über den gesamten Test verbundene RDP-Sitzung. Nach Änderungen des
+Desktopkontexts ist sie im tatsächlichen Testkontext erneut auszuführen.
+Jeder Befund steht zusätzlich als `MAGNOLIE_GUI_PREFLIGHT`-JSON-Zeile in der
+Konsolenausgabe; damit bleibt er auch nach dem Aufräumen des Baustagings im
+Bauprotokoll erhalten.
+
+Die plattformneutralen Entscheidungs- und Startpfade lassen sich ohne Windows,
+WebView2 oder Produktprofil prüfen:
+
+```powershell
+dotnet run --project tests/gui-preflight/policy-tests/GuiPreflightPolicyTests.csproj -c Release
+```
+
+Diese Tests verwenden synthetische Desktopmessungen und ersetzen keinen
+nativen HWND-Nachweis. Der getrennte CI-Job `gui-preflight` führt zusätzlich
+die echte WinForms-Messung unter Windows aus. Ein dort erwarteter
+`BLOCKED`-Befund bestätigt die Vorprüfung, nicht die Eignung des CI-Desktops
+für eine Paketabnahme. Betriebssystem, .NET-/WinForms-Version und Architektur
+stehen im nativen Bericht; die anschließende Anwendung prüft weiterhin ihre
+eigenen tatsächlichen Fenstergrößen.
+
+`build/Build.ps1` führt nach dem Publish sowohl `--self-test` als auch `--ui-self-test` aus. Den UI-Test startet dabei die paketexterne Vorprüfung; ein blockierter oder fehlerhafter Vorlauf stoppt den Bau ohne GUI-PASS. Der UI-Test verwendet ein temporäres `%LOCALAPPDATA%`, startet im Tray verborgen, hält das MainForm-HWND über wiederholtes Hide/Restore stabil, rauchtestet DWM und bereitet eine native NotifyIcon-Benachrichtigung ohne eigene Popup-Form vor. Nur der explizite Linux-Modus `-CrossCompile` überspringt die Ausführung dieser Windows-EXE und des offiziellen `--packaging-self-test`; seine ZIP- und Installer-Inhalte tragen dafür zwingend `WINDOWS-RUNTIME-UNVERIFIED.txt` mit `artifactTrust=UNSIGNED` und benötigen anschließend eine Windows-VM-Prüfung. Der Installer heißt in offiziellem und Cross-Modus stets `Magnolie-Organizer-Windows-<version>-Setup-x64.exe`; der Audit schließt einen `-UNSIGNED`-Ausgabenamen aus, ohne die Authenticode- und Zeitstempelpflicht offizieller Builds zu lockern.
 
 ## Last
 
