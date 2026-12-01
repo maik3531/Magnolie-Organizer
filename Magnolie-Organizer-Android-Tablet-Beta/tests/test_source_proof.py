@@ -273,7 +273,7 @@ class BuildWiringTests(unittest.TestCase):
 
     def test_dispatch_matrix_preserves_all_existing_targets(self):
         options = re.search(r"^        options: \[([^\]]+)\]$", self.workflow, re.M)[1].split(", ")
-        self.assertEqual(options, ["all", "macos", "tablet", "tablet-aosp", "tablet-components",
+        self.assertEqual(options, ["all", "macos", "macos-dmg", "tablet", "tablet-aosp", "tablet-components",
                                    "tablet-api26-components", "tablet-timezone-interop", "tablet-build-only",
                                    "tablet-system-records"])
         self.assertIn("        default: all\n", self.workflow)
@@ -291,8 +291,8 @@ class BuildWiringTests(unittest.TestCase):
                     if target in ("tablet-components", "tablet-api26-components"):
                         expected = ["services", "files", "domains"] if component == "all" else [component]
                     self.assertEqual(self.expression(matrix, context), expected)
-                    self.assertEqual(self.expression(macos_if, context), target in ("", "all", "macos"))
-                    self.assertEqual(self.expression(tablet_if, context), target != "macos")
+                    self.assertEqual(self.expression(macos_if, context), target in ("", "all", "macos", "macos-dmg"))
+                    self.assertEqual(self.expression(tablet_if, context), target not in ("macos", "macos-dmg"))
 
     def test_build_only_retains_full_gate_and_skips_every_native_step(self):
         build = "Build and verify debug APKs within the original locks and resource limits"
