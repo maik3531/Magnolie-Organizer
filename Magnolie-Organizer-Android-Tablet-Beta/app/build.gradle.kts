@@ -5,6 +5,22 @@ plugins {
     id("com.android.application")
 }
 
+// Refs #810: the production owner supplies reviewed, source-bound release
+// metadata. Ordinary/debug invocations retain their existing identity and gate.
+val productionRelease = providers.gradleProperty("tabletProductionRelease").orNull == "true"
+val productionVersionCode = if (productionRelease) {
+    val value = providers.gradleProperty("tabletReleaseVersionCode").orNull?.toIntOrNull()
+    require(value != null && value in 1..2100000000) { "A positive approved tablet release versionCode is required" }
+    value
+} else 20030
+val productionVersionName = if (productionRelease) {
+    val value = providers.gradleProperty("tabletReleaseVersionName").orNull
+    require(value != null && Regex("[0-9]+\\.[0-9]+\\.[0-9]+").matches(value)) {
+        "An approved stable tablet release versionName is required"
+    }
+    value
+} else "2.0.30Beta"
+
 val projection = tasks.register<Exec>("projectDesktop") {
     workingDir(rootDir)
     commandLine(System.getenv("MAGNOLIE_JS_RUNTIME") ?: "bun", "tools/project-web.cjs")
@@ -16,7 +32,8 @@ val projection = tasks.register<Exec>("projectDesktop") {
 // repository-wide dependency verification or accept replacement providers.
 val verifyThreeTenRuntime = tasks.register("verifyThreeTenRuntime") {
     doLast {
-        val candidates = configurations.getByName("debugRuntimeClasspath").resolvedConfiguration.resolvedArtifacts
+        val runtime = if (productionRelease) "releaseRuntimeClasspath" else "debugRuntimeClasspath"
+        val candidates = configurations.getByName(runtime).resolvedConfiguration.resolvedArtifacts
             .filter { it.moduleVersion.id.group == "org.threeten" && it.moduleVersion.id.name == "threetenbp" }
         check(candidates.size == 1) { "Exactly one verified ThreeTenBP runtime artifact is required" }
         val artifact = candidates.single()
@@ -86,11 +103,13 @@ android {
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     buildToolsVersion = "36.0.0"
     defaultConfig {
-        applicationId = "io.gitlab.maik3531.magnolieorganizer.tablet.beta"
+        applicationId = if (productionRelease) "io.gitlab.maik3531.magnolieorganizer.tablet"
+            else "io.gitlab.maik3531.magnolieorganizer.tablet.beta"
         minSdk = 26
         targetSdk = 35
-        versionCode = 20030
-        versionName = "2.0.30Beta"
+        versionCode = productionVersionCode
+        versionName = productionVersionName
+        manifestPlaceholders["tabletReleaseVersionName"] = productionVersionName
         testInstrumentationRunner = "io.gitlab.maik3531.magnolietabletbeta.NativeTabletInstrumentation"
     }
     compileOptions {
@@ -98,6 +117,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     signingConfigs.getByName("debug").storeFile = betaDebugKey
+    buildTypes.getByName("release") {
+        // The separate owner signs the verified unsigned APK with an external
+        // tablet-only key. Gradle never selects or generates a production key.
+        signingConfig = null
+        isDebuggable = false
+        isMinifyEnabled = false
+    }
     sourceSets["androidTest"].assets.directories.add(rootProject.file("../port-adapters/tests").absolutePath)
     sourceSets["androidTest"].kotlin.directories.add(rootProject.file("tests/input").absolutePath)
     sourceSets["test"].kotlin.directories.add(rootProject.file("tests/input").absolutePath)
@@ -107,6 +133,13 @@ android {
     sourceSets["main"].resources.directories.add(normativeTimezoneResources.get().asFile.absolutePath)
     testOptions { unitTests.isReturnDefaultValues = false }
 }
+androidComponents {
+    beforeVariants(selector().withBuildType("debug")) { variant ->
+        // A production invocation must never produce a debug APK with the
+        // production applicationId, even through an umbrella Gradle task.
+        if (productionRelease) variant.enable = false
+    }
+}
 kotlin {
     jvmToolchain(21)
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
@@ -115,7 +148,12 @@ tasks.named("preBuild") { dependsOn(projection, verifyThreeTenRuntime, prepareNo
 tasks.matching { it.name == "validateSigningDebug" }.configureEach { dependsOn(createBetaDebugKey) }
 tasks.configureEach {
     if (name.startsWith("compile") || name.startsWith("test") || name.endsWith("JavaRes")) dependsOn(verifyThreeTenRuntime,prepareNormativeTimezones,prepareSharedStorageSources)
-    if (name.contains("Release")) doFirst { error("Development gate supports debug only; production workflow required.") }
+    if (name.contains("Release")) doFirst {
+        check(productionRelease) { "Development gate supports debug only; production workflow required." }
+    }
+    if (productionRelease && (name.contains("Debug") || name.contains("AndroidTest"))) doFirst {
+        error("Production gate cannot build, sign or instrument a debug/test APK")
+    }
 }
 tasks.withType<Test>().configureEach {
     systemProperty("tablet.root", rootDir.absolutePath)

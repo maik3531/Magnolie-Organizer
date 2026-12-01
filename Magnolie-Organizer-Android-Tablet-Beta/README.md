@@ -28,6 +28,11 @@ touch gate, current APK matrix and physical-device acceptance remain open.
 The offline build produces debug-only candidates; later source changes mark
 `artifacts/candidate.json` stale.
 
+The separate [production release gate](PRODUCTION-GATE.md) for [#810](https://github.com/maik3531/Magnolie-Organizer/issues/810)
+requires a permanent independent Tablet signer, source-bound Release bytes,
+native installation/start evidence and full native product acceptance. Its
+contract tests do not approve an APK; unconfigured production builds remain blocked.
+
 Neither the Magnolie Notes app nor KDE Connect is required. Local organizer notes
 remain available. Android contacts and calendar access uses the public on-device
 providers with separate explicit permissions and source selection. Sharing two
