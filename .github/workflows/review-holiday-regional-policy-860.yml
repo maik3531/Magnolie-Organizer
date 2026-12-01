@@ -1,0 +1,40 @@
+name: Review #860 regional policy Linux stage
+
+on:
+  push:
+    branches: [review/holiday-regional-policy-860-20261201]
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Reproduce actual baseline and verify staged Linux candidate
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/regional-policy
+          cp magnolie-organizer/bin/magnolie_holiday_catalog.py /tmp/regional-policy/catalog.py
+          cp magnolie-organizer/bin/magnolie-organizer /tmp/regional-policy/organizer
+          git show HEAD^:magnolie-organizer/bin/magnolie_holiday_catalog.py > magnolie-organizer/bin/magnolie_holiday_catalog.py
+          git show HEAD^:magnolie-organizer/bin/magnolie-organizer > magnolie-organizer/bin/magnolie-organizer
+          if python3 -m unittest discover -s magnolie-organizer/pruefungen -p test_holiday_regional_ownership.py -v >/tmp/regional-policy/baseline.log 2>&1; then
+            cat /tmp/regional-policy/baseline.log
+            echo "Baseline unexpectedly passed"
+            exit 1
+          fi
+          cat /tmp/regional-policy/baseline.log
+          grep -E '^FAIL: test_sibling_keeps_existing_query' /tmp/regional-policy/baseline.log
+          grep -E '^FAIL: test_mixed_selection' /tmp/regional-policy/baseline.log
+          cp /tmp/regional-policy/catalog.py magnolie-organizer/bin/magnolie_holiday_catalog.py
+          cp /tmp/regional-policy/organizer magnolie-organizer/bin/magnolie-organizer
+          python3 -m unittest discover -s magnolie-organizer/pruefungen -p test_holiday_regional_ownership.py -v
+          python3 -m unittest discover -s magnolie-organizer/pruefungen -p test_holiday_multisource.py -v
+          python3 -m unittest discover -s magnolie-organizer/pruefungen -p test_holiday_fetch_coverage.py -v
+          python3 tools/generate_holiday_catalog.py --check

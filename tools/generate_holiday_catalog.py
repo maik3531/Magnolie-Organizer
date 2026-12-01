@@ -122,6 +122,9 @@ def validated_routing(catalog, provider, source=None):
     policy_keys = set()
     for policy in source["policies"]:
         country, art, source_ids = policy["country"], policy["art"], policy["sources"]
+        # Linux has a staged regional-policy candidate; do not generate or ship
+        # such policies until all native adapters and cache/UI paths agree.
+        assert "managedRegions" not in policy, (country, art, "Regional ownership not yet enabled")
         assert (country, art) not in policy_keys, (country, art)
         policy_keys.add((country, art))
         assert isinstance(source_ids, list) and source_ids and len(source_ids) == len(set(source_ids)), (country, art)

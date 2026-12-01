@@ -174,6 +174,7 @@ def routed_holidays(country, targets, years, include_school, language="EN",
                     and re.fullmatch(re.escape(alias_country) + r"-[A-Z0-9-]{1,60}", public_region)
                     and selected != public_region and public_region not in mappings)
     managed, rows, coverage, states = set(), [], [], []
+    managed_scopes, regional_kinds = set(), set()
     seen_policies = set()
     for policy in routing["policies"]:
         require(isinstance(policy, dict) and isinstance(policy.get("country"), str)
@@ -186,10 +187,30 @@ def routed_holidays(country, targets, years, include_school, language="EN",
         if policy["country"] != country:
             continue
         kind = policy["art"]
-        managed.add(kind)
+        # Ownership is independent of the currently eligible source and year.
+        # A partial school policy also owns (and blocks) the ambiguous national
+        # request; an unselected region is not permission for a bulk fallback.
+        regional = "managedRegions" in policy
+        owned = policy.get("managedRegions")
+        if regional:
+            require(kind == "school-holiday" and isinstance(owned, list) and bool(owned)
+                    and all(isinstance(value, str) and re.fullmatch(re.escape(country) + r"-[A-Z0-9-]{1,60}", value)
+                            for value in owned) and len(owned) == len(set(owned)))
+            for source_id in policy["sources"]:
+                profile = sources[source_id]
+                require(isinstance(profile, dict) and profile.get("requiresRegion") is True
+                        and isinstance(profile.get("regions"), list) and bool(profile["regions"])
+                        and all(isinstance(value, str) and value in owned for value in profile["regions"]))
+            regional_kinds.add(kind)
+            managed_scopes.update((kind, code) for code in owned)
+            managed_scopes.add((kind, ""))
+        else:
+            managed.add(kind)
         if kind == "school-holiday" and not include_school:
             continue
         for code, label in targets:
+            if regional and code and code not in owned:
+                continue
             for year in years:
                 chosen = None
                 for source_id in policy["sources"]:
@@ -225,5 +246,6 @@ def routed_holidays(country, targets, years, include_school, language="EN",
                     state.update(sourceId=chosen["id"], sourceRevision=chosen["revision"],
                                  status="verified" if result["feiertage"] else "unavailable", scope=chosen["scope"])
                 states.append(state)
-    return {"managedKinds": managed, "feiertage": rows, "abrufbereiche": coverage, "quellen": states,
+    return {"managedKinds": managed, "managedScopes": managed_scopes, "regionalKinds": regional_kinds,
+            "feiertage": rows, "abrufbereiche": coverage, "quellen": states,
             "publicRegionAliases": dict(aliases.get(country, {}))}

@@ -18743,6 +18743,8 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
             # for the country, never as a pseudo-administrative subdivision.
             abrufziele = [("", "")] if gruppenwahl and art == "public-holiday" else ziele
             for region_code, region_name in abrufziele:
+                if (art, region_code) in quellenplan["managedScopes"]:
+                    continue
                 # A school calendar area may share one administrative public
                 # scope. Keep the user's selection in receipts and cache keys.
                 abfrage_region = (quellenplan["publicRegionAliases"].get(region_code, region_code)
@@ -18805,6 +18807,19 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
                     return any(code == abfrage_region or code.startswith(abfrage_region + "-")
                         or abfrage_region.startswith(code + "-") for code in
                         (code if "-" in code or code == land else land + "-" + code for code in codes))
+                if art in quellenplan["regionalKinds"]:
+                    # An unchanged legacy query for a sibling must not publish
+                    # nationwide or managed-region facts. Narrow only positive
+                    # rows demonstrably applicable to this exact selection.
+                    # Until mixed-source cache replacement is reviewed, these
+                    # rows have no replacement authority.
+                    eintraege = [eintrag for eintrag in eintraege
+                                 if passt_zum_abruf(eintrag) and
+                                 (eintrag["nationwide"] or region_code in eintrag["regions"])]
+                    for eintrag in eintraege:
+                        eintrag["nationwide"] = False
+                        eintrag["regions"] = [region_code]
+                    vollstaendig = False
                 # Empty or nationwide-only data does not prove the availability
                 # of a group calendar. A country query must show all known groups.
                 gruppen_abdeckung = True
