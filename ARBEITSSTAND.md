@@ -7,6 +7,12 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
+- [#890](https://github.com/maik3531/Magnolie-Organizer/issues/890): Der
+  Windows-Collection-Test gibt die optionalen Konstruktorargumente beim
+  Reflexionsaufruf ausdrücklich mit. Die zuvor rote Gruppe und vier
+  Nachbargruppen bestanden auf Windows. Der vollständige Windows-Archivlauf
+  und die installierte Paketabnahme bleiben unter #113.
+
 - [#889](https://github.com/maik3531/Magnolie-Organizer/issues/889): Der
   Handbuchgenerator schreibt die Download-QR-Matrix in ein einheitliches SVG.
   Jammy mit qrcode 7.3.1 und der Host mit 7.4.2 erzeugten die unveränderten
@@ -165,7 +171,7 @@ aufgeführt.
   leeren Text und ungültiges UTF-8 ab. Paketabnahme unter #113.
 
 - [#876](https://github.com/maik3531/Magnolie-Organizer/issues/876): Der
-  Debian-Ersteinrichtungstest prüft die vollständige Reihenfolge aller 39
+  Debian-Ersteinrichtungstest prüft die vollständige Reihenfolge aller 71
   vorhandenen Kalenderländer. 54 Ersteinrichtungs- und Kalenderkatalogfälle
   bestanden. Die Produktauswahl blieb unverändert.
 
