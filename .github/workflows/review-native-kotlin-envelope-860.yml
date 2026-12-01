@@ -1,0 +1,51 @@
+name: Review Kotlin native calendar envelope 860
+on:
+  push:
+    branches: [review/holiday-regional-kotlin-envelope-860-20261201]
+permissions:
+  contents: read
+jobs:
+  kotlin-envelope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Compose six pinned patches and run actual Kotlin message and callback methods
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 77f27ea4ae0e344c73db819f9ae7eef6a7900af9 HEAD
+          git diff --exit-code 77f27ea4ae0e344c73db819f9ae7eef6a7900af9 HEAD -- . ':!.github/workflows/review-native-kotlin-envelope-860.yml'
+          (cd patches/review-regional-integrated-860 && sha256sum -c SHA256SUMS)
+          for p in patches/review-regional-integrated-860/0*.patch; do git apply --check "$p"; git apply "$p"; done
+          python3 -B patches/review-regional-integrated-860/apply-desktop.py
+          git diff -- magnolie-organizer/web/anwendung.js magnolie-organizer-windows/app/web/anwendung.js > "$RUNNER_TEMP/desktop.patch"
+          echo "100411af4c4803f1751a8b3f0ea724b86939cbfb407313786ce7eb51db300adf  $RUNNER_TEMP/desktop.patch" | sha256sum -c -
+          git diff --exit-code -- contracts/holiday-source-routing.json
+          git show 45cd8da590a7f40c487ebfd9797ea1681f3e096e:patches/review-regional-kotlin-860/kotlin-host.py > "$RUNNER_TEMP/kotlin-host.py"
+          python3 -B - "$RUNNER_TEMP/kotlin-host.py" <<'PY'
+          from pathlib import Path
+          import sys
+          test=Path("Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt")
+          original=test.read_text()
+          assert original.rstrip().endswith("}") and "nativeEnvelopeRegionalCases" not in original
+          pos=original.rfind("}")
+          test.write_text(original[:pos]+"    @Test fun nativeEnvelopeRegionalCases() {\n        data class Scenario(val name: String, val codes: List<String>, val year: Int = 2026, val blocked: Boolean = false)\n        val cases = listOf(Scenario(\"owner\", listOf(\"DE-SN\")), Scenario(\"sibling\", listOf(\"DE-BY\")),\n            Scenario(\"mixed\", listOf(\"DE-SN\", \"DE-BY\")), Scenario(\"blocked\", listOf(\"DE-SN\", \"DE-BY\"), blocked = true),\n            Scenario(\"unpublished\", listOf(\"DE-SN\"), year = 2027), Scenario(\"national\", emptyList()))\n        for (c in cases) {\n            val id = \"review-860-\" + c.name\n            val regions = JSONArray()\n            c.codes.forEachIndexed { index, code ->\n                if (index % 2 == 0) regions.put(JSONObject().put(\"code\", code).put(\"name\", code))\n                else regions.put(JSONArray(listOf(code, code)))\n            }\n            val msg = JSONObject().put(\"cmd\", \"feiertage\").put(\"land\", \"DE\").put(\"region\", \"\")\n                .put(\"regionen\", regions).put(\"jahre\", JSONArray(listOf(c.year))).put(\"ferien\", true).put(\"requestId\", id)\n            val query = HolidayService.Query.fromMessage(JSONObject(msg.toString()), \"DE\")\n            assertEquals(c.codes, query.regions.map { it.code })\n            val transport = regionalTransport()\n            val service = HolidayService(transport, routingJson = regionalRouting(blocked = c.blocked))\n            val envelope = JSONObject(service.fetch(query).callbackValue().toString())\n            assertEquals(setOf(\"feiertage\", \"jahre\", \"bericht\", \"abrufbereiche\", \"quellen\", \"requestId\"), envelope.keys().asSequence().toSet())\n            assertEquals(id, envelope.getString(\"requestId\"))\n            assertEquals(c.year, envelope.getJSONArray(\"jahre\").getInt(0))\n            fun objects(key: String): List<JSONObject> = envelope.getJSONArray(key).let { array -> (0 until array.length()).map { array.getJSONObject(it) } }\n            val school = objects(\"feiertage\").filter { it.getString(\"art\") == \"school-holiday\" }\n            val receipts = objects(\"quellen\")\n            assertTrue(objects(\"abrufbereiche\").none { it.getString(\"art\") == \"school-holiday\" })\n            val owners = school.filter { it.optString(\"sourceId\") == \"synthetic-de-sn\" }\n            val siblings = school.filter { it.getString(\"region\") == \"DE-BY\" }\n            val expectOwner = if (c.name in listOf(\"owner\", \"mixed\")) 1 else 0\n            val expectSibling = if (c.name in listOf(\"sibling\", \"mixed\", \"blocked\")) 2 else 0\n            assertEquals(c.name, expectOwner + expectSibling, school.size)\n            assertEquals(expectOwner, owners.size)\n            assertEquals(expectSibling, siblings.size)\n            for (row in owners) {\n                assertEquals(\"DE-SN\", row.getString(\"region\"))\n                assertEquals(\"[\\\"DE-SN\\\"]\", row.getJSONArray(\"regions\").toString())\n                assertEquals(\"a\".repeat(64), row.getString(\"sourceRevision\"))\n                assertEquals(\"synthetic-1\", row.getString(\"sourceRecordId\"))\n                assertEquals(\"synthetic-only\", row.getString(\"sourceScope\"))\n            }\n            for (row in siblings) {\n                assertEquals(\"[\\\"DE-BY\\\"]\", row.getJSONArray(\"regions\").toString())\n                assertFalse(row.getBoolean(\"nationwide\"))\n                assertFalse(row.has(\"sourceId\")); assertFalse(row.has(\"sourceRevision\"))\n            }\n            if (c.name == \"sibling\") assertTrue(receipts.isEmpty())\n            else {\n                val receipt = receipts.single()\n                assertEquals(if (expectOwner == 1) \"verified\" else \"unavailable\", receipt.getString(\"status\"))\n                assertEquals(c.year, receipt.getInt(\"year\"))\n                assertEquals(if (c.name == \"national\") \"\" else \"DE-SN\", receipt.getString(\"region\"))\n                if (expectOwner == 1) {\n                    assertEquals(\"a\".repeat(64), receipt.getString(\"sourceRevision\"))\n                    assertEquals(\"synthetic-de-sn\", receipt.getString(\"sourceId\"))\n                }\n            }\n            assertTrue(transport.requests.none { it.uri.path == \"/SchoolHolidays\" && fields(it)[\"subdivisionCode\"] == \"DE-SN\" })\n            msg.remove(\"requestId\")\n            val noId = service.fetch(HolidayService.Query.fromMessage(msg, \"DE\")).callbackValue()\n            assertFalse(JSONObject(noId.toString()).has(\"requestId\"))\n            println(\"ENVELOPE \" + c.name + \" \" + envelope.toString())\n        }\n    }\n    @Test fun nativeEnvelopeRejectsMalformedBridgeQueries() {\n        fun message() = JSONObject().put(\"cmd\", \"feiertage\").put(\"land\", \"DE\")\n            .put(\"region\", \"\").put(\"regionen\", JSONArray()).put(\"jahre\", JSONArray(listOf(2026)))\n        for (bad in listOf(message().put(\"requestId\", 1), message().put(\"requestId\", \"\"),\n            message().put(\"jahre\", JSONArray(listOf(\"2026\"))), message().put(\"regionen\", JSONArray().put(7)),\n            message().put(\"ferien\", \"true\"), message().put(\"url\", \"https://example.invalid\"))) {\n            expect(\"holiday_invalid_query\") { HolidayService.Query.fromMessage(bad) }\n        }\n        println(\"PASS six malformed bridge inputs rejected\")\n    }\n"+"\n"+original[pos:])
+          runner=Path(sys.argv[1])
+          s=runner.read_text()
+          old='expected_tests = len(re.findall(r"@Test\\s+fun\\s+", (repo / SOURCES[-1]).read_text()))'
+          assert s.count(old)==1
+          s=s.replace(old, 'expected_tests = 2').replace('if expected_tests < 30:', 'if expected_tests != 2:')
+          old='"io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest"]'
+          assert s.count(old)==1
+          s=s.replace(old,'"io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest.nativeEnvelope*"]')
+          s=s.replace('testLogging { events("passed", "failed", "skipped") }','testLogging { events("passed", "failed", "skipped"); showStandardStreams = true }')
+          runner.write_text(s)
+          PY
+          export JAVA_HOME="${JAVA_HOME_21_X64:-/usr/lib/jvm/java-21-openjdk-amd64}"
+          "$JAVA_HOME/bin/java" -version
+          python3 -B "$RUNNER_TEMP/kotlin-host.py" --repository "$PWD" --expected-commit "$GITHUB_SHA" --output "$RUNNER_TEMP/kotlin-envelope"
+          git diff --exit-code -- contracts/holiday-source-routing.json
