@@ -1,0 +1,44 @@
+const probe = function probe(src,reg){
+ const fn=n=>{const i=src.indexOf("  function "+n+"("),j=src.indexOf("\n  }",i);if(i<0||j<0)throw Error(n);return src.slice(i,j+4);};
+ const a=src.indexOf("    const or = (e.ort"),b=src.indexOf("    const sch = ",a);if(a<0||b<0)throw Error("normalization");
+ const norm=src.slice(a,b);
+ const helpers=src.includes("  function legacySchulbereich(")?["legacySchulbereich","normalisiereSchulbereichAuswahl","aktualisiereSchulbereichAuswahl","schulbereichAbrufKompatibel"].map(fn).join("\n"):"";
+ const pieces=helpers+"\n"+["wendeOrtAuswahlDatenAn","starteFeiertage","feiertagsAbrufDaten","mcpFeiertagWerkzeuge"].map(fn).join("\n");
+ const execute=new Function("registry",`return (async()=> {
+ const holidaySourceRouting=JSON.parse(JSON.stringify(registry));
+ const LAENDER=Object.values(registry.sources).filter(p=>p.art==="school-holiday").map(p=>({code:p.country,regionen:p.regions.map(r=>[r,r])})); LAENDER.push({code:"DE",regionen:[["DE-SN","Sachsen"]]});
+ const S=x=>String(x??""),N=x=>Number(x)||0,schulferienOhneRegion=()=>false,motivOrtNachweis=()=>({}),normalisiereFeiertagsAbrufNachweis=()=>null,normalisiereFeiertagsAbrufVerlauf=()=>[],kalenderLandName=c=>c?.code||"",kalenderRegionName=(c,r,n)=>n,ortStandAktualisieren=()=>{},_=x=>x;
+ const normalize=raw=>{const e={ort:raw},d={einstellungen:{ort:{}}};${norm};return d.einstellungen.ort};
+ let DATEN={einstellungen:{ort:{}},feiertage:[]},generation=0,feiertageLaufen=false,feiertageAnfrage=null,letzteSchulferienAbrufe=new WeakMap(),sent=[],errors=[];
+ const feiertagsAuswahlGeneration=()=>generation,entwerteFeiertagsAbrufe=()=>generation++,Bruecke={vorhanden:true,sende:v=>sent.push(v)},$=()=>null,zettel=v=>errors.push(v),kopie=x=>JSON.parse(JSON.stringify(x));
+ const MagnolieMcp={ToolError:class extends Error{constructor(code,msg){super(msg);this.code=code;}}},mcpEditorPruefen=()=>{},personalSyncHash=async s=>s,mcpSchreiben=async(s,f)=>f(),mcpNativeAufruf=async(cmd,args)=>{sent.push(args);return {jahre:args.jahre,feiertage:[]}},wendeFeiertageDatenAn=()=>0;
+ ${pieces}
+ const out=[],check=(name,ok)=>out.push({name,ok:!!ok}),eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const old={land:"PL",region:"PL-DS",ferien:true,alleRegionen:false},pl={version:1,country:"PL",region:"PL-DS",scope:"general-public-school"},cz={version:1,country:"CZ",region:"CZ-PR-1-5",scope:"general-school-calendar"},voc={...pl,scope:"vocational-school"};
+ let o=normalize(old);check("PL exact legacy",eq(o.schulbereichAuswahl,pl));check("round trip",eq(normalize(JSON.parse(JSON.stringify(o))).schulbereichAuswahl,pl));
+ check("CZ exact district",eq(normalize({...old,land:"CZ",region:"CZ-PR-1-5"}).schulbereichAuswahl,cz));
+ check("no foreign region",normalize({...old,region:"CZ-PR-1-5"}).schulbereichAuswahl===undefined);
+ check("no implicit opt-in",normalize({...old,ferien:undefined}).schulbereichAuswahl===undefined);
+ check("no all-region migration",normalize({...old,alleRegionen:true}).schulbereichAuswahl===undefined);
+ check("no DE inference",normalize({...old,land:"DE",region:"DE-SN"}).schulbereichAuswahl===undefined);
+ check("unknown explicit key preserved",eq(normalize({...old,schulbereichAuswahl:voc}).schulbereichAuswahl,voc));
+ check("malformed explicit choice stays unavailable",normalize({...old,schulbereichAuswahl:{scope:"x"}}).schulbereichAuswahl===null);
+ check("opt-out keeps explicit key",eq(normalize({...old,ferien:false,schulbereichAuswahl:voc}).schulbereichAuswahl,voc));
+ DATEN.einstellungen.ort=normalize(old);wendeOrtAuswahlDatenAn({region:"PL-MZ"});check("explicit region changes bound key",DATEN.einstellungen.ort.schulbereichAuswahl?.region==="PL-MZ");wendeOrtAuswahlDatenAn({land:"DE",region:"DE-SN"});check("change country clears previous key",!Object.prototype.hasOwnProperty.call(DATEN.einstellungen.ort,"schulbereichAuswahl"));
+ DATEN.einstellungen.ort=normalize({...old,schulbereichAuswahl:voc});wendeOrtAuswahlDatenAn({ferien:false});wendeOrtAuswahlDatenAn({ferien:true});check("toggle cannot replace unavailable choice",eq(DATEN.einstellungen.ort.schulbereichAuswahl,voc));
+ const reset=raw=>{DATEN.einstellungen.ort=normalize(raw);sent=[];errors=[];feiertageLaufen=false;};
+ reset(old);starteFeiertage([2026]);check("legacy GUI dispatch",sent.length===1);
+ reset({...old,schulbereichAuswahl:voc});starteFeiertage([2026]);check("unknown GUI scope rejected",sent.length===0&&errors.length===1&&!feiertageLaufen);
+ reset({...old,schulbereichAuswahl:{...pl,region:"PL-MZ"}});starteFeiertage([2026]);check("mismatched stored key rejected",sent.length===0&&errors.length===1);
+ reset({...old,ferien:false,schulbereichAuswahl:voc});starteFeiertage([2026]);check("holiday-only GUI remains available",sent.length===1&&sent[0].ferien===false);
+ reset({...old,schulbereichAuswahl:voc});let tools=mcpFeiertagWerkzeuge(),read=tools.find(t=>t.name==="organizer_holidays_read"),retrieve=tools.find(t=>t.name==="organizer_holidays_retrieve");let info=await read.call();check("MCP read includes explicit key",eq(info.settings.schulbereichAuswahl,voc));let rejected=false;try{await retrieve.call({expected_revision:info.revision,years:[2026]},{aborted:false})}catch(e){rejected=e.code==="invalid_selection"}check("MCP rejects unknown scope",rejected&&sent.length===0&&!feiertageLaufen);
+ reset(old);info=await read.call();await retrieve.call({expected_revision:info.revision,years:[2026]},{aborted:false});check("MCP legacy dispatch",sent.length===1);
+ holidaySourceRouting.sources.test={...holidaySourceRouting.sources["pl-men-general"],scope:"vocational-school",years:[2029]};holidaySourceRouting.policies.find(p=>p.country==="PL"&&p.art==="school-holiday").sources.push("test");
+ reset(old);starteFeiertage([2026]);check("future competing type fails closed",sent.length===0&&errors.length===1);
+ return out;
+ })()`);
+ return execute(reg);
+};
+import fs from 'node:fs';
+const registry=JSON.parse(fs.readFileSync('contracts/holiday-source-routing.json','utf8'));
+for(const p of ["magnolie-organizer/web/anwendung.js","magnolie-organizer-windows/app/web/anwendung.js"]){const r=await probe(fs.readFileSync(p,'utf8'),registry);console.log(p,r);if(r.some(t=>!t.ok))process.exitCode=1;}

@@ -1,0 +1,87 @@
+magnolie-organizer/web/anwendung.js
+BEFORE FAIL PL exact legacy
+BEFORE FAIL round trip
+BEFORE FAIL CZ exact district
+BEFORE PASS no foreign region
+BEFORE PASS no implicit opt-in
+BEFORE PASS no all-region migration
+BEFORE PASS no DE inference
+BEFORE FAIL unknown explicit key preserved
+BEFORE FAIL malformed explicit choice stays unavailable
+BEFORE FAIL opt-out keeps explicit key
+BEFORE FAIL explicit region changes bound key
+BEFORE PASS change country clears previous key
+BEFORE FAIL toggle cannot replace unavailable choice
+BEFORE PASS legacy GUI dispatch
+BEFORE FAIL unknown GUI scope rejected
+BEFORE FAIL mismatched stored key rejected
+BEFORE PASS holiday-only GUI remains available
+BEFORE FAIL MCP read includes explicit key
+BEFORE FAIL MCP rejects unknown scope
+BEFORE PASS MCP legacy dispatch
+BEFORE FAIL future competing type fails closed
+AFTER PASS PL exact legacy
+AFTER PASS round trip
+AFTER PASS CZ exact district
+AFTER PASS no foreign region
+AFTER PASS no implicit opt-in
+AFTER PASS no all-region migration
+AFTER PASS no DE inference
+AFTER PASS unknown explicit key preserved
+AFTER PASS malformed explicit choice stays unavailable
+AFTER PASS opt-out keeps explicit key
+AFTER PASS explicit region changes bound key
+AFTER PASS change country clears previous key
+AFTER PASS toggle cannot replace unavailable choice
+AFTER PASS legacy GUI dispatch
+AFTER PASS unknown GUI scope rejected
+AFTER PASS mismatched stored key rejected
+AFTER PASS holiday-only GUI remains available
+AFTER PASS MCP read includes explicit key
+AFTER PASS MCP rejects unknown scope
+AFTER PASS MCP legacy dispatch
+AFTER PASS future competing type fails closed
+
+magnolie-organizer-windows/app/web/anwendung.js
+BEFORE FAIL PL exact legacy
+BEFORE FAIL round trip
+BEFORE FAIL CZ exact district
+BEFORE PASS no foreign region
+BEFORE PASS no implicit opt-in
+BEFORE PASS no all-region migration
+BEFORE PASS no DE inference
+BEFORE FAIL unknown explicit key preserved
+BEFORE FAIL malformed explicit choice stays unavailable
+BEFORE FAIL opt-out keeps explicit key
+BEFORE FAIL explicit region changes bound key
+BEFORE PASS change country clears previous key
+BEFORE FAIL toggle cannot replace unavailable choice
+BEFORE PASS legacy GUI dispatch
+BEFORE FAIL unknown GUI scope rejected
+BEFORE FAIL mismatched stored key rejected
+BEFORE PASS holiday-only GUI remains available
+BEFORE FAIL MCP read includes explicit key
+BEFORE FAIL MCP rejects unknown scope
+BEFORE PASS MCP legacy dispatch
+BEFORE FAIL future competing type fails closed
+AFTER PASS PL exact legacy
+AFTER PASS round trip
+AFTER PASS CZ exact district
+AFTER PASS no foreign region
+AFTER PASS no implicit opt-in
+AFTER PASS no all-region migration
+AFTER PASS no DE inference
+AFTER PASS unknown explicit key preserved
+AFTER PASS malformed explicit choice stays unavailable
+AFTER PASS opt-out keeps explicit key
+AFTER PASS explicit region changes bound key
+AFTER PASS change country clears previous key
+AFTER PASS toggle cannot replace unavailable choice
+AFTER PASS legacy GUI dispatch
+AFTER PASS unknown GUI scope rejected
+AFTER PASS mismatched stored key rejected
+AFTER PASS holiday-only GUI remains available
+AFTER PASS MCP read includes explicit key
+AFTER PASS MCP rejects unknown scope
+AFTER PASS MCP legacy dispatch
+AFTER PASS future competing type fails closed

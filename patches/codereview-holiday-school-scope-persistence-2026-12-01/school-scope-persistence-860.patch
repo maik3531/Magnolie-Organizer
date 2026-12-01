@@ -1,0 +1,194 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -9374,1 +9374,3 @@
+-    o.feiertage = or.feiertage !== false;
++    o.feiertage = or.feiertage !== false;
++    const schulbereich = normalisiereSchulbereichAuswahl(or, o);
++    if (schulbereich !== undefined) o.schulbereichAuswahl = schulbereich;
+@@ -27172,1 +27174,2 @@
+-    const vorherigeKalenderauswahl = [ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf];
++    const vorherigeKalenderauswahl = [ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf];
++    const vorherigerSchulbereich = { ...ort };
+@@ -27222,2 +27225,4 @@
+-    if ([ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf]
+-        .some((wert, index) => wert !== vorherigeKalenderauswahl[index])) entwerteFeiertagsAbrufe();
++    aktualisiereSchulbereichAuswahl(ort, vorherigerSchulbereich, ferienZustimmung);
++    if ([ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf]
++        .some((wert, index) => wert !== vorherigeKalenderauswahl[index]) ||
++        JSON.stringify(ort.schulbereichAuswahl) !== JSON.stringify(vorherigerSchulbereich.schulbereichAuswahl)) entwerteFeiertagsAbrufe();
+@@ -34977,1 +34982,50 @@
+-  function normalisiereFeiertagsAbrufNachweis(value, historisch = false) {
++  // A school scope is a durable choice, not a provider, year or source revision.
++  // This migration stage supports only the two pre-existing exact legacy profiles.
++  function legacySchulbereich(ort) {
++    if (ort.ferien !== true || ort.alleRegionen || !ort.region) return null;
++    const known = ort.land === "PL" ? ["pl-men-general", "general-public-school"] :
++      ort.land === "CZ" ? ["cz-msmt-general", "general-school-calendar"] : null;
++    if (!known || !LAENDER.find(l => l.code === ort.land)?.regionen.some(r => r[0] === ort.region)) return null;
++    const source = holidaySourceRouting.sources[known[0]];
++    const policy = holidaySourceRouting.policies.filter(p => p.country === ort.land && p.art === "school-holiday");
++    if (policy.length !== 1 || !policy[0].sources.includes(known[0]) ||
++        source?.country !== ort.land || source.art !== "school-holiday" ||
++        source.scope !== known[1] || !source.regions.includes(ort.region)) return null;
++    return { version: 1, country: ort.land, region: ort.region, scope: known[1] };
++  }
++  function normalisiereSchulbereichAuswahl(raw, ort) {
++    if (!Object.prototype.hasOwnProperty.call(raw, "schulbereichAuswahl"))
++      return raw.ferien === true ? legacySchulbereich(ort) || undefined : undefined;
++    const key = raw.schulbereichAuswahl;
++    if (!key || key.version !== 1 || typeof key.country !== "string" ||
++        !/^[A-Z]{2}$/.test(key.country) || typeof key.region !== "string" ||
++        (key.region !== "" && (!key.region.startsWith(key.country + "-") ||
++          !/^[A-Z]{2}-[A-Z0-9-]{1,60}$/.test(key.region))) ||
++        typeof key.scope !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/.test(key.scope)) return null;
++    // Keep a well-formed unavailable or mismatched choice, never silently remigrate it.
++    return { version: 1, country: key.country, region: key.region, scope: key.scope };
++  }
++  function aktualisiereSchulbereichAuswahl(ort, vorher, bewusst) {
++    const changed = ["land", "region", "alleRegionen"].some(k => ort[k] !== vorher[k]);
++    if (changed) delete ort.schulbereichAuswahl;
++    if (bewusst && !Object.prototype.hasOwnProperty.call(ort, "schulbereichAuswahl")) {
++      const key = legacySchulbereich(ort);
++      if (key) ort.schulbereichAuswahl = key;
++    }
++  }
++  function schulbereichAbrufKompatibel(ort) {
++    if (!ort.ferien || !Object.prototype.hasOwnProperty.call(ort, "schulbereichAuswahl")) return true;
++    const key = ort.schulbereichAuswahl, legacy = legacySchulbereich(ort);
++    if (!key || !legacy || key.version !== 1 || key.country !== legacy.country ||
++        key.region !== legacy.region || key.scope !== legacy.scope) return false;
++    // The existing native request has no explicit scope parameter. Never send
++    // this request if the registry could select an alternative school type.
++    const policy = holidaySourceRouting.policies.find(p => p.country === ort.land && p.art === "school-holiday");
++    return policy.sources.every(id => {
++      const p = holidaySourceRouting.sources[id];
++      return p && p.country === ort.land && p.art === "school-holiday" &&
++        (!p.regions.includes(ort.region) || p.scope === key.scope);
++    });
++  }
++
++  function normalisiereFeiertagsAbrufNachweis(value, historisch = false) {
+@@ -35042,1 +35096,2 @@
+-    if (!o.land) return _("Choose a country first.");
++    if (!o.land) return _("Choose a country first.");
++    if (!schulbereichAbrufKompatibel(o)) return _("School holidays are not available for this region.");
+@@ -35152,3 +35207,4 @@
+-    if (feiertageLaufen) return;
+-    feiertageLaufen = true;
+-    letzteSchulferienAbrufe.delete(DATEN);
++    if (!schulbereichAbrufKompatibel(o)) { zettel(_("School holidays are not available for this region.")); return; }
++    if (feiertageLaufen) return;
++    feiertageLaufen = true;
++    letzteSchulferienAbrufe.delete(DATEN);
+@@ -44218,3 +44274,6 @@
+-    if (["land", "region", "alleRegionen", "ferien"].some(key => current[key] !== next[key]))
+-      entwerteFeiertagsAbrufe();
+-    Object.assign(current, next);
++    aktualisiereSchulbereichAuswahl(next, current, values.region !== undefined || values.ferien === true);
++    if (["land", "region", "alleRegionen", "ferien"].some(key => current[key] !== next[key]) ||
++        JSON.stringify(current.schulbereichAuswahl) !== JSON.stringify(next.schulbereichAuswahl))
++      entwerteFeiertagsAbrufe();
++    if (!Object.prototype.hasOwnProperty.call(next, "schulbereichAuswahl")) delete current.schulbereichAuswahl;
++    Object.assign(current, next);
+@@ -44484,1 +44543,2 @@
+-          if (new Set(args.years).size !== args.years.length) throw new MagnolieMcp.ToolError("invalid_selection", "Holiday years must be unique");
++          if (!schulbereichAbrufKompatibel(settings)) throw new MagnolieMcp.ToolError("invalid_selection", "School holidays are not available for this region");
++          if (new Set(args.years).size !== args.years.length) throw new MagnolieMcp.ToolError("invalid_selection", "Holiday years must be unique");
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -9095,1 +9095,3 @@
+-    o.feiertage = or.feiertage !== false;
++    o.feiertage = or.feiertage !== false;
++    const schulbereich = normalisiereSchulbereichAuswahl(or, o);
++    if (schulbereich !== undefined) o.schulbereichAuswahl = schulbereich;
+@@ -26836,1 +26838,2 @@
+-    const vorherigeKalenderauswahl = [ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf];
++    const vorherigeKalenderauswahl = [ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf];
++    const vorherigerSchulbereich = { ...ort };
+@@ -26884,2 +26887,4 @@
+-    if ([ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf]
+-        .some((wert, index) => wert !== vorherigeKalenderauswahl[index])) entwerteFeiertagsAbrufe();
++    aktualisiereSchulbereichAuswahl(ort, vorherigerSchulbereich, ferienZustimmung);
++    if ([ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf]
++        .some((wert, index) => wert !== vorherigeKalenderauswahl[index]) ||
++        JSON.stringify(ort.schulbereichAuswahl) !== JSON.stringify(vorherigerSchulbereich.schulbereichAuswahl)) entwerteFeiertagsAbrufe();
+@@ -33678,1 +33683,50 @@
+-  function normalisiereFeiertagsAbrufNachweis(value, historisch = false) {
++  // A school scope is a durable choice, not a provider, year or source revision.
++  // This migration stage supports only the two pre-existing exact legacy profiles.
++  function legacySchulbereich(ort) {
++    if (ort.ferien !== true || ort.alleRegionen || !ort.region) return null;
++    const known = ort.land === "PL" ? ["pl-men-general", "general-public-school"] :
++      ort.land === "CZ" ? ["cz-msmt-general", "general-school-calendar"] : null;
++    if (!known || !LAENDER.find(l => l.code === ort.land)?.regionen.some(r => r[0] === ort.region)) return null;
++    const source = holidaySourceRouting.sources[known[0]];
++    const policy = holidaySourceRouting.policies.filter(p => p.country === ort.land && p.art === "school-holiday");
++    if (policy.length !== 1 || !policy[0].sources.includes(known[0]) ||
++        source?.country !== ort.land || source.art !== "school-holiday" ||
++        source.scope !== known[1] || !source.regions.includes(ort.region)) return null;
++    return { version: 1, country: ort.land, region: ort.region, scope: known[1] };
++  }
++  function normalisiereSchulbereichAuswahl(raw, ort) {
++    if (!Object.prototype.hasOwnProperty.call(raw, "schulbereichAuswahl"))
++      return raw.ferien === true ? legacySchulbereich(ort) || undefined : undefined;
++    const key = raw.schulbereichAuswahl;
++    if (!key || key.version !== 1 || typeof key.country !== "string" ||
++        !/^[A-Z]{2}$/.test(key.country) || typeof key.region !== "string" ||
++        (key.region !== "" && (!key.region.startsWith(key.country + "-") ||
++          !/^[A-Z]{2}-[A-Z0-9-]{1,60}$/.test(key.region))) ||
++        typeof key.scope !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/.test(key.scope)) return null;
++    // Keep a well-formed unavailable or mismatched choice, never silently remigrate it.
++    return { version: 1, country: key.country, region: key.region, scope: key.scope };
++  }
++  function aktualisiereSchulbereichAuswahl(ort, vorher, bewusst) {
++    const changed = ["land", "region", "alleRegionen"].some(k => ort[k] !== vorher[k]);
++    if (changed) delete ort.schulbereichAuswahl;
++    if (bewusst && !Object.prototype.hasOwnProperty.call(ort, "schulbereichAuswahl")) {
++      const key = legacySchulbereich(ort);
++      if (key) ort.schulbereichAuswahl = key;
++    }
++  }
++  function schulbereichAbrufKompatibel(ort) {
++    if (!ort.ferien || !Object.prototype.hasOwnProperty.call(ort, "schulbereichAuswahl")) return true;
++    const key = ort.schulbereichAuswahl, legacy = legacySchulbereich(ort);
++    if (!key || !legacy || key.version !== 1 || key.country !== legacy.country ||
++        key.region !== legacy.region || key.scope !== legacy.scope) return false;
++    // The existing native request has no explicit scope parameter. Never send
++    // this request if the registry could select an alternative school type.
++    const policy = holidaySourceRouting.policies.find(p => p.country === ort.land && p.art === "school-holiday");
++    return policy.sources.every(id => {
++      const p = holidaySourceRouting.sources[id];
++      return p && p.country === ort.land && p.art === "school-holiday" &&
++        (!p.regions.includes(ort.region) || p.scope === key.scope);
++    });
++  }
++
++  function normalisiereFeiertagsAbrufNachweis(value, historisch = false) {
+@@ -33743,1 +33797,2 @@
+-    if (!o.land) return _("Choose a country first.");
++    if (!o.land) return _("Choose a country first.");
++    if (!schulbereichAbrufKompatibel(o)) return _("School holidays are not available for this region.");
+@@ -33853,3 +33908,4 @@
+-    if (feiertageLaufen) return;
+-    feiertageLaufen = true;
+-    letzteSchulferienAbrufe.delete(DATEN);
++    if (!schulbereichAbrufKompatibel(o)) { zettel(_("School holidays are not available for this region.")); return; }
++    if (feiertageLaufen) return;
++    feiertageLaufen = true;
++    letzteSchulferienAbrufe.delete(DATEN);
+@@ -42981,3 +43037,6 @@
+-    if (["land", "region", "alleRegionen", "ferien"].some(key => current[key] !== next[key]))
+-      entwerteFeiertagsAbrufe();
+-    Object.assign(current, next);
++    aktualisiereSchulbereichAuswahl(next, current, values.region !== undefined || values.ferien === true);
++    if (["land", "region", "alleRegionen", "ferien"].some(key => current[key] !== next[key]) ||
++        JSON.stringify(current.schulbereichAuswahl) !== JSON.stringify(next.schulbereichAuswahl))
++      entwerteFeiertagsAbrufe();
++    if (!Object.prototype.hasOwnProperty.call(next, "schulbereichAuswahl")) delete current.schulbereichAuswahl;
++    Object.assign(current, next);
+@@ -43247,1 +43306,2 @@
+-          if (new Set(args.years).size !== args.years.length) throw new MagnolieMcp.ToolError("invalid_selection", "Holiday years must be unique");
++          if (!schulbereichAbrufKompatibel(settings)) throw new MagnolieMcp.ToolError("invalid_selection", "School holidays are not available for this region");
++          if (new Set(args.years).size !== args.years.length) throw new MagnolieMcp.ToolError("invalid_selection", "Holiday years must be unique");
