@@ -1,0 +1,33 @@
+name: Review Swift native calendar envelope 860
+on:
+  push:
+    branches: [review/holiday-regional-swift-envelope-860-20261201]
+permissions:
+  contents: read
+jobs:
+  swift-envelope:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Compose six pinned patches and run real Swift service plus host response builder
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 77f27ea4ae0e344c73db819f9ae7eef6a7900af9 HEAD
+          git diff --exit-code 77f27ea4ae0e344c73db819f9ae7eef6a7900af9 HEAD -- . ':!.github/workflows/review-native-swift-envelope-860.yml' ':!patches/review-native-swift-envelope-860'
+          (cd patches/review-regional-integrated-860 && shasum -a 256 -c SHA256SUMS)
+          for p in patches/review-regional-integrated-860/0*.patch; do git apply --check "$p"; git apply "$p"; done
+          python3 -B patches/review-regional-integrated-860/apply-desktop.py
+          git diff -- magnolie-organizer/web/anwendung.js magnolie-organizer-windows/app/web/anwendung.js > "$RUNNER_TEMP/desktop.patch"
+          echo "100411af4c4803f1751a8b3f0ea724b86939cbfb407313786ce7eb51db300adf  $RUNNER_TEMP/desktop.patch" | shasum -a 256 -c -
+          git diff --exit-code -- contracts/holiday-source-routing.json
+          python3 -B patches/review-native-swift-envelope-860/prepare.py "$RUNNER_TEMP/Probe.swift"
+          p=Magnolie-Organizer-macOS-Beta
+          swiftc --version
+          swiftc "$p/Sources/BetaCore/HolidayService.swift" "$p/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift" "$p/tests/holiday-groups-live/Doubles.swift" "$RUNNER_TEMP/Probe.swift" -o "$RUNNER_TEMP/probe"
+          "$RUNNER_TEMP/probe"
+          git diff --exit-code -- contracts/holiday-source-routing.json
