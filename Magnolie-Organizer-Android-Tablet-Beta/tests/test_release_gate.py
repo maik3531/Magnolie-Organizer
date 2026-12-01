@@ -32,7 +32,8 @@ SPEC.loader.exec_module(gate)
 def policy():
     return dict(schema=1, sourceCommit="a" * 40, applicationId=gate.APPLICATION_ID,
                 versionCode=20031, versionName="2.0.31", minSdk=26, targetSdk=35,
-                signerSha256="1" * 64, forbiddenSignerSha256=["2" * 64], mode="initial",
+                 signerSha256="1" * 64, forbiddenSignerSha256=[gate.NOTES_SIGNER_SHA256, "2" * 64],
+                 mode="initial",
                 previousApkSha256=None, previousVersionCode=None)
 
 
@@ -95,6 +96,11 @@ class PolicyTest(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 gate.check_policy(value)
 
+    def test_unrelated_exclusions_cannot_authorize_the_notes_signer(self):
+        with self.assertRaisesRegex(ValueError, "known Magnolie Notes"):
+            gate.check_policy({**policy(), "signerSha256": gate.NOTES_SIGNER_SHA256,
+                               "forbiddenSignerSha256": ["2" * 64]})
+
     def test_notes_debug_and_different_app_identity_are_blocked(self):
         for name in ("io.gitlab.maik3531.magnolienotes", "io.gitlab.maik3531.magnolietabletbeta",
                      gate.APPLICATION_ID + ".debug", "com.example.tablet"):
@@ -110,7 +116,7 @@ class PolicyTest(unittest.TestCase):
                 gate.check_policy({**policy(), key: value})
 
     def test_release_cannot_reuse_excluded_or_placeholder_signer(self):
-        for value in ("2" * 64, "0" * 64, "not-configured", None):
+        for value in (gate.NOTES_SIGNER_SHA256, "2" * 64, "0" * 64, "not-configured", None):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 gate.check_policy({**policy(), "signerSha256": value})
 

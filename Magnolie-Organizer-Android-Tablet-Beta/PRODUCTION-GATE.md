@@ -41,7 +41,7 @@ Die externe JSON-Policy hat Schema `1` und genau diese Felder:
 | `versionName` | Stabile Version `X.Y.Z`, ohne Beta-/Debug-Suffix |
 | `minSdk`, `targetSdk` | Unverändert 26 und 35; kein stilles Anheben |
 | `signerSha256` | Unabhängig festgelegter SHA-256 des dauerhaften Tablet-Zertifikats |
-| `forbiddenSignerSha256` | Nicht leere Liste der getrennten Notes-Zertifikate und weiterer ausdrücklich ausgeschlossener Identitäten |
+| `forbiddenSignerSha256` | Der im Gate gebundene öffentliche Fingerprint des Magnolie-Notes-Produktionszertifikats muss enthalten sein. Weitere Notes-Zertifikate und andere ausgeschlossene Identitäten ergänzen. |
 | `mode` | Ausdrücklich `initial` oder `upgrade` |
 | `previousApkSha256` | Beim Erstrelease `null`, beim Upgrade die genaue Vorgänger-APK |
 | `previousVersionCode` | Beim Erstrelease `null`, beim Upgrade strikt kleiner als der neue Wert |

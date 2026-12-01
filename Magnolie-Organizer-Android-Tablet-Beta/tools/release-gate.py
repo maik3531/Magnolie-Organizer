@@ -22,6 +22,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
 APPLICATION_ID = "io.gitlab.maik3531.magnolieorganizer.tablet"
+# Public certificate fingerprint verified against the signed Magnolie Notes 1.0.21 APK.
+NOTES_SIGNER_SHA256 = "ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a"
 ACTIVITY = "io.gitlab.maik3531.magnolietabletbeta.MainActivity"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -102,8 +104,10 @@ def check_policy(policy):
         fail("Policy must match the supported Tablet minSdk 26 / targetSdk 35")
     signer = digest_value(policy["signerSha256"])
     forbidden = policy["forbiddenSignerSha256"]
-    if not isinstance(forbidden, list) or not forbidden or any(not isinstance(item, str) for item in forbidden):
-        fail("The separate Notes signing identity must be explicitly excluded")
+    if not isinstance(forbidden, list) or any(not isinstance(item, str) for item in forbidden):
+        fail("Excluded signing identities must be a list of SHA-256 fingerprints")
+    if NOTES_SIGNER_SHA256 not in forbidden:
+        fail("The known Magnolie Notes signing identity must be explicitly excluded")
     if len(set(forbidden)) != len(forbidden):
         fail("Duplicate excluded signing identity")
     for item in forbidden:
