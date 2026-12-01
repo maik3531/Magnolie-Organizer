@@ -37,6 +37,15 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
+- [#810](https://github.com/maik3531/Magnolie-Organizer/issues/810): Der
+  Mac-Kandidatenbau erzeugt aus der optimierten nativen App ein
+  schreibgeschütztes DMG. Die App ist lokal ad hoc signiert; ohne
+  Apple-Entwicklerkonto hat sie keine Developer-ID-Signatur und ist nicht
+  von Apple notarisiert. Beim ersten Start kann macOS warnen oder den Start
+  blockieren. Der optionale CI-Pfad prüft das konkrete Image auf Apple Silicon
+  und Intel nacheinander. Er gibt Prüfberichte aus. Die native Abnahme der
+  fertigen Dateien, private Bereitstellung und gemeinsame Freigabe stehen aus.
+
 - [#884](https://github.com/maik3531/Magnolie-Organizer/issues/884): Die
   paketexterne GUI-Vorprüfung ist in `main` übernommen.
   Sie prüft Interaktivität, die tatsächliche
