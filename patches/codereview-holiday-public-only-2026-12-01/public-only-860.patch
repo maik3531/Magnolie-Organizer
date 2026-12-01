@@ -1,0 +1,196 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -35095,8 +35095,9 @@
+   }
+ 
+   function feiertagsAuswahlPasst(anfrage, ferienPruefen = true) {
+-    return anfrage?.daten === DATEN && ["land", "region", "alleRegionen", ...(ferienPruefen ? ["ferien"] : [])]
+-      .every(key => anfrage[key] === DATEN.einstellungen.ort[key]);
++    return anfrage?.daten === DATEN && ["land", "region", "alleRegionen"]
++      .every(key => anfrage[key] === DATEN.einstellungen.ort[key]) &&
++      (!ferienPruefen || (anfrage.ferienAuswahl ?? anfrage.ferien) === DATEN.einstellungen.ort.ferien);
+   }
+ 
+   function ortStandText() {
+@@ -35106,7 +35107,6 @@
+       return _("Retrieving holidays …");
+     }
+     if (!o.land) return _("Choose a country first.");
+-    if (!schulbereichAbrufKompatibel(o)) return _("School holidays are not available for this region.");
+     const gespeichert = normalisiereFeiertagsAbrufNachweis(o.abrufNachweis);
+     const abruf = letzteSchulferienAbrufe.get(DATEN) || (gespeichert ? { ...gespeichert, daten: DATEN } : null);
+     const ortPasst = feiertagsAuswahlPasst(abruf, false);
+@@ -35133,8 +35133,9 @@
+     }
+     const offeneFeiertage = [...feiertagsJahre].filter(([year, item]) => item.offeneFeiertagsJahre.includes(year))
+       .map(([year]) => year).sort((a, b) => a - b);
+-    const hinweise = [];
+-    // Only the most recent request for each selected data kind/year supersedes earlier display evidence.
++    const hinweise = [];
++    if (!schulbereichAbrufKompatibel(o)) hinweise.push(_("School holidays are not available for this region."));
++    // Only the most recent request for each selected data kind/year supersedes earlier display evidence.
+     const quellenAnzeige = [];
+     for (const [art, yearMap] of [["public-holiday", feiertagsJahre], ["school-holiday", ferienJahre]]) {
+       if (art === "school-holiday" && !o.ferien) continue;
+@@ -35197,7 +35198,12 @@
+     if (stand) stand.textContent = ortStandText();
+   }
+ 
+-  function feiertagsAbrufDaten(o, land, jahre) {
++  // Do not suppress the public calendar or change the persisted school choice.
++  function effektiveFeiertagsAuswahl(ort) {
++    return schulbereichAbrufKompatibel(ort) ? ort : { ...ort, ferien: false };
++  }
++
++  function feiertagsAbrufDaten(o, land, jahre) {
+     return { land: o.land, region: o.alleRegionen ? "" : o.region,
+       regionen: o.alleRegionen ? land.regionen : [],
+       regionErforderlich: !schulferienOhneRegion(land.code) && land.regionen.length > 0,
+@@ -35216,17 +35222,17 @@
+       zettel(_("School holidays are not available for this region."));
+       return;
+     }
+-    if (!schulbereichAbrufKompatibel(o)) { zettel(_("School holidays are not available for this region.")); return; }
+-    if (feiertageLaufen) return;
++    if (feiertageLaufen) return;
++    const abruf = effektiveFeiertagsAuswahl(o);
+     feiertageLaufen = true;
+     letzteSchulferienAbrufe.delete(DATEN);
+     feiertageAnfrage = { daten: DATEN, generation: feiertagsAuswahlGeneration(),
+-      land: o.land, region: o.region, ferien: o.ferien,
+-      alleRegionen: o.alleRegionen, jahre: Array.isArray(jahre) ? jahre.slice() : [] };
++      land: o.land, region: o.region, ferien: abruf.ferien, ferienAuswahl: o.ferien,
++      alleRegionen: o.alleRegionen, jahre: Array.isArray(jahre) ? jahre.slice() : [] };
+     const knopfFeld = $("#ort-abrufen");
+     if (knopfFeld) knopfFeld.disabled = true;
+     ortStandAktualisieren();
+-    Bruecke.sende({ cmd: "feiertage", ...feiertagsAbrufDaten(o, land, jahre) });
++    Bruecke.sende({ cmd: "feiertage", ...feiertagsAbrufDaten(abruf, land, jahre) });
+   }
+ 
+   function zeitZeileLetzterSync() {
+@@ -44552,20 +44558,21 @@
+         inputSchema: { type: "object", properties: { expected_revision: revision, years: { type: "array", minItems: 1, maxItems: 3, items: { type: "integer", minimum: 1900, maximum: 2200 } } }, required: ["expected_revision", "years"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true }, call: async (args, signal) => mcpSchreiben(signal, async () => {
+           const { book, before, generation } = await checked(args, signal), settings = kopie(DATEN.einstellungen.ort), country = LAENDER.find(item => item.code === settings.land);
+           if (!country || settings.region && !country.regionen.some(item => item[0] === settings.region)) throw new MagnolieMcp.ToolError("invalid_region", "Select a supported country/region before retrieval");
+-          if (!schulbereichAbrufKompatibel(settings)) throw new MagnolieMcp.ToolError("invalid_selection", "School holidays are not available for this region");
++          const abruf = effektiveFeiertagsAuswahl(settings);
+           if (new Set(args.years).size !== args.years.length) throw new MagnolieMcp.ToolError("invalid_selection", "Holiday years must be unique");
+           feiertageLaufen = true;
+           letzteSchulferienAbrufe.delete(book);
+           try {
+-            const value = await mcpNativeAufruf("feiertage", feiertagsAbrufDaten(settings, country, args.years), "feiertageErgebnis", signal);
++            const value = await mcpNativeAufruf("feiertage", feiertagsAbrufDaten(abruf, country, args.years), "feiertageErgebnis", signal);
+             if (signal.aborted || DATEN !== book || snapshot() !== before || generation !== feiertagsAuswahlGeneration(book)) throw new MagnolieMcp.ToolError("conflict", "Holiday settings changed during retrieval");
+             if (value.fehler || !Array.isArray(value.feiertage) || !Array.isArray(value.jahre) || value.jahre.length !== args.years.length || value.jahre.some(year => !args.years.includes(year))) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval failed or returned unexpected years");
+             mcpEditorPruefen();
+-            const imported = wendeFeiertageDatenAn(value, { ...settings, daten: book, jahre: args.years });
++            const imported = wendeFeiertageDatenAn(value, { ...abruf, daten: book, jahre: args.years });
+             if (imported === null) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval returned data outside the requested scope");
+             const coverage = letzteSchulferienAbrufe.get(book);
+             return { imported_count: imported,
+-              ...(coverage?.offeneJahre.length ? { unconfirmed_school_holiday_years: coverage.offeneJahre } : {}),
++              ...(settings.ferien && !abruf.ferien ? { unconfirmed_school_holiday_years: args.years.slice().sort((a, b) => a - b) } :
++                coverage?.offeneJahre.length ? { unconfirmed_school_holiday_years: coverage.offeneJahre } : {}),
+               ...(coverage?.offeneFeiertagsJahre.length ? { unconfirmed_public_holiday_years: coverage.offeneFeiertagsJahre } : {}) };
+           } finally { feiertageLaufen = false; }
+         }) }
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -33796,8 +33796,9 @@
+   }
+ 
+   function feiertagsAuswahlPasst(anfrage, ferienPruefen = true) {
+-    return anfrage?.daten === DATEN && ["land", "region", "alleRegionen", ...(ferienPruefen ? ["ferien"] : [])]
+-      .every(key => anfrage[key] === DATEN.einstellungen.ort[key]);
++    return anfrage?.daten === DATEN && ["land", "region", "alleRegionen"]
++      .every(key => anfrage[key] === DATEN.einstellungen.ort[key]) &&
++      (!ferienPruefen || (anfrage.ferienAuswahl ?? anfrage.ferien) === DATEN.einstellungen.ort.ferien);
+   }
+ 
+   function ortStandText() {
+@@ -33807,7 +33808,6 @@
+       return _("Retrieving holidays …");
+     }
+     if (!o.land) return _("Choose a country first.");
+-    if (!schulbereichAbrufKompatibel(o)) return _("School holidays are not available for this region.");
+     const gespeichert = normalisiereFeiertagsAbrufNachweis(o.abrufNachweis);
+     const abruf = letzteSchulferienAbrufe.get(DATEN) || (gespeichert ? { ...gespeichert, daten: DATEN } : null);
+     const ortPasst = feiertagsAuswahlPasst(abruf, false);
+@@ -33834,8 +33834,9 @@
+     }
+     const offeneFeiertage = [...feiertagsJahre].filter(([year, item]) => item.offeneFeiertagsJahre.includes(year))
+       .map(([year]) => year).sort((a, b) => a - b);
+-    const hinweise = [];
+-    // Only the most recent request for each selected data kind/year supersedes earlier display evidence.
++    const hinweise = [];
++    if (!schulbereichAbrufKompatibel(o)) hinweise.push(_("School holidays are not available for this region."));
++    // Only the most recent request for each selected data kind/year supersedes earlier display evidence.
+     const quellenAnzeige = [];
+     for (const [art, yearMap] of [["public-holiday", feiertagsJahre], ["school-holiday", ferienJahre]]) {
+       if (art === "school-holiday" && !o.ferien) continue;
+@@ -33898,7 +33899,12 @@
+     if (stand) stand.textContent = ortStandText();
+   }
+ 
+-  function feiertagsAbrufDaten(o, land, jahre) {
++  // Do not suppress the public calendar or change the persisted school choice.
++  function effektiveFeiertagsAuswahl(ort) {
++    return schulbereichAbrufKompatibel(ort) ? ort : { ...ort, ferien: false };
++  }
++
++  function feiertagsAbrufDaten(o, land, jahre) {
+     return { land: o.land, region: o.alleRegionen ? "" : o.region,
+       regionen: o.alleRegionen ? land.regionen : [],
+       regionErforderlich: !schulferienOhneRegion(land.code) && land.regionen.length > 0,
+@@ -33917,17 +33923,17 @@
+       zettel(_("School holidays are not available for this region."));
+       return;
+     }
+-    if (!schulbereichAbrufKompatibel(o)) { zettel(_("School holidays are not available for this region.")); return; }
+-    if (feiertageLaufen) return;
++    if (feiertageLaufen) return;
++    const abruf = effektiveFeiertagsAuswahl(o);
+     feiertageLaufen = true;
+     letzteSchulferienAbrufe.delete(DATEN);
+     feiertageAnfrage = { daten: DATEN, generation: feiertagsAuswahlGeneration(),
+-      land: o.land, region: o.region, ferien: o.ferien,
+-      alleRegionen: o.alleRegionen, jahre: Array.isArray(jahre) ? jahre.slice() : [] };
++      land: o.land, region: o.region, ferien: abruf.ferien, ferienAuswahl: o.ferien,
++      alleRegionen: o.alleRegionen, jahre: Array.isArray(jahre) ? jahre.slice() : [] };
+     const knopfFeld = $("#ort-abrufen");
+     if (knopfFeld) knopfFeld.disabled = true;
+     ortStandAktualisieren();
+-    const { land: landCode, region, regionen, regionErforderlich, ferien } = feiertagsAbrufDaten(o, land, jahre);
++    const { land: landCode, region, regionen, regionErforderlich, ferien } = feiertagsAbrufDaten(abruf, land, jahre);
+     Bruecke.sende({ cmd: "feiertage", land: landCode, region, regionen, regionErforderlich, jahre, ferien });
+   }
+ 
+@@ -43315,20 +43321,21 @@
+         inputSchema: { type: "object", properties: { expected_revision: revision, years: { type: "array", minItems: 1, maxItems: 3, items: { type: "integer", minimum: 1900, maximum: 2200 } } }, required: ["expected_revision", "years"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true }, call: async (args, signal) => mcpSchreiben(signal, async () => {
+           const { book, before, generation } = await checked(args, signal), settings = kopie(DATEN.einstellungen.ort), country = LAENDER.find(item => item.code === settings.land);
+           if (!country || settings.region && !country.regionen.some(item => item[0] === settings.region)) throw new MagnolieMcp.ToolError("invalid_region", "Select a supported country/region before retrieval");
+-          if (!schulbereichAbrufKompatibel(settings)) throw new MagnolieMcp.ToolError("invalid_selection", "School holidays are not available for this region");
++          const abruf = effektiveFeiertagsAuswahl(settings);
+           if (new Set(args.years).size !== args.years.length) throw new MagnolieMcp.ToolError("invalid_selection", "Holiday years must be unique");
+           feiertageLaufen = true;
+           letzteSchulferienAbrufe.delete(book);
+           try {
+-            const value = await mcpNativeAufruf("feiertage", feiertagsAbrufDaten(settings, country, args.years), "feiertageErgebnis", signal);
++            const value = await mcpNativeAufruf("feiertage", feiertagsAbrufDaten(abruf, country, args.years), "feiertageErgebnis", signal);
+             if (signal.aborted || DATEN !== book || snapshot() !== before || generation !== feiertagsAuswahlGeneration(book)) throw new MagnolieMcp.ToolError("conflict", "Holiday settings changed during retrieval");
+             if (value.fehler || !Array.isArray(value.feiertage) || !Array.isArray(value.jahre) || value.jahre.length !== args.years.length || value.jahre.some(year => !args.years.includes(year))) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval failed or returned unexpected years");
+             mcpEditorPruefen();
+-            const imported = wendeFeiertageDatenAn(value, { ...settings, daten: book, jahre: args.years });
++            const imported = wendeFeiertageDatenAn(value, { ...abruf, daten: book, jahre: args.years });
+             if (imported === null) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval returned data outside the requested scope");
+             const coverage = letzteSchulferienAbrufe.get(book);
+             return { imported_count: imported,
+-              ...(coverage?.offeneJahre.length ? { unconfirmed_school_holiday_years: coverage.offeneJahre } : {}),
++              ...(settings.ferien && !abruf.ferien ? { unconfirmed_school_holiday_years: args.years.slice().sort((a, b) => a - b) } :
++                coverage?.offeneJahre.length ? { unconfirmed_school_holiday_years: coverage.offeneJahre } : {}),
+               ...(coverage?.offeneFeiertagsJahre.length ? { unconfirmed_public_holiday_years: coverage.offeneFeiertagsJahre } : {}) };
+           } finally { feiertageLaufen = false; }
+         }) }
