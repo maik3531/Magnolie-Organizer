@@ -359,8 +359,10 @@ def generated_files(catalog):
         for key in ("sourceNoticeMaps", "scopeNoticeMaps", "noticeMaps", "statusNoticeMaps", "scopeNameMaps", "statusValidUntil"):
             if key in profile:
                 metadata[key] = profile[key]
-        region_list = ", ".join("[" + json.dumps(scope) + ", msgid(" +
-            json.dumps(profile.get("regionNames", {}).get(scope, {}).get("en", scope), ensure_ascii=False) + ")]"
+        # Scope labels come from regionNames at runtime, with the reviewed
+        # English label as fallback. They are data, not Gettext messages.
+        region_list = ", ".join("[" + json.dumps(scope) + ", " +
+            json.dumps(profile.get("regionNames", {}).get(scope, {}).get("en", scope), ensure_ascii=False) + "]"
             for scope in profile["regions"])
         fields = json.dumps(metadata, ensure_ascii=False, separators=(",", ":"))[1:-1]
         web_rows.append('    { code: ' + json.dumps(code) + ', name: msgid(' + json.dumps(name, ensure_ascii=False)

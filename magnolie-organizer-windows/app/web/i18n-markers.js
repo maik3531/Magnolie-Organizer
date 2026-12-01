@@ -1,4 +1,10 @@
 /* Nur für xgettext; diese Datei wird nicht in der Anwendung geladen. */
+/* Existing translations for calendar scopes read from the bundled data. Refs #860. */
+gettext("England");
+gettext("Federal employees (Monday–Friday)");
+gettext("Northern Ireland");
+gettext("Scotland");
+gettext("Wales");
 /* Data-driven phone-media.js controls; share the existing Linux translations. */
 gettext("Photos only");
 gettext("Import phone → PC only");
