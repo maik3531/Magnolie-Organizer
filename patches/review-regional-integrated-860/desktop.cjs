@@ -80,6 +80,30 @@ const cases = [
       assert.equal(school(b.entries()).length,1);
     } finally {b.close();}
   }],
+  ["Positive sibling cannot aggregate with same-date old managed legacy row", web => {
+    const expected=school(fixture.sibling.feiertage)[0];
+    const old=local("old-sn","DE-SN",{...expected,id:"old-sn",region:"DE-SN",regions:["DE-SN"],nationwide:false});
+    const b=boot(web,[old],options("DE-BY"));
+    try {
+      const before=find(b,"old-sn");b.start();b.reply(fixture.sibling);
+      assert.deepEqual(find(b,"old-sn"),before);
+      assert.ok(school(b.entries()).some(r=>r.id!=="old-sn" && r.regions.length===1 && r.regions[0]==="DE-BY"));
+      assert.equal(school(b.entries()).length,2);
+    } finally {b.close();}
+  }],
+  ["Negative current receipts distinguish owner and sibling", web => {
+    const b=boot(web,[],options("DE-BY"));
+    try {
+      b.start();
+      const p={country:"DE",region:"DE-BY",art:"school-holiday",year:2026,sourceRevision:"",scope:""};
+      b.reply({...fixture.sibling,quellen:[{...p,sourceId:"openholidays",status:"failed"},{...p,sourceId:"",status:"unavailable"}]});
+      const saved=b.save();
+      const receipts=saved.einstellungen.ort.abrufNachweis.quellen.filter(r=>r.art==="school-holiday");
+      assert.deepEqual(receipts,[{...p,sourceId:"openholidays",status:"failed"}]);
+      const reopen=boot(web,[],{},saved);
+      try {open(reopen);assert.ok(reopen.w.document.querySelector("#ort-stand").textContent.includes("OpenHolidays"));} finally {reopen.close();}
+    } finally {b.close();}
+  }],
   ["Sibling cannot use fabricated full-year authority even with positive year edges", web => {
     const b=boot(web,[local("old","DE-BY")],options("DE-BY"));
     try {

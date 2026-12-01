@@ -38,7 +38,27 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/holiday-node" --no-save --ignore-scripts --no-audit --no-fund jsdom@26.1.0
           export NODE_PATH="$RUNNER_TEMP/holiday-node/node_modules"
           python3 -B patches/review-regional-integrated-860/emit.py "$RUNNER_TEMP/holiday-proof/fixture.json"
+          set +e
+          node --expose-gc patches/review-regional-integrated-860/desktop.cjs "$RUNNER_TEMP/holiday-proof/fixture.json" "$RUNNER_TEMP/holiday-proof/baseline.json"
+          baseline=$?
+          set -e
+          test "$baseline" -ne 0
+          git diff --exit-code -- magnolie-organizer/web/anwendung.js magnolie-organizer-windows/app/web/anwendung.js
+          python3 -B patches/review-regional-integrated-860/apply-desktop.py
+          git diff -- magnolie-organizer/web/anwendung.js magnolie-organizer-windows/app/web/anwendung.js > "$RUNNER_TEMP/holiday-proof/regional-ownership-desktop-860.patch"
+          test -s "$RUNNER_TEMP/holiday-proof/regional-ownership-desktop-860.patch"
+          sha256sum "$RUNNER_TEMP/holiday-proof/regional-ownership-desktop-860.patch"
+          git apply --reverse --check "$RUNNER_TEMP/holiday-proof/regional-ownership-desktop-860.patch"
+          echo 'BEGIN PRODUCT PATCH'
+          cat "$RUNNER_TEMP/holiday-proof/regional-ownership-desktop-860.patch"
+          echo 'END PRODUCT PATCH'
+          node --check magnolie-organizer/web/anwendung.js
+          node --check magnolie-organizer-windows/app/web/anwendung.js
           node --expose-gc patches/review-regional-integrated-860/desktop.cjs "$RUNNER_TEMP/holiday-proof/fixture.json" "$RUNNER_TEMP/holiday-proof/desktop.json"
+          node --expose-gc magnolie-organizer-windows/tests/holiday-multisource.js
+          node --expose-gc magnolie-organizer-windows/tests/holiday-cz-msmt.js
+          python3 -B tools/generate_holiday_catalog.py --check
+          git diff --exit-code -- contracts/holiday-source-routing.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
