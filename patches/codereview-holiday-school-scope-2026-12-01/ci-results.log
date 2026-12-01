@@ -1,0 +1,94 @@
+2026-12-01T12:57:45.4316191Z Switched to a new branch 'review/holiday-school-scope-continuity-860-20261201'
+2026-12-01T12:57:45.4324133Z branch 'review/holiday-school-scope-continuity-860-20261201' set up to track 'origin/review/holiday-school-scope-continuity-860-20261201'.
+2026-12-01T12:57:45.4361358Z ##[endgroup]
+2026-12-01T12:57:45.4398458Z [command]/usr/bin/git log -1 --format=%H
+2026-12-01T12:57:45.4419639Z f1c1b16680be95d69fe44bfe4f6b14b5bb2651d6
+2026-12-01T12:57:45.4429140Z ##[group]Removing auth
+2026-12-01T12:57:45.4429726Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T12:57:45.4452945Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T12:57:45.4613462Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T12:57:45.4633089Z http.https://github.com/.extraheader
+2026-12-01T12:57:45.4637868Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-01T12:57:45.4659086Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T12:57:45.4807205Z ##[endgroup]
+2026-12-01T12:57:45.4960850Z ##[group]Run set -euo pipefail
+2026-12-01T12:57:45.4961278Z [36;1mset -euo pipefail[0m
+2026-12-01T12:57:45.4961992Z [36;1mecho "daea7593985ca6f578039010e214b019f5c510298ffe56924308b8d74e7335fd  patches/codereview-holiday-school-scope-2026-12-01/holiday-school-scope-continuity-860.patch" | sha256sum -c -[0m
+2026-12-01T12:57:45.4962874Z [36;1mgit apply --reverse --check patches/codereview-holiday-school-scope-2026-12-01/holiday-school-scope-continuity-860.patch[0m
+2026-12-01T12:57:45.4963583Z [36;1mgit show 41fd5458ba5a120131de44f218b610a6ab05269d:tools/generate_holiday_catalog.py > tools/generate_holiday_catalog.py[0m
+2026-12-01T12:57:45.4964045Z [36;1mset +e[0m
+2026-12-01T12:57:45.4964453Z [36;1mpython3 -B tools/test_holiday_school_scope_continuity.py -v > "$RUNNER_TEMP/scope-baseline.log" 2>&1[0m
+2026-12-01T12:57:45.4964871Z [36;1mrc=$?[0m
+2026-12-01T12:57:45.4965083Z [36;1mset -e[0m
+2026-12-01T12:57:45.4965329Z [36;1mcat "$RUNNER_TEMP/scope-baseline.log"[0m
+2026-12-01T12:57:45.4965902Z [36;1mtest "$rc" = 1[0m
+2026-12-01T12:57:45.4966271Z [36;1mgrep -F 'FAILED (failures=2)' "$RUNNER_TEMP/scope-baseline.log"[0m
+2026-12-01T12:57:45.4966743Z [36;1mgrep -F 'FAIL: test_same_region_disjoint_years_requires_selector' "$RUNNER_TEMP/scope-baseline.log"[0m
+2026-12-01T12:57:45.4967294Z [36;1mgrep -F 'FAIL: test_same_national_selection_disjoint_years_requires_selector' "$RUNNER_TEMP/scope-baseline.log"[0m
+2026-12-01T12:57:45.4967811Z [36;1mgit restore --source=HEAD -- tools/generate_holiday_catalog.py[0m
+2026-12-01T12:57:46.0175598Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-01T12:57:46.0176328Z ##[endgroup]
+2026-12-01T12:57:46.0824318Z patches/codereview-holiday-school-scope-2026-12-01/holiday-school-scope-continuity-860.patch: OK
+2026-12-01T12:57:46.3198690Z test_disjoint_regions_allow_different_scope (__main__.SchoolScopeContinuityTests.test_disjoint_regions_allow_different_scope) ... ok
+2026-12-01T12:57:46.3199486Z test_nonverified_alternatives_not_activated (__main__.SchoolScopeContinuityTests.test_nonverified_alternatives_not_activated) ... ok
+2026-12-01T12:57:46.3200322Z test_public_kind_not_affected (__main__.SchoolScopeContinuityTests.test_public_kind_not_affected) ... ok
+2026-12-01T12:57:46.3201035Z test_same_national_selection_disjoint_years_requires_selector (__main__.SchoolScopeContinuityTests.test_same_national_selection_disjoint_years_requires_selector) ... FAIL
+2026-12-01T12:57:46.3201821Z test_same_region_disjoint_years_requires_selector (__main__.SchoolScopeContinuityTests.test_same_region_disjoint_years_requires_selector) ... FAIL
+2026-12-01T12:57:46.3202570Z test_same_region_same_year_still_rejected (__main__.SchoolScopeContinuityTests.test_same_region_same_year_still_rejected) ... ok
+2026-12-01T12:57:46.3203220Z test_same_scope_new_source_year_allowed (__main__.SchoolScopeContinuityTests.test_same_scope_new_source_year_allowed) ... ok
+2026-12-01T12:57:46.3203597Z 
+2026-12-01T12:57:46.3203745Z ======================================================================
+2026-12-01T12:57:46.3204310Z FAIL: test_same_national_selection_disjoint_years_requires_selector (__main__.SchoolScopeContinuityTests.test_same_national_selection_disjoint_years_requires_selector)
+2026-12-01T12:57:46.3204903Z ----------------------------------------------------------------------
+2026-12-01T12:57:46.3205278Z Traceback (most recent call last):
+2026-12-01T12:57:46.3206042Z   File "/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/tools/test_holiday_school_scope_continuity.py", line 49, in test_same_national_selection_disjoint_years_requires_selector
+2026-12-01T12:57:46.3207109Z     with self.assertRaisesRegex(AssertionError, "exclusive school scopes"):
+2026-12-01T12:57:46.3207470Z AssertionError: AssertionError not raised
+2026-12-01T12:57:46.3207657Z 
+2026-12-01T12:57:46.3207813Z ======================================================================
+2026-12-01T12:57:46.3208458Z FAIL: test_same_region_disjoint_years_requires_selector (__main__.SchoolScopeContinuityTests.test_same_region_disjoint_years_requires_selector)
+2026-12-01T12:57:46.3209084Z ----------------------------------------------------------------------
+2026-12-01T12:57:46.3209413Z Traceback (most recent call last):
+2026-12-01T12:57:46.3209970Z   File "/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/tools/test_holiday_school_scope_continuity.py", line 45, in test_same_region_disjoint_years_requires_selector
+2026-12-01T12:57:46.3210644Z     with self.assertRaisesRegex(AssertionError, "exclusive school scopes"):
+2026-12-01T12:57:46.3211005Z AssertionError: AssertionError not raised
+2026-12-01T12:57:46.3211171Z 
+2026-12-01T12:57:46.3211325Z ----------------------------------------------------------------------
+2026-12-01T12:57:46.3211631Z Ran 7 tests in 0.149s
+2026-12-01T12:57:46.3211752Z 
+2026-12-01T12:57:46.3211862Z FAILED (failures=2)
+2026-12-01T12:57:46.3212086Z FAILED (failures=2)
+2026-12-01T12:57:46.3214558Z FAIL: test_same_region_disjoint_years_requires_selector (__main__.SchoolScopeContinuityTests.test_same_region_disjoint_years_requires_selector)
+2026-12-01T12:57:46.3223321Z FAIL: test_same_national_selection_disjoint_years_requires_selector (__main__.SchoolScopeContinuityTests.test_same_national_selection_disjoint_years_requires_selector)
+2026-12-01T12:57:46.3285453Z ##[group]Run set -euo pipefail
+2026-12-01T12:57:46.3286162Z [36;1mset -euo pipefail[0m
+2026-12-01T12:57:46.3286502Z [36;1mpython3 -B tools/test_holiday_school_scope_continuity.py -v[0m
+2026-12-01T12:57:46.3286876Z [36;1mpython3 -B tools/generate_holiday_catalog.py --check[0m
+2026-12-01T12:57:46.3287210Z [36;1mgit diff --exit-code[0m
+2026-12-01T12:57:46.3310513Z shell: /usr/bin/bash -e {0}
+2026-12-01T12:57:46.3310904Z ##[endgroup]
+2026-12-01T12:57:46.3948362Z test_disjoint_regions_allow_different_scope (__main__.SchoolScopeContinuityTests.test_disjoint_regions_allow_different_scope) ... ok
+2026-12-01T12:57:46.4408819Z test_nonverified_alternatives_not_activated (__main__.SchoolScopeContinuityTests.test_nonverified_alternatives_not_activated) ... ok
+2026-12-01T12:57:46.4566974Z test_public_kind_not_affected (__main__.SchoolScopeContinuityTests.test_public_kind_not_affected) ... ok
+2026-12-01T12:57:46.4726207Z test_same_national_selection_disjoint_years_requires_selector (__main__.SchoolScopeContinuityTests.test_same_national_selection_disjoint_years_requires_selector) ... ok
+2026-12-01T12:57:46.4884024Z test_same_region_disjoint_years_requires_selector (__main__.SchoolScopeContinuityTests.test_same_region_disjoint_years_requires_selector) ... ok
+2026-12-01T12:57:46.5042358Z test_same_region_same_year_still_rejected (__main__.SchoolScopeContinuityTests.test_same_region_same_year_still_rejected) ... ok
+2026-12-01T12:57:46.5204501Z test_same_scope_new_source_year_allowed (__main__.SchoolScopeContinuityTests.test_same_scope_new_source_year_allowed) ... ok
+2026-12-01T12:57:46.5204960Z 
+2026-12-01T12:57:46.5205135Z ----------------------------------------------------------------------
+2026-12-01T12:57:46.5205828Z Ran 7 tests in 0.145s
+2026-12-01T12:57:46.5206013Z 
+2026-12-01T12:57:46.5206096Z OK
+2026-12-01T12:57:47.0514807Z {"ok": true, "countries": 36, "entries": 3028, "generatedFiles": 10, "checkOnly": true}
+2026-12-01T12:57:47.5969965Z Post job cleanup.
+2026-12-01T12:57:47.6592951Z [command]/usr/bin/git version
+2026-12-01T12:57:47.6625593Z git version 2.56.1
+2026-12-01T12:57:47.6655661Z Temporarily overriding HOME='/home/runner/work/_temp/3e824971-d6fe-45f6-b250-42dfb54f67fa' before making global git config changes
+2026-12-01T12:57:47.6656729Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T12:57:47.6660799Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Magnolie-Organizer/Magnolie-Organizer
+2026-12-01T12:57:47.6690233Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T12:57:47.6713603Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T12:57:47.6880732Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T12:57:47.6901223Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T12:57:47.7214785Z Cleaning up orphan processes
+2026-12-01T12:57:47.7489219Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
