@@ -1,0 +1,92 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -27168,8 +27168,9 @@
+       (landNamen[landText.toLocaleLowerCase("de")] || "");
+     const region = String(adresse.state || roh.state || "").trim();
+     const eigene = DATEN.einstellungen.adressen;
+-    const ort = DATEN.einstellungen.ort;
+-    const anschriftEingegeben = [adresse.firstName, adresse.lastName, adresse.street,
++    const ort = DATEN.einstellungen.ort;
++    const vorherigeKalenderauswahl = [ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf];
++    const anschriftEingegeben = [adresse.firstName, adresse.lastName, adresse.street,
+       adresse.postalCode, adresse.city].some((wert) => String(wert || "").trim());
+     const ortUebernehmen = roh.addressChanged === true || anschriftEingegeben ||
+       (!eigene.absender && !ort.land);
+@@ -27216,9 +27217,11 @@
+     }
+     if (typeof roh.schoolHolidays === "boolean") {
+       ort.ferien = ferienZustimmung;
+-      ort.setupFerienAbruf = ferienZustimmung;
+-    }
+-    DATEN.einstellungen.adressen.sortierung = roh.addressSort === "first-name"
++      ort.setupFerienAbruf = ferienZustimmung;
++    }
++    if ([ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf]
++        .some((wert, index) => wert !== vorherigeKalenderauswahl[index])) entwerteFeiertagsAbrufe();
++    DATEN.einstellungen.adressen.sortierung = roh.addressSort === "first-name"
+       ? "first-name" : "last-name";
+     if (typeof roh.backupPath === "string" && roh.backupPath.trim()) {
+       allgemein.sicherungsordner = roh.backupPath.trim().slice(0, 4096);
+@@ -28546,9 +28549,12 @@
+     if (!o.setupFerienAbruf || !o.ferien || !land ||
+         !land.regionen.some(([code]) => code === o.region)) return;
+     const bestand = DATEN;
+-    const region = o.region;
+-    nachDauerhaftemSpeichern(() => {
+-      if (DATEN !== bestand || !o.setupFerienAbruf || !o.ferien || o.land !== land.code || o.region !== region) return;
++    const region = o.region;
++    const generation = feiertagsAuswahlGeneration(bestand);
++    nachDauerhaftemSpeichern(() => {
++      if (DATEN !== bestand || DATEN.einstellungen.ort !== o ||
++          generation !== feiertagsAuswahlGeneration(bestand) || !o.setupFerienAbruf ||
++          !o.ferien || o.land !== land.code || o.region !== region) return;
+       const jahr = organizerDatumzeitTeile(new Date()).jahr;
+       starteFeiertage([jahr, jahr + 1]);
+     });
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -26832,8 +26832,9 @@
+       (landNamen[landText.toLocaleLowerCase("de")] || "");
+     const region = String(adresse.state || roh.state || "").trim();
+     const eigene = DATEN.einstellungen.adressen;
+-    const ort = DATEN.einstellungen.ort;
+-    const anschriftEingegeben = [adresse.firstName, adresse.lastName, adresse.street,
++    const ort = DATEN.einstellungen.ort;
++    const vorherigeKalenderauswahl = [ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf];
++    const anschriftEingegeben = [adresse.firstName, adresse.lastName, adresse.street,
+       adresse.postalCode, adresse.city].some((wert) => String(wert || "").trim());
+     const ortUebernehmen = roh.addressChanged === true || anschriftEingegeben ||
+       (!eigene.absender && !ort.land);
+@@ -26878,9 +26879,11 @@
+     }
+     if (typeof roh.schoolHolidays === "boolean") {
+       ort.ferien = ferienZustimmung;
+-      ort.setupFerienAbruf = ferienZustimmung;
+-    }
+-    DATEN.einstellungen.adressen.sortierung = roh.addressSort === "first-name"
++      ort.setupFerienAbruf = ferienZustimmung;
++    }
++    if ([ort.land, ort.region, ort.alleRegionen, ort.ferien, ort.setupFerienAbruf]
++        .some((wert, index) => wert !== vorherigeKalenderauswahl[index])) entwerteFeiertagsAbrufe();
++    DATEN.einstellungen.adressen.sortierung = roh.addressSort === "first-name"
+       ? "first-name" : "last-name";
+     if (typeof roh.backupPath === "string" && roh.backupPath.trim()) {
+       allgemein.sicherungsordner = roh.backupPath.trim().slice(0, 4096);
+@@ -28237,9 +28240,12 @@
+     if (!o.setupFerienAbruf || !o.ferien || !land ||
+         !land.regionen.some(([code]) => code === o.region)) return;
+     const bestand = DATEN;
+-    const region = o.region;
+-    nachDauerhaftemSpeichern(() => {
+-      if (DATEN !== bestand || !o.setupFerienAbruf || !o.ferien || o.land !== land.code || o.region !== region) return;
++    const region = o.region;
++    const generation = feiertagsAuswahlGeneration(bestand);
++    nachDauerhaftemSpeichern(() => {
++      if (DATEN !== bestand || DATEN.einstellungen.ort !== o ||
++          generation !== feiertagsAuswahlGeneration(bestand) || !o.setupFerienAbruf ||
++          !o.ferien || o.land !== land.code || o.region !== region) return;
+       const jahr = organizerDatumzeitTeile(new Date()).jahr;
+       starteFeiertage([jahr, jahr + 1]);
+     });

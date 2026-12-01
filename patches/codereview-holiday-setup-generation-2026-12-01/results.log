@@ -1,0 +1,162 @@
+{
+  "path": "magnolie-organizer/web/anwendung.js",
+  "sha": "f5d2b2f0aab33f9659363007f17ce978110ccf1f",
+  "before": [
+    {
+      "name": "unchanged SaveACK dispatches once",
+      "ok": true
+    },
+    {
+      "name": "clear invalidates pending SaveACK",
+      "ok": false
+    },
+    {
+      "name": "setup A-B-A rejects old callback",
+      "ok": false
+    },
+    {
+      "name": "setup opt-out/in rejects old callback",
+      "ok": false
+    },
+    {
+      "name": "replaced settings object rejects callback",
+      "ok": false
+    },
+    {
+      "name": "replaced book rejects callback",
+      "ok": true
+    },
+    {
+      "name": "unchanged setup preserves callback",
+      "ok": true
+    },
+    {
+      "name": "setup direct change bumps generation",
+      "ok": false
+    },
+    {
+      "name": "fresh callback after stale callback succeeds",
+      "ok": false
+    }
+  ],
+  "after": [
+    {
+      "name": "unchanged SaveACK dispatches once",
+      "ok": true
+    },
+    {
+      "name": "clear invalidates pending SaveACK",
+      "ok": true
+    },
+    {
+      "name": "setup A-B-A rejects old callback",
+      "ok": true
+    },
+    {
+      "name": "setup opt-out/in rejects old callback",
+      "ok": true
+    },
+    {
+      "name": "replaced settings object rejects callback",
+      "ok": true
+    },
+    {
+      "name": "replaced book rejects callback",
+      "ok": true
+    },
+    {
+      "name": "unchanged setup preserves callback",
+      "ok": true
+    },
+    {
+      "name": "setup direct change bumps generation",
+      "ok": true
+    },
+    {
+      "name": "fresh callback after stale callback succeeds",
+      "ok": true
+    }
+  ],
+  "forwardReverse": true
+}
+{
+  "path": "magnolie-organizer-windows/app/web/anwendung.js",
+  "sha": "335b7d70205bed892a898c87770a8a198f7f0c5a",
+  "before": [
+    {
+      "name": "unchanged SaveACK dispatches once",
+      "ok": true
+    },
+    {
+      "name": "clear invalidates pending SaveACK",
+      "ok": false
+    },
+    {
+      "name": "setup A-B-A rejects old callback",
+      "ok": false
+    },
+    {
+      "name": "setup opt-out/in rejects old callback",
+      "ok": false
+    },
+    {
+      "name": "replaced settings object rejects callback",
+      "ok": false
+    },
+    {
+      "name": "replaced book rejects callback",
+      "ok": true
+    },
+    {
+      "name": "unchanged setup preserves callback",
+      "ok": true
+    },
+    {
+      "name": "setup direct change bumps generation",
+      "ok": false
+    },
+    {
+      "name": "fresh callback after stale callback succeeds",
+      "ok": false
+    }
+  ],
+  "after": [
+    {
+      "name": "unchanged SaveACK dispatches once",
+      "ok": true
+    },
+    {
+      "name": "clear invalidates pending SaveACK",
+      "ok": true
+    },
+    {
+      "name": "setup A-B-A rejects old callback",
+      "ok": true
+    },
+    {
+      "name": "setup opt-out/in rejects old callback",
+      "ok": true
+    },
+    {
+      "name": "replaced settings object rejects callback",
+      "ok": true
+    },
+    {
+      "name": "replaced book rejects callback",
+      "ok": true
+    },
+    {
+      "name": "unchanged setup preserves callback",
+      "ok": true
+    },
+    {
+      "name": "setup direct change bumps generation",
+      "ok": true
+    },
+    {
+      "name": "fresh callback after stale callback succeeds",
+      "ok": true
+    }
+  ],
+  "forwardReverse": true
+}
