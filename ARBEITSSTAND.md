@@ -7,21 +7,24 @@ ist in den gemeinsamen Quellstand übernommen. Die
 [Gatebeschreibung](Magnolie-Organizer-Android-Tablet-Beta/PRODUCTION-GATE.md)
 nennt Identität, Vertrauensgrenze und Abnahmebedingungen. Ein eigener
 Release-Bau verwendet die bisherigen Owner-/Ressourcen-/Lockgrenzen, frische
-Release-JUnit-Berichte und die bestehende Projektion. Signierung benötigt einen
-extern festgelegten Tablet-Zertifikatspin und schließt die Notes-Identität aus.
+Release-JUnit-Berichte und die bestehende Projektion. Der Bau erzeugt die
+benötigten Desktop-JavaScript-Kataloge aus den gebundenen PO-Dateien.
+Signierung benötigt einen extern festgelegten Tablet-Zertifikatspin und
+weist das verifizierte Notes-Produktionszertifikat verbindlich zurück.
 Die unveränderten finalen APK-Bytes werden separat installiert, gestartet und
 nach kaltem Neustart zurückgelesen. Der Abschluss verlangt zusätzlich die
 vollständigen nativen Produktbelege und beim Upgrade den Datenerhalt gegenüber
 dem exakt bezeichneten Produktionsvorgänger. Fehlende, alte, übersprungene
 oder während der Prüfung geänderte Belege führen zu keiner Freigabe.
 
-Geprüft sind 101 isolierte Werkzeug-/Negativtests, fünf echte SDK-Prüfungen an
-ausschließlich synthetischen Test-APKs sowie die reale Gradle-9.6.0-Konfiguration
-für Debug und Produktion. Die Gegenproben bestätigen die standardmäßige
-Release-Sperre und die fehlende Debugvariante im Produktionsmodus. Die
-Herkunftsprüfung erwartet die 17 vorhandenen nativen Suiten und besteht mit
-24/24 Fällen; die tatsächliche Quellbindung bleibt zwingend. Ein mit
-Produktionsschlüssel signiertes Produkt-APK und seine native Abnahme fehlen.
+Auf dem Integrationsstand bestanden 103 Werkzeug-/Negativtests. Der
+Katalogschritt erzeugte im sauberen Checkout 19 Kataloge; der Projektor und
+die Quellbindung prüften 84 Ausgaben. Die Herkunftsprüfung für die 17
+vorhandenen nativen Suiten bestand mit 24/24 Fällen. Auf dem ursprünglichen
+Gate-Stand bestanden zudem fünf SDK-Prüfungen mit synthetischen Test-APKs
+und die Gradle-9.6.0-Konfigurationsproben für Debug und Produktion.
+Sie bestätigen die standardmäßige Release-Sperre und den Ausschluss der
+Debugvariante im Produktionsmodus.
 
 Produktionsidentität, private Publisher-Anbindung und tatsächliche Abnahme
 bleiben offen. Die enthaltene CI prüft die Werkzeuge mit synthetischen Daten,
