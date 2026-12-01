@@ -1,0 +1,59 @@
+name: Review regional ports 860
+on:
+  push:
+    branches: [review/holiday-regional-ports-860-20261201]
+permissions:
+  contents: read
+jobs:
+  projected-port-hosts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Compose six pinned patches in disposable checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 51557f5cbbd66a47173aa133d7b7a0522845e99a HEAD
+          git diff --exit-code 51557f5cbbd66a47173aa133d7b7a0522845e99a HEAD -- . ':!.github/workflows/review-regional-ports-860.yml' ':!patches/review-regional-ports-860'
+          (cd patches/review-regional-integrated-860 && sha256sum -c SHA256SUMS)
+          for p in patches/review-regional-integrated-860/0*.patch; do git apply --check "$p"; git apply "$p"; done
+          python3 -B patches/review-regional-integrated-860/apply-desktop.py
+          git diff -- magnolie-organizer/web/anwendung.js magnolie-organizer-windows/app/web/anwendung.js > "$RUNNER_TEMP/desktop.patch"
+          echo "100411af4c4803f1751a8b3f0ea724b86939cbfb407313786ce7eb51db300adf  $RUNNER_TEMP/desktop.patch" | sha256sum -c -
+          git diff --exit-code -- contracts/holiday-source-routing.json
+          python3 -B tools/generate_holiday_catalog.py --check
+      - name: Prepare disposable projections and controlled responses
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gettext
+          mkdir -p "$RUNNER_TEMP/holiday-ports"
+          npm install --prefix "$RUNNER_TEMP/holiday-node" --no-save --ignore-scripts --no-audit --no-fund jsdom@26.1.0
+          for lang in $(cat magnolie-organizer/po/LINGUAS); do
+            python3 -B magnolie-organizer/werkzeuge/po_zu_js.py "$lang" "magnolie-organizer/po/$lang.po" "magnolie-organizer/web/i18n/$lang.js"
+          done
+          python3 -B patches/review-regional-integrated-860/emit.py "$RUNNER_TEMP/holiday-ports/fixture.json"
+          PYTHONPATH=Magnolie-Organizer-macOS-Beta/tools python3 -B -c 'import project_ui,sys; from pathlib import Path; s=project_ui.inputs(); project_ui.project(s,Path(sys.argv[1])); assert project_ui.inventory(s)==project_ui.inventory(project_ui.inputs())' "$RUNNER_TEMP/holiday-ports/UI"
+          node Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs
+          node Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs --check
+          sha256sum "$RUNNER_TEMP/holiday-ports/UI/web/anwendung.js" Magnolie-Organizer-Android-Tablet-Beta/app/build/generated/projection/assets/web/anwendung.js
+          python3 -B patches/review-regional-ports-860/probe.py "$RUNNER_TEMP/holiday-ports/fixture.json" "$RUNNER_TEMP/holiday-ports/UI"
+      - name: Exercise Mac and Tablet projected UI bridges
+        shell: bash
+        run: |
+          set -uo pipefail
+          export NODE_PATH="$RUNNER_TEMP/holiday-node/node_modules"
+          export MACOS_BETA_JSDOM="$NODE_PATH/jsdom/lib/api.js"
+          export REGIONAL_FIXTURE="$RUNNER_TEMP/holiday-ports/fixture.json"
+          node --expose-gc patches/review-regional-ports-860/mac.mjs "$RUNNER_TEMP/holiday-ports/UI" "$REGIONAL_FIXTURE" 2>&1 | tee "$RUNNER_TEMP/holiday-ports/mac.log"
+          mac=${PIPESTATUS[0]}
+          node --expose-gc Magnolie-Organizer-Android-Tablet-Beta/tests/regional-ports-review.test.cjs 2>&1 | tee "$RUNNER_TEMP/holiday-ports/tablet.log"
+          tablet=${PIPESTATUS[0]}
+          printf 'Mac exit: %s; Tablet exit: %s\n' "$mac" "$tablet"
+          git diff --exit-code -- contracts/holiday-source-routing.json || exit 1
+          test "$mac" -eq 0 && test "$tablet" -eq 0
