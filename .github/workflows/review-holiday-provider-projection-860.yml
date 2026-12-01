@@ -1,0 +1,22 @@
+name: Review #860 provider projection
+
+on:
+  push:
+    branches: [review/holiday-provider-projection-860-20261201]
+
+permissions:
+  contents: read
+
+jobs:
+  provider-projection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify actual generator and regional boundaries
+        run: |
+          set -euo pipefail
+          python3 tools/test_holiday_provider_projection.py -v
+          python3 tools/generate_holiday_catalog.py --check
