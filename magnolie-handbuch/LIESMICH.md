@@ -70,13 +70,11 @@ Text abgeschnitten wird und keine leeren PDF-Seiten entstehen.
 ## Paket bauen
 
 Die vollständigen Debian-Bauabhängigkeiten stehen in `debian/control`.
-Die QR-Bauausgabe benötigt `qrcode` zusammen mit `lxml` (`python3-qrcode`
-und `python3-lxml`). Ohne `lxml` verwendet der QR-Generator einen anderen
-SVG-Serializer; dessen zusätzliche Leerzeichen verändern auch die im
-Handbuch eingebetteten QR-Bytes und damit betroffene Gettext-Schlüssel.
-`debian/rules` erzeugt die QR-Ausgabe vor den unveränderten Katalog- und
-Handbuchprüfungen. Diese Bauvoraussetzung gilt auch für isolierte Prüfhosts
-(Refs #860).
+Die QR-Bauausgabe benötigt `python3-qrcode` für die QR-Matrix. Der
+Handbuchgenerator schreibt daraus ein einheitliches SVG in Zeilenreihenfolge,
+damit die eingebetteten QR-Bytes und die zugehörigen Gettext-Schlüssel
+zwischen den unterstützten Bauumgebungen gleich bleiben. `debian/rules`
+erzeugt die QR-Ausgabe vor den Katalog- und Handbuchprüfungen (Refs #889).
 
     sudo apt install build-essential debhelper gettext nodejs node-jsdom \
       python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 poppler-utils

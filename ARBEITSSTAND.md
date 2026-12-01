@@ -7,6 +7,13 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
+- [#889](https://github.com/maik3531/Magnolie-Organizer/issues/889): Der
+  Handbuchgenerator schreibt die Download-QR-Matrix in ein einheitliches SVG.
+  Jammy mit qrcode 7.3.1 und der Host mit 7.4.2 erzeugten die unveränderten
+  QR-Dateibytes. Jammy erkannte sämtliche Bauabhängigkeiten und bestand
+  alle 19 Katalogprüfungen; lxml ist für den QR-Bau nicht erforderlich.
+  Paketbau und native Abnahme bleiben unter #113.
+
 - [#883](https://github.com/maik3531/Magnolie-Organizer/issues/883): Der
   Live-Paritätsprüfer erkennt die vorhandenen, gebundenen Speicher-,
   Antwort-, Erinnerungs- und Feiertagsumschläge. Ungebundene Spreads bleiben

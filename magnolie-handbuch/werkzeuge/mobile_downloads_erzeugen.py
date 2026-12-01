@@ -2,14 +2,12 @@
 """Generate deterministic handbook download metadata and inline QR images."""
 
 import base64
-import io
 import json
 import os
 import sys
 from urllib.parse import urlparse
 
 import qrcode
-from qrcode.image.svg import SvgPathImage
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -18,10 +16,24 @@ TARGET = os.path.join(ROOT, "web", "mobile-downloads.js")
 
 
 def qr_data(url):
-    image = qrcode.make(url, image_factory=SvgPathImage, box_size=4, border=2)
-    output = io.BytesIO()
-    image.save(output)
-    return "data:image/svg+xml;base64," + base64.b64encode(output.getvalue()).decode("ascii")
+    code = qrcode.QRCode(border=2)
+    code.add_data(url)
+    matrix = code.get_matrix()
+    # Keep the canonical SVG and the resulting Gettext keys independent of
+    # qrcode's SVG renderer and its optional XML backend.
+    units = [f"{module * 0.4:.1f}".removesuffix(".0") for module in range(len(matrix) + 1)]
+    path = "".join(
+        f"M{units[col]},{units[row]}H{units[col + 1]}V{units[row + 1]}H{units[col]}z"
+        for row, modules in enumerate(matrix) for col, filled in enumerate(modules) if filled
+    )
+    size = units[-1]
+    svg = (
+        "<?xml version='1.0' encoding='UTF-8'?>\n"
+        f'<svg width="{size}mm" height="{size}mm" version="1.1" viewBox="0 0 {size} {size}" '
+        'xmlns="http://www.w3.org/2000/svg">'
+        f'<path d="{path}" id="qr-path" fill="#000000" fill-opacity="1" fill-rule="nonzero" stroke="none"/></svg>'
+    )
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode("ascii")).decode("ascii")
 
 
 def render(values):
