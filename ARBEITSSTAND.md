@@ -1,10 +1,11 @@
 # Aktueller Arbeitsstand
 
-## Tablet-Produktionsgate #810: Quellvorschlag – 1. Dezember 2026
+## Tablet-Produktionsgate #810 – 1. Dezember 2026
 
-Auf Standardbasis `862de4bbd3f7077e529c3262e3b623b5aa2cf246` ist ein separater
-Produktionsgate vorbereitet. Die [Gatebeschreibung](Magnolie-Organizer-Android-Tablet-Beta/PRODUCTION-GATE.md)
-nennt Identität, Vertrauensgrenze und Übernahmebedingungen. Ein eigener
+Der separate Produktionspfad aus [#810](https://github.com/maik3531/Magnolie-Organizer/issues/810)
+ist in den gemeinsamen Quellstand übernommen. Die
+[Gatebeschreibung](Magnolie-Organizer-Android-Tablet-Beta/PRODUCTION-GATE.md)
+nennt Identität, Vertrauensgrenze und Abnahmebedingungen. Ein eigener
 Release-Bau verwendet die bisherigen Owner-/Ressourcen-/Lockgrenzen, frische
 Release-JUnit-Berichte und die bestehende Projektion. Signierung benötigt einen
 extern festgelegten Tablet-Zertifikatspin und schließt die Notes-Identität aus.
@@ -17,13 +18,11 @@ oder während der Prüfung geänderte Belege führen zu keiner Freigabe.
 Geprüft sind 101 isolierte Werkzeug-/Negativtests, fünf echte SDK-Prüfungen an
 ausschließlich synthetischen Test-APKs sowie die reale Gradle-9.6.0-Konfiguration
 für Debug und Produktion. Die Gegenproben bestätigen die standardmäßige
-Release-Sperre und die fehlende Debugvariante im Produktionsmodus. Es wurde
-kein Produkt-APK mit Produktionsschlüssel gebaut und kein Emulator gestartet.
-Der bisherige Herkunftstest hat unabhängig davon eine veraltete exakte
-Erwartung der inzwischen erweiterten nativen Suite-Menge (23/24 bestanden);
-die tatsächliche Quellbindung bleibt im neuen Gate zwingend.
+Release-Sperre und die fehlende Debugvariante im Produktionsmodus. Die
+Herkunftsprüfung erwartet die 17 vorhandenen nativen Suiten und besteht mit
+24/24 Fällen; die tatsächliche Quellbindung bleibt zwingend. Ein mit
+Produktionsschlüssel signiertes Produkt-APK und seine native Abnahme fehlen.
 
-Übernahme weiterhin als Patch in #810; bestehende Standardänderungen erhalten.
 Produktionsidentität, private Publisher-Anbindung und tatsächliche Abnahme
 bleiben offen. Die enthaltene CI prüft die Werkzeuge mit synthetischen Daten,
 enthält keine Produktionsgeheimnisse und veröffentlicht keine Pakete.
@@ -35,10 +34,8 @@ aufgeführt.
 
 ## Weitere Abnahme für den Gesamtrelease
 
-- [#884](https://github.com/maik3531/Magnolie-Organizer/issues/884): Auf
-  dem Prüfzweig `work/issue-884-gui-preflight` ist eine paketexterne
-  GUI-Vorprüfung zur späteren Übernahme vorbereitet. Die Veröffentlichung
-  und native CI-Prüfung sind am 01.12.2026 ausdrücklich freigegeben.
+- [#884](https://github.com/maik3531/Magnolie-Organizer/issues/884): Die
+  paketexterne GUI-Vorprüfung ist in `main` übernommen.
   Sie prüft Interaktivität, die tatsächliche
   WinForms-Clientfläche nach HWND-Erzeugung und die Arbeitsfläche des
   ausgewählten Monitors. `BLOCKED` und Messfehler starten keinen GUI-Test;

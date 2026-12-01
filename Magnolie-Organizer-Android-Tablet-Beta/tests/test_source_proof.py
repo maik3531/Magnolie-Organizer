@@ -376,9 +376,21 @@ class BuildWiringTests(unittest.TestCase):
         native = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(native)
         self.assertEqual(native.SUITES, {
-            "ui": ["basics", "restart", "layout", "time"], "services": ["services"],
-            "files": ["calendar-files"], "domains": ["domains"], "timezone": ["timezone-interop"],
-            "system-records": ["system-records"], "storage": ["basics", "saf", "fault", "print"],
+            "ui": ["basics", "restart", "layout", "time"],
+            "navigation": ["basics", "navigation"],
+            "services": ["services"],
+            "files": ["calendar-files"],
+            "calendar-watermarks": ["calendar-watermarks"],
+            "calendar-occurrence-reopen": ["calendar-occurrence-save", "calendar-occurrence-reopen"],
+            "domains": ["domains"],
+            "timezone": ["timezone-interop"],
+            "system-records": ["system-records"],
+            "permissions": ["permissions", "permissions-revoked"],
+            "permissions-active": ["permissions", "permissions-revoked"],
+            "storage": ["basics", "saf", "fault", "print"],
+            "print": ["basics", "print"],
+            "print-domains": ["print-contacts", "print-tasks", "print-calendar"],
+            "print-planner": ["print-anniversaries", "print-planner-month"],
             "notifications": ["notifications"],
             "absolute-notifications": ["absolute-notifications"],
         })
