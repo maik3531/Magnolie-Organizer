@@ -9378,6 +9378,8 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
       .map(Number).filter((j) => j >= 1900 && j <= 2200);
     const abrufNachweis = normalisiereFeiertagsAbrufNachweis(or.abrufNachweis, true);
     if (abrufNachweis) o.abrufNachweis = abrufNachweis;
+    const abrufVerlauf = normalisiereFeiertagsAbrufVerlauf(or.abrufVerlauf, abrufNachweis);
+    if (abrufVerlauf.length) o.abrufVerlauf = abrufVerlauf;
     const sch = (e.schrift && typeof e.schrift === "object") ? e.schrift : {};
     d.einstellungen.schrift.art = enumWert(sch.art,
       { gewohnt: "regular", regular: "regular", hand: "handwriting",
@@ -34975,6 +34977,33 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       ...(quellen ? { quellen } : {}) };
   }
 
+  function normalisiereFeiertagsAbrufVerlauf(value, letzter) {
+    // Latest display evidence per exact selection and year; never import/erase authority.
+    // Keep the legacy last-request receipt as the migration source and newest entry.
+    const inputs = [letzter, ...(Array.isArray(value) ? value.slice(-4096).reverse() : [])];
+    const seen = new Set(), result = [];
+    let proofCount = 0, inputProofCount = 0;
+    for (const raw of inputs) {
+      inputProofCount += Array.isArray(raw?.quellen) ? Math.min(raw.quellen.length, 4096) : 0;
+      if (inputProofCount > 32768) break;
+      const clean = normalisiereFeiertagsAbrufNachweis(raw, true);
+      if (!clean) continue;
+      for (const year of clean.jahre.slice().reverse()) {
+        const key = JSON.stringify([clean.land, clean.region, clean.alleRegionen, clean.ferien, year]);
+        if (seen.has(key)) continue;
+        const quellen = clean.quellen?.filter(proof => proof.year === year);
+        if (result.length >= 4096 || proofCount + (quellen?.length || 0) > 16384) return result.reverse();
+        seen.add(key);
+        proofCount += quellen?.length || 0;
+        result.push({ ...clean, jahre: [year],
+          offeneJahre: clean.offeneJahre.filter(item => item === year),
+          offeneFeiertagsJahre: clean.offeneFeiertagsJahre.filter(item => item === year),
+          ...(quellen ? { quellen } : {}) });
+      }
+    }
+    return result.reverse();
+  }
+
   function feiertagsAuswahlPasst(anfrage, ferienPruefen = true) {
     return anfrage?.daten === DATEN && ["land", "region", "alleRegionen", ...(ferienPruefen ? ["ferien"] : [])]
       .every(key => anfrage[key] === DATEN.einstellungen.ort[key]);
@@ -34989,8 +35018,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const gespeichert = normalisiereFeiertagsAbrufNachweis(o.abrufNachweis);
     const abruf = letzteSchulferienAbrufe.get(DATEN) || (gespeichert ? { ...gespeichert, daten: DATEN } : null);
     const ortPasst = feiertagsAuswahlPasst(abruf, false);
-    let offen = ortPasst && o.ferien && abruf.ferien && LAENDER.find(land => land.code === o.land)?.ferienArt !== "local"
-      ? abruf.offeneJahre : [];
+    const verlauf = Array.isArray(o.abrufVerlauf) && o.abrufVerlauf.length ? o.abrufVerlauf : ortPasst ? [abruf] : [];
+    const feiertagsJahre = new Map(), ferienJahre = new Map();
+    for (const item of verlauf) {
+      if (!item || item.land !== o.land || item.region !== o.region || item.alleRegionen !== o.alleRegionen) continue;
+      for (const year of item.jahre || []) {
+        feiertagsJahre.set(year, item);
+        if (item.ferien) ferienJahre.set(year, item);
+      }
+    }
+    let offen = o.ferien && LAENDER.find(land => land.code === o.land)?.ferienArt !== "local"
+      ? [...ferienJahre].filter(([year, item]) => item.offeneJahre.includes(year)).map(([year]) => year).sort((a, b) => a - b) : [];
     if (o.land === "CZ" && !o.region && o.ferien) {
       // Derive unconfirmed years only from Czech cache rows, not global retrieval metadata.
       const jahre = new Set(offen);
@@ -35001,14 +35039,20 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
       offen = [...jahre].sort((a, b) => a - b);
     }
-    const offeneFeiertage = ortPasst ? abruf.offeneFeiertagsJahre || [] : [];
+    const offeneFeiertage = [...feiertagsJahre].filter(([year, item]) => item.offeneFeiertagsJahre.includes(year))
+      .map(([year]) => year).sort((a, b) => a - b);
     const hinweise = [];
-    // Show the selected source's failures without mistaking its last good cache
-    // for a fresh, complete publication. Stored receipts are display-only.
-    if (ortPasst) for (const proof of abruf.quellen || []) {
-      if (proof.art === "school-holiday" && !o.ferien) continue;
+    // Only the most recent request for each selected data kind/year supersedes earlier display evidence.
+    const quellenAnzeige = [];
+    for (const [art, yearMap] of [["public-holiday", feiertagsJahre], ["school-holiday", ferienJahre]]) {
+      if (art === "school-holiday" && !o.ferien) continue;
+      for (const [year, item] of yearMap)
+        for (const proof of item.quellen || [])
+          if (proof.art === art && proof.year === year) quellenAnzeige.push([proof, item]);
+    }
+    for (const [proof, scope] of quellenAnzeige) {
       const source = kalenderQuelle(proof.sourceId);
-      if (proof.status === "verified" && normalisiereFeiertagsQuellenNachweise([proof], abruf, true).length) continue;
+      if (proof.status === "verified" && normalisiereFeiertagsQuellenNachweise([proof], scope, true).length) continue;
       const text = _("Source") + ": " + (source?.name || proof.sourceId) + " · " +
         (proof.status === "verified" && source?.status === "verified" ? _("Unknown") : _("Unavailable")) + " (" + proof.year + ")";
       if (!hinweise.includes(text)) hinweise.push(text);
@@ -44154,6 +44198,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     letzteSchulferienAbrufe.delete(DATEN);
     DATEN.einstellungen.ort.abgerufen = 0; DATEN.einstellungen.ort.jahre = [];
     delete DATEN.einstellungen.ort.abrufNachweis;
+    delete DATEN.einstellungen.ort.abrufVerlauf;
     ortStandAktualisieren();
     return count;
   }
@@ -44370,7 +44415,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const offeneJahre = schulferienAngefragt ? fehlendeJahre("school-holiday", targets) : [];
     const offeneFeiertagsJahre = fehlendeJahre("public-holiday", schulgruppe ? new Set([""]) : targets);
     const nachweis = normalisiereFeiertagsAbrufNachweis({ ...anfrage, jahre: years, offeneJahre, offeneFeiertagsJahre, quellen });
-    if (nachweis) settings.abrufNachweis = nachweis;
+    if (nachweis) {
+      const previous = Array.isArray(settings.abrufVerlauf) ? settings.abrufVerlauf : [];
+      settings.abrufVerlauf = normalisiereFeiertagsAbrufVerlauf([...previous, settings.abrufNachweis], nachweis);
+      settings.abrufNachweis = nachweis;
+    }
     letzteSchulferienAbrufe.set(DATEN, { ...anfrage, offeneJahre, offeneFeiertagsJahre, quellen });
     ortStandAktualisieren();
     return imported;
