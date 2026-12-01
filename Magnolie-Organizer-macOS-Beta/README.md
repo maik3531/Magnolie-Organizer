@@ -347,6 +347,12 @@ Apple has not notarized it. Mounting the final image, copying the app, and
 testing first launch with normal Gatekeeper settings on both architectures
 remain separate acceptance steps. The builder does not install or publish.
 
+The manually selected `macos-dmg` target of the port workflow runs the
+read-only mount and disposable copy on arm64 and x86_64 in sequence. It
+records Gatekeeper's assessment separately from the launch, save and reopen
+smoke test, and uploads just those reports. The runner does not publish the
+DMG, and this smoke does not simulate browser-download quarantine.
+
 The candidate workflow additionally checks the actual production Swift import
 process with the signed bundled Python helper and an original OR6 fixture,
 then runs a separate optimized `swift test -c release --jobs 2` context.
