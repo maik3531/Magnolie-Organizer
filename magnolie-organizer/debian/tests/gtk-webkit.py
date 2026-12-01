@@ -1,14 +1,14 @@
 #!/usr/bin/python3
 """Prüft GTK, WebKit, das interne URI-Schema und die echte JS-Brücke."""
 
-import importlib.machinery
-import importlib.util
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+
+from package_runtime import load_organizer
 
 
 # The real EDS services clean caches for sources absent from their registry.
@@ -34,16 +34,13 @@ if os.environ.get("MAGNOLIE_GTK_TEST_ISOLATED") != "1":
         raise SystemExit(result.returncode)
 
 
-PROGRAMM = os.environ.get("MAGNOLIE_TEST_PROGRAMM", "/usr/bin/magnolie-organizer")
+PROGRAMM = os.environ.get("MAGNOLIE_TEST_PROGRAMM", "/usr/share/magnolie-organizer/python/magnolie-organizer")
 WEB = os.environ.get("MAGNOLIE_TEST_WEB", "/usr/share/magnolie-organizer/web")
 
 if os.environ.get("MAGNOLIE_ORGANIZER_WEB") or os.environ.get("MAGNOLIE_LOCALE_DIR"):
     raise SystemExit("Quellpfad-Overrides sind im installierten Test nicht erlaubt")
 
-lader = importlib.machinery.SourceFileLoader("magnolie_installiert", PROGRAMM)
-spec = importlib.util.spec_from_loader("magnolie_installiert", lader)
-m = importlib.util.module_from_spec(spec)
-lader.exec_module(m)
+m = load_organizer(PROGRAMM)
 
 if not m.GTK_OK:
     raise SystemExit("GTK/WebKit nicht verfügbar: %s" % m.GTK_FEHLER)
@@ -66,6 +63,8 @@ erwartet = {
     "magnolie-organizer://app/qr-decoder.js",
     "magnolie-organizer://app/qr-dialog.js",
     "magnolie-organizer://app/qr-dialog.css",
+    "magnolie-organizer://app/appearance.js",
+    "magnolie-organizer://app/normative-timezones.js",
 }
 zustand = {"bereit": False, "layout": False, "phase": "startup",
            "fehler": "Zeitüberschreitung beim WebKit-Start"}

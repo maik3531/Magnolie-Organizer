@@ -240,7 +240,7 @@ python3 -I -B werkzeuge/runtime_pruefen.py "$PAKET_TEST/usr/bin"
 test "$(cat "$PAKET_TEST/usr/share/magnolie-organizer/build-config.json")" = \
     "{\"contributorHash\":\"$MAGNOLIE_CONTRIBUTOR_HASH\"}"
 xvfb-run -a -s "-screen 0 1280x800x24" env \
-    MAGNOLIE_TEST_PROGRAMM="$PAKET_TEST/usr/bin/magnolie-organizer" \
+    MAGNOLIE_TEST_PROGRAMM="$PAKET_TEST/usr/share/magnolie-organizer/python/magnolie-organizer" \
     MAGNOLIE_TEST_WEB="$PAKET_TEST/usr/share/magnolie-organizer/web" \
     python3 debian/tests/gtk-webkit.py
 rm -rf "$PAKET_TEST"

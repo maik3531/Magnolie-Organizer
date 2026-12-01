@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Debian-Pakettests – #893
+
+Die Testadapter für GTK/WebKit, den benutzereigenen Dienst und die
+UFW-Integration laden das private Python-Modul des DEB. Der öffentliche
+Programmstarter bleibt der normale Aufruf für Installation und Dienst.
+Die GTK-Prüfung erwartet die im Paket eingebundenen Startskripte.
+
+Mit demselben vorhandenen Organizer-2.0.31-DEB bestanden `systemd-user`
+und `gtk-webkit` unter Debian 13. GTK/WebKit prüfte 20 Sprachen, die
+Startressourcen und die native Brücke. Das DEB wurde nicht neu gebaut.
+Die separate Firewallprüfung wurde nicht ausgeführt.
+
 ## Tablet-Produktionsgate #810 – 1. Dezember 2026
 
 Der separate Produktionspfad aus [#810](https://github.com/maik3531/Magnolie-Organizer/issues/810)

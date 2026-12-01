@@ -40,7 +40,8 @@ als_benutzer() {
 
 testskript="$heim/systemd-user.py"
 cp "$(dirname -- "$0")/systemd-user.py" "$testskript"
-chown "$benutzer:$benutzer" "$testskript"
+cp "$(dirname -- "$0")/package_runtime.py" "$heim/package_runtime.py"
+chown "$benutzer:$benutzer" "$testskript" "$heim/package_runtime.py"
 als_benutzer python3 "$testskript" enable
 als_benutzer systemctl --user is-enabled magnolie-erinnerung.timer
 als_benutzer systemctl --user is-active magnolie-erinnerung.timer
