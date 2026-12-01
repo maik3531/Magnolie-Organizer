@@ -164,14 +164,104 @@ public sealed partial class HolidayFetchCoverageHost
                 var result = await Fetch(school: false); EqualScopes(result, Scope());
                 Check(result.Requests.Count == 1, "School endpoint requested after opt-out");
             }),
-            ("Polish provider holds only the known bad school years", async () => {
+            ("Polish managed source cannot fall back without a concrete region", async () => {
                 var result = await Fetch(country: "PL", region: "", years: [2026, 2027, 2028]);
                 EqualScopes(result, Scope(region: "", year: 2026, country: "PL"),
-                    Scope(region: "", year: 2027, country: "PL"), Scope(region: "", year: 2028, country: "PL"),
-                    Scope("school-holiday", "", 2028, "PL"));
-                Check(result.Requests.Where(request => request.Path == "/SchoolHolidays")
-                    .Select(request => request.Fields["validFrom"]).SequenceEqual(new[] { "2028-01-01" }),
-                    "The known bad Polish school years were requested or the neighboring year was blocked");
+                    Scope(region: "", year: 2027, country: "PL"), Scope(region: "", year: 2028, country: "PL"));
+                Check(result.Requests.All(request => request.Path == "/PublicHolidays"), "Managed school source fell through to API");
+                Check(result.Value.GetProperty("quellen").EnumerateArray().All(state => state.GetProperty("status").GetString() == "unavailable"),
+                    "Missing region was treated as reviewed school scope");
+            }),
+            ("real bridge combines MEN school and existing public source", async () => {
+                var result = await Fetch(country: "PL", region: "PL-MZ");
+                EqualScopes(result, Scope(country: "PL", region: "PL-MZ"));
+                Check(result.Requests.Count == 1 && result.Requests[0].Path == "/PublicHolidays", "Incorrect mixed-source HTTP route");
+                var rows = result.Value.GetProperty("feiertage").EnumerateArray().Where(row => row.GetProperty("art").GetString() == "school-holiday").ToArray();
+                Check(rows.Length == 4, "MEN standard intervals absent");
+                Check(rows.Select(row => row.GetProperty("von").GetString()).ToHashSet().SetEquals(new[] { "2026-01-19", "2026-04-02", "2026-06-27", "2026-12-23" }),
+                    "Incorrect MEN dates");
+                Check(rows.All(row => row.GetProperty("sourceId").GetString() == "pl-men-general" &&
+                    row.GetProperty("sourceScope").GetString() == "general-public-school" && row.GetProperty("sourceRecordId").GetString()!.Length > 0 &&
+                    row.GetProperty("sourceRevision").GetString()!.Length == 64 && !row.GetProperty("nationwide").GetBoolean() &&
+                    row.GetProperty("region").GetString() == "PL-MZ" && row.GetProperty("regions").EnumerateArray().Select(code => code.GetString()).SequenceEqual(new[] { "PL-MZ" })),
+                    "MEN provenance or effective region was lost");
+                Check(result.Value.GetProperty("quellen").GetArrayLength() == 1 && result.Value.GetProperty("quellen")[0].GetProperty("status").GetString() == "verified",
+                    "Native source receipt missing");
+            }),
+            ("MEN only published 2028 winter and bounded 2025 Christmas", async () => {
+                var result = await Fetch(country: "PL", region: "PL-MZ", years: [2025, 2028]);
+                var schoolRows = result.Value.GetProperty("feiertage").EnumerateArray().Where(row => row.GetProperty("art").GetString() == "school-holiday").ToArray();
+                Check(schoolRows.Length == 2 && schoolRows.Any(row => row.GetProperty("von").GetString() == "2025-12-22" && row.GetProperty("bis").GetString() == "2025-12-31") &&
+                    schoolRows.Any(row => row.GetProperty("von").GetString() == "2028-01-31" && row.GetProperty("bis").GetString() == "2028-02-13"), "Unpublished full years or extended Christmas invented");
+                Check(result.Requests.All(request => request.Path == "/PublicHolidays"), "School fallback despite managed source");
+                EqualScopes(result, Scope(country: "PL", region: "PL-MZ", year: 2025), Scope(country: "PL", region: "PL-MZ", year: 2028));
+            }),
+            ("mixed-source public failure keeps ministry facts without public authority", async () => {
+                foreach (var body in new[] { "unavailable", "not-json" }) {
+                    var result = await Fetch(_ => Raw(body, body == "unavailable" ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.OK), country: "PL", region: "PL-MZ");
+                    EqualScopes(result);
+                    Check(Count(result) == 4 && result.Value.GetProperty("quellen").EnumerateArray().Any(state =>
+                        state.GetProperty("status").GetString() == "failed" && state.GetProperty("sourceId").GetString() == "openholidays" &&
+                        state.GetProperty("sourceRevision").GetString() == ""), "Independent facts lost or failure marked verified");
+                }
+                var empty = await Fetch(_ => Raw("unavailable", HttpStatusCode.ServiceUnavailable), country: "PL", region: "PL-MZ", years: [2029]);
+                Check(empty.Value.TryGetProperty("fehler", out _), "Whole failure suppressed without verified data");
+            }),
+            ("mixed-source cancellation and byte limits remain fatal", async () => {
+                var cancelled = await Fetch(_ => throw new TaskCanceledException("timeout"), country: "PL", region: "PL-MZ");
+                Check(cancelled.Value.TryGetProperty("fehler", out _), "Cancellation swallowed as partial success");
+                var oversized = await Fetch(_ => Raw(new string('x', HolidayDownloadMaxBytes + 1)), country: "PL", region: "PL-MZ");
+                Check(oversized.Value.TryGetProperty("fehler", out _), "Byte limit swallowed as partial success");
+                var aggregate = await Fetch(_ => Raw(new string('x', HolidayDownloadMaxBytes / 2 + 1)), country: "PL", region: "PL-MZ", years: [2026, 2027]);
+                Check(aggregate.Value.TryGetProperty("fehler", out _), "Failed JSON reset the total download budget");
+            }),
+            ("multiple selected MEN regions keep independent source records", async () => {
+                var result = await Fetch(country: "PL", region: "", regions: [["PL-MZ", "Mazowieckie"], ["PL-DS", "Dolnośląskie"]]);
+                var rows = result.Value.GetProperty("feiertage").EnumerateArray().Where(row => row.GetProperty("art").GetString() == "school-holiday").ToArray();
+                Check(rows.Length == 8 && rows.All(row => row.GetProperty("regions").GetArrayLength() == 1 &&
+                    row.GetProperty("regions")[0].GetString() == row.GetProperty("region").GetString()), "Record scope broadened across regions");
+                Check(rows.Select(row => (row.GetProperty("sourceRecordId").GetString(), row.GetProperty("region").GetString())).Distinct().Count() == 8,
+                    "Record identity was merged by dates or names");
+            }),
+            ("source router excludes unpublished unknown or unverified scopes", () => {
+                foreach (var pair in new[] { (Region: "", Year: 2026), (Region: "DE-SN", Year: 2026), (Region: "PL-MZ-UNKNOWN", Year: 2026), (Region: "PL-MZ", Year: 2029) }) {
+                    var result = OfficialHolidayCatalog.FetchRouted("PL", [(pair.Region, "")], [pair.Year], true, "en", T);
+                    Check(result.ManagedKinds.Contains("school-holiday") && result.Entries.Count == 0 && result.Coverage.Count == 0 &&
+                        result.Sources.All(source => source.status == "unavailable"), "Scope gap became approved data");
+                }
+                foreach (var status in new[] { "blocked", "unverified", "retired" }) {
+                    var routing = System.Text.Json.Nodes.JsonNode.Parse(OfficialHolidayCatalogData.RoutingJson)!;
+                    routing["sources"]!["pl-men-general"]!["status"] = status;
+                    var result = OfficialHolidayCatalog.FetchRouted("PL", [("PL-MZ", "")], [2026], true, "en", T, routing.ToJsonString());
+                    Check(result.Entries.Count == 0 && result.ManagedKinds.Contains("school-holiday"), "Unreviewed source was eligible");
+                }
+                return Task.CompletedTask;
+            }),
+            ("only matching verified secondary source can be selected", () => {
+                var routing = System.Text.Json.Nodes.JsonNode.Parse(OfficialHolidayCatalogData.RoutingJson)!;
+                routing["sources"]!["secondary-ministry"] = routing["sources"]!["pl-men-general"]!.DeepClone();
+                routing["sources"]!["pl-men-general"]!["status"] = "blocked";
+                routing["policies"]![0]!["sources"]!.AsArray().Add("secondary-ministry");
+                var result = OfficialHolidayCatalog.FetchRouted("PL", [("PL-MZ", "")], [2026], true, "en", T, routing.ToJsonString());
+                Check(result.Entries.Count == 4 && result.Entries.All(row => row.sourceId == "secondary-ministry"), "Ordered verified alternative not selected");
+                routing["sources"]!["secondary-ministry"]!["years"] = new System.Text.Json.Nodes.JsonArray(2028);
+                result = OfficialHolidayCatalog.FetchRouted("PL", [("PL-MZ", "")], [2026], true, "en", T, routing.ToJsonString());
+                Check(result.Entries.Count == 0, "Inapplicable fallback year used");
+                return Task.CompletedTask;
+            }),
+            ("source calendar and stable IDs cannot be absent or malformed", () => {
+                foreach (var mutation in new[] { "calendar", "revision", "scope", "sourceRecordId" }) {
+                    var routing = System.Text.Json.Nodes.JsonNode.Parse(OfficialHolidayCatalogData.RoutingJson)!;
+                    var source = routing["sources"]!["pl-men-general"]!;
+                    if (mutation == "calendar") source["calendar"] = null;
+                    else if (mutation == "sourceRecordId") source["calendar"]!["entries"]![1]!["sourceRecordId"] = "winter/unsafe";
+                    else source[mutation] = "not/valid";
+                    var rejected = false;
+                    try { OfficialHolidayCatalog.FetchRouted("PL", [("PL-MZ", "")], [2026], true, "en", T, routing.ToJsonString()); }
+                    catch (InvalidDataException) { rejected = true; }
+                    Check(rejected, "Malformed source accepted: " + mutation);
+                }
+                return Task.CompletedTask;
             }),
             ("missing required region certifies no school", async () => {
                 var result = await Fetch(region: "", regionRequired: true); EqualScopes(result, Scope(region: ""));

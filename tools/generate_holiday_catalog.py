@@ -19,6 +19,117 @@ SOURCE = ROOT / "contracts/holiday-official-catalog.json"
 FESTIVAL_SOURCE = ROOT / "contracts/holiday-festival-identities.json"
 PROVIDER_REGIONS_SOURCE = ROOT / "contracts/holiday-provider-regions.json"
 CULTURE_SOURCE = ROOT / "contracts/holiday-cultural-calendar.json"
+ROUTING_SOURCE = ROOT / "contracts/holiday-source-routing.json"
+
+
+def validated_routing(catalog, provider, source=None):
+    """Validate separately reviewed sources without expanding legacy coverage.
+
+    Policies retain blocked, unverified and retired sources so a quarantine
+    cannot silently restore the old provider. Runtime selection alone admits
+    verified sources. Positive years and rows are not completeness grants,
+    and routed school profiles cannot grant whole-year deletion authority.
+    """
+    if source is None:
+        source = json.loads(ROUTING_SOURCE.read_text(encoding="utf-8"))
+    identifier = lambda value: isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", value) is not None
+    digest = lambda value: isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+    known_regions = {code: item["regions"] for code, item in catalog["countries"].items()}
+    known_regions.update({code: item["regions"] for code, item in provider["countries"].items()})
+    known_countries = set(known_regions) | set(re.findall(r'code: "([A-Z]{2})", name: msgid',
+        (ROOT / "magnolie-organizer/web/anwendung.js").read_text(encoding="utf-8")))
+    assert type(source.get("schemaVersion")) is int and source["schemaVersion"] == 1
+    assert isinstance(source.get("sources"), dict) and source["sources"]
+    assert isinstance(source.get("policies"), list) and source["policies"]
+    for source_id, profile in source["sources"].items():
+        assert identifier(source_id), ("source identifier", source_id)
+        assert isinstance(profile, dict) and profile["provider"] == "official-catalog", source_id
+        country, art = profile["country"], profile["art"]
+        assert country in known_countries and re.fullmatch(r"[A-Z]{2}", country), source_id
+        assert art in ("public-holiday", "school-holiday"), source_id
+        assert profile["status"] in ("verified", "unverified", "blocked", "retired"), source_id
+        assert identifier(profile["scope"]), source_id
+        assert type(profile["requiresRegion"]) is bool, source_id
+        assert isinstance(profile["name"], str) and 0 < len(profile["name"].strip()) <= 256, source_id
+        assert isinstance(profile["url"], str) and profile["url"].startswith("https://"), source_id
+        assert dt.date.fromisoformat(profile["reviewedOn"]).isoformat() == profile["reviewedOn"], source_id
+        scopes, years, calendar = profile["regions"], profile["years"], profile["calendar"]
+        assert isinstance(scopes, list) and len(scopes) == len(set(scopes)), source_id
+        assert all(isinstance(scope, str) and re.fullmatch(re.escape(country) + r"-[A-Z0-9-]{1,60}", scope) for scope in scopes), source_id
+        if country in known_regions:
+            assert set(scopes) <= set(known_regions[country]), source_id
+        assert not profile["requiresRegion"] or scopes, source_id
+        assert isinstance(profile["regionNames"], dict) and set(profile["regionNames"]) == set(scopes), source_id
+        assert isinstance(profile["regionParents"], dict) and set(profile["regionParents"]) == set(scopes), source_id
+        for scope in scopes:
+            names, parents = profile["regionNames"][scope], profile["regionParents"][scope]
+            assert isinstance(names, dict) and names.get("en") and all(isinstance(name, str) and 0 < len(name.strip()) <= 256 for name in names.values()), (source_id, scope)
+            assert isinstance(parents, list) and len(parents) == len(set(parents)) and scope not in parents and set(parents) <= set(scopes), (source_id, scope)
+        assert isinstance(years, list) and years and years == sorted(set(years)), source_id
+        assert all(type(year) is int and 1900 <= year <= 2200 for year in years), source_id
+        assert isinstance(calendar, dict) and calendar["regions"] == scopes, source_id
+        canonical = json.dumps(calendar, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        assert digest(profile["revision"]) and hashlib.sha256(canonical.encode("utf-8")).hexdigest() == profile["revision"], source_id
+        kind, opposite = ("school", "public") if art == "school-holiday" else ("public", "school")
+        assert calendar[kind + "Years"] == years and calendar[opposite + "Years"] == [], source_id
+        assert calendar["schoolCoverage"] == {}, (source_id, "No routed school deletion authority")
+        assert calendar[opposite + "Coverage"] == {}, source_id
+        assert isinstance(calendar["publicCoverage"], dict), source_id
+        for scope, certified in calendar["publicCoverage"].items():
+            assert scope in scopes or (scope == "" and not profile["requiresRegion"]), source_id
+            assert isinstance(certified, list) and certified == sorted(set(certified)), source_id
+            assert all(type(year) is int for year in certified) and set(certified) <= set(years), source_id
+        assert isinstance(calendar["sources"], list) and calendar["sources"], source_id
+        evidence_ids = set()
+        for item in calendar["sources"]:
+            assert identifier(item["id"]) and item["id"] not in evidence_ids, source_id
+            assert item["url"].startswith("https://") and digest(item["sha256"]), source_id
+            evidence_ids.add(item["id"])
+        assert isinstance(calendar["entries"], list) and calendar["entries"], source_id
+        records, represented_years = set(), set()
+        for row in calendar["entries"]:
+            record_id = row["sourceRecordId"]
+            assert identifier(record_id) and record_id not in records, (source_id, record_id)
+            records.add(record_id)
+            assert row["country"] == country and row["art"] == art, (source_id, record_id)
+            assert row["providerType"] in (("School",) if kind == "school" else ("Public", "Bank", "Optional", "Observance")), (source_id, record_id)
+            assert row["temporalScope"] == "FullDay", (source_id, record_id)
+            start, end = dt.date.fromisoformat(row["von"]), dt.date.fromisoformat(row["bis"])
+            assert (start.isoformat(), end.isoformat()) == (row["von"], row["bis"]) and start <= end, (source_id, record_id)
+            row_years = set(range(start.year, end.year + 1))
+            assert row_years <= set(years), (source_id, record_id)
+            represented_years.update(row_years)
+            assert isinstance(row["name"], str) and 0 < len(row["name"].strip()) <= 256, (source_id, record_id)
+            assert isinstance(row["comment"], str) and len(row["comment"]) <= 4096, (source_id, record_id)
+            assert isinstance(row["names"], dict) and row["names"], (source_id, record_id)
+            assert all(re.fullmatch(r"[a-z]{2,3}(?:-[A-Z]{2})?", language) and isinstance(name, str) and 0 < len(name.strip()) <= 256
+                       for language, name in row["names"].items()), (source_id, record_id)
+            row_scopes = row["regions"]
+            assert isinstance(row_scopes, list) and len(row_scopes) == len(set(row_scopes)), (source_id, record_id)
+            assert set(row_scopes) <= set(scopes) and type(row["nationwide"]) is bool, (source_id, record_id)
+            if profile["requiresRegion"]:
+                assert row_scopes and (not row["nationwide"] or set(row_scopes) == set(scopes)), (source_id, record_id)
+            else:
+                assert row["nationwide"] == (not row_scopes), (source_id, record_id)
+            assert isinstance(row["sourceIds"], list) and row["sourceIds"] and len(row["sourceIds"]) == len(set(row["sourceIds"])), (source_id, record_id)
+            assert set(row["sourceIds"]) <= evidence_ids, (source_id, record_id)
+        assert represented_years == set(years), (source_id, "Each advertised year needs dated facts")
+        for scope, certified in calendar["publicCoverage"].items():
+            for year in certified:
+                assert any(row["providerType"] == "Public" and (row["nationwide"] or scope in row["regions"])
+                           and row["von"] <= f"{year}-12-31" and row["bis"] >= f"{year}-01-01"
+                           for row in calendar["entries"]), (source_id, scope, year)
+    policy_keys = set()
+    for policy in source["policies"]:
+        country, art, source_ids = policy["country"], policy["art"], policy["sources"]
+        assert (country, art) not in policy_keys, (country, art)
+        policy_keys.add((country, art))
+        assert isinstance(source_ids, list) and source_ids and len(source_ids) == len(set(source_ids)), (country, art)
+        for source_id in source_ids:
+            assert identifier(source_id) and source_id in source["sources"], (country, art, source_id)
+            profile = source["sources"][source_id]
+            assert (profile["country"], profile["art"]) == (country, art), source_id
+    return source
 
 
 def validated_catalog():
@@ -107,7 +218,28 @@ def generated_files(catalog):
     provider = json.loads(PROVIDER_REGIONS_SOURCE.read_text(encoding="utf-8"))
     assert provider["schemaVersion"] == 1
     notice += "; provider regions: contracts/holiday-provider-regions.json; SHA-256 " + hashlib.sha256(PROVIDER_REGIONS_SOURCE.read_bytes()).hexdigest()
-    provider_countries = provider["countries"]
+    routing = validated_routing(catalog, provider)
+    provider_countries = dict(provider["countries"])
+    # A routed country may still use the online provider for another kind.
+    # Its concrete selections must also survive native setup normalization.
+    # This does not add it to the exclusive/official-country registry.
+    selected_sources = {source_id for policy in routing["policies"] for source_id in policy["sources"]}
+    for source_id, profile in routing["sources"].items():
+        code = profile["country"]
+        if source_id not in selected_sources or not profile["requiresRegion"] or code in regions:
+            continue
+        if code not in provider_countries:
+            provider_countries[code] = {
+                "displayName": profile["calendar"]["displayName"],
+                "regions": profile["regions"], "regionNames": profile["regionNames"],
+                "regionParents": profile["regionParents"],
+            }
+        else:
+            existing = provider_countries[code]
+            assert set(profile["regions"]) <= set(existing["regions"]), source_id
+            for scope in profile["regions"]:
+                assert profile["regionNames"][scope] == existing["regionNames"][scope], (source_id, scope)
+                assert profile["regionParents"][scope] == existing["regionParents"][scope], (source_id, scope)
     assert not (set(provider_countries) & set(regions))
     provider_regions, provider_names = {}, {}
     for code, profile in provider_countries.items():
@@ -120,6 +252,8 @@ def generated_files(catalog):
             assert all(scope not in profile["regionParents"][parent] for parent in parents)
         provider_regions[code] = codes
         provider_names[code] = [(scope, profile["regionNames"][scope]["en"]) for scope in codes]
+    routing_data = json.dumps(routing, ensure_ascii=False, separators=(",", ":"))
+    notice += "; source routing: contracts/holiday-source-routing.json; SHA-256 " + hashlib.sha256(ROUTING_SOURCE.read_bytes()).hexdigest()
     cs_provider_regions = "\n".join('        [' + json.dumps(code) + '] = [' + quoted(scopes) + '],'
                                    for code, scopes in provider_regions.items())
     cs_provider_names = "\n".join('        [' + json.dumps(code) + '] = [' + ', '.join(
@@ -129,19 +263,23 @@ def generated_files(catalog):
                                        for code, scopes in provider_regions.items())
     kotlin_provider_regions = ",\n".join('        ' + json.dumps(code) + ' to setOf(' + quoted(scopes) + ')'
                                         for code, scopes in provider_regions.items())
-    assert '"""' not in data and '#"' not in data
+    assert all('"""' not in value and '#"' not in value for value in (data, routing_data))
     kotlin_parts = []
     # JVM modified-UTF-8 constants have a 65535-byte limit. Small chunks also
     # make Cyrillic/non-BMP source additions safe without raising that limit.
     for offset in range(0, len(data), 6000):
         part = json.dumps(data[offset:offset + 6000], ensure_ascii=False).replace("$", "\\$")
         kotlin_parts.append('        append(' + part + ')')
+    kotlin_routing_parts = []
+    for offset in range(0, len(routing_data), 6000):
+        part = json.dumps(routing_data[offset:offset + 6000], ensure_ascii=False).replace("$", "\\$")
+        kotlin_routing_parts.append('        append(' + part + ')')
     files = {
         "magnolie-organizer/bin/magnolie_holiday_catalog_data.py":
             "# " + notice + "\nCOUNTRY_REGIONS = " + repr(regions) + "\nEXCLUSIVE_COUNTRIES = frozenset("
             + repr(exclusive) + ")\nPROVIDER_REGIONS = " + repr(provider_regions)
             + "\nPROVIDER_REGION_NAMES = " + repr(provider_names)
-            + "\nCATALOG_JSON = " + repr(data) + "\n",
+            + "\nCATALOG_JSON = " + repr(data) + "\nROUTING_JSON = " + repr(routing_data) + "\n",
         "magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs":
             "// " + notice + "\nnamespace MagnolieOrganizer.Windows;\ninternal static class OfficialHolidayCatalogData\n{\n"
             + "    internal static readonly System.Collections.Generic.Dictionary<string, string[]> Regions = new()\n    {\n"
@@ -151,19 +289,22 @@ def generated_files(catalog):
             + cs_provider_regions + "\n    };\n"
             + "    internal static readonly System.Collections.Generic.Dictionary<string, (string Code, string Name)[]> ProviderRegionNames = new()\n    {\n"
             + cs_provider_names + "\n    };\n"
-            + '    internal const string Json = """\n' + data + '\n""";\n}\n',
+            + '    internal const string Json = """\n' + data + '\n""";\n'
+            + '    internal const string RoutingJson = """\n' + routing_data + '\n""";\n}\n',
         "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift":
             "// " + notice + "\nenum OfficialHolidayCatalogData {\n    static let regions: [String: Set<String>] = [\n"
             + swift_regions + "\n    ]\n    static let exclusiveCountries: Set<String> = [" + quoted(exclusive)
             + "]\n    static let providerRegions: [String: Set<String>] = [\n" + swift_provider_regions
             + "]\n    static let json = #\"\"\"\n"
-            + data + '\n"""#\n}\n',
+            + data + '\n"""#\n'
+            + '    static let routingJson = #"""\n' + routing_data + '\n"""#\n}\n',
         "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt":
             "// " + notice + "\npackage io.gitlab.maik3531.magnolietabletbeta\n\ninternal object OfficialHolidayCatalogData {\n"
             + "    val regions: Map<String, Set<String>> = mapOf(\n" + kotlin_regions + "\n    )\n"
             + "    val exclusiveCountries: Set<String> = setOf(" + quoted(exclusive) + ")\n"
             + "    val providerRegions: Map<String, Set<String>> = mapOf(\n" + kotlin_provider_regions + "\n    )\n"
-            + "    val json: String = buildString {\n" + "\n".join(kotlin_parts) + "\n    }\n}\n",
+            + "    val json: String = buildString {\n" + "\n".join(kotlin_parts) + "\n    }\n"
+            + "    val routingJson: String = buildString {\n" + "\n".join(kotlin_routing_parts) + "\n    }\n}\n",
     }
     # Embed the small, presentation-only registry in each existing application
     # script. Mac/Tablet project those scripts through their normal build path.
@@ -213,12 +354,38 @@ def generated_files(catalog):
         for code, profile in provider_countries.items():
             fields = {"providerRegions": True, "allowAllRegions": False,
                       "regionNames": profile["regionNames"], "regionParents": profile["regionParents"]}
+            for routed in routing["sources"].values():
+                if routed["country"] == code and routed.get("sourceNoticeMaps"):
+                    fields["sourceNoticeMaps"] = routed["sourceNoticeMaps"]
+                    fields["quelle"] = "OpenHolidays (public holidays) / " + routed["name"] + " (general school calendar)"
+                    fields["schoolCoverage"] = {}
             row = '    { code: ' + json.dumps(code) + ', name: msgid(' + json.dumps(profile["displayName"]) + "), regionen: "
             row += json.dumps(provider_names[code], ensure_ascii=False, separators=(",", ":")) + ', '
             row += json.dumps(fields, ensure_ascii=False, separators=(",", ":"))[1:-1] + ' },'
             pattern = r'^    \{ code: "' + re.escape(code) + r'", name: msgid\([^\n]*$'
             files[relative], matches = re.subn(pattern, lambda _match: row, files[relative], flags=re.MULTILINE)
             assert matches == 1, (relative, code, matches)
+        # The browser receives source selection metadata, never the dated
+        # calendar or a second country registry. Runtime imports stay native.
+        source_metadata = {source_id: {key: profile[key] for key in (
+            "name", "url", "provider", "country", "art", "status", "revision", "reviewedOn",
+            "requiresRegion", "regions", "years", "scope")}
+            for source_id, profile in routing["sources"].items()}
+        metadata = {"schemaVersion": routing["schemaVersion"], "sources": source_metadata, "policies": routing["policies"]}
+        start = "  // BEGIN GENERATED HOLIDAY SOURCE ROUTING"
+        end = "  // END GENERATED HOLIDAY SOURCE ROUTING"
+        block = start + "\n  const holidaySourceRouting = Object.freeze(" + json.dumps(
+            metadata, ensure_ascii=False, separators=(",", ":")) + ");\n" + end
+        text = files[relative]
+        if start in text or end in text:
+            assert text.count(start) == text.count(end) == 1, relative
+            before, rest = text.split(start)
+            _, after = rest.split(end)
+            files[relative] = before + block + after
+        else:
+            marker = "  const LAENDER = ["
+            assert text.count(marker) == 1, relative
+            files[relative] = text.replace(marker, block + "\n\n" + marker, 1)
     # Decorative feast identities are deliberately separate from employment
     # calendars. Names, provider types and substitute days cannot select a motif.
     festivals = json.loads(FESTIVAL_SOURCE.read_text(encoding="utf-8"))

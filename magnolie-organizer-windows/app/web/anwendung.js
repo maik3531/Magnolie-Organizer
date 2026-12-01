@@ -8894,7 +8894,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
           { ferien: "school-holiday", "school-holiday": "school-holiday",
             feiertag: "public-holiday", "public-holiday": "public-holiday" },
           "public-holiday"),
-        ...feiertagMetadaten(f), region: S(f.region), regionName: S(f.regionName),
+        ...feiertagMetadaten(f), ...feiertagHerkunft(f), region: S(f.region), regionName: S(f.regionName),
         country: /^[A-Z]{2}$/.test(S(f.country)) ? f.country : "", nationwide: f.nationwide === true,
         regions: Array.isArray(f.regions) ? [...new Set(f.regions.map(S).filter(wert => /^[A-Z0-9-]{1,64}$/.test(wert)))] : [] });
     }
@@ -11564,6 +11564,74 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
         ["FullDay", "HalfDay", "PartDay"].includes(f.temporalScope) ? f.temporalScope : "Unknown",
       comment: typeof f.comment === "string" ? f.comment.trim().slice(0, 4096) : ""
     };
+  }
+
+  function feiertagHerkunft(f) {
+    // The stored provenance survives a source revision. It is not proof that a
+    // cached row or a complete year has been checked against the current source.
+    const id = value => typeof value === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(value);
+    if (!f || !id(f.sourceId) || !id(f.sourceRecordId) || !id(f.sourceScope) ||
+      typeof f.sourceRevision !== "string" || !/^[a-f0-9]{64}$/.test(f.sourceRevision)) return {};
+    return { sourceId: f.sourceId, sourceRevision: f.sourceRevision,
+      sourceRecordId: f.sourceRecordId, sourceScope: f.sourceScope };
+  }
+
+  function kalenderQuellenRegel(country, art) {
+    const routing = typeof holidaySourceRouting === "object" ? holidaySourceRouting : null;
+    return routing?.policies?.find(rule => rule.country === country && rule.art === art) || null;
+  }
+
+  function kalenderQuelle(sourceId) {
+    const sources = typeof holidaySourceRouting === "object" ? holidaySourceRouting.sources : null;
+    return sources && Object.prototype.hasOwnProperty.call(sources, sourceId) ? sources[sourceId] : null;
+  }
+
+  function normalisiereFeiertagsQuellenNachweise(value, anfrage, aktuell = false) {
+    if (!Array.isArray(value)) return [];
+    const land = LAENDER.find(item => item.code === anfrage.land);
+    const targets = new Set(anfrage.alleRegionen ? (land?.regionen || []).map(item => item[0]) : [anfrage.region]);
+    const years = new Set(anfrage.jahre || []), result = [], seen = new Set();
+    for (const item of value.slice(0, 4096)) {
+      if (!item || item.country !== anfrage.land || !["public-holiday", "school-holiday"].includes(item.art) ||
+        item.art === "school-holiday" && !anfrage.ferien || !Number.isInteger(item.year) || !years.has(item.year) ||
+        typeof item.region !== "string" || !["verified", "unavailable", "failed"].includes(item.status) ||
+        typeof item.sourceRevision !== "string" || !/^[a-f0-9]{64}$/.test(item.sourceRevision)) continue;
+      const source = kalenderQuelle(item.sourceId), rule = kalenderQuellenRegel(item.country, item.art);
+      if (!source || !rule?.sources?.includes(item.sourceId) || source.country !== item.country || source.art !== item.art ||
+        source.scope !== item.scope || !targets.has(item.region) && (source.requiresRegion || item.region !== "")) continue;
+      if (aktuell && (source.revision !== item.sourceRevision || item.status === "verified" &&
+        (source.status !== "verified" || !source.years?.includes(item.year) ||
+          source.requiresRegion && (!item.region || !source.regions?.includes(item.region))))) continue;
+      const clean = { country: item.country, region: item.region, art: item.art, year: item.year,
+        sourceId: item.sourceId, sourceRevision: item.sourceRevision, status: item.status, scope: item.scope };
+      const key = JSON.stringify(clean);
+      if (!seen.has(key)) { seen.add(key); result.push(clean); }
+    }
+    return result;
+  }
+
+  function feiertagGepruefteQuelle(item, art, nachweise, anfrage, years) {
+    const herkunft = feiertagHerkunft(item), source = kalenderQuelle(herkunft.sourceId);
+    if (!source || source.status !== "verified" || source.revision !== herkunft.sourceRevision ||
+      source.country !== item.country || source.art !== art || source.scope !== herkunft.sourceScope ||
+      !kalenderQuellenRegel(item.country, art)?.sources?.includes(herkunft.sourceId) ||
+      !feiertagRegionsformGueltig(item, item.country)) return null;
+    const codes = [...new Set(feiertagRegionen(item))];
+    const targets = new Set(anfrage.alleRegionen ? (LAENDER.find(land => land.code === anfrage.land)?.regionen || [])
+      .map(entry => entry[0]) : [anfrage.region]);
+    if (source.requiresRegion && (item.nationwide === true || !codes.length ||
+      codes.some(code => !targets.has(code) || !source.regions?.includes(code)))) return null;
+    if (!source.requiresRegion && codes.some(code => !source.regions?.includes(code))) return null;
+    if (item.region && (item.region.split(",").length !== codes.length || item.region.split(",").some(code => !codes.includes(code)))) return null;
+    const gebiete = source.requiresRegion || item.nationwide !== true && codes.length ? codes : [""];
+    const betroffeneJahre = years.filter(year => item.von <= `${year}-12-31` && item.bis >= `${year}-01-01`);
+    if (!betroffeneJahre.length || betroffeneJahre.some(year => !source.years?.includes(year) || gebiete.some(region =>
+      !nachweise.some(proof => proof.sourceId === herkunft.sourceId && proof.sourceRevision === herkunft.sourceRevision &&
+        proof.country === item.country && proof.art === art && proof.scope === herkunft.sourceScope &&
+        proof.region === region && proof.year === year && proof.status === "verified") ||
+      nachweise.some(proof => proof.sourceId === herkunft.sourceId && proof.country === item.country && proof.art === art &&
+        proof.region === region && proof.year === year && proof.status !== "verified")))) return null;
+    return source;
   }
 
   function feiertagQuelltyp(f) {
@@ -27965,6 +28033,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return land === "FR" || hatSchulferiengruppen(land);
   }
 
+  // BEGIN GENERATED HOLIDAY SOURCE ROUTING
+  const holidaySourceRouting = Object.freeze({"schemaVersion":1,"sources":{"pl-men-general":{"name":"Ministerstwo Edukacji Narodowej (MEN)","url":"https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego","provider":"official-catalog","country":"PL","art":"school-holiday","status":"verified","revision":"415f6d9db3c61306f0752ccb057d12dcff4b66328ebce165982538adea256dd6","reviewedOn":"2026-11-30","requiresRegion":true,"regions":["PL-DS","PL-KP","PL-LB","PL-LD","PL-LU","PL-MA","PL-MZ","PL-OP","PL-PD","PL-PK","PL-PM","PL-SK","PL-SL","PL-WN","PL-WP","PL-ZP"],"years":[2025,2026,2027,2028],"scope":"general-public-school"}},"policies":[{"country":"PL","art":"school-holiday","sources":["pl-men-general"]}]});
+  // END GENERATED HOLIDAY SOURCE ROUTING
+
   const LAENDER = [
     { code: "DE", name: msgid("Germany"), regionen: [
       ["DE-BW", msgid("Baden-Württemberg")], ["DE-BY", msgid("Bavaria")], ["DE-BE", msgid("Berlin")],
@@ -28002,7 +28074,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       ["FR-YT", "Mayotte"], ["FR-RU", "La Réunion"], ["FR-BL", "Saint-Barthélemy"],
       ["FR-MF", "Saint-Martin"], ["FR-SP", "Saint-Pierre-et-Miquelon"]] },
     { code: "IT", name: msgid("Italy"), regionen: [["IT-AB","Abruzzo"],["IT-AB-TE","Abruzzo / Teramo"],["IT-AB-CH","Abruzzo / Chieti"],["IT-AB-AQ","Abruzzo / L'Aquila"],["IT-AB-PE","Abruzzo / Pescara"],["IT-BA","Basilicata"],["IT-BA-MT","Basilicata / Matera"],["IT-BA-PZ","Basilicata / Potenza"],["IT-CL","Calabria"],["IT-CL-CS","Calabria / Cosenza"],["IT-CL-RC","Calabria / Reggio Calabria"],["IT-CL-CZ","Calabria / Catanzaro"],["IT-CL-KR","Calabria / Crotone"],["IT-CL-VV","Calabria / Vibo Valentia"],["IT-CM","Campania"],["IT-CM-CE","Campania / Caserta"],["IT-CM-SA","Campania / Salerno"],["IT-CM-NA","Campania / Naples"],["IT-CM-BN","Campania / Benevento"],["IT-CM-AV","Campania / Avellino"],["IT-ER","Emilia-Romagna"],["IT-ER-PR","Emilia-Romagna / Parma"],["IT-ER-RA","Emilia-Romagna / Ravenna"],["IT-ER-RE","Emilia-Romagna / Reggio Emilia"],["IT-ER-BO","Emilia-Romagna / Bologna"],["IT-ER-PC","Emilia-Romagna / Piacenza"],["IT-ER-FE","Emilia-Romagna / Ferrara"],["IT-ER-RN","Emilia-Romagna / Rimini"],["IT-ER-FC","Emilia-Romagna / Forlì-Cesena"],["IT-ER-MO","Emilia-Romagna / Modena"],["IT-FV","Friuli Venezia Giulia"],["IT-FV-PN","Friuli Venezia Giulia / Pordenone"],["IT-FV-UD","Friuli Venezia Giulia / Udine"],["IT-FV-GO","Friuli Venezia Giulia / Gorizia"],["IT-FV-TS","Friuli Venezia Giulia / Trieste"],["IT-LA","Lazio"],["IT-LA-LT","Lazio / Latina"],["IT-LA-RM","Lazio / Rome"],["IT-LA-RI","Lazio / Rieti"],["IT-LA-VT","Lazio / Viterbo"],["IT-LA-FR","Lazio / Frosinone"],["IT-LI","Liguria"],["IT-LI-SV","Liguria / Savona"],["IT-LI-GE","Liguria / Genoa"],["IT-LI-IM","Liguria / Imperia"],["IT-LI-SP","Liguria / La Spezia"],["IT-LO","Lombardy"],["IT-LO-MN","Lombardy / Mantua"],["IT-LO-VA","Lombardy / Varese"],["IT-LO-SO","Lombardy / Sondrio"],["IT-LO-PV","Lombardy / Pavia"],["IT-LO-CO","Lombardy / Como"],["IT-LO-BS","Lombardy / Brescia"],["IT-LO-LC","Lombardy / Lecco"],["IT-LO-CR","Lombardy / Cremona"],["IT-LO-LO","Lombardy / Lodi"],["IT-LO-BG","Lombardy / Bergamo"],["IT-LO-MB","Lombardy / Monza and Brianza"],["IT-LO-MI","Lombardy / Milan"],["IT-MA","Marche"],["IT-MA-PU","Marche / Pesaro and Urbino"],["IT-MA-AP","Marche / Ascoli Piceno"],["IT-MA-MC","Marche / Macerata"],["IT-MA-AN","Marche / Ancona"],["IT-MA-FM","Marche / Fermo"],["IT-MO","Molise"],["IT-MO-CB","Molise / Campobasso"],["IT-MO-IS","Molise / Isernia"],["IT-PI","Piedmont"],["IT-PI-AT","Piedmont / Asti"],["IT-PI-TO","Piedmont / Turin"],["IT-PI-CN","Piedmont / Cuneo"],["IT-PI-VB","Piedmont / Verbano-Cusio-Ossola"],["IT-PI-VC","Piedmont / Vercelli"],["IT-PI-BI","Piedmont / Biella"],["IT-PI-AL","Piedmont / Alessandria"],["IT-PI-NO","Piedmont / Novara"],["IT-PU","Apulia"],["IT-PU-LE","Apulia / Lecce"],["IT-PU-BA","Apulia / Bari"],["IT-PU-BT","Apulia / Barletta-Andria-Trani"],["IT-PU-BR","Apulia / Brindisi"],["IT-PU-TA","Apulia / Taranto"],["IT-PU-FG","Apulia / Foggia"],["IT-SA","Sardinia"],["IT-SA-NU","Sardinia / Nuoro"],["IT-SA-SU","Sardinia / Sud Sardegna"],["IT-SA-SS","Sardinia / Sassari"],["IT-SA-OR","Sardinia / Oristano"],["IT-SA-CA","Sardinia / Cagliari"],["IT-SI","Sicily"],["IT-SI-TP","Sicily / Trapani"],["IT-SI-CT","Sicily / Catania"],["IT-SI-RG","Sicily / Ragusa"],["IT-SI-PA","Sicily / Palermo"],["IT-SI-AG","Sicily / Agrigento"],["IT-SI-SR","Sicily / Syracuse"],["IT-SI-ME","Sicily / Messina"],["IT-SI-EN","Sicily / Enna"],["IT-SI-CL","Sicily / Caltanissetta"],["IT-TO","Tuscany"],["IT-TO-PI","Tuscany / Pisa"],["IT-TO-FI","Tuscany / Florence"],["IT-TO-GR","Tuscany / Grosseto"],["IT-TO-PO","Tuscany / Prato"],["IT-TO-PT","Tuscany / Pistoia"],["IT-TO-MS","Tuscany / Massa-Carrara"],["IT-TO-LU","Tuscany / Lucca"],["IT-TO-AR","Tuscany / Arezzo"],["IT-TO-LI","Tuscany / Livorno"],["IT-TO-SI","Tuscany / Siena"],["IT-TR","Trentino-Alto Adige"],["IT-TR-BZ","Trentino-Alto Adige / South Tyrol"],["IT-TR-TN","Trentino-Alto Adige / Trentino"],["IT-UM","Umbria"],["IT-UM-PG","Umbria / Perugia"],["IT-UM-TR","Umbria / Terni"],["IT-VA","Aosta Valley"],["IT-VE","Veneto"],["IT-VE-VI","Veneto / Vicenza"],["IT-VE-BL","Veneto / Belluno"],["IT-VE-VR","Veneto / Verona"],["IT-VE-PD","Veneto / Padua"],["IT-VE-VE","Veneto / Venice"],["IT-VE-TV","Veneto / Treviso"],["IT-VE-RO","Veneto / Rovigo"]], "providerRegions":true,"allowAllRegions":false,"regionNames":{"IT-AB":{"it":"Abruzzo","en":"Abruzzo","de":"Abruzzen"},"IT-AB-TE":{"it":"Abruzzo / Teramo","en":"Abruzzo / Teramo","de":"Abruzzen / Teramo"},"IT-AB-CH":{"it":"Abruzzo / Chieti","en":"Abruzzo / Chieti","de":"Abruzzen / Chieti"},"IT-AB-AQ":{"it":"Abruzzo / L'Aquila","en":"Abruzzo / L'Aquila","de":"Abruzzen / L'Aquila"},"IT-AB-PE":{"it":"Abruzzo / Pescara","en":"Abruzzo / Pescara","de":"Abruzzen / Pescara"},"IT-BA":{"it":"Basilicata","en":"Basilicata","de":"Basilikata"},"IT-BA-MT":{"it":"Basilicata / Matera","en":"Basilicata / Matera","de":"Basilikata / Matera"},"IT-BA-PZ":{"it":"Basilicata / Potenza","en":"Basilicata / Potenza","de":"Basilikata / Potenza"},"IT-CL":{"it":"Calabria","en":"Calabria","de":"Kalabrien"},"IT-CL-CS":{"it":"Calabria / Cosenza","en":"Calabria / Cosenza","de":"Kalabrien / Cosenza"},"IT-CL-RC":{"it":"Calabria / Reggio Calabria","en":"Calabria / Reggio Calabria","de":"Kalabrien / Reggio Calabria"},"IT-CL-CZ":{"it":"Calabria / Catanzaro","en":"Calabria / Catanzaro","de":"Kalabrien / Catanzaro"},"IT-CL-KR":{"it":"Calabria / Crotone","en":"Calabria / Crotone","de":"Kalabrien / Crotone"},"IT-CL-VV":{"it":"Calabria / Vibo Valentia","en":"Calabria / Vibo Valentia","de":"Kalabrien / Vibo Valentia"},"IT-CM":{"it":"Campania","en":"Campania","de":"Kampanien"},"IT-CM-CE":{"it":"Campania / Caserta","en":"Campania / Caserta","de":"Kampanien / Caserta"},"IT-CM-SA":{"it":"Campania / Salerno","en":"Campania / Salerno","de":"Kampanien / Salerno"},"IT-CM-NA":{"it":"Campania / Napoli","en":"Campania / Naples","de":"Kampanien / Neapel"},"IT-CM-BN":{"it":"Campania / Benevento","en":"Campania / Benevento","de":"Kampanien / Benevento"},"IT-CM-AV":{"it":"Campania / Avellino","en":"Campania / Avellino","de":"Kampanien / Avellino"},"IT-ER":{"it":"Emilia-Romagna","en":"Emilia-Romagna","de":"Emilia-Romagna"},"IT-ER-PR":{"it":"Emilia-Romagna / Parma","en":"Emilia-Romagna / Parma","de":"Emilia-Romagna / Parma"},"IT-ER-RA":{"it":"Emilia-Romagna / Ravenna","en":"Emilia-Romagna / Ravenna","de":"Emilia-Romagna / Ravenna"},"IT-ER-RE":{"it":"Emilia-Romagna / Reggio Emilia","en":"Emilia-Romagna / Reggio Emilia","de":"Emilia-Romagna / Reggio Emilia"},"IT-ER-BO":{"it":"Emilia-Romagna / Bologna","en":"Emilia-Romagna / Bologna","de":"Emilia-Romagna / Bologna"},"IT-ER-PC":{"it":"Emilia-Romagna / Piacenza","en":"Emilia-Romagna / Piacenza","de":"Emilia-Romagna / Piacenza"},"IT-ER-FE":{"it":"Emilia-Romagna / Ferrara","en":"Emilia-Romagna / Ferrara","de":"Emilia-Romagna / Ferrara"},"IT-ER-RN":{"it":"Emilia-Romagna / Rimini","en":"Emilia-Romagna / Rimini","de":"Emilia-Romagna / Rimini"},"IT-ER-FC":{"it":"Emilia-Romagna / Forlì-Cesena","en":"Emilia-Romagna / Forlì-Cesena","de":"Emilia-Romagna / Forlì-Cesena"},"IT-ER-MO":{"it":"Emilia-Romagna / Modena","en":"Emilia-Romagna / Modena","de":"Emilia-Romagna / Modena"},"IT-FV":{"it":"Friuli Venezia Giulia","en":"Friuli Venezia Giulia","de":"Friaul-Julisch Venetien"},"IT-FV-PN":{"it":"Friuli Venezia Giulia / Pordenone","en":"Friuli Venezia Giulia / Pordenone","de":"Friaul-Julisch Venetien / Pordenone"},"IT-FV-UD":{"it":"Friuli Venezia Giulia / Udine","en":"Friuli Venezia Giulia / Udine","de":"Friaul-Julisch Venetien / Udine"},"IT-FV-GO":{"it":"Friuli Venezia Giulia / Gorizia","en":"Friuli Venezia Giulia / Gorizia","de":"Friaul-Julisch Venetien / Gorizia"},"IT-FV-TS":{"it":"Friuli Venezia Giulia / Trieste","en":"Friuli Venezia Giulia / Trieste","de":"Friaul-Julisch Venetien / Trieste"},"IT-LA":{"it":"Lazio","en":"Lazio","de":"Latium"},"IT-LA-LT":{"it":"Lazio / Latina","en":"Lazio / Latina","de":"Latium / Latina"},"IT-LA-RM":{"it":"Lazio / Roma","en":"Lazio / Rome","de":"Latium / Rom"},"IT-LA-RI":{"it":"Lazio / Rieti","en":"Lazio / Rieti","de":"Latium / Rieti"},"IT-LA-VT":{"it":"Lazio / Viterbo","en":"Lazio / Viterbo","de":"Latium / Viterbo"},"IT-LA-FR":{"it":"Lazio / Frosinone","en":"Lazio / Frosinone","de":"Latium / Frosinone"},"IT-LI":{"it":"Liguria","en":"Liguria","de":"Ligurien"},"IT-LI-SV":{"it":"Liguria / Savona","en":"Liguria / Savona","de":"Ligurien / Savona"},"IT-LI-GE":{"it":"Liguria / Genova","en":"Liguria / Genoa","de":"Ligurien / Genua"},"IT-LI-IM":{"it":"Liguria / Imperia","en":"Liguria / Imperia","de":"Ligurien / Imperia"},"IT-LI-SP":{"it":"Liguria / La Spezia","en":"Liguria / La Spezia","de":"Ligurien / La Spezia"},"IT-LO":{"it":"Lombardia","en":"Lombardy","de":"Lombardei"},"IT-LO-MN":{"it":"Lombardia / Mantova","en":"Lombardy / Mantua","de":"Lombardei / Mantua"},"IT-LO-VA":{"it":"Lombardia / Varese","en":"Lombardy / Varese","de":"Lombardei / Varese"},"IT-LO-SO":{"it":"Lombardia / Sondrio","en":"Lombardy / Sondrio","de":"Lombardei / Sondrio"},"IT-LO-PV":{"it":"Lombardia / Pavia","en":"Lombardy / Pavia","de":"Lombardei / Pavia"},"IT-LO-CO":{"it":"Lombardia / Como","en":"Lombardy / Como","de":"Lombardei / Como"},"IT-LO-BS":{"it":"Lombardia / Brescia","en":"Lombardy / Brescia","de":"Lombardei / Brescia"},"IT-LO-LC":{"it":"Lombardia / Lecco","en":"Lombardy / Lecco","de":"Lombardei / Lecco"},"IT-LO-CR":{"it":"Lombardia / Cremona","en":"Lombardy / Cremona","de":"Lombardei / Cremona"},"IT-LO-LO":{"it":"Lombardia / Lodi","en":"Lombardy / Lodi","de":"Lombardei / Lodi"},"IT-LO-BG":{"it":"Lombardia / Bergamo","en":"Lombardy / Bergamo","de":"Lombardei / Bergamo"},"IT-LO-MB":{"it":"Lombardia / Monza e Brianza","en":"Lombardy / Monza and Brianza","de":"Lombardei / Monza und Brianza"},"IT-LO-MI":{"it":"Lombardia / Milano","en":"Lombardy / Milan","de":"Lombardei / Mailand"},"IT-MA":{"it":"Marche","en":"Marche","de":"Marken"},"IT-MA-PU":{"it":"Marche / Pesaro e Urbino","en":"Marche / Pesaro and Urbino","de":"Marken / Pesaro und Urbino"},"IT-MA-AP":{"it":"Marche / Ascoli Piceno","en":"Marche / Ascoli Piceno","de":"Marken / Ascoli Piceno"},"IT-MA-MC":{"it":"Marche / Macerata","en":"Marche / Macerata","de":"Marken / Macerata"},"IT-MA-AN":{"it":"Marche / Ancona","en":"Marche / Ancona","de":"Marken / Ancona"},"IT-MA-FM":{"it":"Marche / Fermo","en":"Marche / Fermo","de":"Marken / Fermo"},"IT-MO":{"it":"Molise","en":"Molise","de":"Molise"},"IT-MO-CB":{"it":"Molise / Campobasso","en":"Molise / Campobasso","de":"Molise / Campobasso"},"IT-MO-IS":{"it":"Molise / Isernia","en":"Molise / Isernia","de":"Molise / Isernia"},"IT-PI":{"it":"Piemonte","en":"Piedmont","de":"Piemont"},"IT-PI-AT":{"it":"Piemonte / Asti","en":"Piedmont / Asti","de":"Piemont / Asti"},"IT-PI-TO":{"it":"Piemonte / Torino","en":"Piedmont / Turin","de":"Piemont / Turin"},"IT-PI-CN":{"it":"Piemonte / Cuneo","en":"Piedmont / Cuneo","de":"Piemont / Cuneo"},"IT-PI-VB":{"it":"Piemonte / Verbano-Cusio-Ossola","en":"Piedmont / Verbano-Cusio-Ossola","de":"Piemont / Verbano-Cusio-Ossola"},"IT-PI-VC":{"it":"Piemonte / Vercelli","en":"Piedmont / Vercelli","de":"Piemont / Vercelli"},"IT-PI-BI":{"it":"Piemonte / Biella","en":"Piedmont / Biella","de":"Piemont / Biella"},"IT-PI-AL":{"it":"Piemonte / Alessandria","en":"Piedmont / Alessandria","de":"Piemont / Alessandria"},"IT-PI-NO":{"it":"Piemonte / Novara","en":"Piedmont / Novara","de":"Piemont / Novara"},"IT-PU":{"it":"Puglia","en":"Apulia","de":"Apulien"},"IT-PU-LE":{"it":"Puglia / Lecce","en":"Apulia / Lecce","de":"Apulien / Lecce"},"IT-PU-BA":{"it":"Puglia / Bari","en":"Apulia / Bari","de":"Apulien / Bari"},"IT-PU-BT":{"it":"Puglia / Barletta-Andria-Trani","en":"Apulia / Barletta-Andria-Trani","de":"Apulien / Barletta-Andria-Trani"},"IT-PU-BR":{"it":"Puglia / Brindisi","en":"Apulia / Brindisi","de":"Apulien / Brindisi"},"IT-PU-TA":{"it":"Puglia / Taranto","en":"Apulia / Taranto","de":"Apulien / Tarent"},"IT-PU-FG":{"it":"Puglia / Foggia","en":"Apulia / Foggia","de":"Apulien / Foggia"},"IT-SA":{"it":"Sardegna","en":"Sardinia","de":"Sardinien"},"IT-SA-NU":{"it":"Sardegna / Nuoro","en":"Sardinia / Nuoro","de":"Sardinien / Nuoro"},"IT-SA-SU":{"it":"Sardegna / Sud Sardegna","en":"Sardinia / Sud Sardegna","de":"Sardinien / Sud Sardegna"},"IT-SA-SS":{"it":"Sardegna / Sassari","en":"Sardinia / Sassari","de":"Sardinien / Sassari"},"IT-SA-OR":{"it":"Sardegna / Oristano","en":"Sardinia / Oristano","de":"Sardinien / Oristano"},"IT-SA-CA":{"it":"Sardegna / Cagliari","en":"Sardinia / Cagliari","de":"Sardinien / Cagliari"},"IT-SI":{"it":"Sicilia","en":"Sicily","de":"Sizilien"},"IT-SI-TP":{"it":"Sicilia / Trapani","en":"Sicily / Trapani","de":"Sizilien / Trapani"},"IT-SI-CT":{"it":"Sicilia / Catania","en":"Sicily / Catania","de":"Sizilien / Catania"},"IT-SI-RG":{"it":"Sicilia / Ragusa","en":"Sicily / Ragusa","de":"Sizilien / Ragusa"},"IT-SI-PA":{"it":"Sicilia / Palermo","en":"Sicily / Palermo","de":"Sizilien / Palermo"},"IT-SI-AG":{"it":"Sicilia / Agrigento","en":"Sicily / Agrigento","de":"Sizilien / Agrigent"},"IT-SI-SR":{"it":"Sicilia / Siracusa","en":"Sicily / Syracuse","de":"Sizilien / Syrakus"},"IT-SI-ME":{"it":"Sicilia / Messina","en":"Sicily / Messina","de":"Sizilien / Messina"},"IT-SI-EN":{"it":"Sicilia / Enna","en":"Sicily / Enna","de":"Sizilien / Enna"},"IT-SI-CL":{"it":"Sicilia / Caltanissetta","en":"Sicily / Caltanissetta","de":"Sizilien / Caltanissetta"},"IT-TO":{"it":"Toscana","en":"Tuscany","de":"Toskana"},"IT-TO-PI":{"it":"Toscana / Pisa","en":"Tuscany / Pisa","de":"Toskana / Pisa"},"IT-TO-FI":{"it":"Toscana / Firenze","en":"Tuscany / Florence","de":"Toskana / Florenz"},"IT-TO-GR":{"it":"Toscana / Grosseto","en":"Tuscany / Grosseto","de":"Toskana / Grosseto"},"IT-TO-PO":{"it":"Toscana / Prato","en":"Tuscany / Prato","de":"Toskana / Prato"},"IT-TO-PT":{"it":"Toscana / Pistoia","en":"Tuscany / Pistoia","de":"Toskana / Pistoia"},"IT-TO-MS":{"it":"Toscana / Massa-Carrara","en":"Tuscany / Massa-Carrara","de":"Toskana / Massa-Carrara"},"IT-TO-LU":{"it":"Toscana / Lucca","en":"Tuscany / Lucca","de":"Toskana / Lucca"},"IT-TO-AR":{"it":"Toscana / Arezzo","en":"Tuscany / Arezzo","de":"Toskana / Arezzo"},"IT-TO-LI":{"it":"Toscana / Livorno","en":"Tuscany / Livorno","de":"Toskana / Livorno"},"IT-TO-SI":{"it":"Toscana / Siena","en":"Tuscany / Siena","de":"Toskana / Siena"},"IT-TR":{"it":"Trentino-Alto Adige","en":"Trentino-Alto Adige","de":"Trentino-Südtirol"},"IT-TR-BZ":{"it":"Trentino-Alto Adige / Bolzano","en":"Trentino-Alto Adige / South Tyrol","de":"Trentino-Südtirol / Bozen / Südtirol"},"IT-TR-TN":{"it":"Trentino-Alto Adige / Trento","en":"Trentino-Alto Adige / Trentino","de":"Trentino-Südtirol / Trient"},"IT-UM":{"it":"Umbria","en":"Umbria","de":"Umbrien"},"IT-UM-PG":{"it":"Umbria / Perugia","en":"Umbria / Perugia","de":"Umbrien / Perugia"},"IT-UM-TR":{"it":"Umbria / Terni","en":"Umbria / Terni","de":"Umbrien / Terni"},"IT-VA":{"it":"Valle d'Aosta","fr":"Val d'Aoste","en":"Aosta Valley","de":"Aostatal"},"IT-VE":{"it":"Veneto","en":"Veneto","de":"Venetien"},"IT-VE-VI":{"it":"Veneto / Vicenza","en":"Veneto / Vicenza","de":"Venetien / Vicenza"},"IT-VE-BL":{"it":"Veneto / Belluno","en":"Veneto / Belluno","de":"Venetien / Belluno"},"IT-VE-VR":{"it":"Veneto / Verona","en":"Veneto / Verona","de":"Venetien / Verona"},"IT-VE-PD":{"it":"Veneto / Padova","en":"Veneto / Padua","de":"Venetien / Padua"},"IT-VE-VE":{"it":"Veneto / Venezia","en":"Veneto / Venice","de":"Venetien / Venedig"},"IT-VE-TV":{"it":"Veneto / Treviso","en":"Veneto / Treviso","de":"Venetien / Treviso"},"IT-VE-RO":{"it":"Veneto / Rovigo","en":"Veneto / Rovigo","de":"Venetien / Rovigo"}},"regionParents":{"IT-AB":[],"IT-AB-TE":["IT-AB"],"IT-AB-CH":["IT-AB"],"IT-AB-AQ":["IT-AB"],"IT-AB-PE":["IT-AB"],"IT-BA":[],"IT-BA-MT":["IT-BA"],"IT-BA-PZ":["IT-BA"],"IT-CL":[],"IT-CL-CS":["IT-CL"],"IT-CL-RC":["IT-CL"],"IT-CL-CZ":["IT-CL"],"IT-CL-KR":["IT-CL"],"IT-CL-VV":["IT-CL"],"IT-CM":[],"IT-CM-CE":["IT-CM"],"IT-CM-SA":["IT-CM"],"IT-CM-NA":["IT-CM"],"IT-CM-BN":["IT-CM"],"IT-CM-AV":["IT-CM"],"IT-ER":[],"IT-ER-PR":["IT-ER"],"IT-ER-RA":["IT-ER"],"IT-ER-RE":["IT-ER"],"IT-ER-BO":["IT-ER"],"IT-ER-PC":["IT-ER"],"IT-ER-FE":["IT-ER"],"IT-ER-RN":["IT-ER"],"IT-ER-FC":["IT-ER"],"IT-ER-MO":["IT-ER"],"IT-FV":[],"IT-FV-PN":["IT-FV"],"IT-FV-UD":["IT-FV"],"IT-FV-GO":["IT-FV"],"IT-FV-TS":["IT-FV"],"IT-LA":[],"IT-LA-LT":["IT-LA"],"IT-LA-RM":["IT-LA"],"IT-LA-RI":["IT-LA"],"IT-LA-VT":["IT-LA"],"IT-LA-FR":["IT-LA"],"IT-LI":[],"IT-LI-SV":["IT-LI"],"IT-LI-GE":["IT-LI"],"IT-LI-IM":["IT-LI"],"IT-LI-SP":["IT-LI"],"IT-LO":[],"IT-LO-MN":["IT-LO"],"IT-LO-VA":["IT-LO"],"IT-LO-SO":["IT-LO"],"IT-LO-PV":["IT-LO"],"IT-LO-CO":["IT-LO"],"IT-LO-BS":["IT-LO"],"IT-LO-LC":["IT-LO"],"IT-LO-CR":["IT-LO"],"IT-LO-LO":["IT-LO"],"IT-LO-BG":["IT-LO"],"IT-LO-MB":["IT-LO"],"IT-LO-MI":["IT-LO"],"IT-MA":[],"IT-MA-PU":["IT-MA"],"IT-MA-AP":["IT-MA"],"IT-MA-MC":["IT-MA"],"IT-MA-AN":["IT-MA"],"IT-MA-FM":["IT-MA"],"IT-MO":[],"IT-MO-CB":["IT-MO"],"IT-MO-IS":["IT-MO"],"IT-PI":[],"IT-PI-AT":["IT-PI"],"IT-PI-TO":["IT-PI"],"IT-PI-CN":["IT-PI"],"IT-PI-VB":["IT-PI"],"IT-PI-VC":["IT-PI"],"IT-PI-BI":["IT-PI"],"IT-PI-AL":["IT-PI"],"IT-PI-NO":["IT-PI"],"IT-PU":[],"IT-PU-LE":["IT-PU"],"IT-PU-BA":["IT-PU"],"IT-PU-BT":["IT-PU"],"IT-PU-BR":["IT-PU"],"IT-PU-TA":["IT-PU"],"IT-PU-FG":["IT-PU"],"IT-SA":[],"IT-SA-NU":["IT-SA"],"IT-SA-SU":["IT-SA"],"IT-SA-SS":["IT-SA"],"IT-SA-OR":["IT-SA"],"IT-SA-CA":["IT-SA"],"IT-SI":[],"IT-SI-TP":["IT-SI"],"IT-SI-CT":["IT-SI"],"IT-SI-RG":["IT-SI"],"IT-SI-PA":["IT-SI"],"IT-SI-AG":["IT-SI"],"IT-SI-SR":["IT-SI"],"IT-SI-ME":["IT-SI"],"IT-SI-EN":["IT-SI"],"IT-SI-CL":["IT-SI"],"IT-TO":[],"IT-TO-PI":["IT-TO"],"IT-TO-FI":["IT-TO"],"IT-TO-GR":["IT-TO"],"IT-TO-PO":["IT-TO"],"IT-TO-PT":["IT-TO"],"IT-TO-MS":["IT-TO"],"IT-TO-LU":["IT-TO"],"IT-TO-AR":["IT-TO"],"IT-TO-LI":["IT-TO"],"IT-TO-SI":["IT-TO"],"IT-TR":[],"IT-TR-BZ":["IT-TR"],"IT-TR-TN":["IT-TR"],"IT-UM":[],"IT-UM-PG":["IT-UM"],"IT-UM-TR":["IT-UM"],"IT-VA":[],"IT-VE":[],"IT-VE-VI":["IT-VE"],"IT-VE-BL":["IT-VE"],"IT-VE-VR":["IT-VE"],"IT-VE-PD":["IT-VE"],"IT-VE-VE":["IT-VE"],"IT-VE-TV":["IT-VE"],"IT-VE-RO":["IT-VE"]} },
-    { code: "PL", name: msgid("Poland"), regionen: [] },
+    { code: "PL", name: msgid("Poland"), regionen: [["PL-DS","Lower Silesia"],["PL-KP","Kuyavia-Pomerania"],["PL-LB","Lublin"],["PL-LD","Łódź"],["PL-LU","Lubusz"],["PL-MA","Lesser Poland"],["PL-MZ","Mazovia"],["PL-OP","Opole (Upper Silesia)"],["PL-PD","Subcarpathia"],["PL-PK","Podlaskie"],["PL-PM","Pomerania"],["PL-SK","Silesia"],["PL-SL","Holy Cross"],["PL-WN","Warmia-Masuria"],["PL-WP","Greater Poland"],["PL-ZP","West Pomerania"]], "providerRegions":true,"allowAllRegions":false,"regionNames":{"PL-DS":{"pl":"Dolnośląskie","de":"Niederschlesien","en":"Lower Silesia"},"PL-KP":{"pl":"Kujawsko-pomorskie","de":"Kujawien-Pommern","en":"Kuyavia-Pomerania"},"PL-LB":{"pl":"Lubelskie","de":"Lublin","en":"Lublin"},"PL-LD":{"pl":"Łódzkie","de":"Lodsch","en":"Łódź"},"PL-LU":{"pl":"Lubuskie","de":"Lebus","en":"Lubusz"},"PL-MA":{"pl":"Małopolskie","de":"Kleinpolen","en":"Lesser Poland"},"PL-MZ":{"pl":"Mazowieckie","de":"Masowien","en":"Mazovia"},"PL-OP":{"pl":"Opolskie","de":"Oppeln","en":"Opole (Upper Silesia)"},"PL-PD":{"pl":"Podkarpackie","de":"Karpatenvorland","en":"Subcarpathia"},"PL-PK":{"pl":"Podlaskie","de":"Podlachien","en":"Podlaskie"},"PL-PM":{"pl":"Pomorskie","de":"Pommern","en":"Pomerania"},"PL-SK":{"pl":"Śląskie","de":"Schlesien","en":"Silesia"},"PL-SL":{"pl":"Świętokrzyskie","de":"Heiligkreuz","en":"Holy Cross"},"PL-WN":{"pl":"Warmińsko-mazurskie","de":"Ermland-Masuren","en":"Warmia-Masuria"},"PL-WP":{"pl":"Wielkopolskie","de":"Großpolen","en":"Greater Poland"},"PL-ZP":{"pl":"Zachodniopomorskie","de":"Westpommern","en":"West Pomerania"}},"regionParents":{"PL-DS":[],"PL-KP":[],"PL-LB":[],"PL-LD":[],"PL-LU":[],"PL-MA":[],"PL-MZ":[],"PL-OP":[],"PL-PD":[],"PL-PK":[],"PL-PM":[],"PL-SK":[],"PL-SL":[],"PL-WN":[],"PL-WP":[],"PL-ZP":[]},"sourceNoticeMaps":{"en":"Public holidays: OpenHolidays. School breaks: the general MEN calendar for the selected province. Partial coverage: December 2025; published 2026 periods; January–August 2027; winter only in 2028. School-local and exceptional calendars are not included.","de":"Feiertage: OpenHolidays. Schulferien: allgemeiner MEN-Kalender für die gewählte Woiwodschaft. Teilabdeckung: Dezember 2025; veröffentlichte Ferien 2026; Januar bis August 2027; 2028 nur Winterferien. Schulinterne und abweichende Sonderkalender sind nicht enthalten.","pl":"Święta państwowe: OpenHolidays. Ferie szkolne: ogólny kalendarz MEN dla wybranego województwa. Zakres częściowy: grudzień 2025, opublikowane okresy w 2026 r., styczeń–sierpień 2027, w 2028 r. tylko ferie zimowe. Dodatkowe dni wolne i odrębne kalendarze szkół nie są objęte."},"quelle":"OpenHolidays (public holidays) / Ministerstwo Edukacji Narodowej (MEN) (general school calendar)","schoolCoverage":{} },
     { code: "CZ", name: msgid("Czechia"), regionen: [] },
     { code: "ES", name: msgid("Spain"), regionen: [["ES-AN","Andalusia"],["ES-AN-GR","Andalusia / Granada"],["ES-AN-MA","Andalusia / Málaga"],["ES-AN-CA","Andalusia / Cádiz"],["ES-AN-SE","Andalusia / Seville"],["ES-AN-AL","Andalusia / Almería"],["ES-AN-JA","Andalusia / Jaén"],["ES-AN-CO","Andalusia / Córdoba"],["ES-AN-HL","Andalusia / Huelva"],["ES-AR","Aragon"],["ES-AR-TE","Aragon / Teruel"],["ES-AR-ZG","Aragon / Zaragoza"],["ES-AR-HU","Aragon / Huesca"],["ES-AS","Asturias"],["ES-AS-AS","Asturias / Asturias"],["ES-CB","Cantabria"],["ES-CB-CB","Cantabria / Cantabria"],["ES-CE","Ceuta"],["ES-CL","Castile and León"],["ES-CL-LE","Castile and León / León"],["ES-CL-SG","Castile and León / Segovia"],["ES-CL-PL","Castile and León / Palencia"],["ES-CL-VA","Castile and León / Valladolid"],["ES-CL-SO","Castile and León / Soria"],["ES-CL-ZA","Castile and León / Zamora"],["ES-CL-SA","Castile and León / Salamanca"],["ES-CL-AV","Castile and León / Ávila"],["ES-CL-BU","Castile and León / Burgos"],["ES-CM","Castilla-La Mancha"],["ES-CM-TO","Castilla-La Mancha / Toledo"],["ES-CM-CR","Castilla-La Mancha / Ciudad Real"],["ES-CM-CU","Castilla-La Mancha / Cuenca"],["ES-CM-GU","Castilla-La Mancha / Guadalajara"],["ES-CM-AB","Castilla-La Mancha / Albacete"],["ES-CN","Canary Islands"],["ES-CN-LP","Canary Islands / Las Palmas"],["ES-CN-LP-FV","Canary Islands / Las Palmas / Fuerteventura"],["ES-CN-LP-GC","Canary Islands / Las Palmas / Gran Canaria"],["ES-CN-LP-LA","Canary Islands / Las Palmas / Lanzarote"],["ES-CN-SC","Canary Islands / Santa Cruz de Tenerife"],["ES-CN-SC-EH","Canary Islands / Santa Cruz de Tenerife / El Hierro"],["ES-CN-SC-LG","Canary Islands / Santa Cruz de Tenerife / La Gomera"],["ES-CN-SC-LP","Canary Islands / Santa Cruz de Tenerife / La Palma"],["ES-CN-SC-TE","Canary Islands / Santa Cruz de Tenerife / Tenerife"],["ES-CT","Catalonia"],["ES-CT-TG","Catalonia / Tarragona"],["ES-CT-GI","Catalonia / Girona"],["ES-CT-BA","Catalonia / Barcelona"],["ES-CT-LD","Catalonia / Lérida"],["ES-EX","Extremadura"],["ES-EX-CC","Extremadura / Cáceres"],["ES-EX-BA","Extremadura / Badajoz"],["ES-GA","Galicia"],["ES-GA-OR","Galicia / Ourense"],["ES-GA-LG","Galicia / Lugo"],["ES-GA-PV","Galicia / Pontevedra"],["ES-GA-AC","Galicia / A Coruña"],["ES-IB","Balearic Islands"],["ES-IB-PM","Balearic Islands / Balearic Islands"],["ES-MC","Region of Murcia"],["ES-MC-MU","Region of Murcia / Murcia"],["ES-MD","Community of Madrid"],["ES-MD-MD","Community of Madrid / Madrid"],["ES-ML","Melilla"],["ES-NC","Navarra"],["ES-NC-NA","Navarra / Navarre"],["ES-PV","Basque Country"],["ES-PV-AA","Basque Country / Álava"],["ES-PV-GP","Basque Country / Gipuzkoa"],["ES-PV-VZ","Basque Country / Biscay"],["ES-RI","La Rioja"],["ES-RI-LR","La Rioja / La Rioja"],["ES-VC","Valencian Community"],["ES-VC-VN","Valencian Community / Valencia"],["ES-VC-CS","Valencian Community / Castellón"],["ES-VC-AN","Valencian Community / Alicante"]], "providerRegions":true,"allowAllRegions":false,"regionNames":{"ES-AN":{"es":"Andalucía","ca":"Andalusia","en":"Andalusia","de":"Andalusien"},"ES-AN-GR":{"es":"Andalucía / Granada","ca":"Andalusia / Granada","en":"Andalusia / Granada","de":"Andalusien / Granada"},"ES-AN-MA":{"es":"Andalucía / Málaga","ca":"Andalusia / Màlaga","en":"Andalusia / Málaga","de":"Andalusien / Málaga"},"ES-AN-CA":{"es":"Andalucía / Cádiz","ca":"Andalusia / Càdiz","en":"Andalusia / Cádiz","de":"Andalusien / Cádiz"},"ES-AN-SE":{"es":"Andalucía / Sevilla","ca":"Andalusia / Sevilla","en":"Andalusia / Seville","de":"Andalusien / Sevilla"},"ES-AN-AL":{"es":"Andalucía / Almería","ca":"Andalusia / Almeria","en":"Andalusia / Almería","de":"Andalusien / Almería"},"ES-AN-JA":{"es":"Andalucía / Jaén","ca":"Andalusia / Jaén","en":"Andalusia / Jaén","de":"Andalusien / Jaén"},"ES-AN-CO":{"es":"Andalucía / Córdoba","ca":"Andalusia / Còrdova","en":"Andalusia / Córdoba","de":"Andalusien / Córdoba"},"ES-AN-HL":{"es":"Andalucía / Huelva","ca":"Andalusia / Huelva","en":"Andalusia / Huelva","de":"Andalusien / Huelva"},"ES-AR":{"es":"Aragón","ca":"Aragó","en":"Aragon","de":"Aragonien"},"ES-AR-TE":{"es":"Aragón / Teruel","ca":"Aragó / Terol","en":"Aragon / Teruel","de":"Aragonien / Teruel"},"ES-AR-ZG":{"es":"Aragón / Zaragoza","ca":"Aragó / Saragossa","en":"Aragon / Zaragoza","de":"Aragonien / Saragossa"},"ES-AR-HU":{"es":"Aragón / Huesca","ca":"Aragó / Huesca","en":"Aragon / Huesca","de":"Aragonien / Huesca"},"ES-AS":{"es":"Asturias","ca":"Astúries","en":"Asturias","de":"Asturien"},"ES-AS-AS":{"es":"Asturias / Asturias","ca":"Astúries / Astúries","en":"Asturias / Asturias","de":"Asturien / Asturien"},"ES-CB":{"es":"Cantabria","ca":"Cantàbria","en":"Cantabria","de":"Kantabrien"},"ES-CB-CB":{"es":"Cantabria / Cantabria","ca":"Cantàbria / Cantàbria","en":"Cantabria / Cantabria","de":"Kantabrien / Kantabrien"},"ES-CE":{"es":"Ceuta","ca":"Ceuta","en":"Ceuta","de":"Ceuta"},"ES-CL":{"es":"Castilla y León","ca":"Castella i Lleó","en":"Castile and León","de":"Kastilien und León"},"ES-CL-LE":{"es":"Castilla y León / León","ca":"Castella i Lleó / Lleó","en":"Castile and León / León","de":"Kastilien und León / León"},"ES-CL-SG":{"es":"Castilla y León / Segovia","ca":"Castella i Lleó / Segòvia","en":"Castile and León / Segovia","de":"Kastilien und León / Segovia"},"ES-CL-PL":{"es":"Castilla y León / Palencia","ca":"Castella i Lleó / Palència","en":"Castile and León / Palencia","de":"Kastilien und León / Palencia"},"ES-CL-VA":{"es":"Castilla y León / Valladolid","ca":"Castella i Lleó / Valladolid","en":"Castile and León / Valladolid","de":"Kastilien und León / Valladolid"},"ES-CL-SO":{"es":"Castilla y León / Soria","ca":"Castella i Lleó / Sòria","en":"Castile and León / Soria","de":"Kastilien und León / Soria"},"ES-CL-ZA":{"es":"Castilla y León / Zamora","ca":"Castella i Lleó / Zamora","en":"Castile and León / Zamora","de":"Kastilien und León / Zamora"},"ES-CL-SA":{"es":"Castilla y León / Salamanca","ca":"Castella i Lleó / Salamanca","en":"Castile and León / Salamanca","de":"Kastilien und León / Salamanca"},"ES-CL-AV":{"es":"Castilla y León / Ávila","ca":"Castella i Lleó / Àvila","en":"Castile and León / Ávila","de":"Kastilien und León / Ávila"},"ES-CL-BU":{"es":"Castilla y León / Burgos","ca":"Castella i Lleó / Burgos","en":"Castile and León / Burgos","de":"Kastilien und León / Burgos"},"ES-CM":{"es":"Castilla-La Mancha","ca":"Castella-La Manxa","en":"Castilla-La Mancha","de":"Kastilien-La Mancha"},"ES-CM-TO":{"es":"Castilla-La Mancha / Toledo","ca":"Castella-La Manxa / Toledo","en":"Castilla-La Mancha / Toledo","de":"Kastilien-La Mancha / Toledo"},"ES-CM-CR":{"es":"Castilla-La Mancha / Ciudad Real","ca":"Castella-La Manxa / Ciutat Real","en":"Castilla-La Mancha / Ciudad Real","de":"Kastilien-La Mancha / Ciudad Real"},"ES-CM-CU":{"es":"Castilla-La Mancha / Cuenca","ca":"Castella-La Manxa / Cuenca","en":"Castilla-La Mancha / Cuenca","de":"Kastilien-La Mancha / Cuenca"},"ES-CM-GU":{"es":"Castilla-La Mancha / Guadalajara","ca":"Castella-La Manxa / Guadalajara","en":"Castilla-La Mancha / Guadalajara","de":"Kastilien-La Mancha / Guadalajara"},"ES-CM-AB":{"es":"Castilla-La Mancha / Albacete","ca":"Castella-La Manxa / Albacete","en":"Castilla-La Mancha / Albacete","de":"Kastilien-La Mancha / Albacete"},"ES-CN":{"es":"Canarias","ca":"Canàries","en":"Canary Islands","de":"Kanarische Inseln"},"ES-CN-LP":{"es":"Canarias / Las Palmas","ca":"Canàries / Les Palmas","en":"Canary Islands / Las Palmas","de":"Kanarische Inseln / Las Palmas"},"ES-CN-LP-FV":{"es":"Canarias / Las Palmas / Fuerteventura","ca":"Canàries / Les Palmas / Fuerteventura","en":"Canary Islands / Las Palmas / Fuerteventura","de":"Kanarische Inseln / Las Palmas / Fuerteventura"},"ES-CN-LP-GC":{"es":"Canarias / Las Palmas / Gran Canaria","ca":"Canàries / Les Palmas / Gran Canària","en":"Canary Islands / Las Palmas / Gran Canaria","de":"Kanarische Inseln / Las Palmas / Gran Canaria"},"ES-CN-LP-LA":{"es":"Canarias / Las Palmas / Lanzarote","ca":"Canàries / Les Palmas / Lanzarote","en":"Canary Islands / Las Palmas / Lanzarote","de":"Kanarische Inseln / Las Palmas / Lanzarote"},"ES-CN-SC":{"es":"Canarias / Santa Cruz de Tenerife","ca":"Canàries / Santa Creu de Tenerife","en":"Canary Islands / Santa Cruz de Tenerife","de":"Kanarische Inseln / Santa Cruz de Tenerife"},"ES-CN-SC-EH":{"es":"Canarias / Santa Cruz de Tenerife / El Hierro","ca":"Canàries / Santa Creu de Tenerife / El Hierro","en":"Canary Islands / Santa Cruz de Tenerife / El Hierro","de":"Kanarische Inseln / Santa Cruz de Tenerife / El Hierro"},"ES-CN-SC-LG":{"es":"Canarias / Santa Cruz de Tenerife / La Gomera","ca":"Canàries / Santa Creu de Tenerife / La Gomera","en":"Canary Islands / Santa Cruz de Tenerife / La Gomera","de":"Kanarische Inseln / Santa Cruz de Tenerife / La Gomera"},"ES-CN-SC-LP":{"es":"Canarias / Santa Cruz de Tenerife / La Palma","ca":"Canàries / Santa Creu de Tenerife / La Palma","en":"Canary Islands / Santa Cruz de Tenerife / La Palma","de":"Kanarische Inseln / Santa Cruz de Tenerife / La Palma"},"ES-CN-SC-TE":{"es":"Canarias / Santa Cruz de Tenerife / Tenerife","ca":"Canàries / Santa Creu de Tenerife / Tenerife","en":"Canary Islands / Santa Cruz de Tenerife / Tenerife","de":"Kanarische Inseln / Santa Cruz de Tenerife / Teneriffa"},"ES-CT":{"ca":"Catalunya","es":"Catalunya","en":"Catalonia","de":"Katalonien"},"ES-CT-TG":{"ca":"Catalunya / Tarragona","es":"Catalunya / Tarragona","en":"Catalonia / Tarragona","de":"Katalonien / Tarragona"},"ES-CT-GI":{"ca":"Catalunya / Girona","es":"Catalunya / Gerona","en":"Catalonia / Girona","de":"Katalonien / Girona"},"ES-CT-BA":{"ca":"Catalunya / Barcelona","es":"Catalunya / Barcelona","en":"Catalonia / Barcelona","de":"Katalonien / Barcelona"},"ES-CT-LD":{"ca":"Catalunya / Lleida","es":"Catalunya / Lérida","en":"Catalonia / Lérida","de":"Katalonien / Lérida"},"ES-EX":{"es":"Extremadura","ca":"Extremadura","en":"Extremadura","de":"Extremadura"},"ES-EX-CC":{"es":"Extremadura / Cáceres","ca":"Extremadura / Càceres","en":"Extremadura / Cáceres","de":"Extremadura / Cáceres"},"ES-EX-BA":{"es":"Extremadura / Badajoz","ca":"Extremadura / Badajoz","en":"Extremadura / Badajoz","de":"Extremadura / Badajoz"},"ES-GA":{"gl":"Galicia","es":"Galicia","ca":"Galícia","en":"Galicia","de":"Galicien"},"ES-GA-OR":{"gl":"Galicia / Ourense","es":"Galicia / Orense","ca":"Galícia / Ourense","en":"Galicia / Ourense","de":"Galicien / Ourense"},"ES-GA-LG":{"gl":"Galicia / Lugo","es":"Galicia / Lugo","ca":"Galícia / Llugo","en":"Galicia / Lugo","de":"Galicien / Lugo"},"ES-GA-PV":{"gl":"Galicia / Pontevedra","es":"Galicia / Pontevedra","ca":"Galícia / Pontevedra","en":"Galicia / Pontevedra","de":"Galicien / Pontevedra"},"ES-GA-AC":{"gl":"Galicia / A Coruña","es":"Galicia / La Coruña","ca":"Galícia / La Corunya","en":"Galicia / A Coruña","de":"Galicien / A Coruña"},"ES-IB":{"ca":"Illes Balears","es":"Illes Balears","en":"Balearic Islands","de":"Balearische Inseln"},"ES-IB-PM":{"ca":"Illes Balears / Illes Balears","es":"Illes Balears / Islas Baleares","en":"Balearic Islands / Balearic Islands","de":"Balearische Inseln / Balearische Inseln"},"ES-MC":{"es":"Región de Murcia","ca":"Regió de Múrcia","en":"Region of Murcia","de":"Region Murcia"},"ES-MC-MU":{"es":"Región de Murcia / Murcia","ca":"Regió de Múrcia / Múrcia","en":"Region of Murcia / Murcia","de":"Region Murcia / Murcia"},"ES-MD":{"es":"Comunidad de Madrid","ca":"Comunitat de Madrid","en":"Community of Madrid","de":"Region Madrid"},"ES-MD-MD":{"es":"Comunidad de Madrid / Madrid","ca":"Comunitat de Madrid / Madrid","en":"Community of Madrid / Madrid","de":"Region Madrid / Madrid"},"ES-ML":{"es":"Melilla","ca":"Melilla","en":"Melilla","de":"Melilla"},"ES-NC":{"eu":"Nafarroako Foru Komunitatea","es":"Comunidad Foral de Navarra","ca":"Comunitat Foral de Navarra","en":"Navarra","de":"Navarra "},"ES-NC-NA":{"eu":"Nafarroako Foru Komunitatea / Nafarroa","es":"Comunidad Foral de Navarra / Navarra","ca":"Comunitat Foral de Navarra / Navarra","en":"Navarra / Navarre","de":"Navarra  / Navarra"},"ES-PV":{"eu":"Euskal Herria","es":"País Vasco","ca":"País Basc","en":"Basque Country","de":"Baskenland"},"ES-PV-AA":{"eu":"Euskal Herria / Araba","es":"País Vasco / Álava","ca":"País Basc / Àlaba","en":"Basque Country / Álava","de":"Baskenland / Álava"},"ES-PV-GP":{"eu":"Euskal Herria / Gipuzkoa","es":"País Vasco / Guipúzcoa","ca":"País Basc / Guipúscoa","en":"Basque Country / Gipuzkoa","de":"Baskenland / Gipuzkoa"},"ES-PV-VZ":{"eu":"Euskal Herria / Bizkaia","es":"País Vasco / Vizcaya","ca":"País Basc / Biscaia","en":"Basque Country / Biscay","de":"Baskenland / Bizkaia"},"ES-RI":{"es":"La Rioja","ca":"La Rioja","en":"La Rioja","de":"La Rioja"},"ES-RI-LR":{"es":"La Rioja / La Rioja","ca":"La Rioja / La Rioja","en":"La Rioja / La Rioja","de":"La Rioja / La Rioja"},"ES-VC":{"ca":"Comunitat Valenciana","es":"Comunidad Valenciana","en":"Valencian Community","de":"Valencianische Gemeinschaft"},"ES-VC-VN":{"ca":"Comunitat Valenciana / València","es":"Comunidad Valenciana / Valencia","en":"Valencian Community / Valencia","de":"Valencianische Gemeinschaft / Valencia"},"ES-VC-CS":{"ca":"Comunitat Valenciana / Castelló","es":"Comunidad Valenciana / Castellón","en":"Valencian Community / Castellón","de":"Valencianische Gemeinschaft / Castellón"},"ES-VC-AN":{"ca":"Comunitat Valenciana / Alacant","es":"Comunidad Valenciana / Alicante","en":"Valencian Community / Alicante","de":"Valencianische Gemeinschaft / Alicante"}},"regionParents":{"ES-AN":[],"ES-AN-GR":["ES-AN"],"ES-AN-MA":["ES-AN"],"ES-AN-CA":["ES-AN"],"ES-AN-SE":["ES-AN"],"ES-AN-AL":["ES-AN"],"ES-AN-JA":["ES-AN"],"ES-AN-CO":["ES-AN"],"ES-AN-HL":["ES-AN"],"ES-AR":[],"ES-AR-TE":["ES-AR"],"ES-AR-ZG":["ES-AR"],"ES-AR-HU":["ES-AR"],"ES-AS":[],"ES-AS-AS":["ES-AS"],"ES-CB":[],"ES-CB-CB":["ES-CB"],"ES-CE":[],"ES-CL":[],"ES-CL-LE":["ES-CL"],"ES-CL-SG":["ES-CL"],"ES-CL-PL":["ES-CL"],"ES-CL-VA":["ES-CL"],"ES-CL-SO":["ES-CL"],"ES-CL-ZA":["ES-CL"],"ES-CL-SA":["ES-CL"],"ES-CL-AV":["ES-CL"],"ES-CL-BU":["ES-CL"],"ES-CM":[],"ES-CM-TO":["ES-CM"],"ES-CM-CR":["ES-CM"],"ES-CM-CU":["ES-CM"],"ES-CM-GU":["ES-CM"],"ES-CM-AB":["ES-CM"],"ES-CN":[],"ES-CN-LP":["ES-CN"],"ES-CN-LP-FV":["ES-CN-LP","ES-CN"],"ES-CN-LP-GC":["ES-CN-LP","ES-CN"],"ES-CN-LP-LA":["ES-CN-LP","ES-CN"],"ES-CN-SC":["ES-CN"],"ES-CN-SC-EH":["ES-CN-SC","ES-CN"],"ES-CN-SC-LG":["ES-CN-SC","ES-CN"],"ES-CN-SC-LP":["ES-CN-SC","ES-CN"],"ES-CN-SC-TE":["ES-CN-SC","ES-CN"],"ES-CT":[],"ES-CT-TG":["ES-CT"],"ES-CT-GI":["ES-CT"],"ES-CT-BA":["ES-CT"],"ES-CT-LD":["ES-CT"],"ES-EX":[],"ES-EX-CC":["ES-EX"],"ES-EX-BA":["ES-EX"],"ES-GA":[],"ES-GA-OR":["ES-GA"],"ES-GA-LG":["ES-GA"],"ES-GA-PV":["ES-GA"],"ES-GA-AC":["ES-GA"],"ES-IB":[],"ES-IB-PM":["ES-IB"],"ES-MC":[],"ES-MC-MU":["ES-MC"],"ES-MD":[],"ES-MD-MD":["ES-MD"],"ES-ML":[],"ES-NC":[],"ES-NC-NA":["ES-NC"],"ES-PV":[],"ES-PV-AA":["ES-PV"],"ES-PV-GP":["ES-PV"],"ES-PV-VZ":["ES-PV"],"ES-RI":[],"ES-RI-LR":["ES-RI"],"ES-VC":[],"ES-VC-VN":["ES-VC"],"ES-VC-CS":["ES-VC"],"ES-VC-AN":["ES-VC"]} },
     // Refs #860: positive OpenHolidays public calendars, verified 2026/2027.
@@ -28094,6 +28166,14 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   function kalenderQuellenHinweis(land) {
     if (!land) return "";
     const texte = [_("Source") + ": " + (land.quelle || "openholidaysapi.org")];
+    const sources = new Set(["public-holiday", "school-holiday"].flatMap(art => kalenderQuellenRegel(land.code, art)?.sources || []));
+    for (const id of sources) {
+      const source = kalenderQuelle(id);
+      if (!source) continue;
+      const name = source.name || id;
+      texte.push(_("Source") + ": " + name + (gueltigesISO(source.reviewedOn) ? " · " + _("Date") + ": " + source.reviewedOn : "") +
+        (source.status === "verified" ? "" : " · " + _("Unavailable")));
+    }
     if (land.jahre) texte.push(uebersetzt("Official calendar snapshot: %(years)s.", { years: land.jahre.join(", ") }));
     if (land.national) texte.push(_("National calendar; regional additions are not included."));
     if (land.official && land.coverageStatus === "informational")
@@ -33576,7 +33656,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     // Display evidence only. Persisted status never authorizes cache replacement.
     return { land: value.land, region: value.region, ferien: value.ferien, alleRegionen: value.alleRegionen,
       jahre: jahre.slice().sort((a, b) => a - b), offeneJahre: value.offeneJahre.slice().sort((a, b) => a - b),
-      offeneFeiertagsJahre: value.offeneFeiertagsJahre.slice().sort((a, b) => a - b) };
+      offeneFeiertagsJahre: value.offeneFeiertagsJahre.slice().sort((a, b) => a - b),
+      ...(Array.isArray(value.quellen) ? { quellen: normalisiereFeiertagsQuellenNachweise(value.quellen, value) } : {}) };
   }
 
   function feiertagsAuswahlPasst(anfrage, ferienPruefen = true) {
@@ -33607,13 +33688,26 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     }
     const offeneFeiertage = ortPasst ? abruf.offeneFeiertagsJahre || [] : [];
     const hinweise = [];
+    // Show the selected source's failures without mistaking its last good cache
+    // for a fresh, complete publication. Stored receipts are display-only.
+    if (ortPasst) for (const proof of abruf.quellen || []) {
+      if (proof.art === "school-holiday" && !o.ferien) continue;
+      const source = kalenderQuelle(proof.sourceId);
+      if (proof.status === "verified" && source?.revision === proof.sourceRevision) continue;
+      const text = _("Source") + ": " + (source?.name || proof.sourceId) + " · " +
+        (proof.status === "verified" ? _("Unknown") : _("Unavailable")) + " (" + proof.year + ")";
+      if (!hinweise.includes(text)) hinweise.push(text);
+    }
     if (offeneFeiertage.length) hinweise.push(uebersetzt("Public holiday coverage could not be confirmed for %(years)s.",
       { years: offeneFeiertage.join(", ") }));
     if (offen.length) hinweise.push(uebersetzt("School holiday coverage could not be confirmed for %(years)s.",
       { years: offen.join(", ") }));
-    const hinweis = hinweise.length ? " " + hinweise.join(" ") : "";
     // The saved date and years are global. Only count rows whose geography matches this selection.
     const records = DATEN.feiertage.filter(f => feiertagPasstZurAuswahl(f, true));
+    const unbekannteQuellen = records.filter(f => kalenderQuellenRegel(feiertagLand(f), f.art) && !feiertagHerkunft(f).sourceId).length;
+    if (unbekannteQuellen) hinweise.push(_("Unknown source") + ": " + unbekannteQuellen + ". " +
+      _("Only some dates are confirmed. Existing calendar entries are kept."));
+    const hinweis = hinweise.length ? " " + hinweise.join(" ") : "";
     if (!records.length) return _("There are no holidays in the organizer for this selection yet.") + hinweis;
     const feier = records.filter(istGanzerGesetzlicherFeiertag).length;
     const ferien = records.filter(istEchterFerientag).length;
@@ -42811,6 +42905,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       : [region]);
     if (!Array.isArray(value.feiertage)) return null;
     const rawRows = value.feiertage;
+    const quellen = normalisiereFeiertagsQuellenNachweise(value.quellen, anfrage, true);
     const zeilenArt = item => enumWert(item?.art, { ferien: "school-holiday", "school-holiday": "school-holiday",
       feiertag: "public-holiday", "public-holiday": "public-holiday" }, "");
     const unpassendeArten = new Set();
@@ -42820,10 +42915,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       const art = zeilenArt(item);
       if (schulgruppe && item?.country === country && art === "public-holiday" && item.nationwide !== true) return false;
       const metadaten = feiertagMetadaten(item || {});
+      const quelle = feiertagGepruefteQuelle(item || {}, art, quellen, anfrage, years);
+      const hatHerkunft = ["sourceId", "sourceRevision", "sourceRecordId", "sourceScope"].some(key => item?.[key] !== undefined);
       const typ = feiertagQuelltyp({ ...item, ...metadaten });
       const typPasst = (art === "public-holiday" ? ["Public", "Bank", "Optional", "Observance"] : ["School", "BackToSchool", "EndOfLessons"]).includes(typ);
       if (!art || !typPasst || metadaten.temporalScope === "Unknown" || item?.country !== country ||
-          !land.official && (typ === "Observance" || metadaten.temporalScope === "PartDay") ||
+          (kalenderQuellenRegel(country, art) || hatHerkunft) && !quelle ||
+        !land.official && !quelle && (typ === "Observance" || metadaten.temporalScope === "PartDay") ||
           !feiertagRegionsformGueltig(item, country) || typeof item.name !== "string" || !item.name.trim() ||
           item.comment !== undefined && (typeof item.comment !== "string" || item.comment.length > 4096) ||
           !gueltigesISO(item.von) || !gueltigesISO(item.bis) || item.bis < item.von ||
@@ -42850,10 +42948,16 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       // The generated registry independently bounds native replacement claims.
       // A partial or informational source never becomes complete through a reply.
       const certifiedYears = scope.art === "public-holiday" ? land.publicCoverage : land.schoolCoverage;
-      if (land.official && !certifiedYears?.[scope.region]?.includes(year)) continue;
+      // A verified source receipt confirms individual records, not an entire
+      // school type/year. Managed routes need a separate completeness contract.
+      if (kalenderQuellenRegel(country, scope.art) || land.official && !certifiedYears?.[scope.region]?.includes(year)) continue;
       // #860: a country-wide CZ response cannot prove school-district coverage.
       // Merge positive records, but preserve existing school holiday cache entries.
       if (country === "CZ" && !region && scope.art === "school-holiday") continue;
+      // Refs #860: Portugal has exclusive school cohorts without structured
+      // provider group identities. A municipality alone cannot prove a complete
+      // school calendar. Keep positive rows, but never replace existing school data.
+      if (country === "PT" && scope.art === "school-holiday") continue;
       if (unpassendeArten.has("") || unpassendeArten.has(scope.art)) continue;
       const scopeRows = rows.filter(item => zeilenArt(item) === scope.art && passtZuScope(item, scope.region) &&
         item.von <= scope.bis && item.bis >= scope.von);
@@ -42880,6 +42984,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         codes.every(code => code && code.startsWith(nation + "-")) };
     };
     const covered = (item, region = "") => {
+      // Legacy annual provider coverage must not erase another source's records.
+      if (feiertagHerkunft(item).sourceId) return false;
       const geo = geography(item), nation = geo.nation, from = Number(item.von.slice(0, 4));
       if (!geo.known) return false;
       const to = Number((item.bis || item.von).slice(0, 4));
@@ -42906,10 +43012,32 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       return { ...item, region: codes.join(","), regions: codes, regionName,
         name: name === item.name && codes.length === 1 ? item.name : `${name} (${regionName})` };
     };
+    const sourceIdentity = item => {
+      const source = feiertagHerkunft(item), geo = geography(item);
+      return source.sourceId && geo.known && item.country === geo.nation ? JSON.stringify([
+        source.sourceId, source.sourceRecordId, geo.nation, zeilenArt(item), source.sourceScope, item.nationwide === true
+      ]) : "";
+    };
+    const sourceUpdates = new Map(), sourceIds = new Map();
+    for (const item of rows) {
+      const key = sourceIdentity(item);
+      if (!key) continue;
+      if (!sourceUpdates.has(key)) sourceUpdates.set(key, new Set());
+      for (const code of item.nationwide === true ? [""] : geography(item).codes) sourceUpdates.get(key).add(code);
+    }
     const retained = [];
     for (const item of DATEN.feiertage) {
+      const sourceKey = sourceIdentity(item), updates = sourceUpdates.get(sourceKey), geo = geography(item);
+      const codes = geo.codes;
+      if (updates && (item.nationwide === true ? updates.has("") : codes.length && codes.some(code => updates.has(code)))) {
+        const rest = item.nationwide === true ? [] : codes.filter(code => !updates.has(code));
+        // An old multi-region row is split before replacing the requested region.
+        // Its untouched regions retain the old revision, dates, name and identity.
+        if (rest.length) retained.push(withRegions(item, rest));
+        else sourceIds.set(JSON.stringify([sourceKey, codes.slice().sort()]), item.id);
+        continue;
+      }
       if (covered(item)) continue;
-      const geo = geography(item), codes = geo.codes;
       if (!geo.known || item.nationwide === true || !codes.length) { retained.push(item); continue; }
       const rest = codes.filter(code => !covered(item, code));
       if (rest.length === codes.length) { retained.push(item); continue; }
@@ -42918,7 +43046,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       retained.push(withRegions(item, rest));
     }
     const family = item => JSON.stringify([item.von, item.bis, baseName(item), item.art,
-      feiertagLand(item), item.nationwide === true, feiertagQuelltyp(item), item.temporalScope || "FullDay", item.comment || ""]);
+      feiertagLand(item), item.nationwide === true, feiertagQuelltyp(item), item.temporalScope || "FullDay", item.comment || "",
+      feiertagHerkunft(item)]);
     const identity = item => {
       const geo = geography(item);
       // Unknown/free-text geography is not equivalent to a missing region.
@@ -42926,7 +43055,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         : item.nationwide === true ? [] : geo.codes.slice().sort();
       return JSON.stringify([family(item), regions]);
     };
-    const mergeable = item => { const geo = geography(item); return geo.known &&
+    // Managed records keep their exact region identity even when other regions
+    // happen to publish the same dates. Legacy provider rows may still aggregate.
+    const mergeable = item => { const geo = geography(item); return !feiertagHerkunft(item).sourceId && geo.known &&
       item.nationwide !== true && geo.codes.length > 0; };
     const touched = new Set();
     const positions = new Map();
@@ -42936,9 +43067,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (!item || !gueltigesISO(item.von) || !item.name) continue;
       let clean = { id: uid(), von: item.von, bis: gueltigesISO(item.bis) && item.bis >= item.von ? item.bis : item.von, name: String(item.name),
         art: enumWert(item.art, { ferien: "school-holiday", "school-holiday": "school-holiday", feiertag: "public-holiday", "public-holiday": "public-holiday" }, "public-holiday"),
-        ...feiertagMetadaten(item), region: String(item.region || ""), regionName: String(item.regionName || ""), country: /^[A-Z]{2}$/.test(item.country || "") ? item.country : country,
+        ...feiertagMetadaten(item), ...feiertagHerkunft(item), region: String(item.region || ""), regionName: String(item.regionName || ""), country: /^[A-Z]{2}$/.test(item.country || "") ? item.country : country,
         nationwide: item.nationwide === true, regions: Array.isArray(item.regions) ? [...new Set(item.regions.map(S).filter(code => /^[A-Z0-9-]{1,64}$/.test(code)))] : [] };
       if (schulgruppe && clean.art === "school-holiday" && !clean.nationwide) clean = withRegions(clean, [region]);
+      const priorSourceId = sourceIds.get(JSON.stringify([sourceIdentity(clean), geography(clean).codes.slice().sort()]));
+      if (priorSourceId) clean.id = priorSourceId;
       if (mergeable(clean)) touched.add(family(clean));
       const key = identity(clean), previous = positions.get(key);
       if (previous === undefined) { positions.set(key, retained.length); retained.push(clean); }
@@ -42963,12 +43096,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const fehlendeJahre = (art, gebiete) => years.filter(year => !gebiete.size ||
       [...gebiete].some(gebiet => !scopeYears.get([country, art, gebiet].join("|"))?.has(year))).sort((a, b) => a - b);
     const schulferienAngefragt = ferienAbrufen && (schulferiengebiete || !land.regionen.length ||
-      !!region || anfrage.alleRegionen);
+      !!region || anfrage.alleRegionen || kalenderQuellenRegel(country, "school-holiday"));
     const offeneJahre = schulferienAngefragt ? fehlendeJahre("school-holiday", targets) : [];
     const offeneFeiertagsJahre = fehlendeJahre("public-holiday", schulgruppe ? new Set([""]) : targets);
-    const nachweis = normalisiereFeiertagsAbrufNachweis({ ...anfrage, jahre: years, offeneJahre, offeneFeiertagsJahre });
+    const nachweis = normalisiereFeiertagsAbrufNachweis({ ...anfrage, jahre: years, offeneJahre, offeneFeiertagsJahre, quellen });
     if (nachweis) settings.abrufNachweis = nachweis;
-    letzteSchulferienAbrufe.set(DATEN, { ...anfrage, offeneJahre, offeneFeiertagsJahre });
+    letzteSchulferienAbrufe.set(DATEN, { ...anfrage, offeneJahre, offeneFeiertagsJahre, quellen });
     ortStandAktualisieren();
     return imported;
   }

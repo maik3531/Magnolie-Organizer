@@ -22,6 +22,11 @@ class HolidayService(
     private val transport: BoundedHttpTransport = OkHttpBoundedTransport(),
     private val monotonicNanos: () -> Long = System::nanoTime
 ) {
+    private var routingJson: String = OfficialHolidayCatalogData.routingJson
+    internal constructor(transport: BoundedHttpTransport, routingJson: String,
+        monotonicNanos: () -> Long = System::nanoTime) : this(transport, monotonicNanos) {
+        this.routingJson = routingJson
+    }
     data class Region(val code: String, val name: String)
 
     class Query(
@@ -117,7 +122,8 @@ class HolidayService(
         val start: String, val end: String, val name: String, val kind: String, val country: String,
         val nationwide: Boolean, val regions: List<String>, val selectedRegions: List<String>,
         val regionNames: List<String>, val regionLabel: String,
-        val providerType: String, val temporalScope: String, val comment: String
+        val providerType: String, val temporalScope: String, val comment: String,
+        val sourceId: String = "", val sourceRevision: String = "", val sourceRecordId: String = "", val sourceScope: String = ""
     ) {
         /** OpenHolidays endDate is inclusive; do not add/subtract a day. */
         fun organizerValue(): JSONObject = JSONObject().put("von", start).put("bis", end).put("name", name)
@@ -125,6 +131,8 @@ class HolidayService(
             .put("regions", JSONArray(regions)).put("region", selectedRegions.joinToString(","))
             .put("regionName", regionLabel).put("providerType", providerType)
             .put("temporalScope", temporalScope).put("comment", comment)
+            .also { if (sourceId.isNotEmpty()) it.put("sourceId", sourceId).put("sourceRevision", sourceRevision)
+                .put("sourceRecordId", sourceRecordId).put("sourceScope", sourceScope) }
     }
 
     data class Coverage(val country: String, val region: String, val kind: String, val start: String, val end: String) {
@@ -132,22 +140,107 @@ class HolidayService(
             .put("art", kind).put("von", start).put("bis", end)
     }
 
+    data class SourceState(val country: String, val region: String, val kind: String, val year: Int,
+        val sourceId: String, val sourceRevision: String, val status: String, val scope: String) {
+        fun organizerValue(): JSONObject = JSONObject().put("country", country).put("region", region).put("art", kind)
+            .put("year", year).put("sourceId", sourceId).put("sourceRevision", sourceRevision).put("status", status).put("scope", scope)
+    }
+
     data class Result(val entries: List<Entry>, val years: List<Int>, val requestId: String?, val report: String,
-        val coverage: List<Coverage> = emptyList()) {
+        val coverage: List<Coverage> = emptyList(), val sources: List<SourceState> = emptyList()) {
         fun callbackValue(): JSONObject = JSONObject().put("feiertage", JSONArray(entries.map { it.organizerValue() }))
             .put("jahre", JSONArray(years)).put("bericht", report)
             .put("abrufbereiche", JSONArray(coverage.map { it.organizerValue() }))
+            .put("quellen", JSONArray(sources.map { it.organizerValue() }))
             .also { if (requestId != null) it.put("requestId", requestId) }
     }
 
     private data class Key(val start: String, val end: String, val name: String, val kind: String,
-        val providerType: String, val temporalScope: String, val comment: String, val nationwide: Boolean?)
+        val providerType: String, val temporalScope: String, val comment: String, val nationwide: Boolean?,
+        val sourceId: String = "", val sourceRevision: String = "", val sourceRecordId: String = "", val sourceScope: String = "",
+        val sourceRegion: String = "")
     private class Group(val start: String, val end: String, val name: String, val kind: String,
-        val providerType: String, val temporalScope: String, val comment: String) {
+        val providerType: String, val temporalScope: String, val comment: String,
+        val sourceId: String = "", val sourceRevision: String = "", val sourceRecordId: String = "", val sourceScope: String = "") {
         var nationwide = false
         val regions = sortedSetOf<String>()
         val selected = sortedSetOf<String>()
         val names = sortedSetOf<String>()
+        fun snapshot() = Group(start, end, name, kind, providerType, temporalScope, comment,
+            sourceId, sourceRevision, sourceRecordId, sourceScope).also {
+            it.nationwide = nationwide; it.regions.addAll(regions); it.selected.addAll(selected); it.names.addAll(names)
+        }
+    }
+
+    private data class SourceProfile(val id: String, val revision: String, val scope: String, val kind: String,
+        val requiresRegion: Boolean, val regions: Set<String>, val calendar: JSONObject)
+
+    /** A managed kind never silently falls back to HTTP when every candidate is unavailable. */
+    private class Routing(json: String, country: String) {
+        private val sources: JSONObject
+        val policies: Map<String, List<String>>
+        init {
+            val root = try { JSONObject(json) } catch (_: Exception) { invalidResponse() }
+            val version = root.opt("schemaVersion")
+            if ((version !is Int && version !is Long) || (version as Number).toLong() != 1L) invalidResponse()
+            sources = root.optJSONObject("sources") ?: invalidResponse()
+            val values = root.optJSONArray("policies") ?: invalidResponse()
+            if (sources.length() > 256 || values.length() > 256) invalidResponse()
+            val selected = mutableMapOf<String, List<String>>()
+            for (index in 0 until values.length()) {
+                val policy = values.optJSONObject(index) ?: invalidResponse()
+                val policyCountry = policy.opt("country") as? String ?: invalidResponse()
+                val kind = policy.opt("art") as? String ?: invalidResponse()
+                val candidates = policy.optJSONArray("sources") ?: invalidResponse()
+                if (!COUNTRY.matches(policyCountry) || kind !in setOf("public-holiday", "school-holiday") ||
+                    candidates.length() !in 1..32) invalidResponse()
+                val ids = (0 until candidates.length()).map {
+                    val id = candidates.opt(it) as? String ?: invalidResponse()
+                    if (!SOURCE_ID.matches(id)) invalidResponse()
+                    id
+                }
+                if (ids.toSet().size != ids.size) invalidResponse()
+                if (policyCountry == country) {
+                    if (kind in selected) invalidResponse()
+                    selected[kind] = ids
+                }
+            }
+            policies = selected
+        }
+        fun source(country: String, kind: String, region: String, year: Int): SourceProfile? {
+            for (id in policies[kind].orEmpty()) {
+                val raw = sources.optJSONObject(id) ?: continue
+                if (raw.opt("status") != "verified") continue
+                val sourceCountry = raw.opt("country") as? String ?: invalidResponse()
+                val sourceKind = raw.opt("art") as? String ?: invalidResponse()
+                val revision = raw.opt("revision") as? String ?: invalidResponse()
+                val scope = raw.opt("scope") as? String ?: invalidResponse()
+                val reviewedOn = raw.opt("reviewedOn") as? String ?: invalidResponse()
+                val requiresRegion = raw.opt("requiresRegion") as? Boolean ?: invalidResponse()
+                if (raw.opt("provider") != "official-catalog" || !COUNTRY.matches(sourceCountry) ||
+                    sourceKind !in setOf("public-holiday", "school-holiday") || !SOURCE_REVISION.matches(revision) ||
+                    !SOURCE_ID.matches(scope) || !validDate(reviewedOn)) invalidResponse()
+                val areaValues = raw.optJSONArray("regions") ?: invalidResponse()
+                val regions = (0 until areaValues.length()).map {
+                    val code = areaValues.opt(it) as? String ?: invalidResponse()
+                    if (!REGION.matches(code) || !code.startsWith(sourceCountry + "-")) invalidResponse()
+                    code
+                }.toSet()
+                if (regions.size != areaValues.length()) invalidResponse()
+                val yearValues = raw.optJSONArray("years") ?: invalidResponse()
+                if (yearValues.length() == 0) invalidResponse()
+                val years = (0 until yearValues.length()).map {
+                    val value = yearValues.opt(it)
+                    if ((value !is Int && value !is Long) || (value as Number).toLong() !in 1900L..2200L) invalidResponse()
+                    (value as Number).toInt()
+                }.toSet()
+                val calendar = raw.optJSONObject("calendar") ?: invalidResponse()
+                if (sourceCountry != country || sourceKind != kind || year !in years ||
+                    requiresRegion && region.isEmpty() || region.isNotEmpty() && region !in regions) continue
+                return SourceProfile(id, revision, scope, kind, requiresRegion, regions, calendar)
+            }
+            return null
+        }
     }
 
     fun fetch(query: Query, cancellation: DavCancellation = DavCancellation()): Result {
@@ -165,6 +258,7 @@ class HolidayService(
             remainingMillis()
             return result
         }
+        val routing = Routing(routingJson, query.country)
         val selections: List<Region?> = if (query.regions.isEmpty()) listOf(null) else query.regions
         // Refs #854: OpenHolidays school groups are not administrative subdivisions.
         val schoolGroups = when (query.country) {
@@ -178,9 +272,38 @@ class HolidayService(
             else listOf("PublicHolidays" to "public-holiday")
         val groups = linkedMapOf<Key, Group>()
         val coverage = mutableListOf<Coverage>()
+        val sources = mutableListOf<SourceState>()
+        val onlineFailures = mutableListOf<HolidayException>()
+        val mixedSources = kinds.any { it.second in routing.policies }
         var receivedBytes = 0
         for (year in query.years) for ((endpoint, kind) in kinds) for (region in
             if (groupSelection && kind == "public-holiday") listOf(null) else selections) {
+            remainingMillis()
+            if (kind in routing.policies) {
+                val source = routing.source(query.country, kind, region?.code.orEmpty(), year)
+                if (source == null) {
+                    sources.add(SourceState(query.country, region?.code.orEmpty(), kind, year, "", "", "unavailable", ""))
+                } else {
+                    val part = Query(query.country, region?.let { listOf(it) }.orEmpty(), listOf(year),
+                        kind == "school-holiday", language = query.displayLanguage)
+                    val result = officialResult(part, source) { remainingMillis() }
+                    for (entry in result.entries) {
+                        val key = Key(entry.start, entry.end, entry.name, entry.kind, entry.providerType, entry.temporalScope,
+                            entry.comment, entry.nationwide, entry.sourceId, entry.sourceRevision, entry.sourceRecordId,
+                            entry.sourceScope, entry.selectedRegions.joinToString(","))
+                        val group = groups.getOrPut(key) { Group(entry.start, entry.end, entry.name, entry.kind,
+                            entry.providerType, entry.temporalScope, entry.comment, entry.sourceId, entry.sourceRevision,
+                            entry.sourceRecordId, entry.sourceScope) }
+                        group.nationwide = entry.nationwide; group.regions.addAll(entry.regions)
+                        group.selected.addAll(entry.selectedRegions); group.names.addAll(entry.regionNames)
+                        if (groups.size > 20_000) throw HolidayException("holiday_response_too_large")
+                    }
+                    coverage.addAll(result.coverage)
+                    sources.add(SourceState(query.country, region?.code.orEmpty(), kind, year, source.id,
+                        source.revision, if (result.entries.isEmpty()) "unavailable" else "verified", source.scope))
+                }
+                continue
+            }
             // Refs #864/#865: hold the known incorrect Polish school calendar years.
             if (kind == "school-holiday" && query.country == "PL" && year in 2026..2027) continue
             val groupScope = kind == "school-holiday" && schoolGroups.isNotEmpty() && (groupSelection || region == null)
@@ -192,140 +315,158 @@ class HolidayService(
             val uri = URI("https://openholidaysapi.org/$endpoint?" + fields.entries.joinToString("&") {
                 URLEncoder.encode(it.key, "UTF-8") + "=" + URLEncoder.encode(it.value, "UTF-8")
             })
-            val response = try {
-                transport.send(BoundedHttpRequest(uri, headers = mapOf("Accept" to "application/json",
-                    "User-Agent" to "Magnolie-Organizer-Android-Tablet/2.0.30"),
-                    timeoutMillis = minOf(20_000, remaining), maxResponseBytes = RESPONSE_BYTES), cancellation)
-            } catch (error: CancellationException) { throw error }
-              catch (error: Exception) {
-                  cancellation.check()
-                  throw HolidayException(if (error is DavException && error.code == "timeout") "holiday_timeout" else "holiday_transport_error")
-              }
-            remainingMillis()
-            if (response.status != 200) throw HolidayException("holiday_http_error")
-            receivedBytes += response.body.size
-            if (response.body.size > RESPONSE_BYTES || receivedBytes > TOTAL_BYTES) throw HolidayException("holiday_response_too_large")
-            val rows = parse(response.body) { remainingMillis() }
-            if (rows.length() > 10_000) throw HolidayException("holiday_response_too_large")
-            // #860: empty HTTP-200 responses may mean that a year is unpublished;
-            // they cannot authorize deletion of the existing holiday cache.
-            // Unfiltered Czech school responses also cannot certify every district.
-            var complete = rows.length() > 0 && !(query.country == "CZ" && region == null && kind == "school-holiday")
-            val observedGroups = mutableSetOf<String>()
-            for (index in 0 until rows.length()) {
+            val previousGroups = if (mixedSources) groups.mapValues { it.value.snapshot() } else null
+            val previousCoverageCount = coverage.size
+            try {
+                val response = try {
+                    transport.send(BoundedHttpRequest(uri, headers = mapOf("Accept" to "application/json",
+                        "User-Agent" to "Magnolie-Organizer-Android-Tablet/2.0.30"),
+                        timeoutMillis = minOf(20_000, remaining), maxResponseBytes = RESPONSE_BYTES), cancellation)
+                } catch (error: CancellationException) { throw error }
+                  catch (error: Exception) {
+                      cancellation.check()
+                      throw HolidayException(when {
+                          error is DavException && error.code == "timeout" || error is java.io.InterruptedIOException -> "holiday_timeout"
+                          error is DavException && error.code == "response_too_large" -> "holiday_response_too_large"
+                          error is HolidayException && error.code in setOf("holiday_timeout", "holiday_response_too_large") -> error.code
+                          else -> "holiday_transport_error"
+                      })
+                  }
                 remainingMillis()
-                val row = rows.opt(index) as? JSONObject ?: invalidResponse()
-                val start = (row.opt("startDate") as? String ?: invalidResponse()).trim().take(10)
-                val end = when (val raw = row.opt("endDate")) {
-                    null, JSONObject.NULL -> start
-                    is String -> raw.trim().take(10).ifEmpty { start }
-                    else -> invalidResponse()
-                }
-                val name = title(row.opt("name"), query.language)
-                if (!validDate(start) || !validDate(end) || end < start || name.isEmpty() || name.length > 1024) invalidResponse()
-                // Refs #860: preserve bank/optional holidays, half-days and
-                // school boundary markers rather than claiming full-day leave.
-                val allowedTypes = if (kind == "public-holiday") setOf("Public", "Bank", "Optional")
-                    else setOf("School", "BackToSchool", "EndOfLessons")
-                val providerType = if (row.has("type")) row.opt("type") else if (kind == "public-holiday") "Public" else "School"
-                val temporalScope = if (row.has("temporalScope")) row.opt("temporalScope") else "FullDay"
-                if (providerType !is String || providerType !in allowedTypes || temporalScope !is String ||
-                    temporalScope !in setOf("FullDay", "HalfDay")) { complete = false; continue }
-                val rawComment = row.opt("comment")
-                if (row.has("comment") && rawComment !is String && rawComment !is JSONArray) { complete = false; continue }
-                if (rawComment is JSONArray && (rawComment.length() > 256 || (0 until rawComment.length()).any { index ->
-                    val value = rawComment.opt(index) as? JSONObject
-                    value == null || value.opt("text") !is String || (value.has("language") && value.opt("language") !is String)
-                })) { complete = false; continue }
-                val comment = if (rawComment == null) "" else try { title(rawComment, query.language) }
-                    catch (_: HolidayException) { complete = false; continue }
-                if (comment.length > 4096) { complete = false; continue }
-                // Refs #855: tolerated metadata must not authorize cache deletion.
-                val rawNationwide = row.opt("nationwide")
-                val rawEnd = row.opt("endDate")
-                if (rawNationwide !is Boolean || rawEnd !is String || rawEnd.isBlank()) complete = false
-                if (end < fields.getValue("validFrom") || start > fields.getValue("validTo")) complete = false
-                val rawNames = row.opt("name")
-                if (rawNames is JSONArray && (0 until rawNames.length()).any { index ->
-                    val value = rawNames.opt(index) as? JSONObject
-                    value == null || value.opt("text") !is String || (value.has("language") && value.opt("language") !is String)
-                }) complete = false
-                val nationwide = row.opt("nationwide") == true
-                val scopes = sortedSetOf<String>()
-                if (row.has("subdivisions") && row.opt("subdivisions") !is JSONArray) complete = false
-                when (val subdivisions = row.opt("subdivisions")) {
-                    null, JSONObject.NULL -> Unit
-                    is JSONArray -> {
-                        if (subdivisions.length() > 256) invalidResponse()
-                        for (i in 0 until subdivisions.length()) {
-                            remainingMillis()
-                            val raw = subdivisions.opt(i) as? JSONObject ?: invalidResponse()
-                            val providerCode = (raw.opt("code") as? String ?: invalidResponse()).trim().uppercase(Locale.ROOT)
-                            val code = if (query.country == "AT") AUSTRIAN_ISO_REGIONS[providerCode] ?: providerCode else providerCode
-                            if (!REGION.matches(code)) invalidResponse()
-                            if (query.country == "AT" && code !in AUSTRIAN_PROVIDER_REGIONS) complete = false
-                            scopes.add(code)
+                receivedBytes += response.body.size
+                if (response.body.size > RESPONSE_BYTES || receivedBytes > TOTAL_BYTES) throw HolidayException("holiday_response_too_large")
+                if (response.status != 200) throw HolidayException("holiday_http_error")
+                val rows = parse(response.body) { remainingMillis() }
+                if (rows.length() > 10_000) throw HolidayException("holiday_response_too_large")
+                // #860: empty HTTP-200 responses may mean that a year is unpublished;
+                // they cannot authorize deletion of the existing holiday cache.
+                // Unfiltered Czech school responses also cannot certify every district.
+                var complete = rows.length() > 0 && !(query.country == "CZ" && region == null && kind == "school-holiday")
+                val observedGroups = mutableSetOf<String>()
+                for (index in 0 until rows.length()) {
+                    remainingMillis()
+                    val row = rows.opt(index) as? JSONObject ?: invalidResponse()
+                    val start = (row.opt("startDate") as? String ?: invalidResponse()).trim().take(10)
+                    val end = when (val raw = row.opt("endDate")) {
+                        null, JSONObject.NULL -> start
+                        is String -> raw.trim().take(10).ifEmpty { start }
+                        else -> invalidResponse()
+                    }
+                    val name = title(row.opt("name"), query.language)
+                    if (!validDate(start) || !validDate(end) || end < start || name.isEmpty() || name.length > 1024) invalidResponse()
+                    // Refs #860: preserve bank/optional holidays, half-days and
+                    // school boundary markers rather than claiming full-day leave.
+                    val allowedTypes = if (kind == "public-holiday") setOf("Public", "Bank", "Optional")
+                        else setOf("School", "BackToSchool", "EndOfLessons")
+                    val providerType = if (row.has("type")) row.opt("type") else if (kind == "public-holiday") "Public" else "School"
+                    val temporalScope = if (row.has("temporalScope")) row.opt("temporalScope") else "FullDay"
+                    if (providerType !is String || providerType !in allowedTypes || temporalScope !is String ||
+                        temporalScope !in setOf("FullDay", "HalfDay")) { complete = false; continue }
+                    val rawComment = row.opt("comment")
+                    if (row.has("comment") && rawComment !is String && rawComment !is JSONArray) { complete = false; continue }
+                    if (rawComment is JSONArray && (rawComment.length() > 256 || (0 until rawComment.length()).any { index ->
+                        val value = rawComment.opt(index) as? JSONObject
+                        value == null || value.opt("text") !is String || (value.has("language") && value.opt("language") !is String)
+                    })) { complete = false; continue }
+                    val comment = if (rawComment == null) "" else try { title(rawComment, query.language) }
+                        catch (_: HolidayException) { complete = false; continue }
+                    if (comment.length > 4096) { complete = false; continue }
+                    // Refs #855: tolerated metadata must not authorize cache deletion.
+                    val rawNationwide = row.opt("nationwide")
+                    val rawEnd = row.opt("endDate")
+                    if (rawNationwide !is Boolean || rawEnd !is String || rawEnd.isBlank()) complete = false
+                    if (end < fields.getValue("validFrom") || start > fields.getValue("validTo")) complete = false
+                    val rawNames = row.opt("name")
+                    if (rawNames is JSONArray && (0 until rawNames.length()).any { index ->
+                        val value = rawNames.opt(index) as? JSONObject
+                        value == null || value.opt("text") !is String || (value.has("language") && value.opt("language") !is String)
+                    }) complete = false
+                    val nationwide = row.opt("nationwide") == true
+                    val scopes = sortedSetOf<String>()
+                    if (row.has("subdivisions") && row.opt("subdivisions") !is JSONArray) complete = false
+                    when (val subdivisions = row.opt("subdivisions")) {
+                        null, JSONObject.NULL -> Unit
+                        is JSONArray -> {
+                            if (subdivisions.length() > 256) invalidResponse()
+                            for (i in 0 until subdivisions.length()) {
+                                remainingMillis()
+                                val raw = subdivisions.opt(i) as? JSONObject ?: invalidResponse()
+                                val providerCode = (raw.opt("code") as? String ?: invalidResponse()).trim().uppercase(Locale.ROOT)
+                                val code = if (query.country == "AT") AUSTRIAN_ISO_REGIONS[providerCode] ?: providerCode else providerCode
+                                if (!REGION.matches(code)) invalidResponse()
+                                if (query.country == "AT" && code !in AUSTRIAN_PROVIDER_REGIONS) complete = false
+                                scopes.add(code)
+                            }
+                        }
+                        else -> invalidResponse()
+                    }
+                    if (groupScope) {
+                        // Refs #857: the provider expands explicit groups into their
+                        // administrative subdivisions; preserve the school identities.
+                        if (row.has("regionalScope") && row.opt("regionalScope") !in setOf("National", "Regional", "Local")) complete = false
+                        val rawGroups = row.opt("groups")
+                        val codes = sortedSetOf<String>()
+                        if (rawGroups != null) {
+                            if (rawGroups !is JSONArray || rawGroups.length() > 256) { complete = false; continue }
+                            var validGroups = true
+                            for (i in 0 until rawGroups.length()) {
+                                remainingMillis()
+                                val code = (rawGroups.opt(i) as? JSONObject)?.opt("code") as? String
+                                if (code == null || code !in schoolGroups) { validGroups = false; break }
+                                codes.add(code)
+                            }
+                            if (!validGroups) { complete = false; continue }
+                        }
+                        val hasSubdivisions = scopes.isNotEmpty()
+                        if ((row.has("subdivisions") && row.opt("subdivisions") !is JSONArray) ||
+                            scopes.any { !it.startsWith(query.country + "-") }) { complete = false; continue }
+                        // Local/subdivision-only rows may remain in a country query,
+                        // but cannot establish coverage of a whole school group.
+                        if (row.opt("regionalScope") == "Local" || (codes.isEmpty() && hasSubdivisions)) {
+                            complete = false
+                            if (region != null || nationwide || !hasSubdivisions) continue
+                        } else {
+                            if (nationwide) {
+                                if (codes.isNotEmpty() && codes != schoolGroups) { complete = false; continue }
+                            } else if (codes.isEmpty() || (region != null && region.code !in codes)) {
+                                complete = false; continue
+                            }
+                            scopes.clear()
+                            scopes.addAll(codes)
+                            observedGroups.addAll(codes)
                         }
                     }
-                    else -> invalidResponse()
-                }
-                if (groupScope) {
-                    // Refs #857: the provider expands explicit groups into their
-                    // administrative subdivisions; preserve the school identities.
-                    if (row.has("regionalScope") && row.opt("regionalScope") !in setOf("National", "Regional", "Local")) complete = false
-                    val rawGroups = row.opt("groups")
-                    val codes = sortedSetOf<String>()
-                    if (rawGroups != null) {
-                        if (rawGroups !is JSONArray || rawGroups.length() > 256) { complete = false; continue }
-                        var validGroups = true
-                        for (i in 0 until rawGroups.length()) {
-                            remainingMillis()
-                            val code = (rawGroups.opt(i) as? JSONObject)?.opt("code") as? String
-                            if (code == null || code !in schoolGroups) { validGroups = false; break }
-                            codes.add(code)
-                        }
-                        if (!validGroups) { complete = false; continue }
+                    val key = Key(start, end, normalizedName(name), kind, providerType, temporalScope, comment, null)
+                    val group = groups.getOrPut(key) { Group(start, end, name, kind, providerType, temporalScope, comment) }
+                    if (scopes.any { "-" in it && !it.startsWith(query.country + "-") }) complete = false
+                    if (!nationwide && region == null && scopes.isEmpty()) complete = false
+                    if (!nationwide && region != null && scopes.isNotEmpty() && scopes.none {
+                        val code = if ("-" in it || it == query.country) it else query.country + "-" + it
+                        code == region.code || code.startsWith(region.code + "-") || region.code.startsWith(code + "-")
+                    }) complete = false
+                    if (region != null) {
+                        group.selected.add(region.code)
+                        if (region.name.isNotEmpty()) group.names.add(region.name)
+                        if (!groupScope && !nationwide && scopes.isEmpty()) scopes.add(region.code)
                     }
-                    val hasSubdivisions = scopes.isNotEmpty()
-                    if ((row.has("subdivisions") && row.opt("subdivisions") !is JSONArray) ||
-                        scopes.any { !it.startsWith(query.country + "-") }) { complete = false; continue }
-                    // Local/subdivision-only rows may remain in a country query,
-                    // but cannot establish coverage of a whole school group.
-                    if (row.opt("regionalScope") == "Local" || (codes.isEmpty() && hasSubdivisions)) {
-                        complete = false
-                        if (region != null || nationwide || !hasSubdivisions) continue
-                    } else {
-                        if (nationwide) {
-                            if (codes.isNotEmpty() && codes != schoolGroups) { complete = false; continue }
-                        } else if (codes.isEmpty() || (region != null && region.code !in codes)) {
-                            complete = false; continue
-                        }
-                        scopes.clear()
-                        scopes.addAll(codes)
-                        observedGroups.addAll(codes)
-                    }
+                    group.nationwide = group.nationwide || nationwide
+                    group.regions.addAll(scopes)
+                    if (groups.size > 20_000) throw HolidayException("holiday_response_too_large")
                 }
-                val key = Key(start, end, normalizedName(name), kind, providerType, temporalScope, comment, null)
-                val group = groups.getOrPut(key) { Group(start, end, name, kind, providerType, temporalScope, comment) }
-                if (scopes.any { "-" in it && !it.startsWith(query.country + "-") }) complete = false
-                if (!nationwide && region == null && scopes.isEmpty()) complete = false
-                if (!nationwide && region != null && scopes.isNotEmpty() && scopes.none {
-                    val code = if ("-" in it || it == query.country) it else query.country + "-" + it
-                    code == region.code || code.startsWith(region.code + "-") || region.code.startsWith(code + "-")
-                }) complete = false
-                if (region != null) {
-                    group.selected.add(region.code)
-                    if (region.name.isNotEmpty()) group.names.add(region.name)
-                    if (!groupScope && !nationwide && scopes.isEmpty()) scopes.add(region.code)
-                }
-                group.nationwide = group.nationwide || nationwide
-                group.regions.addAll(scopes)
-                if (groups.size > 20_000) throw HolidayException("holiday_response_too_large")
-            }
-            if (groupScope && !observedGroups.containsAll(if (region == null) schoolGroups else setOf(region.code))) complete = false
-            if (complete) coverage.add(Coverage(query.country, region?.code.orEmpty(), kind,
-                fields.getValue("validFrom"), fields.getValue("validTo")))
+                if (groupScope && !observedGroups.containsAll(if (region == null) schoolGroups else setOf(region.code))) complete = false
+                if (complete) coverage.add(Coverage(query.country, region?.code.orEmpty(), kind,
+                    fields.getValue("validFrom"), fields.getValue("validTo")))
+            } catch (error: CancellationException) { throw error }
+              catch (error: HolidayException) {
+                remainingMillis()
+                if (!mixedSources || previousGroups == null || error.code in setOf("holiday_timeout", "holiday_response_too_large")) throw error
+                groups.clear(); groups.putAll(previousGroups)
+                coverage.subList(previousCoverageCount, coverage.size).clear()
+                sources.add(SourceState(query.country, region?.code.orEmpty(), kind, year, "openholidays", "", "failed", ""))
+                onlineFailures.add(error)
+              }
         }
+        if (groups.values.none { it.sourceId.isNotEmpty() } && onlineFailures.isNotEmpty()) throw onlineFailures.first()
         val allNames = query.regions.map { it.name }.filter { it.isNotEmpty() }.toSet()
         val entries = groups.values.map { group ->
             remainingMillis()
@@ -341,15 +482,19 @@ class HolidayService(
             }
             Entry(group.start, group.end, group.name + if (query.regions.size > 1 && label.isNotEmpty()) " ($label)" else "",
                 group.kind, query.country, group.nationwide, group.regions.toList(), group.selected.toList(), group.names.toList(), label,
-                group.providerType, group.temporalScope, group.comment)
-        }.sortedWith(compareBy({ it.start }, { it.name }, { it.kind }, { it.providerType }, { it.temporalScope }, { it.comment }))
+                group.providerType, group.temporalScope, group.comment,
+                group.sourceId, group.sourceRevision, group.sourceRecordId, group.sourceScope)
+        }.sortedWith(compareBy({ it.start }, { it.name }, { it.kind }, { it.providerType }, { it.temporalScope }, { it.comment },
+            { it.sourceId }, { it.sourceRecordId }, { it.selectedRegions.joinToString(",") }))
         remainingMillis()
-        return Result(entries, query.years, query.requestId, report(entries, query), coverage.toList())
+        return Result(entries, query.years, query.requestId, report(entries, query), coverage.toList(), sources.toList())
     }
 
     companion object {
         private val COUNTRY = Regex("^[A-Z]{2}$")
         private val REGION = Regex("^[A-Z0-9-]{1,64}$")
+        private val SOURCE_ID = Regex("^[A-Za-z0-9._:-]{1,128}$")
+        private val SOURCE_REVISION = Regex("^[a-f0-9]{64}$")
         // Refs #860: US-FED is the federal-employee calendar, not a claim that
         // every US worker or state observes these dates.
         private val OFFICIAL_REGIONS = OfficialHolidayCatalogData.regions
@@ -434,13 +579,19 @@ class HolidayService(
         }
 
         /** Positive school dates do not imply a complete calendar-year scope. */
-        private fun officialResult(query: Query, checkpoint: () -> Unit): Result {
+        private fun officialResult(query: Query, source: SourceProfile? = null, checkpoint: () -> Unit): Result {
             checkpoint()
-            val root = try { JSONObject(OfficialHolidayCatalogData.json) } catch (_: Exception) { invalidResponse() }
-            val version = root.opt("schemaVersion")
-            if ((version !is Int && version !is Long) || (version as Number).toLong() != 2L) invalidResponse()
-            val calendar = root.optJSONObject("countries")?.optJSONObject(query.country) ?: invalidResponse()
-            val expectedRegions = OFFICIAL_REGIONS.getValue(query.country)
+            val calendar: JSONObject
+            val expectedRegions: Set<String>
+            if (source != null) {
+                calendar = source.calendar; expectedRegions = source.regions
+            } else {
+                val root = try { JSONObject(OfficialHolidayCatalogData.json) } catch (_: Exception) { invalidResponse() }
+                val version = root.opt("schemaVersion")
+                if ((version !is Int && version !is Long) || (version as Number).toLong() != 2L) invalidResponse()
+                calendar = root.optJSONObject("countries")?.optJSONObject(query.country) ?: invalidResponse()
+                expectedRegions = OFFICIAL_REGIONS[query.country] ?: invalidResponse()
+            }
             val knownRegions = calendar.optJSONArray("regions") ?: invalidResponse()
             val codes = (0 until knownRegions.length()).map { knownRegions.opt(it) as? String ?: invalidResponse() }.toSet()
             if (codes != expectedRegions) invalidResponse()
@@ -486,6 +637,7 @@ class HolidayService(
             val rows = calendar.optJSONArray("entries") ?: invalidResponse()
             if (rows.length() > 20_000) invalidResponse()
             val groups = linkedMapOf<Key, Group>()
+            val sourceRecords = mutableSetOf<String>()
             for (index in 0 until rows.length()) {
                 checkpoint()
                 val row = rows.optJSONObject(index) ?: invalidResponse()
@@ -501,6 +653,11 @@ class HolidayService(
                     else -> invalidResponse()
                 }
                 if (providerType !in allowedTypes || temporalScope !in setOf("FullDay", "HalfDay", "PartDay")) invalidResponse()
+                val recordId = if (source == null) "" else {
+                    val id = row.opt("sourceRecordId") as? String ?: invalidResponse()
+                    if (kind != source.kind || !SOURCE_ID.matches(id) || !sourceRecords.add(id)) invalidResponse()
+                    id
+                }
                 val nationwide = row.opt("nationwide") as? Boolean ?: invalidResponse()
                 val scopes = row.optJSONArray("regions") ?: invalidResponse()
                 val regions = (0 until scopes.length()).map {
@@ -508,7 +665,8 @@ class HolidayService(
                     if (code !in expectedRegions) invalidResponse()
                     code
                 }.toSet()
-                if (nationwide != regions.isEmpty()) invalidResponse()
+                if (nationwide && regions.isNotEmpty() && !(source?.requiresRegion == true && regions == expectedRegions) ||
+                    !nationwide && regions.isEmpty()) invalidResponse()
                 val name = localized(row, "name", "names")
                 val comment = localized(row, "comment", "comments")
                 if (name.isEmpty() || name.length > 1024) invalidResponse()
@@ -517,23 +675,33 @@ class HolidayService(
                 }) continue
                 val selected = query.regions.filter { nationwide || it.code in regions }
                 if (query.regions.isNotEmpty() && selected.isEmpty()) continue
-                val key = Key(start, end, name, kind, providerType, temporalScope, comment, nationwide)
-                val group = groups.getOrPut(key) { Group(start, end, name, kind, providerType, temporalScope, comment) }
-                group.nationwide = nationwide
-                group.regions.addAll(regions)
+                val boundToSelection = source?.requiresRegion == true
+                if (boundToSelection && selected.size != 1) invalidResponse()
+                val effectiveNationwide = if (boundToSelection) false else nationwide
+                val effectiveRegions = if (boundToSelection) selected.map { it.code }.toSet() else regions
+                val key = Key(start, end, name, kind, providerType, temporalScope, comment, effectiveNationwide,
+                    source?.id.orEmpty(), source?.revision.orEmpty(), recordId, source?.scope.orEmpty(),
+                    if (boundToSelection) selected.single().code else "")
+                val group = groups.getOrPut(key) { Group(start, end, name, kind, providerType, temporalScope, comment,
+                    source?.id.orEmpty(), source?.revision.orEmpty(), recordId, source?.scope.orEmpty()) }
+                group.nationwide = effectiveNationwide
+                group.regions.addAll(effectiveRegions)
                 group.selected.addAll(selected.map { it.code })
                 group.names.addAll(selected.map { it.name }.filter { it.isNotEmpty() })
             }
             val entries = groups.values.map { group ->
                 Entry(group.start, group.end, group.name, group.kind, query.country, group.nationwide,
                     group.regions.toList(), group.selected.toList(), group.names.toList(), group.names.joinToString(", "),
-                    group.providerType, group.temporalScope, group.comment)
-            }.sortedWith(compareBy({ it.start }, { it.name }, { it.kind }, { it.providerType }, { it.temporalScope }, { it.comment }))
+                    group.providerType, group.temporalScope, group.comment,
+                    group.sourceId, group.sourceRevision, group.sourceRecordId, group.sourceScope)
+            }.sortedWith(compareBy({ it.start }, { it.name }, { it.kind }, { it.providerType }, { it.temporalScope }, { it.comment },
+                { it.sourceId }, { it.sourceRecordId }, { it.selectedRegions.joinToString(",") }))
             val coverage = mutableListOf<Coverage>()
             val targets = query.regions.map { it.code }.ifEmpty { listOf("") }
             for (target in targets) {
                 // Positive rows and available years do not certify replacement.
                 for ((kind, byScope) in listOf("public-holiday" to publicYears, "school-holiday" to schoolYears)) {
+                    if (source != null && kind != source.kind) continue
                     if (kind == "school-holiday" && !query.includeSchool) continue
                     val published = byScope[target] ?: emptySet()
                     for (year in query.years.filter { it in published }) {

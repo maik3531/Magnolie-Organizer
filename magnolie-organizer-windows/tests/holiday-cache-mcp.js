@@ -58,7 +58,10 @@ const results = [];
         const response = await call(request(3, "tools/call", { name: "organizer_holidays_retrieve", arguments: { expected_revision: read.revision, years: [2026] } }));
         assert.deepEqual(nativeRequest.jahre, [2026]);
         assert.equal(nativeRequest.region, region); assert.equal(nativeRequest.ferien, school);
-        assert.equal(nativeRequest.regionErforderlich, ["DE", "AT", "CH", "IT", "ES"].includes(land));
+        // MEN school calendars now use an explicit Polish province, including
+        // when this fixture deliberately leaves the country selection unscoped.
+        assert.equal(nativeRequest.regionErforderlich, ["DE", "AT", "CH", "IT", "ES", "PL"].includes(land),
+          `${mode}: the native request must retain the country's region requirement`);
         assert.deepEqual(nativeRequest.regionen, [], "MCP retains one explicit school area or the unselected country view");
         if (mode === "success" || land === "PL" || mode.endsWith("missing") || empty || mode.endsWith("unselected")) {
           assert.equal(response.result.isError, false, JSON.stringify(response)); assert.equal(response.result.structuredContent.persisted, true);
