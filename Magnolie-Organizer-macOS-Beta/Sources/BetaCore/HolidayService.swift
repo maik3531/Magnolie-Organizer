@@ -156,6 +156,7 @@ public struct HolidayService {
     private struct Routing {
         let sources: [String: Any]
         let policies: [String: [String]]
+        let managedRegions: [String: Set<String>]
         let publicRegionAliases: [String: String]
         init(json: String, country: String) throws {
             let parsed = try JSONSerialization.jsonObject(with: Data(json.utf8))
@@ -185,6 +186,7 @@ public struct HolidayService {
             }
             self.publicRegionAliases = publicAliases
             var selected: [String: [String]] = [:]
+            var regional: [String: Set<String>] = [:]
             for policy in policies {
                 guard let policyCountry = policy["country"] as? String,
                       HolidayService.matches(policyCountry, "^[A-Z]{2}$"),
@@ -195,10 +197,36 @@ public struct HolidayService {
                 }
                 if policyCountry == country {
                     guard selected[kind] == nil else { throw BetaError("The holiday source registry is invalid.") }
+                    if policy.keys.contains("managedRegions") {
+                        let pattern = "^" + country + "-[A-Z0-9-]{1,60}$"
+                        guard kind == "school-holiday", let owned = policy["managedRegions"] as? [String],
+                              !owned.isEmpty, Set(owned).count == owned.count,
+                              owned.allSatisfy({ HolidayService.matches($0, pattern) }) else {
+                            throw BetaError("The holiday source registry is invalid.")
+                        }
+                        let scope = Set(owned)
+                        for id in ids {
+                            guard let profile = sources[id] as? [String: Any],
+                                  let required = profile["requiresRegion"] as? NSNumber,
+                                  CFGetTypeID(required) == CFBooleanGetTypeID(), required.boolValue,
+                                  let regions = profile["regions"] as? [String], !regions.isEmpty,
+                                  Set(regions).isSubset(of: scope) else {
+                                throw BetaError("The holiday source registry is invalid.")
+                            }
+                        }
+                        regional[kind] = scope
+                    }
                     selected[kind] = ids
                 }
             }
             self.policies = selected
+            self.managedRegions = regional
+        }
+        // Ownership survives blocked sources and unpublished years.
+        func owns(kind: String, region: String) -> Bool {
+            guard policies[kind] != nil else { return false }
+            guard let owned = managedRegions[kind] else { return true }
+            return region.isEmpty || owned.contains(region)
         }
         func source(country: String, kind: String, region: String, year: Int) throws -> SourceProfile? {
             for id in policies[kind] ?? [] {
@@ -324,8 +352,8 @@ public struct HolidayService {
             for (endpoint, kind) in kinds {
                 // Public holidays have no school-group filter.
                 let targets: [Region?] = groupSelection && kind == "public-holiday" ? [nil] : selections
-                if routing.policies[kind] != nil {
-                    for region in targets {
+                for region in targets {
+                    if routing.owns(kind: kind, region: region?.code ?? "") {
                         try Task.checkCancellation()
                         guard ProcessInfo.processInfo.systemUptime < deadline else { throw RetrievalLimit.deadline }
                         guard let source = try routing.source(country: query.country, kind: kind,
@@ -356,14 +384,12 @@ public struct HolidayService {
                         sources.append(SourceState(country: query.country, region: region?.code ?? "", kind: kind,
                             year: year, sourceId: source.id, sourceRevision: source.revision,
                             status: result.entries.isEmpty ? "unavailable" : "verified", scope: source.scope))
+                        continue
                     }
-                    continue
-                }
-                // Refs #864/#865: hold the known incorrect Polish school calendar years.
-                // This guard remains in force for the OpenHolidays source.
-                if kind == "school-holiday" && query.country == "PL" && (2026...2027).contains(year) { continue }
-                for region in targets {
+                    // Refs #864/#865: preserve the legacy Polish guard.
+                    if kind == "school-holiday" && query.country == "PL" && (2026...2027).contains(year) { continue }
                     let selectedCode = region?.code ?? ""
+                    let regionalLegacy = routing.managedRegions[kind] != nil
                     let queryRegionCode = kind == "public-holiday" ? (routing.publicRegionAliases[selectedCode] ?? selectedCode) : selectedCode
                     let groupScope = kind == "school-holiday" && !schoolGroups.isEmpty && (groupSelection || region == nil)
                     try Task.checkCancellation()
@@ -400,7 +426,7 @@ public struct HolidayService {
                         // #860: an empty HTTP-200 response may mean that the provider has
                         // not published this year yet, so it cannot authorize cache deletion.
                         // An unfiltered Czech school response cannot certify every district.
-                        var complete = !rows.isEmpty && !(query.country == "CZ" && region == nil && kind == "school-holiday")
+                        var complete = !regionalLegacy && !rows.isEmpty && !(query.country == "CZ" && region == nil && kind == "school-holiday")
                         var observedGroups = Set<String>()
                         for row in rows {
                             try Task.checkCancellation()
@@ -442,7 +468,8 @@ public struct HolidayService {
                             }) { complete = false }
                             let key = GroupKey(start: start, end: rawEnd,
                                 name: title.precomposedStringWithCompatibilityMapping.lowercased(), kind: kind,
-                                providerType: providerType, temporalScope: temporalScope, comment: comment, nationwide: nil)
+                                providerType: providerType, temporalScope: temporalScope, comment: comment, nationwide: nil,
+                                sourceRegion: regionalLegacy ? selectedCode : "")
                             var group = groups[key] ?? Group(start: start, end: rawEnd, name: title, kind: kind,
                                 providerType: providerType, temporalScope: temporalScope, comment: comment)
                             var rowNationwide = false
@@ -498,6 +525,16 @@ public struct HolidayService {
                                 let code = $0.contains("-") || $0 == query.country ? $0 : query.country + "-" + $0
                                 return code == queryRegionCode || code.hasPrefix(queryRegionCode + "-") || queryRegionCode.hasPrefix(code + "-")
                             }) { complete = false }
+                            if regionalLegacy {
+                                // No nationwide or replacement authority for a sibling.
+                                guard !selectedCode.isEmpty,
+                                      rawEnd >= String(format: "%04d-01-01", year),
+                                      start <= String(format: "%04d-12-31", year),
+                                      rowRegions.allSatisfy({ $0.hasPrefix(query.country + "-") }),
+                                      rowNationwide || rowRegions.contains(selectedCode) else { continue }
+                                group.nationwide = false
+                                rowRegions = [selectedCode]
+                            }
                             if let region {
                                 group.selected.insert(region.code)
                                 if !region.name.isEmpty { group.names.insert(region.name) }

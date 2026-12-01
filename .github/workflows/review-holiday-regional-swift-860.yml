@@ -1,0 +1,33 @@
+name: Review #860 Swift regional ownership
+on:
+  push:
+    branches: [review/holiday-regional-swift-860-20261201]
+permissions:
+  contents: read
+jobs:
+  swift:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Reproduce and verify actual Swift service
+        shell: bash
+        run: |
+          set -euo pipefail
+          p=Magnolie-Organizer-macOS-Beta
+          swiftc --version
+          git show 862de4bbd3f7077e529c3262e3b623b5aa2cf246:$p/Sources/BetaCore/HolidayService.swift > "$RUNNER_TEMP/Before.swift"
+          swiftc "$RUNNER_TEMP/Before.swift" "$p/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift" "$p/tests/holiday-groups-live/Doubles.swift" "$p/tests/holiday-regional-ownership/Probe.swift" -o "$RUNNER_TEMP/before"
+          set +e
+          "$RUNNER_TEMP/before" > "$RUNNER_TEMP/before.log" 2>&1
+          status=$?
+          set -e
+          cat "$RUNNER_TEMP/before.log"
+          test "$status" -ne 0
+          grep -q '^RESULT ' "$RUNNER_TEMP/before.log"
+          grep -q '^FAIL sibling keeps HTTP' "$RUNNER_TEMP/before.log"
+          swiftc "$p/Sources/BetaCore/HolidayService.swift" "$p/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift" "$p/tests/holiday-groups-live/Doubles.swift" "$p/tests/holiday-regional-ownership/Probe.swift" -o "$RUNNER_TEMP/after"
+          "$RUNNER_TEMP/after"
