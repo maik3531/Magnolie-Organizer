@@ -1,0 +1,70 @@
+2026-12-01T08:20:19.8726196Z Actual patched Python router emitted three controlled responses.
+2026-12-01T08:20:20.3872757Z {"filename": "phonenumbers-9.0.38-py2.py3-none-any.whl", "sha256": "f3cbeb1a42bf226060c60fc6277f5431755d325eddc23fbf2c72ef7e156113c6", "url": "https://files.pythonhosted.org/packages/b2/09/6df2574777489592b37e6b9cda72962709af2e121b122bf6aae19bcce7b4/phonenumbers-9.0.38-py2.py3-none-any.whl", "version": "9.0.38"}
+2026-12-01T08:20:23.0380327Z Generated desktop projection: 88077c1b05b7a232c55472d70a4098db75952aa029c8567857f14a0eb207e9a7
+2026-12-01T08:20:23.1643042Z Projection matches current source: 88077c1b05b7a232c55472d70a4098db75952aa029c8567857f14a0eb207e9a7
+2026-12-01T08:20:23.1731188Z 00f303b66ef822d544f5b344326a5adcf22640cd74a191fcbbae6c236f669c2d  /home/runner/work/_temp/holiday-ports/UI/web/anwendung.js
+2026-12-01T08:20:23.1752707Z 19d18d14837640d82b64d221578229c53f6087333189abc6205aa64cc6a00912  Magnolie-Organizer-Android-Tablet-Beta/app/build/generated/projection/assets/web/anwendung.js
+2026-12-01T08:20:23.2467260Z Mac projected canonical sha256 00f303b66ef822d544f5b344326a5adcf22640cd74a191fcbbae6c236f669c2d
+2026-12-01T08:20:23.2467815Z Created isolated tablet harness with original boot/save path.
+2026-12-01T08:20:23.2541266Z ##[group]Run set +e
+2026-12-01T08:20:23.2541580Z [36;1mset +e[0m
+2026-12-01T08:20:23.2541814Z [36;1mset -uo pipefail[0m
+2026-12-01T08:20:23.2542131Z [36;1mexport NODE_PATH="$RUNNER_TEMP/holiday-node/node_modules"[0m
+2026-12-01T08:20:23.2542508Z [36;1mexport MACOS_BETA_JSDOM="$NODE_PATH/jsdom/lib/api.js"[0m
+2026-12-01T08:20:23.2542878Z [36;1mexport REGIONAL_FIXTURE="$RUNNER_TEMP/holiday-ports/fixture.json"[0m
+2026-12-01T08:20:23.2543499Z [36;1mnode --expose-gc patches/review-regional-ports-860/mac.mjs "$RUNNER_TEMP/holiday-ports/UI" "$REGIONAL_FIXTURE" 2>&1 | tee "$RUNNER_TEMP/holiday-ports/mac.log"[0m
+2026-12-01T08:20:23.2544104Z [36;1mmac=${PIPESTATUS[0]}[0m
+2026-12-01T08:20:23.2544619Z [36;1mnode --expose-gc Magnolie-Organizer-Android-Tablet-Beta/tests/regional-ports-review.test.cjs 2>&1 | tee "$RUNNER_TEMP/holiday-ports/tablet.log"[0m
+2026-12-01T08:20:23.2545162Z [36;1mtablet=${PIPESTATUS[0]}[0m
+2026-12-01T08:20:23.2545544Z [36;1mprintf 'Mac exit: %s; Tablet exit: %s\n' "$mac" "$tablet"[0m
+2026-12-01T08:20:23.2545942Z [36;1mgit diff --exit-code -- contracts/holiday-source-routing.json || exit 1[0m
+2026-12-01T08:20:23.2546320Z [36;1mtest "$mac" -eq 0 && test "$tablet" -eq 0[0m
+2026-12-01T08:20:23.2568797Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-01T08:20:23.2569108Z ##[endgroup]
+2026-12-01T08:20:24.5266774Z PASS regional owner import
+2026-12-01T08:20:24.5267587Z PASS unknown old row retained
+2026-12-01T08:20:24.5589028Z PASS positive legacy sibling import
+2026-12-01T08:20:24.5604692Z PASS no full-year authority
+2026-12-01T08:20:24.5901896Z PASS negative sibling receipt persisted without forged owner receipt
+2026-12-01T08:20:24.8088985Z PASS cold projected DOM reopen preserves rows
+2026-12-01T08:20:24.8089510Z PASS negative source status visible on reopen
+2026-12-01T08:20:24.8089911Z PASS unrelated note retained
+2026-12-01T08:20:24.8152755Z Regional Mac projected DOM: 8 checks; not WKWebView or installed Mac.
+2026-12-01T08:20:25.0535116Z PASS startup timing observation: fixed bounded fields, original clock/navigation values, no URL/query/private text
+2026-12-01T08:20:25.3669219Z PASS deferred startup: actual complete script HTML, all requests before first response, reverse response order, DCL/adapter/native bootstrap ordering
+2026-12-01T08:20:25.3689239Z PASS 20 manual beta locales
+2026-12-01T08:20:25.6162011Z PASS generated core differs only by reviewed guards, deferred startup ordering, regional entry, DAV prefixes and native detection suppression
+2026-12-01T08:20:25.6197545Z PASS desktop font families, faces and licenses use the live bundled Windows bytes
+2026-12-01T08:20:25.6198325Z PASS calendar data attribution uses the canonical notice bytes
+2026-12-01T08:20:26.0403610Z PASS regional owner import
+2026-12-01T08:20:26.0404237Z PASS unknown old row retained
+2026-12-01T08:20:26.1626485Z PASS positive legacy sibling import
+2026-12-01T08:20:26.1629290Z PASS no full-year authority
+2026-12-01T08:20:26.2908182Z PASS negative sibling receipt persisted without forged owner receipt
+2026-12-01T08:20:26.5243639Z AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+2026-12-01T08:20:26.5244087Z + actual - expected
+2026-12-01T08:20:26.5244437Z ... Skipped lines
+2026-12-01T08:20:26.5244554Z 
+2026-12-01T08:20:26.5244672Z   [
+2026-12-01T08:20:26.5244857Z     {
+2026-12-01T08:20:26.5245096Z       art: 'school-holiday',
+2026-12-01T08:20:26.5245328Z       bis: '2026-10-24',
+2026-12-01T08:20:26.5245803Z       country: 'DE',
+2026-12-01T08:20:26.5246039Z ...
+2026-12-01T08:20:26.5246234Z       region: 'DE-SN',
+2026-12-01T08:20:26.5246488Z +     regionName: '',
+2026-12-01T08:20:26.5246698Z       regions: [
+2026-12-01T08:20:26.5246894Z         'DE-SN'
+2026-12-01T08:20:26.5247116Z       ],
+2026-12-01T08:20:26.5247314Z       von: '2026-10-12'
+2026-12-01T08:20:26.5247537Z     },
+2026-12-01T08:20:26.5247653Z 
+2026-12-01T08:20:26.5248164Z     at /home/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-Android-Tablet-Beta/tests/regional-ports-review.test.cjs:175:10 {
+2026-12-01T08:20:26.5248750Z   generatedMessage: true,
+2026-12-01T08:20:26.5249170Z   code: 'ERR_ASSERTION',
+2026-12-01T08:20:26.5249447Z   actual: [Array],
+2026-12-01T08:20:26.5249728Z   expected: [Array],
+2026-12-01T08:20:26.5250024Z   operator: 'deepStrictEqual',
+2026-12-01T08:20:26.5250301Z   diff: 'simple'
+2026-12-01T08:20:26.5250579Z }
+2026-12-01T08:20:26.5370071Z Mac exit: 0; Tablet exit: 1
