@@ -316,7 +316,9 @@ def test_linux_setup_declares_all_specified_option_ids():
         "DE", "AT", "CH", "LI", "LU", "BE", "NL", "FR", "IT", "PL", "CZ", "ES",
         "AD", "AL", "BG", "BY", "EE", "HR", "HU", "IE", "LT", "LV", "MC", "MD",
         "MT", "MX", "PT", "RO", "RS", "SE", "SI", "SK", "SM", "VA", "ZA",
-        "US", "GB", "RU", "TR"]
+        "US", "GB", "RU", "TR", "CN", "IN", "JP", "UA", "CA", "AU", "NZ", "DK", "NO",
+        "AE", "BH", "DJ", "DZ", "EG", "IQ", "JO", "KM", "KW", "LB", "LY", "MA", "MR",
+        "OM", "PS", "QA", "SA", "SD", "SO", "SY", "TD", "TN", "YE"]
     assert len(setup_ui.AUSTRIAN_REGIONS) == 9
     assert len(setup_ui.SWISS_REGIONS) == 26
     assert 'rhythm.set_active_id("weekly")' in source
