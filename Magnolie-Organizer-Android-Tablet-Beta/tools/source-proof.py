@@ -19,13 +19,15 @@ import tempfile
 TABLET = "Magnolie-Organizer-Android-Tablet-Beta"
 REPO = Path(__file__).resolve().parents[2]
 SCOPES = (
-    TABLET, ".github/workflows/ports-2.0.30.yml",
+    TABLET, ".github/workflows/ports-2.0.30.yml", ".github/workflows/tablet-releasegate-tests.yml",
     "magnolie-organizer/web", "magnolie-organizer/po",
     "magnolie-organizer/werkzeuge/po_zu_js.py",
     "magnolie-organizer-windows/app/web",
     "magnolie-organizer-windows/app/native-i18n.json",
     "magnolie-organizer-windows/tests/personal-custom-consent.js",
     "magnolie-organizer-windows/tests/setup-holidays.js",
+    # The shared occurrence-identity host test imports this exact inverse adapter.
+    "Magnolie-Organizer-macOS-Beta/tools/project_ui.py",
     "port-adapters", "contracts", "LICENSE.md", "PROTECTED-ASSETS-LICENSE.txt",
     "magnolie-notes/gradlew", "magnolie-notes/gradle/wrapper",
     "magnolie-notes/gradle/libs.versions.toml",

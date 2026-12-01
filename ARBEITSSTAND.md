@@ -1,5 +1,33 @@
 # Aktueller Arbeitsstand
 
+## Tablet-Produktionsgate #810: Quellvorschlag – 1. Dezember 2026
+
+Auf Standardbasis `862de4bbd3f7077e529c3262e3b623b5aa2cf246` ist ein separater
+Produktionsgate vorbereitet. Die [Gatebeschreibung](Magnolie-Organizer-Android-Tablet-Beta/PRODUCTION-GATE.md)
+nennt Identität, Vertrauensgrenze und Übernahmebedingungen. Ein eigener
+Release-Bau verwendet die bisherigen Owner-/Ressourcen-/Lockgrenzen, frische
+Release-JUnit-Berichte und die bestehende Projektion. Signierung benötigt einen
+extern festgelegten Tablet-Zertifikatspin und schließt die Notes-Identität aus.
+Die unveränderten finalen APK-Bytes werden separat installiert, gestartet und
+nach kaltem Neustart zurückgelesen. Der Abschluss verlangt zusätzlich die
+vollständigen nativen Produktbelege und beim Upgrade den Datenerhalt gegenüber
+dem exakt bezeichneten Produktionsvorgänger. Fehlende, alte, übersprungene
+oder während der Prüfung geänderte Belege führen zu keiner Freigabe.
+
+Geprüft sind 101 isolierte Werkzeug-/Negativtests, fünf echte SDK-Prüfungen an
+ausschließlich synthetischen Test-APKs sowie die reale Gradle-9.6.0-Konfiguration
+für Debug und Produktion. Die Gegenproben bestätigen die standardmäßige
+Release-Sperre und die fehlende Debugvariante im Produktionsmodus. Es wurde
+kein Produkt-APK mit Produktionsschlüssel gebaut und kein Emulator gestartet.
+Der bisherige Herkunftstest hat unabhängig davon eine veraltete exakte
+Erwartung der inzwischen erweiterten nativen Suite-Menge (23/24 bestanden);
+die tatsächliche Quellbindung bleibt im neuen Gate zwingend.
+
+Übernahme weiterhin als Patch in #810; bestehende Standardänderungen erhalten.
+Produktionsidentität, private Publisher-Anbindung und tatsächliche Abnahme
+bleiben offen. Die enthaltene CI prüft die Werkzeuge mit synthetischen Daten,
+enthält keine Produktionsgeheimnisse und veröffentlicht keine Pakete.
+
 Die geprüften Einzelissues sind abgeschlossen; die weiterhin benötigten
 Paket- und Geräteprüfungen sind in [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7215114176)
 und [#121](https://github.com/maik3531/Magnolie-Organizer/issues/121#issuecomment-7215113730)
