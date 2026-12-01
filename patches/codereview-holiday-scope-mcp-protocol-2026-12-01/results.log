@@ -1,0 +1,569 @@
+{
+  "base": "0ea2f431f06b4d7a3b6b2cd23dd35ccfa96d5cfb",
+  "patch_blob": "58aa86b3a45b8a5731ab252e5b36df6dc7f8253c",
+  "protocol_blob": "48fa4a2c67243fd8a6606128479d4cbc64e842b9",
+  "environment": "controlled JS isolate; AbortController double; synthetic setter, country list, hash and save",
+  "first_run": "108/112; incorrect authorization count expected on ToolError; harness only corrected",
+  "results": [
+    {
+      "platform": "Linux",
+      "name": "validate PL scope only",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate CZ scope only",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate old country",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate old region",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate old all regions",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate old public visibility",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate old school inclusion",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate combined",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate 128 ASCII",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate semantic check deferred",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate missing revision",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate bad revision",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate no mutation",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate empty",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate null",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate number",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate object",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate array",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate 129 ASCII",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate spaces",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate newline",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate unicode",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate slash",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate unknown extra",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate wrong school flag",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "validate prototype key",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "initialize",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "listed exact input schema",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "read forwards scope list and revision",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch PL scope only",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch CZ scope only",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch old country",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch old region",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch old all regions",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch old public visibility",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch old school inclusion",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch combined",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch 128 ASCII",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch semantic check deferred",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch missing revision",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch bad revision",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch no mutation",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch empty",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch null",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch number",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch object",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch array",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch 129 ASCII",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch spaces",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch newline",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch unicode",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch slash",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch unknown extra",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch wrong school flag",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "dispatch prototype key",
+      "pass": true
+    },
+    {
+      "platform": "Linux",
+      "name": "stale revision stops before setter",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate PL scope only",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate CZ scope only",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate old country",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate old region",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate old all regions",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate old public visibility",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate old school inclusion",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate combined",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate 128 ASCII",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate semantic check deferred",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate missing revision",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate bad revision",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate no mutation",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate empty",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate null",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate number",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate object",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate array",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate 129 ASCII",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate spaces",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate newline",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate unicode",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate slash",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate unknown extra",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate wrong school flag",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "validate prototype key",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "initialize",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "listed exact input schema",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "read forwards scope list and revision",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch PL scope only",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch CZ scope only",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch old country",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch old region",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch old all regions",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch old public visibility",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch old school inclusion",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch combined",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch 128 ASCII",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch semantic check deferred",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch missing revision",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch bad revision",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch no mutation",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch empty",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch null",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch number",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch object",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch array",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch 129 ASCII",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch spaces",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch newline",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch unicode",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch slash",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch unknown extra",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch wrong school flag",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "dispatch prototype key",
+      "pass": true
+    },
+    {
+      "platform": "Windows",
+      "name": "stale revision stops before setter",
+      "pass": true
+    }
+  ]
+}
