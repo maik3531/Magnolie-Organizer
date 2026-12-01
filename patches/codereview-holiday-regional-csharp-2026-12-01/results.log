@@ -1,0 +1,323 @@
+2026-12-01T05:17:08.9822609Z .NET SDK:
+2026-12-01T05:17:08.9822950Z  Version:           11.0.100
+2026-12-01T05:17:26.3316104Z Build succeeded.
+2026-12-01T05:17:26.3316323Z     0 Warning(s)
+2026-12-01T05:17:26.3316538Z     0 Error(s)
+2026-12-01T05:17:26.3317136Z PASS empty pages do not certify unpublished years
+2026-12-01T05:17:26.3317496Z PASS opt-out certifies public only
+2026-12-01T05:17:26.3317982Z PASS Czech Prague groups and district retain official spring dates and public query scopes
+2026-12-01T05:17:26.3318622Z PASS Czech missing scope and unpublished years never restore school provider
+2026-12-01T05:17:26.3319207Z PASS Czech public alias remains active when school calendar is disabled
+2026-12-01T05:17:26.3319846Z PASS Czech invalid regions fail before HTTP and public failure retains school facts
+2026-12-01T05:17:26.3320375Z PASS malformed public alias metadata fails closed
+2026-12-01T05:17:26.3320826Z PASS Polish managed source cannot fall back without a concrete region
+2026-12-01T05:17:26.3321387Z PASS real bridge combines MEN school and existing public source
+2026-12-01T05:17:26.3321844Z PASS MEN only published 2028 winter and bounded 2025 Christmas
+2026-12-01T05:17:26.3322380Z PASS mixed-source public failure keeps ministry facts without public authority
+2026-12-01T05:17:26.3322904Z PASS mixed-source cancellation and byte limits remain fatal
+2026-12-01T05:17:26.3323383Z PASS multiple selected MEN regions keep independent source records
+2026-12-01T05:17:26.3323928Z PASS source router excludes unpublished unknown or unverified scopes
+2026-12-01T05:17:26.3324430Z PASS only matching verified secondary source can be selected
+2026-12-01T05:17:26.3324896Z PASS source calendar and stable IDs cannot be absent or malformed
+2026-12-01T05:17:26.3325317Z PASS missing required region certifies no school
+2026-12-01T05:17:26.3325840Z PASS country request remains separate from subdivisions
+2026-12-01T05:17:26.3326270Z PASS each year region and kind gets independent success
+2026-12-01T05:17:26.3326674Z PASS failed school region does not certify it
+2026-12-01T05:17:26.3327063Z PASS failed later school year preserves other success
+2026-12-01T05:17:26.3327493Z PASS unreadable school JSON retains whole failure contract
+2026-12-01T05:17:26.3328328Z PASS wrong JSON shapes never authorize removal
+2026-12-01T05:17:26.3328740Z PASS valid empty wrapper has no replacement authority
+2026-12-01T05:17:26.3329173Z PASS skipped invalid row retains valid data without coverage
+2026-12-01T05:17:26.3329618Z PASS corrected end dates do not certify coverage
+2026-12-01T05:17:26.3330099Z PASS absent required end keeps point fallback without coverage
+2026-12-01T05:17:26.3330781Z PASS absent required nationwide keeps row without coverage
+2026-12-01T05:17:26.3331267Z PASS unscoped regional row cannot certify country response
+2026-12-01T05:17:26.3331736Z PASS malformed scope metadata cannot certify response
+2026-12-01T05:17:26.3332236Z PASS blank or partly malformed names cannot certify response
+2026-12-01T05:17:26.3332678Z PASS cross-year dates are returned intact
+2026-12-01T05:17:26.3333098Z PASS out-of-year response cannot certify requested year
+2026-12-01T05:17:26.3333568Z PASS unrelated or foreign scopes cannot certify query
+2026-12-01T05:17:26.3334077Z PASS parent child and relative scope codes remain compatible
+2026-12-01T05:17:26.3334589Z PASS nationwide record belongs to subdivision response
+2026-12-01T05:17:26.3335056Z PASS invalid requested subdivision fails before HTTP
+2026-12-01T05:17:26.3336308Z PASS public HTTP failure yields no successful partial response
+2026-12-01T05:17:26.3336781Z PASS size failure is not downgraded to school absence
+2026-12-01T05:17:26.3337203Z PASS existing parser entry point remains compatible
+2026-12-01T05:17:26.3337691Z PASS all twenty UI languages preserve country dates and holiday kinds
+2026-12-01T05:17:26.3338256Z PASS missing translation prefers English over unrelated first language
+2026-12-01T05:17:26.3338765Z PASS empty years in all twelve countries cannot erase cached calendars
+2026-12-01T05:17:26.3339235Z PASS positive public and empty school scopes stay independent
+2026-12-01T05:17:26.3339727Z PASS bank optional half-day and comment metadata remain distinct
+2026-12-01T05:17:26.3340213Z PASS school boundary dates preserve informative types
+2026-12-01T05:17:26.3340639Z PASS invalid explicit semantics authorize no deletion
+2026-12-01T05:17:26.3341151Z PASS Austrian ISO AT-1 queries AT-BL and preserves ISO coverage
+2026-12-01T05:17:26.3342033Z PASS Austrian ISO AT-2 queries AT-KÄ and preserves ISO coverage
+2026-12-01T05:17:26.3342670Z PASS Austrian ISO AT-3 queries AT-NÖ and preserves ISO coverage
+2026-12-01T05:17:26.3343321Z PASS Austrian ISO AT-4 queries AT-OÖ and preserves ISO coverage
+2026-12-01T05:17:26.3343872Z PASS Austrian ISO AT-5 queries AT-SB and preserves ISO coverage
+2026-12-01T05:17:26.3344472Z PASS Austrian ISO AT-6 queries AT-SM and preserves ISO coverage
+2026-12-01T05:17:26.3345009Z PASS Austrian ISO AT-7 queries AT-TI and preserves ISO coverage
+2026-12-01T05:17:26.3345508Z PASS Austrian ISO AT-8 queries AT-VA and preserves ISO coverage
+2026-12-01T05:17:26.3346154Z PASS Austrian ISO AT-9 queries AT-WI and preserves ISO coverage
+2026-12-01T05:17:26.3346724Z PASS country response normalizes all nine Austrian provider aliases
+2026-12-01T05:17:26.3347257Z PASS known Austrian ISO response codes remain accepted
+2026-12-01T05:17:26.3347751Z PASS unknown Austrian response codes never certify coverage
+2026-12-01T05:17:26.3348300Z PASS known plus unknown Austrian response cannot certify partial geography
+2026-12-01T05:17:26.3348812Z PASS unknown Austrian request is rejected before HTTP
+2026-12-01T05:17:26.3349261Z PASS German and Swiss subdivision wire and coverage are unchanged
+2026-12-01T05:17:26.3349871Z PASS Austrian aliases are not normalized inside a foreign country response
+2026-12-01T05:17:26.3350567Z PASS all-state Austrian retrieval keeps ISO aggregate and per-region coverage
+2026-12-01T05:17:26.3351178Z PASS reviewed provider registry exposes all 794 exact codes to the native setup
+2026-12-01T05:17:26.3351852Z PASS original provider responses ES-AN-SE: exact route, rows and coverage
+2026-12-01T05:17:26.3352484Z PASS original provider responses ES-CT: exact route, rows and coverage
+2026-12-01T05:17:26.3353330Z PASS original provider responses ES-MD: exact route, rows and coverage
+2026-12-01T05:17:26.3353928Z PASS original provider responses IT-TO: exact route, rows and coverage
+2026-12-01T05:17:26.3354471Z PASS original provider responses IT-TO-FI: exact route, rows and coverage
+2026-12-01T05:17:26.3355068Z PASS original provider responses IT-TR-BZ: exact route, rows and coverage
+2026-12-01T05:17:26.3355694Z PASS original provider responses IT-TR-TN: exact route, rows and coverage
+2026-12-01T05:17:26.3356431Z PASS original provider responses PT-LI-LI: exact route, rows and coverage
+2026-12-01T05:17:26.3357036Z PASS original provider responses PT-PO-PO: exact route, rows and coverage
+2026-12-01T05:17:26.3357613Z PASS original provider responses RO-BU: exact route, rows and coverage
+2026-12-01T05:17:26.3358163Z PASS original provider responses RO-CJ: exact route, rows and coverage
+2026-12-01T05:17:26.3358713Z PASS original provider responses SI-VR: exact route, rows and coverage
+2026-12-01T05:17:26.3359301Z PASS original provider responses SI-VR-SA-LU: exact route, rows and coverage
+2026-12-01T05:17:26.3359907Z PASS original provider responses SI-ZR: exact route, rows and coverage
+2026-12-01T05:17:26.3360467Z PASS original provider responses SK-BL: exact route, rows and coverage
+2026-12-01T05:17:26.3361031Z PASS original provider responses SK-KI: exact route, rows and coverage
+2026-12-01T05:17:26.3361655Z PASS original provider dates distinguish provinces municipalities and winter groups
+2026-12-01T05:17:26.3362334Z PASS original provider local types and student term boundaries remain informative
+2026-12-01T05:17:26.3362934Z PASS provider IT: invalid selection and empty year confer no authority
+2026-12-01T05:17:26.3363487Z PASS provider ES: invalid selection and empty year confer no authority
+2026-12-01T05:17:26.3364018Z PASS provider PT: invalid selection and empty year confer no authority
+2026-12-01T05:17:26.3364584Z PASS provider RO: invalid selection and empty year confer no authority
+2026-12-01T05:17:26.3365140Z PASS provider SI: invalid selection and empty year confer no authority
+2026-12-01T05:17:26.3365817Z PASS provider SK: invalid selection and empty year confer no authority
+2026-12-01T05:17:26.3366413Z PASS provider school opt-out uses original public response without school request
+2026-12-01T05:17:26.3367074Z PASS official US federal observed dates use exact federal scope without HTTP
+2026-12-01T05:17:26.3367773Z PASS official US public-only country response keeps federal facts without national authority
+2026-12-01T05:17:26.3368442Z PASS official GB four regions have independently verified counts
+2026-12-01T05:17:26.3369020Z PASS official GB substitutes and Scottish one-off remain in their own regions
+2026-12-01T05:17:26.3369613Z PASS official GB country aggregate has no national coverage
+2026-12-01T05:17:26.3370237Z PASS official GB alternatives reject unions and individual England and Wales retain canonical names
+2026-12-01T05:17:26.3371006Z PASS official catalog absent years never request another source or certify replacement
+2026-12-01T05:17:26.3371793Z PASS official mixed years preserve requested years and only certify published years
+2026-12-01T05:17:26.3372478Z PASS official invalid regions fail before HTTP without partial authority
+2026-12-01T05:17:26.3373092Z PASS official RU and TR certify national public calendars only
+2026-12-01T05:17:26.3373635Z PASS official Turkish half days retain their comments and duration
+2026-12-01T05:17:26.3374247Z PASS official positive Turkish school periods do not certify the whole school year
+2026-12-01T05:17:26.3374878Z PASS official catalog rejects a foreign country row in each country
+2026-12-01T05:17:26.3375378Z PASS official global matrix US: every scope is isolated
+2026-12-01T05:17:26.3376267Z PASS official global matrix GB: every scope is isolated
+2026-12-01T05:17:26.3376708Z PASS official global matrix RU: every scope is isolated
+2026-12-01T05:17:26.3377103Z PASS official global matrix TR: every scope is isolated
+2026-12-01T05:17:26.3377775Z PASS official global matrix CN: every scope is isolated
+2026-12-01T05:17:26.3378254Z PASS official global matrix IN: every scope is isolated
+2026-12-01T05:17:26.3378740Z PASS official global matrix JP: every scope is isolated
+2026-12-01T05:17:26.3379177Z PASS official global matrix UA: every scope is isolated
+2026-12-01T05:17:26.3379649Z PASS official global matrix CA: every scope is isolated
+2026-12-01T05:17:26.3380125Z PASS official global matrix AU: every scope is isolated
+2026-12-01T05:17:26.3380699Z PASS official global matrix NZ: every scope is isolated
+2026-12-01T05:17:26.3381121Z PASS official global matrix DK: every scope is isolated
+2026-12-01T05:17:26.3381572Z PASS official global matrix NO: every scope is isolated
+2026-12-01T05:17:26.3382011Z PASS official global matrix AE: every scope is isolated
+2026-12-01T05:17:26.3382479Z PASS official global matrix BH: every scope is isolated
+2026-12-01T05:17:26.3382921Z PASS official global matrix DJ: every scope is isolated
+2026-12-01T05:17:26.3383377Z PASS official global matrix DZ: every scope is isolated
+2026-12-01T05:17:26.3383837Z PASS official global matrix EG: every scope is isolated
+2026-12-01T05:17:26.3384305Z PASS official global matrix IQ: every scope is isolated
+2026-12-01T05:17:26.3384938Z PASS official global matrix JO: every scope is isolated
+2026-12-01T05:17:26.3385409Z PASS official global matrix KM: every scope is isolated
+2026-12-01T05:17:26.3386168Z PASS official global matrix KW: every scope is isolated
+2026-12-01T05:17:26.3386625Z PASS official global matrix LB: every scope is isolated
+2026-12-01T05:17:26.3387064Z PASS official global matrix LY: every scope is isolated
+2026-12-01T05:17:26.3387527Z PASS official global matrix MA: every scope is isolated
+2026-12-01T05:17:26.3387984Z PASS official global matrix MR: every scope is isolated
+2026-12-01T05:17:26.3388392Z PASS official global matrix OM: every scope is isolated
+2026-12-01T05:17:26.3388835Z PASS official global matrix PS: every scope is isolated
+2026-12-01T05:17:26.3389257Z PASS official global matrix QA: every scope is isolated
+2026-12-01T05:17:26.3389713Z PASS official global matrix SA: every scope is isolated
+2026-12-01T05:17:26.3390135Z PASS official global matrix SD: every scope is isolated
+2026-12-01T05:17:26.3390563Z PASS official global matrix SO: every scope is isolated
+2026-12-01T05:17:26.3391025Z PASS official global matrix SY: every scope is isolated
+2026-12-01T05:17:26.3391438Z PASS official global matrix TD: every scope is isolated
+2026-12-01T05:17:26.3391836Z PASS official global matrix TN: every scope is isolated
+2026-12-01T05:17:26.3392265Z PASS official global matrix YE: every scope is isolated
+2026-12-01T05:17:26.3392884Z PASS official Ontario school selection receives compatible public dates without yearly authority
+2026-12-01T05:17:26.3393705Z PASS official Quebec youth selection preserves common public scope and separate Easter alternatives
+2026-12-01T05:17:26.3394350Z PASS official US school scopes never inherit federal-employee observations
+2026-12-01T05:17:26.3394978Z PASS official NYC remote teaching grades and Chicago election closure stay distinct
+2026-12-01T05:17:26.3395762Z PASS official early school dismissals retain PartDay information without invented hours
+2026-12-01T05:17:26.3396424Z PASS all 31 reviewed school PartDay records survive the actual catalog bridge
+2026-12-01T05:17:26.3397061Z PASS official special school calendars preserve summer and regional boundaries
+2026-12-01T05:17:26.3397713Z PASS official Nunavut actual student boundaries and NB pilot distinctions survive
+2026-12-01T05:17:26.3398281Z PASS global source exceptions survive the actual C# bridge
+2026-12-01T05:17:26.3398885Z PASS official Yokohama school periods reach 2028 without public or annual school authority
+2026-12-01T05:17:26.3399483Z PASS regional policy exact owner and unpublished year
+2026-12-01T05:17:26.3399997Z FAIL regional policy sibling keeps positive rows only: Sibling blocked
+2026-12-01T05:17:26.3400675Z FAIL regional policy mixed selection isolates source ownership: Mixed selection wrong HTTP scope
+2026-12-01T05:17:26.3401680Z FAIL regional policy blocks national and blocked source but not sibling: Blocked owner also blocked sibling
+2026-12-01T05:17:26.3402491Z FAIL regional policy rejects foreign wrong-year and ambiguous sibling rows: Sequence contains no elements
+2026-12-01T05:17:26.3403332Z FAIL regional policy rejects invalid ownership before HTTP: Invalid ownership accepted: null
+2026-12-01T05:17:26.3404155Z PASS regional policy preserves school opt-out and countrywide PL/CZ
+2026-12-01T05:17:26.3404892Z {"total":156,"passed":151,"failed":5,"runtime":"8.0.34","scope":"actual C# methods / offline HTTP / Linux source host"}
+2026-12-01T05:17:33.6408713Z Build succeeded.
+2026-12-01T05:17:33.6408928Z     0 Warning(s)
+2026-12-01T05:17:33.6409142Z     0 Error(s)
+2026-12-01T05:17:33.6409606Z PASS empty pages do not certify unpublished years
+2026-12-01T05:17:33.6409869Z PASS opt-out certifies public only
+2026-12-01T05:17:33.6410209Z PASS Czech Prague groups and district retain official spring dates and public query scopes
+2026-12-01T05:17:33.6410638Z PASS Czech missing scope and unpublished years never restore school provider
+2026-12-01T05:17:33.6411022Z PASS Czech public alias remains active when school calendar is disabled
+2026-12-01T05:17:33.6411409Z PASS Czech invalid regions fail before HTTP and public failure retains school facts
+2026-12-01T05:17:33.6411759Z PASS malformed public alias metadata fails closed
+2026-12-01T05:17:33.6412069Z PASS Polish managed source cannot fall back without a concrete region
+2026-12-01T05:17:33.6412410Z PASS real bridge combines MEN school and existing public source
+2026-12-01T05:17:33.6412730Z PASS MEN only published 2028 winter and bounded 2025 Christmas
+2026-12-01T05:17:33.6413087Z PASS mixed-source public failure keeps ministry facts without public authority
+2026-12-01T05:17:33.6413447Z PASS mixed-source cancellation and byte limits remain fatal
+2026-12-01T05:17:33.6413779Z PASS multiple selected MEN regions keep independent source records
+2026-12-01T05:17:33.6414126Z PASS source router excludes unpublished unknown or unverified scopes
+2026-12-01T05:17:33.6414456Z PASS only matching verified secondary source can be selected
+2026-12-01T05:17:33.6414781Z PASS source calendar and stable IDs cannot be absent or malformed
+2026-12-01T05:17:33.6415082Z PASS missing required region certifies no school
+2026-12-01T05:17:33.6415362Z PASS country request remains separate from subdivisions
+2026-12-01T05:17:33.6415857Z PASS each year region and kind gets independent success
+2026-12-01T05:17:33.6416127Z PASS failed school region does not certify it
+2026-12-01T05:17:33.6416392Z PASS failed later school year preserves other success
+2026-12-01T05:17:33.6416694Z PASS unreadable school JSON retains whole failure contract
+2026-12-01T05:17:33.6416977Z PASS wrong JSON shapes never authorize removal
+2026-12-01T05:17:33.6417245Z PASS valid empty wrapper has no replacement authority
+2026-12-01T05:17:33.6417771Z PASS skipped invalid row retains valid data without coverage
+2026-12-01T05:17:33.6418081Z PASS corrected end dates do not certify coverage
+2026-12-01T05:17:33.6418560Z PASS absent required end keeps point fallback without coverage
+2026-12-01T05:17:33.6419094Z PASS absent required nationwide keeps row without coverage
+2026-12-01T05:17:33.6419648Z PASS unscoped regional row cannot certify country response
+2026-12-01T05:17:33.6420154Z PASS malformed scope metadata cannot certify response
+2026-12-01T05:17:33.6420936Z PASS blank or partly malformed names cannot certify response
+2026-12-01T05:17:33.6421425Z PASS cross-year dates are returned intact
+2026-12-01T05:17:33.6422142Z PASS out-of-year response cannot certify requested year
+2026-12-01T05:17:33.6422681Z PASS unrelated or foreign scopes cannot certify query
+2026-12-01T05:17:33.6423226Z PASS parent child and relative scope codes remain compatible
+2026-12-01T05:17:33.6423760Z PASS nationwide record belongs to subdivision response
+2026-12-01T05:17:33.6424245Z PASS invalid requested subdivision fails before HTTP
+2026-12-01T05:17:33.6424758Z PASS public HTTP failure yields no successful partial response
+2026-12-01T05:17:33.6425279Z PASS size failure is not downgraded to school absence
+2026-12-01T05:17:33.6425937Z PASS existing parser entry point remains compatible
+2026-12-01T05:17:33.6426795Z PASS all twenty UI languages preserve country dates and holiday kinds
+2026-12-01T05:17:33.6427653Z PASS missing translation prefers English over unrelated first language
+2026-12-01T05:17:33.6428328Z PASS empty years in all twelve countries cannot erase cached calendars
+2026-12-01T05:17:33.6428877Z PASS positive public and empty school scopes stay independent
+2026-12-01T05:17:33.6429391Z PASS bank optional half-day and comment metadata remain distinct
+2026-12-01T05:17:33.6429869Z PASS school boundary dates preserve informative types
+2026-12-01T05:17:33.6430305Z PASS invalid explicit semantics authorize no deletion
+2026-12-01T05:17:33.6430768Z PASS Austrian ISO AT-1 queries AT-BL and preserves ISO coverage
+2026-12-01T05:17:33.6431556Z PASS Austrian ISO AT-2 queries AT-KÄ and preserves ISO coverage
+2026-12-01T05:17:33.6432054Z PASS Austrian ISO AT-3 queries AT-NÖ and preserves ISO coverage
+2026-12-01T05:17:33.6432584Z PASS Austrian ISO AT-4 queries AT-OÖ and preserves ISO coverage
+2026-12-01T05:17:33.6433093Z PASS Austrian ISO AT-5 queries AT-SB and preserves ISO coverage
+2026-12-01T05:17:33.6433605Z PASS Austrian ISO AT-6 queries AT-SM and preserves ISO coverage
+2026-12-01T05:17:33.6434156Z PASS Austrian ISO AT-7 queries AT-TI and preserves ISO coverage
+2026-12-01T05:17:33.6434696Z PASS Austrian ISO AT-8 queries AT-VA and preserves ISO coverage
+2026-12-01T05:17:33.6435228Z PASS Austrian ISO AT-9 queries AT-WI and preserves ISO coverage
+2026-12-01T05:17:33.6436441Z PASS country response normalizes all nine Austrian provider aliases
+2026-12-01T05:17:33.6436993Z PASS known Austrian ISO response codes remain accepted
+2026-12-01T05:17:33.6437499Z PASS unknown Austrian response codes never certify coverage
+2026-12-01T05:17:33.6438079Z PASS known plus unknown Austrian response cannot certify partial geography
+2026-12-01T05:17:33.6438633Z PASS unknown Austrian request is rejected before HTTP
+2026-12-01T05:17:33.6439176Z PASS German and Swiss subdivision wire and coverage are unchanged
+2026-12-01T05:17:33.6439804Z PASS Austrian aliases are not normalized inside a foreign country response
+2026-12-01T05:17:33.6440481Z PASS all-state Austrian retrieval keeps ISO aggregate and per-region coverage
+2026-12-01T05:17:33.6441137Z PASS reviewed provider registry exposes all 794 exact codes to the native setup
+2026-12-01T05:17:33.6441718Z PASS original provider responses ES-AN-SE: exact route, rows and coverage
+2026-12-01T05:17:33.6442296Z PASS original provider responses ES-CT: exact route, rows and coverage
+2026-12-01T05:17:33.6442940Z PASS original provider responses ES-MD: exact route, rows and coverage
+2026-12-01T05:17:33.6443491Z PASS original provider responses IT-TO: exact route, rows and coverage
+2026-12-01T05:17:33.6444070Z PASS original provider responses IT-TO-FI: exact route, rows and coverage
+2026-12-01T05:17:33.6444716Z PASS original provider responses IT-TR-BZ: exact route, rows and coverage
+2026-12-01T05:17:33.6445355Z PASS original provider responses IT-TR-TN: exact route, rows and coverage
+2026-12-01T05:17:33.6446130Z PASS original provider responses PT-LI-LI: exact route, rows and coverage
+2026-12-01T05:17:33.6446749Z PASS original provider responses PT-PO-PO: exact route, rows and coverage
+2026-12-01T05:17:33.6447573Z PASS original provider responses RO-BU: exact route, rows and coverage
+2026-12-01T05:17:33.6448284Z PASS original provider responses RO-CJ: exact route, rows and coverage
+2026-12-01T05:17:33.6448834Z PASS original provider responses SI-VR: exact route, rows and coverage
+2026-12-01T05:17:33.6449411Z PASS original provider responses SI-VR-SA-LU: exact route, rows and coverage
+2026-12-01T05:17:33.6449989Z PASS original provider responses SI-ZR: exact route, rows and coverage
+2026-12-01T05:17:33.6450557Z PASS original provider responses SK-BL: exact route, rows and coverage
+2026-12-01T05:17:33.6451104Z PASS original provider responses SK-KI: exact route, rows and coverage
+2026-12-01T05:17:33.6451723Z PASS original provider dates distinguish provinces municipalities and winter groups
+2026-12-01T05:17:33.6452397Z PASS original provider local types and student term boundaries remain informative
+2026-12-01T05:17:33.6453032Z PASS provider IT: invalid selection and empty year confer no authority
+2026-12-01T05:17:33.6453572Z PASS provider ES: invalid selection and empty year confer no authority
+2026-12-01T05:17:33.6454135Z PASS provider PT: invalid selection and empty year confer no authority
+2026-12-01T05:17:33.6454688Z PASS provider RO: invalid selection and empty year confer no authority
+2026-12-01T05:17:33.6455230Z PASS provider SI: invalid selection and empty year confer no authority
+2026-12-01T05:17:33.6455912Z PASS provider SK: invalid selection and empty year confer no authority
+2026-12-01T05:17:33.6456503Z PASS provider school opt-out uses original public response without school request
+2026-12-01T05:17:33.6457121Z PASS official US federal observed dates use exact federal scope without HTTP
+2026-12-01T05:17:33.6457816Z PASS official US public-only country response keeps federal facts without national authority
+2026-12-01T05:17:33.6458460Z PASS official GB four regions have independently verified counts
+2026-12-01T05:17:33.6459045Z PASS official GB substitutes and Scottish one-off remain in their own regions
+2026-12-01T05:17:33.6459606Z PASS official GB country aggregate has no national coverage
+2026-12-01T05:17:33.6460264Z PASS official GB alternatives reject unions and individual England and Wales retain canonical names
+2026-12-01T05:17:33.6461048Z PASS official catalog absent years never request another source or certify replacement
+2026-12-01T05:17:33.6461736Z PASS official mixed years preserve requested years and only certify published years
+2026-12-01T05:17:33.6462384Z PASS official invalid regions fail before HTTP without partial authority
+2026-12-01T05:17:33.6462976Z PASS official RU and TR certify national public calendars only
+2026-12-01T05:17:33.6463463Z PASS official Turkish half days retain their comments and duration
+2026-12-01T05:17:33.6464054Z PASS official positive Turkish school periods do not certify the whole school year
+2026-12-01T05:17:33.6464745Z PASS official catalog rejects a foreign country row in each country
+2026-12-01T05:17:33.6465297Z PASS official global matrix US: every scope is isolated
+2026-12-01T05:17:33.6465949Z PASS official global matrix GB: every scope is isolated
+2026-12-01T05:17:33.6466437Z PASS official global matrix RU: every scope is isolated
+2026-12-01T05:17:33.6466895Z PASS official global matrix TR: every scope is isolated
+2026-12-01T05:17:33.6467308Z PASS official global matrix CN: every scope is isolated
+2026-12-01T05:17:33.6467766Z PASS official global matrix IN: every scope is isolated
+2026-12-01T05:17:33.6468202Z PASS official global matrix JP: every scope is isolated
+2026-12-01T05:17:33.6468691Z PASS official global matrix UA: every scope is isolated
+2026-12-01T05:17:33.6469118Z PASS official global matrix CA: every scope is isolated
+2026-12-01T05:17:33.6469576Z PASS official global matrix AU: every scope is isolated
+2026-12-01T05:17:33.6470015Z PASS official global matrix NZ: every scope is isolated
+2026-12-01T05:17:33.6470417Z PASS official global matrix DK: every scope is isolated
+2026-12-01T05:17:33.6471119Z PASS official global matrix NO: every scope is isolated
+2026-12-01T05:17:33.6471600Z PASS official global matrix AE: every scope is isolated
+2026-12-01T05:17:33.6472237Z PASS official global matrix BH: every scope is isolated
+2026-12-01T05:17:33.6472679Z PASS official global matrix DJ: every scope is isolated
+2026-12-01T05:17:33.6473139Z PASS official global matrix DZ: every scope is isolated
+2026-12-01T05:17:33.6473592Z PASS official global matrix EG: every scope is isolated
+2026-12-01T05:17:33.6474023Z PASS official global matrix IQ: every scope is isolated
+2026-12-01T05:17:33.6474449Z PASS official global matrix JO: every scope is isolated
+2026-12-01T05:17:33.6474901Z PASS official global matrix KM: every scope is isolated
+2026-12-01T05:17:33.6475331Z PASS official global matrix KW: every scope is isolated
+2026-12-01T05:17:33.6475900Z PASS official global matrix LB: every scope is isolated
+2026-12-01T05:17:33.6476357Z PASS official global matrix LY: every scope is isolated
+2026-12-01T05:17:33.6476784Z PASS official global matrix MA: every scope is isolated
+2026-12-01T05:17:33.6477236Z PASS official global matrix MR: every scope is isolated
+2026-12-01T05:17:33.6477674Z PASS official global matrix OM: every scope is isolated
+2026-12-01T05:17:33.6478198Z PASS official global matrix PS: every scope is isolated
+2026-12-01T05:17:33.6478674Z PASS official global matrix QA: every scope is isolated
+2026-12-01T05:17:33.6479146Z PASS official global matrix SA: every scope is isolated
+2026-12-01T05:17:33.6479565Z PASS official global matrix SD: every scope is isolated
+2026-12-01T05:17:33.6479974Z PASS official global matrix SO: every scope is isolated
+2026-12-01T05:17:33.6480456Z PASS official global matrix SY: every scope is isolated
+2026-12-01T05:17:33.6480904Z PASS official global matrix TD: every scope is isolated
+2026-12-01T05:17:33.6481319Z PASS official global matrix TN: every scope is isolated
+2026-12-01T05:17:33.6481788Z PASS official global matrix YE: every scope is isolated
+2026-12-01T05:17:33.6482411Z PASS official Ontario school selection receives compatible public dates without yearly authority
+2026-12-01T05:17:33.6483237Z PASS official Quebec youth selection preserves common public scope and separate Easter alternatives
+2026-12-01T05:17:33.6483957Z PASS official US school scopes never inherit federal-employee observations
+2026-12-01T05:17:33.6484596Z PASS official NYC remote teaching grades and Chicago election closure stay distinct
+2026-12-01T05:17:33.6485286Z PASS official early school dismissals retain PartDay information without invented hours
+2026-12-01T05:17:33.6486068Z PASS all 31 reviewed school PartDay records survive the actual catalog bridge
+2026-12-01T05:17:33.6486691Z PASS official special school calendars preserve summer and regional boundaries
+2026-12-01T05:17:33.6487366Z PASS official Nunavut actual student boundaries and NB pilot distinctions survive
+2026-12-01T05:17:33.6487931Z PASS global source exceptions survive the actual C# bridge
+2026-12-01T05:17:33.6488479Z PASS official Yokohama school periods reach 2028 without public or annual school authority
+2026-12-01T05:17:33.6489010Z PASS regional policy exact owner and unpublished year
+2026-12-01T05:17:33.6489416Z PASS regional policy sibling keeps positive rows only
+2026-12-01T05:17:33.6489853Z PASS regional policy mixed selection isolates source ownership
+2026-12-01T05:17:33.6490391Z PASS regional policy blocks national and blocked source but not sibling
+2026-12-01T05:17:33.6490973Z PASS regional policy rejects foreign wrong-year and ambiguous sibling rows
+2026-12-01T05:17:33.6491501Z PASS regional policy rejects invalid ownership before HTTP
+2026-12-01T05:17:33.6492003Z PASS regional policy preserves school opt-out and countrywide PL/CZ
+2026-12-01T05:17:33.6492683Z {"total":156,"passed":156,"failed":0,"runtime":"8.0.34","scope":"actual C# methods / offline HTTP / Linux source host"}
+2026-12-01T05:17:33.6734772Z 01f15716b154731b01bf6ee1a04e4f210ad113af1ff120d3bedb7dbdb0bcebae  /tmp/regional-ownership-csharp-860.patch
