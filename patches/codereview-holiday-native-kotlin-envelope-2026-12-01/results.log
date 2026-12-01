@@ -1,0 +1,82 @@
+2026-12-01T10:23:06.4897783Z openjdk version "21.0.13.1" 2026-11-17 LTS
+2026-12-01T10:23:06.4898330Z OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+2026-12-01T10:23:06.4899004Z OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+2026-12-01T10:23:06.6208694Z Compiling whole source files with the product wrapper and Kotlin version
+2026-12-01T10:23:07.5294732Z Downloading https://services.gradle.org/distributions/gradle-9.6.0-bin.zip
+2026-12-01T10:23:09.7924978Z .............10%.............20%..............30%.............40%..............50%.............60%.............70%..............80%.............90%..............100%
+2026-12-01T10:23:11.1489000Z 
+2026-12-01T10:23:11.1502849Z Welcome to Gradle 9.6.0!
+2026-12-01T10:23:11.1503425Z 
+2026-12-01T10:23:11.1503774Z Here are the highlights of this release:
+2026-12-01T10:23:11.1504190Z  - Improved Configuration Cache hit rates
+2026-12-01T10:23:11.1504655Z  - Additional CLI rendering options
+2026-12-01T10:23:11.1505063Z  - Important project hierarchy lookup deprecations
+2026-12-01T10:23:11.1505472Z 
+2026-12-01T10:23:11.1505720Z For more details see https://docs.gradle.org/9.6.0/release-notes.html
+2026-12-01T10:23:11.1506154Z 
+2026-12-01T10:23:11.2493712Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-12-01T10:23:12.3505035Z Daemon will be stopped at the end of the build 
+2026-12-01T10:23:44.0499638Z > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+2026-12-01T10:23:58.1489739Z 
+2026-12-01T10:23:58.1500928Z > Task :compileKotlin
+2026-12-01T10:23:58.1502348Z w: file:///tmp/magnolie-holiday-host-_84vysif/src/main/kotlin/io/gitlab/maik3531/magnolietabletbeta/DAV.kt:41:69 Expression is unused.
+2026-12-01T10:23:58.4482000Z 
+2026-12-01T10:23:58.4483254Z > Task :compileJava NO-SOURCE
+2026-12-01T10:23:58.4484160Z > Task :processResources NO-SOURCE
+2026-12-01T10:23:58.4484591Z > Task :classes UP-TO-DATE
+2026-12-01T10:23:58.5483576Z > Task :jar
+2026-12-01T10:24:02.2482550Z > Task :compileTestKotlin
+2026-12-01T10:24:02.2483729Z > Task :compileTestJava NO-SOURCE
+2026-12-01T10:24:02.2484437Z > Task :processTestResources NO-SOURCE
+2026-12-01T10:24:02.2484968Z > Task :testClasses UP-TO-DATE
+2026-12-01T10:24:02.2485474Z > Task :verifyThreeTenRuntime
+2026-12-01T10:24:03.1263864Z 
+2026-12-01T10:24:03.1283335Z > Task :test
+2026-12-01T10:24:03.1287877Z 
+2026-12-01T10:24:03.1288481Z HolidayServiceTest > nativeEnvelopeRegionalCases STANDARD_OUT
+2026-12-01T10:24:03.1293198Z     ENVELOPE owner {"quellen":[{"sourceId":"synthetic-de-sn","country":"DE","art":"school-holiday","year":2026,"scope":"synthetic-only","sourceRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","region":"DE-SN","status":"verified"}],"bericht":"Abgerufen: 1 Ferienabschnitt für 2026.","requestId":"review-860-owner","jahre":[2026],"abrufbereiche":[],"feiertage":[{"sourceId":"synthetic-de-sn","country":"DE","art":"school-holiday","regions":["DE-SN"],"temporalScope":"FullDay","regionName":"DE-SN","bis":"2026-02-02","providerType":"School","sourceRecordId":"synthetic-1","von":"2026-02-01","name":"Synthetic","nationwide":false,"sourceRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","comment":"","sourceScope":"synthetic-only","region":"DE-SN"}]}
+2026-12-01T10:24:03.1299023Z     ENVELOPE sibling {"quellen":[],"bericht":"Abgerufen: 2 Ferienabschnitte für 2026.","requestId":"review-860-sibling","jahre":[2026],"abrufbereiche":[],"feiertage":[{"country":"DE","art":"school-holiday","regions":["DE-BY"],"temporalScope":"FullDay","von":"2026-03-01","regionName":"DE-BY","name":"exact","nationwide":false,"comment":"","region":"DE-BY","bis":"2026-03-02","providerType":"School"},{"country":"DE","art":"school-holiday","regions":["DE-BY"],"temporalScope":"FullDay","von":"2026-03-01","regionName":"DE-BY","name":"national","nationwide":false,"comment":"","region":"DE-BY","bis":"2026-03-02","providerType":"School"}]}
+2026-12-01T10:24:03.1306877Z     ENVELOPE mixed {"quellen":[{"sourceId":"synthetic-de-sn","country":"DE","art":"school-holiday","year":2026,"scope":"synthetic-only","sourceRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","region":"DE-SN","status":"verified"}],"bericht":"Abgerufen: 3 Ferienabschnitte für 2026.","requestId":"review-860-mixed","jahre":[2026],"abrufbereiche":[],"feiertage":[{"sourceId":"synthetic-de-sn","country":"DE","art":"school-holiday","regions":["DE-SN"],"temporalScope":"FullDay","regionName":"DE-SN","bis":"2026-02-02","providerType":"School","sourceRecordId":"synthetic-1","von":"2026-02-01","name":"Synthetic (DE-SN)","nationwide":false,"sourceRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","comment":"","sourceScope":"synthetic-only","region":"DE-SN"},{"country":"DE","art":"school-holiday","regions":["DE-BY"],"temporalScope":"FullDay","von":"2026-03-01","regionName":"DE-BY","name":"exact (DE-BY)","nationwide":false,"comment":"","region":"DE-BY","bis":"2026-03-02","providerType":"School"},{"country":"DE","art":"school-holiday","regions":["DE-BY"],"temporalScope":"FullDay","von":"2026-03-01","regionName":"DE-BY","name":"national (DE-BY)","nationwide":false,"comment":"","region":"DE-BY","bis":"2026-03-02","providerType":"School"}]}
+2026-12-01T10:24:03.1318737Z     ENVELOPE blocked {"quellen":[{"sourceId":"","country":"DE","art":"school-holiday","year":2026,"scope":"","sourceRevision":"","region":"DE-SN","status":"unavailable"}],"bericht":"Abgerufen: 2 Ferienabschnitte für 2026.","requestId":"review-860-blocked","jahre":[2026],"abrufbereiche":[],"feiertage":[{"country":"DE","art":"school-holiday","regions":["DE-BY"],"temporalScope":"FullDay","von":"2026-03-01","regionName":"DE-BY","name":"exact (DE-BY)","nationwide":false,"comment":"","region":"DE-BY","bis":"2026-03-02","providerType":"School"},{"country":"DE","art":"school-holiday","regions":["DE-BY"],"temporalScope":"FullDay","von":"2026-03-01","regionName":"DE-BY","name":"national (DE-BY)","nationwide":false,"comment":"","region":"DE-BY","bis":"2026-03-02","providerType":"School"}]}
+2026-12-01T10:24:03.1323244Z     ENVELOPE unpublished {"quellen":[{"sourceId":"","country":"DE","art":"school-holiday","year":2027,"scope":"","sourceRevision":"","region":"DE-SN","status":"unavailable"}],"bericht":"Der Dienst hat für diese Auswahl keine Einträge geliefert.","requestId":"review-860-unpublished","jahre":[2027],"abrufbereiche":[],"feiertage":[]}
+2026-12-01T10:24:03.1326177Z     ENVELOPE national {"quellen":[{"sourceId":"","country":"DE","art":"school-holiday","year":2026,"scope":"","sourceRevision":"","region":"","status":"unavailable"}],"bericht":"Der Dienst hat für diese Auswahl keine Einträge geliefert.","requestId":"review-860-national","jahre":[2026],"abrufbereiche":[],"feiertage":[]}
+2026-12-01T10:24:03.1327175Z 
+2026-12-01T10:24:03.1327420Z HolidayServiceTest > nativeEnvelopeRegionalCases PASSED
+2026-12-01T10:24:03.1327727Z 
+2026-12-01T10:24:03.1328001Z HolidayServiceTest > nativeEnvelopeRejectsMalformedBridgeQueries STANDARD_OUT
+2026-12-01T10:24:03.1328515Z     PASS six malformed bridge inputs rejected
+2026-12-01T10:24:03.1328766Z 
+2026-12-01T10:24:03.1329047Z HolidayServiceTest > nativeEnvelopeRejectsMalformedBridgeQueries PASSED
+2026-12-01T10:24:03.1329403Z 
+2026-12-01T10:24:03.1329803Z [Incubating] Problems report is available at: file:///tmp/magnolie-holiday-host-_84vysif/build/reports/problems/problems-report.html
+2026-12-01T10:24:03.1330169Z 
+2026-12-01T10:24:03.1330291Z BUILD SUCCESSFUL in 56s
+2026-12-01T10:24:03.1330549Z 5 actionable tasks: 5 executed
+2026-12-01T10:24:03.1331034Z Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+2026-12-01T10:24:03.2575480Z {
+2026-12-01T10:24:03.2576208Z   "scope": "actual Kotlin/JUnit service host tests; no Android runtime, APK or device acceptance",
+2026-12-01T10:24:03.2576860Z   "checkoutCommit": "4475735bf215b5430fbe0f37e98bd61bb92322c2",
+2026-12-01T10:24:03.2577273Z   "inputSHA256": {
+2026-12-01T10:24:03.2578057Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DAV.kt": "6ba73b3361e36684fd5949cfba05c712fe349d299a93248167cfad3d52b4a753",
+2026-12-01T10:24:03.2579486Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/StandardBase64.kt": "782141a3693546cbaddf03248ae35ff226f4635b8f61967a05397596933ac4b5",
+2026-12-01T10:24:03.2580959Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "b419b718498798659347feb28da2392102510871bb39997ff1b1bba012d66c65",
+2026-12-01T10:24:03.2583017Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "41f5fb8ee44eddb30b528d2af3802469cd20f53cecb7800468fc8636d0c99701",
+2026-12-01T10:24:03.2584588Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "bbbc8ecc5c5dc8112754cb2671786b8dde4878bd169e1b0c368090bcd4b55673",
+2026-12-01T10:24:03.2585855Z     "Magnolie-Organizer-Android-Tablet-Beta/build.gradle.kts": "31dbddd1c1db50a88ce0777f6bf6e75cdcdde59f19ad6b7932bbeeaf2cf949bc",
+2026-12-01T10:24:03.2586837Z     "Magnolie-Organizer-Android-Tablet-Beta/app/build.gradle.kts": "dbf657e3fe7c56b50588d8320496b3a300ac199bac0ce0d1566d613d76218a7f",
+2026-12-01T10:24:03.2587834Z     "magnolie-notes/gradlew": "734b3879d3501dce471cf0522d3bcbafe76873d9fc5129345b67fb43bd15e933",
+2026-12-01T10:24:03.2588679Z     "magnolie-notes/gradle/wrapper/gradle-wrapper.jar": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f",
+2026-12-01T10:24:03.2589706Z     "magnolie-notes/gradle/wrapper/gradle-wrapper.properties": "f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0"
+2026-12-01T10:24:03.2590378Z   },
+2026-12-01T10:24:03.2590675Z   "expectedTests": 2,
+2026-12-01T10:24:03.2591064Z   "executed": true,
+2026-12-01T10:24:03.2591366Z   "prepareOnly": false,
+2026-12-01T10:24:03.2591944Z   "exitCode": 0,
+2026-12-01T10:24:03.2592262Z   "junit": {
+2026-12-01T10:24:03.2592538Z     "tests": 2,
+2026-12-01T10:24:03.2592862Z     "failures": 0,
+2026-12-01T10:24:03.2593154Z     "errors": 0,
+2026-12-01T10:24:03.2593444Z     "skipped": 0
+2026-12-01T10:24:03.2593731Z   },
+2026-12-01T10:24:03.2594038Z   "sourcesUnchanged": true
+2026-12-01T10:24:03.2594631Z }
