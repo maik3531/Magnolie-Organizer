@@ -1,0 +1,485 @@
+{
+  "base": "0ea2f431f06b4d7a3b6b2cd23dd35ccfa96d5cfb",
+  "blobs": [
+    "f5d2b2f0aab33f9659363007f17ce978110ccf1f",
+    "335b7d70205bed892a898c87770a8a198f7f0c5a",
+    "2a24f74e931572d8fb15b9e26bc0a7100c081689",
+    "48fa4a2c67243fd8a6606128479d4cbc64e842b9",
+    "cae34d0c608993f816beb68fb3275a40e82894d3",
+    "e990a749d65f78bdbbe206e482172aaa031680a8",
+    "6b3b046f36f2d64e15ec899808b1743b5da7b23a",
+    "69dffac06875f661a8f13a1a69da0d1b704d8c58",
+    "58aa86b3a45b8a5731ab252e5b36df6dc7f8253c"
+  ],
+  "environment": "controlled JavaScript isolate, extracted actual product functions; native ACK, clock, DOM and revision-hash doubles",
+  "initialHarnessError": "First harness mistakenly sent notifications/initialized with an id; no valid read in that run. Corrected harness uses notification without id.",
+  "results": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "before": [
+        {
+          "name": "RPC read PL school_scopes accepted by declared output schema",
+          "ok": false
+        },
+        {
+          "name": "RPC read preserves incompatible stored choice",
+          "ok": false
+        },
+        {
+          "name": "RPC read accepts empty school_scopes",
+          "ok": false
+        },
+        {
+          "name": "tools/list declares school_scopes required",
+          "ok": false
+        },
+        {
+          "name": "real returned shape validates",
+          "ok": false
+        },
+        {
+          "name": "schema rejects missing list",
+          "ok": true
+        },
+        {
+          "name": "schema rejects null list",
+          "ok": true
+        },
+        {
+          "name": "schema rejects wrong version",
+          "ok": true
+        },
+        {
+          "name": "schema rejects wrong country",
+          "ok": true
+        },
+        {
+          "name": "schema rejects empty region",
+          "ok": true
+        },
+        {
+          "name": "schema rejects invalid scope",
+          "ok": true
+        },
+        {
+          "name": "schema rejects unknown profile field",
+          "ok": true
+        },
+        {
+          "name": "schema rejects unexpected outer field",
+          "ok": true
+        },
+        {
+          "name": "all 94 actual PL/CZ regions via RPC output",
+          "ok": false
+        },
+        {
+          "name": "actual save envelope before RPC completion",
+          "ok": true
+        },
+        {
+          "name": "preserves old holiday and evidence",
+          "ok": true
+        },
+        {
+          "name": "foreign ACK ignored",
+          "ok": true
+        },
+        {
+          "name": "matching ACK releases persisted response",
+          "ok": true
+        },
+        {
+          "name": "duplicate ACK ignored",
+          "ok": true
+        },
+        {
+          "name": "negative ACK returns save_failed",
+          "ok": true
+        },
+        {
+          "name": "synchronous native rejection returns save_failed",
+          "ok": true
+        },
+        {
+          "name": "invalid scope no native save",
+          "ok": true
+        },
+        {
+          "name": "stale revision no native save",
+          "ok": true
+        },
+        {
+          "name": "real restore invalidation rejects pending write",
+          "ok": true
+        },
+        {
+          "name": "late pre-restore ACK ignored",
+          "ok": true
+        },
+        {
+          "name": "scope update queued behind earlier native save",
+          "ok": true
+        },
+        {
+          "name": "older ACK sends newer snapshot without reporting success",
+          "ok": true
+        },
+        {
+          "name": "newer matching ACK completes queued update",
+          "ok": true
+        }
+      ],
+      "after": [
+        {
+          "name": "RPC read PL school_scopes accepted by declared output schema",
+          "ok": true
+        },
+        {
+          "name": "RPC read preserves incompatible stored choice",
+          "ok": true
+        },
+        {
+          "name": "RPC read accepts empty school_scopes",
+          "ok": true
+        },
+        {
+          "name": "tools/list declares school_scopes required",
+          "ok": true
+        },
+        {
+          "name": "real returned shape validates",
+          "ok": true
+        },
+        {
+          "name": "schema rejects missing list",
+          "ok": true
+        },
+        {
+          "name": "schema rejects null list",
+          "ok": true
+        },
+        {
+          "name": "schema rejects wrong version",
+          "ok": true
+        },
+        {
+          "name": "schema rejects wrong country",
+          "ok": true
+        },
+        {
+          "name": "schema rejects empty region",
+          "ok": true
+        },
+        {
+          "name": "schema rejects invalid scope",
+          "ok": true
+        },
+        {
+          "name": "schema rejects unknown profile field",
+          "ok": true
+        },
+        {
+          "name": "schema rejects unexpected outer field",
+          "ok": true
+        },
+        {
+          "name": "all 94 actual PL/CZ regions via RPC output",
+          "ok": true
+        },
+        {
+          "name": "actual save envelope before RPC completion",
+          "ok": true
+        },
+        {
+          "name": "preserves old holiday and evidence",
+          "ok": true
+        },
+        {
+          "name": "foreign ACK ignored",
+          "ok": true
+        },
+        {
+          "name": "matching ACK releases persisted response",
+          "ok": true
+        },
+        {
+          "name": "duplicate ACK ignored",
+          "ok": true
+        },
+        {
+          "name": "negative ACK returns save_failed",
+          "ok": true
+        },
+        {
+          "name": "synchronous native rejection returns save_failed",
+          "ok": true
+        },
+        {
+          "name": "invalid scope no native save",
+          "ok": true
+        },
+        {
+          "name": "stale revision no native save",
+          "ok": true
+        },
+        {
+          "name": "real restore invalidation rejects pending write",
+          "ok": true
+        },
+        {
+          "name": "late pre-restore ACK ignored",
+          "ok": true
+        },
+        {
+          "name": "scope update queued behind earlier native save",
+          "ok": true
+        },
+        {
+          "name": "older ACK sends newer snapshot without reporting success",
+          "ok": true
+        },
+        {
+          "name": "newer matching ACK completes queued update",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "before": [
+        {
+          "name": "RPC read PL school_scopes accepted by declared output schema",
+          "ok": false
+        },
+        {
+          "name": "RPC read preserves incompatible stored choice",
+          "ok": false
+        },
+        {
+          "name": "RPC read accepts empty school_scopes",
+          "ok": false
+        },
+        {
+          "name": "tools/list declares school_scopes required",
+          "ok": false
+        },
+        {
+          "name": "real returned shape validates",
+          "ok": false
+        },
+        {
+          "name": "schema rejects missing list",
+          "ok": true
+        },
+        {
+          "name": "schema rejects null list",
+          "ok": true
+        },
+        {
+          "name": "schema rejects wrong version",
+          "ok": true
+        },
+        {
+          "name": "schema rejects wrong country",
+          "ok": true
+        },
+        {
+          "name": "schema rejects empty region",
+          "ok": true
+        },
+        {
+          "name": "schema rejects invalid scope",
+          "ok": true
+        },
+        {
+          "name": "schema rejects unknown profile field",
+          "ok": true
+        },
+        {
+          "name": "schema rejects unexpected outer field",
+          "ok": true
+        },
+        {
+          "name": "all 94 actual PL/CZ regions via RPC output",
+          "ok": false
+        },
+        {
+          "name": "actual save envelope before RPC completion",
+          "ok": true
+        },
+        {
+          "name": "preserves old holiday and evidence",
+          "ok": true
+        },
+        {
+          "name": "foreign ACK ignored",
+          "ok": true
+        },
+        {
+          "name": "matching ACK releases persisted response",
+          "ok": true
+        },
+        {
+          "name": "duplicate ACK ignored",
+          "ok": true
+        },
+        {
+          "name": "negative ACK returns save_failed",
+          "ok": true
+        },
+        {
+          "name": "synchronous native rejection returns save_failed",
+          "ok": true
+        },
+        {
+          "name": "invalid scope no native save",
+          "ok": true
+        },
+        {
+          "name": "stale revision no native save",
+          "ok": true
+        },
+        {
+          "name": "real restore invalidation rejects pending write",
+          "ok": true
+        },
+        {
+          "name": "late pre-restore ACK ignored",
+          "ok": true
+        },
+        {
+          "name": "scope update queued behind earlier native save",
+          "ok": true
+        },
+        {
+          "name": "older ACK sends newer snapshot without reporting success",
+          "ok": true
+        },
+        {
+          "name": "newer matching ACK completes queued update",
+          "ok": true
+        }
+      ],
+      "after": [
+        {
+          "name": "RPC read PL school_scopes accepted by declared output schema",
+          "ok": true
+        },
+        {
+          "name": "RPC read preserves incompatible stored choice",
+          "ok": true
+        },
+        {
+          "name": "RPC read accepts empty school_scopes",
+          "ok": true
+        },
+        {
+          "name": "tools/list declares school_scopes required",
+          "ok": true
+        },
+        {
+          "name": "real returned shape validates",
+          "ok": true
+        },
+        {
+          "name": "schema rejects missing list",
+          "ok": true
+        },
+        {
+          "name": "schema rejects null list",
+          "ok": true
+        },
+        {
+          "name": "schema rejects wrong version",
+          "ok": true
+        },
+        {
+          "name": "schema rejects wrong country",
+          "ok": true
+        },
+        {
+          "name": "schema rejects empty region",
+          "ok": true
+        },
+        {
+          "name": "schema rejects invalid scope",
+          "ok": true
+        },
+        {
+          "name": "schema rejects unknown profile field",
+          "ok": true
+        },
+        {
+          "name": "schema rejects unexpected outer field",
+          "ok": true
+        },
+        {
+          "name": "all 94 actual PL/CZ regions via RPC output",
+          "ok": true
+        },
+        {
+          "name": "actual save envelope before RPC completion",
+          "ok": true
+        },
+        {
+          "name": "preserves old holiday and evidence",
+          "ok": true
+        },
+        {
+          "name": "foreign ACK ignored",
+          "ok": true
+        },
+        {
+          "name": "matching ACK releases persisted response",
+          "ok": true
+        },
+        {
+          "name": "duplicate ACK ignored",
+          "ok": true
+        },
+        {
+          "name": "negative ACK returns save_failed",
+          "ok": true
+        },
+        {
+          "name": "synchronous native rejection returns save_failed",
+          "ok": true
+        },
+        {
+          "name": "invalid scope no native save",
+          "ok": true
+        },
+        {
+          "name": "stale revision no native save",
+          "ok": true
+        },
+        {
+          "name": "real restore invalidation rejects pending write",
+          "ok": true
+        },
+        {
+          "name": "late pre-restore ACK ignored",
+          "ok": true
+        },
+        {
+          "name": "scope update queued behind earlier native save",
+          "ok": true
+        },
+        {
+          "name": "older ACK sends newer snapshot without reporting success",
+          "ok": true
+        },
+        {
+          "name": "newer matching ACK completes queued update",
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "before": 44,
+    "after": 56,
+    "total": 56
+  }
+}
