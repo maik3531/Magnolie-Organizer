@@ -11923,8 +11923,15 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
         typeof item.region !== "string" || !["verified", "unavailable", "failed"].includes(item.status) ||
         typeof item.sourceRevision !== "string" || !/^[a-f0-9]{64}$/.test(item.sourceRevision)) continue;
       const source = kalenderQuelle(item.sourceId), rule = kalenderQuellenRegel(item.country, item.art);
-      if (!source || !rule?.sources?.includes(item.sourceId) || source.country !== item.country || source.art !== item.art ||
-        source.scope !== item.scope || !targets.has(item.region) && (source.requiresRegion || item.region !== "")) continue;
+      if (aktuell) {
+        if (!source || !rule?.sources?.includes(item.sourceId) || source.country !== item.country || source.art !== item.art ||
+          source.scope !== item.scope || !targets.has(item.region) && (source.requiresRegion || item.region !== "")) continue;
+      } else {
+        // Persisted receipts are historical display evidence, not current import authority.
+        // Keep their original source/scope even after a policy or source is withdrawn.
+        const id = v => typeof v === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(v);
+        if (!id(item.sourceId) || !id(item.scope) || !targets.has(item.region) && item.region !== "") continue;
+      }
       if (aktuell && (source.revision !== item.sourceRevision || item.status === "verified" &&
         (source.status !== "verified" || !source.years?.includes(item.year) ||
           source.requiresRegion && (!item.region || !source.regions?.includes(item.region))))) continue;
