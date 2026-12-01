@@ -1,0 +1,154 @@
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index 335b7d70..cedc060f 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -11583,6 +11583,40 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     return routing?.policies?.find(rule => rule.country === country && rule.art === art) || null;
+   }
+ 
++  function kalenderRegionaleQuellenGebiete(rule) {
++    if (!rule || !Object.prototype.hasOwnProperty.call(rule, "managedRegions")) return null;
++    const owned = rule.managedRegions;
++    const code = value => typeof value === "string" && value.startsWith(rule.country + "-") &&
++      /^[A-Z]{2}-[A-Z0-9-]{1,60}$/.test(value);
++    if (rule.art !== "school-holiday" || !Array.isArray(owned) || !owned.length ||
++      !owned.every(code) || new Set(owned).size !== owned.length ||
++      !Array.isArray(rule.sources) || !rule.sources.length) return [];
++    for (const id of rule.sources) {
++      const profile = kalenderQuelle(id);
++      if (!profile || profile.country !== rule.country || profile.art !== rule.art ||
++        profile.requiresRegion !== true || !Array.isArray(profile.regions) || !profile.regions.length ||
++        !profile.regions.every(value => owned.includes(value))) return [];
++    }
++    return owned;
++  }
++
++  function kalenderQuellenZustaendig(rule, region) {
++    const owned = kalenderRegionaleQuellenGebiete(rule);
++    // Invalid policies and ambiguous country-only requests fail closed.
++    return !!rule && (!owned || !owned.length || !region || owned.includes(region));
++  }
++
++  function kalenderRegionaleLegacyZeile(rule, item, targets) {
++    const owned = kalenderRegionaleQuellenGebiete(rule);
++    if (!owned?.length || item?.nationwide !== false || !Array.isArray(item.regions) ||
++      !item.regions.length || typeof item.region !== "string") return false;
++    const codes = item.regions, declared = item.region.split(",");
++    return new Set(codes).size === codes.length && new Set(declared).size === declared.length &&
++      declared.length === codes.length && codes.every(code => typeof code === "string" &&
++        code.startsWith(rule.country + "-") && declared.includes(code) && targets.has(code) &&
++        !owned.includes(code));
++  }
++
+   function kalenderQuelle(sourceId) {
+     const sources = typeof holidaySourceRouting === "object" ? holidaySourceRouting.sources : null;
+     return sources && Object.prototype.hasOwnProperty.call(sources, sourceId) ? sources[sourceId] : null;
+@@ -11604,10 +11638,12 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+       const onlineFailed = item.sourceId === "openholidays" && item.sourceRevision === "" && item.scope === "" && item.status === "failed";
+       if (noSource || onlineFailed) {
+         if (!land || !targets.has(item.region) && !(onlineFailed && item.art === "public-holiday" && item.region === "")) continue;
+-        if (aktuell && (noSource ? !rule : !!rule)) continue;
++        if (aktuell && (noSource ? !kalenderQuellenZustaendig(rule, item.region) : kalenderQuellenZustaendig(rule, item.region))) continue;
+       } else {
+         if (!/^[a-f0-9]{64}$/.test(item.sourceRevision)) continue;
+         if (aktuell) {
++          const owned = kalenderRegionaleQuellenGebiete(rule);
++          if (owned && (!owned.length || !item.region || !owned.includes(item.region))) continue;
+           if (!source || !rule?.sources?.includes(item.sourceId) || source.country !== item.country || source.art !== item.art ||
+             source.scope !== item.scope || !targets.has(item.region) && (source.requiresRegion || item.region !== "")) continue;
+         } else {
+@@ -43008,7 +43044,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       const typ = feiertagQuelltyp({ ...item, ...metadaten });
+       const typPasst = (art === "public-holiday" ? ["Public", "Bank", "Optional", "Observance"] : ["School", "BackToSchool", "EndOfLessons"]).includes(typ);
+       if (!art || !typPasst || metadaten.temporalScope === "Unknown" || item?.country !== country ||
+-          (kalenderQuellenRegel(country, art) || hatHerkunft) && !quelle ||
++          (hatHerkunft || kalenderQuellenRegel(country, art) &&
++            !kalenderRegionaleLegacyZeile(kalenderQuellenRegel(country, art), item, targets)) && !quelle ||
+         !land.official && !quelle && (typ === "Observance" || metadaten.temporalScope === "PartDay") ||
+           !feiertagRegionsformGueltig(item, country) || typeof item.name !== "string" || !item.name.trim() ||
+           item.comment !== undefined && (typeof item.comment !== "string" || item.comment.length > 4096) ||
+@@ -43146,6 +43183,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     // Managed records keep their exact region identity even when other regions
+     // happen to publish the same dates. Legacy provider rows may still aggregate.
+     const mergeable = item => { const geo = geography(item); return !feiertagHerkunft(item).sourceId && geo.known &&
++      !kalenderRegionaleQuellenGebiete(kalenderQuellenRegel(feiertagLand(item), zeilenArt(item))) &&
+       item.nationwide !== true && geo.codes.length > 0; };
+     const touched = new Set();
+     const positions = new Map();
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index f5d2b2f0..016f95bf 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -11909,6 +11909,40 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     return routing?.policies?.find(rule => rule.country === country && rule.art === art) || null;
+   }
+ 
++  function kalenderRegionaleQuellenGebiete(rule) {
++    if (!rule || !Object.prototype.hasOwnProperty.call(rule, "managedRegions")) return null;
++    const owned = rule.managedRegions;
++    const code = value => typeof value === "string" && value.startsWith(rule.country + "-") &&
++      /^[A-Z]{2}-[A-Z0-9-]{1,60}$/.test(value);
++    if (rule.art !== "school-holiday" || !Array.isArray(owned) || !owned.length ||
++      !owned.every(code) || new Set(owned).size !== owned.length ||
++      !Array.isArray(rule.sources) || !rule.sources.length) return [];
++    for (const id of rule.sources) {
++      const profile = kalenderQuelle(id);
++      if (!profile || profile.country !== rule.country || profile.art !== rule.art ||
++        profile.requiresRegion !== true || !Array.isArray(profile.regions) || !profile.regions.length ||
++        !profile.regions.every(value => owned.includes(value))) return [];
++    }
++    return owned;
++  }
++
++  function kalenderQuellenZustaendig(rule, region) {
++    const owned = kalenderRegionaleQuellenGebiete(rule);
++    // Invalid policies and ambiguous country-only requests fail closed.
++    return !!rule && (!owned || !owned.length || !region || owned.includes(region));
++  }
++
++  function kalenderRegionaleLegacyZeile(rule, item, targets) {
++    const owned = kalenderRegionaleQuellenGebiete(rule);
++    if (!owned?.length || item?.nationwide !== false || !Array.isArray(item.regions) ||
++      !item.regions.length || typeof item.region !== "string") return false;
++    const codes = item.regions, declared = item.region.split(",");
++    return new Set(codes).size === codes.length && new Set(declared).size === declared.length &&
++      declared.length === codes.length && codes.every(code => typeof code === "string" &&
++        code.startsWith(rule.country + "-") && declared.includes(code) && targets.has(code) &&
++        !owned.includes(code));
++  }
++
+   function kalenderQuelle(sourceId) {
+     const sources = typeof holidaySourceRouting === "object" ? holidaySourceRouting.sources : null;
+     return sources && Object.prototype.hasOwnProperty.call(sources, sourceId) ? sources[sourceId] : null;
+@@ -11930,10 +11964,12 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+       const onlineFailed = item.sourceId === "openholidays" && item.sourceRevision === "" && item.scope === "" && item.status === "failed";
+       if (noSource || onlineFailed) {
+         if (!land || !targets.has(item.region) && !(onlineFailed && item.art === "public-holiday" && item.region === "")) continue;
+-        if (aktuell && (noSource ? !rule : !!rule)) continue;
++        if (aktuell && (noSource ? !kalenderQuellenZustaendig(rule, item.region) : kalenderQuellenZustaendig(rule, item.region))) continue;
+       } else {
+         if (!/^[a-f0-9]{64}$/.test(item.sourceRevision)) continue;
+         if (aktuell) {
++          const owned = kalenderRegionaleQuellenGebiete(rule);
++          if (owned && (!owned.length || !item.region || !owned.includes(item.region))) continue;
+           if (!source || !rule?.sources?.includes(item.sourceId) || source.country !== item.country || source.art !== item.art ||
+             source.scope !== item.scope || !targets.has(item.region) && (source.requiresRegion || item.region !== "")) continue;
+         } else {
+@@ -44245,7 +44281,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       const typ = feiertagQuelltyp({ ...item, ...metadaten });
+       const typPasst = (art === "public-holiday" ? ["Public", "Bank", "Optional", "Observance"] : ["School", "BackToSchool", "EndOfLessons"]).includes(typ);
+       if (!art || !typPasst || metadaten.temporalScope === "Unknown" || item?.country !== country ||
+-          (kalenderQuellenRegel(country, art) || hatHerkunft) && !quelle ||
++          (hatHerkunft || kalenderQuellenRegel(country, art) &&
++            !kalenderRegionaleLegacyZeile(kalenderQuellenRegel(country, art), item, targets)) && !quelle ||
+         !land.official && !quelle && (typ === "Observance" || metadaten.temporalScope === "PartDay") ||
+           !feiertagRegionsformGueltig(item, country) || typeof item.name !== "string" || !item.name.trim() ||
+           item.comment !== undefined && (typeof item.comment !== "string" || item.comment.length > 4096) ||
+@@ -44383,6 +44420,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     // Managed records keep their exact region identity even when other regions
+     // happen to publish the same dates. Legacy provider rows may still aggregate.
+     const mergeable = item => { const geo = geography(item); return !feiertagHerkunft(item).sourceId && geo.known &&
++      !kalenderRegionaleQuellenGebiete(kalenderQuellenRegel(feiertagLand(item), zeilenArt(item))) &&
+       item.nationwide !== true && geo.codes.length > 0; };
+     const touched = new Set();
+     const positions = new Map();
