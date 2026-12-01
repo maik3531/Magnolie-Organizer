@@ -47,7 +47,7 @@ for (const [name, metadata] of [['explicit string array', { regions: ['DE-SN'] }
     } finally { b.close(); }
   });
 }
-for (const [country, region] of [['IT', ''], ['ES', ''], ['LI', ''], ['DE', 'DE-SN']]) {
+for (const [country, region] of [['IT', 'IT-TR-BZ'], ['ES', 'ES-MD'], ['LI', ''], ['DE', 'DE-SN']]) {
   test(`Preserve scoped gap status after SaveACK and reopening: ${country}`, web => {
     const b = boot(web, [entry('cached', { country, region, regions: region ? [region] : [], nationwide: !region })], { land: country, region });
     try {
@@ -70,6 +70,37 @@ for (const [country, region] of [['IT', ''], ['ES', ''], ['LI', ''], ['DE', 'DE-
       const otherBook = boot(web, [], { land: country, region });
       try { openSettings(otherBook); assert.doesNotMatch(status(otherBook), /could not be confirmed/, 'A different book does not inherit the last book status'); }
       finally { otherBook.close(); }
+    } finally { b.close(); }
+  });
+}
+for (const [country, region] of [['IT', 'IT-TR-BZ'], ['ES', 'ES-MD']]) {
+  test(`Unselected ${country} school area has no invented school gap after SaveACK and reopening`, web => {
+    const b = boot(web, [entry('cached', { country, region, regions: [region] })], { land: country, region: '' });
+    try {
+      const before = b.entries(), request = b.start(2);
+      assert.equal(request.region, ''); assert.deepEqual(request.regionen, []);
+      assert.equal(request.regionErforderlich, true); assert.equal(request.ferien, true);
+      b.reply({ jahre: [2026, 2027], feiertage: [], abrufbereiche: [] });
+      assert.deepEqual(b.entries(), before, 'An unselected area cannot erase the independently scoped cached period');
+      assert.doesNotMatch(status(b), /School holiday coverage/);
+      assert.match(status(b), publicGap, 'The public calendar remains independently unconfirmed');
+      const reopened = boot(web, [], {}, b.save());
+      try {
+        openSettings(reopened);
+        assert.deepEqual(reopened.entries(), before);
+        assert.equal(reopened.t.daten().einstellungen.ort.region, '');
+        assert.doesNotMatch(status(reopened), /School holiday coverage/);
+        assert.match(status(reopened), publicGap);
+        const selector = reopened.w.document.querySelector('#ort-region');
+        assert.ok([...selector.options].some(option => option.value === region));
+        selector.value = region; selector.dispatchEvent(new reopened.w.Event('change', { bubbles: true }));
+        assert.doesNotMatch(status(reopened), /could not be confirmed/, 'The prior country request cannot certify or warn for a newly selected region');
+        const selected = reopened.start(2); assert.equal(selected.region, region);
+        reopened.reply({ jahre: [2026, 2027], feiertage: [], abrufbereiche: [] });
+        assert.match(status(reopened), schoolGap, 'A genuine selected school request reports its missing years');
+        assert.match(status(reopened), publicGap);
+        assert.deepEqual(reopened.entries(), before);
+      } finally { reopened.close(); }
     } finally { b.close(); }
   });
 }
@@ -123,11 +154,13 @@ test('School-calendar information alone is not counted as a holiday period', web
   try { openSettings(b); assert.doesNotMatch(status(b), /\b[12] holiday periods?\b/); assert.equal(b.entries().length, 2); }
   finally { b.close(); }
 });
+(async () => {
 const results = [], pattern = process.env.MAGNOLIE_COVERAGE_CASE ? new RegExp(process.env.MAGNOLIE_COVERAGE_CASE) : null;
 for (const web of ['magnolie-organizer/web', 'magnolie-organizer-windows/app/web']) for (const item of cases) {
   if (pattern && !pattern.test(item.name)) continue;
   try { item.body(web); results.push({ web, name: item.name, passed: true }); }
   catch (error) { results.push({ web, name: item.name, passed: false, error: error.stack }); console.error(`${web}: ${item.name}\n${error.stack}`); }
+  finally { await new Promise(resolve => setImmediate(resolve)); if (global.gc) global.gc(); }
 }
 const report = { at: new Date().toISOString(), source_sha256: Object.fromEntries([
   'magnolie-organizer/web/anwendung.js', 'magnolie-organizer-windows/app/web/anwendung.js'].map(file =>
@@ -137,3 +170,4 @@ const reportPath = process.env.MAGNOLIE_HOLIDAY_REPORT || process.env.MAGNOLIE_C
 if (reportPath) fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
 console.log(`Holiday coverage contract: ${report.passed}/${report.total} checks passed.`);
 if (report.passed !== report.total) process.exitCode = 1;
+})().catch(error => { console.error(error); process.exitCode = 1; });

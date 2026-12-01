@@ -483,7 +483,7 @@ test("CZ national response preserves the school cache and hides district holiday
 
 // Refs #860: missing publication must be visible for every selectable country.
 for (const [land, region] of [["DE", "DE-SN"], ["AT", "AT-9"], ["CH", "CH-ZH"], ["LI", ""], ["LU", ""],
-  ["FR", "FR-ZA"], ["BE", "BE-FR"], ["NL", "NL-NO"], ["IT", ""], ["PL", ""], ["CZ", ""], ["ES", ""]]) {
+  ["FR", "FR-ZA"], ["BE", "BE-FR"], ["NL", "NL-NO"], ["IT", "IT-TR-BZ"], ["PL", ""], ["CZ", ""], ["ES", "ES-MD"]]) {
   const publicRegion = ["BE", "NL"].includes(land) ? "" : region;
   test(`${land}: requested school years without coverage retain data and show the missing years`, web => {
     const oldSchool = entry("old-school", { country: land, region, regions: region ? [region] : [], nationwide: !region });
@@ -532,14 +532,18 @@ for (const land of ["DE", "AT", "CH"]) test(`${land}: all-region confirmation re
     assert.doesNotMatch(b.w.document.querySelector("#ort-stand").textContent, /could not be confirmed/);
   } finally { b.close(); }
 });
-for (const [name, options] of [["school opt-out", { ferien: false }], ["no required school region", { region: "" }]])
+for (const [name, options] of [["school opt-out", { ferien: false }], ["no required school region", { region: "" }],
+  ["IT without a selected school region", { land: "IT", region: "" }],
+  ["ES without a selected school region", { land: "ES", region: "" }]])
   test(`${name}: do not report a school request that was not made`, web => {
     const b = boot(web, [], options);
     try {
-      const request = b.start(), region = request.region;
+      const request = b.start(), region = request.region, country = request.land;
       assert.equal(request.regionErforderlich, true);
-      b.reply({ feiertage: evidence("DE", region, [2026], "public-holiday"), abrufbereiche: [scope(region, "public-holiday")] });
+      assert.equal(request.ferien, options.ferien !== false);
+      b.reply({ feiertage: evidence(country, region, [2026], "public-holiday"), abrufbereiche: [scope(region, "public-holiday", 2026, country)] });
       assert.doesNotMatch(b.w.document.querySelector("#ort-stand").textContent, /School holiday coverage/);
+      assert.doesNotMatch(b.w.document.querySelector("#ort-stand").textContent, /Public holiday coverage/);
     } finally { b.close(); }
   });
 for (const land of ["DE", "AT", "CH", "LI", "LU", "IT", "ES"]) test(`${land}: native response cannot confirm an unrequested year`, web => {
@@ -558,6 +562,9 @@ async function run() {
     for (const { name, fn } of cases) {
       try { await fn(web); results.push({ web, name, passed: true }); }
       catch (error) { results.push({ web, name, passed: false, error: error.message }); console.error(`FAIL ${web}: ${name}\n${error.stack}`); }
+      // Closed jsdom windows release their queued work at the next event-loop
+      // turn. Do not retain every full desktop/catalog instance until exit.
+      finally { await new Promise(resolve => setImmediate(resolve)); if (global.gc) global.gc(); }
     }
   }
   const passed = results.filter(item => item.passed).length;

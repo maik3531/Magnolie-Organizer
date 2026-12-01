@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace MagnolieOrganizer.Windows;
@@ -84,10 +85,75 @@ public sealed partial class HolidayFetchCoverageHost
     private static void Check(bool condition, string message)
     { if (!condition) throw new InvalidOperationException(message); }
     private static int Count(Result result) => result.Value.GetProperty("feiertage").GetArrayLength();
+    private static JsonElement[] RowsOn(Result result, string day, string provider = "School", string temporal = "FullDay") =>
+        result.Value.GetProperty("feiertage").EnumerateArray().Where(row =>
+            row.GetProperty("providerType").GetString() == provider && row.GetProperty("temporalScope").GetString() == temporal &&
+            StringComparer.Ordinal.Compare(row.GetProperty("von").GetString(), day) <= 0 &&
+            StringComparer.Ordinal.Compare(row.GetProperty("bis").GetString(), day) >= 0).ToArray();
+
+    // Refs #860: exact ODbL API responses captured on 2026-11-30. The Python
+    // harness only copies and hashes bytes; the real C# parser consumes them.
+    private sealed record ProviderFixture(string Country, string Region, string Kind, int Year,
+        string Path, Dictionary<string, string> Fields, string Raw, int Records);
+    private static ProviderFixture[] LoadProviderFixtures()
+    {
+        var root = Path.Combine(AppContext.BaseDirectory, "provider-fixtures");
+        using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "source-manifest.json")));
+        var fixtures = new List<ProviderFixture>();
+        foreach (var source in manifest.RootElement.GetProperty("sources").EnumerateArray()) {
+            var filename = source.GetProperty("file").GetString()!;
+            Check(Path.GetFileName(filename) == filename, "Capture path escaped the fixture directory");
+            var bytes = File.ReadAllBytes(Path.Combine(root, filename));
+            Check(Convert.ToHexString(SHA256.HashData(bytes)).Equals(source.GetProperty("sha256").GetString(), StringComparison.OrdinalIgnoreCase),
+                "Provider capture hash differs: " + filename);
+            Check(source.GetProperty("status").GetInt32() == 200 && source.GetProperty("fetchedAt").GetString()!.Length > 0,
+                "Capture is not a dated successful response");
+            var uri = new Uri(source.GetProperty("url").GetString()!);
+            Check(uri.Scheme == "https" && uri.Host == "openholidaysapi.org", "Capture origin changed");
+            var fields = uri.Query.TrimStart('?').Split('&').Select(part => part.Split('=', 2))
+                .ToDictionary(parts => Uri.UnescapeDataString(parts[0]), parts => Uri.UnescapeDataString(parts[1]), StringComparer.Ordinal);
+            var raw = Encoding.UTF8.GetString(bytes);
+            using var rows = JsonDocument.Parse(raw);
+            var count = source.GetProperty("records").GetInt32();
+            Check(rows.RootElement.ValueKind == JsonValueKind.Array && rows.RootElement.GetArrayLength() == count,
+                "Capture row count changed: " + filename);
+            fixtures.Add(new ProviderFixture(source.GetProperty("country").GetString()!, source.GetProperty("region").GetString()!,
+                source.GetProperty("kind").GetString()!, source.GetProperty("year").GetInt32(), uri.AbsolutePath, fields, raw, count));
+        }
+        Check(fixtures.Count == 32 && fixtures.Sum(item => item.Records) == 301 &&
+            fixtures.Select(item => (item.Country, item.Region)).Distinct().Count() == 16,
+            "Expected 32 original responses / 301 source rows / 16 concrete selections");
+        Check(fixtures.Select(item => item.Country).ToHashSet(StringComparer.Ordinal).SetEquals(new[] { "IT", "ES", "PT", "RO", "SI", "SK" }),
+            "Original response countries changed");
+        return fixtures.ToArray();
+    }
+
+    private static async Task<Result> FetchProviderFixture(ProviderFixture[] fixtures, string country, string region, bool school = true)
+    {
+        var pair = fixtures.Where(item => item.Country == country && item.Region == region).ToArray();
+        Check(pair.Length == 2 && pair.All(item => item.Year == 2026), "Fixture pair absent or wrong year");
+        return await Fetch(request => {
+            var fixture = pair.Single(item => item.Path == request.Path);
+            Check(request.Fields.Count == fixture.Fields.Count && fixture.Fields.All(field =>
+                request.Fields.TryGetValue(field.Key, out var actual) && actual == field.Value),
+                "Request differs from the original captured route: " + country + " " + region);
+            return Raw(fixture.Raw);
+        }, country: country, region: region, years: [2026], school: school);
+    }
 
     public static async Task<int> Main()
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
+        var providerFixtures = LoadProviderFixtures();
+        var providerResults = new Dictionary<string, Result>(StringComparer.Ordinal);
+        async Task<Result> Recorded(string region)
+        {
+            if (!providerResults.TryGetValue(region, out var result)) {
+                result = await FetchProviderFixture(providerFixtures, region[..2], region);
+                providerResults.Add(region, result);
+            }
+            return result;
+        }
         var cases = new List<(string Name, Func<Task> Run)>
         {
             ("empty pages do not certify unpublished years", async () => {
@@ -365,6 +431,100 @@ public sealed partial class HolidayFetchCoverageHost
             Check(Count(result) == 1 && result.Value.GetProperty("feiertage")[0].GetProperty("regions").EnumerateArray()
                 .Select(code => code.GetString()).SequenceEqual(AustrianRegions.Select(mapping => mapping.Iso)), "Aggregate returned provider aliases or duplicate scopes");
         }));
+        cases.Add(("reviewed provider registry exposes all 794 exact codes to the native setup", () => {
+            var counts = new Dictionary<string, int> {
+                ["IT"] = 126, ["ES"] = 76, ["PT"] = 328, ["RO"] = 42, ["SI"] = 214, ["SK"] = 8
+            };
+            foreach (var pair in counts) {
+                Check(OfficialHolidayCatalogData.ProviderRegions.TryGetValue(pair.Key, out var codes) && codes.Length == pair.Value,
+                    "Provider subdivision count changed: " + pair.Key);
+                foreach (var code in OfficialHolidayCatalogData.ProviderRegions[pair.Key]) {
+                    Check(code.StartsWith(pair.Key + "-", StringComparison.Ordinal) &&
+                        FirstRunSetupSelectionNormalizer.SchoolHolidayRegion(pair.Key, code) == code,
+                        "Native setup rejected an actual provider code: " + code);
+                    Check(FirstRunSetupSelectionNormalizer.SchoolHolidayRegion("DE", code) == "",
+                        "A prior-country provider code leaked into German setup");
+                }
+                Check(FirstRunSetupSelectionNormalizer.SchoolHolidayRegion(pair.Key, "DE-SN") == "" &&
+                    FirstRunSetupSelectionNormalizer.SchoolHolidayRegion(pair.Key, pair.Key + "-UNREVIEWED") == "",
+                    "Foreign or unreviewed setup selection accepted: " + pair.Key);
+            }
+            return Task.CompletedTask;
+        }));
+        foreach (var pair in providerFixtures.Select(item => (item.Country, item.Region)).Distinct()
+            .OrderBy(item => item.Country, StringComparer.Ordinal).ThenBy(item => item.Region, StringComparer.Ordinal))
+            cases.Add(($"original provider responses {pair.Region}: exact route, rows and coverage", async () => {
+                var result = await Recorded(pair.Region);
+                var expectedCount = providerFixtures.Where(item => item.Country == pair.Country && item.Region == pair.Region)
+                    .Sum(item => item.Records);
+                Check(result.Requests.Count == 2 && Count(result) == expectedCount,
+                    "Original provider rows dropped/duplicated or endpoints changed: " + pair.Region);
+                EqualScopes(result, Scope(country: pair.Country, region: pair.Region),
+                    Scope("school-holiday", country: pair.Country, region: pair.Region));
+                Check(result.Value.GetProperty("feiertage").EnumerateArray().All(row =>
+                    row.GetProperty("country").GetString() == pair.Country && row.GetProperty("region").GetString() == pair.Region),
+                    "Captured provider geography reassigned");
+            }));
+        cases.Add(("original provider dates distinguish provinces municipalities and winter groups", async () => {
+            // Independently recorded positive/negative date pairs, not values
+            // derived from the generated region dictionary or parser output.
+            foreach (var pair in new[] {
+                (Yes: "IT-TR-BZ", No: "IT-TR-TN", Day: "2026-05-25", Type: "Public"),
+                (Yes: "IT-TR-BZ", No: "IT-TR-TN", Day: "2026-02-14", Type: "School"),
+                (Yes: "ES-CT", No: "ES-MD", Day: "2026-04-06", Type: "Public"),
+                (Yes: "PT-LI-LI", No: "PT-PO-PO", Day: "2026-06-13", Type: "Optional"),
+                (Yes: "PT-PO-PO", No: "PT-LI-LI", Day: "2026-06-24", Type: "Optional"),
+                (Yes: "RO-BU", No: "RO-CJ", Day: "2026-02-16", Type: "School"),
+                (Yes: "RO-CJ", No: "RO-BU", Day: "2026-02-09", Type: "School"),
+                (Yes: "SI-VR", No: "SI-ZR", Day: "2026-02-23", Type: "School"),
+                (Yes: "SI-ZR", No: "SI-VR", Day: "2026-02-16", Type: "School"),
+                (Yes: "SK-BL", No: "SK-KI", Day: "2026-02-16", Type: "School"),
+                (Yes: "SK-KI", No: "SK-BL", Day: "2026-03-02", Type: "School") }) {
+                Check(RowsOn(await Recorded(pair.Yes), pair.Day, pair.Type).Length > 0 &&
+                    RowsOn(await Recorded(pair.No), pair.Day, pair.Type).Length == 0,
+                    "Independent captured date/scope mismatch: " + pair.Yes + " / " + pair.No + " " + pair.Day);
+            }
+        }));
+        cases.Add(("original provider local types and student term boundaries remain informative", async () => {
+            var luce = await Recorded("SI-VR-SA-LU");
+            Check(RowsOn(luce, "2026-02-27").Length == 1 && RowsOn(luce, "2026-02-28").Length == 0,
+                "Luče inherited the wrong winter boundary");
+            var madrid = await Recorded("ES-MD");
+            Check(RowsOn(madrid, "2026-04-06").Length > 0 && RowsOn(madrid, "2026-04-06", "Public").Length == 0,
+                "School-only Madrid Easter Monday became a public holiday");
+            Check(RowsOn(madrid, "2026-06-19", "EndOfLessons").Length == 1 && RowsOn(madrid, "2026-06-19").Length == 0,
+                "Madrid final lesson marker became a vacation day");
+            Check(RowsOn(await Recorded("PT-LI-LI"), "2026-06-13", "Public").Length == 0 &&
+                RowsOn(await Recorded("PT-PO-PO"), "2026-06-24", "Public").Length == 0,
+                "Optional Portuguese local holidays became Public");
+            var tuscany = await Recorded("IT-TO");
+            var florenceDay = RowsOn(tuscany, "2026-06-24", "Public").Single();
+            var scopes = florenceDay.GetProperty("regions").EnumerateArray().Select(value => value.GetString()).ToHashSet();
+            Check(!florenceDay.GetProperty("nationwide").GetBoolean() && scopes.Contains("IT-TO-FI") && !scopes.Contains("IT-TO"),
+                "Florence's local holiday was promoted to all Tuscany");
+            var crossYear = luce.Value.GetProperty("feiertage").EnumerateArray().Single(row =>
+                row.GetProperty("providerType").GetString() == "School" && row.GetProperty("von").GetString() == "2025-12-25");
+            Check(crossYear.GetProperty("bis").GetString() == "2026-01-02", "Original cross-year interval clipped");
+        }));
+        foreach (var country in new[] { "IT", "ES", "PT", "RO", "SI", "SK" })
+            cases.Add(($"provider {country}: invalid selection and empty year confer no authority", async () => {
+                foreach (var invalid in new[] { "DE-SN", country + "-UNREVIEWED" }) {
+                    var rejected = await Fetch(country: country, region: invalid);
+                    Check(rejected.Value.TryGetProperty("fehler", out _) && rejected.Requests.Count == 0 && Scopes(rejected).Count == 0,
+                        "Invalid/provider country-switch selection reached HTTP: " + invalid);
+                }
+                var region = providerFixtures.First(item => item.Country == country).Region;
+                var empty = await Fetch(_ => Raw("[]"), country: country, region: region, years: [2028]);
+                EqualScopes(empty);
+                Check(Count(empty) == 0 && empty.Requests.Count == 2, "Unpublished provider year gained rows or authority");
+            }));
+        cases.Add(("provider school opt-out uses original public response without school request", async () => {
+            var result = await FetchProviderFixture(providerFixtures, "PT", "PT-LI-LI", school: false);
+            EqualScopes(result, Scope(country: "PT", region: "PT-LI-LI"));
+            Check(result.Requests.Count == 1 && result.Requests[0].Path == "/PublicHolidays" && Count(result) == 15 &&
+                result.Value.GetProperty("feiertage").EnumerateArray().All(row => row.GetProperty("art").GetString() == "public-holiday"),
+                "School opt-out lost public data or fetched school data");
+        }));
         cases.Add(("official US federal observed dates use exact federal scope without HTTP", async () => {
             foreach (var pair in new[] { (Year: 2026, Count: 11), (Year: 2027, Count: 12), (Year: 2028, Count: 10) }) {
                 var result = await Fetch(country: "US", region: "US-FED", years: [pair.Year]);
@@ -380,8 +540,8 @@ public sealed partial class HolidayFetchCoverageHost
                 if (pair.Year == 2028) Check(!dates.Contains("2028-01-01"), "Observed New Year 2028 duplicated in wrong year");
             }
         }));
-        cases.Add(("official US country response keeps facts without national replacement authority", async () => {
-            var result = await Fetch(country: "US", region: "", years: [2027]); EqualScopes(result);
+        cases.Add(("official US public-only country response keeps federal facts without national authority", async () => {
+            var result = await Fetch(country: "US", region: "", years: [2027], school: false); EqualScopes(result);
             Check(result.Requests.Count == 0 && Count(result) == 12, "US country information unavailable");
             Check(result.Value.GetProperty("feiertage").EnumerateArray().All(row =>
                 !row.GetProperty("nationwide").GetBoolean() && row.GetProperty("region").GetString() == "" &&
@@ -413,13 +573,23 @@ public sealed partial class HolidayFetchCoverageHost
             Check(result.Requests.Count == 0 && Count(result) > 8, "Country aggregate facts lost");
             Check(result.Value.GetProperty("feiertage").EnumerateArray().All(row => !row.GetProperty("nationwide").GetBoolean()), "Country aggregate became national");
         }));
-        cases.Add(("official GB England and Wales selection deduplicates without changing canonical names", async () => {
-            var result = await Fetch(country: "GB", region: "", regions: [["GB-ENG", "England"], ["GB-WLS", "Wales"]]);
-            EqualScopes(result, Scope(country: "GB", region: "GB-ENG"), Scope(country: "GB", region: "GB-WLS"));
-            Check(Count(result) == 8 && result.Requests.Count == 0, "Combined source division duplicated or used HTTP");
-            Check(result.Value.GetProperty("feiertage").EnumerateArray().All(row =>
-                row.GetProperty("regions").EnumerateArray().Select(code => code.GetString()).SequenceEqual(new[] { "GB-ENG", "GB-WLS" }) &&
-                !row.GetProperty("name").GetString()!.Contains("all states")), "Canonical name or region union changed");
+        cases.Add(("official GB alternatives reject unions and individual England and Wales retain canonical names", async () => {
+            var combined = await Fetch(country: "GB", region: "", regions: [["GB-ENG", "England"], ["GB-WLS", "Wales"]]);
+            Check(combined.Requests.Count == 0 && combined.Value.TryGetProperty("fehler", out _) &&
+                Scopes(combined).Count == 0 && !combined.Value.TryGetProperty("feiertage", out _), "Alternative scopes were combined or partially certified");
+            var expected = new[] { "2026-01-01|New Year’s Day", "2026-04-03|Good Friday", "2026-04-06|Easter Monday",
+                "2026-05-04|Early May bank holiday", "2026-05-25|Spring bank holiday", "2026-08-31|Summer bank holiday",
+                "2026-12-25|Christmas Day", "2026-12-28|Boxing Day" };
+            foreach (var code in new[] { "GB-ENG", "GB-WLS" }) {
+                var result = await Fetch(country: "GB", region: code);
+                EqualScopes(result, Scope(country: "GB", region: code));
+                Check(Count(result) == 8 && result.Requests.Count == 0, "Individual source division duplicated or used HTTP");
+                var rows = result.Value.GetProperty("feiertage").EnumerateArray().ToArray();
+                Check(rows.All(row => !row.GetProperty("nationwide").GetBoolean() &&
+                    row.GetProperty("regions").EnumerateArray().Any(region => region.GetString() == code)), "Individual regional scope was lost");
+                Check(rows.Select(row => row.GetProperty("von").GetString() + "|" + row.GetProperty("name").GetString())
+                    .ToHashSet(StringComparer.Ordinal).SetEquals(expected), "Canonical source names or dates changed");
+            }
         }));
         cases.Add(("official catalog absent years never request another source or certify replacement", async () => {
             foreach (var pair in new[] { (Country: "US", Region: "US-FED"), (Country: "GB", Region: "GB-ENG"),
@@ -485,6 +655,202 @@ public sealed partial class HolidayFetchCoverageHost
                 Check(rejected, "A foreign catalog row was silently reassigned to " + pair.Country);
             }
             return Task.CompletedTask;
+        }));
+        foreach (var country in OfficialHolidayCatalogData.Regions.Keys)
+            cases.Add(($"official global matrix {country}: every scope is isolated", async () => {
+                using var document = JsonDocument.Parse(OfficialHolidayCatalogData.Json);
+                var profile = document.RootElement.GetProperty("countries").GetProperty(country);
+                foreach (var region in OfficialHolidayCatalogData.Regions[country].Prepend("")) {
+                    var result = await Fetch(country: country, region: region, years: [2026, 2027, 2028], school: true);
+                    Check(!result.Value.TryGetProperty("fehler", out _) && result.Requests.Count == 0, "Catalog dispatch failed or attempted HTTP");
+                    var rows = result.Value.GetProperty("feiertage").EnumerateArray().ToArray();
+                    Check(rows.All(row => row.GetProperty("country").GetString() == country), "Foreign country row");
+                    Check(rows.All(row => row.GetProperty("nationwide").GetBoolean() || region.Length == 0 ||
+                        row.GetProperty("regions").EnumerateArray().Any(code => code.GetString() == region)), "Foreign regional row");
+                    Check(rows.All(row => row.GetProperty("nationwide").GetBoolean() == (row.GetProperty("regions").GetArrayLength() == 0)), "Regional row promoted to nationwide");
+                    var expected = new List<string>();
+                    foreach (var prefix in new[] { "public", "school" })
+                        if (profile.GetProperty(prefix + "Coverage").TryGetProperty(region, out var years))
+                            foreach (var year in years.EnumerateArray().Select(value => value.GetInt32()).Where(year => year is 2026 or 2027 or 2028))
+                                expected.Add(Scope(country: country, region: region, kind: prefix + "-holiday", year: year));
+                    EqualScopes(result, expected.ToArray());
+                }
+                var areas = OfficialHolidayCatalogData.Regions[country];
+                if (OfficialHolidayCatalogData.ExclusiveCountries.Contains(country) && areas.Length >= 2) {
+                    var combined = await Fetch(country: country, region: "", regions: [[areas[0], areas[0]], [areas[1], areas[1]]]);
+                    Check(combined.Value.TryGetProperty("fehler", out _) && Scopes(combined).Count == 0 &&
+                        combined.Requests.Count == 0, "Alternative scopes were silently combined");
+                }
+            }));
+        cases.Add(("official Ontario school selection receives compatible public dates without yearly authority", async () => {
+            const string region = "CA-ON-TDSB-ELEMENTARY";
+            var result = await Fetch(country: "CA", region: region, years: [2027]);
+            EqualScopes(result);
+            Check(result.Requests.Count == 0 && RowsOn(result, "2027-01-01", "Public").Length == 1,
+                "TDSB school selection lost its Ontario public-date parent");
+            var newYear = RowsOn(result, "2027-01-01", "Public").Single();
+            Check(!newYear.GetProperty("nationwide").GetBoolean() && newYear.GetProperty("region").GetString() == region &&
+                newYear.GetProperty("regions").EnumerateArray().Any(code => code.GetString() == region),
+                "Projected Ontario public date became nationwide or escaped the selected scope");
+            var without = await Fetch(country: "CA", region: region, years: [2027], school: false);
+            EqualScopes(without);
+            Check(RowsOn(without, "2027-01-01", "Public").Length == 1 &&
+                !without.Value.GetProperty("feiertage").EnumerateArray().Any(row => row.GetProperty("art").GetString() == "school-holiday"),
+                "Public-date parent depends incorrectly on school opt-in");
+            Check(RowsOn(result, "2027-01-15").Length == 1 && RowsOn(result, "2027-02-02").Length == 0,
+                "TDSB elementary/secondary professional days were merged");
+        }));
+        cases.Add(("official Quebec youth selection preserves common public scope and separate Easter alternatives", async () => {
+            var result = await Fetch(country: "CA", region: "CA-QC-CSSDM-YOUTH", years: [2027]);
+            EqualScopes(result);
+            Check(result.Requests.Count == 0 && RowsOn(result, "2027-01-01", "Public").Length == 1 &&
+                RowsOn(result, "2027-05-24", "Public").Length == 1, "Québec common public dates lost");
+            foreach (var day in new[] { "2027-03-26", "2027-03-29" }) {
+                Check(RowsOn(result, day, "Public").Length == 0 && RowsOn(result, day).Length == 1,
+                    "Québec employee Easter alternative was promoted into common Public scope or school closure lost");
+            }
+        }));
+        cases.Add(("official US school scopes never inherit federal-employee observations", async () => {
+            foreach (var region in new[] { "US-NY-NYCPS-ELEMENTARY-PREK", "US-NY-NYCPS-HIGH-6-12", "US-IL-CPS-K12",
+                "US-IL-CPS-PREK", "US-HI-HIDOE-STANDARD", "US-CA-LAUSD" }) {
+                var result = await Fetch(country: "US", region: region, years: [2026, 2027, 2028]);
+                EqualScopes(result);
+                Check(result.Requests.Count == 0 && Count(result) > 0 &&
+                    result.Value.GetProperty("feiertage").EnumerateArray().All(row =>
+                        row.GetProperty("art").GetString() == "school-holiday" && !row.GetProperty("nationwide").GetBoolean() &&
+                        !row.GetProperty("regions").EnumerateArray().Any(code => code.GetString() == "US-FED")),
+                    "Federal employment/public rows leaked into a student scope: " + region);
+            }
+            var nyc = await Fetch(country: "US", region: "US-NY-NYCPS-HIGH-6-12", years: [2027]);
+            Check(RowsOn(nyc, "2027-06-18").Length == 0 && RowsOn(nyc, "2027-06-18", "Public").Length == 0,
+                "Federal observed Juneteenth created a NYC school holiday");
+        }));
+        cases.Add(("official NYC remote teaching grades and Chicago election closure stay distinct", async () => {
+            var elementary = await Fetch(country: "US", region: "US-NY-NYCPS-ELEMENTARY-PREK", years: [2026, 2027]);
+            var high = await Fetch(country: "US", region: "US-NY-NYCPS-HIGH-6-12", years: [2026, 2027]);
+            var k12 = await Fetch(country: "US", region: "US-NY-NYCPS-K12", years: [2027]);
+            var chicago = await Fetch(country: "US", region: "US-IL-CPS-K12", years: [2026, 2027]);
+            Check(RowsOn(elementary, "2026-11-03").Length == 0 && RowsOn(high, "2026-11-03").Length == 0 &&
+                RowsOn(chicago, "2026-11-03").Length == 1, "Remote instruction and school election closure were conflated");
+            Check(RowsOn(high, "2027-02-01").Length == 1 && RowsOn(k12, "2027-02-01").Length == 0,
+                "High/standalone 6–12 professional day leaked into K12");
+            Check(RowsOn(elementary, "2027-06-08").Length == 1 && RowsOn(k12, "2027-06-08").Length == 1 &&
+                RowsOn(high, "2027-06-08").Length == 0, "NYC clerical-day grade boundary lost");
+            var preschool = await Fetch(country: "US", region: "US-IL-CPS-PREK", years: [2026, 2027]);
+            Check(RowsOn(chicago, "2026-08-24", "BackToSchool").Length == 1 &&
+                RowsOn(preschool, "2026-08-25", "BackToSchool").Length == 1 && RowsOn(preschool, "2026-08-24", "BackToSchool").Length == 0,
+                "Chicago preschool start collapsed onto K12");
+        }));
+        cases.Add(("official early school dismissals retain PartDay information without invented hours", async () => {
+            foreach (var item in new[] {
+                (Country: "US", Region: "US-NY-NYCPS-ELEMENTARY-PREK", Day: "2027-03-03", Note: "three hours early"),
+                (Country: "US", Region: "US-NY-NYCPS-HIGH-6-12", Day: "2027-03-19", Note: "three hours early"),
+                (Country: "CA", Region: "CA-SK-SPSD-PREK8", Day: "2026-09-02", Note: "morning only"),
+                (Country: "CA", Region: "CA-SK-SPSD-COLLEGIATE", Day: "2027-03-18", Note: "early-dismissal"),
+                (Country: "CA", Region: "CA-AB-CBE-K9", Day: "2027-06-25", Note: "early dismissal"),
+                (Country: "CA", Region: "CA-NB-DSFNE-PRIMARY", Day: "2026-11-06", Note: "half-shaded") }) {
+                var result = await Fetch(country: item.Country, region: item.Region, years: [int.Parse(item.Day[..4], CultureInfo.InvariantCulture)]);
+                EqualScopes(result);
+                var partial = RowsOn(result, item.Day, "School", "PartDay");
+                Check(partial.Length == 1 && partial[0].GetProperty("von").GetString() == item.Day &&
+                    partial[0].GetProperty("bis").GetString() == item.Day &&
+                    partial[0].GetProperty("comment").GetString()!.Contains(item.Note, StringComparison.OrdinalIgnoreCase),
+                    "Published relative/partial school information lost: " + item.Region);
+                Check(RowsOn(result, item.Day, "School", "FullDay").Length == 0 &&
+                    RowsOn(result, item.Day, "School", "HalfDay").Length == 0 &&
+                    !partial[0].TryGetProperty("startTime", out _) && !partial[0].TryGetProperty("endTime", out _),
+                    "Partial school date became a full/half-day deduction or invented absolute clock time");
+            }
+        }));
+        cases.Add(("all 31 reviewed school PartDay records survive the actual catalog bridge", async () => {
+            using var document = JsonDocument.Parse(OfficialHolidayCatalogData.Json);
+            var checkedRows = 0;
+            foreach (var country in new[] { "CA", "US" }) {
+                var result = await Fetch(country: country, region: "", years: [2026, 2027, 2028]);
+                EqualScopes(result);
+                var emitted = result.Value.GetProperty("feiertage").EnumerateArray().ToArray();
+                foreach (var row in document.RootElement.GetProperty("countries").GetProperty(country).GetProperty("entries").EnumerateArray()
+                    .Where(row => row.TryGetProperty("regionalFactId", out _) && row.GetProperty("providerType").GetString() == "School" &&
+                        row.GetProperty("temporalScope").GetString() == "PartDay")) {
+                    checkedRows++;
+                    Check(row.GetProperty("von").GetString() == row.GetProperty("bis").GetString() &&
+                        !row.TryGetProperty("startTime", out _) && !row.TryGetProperty("endTime", out _),
+                        "Source partial school date acquired an invented interval/time");
+                    var matched = emitted.Where(actual => actual.GetProperty("von").GetString() == row.GetProperty("von").GetString() &&
+                        actual.GetProperty("bis").GetString() == row.GetProperty("bis").GetString() &&
+                        actual.GetProperty("providerType").GetString() == "School" && actual.GetProperty("temporalScope").GetString() == "PartDay" &&
+                        actual.GetProperty("comment").GetString() == row.GetProperty("comment").GetString()).ToArray();
+                    Check(matched.Any(actual => row.GetProperty("regions").EnumerateArray().All(region =>
+                        actual.GetProperty("regions").EnumerateArray().Any(value => value.GetString() == region.GetString()))),
+                        "Reviewed partial school scope/comment dropped by bridge");
+                }
+            }
+            Check(checkedRows == 31, "Expected exactly 31 reviewed relative/partial school dates");
+        }));
+        cases.Add(("official special school calendars preserve summer and regional boundaries", async () => {
+            var gunbalanya = await Fetch(country: "AU", region: "AU-NT-GUNBALANYA", years: [2026, 2027]);
+            var standard = await Fetch(country: "AU", region: "AU-NT", years: [2026, 2027]);
+            EqualScopes(gunbalanya);
+            Check(RowsOn(gunbalanya, "2026-07-31").Length == 1 && RowsOn(standard, "2026-07-31").Length == 0 &&
+                RowsOn(gunbalanya, "2027-01-06").Length == 0 && RowsOn(gunbalanya, "2027-01-06", "BackToSchool").Length == 1 &&
+                RowsOn(standard, "2027-01-06").Length == 1, "Gunbalanya acquired standard NT school breaks");
+            var north = await Fetch(country: "AU", region: "AU-TAS-NORTH-K10", years: [2027]);
+            var south = await Fetch(country: "AU", region: "AU-TAS-SOUTH-K10", years: [2027]);
+            Check(RowsOn(north, "2027-10-22").Length == 0 && RowsOn(south, "2027-10-22").Length == 1 &&
+                RowsOn(north, "2027-10-29").Length == 1 && RowsOn(south, "2027-10-29").Length == 0,
+                "Tasmania north/south professional days merged");
+            var fresh = await Fetch(country: "AU", region: "AU-ACT-NEW-STUDENTS", years: [2027]);
+            var continuing = await Fetch(country: "AU", region: "AU-ACT-CONTINUING", years: [2027]);
+            Check(RowsOn(fresh, "2027-02-01").Length == 0 && RowsOn(fresh, "2027-02-01", "BackToSchool").Length == 1 &&
+                RowsOn(continuing, "2027-02-01").Length == 1 && RowsOn(continuing, "2027-02-02", "BackToSchool").Length == 1,
+                "ACT continuing/new student boundary merged");
+        }));
+        cases.Add(("official Nunavut actual student boundaries and NB pilot distinctions survive", async () => {
+            var qarmartalik = await Fetch(country: "CA", region: "CA-NU-QARMARTALIK-SCHOOL", years: [2026, 2027]);
+            EqualScopes(qarmartalik);
+            var winter = RowsOn(qarmartalik, "2027-01-05").Single();
+            Check(winter.GetProperty("von").GetString() == "2026-12-23" && winter.GetProperty("bis").GetString() == "2027-01-05" &&
+                RowsOn(qarmartalik, "2027-01-06").Length == 0, "Nunavut break included first returning student day");
+            var standard = await Fetch(country: "CA", region: "CA-NB-ASDE-STANDARD-K8", years: [2027]);
+            var pilot = await Fetch(country: "CA", region: "CA-NB-ASDE-PILOT-K8", years: [2027]);
+            Check(RowsOn(standard, "2027-01-04").Length == 0 && RowsOn(pilot, "2027-01-04").Length == 1 &&
+                RowsOn(standard, "2027-02-01").Length == 0 && RowsOn(pilot, "2027-02-01").Length == 1,
+                "Pilot-only closures leaked into standard NB schools");
+        }));
+        cases.Add(("global source exceptions survive the actual C# bridge", async () => {
+            var ukraine = await Fetch(country: "UA", region: "", years: [2026, 2027]);
+            Check(Count(ukraine) > 0 && Scopes(ukraine).Count == 0 && ukraine.Value.GetProperty("feiertage").EnumerateArray()
+                .All(row => row.GetProperty("providerType").GetString() == "Observance"), "Ukraine became guaranteed time off");
+            var queensland = await Fetch(country: "AU", region: "AU-QLD", years: [2026, 2027]);
+            var evening = queensland.Value.GetProperty("feiertage").EnumerateArray().Where(row => row.GetProperty("temporalScope").GetString() == "PartDay").ToArray();
+            Check(evening.Length == 2 && evening.All(row => row.GetProperty("comment").GetString()!.Contains("18:00")), "Queensland evening dates became full/half days");
+            var india = await Fetch(country: "IN", region: "IN-CG-DL", years: [2026, 2027]);
+            var indian = india.Value.GetProperty("feiertage").EnumerateArray().ToArray();
+            Check(indian.Any(row => row.GetProperty("von").GetString() == "2026-05-28") &&
+                indian.Any(row => row.GetProperty("von").GetString() == "2026-04-14") &&
+                indian.Count(row => row.GetProperty("providerType").GetString() == "Observance") == 4 &&
+                Scopes(india).All(scope => !scope.Contains("2027")), "India amendments or provisional dates lost");
+            var japan = await Fetch(country: "JP", region: "", years: [2028], school: false);
+            Check(Count(japan) == 0 && Scopes(japan).Count == 0 && japan.Requests.Count == 0, "Unpublished Japanese public-holiday year invented");
+        }));
+        cases.Add(("official Yokohama school periods reach 2028 without public or annual school authority", async () => {
+            const string schoolRegion = "JP-YOKOHAMA-COMPULSORY";
+            var expected = new[] { "2027-12-26|2028-01-06", "2028-03-26|2028-03-31" };
+            foreach (var region in new[] { "", schoolRegion }) {
+                var result = await Fetch(country: "JP", region: region, years: [2028]);
+                EqualScopes(result);
+                Check(result.Requests.Count == 0 && Count(result) == 2, "Published Yokohama school periods disappeared or reached HTTP");
+                var rows = result.Value.GetProperty("feiertage").EnumerateArray().ToArray();
+                Check(rows.All(row => row.GetProperty("art").GetString() == "school-holiday" &&
+                    row.GetProperty("providerType").GetString() == "School" && row.GetProperty("temporalScope").GetString() == "FullDay" &&
+                    !row.GetProperty("nationwide").GetBoolean() && row.GetProperty("regions").EnumerateArray()
+                        .Select(code => code.GetString()).SequenceEqual(new[] { schoolRegion })), "Yokohama school periods became public or nationwide");
+                Check(rows.Select(row => row.GetProperty("von").GetString() + "|" + row.GetProperty("bis").GetString())
+                    .ToHashSet(StringComparer.Ordinal).SetEquals(expected), "Yokohama published winter or school-year-end boundary changed");
+            }
+            var without = await Fetch(country: "JP", region: schoolRegion, years: [2028], school: false);
+            EqualScopes(without);
+            Check(Count(without) == 0 && without.Requests.Count == 0, "Yokohama school opt-out invented Japanese public holidays");
         }));
         var failed = 0;
         foreach (var test in cases) {

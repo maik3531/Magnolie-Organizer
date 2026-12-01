@@ -11,6 +11,7 @@ import tempfile
 import threading
 
 from magnolie_timezone import system_zone, zone_id
+from magnolie_holiday_catalog_data import PROVIDER_REGION_NAMES
 
 
 LANGUAGES = (
@@ -69,11 +70,48 @@ COUNTRY_CHOICES = (
     ("RO", "Romania"), ("RS", "Serbia"), ("SE", "Sweden"),
     ("SI", "Slovenia"), ("SK", "Slovakia"), ("SM", "San Marino"),
     ("VA", "Vatican City"), ("ZA", "South Africa"),
-    ("US", "United States"), ("GB", "United Kingdom"),
-    ("RU", "Russia"), ("TR", "Türkiye"),
+    # BEGIN GENERATED OFFICIAL CALENDAR COUNTRIES
+    ("US", "United States"),
+    ("GB", "United Kingdom"),
+    ("RU", "Russia"),
+    ("TR", "Türkiye"),
+    ("CN", "China"),
+    ("IN", "India"),
+    ("JP", "Japan"),
+    ("UA", "Ukraine"),
+    ("CA", "Canada"),
+    ("AU", "Australia"),
+    ("NZ", "New Zealand"),
+    ("DK", "Denmark"),
+    ("NO", "Norway"),
+    ("AE", "United Arab Emirates"),
+    ("BH", "Bahrain"),
+    ("DJ", "Djibouti"),
+    ("DZ", "Algeria"),
+    ("EG", "Egypt"),
+    ("IQ", "Iraq"),
+    ("JO", "Jordan"),
+    ("KM", "Comoros"),
+    ("KW", "Kuwait"),
+    ("LB", "Lebanon"),
+    ("LY", "Libya"),
+    ("MA", "Morocco"),
+    ("MR", "Mauritania"),
+    ("OM", "Oman"),
+    ("PS", "Palestine"),
+    ("QA", "Qatar"),
+    ("SA", "Saudi Arabia"),
+    ("SD", "Sudan"),
+    ("SO", "Somalia"),
+    ("SY", "Syria"),
+    ("TD", "Chad"),
+    ("TN", "Tunisia"),
+    ("YE", "Yemen"),
+    # END GENERATED OFFICIAL CALENDAR COUNTRIES
 )
 REGIONS_BY_COUNTRY = {
     "DE": GERMAN_REGIONS, "AT": AUSTRIAN_REGIONS, "CH": SWISS_REGIONS,
+    **{country: tuple(names) for country, names in PROVIDER_REGION_NAMES.items()},
 }
 MAX_ITEM_LENGTH = 80
 # Generated from handbook mobile-downloads.json by tools/sync_mobile_downloads.py.

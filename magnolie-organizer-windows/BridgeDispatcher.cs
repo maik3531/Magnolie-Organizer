@@ -2417,7 +2417,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
             var groupSelection = targets.Any(target => schoolGroups.Contains(target.Code));
             if (groupSelection && targets.Any(target => !schoolGroups.Contains(target.Code)))
                 throw new ArgumentException(T("School holidays are not available for this region."));
-            if (country is "DE" or "AT" or "CH" && targets.Any(target => target.Code.Length > 0 &&
+            if ((country is "DE" or "AT" or "CH" || OfficialHolidayCatalogData.ProviderRegions.ContainsKey(country)) && targets.Any(target => target.Code.Length > 0 &&
                 FirstRunSetupSelectionNormalizer.SchoolHolidayRegion(country, target.Code) != target.Code))
                 throw new ArgumentException(T("School holidays are not available for this region."));
             var entries = new List<HolidayEntry>();

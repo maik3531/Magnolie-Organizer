@@ -9583,3 +9583,164 @@ msgstr[1] ""
 
 msgid "＋ Add appointment"
 msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Calendar observance; no automatic day off"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Partial-day holiday"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Only some dates are confirmed. Existing calendar entries are kept."
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Select the applicable calendar scope. Alternative scopes cannot be combined."
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Calendar information only; no automatic public-holiday deduction."
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+#, python-format
+msgid "Legal status must be checked again after %(date)s."
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Calendar scope"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Select a region or calendar scope to apply regional holidays."
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "China"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "India"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Japan"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Ukraine"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Canada"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Australia"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "New Zealand"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Denmark"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Norway"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "United Arab Emirates"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Bahrain"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Djibouti"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Algeria"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Egypt"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Iraq"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Jordan"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Comoros"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Kuwait"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Lebanon"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Libya"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Morocco"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Mauritania"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Oman"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Palestine"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Qatar"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Saudi Arabia"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Sudan"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Somalia"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Syria"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Chad"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Tunisia"
+msgstr ""
+
+#. Refs #860: official calendar country/scope information.
+msgid "Yemen"
+msgstr ""

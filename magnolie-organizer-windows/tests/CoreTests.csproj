@@ -369,6 +369,7 @@
     <Compile Include="..\WindowsFirewall.cs" Link="WindowsFirewall.cs" />
     <Compile Include="..\NativeLocalization.cs" Link="NativeLocalization.cs" />
     <Compile Include="..\FirstRunSetupState.cs" Link="FirstRunSetupState.cs" />
+    <Compile Include="..\OfficialHolidayCatalogData.Generated.cs" Link="OfficialHolidayCatalogData.Generated.cs" />
     <Compile Include="..\FirstRunSetupPhoneServices.cs" Link="FirstRunSetupPhoneServices.cs" />
     <Compile Include="..\FirstRunPhoneStartup.cs" Link="FirstRunPhoneStartup.cs" />
     <Compile Include="..\ShellLauncher.cs" Link="ShellLauncher.cs" />

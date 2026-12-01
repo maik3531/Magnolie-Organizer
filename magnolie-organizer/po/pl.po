@@ -10959,3 +10959,164 @@ msgstr "Pokazuj zaimportowane ferie szkolne"
 #, python-format
 msgid "Additional working days: %(dates)s. Adjust working time separately."
 msgstr "Dodatkowe dni robocze: %(dates)s. Dostosuj czas pracy osobno."
+
+#. Refs #860: official calendar country/scope information.
+msgid "China"
+msgstr "Chiny"
+
+#. Refs #860: official calendar country/scope information.
+msgid "India"
+msgstr "Indie"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Japan"
+msgstr "Japonia"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Ukraine"
+msgstr "Ukraina"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Canada"
+msgstr "Kanada"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Australia"
+msgstr "Australia"
+
+#. Refs #860: official calendar country/scope information.
+msgid "New Zealand"
+msgstr "Nowa Zelandia"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Denmark"
+msgstr "Dania"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Norway"
+msgstr "Norwegia"
+
+#. Refs #860: official calendar country/scope information.
+msgid "United Arab Emirates"
+msgstr "Zjednoczone Emiraty Arabskie"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Bahrain"
+msgstr "Bahrajn"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Djibouti"
+msgstr "Dżibuti"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Algeria"
+msgstr "Algieria"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Egypt"
+msgstr "Egipt"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Iraq"
+msgstr "Irak"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Jordan"
+msgstr "Jordania"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Comoros"
+msgstr "Komory"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Kuwait"
+msgstr "Kuwejt"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Lebanon"
+msgstr "Liban"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Libya"
+msgstr "Libia"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Morocco"
+msgstr "Maroko"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Mauritania"
+msgstr "Mauretania"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Oman"
+msgstr "Oman"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Palestine"
+msgstr "Terytoria Palestyńskie"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Qatar"
+msgstr "Katar"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Saudi Arabia"
+msgstr "Arabia Saudyjska"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Sudan"
+msgstr "Sudan"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Somalia"
+msgstr "Somalia"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Syria"
+msgstr "Syria"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Chad"
+msgstr "Czad"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Tunisia"
+msgstr "Tunezja"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Yemen"
+msgstr "Jemen"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Calendar observance; no automatic day off"
+msgstr "Dzień obchodów w kalendarzu; bez automatycznego dnia wolnego"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Partial-day holiday"
+msgstr "Święto obejmujące część dnia"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Only some dates are confirmed. Existing calendar entries are kept."
+msgstr "Potwierdzono tylko niektóre daty. Istniejące wpisy w kalendarzu zostaną zachowane."
+
+#. Refs #860: official calendar country/scope information.
+msgid "Select the applicable calendar scope. Alternative scopes cannot be combined."
+msgstr "Wybierz właściwy zakres obowiązywania kalendarza. Nie można łączyć alternatywnych zakresów."
+
+#. Refs #860: official calendar country/scope information.
+msgid "Calendar information only; no automatic public-holiday deduction."
+msgstr "Tylko informacja w kalendarzu; bez automatycznego odliczania dni świątecznych."
+
+#. Refs #860: official calendar country/scope information.
+#, python-format
+msgid "Legal status must be checked again after %(date)s."
+msgstr "Po %(date)s należy ponownie sprawdzić stan prawny."
+
+#. Refs #860: official calendar country/scope information.
+msgid "Calendar scope"
+msgstr "Zakres obowiązywania kalendarza"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Select a region or calendar scope to apply regional holidays."
+msgstr "Wybierz region lub zakres obowiązywania kalendarza, aby uwzględnić święta regionalne."

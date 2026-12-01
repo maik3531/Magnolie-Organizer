@@ -15,7 +15,7 @@ internal static class OfficialHolidayCatalog
     {
         entries = Array.Empty<HolidayEntry>();
         coverage = Array.Empty<HolidayFetchScope>();
-        if (country is not ("US" or "GB" or "RU" or "TR")) return false;
+        if (!OfficialHolidayCatalogData.Regions.TryGetValue(country, out var expectedRegions)) return false;
         void Require(bool condition)
         {
             if (!condition) throw new InvalidDataException(translate("The holiday service returned an unreadable response."));
@@ -25,7 +25,7 @@ internal static class OfficialHolidayCatalog
         using var document = JsonDocument.Parse(catalogJson ?? OfficialHolidayCatalogData.Json);
         var root = document.RootElement;
         Require(root.ValueKind == JsonValueKind.Object && root.TryGetProperty("schemaVersion", out var version) &&
-            version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var number) && number == 1);
+            version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var number) && number == 2);
         Require(root.TryGetProperty("countries", out var countries) && countries.ValueKind == JsonValueKind.Object &&
             countries.TryGetProperty(country, out _));
         var data = countries.GetProperty(country);
@@ -34,15 +34,29 @@ internal static class OfficialHolidayCatalog
             regionsNode.EnumerateArray().All(value => value.ValueKind == JsonValueKind.String &&
                 Regex.IsMatch(value.GetString() ?? "", "^" + Regex.Escape(country) + "-[A-Z0-9-]{1,60}$")));
         var knownRegions = regionsNode.EnumerateArray().Select(value => value.GetString()!).ToHashSet(StringComparer.Ordinal);
+        Require(knownRegions.SetEquals(expectedRegions));
+        if (OfficialHolidayCatalogData.ExclusiveCountries.Contains(country) &&
+            targets.Select(target => target.Code).Distinct(StringComparer.Ordinal).Count() > 1)
+            throw new ArgumentException(translate("School holidays are not available for this region."));
         if (targets.Any(target => target.Code.Length > 0 && !knownRegions.Contains(target.Code)))
             throw new ArgumentException(translate("School holidays are not available for this region."));
-        var coverageYears = new Dictionary<string, HashSet<int>>(StringComparer.Ordinal);
-        foreach (var (kind, key) in new[] { ("public-holiday", "publicYears"), ("school-holiday", "schoolYears") })
+        var coverageYears = new Dictionary<string, Dictionary<string, HashSet<int>>>(StringComparer.Ordinal);
+        foreach (var (kind, prefix) in new[] { ("public-holiday", "public"), ("school-holiday", "school") })
         {
-            Require(data.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.Array &&
+            Require(data.TryGetProperty(prefix + "Years", out var value) && value.ValueKind == JsonValueKind.Array &&
                 value.EnumerateArray().All(item => item.ValueKind == JsonValueKind.Number &&
                     item.TryGetInt32(out var year) && year is >= 1900 and <= 2200));
-            coverageYears[kind] = value.EnumerateArray().Select(item => item.GetInt32()).ToHashSet();
+            var available = value.EnumerateArray().Select(item => item.GetInt32()).ToHashSet();
+            Require(data.TryGetProperty(prefix + "Coverage", out var scopes) && scopes.ValueKind == JsonValueKind.Object);
+            var scopeYears = new Dictionary<string, HashSet<int>>(StringComparer.Ordinal);
+            foreach (var scope in scopes.EnumerateObject())
+            {
+                Require((scope.Name.Length == 0 || knownRegions.Contains(scope.Name)) &&
+                    scope.Value.ValueKind == JsonValueKind.Array && scope.Value.EnumerateArray().All(item =>
+                    item.ValueKind == JsonValueKind.Number && item.TryGetInt32(out var year) && available.Contains(year)));
+                scopeYears[scope.Name] = scope.Value.EnumerateArray().Select(item => item.GetInt32()).ToHashSet();
+            }
+            coverageYears[kind] = scopeYears;
         }
         Require(data.TryGetProperty("entries", out var rows) && rows.ValueKind == JsonValueKind.Array);
         language = language.Trim().Split(['-', '_', '.', '@'], 2)[0].ToUpperInvariant();
@@ -72,9 +86,9 @@ internal static class OfficialHolidayCatalog
             Require(DateOnly.TryParseExact(from, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var start) &&
                 DateOnly.TryParseExact(to, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end) && end >= start);
             var kind = Text(item, "art"); var type = Text(item, "providerType"); var temporal = Text(item, "temporalScope");
-            Require((kind == "public-holiday" && type is ("Public" or "Bank" or "Optional") ||
+            Require((kind == "public-holiday" && type is ("Public" or "Bank" or "Optional" or "Observance") ||
                     kind == "school-holiday" && type is ("School" or "BackToSchool" or "EndOfLessons")) &&
-                    temporal is ("FullDay" or "HalfDay"));
+                    temporal is ("FullDay" or "HalfDay" or "PartDay"));
             Require(item.TryGetProperty("nationwide", out var whole) && whole.ValueKind is JsonValueKind.True or JsonValueKind.False);
             var nationwide = whole.GetBoolean();
             Require(item.TryGetProperty("regions", out var scopesNode) && scopesNode.ValueKind == JsonValueKind.Array &&
@@ -98,12 +112,11 @@ internal static class OfficialHolidayCatalog
         var certified = new List<HolidayFetchScope>();
         foreach (var target in targets.Select(target => target.Code).Distinct(StringComparer.Ordinal))
         {
-            // Country-only US/GB responses preserve positive regional records,
-            // without claiming national cache replacement or full-day authority.
-            if (target.Length == 0 && knownRegions.Count > 0) continue;
-            foreach (var (kind, publishedYears) in coverageYears)
+            // No fallback from a positive year label to replacement authority.
+            foreach (var (kind, byScope) in coverageYears)
             {
                 if (kind == "school-holiday" && !includeSchool) continue;
+                if (!byScope.TryGetValue(target, out var publishedYears)) continue;
                 foreach (var year in years.Where(publishedYears.Contains))
                     certified.Add(new HolidayFetchScope(country, target, kind, $"{year}-01-01", $"{year}-12-31"));
             }

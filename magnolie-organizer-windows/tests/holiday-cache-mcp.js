@@ -7,13 +7,13 @@ harness._compile(fs.readFileSync(file, "utf8").split("async function run(web)")[
 const plain = value => JSON.parse(JSON.stringify(value));
 const old = (id, country = "DE", region = "DE-SN", art = "public-holiday") => ({ id, country, region, regions: [region], art,
   von: "2026-11-01", bis: "2026-11-01", name: "MCP cache fixture", nationwide: false });
-const modes = ["success", "failed HTTP", "failed save", "France scoped", "France foreign", "Belgium scoped", "Netherlands foreign", "Poland held", "Germany missing", "Austria missing", "Switzerland missing", "Liechtenstein missing", "Luxembourg missing", "Italy missing", "Spain empty", "Germany unselected"];
+const modes = ["success", "failed HTTP", "failed save", "France scoped", "France foreign", "Belgium scoped", "Netherlands foreign", "Poland held", "Germany missing", "Austria missing", "Switzerland missing", "Liechtenstein missing", "Luxembourg missing", "Italy missing", "Spain empty", "Germany unselected", "Italy unselected", "Spain unselected"];
 const results = [];
 (async () => {
   for (const web of harness.exports.roots) {
     for (const mode of modes) {
       const [land, selectedRegion] = ({ France: ["FR", "FR-ZA"], Belgium: ["BE", "BE-FR"], Netherlands: ["NL", "NL-NO"], Poland: ["PL", ""],
-        Austria: ["AT", "AT-9"], Switzerland: ["CH", "CH-ZH"], Liechtenstein: ["LI", ""], Luxembourg: ["LU", ""], Italy: ["IT", ""], Spain: ["ES", ""] })[mode.split(" ")[0]] || ["DE", "DE-SN"];
+        Austria: ["AT", "AT-9"], Switzerland: ["CH", "CH-ZH"], Liechtenstein: ["LI", ""], Luxembourg: ["LU", ""], Italy: ["IT", "IT-TR-BZ"], Spain: ["ES", "ES-MD"] })[mode.split(" ")[0]] || ["DE", "DE-SN"];
       const region = mode.endsWith("unselected") ? "" : selectedRegion;
       const school = land !== "DE" || mode.startsWith("Germany"), foreign = mode.endsWith("foreign");
       const empty = mode.endsWith("empty"), simple = !school || land === "PL" || mode.endsWith("missing") || empty || mode.endsWith("unselected");
@@ -58,7 +58,8 @@ const results = [];
         const response = await call(request(3, "tools/call", { name: "organizer_holidays_retrieve", arguments: { expected_revision: read.revision, years: [2026] } }));
         assert.deepEqual(nativeRequest.jahre, [2026]);
         assert.equal(nativeRequest.region, region); assert.equal(nativeRequest.ferien, school);
-        assert.equal(nativeRequest.regionErforderlich, ["DE", "AT", "CH"].includes(land));
+        assert.equal(nativeRequest.regionErforderlich, ["DE", "AT", "CH", "IT", "ES"].includes(land));
+        assert.deepEqual(nativeRequest.regionen, [], "MCP retains one explicit school area or the unselected country view");
         if (mode === "success" || land === "PL" || mode.endsWith("missing") || empty || mode.endsWith("unselected")) {
           assert.equal(response.result.isError, false, JSON.stringify(response)); assert.equal(response.result.structuredContent.persisted, true);
           assert.equal(response.result.structuredContent.imported_count, empty ? 0 : 1); assert.ok(saves > 0);
@@ -97,7 +98,10 @@ const results = [];
           const save = b.saves().at(-1); assert.deepEqual(JSON.parse(save.text).feiertage, remaining);
         }
         results.push({ web: path.relative(path.resolve(__dirname, "../.."), web), mode, passed: true });
-      } finally { clearTimeout(watchdog); b.close(); }
+      } finally {
+        clearTimeout(watchdog); b.close();
+        await new Promise(resolve => setImmediate(resolve)); if (global.gc) global.gc();
+      }
     }
   }
   console.log(`Holiday MCP: ${results.length}/${modes.length * harness.exports.roots.length} actual-protocol/SaveACK cases passed.`);

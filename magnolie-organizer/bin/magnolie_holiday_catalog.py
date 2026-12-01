@@ -2,9 +2,10 @@
 from datetime import date
 import json
 import re
+from magnolie_holiday_catalog_data import COUNTRY_REGIONS, EXCLUSIVE_COUNTRIES
 
-_COUNTRIES = frozenset({"US", "GB", "RU", "TR"})
-_TYPES = {"public-holiday": {"Public", "Bank", "Optional"},
+_COUNTRIES = frozenset(COUNTRY_REGIONS)
+_TYPES = {"public-holiday": {"Public", "Bank", "Optional", "Observance"},
           "school-holiday": {"School", "BackToSchool", "EndOfLessons"}}
 
 
@@ -27,20 +28,30 @@ def official_holidays(country, targets, years, include_school, language="EN", tr
     except (TypeError, ValueError) as error:
         raise RuntimeError(translate("The holiday service returned an unreadable response.")) from error
     require(isinstance(catalog, dict) and type(catalog.get("schemaVersion")) is int
-            and catalog["schemaVersion"] == 1 and isinstance(catalog.get("countries"), dict))
+            and catalog["schemaVersion"] == 2 and isinstance(catalog.get("countries"), dict))
     data = catalog["countries"].get(country)
     require(isinstance(data, dict))
     known_regions = data.get("regions")
     require(isinstance(known_regions, list) and all(isinstance(code, str)
             and re.fullmatch(re.escape(country) + r"-[A-Z0-9-]{1,60}", code) for code in known_regions))
+    require(set(known_regions) == set(COUNTRY_REGIONS[country]))
+    if country in EXCLUSIVE_COUNTRIES and len({code for code, _ in targets}) > 1:
+        raise RuntimeError(translate("School holidays are not available for this region."))
     for code, _name in targets:
         if code and code not in known_regions:
             raise RuntimeError(translate("School holidays are not available for this region."))
     coverage_years = {}
-    for kind, key in (("public-holiday", "publicYears"), ("school-holiday", "schoolYears")):
-        value = data.get(key)
-        require(isinstance(value, list) and all(type(year) is int and 1900 <= year <= 2200 for year in value))
-        coverage_years[kind] = set(value)
+    for kind, prefix in (("public-holiday", "public"), ("school-holiday", "school")):
+        available = data.get(prefix + "Years")
+        require(isinstance(available, list) and all(type(year) is int and 1900 <= year <= 2200 for year in available))
+        value = data.get(prefix + "Coverage")
+        require(isinstance(value, dict))
+        scopes = {}
+        for code, certified in value.items():
+            require((code == "" or code in known_regions) and isinstance(certified, list)
+                    and all(type(year) is int and year in available for year in certified))
+            scopes[code] = set(certified)
+        coverage_years[kind] = scopes
     raw_entries = data.get("entries")
     require(isinstance(raw_entries, list))
     language = re.split(r"[-_.@]", str(language).strip())[0].upper()
@@ -72,7 +83,7 @@ def official_holidays(country, targets, years, include_school, language="EN", tr
         kind = item.get("art")
         require(isinstance(kind, str) and kind in _TYPES
                 and isinstance(item.get("providerType"), str) and item["providerType"] in _TYPES[kind]
-                and isinstance(item.get("temporalScope"), str) and item["temporalScope"] in {"FullDay", "HalfDay"})
+                and isinstance(item.get("temporalScope"), str) and item["temporalScope"] in {"FullDay", "HalfDay", "PartDay"})
         nationwide, regions = item.get("nationwide"), item.get("regions")
         require(type(nationwide) is bool and isinstance(regions, list)
                 and all(isinstance(code, str) and code in known_regions for code in regions)
@@ -100,15 +111,13 @@ def official_holidays(country, targets, years, include_school, language="EN", tr
         entries.append(group)
     coverage = []
     for code, _label in dict.fromkeys(targets):
-        # US/GB are regional catalogs. Country-only positive facts are useful,
-        # but cannot certify replacement or whole-day authority for the country.
-        if not code and known_regions:
-            continue
-        for kind, published_years in coverage_years.items():
+        # Only explicit scope/year certification permits replacement. Positive
+        # partial dates, observances and available-year labels grant no authority.
+        for kind, by_scope in coverage_years.items():
             if kind == "school-holiday" and not include_school:
                 continue
             for year in years:
-                if year in published_years:
+                if year in by_scope.get(code, set()):
                     scope = {"country": country, "region": code, "art": kind,
                              "von": f"{year}-01-01", "bis": f"{year}-12-31"}
                     if scope not in coverage:

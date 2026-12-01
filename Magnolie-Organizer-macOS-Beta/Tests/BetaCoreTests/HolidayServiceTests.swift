@@ -3,6 +3,241 @@ import XCTest
 @testable import BetaCore
 
 final class HolidayServiceTests: XCTestCase {
+    func testGlobalCatalogEveryCountryAndRegionPreservesScopeAndCertifiedYears() async throws {
+        let root = try JSONSerialization.jsonObject(with: Data(OfficialHolidayCatalogData.json.utf8)) as! [String: Any]
+        let profiles = root["countries"] as! [String: [String: Any]]
+        XCTAssertEqual(profiles.count, 36)
+        for (country, areas) in OfficialHolidayCatalogData.regions {
+            let transport = offlineTransport()
+            let service = HolidayService(transport: transport)
+            for area in [""] + areas.sorted() {
+                let query = try HolidayService.Query(country: country,
+                    regions: area.isEmpty ? [] : [.init(code: area, name: area)], years: [2026, 2027, 2028], includeSchool: true)
+                let result = try await service.fetchResult(query)
+                XCTAssertFalse(result.entries.isEmpty, country + area)
+                XCTAssertTrue(result.entries.allSatisfy { $0.country == country &&
+                    ($0.nationwide || area.isEmpty || $0.regions.contains(area)) && $0.nationwide == $0.regions.isEmpty }, country + area)
+                var expected = Set<String>()
+                for prefix in ["public", "school"] {
+                    let scopes = profiles[country]![prefix + "Coverage"] as! [String: [Int]]
+                    for year in scopes[area] ?? [] where [2026, 2027, 2028].contains(year) {
+                        expected.insert("\(country)|\(area)|\(prefix)-holiday|\(year)-01-01|\(year)-12-31")
+                    }
+                }
+                XCTAssertEqual(Set(result.coverage.map { "\($0.country)|\($0.region)|\($0.kind)|\($0.start)|\($0.end)" }), expected, country + area)
+            }
+            XCTAssertTrue(transport.requests.isEmpty)
+            if OfficialHolidayCatalogData.exclusiveCountries.contains(country), areas.count > 1 {
+                XCTAssertThrowsError(try HolidayService.Query(country: country,
+                    regions: areas.sorted().prefix(2).map { .init(code: $0, name: $0) }, years: [2026], includeSchool: true))
+            }
+        }
+    }
+
+    func testGlobalPartialDaysAndInformationalStatusNeverBecomeFullDayLeave() async throws {
+        let service = HolidayService(transport: offlineTransport())
+        let ukraine = try await service.fetchResult(.init(country: "UA", years: [2026, 2027], includeSchool: true))
+        XCTAssertEqual(ukraine.entries.count, 22); XCTAssertTrue(ukraine.coverage.isEmpty)
+        XCTAssertTrue(ukraine.entries.allSatisfy { $0.providerType == "Observance" && !$0.comment.isEmpty })
+        let queensland = try await service.fetchResult(.init(country: "AU", regions: [.init(code: "AU-QLD", name: "Queensland")],
+            years: [2026, 2027], includeSchool: true))
+        let evening = queensland.entries.filter { $0.temporalScope == "PartDay" }
+        XCTAssertEqual(evening.count, 2); XCTAssertTrue(evening.allSatisfy { $0.comment.contains("18:00") })
+        let china = try await service.fetchResult(.init(country: "CN", years: [2026, 2027], includeSchool: true))
+        XCTAssertEqual(china.entries.filter { $0.providerType == "Public" }.count, 14)
+        for day in ["2026-01-04", "2026-02-14", "2026-02-28", "2026-05-09", "2026-09-20", "2026-10-10",
+                    "2027-01-31", "2027-02-14", "2027-05-08", "2027-09-26", "2027-10-09"] {
+            XCTAssertFalse(china.entries.contains { $0.providerType == "Public" && $0.start <= day && day <= $0.end }, day)
+        }
+        let india = try await service.fetchResult(.init(country: "IN", regions: [.init(code: "IN-CG-DL", name: "Central offices")],
+            years: [2026, 2027], includeSchool: true))
+        XCTAssertTrue(india.entries.contains { $0.start == "2026-05-28" && $0.providerType == "Public" })
+        XCTAssertTrue(india.entries.contains { $0.start == "2026-04-14" && $0.providerType == "Public" })
+        XCTAssertEqual(india.entries.filter { $0.providerType == "Observance" }.count, 4)
+        XCTAssertFalse(india.coverage.contains { $0.start.hasPrefix("2027") })
+        let japan = try await service.fetchResult(.init(country: "JP", years: [2028], includeSchool: true))
+        XCTAssertFalse(japan.entries.contains { $0.kind == "public-holiday" })
+        XCTAssertTrue(japan.entries.contains { $0.providerType == "School" && $0.regions == ["JP-YOKOHAMA-COMPULSORY"] })
+        XCTAssertTrue(japan.coverage.isEmpty)
+    }
+
+    func testOsloElectionSchoolDayDependsOnSchoolLevel() async throws {
+        let service = HolidayService(transport: offlineTransport())
+        for (region, closed) in [("NO-OSLO-GR", true), ("NO-OSLO-VGS", false)] {
+            let result = try await service.fetchResult(.init(country: "NO", regions: [.init(code: region, name: region)],
+                years: [2027], includeSchool: true))
+            XCTAssertEqual(result.entries.contains { $0.kind == "school-holiday" && $0.providerType == "School" &&
+                $0.start <= "2027-09-13" && "2027-09-13" <= $0.end }, closed)
+            XCTAssertFalse(result.coverage.contains { $0.kind == "school-holiday" })
+        }
+    }
+
+    func testChineseSchoolLevelsKeepDistinctBreaksAndPublicWorkdayStatus() async throws {
+        let transport = offlineTransport()
+        let service = HolidayService(transport: transport)
+        for (region, periods) in [
+            ("CN-BJ-COMPULSORY", ["2027-01-18|2027-02-21", "2027-07-06|2027-08-31"]),
+            ("CN-BJ-UPPER", ["2027-01-25|2027-02-21", "2027-07-13|2027-08-31"]),
+            ("CN-SH-SCHOOLS", ["2027-01-23|2027-02-21", "2027-07-01|2027-08-31"])
+        ] {
+            let result = try await service.fetchResult(.init(country: "CN", regions: [.init(code: region, name: region)],
+                years: [2026, 2027], includeSchool: true))
+            let school = result.entries.filter { $0.providerType == "School" }
+            XCTAssertEqual(school.map { "\($0.start)|\($0.end)" }, periods, region)
+            XCTAssertTrue(school.allSatisfy { !$0.nationwide && $0.regions == [region] && $0.selectedRegions == [region] })
+            XCTAssertEqual(result.entries.filter { $0.providerType == "Public" }.count, 14)
+            XCTAssertTrue(school.contains { $0.start <= "2027-01-31" && "2027-01-31" <= $0.end })
+            XCTAssertFalse(result.entries.contains { $0.providerType == "Public" && $0.start <= "2027-01-31" && "2027-01-31" <= $0.end })
+            XCTAssertFalse(result.coverage.contains { $0.kind == "school-holiday" })
+        }
+        XCTAssertTrue(transport.requests.isEmpty)
+    }
+
+    func testKVSRegionalSchoolCalendarsDoNotInheritCentralOfficeHolidays() async throws {
+        let transport = offlineTransport()
+        let service = HolidayService(transport: transport)
+        for (region, periods) in [
+            ("IN-KVS-CHENNAI", ["2026-05-03|2026-06-20", "2026-10-15|2026-10-24", "2026-12-23|2027-01-02"]),
+            ("IN-KVS-ERNAKULAM", ["2026-04-09|2026-05-28", "2026-10-15|2026-10-24", "2026-12-23|2027-01-01"])
+        ] {
+            let result = try await service.fetchResult(.init(country: "IN", regions: [.init(code: region, name: region)],
+                years: [2026, 2027], includeSchool: true))
+            XCTAssertEqual(result.entries.map { "\($0.start)|\($0.end)" }, periods, region)
+            XCTAssertTrue(result.entries.allSatisfy { $0.providerType == "School" && !$0.nationwide && $0.regions == [region] })
+            XCTAssertTrue(result.coverage.isEmpty)
+            let publicOnly = try await service.fetchResult(.init(country: "IN", regions: [.init(code: region, name: region)],
+                years: [2026, 2027], includeSchool: false))
+            XCTAssertTrue(publicOnly.entries.isEmpty && publicOnly.coverage.isEmpty)
+        }
+        XCTAssertTrue(transport.requests.isEmpty)
+    }
+
+    func testYokohamaSchoolRulesKeepChangedSummerAndPublished2028Periods() async throws {
+        let transport = offlineTransport()
+        let service = HolidayService(transport: transport)
+        let region = HolidayService.Region(code: "JP-YOKOHAMA-COMPULSORY", name: "Yokohama compulsory schools")
+        let result = try await service.fetchResult(.init(country: "JP", regions: [region], years: [2026, 2027, 2028], includeSchool: true))
+        let school = result.entries.filter { $0.providerType == "School" }
+        XCTAssertEqual(school.map { "\($0.start)|\($0.end)" }, [
+            "2026-04-01|2026-04-06", "2026-07-21|2026-08-26", "2026-12-26|2027-01-06", "2027-03-26|2027-03-31",
+            "2027-04-01|2027-04-06", "2027-07-21|2027-08-31", "2027-12-26|2028-01-06", "2028-03-26|2028-03-31"])
+        XCTAssertTrue(school.allSatisfy { !$0.nationwide && $0.regions == [region.code] })
+        let published = try await service.fetchResult(.init(country: "JP", regions: [region], years: [2028], includeSchool: true))
+        XCTAssertEqual(published.entries.map { "\($0.start)|\($0.end)" }, ["2027-12-26|2028-01-06", "2028-03-26|2028-03-31"])
+        XCTAssertTrue(published.entries.allSatisfy { $0.providerType == "School" })
+        XCTAssertTrue(published.coverage.isEmpty)
+        XCTAssertTrue(transport.requests.isEmpty)
+    }
+
+    func testArabicSchoolAuthoritiesAndFutureUAEPeriodsKeepExactLimitedScope() async throws {
+        let transport = offlineTransport()
+        let service = HolidayService(transport: transport)
+        for (country, region, start, end) in [
+            ("EG", "EG-MOE-SCHOOLS", "2027-01-23", "2027-02-04"),
+            ("JO", "JO-MOE-SCHOOLS", "2027-01-05", "2027-01-23"),
+            ("KW", "KW-MOE-SCHOOLS", "2027-01-24", "2027-02-04"),
+            ("SY", "SY-MOE-SCHOOLS", "2027-01-13", "2027-01-21"),
+            ("SD", "SD-GZ-SCHOOLS", "2027-02-07", "2027-02-13")
+        ] {
+            let result = try await service.fetchResult(.init(country: country, regions: [.init(code: region, name: region)],
+                years: [2027], includeSchool: true))
+            let school = result.entries.filter { $0.providerType == "School" }
+            XCTAssertEqual(school.map { "\($0.start)|\($0.end)" }, ["\(start)|\(end)"], region)
+            XCTAssertTrue(school.allSatisfy { !$0.nationwide && $0.regions == [region] && $0.temporalScope == "FullDay" })
+            XCTAssertFalse(result.coverage.contains { $0.kind == "school-holiday" })
+        }
+        let published = try await service.fetchResult(.init(country: "AE", regions: [.init(code: "AE-MOE", name: "Ministry schools")],
+            years: [2027, 2028, 2029], includeSchool: true))
+        let periods = Set(published.entries.filter { $0.providerType == "School" }.map { "\($0.start)|\($0.end)" })
+        XCTAssertTrue(Set(["2027-10-11|2027-10-17", "2027-12-13|2028-01-02", "2028-03-27|2028-04-02",
+            "2028-10-16|2028-10-22", "2028-12-11|2029-01-01", "2029-03-29|2029-04-01"]).isSubset(of: periods))
+        XCTAssertFalse(published.coverage.contains { $0.kind == "school-holiday" })
+        let future = try await service.fetchResult(.init(country: "AE", regions: [.init(code: "AE-MOE", name: "Ministry schools")],
+            years: [2029], includeSchool: true))
+        XCTAssertEqual(future.entries.map { "\($0.start)|\($0.end)" }, ["2028-12-11|2029-01-01", "2029-03-29|2029-04-01"])
+        XCTAssertTrue(future.entries.allSatisfy { $0.providerType == "School" && $0.regions == ["AE-MOE"] })
+        XCTAssertTrue(future.coverage.isEmpty)
+        XCTAssertTrue(transport.requests.isEmpty)
+    }
+
+    func testRegionalProviderOriginalResponsesKeepExactCodesDatesAndSourceGeography() async throws {
+        for (country, region, start, end) in [
+            ("IT", "IT-TR-BZ", "2026-02-14", "2026-02-22"), ("IT", "IT-TR-TN", "2026-02-16", "2026-02-18"),
+            ("IT", "IT-TO", "2026-04-02", "2026-04-07"), ("IT", "IT-TO-FI", "2026-04-02", "2026-04-07"),
+            ("ES", "ES-MD", "2026-03-28", "2026-04-05"), ("ES", "ES-CT", "2026-03-28", "2026-04-06"),
+            ("ES", "ES-AN-SE", "2026-03-30", "2026-04-05"), ("PT", "PT-LI-LI", "2026-03-30", "2026-04-10"),
+            ("PT", "PT-PO-PO", "2026-03-30", "2026-04-10"), ("RO", "RO-BU", "2026-02-16", "2026-02-20"),
+            ("RO", "RO-CJ", "2026-02-09", "2026-02-13"), ("SI", "SI-ZR", "2026-02-16", "2026-02-20"),
+            ("SI", "SI-VR", "2026-02-23", "2026-02-27"), ("SI", "SI-VR-SA-LU", "2026-02-23", "2026-02-27"),
+            ("SK", "SK-BL", "2026-02-16", "2026-02-20"), ("SK", "SK-KI", "2026-03-02", "2026-03-06")
+        ] {
+            let transport = Transport { request in
+                let fields = Dictionary(uniqueKeysWithValues: URLComponents(url: request.url, resolvingAgainstBaseURL: false)!
+                    .queryItems!.map { ($0.name, $0.value ?? "") })
+                XCTAssertEqual(request.url.scheme, "https"); XCTAssertEqual(request.url.host, "openholidaysapi.org")
+                XCTAssertEqual(fields, ["countryIsoCode": country, "subdivisionCode": region, "languageIsoCode": "EN",
+                    "validFrom": "2026-01-01", "validTo": "2026-12-31"])
+                XCTAssertTrue(["/PublicHolidays", "/SchoolHolidays"].contains(request.url.path))
+                return BoundedHTTPResponse(status: 200, body: try self.providerFixture(region, String(request.url.path.dropFirst())))
+            }
+            let result = try await HolidayService(transport: transport).fetchResult(.init(country: country,
+                regions: [.init(code: region, name: region)], years: [2026], includeSchool: true, language: "EN"))
+            XCTAssertEqual(transport.requests.map { $0.url.path }, ["/PublicHolidays", "/SchoolHolidays"])
+            XCTAssertTrue(result.entries.contains { $0.providerType == "School" && $0.start == start && $0.end == end }, region)
+            XCTAssertTrue(result.entries.allSatisfy { $0.country == country && $0.selectedRegions == [region] })
+            for endpoint in ["PublicHolidays", "SchoolHolidays"] {
+                let originals = try JSONSerialization.jsonObject(with: providerFixture(region, endpoint)) as! [[String: Any]]
+                for original in originals {
+                    let name = try XCTUnwrap((original["name"] as? [[String: String]])?.first { $0["language"] == "EN" }?["text"])
+                    let comment = (original["comment"] as? [[String: String]])?.first { $0["language"] == "EN" }?["text"] ?? ""
+                    let matching = result.entries.filter { $0.start == original["startDate"] as? String &&
+                        $0.end == original["endDate"] as? String && $0.name == name &&
+                        $0.providerType == original["type"] as? String && $0.comment == comment }
+                    XCTAssertEqual(matching.count, 1, region + " " + name)
+                    let entry = try XCTUnwrap(matching.first)
+                    XCTAssertEqual(entry.nationwide, original["nationwide"] as? Bool)
+                    XCTAssertEqual(entry.temporalScope, original["temporalScope"] as? String)
+                    XCTAssertEqual(entry.regions, (original["subdivisions"] as? [[String: String]] ?? []).compactMap { $0["code"] }.sorted())
+                }
+            }
+            XCTAssertEqual(Set(result.coverage.map { $0.kind }), Set(["public-holiday", "school-holiday"]))
+            XCTAssertEqual(result.coverage.count, 2)
+            XCTAssertTrue(result.coverage.allSatisfy { $0.country == country && $0.region == region &&
+                $0.start == "2026-01-01" && $0.end == "2026-12-31" })
+        }
+    }
+
+    func testForeignAndUnreviewedRegionalProviderCodesFailBeforeHTTP() throws {
+        for (country, invalid) in [("IT", "IT-32"), ("ES", "ES-M"), ("PT", "PT-11"),
+                                   ("RO", "RO-B"), ("SI", "SI-061"), ("SK", "SK-BL-UNREVIEWED")] {
+            for region in [invalid, "DE-BY"] {
+                XCTAssertThrowsError(try HolidayService.Query(country: country,
+                    regions: [.init(code: region, name: region)], years: [2026], includeSchool: true), country + region)
+            }
+        }
+    }
+
+    func testProviderSchoolCohortsOptionalDaysAndEndMarkersAreNotPromoted() async throws {
+        func result(_ country: String, _ region: String) async throws -> HolidayService.Result {
+            let transport = Transport { request in
+                BoundedHTTPResponse(status: 200, body: try self.providerFixture(region, String(request.url.path.dropFirst())))
+            }
+            return try await HolidayService(transport: transport).fetchResult(.init(country: country,
+                regions: [.init(code: region, name: region)], years: [2026], includeSchool: true, language: "EN"))
+        }
+        let portugal = try await result("PT", "PT-LI-LI")
+        XCTAssertEqual(portugal.entries.filter { $0.providerType == "School" && $0.end == "2026-09-10" }
+            .map { "\($0.start)|\($0.comment)" }, ["2026-06-06|9th, 11th and 12th grades",
+                "2026-06-13|5th, 6th, 7th, 8th and 10th grades", "2026-07-01|Pre-school education and 1st, 2nd, 3rd and 4th grades"])
+        XCTAssertTrue(portugal.entries.contains { $0.providerType == "Optional" && $0.start == "2026-06-13" && $0.regions.contains("PT-LI-LI") })
+        XCTAssertFalse(portugal.entries.contains { $0.providerType == "Public" && $0.start <= "2026-06-13" && "2026-06-13" <= $0.end })
+        for (region, day) in [("IT-TR-BZ", "2026-06-16"), ("IT-TR-TN", "2026-06-10")] {
+            let italy = try await result("IT", region)
+            XCTAssertTrue(italy.entries.contains { $0.providerType == "EndOfLessons" && $0.start == day && $0.end == day })
+            XCTAssertFalse(italy.entries.contains { $0.providerType == "School" && $0.start <= day && day <= $0.end })
+        }
+    }
+
     private final class Transport: BoundedHTTPTransport {
         var requests: [BoundedHTTPRequest] = []
         let handler: (BoundedHTTPRequest) throws -> BoundedHTTPResponse
@@ -14,6 +249,22 @@ final class HolidayServiceTests: XCTestCase {
     private func body(_ objects: [[String: Any]]) throws -> Data { try JSONSerialization.data(withJSONObject: objects) }
     private func offlineTransport() -> Transport {
         Transport { _ in throw BetaError("Official calendar unexpectedly attempted HTTP.") }
+    }
+    private func providerFixture(_ region: String, _ endpoint: String) throws -> Data {
+        var starts = [URL(fileURLWithPath: #filePath).deletingLastPathComponent(),
+                      URL(fileURLWithPath: FileManager.default.currentDirectoryPath)]
+        if let workspace = ProcessInfo.processInfo.environment["GITHUB_WORKSPACE"] { starts.append(URL(fileURLWithPath: workspace)) }
+        for start in starts {
+            var directory = start.standardizedFileURL
+            while true {
+                let file = directory.appendingPathComponent("contracts/fixtures/holiday-provider-regions-2026-11-30/\(region)-\(endpoint)-2026.json")
+                if FileManager.default.fileExists(atPath: file.path) { return try Data(contentsOf: file) }
+                let parent = directory.deletingLastPathComponent()
+                if parent.path == directory.path { break }
+                directory = parent
+            }
+        }
+        throw BetaError("Missing archived regional provider fixture: \(region) \(endpoint)")
     }
     func testOfficialCountryCalendarsDispatchWithoutHTTPAndCertifyOnlySupportedScopes() async throws {
         for country in ["US", "GB", "RU", "TR"] {
@@ -50,7 +301,7 @@ final class HolidayServiceTests: XCTestCase {
             [["US-FED", "public-holiday", "2026-01-01"], ["US-FED", "public-holiday", "2027-01-01"]])
         XCTAssertTrue(transport.requests.isEmpty)
     }
-    func testOfficialBritishNationSelectionAndGroupingKeepExactRegions() async throws {
+    func testOfficialBritishNationSelectionRejectsCombinedScopesAndKeepsExactRegions() async throws {
         let transport = offlineTransport()
         let service = HolidayService(transport: transport)
         func query(_ regions: [HolidayService.Region]) throws -> HolidayService.Query {
@@ -65,13 +316,23 @@ final class HolidayServiceTests: XCTestCase {
         XCTAssertTrue(scotland.entries.contains { $0.start == "2026-08-03" })
         XCTAssertFalse(england.entries.contains { $0.start == "2026-08-03" })
         XCTAssertTrue(england.entries.allSatisfy { $0.selectedRegions == ["GB-ENG"] && $0.regions.contains("GB-ENG") })
-        let all = try await service.fetchResult(query([.init(code: "GB-ENG", name: "England"), .init(code: "GB-WLS", name: "Wales"),
+        for (code, label) in [("GB-ENG", "England"), ("GB-WLS", "Wales"), ("GB-SCT", "Scotland"), ("GB-NIR", "Northern Ireland")] {
+            let nation = try await service.fetchResult(query([.init(code: code, name: label)]))
+            let january = try XCTUnwrap(nation.entries.first { $0.start == "2026-01-01" && $0.providerType == "Public" })
+            XCTAssertEqual(january.name, "New Year’s Day")
+            XCTAssertEqual(january.selectedRegions, [code]); XCTAssertEqual(january.regionLabel, label)
+            XCTAssertTrue(january.regions.contains(code)); XCTAssertFalse(january.nationwide)
+            XCTAssertEqual(nation.coverage.count, 1)
+            XCTAssertTrue(nation.coverage.allSatisfy { $0.region == code && $0.kind == "public-holiday" })
+        }
+        XCTAssertThrowsError(try query([.init(code: "GB-ENG", name: "England"), .init(code: "GB-WLS", name: "Wales"),
             .init(code: "GB-SCT", name: "Scotland"), .init(code: "GB-NIR", name: "Northern Ireland")]))
-        let january = try XCTUnwrap(all.entries.first { $0.start == "2026-01-01" })
-        XCTAssertEqual(january.regions, ["GB-ENG", "GB-NIR", "GB-SCT", "GB-WLS"])
-        XCTAssertEqual(january.regionLabel, "England, Northern Ireland, Scotland, Wales")
-        XCTAssertEqual(all.coverage.count, 4)
-        XCTAssertTrue(all.coverage.allSatisfy { !$0.region.isEmpty && $0.kind == "public-holiday" })
+        for code in ["GB-ENG-LEEDS-LA", "GB-WLS-CARDIFF", "GB-SCT-EDINBURGH", "GB-NIR-COMMON"] {
+            let school = try await service.fetchResult(query([.init(code: code, name: code)]))
+            XCTAssertTrue(school.entries.contains { $0.providerType == "Public" && $0.start == "2026-01-01" && $0.regions.contains(code) })
+            XCTAssertTrue(school.entries.contains { $0.providerType == "School" && $0.regions.contains(code) })
+            XCTAssertTrue(school.coverage.isEmpty, "School authority must not inherit a whole-year replacement scope: " + code)
+        }
         XCTAssertTrue(transport.requests.isEmpty)
     }
     func testOfficialRussianStatutoryAndTransferredDaysExcludeWorkingSaturday() async throws {
