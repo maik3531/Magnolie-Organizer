@@ -21,6 +21,12 @@ aufgeführt.
   Quellbindung liegen unter `pruefnachweise/windows-gui-preflight-884/`.
   Der native `READY`-Startpfad bleibt auf diesem kleinen CI-Desktop ungeprüft.
   Der bisherige installierte Handbuch-/Fensterschlussnachweis bleibt offen.
+  Der Folgepatch trennt im Build klar gekennzeichnete, unsignierte
+  CI-Transport-ZIPs von den regulären Windows-Selbsttests. Der reguläre
+  Bau wartet auf den tatsächlichen Prozess-Exitcode. Der fehlende deutsche
+  Windows-Wörterbuchbestand im gehosteten Selbsttest ist unter #891 erfasst.
+  Vier unzulässige Transport-Aufrufe und der Release-Audit sind geprüft;
+  die vollständige Transport-CI und die native GUI-Abnahme stehen aus.
   Umfang, Wiederholung und Grenzen stehen im
   [Übergabevertrag](contracts/windows-gui-preflight-884.md).
 

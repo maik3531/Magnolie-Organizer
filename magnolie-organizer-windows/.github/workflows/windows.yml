@@ -29,12 +29,12 @@ jobs:
       - name: Standalone-Quellarchiv bauen und aus dem Archiv testen
         shell: pwsh
         run: ./build/BuildSource.ps1
-      - name: Unsigniertes ZIP bauen und testen
+      - name: Unsigniertes Transport-ZIP bauen und Paketinhalt prüfen
         if: ${{ github.event_name != 'workflow_dispatch' || !inputs.official_release }}
         shell: pwsh
         env:
           MAGNOLIE_CONTRIBUTOR_HASH: ${{ secrets.MAGNOLIE_CONTRIBUTOR_HASH }}
-        run: ./build/Build.ps1
+        run: ./build/Build.ps1 -HostedTransport
       - name: NSIS einrichten
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.official_release }}
         shell: pwsh

@@ -1,12 +1,18 @@
 param(
     [switch] $BuildInstaller,
     [switch] $CrossCompile,
-    [string] $Destination
+    [string] $Destination,
+    [switch] $HostedTransport
 )
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot "Release.Common.ps1")
+
+$official = $env:MAGNOLIE_OFFICIAL_RELEASE -eq "1"
+if ($HostedTransport -and ($official -or $BuildInstaller -or $CrossCompile)) {
+    throw '-HostedTransport erlaubt nur ein unsigniertes Windows-ZIP ohne Installer.'
+}
 
 $root = Split-Path -Parent $PSScriptRoot
 $outputRoot = $root
@@ -35,7 +41,6 @@ if ($Destination) {
     } else { [IO.File]::SetUnixFileMode($outputRoot, [IO.UnixFileMode]::UserRead -bor [IO.UnixFileMode]::UserWrite -bor [IO.UnixFileMode]::UserExecute) }
 }
 $version = Get-ReleaseVersion $root
-$official = $env:MAGNOLIE_OFFICIAL_RELEASE -eq "1"
 $hash = $env:MAGNOLIE_CONTRIBUTOR_HASH
 $runningOnWindows = [Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([Runtime.InteropServices.OSPlatform]::Windows)
 $runningOnLinux = [Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([Runtime.InteropServices.OSPlatform]::Linux)
@@ -43,6 +48,9 @@ $signingRequested = @(
     @("MAGNOLIE_SIGNTOOL", "MAGNOLIE_SIGN_CERTIFICATE", "MAGNOLIE_SIGN_PASSWORD", "MAGNOLIE_SIGN_PUBLISHER", "MAGNOLIE_TIMESTAMP_URL") |
         Where-Object { [Environment]::GetEnvironmentVariable($_) }
 )
+if ($HostedTransport -and $signingRequested.Count) {
+    throw '-HostedTransport verweigert konfigurierte Signierung.'
+}
 if ($CrossCompile) {
     if (-not $runningOnLinux) { throw "-CrossCompile ist ausschließlich für einen Linux-Bau bestimmt." }
     if ($official) { throw "-CrossCompile kann keine offizielle Ausgabe erzeugen." }
@@ -259,7 +267,10 @@ try {
             -SignTool $script:signingConfiguration['MAGNOLIE_SIGNTOOL'] `
             -Report (Join-Path $publicationStage 'payload-signatures.json')
     }
-    if ($CrossCompile) {
+    if ($CrossCompile -or $HostedTransport) {
+        if ($HostedTransport) {
+            Write-Warning 'HOSTED TRANSPORT: WINDOWS-ANWENDUNGSSELBSTTESTS NICHT AUSGEFÜHRT. Native Prüfung erforderlich.'
+        }
         $marker = @(
             "windowsRuntimeVerified=false"
             "windowsVmValidationRequired=true"
@@ -268,9 +279,9 @@ try {
         [IO.File]::WriteAllText((Join-Path $publish "WINDOWS-RUNTIME-UNVERIFIED.txt"), "$marker`n", [Text.Encoding]::ASCII)
     } else {
         if ($official) {
-            Invoke-NativeCommand $app @("--packaging-self-test")
+            Invoke-WindowsApplicationSelfTest $app '--packaging-self-test'
         }
-        Invoke-NativeCommand $app @("--self-test")
+        Invoke-WindowsApplicationSelfTest $app '--self-test'
         Invoke-NativeCommand "dotnet" @("run", "--project", (Join-Path $buildRoot "tests/gui-preflight/GuiPreflight.csproj"),
             "--configuration", "Release", "--", "--report", (Join-Path $stage "gui-preflight.json"),
             "--run", $app, "--ui-self-test")

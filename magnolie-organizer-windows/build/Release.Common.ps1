@@ -262,6 +262,31 @@ function Invoke-NativeCommand([string] $FilePath, [object[]] $ArgumentList = @()
     }
 }
 
+function Invoke-WindowsApplicationSelfTest {
+    param(
+        [Parameter(Mandatory)][string] $FilePath,
+        [Parameter(Mandatory)]
+        [ValidateSet('--self-test', '--packaging-self-test')][string] $TestSwitch
+    )
+
+    # PowerShell can return from invoking a WinExe before its process exits.
+    $startInfo = [Diagnostics.ProcessStartInfo]::new($FilePath, $TestSwitch)
+    $startInfo.UseShellExecute = $false
+    $process = [Diagnostics.Process]::Start($startInfo)
+    try {
+        $process.WaitForExit()
+        $exitCode = $process.ExitCode
+        if ($exitCode -ne 0) {
+            $error = [InvalidOperationException]::new("Windows-Selbsttest fehlgeschlagen: $TestSwitch (Exitcode $exitCode)")
+            $error.Data["Command"] = $FilePath
+            $error.Data["ExitCode"] = $exitCode
+            throw $error
+        }
+    } finally {
+        $process.Dispose()
+    }
+}
+
 function Initialize-StandaloneWebCatalogs([string] $Root, [string] $Python) {
     $comparison = if ([Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([Runtime.InteropServices.OSPlatform]::Windows)) { [StringComparison]::OrdinalIgnoreCase } else { [StringComparison]::Ordinal }
     if ([IO.Path]::GetFullPath($Root).Equals([IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot)), $comparison)) {

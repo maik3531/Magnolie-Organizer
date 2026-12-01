@@ -130,7 +130,24 @@ für eine Paketabnahme. Betriebssystem, .NET-/WinForms-Version und Architektur
 stehen im nativen Bericht; die anschließende Anwendung prüft weiterhin ihre
 eigenen tatsächlichen Fenstergrößen.
 
-`build/Build.ps1` führt nach dem Publish sowohl `--self-test` als auch `--ui-self-test` aus. Den UI-Test startet dabei die paketexterne Vorprüfung; ein blockierter oder fehlerhafter Vorlauf stoppt den Bau ohne GUI-PASS. Der UI-Test verwendet ein temporäres `%LOCALAPPDATA%`, startet im Tray verborgen, hält das MainForm-HWND über wiederholtes Hide/Restore stabil, rauchtestet DWM und bereitet eine native NotifyIcon-Benachrichtigung ohne eigene Popup-Form vor. Nur der explizite Linux-Modus `-CrossCompile` überspringt die Ausführung dieser Windows-EXE und des offiziellen `--packaging-self-test`; seine ZIP- und Installer-Inhalte tragen dafür zwingend `WINDOWS-RUNTIME-UNVERIFIED.txt` mit `artifactTrust=UNSIGNED` und benötigen anschließend eine Windows-VM-Prüfung. Der Installer heißt in offiziellem und Cross-Modus stets `Magnolie-Organizer-Windows-<version>-Setup-x64.exe`; der Audit schließt einen `-UNSIGNED`-Ausgabenamen aus, ohne die Authenticode- und Zeitstempelpflicht offizieller Builds zu lockern.
+`build/Build.ps1` führt im regulären Windows-Bau nach dem Publish
+`--self-test` und `--ui-self-test` aus, im offiziellen Bau zusätzlich
+`--packaging-self-test`. Der Bau wartet auf den tatsächlichen Prozess-Exitcode.
+Den UI-Test startet die paketexterne Vorprüfung; ein blockierter oder
+fehlerhafter Vorlauf stoppt den regulären Windows-Bau ohne GUI-PASS. Der
+UI-Test verwendet ein temporäres `%LOCALAPPDATA%`, startet im Tray verborgen,
+hält das MainForm-HWND über wiederholtes Hide/Restore stabil, rauchtestet DWM
+und bereitet eine native NotifyIcon-Benachrichtigung ohne eigene Popup-Form vor.
+
+Der gehostete CI-Aufruf `-HostedTransport` prüft das Quellarchiv, die Kern-
+und Webtests und den Paketinhalt, führt aber keine Anwendungsselbsttests aus.
+Er erzeugt nur ein unsigniertes, nicht hochgeladenes ZIP. Das ZIP enthält wie
+der Linux-Cross-Bau `WINDOWS-RUNTIME-UNVERIFIED.txt` mit `artifactTrust=UNSIGNED`;
+seine Laufzeitprüfung steht aus. `-HostedTransport` kann weder signieren noch
+einen Installer erzeugen. Der Installer heißt im offiziellen und Cross-Modus
+stets `Magnolie-Organizer-Windows-<version>-Setup-x64.exe`; der Audit schließt
+einen `-UNSIGNED`-Ausgabenamen aus. Authenticode, Zeitstempel und native Abnahme
+bleiben für offizielle Ausgaben erforderlich.
 
 ## Last
 
