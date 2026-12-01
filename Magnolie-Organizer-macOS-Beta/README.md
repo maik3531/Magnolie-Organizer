@@ -328,6 +328,24 @@ copies the verified UI/resources/licenses, and applies local ad-hoc signing.
 It refuses to overwrite an existing output app. It does not launch the app,
 build a DMG/PKG/production release, notarize, upload or publish anything.
 
+For the separately approved Mac candidate without Apple notarization (#810),
+use the same frozen projection and packaged import runtime in a clean checkout:
+
+```sh
+python3 tools/build_dev.py --import-runtime /absolute/private/build/import-python \
+  --expected-commit "$(git rev-parse HEAD)" \
+  --non-notarized-output /absolute/private/build/optimized-candidate
+```
+
+This path tests and compiles the optimized Swift `release` configuration on
+the native architecture. It writes the locally ad-hoc-signed `.app` and the
+verified checkout inventory to a new private directory outside the sources.
+The build manifest explicitly records that Apple has not notarized the app.
+The `.app` is the application bundle; a distribution ZIP can carry it intact.
+Release packaging, hash binding, a start from the final package on both native
+architectures, and release approval are separate. This command does not create
+an installer, change Gatekeeper settings, or publish anything.
+
 The candidate workflow additionally checks the actual production Swift import
 process with the signed bundled Python helper and an original OR6 fixture,
 then runs a separate optimized `swift test -c release --jobs 2` context.
