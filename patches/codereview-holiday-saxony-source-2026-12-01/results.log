@@ -1,0 +1,28 @@
+PASS KMK autumn
+PASS KMK christmas
+PASS KMK winter
+PASS KMK easter
+PASS KMK instruction-free
+PASS KMK pentecost
+PASS KMK summer
+PASS Portal christmas
+PASS Portal winter
+PASS Portal easter
+PASS Portal pentecost
+PASS Portal summer
+PASS Portal instruction-free
+PASS Inclusive duration autumn
+PASS Inclusive duration christmas
+PASS Inclusive duration winter
+PASS Inclusive duration easter
+PASS Inclusive duration pentecost
+PASS Inclusive duration summer
+PASS Inclusive duration instruction-free
+PASS Exact set
+PASS Portal subset not deletion authority
+PASS Correction missing Pentecost rejected
+PASS Exclusive end misread rejected
+PASS Single instruction-free day separate
+PASS No guessed movable day
+PASS No deletion authority or source activation
+RESULT 27/27
