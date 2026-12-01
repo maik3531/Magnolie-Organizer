@@ -58,8 +58,10 @@ des Checkouts.
 1. **Bauen – `tools/build-release.sh` / `tools/release-build.py`:**
    Die bestehende Gradle-Version und Werkzeugkette werden weiterverwendet.
    Derselbe Owner hält dieselben fünf Locks und begrenzt den Bau auf zwei
-   logische CPUs, 6 GiB und die bestehende Laufzeit. Der neue Bau führt die
-   vorhandenen Host-/Webprüfungen und `testReleaseUnitTest` aus. Alte
+   logische CPUs, 6 GiB und die bestehende Laufzeit. Vor der Projektion
+   erzeugt er die Desktop-JavaScript-Kataloge aus den gebundenen PO-Dateien
+   mit dem bestehenden Übersetzer. Der Bau führt die vorhandenen
+   Host-/Webprüfungen und `testReleaseUnitTest` aus. Alte
    Release-APK-/JUnit-Ausgaben werden zuvor entfernt. Leere, fehlgeschlagene,
    übersprungene oder widersprüchliche JUnit-Berichte werden abgelehnt.
    `assembleRelease` erzeugt ausschließlich `unsigned.apk`; Gradle kennt

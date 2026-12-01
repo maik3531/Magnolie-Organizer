@@ -137,6 +137,29 @@ def clean_generated(path):
             path.unlink()
 
 
+def prepare_desktop_catalogs(owner, env):
+    desktop = "magnolie-organizer"
+    languages = source.safe_file(REPO, desktop + "/po/LINGUAS").read_text().split()
+    if not languages or any(not re.fullmatch(r"[A-Za-z_]+", language) for language in languages):
+        raise ValueError("Invalid desktop catalog language list")
+    generator = source.safe_file(REPO, desktop + "/werkzeuge/po_zu_js.py")
+    catalogs = REPO / desktop / "web/i18n"
+    nonsymlink(catalogs)
+    catalogs.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".tablet-catalogs-", dir=catalogs) as directory:
+        staged = []
+        for language in languages:
+            target = catalogs / (language + ".js")
+            nonsymlink(target)
+            translation = source.safe_file(REPO, desktop + "/po/" + language + ".po")
+            generated = Path(directory) / target.name
+            owner.command([sys.executable, "-B", str(generator), language, str(translation), str(generated)],
+                          timeout=30, env=env)
+            staged.append((generated, target))
+        for generated, target in staged:
+            os.replace(generated, target)
+
+
 def host_commands(runtime):
     return [([sys.executable, "-B", "tests/test_emulator_session.py"], 30),
             ([sys.executable, "-B", "tests/test_host_capacity.py"], 30),
@@ -178,6 +201,8 @@ def run_build(args):
             owner.record("production-unsigned-build", **limits, cpuAffinity=cpus,
                          dependencyDownloads=args.online, sourceCommit=args.expected_commit)
             write_json(output / "source-checkout.json", initial)
+            owner.record("production-desktop-catalogs")
+            prepare_desktop_catalogs(owner, env)
             results = ROOT / "app/build/test-results/testReleaseUnitTest"
             apk_folder = ROOT / "app/build/outputs/apk/release"
             for path in (results, apk_folder, ROOT / "artifacts/web-test-proof.json", ROOT / "artifacts/a3-editor-vectors.json"):

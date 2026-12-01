@@ -163,6 +163,13 @@ class BuildOrchestration(unittest.TestCase):
         self.base = Path(self.temp.name)
         self.root = self.base / "repo/tablet"
         self.root.mkdir(parents=True)
+        self.desktop = self.root.parent / "magnolie-organizer"
+        (self.desktop / "po").mkdir(parents=True)
+        (self.desktop / "web").mkdir()
+        (self.desktop / "werkzeuge").mkdir()
+        (self.desktop / "po/LINGUAS").write_text("de\n")
+        (self.desktop / "po/de.po").write_text("synthetic German catalog")
+        (self.desktop / "werkzeuge/po_zu_js.py").write_text("# synthetic generator path\n")
         self.output = self.base / "private-build"
         self.policy_path = self.base / "policy.json"
         self.policy_path.write_text('{"fixture":true}')
@@ -206,7 +213,11 @@ class BuildOrchestration(unittest.TestCase):
                 parent.commands.append(command)
                 if parent.fail_task and parent.fail_task in command:
                     raise RuntimeError("synthetic command failure")
+                if len(command) >= 3 and Path(command[2]).name == "po_zu_js.py":
+                    Path(command[-1]).write_text(Path(command[-2]).read_text())
                 if command[-1] == "tools/project-web.cjs":
+                    if not (parent.desktop / "web/i18n/de.js").is_file():
+                        raise RuntimeError("desktop catalog missing at projection")
                     parent.create("app/build/generated/projection/assets/projection.json", json.dumps({"sourceHash": parent.hash}))
                 if command[-1] == "tests/web.test.cjs":
                     parent.create("artifacts/web-test-proof.json", json.dumps(dict(sourceHash=parent.hash, passed=2)))
@@ -245,6 +256,7 @@ class BuildOrchestration(unittest.TestCase):
     def test_success_is_unsigned_only_and_hashes_fresh_reports(self):
         self.create("app/build/test-results/testReleaseUnitTest/TEST-old.xml", xml(8))
         self.assertEqual(self.run_fixture(), 0)
+        self.assertEqual((self.desktop / "web/i18n/de.js").read_text(), "synthetic German catalog")
         report = json.loads((self.output / "build.json").read_text())
         self.assertEqual(report["status"], "passed")
         self.assertFalse(report["productionRelease"])
@@ -261,6 +273,12 @@ class BuildOrchestration(unittest.TestCase):
         self.fail_task = ":app:testReleaseUnitTest"
         self.assertEqual(self.run_fixture(), 1)
         self.assertEqual(json.loads((self.output / "build.json").read_text())["status"], "failed")
+        self.assertFalse((self.output / "unsigned.apk").exists())
+
+    def test_catalog_failure_never_runs_projection_or_gradle(self):
+        self.fail_task = str(self.desktop / "werkzeuge/po_zu_js.py")
+        self.assertEqual(self.run_fixture(), 1)
+        self.assertEqual(len(self.commands), 1)
         self.assertFalse((self.output / "unsigned.apk").exists())
 
     def test_skipped_unit_blocks_unsigned_handoff(self):
