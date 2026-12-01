@@ -1,0 +1,71 @@
+2026-12-01T09:59:02.4808450Z 01-projection.patch: OK
+2026-12-01T09:59:02.4809340Z 02-linux.patch: OK
+2026-12-01T09:59:02.4810110Z 03-swift.patch: OK
+2026-12-01T09:59:02.4811410Z 04-csharp.patch: OK
+2026-12-01T09:59:02.4814900Z 05-kotlin.patch: OK
+2026-12-01T09:59:02.9731850Z /Users/runner/work/_temp/desktop.patch: OK
+2026-12-01T09:59:03.0304970Z Host response assignment and correlation copied verbatim:
+2026-12-01T09:59:06.8552780Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+2026-12-01T09:59:17.0730190Z PASS owner envelope keys
+2026-12-01T09:59:17.0732030Z PASS owner correlation
+2026-12-01T09:59:17.0733160Z PASS owner no school replacement authority
+2026-12-01T09:59:17.0733570Z PASS owner exact school count
+2026-12-01T09:59:17.0735220Z PASS owner owner identity
+2026-12-01T09:59:17.0737750Z PASS owner sibling identity
+2026-12-01T09:59:17.0738120Z PASS owner receipt status and scope
+2026-12-01T09:59:17.0738600Z PASS owner receipt revision
+2026-12-01T09:59:17.0739200Z PASS owner no HTTP owner school
+2026-12-01T09:59:17.0739740Z PASS owner absent ID stays absent
+2026-12-01T09:59:17.0752930Z ENVELOPE owner {"abrufbereiche":[],"bericht":"Test report","feiertage":[{"art":"school-holiday","bis":"2026-02-02","comment":"","country":"DE","name":"Synthetic","nationwide":false,"providerType":"School","region":"DE-SN","regionName":"DE-SN","regions":["DE-SN"],"sourceId":"synthetic-de-sn","sourceRecordId":"synthetic-1","sourceRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sourceScope":"synthetic-only","temporalScope":"FullDay","von":"2026-02-01"}],"jahre":[2026],"quellen":[{"art":"school-holiday","country":"DE","region":"DE-SN","scope":"synthetic-only","sourceId":"synthetic-de-sn","sourceRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","status":"verified","year":2026}],"requestId":"review-860-owner"}
+2026-12-01T09:59:17.0760650Z PASS sibling envelope keys
+2026-12-01T09:59:17.0765600Z PASS sibling correlation
+2026-12-01T09:59:17.0767400Z PASS sibling no school replacement authority
+2026-12-01T09:59:17.0781900Z PASS sibling exact school count
+2026-12-01T09:59:17.0783950Z PASS sibling owner identity
+2026-12-01T09:59:17.0784290Z PASS sibling sibling identity
+2026-12-01T09:59:17.0785520Z PASS sibling no fabricated receipt
+2026-12-01T09:59:17.0786400Z PASS sibling no HTTP owner school
+2026-12-01T09:59:17.0788750Z PASS sibling absent ID stays absent
+2026-12-01T09:59:17.0792340Z ENVELOPE sibling {"abrufbereiche":[],"bericht":"Test report","feiertage":[{"art":"school-holiday","bis":"2026-03-02","comment":"","country":"DE","name":"national","nationwide":false,"providerType":"School","region":"DE-BY","regionName":"DE-BY","regions":["DE-BY"],"temporalScope":"FullDay","von":"2026-03-01"},{"art":"school-holiday","bis":"2026-03-02","comment":"","country":"DE","name":"right","nationwide":false,"providerType":"School","region":"DE-BY","regionName":"DE-BY","regions":["DE-BY"],"temporalScope":"FullDay","von":"2026-03-01"}],"jahre":[2026],"quellen":[],"requestId":"review-860-sibling"}
+2026-12-01T09:59:17.0795920Z PASS mixed envelope keys
+2026-12-01T09:59:17.0796250Z PASS mixed correlation
+2026-12-01T09:59:17.0797290Z PASS mixed no school replacement authority
+2026-12-01T09:59:17.0797660Z PASS mixed exact school count
+2026-12-01T09:59:17.0798020Z PASS mixed owner identity
+2026-12-01T09:59:17.0798280Z PASS mixed sibling identity
+2026-12-01T09:59:17.0800760Z PASS mixed receipt status and scope
+2026-12-01T09:59:17.0801050Z PASS mixed receipt revision
+2026-12-01T09:59:17.0802540Z PASS mixed no HTTP owner school
+2026-12-01T09:59:17.0804380Z PASS mixed absent ID stays absent
+2026-12-01T09:59:17.0809410Z ENVELOPE mixed {"abrufbereiche":[],"bericht":"Test report","feiertage":[{"art":"school-holiday","bis":"2026-02-02","comment":"","country":"DE","name":"Synthetic (DE-SN)","nationwide":false,"providerType":"School","region":"DE-SN","regionName":"DE-SN","regions":["DE-SN"],"sourceId":"synthetic-de-sn","sourceRecordId":"synthetic-1","sourceRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sourceScope":"synthetic-only","temporalScope":"FullDay","von":"2026-02-01"},{"art":"school-holiday","bis":"2026-03-02","comment":"","country":"DE","name":"national (DE-BY)","nationwide":false,"providerType":"School","region":"DE-BY","regionName":"DE-BY","regions":["DE-BY"],"temporalScope":"FullDay","von":"2026-03-01"},{"art":"school-holiday","bis":"2026-03-02","comment":"","country":"DE","name":"right (DE-BY)","nationwide":false,"providerType":"School","region":"DE-BY","regionName":"DE-BY","regions":["DE-BY"],"temporalScope":"FullDay","von":"2026-03-01"}],"jahre":[2026],"quellen":[{"art":"school-holiday","country":"DE","region":"DE-SN","scope":"synthetic-only","sourceId":"synthetic-de-sn","sourceRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","status":"verified","year":2026}],"requestId":"review-860-mixed"}
+2026-12-01T09:59:17.0816050Z PASS blocked envelope keys
+2026-12-01T09:59:17.0819570Z PASS blocked correlation
+2026-12-01T09:59:17.0819850Z PASS blocked no school replacement authority
+2026-12-01T09:59:17.0820280Z PASS blocked exact school count
+2026-12-01T09:59:17.0821860Z PASS blocked owner identity
+2026-12-01T09:59:17.0826110Z PASS blocked sibling identity
+2026-12-01T09:59:17.0827280Z PASS blocked receipt status and scope
+2026-12-01T09:59:17.0830490Z PASS blocked no HTTP owner school
+2026-12-01T09:59:17.0832350Z PASS blocked absent ID stays absent
+2026-12-01T09:59:17.0834530Z ENVELOPE blocked {"abrufbereiche":[],"bericht":"Test report","feiertage":[{"art":"school-holiday","bis":"2026-03-02","comment":"","country":"DE","name":"national (DE-BY)","nationwide":false,"providerType":"School","region":"DE-BY","regionName":"DE-BY","regions":["DE-BY"],"temporalScope":"FullDay","von":"2026-03-01"},{"art":"school-holiday","bis":"2026-03-02","comment":"","country":"DE","name":"right (DE-BY)","nationwide":false,"providerType":"School","region":"DE-BY","regionName":"DE-BY","regions":["DE-BY"],"temporalScope":"FullDay","von":"2026-03-01"}],"jahre":[2026],"quellen":[{"art":"school-holiday","country":"DE","region":"DE-SN","scope":"","sourceId":"","sourceRevision":"","status":"unavailable","year":2026}],"requestId":"review-860-blocked"}
+2026-12-01T09:59:17.0848290Z PASS unpublished envelope keys
+2026-12-01T09:59:17.0849070Z PASS unpublished correlation
+2026-12-01T09:59:17.0851380Z PASS unpublished no school replacement authority
+2026-12-01T09:59:17.0852520Z PASS unpublished exact school count
+2026-12-01T09:59:17.0854490Z PASS unpublished owner identity
+2026-12-01T09:59:17.0855710Z PASS unpublished sibling identity
+2026-12-01T09:59:17.0856510Z PASS unpublished receipt status and scope
+2026-12-01T09:59:17.0857920Z PASS unpublished no HTTP owner school
+2026-12-01T09:59:17.0859290Z PASS unpublished absent ID stays absent
+2026-12-01T09:59:17.0861460Z ENVELOPE unpublished {"abrufbereiche":[],"bericht":"Test report","feiertage":[],"jahre":[2027],"quellen":[{"art":"school-holiday","country":"DE","region":"DE-SN","scope":"","sourceId":"","sourceRevision":"","status":"unavailable","year":2027}],"requestId":"review-860-unpublished"}
+2026-12-01T09:59:17.0865200Z PASS national envelope keys
+2026-12-01T09:59:17.0866640Z PASS national correlation
+2026-12-01T09:59:17.0868200Z PASS national no school replacement authority
+2026-12-01T09:59:17.0869890Z PASS national exact school count
+2026-12-01T09:59:17.0871300Z PASS national owner identity
+2026-12-01T09:59:17.0873030Z PASS national sibling identity
+2026-12-01T09:59:17.0874570Z PASS national receipt status and scope
+2026-12-01T09:59:17.0876080Z PASS national no HTTP owner school
+2026-12-01T09:59:17.0877560Z PASS national absent ID stays absent
+2026-12-01T09:59:17.0891730Z ENVELOPE national {"abrufbereiche":[],"bericht":"Test report","feiertage":[],"jahre":[2026],"quellen":[{"art":"school-holiday","country":"DE","region":"","scope":"","sourceId":"","sourceRevision":"","status":"unavailable","year":2026}],"requestId":"review-860-national"}
+2026-12-01T09:59:17.0894230Z RESULT 56/56
