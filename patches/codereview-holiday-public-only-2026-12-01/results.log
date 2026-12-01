@@ -1,0 +1,43 @@
+First harness run: 9/18 -> 17/18 per platform. The receipt assertion compared JSON property order before normalization. Final assertion compares all normalized fields.
+magnolie-organizer/web/anwendung.js (f5d2b2f0aab33f9659363007f17ce978110ccf1f)
+Before: 9/18
+After: 18/18
+PASS GUI independently requests public holidays
+PASS GUI selection unchanged during request
+PASS GUI running status survives effective selection
+PASS GUI public result applied
+PASS school record retained byte for byte
+PASS unsolicited school row not imported
+PASS receipt records actual public-only request
+PASS prior school receipt preserved
+PASS GUI warning and public status coexist
+PASS GUI selection unchanged after response
+PASS late GUI result not imported
+PASS compatible legacy still requests school holidays
+PASS explicit opt-out still requests public only
+PASS MCP independently requests public holidays
+PASS MCP returns explicit missing school years
+PASS MCP applies public rows and retains old school rows
+PASS MCP leaves settings untouched
+PASS MCP stale result rejected
+magnolie-organizer-windows/app/web/anwendung.js (335b7d70205bed892a898c87770a8a198f7f0c5a)
+Before: 9/18
+After: 18/18
+PASS GUI independently requests public holidays
+PASS GUI selection unchanged during request
+PASS GUI running status survives effective selection
+PASS GUI public result applied
+PASS school record retained byte for byte
+PASS unsolicited school row not imported
+PASS receipt records actual public-only request
+PASS prior school receipt preserved
+PASS GUI warning and public status coexist
+PASS GUI selection unchanged after response
+PASS late GUI result not imported
+PASS compatible legacy still requests school holidays
+PASS explicit opt-out still requests public only
+PASS MCP independently requests public holidays
+PASS MCP returns explicit missing school years
+PASS MCP applies public rows and retains old school rows
+PASS MCP leaves settings untouched
+PASS MCP stale result rejected
