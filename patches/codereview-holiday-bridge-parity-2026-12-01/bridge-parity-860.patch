@@ -1,0 +1,94 @@
+diff --git a/magnolie-organizer-windows/tests/linux-parity-fixture.js b/magnolie-organizer-windows/tests/linux-parity-fixture.js
+--- a/magnolie-organizer-windows/tests/linux-parity-fixture.js
++++ b/magnolie-organizer-windows/tests/linux-parity-fixture.js
+@@ -26,7 +26,7 @@
+   "syncBestaetigt"
+ ]);
+ 
+-function scanJavaScript(source, start, stopAtClosingBrace) {
++function scanJavaScript(source, start, stopAtClosingBrace, separator = ",") {
+   const parts = [];
+   let partStart = start;
+   let braces = 0, brackets = 0, parentheses = 0;
+@@ -55,7 +55,7 @@
+     else if (character === "]") brackets -= 1;
+     else if (character === "(") parentheses += 1;
+     else if (character === ")") parentheses -= 1;
+-    else if (character === "," && braces === 0 && brackets === 0 && parentheses === 0) {
++    else if (character === separator && braces === 0 && brackets === 0 && parentheses === 0) {
+       parts.push(source.slice(partStart, index));
+       partStart = index + 1;
+     }
+@@ -94,7 +94,24 @@
+     [/^land:\s*o\.land$/, /^region:\s*o\.alleRegionen \? "" : o\.region$/, /^regionen:\s*o\.alleRegionen \? land\.regionen : \[\]$/,
+      /^regionErforderlich:\s*!schulferienOhneRegion\(land\.code\) && land\.regionen\.length > 0$/, /^jahre$/,
+      /^ferien:\s*!!o\.ferien && land\.ferienArt !== "local"$/]);
+-  const replySender = /async function personalConnectionBatchSpeichern\(nutzlast,\s*peer\)\s*\{/.exec(source);
++  // A new spread is allowed only at the actual top-level GUI call, after
++  // its direct, local effective-selection binding. Comments/strings/nested
++  // blocks do not establish that binding.
++  const holidaySender = /function starteFeiertage\(jahre\) \{/.exec(source);
++  let holidayOffset = holidaySender ? holidaySender.index + holidaySender[0].length : -1;
++  let holidayBindings = 0, holidaySends = 0, holidayEffectiveSend = -1;
++  const holidayStatements = holidaySender ? scanJavaScript(source, holidayOffset, true, ";") : [];
++  for (const statement of holidayStatements) {
++    const body = statement.trim();
++    if (body === "const abruf = effektiveFeiertagsAuswahl(o)") holidayBindings++;
++    if (/^Bruecke\.sende\(\{\s*cmd:\s*"feiertage",\s*\.\.\.feiertagsAbrufDaten\(abruf,\s*land,\s*jahre\)\s*\}\)$/.test(body)) {
++      holidaySends++;
++      if (holidayBindings === 1) holidayEffectiveSend = holidayOffset + statement.indexOf("Bruecke.sende");
++    }
++    holidayOffset += statement.length + 1;
++  }
++  if (holidayBindings !== 1 || holidaySends !== 1) holidayEffectiveSend = -1;
++  const replySender = /async function personalConnectionBatchSpeichern\(nutzlast,\s*peer\)\s*\{/.exec(source);
+   const replyStart = replySender ? replySender.index + replySender[0].length : -1;
+   const replyBody = replySender ? scanJavaScript(source, replyStart, true).join(",") : "";
+   const replyOpening = /\bconst reply\s*=\s*\{/.exec(replyBody);
+@@ -112,7 +129,10 @@
+       if (properties.size === 1 &&
+           (reminder && command === "erinnerung_einrichten" &&
+             /^\.\.\.erinnerungsdienstOptionen\((?:e|DATEN\.einstellungen\.erinnerung)\)$/.test(builder) ||
+-           holiday && command === "feiertage" && /^\.\.\.feiertagsAbrufDaten\(o,\s*land,\s*jahre\)$/.test(builder))) {
++           holiday && command === "feiertage" &&
++            (/^\.\.\.feiertagsAbrufDaten\(o,\s*land,\s*jahre\)$/.test(builder) ||
++             match.index === holidayEffectiveSend &&
++             /^\.\.\.feiertagsAbrufDaten\(abruf,\s*land,\s*jahre\)$/.test(builder)))) {
+         properties.set(builder, builder.slice(3));
+         continue;
+       }
+@@ -219,7 +239,33 @@
+ for (const changed of [reminderSender.replace("termine:", "cmd:"), reminderSender.replace('"erinnerung_einrichten"', '"speichern"')])
+   require("node:assert/strict").throws(() => sendObjects(changed), /nicht gelesen/);
+ 
+-const replyShape = 'const reply = { kennung: peer.device_id, messageId: nutzlast.pending_message_id, ' +
++const holidayBuilder = 'function feiertagsAbrufDaten(o, land, jahre) { return { land: o.land, region: o.alleRegionen ? "" : o.region, ' +
++  'regionen: o.alleRegionen ? land.regionen : [], regionErforderlich: !schulferienOhneRegion(land.code) && land.regionen.length > 0, ' +
++  'jahre, ferien: !!o.ferien && land.ferienArt !== "local" }; } ';
++const holidayBinding = 'const abruf = effektiveFeiertagsAuswahl(o);';
++const holidayCall = 'Bruecke.sende({ cmd: "feiertage", ...feiertagsAbrufDaten(abruf, land, jahre) });';
++const holidayProbe = holidayBuilder + 'function starteFeiertage(jahre) { ' + holidayBinding + ' ' + holidayCall + ' }';
++require("node:assert/strict").equal(sendObjects(holidayProbe)[0].get("...feiertagsAbrufDaten(abruf, land, jahre)"), "feiertagsAbrufDaten(abruf, land, jahre)");
++require("node:assert/strict").equal(sendObjects(holidayBuilder + holidayCall.replace("(abruf,", "(o,"))[0].get("...feiertagsAbrufDaten(o, land, jahre)"), "feiertagsAbrufDaten(o, land, jahre)");
++for (const changed of [
++  holidayBuilder + holidayCall,
++  holidayProbe.replace("starteFeiertage", "otherSender"),
++  holidayProbe.replace(holidayBinding, "const abruf = otherSelection(o);"),
++  holidayProbe.replace(holidayBinding, "/* " + holidayBinding + " */"),
++  holidayProbe.replace(holidayBinding, "// " + holidayBinding + "\n"),
++  holidayProbe.replace(holidayBinding, JSON.stringify(holidayBinding) + ";"),
++  holidayProbe.replace(holidayBinding, "{ " + holidayBinding + " }"),
++  holidayProbe.replace(holidayBinding, holidayBinding + " " + holidayBinding),
++  holidayBuilder + 'function starteFeiertage(jahre) { ' + holidayCall + ' ' + holidayBinding + ' }',
++  holidayProbe.replace(holidayCall, "{ const abruf = otherSelection(o); " + holidayCall + " }"),
++  holidayProbe.replace(holidayCall, holidayCall + " " + holidayCall),
++  holidayProbe.replace("land: o.land", "land: other.land"),
++  holidayProbe.replace('cmd: "feiertage"', 'cmd: "speichern"'),
++  holidayProbe.replace("feiertagsAbrufDaten(abruf, land, jahre)", "feiertagsAbrufDaten(other, land, jahre)"),
++  holidayProbe.replace('cmd: "feiertage",', 'cmd: "feiertage", requestId,')
++]) require("node:assert/strict").throws(() => sendObjects(changed), /nicht gelesen/);
++
++const replyShape = 'const reply = { kennung: peer.device_id, messageId: nutzlast.pending_message_id, ' +
+   'token: nutzlast.commit_token, batches, sources };';
+ const replyCall = 'Bruecke.sende({ cmd: "telefon_personal_connection_content_reply", ...reply, sha256: expectedHash, conflicts, oversized });';
+ const replyProbe = 'async function personalConnectionBatchSpeichern(nutzlast, peer) { ' + replyShape + replyCall + ' }';

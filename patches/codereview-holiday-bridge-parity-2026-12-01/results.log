@@ -1,0 +1,72 @@
+{
+  "base": "0ea2f431f06b4d7a3b6b2cd23dd35ccfa96d5cfb",
+  "blobs": [
+    "f5d2b2f0aab33f9659363007f17ce978110ccf1f",
+    "335b7d70205bed892a898c87770a8a198f7f0c5a",
+    "cae34d0c608993f816beb68fb3275a40e82894d3",
+    "e990a749d65f78bdbbe206e482172aaa031680a8",
+    "6b3b046f36f2d64e15ec899808b1743b5da7b23a",
+    "69dffac06875f661a8f13a1a69da0d1b704d8c58",
+    "58aa86b3a45b8a5731ab252e5b36df6dc7f8253c",
+    "362200ed72b5124a8b36f2ea06a49b9d67b5c7fe",
+    "9b7eef8bf39f04425105f6a62f73cf3c613475af",
+    "4bda6669560e70a321af5708b7e328d08cd5ec9e",
+    "ce8e73003e2daea05758e3366c8324321517244f"
+  ],
+  "environment": "controlled JS isolate: real full generator, fs/path/strict-assert doubles, independent pure JS SHA-256 verified against abc and committed canonical hash; no Node/CI/native run",
+  "checks": [
+    {
+      "name": "original full generator works",
+      "ok": true,
+      "detail": {
+        "commands": 156,
+        "callbacks": 97,
+        "selftests": 32
+      }
+    },
+    {
+      "name": "original canonical semantic contract equals checked-in fixture",
+      "ok": true
+    },
+    {
+      "name": "committed fixture canonical SHA-256 verified",
+      "ok": true
+    },
+    {
+      "name": "old generator rejects composed holiday spread",
+      "ok": true,
+      "detail": "Error: Bruecke.sende-Eigenschaft kann nicht gelesen werden: ...feiertagsAbrufDaten(abruf, land, jahre)"
+    },
+    {
+      "name": "fixed full generator parses composed files",
+      "ok": true,
+      "detail": {
+        "commands": 156,
+        "callbacks": 97,
+        "selftests": 49
+      }
+    },
+    {
+      "name": "composed semantic contract equals committed fixture",
+      "ok": true
+    },
+    {
+      "name": "composed canonical SHA-256 unchanged",
+      "ok": true
+    },
+    {
+      "name": "fixed generator backward compatible",
+      "ok": true
+    },
+    {
+      "name": "context patch reverse restores original",
+      "ok": true
+    }
+  ],
+  "generatedSources": {
+    "web/anwendung.js": "6e269c6b7f63a9737a1db60763698c3b443edea87d84774cc6a615ad656a6ed2",
+    "bin/magnolie-organizer": "dcde4a8ce83927625849a70fcef57c86019527beeec6ae56fd39834486ebb8b0"
+  },
+  "contractSha256": "86b80b3933d6e762f165f2045aeb2e8c9c51fd11f4ddab535efe56ce78369a17",
+  "patchSha256": "456f77ae863ec9c7ea490ec7a6d49d856f9ac06e8767ef17b6a460df7867a140"
+}
