@@ -34995,9 +34995,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     if (ortPasst) for (const proof of abruf.quellen || []) {
       if (proof.art === "school-holiday" && !o.ferien) continue;
       const source = kalenderQuelle(proof.sourceId);
-      if (proof.status === "verified" && source?.revision === proof.sourceRevision) continue;
+      if (proof.status === "verified" && normalisiereFeiertagsQuellenNachweise([proof], abruf, true).length) continue;
       const text = _("Source") + ": " + (source?.name || proof.sourceId) + " · " +
-        (proof.status === "verified" ? _("Unknown") : _("Unavailable")) + " (" + proof.year + ")";
+        (proof.status === "verified" && source?.status === "verified" ? _("Unknown") : _("Unavailable")) + " (" + proof.year + ")";
       if (!hinweise.includes(text)) hinweise.push(text);
     }
     if (offeneFeiertage.length) hinweise.push(uebersetzt("Public holiday coverage could not be confirmed for %(years)s.",
@@ -35006,7 +35006,23 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       { years: offen.join(", ") }));
     // The saved date and years are global. Only count rows whose geography matches this selection.
     const records = DATEN.feiertage.filter(f => feiertagPasstZurAuswahl(f, true));
-    const unbekannteQuellen = records.filter(f => kalenderQuellenRegel(feiertagLand(f), f.art) && !feiertagHerkunft(f).sourceId).length;
+    const unbekannteQuellen = records.filter(f => {
+      const country = feiertagLand(f), rule = kalenderQuellenRegel(country, f.art);
+      const origin = feiertagHerkunft(f);
+      if (!rule && !origin.sourceId) return false;
+      const source = kalenderQuelle(origin.sourceId);
+      if (!source || source.status !== "verified" || source.revision !== origin.sourceRevision ||
+          source.country !== country || source.art !== f.art || source.scope !== origin.sourceScope ||
+          !rule?.sources?.includes(origin.sourceId) || !feiertagRegionsformGueltig(f, country)) return true;
+      const codes = feiertagRegionen(f);
+      if (source.requiresRegion && (f.nationwide === true || !codes.length) ||
+          codes.some(code => !source.regions?.includes(code))) return true;
+      if (!gueltigesISO(f.von) || !gueltigesISO(f.bis) || f.bis < f.von) return true;
+      const first = Number(f.von.slice(0, 4)), last = Number(f.bis.slice(0, 4));
+      if (!Array.isArray(source.years) || last - first + 1 > source.years.length) return true;
+      for (let year = first; year <= last; year++) if (!source.years.includes(year)) return true;
+      return false;
+    }).length;
     if (unbekannteQuellen) hinweise.push(_("Unknown source") + ": " + unbekannteQuellen + ". " +
       _("Only some dates are confirmed. Existing calendar entries are kept."));
     const hinweis = hinweise.length ? " " + hinweise.join(" ") : "";
