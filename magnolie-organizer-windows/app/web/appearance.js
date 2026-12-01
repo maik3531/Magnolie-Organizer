@@ -225,7 +225,139 @@
     if (value.month === 12 && value.day >= 30 || value.month === 1 && value.day === 1) return "stars";
     return winterCrystalCountries.has(country) && value.month === 12 && value.day >= 6 ? "crystals" : "none";
   }
-  // Verified national festival identities, not translated calendar names.
+  // Shared cultural identities have their own reviewed country/date scope.
+  // They do not inspect calendar names, provider types or employment holidays.
+  // BEGIN GENERATED FESTIVAL IDENTITIES
+  // Source: contracts/holiday-festival-identities.json; SHA-256 5bbd8dbc910feaeecb8287877bbddfceade7e05299a1212c8da20010c1ee45aa
+  const sharedFestivalMotifs = Object.freeze({"christmas":"santa","christmas-eve":"santa"});
+  const sharedFestivalRules = Object.freeze([
+    Object.freeze({"countries":["AD"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["AL"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["AT"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["AT"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["AU"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["AU"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["BE"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["BE"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["BG"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["BG"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["BG"],"festivalId":"christmas","month":12,"day":26,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["BY"],"festivalId":"christmas","month":1,"day":7,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["BY"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["CA"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["CA"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["CH"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["CH"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["CZ"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["CZ"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["CZ"],"festivalId":"christmas","month":12,"day":26,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["DE"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["DE"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["DE"],"festivalId":"christmas","month":12,"day":26,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["DK"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["DK"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["DK"],"festivalId":"christmas","month":12,"day":26,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["EE"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["EE"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["EG"],"festivalId":"christmas","month":1,"day":7,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["ES"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["ES"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["FR"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["FR"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["GB"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["GB"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["HR"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["HU"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["HU"],"festivalId":"christmas","month":12,"day":26,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["IE"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["IN"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["IN"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["IQ"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2026,"regions":["IQ-KRG","IQ-KRG-CHRISTIAN","IQ-KRG-ASSYRIAN","IQ-KRG-YAZIDI"]}),
+    Object.freeze({"countries":["IQ"],"festivalId":"christmas","month":12,"day":26,"fromYear":2026,"toYear":2026,"regions":["IQ-KRG-CHRISTIAN"]}),
+    Object.freeze({"countries":["IT"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["IT"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["JO"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["JP"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["JP"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["LB"],"festivalId":"christmas","month":1,"day":6,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["LB"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["LI"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["LI"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["LT"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["LT"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["LT"],"festivalId":"christmas","month":12,"day":26,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["LU"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["LU"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["LV"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["LV"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["LV"],"festivalId":"christmas","month":12,"day":26,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["MC"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["MD"],"festivalId":"christmas","month":1,"day":7,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["MD"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["MT"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["MX"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["NL"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["NL"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["NO"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["NO"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["NO"],"festivalId":"christmas","month":12,"day":26,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["NZ"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["NZ"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["PL"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["PL"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["PL"],"festivalId":"christmas","month":12,"day":26,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["PS"],"festivalId":"christmas","month":1,"day":7,"fromYear":2026,"toYear":2026,"regions":["PS-GOV"]}),
+    Object.freeze({"countries":["PS"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2026,"regions":["PS-GOV"]}),
+    Object.freeze({"countries":["PT"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["RO"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["RO"],"festivalId":"christmas","month":12,"day":26,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["RS"],"festivalId":"christmas","month":1,"day":7,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["RU"],"festivalId":"christmas-eve","month":1,"day":6,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["RU"],"festivalId":"christmas","month":1,"day":7,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["SE"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["SE"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["SI"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["SK"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["SK"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["SK"],"festivalId":"christmas","month":12,"day":26,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["SM"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["SY"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":["SY-GOV"]}),
+    Object.freeze({"countries":["UA"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["UA"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["US"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["US"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["VA"],"festivalId":"christmas-eve","month":12,"day":24,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["VA"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+    Object.freeze({"countries":["ZA"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
+  ]);
+  // Independent source: contracts/holiday-cultural-calendar.json; SHA-256 5cdf2f58257aa9fc686d27c85ac2e9399ed95520fb932d7d3ac1a588b8c3edaf
+  const culturalEasterRules = Object.freeze([{"countries":["DE"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["AT"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["CH"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["LI"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["LU"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["BE"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["NL"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["FR"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["IT"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["PL"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["CZ"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["ES"],"regions":["ES-CT","ES-VC","ES-IB","ES-MC"],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[1]},{"countries":["ES"],"regions":["ES-MC"],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["DK"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["NO"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["SE"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["RO"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"orthodox","dates":{"2026":"2026-04-12","2027":"2027-05-02","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["UA"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"orthodox","dates":{"2026":"2026-04-12","2027":"2027-05-02","2028":"2028-04-16"},"dayOffsets":[0]}]);
+  const culturalAdventRules = Object.freeze([{"countries":["DK"],"regions":[],"festivalId":"advent","fromYear":2026,"toYear":2028},{"countries":["NO"],"regions":[],"festivalId":"advent","fromYear":2026,"toYear":2028},{"countries":["SE"],"regions":[],"festivalId":"advent","fromYear":2026,"toYear":2028},{"countries":["LU"],"regions":[],"festivalId":"advent","fromYear":2026,"toYear":2028}]);
+  const culturalRegionParents = Object.freeze({"ES":{"ES-AN":[],"ES-AN-GR":["ES-AN"],"ES-AN-MA":["ES-AN"],"ES-AN-CA":["ES-AN"],"ES-AN-SE":["ES-AN"],"ES-AN-AL":["ES-AN"],"ES-AN-JA":["ES-AN"],"ES-AN-CO":["ES-AN"],"ES-AN-HL":["ES-AN"],"ES-AR":[],"ES-AR-TE":["ES-AR"],"ES-AR-ZG":["ES-AR"],"ES-AR-HU":["ES-AR"],"ES-AS":[],"ES-AS-AS":["ES-AS"],"ES-CB":[],"ES-CB-CB":["ES-CB"],"ES-CE":[],"ES-CL":[],"ES-CL-LE":["ES-CL"],"ES-CL-SG":["ES-CL"],"ES-CL-PL":["ES-CL"],"ES-CL-VA":["ES-CL"],"ES-CL-SO":["ES-CL"],"ES-CL-ZA":["ES-CL"],"ES-CL-SA":["ES-CL"],"ES-CL-AV":["ES-CL"],"ES-CL-BU":["ES-CL"],"ES-CM":[],"ES-CM-TO":["ES-CM"],"ES-CM-CR":["ES-CM"],"ES-CM-CU":["ES-CM"],"ES-CM-GU":["ES-CM"],"ES-CM-AB":["ES-CM"],"ES-CN":[],"ES-CN-LP":["ES-CN"],"ES-CN-LP-FV":["ES-CN-LP","ES-CN"],"ES-CN-LP-GC":["ES-CN-LP","ES-CN"],"ES-CN-LP-LA":["ES-CN-LP","ES-CN"],"ES-CN-SC":["ES-CN"],"ES-CN-SC-EH":["ES-CN-SC","ES-CN"],"ES-CN-SC-LG":["ES-CN-SC","ES-CN"],"ES-CN-SC-LP":["ES-CN-SC","ES-CN"],"ES-CN-SC-TE":["ES-CN-SC","ES-CN"],"ES-CT":[],"ES-CT-TG":["ES-CT"],"ES-CT-GI":["ES-CT"],"ES-CT-BA":["ES-CT"],"ES-CT-LD":["ES-CT"],"ES-EX":[],"ES-EX-CC":["ES-EX"],"ES-EX-BA":["ES-EX"],"ES-GA":[],"ES-GA-OR":["ES-GA"],"ES-GA-LG":["ES-GA"],"ES-GA-PV":["ES-GA"],"ES-GA-AC":["ES-GA"],"ES-IB":[],"ES-IB-PM":["ES-IB"],"ES-MC":[],"ES-MC-MU":["ES-MC"],"ES-MD":[],"ES-MD-MD":["ES-MD"],"ES-ML":[],"ES-NC":[],"ES-NC-NA":["ES-NC"],"ES-PV":[],"ES-PV-AA":["ES-PV"],"ES-PV-GP":["ES-PV"],"ES-PV-VZ":["ES-PV"],"ES-RI":[],"ES-RI-LR":["ES-RI"],"ES-VC":[],"ES-VC-VN":["ES-VC"],"ES-VC-CS":["ES-VC"],"ES-VC-AN":["ES-VC"]}});
+  // END GENERATED FESTIVAL IDENTITIES
+  function cultureApplies(rule, value, country, region) {
+    if (!rule.countries.includes(country) || value.year < rule.fromYear || value.year > rule.toYear) return false;
+    if (!rule.regions.length) return true;
+    const parents = culturalRegionParents[country]?.[region] || [];
+    return rule.regions.some(scope => scope === region || parents.includes(scope));
+  }
+  function easterFestival(iso, value, country, region) {
+    const rule = culturalEasterRules.find(item => {
+      if (!cultureApplies(item, value, country, region)) return false;
+      const feast = dateParts(item.dates[String(value.year)]);
+      return feast && item.dayOffsets.includes((value.date - feast.date) / 86400000);
+    });
+    return rule?.festivalId || "";
+  }
+  function festival(iso, country = "", region = "") {
+    const value = dateParts(iso); if (!value) return "";
+    const rule = sharedFestivalRules.find(item => item.countries.includes(country) &&
+      value.year >= item.fromYear && value.year <= item.toYear &&
+      value.month === item.month && value.day === item.day &&
+      (!item.regions.length || item.regions.includes(region)));
+    return rule?.festivalId || easterFestival(iso, value, country, region);
+  }
+  // Existing national and other cultural motifs retain their own scope.
   const holidayCountries = new Set(["DE", "AT", "CH", "LI", "LU", "BE", "NL", "FR", "IT", "PL", "CZ", "ES"]);
   const nationalMotifs = Object.freeze({
     "it-republic-day": "italian-ballot",
@@ -307,7 +439,12 @@
     return "";
   }
   function holiday(iso, country = "", region = "") {
-    const value = dateParts(iso); if (!value || !holidayCountries.has(country)) return "none";
+    const value = dateParts(iso); if (!value) return "none";
+    const identity = festival(iso, country, region);
+    const shared = sharedFestivalMotifs[identity];
+    if (shared) return shared;
+    if (identity === "easter") return "eggs";
+    if (!holidayCountries.has(country)) return "none";
     const national = nationalMotifs[nationalFestival(value, country)];
     if (national) return national;
     const cultural = culturalMotifs[culturalFestival(value, country, region)];
@@ -322,7 +459,7 @@
       if (valentine) return "valentine-hearts";
       if (daysFromEaster === 39) return "father-handcart";
     }
-    return daysFromEaster === 0 || daysFromEaster === 1 ? "eggs" : "none";
+    return "none";
   }
   function connection(notes, kde) {
     return notes === true ? kde === true ? "both" : "notes" : kde === true ? "kde" : "none";
@@ -365,10 +502,11 @@
       ...(typeof shape === "string" ? { d: shape } : shape) }));
     return svg;
   }
-  function adventStamp(iso, country) {
-    if (country !== "DE" && country !== "AT") return null;
+  function adventStamp(iso, country, region) {
     const value = dateParts(iso);
-    if (!value || value.year < 1950 || value.month < 11 || value.date.getUTCDay() !== 0) return null;
+    if (!value || value.month < 11 || value.date.getUTCDay() !== 0) return null;
+    const legacy = (country === "DE" || country === "AT") && value.year >= 1950;
+    if (!legacy && !culturalAdventRules.some(rule => cultureApplies(rule, value, country, region))) return null;
     // The fourth Sunday is the last Sunday strictly before December 25.
     const fourth = new Date(Date.UTC(value.year, 11, 24));
     fourth.setUTCDate(24 - fourth.getUTCDay());
@@ -393,7 +531,9 @@
   function dailyStamp(iso, choice) {
     if (choice !== "auto") return stamp(choice);
     const existing = stamp(holiday(iso, context.country, context.region));
-    const advent = adventStamp(iso, context.country);
+    const identity = festival(iso, context.country, context.region);
+    if (existing && identity) existing.dataset.festivalId = identity;
+    const advent = adventStamp(iso, context.country, context.region);
     if (!existing || !advent) return existing || advent;
 
     // Keep each original 80-unit drawing in its own space with a visible gutter.
@@ -402,6 +542,7 @@
     [advent, existing].forEach((image, index) => {
       const motif = element("g", { transform: `translate(${index * 92} 0)`,
         "aria-hidden": "true", "data-appearance-watermark": image.dataset.appearanceWatermark });
+      if (image.dataset.festivalId) motif.dataset.festivalId = image.dataset.festivalId;
       motif.append(...image.childNodes);
       pair.append(motif);
     });
@@ -552,5 +693,5 @@
   }
   // Only the explicit OS-test button calls a supplied visual-only bridge callback.
   // Ordinary preview selectors never call native APIs or persist anything.
-  window.MagnolieAppearance = Object.freeze({ connection, season, holiday, tray, stamp, crystal, star, update, day, mountDeveloper, nativeResult });
+  window.MagnolieAppearance = Object.freeze({ connection, season, festival, holiday, tray, stamp, crystal, star, update, day, mountDeveloper, nativeResult });
 })();

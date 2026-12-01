@@ -417,13 +417,14 @@ try {
     assert.deepEqual(names("2027-10-28"), [publicDay.name]); assertions++;
     const cache = app.t.daten().feiertage;
     assert(cache.some(entry => entry.name === cached.name && entry.regions.includes("CZ-PR"))); assertions++;
-    assert(cache.some(entry => entry.name === district.name && entry.regions.includes("CZ-PR"))); assertions++;
+    assert(!cache.some(entry => entry.name === district.name)); assertions++;
     assert.match(app.w.document.querySelector("#ort-stand").textContent,
       /School holiday coverage could not be confirmed for [^.]*\b2027\b/); assertions++;
   };
-  init(czech, { feiertage: [cached], einstellungen: settings });
+  init(czech, { feiertage: [cached, summer], einstellungen: settings });
   openCountry(czech);
-  assert.equal(w.document.querySelector("#ort-region"), null); assertions++;
+  assert.equal(w.document.querySelector("#ort-region").value, ""); assertions++;
+  assert.equal([...w.document.querySelector("#ort-region").options].filter(option => option.value).length, 78); assertions++;
   const scope = art => ({ country: "CZ", region: "", art, von: "2027-01-01", bis: "2027-12-31" });
   const retrieve = (choice, expectedYears) => {
     w.document.querySelector("#ort-jahre").value = choice;
@@ -438,7 +439,7 @@ try {
     abrufbereiche: [scope("public-holiday"), scope("school-holiday")] };
   retrieve("2026", [2026]);
   w.MacBeta.receive("feiertageErgebnis", response);
-  assert.deepEqual(Array.from(t.daten().feiertage, item => item.name), [cached.name]); assertions++;
+  assert.deepEqual(Array.from(t.daten().feiertage, item => item.name), [cached.name, summer.name]); assertions++;
   const request = retrieve("2026+1", [2026, 2027]);
   w.MacBeta.receive("feiertageErgebnis", { ...response, jahre: request.jahre });
   verify(czech);

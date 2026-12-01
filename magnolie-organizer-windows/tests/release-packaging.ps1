@@ -64,6 +64,7 @@ try {
     foreach ($name in 'kontakt-sync-contract.json', 'kontakt-import-contract.json', 'phone-region-vectors.json', 'thunderbird-addressbook-fixture.json', 'cycle-forecast-vectors.json', 'recurrence-integration.json', 'recurrence-timezones.json', 'baum-1-receipt-v1-vectors.json', 'new-reviewed-contract.json') {
         Write-Fixture (Join-Path $root "contracts/$name") '{"synthetic":true}'
     }
+    Write-Fixture (Join-Path $root 'contracts/holiday-official-catalog.json') '{"publicCoverage":{"":[2026]}}'
     foreach ($name in 'baum-1-receipt-v1.md', 'phone-bluetooth-first-pair.md', 'phone-setup-daemon-lifecycle.md', 'phone-wlan-invitation.md',
         'device-status-v4.md', 'native-call-audio.md', 'call-alert-actions-v2.md', 'sms-plan-review-v1.md', 'media-recovery-preview.md',
         'android-tablet-audit-2026-11-26.md') {
@@ -72,6 +73,8 @@ try {
     $license = 'contracts/fixtures/holiday-groups-2026-11-28/OPENHOLIDAYS-DATA-LICENSE.txt'
     $licensePath = Join-Path $root $license
     Write-Fixture $licensePath 'OpenHolidays data attribution'
+    $regionalLicense = 'contracts/fixtures/holiday-provider-regions-2026-11-30/OPENHOLIDAYS-DATA-LICENSE.txt'
+    Write-Fixture (Join-Path $root $regionalLicense) 'OpenHolidays regional data attribution'
     $holidayInputs = @(
         'shared/magnolie-organizer/pruefungen/holiday-backend/magnolie-organizer',
         'shared/magnolie-organizer/pruefungen/holiday-backend/magnolie_holiday_catalog.py',
@@ -138,7 +141,8 @@ try {
     foreach ($name in 'ProfileLease.cs', 'SmsSubmissionJournal.cs', 'BaumReceipt.cs', 'CloudBackupWorker.cs',
         'FirstRunSetupPhoneServices.cs', 'FirstRunPhoneStartup.cs', 'TelefonInvitation.cs',
         'WindowsCallNotifications.cs', 'TelefonCallActions.cs',
-         $license, 'contracts/device-status-v4.md', 'contracts/native-call-audio.md', 'contracts/call-alert-actions-v2.md',
+         $license, $regionalLicense, 'contracts/holiday-official-catalog.json', 'contracts/device-status-v4.md',
+         'contracts/native-call-audio.md', 'contracts/call-alert-actions-v2.md',
         'contracts/sms-plan-review-v1.md', 'contracts/media-recovery-preview.md',
         'contracts/baum-1-receipt-v1-vectors.json', 'contracts/phone-setup-daemon-lifecycle.md', 'contracts/cycle-forecast-vectors.json',
         'shared/magnolie-handbuch/web/i18n/en.js',

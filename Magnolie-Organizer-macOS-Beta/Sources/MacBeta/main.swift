@@ -922,6 +922,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                     let result = try await HolidayService().fetchResult(query)
                     response = ["feiertage": result.entries.map { $0.organizerValue }, "jahre": query.years,
                                 "abrufbereiche": result.coverage.map { $0.organizerValue },
+                                "quellen": result.sources.map { $0.organizerValue },
                                 "bericht": holidayMessage]
                 } catch { response = ["fehler": error.localizedDescription] }
                 if let id = holidayRequestID { response["requestId"] = id }

@@ -18597,6 +18597,8 @@ def _openholidays_auswerten(rohtext, art, mit_vollstaendigkeit=False,
                 or not isinstance(satz.get("endDate"), str)
                 or len(satz["endDate"].strip()) < 10):
             vollstaendig = False
+        if any(satz.get(key) is not None and not isinstance(satz[key], str) for key in ("startDate", "endDate")):
+            raise RuntimeError(_("The holiday service returned an unreadable response."))
         von = (satz.get("startDate") or "").strip()[:10]
         bis = (satz.get("endDate") or von).strip()[:10] or von
         name = _name_waehlen(satz.get("name"))
@@ -18714,6 +18716,8 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
         offiziell["bericht"] = (_("The holidays were imported.") if offiziell["feiertage"] else
                                  _("The service returned no entries for this selection."))
         return offiziell
+    from magnolie_holiday_catalog import routed_holidays
+    quellenplan = routed_holidays(land, ziele, jahre, ferien, _REGIONAL.get("language", "EN"), _)
     schulgruppen = _openholidays_schulgruppen(land)
     gruppenwahl = any(code in schulgruppen for code, _name in ziele)
     if gruppenwahl and not all(code in schulgruppen for code, _name in ziele):
@@ -18723,8 +18727,9 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
             code and code not in schulgruppen and school_holiday_region(land, code)[0] != code
             for code, _name in ziele):
         raise RuntimeError(_("School holidays are not available for this region."))
-    gesammelt = []
-    abrufbereiche = []
+    gesammelt = list(quellenplan["feiertage"])
+    abrufbereiche = list(quellenplan["abrufbereiche"])
+    quellenstatus = list(quellenplan["quellen"])
     abruf_bytes = 0
     for jahr in jahre:
         wege = [("PublicHolidays", "public-holiday")]
@@ -18732,18 +18737,24 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
         if ferien and not (land == "PL" and jahr in (2026, 2027)):
             wege.append(("SchoolHolidays", "school-holiday"))
         for pfad, art in wege:
+            if art in quellenplan["managedKinds"]:
+                continue
             # The PublicHolidays endpoint has no group filter. Request it once
             # for the country, never as a pseudo-administrative subdivision.
             abrufziele = [("", "")] if gruppenwahl and art == "public-holiday" else ziele
             for region_code, region_name in abrufziele:
+                # A school calendar area may share one administrative public
+                # scope. Keep the user's selection in receipts and cache keys.
+                abfrage_region = (quellenplan["publicRegionAliases"].get(region_code, region_code)
+                                  if art == "public-holiday" else region_code)
                 felder = [
                     ("countryIsoCode", land),
                     ("languageIsoCode", _feiertag_sprache()),
                     ("validFrom", "%d-01-01" % jahr),
                     ("validTo", "%d-12-31" % jahr)]
-                if region_code:
-                    provider_region = (_openholidays_region_code(region_code, zum_dienst=True)
-                                       if land == "AT" else region_code)
+                if abfrage_region:
+                    provider_region = (_openholidays_region_code(abfrage_region, zum_dienst=True)
+                                       if land == "AT" else abfrage_region)
                     if not provider_region:
                         raise RuntimeError(_("School holidays are not available for this region."))
                     felder.append(("groupCode" if gruppenwahl and art == "school-holiday"
@@ -18762,9 +18773,19 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
                         schulgruppe=region_code if gruppenwahl and art == "school-holiday" else "")
                 except GroessenFehler:
                     raise
-                except RuntimeError:
+                except RuntimeError as fehler:
+                    ursache, gesehen = fehler, set()
+                    while ursache is not None and id(ursache) not in gesehen:
+                        gesehen.add(id(ursache))
+                        if isinstance(ursache, TimeoutError) or isinstance(getattr(ursache, "reason", None), TimeoutError):
+                            raise
+                        ursache = ursache.__cause__ or ursache.__context__
                     if art == "school-holiday":
                         continue      # Schulferien sind nicht überall gepflegt
+                    if quellenplan["feiertage"]:
+                        quellenstatus.append({"country": land, "region": region_code, "art": art, "year": jahr,
+                            "sourceId": "openholidays", "sourceRevision": "", "status": "failed", "scope": ""})
+                        continue      # Independent reviewed data remains usable.
                     raise
                 anfang, ende = "%d-01-01" % jahr, "%d-12-31" % jahr
                 def passt_zum_abruf(eintrag):
@@ -18777,12 +18798,12 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
                         return False
                     if any("-" in code and not code.startswith(land + "-") for code in codes):
                         return False
-                    if not region_code and not eintrag["nationwide"] and not codes:
+                    if not abfrage_region and not eintrag["nationwide"] and not codes:
                         return False
-                    if not region_code or eintrag["nationwide"] or not codes:
+                    if not abfrage_region or eintrag["nationwide"] or not codes:
                         return True
-                    return any(code == region_code or code.startswith(region_code + "-")
-                        or region_code.startswith(code + "-") for code in
+                    return any(code == abfrage_region or code.startswith(abfrage_region + "-")
+                        or abfrage_region.startswith(code + "-") for code in
                         (code if "-" in code or code == land else land + "-" + code for code in codes))
                 # Empty or nationwide-only data does not prove the availability
                 # of a group calendar. A country query must show all known groups.
@@ -18799,8 +18820,8 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
                         "art": art, "von": anfang, "bis": ende})
                 for eintrag in eintraege:
                     eintrag["country"] = land
-                    if not eintrag["nationwide"] and not eintrag["regions"] and region_code:
-                        eintrag["regions"] = [region_code]
+                    if not eintrag["nationwide"] and not eintrag["regions"] and abfrage_region:
+                        eintrag["regions"] = [abfrage_region]
                     eintrag["region"] = region_code
                     eintrag["regionName"] = region_name
                     gesammelt.append(eintrag)
@@ -18810,12 +18831,15 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
     gruppen = {}
     for e in gesammelt:
         schluessel = (e["von"], e["bis"], kanonischer_text(e["name"]), e["art"],
-                      e["providerType"], e["temporalScope"], e["comment"])
+                      e["providerType"], e["temporalScope"], e["comment"],
+                      e.get("sourceId", ""), e.get("sourceRevision", ""), e.get("sourceRecordId", ""), e.get("sourceScope", ""),
+                      e.get("region", "") if e.get("sourceId") else "")
         gruppe = gruppen.setdefault(schluessel, {
             "von": e["von"], "bis": e["bis"], "name": e["name"],
             "art": e["art"], "regionen": set(), "codes": set(), "country": land,
             "nationwide": False, "scopes": set(), "providerType": e["providerType"],
-            "temporalScope": e["temporalScope"], "comment": e["comment"]})
+            "temporalScope": e["temporalScope"], "comment": e["comment"],
+            **{key: e[key] for key in ("sourceId", "sourceRevision", "sourceRecordId", "sourceScope") if key in e}})
         gruppe["nationwide"] = gruppe["nationwide"] or e["nationwide"]
         gruppe["scopes"].update(e["regions"])
         if e.get("regionName"):
@@ -18867,7 +18891,7 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
         "years": ", ".join(str(j) for j in jahre)}) if teile else \
         _("The service returned no entries for this selection.")
     return {"feiertage": sauber, "bericht": bericht, "jahre": jahre,
-            "abrufbereiche": abrufbereiche}
+            "abrufbereiche": abrufbereiche, "quellen": quellenstatus}
 
 
 # ---------------------------------------------------------------------------

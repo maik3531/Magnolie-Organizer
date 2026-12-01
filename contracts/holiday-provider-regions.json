@@ -1,0 +1,7376 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-11-30",
+  "sourceLicense": "ODbL-1.0",
+  "countries": {
+    "ES": {
+      "displayName": "Spain",
+      "regions": [
+        "ES-AN",
+        "ES-AN-GR",
+        "ES-AN-MA",
+        "ES-AN-CA",
+        "ES-AN-SE",
+        "ES-AN-AL",
+        "ES-AN-JA",
+        "ES-AN-CO",
+        "ES-AN-HL",
+        "ES-AR",
+        "ES-AR-TE",
+        "ES-AR-ZG",
+        "ES-AR-HU",
+        "ES-AS",
+        "ES-AS-AS",
+        "ES-CB",
+        "ES-CB-CB",
+        "ES-CE",
+        "ES-CL",
+        "ES-CL-LE",
+        "ES-CL-SG",
+        "ES-CL-PL",
+        "ES-CL-VA",
+        "ES-CL-SO",
+        "ES-CL-ZA",
+        "ES-CL-SA",
+        "ES-CL-AV",
+        "ES-CL-BU",
+        "ES-CM",
+        "ES-CM-TO",
+        "ES-CM-CR",
+        "ES-CM-CU",
+        "ES-CM-GU",
+        "ES-CM-AB",
+        "ES-CN",
+        "ES-CN-LP",
+        "ES-CN-LP-FV",
+        "ES-CN-LP-GC",
+        "ES-CN-LP-LA",
+        "ES-CN-SC",
+        "ES-CN-SC-EH",
+        "ES-CN-SC-LG",
+        "ES-CN-SC-LP",
+        "ES-CN-SC-TE",
+        "ES-CT",
+        "ES-CT-TG",
+        "ES-CT-GI",
+        "ES-CT-BA",
+        "ES-CT-LD",
+        "ES-EX",
+        "ES-EX-CC",
+        "ES-EX-BA",
+        "ES-GA",
+        "ES-GA-OR",
+        "ES-GA-LG",
+        "ES-GA-PV",
+        "ES-GA-AC",
+        "ES-IB",
+        "ES-IB-PM",
+        "ES-MC",
+        "ES-MC-MU",
+        "ES-MD",
+        "ES-MD-MD",
+        "ES-ML",
+        "ES-NC",
+        "ES-NC-NA",
+        "ES-PV",
+        "ES-PV-AA",
+        "ES-PV-GP",
+        "ES-PV-VZ",
+        "ES-RI",
+        "ES-RI-LR",
+        "ES-VC",
+        "ES-VC-VN",
+        "ES-VC-CS",
+        "ES-VC-AN"
+      ],
+      "regionNames": {
+        "ES-AN": {
+          "es": "Andalucía",
+          "ca": "Andalusia",
+          "en": "Andalusia",
+          "de": "Andalusien"
+        },
+        "ES-AN-GR": {
+          "es": "Andalucía / Granada",
+          "ca": "Andalusia / Granada",
+          "en": "Andalusia / Granada",
+          "de": "Andalusien / Granada"
+        },
+        "ES-AN-MA": {
+          "es": "Andalucía / Málaga",
+          "ca": "Andalusia / Màlaga",
+          "en": "Andalusia / Málaga",
+          "de": "Andalusien / Málaga"
+        },
+        "ES-AN-CA": {
+          "es": "Andalucía / Cádiz",
+          "ca": "Andalusia / Càdiz",
+          "en": "Andalusia / Cádiz",
+          "de": "Andalusien / Cádiz"
+        },
+        "ES-AN-SE": {
+          "es": "Andalucía / Sevilla",
+          "ca": "Andalusia / Sevilla",
+          "en": "Andalusia / Seville",
+          "de": "Andalusien / Sevilla"
+        },
+        "ES-AN-AL": {
+          "es": "Andalucía / Almería",
+          "ca": "Andalusia / Almeria",
+          "en": "Andalusia / Almería",
+          "de": "Andalusien / Almería"
+        },
+        "ES-AN-JA": {
+          "es": "Andalucía / Jaén",
+          "ca": "Andalusia / Jaén",
+          "en": "Andalusia / Jaén",
+          "de": "Andalusien / Jaén"
+        },
+        "ES-AN-CO": {
+          "es": "Andalucía / Córdoba",
+          "ca": "Andalusia / Còrdova",
+          "en": "Andalusia / Córdoba",
+          "de": "Andalusien / Córdoba"
+        },
+        "ES-AN-HL": {
+          "es": "Andalucía / Huelva",
+          "ca": "Andalusia / Huelva",
+          "en": "Andalusia / Huelva",
+          "de": "Andalusien / Huelva"
+        },
+        "ES-AR": {
+          "es": "Aragón",
+          "ca": "Aragó",
+          "en": "Aragon",
+          "de": "Aragonien"
+        },
+        "ES-AR-TE": {
+          "es": "Aragón / Teruel",
+          "ca": "Aragó / Terol",
+          "en": "Aragon / Teruel",
+          "de": "Aragonien / Teruel"
+        },
+        "ES-AR-ZG": {
+          "es": "Aragón / Zaragoza",
+          "ca": "Aragó / Saragossa",
+          "en": "Aragon / Zaragoza",
+          "de": "Aragonien / Saragossa"
+        },
+        "ES-AR-HU": {
+          "es": "Aragón / Huesca",
+          "ca": "Aragó / Huesca",
+          "en": "Aragon / Huesca",
+          "de": "Aragonien / Huesca"
+        },
+        "ES-AS": {
+          "es": "Asturias",
+          "ca": "Astúries",
+          "en": "Asturias",
+          "de": "Asturien"
+        },
+        "ES-AS-AS": {
+          "es": "Asturias / Asturias",
+          "ca": "Astúries / Astúries",
+          "en": "Asturias / Asturias",
+          "de": "Asturien / Asturien"
+        },
+        "ES-CB": {
+          "es": "Cantabria",
+          "ca": "Cantàbria",
+          "en": "Cantabria",
+          "de": "Kantabrien"
+        },
+        "ES-CB-CB": {
+          "es": "Cantabria / Cantabria",
+          "ca": "Cantàbria / Cantàbria",
+          "en": "Cantabria / Cantabria",
+          "de": "Kantabrien / Kantabrien"
+        },
+        "ES-CE": {
+          "es": "Ceuta",
+          "ca": "Ceuta",
+          "en": "Ceuta",
+          "de": "Ceuta"
+        },
+        "ES-CL": {
+          "es": "Castilla y León",
+          "ca": "Castella i Lleó",
+          "en": "Castile and León",
+          "de": "Kastilien und León"
+        },
+        "ES-CL-LE": {
+          "es": "Castilla y León / León",
+          "ca": "Castella i Lleó / Lleó",
+          "en": "Castile and León / León",
+          "de": "Kastilien und León / León"
+        },
+        "ES-CL-SG": {
+          "es": "Castilla y León / Segovia",
+          "ca": "Castella i Lleó / Segòvia",
+          "en": "Castile and León / Segovia",
+          "de": "Kastilien und León / Segovia"
+        },
+        "ES-CL-PL": {
+          "es": "Castilla y León / Palencia",
+          "ca": "Castella i Lleó / Palència",
+          "en": "Castile and León / Palencia",
+          "de": "Kastilien und León / Palencia"
+        },
+        "ES-CL-VA": {
+          "es": "Castilla y León / Valladolid",
+          "ca": "Castella i Lleó / Valladolid",
+          "en": "Castile and León / Valladolid",
+          "de": "Kastilien und León / Valladolid"
+        },
+        "ES-CL-SO": {
+          "es": "Castilla y León / Soria",
+          "ca": "Castella i Lleó / Sòria",
+          "en": "Castile and León / Soria",
+          "de": "Kastilien und León / Soria"
+        },
+        "ES-CL-ZA": {
+          "es": "Castilla y León / Zamora",
+          "ca": "Castella i Lleó / Zamora",
+          "en": "Castile and León / Zamora",
+          "de": "Kastilien und León / Zamora"
+        },
+        "ES-CL-SA": {
+          "es": "Castilla y León / Salamanca",
+          "ca": "Castella i Lleó / Salamanca",
+          "en": "Castile and León / Salamanca",
+          "de": "Kastilien und León / Salamanca"
+        },
+        "ES-CL-AV": {
+          "es": "Castilla y León / Ávila",
+          "ca": "Castella i Lleó / Àvila",
+          "en": "Castile and León / Ávila",
+          "de": "Kastilien und León / Ávila"
+        },
+        "ES-CL-BU": {
+          "es": "Castilla y León / Burgos",
+          "ca": "Castella i Lleó / Burgos",
+          "en": "Castile and León / Burgos",
+          "de": "Kastilien und León / Burgos"
+        },
+        "ES-CM": {
+          "es": "Castilla-La Mancha",
+          "ca": "Castella-La Manxa",
+          "en": "Castilla-La Mancha",
+          "de": "Kastilien-La Mancha"
+        },
+        "ES-CM-TO": {
+          "es": "Castilla-La Mancha / Toledo",
+          "ca": "Castella-La Manxa / Toledo",
+          "en": "Castilla-La Mancha / Toledo",
+          "de": "Kastilien-La Mancha / Toledo"
+        },
+        "ES-CM-CR": {
+          "es": "Castilla-La Mancha / Ciudad Real",
+          "ca": "Castella-La Manxa / Ciutat Real",
+          "en": "Castilla-La Mancha / Ciudad Real",
+          "de": "Kastilien-La Mancha / Ciudad Real"
+        },
+        "ES-CM-CU": {
+          "es": "Castilla-La Mancha / Cuenca",
+          "ca": "Castella-La Manxa / Cuenca",
+          "en": "Castilla-La Mancha / Cuenca",
+          "de": "Kastilien-La Mancha / Cuenca"
+        },
+        "ES-CM-GU": {
+          "es": "Castilla-La Mancha / Guadalajara",
+          "ca": "Castella-La Manxa / Guadalajara",
+          "en": "Castilla-La Mancha / Guadalajara",
+          "de": "Kastilien-La Mancha / Guadalajara"
+        },
+        "ES-CM-AB": {
+          "es": "Castilla-La Mancha / Albacete",
+          "ca": "Castella-La Manxa / Albacete",
+          "en": "Castilla-La Mancha / Albacete",
+          "de": "Kastilien-La Mancha / Albacete"
+        },
+        "ES-CN": {
+          "es": "Canarias",
+          "ca": "Canàries",
+          "en": "Canary Islands",
+          "de": "Kanarische Inseln"
+        },
+        "ES-CN-LP": {
+          "es": "Canarias / Las Palmas",
+          "ca": "Canàries / Les Palmas",
+          "en": "Canary Islands / Las Palmas",
+          "de": "Kanarische Inseln / Las Palmas"
+        },
+        "ES-CN-LP-FV": {
+          "es": "Canarias / Las Palmas / Fuerteventura",
+          "ca": "Canàries / Les Palmas / Fuerteventura",
+          "en": "Canary Islands / Las Palmas / Fuerteventura",
+          "de": "Kanarische Inseln / Las Palmas / Fuerteventura"
+        },
+        "ES-CN-LP-GC": {
+          "es": "Canarias / Las Palmas / Gran Canaria",
+          "ca": "Canàries / Les Palmas / Gran Canària",
+          "en": "Canary Islands / Las Palmas / Gran Canaria",
+          "de": "Kanarische Inseln / Las Palmas / Gran Canaria"
+        },
+        "ES-CN-LP-LA": {
+          "es": "Canarias / Las Palmas / Lanzarote",
+          "ca": "Canàries / Les Palmas / Lanzarote",
+          "en": "Canary Islands / Las Palmas / Lanzarote",
+          "de": "Kanarische Inseln / Las Palmas / Lanzarote"
+        },
+        "ES-CN-SC": {
+          "es": "Canarias / Santa Cruz de Tenerife",
+          "ca": "Canàries / Santa Creu de Tenerife",
+          "en": "Canary Islands / Santa Cruz de Tenerife",
+          "de": "Kanarische Inseln / Santa Cruz de Tenerife"
+        },
+        "ES-CN-SC-EH": {
+          "es": "Canarias / Santa Cruz de Tenerife / El Hierro",
+          "ca": "Canàries / Santa Creu de Tenerife / El Hierro",
+          "en": "Canary Islands / Santa Cruz de Tenerife / El Hierro",
+          "de": "Kanarische Inseln / Santa Cruz de Tenerife / El Hierro"
+        },
+        "ES-CN-SC-LG": {
+          "es": "Canarias / Santa Cruz de Tenerife / La Gomera",
+          "ca": "Canàries / Santa Creu de Tenerife / La Gomera",
+          "en": "Canary Islands / Santa Cruz de Tenerife / La Gomera",
+          "de": "Kanarische Inseln / Santa Cruz de Tenerife / La Gomera"
+        },
+        "ES-CN-SC-LP": {
+          "es": "Canarias / Santa Cruz de Tenerife / La Palma",
+          "ca": "Canàries / Santa Creu de Tenerife / La Palma",
+          "en": "Canary Islands / Santa Cruz de Tenerife / La Palma",
+          "de": "Kanarische Inseln / Santa Cruz de Tenerife / La Palma"
+        },
+        "ES-CN-SC-TE": {
+          "es": "Canarias / Santa Cruz de Tenerife / Tenerife",
+          "ca": "Canàries / Santa Creu de Tenerife / Tenerife",
+          "en": "Canary Islands / Santa Cruz de Tenerife / Tenerife",
+          "de": "Kanarische Inseln / Santa Cruz de Tenerife / Teneriffa"
+        },
+        "ES-CT": {
+          "ca": "Catalunya",
+          "es": "Catalunya",
+          "en": "Catalonia",
+          "de": "Katalonien"
+        },
+        "ES-CT-TG": {
+          "ca": "Catalunya / Tarragona",
+          "es": "Catalunya / Tarragona",
+          "en": "Catalonia / Tarragona",
+          "de": "Katalonien / Tarragona"
+        },
+        "ES-CT-GI": {
+          "ca": "Catalunya / Girona",
+          "es": "Catalunya / Gerona",
+          "en": "Catalonia / Girona",
+          "de": "Katalonien / Girona"
+        },
+        "ES-CT-BA": {
+          "ca": "Catalunya / Barcelona",
+          "es": "Catalunya / Barcelona",
+          "en": "Catalonia / Barcelona",
+          "de": "Katalonien / Barcelona"
+        },
+        "ES-CT-LD": {
+          "ca": "Catalunya / Lleida",
+          "es": "Catalunya / Lérida",
+          "en": "Catalonia / Lérida",
+          "de": "Katalonien / Lérida"
+        },
+        "ES-EX": {
+          "es": "Extremadura",
+          "ca": "Extremadura",
+          "en": "Extremadura",
+          "de": "Extremadura"
+        },
+        "ES-EX-CC": {
+          "es": "Extremadura / Cáceres",
+          "ca": "Extremadura / Càceres",
+          "en": "Extremadura / Cáceres",
+          "de": "Extremadura / Cáceres"
+        },
+        "ES-EX-BA": {
+          "es": "Extremadura / Badajoz",
+          "ca": "Extremadura / Badajoz",
+          "en": "Extremadura / Badajoz",
+          "de": "Extremadura / Badajoz"
+        },
+        "ES-GA": {
+          "gl": "Galicia",
+          "es": "Galicia",
+          "ca": "Galícia",
+          "en": "Galicia",
+          "de": "Galicien"
+        },
+        "ES-GA-OR": {
+          "gl": "Galicia / Ourense",
+          "es": "Galicia / Orense",
+          "ca": "Galícia / Ourense",
+          "en": "Galicia / Ourense",
+          "de": "Galicien / Ourense"
+        },
+        "ES-GA-LG": {
+          "gl": "Galicia / Lugo",
+          "es": "Galicia / Lugo",
+          "ca": "Galícia / Llugo",
+          "en": "Galicia / Lugo",
+          "de": "Galicien / Lugo"
+        },
+        "ES-GA-PV": {
+          "gl": "Galicia / Pontevedra",
+          "es": "Galicia / Pontevedra",
+          "ca": "Galícia / Pontevedra",
+          "en": "Galicia / Pontevedra",
+          "de": "Galicien / Pontevedra"
+        },
+        "ES-GA-AC": {
+          "gl": "Galicia / A Coruña",
+          "es": "Galicia / La Coruña",
+          "ca": "Galícia / La Corunya",
+          "en": "Galicia / A Coruña",
+          "de": "Galicien / A Coruña"
+        },
+        "ES-IB": {
+          "ca": "Illes Balears",
+          "es": "Illes Balears",
+          "en": "Balearic Islands",
+          "de": "Balearische Inseln"
+        },
+        "ES-IB-PM": {
+          "ca": "Illes Balears / Illes Balears",
+          "es": "Illes Balears / Islas Baleares",
+          "en": "Balearic Islands / Balearic Islands",
+          "de": "Balearische Inseln / Balearische Inseln"
+        },
+        "ES-MC": {
+          "es": "Región de Murcia",
+          "ca": "Regió de Múrcia",
+          "en": "Region of Murcia",
+          "de": "Region Murcia"
+        },
+        "ES-MC-MU": {
+          "es": "Región de Murcia / Murcia",
+          "ca": "Regió de Múrcia / Múrcia",
+          "en": "Region of Murcia / Murcia",
+          "de": "Region Murcia / Murcia"
+        },
+        "ES-MD": {
+          "es": "Comunidad de Madrid",
+          "ca": "Comunitat de Madrid",
+          "en": "Community of Madrid",
+          "de": "Region Madrid"
+        },
+        "ES-MD-MD": {
+          "es": "Comunidad de Madrid / Madrid",
+          "ca": "Comunitat de Madrid / Madrid",
+          "en": "Community of Madrid / Madrid",
+          "de": "Region Madrid / Madrid"
+        },
+        "ES-ML": {
+          "es": "Melilla",
+          "ca": "Melilla",
+          "en": "Melilla",
+          "de": "Melilla"
+        },
+        "ES-NC": {
+          "eu": "Nafarroako Foru Komunitatea",
+          "es": "Comunidad Foral de Navarra",
+          "ca": "Comunitat Foral de Navarra",
+          "en": "Navarra",
+          "de": "Navarra "
+        },
+        "ES-NC-NA": {
+          "eu": "Nafarroako Foru Komunitatea / Nafarroa",
+          "es": "Comunidad Foral de Navarra / Navarra",
+          "ca": "Comunitat Foral de Navarra / Navarra",
+          "en": "Navarra / Navarre",
+          "de": "Navarra  / Navarra"
+        },
+        "ES-PV": {
+          "eu": "Euskal Herria",
+          "es": "País Vasco",
+          "ca": "País Basc",
+          "en": "Basque Country",
+          "de": "Baskenland"
+        },
+        "ES-PV-AA": {
+          "eu": "Euskal Herria / Araba",
+          "es": "País Vasco / Álava",
+          "ca": "País Basc / Àlaba",
+          "en": "Basque Country / Álava",
+          "de": "Baskenland / Álava"
+        },
+        "ES-PV-GP": {
+          "eu": "Euskal Herria / Gipuzkoa",
+          "es": "País Vasco / Guipúzcoa",
+          "ca": "País Basc / Guipúscoa",
+          "en": "Basque Country / Gipuzkoa",
+          "de": "Baskenland / Gipuzkoa"
+        },
+        "ES-PV-VZ": {
+          "eu": "Euskal Herria / Bizkaia",
+          "es": "País Vasco / Vizcaya",
+          "ca": "País Basc / Biscaia",
+          "en": "Basque Country / Biscay",
+          "de": "Baskenland / Bizkaia"
+        },
+        "ES-RI": {
+          "es": "La Rioja",
+          "ca": "La Rioja",
+          "en": "La Rioja",
+          "de": "La Rioja"
+        },
+        "ES-RI-LR": {
+          "es": "La Rioja / La Rioja",
+          "ca": "La Rioja / La Rioja",
+          "en": "La Rioja / La Rioja",
+          "de": "La Rioja / La Rioja"
+        },
+        "ES-VC": {
+          "ca": "Comunitat Valenciana",
+          "es": "Comunidad Valenciana",
+          "en": "Valencian Community",
+          "de": "Valencianische Gemeinschaft"
+        },
+        "ES-VC-VN": {
+          "ca": "Comunitat Valenciana / València",
+          "es": "Comunidad Valenciana / Valencia",
+          "en": "Valencian Community / Valencia",
+          "de": "Valencianische Gemeinschaft / Valencia"
+        },
+        "ES-VC-CS": {
+          "ca": "Comunitat Valenciana / Castelló",
+          "es": "Comunidad Valenciana / Castellón",
+          "en": "Valencian Community / Castellón",
+          "de": "Valencianische Gemeinschaft / Castellón"
+        },
+        "ES-VC-AN": {
+          "ca": "Comunitat Valenciana / Alacant",
+          "es": "Comunidad Valenciana / Alicante",
+          "en": "Valencian Community / Alicante",
+          "de": "Valencianische Gemeinschaft / Alicante"
+        }
+      },
+      "regionParents": {
+        "ES-AN": [],
+        "ES-AN-GR": [
+          "ES-AN"
+        ],
+        "ES-AN-MA": [
+          "ES-AN"
+        ],
+        "ES-AN-CA": [
+          "ES-AN"
+        ],
+        "ES-AN-SE": [
+          "ES-AN"
+        ],
+        "ES-AN-AL": [
+          "ES-AN"
+        ],
+        "ES-AN-JA": [
+          "ES-AN"
+        ],
+        "ES-AN-CO": [
+          "ES-AN"
+        ],
+        "ES-AN-HL": [
+          "ES-AN"
+        ],
+        "ES-AR": [],
+        "ES-AR-TE": [
+          "ES-AR"
+        ],
+        "ES-AR-ZG": [
+          "ES-AR"
+        ],
+        "ES-AR-HU": [
+          "ES-AR"
+        ],
+        "ES-AS": [],
+        "ES-AS-AS": [
+          "ES-AS"
+        ],
+        "ES-CB": [],
+        "ES-CB-CB": [
+          "ES-CB"
+        ],
+        "ES-CE": [],
+        "ES-CL": [],
+        "ES-CL-LE": [
+          "ES-CL"
+        ],
+        "ES-CL-SG": [
+          "ES-CL"
+        ],
+        "ES-CL-PL": [
+          "ES-CL"
+        ],
+        "ES-CL-VA": [
+          "ES-CL"
+        ],
+        "ES-CL-SO": [
+          "ES-CL"
+        ],
+        "ES-CL-ZA": [
+          "ES-CL"
+        ],
+        "ES-CL-SA": [
+          "ES-CL"
+        ],
+        "ES-CL-AV": [
+          "ES-CL"
+        ],
+        "ES-CL-BU": [
+          "ES-CL"
+        ],
+        "ES-CM": [],
+        "ES-CM-TO": [
+          "ES-CM"
+        ],
+        "ES-CM-CR": [
+          "ES-CM"
+        ],
+        "ES-CM-CU": [
+          "ES-CM"
+        ],
+        "ES-CM-GU": [
+          "ES-CM"
+        ],
+        "ES-CM-AB": [
+          "ES-CM"
+        ],
+        "ES-CN": [],
+        "ES-CN-LP": [
+          "ES-CN"
+        ],
+        "ES-CN-LP-FV": [
+          "ES-CN-LP",
+          "ES-CN"
+        ],
+        "ES-CN-LP-GC": [
+          "ES-CN-LP",
+          "ES-CN"
+        ],
+        "ES-CN-LP-LA": [
+          "ES-CN-LP",
+          "ES-CN"
+        ],
+        "ES-CN-SC": [
+          "ES-CN"
+        ],
+        "ES-CN-SC-EH": [
+          "ES-CN-SC",
+          "ES-CN"
+        ],
+        "ES-CN-SC-LG": [
+          "ES-CN-SC",
+          "ES-CN"
+        ],
+        "ES-CN-SC-LP": [
+          "ES-CN-SC",
+          "ES-CN"
+        ],
+        "ES-CN-SC-TE": [
+          "ES-CN-SC",
+          "ES-CN"
+        ],
+        "ES-CT": [],
+        "ES-CT-TG": [
+          "ES-CT"
+        ],
+        "ES-CT-GI": [
+          "ES-CT"
+        ],
+        "ES-CT-BA": [
+          "ES-CT"
+        ],
+        "ES-CT-LD": [
+          "ES-CT"
+        ],
+        "ES-EX": [],
+        "ES-EX-CC": [
+          "ES-EX"
+        ],
+        "ES-EX-BA": [
+          "ES-EX"
+        ],
+        "ES-GA": [],
+        "ES-GA-OR": [
+          "ES-GA"
+        ],
+        "ES-GA-LG": [
+          "ES-GA"
+        ],
+        "ES-GA-PV": [
+          "ES-GA"
+        ],
+        "ES-GA-AC": [
+          "ES-GA"
+        ],
+        "ES-IB": [],
+        "ES-IB-PM": [
+          "ES-IB"
+        ],
+        "ES-MC": [],
+        "ES-MC-MU": [
+          "ES-MC"
+        ],
+        "ES-MD": [],
+        "ES-MD-MD": [
+          "ES-MD"
+        ],
+        "ES-ML": [],
+        "ES-NC": [],
+        "ES-NC-NA": [
+          "ES-NC"
+        ],
+        "ES-PV": [],
+        "ES-PV-AA": [
+          "ES-PV"
+        ],
+        "ES-PV-GP": [
+          "ES-PV"
+        ],
+        "ES-PV-VZ": [
+          "ES-PV"
+        ],
+        "ES-RI": [],
+        "ES-RI-LR": [
+          "ES-RI"
+        ],
+        "ES-VC": [],
+        "ES-VC-VN": [
+          "ES-VC"
+        ],
+        "ES-VC-CS": [
+          "ES-VC"
+        ],
+        "ES-VC-AN": [
+          "ES-VC"
+        ]
+      },
+      "nameFallbackLanguages": {},
+      "allowAllRegions": false,
+      "sources": [
+        {
+          "country": "ES",
+          "endpoint": "Subdivisions",
+          "url": "https://openholidaysapi.org/Subdivisions?countryIsoCode=ES",
+          "status": 200,
+          "fetchedAt": "2026-11-30T03:24:14.898697+00:00",
+          "sha256": "5c8318eca86dde20843fc77ec5b27cc872c9ed048d5878c24bd22bb4abb0f1b3",
+          "bytes": 31996,
+          "records": 19,
+          "rawFile": "raw/ES-Subdivisions.json"
+        },
+        {
+          "country": "ES",
+          "endpoint": "Groups",
+          "url": "https://openholidaysapi.org/Groups?countryIsoCode=ES",
+          "status": 200,
+          "fetchedAt": "2026-11-30T03:24:14.715777+00:00",
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bytes": 2,
+          "records": 0,
+          "rawFile": "raw/ES-Groups.json"
+        }
+      ],
+      "nameCorrections": [
+        {
+          "code": "ES-CN-LP-FV",
+          "language": "en",
+          "from": "Lanzarote",
+          "to": "Fuerteventura",
+          "evidenceLanguage": "es"
+        },
+        {
+          "code": "ES-CN-LP-FV",
+          "language": "ca",
+          "from": "Lanzarote",
+          "to": "Fuerteventura",
+          "evidenceLanguage": "es"
+        },
+        {
+          "code": "ES-CL-AV",
+          "language": "en",
+          "from": "ÁvilaDE",
+          "to": "Ávila",
+          "evidenceLanguage": "de"
+        },
+        {
+          "code": "ES-CT-GI",
+          "language": "en",
+          "from": "Gironad",
+          "to": "Girona",
+          "evidenceLanguage": "ca"
+        },
+        {
+          "code": "ES-CL-SO",
+          "language": "de",
+          "from": "Soria ",
+          "to": "Soria",
+          "evidenceLanguage": "en"
+        }
+      ],
+      "availability": {
+        "public": {
+          "2026": 54,
+          "2027": 0,
+          "2028": 0
+        },
+        "school": {
+          "2026": 121,
+          "2027": 0,
+          "2028": 0
+        },
+        "sourceSHA256": {
+          "Public": "3e6a0d065c4cc41f164b8a3ee7f02bb2172b50aa9ede823f73b317b02264edb9",
+          "School": "4be6a1a09ec46ef8d5042b6cbf7d442063dc3fd28b91a55880bb490356debad2"
+        },
+        "existingProductSchoolBlockYears": []
+      }
+    },
+    "IT": {
+      "displayName": "Italy",
+      "regions": [
+        "IT-AB",
+        "IT-AB-TE",
+        "IT-AB-CH",
+        "IT-AB-AQ",
+        "IT-AB-PE",
+        "IT-BA",
+        "IT-BA-MT",
+        "IT-BA-PZ",
+        "IT-CL",
+        "IT-CL-CS",
+        "IT-CL-RC",
+        "IT-CL-CZ",
+        "IT-CL-KR",
+        "IT-CL-VV",
+        "IT-CM",
+        "IT-CM-CE",
+        "IT-CM-SA",
+        "IT-CM-NA",
+        "IT-CM-BN",
+        "IT-CM-AV",
+        "IT-ER",
+        "IT-ER-PR",
+        "IT-ER-RA",
+        "IT-ER-RE",
+        "IT-ER-BO",
+        "IT-ER-PC",
+        "IT-ER-FE",
+        "IT-ER-RN",
+        "IT-ER-FC",
+        "IT-ER-MO",
+        "IT-FV",
+        "IT-FV-PN",
+        "IT-FV-UD",
+        "IT-FV-GO",
+        "IT-FV-TS",
+        "IT-LA",
+        "IT-LA-LT",
+        "IT-LA-RM",
+        "IT-LA-RI",
+        "IT-LA-VT",
+        "IT-LA-FR",
+        "IT-LI",
+        "IT-LI-SV",
+        "IT-LI-GE",
+        "IT-LI-IM",
+        "IT-LI-SP",
+        "IT-LO",
+        "IT-LO-MN",
+        "IT-LO-VA",
+        "IT-LO-SO",
+        "IT-LO-PV",
+        "IT-LO-CO",
+        "IT-LO-BS",
+        "IT-LO-LC",
+        "IT-LO-CR",
+        "IT-LO-LO",
+        "IT-LO-BG",
+        "IT-LO-MB",
+        "IT-LO-MI",
+        "IT-MA",
+        "IT-MA-PU",
+        "IT-MA-AP",
+        "IT-MA-MC",
+        "IT-MA-AN",
+        "IT-MA-FM",
+        "IT-MO",
+        "IT-MO-CB",
+        "IT-MO-IS",
+        "IT-PI",
+        "IT-PI-AT",
+        "IT-PI-TO",
+        "IT-PI-CN",
+        "IT-PI-VB",
+        "IT-PI-VC",
+        "IT-PI-BI",
+        "IT-PI-AL",
+        "IT-PI-NO",
+        "IT-PU",
+        "IT-PU-LE",
+        "IT-PU-BA",
+        "IT-PU-BT",
+        "IT-PU-BR",
+        "IT-PU-TA",
+        "IT-PU-FG",
+        "IT-SA",
+        "IT-SA-NU",
+        "IT-SA-SU",
+        "IT-SA-SS",
+        "IT-SA-OR",
+        "IT-SA-CA",
+        "IT-SI",
+        "IT-SI-TP",
+        "IT-SI-CT",
+        "IT-SI-RG",
+        "IT-SI-PA",
+        "IT-SI-AG",
+        "IT-SI-SR",
+        "IT-SI-ME",
+        "IT-SI-EN",
+        "IT-SI-CL",
+        "IT-TO",
+        "IT-TO-PI",
+        "IT-TO-FI",
+        "IT-TO-GR",
+        "IT-TO-PO",
+        "IT-TO-PT",
+        "IT-TO-MS",
+        "IT-TO-LU",
+        "IT-TO-AR",
+        "IT-TO-LI",
+        "IT-TO-SI",
+        "IT-TR",
+        "IT-TR-BZ",
+        "IT-TR-TN",
+        "IT-UM",
+        "IT-UM-PG",
+        "IT-UM-TR",
+        "IT-VA",
+        "IT-VE",
+        "IT-VE-VI",
+        "IT-VE-BL",
+        "IT-VE-VR",
+        "IT-VE-PD",
+        "IT-VE-VE",
+        "IT-VE-TV",
+        "IT-VE-RO"
+      ],
+      "regionNames": {
+        "IT-AB": {
+          "it": "Abruzzo",
+          "en": "Abruzzo",
+          "de": "Abruzzen"
+        },
+        "IT-AB-TE": {
+          "it": "Abruzzo / Teramo",
+          "en": "Abruzzo / Teramo",
+          "de": "Abruzzen / Teramo"
+        },
+        "IT-AB-CH": {
+          "it": "Abruzzo / Chieti",
+          "en": "Abruzzo / Chieti",
+          "de": "Abruzzen / Chieti"
+        },
+        "IT-AB-AQ": {
+          "it": "Abruzzo / L'Aquila",
+          "en": "Abruzzo / L'Aquila",
+          "de": "Abruzzen / L'Aquila"
+        },
+        "IT-AB-PE": {
+          "it": "Abruzzo / Pescara",
+          "en": "Abruzzo / Pescara",
+          "de": "Abruzzen / Pescara"
+        },
+        "IT-BA": {
+          "it": "Basilicata",
+          "en": "Basilicata",
+          "de": "Basilikata"
+        },
+        "IT-BA-MT": {
+          "it": "Basilicata / Matera",
+          "en": "Basilicata / Matera",
+          "de": "Basilikata / Matera"
+        },
+        "IT-BA-PZ": {
+          "it": "Basilicata / Potenza",
+          "en": "Basilicata / Potenza",
+          "de": "Basilikata / Potenza"
+        },
+        "IT-CL": {
+          "it": "Calabria",
+          "en": "Calabria",
+          "de": "Kalabrien"
+        },
+        "IT-CL-CS": {
+          "it": "Calabria / Cosenza",
+          "en": "Calabria / Cosenza",
+          "de": "Kalabrien / Cosenza"
+        },
+        "IT-CL-RC": {
+          "it": "Calabria / Reggio Calabria",
+          "en": "Calabria / Reggio Calabria",
+          "de": "Kalabrien / Reggio Calabria"
+        },
+        "IT-CL-CZ": {
+          "it": "Calabria / Catanzaro",
+          "en": "Calabria / Catanzaro",
+          "de": "Kalabrien / Catanzaro"
+        },
+        "IT-CL-KR": {
+          "it": "Calabria / Crotone",
+          "en": "Calabria / Crotone",
+          "de": "Kalabrien / Crotone"
+        },
+        "IT-CL-VV": {
+          "it": "Calabria / Vibo Valentia",
+          "en": "Calabria / Vibo Valentia",
+          "de": "Kalabrien / Vibo Valentia"
+        },
+        "IT-CM": {
+          "it": "Campania",
+          "en": "Campania",
+          "de": "Kampanien"
+        },
+        "IT-CM-CE": {
+          "it": "Campania / Caserta",
+          "en": "Campania / Caserta",
+          "de": "Kampanien / Caserta"
+        },
+        "IT-CM-SA": {
+          "it": "Campania / Salerno",
+          "en": "Campania / Salerno",
+          "de": "Kampanien / Salerno"
+        },
+        "IT-CM-NA": {
+          "it": "Campania / Napoli",
+          "en": "Campania / Naples",
+          "de": "Kampanien / Neapel"
+        },
+        "IT-CM-BN": {
+          "it": "Campania / Benevento",
+          "en": "Campania / Benevento",
+          "de": "Kampanien / Benevento"
+        },
+        "IT-CM-AV": {
+          "it": "Campania / Avellino",
+          "en": "Campania / Avellino",
+          "de": "Kampanien / Avellino"
+        },
+        "IT-ER": {
+          "it": "Emilia-Romagna",
+          "en": "Emilia-Romagna",
+          "de": "Emilia-Romagna"
+        },
+        "IT-ER-PR": {
+          "it": "Emilia-Romagna / Parma",
+          "en": "Emilia-Romagna / Parma",
+          "de": "Emilia-Romagna / Parma"
+        },
+        "IT-ER-RA": {
+          "it": "Emilia-Romagna / Ravenna",
+          "en": "Emilia-Romagna / Ravenna",
+          "de": "Emilia-Romagna / Ravenna"
+        },
+        "IT-ER-RE": {
+          "it": "Emilia-Romagna / Reggio Emilia",
+          "en": "Emilia-Romagna / Reggio Emilia",
+          "de": "Emilia-Romagna / Reggio Emilia"
+        },
+        "IT-ER-BO": {
+          "it": "Emilia-Romagna / Bologna",
+          "en": "Emilia-Romagna / Bologna",
+          "de": "Emilia-Romagna / Bologna"
+        },
+        "IT-ER-PC": {
+          "it": "Emilia-Romagna / Piacenza",
+          "en": "Emilia-Romagna / Piacenza",
+          "de": "Emilia-Romagna / Piacenza"
+        },
+        "IT-ER-FE": {
+          "it": "Emilia-Romagna / Ferrara",
+          "en": "Emilia-Romagna / Ferrara",
+          "de": "Emilia-Romagna / Ferrara"
+        },
+        "IT-ER-RN": {
+          "it": "Emilia-Romagna / Rimini",
+          "en": "Emilia-Romagna / Rimini",
+          "de": "Emilia-Romagna / Rimini"
+        },
+        "IT-ER-FC": {
+          "it": "Emilia-Romagna / Forlì-Cesena",
+          "en": "Emilia-Romagna / Forlì-Cesena",
+          "de": "Emilia-Romagna / Forlì-Cesena"
+        },
+        "IT-ER-MO": {
+          "it": "Emilia-Romagna / Modena",
+          "en": "Emilia-Romagna / Modena",
+          "de": "Emilia-Romagna / Modena"
+        },
+        "IT-FV": {
+          "it": "Friuli Venezia Giulia",
+          "en": "Friuli Venezia Giulia",
+          "de": "Friaul-Julisch Venetien"
+        },
+        "IT-FV-PN": {
+          "it": "Friuli Venezia Giulia / Pordenone",
+          "en": "Friuli Venezia Giulia / Pordenone",
+          "de": "Friaul-Julisch Venetien / Pordenone"
+        },
+        "IT-FV-UD": {
+          "it": "Friuli Venezia Giulia / Udine",
+          "en": "Friuli Venezia Giulia / Udine",
+          "de": "Friaul-Julisch Venetien / Udine"
+        },
+        "IT-FV-GO": {
+          "it": "Friuli Venezia Giulia / Gorizia",
+          "en": "Friuli Venezia Giulia / Gorizia",
+          "de": "Friaul-Julisch Venetien / Gorizia"
+        },
+        "IT-FV-TS": {
+          "it": "Friuli Venezia Giulia / Trieste",
+          "en": "Friuli Venezia Giulia / Trieste",
+          "de": "Friaul-Julisch Venetien / Trieste"
+        },
+        "IT-LA": {
+          "it": "Lazio",
+          "en": "Lazio",
+          "de": "Latium"
+        },
+        "IT-LA-LT": {
+          "it": "Lazio / Latina",
+          "en": "Lazio / Latina",
+          "de": "Latium / Latina"
+        },
+        "IT-LA-RM": {
+          "it": "Lazio / Roma",
+          "en": "Lazio / Rome",
+          "de": "Latium / Rom"
+        },
+        "IT-LA-RI": {
+          "it": "Lazio / Rieti",
+          "en": "Lazio / Rieti",
+          "de": "Latium / Rieti"
+        },
+        "IT-LA-VT": {
+          "it": "Lazio / Viterbo",
+          "en": "Lazio / Viterbo",
+          "de": "Latium / Viterbo"
+        },
+        "IT-LA-FR": {
+          "it": "Lazio / Frosinone",
+          "en": "Lazio / Frosinone",
+          "de": "Latium / Frosinone"
+        },
+        "IT-LI": {
+          "it": "Liguria",
+          "en": "Liguria",
+          "de": "Ligurien"
+        },
+        "IT-LI-SV": {
+          "it": "Liguria / Savona",
+          "en": "Liguria / Savona",
+          "de": "Ligurien / Savona"
+        },
+        "IT-LI-GE": {
+          "it": "Liguria / Genova",
+          "en": "Liguria / Genoa",
+          "de": "Ligurien / Genua"
+        },
+        "IT-LI-IM": {
+          "it": "Liguria / Imperia",
+          "en": "Liguria / Imperia",
+          "de": "Ligurien / Imperia"
+        },
+        "IT-LI-SP": {
+          "it": "Liguria / La Spezia",
+          "en": "Liguria / La Spezia",
+          "de": "Ligurien / La Spezia"
+        },
+        "IT-LO": {
+          "it": "Lombardia",
+          "en": "Lombardy",
+          "de": "Lombardei"
+        },
+        "IT-LO-MN": {
+          "it": "Lombardia / Mantova",
+          "en": "Lombardy / Mantua",
+          "de": "Lombardei / Mantua"
+        },
+        "IT-LO-VA": {
+          "it": "Lombardia / Varese",
+          "en": "Lombardy / Varese",
+          "de": "Lombardei / Varese"
+        },
+        "IT-LO-SO": {
+          "it": "Lombardia / Sondrio",
+          "en": "Lombardy / Sondrio",
+          "de": "Lombardei / Sondrio"
+        },
+        "IT-LO-PV": {
+          "it": "Lombardia / Pavia",
+          "en": "Lombardy / Pavia",
+          "de": "Lombardei / Pavia"
+        },
+        "IT-LO-CO": {
+          "it": "Lombardia / Como",
+          "en": "Lombardy / Como",
+          "de": "Lombardei / Como"
+        },
+        "IT-LO-BS": {
+          "it": "Lombardia / Brescia",
+          "en": "Lombardy / Brescia",
+          "de": "Lombardei / Brescia"
+        },
+        "IT-LO-LC": {
+          "it": "Lombardia / Lecco",
+          "en": "Lombardy / Lecco",
+          "de": "Lombardei / Lecco"
+        },
+        "IT-LO-CR": {
+          "it": "Lombardia / Cremona",
+          "en": "Lombardy / Cremona",
+          "de": "Lombardei / Cremona"
+        },
+        "IT-LO-LO": {
+          "it": "Lombardia / Lodi",
+          "en": "Lombardy / Lodi",
+          "de": "Lombardei / Lodi"
+        },
+        "IT-LO-BG": {
+          "it": "Lombardia / Bergamo",
+          "en": "Lombardy / Bergamo",
+          "de": "Lombardei / Bergamo"
+        },
+        "IT-LO-MB": {
+          "it": "Lombardia / Monza e Brianza",
+          "en": "Lombardy / Monza and Brianza",
+          "de": "Lombardei / Monza und Brianza"
+        },
+        "IT-LO-MI": {
+          "it": "Lombardia / Milano",
+          "en": "Lombardy / Milan",
+          "de": "Lombardei / Mailand"
+        },
+        "IT-MA": {
+          "it": "Marche",
+          "en": "Marche",
+          "de": "Marken"
+        },
+        "IT-MA-PU": {
+          "it": "Marche / Pesaro e Urbino",
+          "en": "Marche / Pesaro and Urbino",
+          "de": "Marken / Pesaro und Urbino"
+        },
+        "IT-MA-AP": {
+          "it": "Marche / Ascoli Piceno",
+          "en": "Marche / Ascoli Piceno",
+          "de": "Marken / Ascoli Piceno"
+        },
+        "IT-MA-MC": {
+          "it": "Marche / Macerata",
+          "en": "Marche / Macerata",
+          "de": "Marken / Macerata"
+        },
+        "IT-MA-AN": {
+          "it": "Marche / Ancona",
+          "en": "Marche / Ancona",
+          "de": "Marken / Ancona"
+        },
+        "IT-MA-FM": {
+          "it": "Marche / Fermo",
+          "en": "Marche / Fermo",
+          "de": "Marken / Fermo"
+        },
+        "IT-MO": {
+          "it": "Molise",
+          "en": "Molise",
+          "de": "Molise"
+        },
+        "IT-MO-CB": {
+          "it": "Molise / Campobasso",
+          "en": "Molise / Campobasso",
+          "de": "Molise / Campobasso"
+        },
+        "IT-MO-IS": {
+          "it": "Molise / Isernia",
+          "en": "Molise / Isernia",
+          "de": "Molise / Isernia"
+        },
+        "IT-PI": {
+          "it": "Piemonte",
+          "en": "Piedmont",
+          "de": "Piemont"
+        },
+        "IT-PI-AT": {
+          "it": "Piemonte / Asti",
+          "en": "Piedmont / Asti",
+          "de": "Piemont / Asti"
+        },
+        "IT-PI-TO": {
+          "it": "Piemonte / Torino",
+          "en": "Piedmont / Turin",
+          "de": "Piemont / Turin"
+        },
+        "IT-PI-CN": {
+          "it": "Piemonte / Cuneo",
+          "en": "Piedmont / Cuneo",
+          "de": "Piemont / Cuneo"
+        },
+        "IT-PI-VB": {
+          "it": "Piemonte / Verbano-Cusio-Ossola",
+          "en": "Piedmont / Verbano-Cusio-Ossola",
+          "de": "Piemont / Verbano-Cusio-Ossola"
+        },
+        "IT-PI-VC": {
+          "it": "Piemonte / Vercelli",
+          "en": "Piedmont / Vercelli",
+          "de": "Piemont / Vercelli"
+        },
+        "IT-PI-BI": {
+          "it": "Piemonte / Biella",
+          "en": "Piedmont / Biella",
+          "de": "Piemont / Biella"
+        },
+        "IT-PI-AL": {
+          "it": "Piemonte / Alessandria",
+          "en": "Piedmont / Alessandria",
+          "de": "Piemont / Alessandria"
+        },
+        "IT-PI-NO": {
+          "it": "Piemonte / Novara",
+          "en": "Piedmont / Novara",
+          "de": "Piemont / Novara"
+        },
+        "IT-PU": {
+          "it": "Puglia",
+          "en": "Apulia",
+          "de": "Apulien"
+        },
+        "IT-PU-LE": {
+          "it": "Puglia / Lecce",
+          "en": "Apulia / Lecce",
+          "de": "Apulien / Lecce"
+        },
+        "IT-PU-BA": {
+          "it": "Puglia / Bari",
+          "en": "Apulia / Bari",
+          "de": "Apulien / Bari"
+        },
+        "IT-PU-BT": {
+          "it": "Puglia / Barletta-Andria-Trani",
+          "en": "Apulia / Barletta-Andria-Trani",
+          "de": "Apulien / Barletta-Andria-Trani"
+        },
+        "IT-PU-BR": {
+          "it": "Puglia / Brindisi",
+          "en": "Apulia / Brindisi",
+          "de": "Apulien / Brindisi"
+        },
+        "IT-PU-TA": {
+          "it": "Puglia / Taranto",
+          "en": "Apulia / Taranto",
+          "de": "Apulien / Tarent"
+        },
+        "IT-PU-FG": {
+          "it": "Puglia / Foggia",
+          "en": "Apulia / Foggia",
+          "de": "Apulien / Foggia"
+        },
+        "IT-SA": {
+          "it": "Sardegna",
+          "en": "Sardinia",
+          "de": "Sardinien"
+        },
+        "IT-SA-NU": {
+          "it": "Sardegna / Nuoro",
+          "en": "Sardinia / Nuoro",
+          "de": "Sardinien / Nuoro"
+        },
+        "IT-SA-SU": {
+          "it": "Sardegna / Sud Sardegna",
+          "en": "Sardinia / Sud Sardegna",
+          "de": "Sardinien / Sud Sardegna"
+        },
+        "IT-SA-SS": {
+          "it": "Sardegna / Sassari",
+          "en": "Sardinia / Sassari",
+          "de": "Sardinien / Sassari"
+        },
+        "IT-SA-OR": {
+          "it": "Sardegna / Oristano",
+          "en": "Sardinia / Oristano",
+          "de": "Sardinien / Oristano"
+        },
+        "IT-SA-CA": {
+          "it": "Sardegna / Cagliari",
+          "en": "Sardinia / Cagliari",
+          "de": "Sardinien / Cagliari"
+        },
+        "IT-SI": {
+          "it": "Sicilia",
+          "en": "Sicily",
+          "de": "Sizilien"
+        },
+        "IT-SI-TP": {
+          "it": "Sicilia / Trapani",
+          "en": "Sicily / Trapani",
+          "de": "Sizilien / Trapani"
+        },
+        "IT-SI-CT": {
+          "it": "Sicilia / Catania",
+          "en": "Sicily / Catania",
+          "de": "Sizilien / Catania"
+        },
+        "IT-SI-RG": {
+          "it": "Sicilia / Ragusa",
+          "en": "Sicily / Ragusa",
+          "de": "Sizilien / Ragusa"
+        },
+        "IT-SI-PA": {
+          "it": "Sicilia / Palermo",
+          "en": "Sicily / Palermo",
+          "de": "Sizilien / Palermo"
+        },
+        "IT-SI-AG": {
+          "it": "Sicilia / Agrigento",
+          "en": "Sicily / Agrigento",
+          "de": "Sizilien / Agrigent"
+        },
+        "IT-SI-SR": {
+          "it": "Sicilia / Siracusa",
+          "en": "Sicily / Syracuse",
+          "de": "Sizilien / Syrakus"
+        },
+        "IT-SI-ME": {
+          "it": "Sicilia / Messina",
+          "en": "Sicily / Messina",
+          "de": "Sizilien / Messina"
+        },
+        "IT-SI-EN": {
+          "it": "Sicilia / Enna",
+          "en": "Sicily / Enna",
+          "de": "Sizilien / Enna"
+        },
+        "IT-SI-CL": {
+          "it": "Sicilia / Caltanissetta",
+          "en": "Sicily / Caltanissetta",
+          "de": "Sizilien / Caltanissetta"
+        },
+        "IT-TO": {
+          "it": "Toscana",
+          "en": "Tuscany",
+          "de": "Toskana"
+        },
+        "IT-TO-PI": {
+          "it": "Toscana / Pisa",
+          "en": "Tuscany / Pisa",
+          "de": "Toskana / Pisa"
+        },
+        "IT-TO-FI": {
+          "it": "Toscana / Firenze",
+          "en": "Tuscany / Florence",
+          "de": "Toskana / Florenz"
+        },
+        "IT-TO-GR": {
+          "it": "Toscana / Grosseto",
+          "en": "Tuscany / Grosseto",
+          "de": "Toskana / Grosseto"
+        },
+        "IT-TO-PO": {
+          "it": "Toscana / Prato",
+          "en": "Tuscany / Prato",
+          "de": "Toskana / Prato"
+        },
+        "IT-TO-PT": {
+          "it": "Toscana / Pistoia",
+          "en": "Tuscany / Pistoia",
+          "de": "Toskana / Pistoia"
+        },
+        "IT-TO-MS": {
+          "it": "Toscana / Massa-Carrara",
+          "en": "Tuscany / Massa-Carrara",
+          "de": "Toskana / Massa-Carrara"
+        },
+        "IT-TO-LU": {
+          "it": "Toscana / Lucca",
+          "en": "Tuscany / Lucca",
+          "de": "Toskana / Lucca"
+        },
+        "IT-TO-AR": {
+          "it": "Toscana / Arezzo",
+          "en": "Tuscany / Arezzo",
+          "de": "Toskana / Arezzo"
+        },
+        "IT-TO-LI": {
+          "it": "Toscana / Livorno",
+          "en": "Tuscany / Livorno",
+          "de": "Toskana / Livorno"
+        },
+        "IT-TO-SI": {
+          "it": "Toscana / Siena",
+          "en": "Tuscany / Siena",
+          "de": "Toskana / Siena"
+        },
+        "IT-TR": {
+          "it": "Trentino-Alto Adige",
+          "en": "Trentino-Alto Adige",
+          "de": "Trentino-Südtirol"
+        },
+        "IT-TR-BZ": {
+          "it": "Trentino-Alto Adige / Bolzano",
+          "en": "Trentino-Alto Adige / South Tyrol",
+          "de": "Trentino-Südtirol / Bozen / Südtirol"
+        },
+        "IT-TR-TN": {
+          "it": "Trentino-Alto Adige / Trento",
+          "en": "Trentino-Alto Adige / Trentino",
+          "de": "Trentino-Südtirol / Trient"
+        },
+        "IT-UM": {
+          "it": "Umbria",
+          "en": "Umbria",
+          "de": "Umbrien"
+        },
+        "IT-UM-PG": {
+          "it": "Umbria / Perugia",
+          "en": "Umbria / Perugia",
+          "de": "Umbrien / Perugia"
+        },
+        "IT-UM-TR": {
+          "it": "Umbria / Terni",
+          "en": "Umbria / Terni",
+          "de": "Umbrien / Terni"
+        },
+        "IT-VA": {
+          "it": "Valle d'Aosta",
+          "fr": "Val d'Aoste",
+          "en": "Aosta Valley",
+          "de": "Aostatal"
+        },
+        "IT-VE": {
+          "it": "Veneto",
+          "en": "Veneto",
+          "de": "Venetien"
+        },
+        "IT-VE-VI": {
+          "it": "Veneto / Vicenza",
+          "en": "Veneto / Vicenza",
+          "de": "Venetien / Vicenza"
+        },
+        "IT-VE-BL": {
+          "it": "Veneto / Belluno",
+          "en": "Veneto / Belluno",
+          "de": "Venetien / Belluno"
+        },
+        "IT-VE-VR": {
+          "it": "Veneto / Verona",
+          "en": "Veneto / Verona",
+          "de": "Venetien / Verona"
+        },
+        "IT-VE-PD": {
+          "it": "Veneto / Padova",
+          "en": "Veneto / Padua",
+          "de": "Venetien / Padua"
+        },
+        "IT-VE-VE": {
+          "it": "Veneto / Venezia",
+          "en": "Veneto / Venice",
+          "de": "Venetien / Venedig"
+        },
+        "IT-VE-TV": {
+          "it": "Veneto / Treviso",
+          "en": "Veneto / Treviso",
+          "de": "Venetien / Treviso"
+        },
+        "IT-VE-RO": {
+          "it": "Veneto / Rovigo",
+          "en": "Veneto / Rovigo",
+          "de": "Venetien / Rovigo"
+        }
+      },
+      "regionParents": {
+        "IT-AB": [],
+        "IT-AB-TE": [
+          "IT-AB"
+        ],
+        "IT-AB-CH": [
+          "IT-AB"
+        ],
+        "IT-AB-AQ": [
+          "IT-AB"
+        ],
+        "IT-AB-PE": [
+          "IT-AB"
+        ],
+        "IT-BA": [],
+        "IT-BA-MT": [
+          "IT-BA"
+        ],
+        "IT-BA-PZ": [
+          "IT-BA"
+        ],
+        "IT-CL": [],
+        "IT-CL-CS": [
+          "IT-CL"
+        ],
+        "IT-CL-RC": [
+          "IT-CL"
+        ],
+        "IT-CL-CZ": [
+          "IT-CL"
+        ],
+        "IT-CL-KR": [
+          "IT-CL"
+        ],
+        "IT-CL-VV": [
+          "IT-CL"
+        ],
+        "IT-CM": [],
+        "IT-CM-CE": [
+          "IT-CM"
+        ],
+        "IT-CM-SA": [
+          "IT-CM"
+        ],
+        "IT-CM-NA": [
+          "IT-CM"
+        ],
+        "IT-CM-BN": [
+          "IT-CM"
+        ],
+        "IT-CM-AV": [
+          "IT-CM"
+        ],
+        "IT-ER": [],
+        "IT-ER-PR": [
+          "IT-ER"
+        ],
+        "IT-ER-RA": [
+          "IT-ER"
+        ],
+        "IT-ER-RE": [
+          "IT-ER"
+        ],
+        "IT-ER-BO": [
+          "IT-ER"
+        ],
+        "IT-ER-PC": [
+          "IT-ER"
+        ],
+        "IT-ER-FE": [
+          "IT-ER"
+        ],
+        "IT-ER-RN": [
+          "IT-ER"
+        ],
+        "IT-ER-FC": [
+          "IT-ER"
+        ],
+        "IT-ER-MO": [
+          "IT-ER"
+        ],
+        "IT-FV": [],
+        "IT-FV-PN": [
+          "IT-FV"
+        ],
+        "IT-FV-UD": [
+          "IT-FV"
+        ],
+        "IT-FV-GO": [
+          "IT-FV"
+        ],
+        "IT-FV-TS": [
+          "IT-FV"
+        ],
+        "IT-LA": [],
+        "IT-LA-LT": [
+          "IT-LA"
+        ],
+        "IT-LA-RM": [
+          "IT-LA"
+        ],
+        "IT-LA-RI": [
+          "IT-LA"
+        ],
+        "IT-LA-VT": [
+          "IT-LA"
+        ],
+        "IT-LA-FR": [
+          "IT-LA"
+        ],
+        "IT-LI": [],
+        "IT-LI-SV": [
+          "IT-LI"
+        ],
+        "IT-LI-GE": [
+          "IT-LI"
+        ],
+        "IT-LI-IM": [
+          "IT-LI"
+        ],
+        "IT-LI-SP": [
+          "IT-LI"
+        ],
+        "IT-LO": [],
+        "IT-LO-MN": [
+          "IT-LO"
+        ],
+        "IT-LO-VA": [
+          "IT-LO"
+        ],
+        "IT-LO-SO": [
+          "IT-LO"
+        ],
+        "IT-LO-PV": [
+          "IT-LO"
+        ],
+        "IT-LO-CO": [
+          "IT-LO"
+        ],
+        "IT-LO-BS": [
+          "IT-LO"
+        ],
+        "IT-LO-LC": [
+          "IT-LO"
+        ],
+        "IT-LO-CR": [
+          "IT-LO"
+        ],
+        "IT-LO-LO": [
+          "IT-LO"
+        ],
+        "IT-LO-BG": [
+          "IT-LO"
+        ],
+        "IT-LO-MB": [
+          "IT-LO"
+        ],
+        "IT-LO-MI": [
+          "IT-LO"
+        ],
+        "IT-MA": [],
+        "IT-MA-PU": [
+          "IT-MA"
+        ],
+        "IT-MA-AP": [
+          "IT-MA"
+        ],
+        "IT-MA-MC": [
+          "IT-MA"
+        ],
+        "IT-MA-AN": [
+          "IT-MA"
+        ],
+        "IT-MA-FM": [
+          "IT-MA"
+        ],
+        "IT-MO": [],
+        "IT-MO-CB": [
+          "IT-MO"
+        ],
+        "IT-MO-IS": [
+          "IT-MO"
+        ],
+        "IT-PI": [],
+        "IT-PI-AT": [
+          "IT-PI"
+        ],
+        "IT-PI-TO": [
+          "IT-PI"
+        ],
+        "IT-PI-CN": [
+          "IT-PI"
+        ],
+        "IT-PI-VB": [
+          "IT-PI"
+        ],
+        "IT-PI-VC": [
+          "IT-PI"
+        ],
+        "IT-PI-BI": [
+          "IT-PI"
+        ],
+        "IT-PI-AL": [
+          "IT-PI"
+        ],
+        "IT-PI-NO": [
+          "IT-PI"
+        ],
+        "IT-PU": [],
+        "IT-PU-LE": [
+          "IT-PU"
+        ],
+        "IT-PU-BA": [
+          "IT-PU"
+        ],
+        "IT-PU-BT": [
+          "IT-PU"
+        ],
+        "IT-PU-BR": [
+          "IT-PU"
+        ],
+        "IT-PU-TA": [
+          "IT-PU"
+        ],
+        "IT-PU-FG": [
+          "IT-PU"
+        ],
+        "IT-SA": [],
+        "IT-SA-NU": [
+          "IT-SA"
+        ],
+        "IT-SA-SU": [
+          "IT-SA"
+        ],
+        "IT-SA-SS": [
+          "IT-SA"
+        ],
+        "IT-SA-OR": [
+          "IT-SA"
+        ],
+        "IT-SA-CA": [
+          "IT-SA"
+        ],
+        "IT-SI": [],
+        "IT-SI-TP": [
+          "IT-SI"
+        ],
+        "IT-SI-CT": [
+          "IT-SI"
+        ],
+        "IT-SI-RG": [
+          "IT-SI"
+        ],
+        "IT-SI-PA": [
+          "IT-SI"
+        ],
+        "IT-SI-AG": [
+          "IT-SI"
+        ],
+        "IT-SI-SR": [
+          "IT-SI"
+        ],
+        "IT-SI-ME": [
+          "IT-SI"
+        ],
+        "IT-SI-EN": [
+          "IT-SI"
+        ],
+        "IT-SI-CL": [
+          "IT-SI"
+        ],
+        "IT-TO": [],
+        "IT-TO-PI": [
+          "IT-TO"
+        ],
+        "IT-TO-FI": [
+          "IT-TO"
+        ],
+        "IT-TO-GR": [
+          "IT-TO"
+        ],
+        "IT-TO-PO": [
+          "IT-TO"
+        ],
+        "IT-TO-PT": [
+          "IT-TO"
+        ],
+        "IT-TO-MS": [
+          "IT-TO"
+        ],
+        "IT-TO-LU": [
+          "IT-TO"
+        ],
+        "IT-TO-AR": [
+          "IT-TO"
+        ],
+        "IT-TO-LI": [
+          "IT-TO"
+        ],
+        "IT-TO-SI": [
+          "IT-TO"
+        ],
+        "IT-TR": [],
+        "IT-TR-BZ": [
+          "IT-TR"
+        ],
+        "IT-TR-TN": [
+          "IT-TR"
+        ],
+        "IT-UM": [],
+        "IT-UM-PG": [
+          "IT-UM"
+        ],
+        "IT-UM-TR": [
+          "IT-UM"
+        ],
+        "IT-VA": [],
+        "IT-VE": [],
+        "IT-VE-VI": [
+          "IT-VE"
+        ],
+        "IT-VE-BL": [
+          "IT-VE"
+        ],
+        "IT-VE-VR": [
+          "IT-VE"
+        ],
+        "IT-VE-PD": [
+          "IT-VE"
+        ],
+        "IT-VE-VE": [
+          "IT-VE"
+        ],
+        "IT-VE-TV": [
+          "IT-VE"
+        ],
+        "IT-VE-RO": [
+          "IT-VE"
+        ]
+      },
+      "nameFallbackLanguages": {},
+      "allowAllRegions": false,
+      "sources": [
+        {
+          "country": "IT",
+          "endpoint": "Subdivisions",
+          "url": "https://openholidaysapi.org/Subdivisions?countryIsoCode=IT",
+          "status": 200,
+          "fetchedAt": "2026-11-30T03:24:29.819967+00:00",
+          "sha256": "a14368ff2d17a2fa3e872b289a15566c158f2d76ed20fa22bf915b275b7cb392",
+          "bytes": 41647,
+          "records": 20,
+          "rawFile": "raw/IT-Subdivisions.json"
+        },
+        {
+          "country": "IT",
+          "endpoint": "Groups",
+          "url": "https://openholidaysapi.org/Groups?countryIsoCode=IT",
+          "status": 200,
+          "fetchedAt": "2026-11-30T03:24:29.484506+00:00",
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bytes": 2,
+          "records": 0,
+          "rawFile": "raw/IT-Groups.json"
+        }
+      ],
+      "availability": {
+        "public": {
+          "2026": 23,
+          "2027": 23,
+          "2028": 23
+        },
+        "school": {
+          "2026": 20,
+          "2027": 0,
+          "2028": 0
+        },
+        "sourceSHA256": {
+          "Public": "8e82a3e7dcac1d5f6412a694132703cdfdf8e422fc635a720ec72b19446ed87d",
+          "School": "a99a58346cc6344e38e8cb4a81fa6c9ff6982bef75299232d2ca98de1d3d48ec"
+        },
+        "existingProductSchoolBlockYears": []
+      }
+    },
+    "PT": {
+      "displayName": "Portugal",
+      "regions": [
+        "PT-AC",
+        "PT-AC-CO",
+        "PT-AC-MA",
+        "PT-AC-LG",
+        "PT-AC-SF",
+        "PT-AC-VP",
+        "PT-AC-NO",
+        "PT-AC-CA",
+        "PT-AC-VC",
+        "PT-AC-PD",
+        "PT-AC-PC",
+        "PT-AC-AH",
+        "PT-AC-LP",
+        "PT-AC-SG",
+        "PT-AC-RG",
+        "PT-AC-LF",
+        "PT-AC-VE",
+        "PT-AC-SP",
+        "PT-AC-PV",
+        "PT-AC-HO",
+        "PT-AV",
+        "PT-AV-VG",
+        "PT-AV-OA",
+        "PT-AV-SJ",
+        "PT-AV-SM",
+        "PT-AV-AV",
+        "PT-AV-ER",
+        "PT-AV-CP",
+        "PT-AV-OB",
+        "PT-AV-ME",
+        "PT-AV-AL",
+        "PT-AV-VC",
+        "PT-AV-MU",
+        "PT-AV-AN",
+        "PT-AV-IL",
+        "PT-AV-AG",
+        "PT-AV-EN",
+        "PT-AV-OV",
+        "PT-AV-AR",
+        "PT-AV-SV",
+        "PT-BA",
+        "PT-BA-CA",
+        "PT-BA-VN",
+        "PT-BA-AF",
+        "PT-BA-MI",
+        "PT-BA-BR",
+        "PT-BA-MD",
+        "PT-BA-FE",
+        "PT-BA-VM",
+        "PT-BA-TM",
+        "PT-BA-MC",
+        "PT-BA-MO",
+        "PT-BA-VF",
+        "PT-BE",
+        "PT-BE-VI",
+        "PT-BE-AV",
+        "PT-BE-AM",
+        "PT-BE-ME",
+        "PT-BE-OU",
+        "PT-BE-CV",
+        "PT-BE-BA",
+        "PT-BE-AJ",
+        "PT-BE-OD",
+        "PT-BE-FA",
+        "PT-BE-CU",
+        "PT-BE-MO",
+        "PT-BE-SE",
+        "PT-BE-BE",
+        "PT-BR",
+        "PT-BR-VF",
+        "PT-BR-PL",
+        "PT-BR-CL",
+        "PT-BR-VV",
+        "PT-BR-VM",
+        "PT-BR-FA",
+        "PT-BR-VZ",
+        "PT-BR-BA",
+        "PT-BR-TB",
+        "PT-BR-GU",
+        "PT-BR-ES",
+        "PT-BR-CB",
+        "PT-BR-BR",
+        "PT-BR-AM",
+        "PT-CB",
+        "PT-CB-PN",
+        "PT-CB-BE",
+        "PT-CB-SE",
+        "PT-CB-CO",
+        "PT-CB-VR",
+        "PT-CB-PE",
+        "PT-CB-FU",
+        "PT-CB-VV",
+        "PT-CB-OL",
+        "PT-CB-CB",
+        "PT-CB-IN",
+        "PT-CO",
+        "PT-CO-AR",
+        "PT-CO-OH",
+        "PT-CO-CO",
+        "PT-CO-SO",
+        "PT-CO-PS",
+        "PT-CO-VP",
+        "PT-CO-CN",
+        "PT-CO-PC",
+        "PT-CO-MC",
+        "PT-CO-PL",
+        "PT-CO-MV",
+        "PT-CO-TA",
+        "PT-CO-FF",
+        "PT-CO-LO",
+        "PT-CO-MI",
+        "PT-CO-GO",
+        "PT-CO-CA",
+        "PT-EV",
+        "PT-EV-MN",
+        "PT-EV-MO",
+        "PT-EV-AR",
+        "PT-EV-RD",
+        "PT-EV-BO",
+        "PT-EV-VV",
+        "PT-EV-VA",
+        "PT-EV-VN",
+        "PT-EV-EV",
+        "PT-EV-ES",
+        "PT-EV-AL",
+        "PT-EV-PO",
+        "PT-EV-MR",
+        "PT-EV-RM",
+        "PT-FA",
+        "PT-FA-SB",
+        "PT-FA-TA",
+        "PT-FA-VS",
+        "PT-FA-AJ",
+        "PT-FA-OL",
+        "PT-FA-MO",
+        "PT-FA-PO",
+        "PT-FA-SI",
+        "PT-FA-AB",
+        "PT-FA-LA",
+        "PT-FA-CM",
+        "PT-FA-LO",
+        "PT-FA-FA",
+        "PT-FA-VB",
+        "PT-FA-LS",
+        "PT-FA-AC",
+        "PT-GU",
+        "PT-GU-SA",
+        "PT-GU-GO",
+        "PT-GU-FC",
+        "PT-GU-PI",
+        "PT-GU-AB",
+        "PT-GU-ME",
+        "PT-GU-SE",
+        "PT-GU-VF",
+        "PT-GU-CB",
+        "PT-GU-AL",
+        "PT-GU-GU",
+        "PT-GU-TR",
+        "PT-GU-MA",
+        "PT-GU-FA",
+        "PT-LE",
+        "PT-LE-CR",
+        "PT-LE-PM",
+        "PT-LE-FV",
+        "PT-LE-AN",
+        "PT-LE-PB",
+        "PT-LE-PN",
+        "PT-LE-PG",
+        "PT-LE-AC",
+        "PT-LE-LE",
+        "PT-LE-MG",
+        "PT-LE-BO",
+        "PT-LE-CP",
+        "PT-LE-NA",
+        "PT-LE-BA",
+        "PT-LE-AV",
+        "PT-LE-OB",
+        "PT-LI",
+        "PT-LI-LI",
+        "PT-LI-OD",
+        "PT-LI-SM",
+        "PT-LI-TV",
+        "PT-LI-LS",
+        "PT-LI-VX",
+        "PT-LI-OE",
+        "PT-LI-CS",
+        "PT-LI-AV",
+        "PT-LI-LN",
+        "PT-LI-MA",
+        "PT-LI-CD",
+        "PT-LI-AZ",
+        "PT-LI-AM",
+        "PT-LI-AL",
+        "PT-LI-SI",
+        "PT-MA",
+        "PT-MA-SA",
+        "PT-MA-RB",
+        "PT-MA-SV",
+        "PT-MA-SC",
+        "PT-MA-CT",
+        "PT-MA-PM",
+        "PT-MA-MA",
+        "PT-MA-PS",
+        "PT-MA-CL",
+        "PT-MA-PD",
+        "PT-MA-FU",
+        "PT-PA",
+        "PT-PA-CV",
+        "PT-PA-CR",
+        "PT-PA-GA",
+        "PT-PA-CM",
+        "PT-PA-PA",
+        "PT-PA-PS",
+        "PT-PA-AR",
+        "PT-PA-SO",
+        "PT-PA-MO",
+        "PT-PA-EL",
+        "PT-PA-FR",
+        "PT-PA-NI",
+        "PT-PA-MA",
+        "PT-PA-AC",
+        "PT-PA-AV",
+        "PT-PO",
+        "PT-PO-PO",
+        "PT-PO-BA",
+        "PT-PO-TR",
+        "PT-PO-PA",
+        "PT-PO-VC",
+        "PT-PO-PF",
+        "PT-PO-PE",
+        "PT-PO-LO",
+        "PT-PO-VA",
+        "PT-PO-MC",
+        "PT-PO-AM",
+        "PT-PO-MT",
+        "PT-PO-GO",
+        "PT-PO-MI",
+        "PT-PO-ST",
+        "PT-PO-FE",
+        "PT-PO-PV",
+        "PT-PO-VG",
+        "PT-SA",
+        "PT-SA-FZ",
+        "PT-SA-AP",
+        "PT-SA-CN",
+        "PT-SA-AM",
+        "PT-SA-MA",
+        "PT-SA-AB",
+        "PT-SA-TM",
+        "PT-SA-EN",
+        "PT-SA-SA",
+        "PT-SA-RM",
+        "PT-SA-TN",
+        "PT-SA-SM",
+        "PT-SA-VB",
+        "PT-SA-SD",
+        "PT-SA-CH",
+        "PT-SA-BE",
+        "PT-SA-GO",
+        "PT-SA-CA",
+        "PT-SA-AC",
+        "PT-SA-OU",
+        "PT-SA-CR",
+        "PT-SE",
+        "PT-SE-MT",
+        "PT-SE-AC",
+        "PT-SE-SC",
+        "PT-SE-SX",
+        "PT-SE-AS",
+        "PT-SE-SI",
+        "PT-SE-PA",
+        "PT-SE-MN",
+        "PT-SE-GR",
+        "PT-SE-BA",
+        "PT-SE-SE",
+        "PT-SE-SS",
+        "PT-SE-AM",
+        "PT-VC",
+        "PT-VC-PL",
+        "PT-VC-AV",
+        "PT-VC-VC",
+        "PT-VC-CA",
+        "PT-VC-PB",
+        "PT-VC-PC",
+        "PT-VC-VA",
+        "PT-VC-MO",
+        "PT-VC-ME",
+        "PT-VC-VN",
+        "PT-VI",
+        "PT-VI-MA",
+        "PT-VI-ST",
+        "PT-VI-NE",
+        "PT-VI-PE",
+        "PT-VI-SP",
+        "PT-VI-SC",
+        "PT-VI-MB",
+        "PT-VI-TR",
+        "PT-VI-PC",
+        "PT-VI-CI",
+        "PT-VI-VP",
+        "PT-VI-RE",
+        "PT-VI-LA",
+        "PT-VI-CS",
+        "PT-VI-TO",
+        "PT-VI-OF",
+        "PT-VI-SE",
+        "PT-VI-MR",
+        "PT-VI-TB",
+        "PT-VI-VO",
+        "PT-VI-VS",
+        "PT-VI-AR",
+        "PT-VI-SJ",
+        "PT-VI-CD",
+        "PT-VR",
+        "PT-VR-SA",
+        "PT-VR-VR",
+        "PT-VR-PR",
+        "PT-VR-MU",
+        "PT-VR-SM",
+        "PT-VR-MT",
+        "PT-VR-BO",
+        "PT-VR-VA",
+        "PT-VR-MF",
+        "PT-VR-AL",
+        "PT-VR-RP",
+        "PT-VR-MB",
+        "PT-VR-CH",
+        "PT-VR-VP"
+      ],
+      "regionNames": {
+        "PT-AC": {
+          "pt": "Região Autónoma dos Açores",
+          "en": "Azores",
+          "de": "Azoren"
+        },
+        "PT-AC-CO": {
+          "pt": "Região Autónoma dos Açores / Corvo",
+          "en": "Azores / Corvo",
+          "de": "Azoren / Corvo"
+        },
+        "PT-AC-MA": {
+          "pt": "Região Autónoma dos Açores / Madalena",
+          "en": "Azores / Madalena",
+          "de": "Azoren / Madalena"
+        },
+        "PT-AC-LG": {
+          "pt": "Região Autónoma dos Açores / Lagoa (Açores)",
+          "en": "Azores / Lagoa (Azores)",
+          "de": "Azoren / Lagoa (Azoren)"
+        },
+        "PT-AC-SF": {
+          "pt": "Região Autónoma dos Açores / Santa Cruz das Flores",
+          "en": "Azores / Santa Cruz das Flores",
+          "de": "Azoren / Santa Cruz das Flores"
+        },
+        "PT-AC-VP": {
+          "pt": "Região Autónoma dos Açores / Vila do Porto",
+          "en": "Azores / Vila do Porto",
+          "de": "Azoren / Vila do Porto"
+        },
+        "PT-AC-NO": {
+          "pt": "Região Autónoma dos Açores / Nordeste",
+          "en": "Azores / Nordeste",
+          "de": "Azoren / Nordeste"
+        },
+        "PT-AC-CA": {
+          "pt": "Região Autónoma dos Açores / Calheta (Açores)",
+          "en": "Azores / Calheta (Azores)",
+          "de": "Azoren / Calheta (Azoren)"
+        },
+        "PT-AC-VC": {
+          "pt": "Região Autónoma dos Açores / Vila Franca do Campo",
+          "en": "Azores / Vila Franca do Campo",
+          "de": "Azoren / Vila Franca do Campo"
+        },
+        "PT-AC-PD": {
+          "pt": "Região Autónoma dos Açores / Ponta Delgada",
+          "en": "Azores / Ponta Delgada",
+          "de": "Azoren / Ponta Delgada"
+        },
+        "PT-AC-PC": {
+          "pt": "Região Autónoma dos Açores / Povoação",
+          "en": "Azores / Povoação",
+          "de": "Azoren / Povoação"
+        },
+        "PT-AC-AH": {
+          "pt": "Região Autónoma dos Açores / Angra do Heroísmo",
+          "en": "Azores / Angra do Heroísmo",
+          "de": "Azoren / Angra do Heroísmo"
+        },
+        "PT-AC-LP": {
+          "pt": "Região Autónoma dos Açores / Lajes do Pico",
+          "en": "Azores / Lajes do Pico",
+          "de": "Azoren / Lajes do Pico"
+        },
+        "PT-AC-SG": {
+          "pt": "Região Autónoma dos Açores / Santa Cruz da Graciosa",
+          "en": "Azores / Santa Cruz da Graciosa",
+          "de": "Azoren / Santa Cruz da Graciosa"
+        },
+        "PT-AC-RG": {
+          "pt": "Região Autónoma dos Açores / Ribeira Grande",
+          "en": "Azores / Ribeira Grande",
+          "de": "Azoren / Ribeira Grande"
+        },
+        "PT-AC-LF": {
+          "pt": "Região Autónoma dos Açores / Lajes das Flores",
+          "en": "Azores / Lajes das Flores",
+          "de": "Azoren / Lajes das Flores"
+        },
+        "PT-AC-VE": {
+          "pt": "Região Autónoma dos Açores / Velas",
+          "en": "Azores / Velas",
+          "de": "Azoren / Velas"
+        },
+        "PT-AC-SP": {
+          "pt": "Região Autónoma dos Açores / São Roque do Pico",
+          "en": "Azores / São Roque do Pico",
+          "de": "Azoren / São Roque do Pico"
+        },
+        "PT-AC-PV": {
+          "pt": "Região Autónoma dos Açores / Praia da Vitória",
+          "en": "Azores / Praia da Vitória",
+          "de": "Azoren / Praia da Vitória"
+        },
+        "PT-AC-HO": {
+          "pt": "Região Autónoma dos Açores / Horta",
+          "en": "Azores / Horta",
+          "de": "Azoren / Horta"
+        },
+        "PT-AV": {
+          "pt": "Aveiro",
+          "en": "Aveiro",
+          "de": "Aveiro"
+        },
+        "PT-AV-VG": {
+          "pt": "Aveiro / Vagos",
+          "en": "Aveiro / Vagos",
+          "de": "Aveiro / Vagos"
+        },
+        "PT-AV-OA": {
+          "pt": "Aveiro / Oliveira de Azeméis",
+          "en": "Aveiro / Oliveira de Azeméis",
+          "de": "Aveiro / Oliveira de Azeméis"
+        },
+        "PT-AV-SJ": {
+          "pt": "Aveiro / São João da Madeira",
+          "en": "Aveiro / São João da Madeira",
+          "de": "Aveiro / São João da Madeira"
+        },
+        "PT-AV-SM": {
+          "pt": "Aveiro / Santa Maria da Feira",
+          "en": "Aveiro / Santa Maria da Feira",
+          "de": "Aveiro / Santa Maria da Feira"
+        },
+        "PT-AV-AV": {
+          "pt": "Aveiro / Aveiro",
+          "en": "Aveiro / Aveiro",
+          "de": "Aveiro / Aveiro"
+        },
+        "PT-AV-ER": {
+          "pt": "Aveiro / Estarreja",
+          "en": "Aveiro / Estarreja",
+          "de": "Aveiro / Estarreja"
+        },
+        "PT-AV-CP": {
+          "pt": "Aveiro / Castelo de Paiva",
+          "en": "Aveiro / Castelo de Paiva",
+          "de": "Aveiro / Castelo de Paiva"
+        },
+        "PT-AV-OB": {
+          "pt": "Aveiro / Oliveira do Bairro",
+          "en": "Aveiro / Oliveira do Bairro",
+          "de": "Aveiro / Oliveira do Bairro"
+        },
+        "PT-AV-ME": {
+          "pt": "Aveiro / Mealhada",
+          "en": "Aveiro / Mealhada",
+          "de": "Aveiro / Mealhada"
+        },
+        "PT-AV-AL": {
+          "pt": "Aveiro / Albergaria-a-Velha",
+          "en": "Aveiro / Albergaria-a-Velha",
+          "de": "Aveiro / Albergaria-a-Velha"
+        },
+        "PT-AV-VC": {
+          "pt": "Aveiro / Vale de Cambra",
+          "en": "Aveiro / Vale de Cambra",
+          "de": "Aveiro / Vale de Cambra"
+        },
+        "PT-AV-MU": {
+          "pt": "Aveiro / Murtosa",
+          "en": "Aveiro / Murtosa",
+          "de": "Aveiro / Murtosa"
+        },
+        "PT-AV-AN": {
+          "pt": "Aveiro / Anadia",
+          "en": "Aveiro / Anadia",
+          "de": "Aveiro / Anadia"
+        },
+        "PT-AV-IL": {
+          "pt": "Aveiro / Ílhavo",
+          "en": "Aveiro / Ílhavo",
+          "de": "Aveiro / Ílhavo"
+        },
+        "PT-AV-AG": {
+          "pt": "Aveiro / Águeda",
+          "en": "Aveiro / Águeda",
+          "de": "Aveiro / Águeda"
+        },
+        "PT-AV-EN": {
+          "pt": "Aveiro / Espinho",
+          "en": "Aveiro / Espinho",
+          "de": "Aveiro / Espinho"
+        },
+        "PT-AV-OV": {
+          "pt": "Aveiro / Ovar",
+          "en": "Aveiro / Ovar",
+          "de": "Aveiro / Ovar"
+        },
+        "PT-AV-AR": {
+          "pt": "Aveiro / Arouca",
+          "en": "Aveiro / Arouca",
+          "de": "Aveiro / Arouca"
+        },
+        "PT-AV-SV": {
+          "pt": "Aveiro / Sever do Vouga",
+          "en": "Aveiro / Sever do Vouga",
+          "de": "Aveiro / Sever do Vouga"
+        },
+        "PT-BA": {
+          "pt": "Bragança",
+          "en": "Bragança",
+          "de": "Bragança"
+        },
+        "PT-BA-CA": {
+          "pt": "Bragança / Carrazeda de Ansiães",
+          "en": "Bragança / Carrazeda de Ansiães",
+          "de": "Bragança / Carrazeda de Ansiães"
+        },
+        "PT-BA-VN": {
+          "pt": "Bragança / Vinhais",
+          "en": "Bragança / Vinhais",
+          "de": "Bragança / Vinhais"
+        },
+        "PT-BA-AF": {
+          "pt": "Bragança / Alfândega da Fé",
+          "en": "Bragança / Alfândega da Fé",
+          "de": "Bragança / Alfândega da Fé"
+        },
+        "PT-BA-MI": {
+          "pt": "Bragança / Mirandela",
+          "en": "Bragança / Mirandela",
+          "de": "Bragança / Mirandela"
+        },
+        "PT-BA-BR": {
+          "pt": "Bragança / Bragança",
+          "en": "Bragança / Bragança",
+          "de": "Bragança / Bragança"
+        },
+        "PT-BA-MD": {
+          "pt": "Bragança / Miranda do Douro (Miranda de l Douro)",
+          "en": "Bragança / Miranda do Douro (Miranda de l Douro)",
+          "de": "Bragança / Miranda do Douro (Miranda de l Douro)"
+        },
+        "PT-BA-FE": {
+          "pt": "Bragança / Freixo de Espada à Cinta",
+          "en": "Bragança / Freixo de Espada à Cinta",
+          "de": "Bragança / Freixo de Espada à Cinta"
+        },
+        "PT-BA-VM": {
+          "pt": "Bragança / Vimioso",
+          "en": "Bragança / Vimioso",
+          "de": "Bragança / Vimioso"
+        },
+        "PT-BA-TM": {
+          "pt": "Bragança / Torre de Moncorvo",
+          "en": "Bragança / Torre de Moncorvo",
+          "de": "Bragança / Torre de Moncorvo"
+        },
+        "PT-BA-MC": {
+          "pt": "Bragança / Macedo de Cavaleiros",
+          "en": "Bragança / Macedo de Cavaleiros",
+          "de": "Bragança / Macedo de Cavaleiros"
+        },
+        "PT-BA-MO": {
+          "pt": "Bragança / Mogadouro",
+          "en": "Bragança / Mogadouro",
+          "de": "Bragança / Mogadouro"
+        },
+        "PT-BA-VF": {
+          "pt": "Bragança / Vila Flor",
+          "en": "Bragança / Vila Flor",
+          "de": "Bragança / Vila Flor"
+        },
+        "PT-BE": {
+          "pt": "Beja",
+          "en": "Beja",
+          "de": "Beja"
+        },
+        "PT-BE-VI": {
+          "pt": "Beja / Vidigueira",
+          "en": "Beja / Vidigueira",
+          "de": "Beja / Vidigueira"
+        },
+        "PT-BE-AV": {
+          "pt": "Beja / Alvito",
+          "en": "Beja / Alvito",
+          "de": "Beja / Alvito"
+        },
+        "PT-BE-AM": {
+          "pt": "Beja / Almodôvar",
+          "en": "Beja / Almodôvar",
+          "de": "Beja / Almodôvar"
+        },
+        "PT-BE-ME": {
+          "pt": "Beja / Mértola",
+          "en": "Beja / Mértola",
+          "de": "Beja / Mértola"
+        },
+        "PT-BE-OU": {
+          "pt": "Beja / Ourique",
+          "en": "Beja / Ourique",
+          "de": "Beja / Ourique"
+        },
+        "PT-BE-CV": {
+          "pt": "Beja / Castro Verde",
+          "en": "Beja / Castro Verde",
+          "de": "Beja / Castro Verde"
+        },
+        "PT-BE-BA": {
+          "pt": "Beja / Barrancos",
+          "en": "Beja / Barrancos",
+          "de": "Beja / Barrancos"
+        },
+        "PT-BE-AJ": {
+          "pt": "Beja / Aljustrel",
+          "en": "Beja / Aljustrel",
+          "de": "Beja / Aljustrel"
+        },
+        "PT-BE-OD": {
+          "pt": "Beja / Odemira",
+          "en": "Beja / Odemira",
+          "de": "Beja / Odemira"
+        },
+        "PT-BE-FA": {
+          "pt": "Beja / Ferreira do Alentejo",
+          "en": "Beja / Ferreira do Alentejo",
+          "de": "Beja / Ferreira do Alentejo"
+        },
+        "PT-BE-CU": {
+          "pt": "Beja / Cuba",
+          "en": "Beja / Cuba",
+          "de": "Beja / Cuba"
+        },
+        "PT-BE-MO": {
+          "pt": "Beja / Moura",
+          "en": "Beja / Moura",
+          "de": "Beja / Moura"
+        },
+        "PT-BE-SE": {
+          "pt": "Beja / Serpa",
+          "en": "Beja / Serpa",
+          "de": "Beja / Serpa"
+        },
+        "PT-BE-BE": {
+          "pt": "Beja / Beja",
+          "en": "Beja / Beja",
+          "de": "Beja / Beja"
+        },
+        "PT-BR": {
+          "pt": "Braga",
+          "en": "Braga",
+          "de": "Braga"
+        },
+        "PT-BR-VF": {
+          "pt": "Braga / Vila Nova de Famalicão",
+          "en": "Braga / Vila Nova de Famalicão",
+          "de": "Braga / Vila Nova de Famalicão"
+        },
+        "PT-BR-PL": {
+          "pt": "Braga / Póvoa de Lanhoso",
+          "en": "Braga / Póvoa de Lanhoso",
+          "de": "Braga / Póvoa de Lanhoso"
+        },
+        "PT-BR-CL": {
+          "pt": "Braga / Celorico de Basto",
+          "en": "Braga / Celorico de Basto",
+          "de": "Braga / Celorico de Basto"
+        },
+        "PT-BR-VV": {
+          "pt": "Braga / Vila Verde",
+          "en": "Braga / Vila Verde",
+          "de": "Braga / Vila Verde"
+        },
+        "PT-BR-VM": {
+          "pt": "Braga / Vieira do Minho",
+          "en": "Braga / Vieira do Minho",
+          "de": "Braga / Vieira do Minho"
+        },
+        "PT-BR-FA": {
+          "pt": "Braga / Fafe",
+          "en": "Braga / Fafe",
+          "de": "Braga / Fafe"
+        },
+        "PT-BR-VZ": {
+          "pt": "Braga / Vizela",
+          "en": "Braga / Vizela",
+          "de": "Braga / Vizela"
+        },
+        "PT-BR-BA": {
+          "pt": "Braga / Barcelos",
+          "en": "Braga / Barcelos",
+          "de": "Braga / Barcelos"
+        },
+        "PT-BR-TB": {
+          "pt": "Braga / Terras de Bouro",
+          "en": "Braga / Terras de Bouro",
+          "de": "Braga / Terras de Bouro"
+        },
+        "PT-BR-GU": {
+          "pt": "Braga / Guimarães",
+          "en": "Braga / Guimarães",
+          "de": "Braga / Guimarães"
+        },
+        "PT-BR-ES": {
+          "pt": "Braga / Esposende",
+          "en": "Braga / Esposende",
+          "de": "Braga / Esposende"
+        },
+        "PT-BR-CB": {
+          "pt": "Braga / Cabeceiras de Basto",
+          "en": "Braga / Cabeceiras de Basto",
+          "de": "Braga / Cabeceiras de Basto"
+        },
+        "PT-BR-BR": {
+          "pt": "Braga / Braga",
+          "en": "Braga / Braga",
+          "de": "Braga / Braga"
+        },
+        "PT-BR-AM": {
+          "pt": "Braga / Amares",
+          "en": "Braga / Amares",
+          "de": "Braga / Amares"
+        },
+        "PT-CB": {
+          "pt": "Castelo Branco",
+          "en": "Castelo Branco",
+          "de": "Castelo Branco"
+        },
+        "PT-CB-PN": {
+          "pt": "Castelo Branco / Proença-a-Nova",
+          "en": "Castelo Branco / Proença-a-Nova",
+          "de": "Castelo Branco / Proença-a-Nova"
+        },
+        "PT-CB-BE": {
+          "pt": "Castelo Branco / Belmonte",
+          "en": "Castelo Branco / Belmonte",
+          "de": "Castelo Branco / Belmonte"
+        },
+        "PT-CB-SE": {
+          "pt": "Castelo Branco / Sertã",
+          "en": "Castelo Branco / Sertã",
+          "de": "Castelo Branco / Sertã"
+        },
+        "PT-CB-CO": {
+          "pt": "Castelo Branco / Covilhã",
+          "en": "Castelo Branco / Covilhã",
+          "de": "Castelo Branco / Covilhã"
+        },
+        "PT-CB-VR": {
+          "pt": "Castelo Branco / Vila de Rei",
+          "en": "Castelo Branco / Vila de Rei",
+          "de": "Castelo Branco / Vila de Rei"
+        },
+        "PT-CB-PE": {
+          "pt": "Castelo Branco / Penamacor",
+          "en": "Castelo Branco / Penamacor",
+          "de": "Castelo Branco / Penamacor"
+        },
+        "PT-CB-FU": {
+          "pt": "Castelo Branco / Fundão",
+          "en": "Castelo Branco / Fundão",
+          "de": "Castelo Branco / Fundão"
+        },
+        "PT-CB-VV": {
+          "pt": "Castelo Branco / Vila Velha de Ródão",
+          "en": "Castelo Branco / Vila Velha de Ródão",
+          "de": "Castelo Branco / Vila Velha de Ródão"
+        },
+        "PT-CB-OL": {
+          "pt": "Castelo Branco / Oleiros",
+          "en": "Castelo Branco / Oleiros",
+          "de": "Castelo Branco / Oleiros"
+        },
+        "PT-CB-CB": {
+          "pt": "Castelo Branco / Castelo Branco",
+          "en": "Castelo Branco / Castelo Branco",
+          "de": "Castelo Branco / Castelo Branco"
+        },
+        "PT-CB-IN": {
+          "pt": "Castelo Branco / Idanha-a-Nova",
+          "en": "Castelo Branco / Idanha-a-Nova",
+          "de": "Castelo Branco / Idanha-a-Nova"
+        },
+        "PT-CO": {
+          "pt": "Coimbra",
+          "en": "Coimbra",
+          "de": "Coimbra"
+        },
+        "PT-CO-AR": {
+          "pt": "Coimbra / Arganil",
+          "en": "Coimbra / Arganil",
+          "de": "Coimbra / Arganil"
+        },
+        "PT-CO-OH": {
+          "pt": "Coimbra / Oliveira do Hospital",
+          "en": "Coimbra / Oliveira do Hospital",
+          "de": "Coimbra / Oliveira do Hospital"
+        },
+        "PT-CO-CO": {
+          "pt": "Coimbra / Coimbra",
+          "en": "Coimbra / Coimbra",
+          "de": "Coimbra / Coimbra"
+        },
+        "PT-CO-SO": {
+          "pt": "Coimbra / Soure",
+          "en": "Coimbra / Soure",
+          "de": "Coimbra / Soure"
+        },
+        "PT-CO-PS": {
+          "pt": "Coimbra / Pampilhosa da Serra",
+          "en": "Coimbra / Pampilhosa da Serra",
+          "de": "Coimbra / Pampilhosa da Serra"
+        },
+        "PT-CO-VP": {
+          "pt": "Coimbra / Vila Nova de Poiares",
+          "en": "Coimbra / Vila Nova de Poiares",
+          "de": "Coimbra / Vila Nova de Poiares"
+        },
+        "PT-CO-CN": {
+          "pt": "Coimbra / Condeixa-a-Nova",
+          "en": "Coimbra / Condeixa-a-Nova",
+          "de": "Coimbra / Condeixa-a-Nova"
+        },
+        "PT-CO-PC": {
+          "pt": "Coimbra / Penacova",
+          "en": "Coimbra / Penacova",
+          "de": "Coimbra / Penacova"
+        },
+        "PT-CO-MC": {
+          "pt": "Coimbra / Miranda do Corvo",
+          "en": "Coimbra / Miranda do Corvo",
+          "de": "Coimbra / Miranda do Corvo"
+        },
+        "PT-CO-PL": {
+          "pt": "Coimbra / Penela",
+          "en": "Coimbra / Penela",
+          "de": "Coimbra / Penela"
+        },
+        "PT-CO-MV": {
+          "pt": "Coimbra / Montemor-o-Velho",
+          "en": "Coimbra / Montemor-o-Velho",
+          "de": "Coimbra / Montemor-o-Velho"
+        },
+        "PT-CO-TA": {
+          "pt": "Coimbra / Tábua",
+          "en": "Coimbra / Tábua",
+          "de": "Coimbra / Tábua"
+        },
+        "PT-CO-FF": {
+          "pt": "Coimbra / Figueira da Foz",
+          "en": "Coimbra / Figueira da Foz",
+          "de": "Coimbra / Figueira da Foz"
+        },
+        "PT-CO-LO": {
+          "pt": "Coimbra / Lousã",
+          "en": "Coimbra / Lousã",
+          "de": "Coimbra / Lousã"
+        },
+        "PT-CO-MI": {
+          "pt": "Coimbra / Mira",
+          "en": "Coimbra / Mira",
+          "de": "Coimbra / Mira"
+        },
+        "PT-CO-GO": {
+          "pt": "Coimbra / Góis",
+          "en": "Coimbra / Góis",
+          "de": "Coimbra / Góis"
+        },
+        "PT-CO-CA": {
+          "pt": "Coimbra / Cantanhede",
+          "en": "Coimbra / Cantanhede",
+          "de": "Coimbra / Cantanhede"
+        },
+        "PT-EV": {
+          "pt": "Évora",
+          "en": "Évora",
+          "de": "Évora"
+        },
+        "PT-EV-MN": {
+          "pt": "Évora / Montemor-o-Novo",
+          "en": "Évora / Montemor-o-Novo",
+          "de": "Évora / Montemor-o-Novo"
+        },
+        "PT-EV-MO": {
+          "pt": "Évora / Mourão",
+          "en": "Évora / Mourão",
+          "de": "Évora / Mourão"
+        },
+        "PT-EV-AR": {
+          "pt": "Évora / Arraiolos",
+          "en": "Évora / Arraiolos",
+          "de": "Évora / Arraiolos"
+        },
+        "PT-EV-RD": {
+          "pt": "Évora / Redondo",
+          "en": "Évora / Redondo",
+          "de": "Évora / Redondo"
+        },
+        "PT-EV-BO": {
+          "pt": "Évora / Borba",
+          "en": "Évora / Borba",
+          "de": "Évora / Borba"
+        },
+        "PT-EV-VV": {
+          "pt": "Évora / Vila Viçosa",
+          "en": "Évora / Vila Viçosa",
+          "de": "Évora / Vila Viçosa"
+        },
+        "PT-EV-VA": {
+          "pt": "Évora / Viana do Alentejo",
+          "en": "Évora / Viana do Alentejo",
+          "de": "Évora / Viana do Alentejo"
+        },
+        "PT-EV-VN": {
+          "pt": "Évora / Vendas Novas",
+          "en": "Évora / Vendas Novas",
+          "de": "Évora / Vendas Novas"
+        },
+        "PT-EV-EV": {
+          "pt": "Évora / Évora",
+          "en": "Évora / Évora",
+          "de": "Évora / Évora"
+        },
+        "PT-EV-ES": {
+          "pt": "Évora / Estremoz",
+          "en": "Évora / Estremoz",
+          "de": "Évora / Estremoz"
+        },
+        "PT-EV-AL": {
+          "pt": "Évora / Alandroal",
+          "en": "Évora / Alandroal",
+          "de": "Évora / Alandroal"
+        },
+        "PT-EV-PO": {
+          "pt": "Évora / Portel",
+          "en": "Évora / Portel",
+          "de": "Évora / Portel"
+        },
+        "PT-EV-MR": {
+          "pt": "Évora / Mora",
+          "en": "Évora / Mora",
+          "de": "Évora / Mora"
+        },
+        "PT-EV-RM": {
+          "pt": "Évora / Reguengos de Monsaraz",
+          "en": "Évora / Reguengos de Monsaraz",
+          "de": "Évora / Reguengos de Monsaraz"
+        },
+        "PT-FA": {
+          "pt": "Faro",
+          "en": "Faro",
+          "de": "Faro"
+        },
+        "PT-FA-SB": {
+          "pt": "Faro / São Brás de Alportel",
+          "en": "Faro / São Brás de Alportel",
+          "de": "Faro / São Brás de Alportel"
+        },
+        "PT-FA-TA": {
+          "pt": "Faro / Tavira",
+          "en": "Faro / Tavira",
+          "de": "Faro / Tavira"
+        },
+        "PT-FA-VS": {
+          "pt": "Faro / Vila Real de Santo António",
+          "en": "Faro / Vila Real de Santo António",
+          "de": "Faro / Vila Real de Santo António"
+        },
+        "PT-FA-AJ": {
+          "pt": "Faro / Aljezur",
+          "en": "Faro / Aljezur",
+          "de": "Faro / Aljezur"
+        },
+        "PT-FA-OL": {
+          "pt": "Faro / Olhão",
+          "en": "Faro / Olhão",
+          "de": "Faro / Olhão"
+        },
+        "PT-FA-MO": {
+          "pt": "Faro / Monchique",
+          "en": "Faro / Monchique",
+          "de": "Faro / Monchique"
+        },
+        "PT-FA-PO": {
+          "pt": "Faro / Portimão",
+          "en": "Faro / Portimão",
+          "de": "Faro / Portimão"
+        },
+        "PT-FA-SI": {
+          "pt": "Faro / Silves",
+          "en": "Faro / Silves",
+          "de": "Faro / Silves"
+        },
+        "PT-FA-AB": {
+          "pt": "Faro / Albufeira",
+          "en": "Faro / Albufeira",
+          "de": "Faro / Albufeira"
+        },
+        "PT-FA-LA": {
+          "pt": "Faro / Lagoa (Algarve)",
+          "en": "Faro / Lagoa (Algarve)",
+          "de": "Faro / Lagoa (Algarve)"
+        },
+        "PT-FA-CM": {
+          "pt": "Faro / Castro Marim",
+          "en": "Faro / Castro Marim",
+          "de": "Faro / Castro Marim"
+        },
+        "PT-FA-LO": {
+          "pt": "Faro / Loulé",
+          "en": "Faro / Loulé",
+          "de": "Faro / Loulé"
+        },
+        "PT-FA-FA": {
+          "pt": "Faro / Faro",
+          "en": "Faro / Faro",
+          "de": "Faro / Faro"
+        },
+        "PT-FA-VB": {
+          "pt": "Faro / Vila do Bispo",
+          "en": "Faro / Vila do Bispo",
+          "de": "Faro / Vila do Bispo"
+        },
+        "PT-FA-LS": {
+          "pt": "Faro / Lagos",
+          "en": "Faro / Lagos",
+          "de": "Faro / Lagos"
+        },
+        "PT-FA-AC": {
+          "pt": "Faro / Alcoutim",
+          "en": "Faro / Alcoutim",
+          "de": "Faro / Alcoutim"
+        },
+        "PT-GU": {
+          "pt": "Guarda",
+          "en": "Guarda",
+          "de": "Guarda"
+        },
+        "PT-GU-SA": {
+          "pt": "Guarda / Sabugal",
+          "en": "Guarda / Sabugal",
+          "de": "Guarda / Sabugal"
+        },
+        "PT-GU-GO": {
+          "pt": "Guarda / Gouveia",
+          "en": "Guarda / Gouveia",
+          "de": "Guarda / Gouveia"
+        },
+        "PT-GU-FC": {
+          "pt": "Guarda / Figueira de Castelo Rodrigo",
+          "en": "Guarda / Figueira de Castelo Rodrigo",
+          "de": "Guarda / Figueira de Castelo Rodrigo"
+        },
+        "PT-GU-PI": {
+          "pt": "Guarda / Pinhel",
+          "en": "Guarda / Pinhel",
+          "de": "Guarda / Pinhel"
+        },
+        "PT-GU-AB": {
+          "pt": "Guarda / Aguiar da Beira",
+          "en": "Guarda / Aguiar da Beira",
+          "de": "Guarda / Aguiar da Beira"
+        },
+        "PT-GU-ME": {
+          "pt": "Guarda / Mêda",
+          "en": "Guarda / Mêda",
+          "de": "Guarda / Mêda"
+        },
+        "PT-GU-SE": {
+          "pt": "Guarda / Seia",
+          "en": "Guarda / Seia",
+          "de": "Guarda / Seia"
+        },
+        "PT-GU-VF": {
+          "pt": "Guarda / Vila Nova de Foz Côa",
+          "en": "Guarda / Vila Nova de Foz Côa",
+          "de": "Guarda / Vila Nova de Foz Côa"
+        },
+        "PT-GU-CB": {
+          "pt": "Guarda / Celorico da Beira",
+          "en": "Guarda / Celorico da Beira",
+          "de": "Guarda / Celorico da Beira"
+        },
+        "PT-GU-AL": {
+          "pt": "Guarda / Almeida",
+          "en": "Guarda / Almeida",
+          "de": "Guarda / Almeida"
+        },
+        "PT-GU-GU": {
+          "pt": "Guarda / Guarda",
+          "en": "Guarda / Guarda",
+          "de": "Guarda / Guarda"
+        },
+        "PT-GU-TR": {
+          "pt": "Guarda / Trancoso",
+          "en": "Guarda / Trancoso",
+          "de": "Guarda / Trancoso"
+        },
+        "PT-GU-MA": {
+          "pt": "Guarda / Manteigas",
+          "en": "Guarda / Manteigas",
+          "de": "Guarda / Manteigas"
+        },
+        "PT-GU-FA": {
+          "pt": "Guarda / Fornos de Algodres",
+          "en": "Guarda / Fornos de Algodres",
+          "de": "Guarda / Fornos de Algodres"
+        },
+        "PT-LE": {
+          "pt": "Leiria",
+          "en": "Leiria",
+          "de": "Leiria"
+        },
+        "PT-LE-CR": {
+          "pt": "Leiria / Caldas da Rainha",
+          "en": "Leiria / Caldas da Rainha",
+          "de": "Leiria / Caldas da Rainha"
+        },
+        "PT-LE-PM": {
+          "pt": "Leiria / Porto de Mós",
+          "en": "Leiria / Porto de Mós",
+          "de": "Leiria / Porto de Mós"
+        },
+        "PT-LE-FV": {
+          "pt": "Leiria / Figueiró dos Vinhos",
+          "en": "Leiria / Figueiró dos Vinhos",
+          "de": "Leiria / Figueiró dos Vinhos"
+        },
+        "PT-LE-AN": {
+          "pt": "Leiria / Ansião",
+          "en": "Leiria / Ansião",
+          "de": "Leiria / Ansião"
+        },
+        "PT-LE-PB": {
+          "pt": "Leiria / Pombal",
+          "en": "Leiria / Pombal",
+          "de": "Leiria / Pombal"
+        },
+        "PT-LE-PN": {
+          "pt": "Leiria / Peniche",
+          "en": "Leiria / Peniche",
+          "de": "Leiria / Peniche"
+        },
+        "PT-LE-PG": {
+          "pt": "Leiria / Pedrógão Grande",
+          "en": "Leiria / Pedrógão Grande",
+          "de": "Leiria / Pedrógão Grande"
+        },
+        "PT-LE-AC": {
+          "pt": "Leiria / Alcobaça",
+          "en": "Leiria / Alcobaça",
+          "de": "Leiria / Alcobaça"
+        },
+        "PT-LE-LE": {
+          "pt": "Leiria / Leiria",
+          "en": "Leiria / Leiria",
+          "de": "Leiria / Leiria"
+        },
+        "PT-LE-MG": {
+          "pt": "Leiria / Marinha Grande",
+          "en": "Leiria / Marinha Grande",
+          "de": "Leiria / Marinha Grande"
+        },
+        "PT-LE-BO": {
+          "pt": "Leiria / Bombarral",
+          "en": "Leiria / Bombarral",
+          "de": "Leiria / Bombarral"
+        },
+        "PT-LE-CP": {
+          "pt": "Leiria / Castanheira de Pera",
+          "en": "Leiria / Castanheira de Pera",
+          "de": "Leiria / Castanheira de Pera"
+        },
+        "PT-LE-NA": {
+          "pt": "Leiria / Nazaré",
+          "en": "Leiria / Nazaré",
+          "de": "Leiria / Nazaré"
+        },
+        "PT-LE-BA": {
+          "pt": "Leiria / Batalha",
+          "en": "Leiria / Batalha",
+          "de": "Leiria / Batalha"
+        },
+        "PT-LE-AV": {
+          "pt": "Leiria / Alvaiázere",
+          "en": "Leiria / Alvaiázere",
+          "de": "Leiria / Alvaiázere"
+        },
+        "PT-LE-OB": {
+          "pt": "Leiria / Óbidos",
+          "en": "Leiria / Óbidos",
+          "de": "Leiria / Óbidos"
+        },
+        "PT-LI": {
+          "pt": "Lisboa",
+          "en": "Lisbon",
+          "de": "Lissabon"
+        },
+        "PT-LI-LI": {
+          "pt": "Lisboa / Lisboa",
+          "en": "Lisbon / Lisbon",
+          "de": "Lissabon / Lissabon"
+        },
+        "PT-LI-OD": {
+          "pt": "Lisboa / Odivelas",
+          "en": "Lisbon / Odivelas",
+          "de": "Lissabon / Odivelas"
+        },
+        "PT-LI-SM": {
+          "pt": "Lisboa / Sobral de Monte Agraço",
+          "en": "Lisbon / Sobral de Monte Agraço",
+          "de": "Lissabon / Sobral de Monte Agraço"
+        },
+        "PT-LI-TV": {
+          "pt": "Lisboa / Torres Vedras",
+          "en": "Lisbon / Torres Vedras",
+          "de": "Lissabon / Torres Vedras"
+        },
+        "PT-LI-LS": {
+          "pt": "Lisboa / Loures",
+          "en": "Lisbon / Loures",
+          "de": "Lissabon / Loures"
+        },
+        "PT-LI-VX": {
+          "pt": "Lisboa / Vila Franca de Xira",
+          "en": "Lisbon / Vila Franca de Xira",
+          "de": "Lissabon / Vila Franca de Xira"
+        },
+        "PT-LI-OE": {
+          "pt": "Lisboa / Oeiras",
+          "en": "Lisbon / Oeiras",
+          "de": "Lissabon / Oeiras"
+        },
+        "PT-LI-CS": {
+          "pt": "Lisboa / Cascais",
+          "en": "Lisbon / Cascais",
+          "de": "Lissabon / Cascais"
+        },
+        "PT-LI-AV": {
+          "pt": "Lisboa / Arruda dos Vinhos",
+          "en": "Lisbon / Arruda dos Vinhos",
+          "de": "Lissabon / Arruda dos Vinhos"
+        },
+        "PT-LI-LN": {
+          "pt": "Lisboa / Lourinhã",
+          "en": "Lisbon / Lourinhã",
+          "de": "Lissabon / Lourinhã"
+        },
+        "PT-LI-MA": {
+          "pt": "Lisboa / Mafra",
+          "en": "Lisbon / Mafra",
+          "de": "Lissabon / Mafra"
+        },
+        "PT-LI-CD": {
+          "pt": "Lisboa / Cadaval",
+          "en": "Lisbon / Cadaval",
+          "de": "Lissabon / Cadaval"
+        },
+        "PT-LI-AZ": {
+          "pt": "Lisboa / Azambuja",
+          "en": "Lisbon / Azambuja",
+          "de": "Lissabon / Azambuja"
+        },
+        "PT-LI-AM": {
+          "pt": "Lisboa / Amadora",
+          "en": "Lisbon / Amadora",
+          "de": "Lissabon / Amadora"
+        },
+        "PT-LI-AL": {
+          "pt": "Lisboa / Alenquer",
+          "en": "Lisbon / Alenquer",
+          "de": "Lissabon / Alenquer"
+        },
+        "PT-LI-SI": {
+          "pt": "Lisboa / Sintra",
+          "en": "Lisbon / Sintra",
+          "de": "Lissabon / Sintra"
+        },
+        "PT-MA": {
+          "pt": "Região Autónoma da Madeira",
+          "en": "Madeira",
+          "de": "Madeira"
+        },
+        "PT-MA-SA": {
+          "pt": "Região Autónoma da Madeira / Santana",
+          "en": "Madeira / Santana",
+          "de": "Madeira / Santana"
+        },
+        "PT-MA-RB": {
+          "pt": "Região Autónoma da Madeira / Ribeira Brava",
+          "en": "Madeira / Ribeira Brava",
+          "de": "Madeira / Ribeira Brava"
+        },
+        "PT-MA-SV": {
+          "pt": "Região Autónoma da Madeira / São Vicente",
+          "en": "Madeira / São Vicente",
+          "de": "Madeira / São Vicente"
+        },
+        "PT-MA-SC": {
+          "pt": "Região Autónoma da Madeira / Santa Cruz",
+          "en": "Madeira / Santa Cruz",
+          "de": "Madeira / Santa Cruz"
+        },
+        "PT-MA-CT": {
+          "pt": "Região Autónoma da Madeira / Calheta (Madeira)",
+          "en": "Madeira / Calheta (Madeira)",
+          "de": "Madeira / Calheta (Madeira)"
+        },
+        "PT-MA-PM": {
+          "pt": "Região Autónoma da Madeira / Porto Moniz",
+          "en": "Madeira / Porto Moniz",
+          "de": "Madeira / Porto Moniz"
+        },
+        "PT-MA-MA": {
+          "pt": "Região Autónoma da Madeira / Machico",
+          "en": "Madeira / Machico",
+          "de": "Madeira / Machico"
+        },
+        "PT-MA-PS": {
+          "pt": "Região Autónoma da Madeira / Porto Santo",
+          "en": "Madeira / Porto Santo",
+          "de": "Madeira / Porto Santo"
+        },
+        "PT-MA-CL": {
+          "pt": "Região Autónoma da Madeira / Câmara de Lobos",
+          "en": "Madeira / Câmara de Lobos",
+          "de": "Madeira / Câmara de Lobos"
+        },
+        "PT-MA-PD": {
+          "pt": "Região Autónoma da Madeira / Ponta do Sol",
+          "en": "Madeira / Ponta do Sol",
+          "de": "Madeira / Ponta do Sol"
+        },
+        "PT-MA-FU": {
+          "pt": "Região Autónoma da Madeira / Funchal",
+          "en": "Madeira / Funchal",
+          "de": "Madeira / Funchal"
+        },
+        "PT-PA": {
+          "pt": "Portalegre",
+          "en": "Portalegre",
+          "de": "Portalegre"
+        },
+        "PT-PA-CV": {
+          "pt": "Portalegre / Castelo de Vide",
+          "en": "Portalegre / Castelo de Vide",
+          "de": "Portalegre / Castelo de Vide"
+        },
+        "PT-PA-CR": {
+          "pt": "Portalegre / Crato",
+          "en": "Portalegre / Crato",
+          "de": "Portalegre / Crato"
+        },
+        "PT-PA-GA": {
+          "pt": "Portalegre / Gavião",
+          "en": "Portalegre / Gavião",
+          "de": "Portalegre / Gavião"
+        },
+        "PT-PA-CM": {
+          "pt": "Portalegre / Campo Maior",
+          "en": "Portalegre / Campo Maior",
+          "de": "Portalegre / Campo Maior"
+        },
+        "PT-PA-PA": {
+          "pt": "Portalegre / Portalegre",
+          "en": "Portalegre / Portalegre",
+          "de": "Portalegre / Portalegre"
+        },
+        "PT-PA-PS": {
+          "pt": "Portalegre / Ponte de Sor",
+          "en": "Portalegre / Ponte de Sor",
+          "de": "Portalegre / Ponte de Sor"
+        },
+        "PT-PA-AR": {
+          "pt": "Portalegre / Arronches",
+          "en": "Portalegre / Arronches",
+          "de": "Portalegre / Arronches"
+        },
+        "PT-PA-SO": {
+          "pt": "Portalegre / Sousel",
+          "en": "Portalegre / Sousel",
+          "de": "Portalegre / Sousel"
+        },
+        "PT-PA-MO": {
+          "pt": "Portalegre / Monforte",
+          "en": "Portalegre / Monforte",
+          "de": "Portalegre / Monforte"
+        },
+        "PT-PA-EL": {
+          "pt": "Portalegre / Elvas",
+          "en": "Portalegre / Elvas",
+          "de": "Portalegre / Elvas"
+        },
+        "PT-PA-FR": {
+          "pt": "Portalegre / Fronteira",
+          "en": "Portalegre / Fronteira",
+          "de": "Portalegre / Fronteira"
+        },
+        "PT-PA-NI": {
+          "pt": "Portalegre / Nisa",
+          "en": "Portalegre / Nisa",
+          "de": "Portalegre / Nisa"
+        },
+        "PT-PA-MA": {
+          "pt": "Portalegre / Marvão",
+          "en": "Portalegre / Marvão",
+          "de": "Portalegre / Marvão"
+        },
+        "PT-PA-AC": {
+          "pt": "Portalegre / Alter do Chão",
+          "en": "Portalegre / Alter do Chão",
+          "de": "Portalegre / Alter do Chão"
+        },
+        "PT-PA-AV": {
+          "pt": "Portalegre / Avis",
+          "en": "Portalegre / Avis",
+          "de": "Portalegre / Avis"
+        },
+        "PT-PO": {
+          "pt": "Porto",
+          "en": "Porto",
+          "de": "Porto"
+        },
+        "PT-PO-PO": {
+          "pt": "Porto / Porto",
+          "en": "Porto / Porto",
+          "de": "Porto / Porto"
+        },
+        "PT-PO-BA": {
+          "pt": "Porto / Baião",
+          "en": "Porto / Baião",
+          "de": "Porto / Baião"
+        },
+        "PT-PO-TR": {
+          "pt": "Porto / Trofa",
+          "en": "Porto / Trofa",
+          "de": "Porto / Trofa"
+        },
+        "PT-PO-PA": {
+          "pt": "Porto / Paredes",
+          "en": "Porto / Paredes",
+          "de": "Porto / Paredes"
+        },
+        "PT-PO-VC": {
+          "pt": "Porto / Vila do Conde",
+          "en": "Porto / Vila do Conde",
+          "de": "Porto / Vila do Conde"
+        },
+        "PT-PO-PF": {
+          "pt": "Porto / Paços de Ferreira",
+          "en": "Porto / Paços de Ferreira",
+          "de": "Porto / Paços de Ferreira"
+        },
+        "PT-PO-PE": {
+          "pt": "Porto / Penafiel",
+          "en": "Porto / Penafiel",
+          "de": "Porto / Penafiel"
+        },
+        "PT-PO-LO": {
+          "pt": "Porto / Lousada",
+          "en": "Porto / Lousada",
+          "de": "Porto / Lousada"
+        },
+        "PT-PO-VA": {
+          "pt": "Porto / Valongo",
+          "en": "Porto / Valongo",
+          "de": "Porto / Valongo"
+        },
+        "PT-PO-MC": {
+          "pt": "Porto / Marco de Canaveses",
+          "en": "Porto / Marco de Canaveses",
+          "de": "Porto / Marco de Canaveses"
+        },
+        "PT-PO-AM": {
+          "pt": "Porto / Amarante",
+          "en": "Porto / Amarante",
+          "de": "Porto / Amarante"
+        },
+        "PT-PO-MT": {
+          "pt": "Porto / Matosinhos",
+          "en": "Porto / Matosinhos",
+          "de": "Porto / Matosinhos"
+        },
+        "PT-PO-GO": {
+          "pt": "Porto / Gondomar",
+          "en": "Porto / Gondomar",
+          "de": "Porto / Gondomar"
+        },
+        "PT-PO-MI": {
+          "pt": "Porto / Maia",
+          "en": "Porto / Maia",
+          "de": "Porto / Maia"
+        },
+        "PT-PO-ST": {
+          "pt": "Porto / Santo Tirso",
+          "en": "Porto / Santo Tirso",
+          "de": "Porto / Santo Tirso"
+        },
+        "PT-PO-FE": {
+          "pt": "Porto / Felgueiras",
+          "en": "Porto / Felgueiras",
+          "de": "Porto / Felgueiras"
+        },
+        "PT-PO-PV": {
+          "pt": "Porto / Póvoa de Varzim",
+          "en": "Porto / Póvoa de Varzim",
+          "de": "Porto / Póvoa de Varzim"
+        },
+        "PT-PO-VG": {
+          "pt": "Porto / Vila Nova de Gaia",
+          "en": "Porto / Vila Nova de Gaia",
+          "de": "Porto / Vila Nova de Gaia"
+        },
+        "PT-SA": {
+          "pt": "Santarém",
+          "en": "Santarém",
+          "de": "Santarém"
+        },
+        "PT-SA-FZ": {
+          "pt": "Santarém / Ferreira do Zêzere",
+          "en": "Santarém / Ferreira do Zêzere",
+          "de": "Santarém / Ferreira do Zêzere"
+        },
+        "PT-SA-AP": {
+          "pt": "Santarém / Alpiarça",
+          "en": "Santarém / Alpiarça",
+          "de": "Santarém / Alpiarça"
+        },
+        "PT-SA-CN": {
+          "pt": "Santarém / Constância",
+          "en": "Santarém / Constância",
+          "de": "Santarém / Constância"
+        },
+        "PT-SA-AM": {
+          "pt": "Santarém / Almeirim",
+          "en": "Santarém / Almeirim",
+          "de": "Santarém / Almeirim"
+        },
+        "PT-SA-MA": {
+          "pt": "Santarém / Mação",
+          "en": "Santarém / Mação",
+          "de": "Santarém / Mação"
+        },
+        "PT-SA-AB": {
+          "pt": "Santarém / Abrantes",
+          "en": "Santarém / Abrantes",
+          "de": "Santarém / Abrantes"
+        },
+        "PT-SA-TM": {
+          "pt": "Santarém / Tomar",
+          "en": "Santarém / Tomar",
+          "de": "Santarém / Tomar"
+        },
+        "PT-SA-EN": {
+          "pt": "Santarém / Entroncamento",
+          "en": "Santarém / Entroncamento",
+          "de": "Santarém / Entroncamento"
+        },
+        "PT-SA-SA": {
+          "pt": "Santarém / Santarém",
+          "en": "Santarém / Santarém",
+          "de": "Santarém / Santarém"
+        },
+        "PT-SA-RM": {
+          "pt": "Santarém / Rio Maior",
+          "en": "Santarém / Rio Maior",
+          "de": "Santarém / Rio Maior"
+        },
+        "PT-SA-TN": {
+          "pt": "Santarém / Torres Novas",
+          "en": "Santarém / Torres Novas",
+          "de": "Santarém / Torres Novas"
+        },
+        "PT-SA-SM": {
+          "pt": "Santarém / Salvaterra de Magos",
+          "en": "Santarém / Salvaterra de Magos",
+          "de": "Santarém / Salvaterra de Magos"
+        },
+        "PT-SA-VB": {
+          "pt": "Santarém / Vila Nova da Barquinha",
+          "en": "Santarém / Vila Nova da Barquinha",
+          "de": "Santarém / Vila Nova da Barquinha"
+        },
+        "PT-SA-SD": {
+          "pt": "Santarém / Sardoal",
+          "en": "Santarém / Sardoal",
+          "de": "Santarém / Sardoal"
+        },
+        "PT-SA-CH": {
+          "pt": "Santarém / Chamusca",
+          "en": "Santarém / Chamusca",
+          "de": "Santarém / Chamusca"
+        },
+        "PT-SA-BE": {
+          "pt": "Santarém / Benavente",
+          "en": "Santarém / Benavente",
+          "de": "Santarém / Benavente"
+        },
+        "PT-SA-GO": {
+          "pt": "Santarém / Golegã",
+          "en": "Santarém / Golegã",
+          "de": "Santarém / Golegã"
+        },
+        "PT-SA-CA": {
+          "pt": "Santarém / Cartaxo",
+          "en": "Santarém / Cartaxo",
+          "de": "Santarém / Cartaxo"
+        },
+        "PT-SA-AC": {
+          "pt": "Santarém / Alcanena",
+          "en": "Santarém / Alcanena",
+          "de": "Santarém / Alcanena"
+        },
+        "PT-SA-OU": {
+          "pt": "Santarém / Ourém",
+          "en": "Santarém / Ourém",
+          "de": "Santarém / Ourém"
+        },
+        "PT-SA-CR": {
+          "pt": "Santarém / Coruche",
+          "en": "Santarém / Coruche",
+          "de": "Santarém / Coruche"
+        },
+        "PT-SE": {
+          "pt": "Setúbal",
+          "en": "Setúbal",
+          "de": "Setúbal"
+        },
+        "PT-SE-MT": {
+          "pt": "Setúbal / Moita",
+          "en": "Setúbal / Moita",
+          "de": "Setúbal / Moita"
+        },
+        "PT-SE-AC": {
+          "pt": "Setúbal / Alcochete",
+          "en": "Setúbal / Alcochete",
+          "de": "Setúbal / Alcochete"
+        },
+        "PT-SE-SC": {
+          "pt": "Setúbal / Santiago do Cacém",
+          "en": "Setúbal / Santiago do Cacém",
+          "de": "Setúbal / Santiago do Cacém"
+        },
+        "PT-SE-SX": {
+          "pt": "Setúbal / Seixal",
+          "en": "Setúbal / Seixal",
+          "de": "Setúbal / Seixal"
+        },
+        "PT-SE-AS": {
+          "pt": "Setúbal / Alcácer do Sal",
+          "en": "Setúbal / Alcácer do Sal",
+          "de": "Setúbal / Alcácer do Sal"
+        },
+        "PT-SE-SI": {
+          "pt": "Setúbal / Sines",
+          "en": "Setúbal / Sines",
+          "de": "Setúbal / Sines"
+        },
+        "PT-SE-PA": {
+          "pt": "Setúbal / Palmela",
+          "en": "Setúbal / Palmela",
+          "de": "Setúbal / Palmela"
+        },
+        "PT-SE-MN": {
+          "pt": "Setúbal / Montijo",
+          "en": "Setúbal / Montijo",
+          "de": "Setúbal / Montijo"
+        },
+        "PT-SE-GR": {
+          "pt": "Setúbal / Grândola",
+          "en": "Setúbal / Grândola",
+          "de": "Setúbal / Grândola"
+        },
+        "PT-SE-BA": {
+          "pt": "Setúbal / Barreiro",
+          "en": "Setúbal / Barreiro",
+          "de": "Setúbal / Barreiro"
+        },
+        "PT-SE-SE": {
+          "pt": "Setúbal / Setúbal",
+          "en": "Setúbal / Setúbal",
+          "de": "Setúbal / Setúbal"
+        },
+        "PT-SE-SS": {
+          "pt": "Setúbal / Sesimbra",
+          "en": "Setúbal / Sesimbra",
+          "de": "Setúbal / Sesimbra"
+        },
+        "PT-SE-AM": {
+          "pt": "Setúbal / Almada",
+          "en": "Setúbal / Almada",
+          "de": "Setúbal / Almada"
+        },
+        "PT-VC": {
+          "pt": "Viana do Castelo",
+          "en": "Viana do Castelo",
+          "de": "Viana do Castelo"
+        },
+        "PT-VC-PL": {
+          "pt": "Viana do Castelo / Ponte de Lima",
+          "en": "Viana do Castelo / Ponte de Lima",
+          "de": "Viana do Castelo / Ponte de Lima"
+        },
+        "PT-VC-AV": {
+          "pt": "Viana do Castelo / Arcos de Valdevez",
+          "en": "Viana do Castelo / Arcos de Valdevez",
+          "de": "Viana do Castelo / Arcos de Valdevez"
+        },
+        "PT-VC-VC": {
+          "pt": "Viana do Castelo / Viana do Castelo",
+          "en": "Viana do Castelo / Viana do Castelo",
+          "de": "Viana do Castelo / Viana do Castelo"
+        },
+        "PT-VC-CA": {
+          "pt": "Viana do Castelo / Caminha",
+          "en": "Viana do Castelo / Caminha",
+          "de": "Viana do Castelo / Caminha"
+        },
+        "PT-VC-PB": {
+          "pt": "Viana do Castelo / Ponte da Barca",
+          "en": "Viana do Castelo / Ponte da Barca",
+          "de": "Viana do Castelo / Ponte da Barca"
+        },
+        "PT-VC-PC": {
+          "pt": "Viana do Castelo / Paredes de Coura",
+          "en": "Viana do Castelo / Paredes de Coura",
+          "de": "Viana do Castelo / Paredes de Coura"
+        },
+        "PT-VC-VA": {
+          "pt": "Viana do Castelo / Valença",
+          "en": "Viana do Castelo / Valença",
+          "de": "Viana do Castelo / Valença"
+        },
+        "PT-VC-MO": {
+          "pt": "Viana do Castelo / Monção",
+          "en": "Viana do Castelo / Monção",
+          "de": "Viana do Castelo / Monção"
+        },
+        "PT-VC-ME": {
+          "pt": "Viana do Castelo / Melgaço",
+          "en": "Viana do Castelo / Melgaço",
+          "de": "Viana do Castelo / Melgaço"
+        },
+        "PT-VC-VN": {
+          "pt": "Viana do Castelo / Vila Nova de Cerveira",
+          "en": "Viana do Castelo / Vila Nova de Cerveira",
+          "de": "Viana do Castelo / Vila Nova de Cerveira"
+        },
+        "PT-VI": {
+          "pt": "Viseu",
+          "en": "Viseu",
+          "de": "Viseu"
+        },
+        "PT-VI-MA": {
+          "pt": "Viseu / Mangualde",
+          "en": "Viseu / Mangualde",
+          "de": "Viseu / Mangualde"
+        },
+        "PT-VI-ST": {
+          "pt": "Viseu / Sátão",
+          "en": "Viseu / Sátão",
+          "de": "Viseu / Sátão"
+        },
+        "PT-VI-NE": {
+          "pt": "Viseu / Nelas",
+          "en": "Viseu / Nelas",
+          "de": "Viseu / Nelas"
+        },
+        "PT-VI-PE": {
+          "pt": "Viseu / Penedono",
+          "en": "Viseu / Penedono",
+          "de": "Viseu / Penedono"
+        },
+        "PT-VI-SP": {
+          "pt": "Viseu / São Pedro do Sul",
+          "en": "Viseu / São Pedro do Sul",
+          "de": "Viseu / São Pedro do Sul"
+        },
+        "PT-VI-SC": {
+          "pt": "Viseu / Santa Comba Dão",
+          "en": "Viseu / Santa Comba Dão",
+          "de": "Viseu / Santa Comba Dão"
+        },
+        "PT-VI-MB": {
+          "pt": "Viseu / Moimenta da Beira",
+          "en": "Viseu / Moimenta da Beira",
+          "de": "Viseu / Moimenta da Beira"
+        },
+        "PT-VI-TR": {
+          "pt": "Viseu / Tarouca",
+          "en": "Viseu / Tarouca",
+          "de": "Viseu / Tarouca"
+        },
+        "PT-VI-PC": {
+          "pt": "Viseu / Penalva do Castelo",
+          "en": "Viseu / Penalva do Castelo",
+          "de": "Viseu / Penalva do Castelo"
+        },
+        "PT-VI-CI": {
+          "pt": "Viseu / Cinfães",
+          "en": "Viseu / Cinfães",
+          "de": "Viseu / Cinfães"
+        },
+        "PT-VI-VP": {
+          "pt": "Viseu / Vila Nova de Paiva",
+          "en": "Viseu / Vila Nova de Paiva",
+          "de": "Viseu / Vila Nova de Paiva"
+        },
+        "PT-VI-RE": {
+          "pt": "Viseu / Resende",
+          "en": "Viseu / Resende",
+          "de": "Viseu / Resende"
+        },
+        "PT-VI-LA": {
+          "pt": "Viseu / Lamego",
+          "en": "Viseu / Lamego",
+          "de": "Viseu / Lamego"
+        },
+        "PT-VI-CS": {
+          "pt": "Viseu / Carregal do Sal",
+          "en": "Viseu / Carregal do Sal",
+          "de": "Viseu / Carregal do Sal"
+        },
+        "PT-VI-TO": {
+          "pt": "Viseu / Tondela",
+          "en": "Viseu / Tondela",
+          "de": "Viseu / Tondela"
+        },
+        "PT-VI-OF": {
+          "pt": "Viseu / Oliveira de Frades",
+          "en": "Viseu / Oliveira de Frades",
+          "de": "Viseu / Oliveira de Frades"
+        },
+        "PT-VI-SE": {
+          "pt": "Viseu / Sernancelhe",
+          "en": "Viseu / Sernancelhe",
+          "de": "Viseu / Sernancelhe"
+        },
+        "PT-VI-MR": {
+          "pt": "Viseu / Mortágua",
+          "en": "Viseu / Mortágua",
+          "de": "Viseu / Mortágua"
+        },
+        "PT-VI-TB": {
+          "pt": "Viseu / Tabuaço",
+          "en": "Viseu / Tabuaço",
+          "de": "Viseu / Tabuaço"
+        },
+        "PT-VI-VO": {
+          "pt": "Viseu / Vouzela",
+          "en": "Viseu / Vouzela",
+          "de": "Viseu / Vouzela"
+        },
+        "PT-VI-VS": {
+          "pt": "Viseu / Viseu",
+          "en": "Viseu / Viseu",
+          "de": "Viseu / Viseu"
+        },
+        "PT-VI-AR": {
+          "pt": "Viseu / Armamar",
+          "en": "Viseu / Armamar",
+          "de": "Viseu / Armamar"
+        },
+        "PT-VI-SJ": {
+          "pt": "Viseu / São João da Pesqueira",
+          "en": "Viseu / São João da Pesqueira",
+          "de": "Viseu / São João da Pesqueira"
+        },
+        "PT-VI-CD": {
+          "pt": "Viseu / Castro Daire",
+          "en": "Viseu / Castro Daire",
+          "de": "Viseu / Castro Daire"
+        },
+        "PT-VR": {
+          "pt": "Vila Real",
+          "en": "Vila Real",
+          "de": "Vila Real"
+        },
+        "PT-VR-SA": {
+          "pt": "Vila Real / Sabrosa",
+          "en": "Vila Real / Sabrosa",
+          "de": "Vila Real / Sabrosa"
+        },
+        "PT-VR-VR": {
+          "pt": "Vila Real / Vila Real",
+          "en": "Vila Real / Vila Real",
+          "de": "Vila Real / Vila Real"
+        },
+        "PT-VR-PR": {
+          "pt": "Vila Real / Peso da Régua",
+          "en": "Vila Real / Peso da Régua",
+          "de": "Vila Real / Peso da Régua"
+        },
+        "PT-VR-MU": {
+          "pt": "Vila Real / Murça",
+          "en": "Vila Real / Murça",
+          "de": "Vila Real / Murça"
+        },
+        "PT-VR-SM": {
+          "pt": "Vila Real / Santa Marta de Penaguião",
+          "en": "Vila Real / Santa Marta de Penaguião",
+          "de": "Vila Real / Santa Marta de Penaguião"
+        },
+        "PT-VR-MT": {
+          "pt": "Vila Real / Montalegre",
+          "en": "Vila Real / Montalegre",
+          "de": "Vila Real / Montalegre"
+        },
+        "PT-VR-BO": {
+          "pt": "Vila Real / Boticas",
+          "en": "Vila Real / Boticas",
+          "de": "Vila Real / Boticas"
+        },
+        "PT-VR-VA": {
+          "pt": "Vila Real / Valpaços",
+          "en": "Vila Real / Valpaços",
+          "de": "Vila Real / Valpaços"
+        },
+        "PT-VR-MF": {
+          "pt": "Vila Real / Mesão Frio",
+          "en": "Vila Real / Mesão Frio",
+          "de": "Vila Real / Mesão Frio"
+        },
+        "PT-VR-AL": {
+          "pt": "Vila Real / Alijó",
+          "en": "Vila Real / Alijó",
+          "de": "Vila Real / Alijó"
+        },
+        "PT-VR-RP": {
+          "pt": "Vila Real / Ribeira de Pena",
+          "en": "Vila Real / Ribeira de Pena",
+          "de": "Vila Real / Ribeira de Pena"
+        },
+        "PT-VR-MB": {
+          "pt": "Vila Real / Mondim de Basto",
+          "en": "Vila Real / Mondim de Basto",
+          "de": "Vila Real / Mondim de Basto"
+        },
+        "PT-VR-CH": {
+          "pt": "Vila Real / Chaves",
+          "en": "Vila Real / Chaves",
+          "de": "Vila Real / Chaves"
+        },
+        "PT-VR-VP": {
+          "pt": "Vila Real / Vila Pouca de Aguiar",
+          "en": "Vila Real / Vila Pouca de Aguiar",
+          "de": "Vila Real / Vila Pouca de Aguiar"
+        }
+      },
+      "regionParents": {
+        "PT-AC": [],
+        "PT-AC-CO": [
+          "PT-AC"
+        ],
+        "PT-AC-MA": [
+          "PT-AC"
+        ],
+        "PT-AC-LG": [
+          "PT-AC"
+        ],
+        "PT-AC-SF": [
+          "PT-AC"
+        ],
+        "PT-AC-VP": [
+          "PT-AC"
+        ],
+        "PT-AC-NO": [
+          "PT-AC"
+        ],
+        "PT-AC-CA": [
+          "PT-AC"
+        ],
+        "PT-AC-VC": [
+          "PT-AC"
+        ],
+        "PT-AC-PD": [
+          "PT-AC"
+        ],
+        "PT-AC-PC": [
+          "PT-AC"
+        ],
+        "PT-AC-AH": [
+          "PT-AC"
+        ],
+        "PT-AC-LP": [
+          "PT-AC"
+        ],
+        "PT-AC-SG": [
+          "PT-AC"
+        ],
+        "PT-AC-RG": [
+          "PT-AC"
+        ],
+        "PT-AC-LF": [
+          "PT-AC"
+        ],
+        "PT-AC-VE": [
+          "PT-AC"
+        ],
+        "PT-AC-SP": [
+          "PT-AC"
+        ],
+        "PT-AC-PV": [
+          "PT-AC"
+        ],
+        "PT-AC-HO": [
+          "PT-AC"
+        ],
+        "PT-AV": [],
+        "PT-AV-VG": [
+          "PT-AV"
+        ],
+        "PT-AV-OA": [
+          "PT-AV"
+        ],
+        "PT-AV-SJ": [
+          "PT-AV"
+        ],
+        "PT-AV-SM": [
+          "PT-AV"
+        ],
+        "PT-AV-AV": [
+          "PT-AV"
+        ],
+        "PT-AV-ER": [
+          "PT-AV"
+        ],
+        "PT-AV-CP": [
+          "PT-AV"
+        ],
+        "PT-AV-OB": [
+          "PT-AV"
+        ],
+        "PT-AV-ME": [
+          "PT-AV"
+        ],
+        "PT-AV-AL": [
+          "PT-AV"
+        ],
+        "PT-AV-VC": [
+          "PT-AV"
+        ],
+        "PT-AV-MU": [
+          "PT-AV"
+        ],
+        "PT-AV-AN": [
+          "PT-AV"
+        ],
+        "PT-AV-IL": [
+          "PT-AV"
+        ],
+        "PT-AV-AG": [
+          "PT-AV"
+        ],
+        "PT-AV-EN": [
+          "PT-AV"
+        ],
+        "PT-AV-OV": [
+          "PT-AV"
+        ],
+        "PT-AV-AR": [
+          "PT-AV"
+        ],
+        "PT-AV-SV": [
+          "PT-AV"
+        ],
+        "PT-BA": [],
+        "PT-BA-CA": [
+          "PT-BA"
+        ],
+        "PT-BA-VN": [
+          "PT-BA"
+        ],
+        "PT-BA-AF": [
+          "PT-BA"
+        ],
+        "PT-BA-MI": [
+          "PT-BA"
+        ],
+        "PT-BA-BR": [
+          "PT-BA"
+        ],
+        "PT-BA-MD": [
+          "PT-BA"
+        ],
+        "PT-BA-FE": [
+          "PT-BA"
+        ],
+        "PT-BA-VM": [
+          "PT-BA"
+        ],
+        "PT-BA-TM": [
+          "PT-BA"
+        ],
+        "PT-BA-MC": [
+          "PT-BA"
+        ],
+        "PT-BA-MO": [
+          "PT-BA"
+        ],
+        "PT-BA-VF": [
+          "PT-BA"
+        ],
+        "PT-BE": [],
+        "PT-BE-VI": [
+          "PT-BE"
+        ],
+        "PT-BE-AV": [
+          "PT-BE"
+        ],
+        "PT-BE-AM": [
+          "PT-BE"
+        ],
+        "PT-BE-ME": [
+          "PT-BE"
+        ],
+        "PT-BE-OU": [
+          "PT-BE"
+        ],
+        "PT-BE-CV": [
+          "PT-BE"
+        ],
+        "PT-BE-BA": [
+          "PT-BE"
+        ],
+        "PT-BE-AJ": [
+          "PT-BE"
+        ],
+        "PT-BE-OD": [
+          "PT-BE"
+        ],
+        "PT-BE-FA": [
+          "PT-BE"
+        ],
+        "PT-BE-CU": [
+          "PT-BE"
+        ],
+        "PT-BE-MO": [
+          "PT-BE"
+        ],
+        "PT-BE-SE": [
+          "PT-BE"
+        ],
+        "PT-BE-BE": [
+          "PT-BE"
+        ],
+        "PT-BR": [],
+        "PT-BR-VF": [
+          "PT-BR"
+        ],
+        "PT-BR-PL": [
+          "PT-BR"
+        ],
+        "PT-BR-CL": [
+          "PT-BR"
+        ],
+        "PT-BR-VV": [
+          "PT-BR"
+        ],
+        "PT-BR-VM": [
+          "PT-BR"
+        ],
+        "PT-BR-FA": [
+          "PT-BR"
+        ],
+        "PT-BR-VZ": [
+          "PT-BR"
+        ],
+        "PT-BR-BA": [
+          "PT-BR"
+        ],
+        "PT-BR-TB": [
+          "PT-BR"
+        ],
+        "PT-BR-GU": [
+          "PT-BR"
+        ],
+        "PT-BR-ES": [
+          "PT-BR"
+        ],
+        "PT-BR-CB": [
+          "PT-BR"
+        ],
+        "PT-BR-BR": [
+          "PT-BR"
+        ],
+        "PT-BR-AM": [
+          "PT-BR"
+        ],
+        "PT-CB": [],
+        "PT-CB-PN": [
+          "PT-CB"
+        ],
+        "PT-CB-BE": [
+          "PT-CB"
+        ],
+        "PT-CB-SE": [
+          "PT-CB"
+        ],
+        "PT-CB-CO": [
+          "PT-CB"
+        ],
+        "PT-CB-VR": [
+          "PT-CB"
+        ],
+        "PT-CB-PE": [
+          "PT-CB"
+        ],
+        "PT-CB-FU": [
+          "PT-CB"
+        ],
+        "PT-CB-VV": [
+          "PT-CB"
+        ],
+        "PT-CB-OL": [
+          "PT-CB"
+        ],
+        "PT-CB-CB": [
+          "PT-CB"
+        ],
+        "PT-CB-IN": [
+          "PT-CB"
+        ],
+        "PT-CO": [],
+        "PT-CO-AR": [
+          "PT-CO"
+        ],
+        "PT-CO-OH": [
+          "PT-CO"
+        ],
+        "PT-CO-CO": [
+          "PT-CO"
+        ],
+        "PT-CO-SO": [
+          "PT-CO"
+        ],
+        "PT-CO-PS": [
+          "PT-CO"
+        ],
+        "PT-CO-VP": [
+          "PT-CO"
+        ],
+        "PT-CO-CN": [
+          "PT-CO"
+        ],
+        "PT-CO-PC": [
+          "PT-CO"
+        ],
+        "PT-CO-MC": [
+          "PT-CO"
+        ],
+        "PT-CO-PL": [
+          "PT-CO"
+        ],
+        "PT-CO-MV": [
+          "PT-CO"
+        ],
+        "PT-CO-TA": [
+          "PT-CO"
+        ],
+        "PT-CO-FF": [
+          "PT-CO"
+        ],
+        "PT-CO-LO": [
+          "PT-CO"
+        ],
+        "PT-CO-MI": [
+          "PT-CO"
+        ],
+        "PT-CO-GO": [
+          "PT-CO"
+        ],
+        "PT-CO-CA": [
+          "PT-CO"
+        ],
+        "PT-EV": [],
+        "PT-EV-MN": [
+          "PT-EV"
+        ],
+        "PT-EV-MO": [
+          "PT-EV"
+        ],
+        "PT-EV-AR": [
+          "PT-EV"
+        ],
+        "PT-EV-RD": [
+          "PT-EV"
+        ],
+        "PT-EV-BO": [
+          "PT-EV"
+        ],
+        "PT-EV-VV": [
+          "PT-EV"
+        ],
+        "PT-EV-VA": [
+          "PT-EV"
+        ],
+        "PT-EV-VN": [
+          "PT-EV"
+        ],
+        "PT-EV-EV": [
+          "PT-EV"
+        ],
+        "PT-EV-ES": [
+          "PT-EV"
+        ],
+        "PT-EV-AL": [
+          "PT-EV"
+        ],
+        "PT-EV-PO": [
+          "PT-EV"
+        ],
+        "PT-EV-MR": [
+          "PT-EV"
+        ],
+        "PT-EV-RM": [
+          "PT-EV"
+        ],
+        "PT-FA": [],
+        "PT-FA-SB": [
+          "PT-FA"
+        ],
+        "PT-FA-TA": [
+          "PT-FA"
+        ],
+        "PT-FA-VS": [
+          "PT-FA"
+        ],
+        "PT-FA-AJ": [
+          "PT-FA"
+        ],
+        "PT-FA-OL": [
+          "PT-FA"
+        ],
+        "PT-FA-MO": [
+          "PT-FA"
+        ],
+        "PT-FA-PO": [
+          "PT-FA"
+        ],
+        "PT-FA-SI": [
+          "PT-FA"
+        ],
+        "PT-FA-AB": [
+          "PT-FA"
+        ],
+        "PT-FA-LA": [
+          "PT-FA"
+        ],
+        "PT-FA-CM": [
+          "PT-FA"
+        ],
+        "PT-FA-LO": [
+          "PT-FA"
+        ],
+        "PT-FA-FA": [
+          "PT-FA"
+        ],
+        "PT-FA-VB": [
+          "PT-FA"
+        ],
+        "PT-FA-LS": [
+          "PT-FA"
+        ],
+        "PT-FA-AC": [
+          "PT-FA"
+        ],
+        "PT-GU": [],
+        "PT-GU-SA": [
+          "PT-GU"
+        ],
+        "PT-GU-GO": [
+          "PT-GU"
+        ],
+        "PT-GU-FC": [
+          "PT-GU"
+        ],
+        "PT-GU-PI": [
+          "PT-GU"
+        ],
+        "PT-GU-AB": [
+          "PT-GU"
+        ],
+        "PT-GU-ME": [
+          "PT-GU"
+        ],
+        "PT-GU-SE": [
+          "PT-GU"
+        ],
+        "PT-GU-VF": [
+          "PT-GU"
+        ],
+        "PT-GU-CB": [
+          "PT-GU"
+        ],
+        "PT-GU-AL": [
+          "PT-GU"
+        ],
+        "PT-GU-GU": [
+          "PT-GU"
+        ],
+        "PT-GU-TR": [
+          "PT-GU"
+        ],
+        "PT-GU-MA": [
+          "PT-GU"
+        ],
+        "PT-GU-FA": [
+          "PT-GU"
+        ],
+        "PT-LE": [],
+        "PT-LE-CR": [
+          "PT-LE"
+        ],
+        "PT-LE-PM": [
+          "PT-LE"
+        ],
+        "PT-LE-FV": [
+          "PT-LE"
+        ],
+        "PT-LE-AN": [
+          "PT-LE"
+        ],
+        "PT-LE-PB": [
+          "PT-LE"
+        ],
+        "PT-LE-PN": [
+          "PT-LE"
+        ],
+        "PT-LE-PG": [
+          "PT-LE"
+        ],
+        "PT-LE-AC": [
+          "PT-LE"
+        ],
+        "PT-LE-LE": [
+          "PT-LE"
+        ],
+        "PT-LE-MG": [
+          "PT-LE"
+        ],
+        "PT-LE-BO": [
+          "PT-LE"
+        ],
+        "PT-LE-CP": [
+          "PT-LE"
+        ],
+        "PT-LE-NA": [
+          "PT-LE"
+        ],
+        "PT-LE-BA": [
+          "PT-LE"
+        ],
+        "PT-LE-AV": [
+          "PT-LE"
+        ],
+        "PT-LE-OB": [
+          "PT-LE"
+        ],
+        "PT-LI": [],
+        "PT-LI-LI": [
+          "PT-LI"
+        ],
+        "PT-LI-OD": [
+          "PT-LI"
+        ],
+        "PT-LI-SM": [
+          "PT-LI"
+        ],
+        "PT-LI-TV": [
+          "PT-LI"
+        ],
+        "PT-LI-LS": [
+          "PT-LI"
+        ],
+        "PT-LI-VX": [
+          "PT-LI"
+        ],
+        "PT-LI-OE": [
+          "PT-LI"
+        ],
+        "PT-LI-CS": [
+          "PT-LI"
+        ],
+        "PT-LI-AV": [
+          "PT-LI"
+        ],
+        "PT-LI-LN": [
+          "PT-LI"
+        ],
+        "PT-LI-MA": [
+          "PT-LI"
+        ],
+        "PT-LI-CD": [
+          "PT-LI"
+        ],
+        "PT-LI-AZ": [
+          "PT-LI"
+        ],
+        "PT-LI-AM": [
+          "PT-LI"
+        ],
+        "PT-LI-AL": [
+          "PT-LI"
+        ],
+        "PT-LI-SI": [
+          "PT-LI"
+        ],
+        "PT-MA": [],
+        "PT-MA-SA": [
+          "PT-MA"
+        ],
+        "PT-MA-RB": [
+          "PT-MA"
+        ],
+        "PT-MA-SV": [
+          "PT-MA"
+        ],
+        "PT-MA-SC": [
+          "PT-MA"
+        ],
+        "PT-MA-CT": [
+          "PT-MA"
+        ],
+        "PT-MA-PM": [
+          "PT-MA"
+        ],
+        "PT-MA-MA": [
+          "PT-MA"
+        ],
+        "PT-MA-PS": [
+          "PT-MA"
+        ],
+        "PT-MA-CL": [
+          "PT-MA"
+        ],
+        "PT-MA-PD": [
+          "PT-MA"
+        ],
+        "PT-MA-FU": [
+          "PT-MA"
+        ],
+        "PT-PA": [],
+        "PT-PA-CV": [
+          "PT-PA"
+        ],
+        "PT-PA-CR": [
+          "PT-PA"
+        ],
+        "PT-PA-GA": [
+          "PT-PA"
+        ],
+        "PT-PA-CM": [
+          "PT-PA"
+        ],
+        "PT-PA-PA": [
+          "PT-PA"
+        ],
+        "PT-PA-PS": [
+          "PT-PA"
+        ],
+        "PT-PA-AR": [
+          "PT-PA"
+        ],
+        "PT-PA-SO": [
+          "PT-PA"
+        ],
+        "PT-PA-MO": [
+          "PT-PA"
+        ],
+        "PT-PA-EL": [
+          "PT-PA"
+        ],
+        "PT-PA-FR": [
+          "PT-PA"
+        ],
+        "PT-PA-NI": [
+          "PT-PA"
+        ],
+        "PT-PA-MA": [
+          "PT-PA"
+        ],
+        "PT-PA-AC": [
+          "PT-PA"
+        ],
+        "PT-PA-AV": [
+          "PT-PA"
+        ],
+        "PT-PO": [],
+        "PT-PO-PO": [
+          "PT-PO"
+        ],
+        "PT-PO-BA": [
+          "PT-PO"
+        ],
+        "PT-PO-TR": [
+          "PT-PO"
+        ],
+        "PT-PO-PA": [
+          "PT-PO"
+        ],
+        "PT-PO-VC": [
+          "PT-PO"
+        ],
+        "PT-PO-PF": [
+          "PT-PO"
+        ],
+        "PT-PO-PE": [
+          "PT-PO"
+        ],
+        "PT-PO-LO": [
+          "PT-PO"
+        ],
+        "PT-PO-VA": [
+          "PT-PO"
+        ],
+        "PT-PO-MC": [
+          "PT-PO"
+        ],
+        "PT-PO-AM": [
+          "PT-PO"
+        ],
+        "PT-PO-MT": [
+          "PT-PO"
+        ],
+        "PT-PO-GO": [
+          "PT-PO"
+        ],
+        "PT-PO-MI": [
+          "PT-PO"
+        ],
+        "PT-PO-ST": [
+          "PT-PO"
+        ],
+        "PT-PO-FE": [
+          "PT-PO"
+        ],
+        "PT-PO-PV": [
+          "PT-PO"
+        ],
+        "PT-PO-VG": [
+          "PT-PO"
+        ],
+        "PT-SA": [],
+        "PT-SA-FZ": [
+          "PT-SA"
+        ],
+        "PT-SA-AP": [
+          "PT-SA"
+        ],
+        "PT-SA-CN": [
+          "PT-SA"
+        ],
+        "PT-SA-AM": [
+          "PT-SA"
+        ],
+        "PT-SA-MA": [
+          "PT-SA"
+        ],
+        "PT-SA-AB": [
+          "PT-SA"
+        ],
+        "PT-SA-TM": [
+          "PT-SA"
+        ],
+        "PT-SA-EN": [
+          "PT-SA"
+        ],
+        "PT-SA-SA": [
+          "PT-SA"
+        ],
+        "PT-SA-RM": [
+          "PT-SA"
+        ],
+        "PT-SA-TN": [
+          "PT-SA"
+        ],
+        "PT-SA-SM": [
+          "PT-SA"
+        ],
+        "PT-SA-VB": [
+          "PT-SA"
+        ],
+        "PT-SA-SD": [
+          "PT-SA"
+        ],
+        "PT-SA-CH": [
+          "PT-SA"
+        ],
+        "PT-SA-BE": [
+          "PT-SA"
+        ],
+        "PT-SA-GO": [
+          "PT-SA"
+        ],
+        "PT-SA-CA": [
+          "PT-SA"
+        ],
+        "PT-SA-AC": [
+          "PT-SA"
+        ],
+        "PT-SA-OU": [
+          "PT-SA"
+        ],
+        "PT-SA-CR": [
+          "PT-SA"
+        ],
+        "PT-SE": [],
+        "PT-SE-MT": [
+          "PT-SE"
+        ],
+        "PT-SE-AC": [
+          "PT-SE"
+        ],
+        "PT-SE-SC": [
+          "PT-SE"
+        ],
+        "PT-SE-SX": [
+          "PT-SE"
+        ],
+        "PT-SE-AS": [
+          "PT-SE"
+        ],
+        "PT-SE-SI": [
+          "PT-SE"
+        ],
+        "PT-SE-PA": [
+          "PT-SE"
+        ],
+        "PT-SE-MN": [
+          "PT-SE"
+        ],
+        "PT-SE-GR": [
+          "PT-SE"
+        ],
+        "PT-SE-BA": [
+          "PT-SE"
+        ],
+        "PT-SE-SE": [
+          "PT-SE"
+        ],
+        "PT-SE-SS": [
+          "PT-SE"
+        ],
+        "PT-SE-AM": [
+          "PT-SE"
+        ],
+        "PT-VC": [],
+        "PT-VC-PL": [
+          "PT-VC"
+        ],
+        "PT-VC-AV": [
+          "PT-VC"
+        ],
+        "PT-VC-VC": [
+          "PT-VC"
+        ],
+        "PT-VC-CA": [
+          "PT-VC"
+        ],
+        "PT-VC-PB": [
+          "PT-VC"
+        ],
+        "PT-VC-PC": [
+          "PT-VC"
+        ],
+        "PT-VC-VA": [
+          "PT-VC"
+        ],
+        "PT-VC-MO": [
+          "PT-VC"
+        ],
+        "PT-VC-ME": [
+          "PT-VC"
+        ],
+        "PT-VC-VN": [
+          "PT-VC"
+        ],
+        "PT-VI": [],
+        "PT-VI-MA": [
+          "PT-VI"
+        ],
+        "PT-VI-ST": [
+          "PT-VI"
+        ],
+        "PT-VI-NE": [
+          "PT-VI"
+        ],
+        "PT-VI-PE": [
+          "PT-VI"
+        ],
+        "PT-VI-SP": [
+          "PT-VI"
+        ],
+        "PT-VI-SC": [
+          "PT-VI"
+        ],
+        "PT-VI-MB": [
+          "PT-VI"
+        ],
+        "PT-VI-TR": [
+          "PT-VI"
+        ],
+        "PT-VI-PC": [
+          "PT-VI"
+        ],
+        "PT-VI-CI": [
+          "PT-VI"
+        ],
+        "PT-VI-VP": [
+          "PT-VI"
+        ],
+        "PT-VI-RE": [
+          "PT-VI"
+        ],
+        "PT-VI-LA": [
+          "PT-VI"
+        ],
+        "PT-VI-CS": [
+          "PT-VI"
+        ],
+        "PT-VI-TO": [
+          "PT-VI"
+        ],
+        "PT-VI-OF": [
+          "PT-VI"
+        ],
+        "PT-VI-SE": [
+          "PT-VI"
+        ],
+        "PT-VI-MR": [
+          "PT-VI"
+        ],
+        "PT-VI-TB": [
+          "PT-VI"
+        ],
+        "PT-VI-VO": [
+          "PT-VI"
+        ],
+        "PT-VI-VS": [
+          "PT-VI"
+        ],
+        "PT-VI-AR": [
+          "PT-VI"
+        ],
+        "PT-VI-SJ": [
+          "PT-VI"
+        ],
+        "PT-VI-CD": [
+          "PT-VI"
+        ],
+        "PT-VR": [],
+        "PT-VR-SA": [
+          "PT-VR"
+        ],
+        "PT-VR-VR": [
+          "PT-VR"
+        ],
+        "PT-VR-PR": [
+          "PT-VR"
+        ],
+        "PT-VR-MU": [
+          "PT-VR"
+        ],
+        "PT-VR-SM": [
+          "PT-VR"
+        ],
+        "PT-VR-MT": [
+          "PT-VR"
+        ],
+        "PT-VR-BO": [
+          "PT-VR"
+        ],
+        "PT-VR-VA": [
+          "PT-VR"
+        ],
+        "PT-VR-MF": [
+          "PT-VR"
+        ],
+        "PT-VR-AL": [
+          "PT-VR"
+        ],
+        "PT-VR-RP": [
+          "PT-VR"
+        ],
+        "PT-VR-MB": [
+          "PT-VR"
+        ],
+        "PT-VR-CH": [
+          "PT-VR"
+        ],
+        "PT-VR-VP": [
+          "PT-VR"
+        ]
+      },
+      "nameFallbackLanguages": {},
+      "allowAllRegions": false,
+      "sources": [
+        {
+          "country": "PT",
+          "endpoint": "Subdivisions",
+          "url": "https://openholidaysapi.org/Subdivisions?countryIsoCode=PT",
+          "status": 200,
+          "fetchedAt": "2026-11-30T03:25:04.396592+00:00",
+          "sha256": "ae6cb575cef3e38fee1f808b41bfb5634b04481e2522cd67cd3eec77f1f59e03",
+          "bytes": 109019,
+          "records": 20,
+          "rawFile": "raw/PT-Subdivisions.json"
+        },
+        {
+          "country": "PT",
+          "endpoint": "Groups",
+          "url": "https://openholidaysapi.org/Groups?countryIsoCode=PT",
+          "status": 200,
+          "fetchedAt": "2026-11-30T03:25:03.864555+00:00",
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bytes": 2,
+          "records": 0,
+          "rawFile": "raw/PT-Groups.json"
+        }
+      ],
+      "availability": {
+        "public": {
+          "2026": 156,
+          "2027": 156,
+          "2028": 151
+        },
+        "school": {
+          "2026": 7,
+          "2027": 6,
+          "2028": 5
+        },
+        "sourceSHA256": {
+          "Public": "cfd71077366df1f922b2702fdc265287f2fe61e04c2a9d0fc6a1e871fa42eb37",
+          "School": "f0da5a83044da43a9e4c509dad534ccf4dd6c091fb1f7fbdd4d55ac9299d6584"
+        },
+        "existingProductSchoolBlockYears": []
+      }
+    },
+    "RO": {
+      "displayName": "Romania",
+      "regions": [
+        "RO-AB",
+        "RO-AG",
+        "RO-AR",
+        "RO-BC",
+        "RO-BH",
+        "RO-BN",
+        "RO-BR",
+        "RO-BT",
+        "RO-BU",
+        "RO-BV",
+        "RO-BZ",
+        "RO-CJ",
+        "RO-CL",
+        "RO-CS",
+        "RO-CT",
+        "RO-CV",
+        "RO-DB",
+        "RO-DJ",
+        "RO-GJ",
+        "RO-GL",
+        "RO-GR",
+        "RO-HD",
+        "RO-HR",
+        "RO-IF",
+        "RO-IL",
+        "RO-IS",
+        "RO-MH",
+        "RO-MM",
+        "RO-MS",
+        "RO-NT",
+        "RO-OT",
+        "RO-PH",
+        "RO-SB",
+        "RO-SJ",
+        "RO-SM",
+        "RO-SV",
+        "RO-TL",
+        "RO-TM",
+        "RO-TR",
+        "RO-VL",
+        "RO-VN",
+        "RO-VS"
+      ],
+      "regionNames": {
+        "RO-AB": {
+          "ro": "Alba",
+          "en": "Alba",
+          "de": "Alba"
+        },
+        "RO-AG": {
+          "ro": "Argeș",
+          "en": "Argeș",
+          "de": "Argeș"
+        },
+        "RO-AR": {
+          "ro": "Arad",
+          "en": "Arad",
+          "de": "Arad"
+        },
+        "RO-BC": {
+          "ro": "Bacău",
+          "en": "Bacău",
+          "de": "Bacău"
+        },
+        "RO-BH": {
+          "ro": "Bihor",
+          "en": "Bihor",
+          "de": "Bihor"
+        },
+        "RO-BN": {
+          "ro": "Bistrița-Năsăud",
+          "en": "Bistrița-Năsăud",
+          "de": "Bistritz-Năsăud"
+        },
+        "RO-BR": {
+          "ro": "Brăila",
+          "en": "Brăila",
+          "de": "Brăila"
+        },
+        "RO-BT": {
+          "ro": "Botoșani",
+          "en": "Botoșani",
+          "de": "Botoșani"
+        },
+        "RO-BU": {
+          "ro": "București",
+          "en": "Bucharest",
+          "de": "Bukarest"
+        },
+        "RO-BV": {
+          "ro": "Brașov",
+          "en": "Brașov",
+          "de": "Brașov"
+        },
+        "RO-BZ": {
+          "ro": "Buzău",
+          "en": "Buzău",
+          "de": "Buzău"
+        },
+        "RO-CJ": {
+          "ro": "Cluj",
+          "en": "Cluj",
+          "de": "Cluj"
+        },
+        "RO-CL": {
+          "ro": "Călărași",
+          "en": "Călărași",
+          "de": "Călărași"
+        },
+        "RO-CS": {
+          "ro": "Caraș-Severin",
+          "en": "Caraș-Severin",
+          "de": "Caraș-Severin"
+        },
+        "RO-CT": {
+          "ro": "Constanța",
+          "en": "Constanța",
+          "de": "Constanța"
+        },
+        "RO-CV": {
+          "ro": "Covasna",
+          "en": "Covasna",
+          "de": "Covasna"
+        },
+        "RO-DB": {
+          "ro": "Dâmbovița",
+          "en": "Dâmbovița",
+          "de": "Dâmbovița"
+        },
+        "RO-DJ": {
+          "ro": "Dolj",
+          "en": "Dolj",
+          "de": "Dolj"
+        },
+        "RO-GJ": {
+          "ro": "Gorj",
+          "en": "Gorj",
+          "de": "Gorj"
+        },
+        "RO-GL": {
+          "ro": "Galați",
+          "en": "Galați",
+          "de": "Galați"
+        },
+        "RO-GR": {
+          "ro": "Giurgiu",
+          "en": "Giurgiu",
+          "de": "Giurgiu"
+        },
+        "RO-HD": {
+          "ro": "Hunedoara",
+          "en": "Hunedoara",
+          "de": "Hunedoara"
+        },
+        "RO-HR": {
+          "ro": "Harghita",
+          "en": "Harghita",
+          "de": "Harghita"
+        },
+        "RO-IF": {
+          "ro": "Ilfov",
+          "en": "Ilfov",
+          "de": "Ilfov"
+        },
+        "RO-IL": {
+          "ro": "Ialomița",
+          "en": "Ialomița",
+          "de": "Ialomița"
+        },
+        "RO-IS": {
+          "ro": "Iași",
+          "en": "Iași",
+          "de": "Iași"
+        },
+        "RO-MH": {
+          "ro": "Mehedinți",
+          "en": "Mehedinți",
+          "de": "Mehedinți"
+        },
+        "RO-MM": {
+          "ro": "Maramureș",
+          "en": "Maramureș",
+          "de": "Maramureș"
+        },
+        "RO-MS": {
+          "ro": "Mureș",
+          "en": "Mureș",
+          "de": "Mureș"
+        },
+        "RO-NT": {
+          "ro": "Neamț",
+          "en": "Neamț",
+          "de": "Neamț"
+        },
+        "RO-OT": {
+          "ro": "Olt",
+          "en": "Olt",
+          "de": "Olt"
+        },
+        "RO-PH": {
+          "ro": "Prahova",
+          "en": "Prahova",
+          "de": "Prahova"
+        },
+        "RO-SB": {
+          "ro": "Sibiu",
+          "en": "Sibiu",
+          "de": "Sibiu"
+        },
+        "RO-SJ": {
+          "ro": "Sălaj",
+          "en": "Sălaj",
+          "de": "Sălaj"
+        },
+        "RO-SM": {
+          "ro": "Satu Mare",
+          "en": "Satu Mare",
+          "de": "Satu Mare"
+        },
+        "RO-SV": {
+          "ro": "Suceava",
+          "en": "Suceava",
+          "de": "Suceava"
+        },
+        "RO-TL": {
+          "ro": "Tulcea",
+          "en": "Tulcea",
+          "de": "Tulcea"
+        },
+        "RO-TM": {
+          "ro": "Timiș",
+          "en": "Timiș",
+          "de": "Timiș"
+        },
+        "RO-TR": {
+          "ro": "Teleorman",
+          "en": "Teleorman",
+          "de": "Teleorman"
+        },
+        "RO-VL": {
+          "ro": "Vâlcea",
+          "en": "Vâlcea",
+          "de": "Vâlcea"
+        },
+        "RO-VN": {
+          "ro": "Vrancea",
+          "en": "Vrancea",
+          "de": "Vrancea"
+        },
+        "RO-VS": {
+          "ro": "Vaslui",
+          "en": "Vaslui",
+          "de": "Vaslui"
+        }
+      },
+      "regionParents": {
+        "RO-AB": [],
+        "RO-AG": [],
+        "RO-AR": [],
+        "RO-BC": [],
+        "RO-BH": [],
+        "RO-BN": [],
+        "RO-BR": [],
+        "RO-BT": [],
+        "RO-BU": [],
+        "RO-BV": [],
+        "RO-BZ": [],
+        "RO-CJ": [],
+        "RO-CL": [],
+        "RO-CS": [],
+        "RO-CT": [],
+        "RO-CV": [],
+        "RO-DB": [],
+        "RO-DJ": [],
+        "RO-GJ": [],
+        "RO-GL": [],
+        "RO-GR": [],
+        "RO-HD": [],
+        "RO-HR": [],
+        "RO-IF": [],
+        "RO-IL": [],
+        "RO-IS": [],
+        "RO-MH": [],
+        "RO-MM": [],
+        "RO-MS": [],
+        "RO-NT": [],
+        "RO-OT": [],
+        "RO-PH": [],
+        "RO-SB": [],
+        "RO-SJ": [],
+        "RO-SM": [],
+        "RO-SV": [],
+        "RO-TL": [],
+        "RO-TM": [],
+        "RO-TR": [],
+        "RO-VL": [],
+        "RO-VN": [],
+        "RO-VS": []
+      },
+      "nameFallbackLanguages": {},
+      "allowAllRegions": false,
+      "sources": [
+        {
+          "country": "RO",
+          "endpoint": "Subdivisions",
+          "url": "https://openholidaysapi.org/Subdivisions?countryIsoCode=RO",
+          "status": 200,
+          "fetchedAt": "2026-11-30T03:25:07.426982+00:00",
+          "sha256": "762c748a893c66a2949244aa86fa5b97ffb5050c5993ba22e17b2fa31921b222",
+          "bytes": 12941,
+          "records": 42,
+          "rawFile": "raw/RO-Subdivisions.json"
+        },
+        {
+          "country": "RO",
+          "endpoint": "Groups",
+          "url": "https://openholidaysapi.org/Groups?countryIsoCode=RO",
+          "status": 200,
+          "fetchedAt": "2026-11-30T03:25:07.314597+00:00",
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bytes": 2,
+          "records": 0,
+          "rawFile": "raw/RO-Groups.json"
+        }
+      ],
+      "availability": {
+        "public": {
+          "2026": 16,
+          "2027": 16,
+          "2028": 16
+        },
+        "school": {
+          "2026": 6,
+          "2027": 0,
+          "2028": 0
+        },
+        "sourceSHA256": {
+          "Public": "67012e548d56871f643f4d1e9b9ebf852d4d59e9261e108405182b31ab3502b0",
+          "School": "4967c4fd6675b40264e51b403405a98704f7fcbc571356e86f72f5c14933554c"
+        },
+        "existingProductSchoolBlockYears": []
+      }
+    },
+    "SI": {
+      "displayName": "Slovenia",
+      "regions": [
+        "SI-VR",
+        "SI-VR-SA-LU",
+        "SI-VR-PM-DO",
+        "SI-VR-JS-ZU",
+        "SI-VR-PM-OD",
+        "SI-VR-PD-SJ",
+        "SI-VR-PS-BR",
+        "SI-VR-PM-RD",
+        "SI-VR-JS-SN",
+        "SI-VR-KO-MI",
+        "SI-VR-KO-DR",
+        "SI-VR-PS-KJ",
+        "SI-VR-SA-BS",
+        "SI-VR-PM-RZ",
+        "SI-VR-PM-SA",
+        "SI-VR-SA-SS",
+        "SI-VR-PM-SJ",
+        "SI-VR-PD-RF",
+        "SI-VR-PD-LN",
+        "SI-VR-PM-PU",
+        "SI-VR-PD-PO",
+        "SI-VR-PD-HS",
+        "SI-VR-PD-HA",
+        "SI-VR-KO-SG",
+        "SI-VR-PM-TU",
+        "SI-VR-PD-CE",
+        "SI-VR-SA-PD",
+        "SI-VR-SA-RO",
+        "SI-VR-JS-SK",
+        "SI-VR-PD-BE",
+        "SI-VR-SA-SK",
+        "SI-VR-SA-PL",
+        "SI-VR-PD-ZA",
+        "SI-VR-SA-RC",
+        "SI-VR-PM-GG",
+        "SI-VR-JS-CR",
+        "SI-VR-PM-LE",
+        "SI-VR-PD-JU",
+        "SI-VR-SA-DJ",
+        "SI-VR-SA-SL",
+        "SI-VR-PD-PJ",
+        "SI-VR-PD-KU",
+        "SI-VR-PM-KO",
+        "SI-VR-PD-RU",
+        "SI-VR-SA-NA",
+        "SI-VR-JS-ME",
+        "SI-VR-PD-DO",
+        "SI-VR-SA-RS",
+        "SI-VR-PD-DE",
+        "SI-VR-PD-VI",
+        "SI-VR-PD-SV",
+        "SI-VR-PD-ST",
+        "SI-VR-JS-NV",
+        "SI-VR-PM-MT",
+        "SI-VR-SA-PR",
+        "SI-VR-PS-SE",
+        "SI-VR-PD-PE",
+        "SI-VR-KO-ME",
+        "SI-VR-PD-LP",
+        "SI-VR-JS-TN",
+        "SI-VR-PD-SS",
+        "SI-VR-SA-BR",
+        "SI-VR-PM-HO",
+        "SI-VR-SA-KO",
+        "SI-VR-PD-PT",
+        "SI-VR-SA-ST",
+        "SI-VR-PD-MB",
+        "SI-VR-PD-SR",
+        "SI-VR-KO-VU",
+        "SI-VR-PD-MD",
+        "SI-VR-SA-SC",
+        "SI-VR-PM-AP",
+        "SI-VR-PD-SE",
+        "SI-VR-PM-KU",
+        "SI-VR-SA-VI",
+        "SI-VR-JS-SM",
+        "SI-VR-PD-CL",
+        "SI-VR-PS-KS",
+        "SI-VR-PD-KI",
+        "SI-VR-KO-RK",
+        "SI-VR-JS-MI",
+        "SI-VR-PM-VP",
+        "SI-VR-PD-ZE",
+        "SI-VR-PM-TI",
+        "SI-VR-PD-MJ",
+        "SI-VR-KO-CK",
+        "SI-VR-SA-SP",
+        "SI-VR-SA-LJ",
+        "SI-VR-PD-ML",
+        "SI-VR-SA-VE",
+        "SI-VR-PD-SA",
+        "SI-VR-PD-DU",
+        "SI-VR-JS-SZ",
+        "SI-VR-PM-KR",
+        "SI-VR-JS-MT",
+        "SI-VR-SA-CE",
+        "SI-VR-PM-MS",
+        "SI-VR-PM-RO",
+        "SI-VR-JS-ST",
+        "SI-VR-PD-SL",
+        "SI-VR-PM-GD",
+        "SI-VR-SA-RA",
+        "SI-VR-SA-DR",
+        "SI-VR-SA-ZR",
+        "SI-VR-PM-CR",
+        "SI-VR-SA-LA",
+        "SI-VR-KO-PR",
+        "SI-VR-SA-TA",
+        "SI-VR-PM-GP",
+        "SI-VR-JS-DT",
+        "SI-VR-SA-VO",
+        "SI-VR-PM-BE",
+        "SI-VR-SA-VR",
+        "SI-VR-PM-CA",
+        "SI-VR-KO-MU",
+        "SI-VR-PM-VE",
+        "SI-VR-SA-ZA",
+        "SI-VR-SA-MZ",
+        "SI-VR-PM-LJ",
+        "SI-VR-PD-TV",
+        "SI-VR-PD-SD",
+        "SI-VR-PD-OM",
+        "SI-VR-SA-SJ",
+        "SI-VR-JS-SR",
+        "SI-VR-PD-OP",
+        "SI-VR-KO-RD",
+        "SI-VR-PD-GR",
+        "SI-VR-PD-SZ",
+        "SI-VR-SA-GG",
+        "SI-VR-PD-MK",
+        "SI-VR-KO-PO",
+        "SI-VR-JS-MP",
+        "SI-ZR",
+        "SI-ZR-OS-LD",
+        "SI-ZR-OS-MD",
+        "SI-ZR-GR-SV",
+        "SI-ZR-GR-NV",
+        "SI-ZR-GR-CE",
+        "SI-ZR-GR-PI",
+        "SI-ZR-PN-CE",
+        "SI-ZR-OS-LO",
+        "SI-ZR-KO-RP",
+        "SI-ZR-OS-LJ",
+        "SI-ZR-OS-DP",
+        "SI-ZR-OS-VN",
+        "SI-ZR-OS-KA",
+        "SI-ZR-OS-TR",
+        "SI-ZR-GJ-KR",
+        "SI-ZR-OS-SO",
+        "SI-ZR-GJ-JS",
+        "SI-ZR-GR-TO",
+        "SI-ZR-OK-PI",
+        "SI-ZR-GJ-JZ",
+        "SI-ZR-GR-ID",
+        "SI-ZR-GJ-SE",
+        "SI-ZR-GR-BO",
+        "SI-ZR-ZS-HR",
+        "SI-ZR-OK-IZ",
+        "SI-ZR-OS-GR",
+        "SI-ZR-GJ-BO",
+        "SI-ZR-OS-VL",
+        "SI-ZR-OK-AN",
+        "SI-ZR-OS-KC",
+        "SI-ZR-GJ-TR",
+        "SI-ZR-OS-SK",
+        "SI-ZR-OK-DI",
+        "SI-ZR-GR-RV",
+        "SI-ZR-OS-SL",
+        "SI-ZR-PN-IB",
+        "SI-ZR-GJ-PR",
+        "SI-ZR-GJ-GV",
+        "SI-ZR-OS-BO",
+        "SI-ZR-OS-OS",
+        "SI-ZR-GR-VI",
+        "SI-ZR-OS-DM",
+        "SI-ZR-GR-BR",
+        "SI-ZR-GJ-KG",
+        "SI-ZR-OS-VO",
+        "SI-ZR-GJ-GJ",
+        "SI-ZR-OS-DB",
+        "SI-ZR-OS-LU",
+        "SI-ZR-OK-KP",
+        "SI-ZR-OS-DL",
+        "SI-ZR-GR-PO",
+        "SI-ZR-ZS-TR",
+        "SI-ZR-OS-MO",
+        "SI-ZR-GR-MK",
+        "SI-ZR-ZS-ZS",
+        "SI-ZR-OS-LP",
+        "SI-ZR-GJ-CG",
+        "SI-ZR-OS-BR",
+        "SI-ZR-OS-HO",
+        "SI-ZR-OS-IV",
+        "SI-ZR-OS-RI",
+        "SI-ZR-OS-IG",
+        "SI-ZR-GJ-ZI",
+        "SI-ZR-OS-LI",
+        "SI-ZR-OS-MN",
+        "SI-ZR-OS-KM",
+        "SI-ZR-PN-LD",
+        "SI-ZR-GJ-ZV",
+        "SI-ZR-GR-AJ",
+        "SI-ZR-GJ-ZE",
+        "SI-ZR-GR-KO",
+        "SI-ZR-GJ-RA",
+        "SI-ZR-GJ-SL",
+        "SI-ZR-GJ-NA",
+        "SI-ZR-OK-KM",
+        "SI-ZR-GR-KA",
+        "SI-ZR-OK-SE",
+        "SI-ZR-GJ-BD",
+        "SI-ZR-OS-KS",
+        "SI-ZR-PN-BL",
+        "SI-ZR-OK-HK"
+      ],
+      "regionNames": {
+        "SI-VR": {
+          "sl": "vzhodne regije",
+          "de": "Östliche Regionen",
+          "en": "eastern regions"
+        },
+        "SI-VR-SA-LU": {
+          "sl": "vzhodne regije / Luče",
+          "en": "eastern regions / Luče"
+        },
+        "SI-VR-PM-DO": {
+          "sl": "vzhodne regije / Dobrovnik",
+          "en": "eastern regions / Dobrovnik"
+        },
+        "SI-VR-JS-ZU": {
+          "sl": "vzhodne regije / Žužemberk",
+          "en": "eastern regions / Žužemberk"
+        },
+        "SI-VR-PM-OD": {
+          "sl": "vzhodne regije / Odranci",
+          "en": "eastern regions / Odranci"
+        },
+        "SI-VR-PD-SJ": {
+          "sl": "vzhodne regije / Sveti Jurij v Slovenskih goricah",
+          "en": "eastern regions / Sveti Jurij v Slovenskih goricah"
+        },
+        "SI-VR-PS-BR": {
+          "sl": "vzhodne regije / Brežice",
+          "en": "eastern regions / Brežice"
+        },
+        "SI-VR-PM-RD": {
+          "sl": "vzhodne regije / Radenci",
+          "en": "eastern regions / Radenci"
+        },
+        "SI-VR-JS-SN": {
+          "sl": "vzhodne regije / Šentjernej",
+          "en": "eastern regions / Šentjernej"
+        },
+        "SI-VR-KO-MI": {
+          "sl": "vzhodne regije / Mislinja",
+          "en": "eastern regions / Mislinja"
+        },
+        "SI-VR-KO-DR": {
+          "sl": "vzhodne regije / Dravograd",
+          "en": "eastern regions / Dravograd"
+        },
+        "SI-VR-PS-KJ": {
+          "sl": "vzhodne regije / Kostanjevica na Krki",
+          "en": "eastern regions / Kostanjevica na Krki"
+        },
+        "SI-VR-SA-BS": {
+          "sl": "vzhodne regije / Bistrica ob Sotli",
+          "en": "eastern regions / Bistrica ob Sotli"
+        },
+        "SI-VR-PM-RZ": {
+          "sl": "vzhodne regije / Razkrižje",
+          "en": "eastern regions / Razkrižje"
+        },
+        "SI-VR-PM-SA": {
+          "sl": "vzhodne regije / Šalovci",
+          "en": "eastern regions / Šalovci"
+        },
+        "SI-VR-SA-SS": {
+          "sl": "vzhodne regije / Šoštanj",
+          "en": "eastern regions / Šoštanj"
+        },
+        "SI-VR-PM-SJ": {
+          "sl": "vzhodne regije / Sveti Jurij ob Ščavnici",
+          "en": "eastern regions / Sveti Jurij ob Ščavnici"
+        },
+        "SI-VR-PD-RF": {
+          "sl": "vzhodne regije / Rače-Fram",
+          "en": "eastern regions / Rače-Fram"
+        },
+        "SI-VR-PD-LN": {
+          "sl": "vzhodne regije / Lenart",
+          "en": "eastern regions / Lenart"
+        },
+        "SI-VR-PM-PU": {
+          "sl": "vzhodne regije / Puconci",
+          "en": "eastern regions / Puconci"
+        },
+        "SI-VR-PD-PO": {
+          "sl": "vzhodne regije / Podlehnik",
+          "en": "eastern regions / Podlehnik"
+        },
+        "SI-VR-PD-HS": {
+          "sl": "vzhodne regije / Hoče-Slivnica",
+          "en": "eastern regions / Hoče-Slivnica"
+        },
+        "SI-VR-PD-HA": {
+          "sl": "vzhodne regije / Hajdina",
+          "en": "eastern regions / Hajdina"
+        },
+        "SI-VR-KO-SG": {
+          "sl": "vzhodne regije / Slovenj Gradec",
+          "en": "eastern regions / Slovenj Gradec"
+        },
+        "SI-VR-PM-TU": {
+          "sl": "vzhodne regije / Turnišče",
+          "en": "eastern regions / Turnišče"
+        },
+        "SI-VR-PD-CE": {
+          "sl": "vzhodne regije / Cerkvenjak",
+          "en": "eastern regions / Cerkvenjak"
+        },
+        "SI-VR-SA-PD": {
+          "sl": "vzhodne regije / Podčetrtek",
+          "en": "eastern regions / Podčetrtek"
+        },
+        "SI-VR-SA-RO": {
+          "sl": "vzhodne regije / Rogatec",
+          "en": "eastern regions / Rogatec"
+        },
+        "SI-VR-JS-SK": {
+          "sl": "vzhodne regije / Škocjan",
+          "en": "eastern regions / Škocjan"
+        },
+        "SI-VR-PD-BE": {
+          "sl": "vzhodne regije / Benedikt",
+          "en": "eastern regions / Benedikt"
+        },
+        "SI-VR-SA-SK": {
+          "sl": "vzhodne regije / Slovenske Konjice",
+          "en": "eastern regions / Slovenske Konjice"
+        },
+        "SI-VR-SA-PL": {
+          "sl": "vzhodne regije / Polzela",
+          "en": "eastern regions / Polzela"
+        },
+        "SI-VR-PD-ZA": {
+          "sl": "vzhodne regije / Zavrč",
+          "en": "eastern regions / Zavrč"
+        },
+        "SI-VR-SA-RC": {
+          "sl": "vzhodne regije / Rečica ob Savinji",
+          "en": "eastern regions / Rečica ob Savinji"
+        },
+        "SI-VR-PM-GG": {
+          "sl": "vzhodne regije / Gornja Radgona",
+          "en": "eastern regions / Gornja Radgona"
+        },
+        "SI-VR-JS-CR": {
+          "sl": "vzhodne regije / Črnomelj",
+          "en": "eastern regions / Črnomelj"
+        },
+        "SI-VR-PM-LE": {
+          "sl": "vzhodne regije / Lendava",
+          "en": "eastern regions / Lendava"
+        },
+        "SI-VR-PD-JU": {
+          "sl": "vzhodne regije / Juršinci",
+          "en": "eastern regions / Juršinci"
+        },
+        "SI-VR-SA-DJ": {
+          "sl": "vzhodne regije / Dobje",
+          "en": "eastern regions / Dobje"
+        },
+        "SI-VR-SA-SL": {
+          "sl": "vzhodne regije / Solčava",
+          "en": "eastern regions / Solčava"
+        },
+        "SI-VR-PD-PJ": {
+          "sl": "vzhodne regije / Poljčane",
+          "en": "eastern regions / Poljčane"
+        },
+        "SI-VR-PD-KU": {
+          "sl": "vzhodne regije / Kungota",
+          "en": "eastern regions / Kungota"
+        },
+        "SI-VR-PM-KO": {
+          "sl": "vzhodne regije / Kobilje",
+          "en": "eastern regions / Kobilje"
+        },
+        "SI-VR-PD-RU": {
+          "sl": "vzhodne regije / Ruše",
+          "en": "eastern regions / Ruše"
+        },
+        "SI-VR-SA-NA": {
+          "sl": "vzhodne regije / Nazarje",
+          "en": "eastern regions / Nazarje"
+        },
+        "SI-VR-JS-ME": {
+          "sl": "vzhodne regije / Metlika",
+          "en": "eastern regions / Metlika"
+        },
+        "SI-VR-PD-DO": {
+          "sl": "vzhodne regije / Dornava",
+          "en": "eastern regions / Dornava"
+        },
+        "SI-VR-SA-RS": {
+          "sl": "vzhodne regije / Rogaška SIatina",
+          "en": "eastern regions / Rogaška SIatina"
+        },
+        "SI-VR-PD-DE": {
+          "sl": "vzhodne regije / Destrnik",
+          "en": "eastern regions / Destrnik"
+        },
+        "SI-VR-PD-VI": {
+          "sl": "vzhodne regije / Videm",
+          "en": "eastern regions / Videm"
+        },
+        "SI-VR-PD-SV": {
+          "sl": "vzhodne regije / Sveta Trojica v Slovenskih goricah",
+          "en": "eastern regions / Sveta Trojica v Slovenskih goricah"
+        },
+        "SI-VR-PD-ST": {
+          "sl": "vzhodne regije / Starše",
+          "en": "eastern regions / Starše"
+        },
+        "SI-VR-JS-NV": {
+          "sl": "vzhodne regije / Novo Mesto",
+          "en": "eastern regions / Novo Mesto"
+        },
+        "SI-VR-PM-MT": {
+          "sl": "vzhodne regije / Moravske Toplice",
+          "en": "eastern regions / Moravske Toplice"
+        },
+        "SI-VR-SA-PR": {
+          "sl": "vzhodne regije / Prebold",
+          "en": "eastern regions / Prebold"
+        },
+        "SI-VR-PS-SE": {
+          "sl": "vzhodne regije / Sevnica",
+          "en": "eastern regions / Sevnica"
+        },
+        "SI-VR-PD-PE": {
+          "sl": "vzhodne regije / Pesnica",
+          "en": "eastern regions / Pesnica"
+        },
+        "SI-VR-KO-ME": {
+          "sl": "vzhodne regije / Mežica",
+          "en": "eastern regions / Mežica"
+        },
+        "SI-VR-PD-LP": {
+          "sl": "vzhodne regije / Lovrenc na Pohorju",
+          "en": "eastern regions / Lovrenc na Pohorju"
+        },
+        "SI-VR-JS-TN": {
+          "sl": "vzhodne regije / Trebnje",
+          "en": "eastern regions / Trebnje"
+        },
+        "SI-VR-PD-SS": {
+          "sl": "vzhodne regije / Sveti Andraž v Slovenskih goricah",
+          "en": "eastern regions / Sveti Andraž v Slovenskih goricah"
+        },
+        "SI-VR-SA-BR": {
+          "sl": "vzhodne regije / Braslovče",
+          "en": "eastern regions / Braslovče"
+        },
+        "SI-VR-PM-HO": {
+          "sl": "vzhodne regije / Hodoš",
+          "en": "eastern regions / Hodoš"
+        },
+        "SI-VR-SA-KO": {
+          "sl": "vzhodne regije / Kozje",
+          "en": "eastern regions / Kozje"
+        },
+        "SI-VR-PD-PT": {
+          "sl": "vzhodne regije / Ptuj",
+          "en": "eastern regions / Ptuj"
+        },
+        "SI-VR-SA-ST": {
+          "sl": "vzhodne regije / Štore",
+          "en": "eastern regions / Štore"
+        },
+        "SI-VR-PD-MB": {
+          "sl": "vzhodne regije / Maribor",
+          "en": "eastern regions / Maribor"
+        },
+        "SI-VR-PD-SR": {
+          "sl": "vzhodne regije / Središče ob Dravi",
+          "en": "eastern regions / Središče ob Dravi"
+        },
+        "SI-VR-KO-VU": {
+          "sl": "vzhodne regije / Vuzenica",
+          "en": "eastern regions / Vuzenica"
+        },
+        "SI-VR-PD-MD": {
+          "sl": "vzhodne regije / Miklavž na Dravskem polju",
+          "en": "eastern regions / Miklavž na Dravskem polju"
+        },
+        "SI-VR-SA-SC": {
+          "sl": "vzhodne regije / Šentjur",
+          "en": "eastern regions / Šentjur"
+        },
+        "SI-VR-PM-AP": {
+          "sl": "vzhodne regije / Apače",
+          "en": "eastern regions / Apače"
+        },
+        "SI-VR-PD-SE": {
+          "sl": "vzhodne regije / Šentilj",
+          "en": "eastern regions / Šentilj"
+        },
+        "SI-VR-PM-KU": {
+          "sl": "vzhodne regije / Kuzma",
+          "en": "eastern regions / Kuzma"
+        },
+        "SI-VR-SA-VI": {
+          "sl": "vzhodne regije / Vitanje",
+          "en": "eastern regions / Vitanje"
+        },
+        "SI-VR-JS-SM": {
+          "sl": "vzhodne regije / Semič",
+          "en": "eastern regions / Semič"
+        },
+        "SI-VR-PD-CL": {
+          "sl": "vzhodne regije / Cirkulane",
+          "en": "eastern regions / Cirkulane"
+        },
+        "SI-VR-PS-KS": {
+          "sl": "vzhodne regije / Krško",
+          "en": "eastern regions / Krško"
+        },
+        "SI-VR-PD-KI": {
+          "sl": "vzhodne regije / Kidričevo",
+          "en": "eastern regions / Kidričevo"
+        },
+        "SI-VR-KO-RK": {
+          "sl": "vzhodne regije / Ravne na Koroškem",
+          "en": "eastern regions / Ravne na Koroškem"
+        },
+        "SI-VR-JS-MI": {
+          "sl": "vzhodne regije / Mirna",
+          "en": "eastern regions / Mirna"
+        },
+        "SI-VR-PM-VP": {
+          "sl": "vzhodne regije / Velika Polana",
+          "en": "eastern regions / Velika Polana"
+        },
+        "SI-VR-PD-ZE": {
+          "sl": "vzhodne regije / Žetale",
+          "en": "eastern regions / Žetale"
+        },
+        "SI-VR-PM-TI": {
+          "sl": "vzhodne regije / Tišina",
+          "en": "eastern regions / Tišina"
+        },
+        "SI-VR-PD-MJ": {
+          "sl": "vzhodne regije / Majšperk",
+          "en": "eastern regions / Majšperk"
+        },
+        "SI-VR-KO-CK": {
+          "sl": "vzhodne regije / Črna na Koroškem",
+          "en": "eastern regions / Črna na Koroškem"
+        },
+        "SI-VR-SA-SP": {
+          "sl": "vzhodne regije / Šmartno ob Paki",
+          "en": "eastern regions / Šmartno ob Paki"
+        },
+        "SI-VR-SA-LJ": {
+          "sl": "vzhodne regije / Ljubno",
+          "en": "eastern regions / Ljubno"
+        },
+        "SI-VR-PD-ML": {
+          "sl": "vzhodne regije / Makole",
+          "en": "eastern regions / Makole"
+        },
+        "SI-VR-SA-VE": {
+          "sl": "vzhodne regije / Velenje",
+          "en": "eastern regions / Velenje"
+        },
+        "SI-VR-PD-SA": {
+          "sl": "vzhodne regije / Sveta Ana",
+          "en": "eastern regions / Sveta Ana"
+        },
+        "SI-VR-PD-DU": {
+          "sl": "vzhodne regije / Duplek",
+          "en": "eastern regions / Duplek"
+        },
+        "SI-VR-JS-SZ": {
+          "sl": "vzhodne regije / Straža",
+          "en": "eastern regions / Straža"
+        },
+        "SI-VR-PM-KR": {
+          "sl": "vzhodne regije / Križevci",
+          "en": "eastern regions / Križevci"
+        },
+        "SI-VR-JS-MT": {
+          "sl": "vzhodne regije / Mokronog-Trebelno",
+          "en": "eastern regions / Mokronog-Trebelno"
+        },
+        "SI-VR-SA-CE": {
+          "sl": "vzhodne regije / Celje",
+          "en": "eastern regions / Celje"
+        },
+        "SI-VR-PM-MS": {
+          "sl": "vzhodne regije / Murska Sobota",
+          "en": "eastern regions / Murska Sobota"
+        },
+        "SI-VR-PM-RO": {
+          "sl": "vzhodne regije / Rogašovci",
+          "en": "eastern regions / Rogašovci"
+        },
+        "SI-VR-JS-ST": {
+          "sl": "vzhodne regije / Šmarješke Toplice",
+          "en": "eastern regions / Šmarješke Toplice"
+        },
+        "SI-VR-PD-SL": {
+          "sl": "vzhodne regije / Slovenska Bistrica",
+          "en": "eastern regions / Slovenska Bistrica"
+        },
+        "SI-VR-PM-GD": {
+          "sl": "vzhodne regije / Grad",
+          "en": "eastern regions / Grad"
+        },
+        "SI-VR-SA-RA": {
+          "sl": "vzhodne regije / Radeče",
+          "en": "eastern regions / Radeče"
+        },
+        "SI-VR-SA-DR": {
+          "sl": "vzhodne regije / Dobrna",
+          "en": "eastern regions / Dobrna"
+        },
+        "SI-VR-SA-ZR": {
+          "sl": "vzhodne regije / Zreče",
+          "en": "eastern regions / Zreče"
+        },
+        "SI-VR-PM-CR": {
+          "sl": "vzhodne regije / Črenšovci",
+          "en": "eastern regions / Črenšovci"
+        },
+        "SI-VR-SA-LA": {
+          "sl": "vzhodne regije / Laško",
+          "en": "eastern regions / Laško"
+        },
+        "SI-VR-KO-PR": {
+          "sl": "vzhodne regije / Prevalje",
+          "en": "eastern regions / Prevalje"
+        },
+        "SI-VR-SA-TA": {
+          "sl": "vzhodne regije / Tabor",
+          "en": "eastern regions / Tabor"
+        },
+        "SI-VR-PM-GP": {
+          "sl": "vzhodne regije / Gornji Petrovci",
+          "en": "eastern regions / Gornji Petrovci"
+        },
+        "SI-VR-JS-DT": {
+          "sl": "vzhodne regije / Dolenjske Toplice",
+          "en": "eastern regions / Dolenjske Toplice"
+        },
+        "SI-VR-SA-VO": {
+          "sl": "vzhodne regije / Vojnik",
+          "en": "eastern regions / Vojnik"
+        },
+        "SI-VR-PM-BE": {
+          "sl": "vzhodne regije / Beltinci",
+          "en": "eastern regions / Beltinci"
+        },
+        "SI-VR-SA-VR": {
+          "sl": "vzhodne regije / Vransko",
+          "en": "eastern regions / Vransko"
+        },
+        "SI-VR-PM-CA": {
+          "sl": "vzhodne regije / Cankova",
+          "en": "eastern regions / Cankova"
+        },
+        "SI-VR-KO-MU": {
+          "sl": "vzhodne regije / Muta",
+          "en": "eastern regions / Muta"
+        },
+        "SI-VR-PM-VE": {
+          "sl": "vzhodne regije / Veržej",
+          "en": "eastern regions / Veržej"
+        },
+        "SI-VR-SA-ZA": {
+          "sl": "vzhodne regije / Žalec",
+          "en": "eastern regions / Žalec"
+        },
+        "SI-VR-SA-MZ": {
+          "sl": "vzhodne regije / Mozirje",
+          "en": "eastern regions / Mozirje"
+        },
+        "SI-VR-PM-LJ": {
+          "sl": "vzhodne regije / Ljutomer",
+          "en": "eastern regions / Ljutomer"
+        },
+        "SI-VR-PD-TV": {
+          "sl": "vzhodne regije / Trnovska Vas",
+          "en": "eastern regions / Trnovska Vas"
+        },
+        "SI-VR-PD-SD": {
+          "sl": "vzhodne regije / Selnica ob Dravi",
+          "en": "eastern regions / Selnica ob Dravi"
+        },
+        "SI-VR-PD-OM": {
+          "sl": "vzhodne regije / Ormož",
+          "en": "eastern regions / Ormož"
+        },
+        "SI-VR-SA-SJ": {
+          "sl": "vzhodne regije / Šmarje pri Jelšah",
+          "en": "eastern regions / Šmarje pri Jelšah"
+        },
+        "SI-VR-JS-SR": {
+          "sl": "vzhodne regije / Šentrupert",
+          "en": "eastern regions / Šentrupert"
+        },
+        "SI-VR-PD-OP": {
+          "sl": "vzhodne regije / Oplotnica",
+          "en": "eastern regions / Oplotnica"
+        },
+        "SI-VR-KO-RD": {
+          "sl": "vzhodne regije / Radlje ob Dravi",
+          "en": "eastern regions / Radlje ob Dravi"
+        },
+        "SI-VR-PD-GR": {
+          "sl": "vzhodne regije / Gorišnica",
+          "en": "eastern regions / Gorišnica"
+        },
+        "SI-VR-PD-SZ": {
+          "sl": "vzhodne regije / Sveti Tomaž",
+          "en": "eastern regions / Sveti Tomaž"
+        },
+        "SI-VR-SA-GG": {
+          "sl": "vzhodne regije / Gornji Grad",
+          "en": "eastern regions / Gornji Grad"
+        },
+        "SI-VR-PD-MK": {
+          "sl": "vzhodne regije / Markovci",
+          "en": "eastern regions / Markovci"
+        },
+        "SI-VR-KO-PO": {
+          "sl": "vzhodne regije / Podvelka",
+          "en": "eastern regions / Podvelka"
+        },
+        "SI-VR-JS-MP": {
+          "sl": "vzhodne regije / Mirna Peč",
+          "en": "eastern regions / Mirna Peč"
+        },
+        "SI-ZR": {
+          "sl": "zahodne regije",
+          "de": "Westliche Regionen",
+          "en": "western regions"
+        },
+        "SI-ZR-OS-LD": {
+          "sl": "zahodne regije / Log-Dragomer",
+          "en": "western regions / Log-Dragomer"
+        },
+        "SI-ZR-OS-MD": {
+          "sl": "zahodne regije / Medvode",
+          "en": "western regions / Medvode"
+        },
+        "SI-ZR-GR-SV": {
+          "sl": "zahodne regije / Šempeter-Vrtojba",
+          "en": "western regions / Šempeter-Vrtojba"
+        },
+        "SI-ZR-GR-NV": {
+          "sl": "zahodne regije / Nova Gorica",
+          "en": "western regions / Nova Gorica"
+        },
+        "SI-ZR-GR-CE": {
+          "sl": "zahodne regije / Cerkno",
+          "en": "western regions / Cerkno"
+        },
+        "SI-ZR-GR-PI": {
+          "sl": "zahodne regije / Pivka",
+          "en": "western regions / Pivka"
+        },
+        "SI-ZR-PN-CE": {
+          "sl": "zahodne regije / Cerknica",
+          "en": "western regions / Cerknica"
+        },
+        "SI-ZR-OS-LO": {
+          "sl": "zahodne regije / Logatec",
+          "en": "western regions / Logatec"
+        },
+        "SI-ZR-KO-RP": {
+          "sl": "zahodne regije / Ribnica na Pohorju",
+          "en": "western regions / Ribnica na Pohorju"
+        },
+        "SI-ZR-OS-LJ": {
+          "sl": "zahodne regije / Ljubljana",
+          "en": "western regions / Ljubljana"
+        },
+        "SI-ZR-OS-DP": {
+          "sl": "zahodne regije / Dobrova-Polhov Gradec",
+          "en": "western regions / Dobrova-Polhov Gradec"
+        },
+        "SI-ZR-OS-VN": {
+          "sl": "zahodne regije / Vrhnika",
+          "en": "western regions / Vrhnika"
+        },
+        "SI-ZR-OS-KA": {
+          "sl": "zahodne regije / Kamnik",
+          "en": "western regions / Kamnik"
+        },
+        "SI-ZR-OS-TR": {
+          "sl": "zahodne regije / Trzin",
+          "en": "western regions / Trzin"
+        },
+        "SI-ZR-GJ-KR": {
+          "sl": "zahodne regije / Kranj",
+          "en": "western regions / Kranj"
+        },
+        "SI-ZR-OS-SO": {
+          "sl": "zahodne regije / Sodražica",
+          "en": "western regions / Sodražica"
+        },
+        "SI-ZR-GJ-JS": {
+          "sl": "zahodne regije / Jesenice",
+          "en": "western regions / Jesenice"
+        },
+        "SI-ZR-GR-TO": {
+          "sl": "zahodne regije / Tolmin",
+          "en": "western regions / Tolmin"
+        },
+        "SI-ZR-OK-PI": {
+          "sl": "zahodne regije / Piran",
+          "en": "western regions / Piran"
+        },
+        "SI-ZR-GJ-JZ": {
+          "sl": "zahodne regije / Jezersko",
+          "en": "western regions / Jezersko"
+        },
+        "SI-ZR-GR-ID": {
+          "sl": "zahodne regije / Idrija",
+          "en": "western regions / Idrija"
+        },
+        "SI-ZR-GJ-SE": {
+          "sl": "zahodne regije / Šenčur",
+          "en": "western regions / Šenčur"
+        },
+        "SI-ZR-GR-BO": {
+          "sl": "zahodne regije / Bovec",
+          "en": "western regions / Bovec"
+        },
+        "SI-ZR-ZS-HR": {
+          "sl": "zahodne regije / Hrastnik",
+          "en": "western regions / Hrastnik"
+        },
+        "SI-ZR-OK-IZ": {
+          "sl": "zahodne regije / Izola",
+          "en": "western regions / Izola"
+        },
+        "SI-ZR-OS-GR": {
+          "sl": "zahodne regije / Grosuplje",
+          "en": "western regions / Grosuplje"
+        },
+        "SI-ZR-GJ-BO": {
+          "sl": "zahodne regije / Bohinj",
+          "en": "western regions / Bohinj"
+        },
+        "SI-ZR-OS-VL": {
+          "sl": "zahodne regije / Velike Lašče",
+          "en": "western regions / Velike Lašče"
+        },
+        "SI-ZR-OK-AN": {
+          "sl": "zahodne regije / Ankaran",
+          "en": "western regions / Ankaran"
+        },
+        "SI-ZR-OS-KC": {
+          "sl": "zahodne regije / Kočevje",
+          "en": "western regions / Kočevje"
+        },
+        "SI-ZR-GJ-TR": {
+          "sl": "zahodne regije / Tržič",
+          "en": "western regions / Tržič"
+        },
+        "SI-ZR-OS-SK": {
+          "sl": "zahodne regije / Škofljica",
+          "en": "western regions / Škofljica"
+        },
+        "SI-ZR-OK-DI": {
+          "sl": "zahodne regije / Divača",
+          "en": "western regions / Divača"
+        },
+        "SI-ZR-GR-RV": {
+          "sl": "zahodne regije / Renče-Vogrsko",
+          "en": "western regions / Renče-Vogrsko"
+        },
+        "SI-ZR-OS-SL": {
+          "sl": "zahodne regije / Šmartno pri Litiji",
+          "en": "western regions / Šmartno pri Litiji"
+        },
+        "SI-ZR-PN-IB": {
+          "sl": "zahodne regije / Ilirska Bistrica",
+          "en": "western regions / Ilirska Bistrica"
+        },
+        "SI-ZR-GJ-PR": {
+          "sl": "zahodne regije / Preddvor",
+          "en": "western regions / Preddvor"
+        },
+        "SI-ZR-GJ-GV": {
+          "sl": "zahodne regije / Gorenja vas-Poljane",
+          "en": "western regions / Gorenja vas-Poljane"
+        },
+        "SI-ZR-OS-BO": {
+          "sl": "zahodne regije / Borovnica",
+          "en": "western regions / Borovnica"
+        },
+        "SI-ZR-OS-OS": {
+          "sl": "zahodne regije / Osilnica",
+          "en": "western regions / Osilnica"
+        },
+        "SI-ZR-GR-VI": {
+          "sl": "zahodne regije / Vipava",
+          "en": "western regions / Vipava"
+        },
+        "SI-ZR-OS-DM": {
+          "sl": "zahodne regije / Domžale",
+          "en": "western regions / Domžale"
+        },
+        "SI-ZR-GR-BR": {
+          "sl": "zahodne regije / Brda",
+          "en": "western regions / Brda"
+        },
+        "SI-ZR-GJ-KG": {
+          "sl": "zahodne regije / Kranjska Gora",
+          "en": "western regions / Kranjska Gora"
+        },
+        "SI-ZR-OS-VO": {
+          "sl": "zahodne regije / Vodice",
+          "en": "western regions / Vodice"
+        },
+        "SI-ZR-GJ-GJ": {
+          "sl": "zahodne regije / Gorje",
+          "en": "western regions / Gorje"
+        },
+        "SI-ZR-OS-DB": {
+          "sl": "zahodne regije / Dobrepolje",
+          "en": "western regions / Dobrepolje"
+        },
+        "SI-ZR-OS-LU": {
+          "sl": "zahodne regije / Lukovica",
+          "en": "western regions / Lukovica"
+        },
+        "SI-ZR-OK-KP": {
+          "sl": "zahodne regije / Koper",
+          "en": "western regions / Koper"
+        },
+        "SI-ZR-OS-DL": {
+          "sl": "zahodne regije / Dol pri Ljubljani",
+          "en": "western regions / Dol pri Ljubljani"
+        },
+        "SI-ZR-GR-PO": {
+          "sl": "zahodne regije / Postojna",
+          "en": "western regions / Postojna"
+        },
+        "SI-ZR-ZS-TR": {
+          "sl": "zahodne regije / Trbovlje",
+          "en": "western regions / Trbovlje"
+        },
+        "SI-ZR-OS-MO": {
+          "sl": "zahodne regije / Moravče",
+          "en": "western regions / Moravče"
+        },
+        "SI-ZR-GR-MK": {
+          "sl": "zahodne regije / Miren-Kostanjevica",
+          "en": "western regions / Miren-Kostanjevica"
+        },
+        "SI-ZR-ZS-ZS": {
+          "sl": "zahodne regije / Zagorje ob Savi",
+          "en": "western regions / Zagorje ob Savi"
+        },
+        "SI-ZR-OS-LP": {
+          "sl": "zahodne regije / Loški Potok",
+          "en": "western regions / Loški Potok"
+        },
+        "SI-ZR-GJ-CG": {
+          "sl": "zahodne regije / Cerklje na Gorenjskem",
+          "en": "western regions / Cerklje na Gorenjskem"
+        },
+        "SI-ZR-OS-BR": {
+          "sl": "zahodne regije / Brezovica",
+          "en": "western regions / Brezovica"
+        },
+        "SI-ZR-OS-HO": {
+          "sl": "zahodne regije / Horjul",
+          "en": "western regions / Horjul"
+        },
+        "SI-ZR-OS-IV": {
+          "sl": "zahodne regije / Ivančna Gorica",
+          "en": "western regions / Ivančna Gorica"
+        },
+        "SI-ZR-OS-RI": {
+          "sl": "zahodne regije / Ribnica",
+          "en": "western regions / Ribnica"
+        },
+        "SI-ZR-OS-IG": {
+          "sl": "zahodne regije / Ig",
+          "en": "western regions / Ig"
+        },
+        "SI-ZR-GJ-ZI": {
+          "sl": "zahodne regije / Žiri",
+          "en": "western regions / Žiri"
+        },
+        "SI-ZR-OS-LI": {
+          "sl": "zahodne regije / Litija",
+          "en": "western regions / Litija"
+        },
+        "SI-ZR-OS-MN": {
+          "sl": "zahodne regije / Mengeš",
+          "en": "western regions / Mengeš"
+        },
+        "SI-ZR-OS-KM": {
+          "sl": "zahodne regije / Komenda",
+          "en": "western regions / Komenda"
+        },
+        "SI-ZR-PN-LD": {
+          "sl": "zahodne regije / Loška Dolina",
+          "en": "western regions / Loška Dolina"
+        },
+        "SI-ZR-GJ-ZV": {
+          "sl": "zahodne regije / Žirovnica",
+          "en": "western regions / Žirovnica"
+        },
+        "SI-ZR-GR-AJ": {
+          "sl": "zahodne regije / Ajdovščina",
+          "en": "western regions / Ajdovščina"
+        },
+        "SI-ZR-GJ-ZE": {
+          "sl": "zahodne regije / Železniki",
+          "en": "western regions / Železniki"
+        },
+        "SI-ZR-GR-KO": {
+          "sl": "zahodne regije / Kobarid",
+          "en": "western regions / Kobarid"
+        },
+        "SI-ZR-GJ-RA": {
+          "sl": "zahodne regije / Radovljica",
+          "en": "western regions / Radovljica"
+        },
+        "SI-ZR-GJ-SL": {
+          "sl": "zahodne regije / Škofja Loka",
+          "en": "western regions / Škofja Loka"
+        },
+        "SI-ZR-GJ-NA": {
+          "sl": "zahodne regije / Naklo",
+          "en": "western regions / Naklo"
+        },
+        "SI-ZR-OK-KM": {
+          "sl": "zahodne regije / Komen",
+          "en": "western regions / Komen"
+        },
+        "SI-ZR-GR-KA": {
+          "sl": "zahodne regije / Kanal ob Soči",
+          "en": "western regions / Kanal ob Soči"
+        },
+        "SI-ZR-OK-SE": {
+          "sl": "zahodne regije / Sežana",
+          "en": "western regions / Sežana"
+        },
+        "SI-ZR-GJ-BD": {
+          "sl": "zahodne regije / Bled",
+          "en": "western regions / Bled"
+        },
+        "SI-ZR-OS-KS": {
+          "sl": "zahodne regije / Kostel",
+          "en": "western regions / Kostel"
+        },
+        "SI-ZR-PN-BL": {
+          "sl": "zahodne regije / Bloke",
+          "en": "western regions / Bloke"
+        },
+        "SI-ZR-OK-HK": {
+          "sl": "zahodne regije / Hrpelje-Kozina",
+          "en": "western regions / Hrpelje-Kozina"
+        }
+      },
+      "regionParents": {
+        "SI-VR": [],
+        "SI-VR-SA-LU": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-DO": [
+          "SI-VR"
+        ],
+        "SI-VR-JS-ZU": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-OD": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-SJ": [
+          "SI-VR"
+        ],
+        "SI-VR-PS-BR": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-RD": [
+          "SI-VR"
+        ],
+        "SI-VR-JS-SN": [
+          "SI-VR"
+        ],
+        "SI-VR-KO-MI": [
+          "SI-VR"
+        ],
+        "SI-VR-KO-DR": [
+          "SI-VR"
+        ],
+        "SI-VR-PS-KJ": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-BS": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-RZ": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-SA": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-SS": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-SJ": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-RF": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-LN": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-PU": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-PO": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-HS": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-HA": [
+          "SI-VR"
+        ],
+        "SI-VR-KO-SG": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-TU": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-CE": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-PD": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-RO": [
+          "SI-VR"
+        ],
+        "SI-VR-JS-SK": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-BE": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-SK": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-PL": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-ZA": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-RC": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-GG": [
+          "SI-VR"
+        ],
+        "SI-VR-JS-CR": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-LE": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-JU": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-DJ": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-SL": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-PJ": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-KU": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-KO": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-RU": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-NA": [
+          "SI-VR"
+        ],
+        "SI-VR-JS-ME": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-DO": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-RS": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-DE": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-VI": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-SV": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-ST": [
+          "SI-VR"
+        ],
+        "SI-VR-JS-NV": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-MT": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-PR": [
+          "SI-VR"
+        ],
+        "SI-VR-PS-SE": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-PE": [
+          "SI-VR"
+        ],
+        "SI-VR-KO-ME": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-LP": [
+          "SI-VR"
+        ],
+        "SI-VR-JS-TN": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-SS": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-BR": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-HO": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-KO": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-PT": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-ST": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-MB": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-SR": [
+          "SI-VR"
+        ],
+        "SI-VR-KO-VU": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-MD": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-SC": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-AP": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-SE": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-KU": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-VI": [
+          "SI-VR"
+        ],
+        "SI-VR-JS-SM": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-CL": [
+          "SI-VR"
+        ],
+        "SI-VR-PS-KS": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-KI": [
+          "SI-VR"
+        ],
+        "SI-VR-KO-RK": [
+          "SI-VR"
+        ],
+        "SI-VR-JS-MI": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-VP": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-ZE": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-TI": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-MJ": [
+          "SI-VR"
+        ],
+        "SI-VR-KO-CK": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-SP": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-LJ": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-ML": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-VE": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-SA": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-DU": [
+          "SI-VR"
+        ],
+        "SI-VR-JS-SZ": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-KR": [
+          "SI-VR"
+        ],
+        "SI-VR-JS-MT": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-CE": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-MS": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-RO": [
+          "SI-VR"
+        ],
+        "SI-VR-JS-ST": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-SL": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-GD": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-RA": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-DR": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-ZR": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-CR": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-LA": [
+          "SI-VR"
+        ],
+        "SI-VR-KO-PR": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-TA": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-GP": [
+          "SI-VR"
+        ],
+        "SI-VR-JS-DT": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-VO": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-BE": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-VR": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-CA": [
+          "SI-VR"
+        ],
+        "SI-VR-KO-MU": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-VE": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-ZA": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-MZ": [
+          "SI-VR"
+        ],
+        "SI-VR-PM-LJ": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-TV": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-SD": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-OM": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-SJ": [
+          "SI-VR"
+        ],
+        "SI-VR-JS-SR": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-OP": [
+          "SI-VR"
+        ],
+        "SI-VR-KO-RD": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-GR": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-SZ": [
+          "SI-VR"
+        ],
+        "SI-VR-SA-GG": [
+          "SI-VR"
+        ],
+        "SI-VR-PD-MK": [
+          "SI-VR"
+        ],
+        "SI-VR-KO-PO": [
+          "SI-VR"
+        ],
+        "SI-VR-JS-MP": [
+          "SI-VR"
+        ],
+        "SI-ZR": [],
+        "SI-ZR-OS-LD": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-MD": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GR-SV": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GR-NV": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GR-CE": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GR-PI": [
+          "SI-ZR"
+        ],
+        "SI-ZR-PN-CE": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-LO": [
+          "SI-ZR"
+        ],
+        "SI-ZR-KO-RP": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-LJ": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-DP": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-VN": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-KA": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-TR": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-KR": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-SO": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-JS": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GR-TO": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OK-PI": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-JZ": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GR-ID": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-SE": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GR-BO": [
+          "SI-ZR"
+        ],
+        "SI-ZR-ZS-HR": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OK-IZ": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-GR": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-BO": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-VL": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OK-AN": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-KC": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-TR": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-SK": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OK-DI": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GR-RV": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-SL": [
+          "SI-ZR"
+        ],
+        "SI-ZR-PN-IB": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-PR": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-GV": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-BO": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-OS": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GR-VI": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-DM": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GR-BR": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-KG": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-VO": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-GJ": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-DB": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-LU": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OK-KP": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-DL": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GR-PO": [
+          "SI-ZR"
+        ],
+        "SI-ZR-ZS-TR": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-MO": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GR-MK": [
+          "SI-ZR"
+        ],
+        "SI-ZR-ZS-ZS": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-LP": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-CG": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-BR": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-HO": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-IV": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-RI": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-IG": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-ZI": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-LI": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-MN": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-KM": [
+          "SI-ZR"
+        ],
+        "SI-ZR-PN-LD": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-ZV": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GR-AJ": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-ZE": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GR-KO": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-RA": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-SL": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-NA": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OK-KM": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GR-KA": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OK-SE": [
+          "SI-ZR"
+        ],
+        "SI-ZR-GJ-BD": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OS-KS": [
+          "SI-ZR"
+        ],
+        "SI-ZR-PN-BL": [
+          "SI-ZR"
+        ],
+        "SI-ZR-OK-HK": [
+          "SI-ZR"
+        ]
+      },
+      "nameFallbackLanguages": {
+        "SI-VR-SA-LU": "sl",
+        "SI-VR-PM-DO": "sl",
+        "SI-VR-JS-ZU": "sl",
+        "SI-VR-PM-OD": "sl",
+        "SI-VR-PD-SJ": "sl",
+        "SI-VR-PS-BR": "sl",
+        "SI-VR-PM-RD": "sl",
+        "SI-VR-JS-SN": "sl",
+        "SI-VR-KO-MI": "sl",
+        "SI-VR-KO-DR": "sl",
+        "SI-VR-PS-KJ": "sl",
+        "SI-VR-SA-BS": "sl",
+        "SI-VR-PM-RZ": "sl",
+        "SI-VR-PM-SA": "sl",
+        "SI-VR-SA-SS": "sl",
+        "SI-VR-PM-SJ": "sl",
+        "SI-VR-PD-RF": "sl",
+        "SI-VR-PD-LN": "sl",
+        "SI-VR-PM-PU": "sl",
+        "SI-VR-PD-PO": "sl",
+        "SI-VR-PD-HS": "sl",
+        "SI-VR-PD-HA": "sl",
+        "SI-VR-KO-SG": "sl",
+        "SI-VR-PM-TU": "sl",
+        "SI-VR-PD-CE": "sl",
+        "SI-VR-SA-PD": "sl",
+        "SI-VR-SA-RO": "sl",
+        "SI-VR-JS-SK": "sl",
+        "SI-VR-PD-BE": "sl",
+        "SI-VR-SA-SK": "sl",
+        "SI-VR-SA-PL": "sl",
+        "SI-VR-PD-ZA": "sl",
+        "SI-VR-SA-RC": "sl",
+        "SI-VR-PM-GG": "sl",
+        "SI-VR-JS-CR": "sl",
+        "SI-VR-PM-LE": "sl",
+        "SI-VR-PD-JU": "sl",
+        "SI-VR-SA-DJ": "sl",
+        "SI-VR-SA-SL": "sl",
+        "SI-VR-PD-PJ": "sl",
+        "SI-VR-PD-KU": "sl",
+        "SI-VR-PM-KO": "sl",
+        "SI-VR-PD-RU": "sl",
+        "SI-VR-SA-NA": "sl",
+        "SI-VR-JS-ME": "sl",
+        "SI-VR-PD-DO": "sl",
+        "SI-VR-SA-RS": "sl",
+        "SI-VR-PD-DE": "sl",
+        "SI-VR-PD-VI": "sl",
+        "SI-VR-PD-SV": "sl",
+        "SI-VR-PD-ST": "sl",
+        "SI-VR-JS-NV": "sl",
+        "SI-VR-PM-MT": "sl",
+        "SI-VR-SA-PR": "sl",
+        "SI-VR-PS-SE": "sl",
+        "SI-VR-PD-PE": "sl",
+        "SI-VR-KO-ME": "sl",
+        "SI-VR-PD-LP": "sl",
+        "SI-VR-JS-TN": "sl",
+        "SI-VR-PD-SS": "sl",
+        "SI-VR-SA-BR": "sl",
+        "SI-VR-PM-HO": "sl",
+        "SI-VR-SA-KO": "sl",
+        "SI-VR-PD-PT": "sl",
+        "SI-VR-SA-ST": "sl",
+        "SI-VR-PD-MB": "sl",
+        "SI-VR-PD-SR": "sl",
+        "SI-VR-KO-VU": "sl",
+        "SI-VR-PD-MD": "sl",
+        "SI-VR-SA-SC": "sl",
+        "SI-VR-PM-AP": "sl",
+        "SI-VR-PD-SE": "sl",
+        "SI-VR-PM-KU": "sl",
+        "SI-VR-SA-VI": "sl",
+        "SI-VR-JS-SM": "sl",
+        "SI-VR-PD-CL": "sl",
+        "SI-VR-PS-KS": "sl",
+        "SI-VR-PD-KI": "sl",
+        "SI-VR-KO-RK": "sl",
+        "SI-VR-JS-MI": "sl",
+        "SI-VR-PM-VP": "sl",
+        "SI-VR-PD-ZE": "sl",
+        "SI-VR-PM-TI": "sl",
+        "SI-VR-PD-MJ": "sl",
+        "SI-VR-KO-CK": "sl",
+        "SI-VR-SA-SP": "sl",
+        "SI-VR-SA-LJ": "sl",
+        "SI-VR-PD-ML": "sl",
+        "SI-VR-SA-VE": "sl",
+        "SI-VR-PD-SA": "sl",
+        "SI-VR-PD-DU": "sl",
+        "SI-VR-JS-SZ": "sl",
+        "SI-VR-PM-KR": "sl",
+        "SI-VR-JS-MT": "sl",
+        "SI-VR-SA-CE": "sl",
+        "SI-VR-PM-MS": "sl",
+        "SI-VR-PM-RO": "sl",
+        "SI-VR-JS-ST": "sl",
+        "SI-VR-PD-SL": "sl",
+        "SI-VR-PM-GD": "sl",
+        "SI-VR-SA-RA": "sl",
+        "SI-VR-SA-DR": "sl",
+        "SI-VR-SA-ZR": "sl",
+        "SI-VR-PM-CR": "sl",
+        "SI-VR-SA-LA": "sl",
+        "SI-VR-KO-PR": "sl",
+        "SI-VR-SA-TA": "sl",
+        "SI-VR-PM-GP": "sl",
+        "SI-VR-JS-DT": "sl",
+        "SI-VR-SA-VO": "sl",
+        "SI-VR-PM-BE": "sl",
+        "SI-VR-SA-VR": "sl",
+        "SI-VR-PM-CA": "sl",
+        "SI-VR-KO-MU": "sl",
+        "SI-VR-PM-VE": "sl",
+        "SI-VR-SA-ZA": "sl",
+        "SI-VR-SA-MZ": "sl",
+        "SI-VR-PM-LJ": "sl",
+        "SI-VR-PD-TV": "sl",
+        "SI-VR-PD-SD": "sl",
+        "SI-VR-PD-OM": "sl",
+        "SI-VR-SA-SJ": "sl",
+        "SI-VR-JS-SR": "sl",
+        "SI-VR-PD-OP": "sl",
+        "SI-VR-KO-RD": "sl",
+        "SI-VR-PD-GR": "sl",
+        "SI-VR-PD-SZ": "sl",
+        "SI-VR-SA-GG": "sl",
+        "SI-VR-PD-MK": "sl",
+        "SI-VR-KO-PO": "sl",
+        "SI-VR-JS-MP": "sl",
+        "SI-ZR-OS-LD": "sl",
+        "SI-ZR-OS-MD": "sl",
+        "SI-ZR-GR-SV": "sl",
+        "SI-ZR-GR-NV": "sl",
+        "SI-ZR-GR-CE": "sl",
+        "SI-ZR-GR-PI": "sl",
+        "SI-ZR-PN-CE": "sl",
+        "SI-ZR-OS-LO": "sl",
+        "SI-ZR-KO-RP": "sl",
+        "SI-ZR-OS-LJ": "sl",
+        "SI-ZR-OS-DP": "sl",
+        "SI-ZR-OS-VN": "sl",
+        "SI-ZR-OS-KA": "sl",
+        "SI-ZR-OS-TR": "sl",
+        "SI-ZR-GJ-KR": "sl",
+        "SI-ZR-OS-SO": "sl",
+        "SI-ZR-GJ-JS": "sl",
+        "SI-ZR-GR-TO": "sl",
+        "SI-ZR-OK-PI": "sl",
+        "SI-ZR-GJ-JZ": "sl",
+        "SI-ZR-GR-ID": "sl",
+        "SI-ZR-GJ-SE": "sl",
+        "SI-ZR-GR-BO": "sl",
+        "SI-ZR-ZS-HR": "sl",
+        "SI-ZR-OK-IZ": "sl",
+        "SI-ZR-OS-GR": "sl",
+        "SI-ZR-GJ-BO": "sl",
+        "SI-ZR-OS-VL": "sl",
+        "SI-ZR-OK-AN": "sl",
+        "SI-ZR-OS-KC": "sl",
+        "SI-ZR-GJ-TR": "sl",
+        "SI-ZR-OS-SK": "sl",
+        "SI-ZR-OK-DI": "sl",
+        "SI-ZR-GR-RV": "sl",
+        "SI-ZR-OS-SL": "sl",
+        "SI-ZR-PN-IB": "sl",
+        "SI-ZR-GJ-PR": "sl",
+        "SI-ZR-GJ-GV": "sl",
+        "SI-ZR-OS-BO": "sl",
+        "SI-ZR-OS-OS": "sl",
+        "SI-ZR-GR-VI": "sl",
+        "SI-ZR-OS-DM": "sl",
+        "SI-ZR-GR-BR": "sl",
+        "SI-ZR-GJ-KG": "sl",
+        "SI-ZR-OS-VO": "sl",
+        "SI-ZR-GJ-GJ": "sl",
+        "SI-ZR-OS-DB": "sl",
+        "SI-ZR-OS-LU": "sl",
+        "SI-ZR-OK-KP": "sl",
+        "SI-ZR-OS-DL": "sl",
+        "SI-ZR-GR-PO": "sl",
+        "SI-ZR-ZS-TR": "sl",
+        "SI-ZR-OS-MO": "sl",
+        "SI-ZR-GR-MK": "sl",
+        "SI-ZR-ZS-ZS": "sl",
+        "SI-ZR-OS-LP": "sl",
+        "SI-ZR-GJ-CG": "sl",
+        "SI-ZR-OS-BR": "sl",
+        "SI-ZR-OS-HO": "sl",
+        "SI-ZR-OS-IV": "sl",
+        "SI-ZR-OS-RI": "sl",
+        "SI-ZR-OS-IG": "sl",
+        "SI-ZR-GJ-ZI": "sl",
+        "SI-ZR-OS-LI": "sl",
+        "SI-ZR-OS-MN": "sl",
+        "SI-ZR-OS-KM": "sl",
+        "SI-ZR-PN-LD": "sl",
+        "SI-ZR-GJ-ZV": "sl",
+        "SI-ZR-GR-AJ": "sl",
+        "SI-ZR-GJ-ZE": "sl",
+        "SI-ZR-GR-KO": "sl",
+        "SI-ZR-GJ-RA": "sl",
+        "SI-ZR-GJ-SL": "sl",
+        "SI-ZR-GJ-NA": "sl",
+        "SI-ZR-OK-KM": "sl",
+        "SI-ZR-GR-KA": "sl",
+        "SI-ZR-OK-SE": "sl",
+        "SI-ZR-GJ-BD": "sl",
+        "SI-ZR-OS-KS": "sl",
+        "SI-ZR-PN-BL": "sl",
+        "SI-ZR-OK-HK": "sl"
+      },
+      "allowAllRegions": false,
+      "sources": [
+        {
+          "country": "SI",
+          "endpoint": "Subdivisions",
+          "url": "https://openholidaysapi.org/Subdivisions?countryIsoCode=SI",
+          "status": 200,
+          "fetchedAt": "2026-11-30T03:25:15.363945+00:00",
+          "sha256": "7dc3b4a79edf1fd5b1d657428ed66392d7a9bde5f24c2da0d2ef3b1c00be7e95",
+          "bytes": 55973,
+          "records": 2,
+          "rawFile": "raw/SI-Subdivisions.json"
+        },
+        {
+          "country": "SI",
+          "endpoint": "Groups",
+          "url": "https://openholidaysapi.org/Groups?countryIsoCode=SI",
+          "status": 200,
+          "fetchedAt": "2026-11-30T03:25:15.140683+00:00",
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bytes": 2,
+          "records": 0,
+          "rawFile": "raw/SI-Groups.json"
+        }
+      ],
+      "availability": {
+        "public": {
+          "2026": 14,
+          "2027": 14,
+          "2028": 14
+        },
+        "school": {
+          "2026": 6,
+          "2027": 0,
+          "2028": 0
+        },
+        "sourceSHA256": {
+          "Public": "61448908e8e389435f521c808e6e58a0868c56a778fee24671d40b6a51dc8b79",
+          "School": "9bd22b029a4cb3fa9af208b7b85d8723b3eea95260cfb12c5a7e49b5f3af0495"
+        },
+        "existingProductSchoolBlockYears": []
+      }
+    },
+    "SK": {
+      "displayName": "Slovakia",
+      "regions": [
+        "SK-BC",
+        "SK-BL",
+        "SK-KI",
+        "SK-NI",
+        "SK-PV",
+        "SK-TA",
+        "SK-TC",
+        "SK-ZI"
+      ],
+      "regionNames": {
+        "SK-BC": {
+          "sk": "Banskobystrický kraj",
+          "de": "Landesbezirk Banská",
+          "en": "Banská Bystrica Region"
+        },
+        "SK-BL": {
+          "sk": "Bratislavský kraj",
+          "de": "Landesbezirk Bratislava",
+          "en": "Bratislava Region"
+        },
+        "SK-KI": {
+          "sk": "Košický kraj",
+          "de": "Landesbezirk Košice",
+          "en": "Košice Region"
+        },
+        "SK-NI": {
+          "sk": "Nitriansky kraj",
+          "de": "Landesbezirk Nitra",
+          "en": "Nitra Region"
+        },
+        "SK-PV": {
+          "sk": "Prešovský kraj",
+          "de": "Landesbezirk Prešov",
+          "en": "Prešov Region"
+        },
+        "SK-TA": {
+          "sk": "Trnavský kraj",
+          "de": "Landesbezirk Trnava",
+          "en": "Trnava Region"
+        },
+        "SK-TC": {
+          "sk": "Trenčiansky kraj",
+          "de": "Landesbezirk Trenčín",
+          "en": "Trenčín Region"
+        },
+        "SK-ZI": {
+          "sk": "Žilinský kraj",
+          "de": "Landesbezirk Žilina",
+          "en": "Žilina Region"
+        }
+      },
+      "regionParents": {
+        "SK-BC": [],
+        "SK-BL": [],
+        "SK-KI": [],
+        "SK-NI": [],
+        "SK-PV": [],
+        "SK-TA": [],
+        "SK-TC": [],
+        "SK-ZI": []
+      },
+      "nameFallbackLanguages": {},
+      "allowAllRegions": false,
+      "sources": [
+        {
+          "country": "SK",
+          "endpoint": "Subdivisions",
+          "url": "https://openholidaysapi.org/Subdivisions?countryIsoCode=SK",
+          "status": 200,
+          "fetchedAt": "2026-11-30T03:25:18.817014+00:00",
+          "sha256": "a8ee43efac7cf5acca22a4e24bf54254585191d8e37e0a0860247820d5710d84",
+          "bytes": 2696,
+          "records": 8,
+          "rawFile": "raw/SK-Subdivisions.json"
+        },
+        {
+          "country": "SK",
+          "endpoint": "Groups",
+          "url": "https://openholidaysapi.org/Groups?countryIsoCode=SK",
+          "status": 200,
+          "fetchedAt": "2026-11-30T03:25:18.780823+00:00",
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "bytes": 2,
+          "records": 0,
+          "rawFile": "raw/SK-Groups.json"
+        }
+      ],
+      "availability": {
+        "public": {
+          "2026": 14,
+          "2027": 14,
+          "2028": 14
+        },
+        "school": {
+          "2026": 8,
+          "2027": 8,
+          "2028": 6
+        },
+        "sourceSHA256": {
+          "Public": "e11cda34f1eb72622e8bf200b607262cb7663c593c211c920c0e135f15756fdd",
+          "School": "459eed8120403e0b4d4454adee6fdd07201a6b8f4da8e86af3de178e826efde2"
+        },
+        "existingProductSchoolBlockYears": []
+      }
+    }
+  }
+}

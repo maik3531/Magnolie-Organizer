@@ -28,8 +28,10 @@ class ContractEvidenceTests(unittest.TestCase):
         contracts = self.contracts(shared)
         expected = {"vectors.json": b'{"immutableGolden":true}',
                     "lifecycle.md": b"# Public protocol lifecycle",
-                    "fixtures/holiday-groups-2026-11-28/OPENHOLIDAYS-DATA-LICENSE.txt":
-                        b"OpenHolidays data attribution\n",
+                     "fixtures/holiday-groups-2026-11-28/OPENHOLIDAYS-DATA-LICENSE.txt":
+                         b"OpenHolidays data attribution\n",
+                     "fixtures/holiday-provider-regions-2026-11-30/OPENHOLIDAYS-DATA-LICENSE.txt":
+                         b"OpenHolidays regional data attribution\n",
                     "nested/future-contract.json": b'{"newReviewedContract":true}'}
         for name, data in expected.items():
             path = contracts / name

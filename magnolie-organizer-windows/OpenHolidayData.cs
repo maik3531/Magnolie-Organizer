@@ -1,14 +1,22 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace MagnolieOrganizer.Windows;
 
 internal sealed record HolidayEntry(string von, string bis, string name, string art,
     string region, string regionName, string country, bool nationwide, string[] regions,
-    string providerType = "", string temporalScope = "FullDay", string comment = "");
+    string providerType = "", string temporalScope = "FullDay", string comment = "",
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? sourceId = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? sourceRevision = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? sourceRecordId = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? sourceScope = null);
 
 internal sealed record HolidayFetchScope(string country, string region, string art, string von, string bis);
+
+internal sealed record HolidaySourceState(string country, string region, string art, int year,
+    string sourceId, string sourceRevision, string status, string scope);
 
 internal static class OpenHolidayData
 {

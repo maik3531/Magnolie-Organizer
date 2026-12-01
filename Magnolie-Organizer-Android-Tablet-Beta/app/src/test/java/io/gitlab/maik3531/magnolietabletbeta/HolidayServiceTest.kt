@@ -1,12 +1,500 @@
 package io.gitlab.maik3531.magnolietabletbeta
 
 import java.util.concurrent.CancellationException
+import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 
 class HolidayServiceTest {
+    private fun sourceRouting(edit: (JSONObject) -> Unit = {}): String =
+        JSONObject(OfficialHolidayCatalogData.routingJson).also(edit).toString()
+    private fun polishQuery(region: String = "PL-MZ", year: Int = 2026, language: String = "EN") =
+        HolidayService.Query("PL", if (region.isEmpty()) emptyList() else listOf(HolidayService.Region(region, region)),
+            listOf(year), true, language = language)
+    private fun czechQuery(region: String = "CZ-PR-1-5", year: Int = 2027, school: Boolean = true) =
+        HolidayService.Query("CZ", if (region.isEmpty()) emptyList() else listOf(HolidayService.Region(region, region)),
+            listOf(year), school)
+
+    @Test fun czechPragueGroupsAndDistrictKeepOfficialSpringDatesAndPublicQueryScopes() {
+        val expected = listOf(
+            Triple("CZ-PR-1-5", 2027, "2027-02-22|2027-02-28"), Triple("CZ-PR-1-5", 2028, "2028-03-06|2028-03-12"),
+            Triple("CZ-PR-6-10", 2027, "2027-03-01|2027-03-07"), Triple("CZ-PR-6-10", 2028, "2028-03-13|2028-03-19"),
+            Triple("CZ-ST-BN", 2027, "2027-02-15|2027-02-21"), Triple("CZ-ST-BN", 2028, "2028-02-28|2028-03-05"))
+        for ((region, year, interval) in expected) {
+            val publicRegion = if (region.startsWith("CZ-PR-")) "CZ-PR" else region
+            val transport = Transport { request, _ ->
+                assertEquals("/PublicHolidays", request.uri.path)
+                assertEquals(publicRegion, fields(request)["subdivisionCode"])
+                response(row("$year-01-01").put("subdivisions", JSONArray().put(JSONObject().put("code", publicRegion))))
+            }
+            val result = HolidayService(transport).fetch(czechQuery(region, year))
+            val school = result.entries.filter { it.kind == "school-holiday" }
+            assertEquals(if (year == 2027) 8 else 5, school.size)
+            val spring = school.single { it.sourceRecordId.startsWith("spring-") }
+            assertEquals(interval, "${spring.start}|${spring.end}")
+            assertTrue(school.all { it.sourceId == "cz-msmt-general" && it.sourceScope == "general-school-calendar" &&
+                it.regions == listOf(region) && it.selectedRegions == listOf(region) && !it.nationwide })
+            assertFalse(school.any { it.start <= "2027-10-28" && it.end >= "2027-10-28" })
+            assertEquals(1, transport.requests.size)
+            assertEquals(1, result.coverage.size)
+            assertEquals(region, result.coverage.single().region)
+            assertEquals("public-holiday", result.coverage.single().kind)
+            val publicRow = result.entries.single { it.kind == "public-holiday" }
+            assertEquals(listOf(region), publicRow.selectedRegions); assertEquals(listOf(publicRegion), publicRow.regions)
+            assertEquals(region, result.sources.single().region)
+        }
+    }
+
+    @Test fun czechMissingRegionAndUnpublishedYearsNeverFallBackToSchoolHttp() {
+        for ((region, year) in listOf("" to 2027, "CZ-PR-1-5" to 2025, "CZ-PR-6-10" to 2029)) {
+            val transport = Transport { request, _ -> assertEquals("/PublicHolidays", request.uri.path); response() }
+            val result = HolidayService(transport).fetch(czechQuery(region, year))
+            assertTrue(result.entries.isEmpty() && result.coverage.isEmpty())
+            assertEquals(listOf("unavailable"), result.sources.map { it.status })
+            assertEquals(1, transport.requests.size)
+        }
+        val result = HolidayService(Transport { _, _ -> response() }).fetch(czechQuery("CZ-ST-BN", 2026))
+        assertEquals(2, result.entries.size); assertTrue(result.entries.all { it.start >= "2026-09-01" })
+        assertTrue(result.coverage.isEmpty())
+    }
+
+    @Test fun czechPublicAliasesRemainActiveAfterSchoolOptOut() {
+        val transport = Transport { request, _ ->
+            assertEquals("/PublicHolidays", request.uri.path); assertEquals("CZ-PR", fields(request)["subdivisionCode"])
+            response(row("2027-01-01").put("subdivisions", JSONArray().put(JSONObject().put("code", "CZ-PR"))))
+        }
+        val result = HolidayService(transport).fetch(czechQuery("CZ-PR-6-10", school = false))
+        assertEquals(1, result.entries.size); assertEquals(1, transport.requests.size); assertTrue(result.sources.isEmpty())
+        assertEquals(listOf("CZ-PR-6-10"), result.entries.single().selectedRegions)
+        assertEquals(listOf("CZ-PR"), result.entries.single().regions)
+        assertEquals("CZ-PR-6-10", result.coverage.single().region)
+    }
+
+    @Test fun czechUnknownRegionsFailBeforeHttpAndPublicFailureKeepsReviewedSchool() {
+        val transport = Transport { _, _ -> BoundedHttpResponse(503) }
+        for (region in listOf("CZ-PR", "CZ-PR-UNKNOWN", "CZ-ST", "DE-SN"))
+            expect("holiday_invalid_query") { HolidayService(transport).fetch(czechQuery(region)) }
+        assertTrue(transport.requests.isEmpty())
+        val result = HolidayService(transport).fetch(czechQuery())
+        assertEquals(8, result.entries.size); assertTrue(result.entries.all { it.sourceId == "cz-msmt-general" })
+        assertTrue(result.coverage.isEmpty()); assertEquals(setOf("failed", "verified"), result.sources.map { it.status }.toSet())
+        assertTrue(result.sources.all { it.region == "CZ-PR-1-5" })
+    }
+
+    @Test fun malformedPublicAliasMetadataFailsBeforeHttp() {
+        val malformed: List<Any> = listOf(JSONObject.NULL, JSONArray(), JSONObject().put("CZ", JSONArray()),
+            JSONObject().put("CZ", JSONObject().put("CZ-PR-1-5", 7)),
+            JSONObject().put("CZ", JSONObject().put("CZ-PR-1-5", "DE-SN")),
+            JSONObject().put("CZ", JSONObject().put("CZ-PR-1-5", "CZ-PR-1-5")),
+            JSONObject().put("CZ", JSONObject().put("CZ-PR-1-5", "CZ-PR-6-10").put("CZ-PR-6-10", "CZ-PR")))
+        for (aliases in malformed) {
+            val transport = Transport { _, _ -> response() }
+            val json = sourceRouting { it.put("publicRegionAliases", aliases) }
+            expect("holiday_invalid_response") { HolidayService(transport, routingJson = json).fetch(czechQuery()) }
+            assertTrue(transport.requests.isEmpty())
+        }
+    }
+
+    @Test fun mixedPolishSourcesKeepExactRegionsProvenanceAndIndependentCoverage() {
+        val transport = Transport { request, _ ->
+            assertEquals("openholidaysapi.org", request.uri.host); assertEquals("/PublicHolidays", request.uri.path)
+            response(row(start = "2027-01-01", name = "Public fixture").put("nationwide", true).put("subdivisions", JSONArray()))
+        }
+        val query = HolidayService.Query("PL", listOf(HolidayService.Region("PL-LB", "Lubelskie"),
+            HolidayService.Region("PL-LU", "Lubuskie")), listOf(2027), true, requestId = "mixed-source-fixture")
+        val result = HolidayService(transport).fetch(query)
+        assertEquals(listOf("/PublicHolidays", "/PublicHolidays"), transport.requests.map { it.uri.path })
+        val school = result.entries.filter { it.kind == "school-holiday" }
+        assertFalse(school.isEmpty())
+        assertTrue(school.all { it.sourceId == "pl-men-general" && it.sourceRevision.length == 64 &&
+            it.sourceRecordId.isNotEmpty() && it.sourceScope == "general-public-school" && !it.nationwide &&
+            it.selectedRegions.size == 1 && it.regions == it.selectedRegions && it.selectedRegions.single() in setOf("PL-LB", "PL-LU") })
+        assertEquals(setOf("PL-LB", "PL-LU"), school.flatMap { it.selectedRegions }.toSet())
+        assertTrue(school.any { it.selectedRegions == listOf("PL-LB") && it.start == "2027-02-01" && it.end == "2027-02-14" })
+        assertTrue(school.any { it.selectedRegions == listOf("PL-LU") && it.start == "2027-02-15" && it.end == "2027-02-28" })
+        assertTrue(school.all { it.organizerValue().getString("sourceRecordId") == it.sourceRecordId })
+        assertTrue(result.entries.filter { it.kind == "public-holiday" }.all { it.sourceId.isEmpty() && !it.organizerValue().has("sourceId") })
+        assertEquals(2, result.coverage.size); assertTrue(result.coverage.all { it.kind == "public-holiday" })
+        assertEquals(listOf("PL-LB", "PL-LU"), result.sources.map { it.region })
+        assertTrue(result.sources.all { it.kind == "school-holiday" && it.year == 2027 && it.status == "verified" &&
+            it.sourceId == "pl-men-general" && it.scope == "general-public-school" })
+        val callback = result.callbackValue()
+        assertEquals("mixed-source-fixture", callback.getString("requestId"))
+        assertEquals(2, callback.getJSONArray("quellen").length())
+        assertEquals("school-holiday", callback.getJSONArray("quellen").getJSONObject(0).getString("art"))
+        assertTrue((0 until callback.getJSONArray("feiertage").length()).map { callback.getJSONArray("feiertage").getJSONObject(it) }
+            .filter { it.getString("art") == "school-holiday" }.all { it.getString("sourceId") == "pl-men-general" })
+    }
+
+    @Test fun everyVerifiedPolishRegionUsesOfficialWinterDatesWithoutSchoolHttp() {
+        val regions = JSONObject(OfficialHolidayCatalogData.routingJson).getJSONObject("sources")
+            .getJSONObject("pl-men-general").getJSONArray("regions")
+        assertEquals(16, regions.length())
+        val first = setOf("PL-MZ", "PL-PK", "PL-PM", "PL-SL", "PL-WN")
+        val second = setOf("PL-DS", "PL-KP", "PL-LD", "PL-MA", "PL-OP", "PL-ZP")
+        for (index in 0 until regions.length()) {
+            val region = regions.getString(index)
+            val transport = Transport { request, _ -> assertEquals("/PublicHolidays", request.uri.path); response() }
+            val result = HolidayService(transport).fetch(polishQuery(region))
+            val winter = result.entries.single { it.sourceRecordId.startsWith("winter-2026-") }
+            val expected = when (region) {
+                in first -> "2026-01-19|2026-02-01"
+                in second -> "2026-02-02|2026-02-15"
+                else -> "2026-02-16|2026-03-01"
+            }
+            assertEquals(region, expected, "${winter.start}|${winter.end}")
+            assertTrue(result.entries.all { it.selectedRegions == listOf(region) && it.regions == listOf(region) && !it.nationwide })
+            assertTrue(result.coverage.isEmpty()); assertEquals(listOf("verified"), result.sources.map { it.status })
+            assertEquals(1, transport.requests.size)
+        }
+    }
+
+    @Test fun missingRegionForeignSubregionAndUnpublishedYearNeverFallBackToSchoolHttp() {
+        for ((region, year) in listOf("" to 2026, "PL-MZ" to 2029)) {
+            val transport = Transport { request, _ -> assertEquals("/PublicHolidays", request.uri.path); response() }
+            val result = HolidayService(transport).fetch(polishQuery(region, year))
+            assertTrue(result.entries.isEmpty() && result.coverage.isEmpty())
+            assertEquals(listOf("unavailable"), result.sources.map { it.status })
+            assertEquals(region, result.sources.single().region); assertEquals(year, result.sources.single().year)
+            assertEquals(1, transport.requests.size)
+        }
+        for (region in listOf("DE-BY", "PL-MZ-UNREVIEWED")) expect("holiday_invalid_query") { polishQuery(region) }
+    }
+
+    @Test fun blockedSourceAndOrderedVerifiedAlternativeAreSelectedPerKind() {
+        for (fallback in listOf(false, true)) {
+            val json = sourceRouting { root ->
+                val sources = root.getJSONObject("sources")
+                val original = sources.getJSONObject("pl-men-general")
+                if (fallback) sources.put("verified-alternative", JSONObject(original.toString()).put("revision", "b".repeat(64)))
+                original.put("status", "blocked")
+                root.put("policies", JSONArray().put(JSONObject().put("country", "PL").put("art", "school-holiday")
+                    .put("sources", JSONArray(if (fallback) listOf("pl-men-general", "verified-alternative") else listOf("pl-men-general")))))
+            }
+            val transport = Transport { request, _ -> assertEquals("/PublicHolidays", request.uri.path); response() }
+            val result = HolidayService(transport, routingJson = json).fetch(polishQuery(year = 2028))
+            assertEquals(listOf(if (fallback) "verified" else "unavailable"), result.sources.map { it.status })
+            assertEquals(!fallback, result.entries.isEmpty()); assertTrue(result.coverage.isEmpty())
+            if (fallback) assertTrue(result.entries.all { it.sourceId == "verified-alternative" && it.sourceRevision == "b".repeat(64) })
+            assertEquals(1, transport.requests.size)
+        }
+    }
+
+    @Test fun failedPublicPartKeepsVerifiedSchoolDatesAndRollsBackItsOwnRows() {
+        for (fixture in listOf(BoundedHttpResponse(503), BoundedHttpResponse(200, body = "not-json".toByteArray()),
+            response(row(start = "2026-01-01", name = "Partial fixture").put("nationwide", true), JSONObject().put("startDate", "invalid")))) {
+            val transport = Transport { request, _ -> assertEquals("/PublicHolidays", request.uri.path); fixture }
+            val result = HolidayService(transport).fetch(polishQuery())
+            assertFalse(result.entries.isEmpty())
+            assertTrue(result.entries.all { it.kind == "school-holiday" && it.sourceId == "pl-men-general" })
+            assertTrue(result.coverage.isEmpty()); assertEquals(listOf("failed", "verified"), result.sources.map { it.status })
+            assertEquals("openholidays", result.sources.first().sourceId); assertEquals("", result.sources.first().sourceRevision)
+            assertEquals(1, transport.requests.size)
+        }
+        val disconnected = Transport { _, _ -> throw java.io.IOException("offline fixture") }
+        val result = HolidayService(disconnected).fetch(polishQuery())
+        assertFalse(result.entries.isEmpty()); assertEquals(listOf("failed", "verified"), result.sources.map { it.status })
+    }
+
+    @Test fun failedSecondPublicRegionDoesNotMutateEarlierSuccessfulScope() {
+        val transport = Transport { request, _ ->
+            val first = row(start = "2026-01-01", name = "Public fixture").put("nationwide", true).put("subdivisions", JSONArray())
+            if (fields(request)["subdivisionCode"] == "PL-LB") response(first) else response(first, JSONObject().put("startDate", "invalid"))
+        }
+        val result = HolidayService(transport).fetch(HolidayService.Query("PL", listOf(
+            HolidayService.Region("PL-LB", "Lubelskie"), HolidayService.Region("PL-LU", "Lubuskie")), listOf(2026), true))
+        assertEquals(listOf(listOf("PL-LB")), result.entries.filter { it.kind == "public-holiday" }.map { it.selectedRegions })
+        assertEquals(listOf("PL-LB"), result.coverage.map { it.region })
+        assertEquals(listOf("PL-LU"), result.sources.filter { it.status == "failed" }.map { it.region })
+        assertEquals(setOf("PL-LB", "PL-LU"), result.entries.filter { it.kind == "school-holiday" }.flatMap { it.selectedRegions }.toSet())
+    }
+
+    @Test fun mixedSourcesDoNotSwallowCancellationTimeoutOrResourceLimits() {
+        for ((error, code) in listOf(DavException("timeout") to "holiday_timeout",
+            DavException("response_too_large") to "holiday_response_too_large", java.net.SocketTimeoutException() to "holiday_timeout")) {
+            expect(code) { HolidayService(Transport { _, _ -> throw error }).fetch(polishQuery()) }
+        }
+        try {
+            HolidayService(Transport { _, _ -> throw CancellationException() }).fetch(polishQuery())
+            fail("Cancellation must remain fatal")
+        } catch (_: CancellationException) {}
+        expect("holiday_response_too_large") {
+            HolidayService(Transport { _, _ -> BoundedHttpResponse(200, body = ByteArray(2 * 1024 * 1024 + 1)) }).fetch(polishQuery())
+        }
+        var now = 0L
+        expect("holiday_timeout") {
+            HolidayService(Transport { _, _ -> now = 91_000_000_000L; response() }) { now }.fetch(polishQuery())
+        }
+    }
+
+    @Test fun failedOnlineRequestWithoutVerifiedRowsRemainsAnOperationFailure() {
+        expect("holiday_http_error") { HolidayService(Transport { _, _ -> BoundedHttpResponse(503) }).fetch(polishQuery(year = 2029)) }
+        val json = sourceRouting { it.getJSONObject("sources").getJSONObject("pl-men-general")
+            .getJSONObject("calendar").put("entries", JSONArray()) }
+        val empty = HolidayService(Transport { _, _ -> response() }, routingJson = json).fetch(polishQuery())
+        assertTrue(empty.entries.isEmpty() && empty.coverage.isEmpty())
+        assertEquals(listOf("unavailable"), empty.sources.map { it.status })
+    }
+
+    @Test fun sourceRecordIdentitySurvivesTranslationAndDistinctRecordsDoNotCollapse() {
+        val json = sourceRouting { root ->
+            val source = root.getJSONObject("sources").getJSONObject("pl-men-general")
+            val calendar = source.getJSONObject("calendar")
+            val rows = calendar.getJSONArray("entries")
+            val row = (0 until rows.length()).map { rows.getJSONObject(it) }.first {
+                it.getString("sourceRecordId") == "winter-2026-group-1"
+            }
+            row.put("sourceRecordId", "stable-period-a").put("names", JSONObject().put("DE", "Übersetzter Zeitraum").put("EN", "Translated period"))
+            val duplicate = JSONObject(row.toString()).put("sourceRecordId", "stable-period-b")
+            calendar.put("entries", JSONArray().put(row).put(duplicate))
+        }
+        for (language in listOf("DE", "EN")) {
+            val result = HolidayService(Transport { _, _ -> response() }, routingJson = json).fetch(polishQuery(language = language))
+            assertEquals(2, result.entries.size)
+            assertEquals(setOf("stable-period-a", "stable-period-b"), result.entries.map { it.sourceRecordId }.toSet())
+            assertEquals(setOf(if (language == "DE") "Übersetzter Zeitraum" else "Translated period"), result.entries.map { it.name }.toSet())
+        }
+        val changed = JSONObject(json)
+        val source = changed.getJSONObject("sources").getJSONObject("pl-men-general").put("revision", "c".repeat(64))
+        val rows = source.getJSONObject("calendar").getJSONArray("entries")
+        for (index in 0 until rows.length()) rows.getJSONObject(index).put("von", "2026-11-01").put("bis", "2026-11-02")
+        val updated = HolidayService(Transport { _, _ -> response() }, routingJson = changed.toString()).fetch(polishQuery())
+        assertEquals(setOf("stable-period-a", "stable-period-b"), updated.entries.map { it.sourceRecordId }.toSet())
+        assertTrue(updated.entries.all { it.start == "2026-11-01" && it.end == "2026-11-02" && it.sourceRevision == "c".repeat(64) })
+    }
+
+    @Test fun corruptVerifiedSourceFailsClosedAndLegacyPolishGuardRemains() {
+        val json = sourceRouting { it.getJSONObject("sources").getJSONObject("pl-men-general").remove("calendar") }
+        val transport = Transport { request, _ -> assertEquals("/PublicHolidays", request.uri.path); response() }
+        expect("holiday_invalid_response") { HolidayService(transport, routingJson = json).fetch(polishQuery()) }
+        val result = HolidayService(transport, routingJson = """{"schemaVersion":1,"sources":{},"policies":[]}""").fetch(polishQuery())
+        assertTrue(result.entries.isEmpty() && result.coverage.isEmpty() && result.sources.isEmpty())
+        assertTrue(transport.requests.all { it.uri.path == "/PublicHolidays" })
+    }
+
+    @Test fun globalCatalogEveryCountryAndRegionPreservesScopeAndCertifiedYears() {
+        val profiles = JSONObject(OfficialHolidayCatalogData.json).getJSONObject("countries")
+        assertEquals(36, profiles.length())
+        for ((country, areas) in OfficialHolidayCatalogData.regions) {
+            val transport = offlineTransport()
+            val service = HolidayService(transport)
+            for (area in listOf("") + areas.sorted()) {
+                val query = HolidayService.Query(country, if (area.isEmpty()) emptyList() else listOf(HolidayService.Region(area, area)),
+                    listOf(2026, 2027, 2028), true)
+                val result = service.fetch(query)
+                assertFalse(country + area, result.entries.isEmpty())
+                assertTrue(country + area, result.entries.all { it.country == country &&
+                    (it.nationwide || area.isEmpty() || area in it.regions) && it.nationwide == it.regions.isEmpty() })
+                val expected = mutableSetOf<String>()
+                for (prefix in listOf("public", "school")) {
+                    val years = profiles.getJSONObject(country).getJSONObject(prefix + "Coverage").optJSONArray(area) ?: JSONArray()
+                    for (index in 0 until years.length()) {
+                        val year = years.getInt(index)
+                        if (year in 2026..2028) expected.add("$country|$area|$prefix-holiday|$year-01-01|$year-12-31")
+                    }
+                }
+                assertEquals(country + area, expected, result.coverage.map { "${it.country}|${it.region}|${it.kind}|${it.start}|${it.end}" }.toSet())
+            }
+            assertTrue(transport.requests.isEmpty())
+            if (country in OfficialHolidayCatalogData.exclusiveCountries && areas.size > 1) {
+                expect("holiday_invalid_query") { HolidayService.Query(country,
+                    areas.sorted().take(2).map { HolidayService.Region(it, it) }, listOf(2026), true) }
+            }
+        }
+    }
+
+    @Test fun globalPartialDaysAndInformationalStatusNeverBecomeFullDayLeave() {
+        val service = HolidayService(offlineTransport())
+        val ukraine = service.fetch(HolidayService.Query("UA", years = listOf(2026, 2027), includeSchool = true))
+        assertEquals(22, ukraine.entries.size); assertTrue(ukraine.coverage.isEmpty())
+        assertTrue(ukraine.entries.all { it.providerType == "Observance" && it.comment.isNotEmpty() })
+        val queensland = service.fetch(HolidayService.Query("AU", listOf(HolidayService.Region("AU-QLD", "Queensland")), listOf(2026, 2027), true))
+        val evening = queensland.entries.filter { it.temporalScope == "PartDay" }
+        assertEquals(2, evening.size); assertTrue(evening.all { "18:00" in it.comment })
+        val china = service.fetch(HolidayService.Query("CN", years = listOf(2026, 2027), includeSchool = true))
+        assertEquals(14, china.entries.count { it.providerType == "Public" })
+        for (day in listOf("2026-01-04", "2026-02-14", "2026-02-28", "2026-05-09", "2026-09-20", "2026-10-10",
+            "2027-01-31", "2027-02-14", "2027-05-08", "2027-09-26", "2027-10-09")) {
+            assertFalse(day, china.entries.any { it.providerType == "Public" && it.start <= day && day <= it.end })
+        }
+        val india = service.fetch(HolidayService.Query("IN", listOf(HolidayService.Region("IN-CG-DL", "Central offices")), listOf(2026, 2027), true))
+        assertTrue(india.entries.any { it.start == "2026-05-28" && it.providerType == "Public" })
+        assertTrue(india.entries.any { it.start == "2026-04-14" && it.providerType == "Public" })
+        assertEquals(4, india.entries.count { it.providerType == "Observance" })
+        assertFalse(india.coverage.any { it.start.startsWith("2027") })
+        val japan = service.fetch(HolidayService.Query("JP", years = listOf(2028), includeSchool = true))
+        assertFalse(japan.entries.any { it.kind == "public-holiday" })
+        assertTrue(japan.entries.any { it.providerType == "School" && it.regions == listOf("JP-YOKOHAMA-COMPULSORY") })
+        assertTrue(japan.coverage.isEmpty())
+    }
+
+    @Test fun osloElectionSchoolDayDependsOnSchoolLevel() {
+        val service = HolidayService(offlineTransport())
+        for ((region, closed) in listOf("NO-OSLO-GR" to true, "NO-OSLO-VGS" to false)) {
+            val result = service.fetch(HolidayService.Query("NO", listOf(HolidayService.Region(region, region)), listOf(2027), true))
+            assertEquals(closed, result.entries.any { it.kind == "school-holiday" && it.providerType == "School" &&
+                it.start <= "2027-09-13" && "2027-09-13" <= it.end })
+            assertFalse(result.coverage.any { it.kind == "school-holiday" })
+        }
+    }
+
+    @Test fun chineseSchoolLevelsKeepDistinctBreaksAndPublicWorkdayStatus() {
+        val transport = offlineTransport()
+        val service = HolidayService(transport)
+        for ((region, periods) in listOf(
+            "CN-BJ-COMPULSORY" to listOf("2027-01-18|2027-02-21", "2027-07-06|2027-08-31"),
+            "CN-BJ-UPPER" to listOf("2027-01-25|2027-02-21", "2027-07-13|2027-08-31"),
+            "CN-SH-SCHOOLS" to listOf("2027-01-23|2027-02-21", "2027-07-01|2027-08-31"))) {
+            val result = service.fetch(HolidayService.Query("CN", listOf(HolidayService.Region(region, region)), listOf(2026, 2027), true))
+            val school = result.entries.filter { it.providerType == "School" }
+            assertEquals(region, periods, school.map { "${it.start}|${it.end}" })
+            assertTrue(school.all { !it.nationwide && it.regions == listOf(region) && it.selectedRegions == listOf(region) })
+            assertEquals(14, result.entries.count { it.providerType == "Public" })
+            assertTrue(school.any { it.start <= "2027-01-31" && "2027-01-31" <= it.end })
+            assertFalse(result.entries.any { it.providerType == "Public" && it.start <= "2027-01-31" && "2027-01-31" <= it.end })
+            assertFalse(result.coverage.any { it.kind == "school-holiday" })
+        }
+        assertTrue(transport.requests.isEmpty())
+    }
+
+    @Test fun kvsRegionalSchoolCalendarsDoNotInheritCentralOfficeHolidays() {
+        val transport = offlineTransport()
+        val service = HolidayService(transport)
+        for ((region, periods) in listOf(
+            "IN-KVS-CHENNAI" to listOf("2026-05-03|2026-06-20", "2026-10-15|2026-10-24", "2026-12-23|2027-01-02"),
+            "IN-KVS-ERNAKULAM" to listOf("2026-04-09|2026-05-28", "2026-10-15|2026-10-24", "2026-12-23|2027-01-01"))) {
+            val result = service.fetch(HolidayService.Query("IN", listOf(HolidayService.Region(region, region)), listOf(2026, 2027), true))
+            assertEquals(region, periods, result.entries.map { "${it.start}|${it.end}" })
+            assertTrue(result.entries.all { it.providerType == "School" && !it.nationwide && it.regions == listOf(region) })
+            assertTrue(result.coverage.isEmpty())
+            val publicOnly = service.fetch(HolidayService.Query("IN", listOf(HolidayService.Region(region, region)), listOf(2026, 2027), false))
+            assertTrue(publicOnly.entries.isEmpty() && publicOnly.coverage.isEmpty())
+        }
+        assertTrue(transport.requests.isEmpty())
+    }
+
+    @Test fun yokohamaSchoolRulesKeepChangedSummerAndPublished2028Periods() {
+        val transport = offlineTransport()
+        val service = HolidayService(transport)
+        val region = HolidayService.Region("JP-YOKOHAMA-COMPULSORY", "Yokohama compulsory schools")
+        val result = service.fetch(HolidayService.Query("JP", listOf(region), listOf(2026, 2027, 2028), true))
+        val school = result.entries.filter { it.providerType == "School" }
+        assertEquals(listOf("2026-04-01|2026-04-06", "2026-07-21|2026-08-26", "2026-12-26|2027-01-06", "2027-03-26|2027-03-31",
+            "2027-04-01|2027-04-06", "2027-07-21|2027-08-31", "2027-12-26|2028-01-06", "2028-03-26|2028-03-31"),
+            school.map { "${it.start}|${it.end}" })
+        assertTrue(school.all { !it.nationwide && it.regions == listOf(region.code) })
+        val published = service.fetch(HolidayService.Query("JP", listOf(region), listOf(2028), true))
+        assertEquals(listOf("2027-12-26|2028-01-06", "2028-03-26|2028-03-31"), published.entries.map { "${it.start}|${it.end}" })
+        assertTrue(published.entries.all { it.providerType == "School" })
+        assertTrue(published.coverage.isEmpty())
+        assertTrue(transport.requests.isEmpty())
+    }
+
+    @Test fun arabicSchoolAuthoritiesAndFutureUaePeriodsKeepExactLimitedScope() {
+        val transport = offlineTransport()
+        val service = HolidayService(transport)
+        for ((country, region, start, end) in listOf(
+            arrayOf("EG", "EG-MOE-SCHOOLS", "2027-01-23", "2027-02-04"),
+            arrayOf("JO", "JO-MOE-SCHOOLS", "2027-01-05", "2027-01-23"),
+            arrayOf("KW", "KW-MOE-SCHOOLS", "2027-01-24", "2027-02-04"),
+            arrayOf("SY", "SY-MOE-SCHOOLS", "2027-01-13", "2027-01-21"),
+            arrayOf("SD", "SD-GZ-SCHOOLS", "2027-02-07", "2027-02-13"))) {
+            val result = service.fetch(HolidayService.Query(country, listOf(HolidayService.Region(region, region)), listOf(2027), true))
+            val school = result.entries.filter { it.providerType == "School" }
+            assertEquals(region, listOf("$start|$end"), school.map { "${it.start}|${it.end}" })
+            assertTrue(school.all { !it.nationwide && it.regions == listOf(region) && it.temporalScope == "FullDay" })
+            assertFalse(result.coverage.any { it.kind == "school-holiday" })
+        }
+        val published = service.fetch(HolidayService.Query("AE", listOf(HolidayService.Region("AE-MOE", "Ministry schools")), listOf(2027, 2028, 2029), true))
+        val periods = published.entries.filter { it.providerType == "School" }.map { "${it.start}|${it.end}" }.toSet()
+        assertTrue(periods.containsAll(listOf("2027-10-11|2027-10-17", "2027-12-13|2028-01-02", "2028-03-27|2028-04-02",
+            "2028-10-16|2028-10-22", "2028-12-11|2029-01-01", "2029-03-29|2029-04-01")))
+        assertFalse(published.coverage.any { it.kind == "school-holiday" })
+        val future = service.fetch(HolidayService.Query("AE", listOf(HolidayService.Region("AE-MOE", "Ministry schools")), listOf(2029), true))
+        assertEquals(listOf("2028-12-11|2029-01-01", "2029-03-29|2029-04-01"), future.entries.map { "${it.start}|${it.end}" })
+        assertTrue(future.entries.all { it.providerType == "School" && it.regions == listOf("AE-MOE") })
+        assertTrue(future.coverage.isEmpty())
+        assertTrue(transport.requests.isEmpty())
+    }
+
+    @Test fun regionalProviderOriginalResponsesKeepExactCodesDatesAndSourceGeography() {
+        for ((country, region, start, end) in listOf(
+            arrayOf("IT", "IT-TR-BZ", "2026-02-14", "2026-02-22"), arrayOf("IT", "IT-TR-TN", "2026-02-16", "2026-02-18"),
+            arrayOf("IT", "IT-TO", "2026-04-02", "2026-04-07"), arrayOf("IT", "IT-TO-FI", "2026-04-02", "2026-04-07"),
+            arrayOf("ES", "ES-MD", "2026-03-28", "2026-04-05"), arrayOf("ES", "ES-CT", "2026-03-28", "2026-04-06"),
+            arrayOf("ES", "ES-AN-SE", "2026-03-30", "2026-04-05"), arrayOf("PT", "PT-LI-LI", "2026-03-30", "2026-04-10"),
+            arrayOf("PT", "PT-PO-PO", "2026-03-30", "2026-04-10"), arrayOf("RO", "RO-BU", "2026-02-16", "2026-02-20"),
+            arrayOf("RO", "RO-CJ", "2026-02-09", "2026-02-13"), arrayOf("SI", "SI-ZR", "2026-02-16", "2026-02-20"),
+            arrayOf("SI", "SI-VR", "2026-02-23", "2026-02-27"), arrayOf("SI", "SI-VR-SA-LU", "2026-02-23", "2026-02-27"),
+            arrayOf("SK", "SK-BL", "2026-02-16", "2026-02-20"), arrayOf("SK", "SK-KI", "2026-03-02", "2026-03-06"))) {
+            val transport = Transport { request, _ ->
+                assertEquals("https", request.uri.scheme); assertEquals("openholidaysapi.org", request.uri.host)
+                assertEquals(mapOf("countryIsoCode" to country, "subdivisionCode" to region, "languageIsoCode" to "EN",
+                    "validFrom" to "2026-01-01", "validTo" to "2026-12-31"), fields(request))
+                assertTrue(request.uri.path in listOf("/PublicHolidays", "/SchoolHolidays"))
+                BoundedHttpResponse(200, body = providerFixture(region, request.uri.path.removePrefix("/")))
+            }
+            val result = HolidayService(transport).fetch(HolidayService.Query(country,
+                listOf(HolidayService.Region(region, region)), listOf(2026), true, language = "EN"))
+            assertEquals(listOf("/PublicHolidays", "/SchoolHolidays"), transport.requests.map { it.uri.path })
+            assertTrue(region, result.entries.any { it.providerType == "School" && it.start == start && it.end == end })
+            assertTrue(result.entries.all { it.country == country && it.selectedRegions == listOf(region) })
+            for (endpoint in listOf("PublicHolidays", "SchoolHolidays")) {
+                val originals = JSONArray(String(providerFixture(region, endpoint), Charsets.UTF_8))
+                for (index in 0 until originals.length()) {
+                    val original = originals.getJSONObject(index)
+                    val name = englishText(original.getJSONArray("name"))
+                    val comment = englishText(original.optJSONArray("comment"))
+                    val matching = result.entries.filter { it.start == original.getString("startDate") &&
+                        it.end == original.getString("endDate") && it.name == name &&
+                        it.providerType == original.getString("type") && it.comment == comment }
+                    assertEquals("$region $name", 1, matching.size)
+                    val entry = matching.single()
+                    assertEquals(original.getBoolean("nationwide"), entry.nationwide)
+                    assertEquals(original.getString("temporalScope"), entry.temporalScope)
+                    val subdivisions = original.optJSONArray("subdivisions") ?: JSONArray()
+                    assertEquals((0 until subdivisions.length()).map { subdivisions.getJSONObject(it).getString("code") }.sorted(), entry.regions)
+                }
+            }
+            assertEquals(setOf("public-holiday", "school-holiday"), result.coverage.map { it.kind }.toSet())
+            assertEquals(2, result.coverage.size)
+            assertTrue(result.coverage.all { it.country == country && it.region == region && it.start == "2026-01-01" && it.end == "2026-12-31" })
+        }
+    }
+
+    @Test fun foreignAndUnreviewedRegionalProviderCodesFailBeforeHttp() {
+        for ((country, invalid) in listOf("IT" to "IT-32", "ES" to "ES-M", "PT" to "PT-11",
+            "RO" to "RO-B", "SI" to "SI-061", "SK" to "SK-BL-UNREVIEWED")) {
+            for (region in listOf(invalid, "DE-BY")) {
+                expect("holiday_invalid_query") { HolidayService.Query(country,
+                    listOf(HolidayService.Region(region, region)), listOf(2026), true) }
+            }
+        }
+    }
+
+    @Test fun providerSchoolCohortsOptionalDaysAndEndMarkersAreNotPromoted() {
+        fun result(country: String, region: String): HolidayService.Result {
+            val transport = Transport { request, _ ->
+                BoundedHttpResponse(200, body = providerFixture(region, request.uri.path.removePrefix("/")))
+            }
+            return HolidayService(transport).fetch(HolidayService.Query(country,
+                listOf(HolidayService.Region(region, region)), listOf(2026), true, language = "EN"))
+        }
+        val portugal = result("PT", "PT-LI-LI")
+        assertEquals(listOf("2026-06-06|9th, 11th and 12th grades", "2026-06-13|5th, 6th, 7th, 8th and 10th grades",
+            "2026-07-01|Pre-school education and 1st, 2nd, 3rd and 4th grades"),
+            portugal.entries.filter { it.providerType == "School" && it.end == "2026-09-10" }.map { "${it.start}|${it.comment}" })
+        assertTrue(portugal.entries.any { it.providerType == "Optional" && it.start == "2026-06-13" && "PT-LI-LI" in it.regions })
+        assertFalse(portugal.entries.any { it.providerType == "Public" && it.start <= "2026-06-13" && "2026-06-13" <= it.end })
+        for ((region, day) in listOf("IT-TR-BZ" to "2026-06-16", "IT-TR-TN" to "2026-06-10")) {
+            val italy = result("IT", region)
+            assertTrue(italy.entries.any { it.providerType == "EndOfLessons" && it.start == day && it.end == day })
+            assertFalse(italy.entries.any { it.providerType == "School" && it.start <= day && day <= it.end })
+        }
+    }
+
     private class Transport(val handler: (BoundedHttpRequest, DavCancellation) -> BoundedHttpResponse) : BoundedHttpTransport {
         val requests = mutableListOf<BoundedHttpRequest>()
         override fun send(request: BoundedHttpRequest, cancellation: DavCancellation): BoundedHttpResponse {
@@ -28,6 +516,22 @@ class HolidayServiceTest {
         try { action(); fail("Expected $code") } catch (error: HolidayException) { assertEquals(code, error.code) }
     }
     private fun offlineTransport() = Transport { _, _ -> error("Official calendar unexpectedly attempted HTTP") }
+    private fun providerFixture(region: String, endpoint: String): ByteArray {
+        val starts = mutableListOf(File(System.getProperty("user.dir")))
+        System.getenv("GITHUB_WORKSPACE")?.let { starts.add(File(it)) }
+        for (start in starts) {
+            for (directory in generateSequence(start.absoluteFile) { it.parentFile }) {
+                val file = File(directory, "contracts/fixtures/holiday-provider-regions-2026-11-30/$region-$endpoint-2026.json")
+                if (file.isFile) return file.readBytes()
+            }
+        }
+        error("Missing archived regional provider fixture: $region $endpoint")
+    }
+    private fun englishText(values: JSONArray?): String {
+        if (values == null) return ""
+        return (0 until values.length()).map { values.getJSONObject(it) }
+            .firstOrNull { it.optString("language") == "EN" }?.getString("text") ?: ""
+    }
 
     @Test fun officialCountryCalendarsDispatchWithoutHttpAndCertifyOnlySupportedScopes() {
         for (country in listOf("US", "GB", "RU", "TR")) {
@@ -66,7 +570,7 @@ class HolidayServiceTest {
         assertTrue(transport.requests.isEmpty())
     }
 
-    @Test fun officialBritishNationSelectionAndGroupingKeepExactRegions() {
+    @Test fun officialBritishNationSelectionRejectsCombinedScopesAndKeepsExactRegions() {
         val transport = offlineTransport()
         val service = HolidayService(transport)
         fun selected(vararg regions: HolidayService.Region) = HolidayService.Query("GB", regions.toList(), listOf(2026), true)
@@ -79,13 +583,25 @@ class HolidayServiceTest {
         assertTrue(scotland.entries.any { it.start == "2026-08-03" })
         assertTrue(england.entries.none { it.start == "2026-08-03" })
         assertTrue(england.entries.all { it.selectedRegions == listOf("GB-ENG") && "GB-ENG" in it.regions })
-        val all = service.fetch(selected(HolidayService.Region("GB-ENG", "England"), HolidayService.Region("GB-WLS", "Wales"),
-            HolidayService.Region("GB-SCT", "Scotland"), HolidayService.Region("GB-NIR", "Northern Ireland")))
-        val january = all.entries.single { it.start == "2026-01-01" }
-        assertEquals(listOf("GB-ENG", "GB-NIR", "GB-SCT", "GB-WLS"), january.regions)
-        assertEquals("England, Northern Ireland, Scotland, Wales", january.regionLabel)
-        assertEquals(4, all.coverage.size)
-        assertTrue(all.coverage.all { it.region.isNotEmpty() && it.kind == "public-holiday" })
+        for ((code, label) in listOf("GB-ENG" to "England", "GB-WLS" to "Wales", "GB-SCT" to "Scotland", "GB-NIR" to "Northern Ireland")) {
+            val nation = service.fetch(selected(HolidayService.Region(code, label)))
+            val january = nation.entries.single { it.start == "2026-01-01" && it.providerType == "Public" }
+            assertEquals("New Year’s Day", january.name)
+            assertEquals(listOf(code), january.selectedRegions); assertEquals(label, january.regionLabel)
+            assertTrue(code in january.regions); assertFalse(january.nationwide)
+            assertEquals(1, nation.coverage.size)
+            assertTrue(nation.coverage.all { it.region == code && it.kind == "public-holiday" })
+        }
+        expect("holiday_invalid_query") {
+            selected(HolidayService.Region("GB-ENG", "England"), HolidayService.Region("GB-WLS", "Wales"),
+                HolidayService.Region("GB-SCT", "Scotland"), HolidayService.Region("GB-NIR", "Northern Ireland"))
+        }
+        for (code in listOf("GB-ENG-LEEDS-LA", "GB-WLS-CARDIFF", "GB-SCT-EDINBURGH", "GB-NIR-COMMON")) {
+            val school = service.fetch(selected(HolidayService.Region(code, code)))
+            assertTrue(school.entries.any { it.providerType == "Public" && it.start == "2026-01-01" && code in it.regions })
+            assertTrue(school.entries.any { it.providerType == "School" && code in it.regions })
+            assertTrue("School authority must not inherit a whole-year replacement scope: $code", school.coverage.isEmpty())
+        }
         assertTrue(transport.requests.isEmpty())
     }
 
@@ -495,7 +1011,8 @@ class HolidayServiceTest {
             assertTrue(country, result.entries.isEmpty())
             assertTrue(country, result.coverage.isEmpty())
             assertEquals(country, 0, result.callbackValue().getJSONArray("abrufbereiche").length())
-            assertEquals(country, 2, transport.requests.size)
+            assertEquals(country, if (country == "CZ") 1 else 2, transport.requests.size)
+            if (country == "CZ") assertEquals(listOf("unavailable"), result.sources.map { it.status })
         }
         for (emptyEndpoint in listOf("/PublicHolidays", "/SchoolHolidays")) {
             val transport = Transport { request, _ ->

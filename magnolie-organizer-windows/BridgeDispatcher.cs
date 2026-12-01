@@ -2413,38 +2413,56 @@ internal sealed partial class BridgeDispatcher : IDisposable
                     bericht = officialReport, jahre = years, abrufbereiche = officialCoverage });
                 return;
             }
+            var sourcePlan = OfficialHolidayCatalog.FetchRouted(country,
+                targets.Select(target => (target.Code, target.Name)).ToArray(), years, includeSchool,
+                CultureInfo.CurrentUICulture.Name, T);
             var schoolGroups = OpenHolidayData.SchoolHolidayGroups(country);
             var groupSelection = targets.Any(target => schoolGroups.Contains(target.Code));
             if (groupSelection && targets.Any(target => !schoolGroups.Contains(target.Code)))
                 throw new ArgumentException(T("School holidays are not available for this region."));
-            if (country is "DE" or "AT" or "CH" && targets.Any(target => target.Code.Length > 0 &&
+            if ((country is "DE" or "AT" or "CH" || OfficialHolidayCatalogData.ProviderRegions.ContainsKey(country)) && targets.Any(target => target.Code.Length > 0 &&
                 FirstRunSetupSelectionNormalizer.SchoolHolidayRegion(country, target.Code) != target.Code))
                 throw new ArgumentException(T("School holidays are not available for this region."));
-            var entries = new List<HolidayEntry>();
-            var coverage = new List<HolidayFetchScope>();
+            var entries = new List<HolidayEntry>(sourcePlan.Entries);
+            var coverage = new List<HolidayFetchScope>(sourcePlan.Coverage);
+            var sources = new List<HolidaySourceState>(sourcePlan.Sources);
             var downloadedBytes = 0;
             foreach (var year in years)
             {
                 // Refs #864/#865: the provider's Polish calendar data is known to be wrong for these years.
-                var fetchSchool = includeSchool && !(country == "PL" && year is 2026 or 2027);
+                var fetchSchool = includeSchool && !sourcePlan.ManagedKinds.Contains("school-holiday") &&
+                    !(country == "PL" && year is 2026 or 2027);
                 var publicFetched = false;
                 foreach (var target in targets)
                 {
                     // Public holidays have no school-group filter. Query the
                     // country once, with its own independent coverage scope.
-                    if (!groupSelection || !publicFetched)
+                    if (!sourcePlan.ManagedKinds.Contains("public-holiday") && (!groupSelection || !publicFetched))
                     {
-                        downloadedBytes += await AddHolidayEntriesAsync(entries, coverage, "PublicHolidays", "public-holiday",
-                            country, groupSelection ? new HolidayRegion("", "") : target,
-                            year, HolidayDownloadMaxBytes - downloadedBytes);
+                        var publicTarget = groupSelection ? new HolidayRegion("", "") : target;
+                        try
+                        {
+                            await AddHolidayEntriesAsync(entries, coverage, "PublicHolidays", "public-holiday",
+                                country, publicTarget, year, HolidayDownloadMaxBytes - downloadedBytes,
+                                count => downloadedBytes += count,
+                                sourcePlan.PublicRegionAliases.TryGetValue(publicTarget.Code, out var publicCode) ? publicCode : publicTarget.Code);
+                        }
+                        catch (Exception error) when (sourcePlan.Entries.Count > 0 && error is HttpRequestException or JsonException)
+                        {
+                            // Keep the independently verified school source.
+                            // Timeouts, cancellation and byte limits remain fatal.
+                            sources.Add(new HolidaySourceState(country, publicTarget.Code, "public-holiday", year,
+                                "openholidays", "", "failed", ""));
+                        }
                         publicFetched = true;
                     }
                     if (fetchSchool)
                     {
                         try
                         {
-                            downloadedBytes += await AddHolidayEntriesAsync(entries, coverage, "SchoolHolidays", "school-holiday",
-                                country, target, year, HolidayDownloadMaxBytes - downloadedBytes);
+                            await AddHolidayEntriesAsync(entries, coverage, "SchoolHolidays", "school-holiday",
+                                country, target, year, HolidayDownloadMaxBytes - downloadedBytes,
+                                count => downloadedBytes += count);
                         }
                         catch (HttpRequestException) { }
                     }
@@ -2452,7 +2470,9 @@ internal sealed partial class BridgeDispatcher : IDisposable
             }
             var allRegionNames = regions.Select(item => item.Name).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
             var clean = entries.GroupBy(item => new { item.von, item.bis, item.name, item.art,
-                    item.providerType, item.temporalScope, item.comment })
+                    item.providerType, item.temporalScope, item.comment,
+                    item.sourceId, item.sourceRevision, item.sourceRecordId, item.sourceScope,
+                    sourceRegion = item.sourceId is null ? "" : item.region })
                 .Select(group =>
                 {
                     var first = group.First();
@@ -2473,13 +2493,12 @@ internal sealed partial class BridgeDispatcher : IDisposable
                         suffix = T("all except %(regions)s").Replace("%(regions)s", string.Join(", ", missing));
                     }
                     else suffix = string.Join(", ", names);
-                    return new HolidayEntry(first.von, first.bis, $"{first.name} ({suffix})", first.art,
-                        string.Join(",", codes), suffix, country, nationwide, scopes,
-                        first.providerType, first.temporalScope, first.comment);
+                    return first with { name = $"{first.name} ({suffix})", region = string.Join(",", codes),
+                        regionName = suffix, nationwide = nationwide, regions = scopes };
                 }).OrderBy(item => item.von).ThenBy(item => item.name).ToArray();
             var report = clean.Length == 0 ? T("The service returned no entries for this selection.") : T("The holidays were imported.");
             await form.SendAsync("App.feiertageErgebnis", new { requestId, feiertage = clean, bericht = report, jahre = years,
-                abrufbereiche = coverage });
+                abrufbereiche = coverage, quellen = sources });
         }
         catch (Exception error)
         {
@@ -2490,15 +2509,19 @@ internal sealed partial class BridgeDispatcher : IDisposable
     private const int HolidayDownloadMaxBytes = 8 * 1024 * 1024;
 
     private async Task<int> AddHolidayEntriesAsync(List<HolidayEntry> target, List<HolidayFetchScope> coverage, string path, string kind,
-        string country, HolidayRegion region, int year, int remainingBytes)
+        string country, HolidayRegion region, int year, int remainingBytes, Action<int>? downloaded = null,
+        string? publicRegionCode = null)
     {
         if (remainingBytes <= 0) throw new IOException(T("The holiday service returned too much data."));
         var language = OpenHolidayData.LanguageCode(CultureInfo.CurrentUICulture.Name);
+        // Source calendar areas and public administrative subdivisions are
+        // distinct. Only the HTTP scope changes; the selection stays stable.
+        var queryRegion = kind == "public-holiday" ? publicRegionCode ?? region.Code : region.Code;
         var groupQuery = kind == "school-holiday" && OpenHolidayData.SchoolHolidayGroups(country).Contains(region.Code);
         var filter = groupQuery ? "groupCode" : "subdivisionCode";
         var query = $"countryIsoCode={Uri.EscapeDataString(country)}&languageIsoCode={language}" +
                     $"&validFrom={year}-01-01&validTo={year}-12-31" +
-                    (region.Code.Length > 0 ? $"&{filter}={Uri.EscapeDataString(OpenHolidayData.ProviderSubdivisionCode(country, region.Code))}" : "");
+                    (queryRegion.Length > 0 ? $"&{filter}={Uri.EscapeDataString(OpenHolidayData.ProviderSubdivisionCode(country, queryRegion))}" : "");
         using var response = await http.GetAsync($"https://openholidaysapi.org/{path}?{query}", HttpCompletionOption.ResponseHeadersRead);
         response.EnsureSuccessStatusCode();
         if (response.Content.Headers.ContentLength > remainingBytes)
@@ -2513,15 +2536,18 @@ internal sealed partial class BridgeDispatcher : IDisposable
             if (buffer.Length + read > remainingBytes)
                 throw new IOException(T("The holiday service returned too much data."));
             buffer.Write(chunk, 0, read);
+            // Failed JSON still consumed network and memory budget. Account
+            // bytes before parsing so isolated failures cannot reset the limit.
+            downloaded?.Invoke(read);
         }
         buffer.Position = 0;
         using var document = await JsonDocument.ParseAsync(buffer);
-        var entries = OpenHolidayData.Parse(document.RootElement, kind, country, region.Code, region.Name, language, out var complete);
-        target.AddRange(entries);
+        var entries = OpenHolidayData.Parse(document.RootElement, kind, country, queryRegion, region.Name, language, out var complete);
+        target.AddRange(entries.Select(entry => entry with { region = region.Code }));
         // A valid empty response can mean an unpublished year; retain cached
         // records and report unconfirmed coverage instead of deleting them.
-        if (entries.Count > 0 && complete && OpenHolidayData.HasSchoolGroupCoverage(entries, kind, country, region.Code) &&
-            OpenHolidayData.ReturnedRowsMatchQuery(entries, country, region.Code, year))
+        if (entries.Count > 0 && complete && OpenHolidayData.HasSchoolGroupCoverage(entries, kind, country, queryRegion) &&
+            OpenHolidayData.ReturnedRowsMatchQuery(entries, country, queryRegion, year))
             coverage.Add(new HolidayFetchScope(country, region.Code, kind, $"{year}-01-01", $"{year}-12-31"));
         return checked((int)buffer.Length);
     }

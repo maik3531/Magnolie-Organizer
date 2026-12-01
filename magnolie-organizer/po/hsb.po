@@ -11010,3 +11010,164 @@ msgstr "Importowane šulske prózdniny pokazać"
 #, python-format
 msgid "Additional working days: %(dates)s. Adjust working time separately."
 msgstr "Přidatne dźěłowe dny: %(dates)s. Přiměrće dźěłowy čas separatnje."
+
+#. Refs #860: official calendar country/scope information.
+msgid "China"
+msgstr "China"
+
+#. Refs #860: official calendar country/scope information.
+msgid "India"
+msgstr "Indiska"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Japan"
+msgstr "Japanska"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Ukraine"
+msgstr "Ukraina"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Canada"
+msgstr "Kanada"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Australia"
+msgstr "Awstralska"
+
+#. Refs #860: official calendar country/scope information.
+msgid "New Zealand"
+msgstr "Nowoseelandska"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Denmark"
+msgstr "Danska"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Norway"
+msgstr "Norwegska"
+
+#. Refs #860: official calendar country/scope information.
+msgid "United Arab Emirates"
+msgstr "Zjednoćene arabske emiraty"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Bahrain"
+msgstr "Bahrain"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Djibouti"
+msgstr "Dźibuti"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Algeria"
+msgstr "Algeriska"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Egypt"
+msgstr "Egyptowska"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Iraq"
+msgstr "Irak"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Jordan"
+msgstr "Jordaniska"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Comoros"
+msgstr "Komory"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Kuwait"
+msgstr "Kuwait"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Lebanon"
+msgstr "Libanon"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Libya"
+msgstr "Libyska"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Morocco"
+msgstr "Marokko"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Mauritania"
+msgstr "Mawretanska"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Oman"
+msgstr "Oman"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Palestine"
+msgstr "Palestinski awtonomny teritorij"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Qatar"
+msgstr "Katar"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Saudi Arabia"
+msgstr "Sawdi-Arabska"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Sudan"
+msgstr "Sudan"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Somalia"
+msgstr "Somalija"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Syria"
+msgstr "Syriska"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Chad"
+msgstr "Čad"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Tunisia"
+msgstr "Tuneziska"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Yemen"
+msgstr "Jemen"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Calendar observance; no automatic day off"
+msgstr "Spominanski dźeń w protyce; žadyn awtomatisce swobodny dźeń"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Partial-day holiday"
+msgstr "Swjaty dźeń za dźěl dnja"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Only some dates are confirmed. Existing calendar entries are kept."
+msgstr "Jenož někotre terminy su wobkrućene. Eksistowace zapiski w protyce so wobchowaja."
+
+#. Refs #860: official calendar country/scope information.
+msgid "Select the applicable calendar scope. Alternative scopes cannot be combined."
+msgstr "Wubjerće płaćiwy wobłuk protyki. Alternatiwne wobłuki so njedadźa kombinować."
+
+#. Refs #860: official calendar country/scope information.
+msgid "Calendar information only; no automatic public-holiday deduction."
+msgstr "Jenož informacije w protyce; žane awtomatiske wotličenje swjatych dnjow."
+
+#. Refs #860: official calendar country/scope information.
+#, python-format
+msgid "Legal status must be checked again after %(date)s."
+msgstr "Prawny status dyrbi so po %(date)s znowa přepruwować."
+
+#. Refs #860: official calendar country/scope information.
+msgid "Calendar scope"
+msgstr "Wobłuk protyki"
+
+#. Refs #860: official calendar country/scope information.
+msgid "Select a region or calendar scope to apply regional holidays."
+msgstr "Wubjerće region abo wobłuk protyki, zo byšće regionalne swjate dny nałožili."

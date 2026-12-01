@@ -28,8 +28,44 @@ internal sealed class FirstRunSetupForm : Form
         new("RO", "Romania"), new("RS", "Serbia"), new("SE", "Sweden"),
         new("SI", "Slovenia"), new("SK", "Slovakia"), new("SM", "San Marino"),
         new("VA", "Vatican City"), new("ZA", "South Africa"),
-        new("US", "United States"), new("GB", "United Kingdom"),
-        new("RU", "Russia"), new("TR", "Türkiye")
+        // BEGIN GENERATED OFFICIAL CALENDAR COUNTRIES
+        new("US", "United States"),
+        new("GB", "United Kingdom"),
+        new("RU", "Russia"),
+        new("TR", "Türkiye"),
+        new("CN", "China"),
+        new("IN", "India"),
+        new("JP", "Japan"),
+        new("UA", "Ukraine"),
+        new("CA", "Canada"),
+        new("AU", "Australia"),
+        new("NZ", "New Zealand"),
+        new("DK", "Denmark"),
+        new("NO", "Norway"),
+        new("AE", "United Arab Emirates"),
+        new("BH", "Bahrain"),
+        new("DJ", "Djibouti"),
+        new("DZ", "Algeria"),
+        new("EG", "Egypt"),
+        new("IQ", "Iraq"),
+        new("JO", "Jordan"),
+        new("KM", "Comoros"),
+        new("KW", "Kuwait"),
+        new("LB", "Lebanon"),
+        new("LY", "Libya"),
+        new("MA", "Morocco"),
+        new("MR", "Mauritania"),
+        new("OM", "Oman"),
+        new("PS", "Palestine"),
+        new("QA", "Qatar"),
+        new("SA", "Saudi Arabia"),
+        new("SD", "Sudan"),
+        new("SO", "Somalia"),
+        new("SY", "Syria"),
+        new("TD", "Chad"),
+        new("TN", "Tunisia"),
+        new("YE", "Yemen"),
+        // END GENERATED OFFICIAL CALENDAR COUNTRIES
     ];
     private static readonly RegionChoice[] Regions =
     [
@@ -55,7 +91,9 @@ internal sealed class FirstRunSetupForm : Form
         new("CH", "CH-SO", "Solothurn"), new("CH", "CH-SZ", "Schwyz"),
         new("CH", "CH-TG", "Thurgau"), new("CH", "CH-TI", "Ticino"), new("CH", "CH-UR", "Uri"),
         new("CH", "CH-VD", "Vaud"), new("CH", "CH-VS", "Valais"), new("CH", "CH-ZG", "Zug"),
-        new("CH", "CH-ZH", "Zurich")
+        new("CH", "CH-ZH", "Zurich"),
+        .. OfficialHolidayCatalogData.ProviderRegionNames.SelectMany(country =>
+            country.Value.Select(region => new RegionChoice(country.Key, region.Code, region.Name)))
     ];
     private readonly WindowsPaths paths;
     private readonly FirstRunSetupState setupState;
