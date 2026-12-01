@@ -1,0 +1,47 @@
+name: Review Kotlin regional ownership 860
+on:
+  push:
+    branches: [review/holiday-regional-kotlin-860-20261201]
+permissions:
+  contents: read
+jobs:
+  kotlin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Run candidate and baseline with identical test class
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="${JAVA_HOME_21_X64:-/usr/lib/jvm/java-21-openjdk-amd64}"
+          test -x "$JAVA_HOME/bin/java"
+          mkdir -p "$RUNNER_TEMP/holiday-proof"
+          python3 -B patches/review-regional-kotlin-860/kotlin-host.py --repository "$PWD" --expected-commit "$GITHUB_SHA" --output "$RUNNER_TEMP/holiday-proof/candidate" 2>&1 | tee "$RUNNER_TEMP/holiday-proof/candidate.log"
+          git diff 862de4bbd3f7077e529c3262e3b623b5aa2cf246 HEAD -- 'Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt' 'Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt' > "$RUNNER_TEMP/holiday-proof/regional-ownership-kotlin-860.patch"
+          sha256sum "$RUNNER_TEMP/holiday-proof/regional-ownership-kotlin-860.patch"
+          git apply --reverse --check "$RUNNER_TEMP/holiday-proof/regional-ownership-kotlin-860.patch"
+          git show 862de4bbd3f7077e529c3262e3b623b5aa2cf246:'Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt' > 'Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt'
+          set +e
+          python3 -B patches/review-regional-kotlin-860/kotlin-host.py --repository "$PWD" --expected-commit "$GITHUB_SHA" --output "$RUNNER_TEMP/holiday-proof/baseline" 2>&1 | tee "$RUNNER_TEMP/holiday-proof/baseline.log"
+          result=${PIPESTATUS[0]}
+          set -e
+          test "$result" -ne 0
+          python3 - <<'PY'
+          import json, os, pathlib, xml.etree.ElementTree as ET
+          path=pathlib.Path(os.environ['RUNNER_TEMP'],'holiday-proof','baseline')
+          manifest=json.loads((path/'manifest.json').read_text())
+          assert manifest['junit']['tests']==73 and manifest['junit']['errors']==0 and manifest['junit']['skipped']==0,manifest
+          failures=[case.attrib['name'] for report in path.glob('TEST-*.xml') for case in ET.parse(report).getroot().findall('testcase') if case.find('failure') is not None]
+          assert set(failures)=={'regionalSiblingKeepsOnlyExactlyApplicablePositiveRows','regionalMixedSelectionSeparatesOwnerAndSibling','regionalMissingOrBlockedOwnerNeverFallsBackButSiblingRemains','regionalOwnershipRejectsMalformedOrOutOfScopeProfilesBeforeHttp'},failures
+          print('Baseline failure identities:',failures)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: regional-kotlin-860-proof
+          path: ${{ runner.temp }}/holiday-proof/
+          retention-days: 14

@@ -179,6 +179,7 @@ class HolidayService(
     private class Routing(json: String, country: String) {
         private val sources: JSONObject
         val policies: Map<String, List<String>>
+        val managedRegions: Map<String, Set<String>>
         val publicRegionAliases: Map<String, String>
         init {
             val root = try { JSONObject(json) } catch (_: Exception) { invalidResponse() }
@@ -203,6 +204,7 @@ class HolidayService(
             }
             publicRegionAliases = publicAliases
             val selected = mutableMapOf<String, List<String>>()
+            val regional = mutableMapOf<String, Set<String>>()
             for (index in 0 until values.length()) {
                 val policy = values.optJSONObject(index) ?: invalidResponse()
                 val policyCountry = policy.opt("country") as? String ?: invalidResponse()
@@ -218,10 +220,34 @@ class HolidayService(
                 if (ids.toSet().size != ids.size) invalidResponse()
                 if (policyCountry == country) {
                     if (kind in selected) invalidResponse()
+                    if (policy.has("managedRegions")) {
+                        val owned = policy.optJSONArray("managedRegions") ?: invalidResponse()
+                        if (kind != "school-holiday" || owned.length() == 0) invalidResponse()
+                        val pattern = Regex("^" + country + "-[A-Z0-9-]{1,60}$")
+                        val codes = mutableSetOf<String>()
+                        for (i in 0 until owned.length()) {
+                            val code = owned.opt(i) as? String ?: invalidResponse()
+                            if (!pattern.matches(code) || !codes.add(code)) invalidResponse()
+                        }
+                        for (id in ids) {
+                            val profile = sources.optJSONObject(id) ?: invalidResponse()
+                            val areas = profile.optJSONArray("regions") ?: invalidResponse()
+                            if (profile.opt("requiresRegion") != true || areas.length() == 0 ||
+                                (0 until areas.length()).any { (areas.opt(it) as? String)?.let(codes::contains) != true }) invalidResponse()
+                        }
+                        regional[kind] = codes
+                    }
                     selected[kind] = ids
                 }
             }
             policies = selected
+            managedRegions = regional
+        }
+        // Ownership survives blocked sources and unpublished years.
+        fun owns(kind: String, region: String): Boolean {
+            if (kind !in policies) return false
+            val owned = managedRegions[kind] ?: return true
+            return region.isEmpty() || region in owned
         }
         fun source(country: String, kind: String, region: String, year: Int): SourceProfile? {
             for (id in policies[kind].orEmpty()) {
@@ -295,7 +321,7 @@ class HolidayService(
         for (year in query.years) for ((endpoint, kind) in kinds) for (region in
             if (groupSelection && kind == "public-holiday") listOf(null) else selections) {
             remainingMillis()
-            if (kind in routing.policies) {
+            if (routing.owns(kind, region?.code.orEmpty())) {
                 val source = routing.source(query.country, kind, region?.code.orEmpty(), year)
                 if (source == null) {
                     sources.add(SourceState(query.country, region?.code.orEmpty(), kind, year, "", "", "unavailable", ""))
@@ -323,6 +349,7 @@ class HolidayService(
             // Refs #864/#865: hold the known incorrect Polish school calendar years.
             if (kind == "school-holiday" && query.country == "PL" && year in 2026..2027) continue
             val selectedCode = region?.code.orEmpty()
+            val regionalLegacy = kind in routing.managedRegions
             val queryRegionCode = if (kind == "public-holiday")
                 routing.publicRegionAliases[selectedCode] ?: selectedCode else selectedCode
             val groupScope = kind == "school-holiday" && schoolGroups.isNotEmpty() && (groupSelection || region == null)
@@ -360,7 +387,7 @@ class HolidayService(
                 // #860: empty HTTP-200 responses may mean that a year is unpublished;
                 // they cannot authorize deletion of the existing holiday cache.
                 // Unfiltered Czech school responses also cannot certify every district.
-                var complete = rows.length() > 0 && !(query.country == "CZ" && region == null && kind == "school-holiday")
+                var complete = !regionalLegacy && rows.length() > 0 && !(query.country == "CZ" && region == null && kind == "school-holiday")
                 val observedGroups = mutableSetOf<String>()
                 for (index in 0 until rows.length()) {
                     remainingMillis()
@@ -455,7 +482,17 @@ class HolidayService(
                             observedGroups.addAll(codes)
                         }
                     }
-                    val key = Key(start, end, normalizedName(name), kind, providerType, temporalScope, comment, null)
+                    if (regionalLegacy) {
+                        // A sibling may retain positive, exactly applicable rows, never
+                        // nationwide or replacement authority. Do not invent missing geography.
+                        if (selectedCode.isEmpty() || rawNationwide !is Boolean ||
+                            end < fields.getValue("validFrom") || start > fields.getValue("validTo") ||
+                            scopes.any { !it.startsWith(query.country + "-") } ||
+                            (!nationwide && selectedCode !in scopes)) continue
+                        scopes.clear(); scopes.add(selectedCode)
+                    }
+                    val key = Key(start, end, normalizedName(name), kind, providerType, temporalScope, comment, null,
+                        sourceRegion = if (regionalLegacy) selectedCode else "")
                     val group = groups.getOrPut(key) { Group(start, end, name, kind, providerType, temporalScope, comment) }
                     if (scopes.any { "-" in it && !it.startsWith(query.country + "-") }) complete = false
                     if (!nationwide && region == null && scopes.isEmpty()) complete = false
@@ -468,7 +505,7 @@ class HolidayService(
                         if (region.name.isNotEmpty()) group.names.add(region.name)
                         if (!groupScope && !nationwide && scopes.isEmpty()) scopes.add(queryRegionCode)
                     }
-                    group.nationwide = group.nationwide || nationwide
+                    group.nationwide = !regionalLegacy && (group.nationwide || nationwide)
                     group.regions.addAll(scopes)
                     if (groups.size > 20_000) throw HolidayException("holiday_response_too_large")
                 }
