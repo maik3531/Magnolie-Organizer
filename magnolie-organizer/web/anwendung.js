@@ -9376,7 +9376,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     o.abgerufen = N(or.abgerufen);
     o.jahre = (Array.isArray(or.jahre) ? or.jahre : [])
       .map(Number).filter((j) => j >= 1900 && j <= 2200);
-    const abrufNachweis = normalisiereFeiertagsAbrufNachweis(or.abrufNachweis);
+    const abrufNachweis = normalisiereFeiertagsAbrufNachweis(or.abrufNachweis, true);
     if (abrufNachweis) o.abrufNachweis = abrufNachweis;
     const sch = (e.schrift && typeof e.schrift === "object") ? e.schrift : {};
     d.einstellungen.schrift.art = enumWert(sch.art,
@@ -34948,12 +34948,16 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     wurzel.append(holen);
   }
 
-  function normalisiereFeiertagsAbrufNachweis(value) {
+  function normalisiereFeiertagsAbrufNachweis(value, historisch = false) {
     if (!value || typeof value !== "object" || Array.isArray(value) ||
       typeof value.land !== "string" || typeof value.region !== "string" ||
       typeof value.ferien !== "boolean" || typeof value.alleRegionen !== "boolean") return null;
     const land = LAENDER.find(item => item.code === value.land);
-    if (!land || value.region && !land.regionen.some(item => item[0] === value.region) ||
+    const regionEntfallen = !!land && !!value.region && !land.regionen.some(item => item[0] === value.region);
+    // Only the book-load path may keep a retired exact region's display evidence.
+    const historischesGebiet = historisch && regionEntfallen && !value.alleRegionen &&
+      /^[A-Z0-9-]{1,64}$/.test(value.region) && value.region.startsWith(value.land + "-");
+    if (!land || regionEntfallen && !historischesGebiet ||
       value.alleRegionen && (!land.regionen.length || schulferienOhneRegion(land.code) || land.allowAllRegions === false)) return null;
     const jahre = value.jahre;
     if (!Array.isArray(jahre) || !jahre.length || jahre.length > 3 ||
@@ -34962,11 +34966,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const istTeilmenge = list => Array.isArray(list) && list.length <= jahre.length &&
       new Set(list).size === list.length && list.every(jahr => jahre.includes(jahr));
     if (!istTeilmenge(value.offeneJahre) || !istTeilmenge(value.offeneFeiertagsJahre)) return null;
+    const quellen = Array.isArray(value.quellen) ? normalisiereFeiertagsQuellenNachweise(value.quellen, value) : null;
+    if (historischesGebiet && !quellen?.some(proof => proof.region === value.region)) return null;
     // Display evidence only. Persisted status never authorizes cache replacement.
     return { land: value.land, region: value.region, ferien: value.ferien, alleRegionen: value.alleRegionen,
       jahre: jahre.slice().sort((a, b) => a - b), offeneJahre: value.offeneJahre.slice().sort((a, b) => a - b),
       offeneFeiertagsJahre: value.offeneFeiertagsJahre.slice().sort((a, b) => a - b),
-      ...(Array.isArray(value.quellen) ? { quellen: normalisiereFeiertagsQuellenNachweise(value.quellen, value) } : {}) };
+      ...(quellen ? { quellen } : {}) };
   }
 
   function feiertagsAuswahlPasst(anfrage, ferienPruefen = true) {
