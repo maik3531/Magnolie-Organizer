@@ -59,7 +59,7 @@ text = text.replace(anchor, anchor + r'''
     w.Tablet.receive({callback:'feiertageErgebnis',payload:{...payload,...(req.requestId?{requestId:req.requestId}:{})}});
     await wait();T.speichereJetzt();await wait();
   };
-  const old={id:'old-sn-port',name:'Old unknown SN',von:'2026-10-12',bis:'2026-10-24',art:'school-holiday',country:'DE',region:'DE-SN',regions:['DE-SN'],nationwide:false};
+  const old={id:'old-sn-port',name:'Old unknown SN',von:'2026-10-12',bis:'2026-10-24',art:'school-holiday',country:'DE',region:'DE-SN',regionName:'',regions:['DE-SN'],nationwide:false};
   T.daten().feiertage.push(old);T.speichereJetzt();await wait();
   const prior=clone(T.daten().feiertage.find(r=>r.id===old.id));
   await request('DE-SN',regionalFixture.owned);
@@ -74,11 +74,11 @@ text = text.replace(anchor, anchor + r'''
   const receipts=disk.einstellungen.ort.abrufNachweis.quellen.filter(r=>r.art==='school-holiday');
   assert.deepEqual(receipts,[{...p,sourceId:'openholidays',status:'failed'}]);ok(true,'negative sibling receipt persisted without forged owner receipt');
   const persisted=clone(disk.feiertage);
-  dom.window.close();dom=await open();w=dom.window;T=w.OrganizerTest;
+  await wait();dom.window.close();dom=await open();w=dom.window;T=w.OrganizerTest;
   w.MagnolieI18n.setLocale('en');T.oeffneEinstellungen();w.document.querySelector('#einst-tab-ort').click();
   assert.deepEqual(clone(T.daten().feiertage),persisted);ok(true,'cold projected DOM reopen preserves rows');
   ok(w.document.querySelector('#ort-stand').textContent.includes('OpenHolidays'),'negative source status visible on reopen');
-  dom.window.close();console.log('Regional tablet DOM probe complete; synthetic native callbacks, not Android device.');return;
+  await wait();dom.window.close();console.log('Regional tablet DOM probe complete; synthetic native callbacks, not Android device.');return;
   }
 ''')
 out=test.with_name("regional-ports-review.test.cjs")
