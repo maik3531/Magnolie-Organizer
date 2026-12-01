@@ -1,0 +1,452 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -34982,16 +34982,29 @@
+   // A school scope is a durable choice, not a provider, year or source revision.
+   // This migration stage supports only the two pre-existing exact legacy profiles.
+-  function legacySchulbereich(ort) {
+-    if (ort.ferien !== true || ort.alleRegionen || !ort.region) return null;
+-    const known = ort.land === "PL" ? ["pl-men-general", "general-public-school"] :
+-      ort.land === "CZ" ? ["cz-msmt-general", "general-school-calendar"] : null;
+-    if (!known || !LAENDER.find(l => l.code === ort.land)?.regionen.some(r => r[0] === ort.region)) return null;
+-    const source = holidaySourceRouting.sources[known[0]];
+-    const policy = holidaySourceRouting.policies.filter(p => p.country === ort.land && p.art === "school-holiday");
+-    if (policy.length !== 1 || !policy[0].sources.includes(known[0]) ||
+-        source?.country !== ort.land || source.art !== "school-holiday" ||
+-        source.scope !== known[1] || !source.regions.includes(ort.region)) return null;
+-    return { version: 1, country: ort.land, region: ort.region, scope: known[1] };
+-  }
++  function legacySchulbereich(ort) {
++    if (ort.ferien !== true || ort.alleRegionen || !ort.region) return null;
++    const known = ort.land === "PL" ? ["pl-men-general", "general-public-school"] :
++      ort.land === "CZ" ? ["cz-msmt-general", "general-school-calendar"] : null;
++    if (!known || !LAENDER.find(l => l.code === ort.land)?.regionen.some(r => r[0] === ort.region)) return null;
++    const source = holidaySourceRouting.sources[known[0]];
++    const policy = holidaySourceRouting.policies.filter(p => p.country === ort.land && p.art === "school-holiday");
++    if (policy.length !== 1 || !policy[0].sources.includes(known[0]) ||
++        source?.country !== ort.land || source.art !== "school-holiday" ||
++        source.scope !== known[1] || !source.regions.includes(ort.region)) return null;
++    return { version: 1, country: ort.land, region: ort.region, scope: known[1] };
++  }
++  // Explicit choices are limited to the exact, already supported legacy profile.
++  // Never infer a different school type from a provider or a published year.
++  function expliziteSchulbereiche(ort) {
++    const key = legacySchulbereich({ ...ort, ferien: true });
++    if (!key || !schulbereichAbrufKompatibel({ ...ort, ferien: true, schulbereichAuswahl: key })) return [];
++    const policy = holidaySourceRouting.policies.find(p => p.country === key.country && p.art === "school-holiday");
++    if (!policy.sources.some(id => {
++      const p = holidaySourceRouting.sources[id];
++      return p?.status === "verified" && p.country === key.country && p.art === "school-holiday" &&
++        p.scope === key.scope && p.regions.includes(key.region);
++    })) return [];
++    return [key];
++  }
+   function normalisiereSchulbereichAuswahl(raw, ort) {
+     if (!Object.prototype.hasOwnProperty.call(raw, "schulbereichAuswahl")) {
+@@ -44267,36 +44280,41 @@
+       } }];
+   }
+-  function wendeOrtAuswahlDatenAn(values) {
+-    const current = DATEN.einstellungen.ort, next = { ...current };
+-    if (values.land !== undefined) {
+-      const country = LAENDER.find(item => item.code === values.land);
+-      if (values.land && !country) return false;
+-      Object.assign(next, { land: values.land, landName: kalenderLandName(country), region: "", regionName: "", alleRegionen: false, setupFerienAbruf: false, motivLand: values.land, motivRegion: "" });
+-    }
+-    const country = LAENDER.find(item => item.code === next.land);
+-    if (values.region !== undefined) {
+-      const region = country?.regionen.find(item => item[0] === values.region);
+-      if (values.region && !region) return false;
+-      Object.assign(next, { region: values.region, regionName: region ? kalenderRegionName(country, region[0], region[1]) : "", setupFerienAbruf: false });
+-      next.motivRegion = values.region;
+-      if (values.region) { next.alleRegionen = false; next.motivLand = next.land; }
+-    }
+-    if (values.alleRegionen !== undefined) {
+-      if (values.alleRegionen && (!country?.regionen.length || schulferienOhneRegion(country.code) || country.allowAllRegions === false)) return false;
+-      next.alleRegionen = values.alleRegionen; next.setupFerienAbruf = false;
+-      if (values.alleRegionen) { next.motivLand = next.land; next.motivRegion = ""; }
+-    }
+-    if (values.feiertage !== undefined) next.feiertage = values.feiertage;
+-    if (values.ferien !== undefined) { next.ferien = values.ferien; if (!next.ferien) next.setupFerienAbruf = false; }
+-    Object.assign(next, motivOrtNachweis(next));
+-    aktualisiereSchulbereichAuswahl(next, current, values.region !== undefined || values.ferien === true);
+-    if (["land", "region", "alleRegionen", "ferien"].some(key => current[key] !== next[key]) ||
+-        JSON.stringify(current.schulbereichAuswahl) !== JSON.stringify(next.schulbereichAuswahl))
+-      entwerteFeiertagsAbrufe();
+-    if (!Object.prototype.hasOwnProperty.call(next, "schulbereichAuswahl")) delete current.schulbereichAuswahl;
+-    Object.assign(current, next);
+-    ortStandAktualisieren();
+-    return true;
+-  }
++  function wendeOrtAuswahlDatenAn(values) {
++    const current = DATEN.einstellungen.ort, next = { ...current };
++    if (values.land !== undefined) {
++      const country = LAENDER.find(item => item.code === values.land);
++      if (values.land && !country) return false;
++      Object.assign(next, { land: values.land, landName: kalenderLandName(country), region: "", regionName: "", alleRegionen: false, setupFerienAbruf: false, motivLand: values.land, motivRegion: "" });
++    }
++    const country = LAENDER.find(item => item.code === next.land);
++    if (values.region !== undefined) {
++      const region = country?.regionen.find(item => item[0] === values.region);
++      if (values.region && !region) return false;
++      Object.assign(next, { region: values.region, regionName: region ? kalenderRegionName(country, region[0], region[1]) : "", setupFerienAbruf: false });
++      next.motivRegion = values.region;
++      if (values.region) { next.alleRegionen = false; next.motivLand = next.land; }
++    }
++    if (values.alleRegionen !== undefined) {
++      if (values.alleRegionen && (!country?.regionen.length || schulferienOhneRegion(country.code) || country.allowAllRegions === false)) return false;
++      next.alleRegionen = values.alleRegionen; next.setupFerienAbruf = false;
++      if (values.alleRegionen) { next.motivLand = next.land; next.motivRegion = ""; }
++    }
++    if (values.feiertage !== undefined) next.feiertage = values.feiertage;
++    if (values.ferien !== undefined) { next.ferien = values.ferien; if (!next.ferien) next.setupFerienAbruf = false; }
++    Object.assign(next, motivOrtNachweis(next));
++    aktualisiereSchulbereichAuswahl(next, current, values.region !== undefined || values.ferien === true);
++    if (values.schulbereich !== undefined) {
++      const key = expliziteSchulbereiche(next).find(item => item.scope === values.schulbereich);
++      if (!key) return false;
++      next.schulbereichAuswahl = key;
++    }
++    if (["land", "region", "alleRegionen", "ferien"].some(key => current[key] !== next[key]) ||
++        JSON.stringify(current.schulbereichAuswahl) !== JSON.stringify(next.schulbereichAuswahl))
++      entwerteFeiertagsAbrufe();
++    if (!Object.prototype.hasOwnProperty.call(next, "schulbereichAuswahl")) delete current.schulbereichAuswahl;
++    Object.assign(current, next);
++    ortStandAktualisieren();
++    return true;
++  }
+   function entferneFeiertageDaten() {
+     entwerteFeiertagsAbrufe();
+@@ -44531,52 +44549,52 @@
+     return imported;
+   }
+-  function mcpFeiertagWerkzeuge() {
+-    const revision = { type: "string", pattern: "^[a-f0-9]{64}$" }, snapshot = () => JSON.stringify({ settings: DATEN.einstellungen.ort, entries: DATEN.feiertage });
+-    const checked = async (args, signal) => {
+-      mcpEditorPruefen(); if (feiertageLaufen) throw new MagnolieMcp.ToolError("native_busy", "Holiday retrieval is running");
+-      const book = DATEN, before = snapshot(), generation = feiertagsAuswahlGeneration(book);
+-      const hash = await personalSyncHash(before);
+-      if (signal.aborted || DATEN !== book || snapshot() !== before || generation !== feiertagsAuswahlGeneration(book) || hash !== args.expected_revision) throw new MagnolieMcp.ToolError("conflict", "Holiday data or settings changed; read them again");
+-      return { book, before, generation };
+-    };
+-    return [
+-      { name: "organizer_holidays_read", description: "Read holiday/location settings, entry count, supported countries/regions and a revision covering settings and all imported holidays.",
+-        inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false }, call: async () => {
+-          const before = snapshot(), value = JSON.parse(before); return { settings: value.settings, total: value.entries.length, countries: kopie(LAENDER), revision: await personalSyncHash(before) };
+-        } },
+-      { name: "organizer_holidays_clear", description: "Remove imported public/school holidays and reset retrieval metadata through the shared GUI handler; current holiday/settings revision and durable save required.",
+-        inputSchema: { type: "object", properties: { expected_revision: revision }, required: ["expected_revision"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false }, call: async (args, signal) => mcpSchreiben(signal, async () => {
+-          await checked(args, signal); mcpEditorPruefen(); return { deleted_count: entferneFeiertageDaten() };
+-        }) },
+-      { name: "organizer_holidays_settings_update", description: "Update country/region, all-region selection, public-holiday visibility and school-holiday inclusion through the shared GUI settings handler, with current holiday/settings revision and durable native save. Country changes reset region; retrieving entries remains explicit.",
+-        inputSchema: { type: "object", properties: { expected_revision: revision, country: { type: "string", enum: ["", ...LAENDER.map(item => item.code)] }, region: { type: "string", maxLength: 64 }, all_regions: { type: "boolean" }, public_holidays: { type: "boolean" }, school_holidays: { type: "boolean" } }, required: ["expected_revision"], anyOf: ["country", "region", "all_regions", "public_holidays", "school_holidays"].map(key => ({ required: [key] })), additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }, call: async (args, signal) => mcpSchreiben(signal, async () => {
+-          await checked(args, signal); mcpEditorPruefen();
+-          if (!wendeOrtAuswahlDatenAn({ land: args.country, region: args.region, alleRegionen: args.all_regions, feiertage: args.public_holidays, ferien: args.school_holidays })) throw new MagnolieMcp.ToolError("invalid_region", "Country, region and all-region selection do not match");
+-          return {};
+-        }) },
+-      { name: "organizer_holidays_retrieve", description: "Retrieve one to three explicit years using the native product holiday service and current country/region settings, then apply its actual result using the shared GUI importer. Revision, editor and save gates prevent adopting stale/late responses.",
+-        inputSchema: { type: "object", properties: { expected_revision: revision, years: { type: "array", minItems: 1, maxItems: 3, items: { type: "integer", minimum: 1900, maximum: 2200 } } }, required: ["expected_revision", "years"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true }, call: async (args, signal) => mcpSchreiben(signal, async () => {
+-          const { book, before, generation } = await checked(args, signal), settings = kopie(DATEN.einstellungen.ort), country = LAENDER.find(item => item.code === settings.land);
+-          if (!country || settings.region && !country.regionen.some(item => item[0] === settings.region)) throw new MagnolieMcp.ToolError("invalid_region", "Select a supported country/region before retrieval");
+-          const abruf = effektiveFeiertagsAuswahl(settings);
+-          if (new Set(args.years).size !== args.years.length) throw new MagnolieMcp.ToolError("invalid_selection", "Holiday years must be unique");
+-          feiertageLaufen = true;
+-          letzteSchulferienAbrufe.delete(book);
+-          try {
+-            const value = await mcpNativeAufruf("feiertage", feiertagsAbrufDaten(abruf, country, args.years), "feiertageErgebnis", signal);
+-            if (signal.aborted || DATEN !== book || snapshot() !== before || generation !== feiertagsAuswahlGeneration(book)) throw new MagnolieMcp.ToolError("conflict", "Holiday settings changed during retrieval");
+-            if (value.fehler || !Array.isArray(value.feiertage) || !Array.isArray(value.jahre) || value.jahre.length !== args.years.length || value.jahre.some(year => !args.years.includes(year))) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval failed or returned unexpected years");
+-            mcpEditorPruefen();
+-            const imported = wendeFeiertageDatenAn(value, { ...abruf, daten: book, jahre: args.years });
+-            if (imported === null) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval returned data outside the requested scope");
+-            const coverage = letzteSchulferienAbrufe.get(book);
+-            return { imported_count: imported,
+-              ...(settings.ferien && !abruf.ferien ? { unconfirmed_school_holiday_years: args.years.slice().sort((a, b) => a - b) } :
+-                coverage?.offeneJahre.length ? { unconfirmed_school_holiday_years: coverage.offeneJahre } : {}),
+-              ...(coverage?.offeneFeiertagsJahre.length ? { unconfirmed_public_holiday_years: coverage.offeneFeiertagsJahre } : {}) };
+-          } finally { feiertageLaufen = false; }
+-        }) }
+-    ];
+-  }
++  function mcpFeiertagWerkzeuge() {
++    const revision = { type: "string", pattern: "^[a-f0-9]{64}$" }, snapshot = () => JSON.stringify({ settings: DATEN.einstellungen.ort, entries: DATEN.feiertage });
++    const checked = async (args, signal) => {
++      mcpEditorPruefen(); if (feiertageLaufen) throw new MagnolieMcp.ToolError("native_busy", "Holiday retrieval is running");
++      const book = DATEN, before = snapshot(), generation = feiertagsAuswahlGeneration(book);
++      const hash = await personalSyncHash(before);
++      if (signal.aborted || DATEN !== book || snapshot() !== before || generation !== feiertagsAuswahlGeneration(book) || hash !== args.expected_revision) throw new MagnolieMcp.ToolError("conflict", "Holiday data or settings changed; read them again");
++      return { book, before, generation };
++    };
++    return [
++      { name: "organizer_holidays_read", description: "Read holiday/location settings, entry count, supported countries/regions and a revision covering settings and all imported holidays.",
++        inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false }, call: async () => {
++          const before = snapshot(), value = JSON.parse(before); return { settings: value.settings, total: value.entries.length, countries: kopie(LAENDER), school_scopes: expliziteSchulbereiche(value.settings), revision: await personalSyncHash(before) };
++        } },
++      { name: "organizer_holidays_clear", description: "Remove imported public/school holidays and reset retrieval metadata through the shared GUI handler; current holiday/settings revision and durable save required.",
++        inputSchema: { type: "object", properties: { expected_revision: revision }, required: ["expected_revision"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false }, call: async (args, signal) => mcpSchreiben(signal, async () => {
++          await checked(args, signal); mcpEditorPruefen(); return { deleted_count: entferneFeiertageDaten() };
++        }) },
++      { name: "organizer_holidays_settings_update", description: "Update country/region, all-region selection, public-holiday visibility, school-holiday inclusion and explicit school scope through the shared GUI settings handler, with current holiday/settings revision and durable native save. Country changes reset region; retrieving entries remains explicit.",
++        inputSchema: { type: "object", properties: { expected_revision: revision, country: { type: "string", enum: ["", ...LAENDER.map(item => item.code)] }, region: { type: "string", maxLength: 64 }, all_regions: { type: "boolean" }, public_holidays: { type: "boolean" }, school_holidays: { type: "boolean" }, school_scope: { type: "string", minLength: 1, maxLength: 128, pattern: "^[A-Za-z0-9._:-]+$" } }, required: ["expected_revision"], anyOf: ["country", "region", "all_regions", "public_holidays", "school_holidays", "school_scope"].map(key => ({ required: [key] })), additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }, call: async (args, signal) => mcpSchreiben(signal, async () => {
++          await checked(args, signal); mcpEditorPruefen();
++          if (!wendeOrtAuswahlDatenAn({ land: args.country, region: args.region, alleRegionen: args.all_regions, feiertage: args.public_holidays, ferien: args.school_holidays, schulbereich: args.school_scope })) throw new MagnolieMcp.ToolError(args.school_scope === undefined ? "invalid_region" : "invalid_selection", "Country, region, all-region or school scope selection do not match");
++          return {};
++        }) },
++      { name: "organizer_holidays_retrieve", description: "Retrieve one to three explicit years using the native product holiday service and current country/region settings, then apply its actual result using the shared GUI importer. Revision, editor and save gates prevent adopting stale/late responses.",
++        inputSchema: { type: "object", properties: { expected_revision: revision, years: { type: "array", minItems: 1, maxItems: 3, items: { type: "integer", minimum: 1900, maximum: 2200 } } }, required: ["expected_revision", "years"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true }, call: async (args, signal) => mcpSchreiben(signal, async () => {
++          const { book, before, generation } = await checked(args, signal), settings = kopie(DATEN.einstellungen.ort), country = LAENDER.find(item => item.code === settings.land);
++          if (!country || settings.region && !country.regionen.some(item => item[0] === settings.region)) throw new MagnolieMcp.ToolError("invalid_region", "Select a supported country/region before retrieval");
++          const abruf = effektiveFeiertagsAuswahl(settings);
++          if (new Set(args.years).size !== args.years.length) throw new MagnolieMcp.ToolError("invalid_selection", "Holiday years must be unique");
++          feiertageLaufen = true;
++          letzteSchulferienAbrufe.delete(book);
++          try {
++            const value = await mcpNativeAufruf("feiertage", feiertagsAbrufDaten(abruf, country, args.years), "feiertageErgebnis", signal);
++            if (signal.aborted || DATEN !== book || snapshot() !== before || generation !== feiertagsAuswahlGeneration(book)) throw new MagnolieMcp.ToolError("conflict", "Holiday settings changed during retrieval");
++            if (value.fehler || !Array.isArray(value.feiertage) || !Array.isArray(value.jahre) || value.jahre.length !== args.years.length || value.jahre.some(year => !args.years.includes(year))) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval failed or returned unexpected years");
++            mcpEditorPruefen();
++            const imported = wendeFeiertageDatenAn(value, { ...abruf, daten: book, jahre: args.years });
++            if (imported === null) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval returned data outside the requested scope");
++            const coverage = letzteSchulferienAbrufe.get(book);
++            return { imported_count: imported,
++              ...(settings.ferien && !abruf.ferien ? { unconfirmed_school_holiday_years: args.years.slice().sort((a, b) => a - b) } :
++                coverage?.offeneJahre.length ? { unconfirmed_school_holiday_years: coverage.offeneJahre } : {}),
++              ...(coverage?.offeneFeiertagsJahre.length ? { unconfirmed_public_holiday_years: coverage.offeneFeiertagsJahre } : {}) };
++          } finally { feiertageLaufen = false; }
++        }) }
++    ];
++  }
+   function wendeEigenprofilDatenAn(value) {
+     const saved = DATEN.eigenesProfil, data = kopie(value);
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -33683,16 +33683,29 @@
+   // A school scope is a durable choice, not a provider, year or source revision.
+   // This migration stage supports only the two pre-existing exact legacy profiles.
+-  function legacySchulbereich(ort) {
+-    if (ort.ferien !== true || ort.alleRegionen || !ort.region) return null;
+-    const known = ort.land === "PL" ? ["pl-men-general", "general-public-school"] :
+-      ort.land === "CZ" ? ["cz-msmt-general", "general-school-calendar"] : null;
+-    if (!known || !LAENDER.find(l => l.code === ort.land)?.regionen.some(r => r[0] === ort.region)) return null;
+-    const source = holidaySourceRouting.sources[known[0]];
+-    const policy = holidaySourceRouting.policies.filter(p => p.country === ort.land && p.art === "school-holiday");
+-    if (policy.length !== 1 || !policy[0].sources.includes(known[0]) ||
+-        source?.country !== ort.land || source.art !== "school-holiday" ||
+-        source.scope !== known[1] || !source.regions.includes(ort.region)) return null;
+-    return { version: 1, country: ort.land, region: ort.region, scope: known[1] };
+-  }
++  function legacySchulbereich(ort) {
++    if (ort.ferien !== true || ort.alleRegionen || !ort.region) return null;
++    const known = ort.land === "PL" ? ["pl-men-general", "general-public-school"] :
++      ort.land === "CZ" ? ["cz-msmt-general", "general-school-calendar"] : null;
++    if (!known || !LAENDER.find(l => l.code === ort.land)?.regionen.some(r => r[0] === ort.region)) return null;
++    const source = holidaySourceRouting.sources[known[0]];
++    const policy = holidaySourceRouting.policies.filter(p => p.country === ort.land && p.art === "school-holiday");
++    if (policy.length !== 1 || !policy[0].sources.includes(known[0]) ||
++        source?.country !== ort.land || source.art !== "school-holiday" ||
++        source.scope !== known[1] || !source.regions.includes(ort.region)) return null;
++    return { version: 1, country: ort.land, region: ort.region, scope: known[1] };
++  }
++  // Explicit choices are limited to the exact, already supported legacy profile.
++  // Never infer a different school type from a provider or a published year.
++  function expliziteSchulbereiche(ort) {
++    const key = legacySchulbereich({ ...ort, ferien: true });
++    if (!key || !schulbereichAbrufKompatibel({ ...ort, ferien: true, schulbereichAuswahl: key })) return [];
++    const policy = holidaySourceRouting.policies.find(p => p.country === key.country && p.art === "school-holiday");
++    if (!policy.sources.some(id => {
++      const p = holidaySourceRouting.sources[id];
++      return p?.status === "verified" && p.country === key.country && p.art === "school-holiday" &&
++        p.scope === key.scope && p.regions.includes(key.region);
++    })) return [];
++    return [key];
++  }
+   function normalisiereSchulbereichAuswahl(raw, ort) {
+     if (!Object.prototype.hasOwnProperty.call(raw, "schulbereichAuswahl")) {
+@@ -43030,36 +43043,41 @@
+       } }];
+   }
+-  function wendeOrtAuswahlDatenAn(values) {
+-    const current = DATEN.einstellungen.ort, next = { ...current };
+-    if (values.land !== undefined) {
+-      const country = LAENDER.find(item => item.code === values.land);
+-      if (values.land && !country) return false;
+-      Object.assign(next, { land: values.land, landName: kalenderLandName(country), region: "", regionName: "", alleRegionen: false, setupFerienAbruf: false, motivLand: values.land, motivRegion: "" });
+-    }
+-    const country = LAENDER.find(item => item.code === next.land);
+-    if (values.region !== undefined) {
+-      const region = country?.regionen.find(item => item[0] === values.region);
+-      if (values.region && !region) return false;
+-      Object.assign(next, { region: values.region, regionName: region ? kalenderRegionName(country, region[0], region[1]) : "", setupFerienAbruf: false });
+-      next.motivRegion = values.region;
+-      if (values.region) { next.alleRegionen = false; next.motivLand = next.land; }
+-    }
+-    if (values.alleRegionen !== undefined) {
+-      if (values.alleRegionen && (!country?.regionen.length || schulferienOhneRegion(country.code) || country.allowAllRegions === false)) return false;
+-      next.alleRegionen = values.alleRegionen; next.setupFerienAbruf = false;
+-      if (values.alleRegionen) { next.motivLand = next.land; next.motivRegion = ""; }
+-    }
+-    if (values.feiertage !== undefined) next.feiertage = values.feiertage;
+-    if (values.ferien !== undefined) { next.ferien = values.ferien; if (!next.ferien) next.setupFerienAbruf = false; }
+-    Object.assign(next, motivOrtNachweis(next));
+-    aktualisiereSchulbereichAuswahl(next, current, values.region !== undefined || values.ferien === true);
+-    if (["land", "region", "alleRegionen", "ferien"].some(key => current[key] !== next[key]) ||
+-        JSON.stringify(current.schulbereichAuswahl) !== JSON.stringify(next.schulbereichAuswahl))
+-      entwerteFeiertagsAbrufe();
+-    if (!Object.prototype.hasOwnProperty.call(next, "schulbereichAuswahl")) delete current.schulbereichAuswahl;
+-    Object.assign(current, next);
+-    ortStandAktualisieren();
+-    return true;
+-  }
++  function wendeOrtAuswahlDatenAn(values) {
++    const current = DATEN.einstellungen.ort, next = { ...current };
++    if (values.land !== undefined) {
++      const country = LAENDER.find(item => item.code === values.land);
++      if (values.land && !country) return false;
++      Object.assign(next, { land: values.land, landName: kalenderLandName(country), region: "", regionName: "", alleRegionen: false, setupFerienAbruf: false, motivLand: values.land, motivRegion: "" });
++    }
++    const country = LAENDER.find(item => item.code === next.land);
++    if (values.region !== undefined) {
++      const region = country?.regionen.find(item => item[0] === values.region);
++      if (values.region && !region) return false;
++      Object.assign(next, { region: values.region, regionName: region ? kalenderRegionName(country, region[0], region[1]) : "", setupFerienAbruf: false });
++      next.motivRegion = values.region;
++      if (values.region) { next.alleRegionen = false; next.motivLand = next.land; }
++    }
++    if (values.alleRegionen !== undefined) {
++      if (values.alleRegionen && (!country?.regionen.length || schulferienOhneRegion(country.code) || country.allowAllRegions === false)) return false;
++      next.alleRegionen = values.alleRegionen; next.setupFerienAbruf = false;
++      if (values.alleRegionen) { next.motivLand = next.land; next.motivRegion = ""; }
++    }
++    if (values.feiertage !== undefined) next.feiertage = values.feiertage;
++    if (values.ferien !== undefined) { next.ferien = values.ferien; if (!next.ferien) next.setupFerienAbruf = false; }
++    Object.assign(next, motivOrtNachweis(next));
++    aktualisiereSchulbereichAuswahl(next, current, values.region !== undefined || values.ferien === true);
++    if (values.schulbereich !== undefined) {
++      const key = expliziteSchulbereiche(next).find(item => item.scope === values.schulbereich);
++      if (!key) return false;
++      next.schulbereichAuswahl = key;
++    }
++    if (["land", "region", "alleRegionen", "ferien"].some(key => current[key] !== next[key]) ||
++        JSON.stringify(current.schulbereichAuswahl) !== JSON.stringify(next.schulbereichAuswahl))
++      entwerteFeiertagsAbrufe();
++    if (!Object.prototype.hasOwnProperty.call(next, "schulbereichAuswahl")) delete current.schulbereichAuswahl;
++    Object.assign(current, next);
++    ortStandAktualisieren();
++    return true;
++  }
+   function entferneFeiertageDaten() {
+     entwerteFeiertagsAbrufe();
+@@ -43294,52 +43312,52 @@
+     return imported;
+   }
+-  function mcpFeiertagWerkzeuge() {
+-    const revision = { type: "string", pattern: "^[a-f0-9]{64}$" }, snapshot = () => JSON.stringify({ settings: DATEN.einstellungen.ort, entries: DATEN.feiertage });
+-    const checked = async (args, signal) => {
+-      mcpEditorPruefen(); if (feiertageLaufen) throw new MagnolieMcp.ToolError("native_busy", "Holiday retrieval is running");
+-      const book = DATEN, before = snapshot(), generation = feiertagsAuswahlGeneration(book);
+-      const hash = await personalSyncHash(before);
+-      if (signal.aborted || DATEN !== book || snapshot() !== before || generation !== feiertagsAuswahlGeneration(book) || hash !== args.expected_revision) throw new MagnolieMcp.ToolError("conflict", "Holiday data or settings changed; read them again");
+-      return { book, before, generation };
+-    };
+-    return [
+-      { name: "organizer_holidays_read", description: "Read holiday/location settings, entry count, supported countries/regions and a revision covering settings and all imported holidays.",
+-        inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false }, call: async () => {
+-          const before = snapshot(), value = JSON.parse(before); return { settings: value.settings, total: value.entries.length, countries: kopie(LAENDER), revision: await personalSyncHash(before) };
+-        } },
+-      { name: "organizer_holidays_clear", description: "Remove imported public/school holidays and reset retrieval metadata through the shared GUI handler; current holiday/settings revision and durable save required.",
+-        inputSchema: { type: "object", properties: { expected_revision: revision }, required: ["expected_revision"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false }, call: async (args, signal) => mcpSchreiben(signal, async () => {
+-          await checked(args, signal); mcpEditorPruefen(); return { deleted_count: entferneFeiertageDaten() };
+-        }) },
+-      { name: "organizer_holidays_settings_update", description: "Update country/region, all-region selection, public-holiday visibility and school-holiday inclusion through the shared GUI settings handler, with current holiday/settings revision and durable native save. Country changes reset region; retrieving entries remains explicit.",
+-        inputSchema: { type: "object", properties: { expected_revision: revision, country: { type: "string", enum: ["", ...LAENDER.map(item => item.code)] }, region: { type: "string", maxLength: 64 }, all_regions: { type: "boolean" }, public_holidays: { type: "boolean" }, school_holidays: { type: "boolean" } }, required: ["expected_revision"], anyOf: ["country", "region", "all_regions", "public_holidays", "school_holidays"].map(key => ({ required: [key] })), additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }, call: async (args, signal) => mcpSchreiben(signal, async () => {
+-          await checked(args, signal); mcpEditorPruefen();
+-          if (!wendeOrtAuswahlDatenAn({ land: args.country, region: args.region, alleRegionen: args.all_regions, feiertage: args.public_holidays, ferien: args.school_holidays })) throw new MagnolieMcp.ToolError("invalid_region", "Country, region and all-region selection do not match");
+-          return {};
+-        }) },
+-      { name: "organizer_holidays_retrieve", description: "Retrieve one to three explicit years using the native product holiday service and current country/region settings, then apply its actual result using the shared GUI importer. Revision, editor and save gates prevent adopting stale/late responses.",
+-        inputSchema: { type: "object", properties: { expected_revision: revision, years: { type: "array", minItems: 1, maxItems: 3, items: { type: "integer", minimum: 1900, maximum: 2200 } } }, required: ["expected_revision", "years"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true }, call: async (args, signal) => mcpSchreiben(signal, async () => {
+-          const { book, before, generation } = await checked(args, signal), settings = kopie(DATEN.einstellungen.ort), country = LAENDER.find(item => item.code === settings.land);
+-          if (!country || settings.region && !country.regionen.some(item => item[0] === settings.region)) throw new MagnolieMcp.ToolError("invalid_region", "Select a supported country/region before retrieval");
+-          const abruf = effektiveFeiertagsAuswahl(settings);
+-          if (new Set(args.years).size !== args.years.length) throw new MagnolieMcp.ToolError("invalid_selection", "Holiday years must be unique");
+-          feiertageLaufen = true;
+-          letzteSchulferienAbrufe.delete(book);
+-          try {
+-            const value = await mcpNativeAufruf("feiertage", feiertagsAbrufDaten(abruf, country, args.years), "feiertageErgebnis", signal);
+-            if (signal.aborted || DATEN !== book || snapshot() !== before || generation !== feiertagsAuswahlGeneration(book)) throw new MagnolieMcp.ToolError("conflict", "Holiday settings changed during retrieval");
+-            if (value.fehler || !Array.isArray(value.feiertage) || !Array.isArray(value.jahre) || value.jahre.length !== args.years.length || value.jahre.some(year => !args.years.includes(year))) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval failed or returned unexpected years");
+-            mcpEditorPruefen();
+-            const imported = wendeFeiertageDatenAn(value, { ...abruf, daten: book, jahre: args.years });
+-            if (imported === null) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval returned data outside the requested scope");
+-            const coverage = letzteSchulferienAbrufe.get(book);
+-            return { imported_count: imported,
+-              ...(settings.ferien && !abruf.ferien ? { unconfirmed_school_holiday_years: args.years.slice().sort((a, b) => a - b) } :
+-                coverage?.offeneJahre.length ? { unconfirmed_school_holiday_years: coverage.offeneJahre } : {}),
+-              ...(coverage?.offeneFeiertagsJahre.length ? { unconfirmed_public_holiday_years: coverage.offeneFeiertagsJahre } : {}) };
+-          } finally { feiertageLaufen = false; }
+-        }) }
+-    ];
+-  }
++  function mcpFeiertagWerkzeuge() {
++    const revision = { type: "string", pattern: "^[a-f0-9]{64}$" }, snapshot = () => JSON.stringify({ settings: DATEN.einstellungen.ort, entries: DATEN.feiertage });
++    const checked = async (args, signal) => {
++      mcpEditorPruefen(); if (feiertageLaufen) throw new MagnolieMcp.ToolError("native_busy", "Holiday retrieval is running");
++      const book = DATEN, before = snapshot(), generation = feiertagsAuswahlGeneration(book);
++      const hash = await personalSyncHash(before);
++      if (signal.aborted || DATEN !== book || snapshot() !== before || generation !== feiertagsAuswahlGeneration(book) || hash !== args.expected_revision) throw new MagnolieMcp.ToolError("conflict", "Holiday data or settings changed; read them again");
++      return { book, before, generation };
++    };
++    return [
++      { name: "organizer_holidays_read", description: "Read holiday/location settings, entry count, supported countries/regions and a revision covering settings and all imported holidays.",
++        inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false }, call: async () => {
++          const before = snapshot(), value = JSON.parse(before); return { settings: value.settings, total: value.entries.length, countries: kopie(LAENDER), school_scopes: expliziteSchulbereiche(value.settings), revision: await personalSyncHash(before) };
++        } },
++      { name: "organizer_holidays_clear", description: "Remove imported public/school holidays and reset retrieval metadata through the shared GUI handler; current holiday/settings revision and durable save required.",
++        inputSchema: { type: "object", properties: { expected_revision: revision }, required: ["expected_revision"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false }, call: async (args, signal) => mcpSchreiben(signal, async () => {
++          await checked(args, signal); mcpEditorPruefen(); return { deleted_count: entferneFeiertageDaten() };
++        }) },
++      { name: "organizer_holidays_settings_update", description: "Update country/region, all-region selection, public-holiday visibility, school-holiday inclusion and explicit school scope through the shared GUI settings handler, with current holiday/settings revision and durable native save. Country changes reset region; retrieving entries remains explicit.",
++        inputSchema: { type: "object", properties: { expected_revision: revision, country: { type: "string", enum: ["", ...LAENDER.map(item => item.code)] }, region: { type: "string", maxLength: 64 }, all_regions: { type: "boolean" }, public_holidays: { type: "boolean" }, school_holidays: { type: "boolean" }, school_scope: { type: "string", minLength: 1, maxLength: 128, pattern: "^[A-Za-z0-9._:-]+$" } }, required: ["expected_revision"], anyOf: ["country", "region", "all_regions", "public_holidays", "school_holidays", "school_scope"].map(key => ({ required: [key] })), additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }, call: async (args, signal) => mcpSchreiben(signal, async () => {
++          await checked(args, signal); mcpEditorPruefen();
++          if (!wendeOrtAuswahlDatenAn({ land: args.country, region: args.region, alleRegionen: args.all_regions, feiertage: args.public_holidays, ferien: args.school_holidays, schulbereich: args.school_scope })) throw new MagnolieMcp.ToolError(args.school_scope === undefined ? "invalid_region" : "invalid_selection", "Country, region, all-region or school scope selection do not match");
++          return {};
++        }) },
++      { name: "organizer_holidays_retrieve", description: "Retrieve one to three explicit years using the native product holiday service and current country/region settings, then apply its actual result using the shared GUI importer. Revision, editor and save gates prevent adopting stale/late responses.",
++        inputSchema: { type: "object", properties: { expected_revision: revision, years: { type: "array", minItems: 1, maxItems: 3, items: { type: "integer", minimum: 1900, maximum: 2200 } } }, required: ["expected_revision", "years"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true }, call: async (args, signal) => mcpSchreiben(signal, async () => {
++          const { book, before, generation } = await checked(args, signal), settings = kopie(DATEN.einstellungen.ort), country = LAENDER.find(item => item.code === settings.land);
++          if (!country || settings.region && !country.regionen.some(item => item[0] === settings.region)) throw new MagnolieMcp.ToolError("invalid_region", "Select a supported country/region before retrieval");
++          const abruf = effektiveFeiertagsAuswahl(settings);
++          if (new Set(args.years).size !== args.years.length) throw new MagnolieMcp.ToolError("invalid_selection", "Holiday years must be unique");
++          feiertageLaufen = true;
++          letzteSchulferienAbrufe.delete(book);
++          try {
++            const value = await mcpNativeAufruf("feiertage", feiertagsAbrufDaten(abruf, country, args.years), "feiertageErgebnis", signal);
++            if (signal.aborted || DATEN !== book || snapshot() !== before || generation !== feiertagsAuswahlGeneration(book)) throw new MagnolieMcp.ToolError("conflict", "Holiday settings changed during retrieval");
++            if (value.fehler || !Array.isArray(value.feiertage) || !Array.isArray(value.jahre) || value.jahre.length !== args.years.length || value.jahre.some(year => !args.years.includes(year))) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval failed or returned unexpected years");
++            mcpEditorPruefen();
++            const imported = wendeFeiertageDatenAn(value, { ...abruf, daten: book, jahre: args.years });
++            if (imported === null) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval returned data outside the requested scope");
++            const coverage = letzteSchulferienAbrufe.get(book);
++            return { imported_count: imported,
++              ...(settings.ferien && !abruf.ferien ? { unconfirmed_school_holiday_years: args.years.slice().sort((a, b) => a - b) } :
++                coverage?.offeneJahre.length ? { unconfirmed_school_holiday_years: coverage.offeneJahre } : {}),
++              ...(coverage?.offeneFeiertagsJahre.length ? { unconfirmed_public_holiday_years: coverage.offeneFeiertagsJahre } : {}) };
++          } finally { feiertageLaufen = false; }
++        }) }
++    ];
++  }
+   function wendeEigenprofilDatenAn(value) {
+     const saved = DATEN.eigenesProfil, data = kopie(value);
+diff --git a/contracts/mcp.md b/contracts/mcp.md
+--- a/contracts/mcp.md
++++ b/contracts/mcp.md
+@@ -536,6 +536,6 @@
+ | `organizer_trash_empty` | Permanent complete-bin removal through the shared GUI handler, requiring the current complete-bin revision and native durable-save acknowledgement; live data and synchronization tombstones are retained. |
+ | `organizer_own_profile_read/update` | Separate own-profile document, full revision with optional data-field projection, and durable revision-checked creation/update through the shared GUI profile handler and typed contact validators. Profile anniversaries remain local to the profile; regular contacts/calendar records are not generated. Provider contact identity is stripped and unrelated profile fields retained. |
+-| `organizer_holidays_read/clear/retrieve` | Read location/settings/options and full imported-holiday revision; clear through the shared GUI handler or retrieve explicit years through the actual correlated native holiday service, applying the shared GUI importer and durable save gate. Changed settings/data or cancelled/late fetch responses are not adopted. |
+-| `organizer_holidays_settings_update` | Revision-checked country/region/all-region/public-holiday visibility/school-holiday settings through the shared GUI selector. Invalid cross-country selections fail without partial changes; country selection resets region and retrieval remains explicit. |
++| `organizer_holidays_read/clear/retrieve` | Read location/settings/options (including `school_scopes`, the exact currently selectable school profiles for the selected country/region) and full imported-holiday revision; clear through the shared GUI handler or retrieve explicit years through the actual correlated native holiday service, applying the shared GUI importer and durable save gate. Changed settings/data or cancelled/late fetch responses are not adopted. |
++| `organizer_holidays_settings_update` | Revision-checked country/region/all-region/public-holiday visibility/school-holiday settings and optional explicit `school_scope` through the shared GUI selector. Invalid cross-country or unsupported school-scope selections fail without partial changes; country selection resets region and retrieval remains explicit. |
+ | `notes_diagnostics_read` | WLAN diagnostics and, on supporting Notes versions, the saved Android crash report through the confirmed own Notes connection |
+ | `kde_media_devices` | Current supported media devices |

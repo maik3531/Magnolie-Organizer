@@ -1,0 +1,352 @@
+[
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "before": [
+      {
+        "name": "discover exact PL profile while saved one is unavailable",
+        "ok": false
+      },
+      {
+        "name": "read retains incompatible choice",
+        "ok": true
+      },
+      {
+        "name": "scope alone accepted by schema",
+        "ok": false
+      },
+      {
+        "name": "explicit replacement without moving region",
+        "ok": false
+      },
+      {
+        "name": "selection invalidates earlier requests",
+        "ok": false
+      },
+      {
+        "name": "same choice does not invalidate again",
+        "ok": false
+      },
+      {
+        "name": "old imported data and receipt untouched",
+        "ok": true
+      },
+      {
+        "name": "invalid scope with combined country change rejected atomically",
+        "ok": false
+      },
+      {
+        "name": "explicit CZ profile with country and region",
+        "ok": true
+      },
+      {
+        "name": "discover exact CZ profile",
+        "ok": false
+      },
+      {
+        "name": "selection independent of inclusion",
+        "ok": false
+      },
+      {
+        "name": "enable school holidays later retains choice",
+        "ok": false
+      },
+      {
+        "name": "unavailable school type rejected",
+        "ok": false
+      },
+      {
+        "name": "foreign region rejected without partial mutation",
+        "ok": true
+      },
+      {
+        "name": "no invented DE scope",
+        "ok": false
+      },
+      {
+        "name": "no activation of unsupported DE profile",
+        "ok": false
+      },
+      {
+        "name": "old revision rejected",
+        "ok": false
+      },
+      {
+        "name": "empty explicit scope rejected",
+        "ok": false
+      },
+      {
+        "name": "blocked source not offered",
+        "ok": false
+      },
+      {
+        "name": "blocked source cannot be explicitly selected",
+        "ok": false
+      },
+      {
+        "name": "all 94 actual PL/CZ regions discover their one known scope",
+        "ok": false
+      }
+    ],
+    "after": [
+      {
+        "name": "discover exact PL profile while saved one is unavailable",
+        "ok": true
+      },
+      {
+        "name": "read retains incompatible choice",
+        "ok": true
+      },
+      {
+        "name": "scope alone accepted by schema",
+        "ok": true
+      },
+      {
+        "name": "explicit replacement without moving region",
+        "ok": true
+      },
+      {
+        "name": "selection invalidates earlier requests",
+        "ok": true
+      },
+      {
+        "name": "same choice does not invalidate again",
+        "ok": true
+      },
+      {
+        "name": "old imported data and receipt untouched",
+        "ok": true
+      },
+      {
+        "name": "invalid scope with combined country change rejected atomically",
+        "ok": true
+      },
+      {
+        "name": "explicit CZ profile with country and region",
+        "ok": true
+      },
+      {
+        "name": "discover exact CZ profile",
+        "ok": true
+      },
+      {
+        "name": "selection independent of inclusion",
+        "ok": true
+      },
+      {
+        "name": "enable school holidays later retains choice",
+        "ok": true
+      },
+      {
+        "name": "unavailable school type rejected",
+        "ok": true
+      },
+      {
+        "name": "foreign region rejected without partial mutation",
+        "ok": true
+      },
+      {
+        "name": "no invented DE scope",
+        "ok": true
+      },
+      {
+        "name": "no activation of unsupported DE profile",
+        "ok": true
+      },
+      {
+        "name": "old revision rejected",
+        "ok": true
+      },
+      {
+        "name": "empty explicit scope rejected",
+        "ok": true
+      },
+      {
+        "name": "blocked source not offered",
+        "ok": true
+      },
+      {
+        "name": "blocked source cannot be explicitly selected",
+        "ok": true
+      },
+      {
+        "name": "all 94 actual PL/CZ regions discover their one known scope",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "before": [
+      {
+        "name": "discover exact PL profile while saved one is unavailable",
+        "ok": false
+      },
+      {
+        "name": "read retains incompatible choice",
+        "ok": true
+      },
+      {
+        "name": "scope alone accepted by schema",
+        "ok": false
+      },
+      {
+        "name": "explicit replacement without moving region",
+        "ok": false
+      },
+      {
+        "name": "selection invalidates earlier requests",
+        "ok": false
+      },
+      {
+        "name": "same choice does not invalidate again",
+        "ok": false
+      },
+      {
+        "name": "old imported data and receipt untouched",
+        "ok": true
+      },
+      {
+        "name": "invalid scope with combined country change rejected atomically",
+        "ok": false
+      },
+      {
+        "name": "explicit CZ profile with country and region",
+        "ok": true
+      },
+      {
+        "name": "discover exact CZ profile",
+        "ok": false
+      },
+      {
+        "name": "selection independent of inclusion",
+        "ok": false
+      },
+      {
+        "name": "enable school holidays later retains choice",
+        "ok": false
+      },
+      {
+        "name": "unavailable school type rejected",
+        "ok": false
+      },
+      {
+        "name": "foreign region rejected without partial mutation",
+        "ok": true
+      },
+      {
+        "name": "no invented DE scope",
+        "ok": false
+      },
+      {
+        "name": "no activation of unsupported DE profile",
+        "ok": false
+      },
+      {
+        "name": "old revision rejected",
+        "ok": false
+      },
+      {
+        "name": "empty explicit scope rejected",
+        "ok": false
+      },
+      {
+        "name": "blocked source not offered",
+        "ok": false
+      },
+      {
+        "name": "blocked source cannot be explicitly selected",
+        "ok": false
+      },
+      {
+        "name": "all 94 actual PL/CZ regions discover their one known scope",
+        "ok": false
+      }
+    ],
+    "after": [
+      {
+        "name": "discover exact PL profile while saved one is unavailable",
+        "ok": true
+      },
+      {
+        "name": "read retains incompatible choice",
+        "ok": true
+      },
+      {
+        "name": "scope alone accepted by schema",
+        "ok": true
+      },
+      {
+        "name": "explicit replacement without moving region",
+        "ok": true
+      },
+      {
+        "name": "selection invalidates earlier requests",
+        "ok": true
+      },
+      {
+        "name": "same choice does not invalidate again",
+        "ok": true
+      },
+      {
+        "name": "old imported data and receipt untouched",
+        "ok": true
+      },
+      {
+        "name": "invalid scope with combined country change rejected atomically",
+        "ok": true
+      },
+      {
+        "name": "explicit CZ profile with country and region",
+        "ok": true
+      },
+      {
+        "name": "discover exact CZ profile",
+        "ok": true
+      },
+      {
+        "name": "selection independent of inclusion",
+        "ok": true
+      },
+      {
+        "name": "enable school holidays later retains choice",
+        "ok": true
+      },
+      {
+        "name": "unavailable school type rejected",
+        "ok": true
+      },
+      {
+        "name": "foreign region rejected without partial mutation",
+        "ok": true
+      },
+      {
+        "name": "no invented DE scope",
+        "ok": true
+      },
+      {
+        "name": "no activation of unsupported DE profile",
+        "ok": true
+      },
+      {
+        "name": "old revision rejected",
+        "ok": true
+      },
+      {
+        "name": "empty explicit scope rejected",
+        "ok": true
+      },
+      {
+        "name": "blocked source not offered",
+        "ok": true
+      },
+      {
+        "name": "blocked source cannot be explicitly selected",
+        "ok": true
+      },
+      {
+        "name": "all 94 actual PL/CZ regions discover their one known scope",
+        "ok": true
+      }
+    ]
+  }
+]
