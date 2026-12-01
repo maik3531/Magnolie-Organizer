@@ -11597,20 +11597,29 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       if (!item || item.country !== anfrage.land || !["public-holiday", "school-holiday"].includes(item.art) ||
         item.art === "school-holiday" && !anfrage.ferien || !Number.isInteger(item.year) || !years.has(item.year) ||
         typeof item.region !== "string" || !["verified", "unavailable", "failed"].includes(item.status) ||
-        typeof item.sourceRevision !== "string" || !/^[a-f0-9]{64}$/.test(item.sourceRevision)) continue;
+        typeof item.sourceRevision !== "string") continue;
       const source = kalenderQuelle(item.sourceId), rule = kalenderQuellenRegel(item.country, item.art);
-      if (aktuell) {
-        if (!source || !rule?.sources?.includes(item.sourceId) || source.country !== item.country || source.art !== item.art ||
-          source.scope !== item.scope || !targets.has(item.region) && (source.requiresRegion || item.region !== "")) continue;
+      // Native routers emit these two negative receipts without a source revision.
+      const noSource = item.sourceId === "" && item.sourceRevision === "" && item.scope === "" && item.status === "unavailable";
+      const onlineFailed = item.sourceId === "openholidays" && item.sourceRevision === "" && item.scope === "" && item.status === "failed";
+      if (noSource || onlineFailed) {
+        if (!land || !targets.has(item.region) && !(onlineFailed && item.art === "public-holiday" && item.region === "")) continue;
+        if (aktuell && (noSource ? !rule : !!rule)) continue;
       } else {
-        // Persisted receipts are historical display evidence, not current import authority.
-        // Keep their original source/scope even after a policy or source is withdrawn.
-        const id = v => typeof v === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(v);
-        if (!id(item.sourceId) || !id(item.scope) || !targets.has(item.region) && item.region !== "") continue;
+        if (!/^[a-f0-9]{64}$/.test(item.sourceRevision)) continue;
+        if (aktuell) {
+          if (!source || !rule?.sources?.includes(item.sourceId) || source.country !== item.country || source.art !== item.art ||
+            source.scope !== item.scope || !targets.has(item.region) && (source.requiresRegion || item.region !== "")) continue;
+        } else {
+          // Persisted receipts are historical display evidence, not current import authority.
+          // Keep their original source/scope even after a policy or source is withdrawn.
+          const id = v => typeof v === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(v);
+          if (!id(item.sourceId) || !id(item.scope) || !targets.has(item.region) && item.region !== "") continue;
+        }
+        if (aktuell && (source.revision !== item.sourceRevision || item.status === "verified" &&
+          (source.status !== "verified" || !source.years?.includes(item.year) ||
+            source.requiresRegion && (!item.region || !source.regions?.includes(item.region))))) continue;
       }
-      if (aktuell && (source.revision !== item.sourceRevision || item.status === "verified" &&
-        (source.status !== "verified" || !source.years?.includes(item.year) ||
-          source.requiresRegion && (!item.region || !source.regions?.includes(item.region))))) continue;
       const clean = { country: item.country, region: item.region, art: item.art, year: item.year,
         sourceId: item.sourceId, sourceRevision: item.sourceRevision, status: item.status, scope: item.scope };
       const key = JSON.stringify(clean);
@@ -33754,7 +33763,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     for (const [proof, scope] of quellenAnzeige) {
       const source = kalenderQuelle(proof.sourceId);
       if (proof.status === "verified" && normalisiereFeiertagsQuellenNachweise([proof], scope, true).length) continue;
-      const text = _("Source") + ": " + (source?.name || proof.sourceId) + " · " +
+      const text = _("Source") + ": " + (source?.name || (proof.sourceId === "openholidays" ? "OpenHolidays" : proof.sourceId || _("Unknown source"))) + " · " +
         (proof.status === "verified" && source?.status === "verified" ? _("Unknown") : _("Unavailable")) + " (" + proof.year + ")";
       if (!hinweise.includes(text)) hinweise.push(text);
     }
