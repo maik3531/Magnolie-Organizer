@@ -41,6 +41,7 @@ anchor = "  let dom=await open(), w=dom.window, T=w.OrganizerTest;"
 assert text.count(anchor) == 1
 # Stop after the dedicated new probe; leave the normal full suite unmodified on disk.
 text = text.replace(anchor, anchor + r'''
+  {
   const school=rows=>rows.filter(r=>r.art==='school-holiday');
   const clone=x=>JSON.parse(JSON.stringify(x));
   const select=region=>{
@@ -78,6 +79,7 @@ text = text.replace(anchor, anchor + r'''
   assert.deepEqual(clone(T.daten().feiertage),persisted);ok(true,'cold projected DOM reopen preserves rows');
   ok(w.document.querySelector('#ort-stand').textContent.includes('OpenHolidays'),'negative source status visible on reopen');
   dom.window.close();console.log('Regional tablet DOM probe complete; synthetic native callbacks, not Android device.');return;
+  }
 ''')
 out=test.with_name("regional-ports-review.test.cjs")
 assert not out.exists()
