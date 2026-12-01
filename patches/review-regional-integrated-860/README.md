@@ -1,0 +1,3 @@
+# #860 – isolierte Integrations-Gegenprobe
+
+Basis 862de4bbd3f7077e529c3262e3b623b5aa2cf246. Fünf bereits übergebene Patches werden bytegebunden in der CI-Arbeitskopie angewandt. Kein Quellprofil im Produkt aktiviert. Generator-Gegenprobe mit bestehender PL-Quelle und temporärer Policy, Desktop-Test mit tatsächlichen kontrollierten Python-Router-Antworten und nur im Testprozess injizierter Metadatenprojektion. Keine echte DE-Quelle, keine Löschfreigabe. Die fünf Desktop-Fälle pro Edition sind neue Vertragsgegenproben, keine Behauptung über Bestehen. Noch keine native kombinierte Prüfung aller vier Plattformen. Eigene Reservierung #860/7303881162.

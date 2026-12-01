@@ -1,0 +1,45 @@
+name: Review regional integration 860
+on:
+  push:
+    branches: [review/holiday-regional-integrated-860-20261201]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compose pinned patches and exercise generator boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "862de4bbd3f7077e529c3262e3b623b5aa2cf246"
+          cd "patches/review-regional-integrated-860"
+          sha256sum -c SHA256SUMS
+          cd ../..
+          python3 -B patches/review-regional-integrated-860/gate.py --baseline
+          for p in patches/review-regional-integrated-860/0*.patch; do git apply --check "$p"; git apply "$p"; done
+          git diff --stat
+          python3 -B patches/review-regional-integrated-860/gate.py
+          python3 -B tools/generate_holiday_catalog.py --check
+          git diff --exit-code -- contracts/holiday-source-routing.json
+          node --check magnolie-organizer/web/anwendung.js
+          node --check magnolie-organizer-windows/app/web/anwendung.js
+      - name: Emit actual native responses and test desktop import and cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/holiday-proof"
+          npm install --prefix "$RUNNER_TEMP/holiday-node" --no-save --ignore-scripts --no-audit --no-fund jsdom@26.1.0
+          export NODE_PATH="$RUNNER_TEMP/holiday-node/node_modules"
+          python3 -B patches/review-regional-integrated-860/emit.py "$RUNNER_TEMP/holiday-proof/fixture.json"
+          node --expose-gc patches/review-regional-integrated-860/desktop.cjs "$RUNNER_TEMP/holiday-proof/fixture.json" "$RUNNER_TEMP/holiday-proof/desktop.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: regional-integrated-860-proof
+          path: ${{ runner.temp }}/holiday-proof/
+          retention-days: 14
