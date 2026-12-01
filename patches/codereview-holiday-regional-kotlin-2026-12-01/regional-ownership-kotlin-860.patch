@@ -1,0 +1,211 @@
+diff --git a/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt b/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt
+--- a/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt
++++ b/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt
+@@ -179,6 +179,7 @@ class HolidayService(
+     private class Routing(json: String, country: String) {
+         private val sources: JSONObject
+         val policies: Map<String, List<String>>
++        val managedRegions: Map<String, Set<String>>
+         val publicRegionAliases: Map<String, String>
+         init {
+             val root = try { JSONObject(json) } catch (_: Exception) { invalidResponse() }
+@@ -203,6 +204,7 @@ class HolidayService(
+             }
+             publicRegionAliases = publicAliases
+             val selected = mutableMapOf<String, List<String>>()
++            val regional = mutableMapOf<String, Set<String>>()
+             for (index in 0 until values.length()) {
+                 val policy = values.optJSONObject(index) ?: invalidResponse()
+                 val policyCountry = policy.opt("country") as? String ?: invalidResponse()
+@@ -218,10 +220,34 @@ class HolidayService(
+                 if (ids.toSet().size != ids.size) invalidResponse()
+                 if (policyCountry == country) {
+                     if (kind in selected) invalidResponse()
++                    if (policy.has("managedRegions")) {
++                        val owned = policy.optJSONArray("managedRegions") ?: invalidResponse()
++                        if (kind != "school-holiday" || owned.length() == 0) invalidResponse()
++                        val pattern = Regex("^" + country + "-[A-Z0-9-]{1,60}$")
++                        val codes = mutableSetOf<String>()
++                        for (i in 0 until owned.length()) {
++                            val code = owned.opt(i) as? String ?: invalidResponse()
++                            if (!pattern.matches(code) || !codes.add(code)) invalidResponse()
++                        }
++                        for (id in ids) {
++                            val profile = sources.optJSONObject(id) ?: invalidResponse()
++                            val areas = profile.optJSONArray("regions") ?: invalidResponse()
++                            if (profile.opt("requiresRegion") != true || areas.length() == 0 ||
++                                (0 until areas.length()).any { (areas.opt(it) as? String)?.let(codes::contains) != true }) invalidResponse()
++                        }
++                        regional[kind] = codes
++                    }
+                     selected[kind] = ids
+                 }
+             }
+             policies = selected
++            managedRegions = regional
++        }
++        // Ownership survives blocked sources and unpublished years.
++        fun owns(kind: String, region: String): Boolean {
++            if (kind !in policies) return false
++            val owned = managedRegions[kind] ?: return true
++            return region.isEmpty() || region in owned
+         }
+         fun source(country: String, kind: String, region: String, year: Int): SourceProfile? {
+             for (id in policies[kind].orEmpty()) {
+@@ -295,7 +321,7 @@ class HolidayService(
+         for (year in query.years) for ((endpoint, kind) in kinds) for (region in
+             if (groupSelection && kind == "public-holiday") listOf(null) else selections) {
+             remainingMillis()
+-            if (kind in routing.policies) {
++            if (routing.owns(kind, region?.code.orEmpty())) {
+                 val source = routing.source(query.country, kind, region?.code.orEmpty(), year)
+                 if (source == null) {
+                     sources.add(SourceState(query.country, region?.code.orEmpty(), kind, year, "", "", "unavailable", ""))
+@@ -323,6 +349,7 @@ class HolidayService(
+             // Refs #864/#865: hold the known incorrect Polish school calendar years.
+             if (kind == "school-holiday" && query.country == "PL" && year in 2026..2027) continue
+             val selectedCode = region?.code.orEmpty()
++            val regionalLegacy = kind in routing.managedRegions
+             val queryRegionCode = if (kind == "public-holiday")
+                 routing.publicRegionAliases[selectedCode] ?: selectedCode else selectedCode
+             val groupScope = kind == "school-holiday" && schoolGroups.isNotEmpty() && (groupSelection || region == null)
+@@ -360,7 +387,7 @@ class HolidayService(
+                 // #860: empty HTTP-200 responses may mean that a year is unpublished;
+                 // they cannot authorize deletion of the existing holiday cache.
+                 // Unfiltered Czech school responses also cannot certify every district.
+-                var complete = rows.length() > 0 && !(query.country == "CZ" && region == null && kind == "school-holiday")
++                var complete = !regionalLegacy && rows.length() > 0 && !(query.country == "CZ" && region == null && kind == "school-holiday")
+                 val observedGroups = mutableSetOf<String>()
+                 for (index in 0 until rows.length()) {
+                     remainingMillis()
+@@ -455,7 +482,17 @@ class HolidayService(
+                             observedGroups.addAll(codes)
+                         }
+                     }
+-                    val key = Key(start, end, normalizedName(name), kind, providerType, temporalScope, comment, null)
++                    if (regionalLegacy) {
++                        // A sibling may retain positive, exactly applicable rows, never
++                        // nationwide or replacement authority. Do not invent missing geography.
++                        if (selectedCode.isEmpty() || rawNationwide !is Boolean ||
++                            end < fields.getValue("validFrom") || start > fields.getValue("validTo") ||
++                            scopes.any { !it.startsWith(query.country + "-") } ||
++                            (!nationwide && selectedCode !in scopes)) continue
++                        scopes.clear(); scopes.add(selectedCode)
++                    }
++                    val key = Key(start, end, normalizedName(name), kind, providerType, temporalScope, comment, null,
++                        sourceRegion = if (regionalLegacy) selectedCode else "")
+                     val group = groups.getOrPut(key) { Group(start, end, name, kind, providerType, temporalScope, comment) }
+                     if (scopes.any { "-" in it && !it.startsWith(query.country + "-") }) complete = false
+                     if (!nationwide && region == null && scopes.isEmpty()) complete = false
+@@ -468,7 +505,7 @@ class HolidayService(
+                         if (region.name.isNotEmpty()) group.names.add(region.name)
+                         if (!groupScope && !nationwide && scopes.isEmpty()) scopes.add(queryRegionCode)
+                     }
+-                    group.nationwide = group.nationwide || nationwide
++                    group.nationwide = !regionalLegacy && (group.nationwide || nationwide)
+                     group.regions.addAll(scopes)
+                     if (groups.size > 20_000) throw HolidayException("holiday_response_too_large")
+                 }
+diff --git a/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt b/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt
+--- a/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt
++++ b/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt
+@@ -1196,4 +1196,99 @@ class HolidayServiceTest {
+             fail("Cancellation during parsing accepted")
+         } catch (_: CancellationException) {}
+     }
++
++    // Synthetic profile only: never adds any real German source to the registry.
++    private fun regionalRouting(owned: Any = JSONArray(listOf("DE-SN")), blocked: Boolean = false,
++        profileRegion: String = "DE-SN", required: Any = true): String = sourceRouting { root ->
++        val record = JSONObject().put("country", "DE").put("art", "school-holiday")
++            .put("von", "2026-02-01").put("bis", "2026-02-02").put("name", "Synthetic")
++            .put("comment", "").put("providerType", "School").put("temporalScope", "FullDay")
++            .put("nationwide", false).put("regions", JSONArray(listOf("DE-SN"))).put("sourceRecordId", "synthetic-1")
++        val calendar = JSONObject().put("regions", JSONArray(listOf(profileRegion)))
++            .put("publicYears", JSONArray()).put("schoolYears", JSONArray(listOf(2026)))
++            .put("publicCoverage", JSONObject()).put("schoolCoverage", JSONObject()).put("entries", JSONArray().put(record))
++        root.getJSONObject("sources").put("synthetic-de-sn", JSONObject().put("country", "DE")
++            .put("art", "school-holiday").put("status", if (blocked) "blocked" else "verified")
++            .put("provider", "official-catalog").put("revision", "a".repeat(64)).put("scope", "synthetic-only")
++            .put("reviewedOn", "2026-12-01").put("requiresRegion", required)
++            .put("regions", JSONArray(listOf(profileRegion))).put("years", JSONArray(listOf(2026))).put("calendar", calendar))
++        root.getJSONArray("policies").put(JSONObject().put("country", "DE").put("art", "school-holiday")
++            .put("sources", JSONArray(listOf("synthetic-de-sn"))).put("managedRegions", owned))
++    }
++
++    private fun regionalTransport() = Transport { request, _ ->
++        fun fixture(name: String, region: String?, year: Int = 2026, national: Boolean = false) =
++            row("$year-03-01", "$year-03-02", name).put("nationwide", national)
++                .put("type", "School").put("temporalScope", "FullDay").put("subdivisions",
++                    if (region == null) JSONArray() else JSONArray().put(JSONObject().put("code", region)))
++        if (request.uri.path == "/SchoolHolidays") response(
++            fixture("exact", "DE-BY"), fixture("owned", "DE-SN"), fixture("wrong year", "DE-BY", 2029),
++            fixture("national", null, national = true), fixture("unknown", null), fixture("foreign", "FR-X"),
++            fixture("ambiguous", "DE-BY").put("nationwide", "true"),
++            fixture("mixed geography", "DE-BY").put("subdivisions",
++                JSONArray().put(JSONObject().put("code", "DE-BY")).put(JSONObject().put("code", "FR-X"))))
++        else response()
++    }
++    private fun regionalQuery(vararg regions: String, year: Int = 2026, school: Boolean = true, country: String = "DE") =
++        HolidayService.Query(country, regions.map { HolidayService.Region(it, it) }, listOf(year), school)
++    private fun schoolRows(result: HolidayService.Result) = result.entries.filter { it.kind == "school-holiday" }
++
++    @Test fun regionalOwnerRetainsOfficialRowsAndNoReplacementAuthority() {
++        val transport = regionalTransport()
++        val r = HolidayService(transport, routingJson = regionalRouting()).fetch(regionalQuery("DE-SN"))
++        assertEquals(listOf("/PublicHolidays"), transport.requests.map { it.uri.path })
++        assertEquals(listOf("synthetic-de-sn"), schoolRows(r).map { it.sourceId })
++        assertTrue(r.coverage.isEmpty()); assertEquals(listOf("verified"), r.sources.map { it.status })
++    }
++    @Test fun regionalSiblingKeepsOnlyExactlyApplicablePositiveRows() {
++        val transport = regionalTransport()
++        val r = HolidayService(transport, routingJson = regionalRouting()).fetch(regionalQuery("DE-BY"))
++        assertEquals(listOf("/PublicHolidays", "/SchoolHolidays"), transport.requests.map { it.uri.path })
++        assertEquals(setOf("exact", "national"), schoolRows(r).map { it.name }.toSet())
++        assertTrue(schoolRows(r).all { it.regions == listOf("DE-BY") && it.selectedRegions == listOf("DE-BY") && !it.nationwide && it.sourceId.isEmpty() })
++        assertTrue(r.coverage.isEmpty()); assertTrue(r.sources.isEmpty())
++    }
++    @Test fun regionalMixedSelectionSeparatesOwnerAndSibling() {
++        val transport = regionalTransport()
++        val r = HolidayService(transport, routingJson = regionalRouting()).fetch(regionalQuery("DE-SN", "DE-BY"))
++        assertEquals(listOf("/PublicHolidays", "/PublicHolidays", "/SchoolHolidays"), transport.requests.map { it.uri.path })
++        assertEquals("DE-BY", fields(transport.requests.last())["subdivisionCode"])
++        assertEquals(3, schoolRows(r).size); assertTrue(r.coverage.isEmpty())
++        assertEquals(listOf("DE-SN"), r.sources.map { it.region })
++        assertTrue(schoolRows(r).all { it.regions == it.selectedRegions && it.regions.size == 1 && !it.nationwide })
++    }
++    @Test fun regionalMissingOrBlockedOwnerNeverFallsBackButSiblingRemains() {
++        for ((region, year, blocked) in listOf(Triple("", 2026, false), Triple("DE-SN", 2027, false), Triple("DE-SN", 2026, true))) {
++            val transport = regionalTransport()
++            val r = HolidayService(transport, routingJson = regionalRouting(blocked = blocked))
++                .fetch(regionalQuery(*if (region.isEmpty()) emptyArray() else arrayOf(region), year = year))
++            assertEquals(listOf("/PublicHolidays"), transport.requests.map { it.uri.path })
++            assertTrue(r.entries.isEmpty() && r.coverage.isEmpty()); assertEquals(listOf("unavailable"), r.sources.map { it.status })
++        }
++        val transport = regionalTransport()
++        val r = HolidayService(transport, routingJson = regionalRouting(blocked = true)).fetch(regionalQuery("DE-BY"))
++        assertEquals(2, schoolRows(r).size); assertTrue(r.coverage.isEmpty())
++    }
++    @Test fun regionalOwnershipRejectsMalformedOrOutOfScopeProfilesBeforeHttp() {
++        val invalid = listOf(JSONObject.NULL, JSONArray(), "DE-SN", JSONArray(listOf("DE-SN", "DE-SN")),
++            JSONArray(listOf("FR-GP")), JSONArray(listOf("")), JSONArray(listOf(7)))
++        val registries = invalid.map { regionalRouting(owned = it) } +
++            listOf(regionalRouting(profileRegion = "DE-BY"), regionalRouting(required = false), regionalRouting(required = "true"))
++        for (registry in registries) {
++            val transport = regionalTransport()
++            expect("holiday_invalid_response") { HolidayService(transport, routingJson = registry).fetch(regionalQuery("DE-BY")) }
++            assertTrue(transport.requests.isEmpty())
++        }
++    }
++    @Test fun regionalOptOutAndOldCountryWidePolicyRemainUnchanged() {
++        val transport = regionalTransport()
++        val optOut = HolidayService(transport, routingJson = regionalRouting()).fetch(regionalQuery("DE-BY", school = false))
++        assertEquals(listOf("/PublicHolidays"), transport.requests.map { it.uri.path }); assertTrue(optOut.sources.isEmpty())
++        for ((country, region) in listOf("PL" to "PL-MZ", "CZ" to "CZ-PR-1-5")) {
++            val old = regionalTransport()
++            val r = HolidayService(old, routingJson = regionalRouting()).fetch(regionalQuery(region, year = 2029, country = country))
++            assertEquals(listOf("/PublicHolidays"), old.requests.map { it.uri.path })
++            assertTrue(schoolRows(r).isEmpty()); assertEquals(listOf("unavailable"), r.sources.map { it.status })
++        }
++    }
+ }
