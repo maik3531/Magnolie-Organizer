@@ -7,7 +7,7 @@ on:
         description: Candidate to build (tablet-system-records is API34 provider-only; tablet-build-only skips native runtime; tablet-aosp is diagnostic only)
         type: choice
         default: all
-        options: [all, macos, tablet, tablet-aosp, tablet-components, tablet-api26-components, tablet-timezone-interop, tablet-build-only, tablet-system-records]
+        options: [all, macos, macos-dmg, tablet, tablet-aosp, tablet-components, tablet-api26-components, tablet-timezone-interop, tablet-build-only, tablet-system-records]
       component:
         description: Only filters tablet-components and tablet-api26-components; never full UI acceptance
         type: choice
@@ -32,9 +32,10 @@ env:
 
 jobs:
   macos:
-    if: github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'macos'
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'macos' || inputs.target == 'macos-dmg'
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         include:
           - runner: macos-15
@@ -44,6 +45,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     env:
       MACOS_ARCH: ${{ matrix.arch }}
+      MACOS_DMG: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'macos-dmg' }}
     timeout-minutes: 45
     defaults:
       run:
@@ -64,6 +66,7 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/port-proof"
           python3 Magnolie-Organizer-macOS-Beta/tests/test_candidate_sources.py
+          python3 Magnolie-Organizer-macOS-Beta/tests/test_build_dev.py
           python3 Magnolie-Organizer-macOS-Beta/tools/candidate_sources.py record --expected-commit "$GITHUB_SHA" \
             --proof "$RUNNER_TEMP/port-proof/sources.json"
           python3 Magnolie-Organizer-macOS-Beta/tools/check_cloud_environment.py \
@@ -130,9 +133,14 @@ jobs:
           python3 tools/check_file_import.py --js-runtime node --ui "$PWD/Generated"
           "$RUNNER_TEMP/mac-python/bin/python" tools/crypto_vectors.py --check
           "$RUNNER_TEMP/mac-python/bin/python" tests/test_host.py
-          MACOS_BETA_LIVE_HOLIDAYS=1 python3 tools/build_dev.py --import-runtime "$RUNNER_TEMP/import-python"
+          build_args=(--import-runtime "$RUNNER_TEMP/import-python")
+          if [[ "$MACOS_DMG" == true ]]; then
+            build_args+=(--non-notarized-output "$RUNNER_TEMP/optimized-candidate" --expected-commit "$GITHUB_SHA")
+          fi
+          MACOS_BETA_LIVE_HOLIDAYS=1 python3 tools/build_dev.py "${build_args[@]}"
           python3 tools/project_ui.py check
       - name: Exercise the actual Swift import process and packaged private runtime
+        if: inputs.target != 'macos-dmg'
         working-directory: Magnolie-Organizer-macOS-Beta
         timeout-minutes: 5
         run: |
@@ -142,6 +150,7 @@ jobs:
             --sources "$RUNNER_TEMP/port-proof/sources.json" --expected-commit "$GITHUB_SHA" \
             --output "$RUNNER_TEMP/port-proof/native-file-import-process-$MACOS_ARCH.json"
       - name: Verify optimized Swift code for the later stable integration
+        if: inputs.target != 'macos-dmg'
         working-directory: Magnolie-Organizer-macOS-Beta
         timeout-minutes: 12
         run: |
@@ -156,12 +165,14 @@ jobs:
             2>&1 | tee "$RUNNER_TEMP/port-proof/swift-release-$MACOS_ARCH.log"
           python3 tools/project_ui.py check
       - name: Start, save, quit and reopen the real app bundle
+        if: inputs.target != 'macos-dmg'
         working-directory: Magnolie-Organizer-macOS-Beta
         run: |
           set -euo pipefail
           test "$(uname -m)" = "$MACOS_ARCH"
           swift tools/smoke_app.swift "$PWD/Output/Magnolie Organizer macOS Beta-2.0.30-beta.1/Magnolie Organizer macOS Beta.app" "$RUNNER_TEMP/port-proof"
       - name: Package the ad-hoc development app with its evidence
+        if: inputs.target != 'macos-dmg'
         working-directory: Magnolie-Organizer-macOS-Beta
         run: |
           set -euo pipefail
@@ -177,13 +188,35 @@ jobs:
           cd "$RUNNER_TEMP/port-proof"
           shasum -a 256 Magnolie-Organizer-macOS-2.0.30-beta.1-$MACOS_ARCH.zip > SHA256SUMS
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: inputs.target != 'macos-dmg'
         with:
           name: macOS-2.0.30-beta.1-${{ matrix.arch }}-development-candidate
           path: ${{ runner.temp }}/port-proof/
           if-no-files-found: error
           retention-days: 14
+      - name: Check copied app from the exact non-notarized disk image
+        if: inputs.target == 'macos-dmg'
+        working-directory: Magnolie-Organizer-macOS-Beta
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$MACOS_ARCH"
+          python3 tools/check_candidate_dmg.py \
+            --candidate "$RUNNER_TEMP/optimized-candidate" --output "$RUNNER_TEMP/port-proof/dmg-smoke"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: inputs.target == 'macos-dmg' && !cancelled()
+        with:
+          name: macOS-dmg-${{ matrix.arch }}-smoke-evidence
+          path: |
+            ${{ runner.temp }}/port-proof/dmg-smoke/dmg-smoke.json
+            ${{ runner.temp }}/port-proof/dmg-smoke/gatekeeper.txt
+            ${{ runner.temp }}/port-proof/dmg-smoke/bundle-smoke.json
+            ${{ runner.temp }}/port-proof/dmg-smoke/bundle-smoke-failure.json
+            ${{ runner.temp }}/port-proof/dmg-smoke/bundle-smoke-progress.log
+          if-no-files-found: warn
+          retention-days: 14
       - name: Preserve native failure diagnostics
-        if: failure()
+        if: failure() && inputs.target != 'macos-dmg'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: macOS-2.0.30-beta.1-${{ matrix.arch }}-failure-diagnostics
@@ -199,7 +232,7 @@ jobs:
       matrix:
         # Refs #461/#790/#791: explicit build/provider targets; existing native targets retain their suites.
         suite: ${{ fromJSON(inputs.target == 'tablet-build-only' && '["build"]' || inputs.target == 'tablet-system-records' && '["system-records"]' || (inputs.target == 'tablet-components' || inputs.target == 'tablet-api26-components') && (inputs.component == 'services' && '["services"]' || inputs.component == 'files' && '["files"]' || inputs.component == 'domains' && '["domains"]' || '["services","files","domains"]') || inputs.target == 'tablet-timezone-interop' && '["timezone"]' || '["ui"]') }}
-    if: github.event_name != 'workflow_dispatch' || inputs.target != 'macos'
+    if: github.event_name != 'workflow_dispatch' || (inputs.target != 'macos' && inputs.target != 'macos-dmg')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:

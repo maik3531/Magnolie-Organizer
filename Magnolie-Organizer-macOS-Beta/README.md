@@ -328,6 +328,31 @@ copies the verified UI/resources/licenses, and applies local ad-hoc signing.
 It refuses to overwrite an existing output app. It does not launch the app,
 build a DMG/PKG/production release, notarize, upload or publish anything.
 
+For the separately approved Mac candidate without Apple notarization (#810),
+use the same frozen projection and packaged import runtime in a clean checkout:
+
+```sh
+python3 tools/build_dev.py --import-runtime /absolute/private/build/import-python \
+  --expected-commit "$(git rev-parse HEAD)" \
+  --non-notarized-output /absolute/private/build/optimized-candidate
+```
+
+This path tests and compiles the optimized Swift `release` configuration on
+the native architecture. It places the locally ad-hoc-signed `.app` in a
+read-only, compressed `.dmg` in a new private directory outside the sources.
+Open the disk image and copy the app to Applications; there is no installer.
+After `hdiutil verify`, the builder binds the exact image hash and size to the
+checkout inventory in `candidate.json`. The record explicitly states that
+Apple has not notarized it. Mounting the final image, copying the app, and
+testing first launch with normal Gatekeeper settings on both architectures
+remain separate acceptance steps. The builder does not install or publish.
+
+The manually selected `macos-dmg` target of the port workflow runs the
+read-only mount and disposable copy on arm64 and x86_64 in sequence. It
+records Gatekeeper's assessment separately from the launch, save and reopen
+smoke test, and uploads just those reports. The runner does not publish the
+DMG, and this smoke does not simulate browser-download quarantine.
+
 The candidate workflow additionally checks the actual production Swift import
 process with the signed bundled Python helper and an original OR6 fixture,
 then runs a separate optimized `swift test -c release --jobs 2` context.

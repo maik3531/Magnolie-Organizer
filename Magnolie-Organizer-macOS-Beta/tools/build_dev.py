@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local unsigned/ad-hoc debug bundle only. No production build, installer, upload or publication."""
+"""Build a local debug app or an explicit, non-notarized optimized candidate."""
 import argparse
 import json
 import os
@@ -8,10 +8,12 @@ import plistlib
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+from candidate_sources import REPO, capture
 from project_ui import BETA, GENERATED, verify
 from airplay_bundle import build_airplay_bundle, macos_deployment_target
-from import_python_bundle import bundle_runtime
+from import_python_bundle import bundle_runtime, sha256
 
 
 def verify_macos_deployment(executable, minimum):
@@ -29,7 +31,13 @@ def main():
                         help="Local, source/license-complete AirPlay SDK; builds the internal receiver into the app")
     parser.add_argument("--import-runtime", type=Path, required=True,
                         help="Private CPython SDK built by tools/import_python_bundle.py; no system-Python fallback")
+    parser.add_argument("--non-notarized-output", type=Path,
+                        help="New private output directory for an optimized, ad-hoc-signed candidate")
+    parser.add_argument("--expected-commit", help="Full checkout commit required for the optimized candidate")
     arguments = parser.parse_args()
+    candidate = arguments.non_notarized_output is not None
+    if candidate != (arguments.expected_commit is not None):
+        parser.error("--non-notarized-output and --expected-commit must be supplied together")
     if platform.system() != "Darwin":
         raise RuntimeError("Apple macOS host required. Linux and UI-only tests do not provide Apple's SDK; use a suitable macOS VM or runner.")
     for tool in ("xcrun", "swift", "codesign"):
@@ -39,24 +47,43 @@ def main():
     identity = json.loads((BETA / "Resources/BetaIdentity.json").read_text())
     minimum = identity["minimumSystemVersion"]
     if minimum != "12.7":
-        raise RuntimeError("Unsupported development deployment target.")
+        raise RuntimeError("Unsupported deployment target.")
+    configuration = "release" if candidate else "debug"
+    architecture = platform.machine()
+    if candidate:
+        if not shutil.which("hdiutil"):
+            raise RuntimeError("Missing Apple disk image tool: hdiutil")
+        destination = arguments.non_notarized_output
+        if destination.is_symlink() or destination.exists() or destination.resolve().is_relative_to(REPO):
+            raise RuntimeError("Choose a new private candidate directory outside the source checkout.")
+        output = destination.resolve()
+        if architecture not in {"arm64", "x86_64"}:
+            raise RuntimeError("Unsupported candidate architecture: " + architecture)
+        source_proof = capture(REPO, arguments.expected_commit)
+    else:
+        build_root = BETA / "Output"
+        if build_root.is_symlink():
+            raise RuntimeError("Symlinked development output directory refused.")
+        output = build_root / (identity["name"] + "-" + identity["version"])
+    if output.exists() or output.is_symlink():
+        raise RuntimeError("Existing versioned output retained.")
     build_environment = dict(os.environ, MACOSX_DEPLOYMENT_TARGET=minimum)
     manifest = verify()
     # Mac tests exercise the actual CryptoKit, CommonCrypto and POSIX implementation.
-    subprocess.run(["swift", "test", "--jobs", "2"], cwd=BETA, check=True, timeout=300,
+    subprocess.run(["swift", "test", "-c", configuration, "--jobs", "2"], cwd=BETA, check=True, timeout=300,
                    env=dict(build_environment, MACOS_BETA_UI_PATH=str(GENERATED)))
-    subprocess.run(["swift", "build", "-c", "debug", "--jobs", "2"], cwd=BETA, check=True, timeout=300, env=build_environment)
-    binaries = Path(subprocess.check_output(["swift", "build", "-c", "debug", "--show-bin-path"], cwd=BETA, text=True, env=build_environment).strip())
+    build = ["swift", "build", "-c", configuration]
+    subprocess.run([*build, "--jobs", "2"], cwd=BETA, check=True, timeout=300, env=build_environment)
+    binaries = Path(subprocess.check_output([*build, "--show-bin-path"], cwd=BETA, text=True, env=build_environment).strip())
     executable = binaries / "Magnolie Organizer macOS Beta"
     verify_macos_deployment(executable, minimum)
-    output = BETA / "Output"
-    if output.is_symlink():
-        raise RuntimeError("Symlinked development output directory refused.")
-    output.mkdir(exist_ok=True)
-    output = output / (identity["name"] + "-" + identity["version"])
-    if output.exists() or output.is_symlink():
-        raise RuntimeError("Existing versioned output retained.")
-    output.mkdir()
+    if candidate:
+        architectures = subprocess.check_output(["xcrun", "lipo", "-archs", str(executable)], text=True).split()
+        if architectures != [architecture]:
+            raise RuntimeError("The optimized executable differs from the native candidate architecture.")
+    else:
+        output.parent.mkdir(exist_ok=True)
+    output.mkdir(mode=0o700 if candidate else 0o777)
     app = output / "Magnolie Organizer macOS Beta.app"
     if app.exists() or app.is_symlink():
         raise RuntimeError("Existing development app retained. Choose another working copy or explicitly remove your own old build first.")
@@ -80,9 +107,9 @@ def main():
     import_runtime = bundle_runtime(app, arguments.import_runtime)
     airplay = None
     if arguments.airplay_sdk is not None:
-        airplay = build_airplay_bundle(BETA, app, arguments.airplay_sdk, platform.machine(), minimum)
+        airplay = build_airplay_bundle(BETA, app, arguments.airplay_sdk, architecture, minimum)
     (contents / "Resources/Magnolie Organizer macOS Beta-build.json").write_text(json.dumps({
-        "name": identity["name"], "version": identity["version"], "configuration": "debug", "architecture": platform.machine(),
+        "name": identity["name"], "version": identity["version"], "configuration": configuration, "architecture": architecture,
         "sourceInputs": manifest["inputs"], "swiftTestsPassed": True,
         "minimumSystemVersion": minimum, "machOMinimumVerified": True,
         "montereyRuntimeValidated": False,
@@ -94,24 +121,58 @@ def main():
         "airplayBundled": airplay is not None,
         "airplayDependencyClosureVerified": airplay is not None,
         "airplayNativeDeviceValidated": False,
-        "signing": "ad-hoc development only, not notarized"
+        "signing": "ad-hoc, not notarized by Apple" if candidate else "ad-hoc development only, not notarized"
     }, indent=2) + "\n")
     verify()  # Refuse a source change during the native build as well.
     # Swift's arm64 executable may already carry an automatic ad-hoc signature.
-    # Replace it only inside this newly created, versioned development bundle.
+    # Replace it only inside this newly created bundle.
     subprocess.run(["codesign", "--force", "--sign", "-", str(app)], check=True)
     subprocess.run(["codesign", "--verify", "--strict", str(app)], check=True)
     if airplay is not None or import_runtime is not None:
         # Helpers/libraries were signed individually before the outer bundle;
         # this verifies the enclosing seals without modifying nested signatures.
         subprocess.run(["codesign", "--verify", "--strict", "--deep", str(app)], check=True)
-    print(str(app))
-    print("Development bundle only. No native UI test, notarization, release approval or publication implied.")
+    if candidate:
+        filename = f"Magnolie-Organizer-macOS-{identity['version']}-{architecture}-not-notarized.dmg"
+        image = output / filename
+        # Stage the image outside its source directory, which contains only the signed .app.
+        with tempfile.TemporaryDirectory(prefix="magnolie-dmg-", dir=output.parent) as staging:
+            unverified = Path(staging) / filename
+            subprocess.run(["hdiutil", "create", "-format", "UDZO", "-fs", "HFS+",
+                            "-volname", "Magnolie Organizer", "-srcfolder", str(output), str(unverified)],
+                           check=True, timeout=180)
+            subprocess.run(["hdiutil", "verify", str(unverified)], check=True, timeout=90)
+            if source_proof != capture(REPO, arguments.expected_commit):
+                raise RuntimeError("Candidate source inventory changed during the build.")
+            image_hash = sha256(unverified)
+            unverified.rename(image)
+        source_path = output / "sources.json"
+        with source_path.open("x", encoding="utf-8") as proof:
+            json.dump(source_proof, proof, indent=2, sort_keys=True)
+            proof.write("\n")
+        record = {
+            "schema": 1, "sourceCommit": arguments.expected_commit,
+            "version": identity["version"], "bundleIdentifier": identity["bundleIdentifier"],
+            "architecture": architecture, "configuration": configuration,
+            "image": {"name": image.name, "bytes": image.stat().st_size, "sha256": image_hash},
+            "sourceProofSha256": sha256(source_path),
+            "appSigning": "ad-hoc", "notarizedByApple": False,
+            "nativeAcceptance": False, "publicationPerformed": False,
+        }
+        with (output / "candidate.json").open("x", encoding="utf-8") as file:
+            json.dump(record, file, indent=2, sort_keys=True)
+            file.write("\n")
+        print(str(image))
+    else:
+        print(str(app))
+    print("Optimized candidate: ad-hoc-signed app in a disk image, not notarized by Apple."
+          if candidate else "Development bundle only.")
+    print("No native UI acceptance or publication implied.")
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         print("macOS Beta build blocked: " + str(error), file=sys.stderr)
         sys.exit(1)
