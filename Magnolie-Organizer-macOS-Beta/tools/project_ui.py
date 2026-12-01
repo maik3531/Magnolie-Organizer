@@ -263,9 +263,15 @@ def project(snapshot, target):
     import project_import_helper
     if target.exists():
         raise ValueError("Projection destination must not exist.")
+    prefix = str(LINUX.relative_to(REPO)) + "/"
+    manual_prefix = "magnolie-handbuch/web/"
+    manual_version = json.loads(snapshot[manual_prefix + "version.json"])["version"]
+    version_line = r'^const FASSUNG = "([0-9]+\.[0-9]+\.[0-9]+)";$'
+    desktop_versions = re.findall(version_line, snapshot[prefix + "web/anwendung.js"].decode(), flags=re.M)
+    if desktop_versions != [manual_version]:
+        raise ValueError("Bundled manual must match the selected desktop version.")
     target.mkdir(parents=True)
     project_import_helper.project_snapshot(snapshot, target / "ImportHelper")
-    prefix = str(LINUX.relative_to(REPO)) + "/"
     for name, data in snapshot.items():
         if name.startswith(prefix + "web/") or name.startswith(prefix + "symbole/"):
             path = target / name.removeprefix(prefix)
@@ -306,7 +312,7 @@ def project(snapshot, target):
                 text.count("    neu.push(...erhalteDisplayAlarme(termin, vorher, alt));") != 1):
             raise ValueError("Canonical DISPLAY alarm anchor changed")
     identity = json.loads(snapshot[str((BETA / "Resources/BetaIdentity.json").relative_to(REPO))])
-    text, count = re.subn(r'^const FASSUNG = "[^"]+";', 'const FASSUNG = ' + json.dumps(identity["version"]) + ';', text, flags=re.M)
+    text, count = re.subn(version_line, 'const FASSUNG = ' + json.dumps(identity["version"]) + ';', text, flags=re.M)
     if count != 1:
         raise ValueError("Canonical version binding changed.")
     text = replace_once(text, 'const SPEICHER_SCHLUESSEL = "magnolie-organizer-daten";',
@@ -874,10 +880,6 @@ def project(snapshot, target):
     (target / "BetaIdentity.json").write_text(json.dumps(identity, sort_keys=True) + "\n")
     # Bundle the canonical manual unchanged. Every asset participates in the
     # input freeze and generated tree hashes; no second manual content fork.
-    manual_prefix = "magnolie-handbuch/web/"
-    manual_version = json.loads(snapshot[manual_prefix + "version.json"])["version"]
-    if manual_version != "2.0.30":
-        raise ValueError("Bundled manual must match the 2.0.30 desktop baseline.")
     for name, data in snapshot.items():
         if name.startswith(manual_prefix):
             destination = target / "manual" / name[len(manual_prefix):]

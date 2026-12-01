@@ -8,7 +8,11 @@ final class ManualContentTests: XCTestCase {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
         try Data("<html></html>".utf8).write(to: root.appendingPathComponent("index.html"))
+        let versionFile = root.appendingPathComponent("version.json")
+        XCTAssertThrowsError(try ManualContent(root: root))
+        try Data(#"{"version":"2.0.30"}"#.utf8).write(to: versionFile)
         let manual = try ManualContent(root: root)
+        XCTAssertEqual(manual.version, "2.0.30")
         XCTAssertTrue(manual.permits(try manual.entry(fragment: "calendar")))
         for value in ["../organizer.json", "%2e%2e", "javascript:alert(1)", "de?x=y"] { XCTAssertThrowsError(try manual.entry(fragment: value)) }
         XCTAssertFalse(manual.permits(root.appendingPathComponent("../organizer.json")))
@@ -20,6 +24,12 @@ final class ManualContentTests: XCTestCase {
         XCTAssertNoThrow(try Request(#"{"cmd":"handbuch_oeffnen"}"#))
         XCTAssertThrowsError(try Request(#"{"cmd":"handbuch_oeffnen","pfad":"/etc/passwd"}"#))
         XCTAssertThrowsError(try Request(#"{"cmd":"handbuch_oeffnen","sprache":"de;alert(1)"}"#))
+        try Data(#"{"version":"2.0.31"}"#.utf8).write(to: versionFile)
+        XCTAssertEqual(try ManualContent(root: root).version, "2.0.31")
+        for invalid in [#"{"version":"2.0.31-beta.1"}"#, #"{"version":"2.0.31\n"}"#, #"{"version":31}"#, "{}"] {
+            try Data(invalid.utf8).write(to: versionFile)
+            XCTAssertThrowsError(try ManualContent(root: root))
+        }
     }
 }
 

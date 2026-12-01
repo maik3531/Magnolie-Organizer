@@ -401,7 +401,9 @@ decrypt, extract for redistribution or relicense them.
 ## Bundled handbook
 
 Help → Handbook and the existing `handbuch_oeffnen` UI command open the same
-canonical 2.0.30 handbook bundled under `Contents/Resources/UI/manual`.
+canonical handbook bundled under `Contents/Resources/UI/manual`. Its version
+must match the selected desktop source and is reported to the Organizer on
+startup; the macOS app retains its separate version.
 The handbook tree is included in source freezes and generated bundle hashes;
 there is no separate content fork or automatic handbook download/install.
 Its window uses a separate nonpersistent WebKit store without any native message

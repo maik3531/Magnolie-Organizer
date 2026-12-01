@@ -2,11 +2,21 @@ import Foundation
 
 public struct ManualContent {
     public let root: URL
+    public let version: String
     public static let languages = Set(["en", "de", "ar", "be", "cs", "da", "es", "fr", "hi", "hsb", "it", "ja", "nb", "nl", "pl", "pt", "ru", "tr", "uk", "zh-cn"])
+    private struct VersionManifest: Decodable { let version: String }
+
     public init(root: URL) throws {
         guard root.isFileURL else { throw BetaError("Invalid bundled manual root.") }
         self.root = root.standardizedFileURL.resolvingSymlinksInPath()
         guard FileManager.default.fileExists(atPath: self.root.appendingPathComponent("index.html").path) else { throw BetaError("Bundled manual missing.") }
+        let manifestURL = self.root.appendingPathComponent("version.json")
+        guard let data = try? Data(contentsOf: manifestURL),
+              let manifest = try? JSONDecoder().decode(VersionManifest.self, from: data),
+              manifest.version.range(of: #"\A[0-9]+\.[0-9]+\.[0-9]+\z"#, options: .regularExpression) != nil else {
+            throw BetaError("Invalid bundled manual version.")
+        }
+        version = manifest.version
     }
     public func entry(fragment: String = "") throws -> URL {
         guard fragment.utf8.count <= 100, fragment.utf8.allSatisfy({ (97...122).contains($0) || (48...57).contains($0) || $0 == 45 }) else { throw BetaError("Invalid manual fragment.") }
