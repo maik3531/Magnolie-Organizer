@@ -1,4 +1,10 @@
 /* Nur für xgettext; diese Datei wird nicht in der Anwendung geladen. */
+/* Existing translations for calendar scopes read from the bundled data. Refs #860. */
+gettext("England");
+gettext("Federal employees (Monday–Friday)");
+gettext("Northern Ireland");
+gettext("Scotland");
+gettext("Wales");
 /* Conditional forecast labels are not extracted from the format call. Refs #820. */
 gettext("Estimated start: %(date)s");
 gettext("Period predictions paused: %(reason)s; no fixed end date.");
