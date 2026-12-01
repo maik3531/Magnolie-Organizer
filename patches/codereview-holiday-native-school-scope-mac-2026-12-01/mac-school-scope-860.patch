@@ -1,0 +1,382 @@
+diff --git a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift
+--- a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift
++++ b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift
+@@ -28,6 +28,32 @@
+         public let name: String
+         public init(code: String, name: String) { self.code = code; self.name = name }
+     }
++    /// An explicit v1 selection is a stable school type, never a provider or year.
++    public struct SchoolSelection: Equatable, Sendable {
++        public let country: String
++        public let region: String
++        public let scope: String
++        public init(country: String, region: String, scope: String) {
++            self.country = country; self.region = region; self.scope = scope
++        }
++        public var organizerValue: [String: Any] {
++            ["version": 1, "country": country, "region": region, "scope": scope]
++        }
++        public static func decode(_ value: Any?) throws -> [SchoolSelection]? {
++            guard let value else { return nil }
++            guard let rows = value as? [[String: Any]], (1...26).contains(rows.count) else {
++                throw BetaError("Invalid bridge fields.")
++            }
++            return try rows.map { row in
++                guard Set(row.keys) == Set(["version", "country", "region", "scope"]),
++                      let version = row["version"] as? NSNumber,
++                      CFGetTypeID(version) != CFBooleanGetTypeID(), version.doubleValue == 1,
++                      let country = row["country"] as? String, let region = row["region"] as? String,
++                      let scope = row["scope"] as? String else { throw BetaError("Invalid bridge fields.") }
++                return SchoolSelection(country: country, region: region, scope: scope)
++            }
++        }
++    }
+     public struct Query: Sendable {
+         public let country: String
+         public let regions: [Region]
+@@ -36,8 +62,10 @@
+         public let regionRequired: Bool
+         public let language: String
+         public let displayLanguage: String
++        public let schoolScopes: [SchoolSelection]?
+         public init(country: String, regions: [Region] = [], years: [Int], includeSchool: Bool,
+-                    regionRequired: Bool = false, language: String = "EN") throws {
++                    regionRequired: Bool = false, language: String = "EN",
++                    schoolScopes: [SchoolSelection]? = nil) throws {
+             guard country.utf8.count <= 32 else { throw BetaError("Invalid holiday country.") }
+             let country = country.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+             guard HolidayService.matches(country, "^[A-Z]{2}$"), !years.isEmpty,
+@@ -59,6 +87,15 @@
+             guard !OfficialHolidayCatalogData.exclusiveCountries.contains(country) || selected.count <= 1 else {
+                 throw BetaError("The selected holiday region is invalid.")
+             }
++            if let schoolScopes {
++                let targets = selected.isEmpty ? Set([""]) : Set(selected.map(\.code))
++                guard includeSchool, !regionRequired || !selected.isEmpty,
++                      schoolScopes.count == targets.count,
++                      Set(schoolScopes.map(\.region)) == targets,
++                      schoolScopes.allSatisfy({ $0.country == country && HolidayService.validSourceIdentifier($0.scope) })
++                else { throw BetaError("The selected holiday region is invalid.") }
++            }
++            self.schoolScopes = schoolScopes
+             self.country = country; self.regions = selected
+             self.years = Set(years).sorted(); self.regionRequired = regionRequired
+             self.includeSchool = includeSchool && (!regionRequired || !selected.isEmpty)
+@@ -228,7 +265,8 @@
+             guard let owned = managedRegions[kind] else { return true }
+             return region.isEmpty || owned.contains(region)
+         }
+-        func source(country: String, kind: String, region: String, year: Int) throws -> SourceProfile? {
++        func source(country: String, kind: String, region: String, year: Int,
++                    requiredSchoolScope: String? = nil) throws -> SourceProfile? {
+             for id in policies[kind] ?? [] {
+                 guard let raw = sources[id] as? [String: Any], raw["status"] as? String == "verified" else { continue }
+                 guard raw["provider"] as? String == "official-catalog",
+@@ -248,6 +286,7 @@
+                     throw BetaError("The verified holiday source is invalid.")
+                 }
+                 guard sourceCountry == country, sourceKind == kind, years.contains(where: { $0.intValue == year }),
++                      kind != "school-holiday" || requiredSchoolScope == nil || scope == requiredSchoolScope,
+                       !requiresRegion.boolValue || !region.isEmpty,
+                       region.isEmpty || regions.contains(region) else { continue }
+                 return SourceProfile(id: id, revision: revision, scope: scope, kind: kind,
+@@ -331,7 +370,21 @@
+     }
+     public func fetchResult(_ query: Query) async throws -> Result {
+         try Task.checkCancellation()
+-        if Self.officialRegions[query.country] != nil { return try Self.officialResult(query) }
++        if Self.officialRegions[query.country] != nil {
++            guard let schoolScopes = query.schoolScopes else { return try Self.officialResult(query) }
++            // The finite legacy catalog has no scope-bound school profile yet.
++            // Keep its public calendar, but never silently substitute its school rows.
++            let publicQuery = try Query(country: query.country, regions: query.regions, years: query.years,
++                includeSchool: false, regionRequired: query.regionRequired, language: query.displayLanguage)
++            var result = try Self.officialResult(publicQuery)
++            for year in query.years {
++                for selection in schoolScopes {
++                    result.sources.append(SourceState(country: query.country, region: selection.region, kind: "school-holiday",
++                        year: year, sourceId: "", sourceRevision: "", status: "unavailable", scope: ""))
++                }
++            }
++            return result
++        }
+         let routing = try Routing(json: routingJSON, country: query.country)
+         let selections: [Region?] = query.regions.isEmpty ? [nil] : query.regions.map { Optional($0) }
+         let schoolGroups = Self.schoolGroups(query.country)
+@@ -353,11 +406,17 @@
+                 // Public holidays have no school-group filter.
+                 let targets: [Region?] = groupSelection && kind == "public-holiday" ? [nil] : selections
+                 for region in targets {
+-                    if routing.owns(kind: kind, region: region?.code ?? "") {
++                    let selectedScope = kind == "school-holiday" ?
++                        query.schoolScopes?.first(where: { $0.region == (region?.code ?? "") })?.scope : nil
++                    let explicitSchool = kind == "school-holiday" && query.schoolScopes != nil
++                    if routing.owns(kind: kind, region: region?.code ?? "") || explicitSchool {
+                         try Task.checkCancellation()
+                         guard ProcessInfo.processInfo.systemUptime < deadline else { throw RetrievalLimit.deadline }
+-                        guard let source = try routing.source(country: query.country, kind: kind,
+-                            region: region?.code ?? "", year: year) else {
++                        // Explicit selections may only use a verified owned profile of the same type.
++                        // Missing or unowned profiles must not reach the legacy HTTP school path.
++                        guard routing.owns(kind: kind, region: region?.code ?? ""),
++                              let source = try routing.source(country: query.country, kind: kind,
++                                region: region?.code ?? "", year: year, requiredSchoolScope: selectedScope) else {
+                             sources.append(SourceState(country: query.country, region: region?.code ?? "", kind: kind,
+                                 year: year, sourceId: "", sourceRevision: "", status: "unavailable", scope: ""))
+                             continue
+diff --git a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Contract.swift b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Contract.swift
+--- a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Contract.swift
++++ b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Contract.swift
+@@ -56,8 +56,8 @@
+             optional = ["sicherungsordner"]
+         case .feiertage:
+             schema.merge(["land": "string", "region": "string", "regionen": "array", "jahre": "years",
+-                          "ferien": "bool", "regionErforderlich": "bool", "requestId": "string"]) { _, b in b }
+-            optional = ["region", "regionen", "ferien", "regionErforderlich", "requestId"]
++                          "ferien": "bool", "regionErforderlich": "bool", "requestId": "string", "schoolScopes": "array"]) { _, b in b }
++            optional = ["region", "regionen", "ferien", "regionErforderlich", "requestId", "schoolScopes"]
+         case .baum_briefkasten_status:
+             schema["requestId"] = "string"; optional = ["requestId"]
+         case .baum_briefkasten_speichern:
+@@ -132,6 +132,9 @@
+         if let id = fields["requestId"] as? String {
+             guard !id.isEmpty, id.utf8.count <= 1024 else { throw BetaError("Invalid request identifier.") }
+         }
++        if command == .feiertage, fields["schoolScopes"] != nil, fields["requestId"] == nil {
++            throw BetaError("Invalid request identifier.")
++        }
+         if command == .macos_systemzugriff {
+             guard SystemSourcePolicy.Kind(rawValue: fields["art"] as? String ?? "") != nil else { throw BetaError("Invalid macOS source kind.") }
+         }
+@@ -161,6 +164,38 @@
+         }
+     }
+     public func text(_ name: String) -> String { fields[name] as? String ?? "" }
++
++    /// The host and the regression tests use the same validated request-to-query path.
++    public func holidayQuery(language: String) throws -> HolidayService.Query {
++        guard command == .feiertage else { throw BetaError("Invalid bridge fields.") }
++        var regions: [HolidayService.Region] = []
++        let selected = text("region")
++        if !selected.isEmpty { regions = [.init(code: selected, name: "")] }
++        else if let raw = fields["regionen"] as? [Any] {
++            guard raw.count <= 26 else { throw BetaError("Too many holiday regions were selected.") }
++            for item in raw {
++                if let pair = item as? [String], pair.count == 2 { regions.append(.init(code: pair[0], name: pair[1])) }
++                else if let item = item as? [String: String], let code = item["code"], let title = item["name"] {
++                    regions.append(.init(code: code, name: title))
++                } else { throw BetaError("The selected holiday region is invalid.") }
++            }
++        }
++        let scopes = try HolidayService.SchoolSelection.decode(fields["schoolScopes"])
++        return try HolidayService.Query(country: text("land"), regions: regions,
++            years: fields["jahre"] as? [Int] ?? [], includeSchool: fields["ferien"] as? Bool ?? true,
++            regionRequired: fields["regionErforderlich"] as? Bool ?? false, language: language, schoolScopes: scopes)
++    }
++
++    /// Echo the actual accepted v1 selection only for an explicitly correlated request.
++    /// Legacy callback fields are unchanged; this is not yet a shared Web capability gate.
++    public func holidayResponse(_ result: HolidayService.Result, query: HolidayService.Query, report: String) -> [String: Any] {
++        var response: [String: Any] = ["feiertage": result.entries.map { $0.organizerValue }, "jahre": query.years,
++            "abrufbereiche": result.coverage.map { $0.organizerValue },
++            "quellen": result.sources.map { $0.organizerValue }, "bericht": report]
++        if let scopes = query.schoolScopes { response["schoolScopes"] = scopes.map { $0.organizerValue } }
++        if let id = fields["requestId"] as? String { response["requestId"] = id }
++        return response
++    }
+ }
+ 
+ public enum Document {
+diff --git a/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift b/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift
+--- a/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift
++++ b/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift
+@@ -899,35 +899,17 @@
+             }
+         case .feiertage:
+             guard plain != nil else { throw BetaError("Unlock first.") }
+-            var regions: [HolidayService.Region] = []
+-            let selected = request.text("region")
+-            if !selected.isEmpty { regions = [.init(code: selected, name: "")] }
+-            else if let raw = request.fields["regionen"] as? [Any] {
+-                guard raw.count <= 26 else { throw BetaError("Too many holiday regions were selected.") }
+-                for item in raw {
+-                    if let pair = item as? [String], pair.count == 2 { regions.append(.init(code: pair[0], name: pair[1])) }
+-                    else if let item = item as? [String: String], let code = item["code"], let title = item["name"] {
+-                        regions.append(.init(code: code, name: title))
+-                    } else { throw BetaError("The selected holiday region is invalid.") }
+-                }
+-            }
+             let selectedLanguage = regional(plain)["language"] as? String ?? "system"
+             let holidayLanguage = selectedLanguage == "system" ? (Locale.preferredLanguages.first ?? "EN") : selectedLanguage
+             let holidayGeneration = documentGeneration
+             let holidayRequestID = request.fields["requestId"] as? String
+             let holidayMessage = tr("The holidays were imported.")
+-            let query = try HolidayService.Query(country: request.text("land"), regions: regions,
+-                years: request.fields["jahre"] as? [Int] ?? [], includeSchool: request.fields["ferien"] as? Bool ?? true,
+-                regionRequired: request.fields["regionErforderlich"] as? Bool ?? false,
+-                language: holidayLanguage)
++            let query = try request.holidayQuery(language: holidayLanguage)
+             Task {
+                 var response: [String: Any]
+                 do {
+                     let result = try await HolidayService().fetchResult(query)
+-                    response = ["feiertage": result.entries.map { $0.organizerValue }, "jahre": query.years,
+-                                "abrufbereiche": result.coverage.map { $0.organizerValue },
+-                                "quellen": result.sources.map { $0.organizerValue },
+-                                "bericht": holidayMessage]
++                    response = request.holidayResponse(result, query: query, report: holidayMessage)
+                 } catch { response = ["fehler": error.localizedDescription] }
+                 if let id = holidayRequestID { response["requestId"] = id }
+                 let result = response
+diff --git a/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayScopeSelectionTests.swift b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayScopeSelectionTests.swift
+new file mode 100644
+--- /dev/null
++++ b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayScopeSelectionTests.swift
+@@ -0,0 +1,147 @@
++import Foundation
++import XCTest
++@testable import BetaCore
++
++final class HolidayScopeSelectionTests: XCTestCase {
++    private final class ScopeTransport: BoundedHTTPTransport {
++        var calls: [String] = []
++        func send(_ request: BoundedHTTPRequest) async throws -> BoundedHTTPResponse {
++            let fields = URLComponents(url: request.url, resolvingAgainstBaseURL: false)!.queryItems!
++            let area = fields.first { $0.name == "subdivisionCode" }?.value ?? ""
++            let date = fields.first { $0.name == "validFrom" }!.value!
++            calls.append(request.url.path + ":" + area + ":" + date)
++            XCTAssertEqual(request.url.path, "/PublicHolidays", "Explicit school queries must never fall back to HTTP")
++            let row: [String: Any] = ["startDate": date, "endDate": date, "name": "Public fixture",
++                "type": "Public", "temporalScope": "FullDay", "nationwide": true, "subdivisions": []]
++            return BoundedHTTPResponse(status: 200, body: try JSONSerialization.data(withJSONObject: [row]))
++        }
++    }
++    private func selection(_ country: String, _ region: String, _ scope: String) -> [String: Any] {
++        ["version": 1, "country": country, "region": region, "scope": scope]
++    }
++    private func fields(_ country: String = "PL", _ regions: [String] = ["PL-LB"],
++                        _ years: [Int] = [2027], _ scopes: Any? = nil) -> [String: Any] {
++        var value: [String: Any] = ["cmd": "feiertage", "land": country, "region": "",
++            "regionen": regions.map { [$0, $0] }, "jahre": years, "ferien": true, "requestId": "scope-test"]
++        if let scopes { value["schoolScopes"] = scopes }
++        return value
++    }
++    private func request(_ value: [String: Any]) throws -> Request {
++        try Request(Document.encode(value))
++    }
++    private func alternateRegistry(disjointYears: Bool = false, blocked: Bool = false) throws -> String {
++        var root = try JSONSerialization.jsonObject(with: Data(OfficialHolidayCatalogData.routingJson.utf8)) as! [String: Any]
++        var sources = root["sources"] as! [String: [String: Any]]
++        var original = sources["pl-men-general"]!, alternate = original
++        alternate["scope"] = "synthetic-other-school"; alternate["revision"] = String(repeating: "a", count: 64)
++        if blocked { original["status"] = "blocked" }
++        if disjointYears { original["years"] = [2026]; alternate["years"] = [2027] }
++        sources["pl-men-general"] = original; sources["synthetic-other-school"] = alternate
++        var policies = root["policies"] as! [[String: Any]]
++        let index = policies.firstIndex { $0["country"] as? String == "PL" && $0["art"] as? String == "school-holiday" }!
++        policies[index]["sources"] = ["synthetic-other-school", "pl-men-general"]
++        root["sources"] = sources; root["policies"] = policies
++        return try Document.encode(root)
++    }
++    private func schools(_ result: HolidayService.Result) -> [HolidayService.Entry] {
++        result.entries.filter { $0.kind == "school-holiday" }
++    }
++    func testLegacyPriorityAndExplicitScope() async throws {
++        let t = ScopeTransport(), service = HolidayService(transport: t, routingJSON: try alternateRegistry())
++        let old = try request(fields()), legacy = try await service.fetchResult(old.holidayQuery(language: "DE"))
++        XCTAssertFalse(schools(legacy).isEmpty)
++        XCTAssertTrue(schools(legacy).allSatisfy { $0.sourceScope == "synthetic-other-school" })
++        let explicit = try request(fields("PL", ["PL-LB"], [2027], [selection("PL", "PL-LB", "general-public-school")]))
++        let query = try explicit.holidayQuery(language: "DE"), chosen = try await service.fetchResult(query)
++        XCTAssertFalse(schools(chosen).isEmpty)
++        XCTAssertTrue(schools(chosen).allSatisfy { $0.sourceId == "pl-men-general" && $0.sourceScope == "general-public-school" &&
++            $0.regions == ["PL-LB"] && $0.selectedRegions == ["PL-LB"] && !$0.sourceRecordId.isEmpty })
++        XCTAssertEqual(t.calls, ["/PublicHolidays:PL-LB:2027-01-01", "/PublicHolidays:PL-LB:2027-01-01"])
++        XCTAssertTrue(chosen.coverage.allSatisfy { $0.kind == "public-holiday" })
++        XCTAssertEqual(chosen.sources.map(\.scope), ["general-public-school"])
++        let envelope = try Document.object(Document.encode(explicit.holidayResponse(chosen, query: query, report: "fixture")))
++        XCTAssertEqual(envelope["requestId"] as? String, "scope-test")
++        XCTAssertEqual(try HolidayService.SchoolSelection.decode(envelope["schoolScopes"]), query.schoolScopes)
++        XCTAssertEqual(envelope["jahre"] as? [Int], [2027])
++        let oldResponse = old.holidayResponse(legacy, query: try old.holidayQuery(language: "DE"), report: "fixture")
++        XCTAssertNil(oldResponse["schoolScopes"])
++    }
++    func testPerRegionChoicesAreNotUnited() async throws {
++        let t = ScopeTransport(), service = HolidayService(transport: t, routingJSON: try alternateRegistry())
++        let req = try request(fields("PL", ["PL-LB", "PL-LU"], [2027], [
++            selection("PL", "PL-LB", "general-public-school"), selection("PL", "PL-LU", "synthetic-other-school")]))
++        let result = try await service.fetchResult(req.holidayQuery(language: "PL"))
++        XCTAssertEqual(Set(schools(result).flatMap(\.selectedRegions)), Set(["PL-LB", "PL-LU"]))
++        for row in schools(result) {
++            XCTAssertEqual(row.selectedRegions.count, 1)
++            XCTAssertEqual(row.sourceScope, row.selectedRegions == ["PL-LB"] ? "general-public-school" : "synthetic-other-school")
++            XCTAssertEqual(row.regions, row.selectedRegions)
++        }
++        XCTAssertEqual(Set(result.sources.map(\.scope)), Set(["general-public-school", "synthetic-other-school"]))
++        XCTAssertEqual(t.calls.count, 2)
++        XCTAssertFalse(result.coverage.contains { $0.kind == "school-holiday" })
++    }
++    func testYearAndBlockedScopeDoNotSelectAlternative() async throws {
++        for blocked in [false, true] {
++            let t = ScopeTransport(), service = HolidayService(transport: t, routingJSON: try alternateRegistry(disjointYears: true, blocked: blocked))
++            let req = try request(fields("PL", ["PL-LB"], [2026, 2027], [selection("PL", "PL-LB", "general-public-school")]))
++            let result = try await service.fetchResult(req.holidayQuery(language: "EN"))
++            XCTAssertEqual(t.calls.count, 2)
++            XCTAssertFalse(result.entries.filter { $0.kind == "public-holiday" }.isEmpty)
++            XCTAssertTrue(schools(result).allSatisfy { $0.sourceScope == "general-public-school" && $0.start <= "2026-12-31" })
++            XCTAssertEqual(result.sources.first { $0.year == 2027 }?.status, "unavailable")
++            XCTAssertEqual(result.sources.first { $0.year == 2027 }?.sourceId, "")
++            if blocked { XCTAssertTrue(schools(result).isEmpty); XCTAssertTrue(result.sources.allSatisfy { $0.status == "unavailable" }) }
++            else { XCTAssertFalse(schools(result).isEmpty) }
++            XCTAssertFalse(result.coverage.contains { $0.kind == "school-holiday" })
++        }
++    }
++    func testExplicitUnownedAndFiniteLegacyCatalogNeverSubstitute() async throws {
++        let t = ScopeTransport(), service = HolidayService(transport: t)
++        let de = try request(fields("DE", ["DE-SN"], [2027], [selection("DE", "DE-SN", "unavailable-school")]))
++        let result = try await service.fetchResult(de.holidayQuery(language: "DE"))
++        XCTAssertTrue(schools(result).isEmpty)
++        XCTAssertEqual(t.calls, ["/PublicHolidays:DE-SN:2027-01-01"])
++        XCTAssertEqual(result.sources.map(\.status), ["unavailable"])
++        XCTAssertFalse(result.entries.isEmpty)
++        XCTAssertFalse(result.coverage.contains { $0.kind == "school-holiday" })
++        let us = try request(fields("US", ["US-FED"], [2027], [selection("US", "US-FED", "unavailable-school")]))
++        let finite = try await service.fetchResult(us.holidayQuery(language: "EN"))
++        XCTAssertFalse(finite.entries.isEmpty)
++        XCTAssertTrue(schools(finite).isEmpty)
++        XCTAssertEqual(finite.sources.map(\.status), ["unavailable"])
++        XCTAssertEqual(t.calls.count, 1, "Finite catalog stays offline")
++    }
++    func testCzechPublicAliasAndNegativeScope() async throws {
++        let t = ScopeTransport(), service = HolidayService(transport: t)
++        let req = try request(fields("CZ", ["CZ-PR-6-10"], [2027], [selection("CZ", "CZ-PR-6-10", "unavailable-school")]))
++        let result = try await service.fetchResult(req.holidayQuery(language: "CS"))
++        XCTAssertTrue(schools(result).isEmpty)
++        XCTAssertEqual(t.calls, ["/PublicHolidays:CZ-PR:2027-01-01"])
++        XCTAssertEqual(result.sources.first?.region, "CZ-PR-6-10")
++        XCTAssertEqual(result.sources.first?.status, "unavailable")
++        XCTAssertTrue(result.entries.contains { $0.kind == "public-holiday" })
++    }
++    func testInvalidSelectionEnvelopesAreRejected() throws {
++        let valid = selection("PL", "PL-LB", "general-public-school")
++        var wrongVersion = valid; wrongVersion["version"] = 2
++        var boolVersion = valid; boolVersion["version"] = true
++        var extra = valid; extra["sourceId"] = "pl-men-general"
++        var missing = valid; missing.removeValue(forKey: "scope")
++        let invalid: [Any] = [NSNull(), "general-public-school", [Any](), [wrongVersion], [boolVersion], [extra], [missing],
++            [selection("CZ", "PL-LB", "general-public-school")], [selection("PL", "PL-LU", "general-public-school")],
++            [selection("PL", "PL-LB", "")], [selection("PL", "PL-LB", "bad scope")], [valid, valid],
++            Array(repeating: valid, count: 27)]
++        for (i, value) in invalid.enumerated() {
++            XCTAssertThrowsError(try request(fields("PL", ["PL-LB"], [2027], value)).holidayQuery(language: "EN"), "invalid \(i)")
++        }
++        var missingID = fields("PL", ["PL-LB"], [2027], [valid]); missingID.removeValue(forKey: "requestId")
++        XCTAssertThrowsError(try request(missingID))
++        var off = fields("PL", ["PL-LB"], [2027], [valid]); off["ferien"] = false
++        XCTAssertThrowsError(try request(off).holidayQuery(language: "DE"))
++        let partial = fields("PL", ["PL-LB", "PL-LU"], [2027], [valid])
++        XCTAssertThrowsError(try request(partial).holidayQuery(language: "PL"))
++        var old = fields(); old.removeValue(forKey: "requestId")
++        XCTAssertNil(try request(old).holidayQuery(language: "EN").schoolScopes)
++    }
++}

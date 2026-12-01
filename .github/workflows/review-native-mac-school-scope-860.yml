@@ -1,0 +1,37 @@
+name: Review native Mac school scope 860
+on:
+  push:
+    branches: [review/holiday-native-school-scope-mac-860-20261201]
+permissions:
+  contents: read
+jobs:
+  mac-school-scope:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Apply exact regional prerequisite and scope patch, then compile and test
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 0ea2f431f06b4d7a3b6b2cd23dd35ccfa96d5cfb HEAD
+          git diff --exit-code 0ea2f431f06b4d7a3b6b2cd23dd35ccfa96d5cfb HEAD -- . ':!.github/workflows/review-native-mac-school-scope-860.yml' ':!patches/codereview-holiday-native-school-scope-mac-2026-12-01'
+          git show 77f27ea4ae0e344c73db819f9ae7eef6a7900af9:patches/review-regional-integrated-860/03-swift.patch > "$RUNNER_TEMP/03-swift.patch"
+          test "$(git hash-object "$RUNNER_TEMP/03-swift.patch")" = bb3f6e714d8178fc4aa726d9df0ae5a3b93458c5
+          git apply --check "$RUNNER_TEMP/03-swift.patch"
+          git apply "$RUNNER_TEMP/03-swift.patch"
+          shasum -a 256 patches/codereview-holiday-native-school-scope-mac-2026-12-01/mac-school-scope-860.patch
+          git apply --check patches/codereview-holiday-native-school-scope-mac-2026-12-01/mac-school-scope-860.patch
+          git apply patches/codereview-holiday-native-school-scope-mac-2026-12-01/mac-school-scope-860.patch
+          git apply --reverse --check patches/codereview-holiday-native-school-scope-mac-2026-12-01/mac-school-scope-860.patch
+          git diff --exit-code -- contracts/holiday-source-routing.json Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift
+          swift --version
+          swift test --package-path Magnolie-Organizer-macOS-Beta --filter HolidayScopeSelectionTests
+          swift build --package-path Magnolie-Organizer-macOS-Beta --target MacBeta
+          swift test --package-path Magnolie-Organizer-macOS-Beta --filter HolidayServiceTests
+          swiftc Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift Magnolie-Organizer-macOS-Beta/tests/holiday-groups-live/Doubles.swift Magnolie-Organizer-macOS-Beta/tests/holiday-regional-ownership/Probe.swift -o "$RUNNER_TEMP/ownership"
+          "$RUNNER_TEMP/ownership"
+          git diff --exit-code -- contracts/holiday-source-routing.json Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift
