@@ -127,6 +127,21 @@ aufgeführt.
   die geprüfte Lizenz- bzw. Web-Projektion. Die Paketabnahme auf finalen
   Bytes und gehostete Providerkorrekturen bleiben offen.
 
+  Die vollständige Folgepatchreihe in `d16bdeec6` ergänzt den regionalen
+  Kalenderkatalog, die amtlichen Schulferienquellen MEN und MŠMT sowie
+  sichtbare Quellenbelege bei fehlenden oder zurückgezogenen Quellen,
+  auch nach erneutem Abruf und Wiederöffnen. Negative Belege berechtigen
+  nicht zum Ersetzen gespeicherter Kalendereinträge. 119 Python-Tests,
+  397 Länder- und Katalogprüfungen, 14 Desktop-Testprogramme sowie 64
+  Wiederöffnungs- und Mehrfachabruffälle bestanden. Linux- und Windows-
+  Quellprojektionen übernehmen den neuen OpenHolidays-Beileger bytegleich.
+  Die tatsächlichen C#-Abrufpfade bestanden 239 Fälle, der Tablet-Service
+  67 JVM-Fälle und die Mac-Oberflächenprojektion auf der öffentlichen
+  Desktopbasis 831 DOM-Prüfungen. Für 2.0.31 ist die feste Mac-Handbuchbindung
+  separat in [#888](https://github.com/maik3531/Magnolie-Organizer/issues/888)
+  erfasst.
+  Neue Paketbauten und installierte Abnahmen bleiben unter #113 und #810.
+
 - [#875](https://github.com/maik3531/Magnolie-Organizer/issues/875): Die
   Linux-Quellprojektion übernimmt den genau benannten OpenHolidays-
   Lizenzbeileger der Kalender-Fixtures bytegleich. Andere TXT-Dateien
