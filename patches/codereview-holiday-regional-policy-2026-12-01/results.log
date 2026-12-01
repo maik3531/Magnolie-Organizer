@@ -1,0 +1,35 @@
+2026-12-01T03:40:10.6069658Z [36;1mgrep -E '^FAIL: test_sibling_keeps_existing_query' /tmp/regional-policy/baseline.log[0m
+2026-12-01T03:40:10.6070082Z [36;1mgrep -E '^FAIL: test_mixed_selection' /tmp/regional-policy/baseline.log[0m
+2026-12-01T03:40:21.9196006Z test_exact_owned_and_unpublished (test_holiday_regional_ownership.RegionalOwnershipTests.test_exact_owned_and_unpublished) ... ok
+2026-12-01T03:40:21.9197165Z test_invalid_ownership_rejected_before_provider (test_holiday_regional_ownership.RegionalOwnershipTests.test_invalid_ownership_rejected_before_provider) ... 
+2026-12-01T03:40:21.9198063Z   test_invalid_ownership_rejected_before_provider (test_holiday_regional_ownership.RegionalOwnershipTests.test_invalid_ownership_rejected_before_provider) (invalid=None) ... FAIL
+2026-12-01T03:40:21.9198942Z test_invalid_ownership_rejected_before_provider (test_holiday_regional_ownership.RegionalOwnershipTests.test_invalid_ownership_rejected_before_provider) ... FAIL
+2026-12-01T03:40:21.9200000Z test_mixed_selection_does_not_globally_block_or_leak (test_holiday_regional_ownership.RegionalOwnershipTests.test_mixed_selection_does_not_globally_block_or_leak) ... FAIL
+2026-12-01T03:40:21.9200844Z test_opt_out_and_original_countrywide_policies (test_holiday_regional_ownership.RegionalOwnershipTests.test_opt_out_and_original_countrywide_policies) ... ok
+2026-12-01T03:40:21.9201983Z test_sibling_keeps_existing_query_but_not_national_authority (test_holiday_regional_ownership.RegionalOwnershipTests.test_sibling_keeps_existing_query_but_not_national_authority) ... FAIL
+2026-12-01T03:40:21.9202927Z test_sibling_rejects_managed_and_out_of_year_rows (test_holiday_regional_ownership.RegionalOwnershipTests.test_sibling_rejects_managed_and_out_of_year_rows) ... FAIL
+2026-12-01T03:40:21.9203773Z test_unselected_and_blocked_never_fall_back (test_holiday_regional_ownership.RegionalOwnershipTests.test_unselected_and_blocked_never_fall_back) ... FAIL
+2026-12-01T03:40:21.9204911Z FAIL: test_invalid_ownership_rejected_before_provider (test_holiday_regional_ownership.RegionalOwnershipTests.test_invalid_ownership_rejected_before_provider) (invalid=None)
+2026-12-01T03:40:21.9208721Z FAIL: test_invalid_ownership_rejected_before_provider (test_holiday_regional_ownership.RegionalOwnershipTests.test_invalid_ownership_rejected_before_provider)
+2026-12-01T03:40:21.9213283Z FAIL: test_mixed_selection_does_not_globally_block_or_leak (test_holiday_regional_ownership.RegionalOwnershipTests.test_mixed_selection_does_not_globally_block_or_leak)
+2026-12-01T03:40:21.9219777Z FAIL: test_sibling_keeps_existing_query_but_not_national_authority (test_holiday_regional_ownership.RegionalOwnershipTests.test_sibling_keeps_existing_query_but_not_national_authority)
+2026-12-01T03:40:21.9225303Z FAIL: test_sibling_rejects_managed_and_out_of_year_rows (test_holiday_regional_ownership.RegionalOwnershipTests.test_sibling_rejects_managed_and_out_of_year_rows)
+2026-12-01T03:40:21.9230531Z FAIL: test_unselected_and_blocked_never_fall_back (test_holiday_regional_ownership.RegionalOwnershipTests.test_unselected_and_blocked_never_fall_back)
+2026-12-01T03:40:21.9234117Z Ran 29 tests in 11.116s
+2026-12-01T03:40:21.9234307Z FAILED (failures=6)
+2026-12-01T03:40:21.9234887Z FAIL: test_sibling_keeps_existing_query_but_not_national_authority (test_holiday_regional_ownership.RegionalOwnershipTests.test_sibling_keeps_existing_query_but_not_national_authority)
+2026-12-01T03:40:21.9235802Z FAIL: test_mixed_selection_does_not_globally_block_or_leak (test_holiday_regional_ownership.RegionalOwnershipTests.test_mixed_selection_does_not_globally_block_or_leak)
+2026-12-01T03:40:30.7723767Z test_exact_owned_and_unpublished (test_holiday_regional_ownership.RegionalOwnershipTests.test_exact_owned_and_unpublished) ... ok
+2026-12-01T03:40:31.1559990Z test_invalid_ownership_rejected_before_provider (test_holiday_regional_ownership.RegionalOwnershipTests.test_invalid_ownership_rejected_before_provider) ... ok
+2026-12-01T03:40:31.5348576Z test_mixed_selection_does_not_globally_block_or_leak (test_holiday_regional_ownership.RegionalOwnershipTests.test_mixed_selection_does_not_globally_block_or_leak) ... ok
+2026-12-01T03:40:31.9123625Z test_opt_out_and_original_countrywide_policies (test_holiday_regional_ownership.RegionalOwnershipTests.test_opt_out_and_original_countrywide_policies) ... ok
+2026-12-01T03:40:32.2976400Z test_sibling_keeps_existing_query_but_not_national_authority (test_holiday_regional_ownership.RegionalOwnershipTests.test_sibling_keeps_existing_query_but_not_national_authority) ... ok
+2026-12-01T03:40:32.6886625Z test_sibling_rejects_managed_and_out_of_year_rows (test_holiday_regional_ownership.RegionalOwnershipTests.test_sibling_rejects_managed_and_out_of_year_rows) ... ok
+2026-12-01T03:40:33.0113102Z test_unselected_and_blocked_never_fall_back (test_holiday_regional_ownership.RegionalOwnershipTests.test_unselected_and_blocked_never_fall_back) ... ok
+2026-12-01T03:40:33.0114348Z Ran 29 tests in 11.020s
+2026-12-01T03:40:33.0122058Z OK
+2026-12-01T03:40:41.8790159Z Ran 22 tests in 8.773s
+2026-12-01T03:40:41.8790414Z OK
+2026-12-01T03:40:55.8139083Z Ran 36 tests in 13.863s
+2026-12-01T03:40:55.8139287Z OK
+2026-12-01T03:40:56.4955662Z {"ok": true, "countries": 36, "entries": 3028, "generatedFiles": 10, "checkOnly": true}
