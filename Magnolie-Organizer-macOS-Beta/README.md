@@ -338,13 +338,14 @@ python3 tools/build_dev.py --import-runtime /absolute/private/build/import-pytho
 ```
 
 This path tests and compiles the optimized Swift `release` configuration on
-the native architecture. It writes the locally ad-hoc-signed `.app` and the
-verified checkout inventory to a new private directory outside the sources.
-The build manifest explicitly records that Apple has not notarized the app.
-The `.app` is the application bundle; a distribution ZIP can carry it intact.
-Release packaging, hash binding, a start from the final package on both native
-architectures, and release approval are separate. This command does not create
-an installer, change Gatekeeper settings, or publish anything.
+the native architecture. It writes the locally ad-hoc-signed `.app` and an
+unsigned `.pkg` for macOS Installer to a new private directory outside the
+sources. The package installs the app under `/Applications` without installer
+scripts. After checking package structure, the builder binds the exact PKG
+hash and size to the checkout inventory in `candidate.json`. The record
+explicitly states that Apple has not notarized it. Native installation and
+launch from the final PKG on both architectures remain separate acceptance
+steps. The builder does not install, change Gatekeeper settings, or publish.
 
 The candidate workflow additionally checks the actual production Swift import
 process with the signed bundled Python helper and an original OR6 fixture,

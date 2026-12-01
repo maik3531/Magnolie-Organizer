@@ -8,11 +8,13 @@ import plistlib
 import shutil
 import subprocess
 import sys
+import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from candidate_sources import REPO, capture
 from project_ui import BETA, GENERATED, verify
 from airplay_bundle import build_airplay_bundle, macos_deployment_target
-from import_python_bundle import bundle_runtime
+from import_python_bundle import bundle_runtime, sha256
 
 
 def verify_macos_deployment(executable, minimum):
@@ -50,6 +52,9 @@ def main():
     configuration = "release" if candidate else "debug"
     architecture = platform.machine()
     if candidate:
+        for tool in ("pkgbuild", "pkgutil"):
+            if not shutil.which(tool):
+                raise RuntimeError("Missing Apple installer tool: " + tool)
         destination = arguments.non_notarized_output
         if destination.is_symlink() or destination.exists() or destination.resolve().is_relative_to(REPO):
             raise RuntimeError("Choose a new private candidate directory outside the source checkout.")
@@ -130,13 +135,48 @@ def main():
         # this verifies the enclosing seals without modifying nested signatures.
         subprocess.run(["codesign", "--verify", "--strict", "--deep", str(app)], check=True)
     if candidate:
-        if source_proof != capture(REPO, arguments.expected_commit):
-            raise RuntimeError("Candidate source inventory changed during the build.")
-        with (output / "sources.json").open("x", encoding="utf-8") as proof:
+        filename = f"Magnolie-Organizer-macOS-{identity['version']}-{architecture}-not-notarized.pkg"
+        package = output / filename
+        installer_id = identity["bundleIdentifier"] + ".installer"
+        with tempfile.TemporaryDirectory(prefix="magnolie-pkg-", dir=output) as staging:
+            unverified = Path(staging) / filename
+            expanded = Path(staging) / "expanded"
+            subprocess.run(["pkgbuild", "--component", str(app), "--install-location", "/Applications",
+                            "--identifier", installer_id, "--version", identity["bundleVersion"], str(unverified)],
+                           check=True, timeout=180)
+            subprocess.run(["pkgutil", "--expand", str(unverified), str(expanded)], check=True, timeout=90)
+            metadata = ET.parse(expanded / "PackageInfo").getroot()
+            if (metadata.tag != "pkg-info" or metadata.get("identifier") != installer_id
+                    or metadata.get("version") != identity["bundleVersion"]
+                    or metadata.get("install-location") != "/Applications"
+                    or metadata.find("scripts") is not None
+                    or not (expanded / "Payload").is_file() or (expanded / "Scripts").exists()):
+                raise RuntimeError("The installer package does not match the expected app component.")
+            if source_proof != capture(REPO, arguments.expected_commit):
+                raise RuntimeError("Candidate source inventory changed during the build.")
+            package_hash = sha256(unverified)
+            unverified.rename(package)
+        source_path = output / "sources.json"
+        with source_path.open("x", encoding="utf-8") as proof:
             json.dump(source_proof, proof, indent=2, sort_keys=True)
             proof.write("\n")
-    print(str(app))
-    print("Optimized candidate, ad-hoc signed and not notarized by Apple."
+        record = {
+            "schema": 1, "sourceCommit": arguments.expected_commit,
+            "version": identity["version"], "bundleIdentifier": identity["bundleIdentifier"],
+            "architecture": architecture, "configuration": configuration,
+            "package": {"name": package.name, "bytes": package.stat().st_size, "sha256": package_hash},
+            "installerIdentifier": installer_id,
+            "sourceProofSha256": sha256(source_path),
+            "appSigning": "ad-hoc", "installerSigning": "unsigned", "notarizedByApple": False,
+            "nativeAcceptance": False, "publicationPerformed": False,
+        }
+        with (output / "candidate.json").open("x", encoding="utf-8") as file:
+            json.dump(record, file, indent=2, sort_keys=True)
+            file.write("\n")
+        print(str(package))
+    else:
+        print(str(app))
+    print("Optimized candidate: unsigned installer, ad-hoc-signed app, not notarized by Apple."
           if candidate else "Development bundle only.")
     print("No native UI acceptance or publication implied.")
 
@@ -144,6 +184,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, RuntimeError, ET.ParseError, subprocess.SubprocessError) as error:
         print("macOS Beta build blocked: " + str(error), file=sys.stderr)
         sys.exit(1)

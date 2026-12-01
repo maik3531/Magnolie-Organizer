@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check candidate routing without an Apple SDK or any signing tools."""
 import contextlib
+from hashlib import sha256
 import io
 import json
 from pathlib import Path
@@ -23,6 +24,7 @@ class BundleBuild(unittest.TestCase):
         self.repo = self.root / "source"
         self.beta = self.repo / "mac"
         shutil.copytree(BETA / "Resources", self.beta / "Resources")
+        self.identity = json.loads((self.beta / "Resources/BetaIdentity.json").read_text())
         self.generated = self.beta / "Generated"
         helper = self.generated / "ImportHelper"
         helper.mkdir(parents=True)
@@ -35,6 +37,7 @@ class BundleBuild(unittest.TestCase):
         self.commit = "a" * 40
         self.source = {"portCommit": self.commit}
         self.architectures = "arm64\n"
+        self.installer_location = "/Applications"
 
     def tool_output(self, args, **kwargs):
         if args[:2] == ["swift", "build"]:
@@ -42,6 +45,19 @@ class BundleBuild(unittest.TestCase):
         if args[:2] == ["xcrun", "lipo"]:
             return self.architectures
         self.fail(f"Unexpected tool command: {args!r}")
+
+    def run_tool(self, args, **kwargs):
+        if args[0] == "pkgbuild":
+            Path(args[-1]).write_bytes(b"synthetic installer bytes")
+        if args[:2] == ["pkgutil", "--expand"]:
+            expanded = Path(args[-1])
+            expanded.mkdir()
+            identifier = self.identity["bundleIdentifier"] + ".installer"
+            version = self.identity["bundleVersion"]
+            (expanded / "PackageInfo").write_text(
+                f'<pkg-info identifier="{identifier}" version="{version}"'
+                f' install-location="{self.installer_location}"/>')
+            (expanded / "Payload").write_bytes(b"synthetic app payload")
 
     @contextlib.contextmanager
     def build(self, *arguments):
@@ -54,7 +70,7 @@ class BundleBuild(unittest.TestCase):
             stack.enter_context(patch.object(build_dev, "verify_macos_deployment"))
             stack.enter_context(patch.object(build_dev, "bundle_runtime",
                                              return_value={"pin": {"version": "fixture", "sourceSHA256": "fixture"}}))
-            calls = stack.enter_context(patch.object(build_dev.subprocess, "run"))
+            calls = stack.enter_context(patch.object(build_dev.subprocess, "run", side_effect=self.run_tool))
             stack.enter_context(patch.object(build_dev.subprocess, "check_output", side_effect=self.tool_output))
             capture = stack.enter_context(patch.object(build_dev, "capture", return_value=self.source))
             stack.enter_context(patch.object(sys, "argv",
@@ -78,6 +94,27 @@ class BundleBuild(unittest.TestCase):
         self.assertEqual(manifest["signing"], "ad-hoc, not notarized by Apple")
         self.assertFalse(manifest["nativeUIValidated"])
         self.assertFalse(manifest["productionRelease"])
+        package, = self.destination.glob("*.pkg")
+        candidate = json.loads((self.destination / "candidate.json").read_text())
+        self.assertIn("arm64-not-notarized.pkg", package.name)
+        self.assertEqual(candidate["package"]["sha256"], sha256(package.read_bytes()).hexdigest())
+        self.assertEqual(candidate["sourceProofSha256"], sha256((self.destination / "sources.json").read_bytes()).hexdigest())
+        self.assertEqual(candidate["installerSigning"], "unsigned")
+        self.assertFalse(candidate["notarizedByApple"])
+        self.assertFalse(candidate["nativeAcceptance"])
+        create, = [command for command in commands if command[0] == "pkgbuild"]
+        self.assertEqual(create[1:5], ["--component", str(record.parents[2]), "--install-location", "/Applications"])
+        self.assertNotIn("--scripts", create)
+        self.assertNotIn("--sign", create)
+        self.assertTrue(any(command[:2] == ["pkgutil", "--expand"] for command in commands))
+
+    def test_wrong_installer_location_never_writes_candidate_record(self):
+        self.installer_location = "/unexpected"
+        with self.build("--non-notarized-output", str(self.destination), "--expected-commit", self.commit):
+            with self.assertRaisesRegex(RuntimeError, "expected app component"):
+                build_dev.main()
+        self.assertFalse((self.destination / "candidate.json").exists())
+        self.assertEqual(list(self.destination.glob("*.pkg")), [])
 
     def test_wrong_architecture_and_changed_source_never_write_proof(self):
         for fail_architecture in (True, False):
@@ -95,6 +132,7 @@ class BundleBuild(unittest.TestCase):
             build_dev.main()
         commands = [call.args[0] for call in calls.call_args_list]
         self.assertIn(["swift", "build", "-c", "debug", "--jobs", "2"], commands)
+        self.assertFalse(any(command[0] in {"pkgbuild", "pkgutil"} for command in commands))
         capture.assert_not_called()
         self.assertFalse(self.destination.exists())
 
