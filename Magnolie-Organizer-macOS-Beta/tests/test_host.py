@@ -100,7 +100,6 @@ class ProjectionTests(unittest.TestCase):
 
     def test_canonical_manual_is_bundled_unchanged_and_hashed(self):
         prefix = "magnolie-handbuch/web/"
-        self.assertEqual(json.loads(self.snapshot[prefix + "version.json"])["version"], "2.0.30")
         with tempfile.TemporaryDirectory() as temp:
             temp = canonical_temporary_root(temp)
             target = Path(temp) / "UI"
@@ -112,6 +111,16 @@ class ProjectionTests(unittest.TestCase):
             hashes = projection.tree_hashes(target)
             self.assertIn("manual/index.html", hashes)
             self.assertIn("manual/handbuch.js", hashes)
+            self.assertIn("manual/version.json", hashes)
+
+    def test_manual_from_a_different_desktop_version_is_refused(self):
+        mismatched = dict(self.snapshot)
+        mismatched["magnolie-handbuch/web/version.json"] = b'{"version":"9999.0.0"}'
+        with tempfile.TemporaryDirectory() as temp:
+            target = canonical_temporary_root(temp) / "UI"
+            with self.assertRaisesRegex(ValueError, "must match the selected desktop version"):
+                projection.project(mismatched, target)
+            self.assertFalse(target.exists())
 
     def test_identity_and_no_stable_workflow(self):
         with (BETA / "Resources/Info.plist").open("rb") as stream:

@@ -260,11 +260,15 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         documentGeneration = UUID()
         let data: Any = try text.map { try Document.plain($0) } ?? [:]
         let preferences = regional(text)
+        let manualVersion = Bundle.main.resourceURL.flatMap {
+            try? ManualContent(root: $0.appendingPathComponent("UI/manual")).version
+        }
         localize(preferences)
         send("init", ["daten": data, "neu": new, "echterErststart": new, "gesperrt": locked,
                       "regional": preferences.isEmpty ? ["language": "system"] : preferences,
                       "kennwort": encryption != nil, "datenPfad": store.file.path,
-                      "trayVerfuegbar": false, "handbuchInstalliert": true, "handbuchVersion": "2.0.30", "contributorAktiv": false])
+                      "trayVerfuegbar": false, "handbuchInstalliert": manualVersion != nil,
+                      "handbuchVersion": manualVersion ?? "", "contributorAktiv": false])
     }
     @objc private func startNoteFileImport() {
         web.evaluateJavaScript("window.App?.macOSBetaStartNoteImport()")
