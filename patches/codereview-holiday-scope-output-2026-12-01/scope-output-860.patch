@@ -1,0 +1,38 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -45148,7 +45148,14 @@
+     if (name === "organizer_backup_test") return shape({ path: text, verified: yes, last_success: text, persisted: yes }, ["path", "verified", "last_success", "persisted"]);
+     if (name === "organizer_attachment_save") return shape({ path: text, confirmed: yes, bytes: { type: "integer", minimum: 1, maximum: 8 * 1024 * 1024 }, sha256: { type: "string", pattern: "^[a-f0-9]{64}$" } }, ["path", "confirmed", "bytes", "sha256"]);
+     if (name === "organizer_attachment_open") return shape({ launched: yes }, ["launched"]);
+-    if (name === "organizer_holidays_read") return shape({ settings: object, total: { type: "integer", minimum: 0 }, countries: { type: "array", items: object }, revision: { type: "string", pattern: "^[a-f0-9]{64}$" } }, ["settings", "total", "countries", "revision"]);
++    if (name === "organizer_holidays_read") {
++      const schoolScope = shape({ version: { type: "integer", enum: [1] }, country: { type: "string", pattern: "^[A-Z]{2}$" },
++        region: { type: "string", minLength: 1, maxLength: 64 },
++        scope: { type: "string", minLength: 1, maxLength: 128, pattern: "^[A-Za-z0-9_.:-]+$" } }, ["version", "country", "region", "scope"]);
++      return shape({ settings: object, total: { type: "integer", minimum: 0 }, countries: { type: "array", items: object },
++        school_scopes: { type: "array", items: schoolScope }, revision: { type: "string", pattern: "^[a-f0-9]{64}$" } },
++        ["settings", "total", "countries", "school_scopes", "revision"]);
++    }
+     if (name === "organizer_holidays_clear") return shape({ deleted_count: { type: "integer", minimum: 0 }, persisted: yes }, ["deleted_count", "persisted"]);
+     if (name === "organizer_holidays_settings_update") return shape({ persisted: yes }, ["persisted"]);
+     if (name === "organizer_holidays_retrieve") return shape({ imported_count: { type: "integer", minimum: 0 }, persisted: yes,
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -43911,7 +43911,14 @@
+     if (name === "organizer_backup_test") return shape({ path: text, verified: yes, last_success: text, persisted: yes }, ["path", "verified", "last_success", "persisted"]);
+     if (name === "organizer_attachment_save") return shape({ path: text, confirmed: yes, bytes: { type: "integer", minimum: 1, maximum: 8 * 1024 * 1024 }, sha256: { type: "string", pattern: "^[a-f0-9]{64}$" } }, ["path", "confirmed", "bytes", "sha256"]);
+     if (name === "organizer_attachment_open") return shape({ launched: yes }, ["launched"]);
+-    if (name === "organizer_holidays_read") return shape({ settings: object, total: { type: "integer", minimum: 0 }, countries: { type: "array", items: object }, revision: { type: "string", pattern: "^[a-f0-9]{64}$" } }, ["settings", "total", "countries", "revision"]);
++    if (name === "organizer_holidays_read") {
++      const schoolScope = shape({ version: { type: "integer", enum: [1] }, country: { type: "string", pattern: "^[A-Z]{2}$" },
++        region: { type: "string", minLength: 1, maxLength: 64 },
++        scope: { type: "string", minLength: 1, maxLength: 128, pattern: "^[A-Za-z0-9_.:-]+$" } }, ["version", "country", "region", "scope"]);
++      return shape({ settings: object, total: { type: "integer", minimum: 0 }, countries: { type: "array", items: object },
++        school_scopes: { type: "array", items: schoolScope }, revision: { type: "string", pattern: "^[a-f0-9]{64}$" } },
++        ["settings", "total", "countries", "school_scopes", "revision"]);
++    }
+     if (name === "organizer_holidays_clear") return shape({ deleted_count: { type: "integer", minimum: 0 }, persisted: yes }, ["deleted_count", "persisted"]);
+     if (name === "organizer_holidays_settings_update") return shape({ persisted: yes }, ["persisted"]);
+     if (name === "organizer_holidays_retrieve") return shape({ imported_count: { type: "integer", minimum: 0 }, persisted: yes,
