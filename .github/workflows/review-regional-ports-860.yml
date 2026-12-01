@@ -38,6 +38,7 @@ jobs:
             python3 -B magnolie-organizer/werkzeuge/po_zu_js.py "$lang" "magnolie-organizer/po/$lang.po" "magnolie-organizer/web/i18n/$lang.js"
           done
           python3 -B patches/review-regional-integrated-860/emit.py "$RUNNER_TEMP/holiday-ports/fixture.json"
+          python3 -B Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py --prepare-dependencies
           PYTHONPATH=Magnolie-Organizer-macOS-Beta/tools python3 -B -c 'import project_ui,sys; from pathlib import Path; s=project_ui.inputs(); project_ui.project(s,Path(sys.argv[1])); assert project_ui.inventory(s)==project_ui.inventory(project_ui.inputs())' "$RUNNER_TEMP/holiday-ports/UI"
           node Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs
           node Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs --check
