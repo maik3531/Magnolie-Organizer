@@ -31,6 +31,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          cd "$RUNNER_TEMP/scope-product"
           python3 -B -m py_compile magnolie-organizer/bin/magnolie-organizer magnolie-organizer/bin/magnolie_holiday_catalog.py
           (cd magnolie-organizer/pruefungen && python3 -B -m unittest -v test_holiday_native_school_scope test_holiday_regional_ownership test_holiday_multisource test_holiday_fetch_coverage)
           python3 -B magnolie-organizer-windows/tests/holiday-fetch-coverage.py --build-dir "$RUNNER_TEMP/scope-composed"
@@ -40,6 +41,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          cd "$RUNNER_TEMP/scope-product"
           swift --version
           swift build --package-path Magnolie-Organizer-macOS-Beta --target MacBeta
           swift test --package-path Magnolie-Organizer-macOS-Beta --filter HolidayScopeSelectionTests
@@ -49,7 +51,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          cd "$RUNNER_TEMP/scope-product"
           git show 45cd8da590a7f40c487ebfd9797ea1681f3e096e:patches/review-regional-kotlin-860/kotlin-host.py > "$RUNNER_TEMP/kotlin-host.py"
           export JAVA_HOME="${JAVA_HOME_21_X64:-/usr/lib/jvm/java-21-openjdk-amd64}"
           "$JAVA_HOME/bin/java" -version
-          python3 -B "$RUNNER_TEMP/kotlin-host.py" --repository "$PWD" --expected-commit "$GITHUB_SHA" --output "$RUNNER_TEMP/scope-composed"
+          python3 -B "$RUNNER_TEMP/kotlin-host.py" --repository "$PWD" --expected-commit 77f27ea4ae0e344c73db819f9ae7eef6a7900af9 --output "$RUNNER_TEMP/scope-composed"

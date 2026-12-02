@@ -1,5 +1,20 @@
 set -euo pipefail
-git merge-base --is-ancestor 77f27ea4ae0e344c73db819f9ae7eef6a7900af9 HEAD
+# The workflow/artefact branch is not the regional source branch.
+# Compose exclusively on the exact previously tested regional source tree.
+review_head="$(git rev-parse HEAD)"
+test "$review_head" = "$GITHUB_SHA"
+regional_base=77f27ea4ae0e344c73db819f9ae7eef6a7900af9
+test "$(git rev-parse "$regional_base^{commit}")" = "$regional_base"
+git worktree add --detach "$RUNNER_TEMP/scope-product" "$regional_base"
+cd "$RUNNER_TEMP/scope-product"
+test "$(git rev-parse HEAD)" = "$regional_base"
+test -z "$(git status --porcelain)"
+echo "Review artefacts $review_head; regional product base $regional_base"
+git show "$review_head:patches/codereview-holiday-school-capability-2026-12-02/host-capability-860.patch" > "$RUNNER_TEMP/capability.patch"
+git show "$review_head:patches/codereview-holiday-school-capability-2026-12-02/projection-probe.cjs" > "$RUNNER_TEMP/projection-probe.cjs"
+test "$(git hash-object "$RUNNER_TEMP/projection-probe.cjs")" = d97ac6d06bf26aa0e982ced1a547fbfa001d8fdd
+test "$(git hash-object patches/review-regional-integrated-860/SHA256SUMS)" = edc13ea7e9bf00b5035df70e118cb35bafd37957
+test "$(git hash-object patches/review-regional-integrated-860/apply-desktop.py)" = 575a32532c381dc0f2d70d5e5c316ec15bdcf403
 (cd patches/review-regional-integrated-860 && shasum -a 256 -c SHA256SUMS)
 for p in patches/review-regional-integrated-860/0*.patch; do git apply --check "$p"; git apply "$p"; done
 python3 -B patches/review-regional-integrated-860/apply-desktop.py
@@ -29,11 +44,11 @@ git apply --check "$RUNNER_TEMP/scope-4.patch"
 git apply "$RUNNER_TEMP/scope-4.patch"
 git apply --reverse --check "$RUNNER_TEMP/scope-4.patch"
 cp Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js "$RUNNER_TEMP/tablet-before.js"
-test "$(git hash-object patches/codereview-holiday-school-capability-2026-12-02/host-capability-860.patch)" = c712b1552ce8311dcc2bc54f2ba47f54c1b699c3
-git apply --check patches/codereview-holiday-school-capability-2026-12-02/host-capability-860.patch
-git apply patches/codereview-holiday-school-capability-2026-12-02/host-capability-860.patch
-git apply --reverse --check patches/codereview-holiday-school-capability-2026-12-02/host-capability-860.patch
+test "$(git hash-object "$RUNNER_TEMP/capability.patch")" = c712b1552ce8311dcc2bc54f2ba47f54c1b699c3
+git apply --check "$RUNNER_TEMP/capability.patch"
+git apply "$RUNNER_TEMP/capability.patch"
+git apply --reverse --check "$RUNNER_TEMP/capability.patch"
 git diff --exit-code -- contracts/holiday-source-routing.json
 git diff --check
-node patches/codereview-holiday-school-capability-2026-12-02/projection-probe.cjs "$RUNNER_TEMP/tablet-before.js" Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js Magnolie-Organizer-macOS-Beta/Projection/macos-beta.js
+node "$RUNNER_TEMP/projection-probe.cjs" "$RUNNER_TEMP/tablet-before.js" Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js Magnolie-Organizer-macOS-Beta/Projection/macos-beta.js
 echo 'PASS complete pinned regional + native scope + capability composition'
