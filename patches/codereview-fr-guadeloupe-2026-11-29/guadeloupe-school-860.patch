@@ -1,0 +1,15 @@
+diff --git a/src/fr/holidays/holidays.school.gp.csv b/src/fr/holidays/holidays.school.gp.csv
+--- a/src/fr/holidays/holidays.school.gp.csv
++++ b/src/fr/holidays/holidays.school.gp.csv
+@@ -46,3 +46,11 @@
+ e0c1d64e-3010-4a5d-a489-1eb4cc8eea3d;FR;2026-04-18;2026-05-04;School;Regional;FR Vacances de Pâques,DE Osterferien,EN Easter holidays;GP,BL,MF
+ 0d7bb68e-25d5-45ad-9af5-f858d2e87af6;FR;2026-05-15;2026-05-16;School;Regional;FR Semaine en Mai,DE Woche im Mai,EN Week in May;GP,BL
+ 7bf2c413-c233-4103-8720-fdd4b8e29d7e;FR;2026-07-04;;EndOfLessons;Regional;FR Fin des cours,DE Unterrichtsende,EN End of lessons;GP,BL,MF
++a42190ec-7719-4e01-a281-6d134bbf7f12;FR;2026-07-05;2026-08-31;School;Regional;FR Vacances d'été,DE Sommerferien,EN Summer Holidays;GP,BL,MF
++ce88ffba-9d03-43c2-8f6d-a743a9a1fa81;FR;2026-10-18;2026-11-02;School;Regional;FR Vacances de la Toussaint,DE Allerheiligenferien,EN All Saints Holidays;GP,BL,MF
++a8d2f785-3a5b-4c7e-9b21-2fc18f97b5d3;FR;2026-12-20;2027-01-03;School;Regional;FR Vacances de Noël,DE Weihnachtsferien,EN Christmas Holidays;GP,BL,MF
++bd01db1b-8b41-46e6-b4a5-f4aef6b78f2f;FR;2027-02-07;2027-02-21;School;Regional;FR Vacances de Carnaval,DE Karnevalsferien,EN Carnival holidays;GP,BL,MF
++e99a5d28-687c-4b2f-a83d-1648f175d58a;FR;2027-03-04;;School;Regional;FR Mi-carême,DE Mitfasten,EN Mid-Lent;GP,MF
++d6bf029e-65a0-4a2e-85f5-5079d18ca7b8;FR;2027-03-26;2027-04-11;School;Regional;FR Vacances de Pâques,DE Osterferien,EN Easter holidays;GP,BL,MF
++920c4af1-30c1-4821-b349-48395cdfdf36;FR;2027-05-07;;School;Regional;FR Semaine en Mai,DE Woche im Mai,EN Week in May;GP,BL,MF
++e8e93818-1644-4994-a62f-93b19a55b8cc;FR;2027-07-03;;EndOfLessons;Regional;FR Fin des cours,DE Unterrichtsende,EN End of lessons;GP,BL,MF

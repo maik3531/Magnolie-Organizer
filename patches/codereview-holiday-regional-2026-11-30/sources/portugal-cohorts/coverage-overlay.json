@@ -1,0 +1,28 @@
+{
+  "country": "PT",
+  "baseInventoryRef": "853c6f61d6d39b321ebf061f4d9df6b358556d52",
+  "complete": false,
+  "verificationStatus": "source-audit-only",
+  "sourceCoverageStatus": "partial-review-not-worldwide-completeness",
+  "productTakeoverStatus": "pending-no-main-merge",
+  "findings": [
+    {
+      "status": "Daten nur teilweise vorhanden",
+      "scope": "mainland public 2025/26–2027/28",
+      "detail": "9 cohort identities, stale Christmas 2025/26, no structured groups, same alternatives in both city replies"
+    },
+    {
+      "status": "Prüfung offen",
+      "scope": "Azores/Madeira, private special education, semester/local school calendars"
+    },
+    {
+      "status": "Prüfung offen",
+      "scope": "2028 summer endpoints, local start and exam dates",
+      "detail": "EndOfLessons not summer interval"
+    }
+  ],
+  "nextSteps": [
+    "Integrate school authority/type/cohort independent of public municipality; correct source-bound interval; preserve caches.",
+    "Test all adapters, setup, 20 languages and final integrated revision."
+  ]
+}

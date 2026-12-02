@@ -1,0 +1,115 @@
+{
+  "reviewedOn": "2026-11-30",
+  "country": "FR",
+  "source": "DINUM calendrier.api.gouv.fr",
+  "license": "Licence Ouverte / Open Licence 2.0",
+  "licenseUrl": "https://www.data.gouv.fr/datasets/jours-feries-en-france",
+  "legalScope": [
+    "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006902635/2026-06-03",
+    "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000033021075/2026-08-26"
+  ],
+  "referencePages": [
+    "https://www.service-public.gouv.fr/particuliers/vosdroits/F24496",
+    "https://www.service-public.gouv.fr/particuliers/vosdroits/F2405"
+  ],
+  "inputRevision": "853c6f61d6d39b321ebf061f4d9df6b358556d52",
+  "inputPaths": [
+    "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/FR-PublicHolidays.json",
+    "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/FR-Subdivisions.json",
+    "patches/codereview-holiday-regional-2026-11-30/coverage-inventory.json"
+  ],
+  "inputBlobs": [
+    "19073a60a65089a46c465713b76cae82d2cf098d",
+    "a8b4c72548a5cf0b028b7ed5fb9517c619f2972a",
+    "b759cac8b32705ad3555efbfb4622139e4948dd0"
+  ],
+  "sourceCapture": "Parsed date keys transcribed from two successful JSON responses; not original raw HTTP bytes. National dates independently checked against Service Public tables; metropole API retrieval unavailable in this run.",
+  "years": [
+    {
+      "year": 2026,
+      "url": "https://calendrier.api.gouv.fr/jours-feries/alsace-moselle/2026.json",
+      "national": [
+        "01-01",
+        "04-06",
+        "05-01",
+        "05-08",
+        "05-14",
+        "05-25",
+        "07-14",
+        "08-15",
+        "11-01",
+        "11-11",
+        "12-25"
+      ],
+      "goodFriday": "04-03",
+      "secondChristmas": "12-26",
+      "feed": [
+        "01-01",
+        "04-03",
+        "04-06",
+        "05-01",
+        "05-08",
+        "05-14",
+        "05-25",
+        "07-14",
+        "08-15",
+        "11-01",
+        "11-11",
+        "12-25",
+        "12-26"
+      ]
+    },
+    {
+      "year": 2027,
+      "url": "https://calendrier.api.gouv.fr/jours-feries/alsace-moselle/2027.json",
+      "national": [
+        "01-01",
+        "03-29",
+        "05-01",
+        "05-06",
+        "05-08",
+        "05-17",
+        "07-14",
+        "08-15",
+        "11-01",
+        "11-11",
+        "12-25"
+      ],
+      "goodFriday": "03-26",
+      "secondChristmas": "12-26",
+      "feed": [
+        "01-01",
+        "03-26",
+        "03-29",
+        "05-01",
+        "05-06",
+        "05-08",
+        "05-17",
+        "07-14",
+        "08-15",
+        "11-01",
+        "11-11",
+        "12-25",
+        "12-26"
+      ]
+    }
+  ],
+  "departments": [
+    "FR-GE-BR",
+    "FR-GE-HR",
+    "FR-GE-MO"
+  ],
+  "departmentIso": [
+    "FR-67",
+    "FR-68",
+    "FR-57"
+  ],
+  "policy": {
+    "goodFriday": "municipality-qualified",
+    "goodFridayMunicipalitiesVerified": [],
+    "secondChristmas": "three-departments-only",
+    "individualWorkEntitlement": "not-inferred",
+    "productApproval": false,
+    "deleteAuthority": false
+  }
+}

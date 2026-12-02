@@ -1,0 +1,135 @@
+diff --git a/magnolie-organizer/web/appearance.js b/magnolie-organizer/web/appearance.js
+--- a/magnolie-organizer/web/appearance.js
++++ b/magnolie-organizer/web/appearance.js
+@@ -53,3 +53,9 @@
+     ],
+-    "polish-memorial-lights": [
++    "may-lily-of-the-valley": [
++      { d: "M40 69Q37 44 44 13Q46 8 49 7M43 23Q54 20 58 28M41 33Q53 31 57 40M40 44Q50 43 53 52", fill: "none", "data-motif-part": "flower-stem" },
++      { d: "M56 27Q61 25 64 30L65 35Q62 33 59 36Q56 33 53 34L54 29ZM55 39Q60 37 63 42L64 47Q61 45 58 48Q55 45 52 46L53 41ZM51 51Q56 49 59 54L60 59Q57 57 54 60Q51 57 48 58L49 53Z", fill: "none", "data-motif-part": "bell-flowers" },
++      { d: "M39 66Q15 57 13 25Q32 34 38 57M40 66Q63 60 69 37Q52 44 43 60M16 33Q28 47 39 66M65 44Q52 56 40 66", fill: "none", "data-motif-part": "leaves" },
++      { d: "M38 64Q29 57 24 61Q22 68 38 68Q49 57 55 62Q59 68 42 68M38 68L31 76M42 68L48 75", fill: "none", "data-motif-part": "ribbon" }
++    ],
++    "polish-memorial-lights": [
+       { d: "M13 38H35L33 67H15ZM11 34H37V39H11ZM12 67H36V72H12Z", fill: "none", "data-motif-part": "grave-lantern" },
+@@ -270,3 +276,4 @@
+     "nl-pakjesavond": "pakjesavond-shoe",
+-    "pl-all-saints": "polish-memorial-lights",
++    "fr-may-muguet": "may-lily-of-the-valley",
++    "pl-all-saints": "polish-memorial-lights",
+     "de-sn-hexenbrennen": "walpurgis-broom",
+@@ -282,3 +289,5 @@
+     }
+-    // Poland: 1 November is explicitly listed in the 1951 days-off act; no earlier historical assertion.
++    // France: documented modern May 1 muguet tradition; 2002 is a conservative display boundary.
++    if (country === "FR" && year >= 2002 && month === 5 && day === 1) return "fr-may-muguet";
++    // Poland: 1 November is explicitly listed in the 1951 days-off act; no earlier historical assertion.
+     if (country === "PL" && year >= 1951 && month === 11 && day === 1) return "pl-all-saints";
+@@ -461,3 +470,4 @@
+       ["three-kings", "Spain", "01-06"], ["befana-stocking", "Italy", "01-06"],
+-      ["pakjesavond-shoe", "Netherlands", "12-05"], ["polish-memorial-lights", "Poland", "11-01"],
++      ["pakjesavond-shoe", "Netherlands", "12-05"], ["polish-memorial-lights", "Poland", "11-01"],
++      ["may-lily-of-the-valley", "France", "05-01"],
+       ["walpurgis-broom", "Saxony", "04-30"],
+diff --git a/magnolie-organizer-windows/app/web/appearance.js b/magnolie-organizer-windows/app/web/appearance.js
+--- a/magnolie-organizer-windows/app/web/appearance.js
++++ b/magnolie-organizer-windows/app/web/appearance.js
+@@ -53,3 +53,9 @@
+     ],
+-    "polish-memorial-lights": [
++    "may-lily-of-the-valley": [
++      { d: "M40 69Q37 44 44 13Q46 8 49 7M43 23Q54 20 58 28M41 33Q53 31 57 40M40 44Q50 43 53 52", fill: "none", "data-motif-part": "flower-stem" },
++      { d: "M56 27Q61 25 64 30L65 35Q62 33 59 36Q56 33 53 34L54 29ZM55 39Q60 37 63 42L64 47Q61 45 58 48Q55 45 52 46L53 41ZM51 51Q56 49 59 54L60 59Q57 57 54 60Q51 57 48 58L49 53Z", fill: "none", "data-motif-part": "bell-flowers" },
++      { d: "M39 66Q15 57 13 25Q32 34 38 57M40 66Q63 60 69 37Q52 44 43 60M16 33Q28 47 39 66M65 44Q52 56 40 66", fill: "none", "data-motif-part": "leaves" },
++      { d: "M38 64Q29 57 24 61Q22 68 38 68Q49 57 55 62Q59 68 42 68M38 68L31 76M42 68L48 75", fill: "none", "data-motif-part": "ribbon" }
++    ],
++    "polish-memorial-lights": [
+       { d: "M13 38H35L33 67H15ZM11 34H37V39H11ZM12 67H36V72H12Z", fill: "none", "data-motif-part": "grave-lantern" },
+@@ -270,3 +276,4 @@
+     "nl-pakjesavond": "pakjesavond-shoe",
+-    "pl-all-saints": "polish-memorial-lights",
++    "fr-may-muguet": "may-lily-of-the-valley",
++    "pl-all-saints": "polish-memorial-lights",
+     "de-sn-hexenbrennen": "walpurgis-broom",
+@@ -282,3 +289,5 @@
+     }
+-    // Poland: 1 November is explicitly listed in the 1951 days-off act; no earlier historical assertion.
++    // France: documented modern May 1 muguet tradition; 2002 is a conservative display boundary.
++    if (country === "FR" && year >= 2002 && month === 5 && day === 1) return "fr-may-muguet";
++    // Poland: 1 November is explicitly listed in the 1951 days-off act; no earlier historical assertion.
+     if (country === "PL" && year >= 1951 && month === 11 && day === 1) return "pl-all-saints";
+@@ -461,3 +470,4 @@
+       ["three-kings", "Spain", "01-06"], ["befana-stocking", "Italy", "01-06"],
+-      ["pakjesavond-shoe", "Netherlands", "12-05"], ["polish-memorial-lights", "Poland", "11-01"],
++      ["pakjesavond-shoe", "Netherlands", "12-05"], ["polish-memorial-lights", "Poland", "11-01"],
++      ["may-lily-of-the-valley", "France", "05-01"],
+       ["walpurgis-broom", "Saxony", "04-30"],
+diff --git a/magnolie-organizer/pruefungen/audit_fr_muguet_853.cjs b/magnolie-organizer/pruefungen/audit_fr_muguet_853.cjs
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/audit_fr_muguet_853.cjs
+@@ -0,0 +1,64 @@
++/* #853: exact source-module probe, no native DOM/GTK claim. */
++const fs = require("node:fs");
++function check(original,changed){
++ function load(src){
++  const days=[];
++  function node(name){
++   return {name,attrs:{},dataset:{},children:[],style:{},classes:[],isConnected:true,
++    setAttribute(k,v){this.attrs[k]=v},append(...x){this.children.push(...x);for(const y of x)y.parent=this},
++    prepend(x){this.children.unshift(x);x.parent=this},remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this)},
++    querySelectorAll(q){if(q===":scope > [data-appearance-watermark]")return this.children.filter(x=>x.dataset.appearanceWatermark);return []},
++    querySelector(){return null},toggleAttribute(){},classList:{add(v){}}};
++  }
++  const document={createElementNS:(_,n)=>node(n),createElement:n=>node(n),querySelector:()=>null,querySelectorAll:q=>q===".wo-tag[data-appearance-date]"?days:[],body:node("body")},window={};
++  new Function("window","document",src)(window,document);
++  return {api:window.MagnolieAppearance,days,node};
++ }
++ const old=load(original),now=load(changed),failures=[];let passed=0,comparisons=0,expectedChanges=0;
++ function eq(label,a,b){if(a===b)passed++;else failures.push({label,a,b})}
++ const motif="may-lily-of-the-valley";
++ for(const year of [2000,2001,2002,2003,2008,2024,2026,2027,2099,2100]){
++  const expect=year>=2002?motif:"none";
++  eq(year+" FR May 1",now.api.holiday(`${year}-05-01`,"FR"),expect);
++  eq(year+" Apr 30",now.api.holiday(`${year}-04-30`,"FR"),old.api.holiday(`${year}-04-30`,"FR"));
++  eq(year+" May 2",now.api.holiday(`${year}-05-02`,"FR"),old.api.holiday(`${year}-05-02`,"FR"));
++ }
++ const countries=["DE","AT","CH","LI","LU","BE","NL","FR","IT","PL","CZ","ES","","US","IN","CN","XX"];
++ for(const country of countries){
++  eq("scope "+country,now.api.holiday("2027-05-01",country),country==="FR"?motif:old.api.holiday("2027-05-01",country));
++ }
++ for(const region of ["","FR-IDF","FR-A","FR-B","FR-C","FR-COR","UNKNOWN"]){
++  eq("FR region "+region,now.api.holiday("2027-05-01","FR",region),motif);
++ }
++ for(const date of ["2027-02-29","2027-05-00","2027-5-1","10000-05-01","","2027-13-01"]){eq("invalid "+date,now.api.holiday(date,"FR"),"none")}
++ const svg=now.api.stamp(motif);eq("SVG exists",!!svg,true);if(svg){
++ eq("80x80",svg.attrs.viewBox,"0 0 80 80");eq("aria-hidden",svg.attrs["aria-hidden"],"true");eq("focusable",svg.attrs.focusable,"false");eq("four paths",svg.children.length,4);
++ eq("SVG identity",svg.dataset.appearanceWatermark,motif);eq("parts",svg.children.map(x=>x.attrs["data-motif-part"]).join(","),"flower-stem,bell-flowers,leaves,ribbon");
++ for(const p of svg.children){eq("path "+p.attrs["data-motif-part"],p.name,"path");eq("stroke",p.attrs.stroke,"currentColor");eq("fill",p.attrs.fill,"none");eq("width",p.attrs["stroke-width"],"2")}
++ }
++ const d=now.node("div");now.days.push(d);
++ now.api.update({today:"2027-05-01",country:"FR",region:"FR-IDF",developer:false,locked:false});now.api.day(d,"2027-05-01");
++ eq("actual day stamp",d.children[0]?.dataset.appearanceWatermark,motif);
++ now.api.day(d,"2027-05-01");eq("no duplicate",d.children.length,1);
++ now.api.update({today:"2027-05-01",country:"BE",developer:false,locked:false});eq("switch country removes",d.children.length,0);
++ now.api.update({today:"2027-05-01",country:"FR",developer:false,locked:false});eq("switch back",d.children[0]?.dataset.appearanceWatermark,motif);
++ now.api.update({today:"2027-05-01",country:"FR",developer:true,locked:true});eq("locked removes",d.children.length,0);
++ const root=now.node("div");now.api.update({today:"2027-05-01",country:"FR",developer:true,locked:false});now.api.mountDeveloper(root,x=>x);eq("developer preview stays disabled",root.children.length,0);
++ eq("preview choice",changed.includes('["may-lily-of-the-valley", "France", "05-01"]'),true);
++ let unexpected=0,seasonDiff=0;
++ for(let y=2000;y<=2030;y++)for(let dt=new Date(Date.UTC(y,0,1));dt.getUTCFullYear()===y;dt.setUTCDate(dt.getUTCDate()+1)){
++ const date=dt.toISOString().slice(0,10);for(const c of countries){
++ const a=old.api.holiday(date,c),b=now.api.holiday(date,c);
++ const intended=c==="FR"&&y>=2002&&date.endsWith("-05-01");
++ if(intended){expectedChanges++;if(a!=="none"||b!==motif)unexpected++}else if(a!==b)unexpected++;
++ if(old.api.season(date,c)!==now.api.season(date,c))seasonDiff++;
++ comparisons++;
++ }}
++ eq("date matrix intended count",expectedChanges,29);eq("date matrix unexpected",unexpected,0);eq("season matrix unchanged",seasonDiff,0);
++ return {passed,failed:failures.length,failures,comparisons,expectedChanges,unexpected,seasonDiff};
++}
++const [oldPath,newPath]=process.argv.slice(2);
++if(!oldPath||!newPath)throw Error("Usage: node audit_fr_muguet_853.cjs ORIGINAL PATCHED");
++const result=check(fs.readFileSync(oldPath,"utf8"),fs.readFileSync(newPath,"utf8"));
++console.log(JSON.stringify(result,null,2));
++if(result.failed)process.exitCode=1;

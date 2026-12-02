@@ -1,0 +1,1039 @@
+#if os(macOS)
+import AppKit
+import WebKit
+import EventKit
+import UserNotifications
+import BetaCore
+
+final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler,
+                  WKNavigationDelegate, UNUserNotificationCenterDelegate {
+    private let name = "Magnolie Organizer macOS Beta"
+    private let printing = PrintHost()
+    private lazy var communication = CommunicationLaunchBroker(system: CommunicationSystemLauncher())
+    private var manual: ManualHost?
+    private var noteFileImport: NoteFileImportHost?
+    private var systemCalendarImport: SystemCalendarImportHost?
+    private var appleNotesImport: AppleNotesImportHost?
+    private var contactImport: SystemContactImportHost?
+    private var reminderImport: SystemReminderImportHost?
+    private var fileImport: FileImportHost?
+    private var systemSync: SystemAccountSyncHost?
+    private var systemSyncBusy = false
+    private var systemSyncCandidate: String?
+    private var systemSyncRequestID: String?
+    private var airPlay: AirPlayHost?
+    private var window: NSWindow!
+    private var web: WKWebView!
+    private var store: AtomicStore!
+    private var entry: URL!
+    private var plain: String?
+    private var ordinarySaveEpochPolicy: OrdinarySaveEpochPolicy?
+    private var envelope: String?
+    private var encryption: Encryption?
+    private var initialized = false
+    private var closePending = false
+    private var closeApproved = false
+    private var failureCount = 0
+    private var unlockAfter = Date.distantPast
+    private var notificationConsent = false
+    private var selection: BackupSelection?
+    private enum RestoreState { case idle, activeIO, blockedRestartRequired }
+    private var restoreState = RestoreState.idle
+    private var restoring: Bool { restoreState != .idle }
+    private var authenticatedOrigin: NativeBookRestore.AuthenticatedOrigin?
+    private var documentGeneration = UUID()
+    private var catalog: [String: String] = [:]
+    private let systemAccounts = SystemAccounts()
+    private var calendarDatabase: NormativeTimeZoneDatabase?
+    private var davAccounts: DAVAccountService!
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        do {
+            guard let resources = Bundle.main.resourceURL else { throw BetaError("Application resources missing.") }
+            calendarDatabase = try CalendarTimeContext.bundledDatabase(resources: resources)
+            entry = resources.appendingPathComponent("UI/web/index.html")
+            guard FileManager.default.fileExists(atPath: entry.path) else {
+                throw BetaError("No frozen generated UI. Run the documented macOS Beta development build.")
+            }
+            let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                                     appropriateFor: nil, create: true)
+            store = try AtomicStore(directory: support.appendingPathComponent("io.gitlab.maik3531.MagnolieOrganizer.macOSBeta"))
+            davAccounts = DAVAccountService(configuration: try DAVAccountFileStore(directory: store.file.deletingLastPathComponent()))
+            let configuration = WKWebViewConfiguration()
+            configuration.websiteDataStore = .nonPersistent()
+            let bridge = "macOSBeta" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
+            configuration.userContentController.add(self, name: bridge)
+            configuration.userContentController.addUserScript(WKUserScript(
+                source: "window.__MAGNOLIE_BRUECKE__ = '\(bridge)';",
+                injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            web = WKWebView(frame: .zero, configuration: configuration)
+            web.navigationDelegate = self
+            window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1200, height: 850),
+                              styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+            window.title = name
+            window.minSize = NSSize(width: 720, height: 550)
+            window.contentView = web; window.delegate = self
+            window.center(); window.makeKeyAndOrderFront(nil)
+            menu()
+            UNUserNotificationCenter.current().delegate = self
+            web.loadFileURL(entry, allowingReadAccessTo: resources.appendingPathComponent("UI"))
+            NSApp.activate(ignoringOtherApps: true)
+        } catch { alert(error.localizedDescription); NSApp.terminate(nil) }
+    }
+
+    private func menu() {
+        let root = NSMenu(), appItem = NSMenuItem(), appMenu = NSMenu()
+        root.addItem(appItem); appItem.submenu = appMenu
+        appMenu.addItem(withTitle: tr("About") + " " + name, action: #selector(about), keyEquivalent: "").target = self
+        appMenu.addItem(withTitle: "Enable in-app notifications...", action: #selector(consent), keyEquivalent: "").target = self
+        appMenu.addItem(withTitle: "List macOS calendars (read-only)...", action: #selector(calendars), keyEquivalent: "").target = self
+        appMenu.addItem(withTitle: tr("Import macOS calendar appointments") + "…", action: #selector(startSystemCalendarImport), keyEquivalent: "").target = self
+        appMenu.addItem(withTitle: "List macOS reminder lists (read-only)...", action: #selector(reminders), keyEquivalent: "").target = self
+        appMenu.addItem(withTitle: tr("Copy macOS reminders") + "…", action: #selector(startReminderImport), keyEquivalent: "").target = self
+        appMenu.addItem(withTitle: "macOS " + tr("Contacts") + "…", action: #selector(systemContacts), keyEquivalent: "").target = self
+        appMenu.addItem(withTitle: tr("Copy macOS contacts") + "…", action: #selector(startContactImport), keyEquivalent: "").target = self
+        appMenu.addItem(withTitle: "Import note files…", action: #selector(startNoteFileImport), keyEquivalent: "").target = self
+        appMenu.addItem(withTitle: tr("Text copies from Apple Notes") + "…", action: #selector(startAppleNotesImport), keyEquivalent: "").target = self
+        appMenu.addItem(withTitle: tr("iPhone screen mirroring") + "…", action: #selector(showAirPlay), keyEquivalent: "").target = self
+        appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: tr("Quit") + " " + name, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let helpItem = NSMenuItem(), help = NSMenu(title: tr("Help"))
+        root.addItem(helpItem); helpItem.submenu = help; NSApp.helpMenu = help
+        help.addItem(withTitle: tr("Handbook"), action: #selector(openManual), keyEquivalent: "?").target = self
+        let editItem = NSMenuItem(), edit = NSMenu(title: tr("Edit"))
+        root.addItem(editItem); editItem.submenu = edit
+        edit.addItem(withTitle: tr("Undo"), action: Selector(("undo:")), keyEquivalent: "z")
+        let redo = edit.addItem(withTitle: tr("Redo"), action: Selector(("redo:")), keyEquivalent: "z")
+        redo.keyEquivalentModifierMask = [.command, .shift]
+        edit.addItem(withTitle: tr("Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: tr("Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: tr("Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: tr("Select all"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        NSApp.mainMenu = root
+    }
+    @objc private func about() {
+        alert((Bundle.main.object(forInfoDictionaryKey: "MagnolieBetaVersion") as? String ?? "") + "\n" +
+              "Development Beta. Native validation is still required. JSON backup/restore and recovery-backed local editing; " +
+              "local copies and explicitly enabled macOS system-account field synchronization; no general DAV/phone sync, background wake or auto-update.")
+    }
+    private func tr(_ text: String) -> String { catalog[text] ?? text }
+    @objc private func showAirPlay() {
+        guard plain != nil, !restoring, !closePending else { alert("Unlock first."); return }
+        if airPlay == nil {
+            airPlay = AirPlayHost(profileDirectory: store.file.deletingLastPathComponent(), mayStart: { [weak self] in
+                guard let self else { return false }
+                return self.plain != nil && !self.restoring && !self.closePending
+            }, translate: { [weak self] in self?.tr($0) ?? $0 })
+        }
+        airPlay?.show()
+    }
+    private func regional(_ text: String?) -> [String: Any] {
+        let root = text.flatMap { try? Document.plain($0) }
+        return (root?["einstellungen"] as? [String: Any])?["regional"] as? [String: Any] ?? [:]
+    }
+    private func localize(_ preferences: [String: Any]) {
+        var language = preferences["language"] as? String ?? "system"
+        if language == "system" { language = Locale.preferredLanguages.first ?? "en" }
+        language = language.replacingOccurrences(of: "_", with: "-").lowercased()
+        if language.hasPrefix("zh") { language = "zh-cn" }
+        let path = Bundle.main.resourceURL?.appendingPathComponent("UI/native-i18n.json")
+        let all = path.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String: [String: String]]
+        catalog = all?[language] ?? all?[String(language.split(separator: "-").first ?? "en")] ?? [:]
+        menu()
+    }
+    private func alert(_ message: String) {
+        let alert = NSAlert(); alert.messageText = name; alert.informativeText = tr(message)
+        alert.runModal()
+    }
+    @objc private func consent() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
+            DispatchQueue.main.async {
+                self.notificationConsent = granted
+                self.alert(granted ? "Notifications enabled for this session, while the app is open and unlocked. " +
+                           "Notification text can appear on the macOS lock screen. No wake or closed-app scheduling."
+                           : "Notification permission was not granted. No system notifications will be sent.")
+            }
+        }
+    }
+    @objc private func calendars() { listSystemSources(.events) }
+    @objc private func reminders() { listSystemSources(.reminders) }
+    @objc private func systemContacts() { listSystemSources(.contacts) }
+    private func listSystemSources(_ kind: SystemSourcePolicy.Kind) {
+        guard plain != nil, !restoring else { alert("Unlock first."); return }
+        let generation = documentGeneration
+        Task {
+            do {
+                try await systemAccounts.requestAccess(kind)
+                let status = try await systemAccounts.status()
+                let key = kind == .contacts ? "adressbuecher" : "kalender"
+                let sources = (status[key] as? [[String: Any]] ?? []).filter {
+                    kind == .contacts || $0["art"] as? String == kind.rawValue
+                }
+                let names = sources.compactMap { $0["name"] as? String }.sorted()
+                DispatchQueue.main.async {
+                    guard self.plain != nil, !self.restoring, self.documentGeneration == generation else { return }
+                    self.alert(names.isEmpty ? "No accessible sources in this macOS service." :
+                        "macOS sources (discovery only; full synchronization is not yet enabled):\n\n" + names.joined(separator: "\n"))
+                }
+            } catch {
+                DispatchQueue.main.async { self.alert(error.localizedDescription) }
+            }
+        }
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        let allowed = navigationAction.targetFrame?.isMainFrame == true &&
+            navigationAction.request.url?.standardizedFileURL == entry.standardizedFileURL &&
+            navigationAction.navigationType == .other && !initialized
+        decisionHandler(allowed ? .allow : .cancel)
+    }
+    private func invalidateRestoreUI() {
+        airPlay?.suspend()
+        davAccounts?.invalidateBookAdmission()
+        if restoreState != .activeIO { restoreState = .blockedRestartRequired }
+    }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        invalidateRestoreUI()
+        plain = nil; ordinarySaveEpochPolicy = nil; encryption = nil; authenticatedOrigin = nil; documentGeneration = UUID()
+        alert("WebKit stopped. Unsaved changes may be lost. Disk data was not replaced with an empty document. Restart the Beta.")
+    }
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        alert("The generated UI could not load. No document was initialized.")
+    }
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, message.webView === web,
+              message.frameInfo.request.url?.standardizedFileURL == entry.standardizedFileURL,
+              web.url?.standardizedFileURL == entry.standardizedFileURL, let raw = message.body as? String else { return }
+        do { try dispatch(Request(raw)) }
+        catch {
+            // Never interpolate or log raw payloads, passwords, keys or personal record values.
+            let fields = (try? Document.object(raw)) ?? [:]
+            let command = fields["cmd"] as? String ?? "invalid"
+            let message = command == "entsperren" ? "Unlock failed: wrong password or damaged/unsupported data." : tr(error.localizedDescription)
+            var result: [String: Any] = ["ok": false, "fehler": message, "cmd": command]
+            if command == "sicherung_wiederherstellen" {
+                if restoreState == .blockedRestartRequired { result["restartRequired"] = true }
+                else if restoreState == .activeIO { result["restoreInProgress"] = true }
+            }
+            if let id = fields["id"] as? NSNumber { result["id"] = id }
+            if let token = fields["token"] as? String { result["token"] = token }
+            if let requestID = fields["requestId"] as? String, requestID.utf8.count <= 1024 { result["requestId"] = requestID }
+            if command == "entsperren" {
+                failureCount += 1
+                if failureCount >= 3 { unlockAfter = Date().addingTimeInterval(300); failureCount = 0 }
+                result["wartet"] = max(0, Int(ceil(unlockAfter.timeIntervalSinceNow)))
+            }
+            if ["baum_briefkasten_status", "baum_briefkasten_speichern", "baum_briefkasten_pruefen", "baum_dav_pruefen"].contains(command), plain != nil {
+                accountFailure(command: command, code: "invalid_request", message: message, requestID: result["requestId"] as? String)
+            } else { send("failure", result) }
+        }
+    }
+    private func send(_ method: String, _ payload: Any = [:]) {
+        let generation = documentGeneration
+        web.callAsyncJavaScript("window.MacBeta.receive(method, payload)",
+                                arguments: ["method": method, "payload": payload], in: nil, in: .page) { result in
+            if case .failure = result {
+                guard self.documentGeneration == generation else { return }
+                self.invalidateRestoreUI()
+                self.plain = nil; self.ordinarySaveEpochPolicy = nil; self.encryption = nil; self.authenticatedOrigin = nil; self.documentGeneration = UUID()
+                self.alert("UI response failed. Further saves are blocked; restart and inspect the retained file.")
+            }
+        }
+    }
+    private func accountCallback(_ command: String) -> String {
+        ["baum_briefkasten_status": "baumBriefkastenStatus", "baum_briefkasten_speichern": "baumBriefkastenGespeichert",
+         "baum_briefkasten_pruefen": "baumBriefkastenPruefung", "baum_dav_pruefen": "baumDavPruefung"][command]!
+    }
+    private func accountFailure(command: String, code: String, message: String, requestID: String?) {
+        let generation = documentGeneration
+        Task { @MainActor in
+            let current = await self.davAccounts.status()
+            var payload = current.payload(requestID: requestID, persisted: command == "baum_briefkasten_speichern" ? false : nil)
+            payload["ok"] = false; payload["fehler"] = message; payload["fehlerCode"] = code
+            if command == "baum_dav_pruefen" { payload["errorCode"] = code; payload["reachable"] = false; payload["partial"] = false }
+            guard self.plain != nil, !self.restoring, self.documentGeneration == generation else { return }
+            self.send(self.accountCallback(command), payload)
+        }
+    }
+    private func initialize(_ text: String?, new: Bool = false, locked: Bool = false) throws {
+        documentGeneration = UUID()
+        let data: Any = try text.map { try Document.plain($0) } ?? [:]
+        let preferences = regional(text)
+        localize(preferences)
+        send("init", ["daten": data, "neu": new, "echterErststart": new, "gesperrt": locked,
+                      "regional": preferences.isEmpty ? ["language": "system"] : preferences,
+                      "kennwort": encryption != nil, "datenPfad": store.file.path,
+                      "trayVerfuegbar": false, "handbuchInstalliert": true, "handbuchVersion": "2.0.30", "contributorAktiv": false])
+    }
+    @objc private func startNoteFileImport() {
+        web.evaluateJavaScript("window.App?.macOSBetaStartNoteImport()")
+    }
+    @objc private func startSystemCalendarImport() {
+        guard plain != nil, !restoring, !closePending else { alert("Unlock first."); return }
+        web.evaluateJavaScript("window.App?.macOSBetaStartCalendarImport()")
+    }
+    @objc private func startAppleNotesImport() {
+        guard plain != nil, !restoring, !closePending else { alert("Unlock first."); return }
+        web.evaluateJavaScript("window.App?.macOSBetaStartAppleNotesImport()")
+    }
+    @objc private func startContactImport() {
+        guard plain != nil, !restoring, !closePending else { alert("Unlock first."); return }
+        web.evaluateJavaScript("window.App?.macOSBetaStartContactImport()")
+    }
+    @objc private func startReminderImport() {
+        guard plain != nil, !restoring, !closePending else { alert("Unlock first."); return }
+        web.evaluateJavaScript("window.App?.macOSBetaStartReminderImport()")
+    }
+    private func importFile(_ request: Request) throws {
+        guard plain != nil, !restoring, !closePending, !systemSyncBusy, let database = calendarDatabase else {
+            throw BetaError("File import is not available while the document is locked or closing.")
+        }
+        let generation = documentGeneration, format = request.text("art")
+        Task { @MainActor in
+            let current = { [weak self] in
+                guard let self else { return false }
+                return self.plain != nil && !self.restoring && !self.closePending && !self.systemSyncBusy && self.documentGeneration == generation
+            }
+            guard current() else { return }
+            if self.fileImport == nil { self.fileImport = FileImportHost() }
+            await self.fileImport!.begin(format: format, wasteToken: request.fields["muellToken"] as? String,
+                bundle: Bundle.main.bundleURL, isCurrent: current, settings: {
+                    guard current() else { throw BetaError("The document changed. Start the file import again.") }
+                    let preferences = self.regional(self.plain)
+                    var language = preferences["language"] as? String ?? "system"
+                    if language == "system" { language = Locale.preferredLanguages.first ?? "en" }
+                    language = language.replacingOccurrences(of: "_", with: "-").lowercased()
+                    if language.hasPrefix("zh") { language = "zh-cn" }
+                    let requestedZone = preferences["timeZone"] as? String ?? "system"
+                    let zone = requestedZone == "system" || requestedZone.isEmpty ? TimeZone.current.identifier : requestedZone
+                    _ = try database.named(zone)
+                    let country = preferences["homeCountry"] as? String ?? "DE"
+                    guard Locale.isoRegionCodes.contains(country) else { throw BetaError("Invalid home country for import.") }
+                    return ["language": language, "timeZone": zone, "homeCountry": country]
+                }, prepare: {
+                    guard current() else { throw BetaError("The document changed. Start the file import again.") }
+                    return try await self.fileImportUI("return await window.App.macOSBetaPrepareFileImport(format);", arguments: ["format": format])
+                }, commit: { payload, token in
+                    guard current() else { throw BetaError("The document changed. Start the file import again.") }
+                    return try await self.fileImportUI("return await window.App.macOSBetaCommitFileImport(payload, token);", arguments: ["payload": payload, "token": token])
+                }, cancel: { token in
+                    guard self.documentGeneration == generation else { return }
+                    _ = try? await self.fileImportUI("return window.App.macOSBetaCancelFileImport(token);", arguments: ["token": token])
+                }, translate: { self.tr($0) })
+        }
+    }
+    @MainActor private func fileImportUI(_ script: String, arguments: [String: Any]) async throws -> [String: Any] {
+        let guarded = "try { " + script + " } catch (error) { return { fileImportError: String(error?.message || error).slice(0, 4096) }; }"
+        let value: Any = try await withCheckedThrowingContinuation { continuation in
+            web.callAsyncJavaScript(guarded, arguments: arguments, in: nil, in: .page) { (result: Result<Any, Error>) in
+                continuation.resume(with: result)
+            }
+        }
+        guard let result = value as? [String: Any] else { throw BetaError("Invalid file import response.") }
+        if let message = result["fileImportError"] as? String { throw BetaError(message) }
+        return result
+    }
+    private func importReminders() throws {
+        guard plain != nil, !restoring, !closePending, !systemSyncBusy, let database = calendarDatabase else {
+            throw BetaError("Reminder copying is not available while the document is locked or closing.")
+        }
+        let generation = documentGeneration
+        let requestedZone = regional(plain)["timeZone"] as? String ?? "system"
+        let systemZone = TimeZone.current.identifier
+        let displayZone = requestedZone.isEmpty || requestedZone == "system" ? systemZone : requestedZone
+        let context = try CalendarTimeContext(database: database, systemIdentifier: systemZone)
+        Task { @MainActor in
+            let current = { [weak self] in
+                guard let self else { return false }
+                return self.plain != nil && !self.restoring && !self.closePending && !self.systemSyncBusy && self.documentGeneration == generation &&
+                    (self.regional(self.plain)["timeZone"] as? String ?? "system") == requestedZone && TimeZone.current.identifier == systemZone
+            }
+            guard current() else { return }
+            if self.reminderImport == nil { self.reminderImport = SystemReminderImportHost() }
+            await self.reminderImport!.begin(accounts: self.systemAccounts, context: context, displayTimeZone: displayZone,
+                isCurrent: current, translate: { self.tr($0) },
+                prepare: { payload in
+                    guard current() else { throw BetaError("The document or timezone changed. Start the reminder copy again.") }
+                    return try await self.reminderImportUI("return window.App.macOSBetaPrepareReminderImport(payload);", arguments: ["payload": payload])
+                }, commit: { token in
+                    guard current() else { throw BetaError("The document or timezone changed. Start the reminder copy again.") }
+                    return try await self.reminderImportUI("return await window.App.macOSBetaCommitReminderImport(token);", arguments: ["token": token])
+                }, cancel: { token in
+                    guard self.documentGeneration == generation else { return }
+                    _ = try? await self.reminderImportUI("return window.App.macOSBetaCancelReminderImport(token);", arguments: ["token": token])
+                })
+        }
+    }
+    @MainActor private func reminderImportUI(_ script: String, arguments: [String: Any]) async throws -> [String: Any] {
+        let guarded = "try { " + script + " } catch (error) { return { reminderImportError: String(error?.message || error).slice(0, 2048) }; }"
+        let value: Any = try await withCheckedThrowingContinuation { continuation in
+            web.callAsyncJavaScript(guarded, arguments: arguments, in: nil, in: .page) { (result: Result<Any, Error>) in
+                continuation.resume(with: result)
+            }
+        }
+        guard let result = value as? [String: Any] else { throw BetaError("The reminder preview is invalid.") }
+        if let message = result["reminderImportError"] as? String {
+            if message.hasPrefix("Task copies were added, but saving was not confirmed.") {
+                throw BetaError("Task copies were added, but saving was not confirmed. Check and save the pending changes before importing again.")
+            }
+            if message.hasPrefix("Imported tasks remain unsaved.") {
+                throw BetaError("Imported tasks remain unsaved. Save the pending changes before importing again.")
+            }
+            throw BetaError(String(message.prefix(2048)))
+        }
+        return result
+    }
+    private func importContacts() throws {
+        guard plain != nil, !restoring, !closePending, !systemSyncBusy else {
+            throw BetaError("Contact copying is not available while the document is locked or closing.")
+        }
+        let generation = documentGeneration
+        Task { @MainActor in
+            let current = { [weak self] in
+                guard let self else { return false }
+                return self.plain != nil && !self.restoring && !self.closePending && !self.systemSyncBusy && self.documentGeneration == generation
+            }
+            guard current() else { return }
+            if self.contactImport == nil { self.contactImport = SystemContactImportHost() }
+            await self.contactImport!.begin(accounts: self.systemAccounts, isCurrent: current, translate: { self.tr($0) },
+                prepare: { payload in
+                    guard current() else { throw BetaError("The document changed. Start the contact copy again.") }
+                    return try await self.contactImportUI("return window.App.macOSBetaPrepareContactImport(payload);", arguments: ["payload": payload])
+                }, commit: { token in
+                    guard current() else { throw BetaError("The document changed. Start the contact copy again.") }
+                    return try await self.contactImportUI("return await window.App.macOSBetaCommitContactImport(token);", arguments: ["token": token])
+                }, cancel: { token in
+                    guard self.documentGeneration == generation else { return }
+                    _ = try? await self.contactImportUI("return window.App.macOSBetaCancelContactImport(token);", arguments: ["token": token])
+                })
+        }
+    }
+    @MainActor private func contactImportUI(_ script: String, arguments: [String: Any]) async throws -> [String: Any] {
+        let guarded = "try { " + script + " } catch (error) { return { contactImportError: String(error?.message || error).slice(0, 2048) }; }"
+        let value: Any = try await withCheckedThrowingContinuation { continuation in
+            web.callAsyncJavaScript(guarded, arguments: arguments, in: nil, in: .page) { (result: Result<Any, Error>) in
+                continuation.resume(with: result)
+            }
+        }
+        guard let result = value as? [String: Any] else { throw BetaError("The contact preview is invalid.") }
+        if let message = result["contactImportError"] as? String {
+            if message.hasPrefix("Contact copies were added, but saving was not confirmed.") {
+                throw BetaError("Contact copies were added, but saving was not confirmed. Check and save the pending changes before importing again.")
+            }
+            if message.hasPrefix("Imported contacts remain unsaved.") {
+                throw BetaError("Imported contacts remain unsaved. Save the pending changes before importing again.")
+            }
+            throw BetaError(String(message.prefix(2048)))
+        }
+        return result
+    }
+    private func importAppleNotes() throws {
+        guard plain != nil, !restoring, !closePending, !systemSyncBusy else {
+            throw BetaError("Apple Notes import is not available while the document is locked or closing.")
+        }
+        let generation = documentGeneration
+        Task { @MainActor in
+            let current = { [weak self] in
+                guard let self else { return false }
+                return self.plain != nil && !self.restoring && !self.closePending && !self.systemSyncBusy && self.documentGeneration == generation
+            }
+            guard current() else { return }
+            if self.appleNotesImport == nil { self.appleNotesImport = AppleNotesImportHost() }
+            await self.appleNotesImport!.begin(isCurrent: current, translate: { self.tr($0) },
+                prepare: { payload in
+                    guard current() else { throw BetaError("The document changed. Start the Apple Notes import again.") }
+                    return try await self.appleNotesImportUI("return window.App.macOSBetaPrepareAppleNotesImport(payload);", arguments: ["payload": payload])
+                }, commit: { token in
+                    guard current() else { throw BetaError("The document changed. Start the Apple Notes import again.") }
+                    return try await self.appleNotesImportUI("return await window.App.macOSBetaCommitAppleNotesImport(token);", arguments: ["token": token])
+                }, cancel: { token in
+                    guard self.documentGeneration == generation else { return }
+                    _ = try? await self.appleNotesImportUI("return window.App.macOSBetaCancelAppleNotesImport(token);", arguments: ["token": token])
+                })
+        }
+    }
+    @MainActor private func appleNotesImportUI(_ script: String, arguments: [String: Any]) async throws -> [String: Any] {
+        let guarded = "try { " + script + " } catch (error) { return { appleNotesImportError: String(error?.message || error).slice(0, 2048) }; }"
+        let value: Any = try await withCheckedThrowingContinuation { continuation in
+            web.callAsyncJavaScript(guarded, arguments: arguments, in: nil, in: .page) { (result: Result<Any, Error>) in
+                continuation.resume(with: result)
+            }
+        }
+        guard let result = value as? [String: Any] else { throw BetaError("The Apple Notes preview is invalid.") }
+        if let message = result["appleNotesImportError"] as? String {
+            if message.hasPrefix("Note copies were added, but saving was not confirmed.") {
+                throw BetaError("Note copies were added, but saving was not confirmed. Check and save the pending changes before importing again.")
+            }
+            if message.hasPrefix("Imported notes remain unsaved.") {
+                throw BetaError("Imported notes remain unsaved. Save the pending changes before importing again.")
+            }
+            throw BetaError(String(message.prefix(2048)))
+        }
+        return result
+    }
+    private func importSystemCalendar() throws {
+        guard plain != nil, !restoring, !closePending, !systemSyncBusy, let database = calendarDatabase else {
+            throw BetaError("Calendar import is not available while the document is locked or closing.")
+        }
+        let generation = documentGeneration
+        let requestedZone = regional(plain)["timeZone"] as? String ?? "system"
+        let systemZone = TimeZone.current.identifier
+        let displayZone = requestedZone.isEmpty || requestedZone == "system" ? systemZone : requestedZone
+        let context = try CalendarTimeContext(database: database, systemIdentifier: systemZone)
+        Task { @MainActor in
+            let current = { [weak self] in
+                guard let self else { return false }
+                return self.plain != nil && !self.restoring && !self.closePending && !self.systemSyncBusy && self.documentGeneration == generation &&
+                    (self.regional(self.plain)["timeZone"] as? String ?? "system") == requestedZone && TimeZone.current.identifier == systemZone
+            }
+            guard current() else { return }
+            if self.systemCalendarImport == nil { self.systemCalendarImport = SystemCalendarImportHost() }
+            await self.systemCalendarImport!.begin(accounts: self.systemAccounts, context: context, displayTimeZone: displayZone,
+                isCurrent: current, translate: { self.tr($0) },
+                prepare: { payload in
+                    guard current() else { throw BetaError("The document or timezone changed. Start the calendar import again.") }
+                    return try await self.calendarImportUI("return window.App.macOSBetaPrepareCalendarImport(payload);", arguments: ["payload": payload])
+                }, commit: { token in
+                    guard current() else { throw BetaError("The document or timezone changed. Start the calendar import again.") }
+                    return try await self.calendarImportUI("return await window.App.macOSBetaCommitCalendarImport(token);", arguments: ["token": token])
+                }, cancel: { token in
+                    // Never clear a proposal in another document generation.
+                    guard self.documentGeneration == generation else { return }
+                    _ = try? await self.calendarImportUI("return window.App.macOSBetaCancelCalendarImport(token);", arguments: ["token": token])
+                })
+        }
+    }
+    @MainActor private func calendarImportUI(_ script: String, arguments: [String: Any]) async throws -> [String: Any] {
+        // Return the bounded, user-facing canonical error instead of WebKit's
+        // generic "JavaScript exception" (especially after a failed final save).
+        let guarded = "try { " + script + " } catch (error) { return { calendarImportError: String(error?.message || error).slice(0, 2048) }; }"
+        let value: Any = try await withCheckedThrowingContinuation { continuation in
+            web.callAsyncJavaScript(guarded, arguments: arguments, in: nil, in: .page) { (result: Result<Any, Error>) in
+                continuation.resume(with: result)
+            }
+        }
+        guard let result = value as? [String: Any] else { throw BetaError("The calendar preview is invalid.") }
+        if let message = result["calendarImportError"] as? String {
+            if message.hasPrefix("Appointment copies were added, but saving was not confirmed.") {
+                throw BetaError("Appointment copies were added, but saving was not confirmed. Check and save the pending changes before importing again.")
+            }
+            if message.hasPrefix("Imported appointments remain unsaved.") {
+                throw BetaError("Imported appointments remain unsaved. Save the pending changes before importing again.")
+            }
+            throw BetaError(String(message.prefix(2048)))
+        }
+        return result
+    }
+    private func importNoteFiles() {
+        let generation = documentGeneration
+        Task { @MainActor in
+            guard self.plain != nil, !self.restoring, !self.systemSyncBusy else { return }
+            if self.noteFileImport == nil { self.noteFileImport = NoteFileImportHost() }
+            self.noteFileImport!.begin(parent: self.window, isCurrent: { self.plain != nil && !self.restoring && !self.systemSyncBusy && self.documentGeneration == generation }) { payload, finished in
+                self.web.callAsyncJavaScript("""
+                    try { return await window.App.macOSBetaImportNoteFiles(payload); }
+                    catch (error) { return { noteFileImportError: String(error?.message || error).slice(0, 2048) }; }
+                    """, arguments: ["payload": payload], in: nil, in: .page) { (result: Result<Any, Error>) in
+                    defer { finished() }
+                    guard self.documentGeneration == generation, !self.restoring else { return }
+                    switch result {
+                    case .success(let value):
+                        if let result = value as? [String: Any], let message = result["noteFileImportError"] as? String {
+                            self.alert(String(message.prefix(2048))); return
+                        }
+                        guard let result = value as? [String: Any], result["ok"] as? Bool == true else { self.alert("Note import did not receive a durable save acknowledgement."); return }
+                        self.alert("New notes imported and saved: \(result["count"] as? Int ?? 0)")
+                    case .failure(let error): self.alert(error.localizedDescription)
+                    }
+                }
+            }
+        }
+    }
+    @objc private func openManual() {
+        Task { @MainActor in
+            do {
+                guard let resources = Bundle.main.resourceURL else { throw BetaError("Bundled manual missing.") }
+                if self.manual == nil { self.manual = ManualHost() }
+                let requested = (self.regional(self.plain)["language"] as? String ?? "system").replacingOccurrences(of: "_", with: "-").lowercased()
+                let baseLanguage = String(requested.split(separator: "-").first ?? "")
+                let language = ManualContent.languages.contains(requested) ? requested : ManualContent.languages.contains(baseLanguage) ? baseLanguage : "system"
+                try await self.manual!.show(root: resources.appendingPathComponent("UI/manual"), language: language)
+                self.send("handbuchGeoeffnet", ["ok": true])
+            } catch { self.send("handbuchGeoeffnet", ["ok": false, "fehler": error.localizedDescription]); self.alert(error.localizedDescription) }
+        }
+    }
+    private func savePanel(_ data: Data, suffix: String) throws -> String? {
+        let panel = NSSavePanel()
+        panel.title = name + " Export"
+        panel.nameFieldStringValue = "Magnolie Organizer macOS Beta-" + UUID().uuidString + suffix
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        // A dialog never authorizes replacing the live profile or its lease.
+        let profile = store.file.deletingLastPathComponent().path + "/"
+        guard !url.standardizedFileURL.path.hasPrefix(profile) else { throw BetaError("Choose a destination outside the live Beta profile.") }
+        try AtomicStore.write(data, to: url)
+        return url.path
+    }
+    private func validateRestoreCandidate(_ text: String) async throws {
+        let result: Any = try await withCheckedThrowingContinuation { continuation in
+            var finished = false
+            let timeout = DispatchWorkItem {
+                guard !finished else { return }; finished = true
+                continuation.resume(throwing: BetaError("Restore validation exceeded 10 seconds."))
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 10, execute: timeout)
+            web.callAsyncJavaScript("return window.MacBeta.validateRestore(text);", arguments: ["text": text], in: nil, in: .page) { (result: Result<Any, Error>) in
+                guard !finished else { return }; finished = true; timeout.cancel(); continuation.resume(with: result)
+            }
+        }
+        guard result as? Bool == true else { throw BetaError("Restore validation did not complete.") }
+    }
+
+    private func startSystemSync(_ request: Request) throws {
+        guard !systemSyncBusy, fileImport?.active != true, noteFileImport?.active != true, systemCalendarImport?.active != true,
+              appleNotesImport?.active != true, contactImport?.active != true, reminderImport?.active != true,
+              let plain, !restoring, !closePending, let database = calendarDatabase else {
+            throw BetaError("System synchronization is not available while the book is locked, closing or busy.")
+        }
+        let requestedZone = regional(plain)["timeZone"] as? String ?? "system"
+        let systemZone = TimeZone.current.identifier
+        let displayZone = requestedZone.isEmpty || requestedZone == "system" ? systemZone : requestedZone
+        guard request.text("timeZone") == displayZone else { throw BetaError("The synchronization timezone changed.") }
+        let context = try CalendarTimeContext(database: database, systemIdentifier: systemZone)
+        let generation = documentGeneration
+        // Close native mutation admission synchronously, before queuing any work.
+        systemSyncBusy = true; systemSyncRequestID = request.text("requestId")
+        Task { @MainActor in
+            let current = { [weak self] in
+                guard let self else { return false }
+                return self.systemSyncBusy && self.plain != nil && !self.restoring && !self.closePending &&
+                    self.documentGeneration == generation && TimeZone.current.identifier == systemZone &&
+                    (self.regional(self.plain)["timeZone"] as? String ?? "system") == requestedZone
+            }
+            var result: [String: Any]
+            do {
+                guard current() else { throw BetaError("The current book changed; synchronization was not started.") }
+                if self.systemSync == nil { self.systemSync = try SystemAccountSyncHost(profileDirectory: self.store.file.deletingLastPathComponent()) }
+                result = await self.systemSync!.begin(request: request, accounts: self.systemAccounts, context: context,
+                    isCurrent: current,
+                    disk: {
+                        guard current() else { throw BetaError("The current book changed; the synchronization journal was retained.") }
+                        return try DAVBookDiskSnapshot.read(store: self.store, encryption: self.encryption)
+                    }, candidateWrite: { self.systemSyncCandidate = $0 },
+                    ui: { script, arguments in
+                        guard current() else { throw BetaError("The current book changed; the synchronization journal was retained.") }
+                        return try await self.systemSyncUI(script, arguments: arguments)
+                    }, translate: { self.tr($0) })
+            } catch { result = ["ok": false, "requestId": request.text("requestId"), "fehler": self.tr(error.localizedDescription)] }
+            self.systemSyncBusy = false; self.systemSyncCandidate = nil; self.systemSyncRequestID = nil
+            guard self.documentGeneration == generation, self.plain != nil, !self.restoring else { return }
+            self.send("macOSBetaSystemSyncFinished", result)
+        }
+    }
+    @MainActor private func systemSyncUI(_ script: String, arguments: [String: Any]) async throws -> [String: Any] {
+        let guarded = "try { " + script + " } catch (error) { return { ok: false, uiError: String(error?.message || error).slice(0, 2000) }; }"
+        return try await withCheckedThrowingContinuation { continuation in
+            var settled = false
+            let timeout = DispatchWorkItem {
+                guard !settled else { return }; settled = true
+                continuation.resume(throwing: BetaError("System synchronization UI acknowledgement timed out; its journal was retained."))
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 45, execute: timeout)
+            web.callAsyncJavaScript(guarded, arguments: arguments, in: nil, in: .page) { (result: Result<Any, Error>) in
+                guard !settled else { return }; settled = true; timeout.cancel()
+                switch result {
+                case .success(let value):
+                    guard let response = value as? [String: Any] else {
+                        continuation.resume(throwing: BetaError("Invalid system synchronization UI response.")); return
+                    }
+                    if let error = response["uiError"] as? String { continuation.resume(throwing: BetaError(error)); return }
+                    continuation.resume(returning: response)
+                case .failure(let error): continuation.resume(throwing: error)
+                }
+            }
+        }
+    }
+    private func dispatch(_ request: Request) throws {
+        guard !restoring else { throw BetaError("Please wait.") }
+        if systemSyncBusy {
+            // An exact transport duplicate must not settle the active UI request
+            // with a failure while its native transaction is still running.
+            if request.command == .macos_system_sync, request.text("requestId") == systemSyncRequestID { return }
+            guard request.command == .speichern, let candidate = systemSyncCandidate,
+                  try SystemAccountSyncLedger.equal(Data(request.text("text").utf8), Data(candidate.utf8)) else {
+                throw BetaError("Please wait for the current system synchronization.")
+            }
+        }
+        switch request.command {
+        case .macos_system_sync: try startSystemSync(request)
+        case .notiz_dateien_importieren:
+            guard plain != nil, !restoring else { throw BetaError("Unlock first.") }
+            importNoteFiles()
+        case .macos_kalender_importieren:
+            try importSystemCalendar()
+        case .macos_apple_notizen_importieren:
+            try importAppleNotes()
+        case .macos_kontakte_importieren:
+            try importContacts()
+        case .macos_erinnerungen_importieren:
+            try importReminders()
+        case .handbuch_oeffnen: openManual()
+        case .bereit:
+            guard !initialized else { throw BetaError("Duplicate initialization refused.") }
+            initialized = true
+            let text = try store.load()
+            if let text {
+                let root = try Document.object(text)
+                if root["magnolie"] as? String == "magnolie-verschluesselt" {
+                    envelope = text; try initialize(nil, locked: true)
+                } else {
+                    ordinarySaveEpochPolicy = try OrdinarySaveEpochPolicy(loadedPlain: text)
+                    plain = text; try initialize(text)
+                }
+            } else {
+                // Only ENOENT from the private store can create a new profile.
+                ordinarySaveEpochPolicy = try OrdinarySaveEpochPolicy(loadedPlain: nil)
+                plain = "{}"; try initialize(nil, new: true)
+            }
+        case .entsperren:
+            guard Date() >= unlockAfter, plain == nil, let envelope else { throw BetaError("Unlock is not available yet.") }
+            let origin = try NativeBookRestore.unlockActual(store: store, password: request.text("kennwort"))
+            let text = origin.plain, session = origin.encryption
+            authenticatedOrigin = origin
+            ordinarySaveEpochPolicy = try OrdinarySaveEpochPolicy(loadedPlain: text)
+            plain = text; encryption = session; failureCount = 0
+            try initialize(text)
+        case .speichern:
+            guard let plain else { throw BetaError("No successfully loaded, unlocked document. Save refused.") }
+            guard let ordinarySaveEpochPolicy else { throw BetaError("Native save policy is unavailable.") }
+            let text = try ordinarySaveEpochPolicy.prepare(candidate: request.text("text"))
+            let next = try Document.plain(text)
+            let needsRecovery = (try? Document.assertNoLoss(Document.object(plain), next)) == nil
+            let output = try encryption?.encrypt(text) ?? text
+            try store.commit(output, preservingCurrent: needsRecovery)
+            self.plain = text; authenticatedOrigin = nil; envelope = encryption == nil ? nil : output
+            send("gespeichert", ["id": request.fields["id"]!, "ok": true])
+        case .kennwort_setzen:
+            guard let plain, encryption == nil, envelope == nil,
+                  request.text("alt").isEmpty, request.fields["sicherungen"] as? Bool != true,
+                  request.text("sicherungsordner").isEmpty else {
+                throw BetaError("Beta supports enabling encryption for the current file only. Password changes and backup rekeying are not implemented.")
+            }
+            let confirmation = NSAlert()
+            confirmation.messageText = "Encrypt current macOS Beta profile?"
+            confirmation.informativeText = "Only this Beta profile will be encrypted. Other files and backups are not changed. " +
+                "This is not secure erasure of previous plaintext filesystem blocks. Keep the password; password change/removal is unavailable in this Beta."
+            confirmation.addButton(withTitle: "Encrypt current profile")
+            confirmation.addButton(withTitle: "Cancel")
+            guard confirmation.runModal() == .alertFirstButtonReturn else { throw BetaError("Encryption cancelled; original file retained.") }
+            let candidate = try Encryption.create(password: request.text("neu"))
+            let output = try candidate.encrypt(plain)
+            try store.commit(output); authenticatedOrigin = nil; encryption = candidate; envelope = output
+            send("kennwortStand", ["ok": true, "an": true])
+        case .beenden: NSApp.terminate(nil)
+        case .beenden_bereit:
+            guard closePending else { throw BetaError("Unexpected close acknowledgement.") }
+            closeApproved = true; closePending = false; NSApp.reply(toApplicationShouldTerminate: true)
+        case .beenden_abgebrochen:
+            if closePending { closePending = false; NSApp.reply(toApplicationShouldTerminate: false) }
+        case .ablage_kopieren:
+            guard plain != nil else { throw BetaError("Unlock first.") }
+            NSPasteboard.general.clearContents()
+            guard NSPasteboard.general.setString(request.text("text"), forType: .string) else { throw BetaError("Clipboard write failed.") }
+        case .ablage_holen:
+            guard plain != nil else { throw BetaError("Unlock first.") }
+            send("ablage", ["text": NSPasteboard.general.string(forType: .string) ?? ""])
+        case .sicherung:
+            guard let plain else { throw BetaError("Unlock first.") }
+            guard request.text("pfad").isEmpty else { throw BetaError("Beta backups use a native Save dialog, not a stored path.") }
+            let output: String
+            if !request.text("kennwort").isEmpty {
+                output = try Encryption.create(password: request.text("kennwort")).encrypt(plain)
+            } else if let encryption { output = try encryption.encrypt(plain) }
+            else {
+                let prompt = NSAlert(); prompt.messageText = tr("Create encrypted backup")
+                prompt.informativeText = tr("Enter at least four characters for the backup password.")
+                let password = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 300, height: 24))
+                password.setAccessibilityLabel(tr("New backup password")); prompt.accessoryView = password
+                prompt.addButton(withTitle: tr("Create backup")); prompt.addButton(withTitle: tr("Cancel"))
+                guard prompt.runModal() == .alertFirstButtonReturn else {
+                    send("sicherungFertig", ["ok": false, "abgebrochen": true, "fehler": tr("Cancel")]); return
+                }
+                defer { password.stringValue = "" }
+                output = try Encryption.create(password: password.stringValue).encrypt(plain)
+            }
+            let path = try savePanel(Data(output.utf8), suffix: ".json")
+            send("sicherungFertig", ["ok": path != nil, "pfad": path ?? "", "fehler": path == nil ? "Export cancelled." : ""])
+        case .mutations_snapshot:
+            guard plain != nil else { throw BetaError("Unlock first.") }
+            _ = try store.checkpoint()
+            send("mutationsSnapshot", ["ok": true, "token": request.text("token")])
+        case .sicherung_waehlen:
+            guard plain != nil else { throw BetaError("Unlock first.") }
+            selection = nil
+            let panel = NSOpenPanel(); panel.title = tr("Restore backup")
+            panel.canChooseDirectories = false; panel.allowsMultipleSelection = false
+            panel.allowedFileTypes = ["json"]
+            let recovery = store.file.deletingLastPathComponent().appendingPathComponent("Recovery-macOS-Beta")
+            if FileManager.default.fileExists(atPath: recovery.path) { panel.directoryURL = recovery }
+            guard panel.runModal() == .OK, let url = panel.url else {
+                send("sicherungAusgewaehlt", ["ok": false, "abgebrochen": true]); return
+            }
+            let candidate = try BackupSelection(url: url)
+            selection = candidate
+            send("sicherungAusgewaehlt", ["ok": true, "pfad": candidate.url.path, "verschluesselt": candidate.encrypted])
+        case .sicherung_wiederherstellen:
+            guard plain != nil, let selection else { throw BetaError("This backup cannot be used.") }
+            // The native latch closes synchronously, before Task enqueue or any await.
+            let transition = try davAccounts.suspendBookAdmission()
+            airPlay?.suspend()
+            restoreState = .activeIO; documentGeneration = UUID()
+            let generation = documentGeneration, path = request.text("pfad"), password = request.text("kennwort")
+            Task { @MainActor in
+                var prepared: NativeBookRestore.Prepared?
+                var committed = false
+                do {
+                    try await self.davAccounts.awaitBookSuspension(transition)
+                    guard self.documentGeneration == generation, self.restoreState == .activeIO else { throw BetaError("Restore session changed.") }
+                    let candidate = try NativeBookRestore.prepare(store: self.store, transition: transition, selection: selection, path: path, password: password,
+                                                                 currentEncryption: self.encryption, authenticatedOrigin: self.authenticatedOrigin)
+                    prepared = candidate
+                    try await self.validateRestoreCandidate(candidate.plain)
+                    guard self.documentGeneration == generation, self.restoreState == .activeIO else { throw BetaError("Restore session changed.") }
+                    let validation = try await NativeBookRestore.validateUI(candidate, in: self.web)
+                    guard self.documentGeneration == generation, self.restoreState == .activeIO else { throw BetaError("Restore session changed.") }
+                    let saved = try NativeBookRestore.commit(candidate, store: self.store)
+                    committed = true
+                    self.plain = candidate.plain; self.encryption = candidate.encryption; self.envelope = saved.envelope
+                    self.authenticatedOrigin = nil
+                    self.ordinarySaveEpochPolicy = try OrdinarySaveEpochPolicy(loadedPlain: candidate.plain)
+                    self.selection = nil
+                    self.localize(self.regional(candidate.plain))
+                    let handoff = try await NativeBookRestore.applyUI(validation, committed: saved, in: self.web)
+                    guard self.documentGeneration == generation, self.restoreState == .activeIO else { throw BetaError("Restore session changed.") }
+                    try await self.davAccounts.completeRestoredBookTransition(transition, handoff: handoff)
+                    guard self.documentGeneration == generation, self.restoreState == .activeIO, self.plain != nil else {
+                        self.invalidateRestoreUI(); throw BetaError("Restore UI session changed during admission handoff.")
+                    }
+                    try await NativeBookRestore.finishUI(validation, committed: saved, in: self.web)
+                    guard self.documentGeneration == generation, self.restoreState == .activeIO, self.plain != nil else {
+                        self.invalidateRestoreUI(); throw BetaError("Restore UI session changed during editor release.")
+                    }
+                    self.restoreState = .idle
+                } catch {
+                    self.davAccounts.invalidateBookAdmission()
+                    self.restoreState = .blockedRestartRequired
+                    let outcome = committed ? "Restore was saved, but its UI handoff failed. Restart is required." :
+                        (prepared?.publicationAttempted == true ? "Restore publication has an uncertain outcome. Restart and inspect the retained profile." : "Restore was not written. Restart is required before further editing.")
+                    self.send("failure", ["cmd": "sicherung_wiederherstellen", "ok": false, "restartRequired": true, "fehler": self.tr(outcome)])
+                    self.alert(outcome + "\n" + error.localizedDescription)
+                }
+            }
+        case .baum_briefkasten_status, .baum_briefkasten_speichern, .baum_briefkasten_pruefen, .baum_dav_pruefen:
+            guard plain != nil else { throw BetaError("Unlock first.") }
+            let generation = documentGeneration
+            let requestID = request.fields["requestId"] as? String
+            let command = request.command.rawValue
+            Task { @MainActor in
+                do {
+                    let payload: [String: Any]
+                    switch request.command {
+                    case .baum_briefkasten_status:
+                        payload = await self.davAccounts.status().payload(requestID: requestID)
+                    case .baum_briefkasten_speichern:
+                        guard let kind = DAVAccountType(rawValue: request.text("kontoArt")) else { throw DAVAccountError.invalidConfiguration }
+                        let configuration = try DAVAccountConfiguration(kontoArt: kind,
+                            davAktiv: request.fields["davAktiv"] as! Bool,
+                            briefkastenAktiv: request.fields["briefkastenAktiv"] as! Bool,
+                            server: request.text("url"), benutzer: request.text("benutzer"))
+                        let saved = try await self.davAccounts.save(expectedRevision: request.text("expectedRevision"),
+                            configuration: configuration, applicationPassword: request.text("anwendungskennwort"),
+                            clearPassword: request.fields["kennwortLoeschen"] as! Bool)
+                        payload = saved.payload(requestID: requestID, persisted: true)
+                    default:
+                        let discovery = try await self.davAccounts.discover(expectedRevision: request.text("expectedRevision"))
+                        if request.command == .baum_dav_pruefen {
+                            guard let requestID else { throw BetaError("A connection test identifier is required.") }
+                            payload = discovery.connectionTestPayload(requestID: requestID)
+                        } else { payload = discovery.status.payload(requestID: requestID) }
+                    }
+                    guard self.plain != nil, !self.restoring, self.documentGeneration == generation else { return }
+                    self.send(self.accountCallback(command), payload)
+                } catch {
+                    guard self.plain != nil, !self.restoring, self.documentGeneration == generation else { return }
+                    self.accountFailure(command: command, code: DAVAccountService.code(error),
+                        message: self.tr("The DAV account operation failed."), requestID: requestID)
+                }
+            }
+        case .eds_status, .macos_systemzugriff:
+            guard plain != nil else { throw BetaError("Unlock first.") }
+            let generation = documentGeneration
+            let requestID = request.fields["requestId"] as? String
+            let accessKind = request.command == .macos_systemzugriff
+                ? SystemSourcePolicy.Kind(rawValue: request.text("art")) : nil
+            Task { @MainActor in
+                var response: [String: Any]
+                do {
+                    if let accessKind { try await self.systemAccounts.requestAccess(accessKind) }
+                    response = try await self.systemAccounts.status(requestID: requestID)
+                    let dav = await self.davAccounts.status().payload()
+                    for key in ["kalender", "adressbuecher"] {
+                        let combined = (response[key] as? [[String: Any]] ?? []) + (dav[key] as? [[String: Any]] ?? [])
+                        response[key] = combined
+                        response[key == "kalender" ? "alleKalender" : "alleAdressbuecher"] = combined
+                    }
+                    response["verfuegbar"] = !(response["kalender"] as? [[String: Any]] ?? []).isEmpty ||
+                        !(response["adressbuecher"] as? [[String: Any]] ?? []).isEmpty
+                } catch {
+                    response = ["macos": true, "fehler": error.localizedDescription,
+                                "systemAccountSyncImplemented": false]
+                    if let requestID { response["requestId"] = requestID }
+                }
+                guard self.plain != nil, !self.restoring, self.documentGeneration == generation else { return }
+                self.send("edsStatus", response)
+            }
+        case .feiertage:
+            guard plain != nil else { throw BetaError("Unlock first.") }
+            var regions: [HolidayService.Region] = []
+            let selected = request.text("region")
+            if !selected.isEmpty { regions = [.init(code: selected, name: "")] }
+            else if let raw = request.fields["regionen"] as? [Any] {
+                guard raw.count <= 26 else { throw BetaError("Too many holiday regions were selected.") }
+                for item in raw {
+                    if let pair = item as? [String], pair.count == 2 { regions.append(.init(code: pair[0], name: pair[1])) }
+                    else if let item = item as? [String: String], let code = item["code"], let title = item["name"] {
+                        regions.append(.init(code: code, name: title))
+                    } else { throw BetaError("The selected holiday region is invalid.") }
+                }
+            }
+            let selectedLanguage = regional(plain)["language"] as? String ?? "system"
+            let holidayLanguage = selectedLanguage == "system" ? (Locale.preferredLanguages.first ?? "EN") : selectedLanguage
+            let holidayGeneration = documentGeneration
+            let holidayRequestID = request.fields["requestId"] as? String
+            let holidayMessage = tr("The holidays were imported.")
+            let query = try HolidayService.Query(country: request.text("land"), regions: regions,
+                years: request.fields["jahre"] as? [Int] ?? [], includeSchool: request.fields["ferien"] as? Bool ?? true,
+                regionRequired: request.fields["regionErforderlich"] as? Bool ?? false,
+                language: holidayLanguage)
+            Task {
+                var response: [String: Any]
+                do {
+                    let entries = try await HolidayService().fetch(query)
+                    response = ["feiertage": entries.map { $0.organizerValue }, "jahre": query.years,
+                                "bericht": holidayMessage]
+                } catch { response = ["fehler": error.localizedDescription] }
+                if let id = holidayRequestID { response["requestId"] = id }
+                let result = response
+                DispatchQueue.main.async {
+                    guard self.plain != nil, !self.restoring, self.documentGeneration == holidayGeneration else { return }
+                    self.send("feiertageErgebnis", result)
+                }
+            }
+        case .regional_einstellungen:
+            guard let plain else { throw BetaError("Unlock first.") }
+            let settings = try RegionalSettings.validate(request.fields["regional"] as! [String: Any])
+            let next = try RegionalSettings.merging(settings, into: plain)
+            let output = try encryption?.encrypt(next) ?? next
+            try store.commit(output)
+            self.plain = next; authenticatedOrigin = nil; envelope = encryption == nil ? nil : output
+            send("regionalErgebnis", ["ok": true, "regional": settings])
+        case .import:
+            try importFile(request)
+        case .mail, .karte, .sozial:
+            guard plain != nil, !restoring else { throw BetaError("Unlock first.") }
+            let target = try CommunicationLaunchPolicy.target(command: request.command.rawValue, fields: request.fields)
+            let generation = documentGeneration
+            communication.begin(target, isCurrent: { [weak self] in
+                guard let self else { return false }
+                return self.plain != nil && !self.restoring && self.documentGeneration == generation
+            }) { [weak self] result in
+                guard let self else { return }
+                var payload = result
+                if let error = payload["fehler"] as? String { payload["fehler"] = self.tr(error) }
+                self.send("adressWeg", payload)
+            }
+        case .drucken:
+            guard plain != nil, !restoring else { throw BetaError("Printing requires an unlocked document.") }
+            _ = try PrintDocument.isolatedHTML(request.text("html"))
+            let requestID = request.fields["requestId"] as? String
+            printing.begin(html: request.text("html"), parent: window) { [weak self] result in
+                var reply = result
+                if let requestID { reply["requestId"] = requestID }
+                self?.send("printErgebnis", reply)
+            }
+        case .export:
+            guard plain != nil, let kind = ICalendarExport.Kind(rawValue: request.text("art")),
+                  let records = request.fields["daten"] as? [[String: Any]] else {
+                throw BetaError("Choose appointment, task or anniversary ICS export; use encrypted JSON backup for the whole document.")
+            }
+            guard let database = calendarDatabase else { throw BetaError("Verified calendar timezone data is unavailable.") }
+            let timeContext = try CalendarTimeContext(database: database, systemIdentifier: TimeZone.current.identifier)
+            let text = try ICalendarExport.encode(records, context: timeContext, kind: kind,
+                defaultTimeZone: regional(plain)["timeZone"] as? String ?? "system")
+            let path = try savePanel(Data(text.utf8), suffix: ".ics")
+            send("exportErgebnis", ["ok": path != nil, "pfad": path ?? "", "abgebrochen": path == nil,
+                                    "anzahl": records.count,
+                                    "bericht": "Calendar export completed. Application metadata and global reminder preferences are not ICS fields; use JSON backup for a complete profile copy."])
+        case .erinnerung_einrichten:
+            send("erinnerungStand", ["fehler": "macOS Beta: reminders only while open and unlocked; no wake or background scheduler. Enable notifications in the application menu."])
+        case .erinnerung_zeigen:
+            guard plain != nil, notificationConsent else { throw BetaError("Native notifications require explicit permission in the Beta application menu.") }
+            guard ["notification", "sound", "both"].contains(request.text("art")) else { throw BetaError("Unsupported notification mode.") }
+            let content = UNMutableNotificationContent()
+            if request.text("art") != "sound" {
+                content.title = request.text("kopf"); content.body = request.text("rumpf")
+            }
+            if request.text("art") != "notification" { content.sound = .default }
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)) { error in
+                if error != nil { DispatchQueue.main.async { self.send("failure", ["cmd": "erinnerung_zeigen", "ok": false, "fehler": "Notification delivery failed."]) } }
+            }
+        case .notiz_anhang_datei:
+            guard plain != nil, request.text("aktion") == "save" else {
+                throw BetaError("Beta supports attachment Save only, not automatic opening of files.")
+            }
+            let text = request.text("daten")
+            let types = ["application/pdf": ".pdf", "image/png": ".png", "image/jpeg": ".jpg", "image/gif": ".gif", "image/webp": ".webp"]
+            guard text.utf8.count <= 12_000_000, let separator = text.firstIndex(of: ",") else { throw BetaError("Invalid attachment.") }
+            let prefix = String(text[..<separator])
+            guard let type = types.first(where: { prefix == "data:" + $0.key + ";base64" }),
+                  let bytes = Data(base64Encoded: String(text[text.index(after: separator)...])) else { throw BetaError("Invalid attachment encoding.") }
+            let path = try savePanel(bytes, suffix: type.value)
+            send("notizAnhangDateiErgebnis", ["id": request.fields["id"]!, "aktion": "save", "ok": path != nil, "abgebrochen": path == nil])
+        }
+    }
+    func windowShouldClose(_ sender: NSWindow) -> Bool { NSApp.terminate(nil); return false }
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if fileImport?.active == true { return .terminateCancel }
+        if systemSyncBusy { return .terminateCancel }
+        if restoreState == .activeIO { return .terminateCancel }
+        if restoreState == .blockedRestartRequired { return .terminateNow }
+        if closeApproved || web == nil { return .terminateNow }
+        if closePending { return .terminateCancel }
+        airPlay?.stop()
+        closePending = true; send("vorBeenden")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 35) {
+            if self.closePending {
+                self.closePending = false; NSApp.reply(toApplicationShouldTerminate: false)
+                self.alert("Close was not acknowledged. The app remains open to protect unsaved changes.")
+            }
+        }
+        return .terminateLater
+    }
+    func applicationWillTerminate(_ notification: Notification) { airPlay?.suspend() }
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound])
+    }
+}
+
+let application = NSApplication.shared
+let host = Host()
+application.setActivationPolicy(.regular)
+application.delegate = host
+application.run()
+#else
+import Foundation
+fputs("Magnolie Organizer macOS Beta requires macOS and Apple's SDK. This is not an emulator.\n", stderr)
+exit(78)
+#endif

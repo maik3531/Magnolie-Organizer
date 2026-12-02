@@ -1,0 +1,89 @@
+{
+  "issue": 860,
+  "base": "862de4bbd3f7077e529c3262e3b623b5aa2cf246",
+  "candidate": "067287972231fcd14571a067146fa5440747a905",
+  "reviewBranch": "review/holiday-regional-csharp-860-20261201",
+  "run": 46581775781,
+  "job": 142417845439,
+  "guard": 46581775814,
+  "guardJobs": {
+    "storage": "success",
+    "windows-update": "success"
+  },
+  "patchSHA256": "caf9946fcf532e4f659a82eab212282a9d0b71974f81a02aac1516f08b90c161",
+  "ciGitDiffSHA256": "01f15716b154731b01bf6ee1a04e4f210ad113af1ff120d3bedb7dbdb0bcebae",
+  "patchByteIdenticalToCIGitDiff": false,
+  "files": [
+    {
+      "path": "magnolie-organizer-windows/BridgeDispatcher.cs",
+      "baseBlob": "6eb734b484afc101a58a8e6397e12dc1ead77926",
+      "candidateBlob": "d8f8d59ea505591c46d98b84184e740073884b8d",
+      "hunks": 3,
+      "baseSHA256": "d2e71d406fefae4c5f48037aa235d1021f93a8dde5e56f821d10831fdf20cca2",
+      "candidateSHA256": "2f36eb7a8cc9b5fddb827a314ce70d3861322d319ac416e0955a169a63e17a47",
+      "forwardReverse": "byte-identical UTF-8"
+    },
+    {
+      "path": "magnolie-organizer-windows/OfficialHolidayCatalog.cs",
+      "baseBlob": "13db8c42ecbcf6efea3216831d06aafa48ad83f8",
+      "candidateBlob": "3c95de2a851f94d661070d02e896fe646526c426",
+      "hunks": 4,
+      "baseSHA256": "01ce5df44bc9dbc987cf91b82efd8375d4f11007f5b4d09e6695270cb8a820ff",
+      "candidateSHA256": "b055091f8a420a6850ec5259657ee3d33bf63af04282dbd6d20805d3f2a4416e",
+      "forwardReverse": "byte-identical UTF-8"
+    },
+    {
+      "path": "magnolie-organizer-windows/OpenHolidayData.cs",
+      "baseBlob": "80b25f8746dc73b28a724aad6f260593f4a36efe",
+      "candidateBlob": "6633f7c70b9af65f5e9ac0564330a6f75bea9048",
+      "hunks": 3,
+      "baseSHA256": "adcc7500c3e68874fd2df8f7340f6c8dc50a831392c769294c912c25a7116cbd",
+      "candidateSHA256": "e1a76e423a8e81fdfee6727cecc9308cc759c11b16662e77c82ff5dff9a18ca3",
+      "forwardReverse": "byte-identical UTF-8"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt",
+      "baseBlob": "12e7a369ce886d06f472a477e4a74fd9049613dc",
+      "candidateBlob": "a59754920e592362fd5ef8ca702f6a9b2bc11ec1",
+      "hunks": 3,
+      "baseSHA256": "4a6542dedbbb2fb9a507acdd68d9614f113e3c547b28ad5eebcd8ebfecf58c21",
+      "candidateSHA256": "541590c3cf84b05a01a0bb88f0a925d65aa32cfeca9103360433a48db09be702",
+      "forwardReverse": "byte-identical UTF-8"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/holiday-fetch-coverage.py",
+      "baseBlob": "55dead6292a56b052a7879c3dddc79b219a4c781",
+      "candidateBlob": "bbf32d4943c8c65b3fd7c380912fcac56d4cebb2",
+      "hunks": 1,
+      "baseSHA256": "81d6c4f42c7489757210c42c4f695453a16a1b741df9d6976d6badf5b05e0a5e",
+      "candidateSHA256": "21d0028528a60ea82879d325fdc022f4cb702d89dbf0c4e6fde034a015e2f9bc",
+      "forwardReverse": "byte-identical UTF-8"
+    }
+  ],
+  "tests": {
+    "baseline": {
+      "total": 156,
+      "passed": 151,
+      "failed": 5,
+      "newPassed": 2,
+      "newTotal": 7
+    },
+    "candidate": {
+      "total": 156,
+      "passed": 156,
+      "failed": 0,
+      "newPassed": 7,
+      "newTotal": 7
+    },
+    "existing": 149,
+    "runner": "ubuntu-latest (Linux source host)",
+    "runtime": "8.0.34",
+    "sdk": "11.0.100",
+    "transport": "controlled HTTP; source-bound extracted BridgeDispatcher methods, actual C# router/parser; only routing JSON seam in harness"
+  },
+  "limits": [
+    "not native installed Windows or live HTTP",
+    "no DE/FR data activation",
+    "Kotlin, mixed-source cache/UI, generator activation gate and full coverage still open"
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "base": "6e9b93c6e2ddcef081f77cfcd58c1743c7df8e28",
+  "results": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "sourceBlob": "0720b09ca76a36dbfdf0e310667cd827ebc32bf3",
+      "before": {
+        "checks": {
+          "dialog_opened": true,
+          "no_write_on_open": true,
+          "advanced_native_details_closed": false,
+          "master_visible": true,
+          "mode_visible": true,
+          "advanced_scope_hidden_initially": false,
+          "automatic_source_hidden_initially": false,
+          "automatic_fallback_hidden_initially": false,
+          "automatic_detect_hidden_initially": false,
+          "advanced_controls_reachable": true,
+          "existing_source_preserved": true,
+          "existing_fallback_preserved": true,
+          "advanced_stays_open_after_redraw": true,
+          "calendar_policy_reachable": true,
+          "normal_mode_remains_visible_in_other_scope": false,
+          "draft_survives_scope_navigation": true,
+          "collapse_hides_source_again": false,
+          "save_keeps_exact_contract": true,
+          "automatic_apply_still_called_once": true,
+          "no_detect_during_navigation": true,
+          "manual_zone_visible_without_advanced": true,
+          "manual_mode_preserved": true,
+          "manual_saved_without_automatic_apply": true,
+          "off_state_preserved": true,
+          "off_save_unchanged": true
+        },
+        "passed": 18,
+        "total": 25
+      },
+      "after": {
+        "checks": {
+          "dialog_opened": true,
+          "no_write_on_open": true,
+          "advanced_native_details_closed": true,
+          "master_visible": true,
+          "mode_visible": true,
+          "advanced_scope_hidden_initially": true,
+          "automatic_source_hidden_initially": true,
+          "automatic_fallback_hidden_initially": true,
+          "automatic_detect_hidden_initially": true,
+          "advanced_controls_reachable": true,
+          "existing_source_preserved": true,
+          "existing_fallback_preserved": true,
+          "advanced_stays_open_after_redraw": true,
+          "calendar_policy_reachable": true,
+          "normal_mode_remains_visible_in_other_scope": true,
+          "draft_survives_scope_navigation": true,
+          "collapse_hides_source_again": true,
+          "save_keeps_exact_contract": true,
+          "automatic_apply_still_called_once": true,
+          "no_detect_during_navigation": true,
+          "manual_zone_visible_without_advanced": true,
+          "manual_mode_preserved": true,
+          "manual_saved_without_automatic_apply": true,
+          "off_state_preserved": true,
+          "off_save_unchanged": true
+        },
+        "passed": 25,
+        "total": 25
+      }
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "sourceBlob": "2c44da5e9f1078f7bb13986b3b7d8c616cddf662",
+      "before": {
+        "checks": {
+          "dialog_opened": true,
+          "no_write_on_open": true,
+          "advanced_native_details_closed": false,
+          "master_visible": true,
+          "mode_visible": true,
+          "advanced_scope_hidden_initially": false,
+          "automatic_source_hidden_initially": false,
+          "automatic_fallback_hidden_initially": false,
+          "automatic_detect_hidden_initially": false,
+          "advanced_controls_reachable": true,
+          "existing_source_preserved": true,
+          "existing_fallback_preserved": true,
+          "advanced_stays_open_after_redraw": true,
+          "calendar_policy_reachable": true,
+          "normal_mode_remains_visible_in_other_scope": false,
+          "draft_survives_scope_navigation": true,
+          "collapse_hides_source_again": false,
+          "save_keeps_exact_contract": true,
+          "automatic_apply_still_called_once": true,
+          "no_detect_during_navigation": true,
+          "manual_zone_visible_without_advanced": true,
+          "manual_mode_preserved": true,
+          "manual_saved_without_automatic_apply": true,
+          "off_state_preserved": true,
+          "off_save_unchanged": true
+        },
+        "passed": 18,
+        "total": 25
+      },
+      "after": {
+        "checks": {
+          "dialog_opened": true,
+          "no_write_on_open": true,
+          "advanced_native_details_closed": true,
+          "master_visible": true,
+          "mode_visible": true,
+          "advanced_scope_hidden_initially": true,
+          "automatic_source_hidden_initially": true,
+          "automatic_fallback_hidden_initially": true,
+          "automatic_detect_hidden_initially": true,
+          "advanced_controls_reachable": true,
+          "existing_source_preserved": true,
+          "existing_fallback_preserved": true,
+          "advanced_stays_open_after_redraw": true,
+          "calendar_policy_reachable": true,
+          "normal_mode_remains_visible_in_other_scope": true,
+          "draft_survives_scope_navigation": true,
+          "collapse_hides_source_again": true,
+          "save_keeps_exact_contract": true,
+          "automatic_apply_still_called_once": true,
+          "no_detect_during_navigation": true,
+          "manual_zone_visible_without_advanced": true,
+          "manual_mode_preserved": true,
+          "manual_saved_without_automatic_apply": true,
+          "off_state_preserved": true,
+          "off_save_unchanged": true
+        },
+        "passed": 25,
+        "total": 25
+      }
+    }
+  ],
+  "existingTranslationKey": "Advanced",
+  "germanSourceCatalogBlobs": [
+    "b8fddb8eb32f77cada88e66379b1eaccd28e367c",
+    "2603b8e6ea5ae5e401426b7105e3768d32f68477",
+    "0b31dbf2f69db3a54d0722a3c6b50004b9abd9ae"
+  ],
+  "limits": [
+    "V8 DOM doubles, exact extracted source functions; no real browser/WebView, native SaveACK or persistence",
+    "No change to defaults or detection source",
+    "German key checked; other language catalogs not fully verified"
+  ]
+}

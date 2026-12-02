@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zeit_titel">Улік часу</string>
+    <string name="zeit_art">Дзейнасць</string>
+    <string name="zeit_beginn">Пачатак</string>
+    <string name="zeit_ende">Канец</string>
+    <string name="zeit_pause">Перапынак (хвіліны)</string>
+    <string name="zeit_gesamt">Агульны час</string>
+    <string name="zeit_starten">Перасуньце для пачатку</string>
+    <string name="zeit_pausieren">Перасуньце для паўзы</string>
+    <string name="zeit_fortsetzen">Перасуньце для працягу</string>
+    <string name="zeit_beenden">Перасуньце для завяршэння</string>
+    <string name="zeit_bestaetigen">Пацвердзіць</string>
+    <string name="zeit_frueh">Ранішняя змена</string>
+    <string name="zeit_spaet">Вячэрняя змена</string>
+    <string name="zeit_nacht">Начная змена</string>
+    <string name="zeit_neu">Ручны запіс</string>
+    <string name="zeit_leer">Час яшчэ не запісаны.</string>
+    <string name="zeit_korrektur">Змяніць запіс</string>
+    <string name="zeit_ungueltig">Праверце даты, час і перапынак. Выбраны мясцовы час павінен існаваць у гэтым часавым поясе.</string>
+    <string name="zeit_speichern_fehler">Не ўдалося захаваць запіс. Адкрыйце яго зноў і паўтарыце спробу.</string>
+    <string name="zeit_einstellungen">Налады</string>
+    <string name="zeit_aktiv">Уключыць улік часу</string>
+    <string name="zeit_hinweis">Пры выключэнні наяўныя запісы захоўваюцца.</string>
+    <string name="zeit_laufend">Ідзе запіс</string>
+    <string name="zeit_pause_aktiv">Паўза</string>
+    <string name="zeit_systemrechte">Дазволы праграмы</string>
+    <string name="zeit_benachrichtigungen">Апавяшчэнні</string>
+    <string name="zeit_menue">Меню ўліку часу</string>
+    <string name="zeit_optionen">Налады ўліку часу</string>
+    <string name="zeit_erfasste">Запісаны час</string>
+    <string name="zeit_loeschen_frage">Перамясціць гэты запіс у сметніцу Notes на 30 дзён? Запісы ў Organizer застануцца.</string>
+    <string name="zeit_papierkorb_bis">У сметніцы да %1$s</string>
+    <string name="zeit_monat">Месяц</string>
+    <string name="zeit_monat_entfernen">Выдаліць выбранае</string>
+    <string name="zeit_monat_entfernen_frage">Перамясціць запісы гэтага месяца ў сметніцу Notes на 30 дзён? Запісы ў Organizer застануцца.</string>
+    <string name="zeit_druck_name">Імя</string><string name="zeit_druck_datum">Дата</string>
+    <string name="zeit_druck_enddatum">Дата заканчэння</string><string name="zeit_druck_stunden">Гадзіны</string>
+    <string name="zeit_druck_unterschrift">Подпіс</string><string name="zeit_druck_summe">Разам</string>
+    <string name="zeit_druck_uhrzeit">Час</string><string name="zeit_drucken">Друк</string>
+    <string name="zeit_alle_tage">Усе дні</string><string name="zeit_druck_zeitumstellung">Перавод гадзінніка (хв)</string>
+    <string name="zeit_druck_fehler">Не ўдалося пачаць друк.</string>
+    <string name="zeit_feste_pausen">Запланаваныя перапынкі</string>
+    <string name="zeit_feste_pause_neu">Дадаць час перапынку</string>
+    <string name="zeit_pausen_neustart">Змены дзейнічаюць для новых запісаў.</string>
+    <string name="zeit_pause_ersetzt">Ваш ручны перапынак замяняе ўвесь запланаваны перапынак.</string>
+    <string name="zeit_pause_wecksignal">Сігнал за хвіліну да заканчэння выбранай працягласці перапынку.</string>
+    <string name="zeit_feierabend">Будзільнік заканчэння працы</string>
+    <string name="zeit_pausen_einrechnen">Улічваць перапынкі</string>
+    <string name="zeit_automatisch_beenden">Аўтаматычна спыняць улік</string>
+    <string name="zeit_feierabend_signal">Выбраная мэта заканчэння працы дасягнута.</string>
+    <string name="zeit_wlan_titel">Аўтазапуск праз Wi-Fi</string>
+    <string name="zeit_wlan_warten">Чаканне выбранай сеткі Wi-Fi</string>
+    <string name="zeit_wlan_hinweis">Запускаецца пры бачнасці выбранага SSID без падключэння і ўваходу. Апавяшчэнне назірання застаецца бачным. Пасля перазапуску прылады зноў адкрыйце праграму.</string>
+    <string name="zeit_wlan_suchen">Знайсці бачныя сеткі Wi-Fi</string>
+    <string name="zeit_wlan_sperre">Блакіроўка пасля кожнага спынення (хвіліны)</string>
+    <string name="zeit_wlan_neustart">Пасля блакіроўкі новае выяўленне можа пачаць новы запіс, нават калі сетка заставалася бачнай.</string>
+    <string name="zeit_wlan_rechte">Android патрабуе пошуку Wi-Fi, дазволу на дакладнае месцазнаходжанне і службаў месцазнаходжання. Сістэма можа затрымліваць пошук.</string>
+    <string name="zeit_wlan_system">Налады Wi-Fi Android</string>
+    <string name="zeit_wlan_ort">Налады месцазнаходжання Android</string>
+</resources>

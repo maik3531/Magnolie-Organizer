@@ -1,0 +1,44 @@
+{
+  "base": "862de4bbd3f7077e529c3262e3b623b5aa2cf246",
+  "candidate": "1c07aa6d4d9319802fc087791f1e786e2ea53cc3",
+  "ci": 46570167190,
+  "job": 142379062813,
+  "guard": 46570167099,
+  "patch": "regional-ownership-linux-860.patch",
+  "patchSHA256": "ba4b6f495c7e267400ad9ab6854a84b7819b29850da6ccd3eb782857aa92009d",
+  "patchBytes": 13416,
+  "files": [
+    {
+      "path": "magnolie-organizer/bin/magnolie-organizer",
+      "beforeBlob": "4bda6669560e70a321af5708b7e328d08cd5ec9e",
+      "afterBlob": "25079623f76e2ff29d4e40c7d7422f319159b996",
+      "beforeSHA256": "dcde4a8ce83927625849a70fcef57c86019527beeec6ae56fd39834486ebb8b0",
+      "afterSHA256": "83c6b9357469ca71061dc9e50e26ea015ecb4374a10e340774d1ba27c42f5760",
+      "hunks": 2
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_holiday_catalog.py",
+      "beforeBlob": "30a69eef80e03804adec4447a6c9f94cace710ff",
+      "afterBlob": "62b885291cb4f0c45d3d2dac9fb1cc8b61db203e",
+      "beforeSHA256": "6f9bd266780ddbabdd98fc2afa97f7a0a5984f7ae469636593bd788504f5d8e1",
+      "afterSHA256": "989beb709c31dab42b136f21054e7cd6a29c6aa03fb8a16c93de6d8f6fcc119b",
+      "hunks": 3
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_holiday_regional_ownership.py",
+      "beforeBlob": null,
+      "afterBlob": "6be5719c9b4a6c40c11b11e69e991d7f88578ed9",
+      "beforeSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "afterSHA256": "76f4e299281b28b25e5b575cf2ed35e87a9e2c98828bcb006f82be0ed507de33",
+      "hunks": 1
+    },
+    {
+      "path": "tools/generate_holiday_catalog.py",
+      "beforeBlob": "3cf874029f5218239bde18572c6d9e94e0a300e8",
+      "afterBlob": "4fcbc8fc8db14ab4f518f9e930660d56a6e2e3da",
+      "beforeSHA256": "9a29202fcf68f34d68781e3206dfd58f6090a906b18ae84c82c1f6b34d42c730",
+      "afterSHA256": "b63d36133c02b2be3fc714880a604637ae2a73543e23451399a9056e033f6430",
+      "hunks": 1
+    }
+  ]
+}

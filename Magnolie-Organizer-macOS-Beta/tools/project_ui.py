@@ -1,0 +1,758 @@
+#!/usr/bin/env python3
+"""Read-only canonical sources -> disposable macOS Beta projection, never a hand-maintained UI fork."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import sys
+import tempfile
+
+BETA = Path(__file__).resolve().parents[1]
+REPO = BETA.parent
+LINUX = REPO / "magnolie-organizer"
+FREEZE = BETA / "SourceFreeze.json"
+GENERATED = BETA / "Generated"
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def inputs():
+    # Standalone adapter oracles load this file without the tools search path.
+    # Only a full source capture/build needs the separate import-codec recipe.
+    import project_import_helper
+    roots = [LINUX / "web", LINUX / "symbole", REPO / "contracts", REPO / "port-adapters", BETA / "Projection", BETA / "Sources", BETA / "Resources", BETA / "Receiver", REPO / "magnolie-handbuch/web"]
+    files = []
+    for root in roots:
+        if root.is_symlink():
+            raise ValueError("Symlinked source root refused: " + str(root))
+        for file in sorted(root.rglob("*")):
+            if root == BETA / "Receiver" and any(part in {".build", "build", "CMakeFiles", "__pycache__"}
+                                                  for part in file.relative_to(root).parts):
+                continue
+            if file.is_symlink():
+                raise ValueError("Symlinked source refused: " + str(file))
+            if file.is_file():
+                files.append(file)
+    files += [LINUX / "bin/magnolie-organizer", REPO / ("LICENSE.md" if (REPO / "LICENSE.md").is_file() else "LICENSING.md"), REPO / "PROTECTED-ASSETS-LICENSE.txt",
+              REPO / "magnolie-organizer-windows/LICENSE",
+              REPO / "magnolie-organizer-windows/BridgeDispatcherContract.cs",
+              REPO / "magnolie-organizer-windows/EncryptionService.cs",
+              REPO / "magnolie-handbuch/web/mobile-downloads.json",
+              BETA / "Package.swift", BETA / "tools/build_dev.py", BETA / "tools/airplay_bundle.py",
+              BETA / "tools/import_python_bundle.py", Path(__file__).resolve()]
+    snapshot = {str(file.relative_to(REPO)): file.read_bytes() for file in sorted(set(files))}
+    imports = project_import_helper.input_snapshot(REPO)
+    if any(snapshot[name] != data for name, data in imports.items() if name in snapshot):
+        raise ValueError("Canonical sources changed while capturing the import helper")
+    snapshot.update(imports)
+    return snapshot
+
+
+def inventory(snapshot):
+    return {name: digest(data) for name, data in snapshot.items()}
+
+
+def timezone_assets(snapshot):
+    prefix = "port-adapters/timezones/"
+    data = snapshot[prefix + "tzdb-2026egtz.json"]
+    manifest = json.loads(snapshot[prefix + "provenance.json"])
+    if (manifest.get("schema") != 2 or manifest.get("tzdbVersion") != "2026egtz" or manifest.get("payloadBytes") != 428473 or
+            manifest.get("payloadSHA256") != "2e6b1c9da8c9b2a98d8b9c9c6addb4b93b6de37a19e76120361eff245cc87e9c" or
+            digest(data) != manifest["payloadSHA256"] or digest(snapshot[prefix + "LICENSE-tzdb.txt"]) != manifest.get("licenseSHA256")):
+        raise ValueError("Normative timezone source/identity/license mismatch")
+    bootstrap = snapshot[prefix + "bootstrap.template.js"].decode()
+    for marker, value in [("/*NORMATIVE_TZDB_TEXT*/null", json.dumps(data.decode())),
+                          ("/*NORMATIVE_TZDB_MANIFEST*/null", snapshot[prefix + "provenance.json"].decode().strip())]:
+        if bootstrap.count(marker) != 1:
+            raise ValueError("Normative timezone bootstrap anchor changed")
+        bootstrap = bootstrap.replace(marker, value, 1)
+    result = {"normative-timezones.js": snapshot[prefix + "resolver.js"] + b"\n" + snapshot[prefix + "port-runtime.js"] + b"\n" + bootstrap.encode()}
+    for name in ["tzdb-2026egtz.json", "provenance.json", "LICENSE-tzdb.txt"]:
+        result["timezones/" + name] = snapshot[prefix + name]
+    return result
+
+
+def strip_canonical_timezone_bootstrap(html):
+    tag = '<script src="normative-timezones.js"></script>'
+    app = '<script src="anwendung.js"></script>'
+    if "normative-timezones.js" not in html:
+        return html
+    if (html.count("normative-timezones.js") != 1 or html.count(tag) != 1 or
+            html.count(app) != 1 or html.index(tag) > html.index(app)):
+        raise ValueError("Timezone bootstrap script changed")
+    return html.replace(tag, "", 1)
+
+
+def apply_timezone_patches(source, snapshot):
+    prefix = "port-adapters/timezones/"
+    patches = json.loads(snapshot[prefix + "projection-patches.json"])
+    hooks = snapshot[prefix + "app-hooks.snippets"].decode()
+    def replacement(patch):
+        if not patch.get("hook"):
+            return patch["replacement"]
+        begin = "/*TZ_HOOK:" + patch["hook"] + "*/\n"
+        finish = "/*TZ_HOOK_END:" + patch["hook"] + "*/"
+        if hooks.count(begin) != 1 or hooks.count(finish) != 1:
+            raise ValueError("Timezone hook changed: " + patch["id"])
+        return hooks.split(begin)[1].split(finish)[0]
+
+    if "/*TZ_PORT:" in source:
+        if source.count("/*TZ_PORT:") != len(patches) * 2:
+            raise ValueError("Timezone projection match changed: marker inventory")
+        for patch in patches:
+            begin = "/*TZ_PORT:" + patch["id"] + ":BEGIN*/"
+            end = "/*TZ_PORT:" + patch["id"] + ":END*/"
+            if source.count(begin) != 1 or source.count(end) != 1 or source.count(begin + replacement(patch) + end) != 1:
+                raise ValueError("Timezone projection match changed: " + patch["id"])
+        return source
+    canonical = source
+    for patch in patches:
+        if canonical.count(patch["start"]) != 1:
+            raise ValueError("Timezone start anchor changed: " + patch["id"])
+        start = canonical.index(patch["start"])
+        end = start + len(patch["start"])
+        if patch["end"]:
+            end = canonical.index(patch["end"], end)
+            if patch["includeEnd"]:
+                end += len(patch["end"])
+        before = canonical[start:end]
+        allowed = [patch["sha256"]] + [variant["sha256"] for variant in patch.get("reviewedVariants", [])]
+        if digest(before.encode()) not in allowed:
+            raise ValueError("Timezone canonical block changed: " + patch["id"])
+        after = replacement(patch)
+        if source.count(before) != 1:
+            raise ValueError("Timezone projection match changed: " + patch["id"])
+        source = source.replace(before, "/*TZ_PORT:" + patch["id"] + ":BEGIN*/" + after + "/*TZ_PORT:" + patch["id"] + ":END*/", 1)
+    return source
+
+
+
+def apply_occurrence_identity(source, snapshot):
+    patch = json.loads(snapshot["port-adapters/occurrence-identity-patch.json"])
+    marker = "/*PORT_OCCURRENCE_HELPER*/"
+    if (patch.get("schema") != 1 or digest(patch["before"].encode()) != patch["sha256"] or
+            digest(patch["mainBefore"].encode()) != patch["mainSHA256"] or
+            patch["after"].count(marker) != 1):
+        raise ValueError("Occurrence identity patch manifest changed")
+    after = patch["after"].replace(marker, snapshot["port-adapters/occurrence-identity.js"].decode())
+    if patch["mainBefore"] in source:
+        return replace_once(source, patch["mainBefore"], after + "/*PORT_OCCURRENCE_MAIN_SOURCE*/\n")
+    return replace_once(source, patch["before"], after)
+
+
+def replace_once(text, old, new):
+    if text.count(old) != 1:
+        raise ValueError("Canonical UI anchor changed; review the projection: " + old[:100])
+    return text.replace(old, new, 1)
+
+
+def project_contact_copy_birthdays(text):
+    """#776: shared canonical contact-only semantics; no Mac-only rewriting.
+
+    Keep strict source guards for the reviewed normalizer, editor, mutator,
+    print/export and MCP paths so a future drift cannot silently weaken the
+    native-copy contract. Both desktop sources implement the same behavior.
+    """
+    anchors = [
+        '''  // #776: only the explicit public-field copy contract separates a contact
+  // birthday from annual calendar entries. Provenance grants no sync rights.
+  function kontaktGeburtstagNurAmKontakt(kontakt) {
+    const meta = kontakt?.nativeContactImport;
+    return meta?.version === 1 && meta.copyKind === "public-fields" && meta.birthdayPolicy === "contact-only";
+  }
+  function kontaktGeburtstagsEditor(kontakt) {
+    if (!kontaktGeburtstagNurAmKontakt(kontakt)) return null;
+    const field = eingabe("date", kontakt.geburtstag || "", {
+      jahrOptional: true, jahrUnbekannt: !!kontakt.geburtstagJahrUnbekannt });
+    field.id = "kontakt-geburtstag";
+    const element = formZeile(_("Birthday"), field);
+    element.append(el("p", "einst-hinweis", _("Birthday stored with this contact; no calendar entry.")));
+    return { field, element };
+  }
+
+''',
+        '''      const geburtstag = kontaktGeburtstagNurAmKontakt(k)
+        ? kanonischesJahresdatum(S(k.geburtstag), k.geburtstagJahrUnbekannt)
+        : kanonischesGeburtsdatum(S(k.geburtstag), k.geburtstagJahrUnbekannt);''',
+        '''    const kontakteNachName = new Map();
+    for (const k of d.kontakte) {
+      if (kontaktGeburtstagNurAmKontakt(k)) continue;
+      const namen = new Set([''',
+        '''    for (const k of d.kontakte) {
+      if (kontaktGeburtstagNurAmKontakt(k)) continue;
+      const verknuepft = d.jahrestage.find((j) => j.kontaktId === k.id &&''',
+        '''    const fNotiz = eingabe("textarea", k ? k.notiz : "");
+    const contactBirthday = !eigenesProfil && kontaktGeburtstagsEditor(k);
+    fNach.id = "kontakt-nachname";''',
+        '''    form.append(formZeile(_("Note"), fNotiz));
+    if (contactBirthday) form.append(contactBirthday.element);''',
+        '''      notiz: fNotiz.value, foto: fotoWert, fotoManuell: fotoManuell,
+      ...(contactBirthday ? { geburtstag: datumswert(contactBirthday.field), geburtstagText: contactBirthday.field.value } : {}),
+      telefone: kopie(telefone), anschriften: kopie(anschriften),''',
+        '''    const speichernFn = () => {
+      if (contactBirthday && contactBirthday.field.value.trim() && !gueltigesJahresdatum(datumswert(contactBirthday.field))) {
+        contactBirthday.field.focus(); zettel(_("Please enter a valid birth date.")); return false;
+      }
+      if ([...kontaktpersonFotos].some(p => kontaktpersonen.includes(p)))''',
+        '''        firma: fFirma.value.trim(),
+        ...(contactBirthday ? { geburtstag: datumswert(contactBirthday.field),
+          geburtstagJahrUnbekannt: gueltigesTeildatum(datumswert(contactBirthday.field)) } : {}),
+        email: emails[0] || "", emails: emails, emailEintraege: saubereEmails,''',
+        '''      if (!kontaktGeburtstagNurAmKontakt(ziel)) {
+        const birthday = DATEN.jahrestage.find(item => item.kontaktId === ziel.id && istGeburtstagTyp(item.typ));
+        ziel.geburtstag = birthday?.datum || "";
+        ziel.geburtstagJahrUnbekannt = !!birthday && gueltigesTeildatum(birthday.datum);
+      }''',
+        '''  function verknuepfeKontaktGeburtstag(kontakt) {
+    if (kontaktGeburtstagNurAmKontakt(kontakt)) return;
+    if (!kontakt || !gueltigesJahresdatum(kontakt.geburtstag)) return;''',
+        '''    if (kontaktGeburtstagNurAmKontakt(k)) fuege(_("Birthday"), datumAnzeige(k.geburtstag));
+    telefonListe(k).forEach((telefon) => fuege(telefonBezeichnung(telefon), telefon.wert));''',
+        '''      const jahrestag = k.geburtstag ? { datum: k.geburtstag,
+        jahrUnbekannt: !!k.geburtstagJahrUnbekannt } : kontaktGeburtstagNurAmKontakt(k) ? null :''',
+        '''    if (kontaktGeburtstagNurAmKontakt(base) && args.birth_date !== undefined) {
+      if (args.birth_date && !gueltigesJahresdatum(args.birth_date)) throw new MagnolieMcp.ToolError("invalid_date", "Contact birth date is invalid");
+      values.geburtstag = args.birth_date;
+      values.geburtstagJahrUnbekannt = gueltigesTeildatum(args.birth_date);
+    }
+    if (args.anniversaries !== undefined || args.birth_date !== undefined && !kontaktGeburtstagNurAmKontakt(base)) {
+      details.ereignisse =''',
+        '''      if (args.birth_date !== undefined && !kontaktGeburtstagNurAmKontakt(base)) {
+        if (args.birth_date && !gueltigesJahresdatum(args.birth_date))''',
+        '''      const importGeburtstag = kontaktGeburtstagNurAmKontakt(k)
+        ? kanonischesJahresdatum(String(k.geburtstag || ""), k.geburtstagJahrUnbekannt)
+        : kanonischesGeburtsdatum(String(k.geburtstag || ""), k.geburtstagJahrUnbekannt);''',
+    ]
+    for anchor in anchors:
+        if text.count(anchor) != 1:
+            raise ValueError("Canonical contact-only birthday anchor changed: " + anchor[:100])
+    return text
+
+
+def commands(snapshot):
+    source = snapshot[str((BETA / "Sources/BetaCore/Contract.swift").relative_to(REPO))].decode()
+    block = source.split("public enum Command: String, CaseIterable {", 1)[1].split("\n}", 1)[0]
+    return [name.strip().strip("`") for line in block.splitlines() if line.strip().startswith("case ")
+             for name in line.strip()[5:].split(",")]
+
+
+def shared_catalogs(snapshot):
+    prefix = str(LINUX.relative_to(REPO)) + "/web/i18n/"
+    result = {}
+    for name, data in snapshot.items():
+        if not name.startswith(prefix) or not name.endswith(".js"):
+            continue
+        match = re.fullmatch(r'window\.MagnolieI18n\.registerCatalog\("([^"]+)", (.*)\);\s*', data.decode(), re.S)
+        if not match:
+            raise ValueError("Canonical gettext catalog wrapper changed: " + name)
+        locale, payload = match.groups()
+        result[locale.replace("_", "-").lower()] = {key: value for key, value in json.loads(payload)["messages"].items() if isinstance(value, str) and value}
+    return result
+
+
+def project(snapshot, target):
+    """Also used by host tests in a temporary directory, without creating a source freeze."""
+    import project_import_helper
+    if target.exists():
+        raise ValueError("Projection destination must not exist.")
+    target.mkdir(parents=True)
+    project_import_helper.project_snapshot(snapshot, target / "ImportHelper")
+    prefix = str(LINUX.relative_to(REPO)) + "/"
+    for name, data in snapshot.items():
+        if name.startswith(prefix + "web/") or name.startswith(prefix + "symbole/"):
+            path = target / name.removeprefix(prefix)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+    # Finalized strokes use the same renderer as Undo/Redo, reopen and export.
+    # The shared patch is frozen input; canonical Linux/Windows sources stay intact.
+    drawing = target / "web/zeichenblatt.js"
+    drawing_source = drawing.read_text()
+    drawing_patch = json.loads(snapshot["port-adapters/drawing-finish-patch.json"])
+    drawing_base = drawing_source.replace(drawing_patch["releaseAfter"], drawing_patch["releaseBefore"])
+    if drawing_patch.get("schema") != 1 or digest(drawing_base.encode()) != drawing_patch["canonicalSHA256"]:
+        raise ValueError("Canonical drawing source changed; review the finish projection")
+    drawing_projected = replace_once(drawing_base, drawing_patch["before"], drawing_patch["after"])
+    drawing.write_text(replace_once(drawing_projected, drawing_patch["releaseBefore"], drawing_patch["releaseAfter"]))
+    app = target / "web/anwendung.js"
+    text = app.read_text()
+    text = apply_timezone_patches(text, snapshot)
+    text = apply_occurrence_identity(text, snapshot)
+    alarm_helper = snapshot["port-adapters/display-alarm-roundtrip.js"].decode()
+    alarm_anchor = "  function spiegeleTerminInIcs(termin, vorher = null) {"
+    alarm_before = '''    for (const alarm of saubereAlarme(termin.alarme).filter((a) => a.bearbeitbar && a.aktiviert)) {
+      const trigger = alarm.offsetMinuten ? "-PT" + alarm.offsetMinuten + "M" : "-PT0M";
+      neu.push("BEGIN:VALARM", "TRIGGER;RELATED=" + alarm.related + ":" + trigger,
+        "ACTION:DISPLAY", "DESCRIPTION:" + icsSicher(termin.titel || "Termin"), "END:VALARM");
+    }'''
+    if alarm_before in text:
+        text = replace_once(text, alarm_anchor,
+                            "/*PORT_DISPLAY_ALARM_HELPER_BEGIN*/\n" + alarm_helper +
+                            "/*PORT_DISPLAY_ALARM_HELPER_END*/\n" + alarm_anchor)
+        text = replace_once(text, alarm_before, "    neu.push(...portDisplayAlarmLines(termin, vorher, alt));")
+    else:
+        accepted = json.loads(snapshot["port-adapters/display-alarm-source.json"])
+        begin = text.find("  function erhalteDisplayAlarme(termin, vorher, alt) {")
+        end = text.find(alarm_anchor, begin)
+        if (accepted.get("schema") != 1 or begin < 0 or end < begin or
+                digest(text[begin:end].encode()) != accepted["mainHelperSHA256"] or
+                text.count("    neu.push(...erhalteDisplayAlarme(termin, vorher, alt));") != 1):
+            raise ValueError("Canonical DISPLAY alarm anchor changed")
+    identity = json.loads(snapshot[str((BETA / "Resources/BetaIdentity.json").relative_to(REPO))])
+    text, count = re.subn(r'^const FASSUNG = "[^"]+";', 'const FASSUNG = ' + json.dumps(identity["version"]) + ';', text, flags=re.M)
+    if count != 1:
+        raise ValueError("Canonical version binding changed.")
+    text = replace_once(text, 'const SPEICHER_SCHLUESSEL = "magnolie-organizer-daten";',
+                        'const SPEICHER_SCHLUESSEL = "magnolie-organizer-macOSBeta-daten";')
+    # Desktop release notes advertise native services which this port does not have.
+    # Generate Beta metadata using the same translated labels as the working controls.
+    notes = {locale: [identity["name"] + " " + identity["version"]] +
+             [messages.get(key, key) for key in ["Create backup", "Restore backup", "Language"]]
+             for locale, messages in {"en": {}, **shared_catalogs(snapshot)}.items()}
+    text, count = re.subn(r'const NEU_IN_DIESER_FASSUNG_FASSUNG = "[^"]+";\nconst NEU_IN_DIESER_FASSUNG = \{[\s\S]*?\n\};',
+                         lambda _: 'const NEU_IN_DIESER_FASSUNG_FASSUNG = ' + json.dumps(identity["version"]) + ';\nconst NEU_IN_DIESER_FASSUNG = ' + json.dumps(notes) + ';', text)
+    if count != 1:
+        raise ValueError("Canonical release note binding changed.")
+    text = replace_once(text, "window.webkit.messageHandlers[this.name].postMessage(JSON.stringify(obj));\n        return true;",
+                        "return window.MacBeta.send(obj, this.name);")
+    text = replace_once(text, "  function normalisiere(roh) {",
+                        "  function normalisiere(roh) { return window.MacBeta.preserve(roh, normalisiereDesktop(roh)); }\n"
+                        "  function normalisiereDesktop(roh) {")
+    text = project_contact_copy_birthdays(text)
+    # #770: an imported EventKit copy carries no native alarm mapping. Preserve
+    # its explicit opt-out on reload instead of canonical legacy defaults
+    # silently enabling the Organizer's standard reminder for the new copy.
+    reminder_default = '''        standardErinnerung: ![1, 2, 3, 4, 5, 6, 7]
+          .includes(Number(t.individuelleErinnerungTage)) ||
+          t.standardErinnerung === undefined ? true : !!t.standardErinnerung,'''
+    text = replace_once(text, reminder_default,
+                        '''        standardErinnerung: t.nativeCalendarImport?.version === 1 && t.standardErinnerung === false
+          ? false : ![1, 2, 3, 4, 5, 6, 7].includes(Number(t.individuelleErinnerungTage)) ||
+            t.standardErinnerung === undefined ? true : !!t.standardErinnerung,''')
+    # Preserve that opt-out through ordinary local edits as well. The existing
+    # checkbox remains visible for native copies even with no custom-day offset,
+    # so enabling an Organizer reminder is an intentional user choice.
+    text = replace_once(text, '''      standardZeile.style.display = hatIndividuelle ? "" : "none";
+      if (!hatIndividuelle) standardHak.checked = true;''',
+                        '''      const nativeCalendarCopy = !neu && termin.nativeCalendarImport?.version === 1;
+      standardZeile.style.display = hatIndividuelle || nativeCalendarCopy ? "" : "none";
+      if (!hatIndividuelle && !nativeCalendarCopy) standardHak.checked = true;''')
+    text = replace_once(text, '''        standardErinnerung: erinnerungsTageAusText(individuellFeld.value)
+          ? standardHak.checked : true,''',
+                        '''        standardErinnerung: erinnerungsTageAusText(individuellFeld.value) || (!neu && termin.nativeCalendarImport?.version === 1)
+          ? standardHak.checked : true,''')
+    text = replace_once(text, "  function baueSeiteSync(wurzel) {", '''  function baueSeiteSync(wurzel) {
+    const systemSources = el("div"); wurzel.append(systemSources);
+    window.MacBetaSystemAccounts.render(systemSources, { tr: _, id: uid,
+      settings: () => DATEN.einstellungen.sync,
+      change: values => { wendeSyncEinstellungenDatenAn(values); planeSpeichern(); },
+      send: message => Bruecke.sende(message) });
+    baueNextcloudKonto(wurzel); return;''')
+    text = replace_once(text, "  function starteSync(stumm) {", '''  function starteSync(stumm) {
+    macOSBetaStartSelectedSystemSync(stumm); return;''')
+    # #784: the Mac device page offers only existing local import paths. Keep
+    # desktop phone/Notes/KDE services out of this page until a real Mac adapter
+    # exists; the external KDE Connect application remains a file-transfer route.
+    device_page = snapshot[str((BETA / "Projection/device-import-page.js").relative_to(REPO))].decode()
+    text = replace_once(text, "  function baueSeiteBaum(wurzel) {",
+                        device_page + "\n  function baueSeiteBaum(wurzel) {\n"
+                        "    macOSBetaDeviceImportPage(wurzel); return;")
+    text = replace_once(text, '        (einstSeite === s.id ? " aktiv" : ""), _(s.name));',
+                        '        (einstSeite === s.id ? " aktiv" : ""), s.id === "baum" ? window.MacBeta.text("Devices and imports") : _(s.name));')
+    for function in ["baueSicherungsdateien"]:
+        anchor = "  function " + function + "(wurzel) {"
+        text = replace_once(text, anchor, anchor + '''
+    window.MacBeta.backupControls(wurzel, () => $("#knopf-sicherung").click(),
+      () => Bruecke.sende({ cmd: "sicherung_waehlen" })); return;''')
+    text = replace_once(text, "  function baueSeiteSicherungen(wurzel) {", '''  function baueSeiteSicherungen(wurzel) {
+    window.MacBeta.platformNotice(wurzel, _("Recovery snapshots") + ": Recovery-macOS-Beta/*.json"); return;''')
+    text = replace_once(text, '''          const pfad = DATEN.einstellungen.allgemein.sicherungsordner || "";
+          if (pfad) zeigeSicherungsanlage(pfad);
+          else Bruecke.sende({ cmd: "sicherung", pfad: "", kennwort: "" });''',
+                        '''          Bruecke.sende({ cmd: "sicherung", pfad: "", kennwort: "" });''')
+    text = replace_once(text, '        kennwortLoeschen: !!kennwortLoeschen });',
+                        '        kennwortLoeschen: !!kennwortLoeschen, expectedRevision: briefkastenStand.revision });')
+    text = replace_once(text, 'Bruecke.sende({ cmd: "baum_briefkasten_pruefen" })',
+                        'Bruecke.sende({ cmd: "baum_briefkasten_pruefen", expectedRevision: briefkastenStand.revision })')
+    text = replace_once(text, '  function baueNextcloudKonto(wurzel) {',
+                        '  function baueNextcloudKonto(wurzel) {\n'
+                        '    baueNextcloudKontoDesktop(wurzel);\n'
+                        '    window.MacBeta.accountControls(briefkastenStand, () => Bruecke.sende({ cmd: "baum_briefkasten_status" }));\n'
+                        '  }\n  function baueNextcloudKontoDesktop(wurzel) {')
+    # Native time-zone management/refresh is not implemented by the Beta.
+    # Keep imported preferences intact without sending unsupported MCP requests.
+    text = replace_once(text, "  function oeffneZeitzonenManagement() {",
+                        '  function oeffneZeitzonenManagement() {\n'
+                        '    zettel("macOS Beta: native time zone management is unavailable. Use Language and regional display for the local time zone."); return;')
+    text = replace_once(text, "  async function aktualisiereAutomatischeZeitzone() {",
+                        "  async function aktualisiereAutomatischeZeitzone() { return;")
+    # The current desktop form uses revision-bound native MCP calls. The Beta
+    # has no such native API: bind only this form to its existing validated
+    # whole-document handler, retaining the save-ACK fence, not fake MCP success.
+    regional_save = '''    const speichern = knopf(_("Save"), "", async () => {
+      if (!Bruecke.vorhanden) return;
+      speichern.disabled = true;
+      try {
+        const signal = new AbortController().signal, tools = mcpRegionaleEinstellungenWerkzeuge();
+        const before = await tools[0].call({}, signal);
+        await mitGeschlossenenEinstellungen(() => tools[1].call({ expected_revision: before.revision,
+          language: sprache.value, format_locale: format.value.trim(), hour_cycle: stunden.value,
+          first_day_of_week: wochenanfang.value, temperature_unit: temperatur.value,
+          time_zone: zone.value.trim(), home_country: isoLand(heimatland.value, "DE") }, signal));
+        zettel(_("Regional settings saved. Restart the Organizer to apply them completely."));
+      } catch (_) { zettel(_("The regional settings could not be saved.")); }
+      finally { speichern.disabled = false; }
+    });'''
+    # Optional catch bindings are equivalent; every other part of the reviewed
+    # regional transaction remains an exact, single-match projection anchor.
+    regional_candidates = [regional_save, regional_save.replace("} catch (_) {", "} catch {")]
+    matching = [value for value in regional_candidates if value in text]
+    if len(matching) != 1:
+        raise ValueError("Canonical UI anchor changed; review the regional projection.")
+    text = replace_once(text, matching[0], '''    const speichern = knopf(_("Save"), "", () => {
+      if (!Bruecke.vorhanden || speichern.disabled) return;
+      speichern.disabled = true;
+      const regional = { language: sprache.value, formatLocale: format.value.trim(),
+        hourCycle: stunden.value, firstDayOfWeek: wochenanfang.value, weekRule: "iso",
+        temperatureUnit: temperatur.value, timeZone: zone.value.trim(),
+        homeCountry: isoLand(heimatland.value, "DE") };
+      nachDauerhaftemSpeichern(() => {
+        if (!Bruecke.sende({ cmd: "regional_einstellungen", regional })) speichern.disabled = false;
+      }, () => { speichern.disabled = false; });
+    });''')
+    text = replace_once(text, '    { id: "ort", name: msgid("Country & holidays") },',
+                        '    { id: "regional", name: msgid("Language and regional display") },\n'
+                        '    { id: "ort", name: msgid("Country & holidays") },')
+    system_sync = snapshot[str((BETA / "Projection/system-account-sync.js").relative_to(REPO))].decode()
+    text = replace_once(text, "  const App = {", system_sync + "\n  const App = {\n"
+                        "    macOSBetaStartSystemSync, macOSBetaSystemSyncBusy, macOSBetaAdmitSystemSync,\n"
+                        "    macOSBetaPrepareSystemSync, macOSBetaCommitSystemSync, macOSBetaSystemSyncFinished,")
+    note_import = snapshot[str((BETA / "Projection/note-file-import.js").relative_to(REPO))].decode()
+    text = replace_once(text, "  const App = {", note_import + "\n  const App = {\n    macOSBetaStartNoteImport, macOSBetaImportNoteFiles,")
+    legacy_alias = snapshot[str((BETA / "Projection/calendar-legacy-alias.js").relative_to(REPO))].decode()
+    text = replace_once(text, "  const App = {", legacy_alias + "\n  const App = {\n    macOSBetaNativeCalendarResult,")
+    text = replace_once(text, "  async function bereiteAlteAndroidTerminAliase(nutzlast) {",
+                        "  async function bereiteAlteAndroidTerminAliase(nutzlast) {\n"
+                        "    const nativeAliases = macOSBetaNativeCalendarAliases(nutzlast);")
+    legacy_digest = '''      const text = personalSyncKanonisch([id.params, id.wert]).replace(/\\//g, "\\\\/");
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      if (DATEN !== bestand || gesperrt || JSON.stringify(DATEN.termine) !== vorher) throw alterAndroidTerminKonflikt();
+      const alt = id.serie + "-magnolie-instanz-" + Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, "0")).join("").slice(0, 16);'''
+    text = replace_once(text, legacy_digest, '''      let alt;
+      if (nativeAliases) {
+        alt = nativeAliases.get(JSON.stringify([id.key, t.uid]));
+        if (!alt) throw alterAndroidTerminKonflikt();
+      } else {
+''' + "\n".join("  " + line for line in legacy_digest.replace("const alt =", "alt =").splitlines()) + '''
+      }''')
+    text = replace_once(text,
+                        "  function wendeDateiImportDatenAn(nutzlast, termineNormalisiert = false, kontaktPruefung = null, leise = false, notizbuchId = null) {",
+                        "  function wendeDateiImportDatenAn(nutzlast, termineNormalisiert = false, kontaktPruefung = null, leise = false, notizbuchId = null) {\n"
+                        "    macOSBetaNativeCalendarAliases(nutzlast); // Validate before mutating any collection.")
+    text = replace_once(text, "          App.importErgebnis({ ...nutzlast, termine: termine }, true);",
+                        "          return App.importErgebnis({ ...nutzlast, termine: termine }, true);")
+    file_import = snapshot[str((BETA / "Projection/file-import.js").relative_to(REPO))].decode()
+    text = replace_once(text, "  const App = {", file_import + "\n  const App = {\n"
+                        "    macOSBetaPrepareFileImport, macOSBetaCommitFileImport, macOSBetaCancelFileImport,")
+    text = replace_once(text, "    importErgebnis(nutzlast, termineNormalisiert = false, kontaktPruefung = null) {",
+                        "    importErgebnis(nutzlast, termineNormalisiert = false, kontaktPruefung = null) {\n"
+                        "      macOSBetaFileImportFailure(nutzlast);")
+    text = replace_once(text, '          return new Promise(resolve => mitMutationsSnapshot("pre-contact-import", () => {',
+                        '          return new Promise((resolve, reject) => mitMutationsSnapshot("pre-contact-import", () => {')
+    text = replace_once(text, "            App.importErgebnis(eingang, termineNormalisiert, pruefung); resolve();",
+                        "            try { Promise.resolve(App.importErgebnis(eingang, termineNormalisiert, pruefung)).then(resolve, reject); }\n"
+                        "            catch (error) { reject(error); }")
+    text = replace_once(text, "      zettel(text);\n      setupImportBeenden();\n    },\n    printErgebnis(nutzlast) {",
+                        "      macOSBetaFileImportNotice(text);\n      setupImportBeenden();\n    },\n    printErgebnis(nutzlast) {")
+    calendar_import = snapshot[str((BETA / "Projection/system-calendar-import.js").relative_to(REPO))].decode()
+    text = replace_once(text, "  const App = {", calendar_import + "\n  const App = {\n"
+                        "    macOSBetaStartCalendarImport, macOSBetaPrepareCalendarImport,\n"
+                        "    macOSBetaCommitCalendarImport, macOSBetaCancelCalendarImport,")
+    apple_notes_import = snapshot[str((BETA / "Projection/apple-notes-import.js").relative_to(REPO))].decode()
+    text = replace_once(text, "  const App = {", apple_notes_import + "\n  const App = {\n"
+                        "    macOSBetaStartAppleNotesImport, macOSBetaPrepareAppleNotesImport,\n"
+                        "    macOSBetaCommitAppleNotesImport, macOSBetaCancelAppleNotesImport,")
+    contact_import = snapshot[str((BETA / "Projection/system-contact-import.js").relative_to(REPO))].decode()
+    text = replace_once(text, "  const App = {", contact_import + "\n  const App = {\n"
+                        "    macOSBetaStartContactImport, macOSBetaPrepareContactImport,\n"
+                        "    macOSBetaCommitContactImport, macOSBetaCancelContactImport,")
+    reminder_import = snapshot[str((BETA / "Projection/system-reminder-import.js").relative_to(REPO))].decode()
+    text = replace_once(text, "  const App = {", reminder_import + "\n  const App = {\n"
+                        "    macOSBetaStartReminderImport, macOSBetaPrepareReminderImport,\n"
+                        "    macOSBetaCommitReminderImport, macOSBetaCancelReminderImport,")
+    text = replace_once(text, "  const App = {", '''  let macOSBetaPreparedRestore = null;
+  const App = {
+    macOSBetaPrepareNativeRestore(text, operationID) {
+      if (macOSBetaPreparedRestore) throw new Error("A native restore model is already prepared.");
+      if (typeof operationID !== "string" || !/^[a-f0-9-]{36}$/.test(operationID)) throw new Error("Invalid native restore operation.");
+      const model = normalisiere(JSON.parse(text));
+      const snapshot = JSON.stringify(model);
+      if (JSON.stringify(normalisiere(JSON.parse(snapshot))) !== snapshot) throw new Error("Restore normalization is not a fixed point.");
+      macOSBetaPreparedRestore = { operationID, snapshot };
+      return { operationID, snapshot };
+    },
+    macOSBetaApplyNativeRestore(operationID, encrypted) {
+      const prepared = macOSBetaPreparedRestore;
+      if (!prepared || prepared.operationID !== operationID) throw new Error("Stale native restore operation.");
+      macOSBetaPreparedRestore = null;
+      App.sicherungWiederhergestellt({ ok: true, daten: JSON.parse(prepared.snapshot), kennwort: encrypted === true });
+      const snapshot = JSON.stringify(DATEN);
+      if (snapshot !== prepared.snapshot || letzterSpeicherText !== snapshot) throw new Error("Actual restore callback did not retain its validated model.");
+      return { operationID, snapshot };
+    },
+    macOSBetaValidateRestore(text) {
+      normalisiere(JSON.parse(text));
+      return true;
+    },''')
+    start = text.index("    sicherungWiederhergestellt(nutzlast) {")
+    end = text.index("    baumStand(nutzlast) {", start)
+    callback = text[start:end]
+    callback = replace_once(callback, "      raeumeTombstonesAuf();\n      raeumePapierkorbAuf();\n", "")
+    callback = replace_once(callback, "      planeSpeichern();", '''      letzterSpeicherText = JSON.stringify(DATEN);
+      setzeSpeicherStatus(_("Saved"), true);''')
+    text = text[:start] + callback + text[end:]
+    # Bind the platform modifier to the canonical handlers (no duplicate editor implementation).
+    text = replace_once(text, 'if (ev.ctrlKey && !ev.altKey && ev.key >= "1" && ev.key <= "8")',
+                        'if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && ev.key >= "1" && ev.key <= "8")')
+    text = replace_once(text, 'if (!ev.ctrlKey || ev.altKey || ev.metaKey) return;',
+                        'if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;')
+    password_binding = "neu: neuFeld.value, sicherungen: true,"
+    if text.count(password_binding) != 2:
+        raise ValueError("Canonical password binding changed; review Beta's current-file-only encryption scope.")
+    text = text.replace(password_binding, "neu: neuFeld.value, sicherungen: false,")
+    text, password_calls = re.subn(r'Bruecke\.sende\(\{ cmd: "kennwort_setzen", alt: "",[\s\S]*?\}\);',
+                                  lambda match: "nachDauerhaftemSpeichern(() => " + match[0][:-1] + ");", text)
+    if password_calls != 2:
+        raise ValueError("Canonical password command changed; review save-before-encryption binding.")
+    text = replace_once(text, "  function baueSeiteSicherheit(wurzel) {",
+                        "  function baueSeiteSicherheit(wurzel) {\n"
+                        '    window.MacBeta.platformNotice(wurzel, "macOS Beta: encryption can be enabled for the current profile only. Password changes/removal, backup rekeying and closed-app reminders are unavailable. Recovery files retain their original encryption state. The desktop background-service controls below have no native effect.");')
+    text = replace_once(text, "  function fuelleEdsAuswahl(nutzlast) {",
+                        '  function fuelleEdsAuswahl(nutzlast) {\n'
+                        '    window.MacBetaSystemAccounts.update(nutzlast); return;')
+    # Preserve the existing timer and due-item calculation, not a new recurrence implementation.
+    text = replace_once(text, "if (!Bruecke.vorhanden) {\n        setInterval(() => pruefeErinnerungen(false), 30000);",
+                        "if (window.MacBeta) {\n        setInterval(() => pruefeErinnerungen(false), 30000);")
+    reminder_start = text.index("  function pruefeErinnerungen(nurAufraeumen) {")
+    reminder_end = text.index("\n  function ", reminder_start + 1)
+    reminder = text[reminder_start:reminder_end]
+    reminder = replace_once(reminder, "if (Bruecke.vorhanden) return;",
+                            "if (!initialisiert || gesperrt) return;")
+    reminder = replace_once(reminder, "    const jetztWert = new Date();",
+                            '''    const jetztWert = new Date();
+    const meldeZeitpunkt = (eintrag, aufgabe, at) => {
+      const quelle = eintrag.icsQuelleId || eintrag.syncKalenderUid || eintrag.kalenderQuelle?.id || "";
+      const id = JSON.stringify([aufgabe, quelle, eintrag.id, at]);
+      if (gemeldeteTermine.has(id)) return false;
+      gemeldeteTermine.add(id);
+      return true;
+    };
+    const absoluteMeldungen = (eintrag, aufgabe) => {
+      for (const { at, titel } of festeKalenderAlarme(eintrag, aufgabe)) {
+        if (+jetztWert < at || +jetztWert > at + 5 * 60000 || !meldeZeitpunkt(eintrag, aufgabe, at)) continue;
+        meldeErinnerung(aufgabe ? _("Task reminder") : _("Appointment reminder"), titel);
+      }
+    };''')
+    reminder = replace_once(reminder, "      const zeitpunkt = terminZeitpunkt(t);",
+                            "      absoluteMeldungen(t, false);\n      const zeitpunkt = terminZeitpunkt(t);")
+    reminder = replace_once(reminder, "      if (!tage || t.standardErinnerung !== false) {",
+                            "      if (t.nativeCalendarImport?.version === 1 ? t.standardErinnerung !== false : !tage || t.standardErinnerung !== false) {")
+    reminder = replace_once(reminder, '''        if (gemeldeteTermine.has(meldung.id) || jetztWert < meldung.ab) continue;
+        if (jetztWert > new Date(meldung.ende.getTime() + 5 * 60000)) continue;
+        gemeldeteTermine.add(meldung.id);''', '''        if (jetztWert < meldung.ab || jetztWert > new Date(meldung.ende.getTime() + 5 * 60000) ||
+            !meldeZeitpunkt(t, false, +meldung.ab)) continue;''')
+    task_start = reminder.index("    for (const aufgabe of DATEN.aufgaben.concat(customAufgabenFuerErinnerung())) {")
+    task_end = reminder.index("\n    }\n  }", task_start) + len("\n    }")
+    reminder = reminder[:task_start] + '''    for (const aufgabe of DATEN.aufgaben.concat(customAufgabenFuerErinnerung())) {
+      absoluteMeldungen(aufgabe, true);
+      let alarms;
+      try { alarms = window.MacBeta.taskAlarms(aufgabe, organizerZeitzone()); }
+      catch (_) { window.MacBeta.reminderError(); continue; }
+      for (const alarm of alarms) {
+        if (+jetztWert < alarm.at || +jetztWert > alarm.at + 5 * 60000 ||
+            !meldeZeitpunkt(aufgabe, true, alarm.at)) continue;
+        const dueDate = new Date(alarm.dueAt), dueParts = organizerDatumzeitTeile(dueDate);
+        const wann = alarm.days ? uebersetztMehrzahl("in %(count)s day", "in %(count)s days", alarm.days)
+          : (aufgabe.faelligZeit ? uebersetzt("at %(time)s", {
+            time: zeitText(isoHeute(dueDate), pad2(dueParts.stunde) + ":" + pad2(dueParts.minute)) }) : _("today"));
+        meldeErinnerung(alarm.days ? _("Task reminder") : _("Task is due"),
+          uebersetzt("%(title)s - %(when)s", { title: aufgabe.titel, when: wann }));
+      }
+    }''' + reminder[task_end:]
+    text = text[:reminder_start] + reminder + text[reminder_end:]
+    # The desktop creates its first welcome note after normalizing the book.
+    # Normalize that newly generated record before its first native save so a
+    # reopen adds no delayed metadata defaults to an otherwise untouched profile.
+    welcome_before = "        DATEN.notizen.push(willkommensNotiz());"
+    welcome_after = "        DATEN.notizen.push(normalisiere({ notizen: [willkommensNotiz()] }).notizen[0]);"
+    if welcome_before in text:
+        text = replace_once(text, welcome_before, welcome_after)
+    elif text.count(welcome_after) != 1:
+        raise ValueError("Canonical welcome normalization anchor changed")
+    # No automatic deletion of tombstones/trash in a port without a recovery journal.
+    text = replace_once(text, "      raeumeTombstonesAuf();\n      const papierkorbBereinigt = raeumePapierkorbAuf();",
+                        "      const papierkorbBereinigt = false;")
+    merge_calls = [
+        '      const { teile, doppelt, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);',
+        '      const { teile, doppelt, counts, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);']
+    merge_call = next((call for call in merge_calls if call + '\n      if (changed) {' in text), None)
+    if merge_call is None:
+        raise ValueError("Canonical calendar merge anchor changed")
+    text = replace_once(text, merge_call + '\n      if (changed) {',
+                        '      const calendarMetadata = window.MacBeta.calendarMetadata(DATEN, nutzlast, false);\n' +
+                        merge_call + '\n' +
+                        '      if (calendarMetadata) window.MacBeta.calendarMetadata(DATEN, nutzlast, true);\n'
+                        '      if (changed || calendarMetadata) {')
+    # Reuse canonical offline phone metadata; never guess native country prefixes.
+    text = replace_once(text, '  function oeffneSozial(eintrag) {\n    if (!Bruecke.vorhanden) return nurImProgramm();',
+                        '  function oeffneSozial(eintrag) {\n    if (!Bruecke.vorhanden) return nurImProgramm();\n'
+                        '    const nummer = telefonSchluessel(eintrag.wert, telefonHeimatland()).split("x", 1)[0];')
+    text = replace_once(text, '      aktionArt: eintrag.aktionArt || "", aktionZiel: eintrag.aktionZiel || "",\n      land: telefonHeimatland() });',
+                        '      aktionArt: eintrag.aktionArt || "", aktionZiel: eintrag.aktionZiel || "",\n      land: telefonHeimatland(), nummer: /^\\+[1-9][0-9]{5,14}$/.test(nummer) ? nummer : "" });')
+    # Retain imported GNOME preference as data, but name its macOS adapter.
+    text = replace_once(text, '["gnome-maps", _("GNOME Maps only")]',
+                        '["gnome-maps", _("Apple Maps")]')
+    app.write_text(text)
+    adapter = snapshot[str((BETA / "Projection/macos-beta.js").relative_to(REPO))].decode()
+    adapter = replace_once(adapter, "/*GENERATED_COMMANDS*/[]", json.dumps(commands(snapshot)))
+    adapter = replace_once(adapter, "/*GENERATED_IDENTITY*/{}", json.dumps(identity))
+    adapter = replace_once(adapter, "/*GENERATED_NATIVE_TEXT*/{}",
+                           json.dumps(json.loads(snapshot[str((BETA / "Resources/native-extra-i18n.json").relative_to(REPO))]), ensure_ascii=False))
+    (target / "web/macos-beta.js").write_text(adapter)
+    (target / "web/system-accounts.js").write_bytes(snapshot[str((BETA / "Projection/system-accounts.js").relative_to(REPO))])
+    (target / "web/macos-beta.css").write_bytes(snapshot[str((BETA / "Projection/macos-beta.css").relative_to(REPO))] +
+                                              b"\n" + snapshot["port-adapters/legacy-display.css"])
+    index = target / "web/index.html"
+    html = replace_once(strip_canonical_timezone_bootstrap(index.read_text()), "<title>Magnolie Organizer</title>",
+                        "<title>Magnolie Organizer macOS Beta</title>\n<link rel=\"stylesheet\" href=\"macos-beta.css\">")
+    # All existing catalogs are copied and registered; locale selection still belongs to the canonical UI.
+    catalogs = sorted((target / "web/i18n").glob("*.js"))
+    html = replace_once(html, '<script src="i18n-active.js"></script>',
+                        "\n".join('<script src="i18n/' + file.name + '"></script>' for file in catalogs))
+    html = replace_once(html, '<script src="anwendung.js"></script>',
+                        '<script src="macos-beta.js"></script>\n<script src="system-accounts.js"></script>\n<script src="anwendung.js"></script>')
+    html = replace_once(html, '<script src="macos-beta.js"></script>',
+                        '<script src="normative-timezones.js"></script>\n<script src="macos-beta.js"></script>')
+    for name, data in timezone_assets(snapshot).items():
+        destination = target / "web" / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(data)
+    index.write_text(html)
+    # Reuse the shared gettext-generated catalogs for native standard controls.
+    native = shared_catalogs(snapshot)
+    extras = json.loads(snapshot[str((BETA / "Resources/native-extra-i18n.json").relative_to(REPO))])
+    for locale in native:
+        native[locale].update(extras.get(locale, {}))
+    (target / "native-i18n.json").write_text(json.dumps(native, ensure_ascii=False, sort_keys=True) + "\n")
+    (target / "BetaIdentity.json").write_text(json.dumps(identity, sort_keys=True) + "\n")
+    # Bundle the canonical manual unchanged. Every asset participates in the
+    # input freeze and generated tree hashes; no second manual content fork.
+    manual_prefix = "magnolie-handbuch/web/"
+    manual_version = json.loads(snapshot[manual_prefix + "version.json"])["version"]
+    if manual_version != "2.0.30":
+        raise ValueError("Bundled manual must match the 2.0.30 desktop baseline.")
+    for name, data in snapshot.items():
+        if name.startswith(manual_prefix):
+            destination = target / "manual" / name[len(manual_prefix):]
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(data)
+    mobile = snapshot["magnolie-handbuch/web/mobile-downloads.json"]
+    notes = json.loads(mobile)["notes"]
+    if notes["filename"] != "Magnolie-Notes.apk" or not notes["url"].endswith("/Magnolie-Notes.apk"):
+        raise ValueError("Canonical Notes download must use the version-independent MobileAlias.")
+    (target / "web/mobile-downloads.json").write_bytes(mobile)
+    licenses = target / "Licenses"
+    licenses.mkdir()
+    # Keep the payload name stable and support the pinned pre-rename desktop tree.
+    notice = "LICENSE.md" if "LICENSE.md" in snapshot else "LICENSING.md"
+    for source, name in [(notice, "LICENSE.md"), ("PROTECTED-ASSETS-LICENSE.txt", "PROTECTED-ASSETS-LICENSE.txt"),
+                         ("magnolie-organizer-windows/LICENSE", "GPL-3.0.txt")]:
+        (licenses / name).write_bytes(snapshot[source])
+
+
+def tree_hashes(root):
+    result = {}
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            raise ValueError("Symlink in generated output.")
+        if path.is_file() and path.name != "ProjectionManifest.json":
+            result[str(path.relative_to(root))] = digest(path.read_bytes())
+    return result
+
+
+def frozen(snapshot):
+    freeze = json.loads(FREEZE.read_text())
+    if freeze.get("inputs") != inventory(snapshot):
+        raise ValueError("Desktop or adapter changed since the explicit freeze. Refusing stale UI; freeze again after desktop work finishes.")
+    return freeze
+
+
+def verify():
+    from project_import_helper import canonical_temporary_root
+    snapshot = inputs()
+    freeze = frozen(snapshot)
+    manifest = json.loads((GENERATED / "ProjectionManifest.json").read_text())
+    if manifest.get("inputs") != freeze["inputs"] or manifest.get("outputs") != tree_hashes(GENERATED):
+        raise ValueError("Generated payload differs from its frozen input/output manifest.")
+    # A manifest is not authority for hand-edited payloads; reproduce the projection and compare.
+    with tempfile.TemporaryDirectory(prefix="macOS-Beta-check-") as temp:
+        expected = canonical_temporary_root(temp) / "UI"
+        project(snapshot, expected)
+        if tree_hashes(expected) != tree_hashes(GENERATED):
+            raise ValueError("Generated UI is not the reproducible canonical projection.")
+    if inventory(inputs()) != inventory(snapshot):
+        raise ValueError("Sources changed during verification.")
+    return manifest
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["audit", "freeze", "generate", "check"])
+    parser.add_argument("--confirm-desktop-frozen", action="store_true")
+    args = parser.parse_args()
+    snapshot = inputs()
+    if args.action == "audit":
+        print(json.dumps({"inputFiles": len(snapshot), "commands": commands(snapshot),
+                          "freezeExists": FREEZE.exists(), "generatedExists": GENERATED.exists()}, indent=2))
+    elif args.action == "freeze":
+        if not args.confirm_desktop_frozen:
+            raise ValueError("Explicit --confirm-desktop-frozen required; do not freeze ongoing desktop edits.")
+        if inventory(inputs()) != inventory(snapshot):
+            raise ValueError("Sources changed during freeze.")
+        FREEZE.write_text(json.dumps({"format": 1, "inputs": inventory(snapshot)}, indent=2) + "\n")
+        print("Recorded explicit macOS Beta source freeze; no UI or app built.")
+    elif args.action == "generate":
+        freeze = frozen(snapshot)
+        with tempfile.TemporaryDirectory(prefix=".macOS-Beta-projection-", dir=BETA) as temp:
+            stage = Path(temp) / "UI"
+            project(snapshot, stage)
+            if inventory(inputs()) != inventory(snapshot):
+                raise ValueError("Sources changed during generation.")
+            manifest = {"format": 1, "name": "Magnolie Organizer macOS Beta", "inputs": freeze["inputs"],
+                        "outputs": tree_hashes(stage), "nativeValidated": False}
+            (stage / "ProjectionManifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+            if GENERATED.is_symlink():
+                raise ValueError("Symlinked output refused.")
+            if GENERATED.exists():
+                if not (GENERATED / "ProjectionManifest.json").is_file():
+                    raise ValueError("Existing unowned output refused.")
+                previous = json.loads((GENERATED / "ProjectionManifest.json").read_text())
+                if previous.get("name") != "Magnolie Organizer macOS Beta" or previous.get("outputs") != tree_hashes(GENERATED):
+                    raise ValueError("Existing output was modified; retaining it instead of overwriting.")
+                shutil.rmtree(GENERATED)
+            stage.rename(GENERATED)
+        print("Generated frozen macOS Beta UI. Native build/testing still required.")
+    else:
+        verify()
+        print("Frozen macOS Beta projection verified; this is not native validation.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError) as error:
+        print("macOS Beta projection blocked: " + str(error), file=sys.stderr)
+        sys.exit(1)

@@ -1,0 +1,10 @@
+diff --git a/src/cli/appsettings.json b/src/cli/appsettings.json
+--- a/src/cli/appsettings.json
++++ b/src/cli/appsettings.json
+@@ -53,5 +53,6 @@
+         "CountryCode": "CZ",
+         "CountryFolderName": "cz",
++        "GroupsFileName": "groups.csv",
+         "SubdivisionsFileName": "subdivisions.csv",
+         "HolidaysFolderName": "holidays"
+       },

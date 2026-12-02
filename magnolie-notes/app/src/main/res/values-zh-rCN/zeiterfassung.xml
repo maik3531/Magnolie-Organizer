@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zeit_titel">时间记录</string>
+    <string name="zeit_art">活动类型</string>
+    <string name="zeit_beginn">开始</string>
+    <string name="zeit_ende">结束</string>
+    <string name="zeit_pause">休息（分钟）</string>
+    <string name="zeit_gesamt">总时长</string>
+    <string name="zeit_starten">滑动以开始</string>
+    <string name="zeit_pausieren">滑动以暂停</string>
+    <string name="zeit_fortsetzen">滑动以继续</string>
+    <string name="zeit_beenden">滑动以结束</string>
+    <string name="zeit_bestaetigen">确认</string>
+    <string name="zeit_frueh">早班</string>
+    <string name="zeit_spaet">晚班</string>
+    <string name="zeit_nacht">夜班</string>
+    <string name="zeit_neu">手动添加</string>
+    <string name="zeit_leer">尚无时间记录。</string>
+    <string name="zeit_korrektur">编辑记录</string>
+    <string name="zeit_ungueltig">请检查日期、时间和休息时长。所选的当地时间必须在此时区中存在。</string>
+    <string name="zeit_speichern_fehler">无法保存记录。请重新打开并重试。</string>
+    <string name="zeit_einstellungen">设置</string>
+    <string name="zeit_aktiv">启用时间记录</string>
+    <string name="zeit_hinweis">关闭后仍会保留现有记录。</string>
+    <string name="zeit_laufend">进行中</string>
+    <string name="zeit_pause_aktiv">已暂停</string>
+    <string name="zeit_systemrechte">应用权限</string>
+    <string name="zeit_benachrichtigungen">通知</string>
+    <string name="zeit_menue">时间记录菜单</string>
+    <string name="zeit_optionen">时间记录设置</string>
+    <string name="zeit_erfasste">已记录的时间</string>
+    <string name="zeit_loeschen_frage">将此记录移至 Notes 回收站并保留 30 天？Organizer 中的记录将保留。</string>
+    <string name="zeit_papierkorb_bis">在回收站中保留至 %1$s</string>
+    <string name="zeit_monat">月份</string>
+    <string name="zeit_monat_entfernen">移除所选内容</string>
+    <string name="zeit_monat_entfernen_frage">将此月份的记录移至 Notes 回收站并保留 30 天？Organizer 中的记录将保留。</string>
+    <string name="zeit_druck_name">姓名</string><string name="zeit_druck_datum">日期</string>
+    <string name="zeit_druck_enddatum">结束日期</string><string name="zeit_druck_stunden">小时</string>
+    <string name="zeit_druck_unterschrift">签名</string><string name="zeit_druck_summe">合计</string>
+    <string name="zeit_druck_uhrzeit">时间</string><string name="zeit_drucken">打印</string>
+    <string name="zeit_alle_tage">所有日期</string><string name="zeit_druck_zeitumstellung">时钟调整（分钟）</string>
+    <string name="zeit_druck_fehler">无法开始打印。</string>
+    <string name="zeit_feste_pausen">定时休息</string>
+    <string name="zeit_feste_pause_neu">添加休息时段</string>
+    <string name="zeit_pausen_neustart">更改适用于新记录。</string>
+    <string name="zeit_pause_ersetzt">手动开始的休息将替代整个定时休息时段。</string>
+    <string name="zeit_pause_wecksignal">在所选休息时长结束前一分钟提醒。</string>
+    <string name="zeit_feierabend">下班提醒</string>
+    <string name="zeit_pausen_einrechnen">计入休息时间</string>
+    <string name="zeit_automatisch_beenden">自动结束记录</string>
+    <string name="zeit_feierabend_signal">已达到所选的下班目标。</string>
+    <string name="zeit_wlan_titel">Wi-Fi自动开始</string>
+    <string name="zeit_wlan_warten">等待所选Wi-Fi</string>
+    <string name="zeit_wlan_hinweis">检测到所选SSID时开始，无需连接或登录。监测通知会持续显示。设备重启后请重新打开应用。</string>
+    <string name="zeit_wlan_suchen">查找可见Wi-Fi网络</string>
+    <string name="zeit_wlan_sperre">每次停止后的等待时间（分钟）</string>
+    <string name="zeit_wlan_neustart">等待结束后，新的扫描结果可启动新记录，即使网络一直可见。</string>
+    <string name="zeit_wlan_rechte">Android需要Wi-Fi扫描、精确位置权限和位置服务。系统可能延迟扫描。</string>
+    <string name="zeit_wlan_system">Android Wi-Fi设置</string>
+    <string name="zeit_wlan_ort">Android位置设置</string>
+</resources>

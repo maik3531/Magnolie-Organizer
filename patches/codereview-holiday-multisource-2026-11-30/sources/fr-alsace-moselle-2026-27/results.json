@@ -1,0 +1,290 @@
+{
+  "runtime": "V8 function execution",
+  "base": {
+    "checks": [
+      {
+        "name": "exact department code set",
+        "ok": true
+      },
+      {
+        "name": "Grand Est real parent",
+        "ok": true
+      },
+      {
+        "name": "department ISO FR-GE-BR",
+        "ok": true
+      },
+      {
+        "name": "department ISO FR-GE-HR",
+        "ok": true
+      },
+      {
+        "name": "department ISO FR-GE-MO",
+        "ok": true
+      },
+      {
+        "name": "school-zone-only selection does not encode three departments",
+        "ok": true
+      },
+      {
+        "name": "locality unavailable in existing provider metadata",
+        "ok": true
+      },
+      {
+        "name": "2026 official feed exact date set",
+        "ok": true
+      },
+      {
+        "name": "2026 relevant provider dates exact",
+        "ok": true
+      },
+      {
+        "name": "2026-01-01 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2026-04-06 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2026-05-01 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2026-05-08 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2026-05-14 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2026-05-25 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2026-07-14 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2026-08-15 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2026-11-01 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2026-11-11 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2026-12-25 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2026-04-03 provider scope exact as recorded",
+        "ok": true
+      },
+      {
+        "name": "2026-12-26 provider scope exact as recorded",
+        "ok": true
+      },
+      {
+        "name": "2027 official feed exact date set",
+        "ok": true
+      },
+      {
+        "name": "2027 relevant provider dates exact",
+        "ok": true
+      },
+      {
+        "name": "2027-01-01 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2027-03-29 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2027-05-01 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2027-05-06 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2027-05-08 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2027-05-17 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2027-07-14 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2027-08-15 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2027-11-01 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2027-11-11 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2027-12-25 nationwide full-day",
+        "ok": true
+      },
+      {
+        "name": "2027-03-26 provider scope exact as recorded",
+        "ok": true
+      },
+      {
+        "name": "2027-12-26 provider scope exact as recorded",
+        "ok": true
+      },
+      {
+        "name": "municipality qualification not invented",
+        "ok": true
+      },
+      {
+        "name": "Christmas not expanded to all Grand Est",
+        "ok": true
+      },
+      {
+        "name": "no automatic entitlement, product approval or deletion",
+        "ok": true
+      }
+    ],
+    "passed": 40,
+    "total": 40,
+    "findings": [
+      {
+        "date": "2026-04-03",
+        "providerScope": [
+          "FR-GE-BR",
+          "FR-GE-HR",
+          "FR-GE-MO"
+        ],
+        "requiredScope": "municipality-qualified",
+        "scopeStatus": "unresolved-municipality-qualification",
+        "productApproved": false
+      },
+      {
+        "date": "2026-12-26",
+        "providerScope": [
+          "FR-GE-BR",
+          "FR-GE-HR",
+          "FR-GE-MO"
+        ],
+        "requiredScope": "three-departments-only",
+        "scopeStatus": "department-date-scope-matches",
+        "productApproved": false
+      },
+      {
+        "date": "2027-03-26",
+        "providerScope": [
+          "FR-GE-BR",
+          "FR-GE-HR",
+          "FR-GE-MO"
+        ],
+        "requiredScope": "municipality-qualified",
+        "scopeStatus": "unresolved-municipality-qualification",
+        "productApproved": false
+      },
+      {
+        "date": "2027-12-26",
+        "providerScope": [
+          "FR-GE-BR",
+          "FR-GE-HR",
+          "FR-GE-MO"
+        ],
+        "requiredScope": "three-departments-only",
+        "scopeStatus": "department-date-scope-matches",
+        "productApproved": false
+      }
+    ]
+  },
+  "negatives": [
+    {
+      "name": "missing nationwide row",
+      "detected": true,
+      "failed": [
+        "2026 relevant provider dates exact",
+        "2026-05-01 nationwide full-day"
+      ]
+    },
+    {
+      "name": "wrong Easter date",
+      "detected": true,
+      "failed": [
+        "2027 relevant provider dates exact",
+        "2027-03-29 nationwide full-day"
+      ]
+    },
+    {
+      "name": "Good Friday nationwide",
+      "detected": true,
+      "failed": [
+        "2026-04-03 provider scope exact as recorded"
+      ]
+    },
+    {
+      "name": "Christmas scope expanded",
+      "detected": true,
+      "failed": [
+        "2027-12-26 provider scope exact as recorded"
+      ]
+    },
+    {
+      "name": "department ISO wrong",
+      "detected": true,
+      "failed": [
+        "department ISO FR-GE-BR"
+      ]
+    },
+    {
+      "name": "missing official date",
+      "detected": true,
+      "failed": [
+        "2026 official feed exact date set",
+        "2026 relevant provider dates exact"
+      ]
+    },
+    {
+      "name": "municipality invented",
+      "detected": true,
+      "failed": [
+        "municipality qualification not invented"
+      ]
+    },
+    {
+      "name": "automatic deletion enabled",
+      "detected": true,
+      "failed": [
+        "no automatic entitlement, product approval or deletion"
+      ]
+    },
+    {
+      "name": "Christmas expanded to Grand Est",
+      "detected": true,
+      "failed": [
+        "Christmas not expanded to all Grand Est"
+      ]
+    },
+    {
+      "name": "school zone conflated with department",
+      "detected": true,
+      "failed": [
+        "school-zone-only selection does not encode three departments"
+      ]
+    }
+  ]
+}

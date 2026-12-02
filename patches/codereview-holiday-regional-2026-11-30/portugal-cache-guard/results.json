@@ -1,0 +1,981 @@
+{
+  "basis": "8b319a8fa90a59f3124554b5275a3b340b1cdc62",
+  "evidence": "853c6f61d6d39b321ebf061f4d9df6b358556d52",
+  "patchSha256": "a5a0e4af8cd72fe151b4a0dd1285d0847559931b13d0928d71fce2a9bf78d8fb",
+  "fixtureBindings": [
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/PT-LI-LI-SchoolHolidays-2026.json",
+      "sha256": "dc95c8839e14f5675ea6a8728904d1304773496797a699a1ea16d210b1fc1eac"
+    },
+    {
+      "path": "contracts/fixtures/holiday-provider-regions-2026-11-30/PT-PO-PO-SchoolHolidays-2026.json",
+      "sha256": "dc95c8839e14f5675ea6a8728904d1304773496797a699a1ea16d210b1fc1eac"
+    }
+  ],
+  "summary": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "before": 12,
+      "after": 16,
+      "total": 16
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "before": 12,
+      "after": 16,
+      "total": 16
+    }
+  ],
+  "result": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "baseBlob": "d5ec6a37e637baed7c7a4f0d5f5b60683fa7255b",
+      "regionalSha256": "10c09b96aec9915cbb35251411180cba90f4f9d81de75ee2be3d9689b34659d9",
+      "fixedSha256": "66d9fccf5ee10347292d32263796652bd0d4569feb214012fa3c7ea0f0a40572",
+      "hunks": 19,
+      "before": [
+        {
+          "name": "PT-LI-LI preserves locally scoped school cache",
+          "passed": false,
+          "detail": {
+            "ids": [
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-LI-LI marks school year incomplete",
+          "passed": false,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-LI-LI leaves other region and country untouched",
+          "passed": true,
+          "detail": {
+            "ids": [
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-LI-LI positive captured dates still merge",
+          "passed": true,
+          "detail": {
+            "imported": 8
+          }
+        },
+        {
+          "name": "PT-LI-LI independent public replacement retained",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-LI-LI replay does not grow duplicate rows",
+          "passed": true,
+          "detail": {
+            "before": 10,
+            "after": 10
+          }
+        },
+        {
+          "name": "PT-LI-LI absent school claim preserves existing cache",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-PO-PO preserves locally scoped school cache",
+          "passed": false,
+          "detail": {
+            "ids": [
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-PO-PO marks school year incomplete",
+          "passed": false,
+          "detail": {
+            "land": "PT",
+            "region": "PT-PO-PO",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-PO-PO leaves other region and country untouched",
+          "passed": true,
+          "detail": {
+            "ids": [
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-PO-PO positive captured dates still merge",
+          "passed": true,
+          "detail": {
+            "imported": 8
+          }
+        },
+        {
+          "name": "PT-PO-PO independent public replacement retained",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-PO-PO",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-PO-PO replay does not grow duplicate rows",
+          "passed": true,
+          "detail": {
+            "before": 10,
+            "after": 10
+          }
+        },
+        {
+          "name": "PT-PO-PO absent school claim preserves existing cache",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-PO-PO",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "DE control keeps existing valid replacement contract",
+          "passed": true,
+          "detail": {
+            "land": "DE",
+            "region": "DE-SN",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT school opt-out preserves cache without marking requested",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": false,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        }
+      ],
+      "after": [
+        {
+          "name": "PT-LI-LI preserves locally scoped school cache",
+          "passed": true,
+          "detail": {
+            "ids": [
+              "local-school",
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-LI-LI marks school year incomplete",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-LI-LI leaves other region and country untouched",
+          "passed": true,
+          "detail": {
+            "ids": [
+              "local-school",
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-LI-LI positive captured dates still merge",
+          "passed": true,
+          "detail": {
+            "imported": 8
+          }
+        },
+        {
+          "name": "PT-LI-LI independent public replacement retained",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-LI-LI replay does not grow duplicate rows",
+          "passed": true,
+          "detail": {
+            "before": 11,
+            "after": 11
+          }
+        },
+        {
+          "name": "PT-LI-LI absent school claim preserves existing cache",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-PO-PO preserves locally scoped school cache",
+          "passed": true,
+          "detail": {
+            "ids": [
+              "local-school",
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-PO-PO marks school year incomplete",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-PO-PO",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-PO-PO leaves other region and country untouched",
+          "passed": true,
+          "detail": {
+            "ids": [
+              "local-school",
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-PO-PO positive captured dates still merge",
+          "passed": true,
+          "detail": {
+            "imported": 8
+          }
+        },
+        {
+          "name": "PT-PO-PO independent public replacement retained",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-PO-PO",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-PO-PO replay does not grow duplicate rows",
+          "passed": true,
+          "detail": {
+            "before": 11,
+            "after": 11
+          }
+        },
+        {
+          "name": "PT-PO-PO absent school claim preserves existing cache",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-PO-PO",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "DE control keeps existing valid replacement contract",
+          "passed": true,
+          "detail": {
+            "land": "DE",
+            "region": "DE-SN",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT school opt-out preserves cache without marking requested",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": false,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "baseBlob": "a5490314ee4475bc16e488a2062c59292947fe94",
+      "regionalSha256": "287b2f47355c17c496df6aefc0b988469aa0768400897f4a0a4521b8464d72b1",
+      "fixedSha256": "eb69cedec535da726796e35ec8edd853a65bb59f1eb03cb5983095b652437372",
+      "hunks": 19,
+      "before": [
+        {
+          "name": "PT-LI-LI preserves locally scoped school cache",
+          "passed": false,
+          "detail": {
+            "ids": [
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-LI-LI marks school year incomplete",
+          "passed": false,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-LI-LI leaves other region and country untouched",
+          "passed": true,
+          "detail": {
+            "ids": [
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-LI-LI positive captured dates still merge",
+          "passed": true,
+          "detail": {
+            "imported": 8
+          }
+        },
+        {
+          "name": "PT-LI-LI independent public replacement retained",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-LI-LI replay does not grow duplicate rows",
+          "passed": true,
+          "detail": {
+            "before": 10,
+            "after": 10
+          }
+        },
+        {
+          "name": "PT-LI-LI absent school claim preserves existing cache",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-PO-PO preserves locally scoped school cache",
+          "passed": false,
+          "detail": {
+            "ids": [
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-PO-PO marks school year incomplete",
+          "passed": false,
+          "detail": {
+            "land": "PT",
+            "region": "PT-PO-PO",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-PO-PO leaves other region and country untouched",
+          "passed": true,
+          "detail": {
+            "ids": [
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-PO-PO positive captured dates still merge",
+          "passed": true,
+          "detail": {
+            "imported": 8
+          }
+        },
+        {
+          "name": "PT-PO-PO independent public replacement retained",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-PO-PO",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-PO-PO replay does not grow duplicate rows",
+          "passed": true,
+          "detail": {
+            "before": 10,
+            "after": 10
+          }
+        },
+        {
+          "name": "PT-PO-PO absent school claim preserves existing cache",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-PO-PO",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "DE control keeps existing valid replacement contract",
+          "passed": true,
+          "detail": {
+            "land": "DE",
+            "region": "DE-SN",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT school opt-out preserves cache without marking requested",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": false,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        }
+      ],
+      "after": [
+        {
+          "name": "PT-LI-LI preserves locally scoped school cache",
+          "passed": true,
+          "detail": {
+            "ids": [
+              "local-school",
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-LI-LI marks school year incomplete",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-LI-LI leaves other region and country untouched",
+          "passed": true,
+          "detail": {
+            "ids": [
+              "local-school",
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-LI-LI positive captured dates still merge",
+          "passed": true,
+          "detail": {
+            "imported": 8
+          }
+        },
+        {
+          "name": "PT-LI-LI independent public replacement retained",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-LI-LI replay does not grow duplicate rows",
+          "passed": true,
+          "detail": {
+            "before": 11,
+            "after": 11
+          }
+        },
+        {
+          "name": "PT-LI-LI absent school claim preserves existing cache",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-PO-PO preserves locally scoped school cache",
+          "passed": true,
+          "detail": {
+            "ids": [
+              "local-school",
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-PO-PO marks school year incomplete",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-PO-PO",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-PO-PO leaves other region and country untouched",
+          "passed": true,
+          "detail": {
+            "ids": [
+              "local-school",
+              "other-school",
+              "foreign-school",
+              "new-1",
+              "new-2",
+              "new-3",
+              "new-4",
+              "new-5",
+              "new-6",
+              "new-7",
+              "new-8"
+            ]
+          }
+        },
+        {
+          "name": "PT-PO-PO positive captured dates still merge",
+          "passed": true,
+          "detail": {
+            "imported": 8
+          }
+        },
+        {
+          "name": "PT-PO-PO independent public replacement retained",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-PO-PO",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT-PO-PO replay does not grow duplicate rows",
+          "passed": true,
+          "detail": {
+            "before": 11,
+            "after": 11
+          }
+        },
+        {
+          "name": "PT-PO-PO absent school claim preserves existing cache",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-PO-PO",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [
+              2026
+            ],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "DE control keeps existing valid replacement contract",
+          "passed": true,
+          "detail": {
+            "land": "DE",
+            "region": "DE-SN",
+            "ferien": true,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        },
+        {
+          "name": "PT school opt-out preserves cache without marking requested",
+          "passed": true,
+          "detail": {
+            "land": "PT",
+            "region": "PT-LI-LI",
+            "ferien": false,
+            "alleRegionen": false,
+            "jahre": [
+              2026
+            ],
+            "offeneJahre": [],
+            "offeneFeiertagsJahre": []
+          }
+        }
+      ]
+    }
+  ]
+}

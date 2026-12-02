@@ -1,0 +1,225 @@
+{
+  "reviewedOn": "2026-11-30",
+  "issue": 860,
+  "country": "DE",
+  "region": "DE-SN",
+  "scope": "public-school-standard-calendar-candidate",
+  "productRelease": false,
+  "schoolCoverage": {},
+  "sourceDocuments": [
+    {
+      "url": "https://www.revosax.sachsen.de/vorschrift/21219-VwV-Bedarf-und-Schuljahresablauf-2025-2026",
+      "scope": "2025/26, consolidated, B II; autumn 2025 outside snapshot",
+      "revision": "2025-10-20"
+    },
+    {
+      "url": "https://www.revosax.sachsen.de/vorschrift/21547-VwV-Bedarf-und-Schuljahresablauf-2026-2027",
+      "scope": "2026/27, A I and B II",
+      "revision": "2026-04-23 + correction 2026-06-03"
+    },
+    {
+      "url": "https://www.revosax.sachsen.de/vorschrift/21574-Ber-VwV-Bedarf-und-Schuljahresablauf-2026-2027",
+      "scope": "2027 Pentecost inserted",
+      "revision": "2026-06-03"
+    },
+    {
+      "url": "https://www.kmk.org/service/ferienregelung/ferienkalender.html",
+      "scope": "2026/27 transmission comparison, not independent originating authority",
+      "revision": "2025-10-09 as displayed"
+    },
+    {
+      "url": "https://www.schule.sachsen.de/schuljahrestermine-4793.html",
+      "scope": "2026/27 remaining dates and 2027/28–2029/30 published preview; later legal versions not yet checked",
+      "revision": "read 2026-11-30"
+    },
+    {
+      "url": "https://www.gesetze-im-internet.de/urhg/__5.html",
+      "scope": "legal basis for official enactments; no blanket license for downloaded ICS or website assets"
+    }
+  ],
+  "rawSnapshot": {
+    "commit": "853c6f61d6d39b321ebf061f4d9df6b358556d52",
+    "path": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/DE-SchoolHolidays.json",
+    "gitBlob": "f3a6c5e3c315a94988bd3c797ea9ef38a3032ce2",
+    "rows": 336,
+    "sha256FromExistingInventory": "05fcf31f324ec15f47ad2560d450cd80bd2e69cabbc30e2a9d881888d647564e"
+  },
+  "intervals": [
+    {
+      "schoolYear": "2025/26",
+      "identity": "christmas",
+      "start": "2025-12-22",
+      "end": "2026-01-02",
+      "kind": "school-holiday",
+      "sourceStatus": "administrative-rule-date-checked"
+    },
+    {
+      "schoolYear": "2025/26",
+      "identity": "winter",
+      "start": "2026-02-09",
+      "end": "2026-02-21",
+      "kind": "school-holiday",
+      "sourceStatus": "administrative-rule-date-checked"
+    },
+    {
+      "schoolYear": "2025/26",
+      "identity": "easter",
+      "start": "2026-04-03",
+      "end": "2026-04-10",
+      "kind": "school-holiday",
+      "sourceStatus": "administrative-rule-date-checked"
+    },
+    {
+      "schoolYear": "2025/26",
+      "identity": "school-free-day",
+      "start": "2026-05-15",
+      "end": "2026-05-15",
+      "kind": "school-free-day",
+      "sourceStatus": "administrative-rule-date-checked"
+    },
+    {
+      "schoolYear": "2025/26",
+      "identity": "summer",
+      "start": "2026-07-04",
+      "end": "2026-08-14",
+      "kind": "school-holiday",
+      "sourceStatus": "administrative-rule-date-checked"
+    },
+    {
+      "schoolYear": "2026/27",
+      "identity": "autumn",
+      "start": "2026-10-12",
+      "end": "2026-10-24",
+      "kind": "school-holiday",
+      "sourceStatus": "administrative-rule-date-checked"
+    },
+    {
+      "schoolYear": "2026/27",
+      "identity": "christmas",
+      "start": "2026-12-23",
+      "end": "2027-01-02",
+      "kind": "school-holiday",
+      "sourceStatus": "administrative-rule-date-checked"
+    },
+    {
+      "schoolYear": "2026/27",
+      "identity": "winter",
+      "start": "2027-02-08",
+      "end": "2027-02-19",
+      "kind": "school-holiday",
+      "sourceStatus": "administrative-rule-date-checked"
+    },
+    {
+      "schoolYear": "2026/27",
+      "identity": "easter",
+      "start": "2027-03-26",
+      "end": "2027-04-02",
+      "kind": "school-holiday",
+      "sourceStatus": "administrative-rule-date-checked"
+    },
+    {
+      "schoolYear": "2026/27",
+      "identity": "school-free-day",
+      "start": "2027-05-07",
+      "end": "2027-05-07",
+      "kind": "school-free-day",
+      "sourceStatus": "administrative-rule-date-checked"
+    },
+    {
+      "schoolYear": "2026/27",
+      "identity": "pentecost",
+      "start": "2027-05-15",
+      "end": "2027-05-18",
+      "kind": "school-holiday",
+      "sourceStatus": "administrative-rule-date-checked"
+    },
+    {
+      "schoolYear": "2026/27",
+      "identity": "summer",
+      "start": "2027-07-10",
+      "end": "2027-08-20",
+      "kind": "school-holiday",
+      "sourceStatus": "administrative-rule-date-checked"
+    },
+    {
+      "schoolYear": "2027/28",
+      "identity": "autumn",
+      "start": "2027-10-11",
+      "end": "2027-10-23",
+      "kind": "school-holiday",
+      "sourceStatus": "ministerial-preview-date-checked"
+    },
+    {
+      "schoolYear": "2027/28",
+      "identity": "christmas",
+      "start": "2027-12-23",
+      "end": "2028-01-01",
+      "kind": "school-holiday",
+      "sourceStatus": "ministerial-preview-date-checked"
+    },
+    {
+      "schoolYear": "2027/28",
+      "identity": "winter",
+      "start": "2028-02-14",
+      "end": "2028-02-26",
+      "kind": "school-holiday",
+      "sourceStatus": "ministerial-preview-date-checked"
+    },
+    {
+      "schoolYear": "2027/28",
+      "identity": "easter",
+      "start": "2028-04-14",
+      "end": "2028-04-22",
+      "kind": "school-holiday",
+      "sourceStatus": "ministerial-preview-date-checked"
+    },
+    {
+      "schoolYear": "2027/28",
+      "identity": "school-free-day",
+      "start": "2028-05-26",
+      "end": "2028-05-26",
+      "kind": "school-free-day",
+      "sourceStatus": "ministerial-preview-date-checked"
+    },
+    {
+      "schoolYear": "2027/28",
+      "identity": "summer",
+      "start": "2028-07-22",
+      "end": "2028-09-01",
+      "kind": "school-holiday",
+      "sourceStatus": "ministerial-preview-date-checked"
+    },
+    {
+      "schoolYear": "2028/29",
+      "identity": "autumn",
+      "start": "2028-10-23",
+      "end": "2028-11-03",
+      "kind": "school-holiday",
+      "sourceStatus": "ministerial-preview-date-checked"
+    },
+    {
+      "schoolYear": "2028/29",
+      "identity": "christmas",
+      "start": "2028-12-23",
+      "end": "2029-01-03",
+      "kind": "school-holiday",
+      "sourceStatus": "ministerial-preview-date-checked"
+    }
+  ],
+  "unverifiedScopes": [
+    "private schools",
+    "Landesgymnasium Sankt Afra",
+    "Landesgymnasium für Musik Carl Maria von Weber",
+    "second educational pathway with approved exceptions",
+    "vocational schools with displaced autumn breaks",
+    "Fachschulen with possible instruction on the school-free day",
+    "full-time vocational placements and other approved exceptions",
+    "agriculture/home economics/horticulture Fachschulen excluded from the regulation",
+    "school-specific movable days"
+  ],
+  "coverageNotes": [
+    "No school-level or year-wide completeness, no deletion authority.",
+    "2025 autumn outside provider capture; 2028/29 after Christmas and all 2029/30 not checked against capture.",
+    "No independent machine-feed byte test: KMK ICS remains unavailable in this environment; HTML comparison is not an ICS parser test."
+  ]
+}

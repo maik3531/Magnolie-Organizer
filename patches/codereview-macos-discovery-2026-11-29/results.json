@@ -1,0 +1,56 @@
+{
+  "candidate": {
+    "cases": {
+      "access failure/close": true,
+      "access failure/lock": true,
+      "access failure/none": true,
+      "access failure/restore": true,
+      "access failure/switch": true,
+      "empty": true,
+      "kind/events": true,
+      "kind/reminders": true,
+      "start/close": true,
+      "start/lock": true,
+      "start/restore": true,
+      "status failure/close": true,
+      "status failure/lock": true,
+      "status failure/none": true,
+      "status failure/restore": true,
+      "status failure/switch": true,
+      "success/close": true,
+      "success/lock": true,
+      "success/none": true,
+      "success/restore": true,
+      "success/switch": true
+    },
+    "passed": 21,
+    "total": 21
+  },
+  "original": {
+    "cases": {
+      "access failure/close": false,
+      "access failure/lock": false,
+      "access failure/none": true,
+      "access failure/restore": false,
+      "access failure/switch": false,
+      "empty": true,
+      "kind/events": true,
+      "kind/reminders": true,
+      "start/close": false,
+      "start/lock": true,
+      "start/restore": true,
+      "status failure/close": false,
+      "status failure/lock": false,
+      "status failure/none": true,
+      "status failure/restore": false,
+      "status failure/switch": false,
+      "success/close": false,
+      "success/lock": true,
+      "success/none": true,
+      "success/restore": true,
+      "success/switch": true
+    },
+    "passed": 11,
+    "total": 21
+  }
+}

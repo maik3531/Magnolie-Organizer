@@ -1,0 +1,28 @@
+PASS ordinary Linux
+PASS ordinary Windows
+PASS tampered archive digest
+PASS exactBook refused
+PASS tokens refused
+PASS invalid timestamp not echoed
+PASS wrong schema
+PASS unknown marker
+PASS invalid UTF8
+PASS duplicate property
+PASS missing capability
+PASS boolean capability rejected
+PASS wrong capability
+PASS missing parser
+PASS wrong transport hash
+PASS trailing bytes
+PASS too large declared length
+PASS path name refused
+PASS country not in manifest
+PASS timezone not in manifest
+PASS tampered helper bundle
+PASS classic ics
+PASS classic lotus
+PASS classic vcf
+PASS classic claws
+PASS classic ldif
+PASS classic muell
+after: 27/27

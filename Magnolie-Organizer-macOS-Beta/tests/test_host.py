@@ -1,0 +1,684 @@
+import base64
+import contextlib
+import io
+import json
+import os
+from pathlib import Path
+import platform
+import plistlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch, Mock
+
+BETA = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BETA / "tools"))
+import project_ui as projection
+from project_import_helper import canonical_temporary_root
+import crypto_vectors
+import bridge_coverage
+import check_editor
+import check_calendar
+
+
+class SwiftChildLifecycleTests(unittest.TestCase):
+    def test_timeout_kills_only_owned_group_and_preserves_failure(self):
+        child = Mock(pid=7654321)
+        child.wait.side_effect = [subprocess.TimeoutExpired(['swift'],270),
+                                 subprocess.TimeoutExpired(['swift'],2),  -9]
+        with patch.object(check_editor.subprocess,'Popen',return_value=child) as spawn, patch.object(check_editor.os,'killpg') as terminate:
+            with self.assertRaises(subprocess.TimeoutExpired) as failure:
+                check_editor.run_swift(['swift','test'],{})
+        self.assertEqual(failure.exception.timeout,270)
+        self.assertTrue(spawn.call_args.kwargs['start_new_session'])
+        self.assertEqual([call.args for call in terminate.call_args_list],
+                         [(7654321,check_editor.signal.SIGTERM),(7654321,check_editor.signal.SIGKILL)])
+        self.assertEqual(child.wait.call_args.kwargs['timeout'],2)
+
+    def test_terminated_leader_does_not_leave_owned_group_grandchildren(self):
+        child = Mock(pid=7654321)
+        child.wait.side_effect = [subprocess.TimeoutExpired(['swift'],270), -15, -15]
+        with patch.object(check_editor.subprocess,'Popen',return_value=child), patch.object(check_editor.os,'killpg') as terminate:
+            with self.assertRaises(subprocess.TimeoutExpired): check_editor.run_swift(['swift','test'],{})
+        self.assertEqual([call.args for call in terminate.call_args_list],
+                         [(7654321,check_editor.signal.SIGTERM),(7654321,check_editor.signal.SIGKILL)])
+
+    def test_timeout_tail_keeps_only_fixed_technical_test_state(self):
+        text = "Test Case '-[BetaCoreTests.NativePrintTests testPdf]' started.\nprivate profile value\nNative print phase: appkit-print\nNative print phase: private record"
+        result = check_editor.technical_swift_tail(text)
+        self.assertIn('testPdf',result)
+        self.assertIn('Native print phase: appkit-print',result)
+        self.assertNotIn('private',result)
+        self.assertLessEqual(len(check_editor.technical_swift_tail(text*1000)),4096)
+
+
+class CalendarOracleGateTests(unittest.TestCase):
+    def artifacts(self, output):
+        # Real published-parser inputs; this fixture does not emulate Swift or
+        # claim native execution. It proves independent validation still runs
+        # before an already failed native process is propagated as failure.
+        def event(uid, title):
+            return 'BEGIN:VEVENT\r\nUID:' + uid + '\r\nDTSTART;VALUE=DATE:20260115\r\nSUMMARY:' + title + '\r\nEND:VEVENT\r\n'
+        task = 'BEGIN:VTODO\r\nUID:task\r\nSUMMARY:Task\r\nEND:VTODO\r\n'
+        for name, title in [('before', 'Original'), ('after', 'Changed'), ('expected', 'Changed')]:
+            (output / ('patch-' + name + '.ics')).write_text('BEGIN:VCALENDAR\r\nVERSION:2.0\r\n' + event('first', title) + event('second', 'Original') + task + 'END:VCALENDAR\r\n')
+
+    def test_failed_native_suite_still_runs_real_oracle_and_remains_failed(self):
+        module = check_calendar.canonical()
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp); self.artifacts(output)
+            result = subprocess.CompletedProcess(['synthetic-failed-native-fixture'], 7)
+            receipt = io.StringIO()
+            with contextlib.redirect_stdout(receipt), self.assertRaises(subprocess.CalledProcessError) as failure:
+                check_calendar.validate_fresh_outputs(result, module, [], output)
+            self.assertEqual(failure.exception.returncode, 7)
+            self.assertIn('Published parser resource-patch sibling/recurrence/task oracle passed', receipt.getvalue())
+            self.assertIn('native full-suite return code: 7', receipt.getvalue())
+
+    def test_missing_and_symlinked_prior_artifacts_never_satisfy_oracle(self):
+        module = check_calendar.canonical()
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp); current = root / 'current'; prior = root / 'prior'
+            current.mkdir(); prior.mkdir(); self.artifacts(prior)
+            result = subprocess.CompletedProcess(['synthetic-artifact-fixture'], 0)
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(AssertionError, 'Current-run native calendar artifact'):
+                check_calendar.validate_fresh_outputs(result, module, [], current)
+            self.artifacts(current)
+            (current / 'patch-after.ics').unlink()
+            (current / 'patch-after.ics').symlink_to(prior / 'patch-after.ics')
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(AssertionError, 'Current-run native calendar artifact'):
+                check_calendar.validate_fresh_outputs(result, module, [], current)
+
+
+class ProjectionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.snapshot = projection.inputs()
+
+    def test_canonical_manual_is_bundled_unchanged_and_hashed(self):
+        prefix = "magnolie-handbuch/web/"
+        self.assertEqual(json.loads(self.snapshot[prefix + "version.json"])["version"], "2.0.30")
+        with tempfile.TemporaryDirectory() as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            manual = [name for name in self.snapshot if name.startswith(prefix)]
+            self.assertGreater(len(manual), 30)
+            for name in manual:
+                self.assertEqual((target / "manual" / name[len(prefix):]).read_bytes(), self.snapshot[name])
+            hashes = projection.tree_hashes(target)
+            self.assertIn("manual/index.html", hashes)
+            self.assertIn("manual/handbuch.js", hashes)
+
+    def test_identity_and_no_stable_workflow(self):
+        with (BETA / "Resources/Info.plist").open("rb") as stream:
+            info = plistlib.load(stream)
+        self.assertEqual(info["CFBundleName"], "Magnolie Organizer macOS Beta")
+        self.assertEqual(info["CFBundleIdentifier"], "io.gitlab.maik3531.MagnolieOrganizer.macOSBeta")
+        identity = json.loads((BETA / "Resources/BetaIdentity.json").read_text())
+        self.assertEqual(identity["version"], "2.0.30-beta.1")
+        self.assertEqual(info["MagnolieBetaVersion"], identity["version"])
+        self.assertEqual(info["CFBundleShortVersionString"], identity["bundleShortVersion"])
+        self.assertEqual(info["CFBundleVersion"], identity["bundleVersion"])
+        self.assertEqual(identity["minimumSystemVersion"], "12.7")
+        self.assertEqual(info["LSMinimumSystemVersion"], identity["minimumSystemVersion"])
+        self.assertIn('.macOS("12.7")', (BETA / "Package.swift").read_text())
+        self.assertFalse((BETA / ".github/workflows").exists())
+        workflow = (BETA / "ci/macos-beta-manual.yml.example").read_text()
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertNotIn("upload-artifact", workflow)
+        self.assertNotIn("push:", workflow)
+        self.assertNotIn("pull_request:", workflow)
+
+    def test_bridge_inventory_distinguishes_partial_and_unavailable(self):
+        report = bridge_coverage.report(self.snapshot)
+        for command in projection.commands(self.snapshot):
+            self.assertIn("| `" + command + "` |", report)
+        self.assertIn("LIMITATION RESPONSE ONLY", report)
+        self.assertIn("| `sync` | yes | yes | UNSUPPORTED", report)
+        self.assertIn("| `kennwort_entfernen` | yes | yes | UNSUPPORTED", report)
+        self.assertIn("| `drucken` | yes | yes | source: isolated JS-free print renderer", report)
+
+    def test_projection_is_reproducible_and_full_ui(self):
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-host-") as temp:
+            temp = canonical_temporary_root(temp)
+            a, b = Path(temp) / "a", Path(temp) / "b"
+            projection.project(self.snapshot, a)
+            projection.project(self.snapshot, b)
+            self.assertEqual(projection.tree_hashes(a), projection.tree_hashes(b))
+            original = projection.LINUX.relative_to(projection.REPO).as_posix() + "/web/"
+            for name, data in self.snapshot.items():
+                if name.startswith(original) and not name.endswith(("/index.html", "/anwendung.js")):
+                    actual = (a / "web" / name.removeprefix(original)).read_bytes()
+                    if name == original + "zeichenblatt.js":
+                        drawing_patch = json.loads(self.snapshot["port-adapters/drawing-finish-patch.json"])
+                        before, after = drawing_patch["before"].encode(), drawing_patch["after"].encode()
+                        release_before, release_after = drawing_patch["releaseBefore"].encode(), drawing_patch["releaseAfter"].encode()
+                        self.assertEqual(data.count(before), 1)
+                        self.assertEqual(data.count(release_before) + data.count(release_after), 1)
+                        self.assertEqual(actual, data.replace(before, after, 1).replace(release_before, release_after, 1))
+                        restored = actual.replace(after, before, 1)
+                        if release_before in data:
+                            restored = restored.replace(release_after, release_before, 1)
+                        self.assertEqual(restored, data)
+                    else:
+                        self.assertEqual(actual, data)
+            html = (a / "web/index.html").read_text()
+            self.assertIn("Magnolie Organizer macOS Beta", html)
+            self.assertIn("connect-src 'none'", html)
+            app = (a / "web/anwendung.js").read_text()
+            self.assertIn('const SPEICHER_SCHLUESSEL = "magnolie-organizer-macOSBeta-daten";', app)
+            self.assertIn('const FASSUNG = "2.0.30-beta.1";', app)
+            self.assertFalse(any(file.suffix.lower() in {".pem", ".key", ".pub", ".p12", ".mobileprovision"} for file in a.rglob("*")))
+            for src in re.findall(r'<script src="([^"]+)"', html):
+                self.assertTrue((a / "web" / src).is_file(), src)
+            self.assertTrue((a / "Licenses/GPL-3.0.txt").is_file())
+            notice = "LICENSE.md" if "LICENSE.md" in self.snapshot else "LICENSING.md"
+            self.assertEqual((a / "Licenses/LICENSE.md").read_bytes(), self.snapshot[notice])
+            self.assertEqual((a / "Licenses/PROTECTED-ASSETS-LICENSE.txt").read_bytes(),
+                             self.snapshot["PROTECTED-ASSETS-LICENSE.txt"])
+            self.assertEqual((a / "Licenses/GPL-3.0.txt").read_bytes(),
+                             self.snapshot["magnolie-organizer-windows/LICENSE"])
+            self.assertEqual((a / "web/kaffee-qr.mga").read_bytes(), self.snapshot[original + "kaffee-qr.mga"])
+            self.assertTrue(list((a / "web/schriften").rglob("*.otf")))
+            symbols = projection.LINUX.relative_to(projection.REPO).as_posix() + "/symbole/"
+            for name, data in self.snapshot.items():
+                if name.startswith(symbols):
+                    self.assertEqual((a / "symbole" / name.removeprefix(symbols)).read_bytes(), data)
+            mobile = json.loads((a / "web/mobile-downloads.json").read_text())
+            self.assertEqual(mobile["notes"]["filename"], "Magnolie-Notes.apk")
+            self.assertTrue(mobile["notes"]["url"].endswith("/Magnolie-Notes.apk"))
+            native = json.loads((a / "native-i18n.json").read_text())
+            self.assertEqual(len(native), 19)  # plus English msgid fallback = 20 UI languages
+            for locale, messages in native.items():
+                for key in ["Create backup", "Restore backup", "Restore", "Cancel", "Edit", "Quit", "Undo", "Redo", "Select all"]:
+                    self.assertTrue(messages.get(key), (locale, key))
+            self.assertEqual(native["de"]["Restore backup"], "Sicherung wiederherstellen")
+            with self.assertRaises(ValueError):
+                projection.project(self.snapshot, a)
+
+    def test_anchor_drift_refuses_instead_of_shipping_old_payload(self):
+        changed = dict(self.snapshot)
+        key = projection.LINUX.relative_to(projection.REPO).as_posix() + "/web/anwendung.js"
+        changed[key] = changed[key].replace(b"function normalisiere(roh)", b"function differentNormalizer(roh)")
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-drift-") as temp:
+            temp = canonical_temporary_root(temp)
+            with self.assertRaisesRegex(ValueError, "anchor changed"):
+                projection.project(changed, Path(temp) / "UI")
+
+    def test_shared_display_alarm_adapter_binding_and_anchor_drift(self):
+        helper = self.snapshot["port-adapters/display-alarm-roundtrip.js"].decode()
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-alarm-projection-") as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            app = (target / "web/anwendung.js").read_text()
+            if b'  function erhalteDisplayAlarme(termin, vorher, alt) {' in self.snapshot["magnolie-organizer/web/anwendung.js"]:
+                self.assertNotIn("PORT_DISPLAY_ALARM_HELPER_BEGIN", app)
+                self.assertEqual(app.count("    neu.push(...erhalteDisplayAlarme(termin, vorher, alt));"), 1)
+            else:
+                self.assertEqual(app.count("/*PORT_DISPLAY_ALARM_HELPER_BEGIN*/\n" + helper +
+                                           "/*PORT_DISPLAY_ALARM_HELPER_END*/"), 1)
+                self.assertEqual(app.count("    neu.push(...portDisplayAlarmLines(termin, vorher, alt));"), 1)
+        changed = dict(self.snapshot)
+        key = "magnolie-organizer/web/anwendung.js"
+        before = b'const trigger = alarm.offsetMinuten ? "-PT" + alarm.offsetMinuten + "M" : "-PT0M";'
+        if before not in changed[key]:
+            before = b'  function erhalteDisplayAlarme(termin, vorher, alt) {'
+        self.assertEqual(changed[key].count(before), 1)
+        changed[key] = changed[key].replace(before, b'const trigger = "different canonical alarm builder";')
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-alarm-drift-") as temp:
+            temp = canonical_temporary_root(temp)
+            with self.assertRaisesRegex(ValueError, "anchor changed"):
+                projection.project(changed, Path(temp) / "UI")
+
+    def test_drawing_finish_projection_and_exact_renderer_commands(self):
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-drawing-") as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            runtime = self.javascript()
+            args = [runtime]
+            if Path(runtime).name == "deno":
+                args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
+            subprocess.run(args + [str(projection.REPO / "port-adapters/tests/drawing-finish.cjs"),
+                                   str(target / "web")], cwd=BETA, check=True, timeout=30)
+        changed = dict(self.snapshot)
+        key = "magnolie-organizer/web/zeichenblatt.js"
+        changed[key] += b"\n// canonical drift"
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-drawing-drift-") as temp:
+            temp = canonical_temporary_root(temp)
+            with self.assertRaisesRegex(ValueError, "Canonical drawing source changed"):
+                projection.project(changed, Path(temp) / "UI")
+        patch_key = "port-adapters/drawing-finish-patch.json"
+        self.assertEqual(projection.inventory(self.snapshot)[patch_key], projection.digest(self.snapshot[patch_key]))
+        original_patch = json.loads(self.snapshot[patch_key])
+        for field, value, message in [("schema", 2, "Canonical drawing source changed"),
+                                      ("canonicalSHA256", "0" * 64, "Canonical drawing source changed"),
+                                      ("before", original_patch["before"] + " changed", "anchor changed")]:
+            changed = dict(self.snapshot)
+            changed[patch_key] = json.dumps(dict(original_patch, **{field: value})).encode()
+            with self.subTest(field=field), tempfile.TemporaryDirectory(prefix="macOS-Beta-drawing-manifest-") as temp:
+                temp = canonical_temporary_root(temp)
+                with self.assertRaisesRegex(ValueError, message):
+                    projection.project(changed, Path(temp) / "UI")
+
+    def test_occurrence_identity_current_ui_and_published_adapter_preserve_distinct_instances(self):
+        runtime = self.javascript()
+        args = [runtime]
+        if Path(runtime).name == "deno":
+            args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys", "--allow-run=python3,git"]
+        fixture = json.loads(self.snapshot["port-adapters/tests/fixtures/distinct-rid-same-slot.json"])
+        reference = subprocess.check_output(["git", "show", fixture["canonicalCommit"] + ":magnolie-organizer/bin/magnolie-organizer"], cwd=projection.REPO)
+        self.assertEqual(projection.digest(reference), fixture["canonicalCodecSHA256"])
+        codec = check_calendar.canonical()
+        display_zone = fixture["cases"][0]["document"]["termine"][0]["icsAnzeigeZeitzone"]
+        with patch.object(codec, "_zeitzonenname", return_value=display_zone), patch.object(codec, "_organizer_zeitzone", return_value=codec.timezone.utc):
+            for case in fixture["cases"]:
+                self.assertEqual(codec.ics_lesen(case["source"]), case["document"], case["name"])
+        app_key = "magnolie-organizer/web/anwendung.js"
+        published = subprocess.check_output(["git", "show", "067c38934b539943d8e1720abafd8a80b401d797:" + app_key], cwd=projection.REPO)
+        for name in ["occurrence-identity.js", "occurrence-identity-patch.json", "occurrence-identity-projection.cjs"]:
+            key = "port-adapters/" + name
+            self.assertEqual(projection.inventory(self.snapshot)[key], projection.digest(self.snapshot[key]))
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-occurrence-") as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            # The runner's inverseChecks still exercise both current and 067c
+            # timezone/identity adapters and compare Python/JS patch bytes.
+            result = subprocess.run(args + [str(projection.REPO / "port-adapters/tests/occurrence-identity.cjs"), "macos", str(target / "web")],
+                                    cwd=BETA, capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            print("current: " + result.stdout.strip())
+        # #776 lives in the common product sources. An old full UI lacking
+        # that contract must not be silently turned into a current Mac build.
+        historical = dict(self.snapshot); historical[app_key] = published
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-old-contact-contract-") as temp:
+            temp = canonical_temporary_root(temp)
+            with self.assertRaisesRegex(ValueError, "Canonical contact-only birthday anchor changed"):
+                projection.project(historical, Path(temp) / "UI")
+        changed = dict(self.snapshot)
+        changed[app_key] = changed[app_key].replace(b"function termineStarkIdentisch(links, rechts)", b"function changedTerminIdentity(links, rechts)")
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-occurrence-drift-") as temp:
+            temp = canonical_temporary_root(temp)
+            with self.assertRaisesRegex(ValueError, "anchor changed"):
+                projection.project(changed, Path(temp) / "UI")
+        changed = dict(self.snapshot)
+        patch_key = "port-adapters/occurrence-identity-patch.json"
+        manifest = json.loads(changed[patch_key]); manifest["sha256"] = "0" * 64
+        changed[patch_key] = json.dumps(manifest).encode()
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-occurrence-manifest-") as temp:
+            temp = canonical_temporary_root(temp)
+            with self.assertRaisesRegex(ValueError, "patch manifest changed"):
+                projection.project(changed, Path(temp) / "UI")
+
+    def test_regional_form_drift_refuses_instead_of_guessing_native_contract(self):
+        changed = dict(self.snapshot)
+        key = projection.LINUX.relative_to(projection.REPO).as_posix() + "/web/anwendung.js"
+        # Both equivalent catch forms are supported, while native transaction
+        # changes below still fail closed rather than shipping a stale adapter.
+        bare = b'} catch { zettel(_("The regional settings could not be saved.")); }'
+        bound = b'} catch (_) { zettel(_("The regional settings could not be saved.")); }'
+        for source, replacement in [(bare, bound), (bound, bare)]:
+            if source in self.snapshot[key]:
+                variant = dict(self.snapshot)
+                variant[key] = variant[key].replace(source, replacement)
+                with tempfile.TemporaryDirectory(prefix="macOS-Beta-catch-binding-") as temp:
+                    temp = canonical_temporary_root(temp)
+                    projection.project(variant, Path(temp) / "UI")
+        old = b"const before = await tools[0].call({}, signal);"
+        self.assertEqual(changed[key].count(old), 1)
+        changed[key] = changed[key].replace(old, b"const before = await differentRegionalSource();")
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-regional-drift-") as temp:
+            temp = canonical_temporary_root(temp)
+            with self.assertRaisesRegex(ValueError, "anchor changed"):
+                projection.project(changed, Path(temp) / "UI")
+
+    def test_freeze_and_generated_tamper_detection(self):
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-freeze-test-") as temp:
+            temp = canonical_temporary_root(temp)
+            freeze, generated = Path(temp) / "freeze.json", Path(temp) / "UI"
+            freeze.write_text(json.dumps({"inputs": projection.inventory(self.snapshot)}))
+            projection.project(self.snapshot, generated)
+            manifest = {"inputs": projection.inventory(self.snapshot), "outputs": projection.tree_hashes(generated)}
+            (generated / "ProjectionManifest.json").write_text(json.dumps(manifest))
+            with patch.object(projection, "FREEZE", freeze), patch.object(projection, "GENERATED", generated), \
+                    patch.object(projection, "inputs", return_value=self.snapshot):
+                projection.verify()
+                changed = dict(self.snapshot); changed[next(iter(changed))] += b"tampered"
+                with self.assertRaisesRegex(ValueError, "changed since"):
+                    projection.frozen(changed)
+                payload = generated / "web/anwendung.js"
+                payload.write_text(payload.read_text() + "\n// hand-edited output\n")
+                with self.assertRaisesRegex(ValueError, "differs"):
+                    projection.verify()
+                manifest["outputs"] = projection.tree_hashes(generated)
+                (generated / "ProjectionManifest.json").write_text(json.dumps(manifest))
+                with self.assertRaisesRegex(ValueError, "not the reproducible"):
+                    projection.verify()
+
+    def test_explicit_freeze_required(self):
+        result = subprocess.run([sys.executable, "tools/project_ui.py", "freeze"], cwd=BETA,
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--confirm-desktop-frozen required", result.stderr)
+
+    @unittest.skipIf(platform.system() == "Darwin", "Negative Linux-only build gate")
+    def test_no_linux_native_build_claim(self):
+        # Exercise the actual platform gate after valid CLI parsing. A missing
+        # required runtime argument would only test argparse, not Mac admission.
+        result = subprocess.run([sys.executable, "tools/build_dev.py", "--import-runtime", "/not-a-native-import-sdk"],
+                                cwd=BETA, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Apple macOS host required", result.stderr)
+
+    def javascript(self):
+        runtime = os.environ.get("MACOS_BETA_JS_RUNTIME") or shutil.which("node") or shutil.which("deno")
+        if not runtime:
+            candidate = Path.home() / ".local/bin/deno"
+            runtime = str(candidate) if candidate.is_file() else None
+        if not runtime:
+            self.skipTest("Node/Deno unavailable; UI host test NOT run")
+        jsdom = Path(os.environ.get("MACOS_BETA_JSDOM", str(BETA.parent / "magnolie-organizer-windows/node_modules/jsdom/lib/api.js")))
+        if not jsdom.is_file():
+            self.skipTest("Existing desktop jsdom dependency unavailable; no stable dependency installation performed")
+        return runtime
+
+    def test_actual_generated_ui_host_contract(self):
+        runtime = self.javascript()
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-ui-host-") as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            args = [runtime]
+            if Path(runtime).name == "deno":
+                args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
+            result = subprocess.run(args + ["tests/ui_host.mjs", str(target)], cwd=BETA,
+                                    capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            print(result.stdout.strip())
+
+    def test_additive_selected_note_files_contract(self):
+        runtime = self.javascript()
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-note-import-") as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            args = [runtime]
+            if Path(runtime).name == "deno":
+                args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
+            result = subprocess.run(args + ["tests/note_file_import.mjs", str(target)], cwd=BETA,
+                                    capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            print(result.stdout.strip())
+
+    def test_device_page_existing_import_capabilities(self):
+        runtime = self.javascript()
+        for anchor in ['  function baueSeiteBaum(wurzel) {',
+                       '        (einstSeite === s.id ? " aktiv" : ""), _(s.name));']:
+            changed = dict(self.snapshot)
+            key = "magnolie-organizer/web/anwendung.js"
+            changed[key] = changed[key].replace(anchor.encode(), b"/* device-page source drift */", 1)
+            with self.subTest(anchor=anchor), tempfile.TemporaryDirectory(prefix="macOS-device-drift-") as temp:
+                temp = canonical_temporary_root(temp)
+                with self.assertRaisesRegex(ValueError, "Canonical UI anchor changed"):
+                    projection.project(changed, Path(temp) / "UI")
+        with tempfile.TemporaryDirectory(prefix="macOS-device-page-") as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            args = [runtime]
+            if Path(runtime).name == "deno":
+                args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
+            result = subprocess.run(args + ["tests/device_import_page.mjs", str(target)], cwd=BETA,
+                                    capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            print(result.stdout.strip())
+
+    def test_system_account_sync_transaction(self):
+        runtime = self.javascript()
+        for anchor in ['  function baueSeiteSync(wurzel) {', '  function starteSync(stumm) {']:
+            changed = dict(self.snapshot)
+            key = "magnolie-organizer/web/anwendung.js"
+            changed[key] = changed[key].replace(anchor.encode(), b"/* system-sync source drift */", 1)
+            with self.subTest(anchor=anchor), tempfile.TemporaryDirectory(prefix="macOS-system-sync-drift-") as temp:
+                temp = canonical_temporary_root(temp)
+                with self.assertRaisesRegex(ValueError, "Canonical UI anchor changed"):
+                    projection.project(changed, Path(temp) / "UI")
+        with tempfile.TemporaryDirectory(prefix="macOS-system-sync-") as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            args = [runtime]
+            if Path(runtime).name == "deno":
+                args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
+            result = subprocess.run(args + ["tests/system_account_sync.mjs", str(target)], cwd=BETA,
+                                    capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            print(result.stdout.strip())
+
+    def test_additive_system_calendar_import_contract(self):
+        runtime = self.javascript()
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-system-calendar-") as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            args = [runtime]
+            if Path(runtime).name == "deno":
+                args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
+            result = subprocess.run(args + ["tests/system_calendar_import.mjs", str(target)], cwd=BETA,
+                                    capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            print(result.stdout.strip())
+
+    def test_native_legacy_calendar_alias_evidence_contract(self):
+        result = subprocess.run([sys.executable, "tools/check_legacy_calendar_aliases.py", "--js-runtime", self.javascript()],
+                                cwd=BETA, capture_output=True, text=True, timeout=150)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        print(result.stdout.strip())
+
+    def test_additive_apple_notes_copy_contract(self):
+        runtime = self.javascript()
+        info = plistlib.loads(self.snapshot[str((BETA / "Resources/Info.plist").relative_to(projection.REPO))])
+        self.assertTrue(info.get("NSAppleEventsUsageDescription"))
+        self.assertIn("macos_apple_notizen_importieren", projection.commands(self.snapshot))
+        self.assertIn("| `macos_apple_notizen_importieren` |", bridge_coverage.report(self.snapshot))
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-apple-notes-") as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            args = [runtime]
+            if Path(runtime).name == "deno":
+                args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
+            result = subprocess.run(args + ["tests/apple_notes_import.mjs", str(target)], cwd=BETA,
+                                    capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            print(result.stdout.strip())
+
+    def test_additive_system_contact_copy_contract(self):
+        runtime = self.javascript()
+        info = plistlib.loads(self.snapshot[str((BETA / "Resources/Info.plist").relative_to(projection.REPO))])
+        self.assertTrue(info.get("NSContactsUsageDescription"))
+        self.assertIn("macos_kontakte_importieren", projection.commands(self.snapshot))
+        self.assertIn("| `macos_kontakte_importieren` |", bridge_coverage.report(self.snapshot))
+        canonical = self.snapshot[str((projection.LINUX / "web/anwendung.js").relative_to(projection.REPO))].decode()
+        # Each independently important birthday path is an exact audited anchor.
+        for anchor in ["function kontaktGeburtstagNurAmKontakt(kontakt) {",
+                       "const importGeburtstag = kontaktGeburtstagNurAmKontakt(k)",
+                       "const geburtstag = kontaktGeburtstagNurAmKontakt(k)", "const kontakteNachName = new Map();", "const verknuepft = d.jahrestage.find((j) => j.kontaktId === k.id &&",
+                       'const fNotiz = eingabe("textarea", k ? k.notiz : "");',
+                       'form.append(formZeile(_("Note"), fNotiz));',
+                       "notiz: fNotiz.value, foto: fotoWert, fotoManuell: fotoManuell,",
+                       "if ([...kontaktpersonFotos].some(p => kontaktpersonen.includes(p)))",
+                       'email: emails[0] || "", emails: emails, emailEintraege: saubereEmails,',
+                       "const birthday = DATEN.jahrestage.find(item => item.kontaktId === ziel.id && istGeburtstagTyp(item.typ));",
+                       "function verknuepfeKontaktGeburtstag(kontakt) {",
+                       "telefonListe(k).forEach((telefon) => fuege(telefonBezeichnung(telefon), telefon.wert));",
+                       "const jahrestag = k.geburtstag ? { datum: k.geburtstag,",
+                       "if (kontaktGeburtstagNurAmKontakt(base) && args.birth_date !== undefined) {",
+                       "if (args.birth_date !== undefined && !kontaktGeburtstagNurAmKontakt(base)) {\n        if (args.birth_date && !gueltigesJahresdatum(args.birth_date))"]:
+            with self.subTest(anchor=anchor), self.assertRaisesRegex(ValueError, "Canonical contact-only birthday anchor changed"):
+                projection.project_contact_copy_birthdays(canonical.replace(anchor, "/* synthetic drift */", 1))
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-system-contact-") as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            args = [runtime]
+            if Path(runtime).name == "deno":
+                args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
+            result = subprocess.run(args + ["tests/system_contact_import.mjs", str(target)], cwd=BETA,
+                                    capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            print(result.stdout.strip())
+
+    def test_additive_system_reminder_copy_contract(self):
+        runtime = self.javascript()
+        info = plistlib.loads(self.snapshot[str((BETA / "Resources/Info.plist").relative_to(projection.REPO))])
+        self.assertTrue(info.get("NSRemindersUsageDescription"))
+        self.assertTrue(info.get("NSRemindersFullAccessUsageDescription"))
+        self.assertIn("macos_erinnerungen_importieren", projection.commands(self.snapshot))
+        self.assertIn("| `macos_erinnerungen_importieren` |", bridge_coverage.report(self.snapshot))
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-system-reminder-") as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            args = [runtime]
+            if Path(runtime).name == "deno":
+                args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
+            result = subprocess.run(args + ["tests/system_reminder_import.mjs", str(target)], cwd=BETA,
+                                    capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            print(result.stdout.strip())
+
+    def test_opaque_json_keys_reach_the_native_boundary_unchanged(self):
+        runtime = self.javascript()
+        result = subprocess.run([sys.executable, "tools/check_opaque_json.py", "--js-runtime", runtime],
+                                cwd=BETA, capture_output=True, text=True, timeout=120)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        print(result.stdout.strip())
+
+    def test_communication_published_ui_payloads(self):
+        runtime = self.javascript()
+        args = [runtime]
+        if Path(runtime).name == "deno":
+            args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
+        result = subprocess.run(args + [str(projection.REPO / "port-adapters/tests/communication-payloads.cjs")],
+                                cwd=BETA, capture_output=True, text=True, timeout=120)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        print(result.stdout.strip())
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-communication-") as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            app = (target / "web/anwendung.js").read_text()
+            self.assertIn('["gnome-maps", _("Apple Maps")]', app)
+            self.assertNotIn('["gnome-maps", _("GNOME Maps only")]', app)
+            phone = subprocess.run(args + [str(projection.REPO / "port-adapters/tests/communication-payloads.cjs"),
+                                           str(target / "web"), "--phone-projection"], cwd=BETA,
+                                   capture_output=True, text=True, timeout=120)
+            self.assertEqual(phone.returncode, 0, phone.stdout + phone.stderr)
+            print(phone.stdout.strip())
+            adapter = (target / "web/macos-beta.js").read_text()
+            self.assertIn('"adressWeg"', adapter)
+            for command in ["mail", "karte", "sozial"]:
+                self.assertIn(command + ': "adressWeg"', adapter)
+            # #796: a supplied projection must use its own generated provider. A
+            # missing asset must never borrow the raw checkout's bootstrap.
+            (target / "web/normative-timezones.js").unlink()
+            missing = subprocess.run(phone.args, cwd=BETA, capture_output=True, text=True, timeout=120)
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertIn("normative-timezones.js", missing.stdout + missing.stderr)
+
+    def test_shared_legacy_css_fallbacks(self):
+        runtime = self.javascript()
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-legacy-css-") as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            args = [runtime]
+            if Path(runtime).name == "deno":
+                args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
+            result = subprocess.run(args + [str(projection.REPO / "port-adapters/tests/legacy-display.cjs"),
+                                            "macos", str(target / "web")], cwd=BETA,
+                                    capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            print(result.stdout.strip())
+
+    def test_shared_display_alarm_actual_form(self):
+        runtime = self.javascript()
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-alarm-form-") as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            args = [runtime]
+            if Path(runtime).name == "deno":
+                args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
+            result = subprocess.run(args + [str(projection.REPO / "port-adapters/tests/display-alarm-roundtrip.cjs"),
+                                            "macos", str(target / "web")], cwd=BETA,
+                                    capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            print(result.stdout.strip())
+
+    def test_current_editor_reminders_and_export(self):
+        runtime = self.javascript()
+        swift = os.environ.get("MACOS_BETA_SWIFT") or shutil.which("swift")
+        for zone in ["UTC", "Pacific/Honolulu", "Europe/Berlin"]:
+            with self.subTest(host_zone=zone):
+                args = [sys.executable, "tools/check_editor.py", "--js-runtime", runtime]
+                if swift and zone != "Pacific/Honolulu":
+                    args += ["--swift", swift]
+                result = subprocess.run(args, cwd=BETA, env=dict(os.environ, TZ=zone),
+                                        capture_output=True, text=True, timeout=300)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                print(result.stdout.strip())
+        if not swift:
+            print("Swift core execution NOT run in this host collection; use MACOS_BETA_SWIFT or tools/check_editor.py --swift.")
+
+    def test_canonical_calendar_export_contract(self):
+        swift = os.environ.get("MACOS_BETA_SWIFT") or shutil.which("swift")
+        args = [sys.executable, "tools/check_calendar.py"]
+        if swift:
+            args += ["--swift", swift]
+        result = subprocess.run(args, cwd=BETA, capture_output=True, text=True, timeout=360)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        print(result.stdout.strip())
+
+    def test_recovery_regional_keyboard_contract(self):
+        runtime = self.javascript()
+        with tempfile.TemporaryDirectory(prefix="macOS-Beta-recovery-host-") as temp:
+            temp = canonical_temporary_root(temp)
+            target = Path(temp) / "UI"
+            projection.project(self.snapshot, target)
+            args = [runtime]
+            if Path(runtime).name == "deno":
+                args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
+            result = subprocess.run(args + ["tests/recovery_regressions.mjs", str(target)], cwd=BETA,
+                                    capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            print(result.stdout.strip())
+
+
+class CryptoContractTests(unittest.TestCase):
+    def test_vectors_match_canonical_linux_codec(self):
+        self.assertEqual(json.loads(crypto_vectors.OUTPUT.read_text()), crypto_vectors.vectors())
+
+    def test_canonical_decrypts_whole_json_and_rejects_tampering(self):
+        values = crypto_vectors.vectors()
+        native = crypto_vectors.canonical()
+        self.assertEqual(native["daten_entschluesseln"](values["v2"], values["password"]), values["plain"])
+        with self.assertRaises(Exception):
+            native["daten_entschluesseln"](values["v2"], "wrong password")
+        damaged = json.loads(values["v2"])
+        data = bytearray(base64.b64decode(damaged["daten"]))
+        data[-1] ^= 1
+        damaged["daten"] = base64.b64encode(data).decode()
+        with self.assertRaises(Exception):
+            native["daten_entschluesseln"](json.dumps(damaged), values["password"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

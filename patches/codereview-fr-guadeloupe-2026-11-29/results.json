@@ -1,0 +1,104 @@
+{
+  "source_base": "a42b397470b265d3f588fe4d8ec59db04e1e9678",
+  "source_blob": "5906c38cab4fdd3e6d25cdd7048f40843b6f24e6",
+  "source_path": "src/fr/holidays/holidays.school.gp.csv",
+  "product_base": "b5b85371ddd1adafd78558f8932d094ce0035228",
+  "before": {
+    "passed": 93,
+    "total": 147,
+    "failed": [
+      "Zeilenanzahl",
+      "Neue UUIDs gültig",
+      "Neue Zeilen ausschließlich FR/Regional",
+      "Datumswerte gültig",
+      "Drei vorhandene Übersetzungssprachen",
+      "Exakter amtlicher Eintrag 2026-07-05",
+      "Start 2026-07-05 GP",
+      "Ende 2026-08-31 GP",
+      "Start 2026-07-05 BL",
+      "Ende 2026-08-31 BL",
+      "Start 2026-07-05 MF",
+      "Ende 2026-08-31 MF",
+      "Exakter amtlicher Eintrag 2026-10-18",
+      "Start 2026-10-18 GP",
+      "Ende 2026-11-02 GP",
+      "Start 2026-10-18 BL",
+      "Ende 2026-11-02 BL",
+      "Start 2026-10-18 MF",
+      "Ende 2026-11-02 MF",
+      "Exakter amtlicher Eintrag 2026-12-20",
+      "Start 2026-12-20 GP",
+      "Ende 2027-01-03 GP",
+      "Start 2026-12-20 BL",
+      "Ende 2027-01-03 BL",
+      "Start 2026-12-20 MF",
+      "Ende 2027-01-03 MF",
+      "Exakter amtlicher Eintrag 2027-02-07",
+      "Start 2027-02-07 GP",
+      "Ende 2027-02-21 GP",
+      "Start 2027-02-07 BL",
+      "Ende 2027-02-21 BL",
+      "Start 2027-02-07 MF",
+      "Ende 2027-02-21 MF",
+      "Exakter amtlicher Eintrag 2027-03-04",
+      "Start 2027-03-04 GP",
+      "Ende 2027-03-04 GP",
+      "Start 2027-03-04 MF",
+      "Ende 2027-03-04 MF",
+      "Exakter amtlicher Eintrag 2027-03-26",
+      "Start 2027-03-26 GP",
+      "Ende 2027-04-11 GP",
+      "Start 2027-03-26 BL",
+      "Ende 2027-04-11 BL",
+      "Start 2027-03-26 MF",
+      "Ende 2027-04-11 MF",
+      "Exakter amtlicher Eintrag 2027-05-07",
+      "Start 2027-05-07 GP",
+      "Ende 2027-05-07 GP",
+      "Start 2027-05-07 BL",
+      "Ende 2027-05-07 BL",
+      "Start 2027-05-07 MF",
+      "Ende 2027-05-07 MF",
+      "Exakter amtlicher Eintrag 2027-07-03",
+      "Keine unbestätigten Sommerferien 2027"
+    ]
+  },
+  "after": {
+    "passed": 147,
+    "total": 147,
+    "failed": []
+  },
+  "mutationResults": [
+    {
+      "name": "Wiederaufnahmetag eingeschlossen",
+      "detected": true
+    },
+    {
+      "name": "Mi-carême fälschlich BL",
+      "detected": true
+    },
+    {
+      "name": "Osterbeginn einen Tag zu spät",
+      "detected": true
+    },
+    {
+      "name": "Sommerende erfunden",
+      "detected": true
+    },
+    {
+      "name": "Doppelte UUID",
+      "detected": true
+    },
+    {
+      "name": "Altbestand manipuliert",
+      "detected": true
+    },
+    {
+      "name": "Schultag fehlt",
+      "detected": true
+    }
+  ],
+  "context_forward_reverse": true,
+  "new_rows": 8,
+  "scope": "V8 CSV checks only, no provider import/live/native product"
+}

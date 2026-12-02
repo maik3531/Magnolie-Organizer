@@ -1,0 +1,35 @@
+PASS v1 profile bytes and durable snapshot
+PASS v1 normal unlock rejects archive
+PASS v1 archive bytes preserved
+PASS v1 archive opener rejects profile
+PASS v1 wrong password
+PASS v1 changed ciphertext
+PASS v1 changed nonce
+PASS v1 rejects unknown
+PASS v1 rejects invalidUTF8
+PASS v1 rejects duplicate
+PASS v1 rejects invalid runden true
+PASS v1 rejects invalid runden 49999
+PASS v1 rejects invalid fassung true
+PASS v1 rejects invalid verfahren other
+PASS v1 rejects invalid salz AA==
+PASS v2 profile bytes and durable snapshot
+PASS v2 normal unlock rejects archive
+PASS v2 archive bytes preserved
+PASS v2 archive opener rejects profile
+PASS v2 wrong password
+PASS v2 changed ciphertext
+PASS v2 changed nonce
+PASS v2 rejects unknown
+PASS v2 rejects invalidUTF8
+PASS v2 rejects duplicate
+PASS v2 rejects invalid runden true
+PASS v2 rejects invalid runden 49999
+PASS v2 rejects invalid fassung true
+PASS v2 rejects invalid verfahren other
+PASS v2 rejects invalid salz AA==
+PASS v2 tampered dekKennung
+PASS v2 tampered dekNonce
+PASS v2 tampered dekDaten
+PASS plaintext archive rejected
+34/34 passed

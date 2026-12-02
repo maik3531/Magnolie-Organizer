@@ -1,0 +1,164 @@
+diff --git a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Encryption.swift b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Encryption.swift
+--- a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Encryption.swift
++++ b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Encryption.swift
+@@ -70,7 +70,7 @@
+         ])
+     }
+ 
+-    public static func unlock(_ text: String, password: String) throws -> (String, Encryption) {
++    private static func authenticatedPayload(_ text: String, password: String) throws -> (Data, [String: Any], SymmetricKey?) {
+         let root = try Document.object(text)
+         guard root["magnolie"] as? String == marker,
+               let version = root["fassung"] as? NSNumber, CFGetTypeID(version) != CFBooleanGetTypeID(),
+@@ -81,15 +81,10 @@
+         let salt = try bytes(root, "salz", count: 16)
+         let kek = try derive(password, salt, rounds.intValue)
+         let plain: Data
+-        let session: Encryption
++        let dataKey: SymmetricKey?
+         if version.doubleValue == 1, root["verfahren"] as? String == "AES-256-GCM/PBKDF2-SHA256" {
+             plain = try open(bytes(root, "daten"), kek, bytes(root, "nonce", count: 12), Data(marker.utf8))
+-            var next = try create(password: password)
+-            // Retain extensions when upgrading a shipped v1 envelope on the next explicit save.
+-            for (name, value) in root where next.envelope[name] == nil && !["daten", "nonce"].contains(name) {
+-                next.envelope[name] = value
+-            }
+-            session = next
++            dataKey = nil
+         } else if version.doubleValue == 2, root["verfahren"] as? String == algorithm {
+             let id = try bytes(root, "dekKennung", count: 16)
+             var dek = try open(bytes(root, "dekDaten", count: 48), kek,
+@@ -98,11 +93,39 @@
+             guard dek.count == 32 else { throw BetaError("Invalid data key.") }
+             let key = SymmetricKey(data: dek)
+             plain = try open(bytes(root, "daten"), key, bytes(root, "datenNonce", count: 12), aad("inhalt", id))
+-            session = Encryption(key: key, envelope: root)
++            dataKey = key
+         } else { throw BetaError("Unsupported encrypted envelope version.") }
++        return (plain, root, dataKey)
++    }
++
++    public static func unlock(_ text: String, password: String) throws -> (String, Encryption) {
++        let (plain, root, dataKey) = try authenticatedPayload(text, password: password)
++        let session: Encryption
++        if let dataKey = dataKey {
++            session = Encryption(key: dataKey, envelope: root)
++        } else {
++            var next = try create(password: password)
++            // Retain extensions when upgrading a shipped v1 envelope on the next explicit save.
++            for (name, value) in root where next.envelope[name] == nil && !["daten", "nonce"].contains(name) {
++                next.envelope[name] = value
++            }
++            session = next
++        }
+         guard let result = String(data: plain, encoding: .utf8) else { throw BetaError("Invalid decrypted UTF-8.") }
+         _ = try Document.plain(result)
+         return (result, session)
++    }
++
++    /// Authenticate an encrypted complete archive, not an unlocked book. No reusable
++    /// encryption session is returned, and V1 is not upgraded. The original payload
++    /// bytes must still pass the separate archive schema/hash/restore checks.
++    public static func openArchivePayload(_ text: String, password: String) throws -> Data {
++        let (plain, _, _) = try authenticatedPayload(text, password: password)
++        guard let result = String(data: plain, encoding: .utf8),
++              try Document.object(result)["magnolie"] as? String == "magnolie-gesamtarchiv" else {
++            throw BetaError("Expected a complete archive payload.")
++        }
++        return plain
+     }
+ 
+     /// Independently authenticate actual V2 disk ciphertext using the already-unlocked session.
+diff --git a/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveEncryptionTests.swift b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveEncryptionTests.swift
+new file mode 100644
+--- /dev/null
++++ b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveEncryptionTests.swift
+@@ -0,0 +1,69 @@
++#if canImport(CryptoKit) && canImport(CommonCrypto)
++import Foundation
++import XCTest
++@testable import BetaCore
++
++final class ArchiveEncryptionTests: XCTestCase {
++    private let password = "prüf-Passwort"
++
++    private func vectors() throws -> [String: String] {
++        let url = try XCTUnwrap(Bundle.module.url(forResource: "archive-encryption-vectors", withExtension: "json", subdirectory: "Fixtures"))
++        return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: String])
++    }
++
++    private func changed(_ text: String, _ field: String, _ value: Any) throws -> String {
++        var root = try Document.object(text)
++        root[field] = value
++        return try Document.encode(root)
++    }
++
++    private func flipped(_ text: String, _ field: String) throws -> String {
++        let root = try Document.object(text)
++        let encoded = try XCTUnwrap(root[field] as? String)
++        var bytes = try XCTUnwrap(Data(base64Encoded: encoded))
++        bytes[0] ^= 1
++        return try changed(text, field, bytes.base64EncodedString())
++    }
++
++    func testArchiveOpeningPreservesBytesAndProfileBoundary() throws {
++        let v = try vectors()
++        let expected = try XCTUnwrap(Data(base64Encoded: XCTUnwrap(v["archiveBytes"])))
++        let book = try XCTUnwrap(Data(base64Encoded: XCTUnwrap(v["bookBytes"])))
++        for version in [1, 2] {
++            let archive = try XCTUnwrap(v["archive\(version)"])
++            let profile = try XCTUnwrap(v["book\(version)"])
++            XCTAssertEqual(try Encryption.openArchivePayload(archive, password: password), expected)
++            XCTAssertThrowsError(try Encryption.unlock(archive, password: password))
++            XCTAssertThrowsError(try Encryption.openArchivePayload(profile, password: password))
++            let (text, session) = try Encryption.unlock(profile, password: password)
++            XCTAssertEqual(Data(text.utf8), book)
++            let saved = try session.encrypt(text)
++            XCTAssertEqual(try session.openSnapshot(saved), text)
++            XCTAssertEqual(try Document.object(saved)["extension"] as? String, "keep")
++        }
++        let plaintext = try XCTUnwrap(String(data: expected, encoding: .utf8))
++        XCTAssertThrowsError(try Encryption.openArchivePayload(plaintext, password: password))
++    }
++
++    func testArchiveOpeningRejectsInvalidEnvelopesAndPayloads() throws {
++        let v = try vectors()
++        for version in [1, 2] {
++            let archive = try XCTUnwrap(v["archive\(version)"])
++            XCTAssertThrowsError(try Encryption.openArchivePayload(archive, password: "wrong"))
++            for field in ["daten", version == 1 ? "nonce" : "datenNonce"] + (version == 2 ? ["dekKennung", "dekNonce", "dekDaten"] : []) {
++                let bad = try flipped(archive, field)
++                XCTAssertThrowsError(try Encryption.openArchivePayload(bad, password: password), field)
++            }
++            for name in ["unknown", "invalidUTF8", "duplicate"] {
++                let bad = try XCTUnwrap(v[name + String(version)])
++                XCTAssertThrowsError(try Encryption.openArchivePayload(bad, password: password), name)
++            }
++            let invalid: [(String, Any)] = [("runden", true), ("runden", 49_999), ("fassung", true), ("verfahren", "other"), ("salz", "AA==")]
++            for (field, value) in invalid {
++                let bad = try changed(archive, field, value)
++                XCTAssertThrowsError(try Encryption.openArchivePayload(bad, password: password), field)
++            }
++        }
++    }
++}
++#endif
+diff --git a/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/Fixtures/archive-encryption-vectors.json b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/Fixtures/archive-encryption-vectors.json
+new file mode 100644
+--- /dev/null
++++ b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/Fixtures/archive-encryption-vectors.json
+@@ -0,0 +1,14 @@
++{
++  "archive1": "{\"magnolie\":\"magnolie-verschluesselt\",\"fassung\":1,\"salz\":\"AAECAwQFBgcICQoLDA0ODw==\",\"runden\":50000,\"extension\":\"keep\",\"verfahren\":\"AES-256-GCM/PBKDF2-SHA256\",\"nonce\":\"AAAAAAAAAAAAAAAB\",\"daten\":\"nlV2CmNkGJxQPGZD7Oh5jKXQtbdotYGStw/yiq/cbV+DInXMWQYGXh7zQ9U8LIEzyrbVr1Yc6S0EtpPulsPi3Kg4XrmaLULm99IwnHPLkhsHYzuTinNSbIdl2Q==\"}",
++  "archive2": "{\"magnolie\":\"magnolie-verschluesselt\",\"fassung\":2,\"salz\":\"AAECAwQFBgcICQoLDA0ODw==\",\"runden\":50000,\"extension\":\"keep\",\"verfahren\":\"AES-256-GCM+DEK/PBKDF2-SHA256\",\"dekKennung\":\"QEFCQ0RFRkdISUpLTE1OTw==\",\"dekNonce\":\"AAAAAAAAAAAAAABk\",\"dekDaten\":\"PnSLAukWAc/2FwkSM2Jxo/B+D7y8buPT3Hx/kBTMVDjyVHZKI1mMIm7I28qnd6Ha\",\"datenNonce\":\"AAAAAAAAAAAAAAAC\",\"daten\":\"GCtknISkatk3QPHIeZIYGWxmqAykGNODcF2JhE+rU+Ar/DKuNaVPJ27OFGC1bCPnBsyXwwqNSHaQVdqadrwIsBq+uGSK/DNKs4P/R/1PwaU+85TjVdVLnVvnQQ==\"}",
++  "book1": "{\"magnolie\":\"magnolie-verschluesselt\",\"fassung\":1,\"salz\":\"AAECAwQFBgcICQoLDA0ODw==\",\"runden\":50000,\"extension\":\"keep\",\"verfahren\":\"AES-256-GCM/PBKDF2-SHA256\",\"nonce\":\"AAAAAAAAAAAAAAAF\",\"daten\":\"FqAkf6YI2uwmIAkNF5vSehWqQ/ITiMcEyDavaCa9VTC5WHjAYPOmshJaEZslO9zU2PNxiJqaAg6LcLNLGv2bwLdHWYCZF8Q=\"}",
++  "book2": "{\"magnolie\":\"magnolie-verschluesselt\",\"fassung\":2,\"salz\":\"AAECAwQFBgcICQoLDA0ODw==\",\"runden\":50000,\"extension\":\"keep\",\"verfahren\":\"AES-256-GCM+DEK/PBKDF2-SHA256\",\"dekKennung\":\"QEFCQ0RFRkdISUpLTE1OTw==\",\"dekNonce\":\"AAAAAAAAAAAAAABl\",\"dekDaten\":\"ELWlHtEG//diL9c16R+l9gz6vNpfImIj7cnDAqzGo2DJaALZ9FgEacKqxTTbW3Uy\",\"datenNonce\":\"AAAAAAAAAAAAAAAG\",\"daten\":\"xEJu1UyGYYMTKObQFEx8ssMwEwig9VdmlJ7FF+vxe/O9Q+RiYTLKgIVjhzOo8j/qgBCIXBxYVIJqPGz+gXEpCofSO/ieDr0=\"}",
++  "unknown1": "{\"magnolie\":\"magnolie-verschluesselt\",\"fassung\":1,\"salz\":\"AAECAwQFBgcICQoLDA0ODw==\",\"runden\":50000,\"extension\":\"keep\",\"verfahren\":\"AES-256-GCM/PBKDF2-SHA256\",\"nonce\":\"AAAAAAAAAAAAAAAJ\",\"daten\":\"s6WyETBHMPrBqEpIFIJyyB18IvPw2hcm+a0vwZ7xo9WeUI1Z\"}",
++  "unknown2": "{\"magnolie\":\"magnolie-verschluesselt\",\"fassung\":2,\"salz\":\"AAECAwQFBgcICQoLDA0ODw==\",\"runden\":50000,\"extension\":\"keep\",\"verfahren\":\"AES-256-GCM+DEK/PBKDF2-SHA256\",\"dekKennung\":\"QEFCQ0RFRkdISUpLTE1OTw==\",\"dekNonce\":\"AAAAAAAAAAAAAABm\",\"dekDaten\":\"iHlHrbUqQa07m+hD2/el9agyidWK+ByWRuS1GWA6sf8g2op3bzIBSCqFlOIiuwUu\",\"datenNonce\":\"AAAAAAAAAAAAAAAK\",\"daten\":\"RIzo7Edn/ezpyqpdotD0y5umTf4uzYf4T+aEmwT8h2bB0UHS\"}",
++  "invalidUTF81": "{\"magnolie\":\"magnolie-verschluesselt\",\"fassung\":1,\"salz\":\"AAECAwQFBgcICQoLDA0ODw==\",\"runden\":50000,\"extension\":\"keep\",\"verfahren\":\"AES-256-GCM/PBKDF2-SHA256\",\"nonce\":\"AAAAAAAAAAAAAAAN\",\"daten\":\"4EnEY0UGkdbWFuaBPUKNua8=\"}",
++  "invalidUTF82": "{\"magnolie\":\"magnolie-verschluesselt\",\"fassung\":2,\"salz\":\"AAECAwQFBgcICQoLDA0ODw==\",\"runden\":50000,\"extension\":\"keep\",\"verfahren\":\"AES-256-GCM+DEK/PBKDF2-SHA256\",\"dekKennung\":\"QEFCQ0RFRkdISUpLTE1OTw==\",\"dekNonce\":\"AAAAAAAAAAAAAABn\",\"dekDaten\":\"bnivjmzpvvqBhrTQwW35PhoY4PvSIWQLtJXkDBXLBuEc3k6NuS4A2wkitHJyEdsH\",\"datenNonce\":\"AAAAAAAAAAAAAAAO\",\"daten\":\"6NOuvVzdmSzM2RcXDH5FSvc=\"}",
++  "duplicate1": "{\"magnolie\":\"magnolie-verschluesselt\",\"fassung\":1,\"salz\":\"AAECAwQFBgcICQoLDA0ODw==\",\"runden\":50000,\"extension\":\"keep\",\"verfahren\":\"AES-256-GCM/PBKDF2-SHA256\",\"nonce\":\"AAAAAAAAAAAAAAAR\",\"daten\":\"or0YMw4Otp3oP/rln1FKcms+4VyNo9Zdi68V2aUjsslA7U2B6v1FVfFmGiNFqKq1mYK4+W7E6G2mJEe/FXzHPziarniVJ2g=\"}",
++  "duplicate2": "{\"magnolie\":\"magnolie-verschluesselt\",\"fassung\":2,\"salz\":\"AAECAwQFBgcICQoLDA0ODw==\",\"runden\":50000,\"extension\":\"keep\",\"verfahren\":\"AES-256-GCM+DEK/PBKDF2-SHA256\",\"dekKennung\":\"QEFCQ0RFRkdISUpLTE1OTw==\",\"dekNonce\":\"AAAAAAAAAAAAAABo\",\"dekDaten\":\"erNHqT5ZyObsDzsix/XgeLXb3SbnTVH/0DULFWZr4kHYs4wUpdXJW7zV2iJ//59o\",\"datenNonce\":\"AAAAAAAAAAAAAAAS\",\"daten\":\"LaPtyHpNYoiny+zqu9zav+zpLKsecy1luNB0lOcEXY6/U/AY2xRyBKfU/6Qil2KVxQnERVBMJ+qu1Mb9K2pDGHurFsZSbjE=\"}",
++  "archiveBytes": "IHsibWFnbm9saWUiOiJtYWdub2xpZS1nZXNhbXRhcmNoaXYiLCJkYXRlbiI6eyJ4IjoxRSswMywidGV4dCI6Ikdyw7zDn2UifX0K",
++  "bookBytes": "eyJ0ZXJtaW5lIjpbXSwiYXVmZ2FiZW4iOltdLCJrb250YWt0ZSI6W10sIm5vdGl6ZW4iOltdfQ=="
++}

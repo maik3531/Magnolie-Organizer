@@ -1,0 +1,100 @@
+{
+  "reviewedOn": "2026-11-30",
+  "schoolYear": "2026/27",
+  "providerBlob": "668dd271983e44ffd760d0dd5c7715c3b5a67f0d",
+  "inventoryBlob": "b759cac8b32705ad3555efbfb4622139e4948dd0",
+  "sourceUrls": {
+    "madeira": "https://joram.madeira.gov.pt/joram/IIserie/Ano%20de%202026/IISerie-079-2026-05-05Supl2.pdf",
+    "madeiraAmendment": "https://www.madeira.gov.pt/sre/Pesquisar/ctl/ReadInformcao/mid/1142/InformacaoId/255713/UnidadeOrganicaId/11/LiveSearch/despacho",
+    "azores": "https://certificar.azores.gov.pt/files/public/documents/2025/07/a7ac8365ba0a246025552801a401f84ac9f2613ebb4e35ebee971d66d4e84238.pdf",
+    "azoresPortal": "https://edu.azores.gov.pt/seccoes/calendario-escolar-2025-2026-a-2027-2028/",
+    "praia": "https://ebipv.edu.azores.gov.pt/calendario-escolar/",
+    "mainland": "https://diariodarepublica.pt/dr/detalhe/despacho/8368-2024-873447631",
+    "mainlandAmendment": "https://diariodarepublica.pt/dr/detalhe/despacho/10430-2026-1160677001"
+  },
+  "periods": [
+    {
+      "scope": "PT-MA",
+      "authority": "Madeira public basic/secondary standard calendar, Annex II; school exceptions",
+      "kind": "Christmas holidays",
+      "start": "2026-12-17",
+      "end": "2026-12-31",
+      "expected": "different"
+    },
+    {
+      "scope": "PT-MA",
+      "kind": "Carnival holidays",
+      "start": "2027-02-08",
+      "end": "2027-02-10",
+      "expected": "equal"
+    },
+    {
+      "scope": "PT-MA",
+      "kind": "Easter holidays",
+      "start": "2027-03-22",
+      "end": "2027-04-01",
+      "expected": "different"
+    },
+    {
+      "scope": "PT-AC",
+      "authority": "Azores reference calendar, not school-specific",
+      "kind": "Christmas holidays",
+      "start": "2026-12-21",
+      "end": "2026-12-31",
+      "expected": "different"
+    },
+    {
+      "scope": "PT-AC",
+      "kind": "Carnival holidays",
+      "start": "2027-02-08",
+      "end": "2027-02-10",
+      "expected": "equal"
+    },
+    {
+      "scope": "PT-AC",
+      "kind": "Easter holidays",
+      "start": "2027-03-22",
+      "end": "2027-04-02",
+      "expected": "equal"
+    },
+    {
+      "scope": "PT-AC",
+      "authority": "semester reference only",
+      "kind": "semester interruption",
+      "start": "2027-01-25",
+      "end": "2027-01-26",
+      "expected": "missing"
+    },
+    {
+      "scope": "PT-AC-PV",
+      "authority": "Praia da Vitória school only",
+      "kind": "Christmas holidays",
+      "start": "2026-12-21",
+      "end": "2026-12-31",
+      "expected": "different"
+    },
+    {
+      "scope": "PT-AC-PV",
+      "kind": "Carnival holidays",
+      "start": "2027-02-08",
+      "end": "2027-02-10",
+      "expected": "equal"
+    },
+    {
+      "scope": "PT-AC-PV",
+      "kind": "Easter holidays",
+      "start": "2027-03-22",
+      "end": "2027-04-02",
+      "expected": "equal"
+    }
+  ],
+  "termEnds": {
+    "madeiraGrades5to8and10": "2027-06-09",
+    "mainlandGrades5to8and10": "2027-06-11"
+  },
+  "limitations": [
+    "Azores ordinance direct repeat request returned 403; indexed Annex IV and school calendar remain available; latest Azores amendment text not fully verified.",
+    "Madeira amendment located; before release verify actual amended act and all school-specific schedules.",
+    "No inferred summer end date, no school-year completeness or delete authority, no wholesale source release."
+  ]
+}

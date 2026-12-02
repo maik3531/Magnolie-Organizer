@@ -1,0 +1,23 @@
+# #860 – Sachsen: amtliche Regelferien und tatsächliche Gebietsgeltung
+
+30.11.2026; Basis main `8b319a8fa90a59f3124554b5275a3b340b1cdc62`, vorhandener Regional-/Mehrquellenreview und Generator-Schutz bleiben unverändert. Dies ist ein abgegrenzter **Quellen-/Regressionsnachweis**, kein Produktpatch und keine Freigabe des DE-Adapters.
+
+## Ergebnis
+
+Der eingefrorene [OpenHolidays-DE-Schulferienbestand](https://github.com/maik3531/Magnolie-Organizer/blob/853c6f61d6d39b321ebf061f4d9df6b358556d52/patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/DE-SchoolHolidays.json) (336 Zeilen, Gitblob `f3a6c5e3c315a94988bd3c797ea9ef38a3032ce2`) enthält für Sachsen genau 20 Abschnitte. Alle 20 entsprechen den separat aus den amtlichen Veröffentlichungen erfassten Datumspaaren; keine Datumsreparatur erforderlich. Sieben davon gehören zum Schuljahr 2026/27 und stimmen auch mit der KMK-HTML-Tabelle überein. Die [Berichtigung vom 03.06.2026](https://www.revosax.sachsen.de/vorschrift/21574-Ber-VwV-Bedarf-und-Schuljahresablauf-2026-2027) ergänzt ausdrücklich die Pfingstferien 15.–18.05.2027. Der aktuelle Anbieter enthält diese bereits. Der 07.05.2027 ist dagegen ein schulfreier Einzeltag, keine allgemeine Arbeitsfreistellung. Datumsgrenzen sind in den amtlichen Veröffentlichungen inklusiv.
+
+Für 2025/26 sind fünf überlappende Abschnitte geprüft (Herbst 2025 liegt außerhalb der gespeicherten Antwort). Für 2027/28 sind sechs und für 2028/29 zwei Abschnitte gegen die veröffentlichte Vorschau geprüft. Die späteren Verwaltungsvorschriften und sämtliche übrigen Jahre bleiben gesondert offen. Die Landesübersicht zeigt die vergangenen Herbstferien 2026 nicht mehr, die VwV und KMK jedoch schon; daraus darf keine Löschbefugnis folgen.
+
+## Quellenentscheidung
+
+Primärquelle sind die veröffentlichten sächsischen Verwaltungsvorschriften einschließlich Nachträgen; KMK ist eine Übertragungsgegenprobe, nicht eine zweite unabhängige Ursprungsbehörde. Die Landesübersicht bestätigt verbleibende Daten und veröffentlicht Vorschautermine. OpenHolidays hat im eingefrorenen Umfang passende Regeldaten, aber keine hinreichende Schulträger-/Schulartzuordnung. Nur diese Fakten sind gegengeprüft, keine globale Freigabe. Die VwV gilt insbesondere für öffentliche Schulen, mit ausdrücklich abgegrenzten Ausnahmen. Für Fachschulen kann am 07.05.2027 Unterricht stattfinden; Berufsschulen können Herbstferien verschieben; Spezialgymnasien und genehmigte Sonderkalender können abweichen. Bewegliche Tage werden schulspezifisch festgelegt. Die VwV schließt bestimmte landwirtschaftliche, hauswirtschaftliche und gartenbauliche Fachschulen aus. Privatschulen nicht automatisch zuordnen. Quellenwahl unabhängig von Sprache und Feiertagsabruf.
+
+Nutzungsgrundlage für die hier normalisierten amtlichen Datumsfakten: [§ 5 UrhG](https://www.gesetze-im-internet.de/urhg/__5.html) zu amtlichen Werken; keine pauschale Lizenzannahme für Webseiten, Logos oder KMK-ICS-Dateien. Keine Originaldokumente kopiert. Der vorherige ICS-Rohabruf war blockiert; kein Parser-/Live-Abruf in diesem Paket. Für einen späteren direkten amtlichen Feed Rohbytes, Revision, Nutzungsrecht und Abweichungen erneut prüfen. Keine Rohdatenhashes der HTML-Seiten behauptet; URLs und veröffentlichte Fassungen dokumentiert.
+
+## Ausgeführte Prüfung
+
+V8-Ausführung der Vergleichsfunktion an der **tatsächlichen eingefrorenen Anbieterantwort**: 20/20, keine zusätzlichen Sachsen-Zeilen; 8/8 gezielte negative Datenmutationen zurückgewiesen (Enddatum, falsches Gebiet, fehlende Zeile, Dublette, falscher Typ, Halbtag, nationale Freigabe, zusätzliche Region). `source-facts.json` enthält getrennt erfasste amtliche Fakten; `audit.cjs` enthält die tatsächlich ausgeführte Vergleichsfunktion, `results.json` dokumentiert die Ausführung einschließlich Anbieter-IDs. Der Node-CLI-Wrapper wurde nicht separat ausgeführt. Keine Produktintegration, keine neue CI oder native/GUI-Abnahme. Kein Löschen alter/manueller Daten; keine neue Schuljahresfreigabe.
+
+## Nächster konkreter Schritt
+
+Den bereits vorhandenen gemeinsamen Quellenvertrag um ausdrücklich ausgewählten Schulbereich und regional begrenzte Policy ergänzen, sodass nur DE-SN/Regelkalender und belegte Jahre betroffen sind. Schulfreie Einzeltage fachlich von Ferien trennen, ohne Sollzeitabzug; Ausnahmegruppen nicht automatisch mit dem Regelkalender befüllen. Dann VwV-gestützte Fakten als versioniertes Profil integrieren und tatsächliche Python/C#/Swift/Kotlin-, Cache-/UI- und Negativpfade prüfen. Andere 15 deutsche Länder, PL/CZ/PT und Kulturregeln unverändert. Die vollständige 71-Länder-Abdeckung bleibt offen.

@@ -1,0 +1,1241 @@
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using MagnolieOrganizer.Windows;
+
+namespace MagnolieOrganizer.Windows.Tests;
+
+internal static class NextcloudDavTests
+{
+    internal static async Task WildcardVersionBindingAsync()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "magnolie-dav-wildcard-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root, "config.json"), Path.Combine(root, "credential.dat"), new Protector());
+            settings.SaveConfiguration(new NextcloudMailboxSettings(true, false, "https://cloud.example/nc", "fixture"), "synthetic-only", false);
+            var calls = new List<(string Method, string? Match, string? NoneMatch)>(); var mutationCallbacks = 0;
+            using var http = new HttpClient(new Handler(request =>
+            {
+                string? Raw(string name) => request.Headers.NonValidated.TryGetValues(name, out var values) ? values.Single() : null;
+                calls.Add((request.Method.Method, Raw("If-Match"), Raw("If-None-Match")));
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent) { Headers = { ETag = new System.Net.Http.Headers.EntityTagHeaderValue("\"fixture-v2\"") } });
+            }));
+            using var client = new NextcloudDavClient(settings, http);
+            client.BeforeMutation = () => { mutationCallbacks++; return Task.CompletedTask; };
+            var href = new Uri("https://cloud.example/nc/cal/item.ics");
+            const string text = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n";
+            var rejected = 0;
+            var stars = new[] { "*", " * ", "* ", " *", "\t*\t", "   *   ", " \t * \t ", "\u00a0*\u00a0" };
+            foreach (var etag in stars)
+                foreach (var method in new[] { "PUT", "DELETE" })
+                {
+                    try
+                    {
+                        if (method == "PUT") await client.UpdateAsync(href, etag, "text/calendar", text, default);
+                        else await client.DeleteAsync(href, etag, default);
+                    }
+                    catch (InvalidOperationException) { rejected++; }
+                }
+            TestAssert.That(rejected == stars.Length * 2 && calls.Count == 0 && mutationCallbacks == 0,
+                "#443 reproduced: an observed wildcard ETag reached the actual mutation handler instead of binding a version (no HTTP).");
+            foreach (var etag in new[] { "\"fixture-v1\"", "\"*\"", " \"*\" ", "W/\"fixture-v1\"", "legacy-unquoted", " \t\"fixture-v1\"\t " })
+            {
+                await client.UpdateAsync(href, etag, "text/calendar", text, default);
+                TestAssert.That(calls[^1] == ("PUT", etag, null), "Update changed an existing non-wildcard ETag header.");
+                await client.DeleteAsync(href, etag, default);
+                TestAssert.That(calls[^1] == ("DELETE", etag, null), "Delete changed an existing non-wildcard ETag header.");
+            }
+            var source = new NextcloudDavSource("nextcloud-calendar:" + new string('d', 64), "Fixture", "calendar", new Uri("https://cloud.example/nc/cal/"));
+            await client.CreateAsync(source, "synthetic-create", ".ics", "text/calendar", text, default);
+            TestAssert.That(calls[^1] == ("PUT", null, "*"), "Explicit CREATE lost If-None-Match: *.");
+            TestAssert.That(calls.Count == 13 && mutationCallbacks == 13, "Valid version-bound mutations or explicit CREATE were suppressed or repeated.");
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    private static async Task TestBirthdayRepair(NextcloudMailboxSettingsStore settings)
+    {
+        var calendar = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" +
+            "BEGIN:VEVENT\r\nUID:first\r\nDTSTART;VALUE=DATE:16040403\r\nRRULE:FREQ=YEARLY\r\nX-MAGNOLIE-TYPE-ID:birthday\r\nSUMMARY:First\r\nEND:VEVENT\r\n" +
+            "BEGIN:VEVENT\r\nUID:second\r\nDTSTART;VALUE=DATE:16040229\r\nRRULE:FREQ=YEARLY\r\nX-MAGNOLIE-TYPE-ID:birthday\r\nSUMMARY:Second\r\nEND:VEVENT\r\n" +
+            "BEGIN:VEVENT\r\nUID:other\r\nDTSTART;VALUE=DATE:20260924\r\nSUMMARY:Keep\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        var originalCalendar = calendar;
+        var writes = 0; var etag = "\"v1\"";
+        using var http = new HttpClient(new Handler(async request =>
+        {
+            if (request.Method.Method == "REPORT") return Xml("<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>/nc/calendars/test/birthdays.ics</d:href><d:propstat><d:prop><d:getetag>" +
+                System.Security.SecurityElement.Escape(etag) + "</d:getetag><c:calendar-data>" + System.Security.SecurityElement.Escape(calendar) +
+                "</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>");
+            TestAssert.That(request.Method == HttpMethod.Put && request.Headers.IfMatch.Single().Tag == etag,
+                "Birthday repair lost the current ETag of a shared calendar resource.");
+            calendar = await request.Content!.ReadAsStringAsync();
+            writes++; etag = "\"v" + (writes + 1) + "\"";
+            return new HttpResponseMessage(HttpStatusCode.NoContent) { Headers = { ETag = new System.Net.Http.Headers.EntityTagHeaderValue(etag) } };
+        }));
+        using var client = new NextcloudDavClient(settings, http);
+        var source = new NextcloudDavSource("nextcloud-calendar:" + new string('d', 64), "Birthdays", "calendar",
+            new Uri("https://cloud.example/nc/calendars/test/"), false);
+        var engine = new NextcloudCalendarSync(client);
+        var additive = await engine.SyncAsync(source, [], [], [], 0, true, CancellationToken.None);
+        TestAssert.That(writes == 0 && additive.Jahrestage.Count == 2 && additive.Jahrestage.OfType<JsonObject>().All(item =>
+            ContactFields.Text(item, "datum").StartsWith("--", StringComparison.Ordinal)), "Additive birthday import wrote to its source or leaked 1604.");
+        var imported = await engine.SyncAsync(source, [], [], [], 0, false, CancellationToken.None);
+        TestAssert.That(writes == 2 && !calendar.Contains("1604", StringComparison.Ordinal) && calendar.Contains("UID:other", StringComparison.Ordinal),
+            "First CalDAV import did not repair both birthdays while preserving the adjacent event.");
+        var again = await engine.SyncAsync(source, imported.Termine, imported.Jahrestage, imported.Tombstones, 0, false, CancellationToken.None);
+        TestAssert.That(writes == 2 && again.Jahrestage.Count == 2 && again.Termine.Count == 1 && again.Conflicts == 0,
+            "Repeated CalDAV birthday synchronization rewrote or duplicated corrected events.");
+        calendar = originalCalendar; etag = "\"reset\""; writes = 0;
+        var repairedAgain = await engine.SyncAsync(source, again.Termine, again.Jahrestage, again.Tombstones, 0, false, CancellationToken.None);
+        TestAssert.That(writes == 2 && repairedAgain.Conflicts == 0 && repairedAgain.Jahrestage.Count == 2 &&
+            !calendar.Contains("1604", StringComparison.Ordinal),
+            "An already mapped source reintroducing 1604 was not repaired or created conflict copies.");
+    }
+
+    private static async Task<NextcloudCalendarResult> TestReadOnlyCalendar(NextcloudMailboxSettingsStore settings)
+    {
+        var calendar = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" +
+            "BEGIN:VEVENT\r\nUID:halloween\r\nDTSTART;VALUE=DATE:20261031\r\nSUMMARY:Halloween\r\nEND:VEVENT\r\n" +
+            "BEGIN:VEVENT\r\nUID:all-saints\r\nDTSTART;VALUE=DATE:20261101\r\nSUMMARY:Allerheiligen\r\nEND:VEVENT\r\n" +
+            "BEGIN:VEVENT\r\nUID:feed-birthday\r\nDTSTART;VALUE=DATE:16040403\r\nRRULE:FREQ=YEARLY\r\nX-MAGNOLIE-TYPE-ID:birthday\r\nSUMMARY:Read-only birthday\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        var etag = "\"r1\""; var reads = 0;
+        using var http = new HttpClient(new Handler(request =>
+        {
+            TestAssert.That(request.Method.Method == "REPORT", "Read-only calendar attempted a provider mutation or repair.");
+            reads++;
+            return Task.FromResult(Xml("<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>/nc/calendars/test/holidays.ics</d:href><d:propstat><d:prop><d:getetag>" +
+                System.Security.SecurityElement.Escape(etag) + "</d:getetag><c:calendar-data>" + System.Security.SecurityElement.Escape(calendar) +
+                "</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"));
+        }));
+        using var client = new NextcloudDavClient(settings, http);
+        var source = new NextcloudDavSource("thunderbird-calendar:profile:holidays", "Holidays", "calendar",
+            new Uri("https://cloud.example/nc/calendars/test/"), false, ReadOnly: true);
+        TestAssert.That(NextcloudDavSelection.DefaultTaskCalendar([source]) == "", "Read-only feed became a default task target.");
+        var engine = new NextcloudCalendarSync(client);
+        var first = await engine.SyncAsync(source, [], [], [], 0, false, default);
+        TestAssert.That(first.Termine.Count == 2 && first.Jahrestage.Count == 1 && first.Exported == 0 && first.Imported == 3,
+            "Read-only holidays/birthday were omitted or exported on first import.");
+        var personal = new JsonObject { ["id"] = "personal", ["uid"] = "personal", ["titel"] = "Keep local", ["datum"] = "2026-11-02", ["sync"] = false };
+        var terms = first.Termine.DeepClone().AsArray(); terms.Add(personal.DeepClone());
+        var repeated = await engine.SyncAsync(source, terms, first.Jahrestage, first.Tombstones, 1, false, default);
+        TestAssert.That(repeated.Termine.Count == 3 && repeated.Imported == 0 && repeated.Exported == 0 && repeated.Conflicts == 0,
+            "Repeated read-only import duplicated a feed event or uploaded a personal item.");
+        calendar = calendar.Replace("SUMMARY:Halloween", "SUMMARY:Halloween updated", StringComparison.Ordinal); etag = "\"r2\"";
+        var changed = await engine.SyncAsync(source, repeated.Termine, repeated.Jahrestage, repeated.Tombstones, 2, false, default);
+        TestAssert.That(changed.Termine.OfType<JsonObject>().Single(value => ContactFields.Text(value, "uid") == "halloween")["titel"]!.GetValue<string>() == "Halloween updated" && changed.Conflicts == 0,
+            "Read-only provider change was hidden by the local import timestamp.");
+        var localEdit = changed.Termine.DeepClone().AsArray();
+        localEdit.OfType<JsonObject>().Single(value => ContactFields.Text(value, "uid") == "all-saints")["titel"] = "Deliberate local wording";
+        var preserved = await engine.SyncAsync(source, localEdit, changed.Jahrestage, changed.Tombstones, 3, false, default);
+        TestAssert.That(preserved.Conflicts == 1 && preserved.Termine.OfType<JsonObject>().Count(value => ContactFields.Text(value, "titel") == "Deliberate local wording") == 1 &&
+            preserved.Termine.OfType<JsonObject>().Single(value => ContactFields.Text(value, "uid") == "all-saints")["titel"]!.GetValue<string>() == "Allerheiligen",
+            "Read-only import discarded a deliberate local edit or lost the actual feed event.");
+        var shadow = preserved.Termine.OfType<JsonObject>().Single(value => ContactFields.Text(value, "titel") == "Deliberate local wording");
+        TestAssert.That(shadow["sync"]!.GetValue<bool>() == false && ContactFields.Source(shadow, source.Uid) is null &&
+            ContactFields.Text(shadow, "syncKalenderUid") == source.Uid, "A read-only local edit was rebound to another account/default calendar.");
+        var again = await engine.SyncAsync(source, preserved.Termine, preserved.Jahrestage, preserved.Tombstones, 4, false, default);
+        TestAssert.That(again.Conflicts == 0 && again.Termine.Count == preserved.Termine.Count, "A retained local-only shadow duplicated on replay.");
+        var hidden = again.Termine.OfType<JsonObject>().Single(value => ContactFields.Text(value, "uid") == "halloween").DeepClone().AsObject();
+        var visible = new JsonArray(again.Termine.OfType<JsonObject>().Where(value => ContactFields.Text(value, "uid") != "halloween").Select(value => (JsonNode)value.DeepClone()).ToArray());
+        var hideResult = await engine.SyncAsync(source, visible, again.Jahrestage, new JsonArray(hidden), 5, false, default);
+        TestAssert.That(hideResult.Tombstones.Count == 1 && hideResult.Termine.OfType<JsonObject>().All(value => ContactFields.Text(value, "uid") != "halloween"),
+            "A local hide wrote to the read-only provider or immediately resurrected its event.");
+        calendar = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n"; etag = "\"r3\"";
+        var removed = await engine.SyncAsync(source, hideResult.Termine, hideResult.Jahrestage, hideResult.Tombstones, 6, false, default);
+        TestAssert.That(removed.Termine.Count == 2 && removed.Jahrestage.Count == 0 && removed.Exported == 0 && removed.Tombstones.Count == 1 &&
+            removed.Termine.OfType<JsonObject>().Any(value => ContactFields.Text(value, "titel") == "Deliberate local wording") && reads == 7,
+            "Read-only remote removal discarded personal/local edits or attempted writeback.");
+        await TestAssert.ThrowsAsync<InvalidOperationException>(() => client.CreateAsync(source, "new", ".ics", "text/calendar", calendar, default),
+            "Read-only source accepted a direct native create.");
+        return first;
+    }
+
+    internal static async Task<int> ReadOnlyCalendarFixtureAsync(string output)
+    {
+        output = Path.GetFullPath(output);
+        if (Path.GetFileName(output) != "calendar291-native-fixture.json" || File.Exists(output))
+            throw new InvalidOperationException("A new explicit readonly-calendar fixture output is required.");
+        var root = Path.Combine(Path.GetTempPath(), "magnolie-readonly-calendar-fixture-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root, "settings.json"), Path.Combine(root, "password.dpapi"), new Protector());
+            settings.Save(new NextcloudMailboxSettings(true, "https://cloud.example/nc", "a user"));
+            settings.SetApplicationPassword("synthetic-fixture-only");
+            var result = await TestReadOnlyCalendar(settings);
+            var proof = new JsonObject { ["ok"] = true, ["scope"] = "Synthetic readonly CalDAV provider; actual native sync engine, not personal account data",
+                ["termine"] = result.Termine.DeepClone(), ["jahrestage"] = result.Jahrestage.DeepClone(),
+                ["sourceReadOnly"] = true, ["providerWrites"] = 0, ["validatedReports"] = 7 };
+            File.WriteAllText(output, proof.ToJsonString());
+            Console.WriteLine("Readonly calendar fixture: native engine import/replay/update/local-edit/hide/removal passed; 7 REPORTs, no provider writes.");
+            return 0;
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    internal static async Task RunAsync()
+    {
+        await CalendarAccentSyncTests.RunAsync();
+        foreach (var (fields, display, first, last) in new[] {
+            ("N:Mustermann;Erika;;;", "Erika Mustermann", "Erika", "Mustermann"),
+            ("N:Van Dame;;;;", "Van Dame", "", "Van Dame"),
+            ("N:;Anna Maria;;;", "Anna Maria", "Anna Maria", ""),
+            ("N:Van Dame;;;;\r\nFN:", "", "", "Van Dame"),
+            ("N:;;;;\r\nTEL;TYPE=CELL:+493012345678", "+493012345678", "", "") })
+        {
+            var parsed = ExchangeCodec.ParseVCard("BEGIN:VCARD\r\nVERSION:3.0\r\nUID:sparse\r\n" + fields + "\r\nEND:VCARD\r\n");
+            TestAssert.That(parsed.Kontakte.Count == 1, "Sparse contact was discarded.");
+            using var document = JsonDocument.Parse(parsed.Kontakte.ToJsonString());
+            var card = ExchangeCodec.WriteVCard(document.RootElement);
+            TestAssert.That(card.Count == 1 && card.Text.Contains("\r\nFN:" + display + "\r\n", StringComparison.Ordinal),
+                "Missing FN was not formatted, or an explicitly empty FN was overwritten.");
+            TestAssert.That(parsed.Kontakte[0]!["anzeigename"]!.ToString() == "", "Export mutated the stored display name.");
+            foreach (var result in new[] { ExchangeCodec.ParseVCard(card.Text),
+                ExchangeCodec.ParseLdif(ExchangeCodec.WriteLdif(document.RootElement).Text) })
+                TestAssert.That(result.Kontakte.Count == 1 && result.Kontakte[0]!["uid"]!.ToString() == "sparse" &&
+                    result.Kontakte[0]!["vorname"]!.ToString() == first && result.Kontakte[0]!["nachname"]!.ToString() == last,
+                    "Sparse contact roundtrip invented name components or lost its identity.");
+        }
+        var calendar = "nextcloud-calendar:" + new string('a', 64);
+        var addressBook = "nextcloud-addressbook:" + new string('b', 64);
+        TestAssert.That(NextcloudDavSelection.IsSupported("", [calendar]),
+            "Reiner Nextcloud-Kalendersync mit leerer Adressbuch-UID wird abgewiesen.");
+        TestAssert.That(NextcloudDavSelection.IsSupported(addressBook, []),
+            "Reiner Nextcloud-Kontaktsync wird abgewiesen.");
+        TestAssert.That(NextcloudDavSelection.IsSupported(addressBook, [calendar]),
+            "Kombinierter Nextcloud-Kalender-/Kontaktsync wird abgewiesen.");
+        var partition = NextcloudDavSelection.SplitCalendarItems(new JsonArray
+        {
+            new JsonObject { ["id"] = "local" },
+            new JsonObject { ["id"] = "work", ["syncKalenderUid"] = calendar },
+            new JsonObject { ["id"] = "private", ["syncKalenderUid"] = "other" }
+        }, calendar, true);
+        TestAssert.That(partition.Selected.Count == 2 && partition.Remaining.Count == 1 &&
+            partition.Selected.OfType<JsonObject>().All(item =>
+                item["syncKalenderUid"]?.GetValue<string>() == calendar) &&
+            partition.Remaining[0]?["id"]?.GetValue<string>() == "private",
+            "Kalenderpartition vermischt Einträge verschiedener CalDAV-Kalender.");
+        var secondCalendar = "nextcloud-calendar:" + new string('c', 64);
+        var mixedCalendars = new[] {
+            new NextcloudDavSource(calendar, "Events only", "calendar", new Uri("https://example.org/events/"), false),
+            new NextcloudDavSource(secondCalendar, "Tasks", "calendar", new Uri("https://example.org/tasks/"), true)
+        };
+        var taskDefault = NextcloudDavSelection.DefaultTaskCalendar(mixedCalendars);
+        TestAssert.That(taskDefault == secondCalendar, "An event-only calendar became the default task destination.");
+        var localTasks = new JsonArray(new JsonObject { ["id"] = "unbound" },
+            new JsonObject { ["id"] = "bound", ["syncKalenderUid"] = calendar });
+        var originalTasks = localTasks.ToJsonString();
+        var unsupportedTasks = NextcloudDavSelection.SplitCalendarItems(localTasks, calendar, calendar == taskDefault);
+        TestAssert.That(unsupportedTasks.Selected.Count == 1 && unsupportedTasks.Selected[0]!["id"]!.GetValue<string>() == "bound" &&
+            unsupportedTasks.Remaining[0]!["syncKalenderUid"] is null, "Unbound task was claimed by an unsupported source.");
+        var supportedTasks = NextcloudDavSelection.SplitCalendarItems(unsupportedTasks.Remaining, secondCalendar, secondCalendar == taskDefault);
+        TestAssert.That(supportedTasks.Selected.Count == 1 && supportedTasks.Selected[0]!["syncKalenderUid"]!.GetValue<string>() == secondCalendar &&
+            localTasks.ToJsonString() == originalTasks, "Task selection lost source ownership or mutated the input.");
+        TestAssert.That(NextcloudDavSelection.DefaultTaskCalendar([mixedCalendars[0]]) == "" &&
+            NextcloudDavSelection.DefaultTaskCalendar([]) == "", "Missing VTODO support invented a task destination.");
+        var unboundDeletion = new JsonArray(new JsonObject { ["uid"] = "deleted" });
+        var unsupportedDeletes = NextcloudDavSelection.SplitCalendarTombstones(unboundDeletion, calendar, calendar == taskDefault);
+        var supportedDeletes = NextcloudDavSelection.SplitCalendarTombstones(unsupportedDeletes.Remaining, secondCalendar, secondCalendar == taskDefault);
+        TestAssert.That(unsupportedDeletes.Selected.Count == 0 && supportedDeletes.Selected.Count == 1,
+            "Task deletions used the appointment default instead of the supported task source.");
+        var tombstonePartition = NextcloudDavSelection.SplitCalendarTombstones(new JsonArray(new JsonObject
+        {
+            ["syncKalenderUid"] = calendar,
+            ["syncQuellen"] = new JsonObject { [calendar] = new JsonObject(), [secondCalendar] = new JsonObject() }
+        }), secondCalendar, false);
+        TestAssert.That(tombstonePartition.Selected.Count == 1 && tombstonePartition.Remaining.Count == 0 &&
+            tombstonePartition.Selected[0]?["syncKalenderUid"]?.GetValue<string>() == secondCalendar,
+            "Kalenderpartition übersprang eine sekundäre CalDAV-Löschzuordnung.");
+        var root = Path.Combine(Path.GetTempPath(), "magnolie-dav-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root, "settings.json"), Path.Combine(root, "password.dpapi"), new Protector());
+            settings.Save(new NextcloudMailboxSettings(true, "https://cloud.example/nc", "a user")); settings.SetApplicationPassword("app-secret");
+            var requests = new List<Request>();
+            using var http = new HttpClient(new Handler(async request =>
+            {
+                requests.Add(new Request(request.Method.Method, request.RequestUri!.AbsoluteUri,
+                    request.Headers.Authorization?.ToString() ?? "", request.Headers.TryGetValues("Depth", out var depth) ? depth.Single() : "",
+                    request.Headers.TryGetValues("If-Match", out var match) ? match.Single() : "", request.Content is null ? "" : await request.Content.ReadAsStringAsync()));
+                var path = request.RequestUri.AbsolutePath;
+                if (path.EndsWith("/.well-known/caldav", StringComparison.Ordinal)) return Xml("<d:multistatus xmlns:d=\"DAV:\"><d:response><d:href>/nc/.well-known/caldav</d:href><d:propstat><d:prop><d:current-user-principal><d:href>/nc/principals/users/a%20user/</d:href></d:current-user-principal></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>");
+                if (path.EndsWith("/.well-known/carddav", StringComparison.Ordinal)) return Xml("<d:multistatus xmlns:d=\"DAV:\"><d:response><d:href>/nc/.well-known/carddav</d:href><d:propstat><d:prop><d:current-user-principal><d:href>/nc/principals/users/a%20user/</d:href></d:current-user-principal></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>");
+                if (path.EndsWith("/principals/users/a%20user/", StringComparison.Ordinal)) return Xml("<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\" xmlns:card=\"urn:ietf:params:xml:ns:carddav\"><d:response><d:href>/nc/principals/users/a%20user/</d:href><d:propstat><d:prop><c:calendar-home-set><d:href>/nc/calendars/a%20user/</d:href></c:calendar-home-set><card:addressbook-home-set><d:href>/nc/addressbooks/a%20user/</d:href></card:addressbook-home-set></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>");
+                if (request.Method.Method == "PROPFIND" && path.EndsWith("/calendars/a%20user/", StringComparison.Ordinal)) return Xml(Collections("calendar", "urn:ietf:params:xml:ns:caldav", "/nc/calendars/a%20user/work/", "Arbeit"));
+                if (request.Method.Method == "PROPFIND" && path.EndsWith("/addressbooks/a%20user/", StringComparison.Ordinal)) return Xml(Collections("addressbook", "urn:ietf:params:xml:ns:carddav", "/nc/addressbooks/a%20user/contacts/", "Kontakte"));
+                if (request.Method.Method == "REPORT" && path.EndsWith("/work/", StringComparison.Ordinal)) return Xml("<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>/nc/calendars/a%20user/work/series.ics</d:href><d:propstat><d:prop><d:getetag>&quot;c1&quot;</d:getetag><c:calendar-data>BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:series\r\nDTSTART;VALUE=DATE:20260817\r\nSUMMARY:Serie\r\nRRULE:FREQ=MONTHLY;BYDAY=-1MO\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>");
+                if (request.Method.Method == "REPORT" && path.EndsWith("/contacts/", StringComparison.Ordinal)) return Xml("<d:multistatus xmlns:d=\"DAV:\" xmlns:card=\"urn:ietf:params:xml:ns:carddav\"><d:response><d:href>/nc/addressbooks/a%20user/contacts/a.vcf</d:href><d:propstat><d:prop><d:getetag>&quot;v1&quot;</d:getetag><card:address-data>BEGIN:VCARD\r\nVERSION:3.0\r\nUID:u1\r\nN:Probe;Änne;;;\r\nFN:Änne Probe\r\nTEL;TYPE=CELL:+49123\r\nEMAIL:a@example.test\r\nEND:VCARD\r\n</card:address-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>");
+                return new HttpResponseMessage(HttpStatusCode.Created) { Headers = { ETag = new System.Net.Http.Headers.EntityTagHeaderValue("\"v2\"") } };
+            }));
+            using var client = new NextcloudDavClient(settings, http);
+            var sources = await client.ListSourcesAsync(CancellationToken.None);
+            TestAssert.That(sources.Calendars.Count == 1 && sources.AddressBooks.Count == 1 && sources.Calendars[0].Uid.StartsWith("nextcloud-calendar:", StringComparison.Ordinal) && sources.AddressBooks[0].Uid.StartsWith("nextcloud-addressbook:", StringComparison.Ordinal), "DAV-Discovery lieferte keine stabilen Quellen-IDs.");
+            var contacts = await new NextcloudCardDavRemote(client, sources.AddressBooks[0]).ReadAsync(CancellationToken.None);
+            var contactQuery = System.Xml.Linq.XDocument.Parse(requests.Last(request => request.Method == "REPORT").Body);
+            var contactFilters = contactQuery.Root!.Elements(System.Xml.Linq.XName.Get("filter", "urn:ietf:params:xml:ns:carddav")).ToArray();
+            TestAssert.That(contactFilters.Length == 1 && !contactFilters[0].Elements().Any(),
+                "CardDAV must request the complete address book, including cards without FN.");
+            var calendarObjects = await client.ReadCalendarAsync(sources.Calendars[0], CancellationToken.None);
+            TestAssert.That(contacts.Count == 1 && contacts[0].ETag == "\"v1\"" && contacts[0].Data["mobil"]?.GetValue<string>() == "+49123", "CardDAV REPORT verlor ETag oder Mehrfachwerte.");
+            TestAssert.That(calendarObjects.Count == 1 && calendarObjects[0].ETag == "\"c1\"" && calendarObjects[0].Text.Contains("BYDAY=-1MO", StringComparison.Ordinal), "CalDAV REPORT verlor ETag oder ordinale Monatsregel.");
+            var outgoingContact = contacts[0].Data.DeepClone().AsObject(); outgoingContact["uid"] = "local-cross-provider-id";
+            var changed = await new NextcloudCardDavRemote(client, sources.AddressBooks[0]).UpdateAsync(contacts[0], "local-cross-provider-id", outgoingContact, CancellationToken.None);
+            TestAssert.That(requests.Last().Body.Contains("UID:u1\r\n", StringComparison.Ordinal) &&
+                !requests.Last().Body.Contains("local-cross-provider-id", StringComparison.Ordinal) &&
+                ContactFields.Text(changed.Data, "uid") == "local-cross-provider-id",
+                "CardDAV source matching replaced the provider UID or the local contact identity.");
+            TestAssert.That(changed.ETag == "\"v2\"" && requests.Last().IfMatch == "\"v1\"" && requests.All(value => value.Authorization == Basic("a user", "app-secret")) && requests.All(value => !value.Uri.Contains("app-secret", StringComparison.Ordinal)), "CardDAV-Update verlor If-Match oder sichere Basic Auth.");
+            TestAssert.That(requests.Where(value => value.Method == "PROPFIND").Any(value => value.Depth == "1") && requests.Any(value => value.Method == "REPORT" && value.Depth == "1"), "DAV-Quellenliste/REPORT verwendete keine begrenzte Tiefe.");
+            var unprotected = contacts[0] with { ETag = "" };
+            await TestAssert.ThrowsAsync<InvalidOperationException>(() => new NextcloudCardDavRemote(client, sources.AddressBooks[0]).UpdateAsync(
+                unprotected, "u1", unprotected.Data, CancellationToken.None), "CardDAV-Update ohne ETag wurde ungeschützt gesendet.");
+            await TestAssert.ThrowsAsync<InvalidOperationException>(() => new NextcloudCardDavRemote(client, sources.AddressBooks[0]).DeleteAsync(
+                unprotected, "u1", CancellationToken.None), "CardDAV-Löschung ohne ETag wurde ungeschützt gesendet.");
+
+            await TestHostileServers(settings);
+            await TestBirthdayRepair(settings);
+            await TestReadOnlyCalendar(settings);
+            await TestGenericBaikalDiscovery(root);
+            await TestGenericConfiguredBaseDiscovery(root);
+            await TestSingleServiceDiscovery(root);
+            await TestContactUpdateCapabilities(settings);
+            await TestMissingUpdateEtags(settings);
+            await TestSafeFirstRunsAndConflictIdentity(settings);
+            await TestPersistedConflicts(settings, root);
+            await TestLostCreateResponse(settings, root);
+            await TestTaskTwoRunSafety(settings);
+            await TestCrossResourceTaskHierarchy(settings);
+            await TestNextcloudAnniversaries(settings, root);
+            TestRoundtrips();
+            TestDispatcherTaskStateAndBudget();
+            await TestProgressingRequestBudgets(settings);
+            TestSyncJournal(root);
+        }
+        finally { try { Directory.Delete(root, true); } catch (Exception) { } }
+    }
+
+    private static async Task TestContactUpdateCapabilities(NextcloudMailboxSettingsStore settings)
+    {
+        foreach (var (grant, expected) in new (string? Grant, bool? Expected)[] {
+            (null, null), ("", false), ("<d:privilege><d:read/></d:privilege>", false),
+            ("<d:privilege><d:write-properties/></d:privilege>", false), ("<d:privilege><d:bind/></d:privilege>", false),
+            ("<d:privilege><d:write-content/></d:privilege>", true), ("<d:privilege><d:write/></d:privilege>", true),
+            ("<d:privilege><d:all/></d:privilege>", true),
+            ("<d:privilege><x:write xmlns:x=\"urn:foreign\"/></d:privilege>", false),
+            ("<d:other><d:privilege><d:write/></d:privilege></d:other>", false) })
+        {
+            var current = grant; var discoveries = 0;
+            using var http = new HttpClient(new Handler(async request => {
+                TestAssert.That(request.Method.Method == "PROPFIND", "Contact capability discovery attempted a provider mutation");
+                var body = await request.Content!.ReadAsStringAsync();
+                if (!request.Headers.TryGetValues("Depth", out var depth) || depth.Single() != "1")
+                    return Xml("<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:carddav\"><d:response><d:href>/nc/</d:href><d:propstat><d:prop><c:addressbook-home-set><d:href>/nc/books/</d:href></c:addressbook-home-set></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>");
+                discoveries++;
+                TestAssert.That(body.Contains("current-user-privilege-set", StringComparison.Ordinal), "Actual current-user privileges were not requested");
+                var response = Collections("addressbook", "urn:ietf:params:xml:ns:carddav", "/nc/books/original/", "Original");
+                if (current is not null) response = response.Replace("</d:prop>", "<d:current-user-privilege-set>" + current + "</d:current-user-privilege-set></d:prop>", StringComparison.Ordinal);
+                return Xml(response);
+            }));
+            using var client = new NextcloudDavClient(settings, http);
+            var first = (await client.ListSourcesAsync(default, calendars: false)).AddressBooks.Single();
+            TestAssert.That(first.CanUpdate == expected, "Connected source fabricated contact update permission or discarded actual current-user grant");
+            current = null;
+            var again = (await client.ListSourcesAsync(default, calendars: false)).AddressBooks.Single();
+            TestAssert.That(again.CanUpdate is null && first.Uid == again.Uid && discoveries == 2,
+                "Removed/unknown DAV update privilege reused an old write capability or changed source identity");
+        }
+    }
+
+    private static async Task TestMissingUpdateEtags(NextcloudMailboxSettingsStore settings)
+    {
+        var calls = 0;
+        using var http = new HttpClient(new Handler(_ =>
+        {
+            calls++; return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent));
+        }));
+        using var client = new NextcloudDavClient(settings, http);
+        await TestAssert.ThrowsAsync<InvalidOperationException>(() => client.UpdateAsync(
+            new Uri("https://cloud.example/nc/calendar/a.ics"), " ", "text/calendar",
+            "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n", CancellationToken.None),
+            "CalDAV-Update ohne ETag erreichte das Netzwerk.");
+        await TestAssert.ThrowsAsync<InvalidOperationException>(() => client.UpdateAsync(
+            new Uri("https://cloud.example/nc/tasks/a.ics"), "", "text/calendar",
+            "BEGIN:VCALENDAR\r\nBEGIN:VTODO\r\nUID:a\r\nEND:VTODO\r\nEND:VCALENDAR\r\n", CancellationToken.None),
+            "Aufgaben-Update ohne ETag erreichte das Netzwerk.");
+        TestAssert.That(calls == 0, "Ein DAV-Update ohne ETag wurde vor der Validierung gesendet.");
+    }
+
+    private static async Task TestPersistedConflicts(NextcloudMailboxSettingsStore settings, string root)
+    {
+        foreach (var task in new[] { false, true })
+        {
+            using var handler = new MemoryDavHandler(); using var http = new HttpClient(handler);
+            var source = new NextcloudDavSource("nextcloud-calendar:conflict", "conflict", "calendar", new Uri("https://cloud.example/nc/conflict/"));
+            var originalHref = source.Href.AbsoluteUri + "original.ics";
+            string Ics(string title) => "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:" + (task ? "VTODO" : "VEVENT") +
+                "\r\nUID:original\r\nDTSTART;VALUE=DATE:20260907\r\nSUMMARY:" + title + "\r\nEND:" + (task ? "VTODO" : "VEVENT") + "\r\nEND:VCALENDAR\r\n";
+            handler.Seed(originalHref, Ics("BASE"));
+            var cursor = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            JsonArray values;
+            using (var client = new NextcloudDavClient(settings, http))
+            {
+                values = task ? (await new NextcloudTaskSync(client).SyncAsync(source, [], [], 0, true, default)).Tasks
+                    : (await new NextcloudCalendarSync(client).SyncAsync(source, [], [], [], 0, true, default)).Termine;
+                values[0]!["titel"] = "LOCAL"; values[0]!["geaendert"] = cursor + 1;
+                handler.Seed(originalHref, Ics("REMOTE"));
+                values = task ? (await new NextcloudTaskSync(client).SyncAsync(source, values, [], cursor, false, default)).Tasks
+                    : (await new NextcloudCalendarSync(client).SyncAsync(source, values, [], [], cursor, false, default)).Termine;
+            }
+            TestAssert.That(values.Count == 2 && values.OfType<JsonObject>().Single(item => ContactFields.Text(item, "titel") == "LOCAL")["sync"]?.GetValue<bool>() == false,
+                "The LOCAL conflict copy was not detached from the remote object.");
+            var file = Path.Combine(root, task ? "task-conflict.json" : "event-conflict.json");
+            for (var followup = 0; followup < 2; followup++)
+            {
+                new AtomicStore().WriteRecoverableJson(file, new JsonObject { ["items"] = values.DeepClone(), ["cursor"] = cursor + 1000 + followup }.ToJsonString());
+                var persisted = JsonNode.Parse(new AtomicStore().ReadRecoverableJson(file)!)!.AsObject();
+                using var restarted = new NextcloudDavClient(settings, http);
+                values = task ? (await new NextcloudTaskSync(restarted).SyncAsync(source, persisted["items"]!.AsArray(), [], persisted["cursor"]!.GetValue<long>(), false, default)).Tasks
+                    : (await new NextcloudCalendarSync(restarted).SyncAsync(source, persisted["items"]!.AsArray(), [], [], persisted["cursor"]!.GetValue<long>(), false, default)).Termine;
+                var items = values.OfType<JsonObject>().ToArray();
+                TestAssert.That(items.Length == 2 && items.Select(item => ContactFields.Text(item, "titel")).Order().SequenceEqual(new[] { "LOCAL", "REMOTE" }) &&
+                    items.Select(item => ContactFields.Text(item, "uid")).Distinct().Count() == 2 &&
+                    items.Select(item => ContactFields.Source(item, source.Uid)?["id"]?.GetValue<string>()).Distinct().Count() == 2 &&
+                    ContactFields.Text(items.Single(item => ContactFields.Text(item, "uid") == "original"), "titel") == "REMOTE",
+                    "A persisted conflict lost LOCAL content or shared its remote mapping on a follow-up sync.");
+                TestAssert.That(items.All(item =>
+                {
+                    var mapping = ContactFields.Source(item, source.Uid)!;
+                    return handler.Resources[mapping["id"]!.GetValue<string>().Split('#')[0]].ETag == mapping["etag"]!.GetValue<string>();
+                }), "Conflict follow-up stored a stale ETag for a preserved version.");
+            }
+            TestAssert.That(handler.Puts == 1, "Conflict follow-up repeatedly uploaded unchanged copies.");
+        }
+    }
+
+    private static async Task TestLostCreateResponse(NextcloudMailboxSettingsStore settings, string root)
+    {
+        foreach (var task in new[] { false, true })
+        {
+            using var handler = new MemoryDavHandler { LoseNextPutResponse = true }; using var http = new HttpClient(handler);
+            var source = new NextcloudDavSource("nextcloud-calendar:resume", "resume", "calendar", new Uri("https://cloud.example/nc/resume/"));
+            var path = Path.Combine(root, task ? "task-resume" : "event-resume"); var id = new string('e', 64);
+            var journal = new NextcloudSyncJournal(path, new Protector());
+            var values = new JsonArray(new JsonObject { ["id"] = "local", ["uid"] = "new", ["titel"] = "LOCAL", ["datum"] = "2026-09-07", ["geaendert"] = 20L });
+            async Task<JsonArray> Sync(NextcloudDavClient client) => task
+                ? (await new NextcloudTaskSync(client).SyncAsync(source, values, [], 10, false, default)).Tasks
+                : (await new NextcloudCalendarSync(client).SyncAsync(source, values, [], [], 10, false, default)).Termine;
+            using (var client = new NextcloudDavClient(settings, http, journal, id))
+                await TestAssert.ThrowsAsync<HttpRequestException>(async () => { _ = await Sync(client); }, "Lost successful create response was not simulated.");
+            var original = handler.Resources.Single().Value.Text;
+            TestAssert.That(File.Exists(path + ".creates") && !File.ReadAllText(path + ".creates").Contains("LOCAL", StringComparison.Ordinal), "Create payload was not protected before sending.");
+            await Task.Delay(1100);
+            using var current = JsonDocument.Parse(values.ToJsonString());
+            TestAssert.That(ExchangeCodec.WriteIcs(task ? "ics-aufgaben" : "ics-termine", current.RootElement).Text != original,
+                "The retry test did not cross a real DTSTAMP change.");
+            using (var restarted = new NextcloudDavClient(settings, http, new NextcloudSyncJournal(path, new Protector()), id))
+                TestAssert.That((await Sync(restarted)).Count == 1, "Recovered create was duplicated locally.");
+            TestAssert.That(handler.LastPut == original && handler.Resources.Count == 1 && handler.Gets == 1,
+                "Response-loss recovery did not replay the exact durable payload with conditional verification.");
+            var href = handler.Resources.Single().Key;
+            var putsBeforeChangedDraft = handler.Puts;
+            values[0]!["titel"] = "NEW LOCAL EDIT";
+            using (var restarted = new NextcloudDavClient(settings, http, new NextcloudSyncJournal(path, new Protector()), id))
+                await TestAssert.ThrowsAsync<InvalidOperationException>(async () => { _ = await Sync(restarted); }, "An obsolete pending payload was acknowledged as a changed local draft.");
+            TestAssert.That(handler.Puts == putsBeforeChangedDraft, "Changed local content reused a stale transaction payload.");
+            values[0]!["titel"] = "LOCAL";
+            handler.Seed(href, original.Replace("SUMMARY:LOCAL", "SUMMARY:FOREIGN", StringComparison.Ordinal));
+            using (var restarted = new NextcloudDavClient(settings, http, new NextcloudSyncJournal(path, new Protector()), id))
+                await TestAssert.ThrowsAsync<InvalidOperationException>(async () => { _ = await Sync(restarted); }, "A foreign edit was accepted as a recovered 412.");
+            TestAssert.That(handler.Resources[href].Text.Contains("SUMMARY:FOREIGN", StringComparison.Ordinal), "Recovery overwrote a foreign edit.");
+            journal.Save(id, "calendar:" + source.Uid, new JsonObject()); journal.Commit(id);
+            TestAssert.That(!File.Exists(path + ".creates"), "Committed creates retained stale replay payloads.");
+        }
+    }
+
+    private sealed class MemoryDavHandler : HttpMessageHandler
+    {
+        internal readonly Dictionary<string, (string ETag, string Text)> Resources = new(StringComparer.Ordinal);
+        internal bool LoseNextPutResponse;
+        internal int Puts, Gets;
+        internal string LastPut = "";
+        private int revision;
+        internal void Seed(string href, string text) => Resources[href] = ($"\"v{++revision}\"", text);
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var href = request.RequestUri!.AbsoluteUri;
+            if (request.Method.Method == "REPORT")
+                return Xml("<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\">" + string.Concat(Resources.Select(item =>
+                    $"<d:response><d:href>{System.Security.SecurityElement.Escape(item.Key)}</d:href><d:propstat><d:prop><d:getetag>{System.Security.SecurityElement.Escape(item.Value.ETag)}</d:getetag><c:calendar-data>{System.Security.SecurityElement.Escape(item.Value.Text)}</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>")) + "</d:multistatus>");
+            if (request.Method == HttpMethod.Get)
+            {
+                Gets++;
+                return Resources.TryGetValue(href, out var item) ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(item.Text), Headers = { ETag = new System.Net.Http.Headers.EntityTagHeaderValue(item.ETag) } } : new HttpResponseMessage(HttpStatusCode.NotFound);
+            }
+            if (request.Method == HttpMethod.Put)
+            {
+                Puts++; LastPut = await request.Content!.ReadAsStringAsync(cancellationToken);
+                if (Resources.TryGetValue(href, out var old) && (request.Headers.Contains("If-None-Match") ||
+                    !request.Headers.TryGetValues("If-Match", out var matches) || matches.Single() != old.ETag)) return new HttpResponseMessage(HttpStatusCode.PreconditionFailed);
+                Seed(href, LastPut);
+                if (LoseNextPutResponse) { LoseNextPutResponse = false; throw new HttpRequestException("synthetic lost PUT response"); }
+                return new HttpResponseMessage(HttpStatusCode.Created) { Headers = { ETag = new System.Net.Http.Headers.EntityTagHeaderValue(Resources[href].ETag) } };
+            }
+            throw new InvalidOperationException("Unexpected method: " + request.Method);
+        }
+    }
+
+    private static async Task TestSafeFirstRunsAndConflictIdentity(NextcloudMailboxSettingsStore settings)
+    {
+        const string remoteIcs = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:same\r\nDTSTART;VALUE=DATE:20260817\r\nLAST-MODIFIED:20260817T100000Z\r\nSUMMARY:Remote\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        var writes = 0;
+        using var http = new HttpClient(new Handler(request =>
+        {
+            if (request.Method == HttpMethod.Put || request.Method == HttpMethod.Delete) writes++;
+            return Task.FromResult(Xml($"<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>/nc/calendar/remote.ics</d:href><d:propstat><d:prop><d:getetag>&quot;new&quot;</d:getetag><c:calendar-data>{remoteIcs}</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"));
+        }));
+        using var client = new NextcloudDavClient(settings, http);
+        var source = new NextcloudDavSource("nextcloud-calendar:first", "first", "calendar",
+            new Uri("https://cloud.example/nc/calendar/"));
+        var first = await new NextcloudCalendarSync(client).SyncAsync(source,
+            new JsonArray(new JsonObject { ["id"] = "local", ["uid"] = "same", ["titel"] = "Local", ["geaendert"] = 1L }),
+            new JsonArray(), new JsonArray(), 0, true, CancellationToken.None);
+        TestAssert.That(writes == 0 && first.Exported == 0 && first.Termine.Count == 1 &&
+            ContactFields.Source(first.Termine[0]!.AsObject(), source.Uid) is not null,
+            "Erster CalDAV-Lauf schrieb remote oder duplizierte eine UID-Kollision.");
+
+        var contactRemote = new CountingContactRemote(new RemoteContact("remote-card", "\"v1\"", 10,
+            new JsonObject { ["uid"] = "same-card", ["vorname"] = "Remote", ["geaendert"] = 10L }, true));
+        var contactFirst = await new ContactSyncEngine().SyncAsync("nextcloud-addressbook:first",
+            new JsonArray(new JsonObject { ["uid"] = "same-card", ["vorname"] = "Local", ["geaendert"] = 1L }),
+            new JsonArray(), 0, contactRemote, CancellationToken.None, true);
+        TestAssert.That(contactRemote.Writes == 0 && contactFirst.Contacts.Count == 1 &&
+            ContactFields.Source(contactFirst.Contacts[0]!.AsObject(), "nextcloud-addressbook:first") is not null,
+            "Erster CardDAV-Lauf schrieb remote oder duplizierte eine UID-Kollision.");
+
+        var remoteKey = "https://cloud.example/nc/calendar/remote.ics#" +
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("same"))).ToLowerInvariant();
+        var local = new JsonObject { ["id"] = "local-conflict", ["uid"] = "same", ["titel"] = "Local changed",
+            ["geaendert"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), ["sync"] = true,
+            ["syncQuellen"] = new JsonObject { [source.Uid] = new JsonObject { ["id"] = remoteKey, ["etag"] = "\"old\"" } } };
+        var conflict = await new NextcloudCalendarSync(client).SyncAsync(source,
+            new JsonArray(local), new JsonArray(), new JsonArray(), 1, false, CancellationToken.None);
+        var conflictItems = conflict.Termine.OfType<JsonObject>().ToArray();
+        TestAssert.That(conflict.Conflicts == 1 && conflictItems.Select(item => ContactFields.Text(item, "uid")).Distinct().Count() == 2 &&
+            conflictItems.Count(item => ContactFields.Source(item, source.Uid) is not null) == 1 &&
+            conflictItems.Single(item => ContactFields.Source(item, source.Uid) is null)["sync"]?.GetValue<bool>() == false && writes == 0,
+            "CalDAV-Konfliktkopie teilte UID oder Remote-Quellenidentität mit dem Original.");
+
+        var failing = new CountingContactRemote(new RemoteContact("remote-fail", "\"v1\"", 1,
+            new JsonObject { ["uid"] = "fail", ["geaendert"] = 1L }, true)) { FailWrites = true };
+        var failed = await new ContactSyncEngine().SyncAsync("nextcloud-addressbook:failed",
+            new JsonArray(new JsonObject { ["uid"] = "fail", ["geaendert"] = 20L, ["vorname"] = "Local edit",
+                ["syncQuellen"] = new JsonObject { ["nextcloud-addressbook:failed"] = new JsonObject
+                    { ["id"] = "remote-fail", ["etag"] = "\"v1\"" } } }),
+            new JsonArray(), 10, failing);
+        TestAssert.That(failed.Counts.Errors == 1, "CardDAV-Schreibfehler wurde als Erfolg gezählt.");
+        var dispatcher = File.ReadAllText("BridgeDispatcher.Sync.cs");
+        var errorGuard = dispatcher.IndexOf("result.Counts.Errors > 0", StringComparison.Ordinal);
+        var progress = dispatcher.IndexOf("SaveProgress(\"contacts:\" + source)", StringComparison.Ordinal);
+        var cursor = dispatcher.IndexOf("addressCursors[source] = now", StringComparison.Ordinal);
+        TestAssert.That(errorGuard >= 0 && errorGuard < progress && progress < cursor,
+            "CardDAV-Schreibfehler kann weiterhin Journalphase oder Cursor als erfolgreich fortschreiben.");
+
+        var raw = "backend intern deutsch credential=secret";
+        TestAssert.That(NextcloudStatusText.For(new IOException(raw)) != raw &&
+            NextcloudStatusText.For(new TaskCanceledException(raw)) == NativeLocalization.Gettext("The Nextcloud request timed out."),
+            "Nextcloud-Status gibt rohe Backend-/Fehlertexte statt lokalisierter Meldungen aus.");
+    }
+
+    private static async Task TestGenericBaikalDiscovery(string root)
+    {
+        var settings = new NextcloudMailboxSettingsStore(Path.Combine(root, "generic.json"), Path.Combine(root, "generic-password.dpapi"), new Protector());
+        settings.Save(new NextcloudMailboxSettings(true, false, "https://dav.example/dav.php/", "alice") { AccountType = "generic-dav" });
+        settings.SetApplicationPassword("generic-secret");
+        TestAssert.That(settings.Load()?.AccountType == "generic-dav" && !File.ReadAllText(Path.Combine(root, "generic.json")).Contains("generic-secret", StringComparison.Ordinal) &&
+            !File.ReadAllText(Path.Combine(root, "generic-password.dpapi")).Contains("generic-secret", StringComparison.Ordinal),
+            "Generische DAV-Konfiguration verlor die Kontoart oder speicherte das Kennwort im Klartext.");
+        var requests = new List<string>();
+        using var http = new HttpClient(new Handler(request =>
+        {
+            var path = request.RequestUri!.AbsolutePath; requests.Add(path);
+            if (path == "/.well-known/caldav") return Task.FromResult(new HttpResponseMessage(HttpStatusCode.MovedPermanently)
+                { Headers = { Location = new Uri("/dav.php/", UriKind.Relative) } });
+            if (path == "/dav.php/") return Task.FromResult(Xml("<d:multistatus xmlns:d=\"DAV:\"><d:response><d:href>dav.php/</d:href><d:propstat><d:prop><d:current-user-principal><d:href>principals/alice/</d:href></d:current-user-principal></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"));
+            if (path == "/dav.php/principals/alice/") return Task.FromResult(Xml("<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>.</d:href><d:propstat><d:prop><c:calendar-home-set><d:href>../../calendars/alice/</d:href></c:calendar-home-set></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"));
+            if (path == "/.well-known/carddav") return Task.FromResult(Xml("<d:multistatus xmlns:d=\"DAV:\" xmlns:a=\"urn:ietf:params:xml:ns:carddav\"><d:response><d:href>.</d:href><d:propstat><d:prop><a:addressbook-home-set><d:href>/dav.php/addressbooks/alice/</d:href></a:addressbook-home-set></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"));
+            if (path == "/dav.php/calendars/alice/") return Task.FromResult(Xml("<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>work/</d:href><d:propstat><d:prop><d:displayname>Work</d:displayname><d:resourcetype><d:collection/><c:calendar/></d:resourcetype><c:supported-calendar-component-set><c:comp name=\"VEVENT\"/></c:supported-calendar-component-set></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"));
+            if (path == "/dav.php/addressbooks/alice/") return Task.FromResult(Xml(Collections("addressbook", "urn:ietf:params:xml:ns:carddav", "contacts/", "Contacts")));
+            throw new InvalidOperationException("Unexpected DAV request: " + path + "; sequence: " + string.Join(", ", requests));
+        }));
+        using var client = new NextcloudDavClient(settings, http);
+        var sources = await client.ListSourcesAsync(CancellationToken.None);
+        TestAssert.That(sources.Calendars.Count == 1 && sources.AddressBooks.Count == 1 &&
+            sources.Calendars[0].Uid.StartsWith("generic-dav-calendar:", StringComparison.Ordinal) &&
+            sources.AddressBooks[0].Uid.StartsWith("generic-dav-addressbook:", StringComparison.Ordinal) &&
+            !sources.Calendars[0].SupportsVTodo && requests.All(path => !path.Contains("remote.php", StringComparison.Ordinal)),
+            "Generische Baïkal-Discovery erzwang Nextcloud-Pfade oder verlor getrennte Quellen/VTODO-Fähigkeit.");
+        const string expected = "generic-dav-calendar:ff15e1cb495b36c977ba783d0848a6845514d25b04d0bfc5cadcff6a6c86c014";
+        TestAssert.That(sources.Calendars[0].Uid == expected && requests.Count(path => path == "/dav.php/") == 1,
+            "Relative DAV-Weiterleitung/Hrefs oder stabile plattformgleiche Quellen-ID sind fehlerhaft.");
+        var revision = settings.ReadSnapshot().Revision;
+        var tested = await client.TestConnectionAsync(revision, default);
+        TestAssert.That(tested.Ok && tested.Reachable && !tested.Partial && tested.Revision == revision && tested.Calendars == 1 && tested.AddressBooks == 1,
+            "Connection test did not use actual DAV discovery results.");
+        var count = requests.Count;
+        var stale = await client.TestConnectionAsync(new string('0', 64), default);
+        TestAssert.That(!stale.Ok && stale.Code == "conflict" && requests.Count == count, "Stale account connection test made remote requests.");
+        using var failingHttp = new HttpClient(new Handler(request =>
+        {
+            TestAssert.That(request.Method.Method == "PROPFIND", "Read-only connection test sent a mutation.");
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized) { Content = new StringContent("owned-private-server-error") });
+        }));
+        using var failingClient = new NextcloudDavClient(settings, failingHttp);
+        var failed = await failingClient.TestConnectionAsync(revision, default);
+        TestAssert.That(failed.Ok && !failed.Reachable && failed.ErrorCode == "http_401" && !JsonSerializer.Serialize(failed).Contains("owned-private", StringComparison.Ordinal),
+            "Connection test hid authentication failure or leaked the raw server error.");
+        using var raceHttp = new HttpClient(new Handler(request =>
+        {
+            settings.SaveConfiguration(settings.Load()!, "owned-racing-password", false);
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized));
+        }));
+        using var raceClient = new NextcloudDavClient(settings, raceHttp);
+        var raced = await raceClient.TestConnectionAsync(revision, default);
+        TestAssert.That(!raced.Ok && raced.Code == "conflict", "Connection test attributed results to a changed account revision.");
+        settings.SaveConfiguration(settings.Load()! with { DavActive = false }, "", false);
+        var disabled = await client.TestConnectionAsync(settings.ReadSnapshot().Revision, default);
+        TestAssert.That(!disabled.Ok && disabled.Code == "not_active", "Disabled DAV account was tested.");
+    }
+
+    private static async Task TestGenericConfiguredBaseDiscovery(string root)
+    {
+        var settings = new NextcloudMailboxSettingsStore(Path.Combine(root, "generic-base.json"), Path.Combine(root, "generic-base-password.dpapi"), new Protector());
+        settings.Save(new NextcloudMailboxSettings(true, false, "https://dav.example/baikal/dav.php/", "alice") { AccountType = "generic-dav" });
+        settings.SetApplicationPassword("generic-secret");
+        var requests = new List<string>();
+        using var http = new HttpClient(new Handler(request =>
+        {
+            var path = request.RequestUri!.AbsolutePath; requests.Add(path);
+            if (path is "/.well-known/caldav" or "/.well-known/carddav")
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+            if (path == "/baikal/dav.php/") return Task.FromResult(Xml("<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\" xmlns:a=\"urn:ietf:params:xml:ns:carddav\"><d:response><d:href>.</d:href><d:propstat><d:prop><c:calendar-home-set><d:href>calendars/alice/</d:href></c:calendar-home-set><a:addressbook-home-set><d:href>addressbooks/alice/</d:href></a:addressbook-home-set></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"));
+            if (path == "/baikal/dav.php/calendars/alice/") return Task.FromResult(Xml(Collections("calendar", "urn:ietf:params:xml:ns:caldav", "work/", "Work")));
+            if (path == "/baikal/dav.php/addressbooks/alice/") return Task.FromResult(Xml(Collections("addressbook", "urn:ietf:params:xml:ns:carddav", "contacts/", "Contacts")));
+            throw new InvalidOperationException("Unexpected DAV request: " + path);
+        }));
+        using var client = new NextcloudDavClient(settings, http);
+        var sources = await client.ListSourcesAsync(CancellationToken.None);
+        TestAssert.That(sources.Calendars.Count == 1 && sources.AddressBooks.Count == 1 &&
+            requests.Count(path => path == "/baikal/dav.php/") == 2 && requests.All(path => path.StartsWith("/baikal/", StringComparison.Ordinal) || path.StartsWith("/.well-known/", StringComparison.Ordinal)),
+            "Generische DAV-Discovery versuchte nach fehlendem Origin-Well-known nicht sicher die konfigurierte Basis-URL.");
+    }
+
+    private static async Task TestSingleServiceDiscovery(string root)
+    {
+        foreach (var kind in new[] { "calendar", "addressbook" })
+        {
+            var ns = kind == "calendar" ? "urn:ietf:params:xml:ns:caldav" : "urn:ietf:params:xml:ns:carddav";
+            var settings = new NextcloudMailboxSettingsStore(Path.Combine(root, kind + ".json"), Path.Combine(root, kind + ".secret"), new Protector());
+            settings.Save(new NextcloudMailboxSettings(true, false, "https://dav.example/direct", "alice") { AccountType = "generic-dav" });
+            settings.SetApplicationPassword("secret");
+            var requests = new List<string>();
+            using var http = new HttpClient(new Handler(async request =>
+            {
+                var path = request.RequestUri!.AbsolutePath;
+                requests.Add(path);
+                if (path == "/direct") return Xml(Collections(kind, ns, "/direct", "Direct collection"));
+                // No well-known, principal or home-set. The exact collection
+                // URL supplied by the user is the only valid endpoint.
+                await Task.CompletedTask;
+                return new HttpResponseMessage(HttpStatusCode.NotFound);
+            }));
+            using var client = new NextcloudDavClient(settings, http);
+            var sources = await client.ListSourcesAsync(default);
+            var selected = kind == "calendar" ? sources.Calendars : sources.AddressBooks;
+            TestAssert.That(selected.Count == 1 && selected[0].Href.AbsoluteUri == "https://dav.example/direct" &&
+                sources.Error.Length > 0, "A single-service DAV collection was lost when discovery of the other service failed.");
+            requests.Clear();
+            var targeted = await client.ListSourcesAsync(default, calendars: kind == "calendar", addressBooks: kind == "addressbook");
+            TestAssert.That(targeted.Error == "" && !requests.Contains(kind == "calendar" ? "/.well-known/carddav" : "/.well-known/caldav"),
+                "Synchronization of one service unnecessarily discovered the other service.");
+        }
+
+        var google = new NextcloudMailboxSettingsStore(Path.Combine(root, "google.json"), Path.Combine(root, "google.secret"), new Protector());
+        google.Save(new NextcloudMailboxSettings(true, false, "https://www.googleapis.com/carddav/v1/principals/test@example.test/lists/default", "test@example.test") { AccountType = "generic-dav" });
+        google.SetApplicationPassword("must-not-be-sent");
+        using var noNetwork = new HttpClient(new Handler(_ => throw new InvalidOperationException("Google DAV must not receive Basic credentials.")));
+        using var googleClient = new NextcloudDavClient(google, noNetwork);
+        await TestAssert.ThrowsAsync<GoogleDavAuthenticationException>(() => googleClient.ListSourcesAsync(default),
+            "Unsupported Google authentication was reported as a working password-based DAV account.");
+    }
+
+    private static async Task TestTaskTwoRunSafety(NextcloudMailboxSettingsStore settings)
+    {
+        var putBodies = new List<string>();
+        using var http = new HttpClient(new Handler(async request =>
+        {
+            if (request.Method.Method == "REPORT")
+                return Xml("<d:multistatus xmlns:d=\"DAV:\"/>");
+            if (request.Method == HttpMethod.Put)
+            {
+                putBodies.Add(await request.Content!.ReadAsStringAsync());
+                return new HttpResponseMessage(HttpStatusCode.Created) { Headers = { ETag = new System.Net.Http.Headers.EntityTagHeaderValue("\"t1\"") } };
+            }
+            throw new InvalidOperationException("Unexpected task sync request: " + request.Method);
+        }));
+        using var client = new NextcloudDavClient(settings, http);
+        var source = new NextcloudDavSource("nextcloud-calendar:tasks", "tasks", "calendar", new Uri("https://cloud.example/nc/tasks/"));
+        var local = new JsonArray(new JsonObject { ["id"] = "local", ["uid"] = "local-task", ["titel"] = "Local", ["geaendert"] = 10L });
+        var first = await new NextcloudTaskSync(client).SyncAsync(source, local, new JsonArray(), 0, true, CancellationToken.None);
+        TestAssert.That(first.Tasks.Count == 1 && first.Exported == 0 && putBodies.Count == 0,
+            "Erster Aufgabenlauf war nicht sicher additiv.");
+        var second = await new NextcloudTaskSync(client).SyncAsync(source, first.Tasks, first.Tombstones, 20, false, CancellationToken.None);
+        TestAssert.That(second.Exported == 1 && putBodies.Count == 1 && putBodies[0].Contains("UID:local-task", StringComparison.Ordinal),
+            "Zweiter Aufgabenlauf führte den ausgehenden Create nicht aus.");
+
+        const string remoteTask = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:remote-task\r\nSUMMARY:Remote\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+        var updates = 0;
+        using (var updateHttp = new HttpClient(new Handler(request =>
+               {
+                   if (request.Method.Method == "REPORT") return Task.FromResult(Xml(
+                       $"<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>/nc/tasks/remote.ics</d:href><d:propstat><d:prop><d:getetag>&quot;r1&quot;</d:getetag><c:calendar-data>{remoteTask}</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"));
+                   if (request.Method == HttpMethod.Put)
+                   {
+                       updates++;
+                       return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent) { Headers = { ETag = new System.Net.Http.Headers.EntityTagHeaderValue("\"r2\"") } });
+                   }
+                   throw new InvalidOperationException("Unexpected task update request: " + request.Method);
+               })))
+        using (var updateClient = new NextcloudDavClient(settings, updateHttp))
+        {
+            var localMatch = new JsonArray(new JsonObject { ["id"] = "matched", ["uid"] = "remote-task", ["titel"] = "Local", ["geaendert"] = 10L });
+            var initialized = await new NextcloudTaskSync(updateClient).SyncAsync(source, localMatch, new JsonArray(), 0, true, CancellationToken.None);
+            initialized.Tasks[0]!["titel"] = "Changed"; initialized.Tasks[0]!["geaendert"] = 30L;
+            var established = await new NextcloudTaskSync(updateClient).SyncAsync(source, initialized.Tasks, initialized.Tombstones, 20, false, CancellationToken.None);
+            TestAssert.That(initialized.Exported == 0 && established.Updated == 1 && updates == 1,
+                "Zweiter Aufgabenlauf führte ein ausgehendes Update nicht aus.");
+        }
+
+        var deletes = 0;
+        using (var deleteHttp = new HttpClient(new Handler(request =>
+               {
+                   if (request.Method.Method == "REPORT") return Task.FromResult(Xml(
+                       $"<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>/nc/tasks/remote.ics</d:href><d:propstat><d:prop><d:getetag>&quot;r1&quot;</d:getetag><c:calendar-data>{remoteTask}</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"));
+                   if (request.Method == HttpMethod.Delete) { deletes++; return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent)); }
+                   throw new InvalidOperationException("Unexpected task delete request: " + request.Method);
+               })))
+        using (var deleteClient = new NextcloudDavClient(settings, deleteHttp))
+        {
+            var initialized = await new NextcloudTaskSync(deleteClient).SyncAsync(source, new JsonArray(), new JsonArray(), 0, true, CancellationToken.None);
+            var tombstone = initialized.Tasks[0]!.DeepClone().AsObject();
+            var established = await new NextcloudTaskSync(deleteClient).SyncAsync(source, new JsonArray(), new JsonArray(tombstone), 20, false, CancellationToken.None);
+            TestAssert.That(initialized.Imported == 1 && established.Deleted == 1 && deletes == 1,
+                "Zweiter Aufgabenlauf führte ein ausgehendes Delete nicht aus.");
+        }
+    }
+
+    private static async Task TestCrossResourceTaskHierarchy(NextcloudMailboxSettingsStore settings)
+    {
+        const string parent = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:parent\r\nSUMMARY:Parent\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+        const string child = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:child\r\nSUMMARY:Child\r\nRELATED-TO;RELTYPE=PARENT:parent\r\nX-MAGNOLIE-REIHENFOLGE:0\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+        using var http = new HttpClient(new Handler(_ => Task.FromResult(Xml(
+            $"<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\">" +
+            $"<d:response><d:href>/nc/tasks/parent.ics</d:href><d:propstat><d:prop><d:getetag>&quot;p1&quot;</d:getetag><c:calendar-data>{parent}</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>" +
+            $"<d:response><d:href>/nc/tasks/child.ics</d:href><d:propstat><d:prop><d:getetag>&quot;c1&quot;</d:getetag><c:calendar-data>{child}</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"))));
+        using var client = new NextcloudDavClient(settings, http);
+        var source = new NextcloudDavSource("nextcloud-calendar:tree", "tree", "calendar", new Uri("https://cloud.example/nc/tasks/"));
+        var imported = await new NextcloudTaskSync(client).SyncAsync(source, new JsonArray(),
+            new JsonArray(), 0, true, CancellationToken.None);
+        var tasks = imported.Tasks.OfType<JsonObject>().ToDictionary(item => ContactFields.Text(item, "uid"), StringComparer.Ordinal);
+        TestAssert.That(tasks.Count == 2 && ContactFields.Text(tasks["child"], "elternUid") == "parent",
+            "Eine Teilaufgabe in einer eigenen CalDAV-Ressource verlor ihre Hauptaufgabe.");
+    }
+
+    private static async Task TestHostileServers(NextcloudMailboxSettingsStore settings)
+    {
+        var calls = 0;
+        using (var http = new HttpClient(new Handler(_ =>
+               {
+                   calls++; return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Redirect) { Headers = { Location = new Uri("https://attacker.invalid/steal") } });
+               })))
+        using (var client = new NextcloudDavClient(settings, http))
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => client.ListSourcesAsync(CancellationToken.None), "DAV-Discovery folgte einem fremden Origin.");
+        TestAssert.That(calls == 1, "Fremder Redirect löste weitere authentisierte Aufrufe aus.");
+
+        using (var http = new HttpClient(new Handler(_ => Task.FromResult(Xml("<?xml version=\"1.0\"?><!DOCTYPE x [<!ENTITY e SYSTEM \"file:///etc/passwd\">]><d:multistatus xmlns:d=\"DAV:\"><d:response><d:href>&e;</d:href></d:response></d:multistatus>")))))
+        using (var client = new NextcloudDavClient(settings, http))
+            await TestAssert.ThrowsAsync<System.Xml.XmlException>(() => client.ListSourcesAsync(CancellationToken.None), "DAV-Discovery erlaubte DTD/Entities.");
+
+        foreach (var status in new[] { HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden, HttpStatusCode.InsufficientStorage })
+        {
+            using var http = new HttpClient(new Handler(_ => Task.FromResult(new HttpResponseMessage(status)))); using var client = new NextcloudDavClient(settings, http);
+            await TestAssert.ThrowsAsync<HttpRequestException>(() => client.ListSourcesAsync(CancellationToken.None), $"DAV-Status {(int)status} wurde verschluckt.");
+        }
+
+        using (var http = new HttpClient(new Handler(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.MultiStatus) { Content = new ByteArrayContent(new byte[16 * 1024 * 1024 + 1]) }))))
+        using (var client = new NextcloudDavClient(settings, http))
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => client.ListSourcesAsync(CancellationToken.None), "Übergroße DAV-Antwort wurde akzeptiert.");
+
+        using (var http = new HttpClient(new CancellableHandler()))
+        using (var client = new NextcloudDavClient(settings, http))
+        using (var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(20)))
+            await TestAssert.ThrowsAsync<TaskCanceledException>(() => client.ListSourcesAsync(cancellation.Token), "DAV-Abbruch wurde nicht an den Aufrufer gemeldet.");
+
+        var localAttachmentCalls = 0;
+        using (var http = new HttpClient(new Handler(_ =>
+               {
+                   localAttachmentCalls++;
+                   return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Created));
+               })))
+        using (var client = new NextcloudDavClient(settings, http))
+        {
+            var calendar = new NextcloudDavSource("nextcloud-calendar:local", "local", "calendar", new Uri("https://cloud.example/nc/book/"));
+            const string localIcs = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:local\r\nATTACH;X-REF=\"urn:test\":file:///C:/Users/Mia/geheim.pdf\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+            await TestAssert.ThrowsAsync<InvalidOperationException>(() => client.CreateAsync(calendar, "local", ".ics", "text/calendar", localIcs, CancellationToken.None),
+                "CalDAV-PUT akzeptierte einen lokalen ATTACH-Pfad.");
+            TestAssert.That(localAttachmentCalls == 0 && localIcs.Contains("file:///C:/Users/Mia/geheim.pdf", StringComparison.Ordinal),
+                "Die lokale ATTACH-Sperre griff erst nach einem Netzwerkaufruf oder veränderte Rohdaten.");
+        }
+
+        foreach (var responseXml in new[]
+        {
+            "<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>/nc/book/a.ics</d:href><d:propstat><d:prop><c:calendar-data>BEGIN:VCALENDAR&#13;&#10;END:VCALENDAR</c:calendar-data></d:prop><d:status>HTTP/1.1 507 Insufficient Storage</d:status></d:propstat></d:response></d:multistatus>",
+            "<d:multistatus xmlns:d=\"DAV:\"><d:response><d:href>/nc/book/a.ics</d:href></d:response></d:multistatus>"
+        })
+        {
+            using var http = new HttpClient(new Handler(_ => Task.FromResult(Xml(responseXml))));
+            using var client = new NextcloudDavClient(settings, http);
+            var calendar = new NextcloudDavSource("nextcloud-calendar:x", "x", "calendar", new Uri("https://cloud.example/nc/book/"));
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => client.ReadCalendarAsync(calendar, CancellationToken.None),
+                "Partieller oder statusloser HTTP 207 wurde als vollständiger REPORT akzeptiert.");
+        }
+
+        using (var http = new HttpClient(new Handler(_ => Task.FromResult(Xml(
+                   "<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>/nc/book/a.ics</d:href><d:propstat><d:prop><d:getetag>&quot;x&quot;</d:getetag><c:calendar-data>unlesbar</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>")))))
+        using (var client = new NextcloudDavClient(settings, http))
+        {
+            var calendar = new NextcloudDavSource("nextcloud-calendar:x", "x", "calendar", new Uri("https://cloud.example/nc/book/"));
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => new NextcloudCalendarSync(client).SyncAsync(calendar,
+                new JsonArray(), new JsonArray(), new JsonArray(), 0, true, CancellationToken.None),
+                "Unlesbare ICS-Payload wurde als leerer Kalender interpretiert.");
+        }
+
+        const string ownedCalendar = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:owned\r\nDTSTART;VALUE=DATE:20260817\r\nSUMMARY:Owned\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        using (var http = new HttpClient(new Handler(_ => Task.FromResult(Xml(
+                   $"<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>/nc/book/owned.ics</d:href><d:propstat><d:prop><d:getetag>&quot;o1&quot;</d:getetag><c:calendar-data>{ownedCalendar}</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>")))))
+        using (var client = new NextcloudDavClient(settings, http))
+        {
+            var calendar = new NextcloudDavSource("nextcloud-calendar:owned", "owned", "calendar",
+                new Uri("https://cloud.example/nc/book/"));
+            var imported = await new NextcloudCalendarSync(client).SyncAsync(calendar,
+                new JsonArray(), new JsonArray(), new JsonArray(), 1, false, CancellationToken.None);
+            TestAssert.That(imported.Termine.Single()?["syncKalenderUid"]?.GetValue<string>() == calendar.Uid,
+                "Importierter CalDAV-Termin besitzt seinen Quellkalender nicht.");
+        }
+
+        var calendarDeletes = 0; var calendarPuts = 0;
+        const string deletedUid = "delete-from-both";
+        const string firstCalendar = "nextcloud-calendar:first";
+        const string secondDeleteCalendar = "nextcloud-calendar:second";
+        using (var http = new HttpClient(new Handler(request =>
+               {
+                    if (request.Method == HttpMethod.Delete)
+                   {
+                       calendarDeletes++;
+                        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent));
+                    }
+                    if (request.Method == HttpMethod.Put)
+                    {
+                        calendarPuts++;
+                        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent) { Headers = { ETag = new System.Net.Http.Headers.EntityTagHeaderValue("\"d2\"") } });
+                    }
+                    var collection = request.RequestUri!.AbsolutePath.EndsWith("/first/", StringComparison.Ordinal) ? "first" : "second";
+                    var href = $"/nc/calendar/{collection}/item.ics";
+                    var task = collection == "first" ? "BEGIN:VTODO\r\nUID:keep-task\r\nSUMMARY:Keep\r\nEND:VTODO\r\n" : "";
+                    var body = $"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:{deletedUid}\r\nDTSTART;VALUE=DATE:20260817\r\nSUMMARY:Delete\r\nEND:VEVENT\r\n{task}END:VCALENDAR\r\n";
+                   return Task.FromResult(Xml($"<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>{href}</d:href><d:propstat><d:prop><d:getetag>&quot;d1&quot;</d:getetag><c:calendar-data>{body}</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"));
+               })))
+        using (var client = new NextcloudDavClient(settings, http))
+        {
+            var first = new NextcloudDavSource(firstCalendar, "first", "calendar", new Uri("https://cloud.example/nc/calendar/first/"));
+            var second = new NextcloudDavSource(secondDeleteCalendar, "second", "calendar", new Uri("https://cloud.example/nc/calendar/second/"));
+            var suffix = "#" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(deletedUid))).ToLowerInvariant();
+            var tombstones = new JsonArray(new JsonObject
+            {
+                ["uid"] = deletedUid, ["syncKalenderUid"] = first.Uid,
+                ["syncQuellen"] = new JsonObject
+                {
+                    [first.Uid] = new JsonObject { ["id"] = "https://cloud.example/nc/calendar/first/item.ics" + suffix, ["etag"] = "\"d1\"" },
+                    [second.Uid] = new JsonObject { ["id"] = "https://cloud.example/nc/calendar/second/item.ics" + suffix, ["etag"] = "\"d1\"" }
+                }
+            });
+            var afterFirst = await new NextcloudCalendarSync(client).SyncAsync(first,
+                new JsonArray(), new JsonArray(), tombstones, 1, false, CancellationToken.None);
+            TestAssert.That(afterFirst.Deleted == 1 && afterFirst.Tombstones.Count == 1 &&
+                ContactFields.Source(afterFirst.Tombstones[0]!.AsObject(), first.Uid) is null &&
+                ContactFields.Source(afterFirst.Tombstones[0]!.AsObject(), second.Uid) is not null &&
+                afterFirst.Tombstones[0]?["syncKalenderUid"]?.GetValue<string>() == second.Uid,
+                "Erste CalDAV-Löschung verwarf die noch offene zweite Kalenderzuordnung.");
+            var afterSecond = await new NextcloudCalendarSync(client).SyncAsync(second,
+                new JsonArray(), new JsonArray(), afterFirst.Tombstones, 1, false, CancellationToken.None);
+            TestAssert.That(afterSecond.Deleted == 1 && afterSecond.Tombstones.Count == 0 && calendarDeletes == 1 && calendarPuts == 1,
+                "Terminlöschung bewahrte eine co-lokalisierte Aufgabe nicht per PUT oder löschte eine leere Ressource nicht per DELETE.");
+        }
+
+        const string mixedCards = "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:u1\r\nFN:Valid\r\nEND:VCARD\r\nBEGIN:VCARD\r\nVERSION:3.0\r\nUID:bad\r\nEND:VCARD\r\n";
+        using (var http = new HttpClient(new Handler(_ => Task.FromResult(Xml(
+                   $"<d:multistatus xmlns:d=\"DAV:\" xmlns:card=\"urn:ietf:params:xml:ns:carddav\"><d:response><d:href>/nc/book/mixed.vcf</d:href><d:propstat><d:prop><d:getetag>&quot;x&quot;</d:getetag><card:address-data>{mixedCards}</card:address-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>")))))
+        using (var client = new NextcloudDavClient(settings, http))
+        {
+            var book = new NextcloudDavSource("nextcloud-addressbook:mixed", "mixed", "addressbook", new Uri("https://cloud.example/nc/book/"));
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => new NextcloudCardDavRemote(client, book).ReadAsync(CancellationToken.None),
+                "Gemischte gültige/ungültige vCard-Payload wurde teilweise übernommen.");
+        }
+
+        var deletes = 0;
+        const string mixedCalendar = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:valid\r\nDTSTART:20260817T100000Z\r\nSUMMARY:Valid\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:bad\r\nSUMMARY:Invalid\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        using (var http = new HttpClient(new Handler(request =>
+               {
+                   if (request.Method == HttpMethod.Delete) deletes++;
+                   return Task.FromResult(Xml($"<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>/nc/calendar/mixed.ics</d:href><d:propstat><d:prop><d:getetag>&quot;x&quot;</d:getetag><c:calendar-data>{mixedCalendar}</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"));
+               })))
+        using (var client = new NextcloudDavClient(settings, http))
+        {
+            var calendar = new NextcloudDavSource("nextcloud-calendar:mixed", "mixed", "calendar", new Uri("https://cloud.example/nc/calendar/"));
+            var tombstones = new JsonArray(new JsonObject { ["uid"] = "valid", ["syncQuellen"] = new JsonObject
+                { [calendar.Uid] = new JsonObject { ["id"] = "https://cloud.example/nc/calendar/mixed.ics" } } });
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => new NextcloudCalendarSync(client).SyncAsync(calendar,
+                new JsonArray(), new JsonArray(), tombstones, 1, false, CancellationToken.None),
+                "Gemischte gültige/ungültige ICS-Payload wurde teilweise übernommen.");
+            TestAssert.That(deletes == 0, "Aus einer unvollständig geparsten DAV-Payload wurde eine Löschung abgeleitet.");
+        }
+
+        const string irrelevantCalendar = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTIMEZONE\r\nTZID:UTC\r\nEND:VTIMEZONE\r\nBEGIN:VJOURNAL\r\nUID:journal\r\nEND:VJOURNAL\r\nBEGIN:VFREEBUSY\r\nUID:busy\r\nEND:VFREEBUSY\r\nEND:VCALENDAR\r\n";
+        using (var http = new HttpClient(new Handler(_ => Task.FromResult(Xml(
+                   $"<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>/nc/calendar/irrelevant.ics</d:href><d:propstat><d:prop><d:getetag>&quot;i1&quot;</d:getetag><c:calendar-data>{irrelevantCalendar}</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>")))))
+        using (var client = new NextcloudDavClient(settings, http))
+        {
+            var calendar = new NextcloudDavSource("nextcloud-calendar:irrelevant", "irrelevant", "calendar", new Uri("https://cloud.example/nc/calendar/"));
+            var appointments = await new NextcloudCalendarSync(client).SyncAsync(calendar, new JsonArray(), new JsonArray(), new JsonArray(), 1, true, CancellationToken.None);
+            var tasks = await new NextcloudTaskSync(client).SyncAsync(calendar, new JsonArray(), new JsonArray(), 1, true, CancellationToken.None);
+            TestAssert.That(appointments.Imported == 0 && tasks.Imported == 0,
+                "VJOURNAL/VFREEBUSY/VTIMEZONE-only Ressourcen wurden nicht als irrelevant übersprungen.");
+        }
+
+        const string malformedTask = "BEGIN:VCALENDAR\r\nBEGIN:VTODO\r\nUID:bad-task\r\nDUE:not-a-date\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+        using (var http = new HttpClient(new Handler(_ => Task.FromResult(Xml(
+                   $"<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response><d:href>/nc/calendar/bad-task.ics</d:href><d:propstat><d:prop><d:getetag>&quot;b1&quot;</d:getetag><c:calendar-data>{malformedTask}</c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>")))))
+        using (var client = new NextcloudDavClient(settings, http))
+        {
+            var calendar = new NextcloudDavSource("nextcloud-calendar:bad-task", "bad-task", "calendar", new Uri("https://cloud.example/nc/calendar/"));
+            await TestAssert.ThrowsAsync<InvalidDataException>(() => new NextcloudTaskSync(client).SyncAsync(calendar,
+                new JsonArray(), new JsonArray(), 1, true, CancellationToken.None),
+                "Ein genuinely malformed VTODO wurde als irrelevante Komponente übersprungen.");
+        }
+
+        var source = new NextcloudDavSource("nextcloud-addressbook:x", "x", "addressbook", new Uri("https://cloud.example/nc/book/"));
+        using (var http = new HttpClient(new Handler(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.PreconditionFailed)))))
+        using (var client = new NextcloudDavClient(settings, http))
+            await TestAssert.ThrowsAsync<InvalidOperationException>(() => client.UpdateAsync(new Uri("https://cloud.example/nc/book/a.vcf"), "\"old\"", "text/vcard", "BEGIN:VCARD\r\nEND:VCARD\r\n", CancellationToken.None), "HTTP 412 wurde nicht als ETag-Konflikt gemeldet.");
+        var resumeCalls = 0;
+        const string resumedCard = "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:u1\r\nFN:Probe\r\nEND:VCARD\r\n";
+        using (var http = new HttpClient(new Handler(_ => Task.FromResult(++resumeCalls == 1
+                   ? new HttpResponseMessage(HttpStatusCode.PreconditionFailed)
+                   : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(resumedCard),
+                       Headers = { ETag = new System.Net.Http.Headers.EntityTagHeaderValue("\"resumed\"") } }))))
+        using (var client = new NextcloudDavClient(settings, http))
+        {
+            var resumed = await client.CreateAsync(source, "u1", ".vcf", "text/vcard", resumedCard, CancellationToken.None);
+            TestAssert.That(resumed.ETag == "\"resumed\"" && resumeCalls == 2,
+                "Ein bereits erfolgreicher deterministischer PUT blieb nach HTTP 412 dauerhaft blockiert.");
+        }
+        _ = source;
+    }
+
+    private static void TestRoundtrips()
+    {
+        const string ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:series\r\nDTSTART;TZID=Europe/Berlin:20260817T100000\r\nDTEND;TZID=Europe/Berlin:20260817T110000\r\nSUMMARY:Serie\r\nRRULE:FREQ=MONTHLY;BYDAY=MO;BYSETPOS=-1\r\nEXDATE;TZID=Europe/Berlin:20260928T100000\r\nRECURRENCE-ID;TZID=Europe/Berlin:20261031T100000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        var parsed = ExchangeCodec.ParseIcs(ics); using var calendar = JsonDocument.Parse(parsed.Termine.ToJsonString()); var written = ExchangeCodec.WriteIcs("ics-termine", calendar.RootElement).Text;
+        TestAssert.That(written.Contains("RRULE:FREQ=MONTHLY;BYDAY=MO;BYSETPOS=-1", StringComparison.Ordinal) && written.Contains("EXDATE;TZID=Europe/Berlin:20260928T100000", StringComparison.Ordinal) && written.Contains("RECURRENCE-ID;TZID=Europe/Berlin:20261031T100000", StringComparison.Ordinal), "CalDAV-ICS-Roundtrip verlor RRULE/EXDATE/RECURRENCE-ID.");
+
+        const string mixedTask = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:event\r\nDTSTART;VALUE=DATE:20260817\r\nSUMMARY:Termin\r\nEND:VEVENT\r\nBEGIN:VTODO\r\nUID:child\r\nSUMMARY:Kind\r\nRELATED-TO;RELTYPE=PARENT:parent\r\nRELATED-TO;RELTYPE=SIBLING:foreign\r\nX-MAGNOLIE-REIHENFOLGE:7\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+        var task = ExchangeCodec.ParseIcs(mixedTask).Aufgaben.Single()!.AsObject();
+        task["titel"] = "Geändert";
+        var changedTask = ExchangeCodec.ReplaceCalendarTask(mixedTask, task);
+        TestAssert.That(task["elternUid"]?.GetValue<string>() == "parent" && task["reihenfolge"]?.GetValue<int>() == 7 &&
+            changedTask.Contains("BEGIN:VEVENT", StringComparison.Ordinal) && changedTask.Contains("SUMMARY:Termin", StringComparison.Ordinal) &&
+            changedTask.Count("RELATED-TO;RELTYPE=PARENT:parent") == 1 && changedTask.Contains("RELATED-TO;RELTYPE=SIBLING:foreign", StringComparison.Ordinal),
+            "Gemischter CalDAV-VTODO-Roundtrip verlor Hierarchie, fremde Beziehung oder VEVENT.");
+        var withoutTask = ExchangeCodec.RemoveCalendarTask(changedTask, "child");
+        TestAssert.That(withoutTask is not null && withoutTask.Contains("BEGIN:VEVENT", StringComparison.Ordinal) && !withoutTask.Contains("BEGIN:VTODO", StringComparison.Ordinal),
+            "VTODO-Löschung beschädigte eine gemischte Kalenderressource.");
+        var withoutEvent = ExchangeCodec.RemoveCalendarEvent(changedTask, "event");
+        TestAssert.That(withoutEvent is not null && withoutEvent.Contains("BEGIN:VTODO", StringComparison.Ordinal) && !withoutEvent.Contains("BEGIN:VEVENT", StringComparison.Ordinal) &&
+            ExchangeCodec.RemoveCalendarEvent("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:event\r\nDTSTART;VALUE=DATE:20260817\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n", "event") is null,
+            "VEVENT-Löschung beschädigte eine gemischte Ressource oder behielt eine leere VCALENDAR-Hülle.");
+
+        var seriesResource = File.ReadAllText(Path.Combine("tests", "fixtures", "caldav-series-resource.ics"));
+        var series = ExchangeCodec.ParseIcs(seriesResource);
+        var master = series.Termine.OfType<JsonObject>().Single(value =>
+            !value["icsRoundtrip"]!.AsArray().Any(line => line!.GetValue<string>().StartsWith("RECURRENCE-ID", StringComparison.Ordinal)));
+        master["titel"] = "Lokal geänderte Serienrunde";
+        var merged = ExchangeCodec.ReplaceCalendarEvent(seriesResource, master);
+        var moved = series.Termine.OfType<JsonObject>().Single(value => !ReferenceEquals(value, master));
+        moved["titel"] = "Lokal verschobene Instanz";
+        merged = ExchangeCodec.ReplaceCalendarEvent(merged, moved);
+        TestAssert.That(merged.StartsWith("BEGIN:VCALENDAR", StringComparison.Ordinal) &&
+            merged.Count("BEGIN:VEVENT") == 2 && merged.Contains("SUMMARY:Lokal geänderte Serienrunde", StringComparison.Ordinal) &&
+            merged.Contains("SUMMARY:Lokal verschobene Instanz", StringComparison.Ordinal) &&
+            merged.Contains("RECURRENCE-ID;TZID=Europe/Berlin:20261102T100000", StringComparison.Ordinal) &&
+            merged.Contains("EXDATE;TZID=Europe/Berlin:20261026T100000", StringComparison.Ordinal) &&
+            merged.Contains("BEGIN:VTIMEZONE", StringComparison.Ordinal) && merged.Count("BEGIN:VALARM") == 2 &&
+            merged.Count("DESCRIPTION:Reminder") == 1 &&
+            merged.Contains("X-EXAMPLE-META;X-TOKEN=alpha:opaque-value", StringComparison.Ordinal),
+            "CalDAV-Serien-PUT zerlegte die Ressource oder verlor Zeitzone, Override, Ausnahme, Alarm oder unbekannte Parameter.");
+
+        const string anniversaryResource = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:birthday\r\nDTSTART;VALUE=DATE:19800403\r\nRRULE:FREQ=YEARLY\r\nCATEGORIES:Geburtstag\r\nX-MAGNOLIE-TYPE-ID:birthday\r\nSUMMARY:Alt\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:other\r\nDTSTART;VALUE=DATE:20260904\r\nSUMMARY:Unberührt\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        var anniversary = ExchangeCodec.ParseIcs(anniversaryResource).Jahrestage.Single()!.AsObject();
+        var placeholderResource = anniversaryResource.Replace("19800403", "16040403", StringComparison.Ordinal);
+        var placeholder = ExchangeCodec.ParseIcs(placeholderResource).Jahrestage.Single()!.AsObject();
+        TestAssert.That(ContactFields.Text(placeholder, "datum") == "--04-03",
+            "Native ICS birthday data disagreed with the yearless frontend synchronization baseline.");
+        var repairedResource = ExchangeCodec.ReplaceCalendarAnniversary(placeholderResource, placeholder);
+        TestAssert.That(!repairedResource.Contains("16040403", StringComparison.Ordinal) &&
+            ContactFields.Text(ExchangeCodec.ParseIcs(repairedResource).Jahrestage.Single()!.AsObject(), "datum") == "--04-03" &&
+            repairedResource.Contains("UID:other", StringComparison.Ordinal),
+            "Writing the corrected ICS birthday lost its yearless date or a neighboring event.");
+        anniversary["name"] = "Neu";
+        var changedAnniversary = ExchangeCodec.ReplaceCalendarAnniversary(anniversaryResource, anniversary);
+        TestAssert.That(changedAnniversary.Count("BEGIN:VEVENT") == 2 && changedAnniversary.Contains("SUMMARY:Neu", StringComparison.Ordinal) &&
+            changedAnniversary.Contains("UID:other", StringComparison.Ordinal) && changedAnniversary.Contains("SUMMARY:Unberührt", StringComparison.Ordinal),
+            "Ein Jahrestags-PUT überschrieb benachbarte Ereignisse derselben CalDAV-Ressource.");
+
+        using (var seriesDocument = JsonDocument.Parse(series.Termine.ToJsonString()))
+        {
+            var seriesRoundtrip = ExchangeCodec.WriteIcs("ics-termine", seriesDocument.RootElement).Text;
+            TestAssert.That(seriesRoundtrip.Contains("X-EXAMPLE-META;X-TOKEN=alpha:opaque-value", StringComparison.Ordinal) &&
+                seriesRoundtrip.Contains("X-APPLE-TRAVEL-ADVISORY-BEHAVIOR:AUTOMATIC", StringComparison.Ordinal),
+                "ICS-Roundtrip verlor unbekannte unterstützbare Eigenschaften oder Parameter.");
+        }
+
+        var photo = Convert.ToBase64String(new byte[] { 0xff, 0xd8, 0xff, 0xd9 });
+        var vcf = $"BEGIN:VCARD\r\nVERSION:3.0\r\nN:Probe;Änne;;;\r\nFN:Änne Probe\r\nTEL;TYPE=HOME:1\r\nTEL;TYPE=CELL:2\r\nEMAIL:a@example.test\r\nEMAIL:b@example.test\r\nPHOTO;ENCODING=b;TYPE=JPEG:{photo}\r\nEND:VCARD\r\n";
+        var contact = ExchangeCodec.ParseVCard(vcf); using var cards = JsonDocument.Parse(contact.Kontakte.ToJsonString()); var roundtrip = ExchangeCodec.WriteVCard(cards.RootElement).Text;
+        TestAssert.That(roundtrip.Count(value => value == '\n') >= 8 && roundtrip.Contains(photo, StringComparison.Ordinal) && roundtrip.Contains("b@example.test", StringComparison.Ordinal), "CardDAV-vCard-Roundtrip verlor Foto oder Mehrfachwerte.");
+
+        var providers = ExchangeCodec.ParseVCard(File.ReadAllText(Path.Combine("tests", "fixtures", "provider-vcards.vcf")));
+        using var providerDocument = JsonDocument.Parse(providers.Kontakte.ToJsonString());
+        var providerRoundtrip = ExchangeCodec.WriteVCard(providerDocument.RootElement).Text;
+        TestAssert.That(providers.Kontakte.Select(item => item?["uid"]?.ToString()).SequenceEqual(
+                new[] { "thunderbird-original-uid", "apple-original-uid", "nextcloud-original-uid" }) &&
+            providerRoundtrip.Contains("X-MOZILLA-HTML:TRUE", StringComparison.Ordinal) &&
+            providerRoundtrip.Contains("X-ABRELATEDNAMES;TYPE=friend:Grace Hopper", StringComparison.Ordinal) &&
+            providerRoundtrip.Contains("KIND:individual", StringComparison.Ordinal) &&
+            providerRoundtrip.Contains("IMPP;PREF=1:xmpp:nora@example.test", StringComparison.Ordinal) &&
+            providerRoundtrip.Contains(";PREF=1:ada@example.test", StringComparison.Ordinal) &&
+            providerRoundtrip.Contains(";X-SERVICE-TYPE=signal:0203 1", StringComparison.Ordinal),
+            "vCard 2.1/3.0/4.0 verlor Anbieterfelder, Parameter oder Original-UIDs.");
+    }
+
+    private static async Task TestNextcloudAnniversaries(NextcloudMailboxSettingsStore settings, string root)
+    {
+        var cases = new (string Properties, string Expected)[]
+        {
+            ("X-ANNIVERSARY:20210907", "2021-09-07"),
+            ("X-ANNIVERSARY;X-APPLE-OMIT-YEAR=1604:1604-09-07", "--09-07"),
+            ("X-ANNIVERSARY:16040907", "1604-09-07"),
+            ("X-ANNIVERSARY;X-APPLE-OMIT-YEAR=2000:16040907", "1604-09-07"),
+            ("item1.X-ABDATE:20210907\nitem1.X-ABLABEL:_$!<Anniversary>!$_", "2021-09-07"),
+            ("item1.X-ABDATE;X-APPLE-OMIT-YEAR=\"1604\":16040907\nITEM1.X-ABLABEL:Anniversary", "--09-07"),
+            ("item1.X-ABDATE:16040907\nitem1.X-ABLABEL:_$!<Anniversary>!$_", "1604-09-07"),
+            ("item1.X-ABDATE:20210907\nitem1.X-ABLABEL:Custom date", ""),
+            ("item1.X-ABDATE:20210907\nitem2.X-ABLABEL:Anniversary", ""),
+            ("X-ABDATE:20210907", ""),
+            ("X-ANNIVERSARY:20210907\nANNIVERSARY:--0229", "--02-29"),
+            ("ANNIVERSARY:20000301\nX-ANNIVERSARY:20210907", "2000-03-01"),
+            ("X-ANNIVERSARY:20210907\nANNIVERSARY:invalid", "")
+        };
+        foreach (var (properties, expected) in cases)
+        {
+            var parsed = ExchangeCodec.ParseVCard("BEGIN:VCARD\nVERSION:4.0\nUID:synthetic\nFN:Synthetic\n" + properties + "\nEND:VCARD");
+            TestAssert.That(ContactFields.Text(parsed.Kontakte[0]!.AsObject(), "jubilaeum") == expected,
+                "Anniversary alias precedence, semantic label, or explicit omitted-year metadata was lost.");
+            if (expected.Length == 0) continue;
+            using var saved = JsonDocument.Parse(parsed.Kontakte.ToJsonString());
+            var again = ExchangeCodec.ParseVCard(ExchangeCodec.WriteVCard(saved.RootElement).Text);
+            TestAssert.That(ContactFields.Text(again.Kontakte[0]!.AsObject(), "jubilaeum") == expected, "Anniversary changed on save/export/reimport.");
+        }
+
+        var fixture = File.ReadAllText(Path.Combine("tests", "fixtures", "nextcloud-anniversaries.vcf"));
+        var rows = Regex.Matches(fixture, "BEGIN:VCARD.*?END:VCARD", RegexOptions.Singleline)
+            .Select((match, index) => (Href: "https://cloud.example/nc/addressbooks/" + index + ".vcf", Text: match.Value, ETag: "\"base-" + index + "\""))
+            .ToDictionary(row => row.Href, row => (row.Text, row.ETag));
+        var writes = 0;
+        using var http = new HttpClient(new Handler(async request =>
+        {
+            if (request.Method.Method == "REPORT") return Xml("<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:carddav\">" +
+                string.Concat(rows.Select(row => "<d:response><d:href>" + row.Key + "</d:href><d:propstat><d:prop><d:getetag>" + WebUtility.HtmlEncode(row.Value.ETag) +
+                    "</d:getetag><c:address-data>" + WebUtility.HtmlEncode(row.Value.Text) + "</c:address-data></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>")) + "</d:multistatus>");
+            TestAssert.That(request.Method == HttpMethod.Put && rows.TryGetValue(request.RequestUri!.AbsoluteUri, out var prior) &&
+                request.Headers.GetValues("If-Match").Single() == prior.ETag, "Anniversary update used the wrong source ETag.");
+            var text = (await request.Content!.ReadAsStringAsync()).Replace("\r\n", "\n", StringComparison.Ordinal).Replace("VERSION:4.0", "VERSION:3.0", StringComparison.Ordinal);
+            text = Regex.Replace(text, @"(?m)^ANNIVERSARY:--(\d{2})(\d{2})$", "X-ANNIVERSARY;X-APPLE-OMIT-YEAR=1604:1604-$1-$2");
+            text = Regex.Replace(text, @"(?m)^ANNIVERSARY:", "X-ANNIVERSARY:");
+            var etag = "\"write-" + ++writes + "\"";
+            rows[request.RequestUri!.AbsoluteUri] = (text, etag);
+            return new HttpResponseMessage(HttpStatusCode.NoContent) { Headers = { ETag = new System.Net.Http.Headers.EntityTagHeaderValue(etag) } };
+        }));
+        using var client = new NextcloudDavClient(settings, http);
+        var source = new NextcloudDavSource("nextcloud-addressbook:anniversary", "Synthetic", "addressbook", new Uri("https://cloud.example/nc/addressbooks/"));
+        var remote = new NextcloudCardDavRemote(client, source);
+        var engine = new ContactSyncEngine();
+        var state = await engine.SyncAsync(source.Uid, [], [], 0, remote, additiveOnly: true);
+        foreach (var item in state.Contacts.OfType<JsonObject>()) { item["notiz"] = "Saved synthetic edit"; item["geaendert"] = 100L; }
+        var path = Path.Combine(root, "anniversary-state.json");
+        for (var followup = 0; followup < 3; followup++)
+        {
+            new AtomicStore().Write(path, state.Contacts.ToJsonString());
+            var saved = JsonNode.Parse(new AtomicStore().Read(path)!)!.AsArray();
+            state = await engine.SyncAsync(source.Uid, saved, [], followup == 0 ? 0 : 1000, remote);
+            CheckDates(state.Contacts);
+            TestAssert.That(writes == 2 && state.Counts.Errors == 0, "Normalized anniversary produced repeated updates or failed writes.");
+        }
+        var fresh = await engine.SyncAsync(source.Uid, [], [], 0, remote, additiveOnly: true);
+        CheckDates(fresh.Contacts);
+        for (var followup = 0; followup < 2; followup++)
+        {
+            new AtomicStore().Write(path, fresh.Contacts.ToJsonString());
+            fresh = await engine.SyncAsync(source.Uid, JsonNode.Parse(new AtomicStore().Read(path)!)!.AsArray(), [], 1000, remote);
+            CheckDates(fresh.Contacts);
+            TestAssert.That(writes == 2 && fresh.Counts.Errors == 0, "Fresh import/save/followup changed normalized anniversary resources.");
+        }
+
+        static void CheckDates(JsonArray contacts)
+        {
+            var values = contacts.OfType<JsonObject>().ToDictionary(value => ContactFields.Text(value, "uid"));
+            TestAssert.That(values.Count == 2 && ContactFields.Text(values["synthetic-full-anniversary"], "geburtstag") == "1980-03-01" &&
+                ContactFields.Text(values["synthetic-full-anniversary"], "jubilaeum") == "2021-09-07" &&
+                ContactFields.Text(values["synthetic-yearless-anniversary"], "geburtstag") == "--02-29" &&
+                ContactFields.Text(values["synthetic-yearless-anniversary"], "jubilaeum") == "--09-07", "Converted Nextcloud anniversary dates were lost.");
+        }
+    }
+
+    private static int Count(this string text, string value) =>
+        Regex.Matches(text, Regex.Escape(value), RegexOptions.CultureInvariant).Count;
+
+    private static void TestSyncJournal(string root)
+    {
+        using var commitContract = BridgeDispatcherContract.Parse("{\"cmd\":\"sync_commit\",\"transactionId\":\"" + new string('a', 64) + "\"}");
+        using var syncContract = BridgeDispatcherContract.Parse("{\"cmd\":\"sync\",\"transactionId\":\"" + new string('b', 64) + "\",\"wahl\":{},\"daten\":{}}");
+        var path = Path.Combine(root, "sync-journal.dpapi");
+        var journal = new NextcloudSyncJournal(path, new Protector());
+        var id = new string('c', 64);
+        var payload = new JsonObject { ["kontakte"] = new JsonArray(new JsonObject
+            { ["uid"] = "u1", ["syncQuellen"] = new JsonObject { ["nextcloud-addressbook:x"] = new JsonObject { ["id"] = "remote" } } }) };
+        journal.Save(id, "contacts", payload);
+        var raw = File.ReadAllText(path);
+        TestAssert.That(!raw.Contains("remote", StringComparison.Ordinal) && journal.Load() is { } loaded &&
+            loaded.Id == id && loaded.Phase == "contacts" && loaded.Payload["kontakte"]?[0]?["uid"]?.GetValue<string>() == "u1",
+            "Das atomare DPAPI-Synchronisationsjournal verlor den Provider-Zwischenstand oder blieb im Klartext.");
+        journal.Delete();
+        TestAssert.That(!File.Exists(path), "Das abgeschlossene Synchronisationsjournal blieb liegen.");
+
+        var phases = new[] { "contacts:nextcloud-addressbook:x", "calendar:nextcloud-calendar:y" };
+        foreach (var phase in phases)
+        {
+            journal.Save(id, phase, payload);
+            var restarted = new NextcloudSyncJournal(path, new Protector());
+            TestAssert.That(restarted.LoadFor(id, phases) is { Phase: var loadedPhase } && loadedPhase == phase,
+                $"Crash-Zwischenstand {phase} wurde beim Neustart nicht phasengenau fortgesetzt.");
+            TestAssert.That(restarted.Commit(id) && restarted.LoadFor(id, phases) is null,
+                $"Bestätigter Zwischenstand {phase} wurde beim Folgesync mit gleicher Epoch restauriert.");
+        }
+        journal.Save(id, "complete", payload);
+        TestAssert.That(journal.LoadFor(id, phases) is null && !File.Exists(path),
+            "Eine nicht konkrete oder bereits abgeschlossene Phase wurde als Resume verwendet.");
+        journal.Save(id, phases[0], payload);
+        var followingTransaction = new string('d', 64);
+        TestAssert.That(journal.LoadFor(followingTransaction, phases) is null && !File.Exists(path),
+            "Ein erfolgreicher Folgesync mit gleicher Sync-Epoch restaurierte Daten einer alten Transaktion.");
+        TestAssert.Throws<InvalidDataException>(() => journal.Save(id, phases[0], new JsonObject
+            { ["einstellungen"] = new JsonObject { ["anwendungskennwort"] = "secret" } }),
+            "Zugangsdaten wurden im Synchronisationsjournal akzeptiert.");
+    }
+
+    private static void TestDispatcherTaskStateAndBudget()
+    {
+        var source = File.ReadAllText("BridgeDispatcher.Sync.cs");
+        TestAssert.That(source.Contains("sourceCursors[\"aufgaben\"]", StringComparison.Ordinal) &&
+            source.Contains("[\"aufgabenInitialisiert\"] = true", StringComparison.Ordinal) &&
+            source.Contains("taskCursors[calendarId] = now", StringComparison.Ordinal),
+            "Aufgaben besitzen keinen separat persistierten Initialisierungscursor.");
+        TestAssert.That(source.Contains("additiveOnly || firstCalendarRun, operation.Token", StringComparison.Ordinal) &&
+            source.Contains("additiveOnly || firstTaskRun, operation.Token", StringComparison.Ordinal) &&
+            !source.Contains("CancelAfter(TimeSpan.FromSeconds(12))", StringComparison.Ordinal),
+            "Ein fortschreitender Kalender-/Aufgabenlauf wird noch mit dem Zeitbudget einer einzelnen HTTP-Anfrage abgebrochen.");
+        var catchPosition = source.IndexOf("catch (Exception error)", StringComparison.Ordinal);
+        var disposePosition = source.IndexOf("davClient?.Dispose()", catchPosition, StringComparison.Ordinal);
+        TestAssert.That(catchPosition >= 0 && disposePosition > catchPosition &&
+                        !source.Contains("App.syncFehler\", error.Message", StringComparison.Ordinal),
+            "Der DAV-Client bleibt auf Fehlerpfaden offen oder technische Syncfehler gelangen in die Oberfläche.");
+    }
+
+    private static async Task TestProgressingRequestBudgets(NextcloudMailboxSettingsStore settings)
+    {
+        using var handler = new ProgressingHandler();
+        using var http = DeadlineHttp.Create(TimeSpan.FromSeconds(1), handler);
+        using var client = new NextcloudDavClient(settings, http);
+        using var operation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var source = new NextcloudDavSource("nextcloud-calendar:" + new string('f', 64), "Progress", "calendar",
+            new Uri("https://cloud.example/nc/calendars/progress/"), false);
+        var elapsed = System.Diagnostics.Stopwatch.StartNew();
+        for (var index = 0; index < 4; index++)
+        {
+            var uid = "progress-" + index;
+            await client.CreateAsync(source, uid, ".ics", "text/calendar",
+                "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:" + uid + "\r\nDTSTART:20260928T120000Z\r\nSUMMARY:Progress\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n", operation.Token);
+        }
+        TestAssert.That(handler.Requests == 4 && elapsed.Elapsed > TimeSpan.FromSeconds(1) && !operation.IsCancellationRequested,
+            "A progressing multi-object upload incorrectly consumed one shared request timeout.");
+        handler.Stall = true;
+        await TestAssert.ThrowsAsync<OperationCanceledException>(() => client.CreateAsync(source, "stalled", ".ics", "text/calendar",
+            "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:stalled\r\nDTSTART:20260928T120000Z\r\nSUMMARY:Stalled\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n", operation.Token),
+            "Removing the batch timeout left a stalled request without its own deadline.");
+        TestAssert.That(!operation.IsCancellationRequested, "The stalled request was only stopped by the whole-run deadline.");
+    }
+
+    private sealed class ProgressingHandler : HttpMessageHandler
+    {
+        internal int Requests { get; private set; }
+        internal bool Stall { get; set; }
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            Requests++;
+            await Task.Delay(Stall ? Timeout.InfiniteTimeSpan : TimeSpan.FromMilliseconds(300), token);
+            return new HttpResponseMessage(HttpStatusCode.Created) { Headers = { ETag = new System.Net.Http.Headers.EntityTagHeaderValue("\"progress\"") } };
+        }
+    }
+
+    private static string Collections(string type, string ns, string href, string name) => $"<d:multistatus xmlns:d=\"DAV:\" xmlns:x=\"{ns}\"><d:response><d:href>{href}</d:href><d:propstat><d:prop><d:displayname>{name}</d:displayname><d:resourcetype><d:collection/><x:{type}/></d:resourcetype></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>";
+    private static HttpResponseMessage Xml(string xml) => new(HttpStatusCode.MultiStatus) { Content = new StringContent(xml, Encoding.UTF8, "application/xml") };
+    private static string Basic(string user, string password) => "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes(user + ":" + password));
+    private sealed record Request(string Method, string Uri, string Authorization, string Depth, string IfMatch, string Body);
+    private sealed class Handler(Func<HttpRequestMessage, Task<HttpResponseMessage>> response) : HttpMessageHandler { protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => response(request); }
+    private sealed class CancellableHandler : HttpMessageHandler { protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) { await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken); return new HttpResponseMessage(HttpStatusCode.OK); } }
+    private sealed class Protector : ISecretProtector { public byte[] Protect(byte[] plain) => plain.Select(value => (byte)(value ^ 0x5a)).Prepend((byte)1).ToArray(); public byte[] Unprotect(byte[] encrypted) => encrypted.Skip(1).Select(value => (byte)(value ^ 0x5a)).ToArray(); }
+    private sealed class CountingContactRemote(params RemoteContact[] contacts) : IContactRemote
+    {
+        internal int Writes { get; private set; }
+        internal bool FailWrites { get; init; }
+        public Task<IReadOnlyList<RemoteContact>> ReadAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<RemoteContact>>(contacts);
+        public Task<RemoteContact> CreateAsync(string uid, JsonObject contact, CancellationToken cancellationToken) => Write(contacts.FirstOrDefault() ?? new RemoteContact(uid, "", 0, contact, true));
+        public Task<RemoteContact> UpdateAsync(RemoteContact remote, string uid, JsonObject contact, CancellationToken cancellationToken) => Write(remote);
+        public Task DeleteAsync(RemoteContact remote, string uid, CancellationToken cancellationToken) { Writes++; return FailWrites ? Task.FromException(new IOException("write failed")) : Task.CompletedTask; }
+        private Task<RemoteContact> Write(RemoteContact value) { Writes++; return FailWrites ? Task.FromException<RemoteContact>(new IOException("write failed")) : Task.FromResult(value); }
+    }
+}

@@ -1,0 +1,65 @@
+{
+  "country": "FR",
+  "schoolYear": "2026-2027",
+  "baseRevision": "853c6f61d6d39b321ebf061f4d9df6b358556d52",
+  "complete": false,
+  "productTakeoverStatus": "pending",
+  "scopes": [
+    {
+      "scope": "FR-CO",
+      "status": "partial-reviewed",
+      "missing": 4,
+      "exact": 0,
+      "boundaryMismatch": 0,
+      "sourceConflict": false,
+      "productApproval": false,
+      "deleteAuthority": false
+    },
+    {
+      "scope": "FR-GP",
+      "status": "partial-reviewed",
+      "missing": 4,
+      "exact": 0,
+      "boundaryMismatch": 0,
+      "sourceConflict": true,
+      "productApproval": false,
+      "deleteAuthority": false
+    },
+    {
+      "scope": "FR-GY",
+      "status": "partial-reviewed",
+      "missing": 4,
+      "exact": 0,
+      "boundaryMismatch": 0,
+      "sourceConflict": true,
+      "productApproval": false,
+      "deleteAuthority": false
+    },
+    {
+      "scope": "FR-MQ",
+      "status": "partial-reviewed",
+      "missing": 5,
+      "exact": 0,
+      "boundaryMismatch": 0,
+      "sourceConflict": false,
+      "productApproval": false,
+      "deleteAuthority": false
+    },
+    {
+      "scope": "FR-RU",
+      "status": "partial-reviewed",
+      "missing": 0,
+      "exact": 3,
+      "boundaryMismatch": 1,
+      "sourceConflict": false,
+      "productApproval": false,
+      "deleteAuthority": false
+    }
+  ],
+  "remaining": [
+    "authoritative dated amendments and ICS raw verification",
+    "school cohorts and attendance boundaries",
+    "other territories and years",
+    "actual platform integration and independent verification"
+  ]
+}

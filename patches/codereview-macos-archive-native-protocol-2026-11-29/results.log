@@ -1,0 +1,17 @@
+Test Suite 'All tests' started at 2026-11-29 20:20:52.811
+Test Suite 'mag785-native.xctest' started at 2026-11-29 20:20:52.827
+Test Suite 'ArchiveImportProtocolTests' started at 2026-11-29 20:20:52.827
+Test Case 'ArchiveImportProtocolTests.testOriginalBytesAndValidReceipts' started at 2026-11-29 20:20:52.827
+Test Case 'ArchiveImportProtocolTests.testOriginalBytesAndValidReceipts' passed (0.009 seconds)
+Test Case 'ArchiveImportProtocolTests.testInvalidInput' started at 2026-11-29 20:20:52.836
+Test Case 'ArchiveImportProtocolTests.testInvalidInput' passed (0.113 seconds)
+Test Case 'ArchiveImportProtocolTests.testRejectForeignAndMalformedReceipts' started at 2026-11-29 20:20:52.949
+Test Case 'ArchiveImportProtocolTests.testRejectForeignAndMalformedReceipts' passed (0.006 seconds)
+Test Case 'ArchiveImportProtocolTests.testFramingErrorsAndClassicSeparation' started at 2026-11-29 20:20:52.955
+Test Case 'ArchiveImportProtocolTests.testFramingErrorsAndClassicSeparation' passed (0.005 seconds)
+Test Suite 'ArchiveImportProtocolTests' passed at 2026-11-29 20:20:52.960
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.133 (0.133) seconds
+Test Suite 'mag785-native.xctest' passed at 2026-11-29 20:20:52.960
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.133 (0.133) seconds
+Test Suite 'All tests' passed at 2026-11-29 20:20:52.960
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.133 (0.133) seconds
