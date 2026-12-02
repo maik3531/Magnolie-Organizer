@@ -1,0 +1,61 @@
+name: Review native Tablet school scope 860
+on:
+  push:
+    branches: [review/holiday-native-school-scope-tablet-860-20261202]
+permissions:
+  contents: read
+jobs:
+  kotlin-school-scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Compose pinned regional basis and test actual Kotlin product service
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 77f27ea4ae0e344c73db819f9ae7eef6a7900af9 HEAD
+          git diff --exit-code 77f27ea4ae0e344c73db819f9ae7eef6a7900af9 HEAD -- 'Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt' 'Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt' contracts/holiday-source-routing.json patches/review-regional-integrated-860
+          (cd patches/review-regional-integrated-860 && sha256sum -c SHA256SUMS)
+          for p in patches/review-regional-integrated-860/0*.patch; do git apply --check "$p"; git apply "$p"; done
+          python3 -B patches/review-regional-integrated-860/apply-desktop.py
+          git diff --exit-code -- contracts/holiday-source-routing.json
+          p="patches/codereview-holiday-native-school-scope-tablet-2026-12-02/tablet-school-scope-860.patch"
+          sha256sum "$p"
+          git apply --check "$p"
+          git show 45cd8da590a7f40c487ebfd9797ea1681f3e096e:patches/review-regional-kotlin-860/kotlin-host.py > "$RUNNER_TEMP/kotlin-host.py"
+          export JAVA_HOME="${JAVA_HOME_21_X64:-/usr/lib/jvm/java-21-openjdk-amd64}"
+          "$JAVA_HOME/bin/java" -version
+          git apply --include='Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt' "$p"
+          python3 -B - "$RUNNER_TEMP/kotlin-host.py" "$RUNNER_TEMP/before.py" <<'PY'
+          from pathlib import Path
+          import sys
+          s=Path(sys.argv[1]).read_text()
+          old='expected_tests = len(re.findall(r"@Test\\s+fun\\s+", (repo / SOURCES[-1]).read_text()))'
+          assert s.count(old)==1
+          s=s.replace(old,'expected_tests = 1').replace('if expected_tests < 30:', 'if expected_tests != 1:')
+          s=s.replace('"io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest"]','"io.gitlab.maik3531.magnolietabletbeta.HolidayServiceTest.explicitScopeBridgeAcceptsExactProfileAndEchoesRequest"]')
+          Path(sys.argv[2]).write_text(s)
+          PY
+          if python3 -B "$RUNNER_TEMP/before.py" --repository "$PWD" --expected-commit "$GITHUB_SHA" --output "$RUNNER_TEMP/before"; then
+            echo "Expected before-fix test failure did not occur"; exit 1
+          fi
+          python3 -B - "$RUNNER_TEMP/before" <<'PY'
+          from pathlib import Path
+          import sys, json, xml.etree.ElementTree as ET
+          p=Path(sys.argv[1]); m=json.loads((p/"manifest.json").read_text())
+          assert m["sourcesUnchanged"] and m["junit"]["tests"]==1 and m["junit"]["failures"]==1 and m["junit"]["errors"]==0 and m["junit"]["skipped"]==0
+          case=ET.parse(next(p.glob("TEST-*.xml"))).getroot().find("testcase")
+          f=case.find("failure")
+          assert case.get("name").startswith("explicitScopeBridgeAcceptsExactProfileAndEchoesRequest") and "holiday_invalid_query" in (f.get("message","")+(f.text or ""))
+          print("PASS reproduced missing explicit school scope on actual Query.fromMessage")
+          PY
+          git apply --reverse --include='Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt' "$p"
+          git apply --check "$p"
+          git apply "$p"
+          git apply --reverse --check "$p"
+          python3 -B "$RUNNER_TEMP/kotlin-host.py" --repository "$PWD" --expected-commit "$GITHUB_SHA" --output "$RUNNER_TEMP/after"
+          git diff --exit-code -- contracts/holiday-source-routing.json
