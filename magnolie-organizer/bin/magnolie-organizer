@@ -12508,46 +12508,64 @@ def tray_personal_sync_stand(telefon):
 
 def tray_medien_svg(logo, synchronisieren=False, kamera=False, notes=False, kde=False, spiegeln=False):
     """Keep the actual cover; change only its flower/actual activity marks."""
+    from xml.dom import minidom
+
     if any(type(value) is not bool for value in (synchronisieren, kamera, notes, kde, spiegeln)):
         raise ValueError('invalid_tray_state')
     with open(logo, "rb") as quelle:
         bild = quelle.read(2 * 1024 * 1024 + 1)
     if len(bild) > 2 * 1024 * 1024:
         raise ValueError("Tray logo is too large")
-    mime = "image/png" if bild.startswith(b"\x89PNG") else "image/svg+xml"
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"'
+    if bild.startswith(b"\x89PNG"):
+        if kamera or notes or kde or spiegeln:
+            raise ValueError('native_tray_vector_required')
+        uri = "data:image/png;base64," + base64.b64encode(bild).decode("ascii")
+        bild = (svg + ' xmlns:xlink="http://www.w3.org/1999/xlink">'
+                f'<image width="256" height="256" xlink:href="{uri}"/></svg>').encode("utf-8")
+    # Keep vector elements in the outer SVG so Qt and GTK render the same
+    # layers without asking the image loader to decode a nested SVG.
+    dokument = minidom.parseString(bild)
+    root = dokument.documentElement
     if kamera or notes or kde or spiegeln:
-        from xml.etree import ElementTree as ET
-        if mime != 'image/svg+xml':raise ValueError('native_tray_vector_required')
         farbe = '#ee9846' if notes and kde else '#ffffff' if notes else '#f7d777' if kde else '#d8b25c'
-        root = ET.fromstring(bild)
-        blumen = [node for node in root if node.tag.endswith('}g') and
-            node.get('transform') in ('translate(121,129.5) scale(1.9) translate(-32,-32)',
-                'translate(121,127.5) scale(1.9) translate(-32,-32)')]
-        if len(blumen) != 2:raise ValueError('native_tray_flower_required')
+        blumen = [knoten for knoten in root.childNodes
+                  if knoten.localName == "g" and knoten.namespaceURI == root.namespaceURI
+                  and knoten.getAttribute("transform") in (
+                      'translate(121,129.5) scale(1.9) translate(-32,-32)',
+                      'translate(121,127.5) scale(1.9) translate(-32,-32)')]
+        if len(blumen) != 2:
+            raise ValueError('native_tray_flower_required')
         if spiegeln:
-            root = ET.fromstring('''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+            dokument = minidom.parseString(svg + '''>
 <g id="phone"><rect x="57" y="10" width="142" height="236" rx="23" fill="#55291c" stroke="#d8b25c" stroke-width="6"/>
 <rect x="68" y="34" width="120" height="183" rx="6" fill="#e9ddbd"/>
 <path d="M108 23H148M119 232H137" stroke="#d8b25c" stroke-width="5" stroke-linecap="round"/></g></svg>''')
-            blume = blumen[1];blume.set('stroke', '#55291c');root.append(blume)
+            root = dokument.documentElement
+            blume = dokument.importNode(blumen[1], deep=True)
+            blume.setAttribute('stroke', '#55291c')
+            root.appendChild(blume)
         elif kamera:
-            for node in blumen:root.remove(node)
-        else:blumen[1].set('stroke', farbe)
-        bild = ET.tostring(root, encoding='utf-8')
-    inhalt = '<image width="256" height="256" href="data:%s;base64,%s"/>' % (
-        mime, base64.b64encode(bild).decode("ascii"))
-    if synchronisieren is True:
+            for blume in blumen:
+                root.removeChild(blume)
+        else:
+            blumen[1].setAttribute('stroke', farbe)
+    aufsatz = ""
+    if synchronisieren:
         # Two circular arrows around, not in place of, the central camera.
-        inhalt += '''<g id="sync" fill="none" stroke="#f7d777" stroke-width="12" stroke-linecap="round">
+        aufsatz += '''<g id="sync" fill="none" stroke="#f7d777" stroke-width="12" stroke-linecap="round">
 <path d="M66 113 A57 57 0 0 1 165 85 M176 143 A57 57 0 0 1 77 171"/>
 </g><g fill="#f7d777"><path d="M149 85 L178 96 L176 65 Z"/>
 <path d="M93 171 L64 160 L66 191 Z"/></g>'''
-    if kamera is True and not spiegeln:
-        inhalt += '''<g id="camera" fill="#302015" stroke="%s" stroke-width="7" stroke-linejoin="round">
+    if kamera and not spiegeln:
+        aufsatz += '''<g id="camera" fill="#302015" stroke="%s" stroke-width="7" stroke-linejoin="round">
 <path d="M84 108 H102 L109 98 H135 L142 108 H160 V151 H84 Z"/>
 <circle cx="122" cy="130" r="13"/></g>''' % farbe
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">'
-            + inhalt + '</svg>').encode("utf-8")
+    if aufsatz:
+        elemente = minidom.parseString(svg + ">" + aufsatz + "</svg>").documentElement
+        for knoten in elemente.childNodes:
+            root.appendChild(dokument.importNode(knoten, deep=True))
+    return root.toxml(encoding="utf-8")
 
 
 def zeiterfassung_ods_bytes(bericht):

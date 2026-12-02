@@ -1,5 +1,4 @@
 """Actual native SVG raster and state selection; no real phone or GUI install."""
-import base64
 from pathlib import Path
 from types import SimpleNamespace
 import xml.etree.ElementTree as ET
@@ -18,10 +17,10 @@ def test_native_book_flower_color_is_independent_of_sync_and_preserves_gold_fram
     logo = ROOT / 'symbole/magnolie-organizer.svg'
     data = product.tray_medien_svg(logo, sync, False, notes, kde)
     root = ET.fromstring(data); ns = {'s':'http://www.w3.org/2000/svg'}
-    cover = ET.fromstring(base64.b64decode(root.find('s:image', ns).get('href').split(',')[1]))
-    flower = next(node for node in cover if node.get('transform', '').startswith('translate(121,127.5)'))
+    assert data.startswith(b'<svg ') and root.find('s:image', ns) is None
+    flower = next(node for node in root if node.get('transform', '').startswith('translate(121,127.5)'))
     assert flower.get('stroke') == color
-    assert cover.find('s:rect[@x="42"]', ns).get('stroke') == '#d8b25c'
+    assert root.find('s:rect[@x="42"]', ns).get('stroke') == '#d8b25c'
     assert (root.find('s:g[@id="sync"]', ns) is not None) is sync
     image = tmp_path / 'connection.svg';image.write_bytes(data)
     raster = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(image), 32, 32, True)
@@ -32,9 +31,9 @@ def test_phone_replaces_entire_book_camera_replaces_only_flower_and_invalid_trut
     ns = {'s':'http://www.w3.org/2000/svg'}
     logo = ROOT / 'symbole/magnolie-organizer.svg'
     root = ET.fromstring(product.tray_medien_svg(logo, True, True, True, False, True))
-    cover = ET.fromstring(base64.b64decode(root.find('s:image', ns).get('href').split(',')[1]))
-    assert cover.find('s:g[@id="phone"]',ns) is not None
-    assert cover.find('s:rect[@x="42"]',ns) is None
+    assert root.find('s:image', ns) is None
+    assert root.find('s:g[@id="phone"]',ns) is not None
+    assert root.find('s:rect[@x="42"]',ns) is None
     assert root.find('s:g[@id="camera"]',ns) is None
     assert root.find('s:g[@id="sync"]',ns) is not None
     with pytest.raises(ValueError):product.tray_medien_svg(logo, notes='paired')

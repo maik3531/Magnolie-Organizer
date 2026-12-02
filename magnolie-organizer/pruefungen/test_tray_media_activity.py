@@ -49,13 +49,11 @@ def test_real_book_svg_replaces_flower_with_camera_keeps_sync_independent_and_re
     logo = ROOT / 'symbole/magnolie-organizer.svg'
     data = product.tray_medien_svg(logo, sync, camera)
     tree = ET.fromstring(data); ns = {'s': 'http://www.w3.org/2000/svg'}
-    image = tree.find('s:image', ns)
-    embedded = base64.b64decode(image.attrib['href'].split(',', 1)[1])
-    if not camera:assert embedded == logo.read_bytes()
-    else:
-        cover = ET.fromstring(embedded)
-        assert not [node for node in cover if node.get('transform', '').startswith('translate(121,')]
-        assert cover.find('s:rect[@x="42"]', ns) is not None, 'Replacing the flower must preserve the actual book frame'
+    assert tree.find('s:image', ns) is None
+    flowers = [node for node in tree if node.get('transform', '').startswith('translate(121,')]
+    assert len(flowers) == (0 if camera else 2)
+    original = ET.parse(logo).getroot()
+    assert tree.find('s:rect[@x="42"]', ns).attrib == original.find('s:rect[@x="42"]', ns).attrib
     assert (tree.find('s:g[@id="sync"]', ns) is not None) is sync
     assert (tree.find('s:g[@id="camera"]', ns) is not None) is camera
     target = tmp_path / 'book.svg'; target.write_bytes(data)
@@ -65,6 +63,26 @@ def test_real_book_svg_replaces_flower_with_camera_keeps_sync_independent_and_re
         baseline = tmp_path / 'idle.svg'; baseline.write_bytes(product.tray_medien_svg(logo))
         idle = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(baseline), 32, 32, True)
         assert pixbuf.get_pixels() != idle.get_pixels()
+
+
+def test_raster_book_can_show_sync_but_requires_vector_for_flower_changes(tmp_path):
+    import gi
+    gi.require_version('GdkPixbuf', '2.0')
+    from gi.repository import GdkPixbuf
+
+    image = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, True, 8, 24, 24)
+    image.fill(0x55291CFF)
+    logo = tmp_path / 'book.png'
+    assert image.savev(str(logo), 'png', [], [])
+    output = product.tray_medien_svg(logo, synchronisieren=True)
+    svg = ET.fromstring(output)
+    ns = {'s': 'http://www.w3.org/2000/svg', 'xlink': 'http://www.w3.org/1999/xlink'}
+    embedded = svg.find('s:image', ns).get(f"{{{ns['xlink']}}}href")
+    prefix, data = embedded.split(',', 1)
+    assert prefix == 'data:image/png;base64' and base64.b64decode(data) == logo.read_bytes()
+    assert svg.find('s:g[@id="sync"]', ns) is not None
+    with pytest.raises(ValueError, match='native_tray_vector_required'):
+        product.tray_medien_svg(logo, kde=True)
 
 
 def ui_methods(*names):
