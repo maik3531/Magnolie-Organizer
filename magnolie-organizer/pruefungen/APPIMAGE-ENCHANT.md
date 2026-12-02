@@ -31,6 +31,11 @@ Prüfprozess erhält ein leeres temporäres Benutzerprofil. Auf diese Weise kann
 der Organizer sein persönliches Wörterbuch anlegen, ohne das Benutzerprofil des
 Testers zu ändern.
 
+Bei getrenntem Pythonlayout lädt der Worker die Implementierung aus
+`usr/share/magnolie-organizer/python/` direkt. Der öffentliche Starter würde
+ansonsten das Hauptprogramm mit Ersteinrichtung öffnen. Beim älteren Layout
+lädt der Worker weiterhin die Implementierung aus `usr/bin/`.
+
 Exitcode 0 verlangt für alle angeforderten Sprachtags einen erfolgreichen
 Worttest in beiden Paketpfaden, den passenden Wörterbuchtag, einen identifizierten
 Provider und einen Lauf ohne erkannte Provider-Symbolfehler. Ein regionaler

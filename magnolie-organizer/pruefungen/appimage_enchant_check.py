@@ -85,7 +85,12 @@ def worker(backend, destination, cases, appdir=None):
         if Path(sys.executable).resolve() != package_file(appdir, "usr/bin/python3"):
             raise RuntimeError("Der Prüfprozess benutzt nicht das Python des AppImages.")
     if backend == "organizer":
-        entry = package_file(appdir, "usr/bin/magnolie-organizer")
+        runtime = "usr/share/magnolie-organizer/python"
+        # Current packages ship a CLI wrapper that starts the application.
+        # Load the private implementation directly, like the installed tests do.
+        name = f"{runtime}/magnolie-organizer" if (appdir / runtime).is_dir() else "usr/bin/magnolie-organizer"
+        entry = package_file(appdir, name)
+        sys.path.insert(0, str(entry.parent))
         report = probe_organizer(entry, *cases[0])
         report["loaded_libraries"] = loaded_libraries()
     else:

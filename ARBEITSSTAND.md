@@ -53,7 +53,8 @@ Grafik-Kompatibilitätsmodus. Die Paketfreigabe bleibt bei [#113](https://github
 Der [Prüfläufer für #897](magnolie-organizer/pruefungen/APPIMAGE-ENCHANT.md)
 ermittelt für jedes Wörterbuch den gewählten Provider und prüft zwei Wörter
 über Enchant sowie über den Vorschlagspfad des gepackten Organizers.
-14 gezielte Tests und 18 bestehende AppImage-Tests bestanden.
+15 gezielte Tests einschließlich beider Python-Paketlayouts und 18 bestehende
+AppImage-Tests bestanden.
 
 Auf Debian 13.7 lud Enchant 2.3.2 aus dem öffentlichen AppImage 2.0.30
 keinen der drei Systemprovider. Im isolierten Gegenversuch mit den originalen
@@ -62,6 +63,12 @@ traten dieselben drei Symbolfehler auf. Enchant 2.8.2 aus Ubuntu wählte auf
 demselben Prüfstand für beide Sprachen Hunspell und bewertete die Wortpaare
 korrekt. Der Organizer im öffentlichen AppImage meldete zusätzlich die fehlende
 Python-Anbindung für Vorschläge.
+
+Auf Mint 22.3 luden die identischen privaten AppImage-2.0.31-Bytes
+(`e587ede0…`) die drei dortigen Systemprovider ohne Symbolfehler. Hunspell
+bewertete beide Wortpaare richtig. Dem Organizer-Vorschlagspfad fehlte
+weiterhin die Python-Anbindung: Der Prüfläufer erkannte die gefüllten
+Fehlerfelder, obwohl auch die Tippfehler `richtig=True` zurückgaben.
 
 Der native Lauf mit dem privaten 2.0.31-Kandidaten `e587ede0…` auf dem
 Ubuntu-26.04-Desktop einschließlich sichtbarer Unterstreichung und Vorschlägen

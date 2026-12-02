@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import appimage_enchant_probe as enchant_probe
-from appimage_enchant_check import diagnostic_launcher, isolated_environment, package_file, package_passed
+from appimage_enchant_check import diagnostic_launcher, isolated_environment, package_file, package_passed, worker
 
 
 class DictionaryProbeTests(unittest.TestCase):
@@ -159,6 +159,45 @@ class EvidenceTests(unittest.TestCase):
                 diagnostic_launcher(appdir)
             self.assertEqual(launcher.read_text(), "echo unknown\n")
             self.assertEqual(list(appdir.iterdir()), [launcher])
+
+    def test_worker_loads_organizer_implementation_in_both_package_layouts(self):
+        source = """
+from enchant_worker_fixture import Dict
+def rechtschreib_sprachen(locale): return [locale]
+def woerterbuch_laden(locale): return Dict(locale)
+def rechtschreib_pruefen(word, sprache): return {"richtig": word == "book", "fehler": ""}
+"""
+        dictionary = """
+from types import SimpleNamespace
+class Dict:
+    def __init__(self, locale):
+        self.tag = locale
+        self.provider = SimpleNamespace(name="fixture", file="/fixture/enchant.so")
+"""
+        for split_layout in (False, True):
+            with self.subTest(split_layout=split_layout), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                binaries = root / "usr/bin"
+                binaries.mkdir(parents=True)
+                interpreter = binaries / "python3"
+                interpreter.touch()
+                wrapper = binaries / "magnolie-organizer"
+                runtime = binaries
+                if split_layout:
+                    wrapper.write_text("raise AssertionError('CLI wrapper must not run')\n")
+                    runtime = root / "usr/share/magnolie-organizer/python"
+                    runtime.mkdir(parents=True)
+                (runtime / "magnolie-organizer").write_text(source)
+                (runtime / "enchant_worker_fixture.py").write_text(dictionary)
+                result = root / "result.json"
+                with patch.object(sys, "executable", str(interpreter)), patch.object(sys, "path", sys.path.copy()):
+                    try:
+                        worker("organizer", result, json.dumps([["en_US", "book", "boook"]]), root)
+                    finally:
+                        sys.modules.pop("enchant_worker_fixture", None)
+                report = json.loads(result.read_text())
+                self.assertTrue(report["ok"])
+                self.assertEqual(report["provider"], "fixture")
 
 
 if __name__ == "__main__":
