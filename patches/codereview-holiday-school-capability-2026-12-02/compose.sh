@@ -51,4 +51,53 @@ git apply --reverse --check "$RUNNER_TEMP/capability.patch"
 git diff --exit-code -- contracts/holiday-source-routing.json
 git diff --check
 node "$RUNNER_TEMP/projection-probe.cjs" "$RUNNER_TEMP/tablet-before.js" Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js Magnolie-Organizer-macOS-Beta/Projection/macos-beta.js
-echo 'PASS complete pinned regional + native scope + capability composition'
+
+# Compose the six delivered shared Desktop scope stages in their documented order.
+# These are separate from the still-reserved GUI selector work.
+git show d5aa6545ba5db9cf521da30e65fcc0b067a0b142:patches/codereview-holiday-selection-generation-2026-12-01/selection-generation-860.patch > "$RUNNER_TEMP/desktop-scope-0.patch"
+test "$(git hash-object "$RUNNER_TEMP/desktop-scope-0.patch")" = cae34d0c608993f816beb68fb3275a40e82894d3
+git apply --check "$RUNNER_TEMP/desktop-scope-0.patch"
+git apply "$RUNNER_TEMP/desktop-scope-0.patch"
+git apply --reverse --check "$RUNNER_TEMP/desktop-scope-0.patch"
+git show cb02e13269b3cfb8c199f4bc819083f1fe46e10b:patches/codereview-holiday-setup-generation-2026-12-01/setup-generation-860.patch > "$RUNNER_TEMP/desktop-scope-1.patch"
+test "$(git hash-object "$RUNNER_TEMP/desktop-scope-1.patch")" = e990a749d65f78bdbbe206e482172aaa031680a8
+git apply --check "$RUNNER_TEMP/desktop-scope-1.patch"
+git apply "$RUNNER_TEMP/desktop-scope-1.patch"
+git apply --reverse --check "$RUNNER_TEMP/desktop-scope-1.patch"
+git show 80ee16d24a1504cac21b81895240730735d4d285:patches/codereview-holiday-school-scope-persistence-2026-12-01/school-scope-persistence-860.patch > "$RUNNER_TEMP/desktop-scope-2.patch"
+test "$(git hash-object "$RUNNER_TEMP/desktop-scope-2.patch")" = 6b3b046f36f2d64e15ec899808b1743b5da7b23a
+git apply --check "$RUNNER_TEMP/desktop-scope-2.patch"
+git apply "$RUNNER_TEMP/desktop-scope-2.patch"
+git apply --reverse --check "$RUNNER_TEMP/desktop-scope-2.patch"
+git show 9363fd0985f009f220b198a966ac94faa87ec7c5:patches/codereview-holiday-public-only-2026-12-01/public-only-860.patch > "$RUNNER_TEMP/desktop-scope-3.patch"
+test "$(git hash-object "$RUNNER_TEMP/desktop-scope-3.patch")" = 69dffac06875f661a8f13a1a69da0d1b704d8c58
+git apply --check "$RUNNER_TEMP/desktop-scope-3.patch"
+git apply "$RUNNER_TEMP/desktop-scope-3.patch"
+git apply --reverse --check "$RUNNER_TEMP/desktop-scope-3.patch"
+git show 672d36e352ad51ba2ca3dbbc3a16f112228975b6:patches/codereview-holiday-explicit-scope-2026-12-01/explicit-scope-860.patch > "$RUNNER_TEMP/desktop-scope-4.patch"
+test "$(git hash-object "$RUNNER_TEMP/desktop-scope-4.patch")" = 58aa86b3a45b8a5731ab252e5b36df6dc7f8253c
+git apply --check "$RUNNER_TEMP/desktop-scope-4.patch"
+git apply "$RUNNER_TEMP/desktop-scope-4.patch"
+git apply --reverse --check "$RUNNER_TEMP/desktop-scope-4.patch"
+git show 9f92fabfd5178ab3f2e8db34f1e55c7de02dfb5d:patches/codereview-holiday-scope-output-2026-12-01/scope-output-860.patch > "$RUNNER_TEMP/desktop-scope-5.patch"
+test "$(git hash-object "$RUNNER_TEMP/desktop-scope-5.patch")" = 362200ed72b5124a8b36f2ea06a49b9d67b5c7fe
+git apply --check "$RUNNER_TEMP/desktop-scope-5.patch"
+git apply "$RUNNER_TEMP/desktop-scope-5.patch"
+git apply --reverse --check "$RUNNER_TEMP/desktop-scope-5.patch"
+# Do not credit old CI runs that omitted the shared host gate.
+git show "$review_head:patches/codereview-holiday-school-capability-2026-12-02/shared-host-gate-860.patch" > "$RUNNER_TEMP/shared-host-gate.patch"
+git show "$review_head:patches/codereview-holiday-school-capability-2026-12-02/host-gate-probe.cjs" > "$RUNNER_TEMP/host-gate-probe.cjs"
+test "$(git hash-object "$RUNNER_TEMP/shared-host-gate.patch")" = d8fa2b0b44f4933b2491c6882724ff96c0dbe041
+test "$(git hash-object "$RUNNER_TEMP/host-gate-probe.cjs")" = 1665fa5651e0f74d066caf71aaafd7dd4b33b773
+cp magnolie-organizer/web/anwendung.js "$RUNNER_TEMP/linux-before-host-gate.js"
+cp magnolie-organizer-windows/app/web/anwendung.js "$RUNNER_TEMP/windows-before-host-gate.js"
+git apply --check "$RUNNER_TEMP/shared-host-gate.patch"
+git apply "$RUNNER_TEMP/shared-host-gate.patch"
+git apply --reverse --check "$RUNNER_TEMP/shared-host-gate.patch"
+node --check magnolie-organizer/web/anwendung.js
+node --check magnolie-organizer-windows/app/web/anwendung.js
+node "$RUNNER_TEMP/host-gate-probe.cjs" "$RUNNER_TEMP/linux-before-host-gate.js" magnolie-organizer/web/anwendung.js
+node "$RUNNER_TEMP/host-gate-probe.cjs" "$RUNNER_TEMP/windows-before-host-gate.js" magnolie-organizer-windows/app/web/anwendung.js
+git diff --exit-code -- contracts/holiday-source-routing.json
+git diff --check
+echo 'PASS complete pinned regional + native scope + capability + six desktop scope stages + shared host gate composition'
