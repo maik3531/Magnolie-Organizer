@@ -183,3 +183,21 @@ done
 git diff --exit-code -- contracts/holiday-source-routing.json
 git diff --check
 echo 'PASS complete pinned composition including skipped-school status receipt'
+
+# Exercise the complete JS GUI/MCP bridge, importer and save-ACK correlation.
+# Responses and ACKs in this source probe are controlled, not native I/O.
+git show "$review_head:patches/codereview-holiday-school-capability-2026-12-02/bridge-save-probe.cjs" > "$RUNNER_TEMP/bridge-save-probe.cjs"
+test "$(git hash-object "$RUNNER_TEMP/bridge-save-probe.cjs")" = 307d2f7179902908ac1a56fb05e7d7cdf6284751
+node --check "$RUNNER_TEMP/bridge-save-probe.cjs"
+for edition in linux windows; do
+  if test "$edition" = linux; then
+    product=magnolie-organizer/web/anwendung.js
+  else
+    product=magnolie-organizer-windows/app/web/anwendung.js
+  fi
+  node "$RUNNER_TEMP/bridge-save-probe.cjs" "$product" > "$RUNNER_TEMP/$edition-bridge-save-result.json"
+  cat "$RUNNER_TEMP/$edition-bridge-save-result.json"
+  echo "PASS $edition integrated JS bridge/save 12/12 (controlled host ACK)"
+done
+git diff --exit-code -- contracts/holiday-source-routing.json
+git diff --check

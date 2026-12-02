@@ -1,0 +1,161 @@
+{
+  "review": "931278b0e4400bb49ffa186e3e6dee582962a4e9",
+  "base": "77f27ea4ae0e344c73db819f9ae7eef6a7900af9",
+  "scope": "V8 actual extracted source functions, controlled host ACK, no native write",
+  "editions": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "cases": [
+        {
+          "lane": "GUI",
+          "capability": false,
+          "case": "success",
+          "pass": true
+        },
+        {
+          "lane": "GUI",
+          "capability": false,
+          "case": "wrong-year",
+          "pass": true
+        },
+        {
+          "lane": "GUI",
+          "capability": false,
+          "case": "save-error",
+          "pass": true
+        },
+        {
+          "lane": "GUI",
+          "capability": true,
+          "case": "success",
+          "pass": true
+        },
+        {
+          "lane": "GUI",
+          "capability": true,
+          "case": "wrong-year",
+          "pass": true
+        },
+        {
+          "lane": "GUI",
+          "capability": true,
+          "case": "save-error",
+          "pass": true
+        },
+        {
+          "lane": "MCP",
+          "capability": false,
+          "case": "success",
+          "pass": true
+        },
+        {
+          "lane": "MCP",
+          "capability": false,
+          "case": "wrong-year",
+          "pass": true
+        },
+        {
+          "lane": "MCP",
+          "capability": false,
+          "case": "save-error",
+          "pass": true
+        },
+        {
+          "lane": "MCP",
+          "capability": true,
+          "case": "success",
+          "pass": true
+        },
+        {
+          "lane": "MCP",
+          "capability": true,
+          "case": "wrong-year",
+          "pass": true
+        },
+        {
+          "lane": "MCP",
+          "capability": true,
+          "case": "save-error",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "cases": [
+        {
+          "lane": "GUI",
+          "capability": false,
+          "case": "success",
+          "pass": true
+        },
+        {
+          "lane": "GUI",
+          "capability": false,
+          "case": "wrong-year",
+          "pass": true
+        },
+        {
+          "lane": "GUI",
+          "capability": false,
+          "case": "save-error",
+          "pass": true
+        },
+        {
+          "lane": "GUI",
+          "capability": true,
+          "case": "success",
+          "pass": true
+        },
+        {
+          "lane": "GUI",
+          "capability": true,
+          "case": "wrong-year",
+          "pass": true
+        },
+        {
+          "lane": "GUI",
+          "capability": true,
+          "case": "save-error",
+          "pass": true
+        },
+        {
+          "lane": "MCP",
+          "capability": false,
+          "case": "success",
+          "pass": true
+        },
+        {
+          "lane": "MCP",
+          "capability": false,
+          "case": "wrong-year",
+          "pass": true
+        },
+        {
+          "lane": "MCP",
+          "capability": false,
+          "case": "save-error",
+          "pass": true
+        },
+        {
+          "lane": "MCP",
+          "capability": true,
+          "case": "success",
+          "pass": true
+        },
+        {
+          "lane": "MCP",
+          "capability": true,
+          "case": "wrong-year",
+          "pass": true
+        },
+        {
+          "lane": "MCP",
+          "capability": true,
+          "case": "save-error",
+          "pass": true
+        }
+      ]
+    }
+  ]
+}
