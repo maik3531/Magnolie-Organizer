@@ -1,3 +1,17 @@
+# #860 – Native Tablet-Schulbereichsauswahl: geprüfte Teilübergabe, 02.12.2026
+
+Der reguläre Retry des zunächst durch Maven HTTP 429 blockierten Jobs hat auf dem unveränderten Kandidaten `fa1f26bcc3679dd8e5077b61f251e73c405a4a10` bestanden. [CI 46785845358, Job 143159240908](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46785845358/job/143159240908); Originalprotokoll vollständig eingelesen (580 Zeilen), relevanter [Originalauszug](./final-ci-excerpt.log). Kein Versionswechsel und keine Ausweichquelle.
+
+- Fünf Regionalpatch-Prüfsummen OK, git apply --check und reverse-check des Teilpatches sowie unverändertes Quellenregister im erfolgreich abgeschlossenen Job.
+- Vorher: vollständige Kotlin-Kompilierung, ausschließlich neuer Testhunk; 1 ausgeführt, 1 fehlgeschlagen. Harness prüft exakt `explicitScopeBridgeAcceptsExactProfileAndEchoesRequest` mit `holiday_invalid_query`; bestätigte Reproduktion: PASS reproduced missing explicit school scope on actual Query.fromMessage.
+- Nachher: vollständige Kotlin/JUnit-Service-Suite, 78 ausgeführt, 78 bestanden, keine Fehler/Skips, sourcesUnchanged=true. Fünf neue Scope-Methoden bestanden. JDK Temurin 21.0.13.1, Gradle 9.6.0; unveränderte Produkt-Wrapper/Kotlin-Version 2.4.21.
+- [Repositoryguard 46785845138](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46785845138) beide Jobs success.
+- Produktpatch [tablet-school-scope-860.patch](./tablet-school-scope-860.patch), Gitblob `29301b3fe2d1ca787328ea5dc069c0f6a3084534`, SHA-256 `6aea87020c3c000b72634f58c1d839c9476a3790b7f6f5793c5e17aa24c6badc`. Reihenfolge: gebundene Regionalstufe 05-kotlin.patch (77f27ea4ae0e344c73db819f9ae7eef6a7900af9, Blob 05c46b6b084967f5a187ac3a94c0cd4eb144e087), dann Teilpatch. CI auf ursprünglicher Basis 0ea2f431f06b4d7a3b6b2cd23dd35ccfa96d5cfb. Frischer main 9863b4871ca1a15f865ce2ee5c8955d805e2b72a: HolidayService.kt, HolidayServiceTest.kt, MainActivity.kt und contracts/holiday-source-routing.json jeweils gleiche Gitblobs wie auf ursprünglichem main. Keine erneute Suite auf dem neuen main; keine pauschale Integrationsfreigabe.
+- Codex-Zuordnung #860 Kommentar 7331527542: außerhalb 2.0.31. Eigene Teilreservierung 7331419591 nach belegter Endübergabe beenden; GUI-Reservierung 7322773501 unberührt.
+
+Grenzen: Kotlin/JVM-Servicehost mit synthetischen Profilen, kein Android-SDK-Bau, keine APK-, WebView-, physische Geräte-, verschlüsselte Speicher- oder Live-Quellenabnahme. Keine neue Quelle und keine Produkt-main-Übernahme. Gemeinsame Capability-Verhandlung, übrige native Hosts (Linux/Windows), tatsächliche Speicherung, GUI/Setup/20 Sprachen, sichere Altbestandsablösung sowie vollständige 71-Länder-/Kulturabdeckung separat offen.
+
+## Ursprüngliche Kandidatenbeschreibung (historisch)
 # #860 – Native Tablet-Schulbereichsauswahl (CI-Kandidat, noch nicht abgenommen)
 
 Basis: aktueller Produkt-main 0ea2f431f06b4d7a3b6b2cd23dd35ccfa96d5cfb; beide tatsächlichen Kotlin-Dateien bytegleich zur gebundenen Regionalbasis 77f27ea4ae0e344c73db819f9ae7eef6a7900af9. 05-kotlin.patch Gitblob 05c46b6b084967f5a187ac3a94c0cd4eb144e087. Erst Regionalstufe, dann tablet-school-scope-860.patch anwenden; die CI komponiert die gesamten gebundenen Regionalstufen. Kein Produkt-main-Merge.

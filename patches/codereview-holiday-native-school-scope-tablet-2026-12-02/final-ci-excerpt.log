@@ -1,0 +1,146 @@
+# Unveränderte Originalzeilen aus Job 143159240908, CI 46785845358 (Auswahl; vollständiges Original bei Actions)
+2026-12-02T02:09:00.4925199Z 01-projection.patch: OK
+2026-12-02T02:09:00.4925744Z 02-linux.patch: OK
+2026-12-02T02:09:00.4926023Z 03-swift.patch: OK
+2026-12-02T02:09:00.4926281Z 04-csharp.patch: OK
+2026-12-02T02:09:00.4926530Z 05-kotlin.patch: OK
+2026-12-02T02:09:00.6139418Z 6aea87020c3c000b72634f58c1d839c9476a3790b7f6f5793c5e17aa24c6badc  patches/codereview-holiday-native-school-scope-tablet-2026-12-02/tablet-school-scope-860.patch
+2026-12-02T02:09:00.7107538Z openjdk version "21.0.13.1" 2026-11-17 LTS
+2026-12-02T02:09:00.7108479Z OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+2026-12-02T02:09:00.7109747Z OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+2026-12-02T02:09:00.8005570Z Compiling whole source files with the product wrapper and Kotlin version
+2026-12-02T02:09:46.4848965Z > Task :compileKotlin
+2026-12-02T02:09:50.2827416Z > Task :compileTestKotlin
+2026-12-02T02:09:51.0836001Z HolidayServiceTest > explicitScopeBridgeAcceptsExactProfileAndEchoesRequest FAILED
+2026-12-02T02:09:51.0876618Z 1 test completed, 1 failed
+2026-12-02T02:09:51.0879160Z BUILD FAILED in 50s
+2026-12-02T02:09:51.0879548Z     io.gitlab.maik3531.magnolietabletbeta.HolidayException at HolidayServiceTest.kt:1306
+2026-12-02T02:09:51.3805177Z   "scope": "actual Kotlin/JUnit service host tests; no Android runtime, APK or device acceptance",
+2026-12-02T02:09:51.3805639Z   "checkoutCommit": "fa1f26bcc3679dd8e5077b61f251e73c405a4a10",
+2026-12-02T02:09:51.3805935Z   "inputSHA256": {
+2026-12-02T02:09:51.3806559Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DAV.kt": "6ba73b3361e36684fd5949cfba05c712fe349d299a93248167cfad3d52b4a753",
+2026-12-02T02:09:51.3808049Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/StandardBase64.kt": "782141a3693546cbaddf03248ae35ff226f4635b8f61967a05397596933ac4b5",
+2026-12-02T02:09:51.3809134Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "b419b718498798659347feb28da2392102510871bb39997ff1b1bba012d66c65",
+2026-12-02T02:09:51.3810218Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "41f5fb8ee44eddb30b528d2af3802469cd20f53cecb7800468fc8636d0c99701",
+2026-12-02T02:09:51.3811481Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "83412d9d47f0c2957798a8e616c75a7842628491080398a642ab1d6086118d38",
+2026-12-02T02:09:51.3812413Z     "Magnolie-Organizer-Android-Tablet-Beta/build.gradle.kts": "31dbddd1c1db50a88ce0777f6bf6e75cdcdde59f19ad6b7932bbeeaf2cf949bc",
+2026-12-02T02:09:51.3813202Z     "Magnolie-Organizer-Android-Tablet-Beta/app/build.gradle.kts": "dbf657e3fe7c56b50588d8320496b3a300ac199bac0ce0d1566d613d76218a7f",
+2026-12-02T02:09:51.3813862Z     "magnolie-notes/gradlew": "734b3879d3501dce471cf0522d3bcbafe76873d9fc5129345b67fb43bd15e933",
+2026-12-02T02:09:51.3814486Z     "magnolie-notes/gradle/wrapper/gradle-wrapper.jar": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f",
+2026-12-02T02:09:51.3815215Z     "magnolie-notes/gradle/wrapper/gradle-wrapper.properties": "f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0"
+2026-12-02T02:09:51.3815857Z   "expectedTests": 1,
+2026-12-02T02:09:51.3816049Z   "executed": true,
+2026-12-02T02:09:51.3816236Z   "prepareOnly": false,
+2026-12-02T02:09:51.3816427Z   "exitCode": 1,
+2026-12-02T02:09:51.3816603Z   "junit": {
+2026-12-02T02:09:51.3816772Z     "tests": 1,
+2026-12-02T02:09:51.3816945Z     "failures": 1,
+2026-12-02T02:09:51.3817124Z     "errors": 0,
+2026-12-02T02:09:51.3817294Z     "skipped": 0
+2026-12-02T02:09:51.3817632Z   "sourcesUnchanged": true
+2026-12-02T02:09:51.4310920Z PASS reproduced missing explicit school scope on actual Query.fromMessage
+2026-12-02T02:09:51.5085264Z Compiling whole source files with the product wrapper and Kotlin version
+2026-12-02T02:10:05.8442590Z > Task :compileKotlin
+2026-12-02T02:10:09.2421017Z > Task :compileTestKotlin
+2026-12-02T02:10:11.2415355Z HolidayServiceTest > providerScopesUnionAndAllExceptLabelsPreserveSelection PASSED
+2026-12-02T02:10:11.2415955Z HolidayServiceTest > officialCountryCalendarsDispatchWithoutHttpAndCertifyOnlySupportedScopes PASSED
+2026-12-02T02:10:11.2426579Z HolidayServiceTest > foreignAndUnreviewedRegionalProviderCodesFailBeforeHttp PASSED
+2026-12-02T02:10:11.2427320Z HolidayServiceTest > queryBoundsNormalizationAndDeduplication PASSED
+2026-12-02T02:10:11.2427946Z HolidayServiceTest > sourceRecordIdentitySurvivesTranslationAndDistinctRecordsDoNotCollapse PASSED
+2026-12-02T02:10:11.2428641Z HolidayServiceTest > officialCatalogStillHonorsCancellationAndDeadlineBeforePublishing PASSED
+2026-12-02T02:10:11.2429325Z HolidayServiceTest > czechPragueGroupsAndDistrictKeepOfficialSpringDatesAndPublicQueryScopes PASSED
+2026-12-02T02:10:11.2430063Z HolidayServiceTest > officialUsFederalCalendarPreservesObservedDatesAndEmploymentScope PASSED
+2026-12-02T02:10:11.2430758Z HolidayServiceTest > arabicSchoolAuthoritiesAndFutureUaePeriodsKeepExactLimitedScope PASSED
+2026-12-02T02:10:11.2431668Z HolidayServiceTest > austrianProviderRepliesBecomeCanonicalIsoBeforeCoverageChecks PASSED
+2026-12-02T02:10:11.2432310Z HolidayServiceTest > canonicalNamesMergeAndLanguageFallsBackToFirstNonempty PASSED
+2026-12-02T02:10:11.2432991Z HolidayServiceTest > yokohamaSchoolRulesKeepChangedSummerAndPublished2028Periods PASSED
+2026-12-02T02:10:11.2433677Z HolidayServiceTest > regionalOwnershipRejectsMalformedOrOutOfScopeProfilesBeforeHttp PASSED
+2026-12-02T02:10:11.2434389Z HolidayServiceTest > austrianQueriesTranslateAllNineIsoCodesAndEncodeProviderUnicode PASSED
+2026-12-02T02:10:11.2435062Z HolidayServiceTest > blockedSourceAndOrderedVerifiedAlternativeAreSelectedPerKind PASSED
+2026-12-02T02:10:11.2435941Z HolidayServiceTest > officialTurkishHalfDaysReligiousDatesAndPartialSchoolData PASSED
+2026-12-02T02:10:11.2445247Z HolidayServiceTest > czechPublicAliasesRemainActiveAfterSchoolOptOut PASSED
+2026-12-02T02:10:11.2445803Z HolidayServiceTest > transportErrorsExposeNoRemoteOrSensitiveMessage PASSED
+2026-12-02T02:10:11.2446372Z HolidayServiceTest > unknownAndForeignAustrianReplyCodesNeverCertifyCacheReplacement PASSED
+2026-12-02T02:10:11.2447091Z HolidayServiceTest > regionalProviderOriginalResponsesKeepExactCodesDatesAndSourceGeography PASSED
+2026-12-02T02:10:11.2447711Z HolidayServiceTest > canonicalMessageParsesSingleAndAllRegionsWithAuthority PASSED
+2026-12-02T02:10:11.2448316Z HolidayServiceTest > successfulNonemptyResponsesCertifyOnlyTheirActualRequestedScopes PASSED
+2026-12-02T02:10:11.2448949Z HolidayServiceTest > failedSchoolOrLaterYearReturnsNoPartialResultAndNoPersistentCache PASSED
+2026-12-02T02:10:11.2449603Z HolidayServiceTest > swissPublicOptionalAndHalfDayRowsRemainSeparateWithLocalizedComments PASSED
+2026-12-02T02:10:11.2450169Z HolidayServiceTest > deadlineAndCancellationAlsoFenceJsonParsing PASSED
+2026-12-02T02:10:11.2450602Z HolidayServiceTest > wrapperDatesAndDeterministicOrdering PASSED
+2026-12-02T02:10:11.2451108Z HolidayServiceTest > regionalMissingOrBlockedOwnerNeverFallsBackButSiblingRemains PASSED
+2026-12-02T02:10:11.2451820Z HolidayServiceTest > differentProviderCommentsDoNotMergeIdenticalHalfDays PASSED
+2026-12-02T02:10:11.2452556Z HolidayServiceTest > unknownAustrianQueryNeverStartsHttp PASSED
+2026-12-02T02:10:11.2453043Z HolidayServiceTest > groupedRowsRetainEveryFallbackRegionAndNationwideBoolean PASSED
+2026-12-02T02:10:11.2453686Z HolidayServiceTest > missingRegionForeignSubregionAndUnpublishedYearNeverFallBackToSchoolHttp PASSED
+2026-12-02T02:10:11.2454347Z HolidayServiceTest > officialUnpublishedYearsStayEmptyWithoutHttpOrReplacementScopes PASSED
+2026-12-02T02:10:11.2454961Z HolidayServiceTest > kvsRegionalSchoolCalendarsDoNotInheritCentralOfficeHolidays PASSED
+2026-12-02T02:10:11.2455572Z HolidayServiceTest > austrianOptOutCountryAndSwissQueriesKeepTheirCoverageBoundaries PASSED
+2026-12-02T02:10:11.2456152Z HolidayServiceTest > missingSchoolRegionStillFetchesCountryPublicHolidays PASSED
+2026-12-02T02:10:11.2456703Z HolidayServiceTest > regionalOwnerRetainsOfficialRowsAndNoReplacementAuthority PASSED
+2026-12-02T02:10:11.2457328Z HolidayServiceTest > austrianSharedPeriodsKeepAllCanonicalRegionsAndDeduplicateSelections PASSED
+2026-12-02T02:10:11.2457892Z HolidayServiceTest > malformedPublicAliasMetadataFailsBeforeHttp PASSED
+2026-12-02T02:10:11.2458348Z HolidayServiceTest > emptyPublicAndSchoolResponsesNeverCertifyCacheReplacement PASSED
+2026-12-02T02:10:11.2458720Z HolidayServiceTest > languageTagVariantsAndUnavailableTranslationsUseSafeFallback PASSED
+2026-12-02T02:10:11.2459092Z HolidayServiceTest > failedSecondPublicRegionDoesNotMutateEarlierSuccessfulScope PASSED
+2026-12-02T02:10:11.2459437Z HolidayServiceTest > officialRegionsRejectUnsupportedAndForeignCodes PASSED
+2026-12-02T02:10:11.2459783Z HolidayServiceTest > explicitScopeFiniteCatalogKeepsPublicRowsAndLegacyEnvelope PASSED
+2026-12-02T02:10:11.3443363Z HolidayServiceTest > chineseSchoolLevelsKeepDistinctBreaksAndPublicWorkdayStatus PASSED
+2026-12-02T02:10:11.3444498Z HolidayServiceTest > mixedSourcesDoNotSwallowCancellationTimeoutOrResourceLimits PASSED
+2026-12-02T02:10:11.3445413Z HolidayServiceTest > failedPublicPartKeepsVerifiedSchoolDatesAndRollsBackItsOwnRows PASSED
+2026-12-02T02:10:11.3446299Z HolidayServiceTest > unrelatedYearsOrRegionsNeverCertifyTheRequestedScope PASSED
+2026-12-02T02:10:11.3447108Z HolidayServiceTest > redirectsAndMalformedDataCannotProducePartialRows PASSED
+2026-12-02T02:10:11.4418563Z HolidayServiceTest > czechMissingRegionAndUnpublishedYearsNeverFallBackToSchoolHttp PASSED
+2026-12-02T02:10:11.4419801Z HolidayServiceTest > wrongBridgeTypesAndUnrequestedUrlsAreRejected PASSED
+2026-12-02T02:10:11.4420906Z HolidayServiceTest > providerSchoolCohortsOptionalDaysAndEndMarkersAreNotPromoted PASSED
+2026-12-02T02:10:11.4421997Z HolidayServiceTest > totalDeadlineBoundsLaterRequestAndRejectsItsLateResponse PASSED
+2026-12-02T02:10:11.4422925Z HolidayServiceTest > regionalOptOutAndOldCountryWidePolicyRemainUnchanged PASSED
+2026-12-02T02:10:11.4423881Z HolidayServiceTest > failedOnlineRequestWithoutVerifiedRowsRemainsAnOperationFailure PASSED
+2026-12-02T02:10:11.4424828Z HolidayServiceTest > fixedOriginEndpointLanguageAndInclusiveLeapDates PASSED
+2026-12-02T02:10:11.5416387Z HolidayServiceTest > globalPartialDaysAndInformationalStatusNeverBecomeFullDayLeave PASSED
+2026-12-02T02:10:11.5418175Z HolidayServiceTest > luxembourgBankHolidayAndSchoolBoundaryTypesArePreserved PASSED
+2026-12-02T02:10:11.5419095Z HolidayServiceTest > regionalMixedSelectionSeparatesOwnerAndSibling PASSED
+2026-12-02T02:10:11.6414342Z HolidayServiceTest > missingSemanticFieldsKeepLegacyDefaultsButExplicitInvalidValuesDenyCoverage PASSED
+2026-12-02T02:10:11.6415401Z HolidayServiceTest > corruptVerifiedSourceFailsClosedAndLegacyPolishGuardRemains PASSED
+2026-12-02T02:10:11.6416294Z HolidayServiceTest > nameFallbackPrefersEnglishThenFirstNonemptyAndSkipsBlankPreferredNames PASSED
+2026-12-02T02:10:11.6416894Z HolidayServiceTest > everyVerifiedPolishRegionUsesOfficialWinterDatesWithoutSchoolHttp PASSED
+2026-12-02T02:10:11.6417411Z HolidayServiceTest > cancellationBeforeAndDuringTransportNeverPublishesData PASSED
+2026-12-02T02:10:11.6428830Z HolidayServiceTest > czechUnknownRegionsFailBeforeHttpAndPublicFailureKeepsReviewedSchool PASSED
+2026-12-02T02:10:20.7413440Z HolidayServiceTest > globalCatalogEveryCountryAndRegionPreservesScopeAndCertifiedYears PASSED
+2026-12-02T02:10:21.1413732Z HolidayServiceTest > officialBritishNationSelectionRejectsCombinedScopesAndKeepsExactRegions PASSED
+2026-12-02T02:10:21.1414660Z HolidayServiceTest > schoolOptOutAndMissingRequiredRegionNeverCertifySchoolScopes PASSED
+2026-12-02T02:10:21.1415424Z HolidayServiceTest > explicitScopeWrongTypeBlockedAndUnpublishedRemainUnavailable PASSED
+2026-12-02T02:10:21.1416326Z HolidayServiceTest > officialRussianStatutoryAndTransferredDaysExcludeWorkingSaturday PASSED
+2026-12-02T02:10:21.1417015Z HolidayServiceTest > explicitScopeUnownedSiblingDoesNotFallBackOrUnionCalendars PASSED
+2026-12-02T02:10:21.1417667Z HolidayServiceTest > toleratedMalformedMetadataNeverCertifiesCacheReplacement PASSED
+2026-12-02T02:10:21.1418873Z HolidayServiceTest > allProductLanguagesSelectProviderNamesIndependentlyOfCountry PASSED
+2026-12-02T02:10:21.2413754Z HolidayServiceTest > osloElectionSchoolDayDependsOnSchoolLevel PASSED
+2026-12-02T02:10:21.2414697Z HolidayServiceTest > regionalSiblingKeepsOnlyExactlyApplicablePositiveRows PASSED
+2026-12-02T02:10:21.2415361Z HolidayServiceTest > explicitScopeBridgeAcceptsExactProfileAndEchoesRequest PASSED
+2026-12-02T02:10:21.2415986Z HolidayServiceTest > mixedPolishSourcesKeepExactRegionsProvenanceAndIndependentCoverage PASSED
+2026-12-02T02:10:21.2417122Z HolidayServiceTest > explicitScopeRejectsInvalidOrUncorrelatedRequests PASSED
+2026-12-02T02:10:21.5414042Z HolidayServiceTest > responseByteTotalRowAndDepthLimitsAreEnforced PASSED
+2026-12-02T02:10:21.6415203Z BUILD SUCCESSFUL in 30s
+2026-12-02T02:10:21.8128051Z   "scope": "actual Kotlin/JUnit service host tests; no Android runtime, APK or device acceptance",
+2026-12-02T02:10:21.8128513Z   "checkoutCommit": "fa1f26bcc3679dd8e5077b61f251e73c405a4a10",
+2026-12-02T02:10:21.8128822Z   "inputSHA256": {
+2026-12-02T02:10:21.8129453Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DAV.kt": "6ba73b3361e36684fd5949cfba05c712fe349d299a93248167cfad3d52b4a753",
+2026-12-02T02:10:21.8130949Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/StandardBase64.kt": "782141a3693546cbaddf03248ae35ff226f4635b8f61967a05397596933ac4b5",
+2026-12-02T02:10:21.8132278Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": "a16bd5288d12a8e17b619700e6f4800c8afaa4bce70ba1abb3b452be2bfd6187",
+2026-12-02T02:10:21.8133439Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": "41f5fb8ee44eddb30b528d2af3802469cd20f53cecb7800468fc8636d0c99701",
+2026-12-02T02:10:21.8134594Z     "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": "83412d9d47f0c2957798a8e616c75a7842628491080398a642ab1d6086118d38",
+2026-12-02T02:10:21.8135567Z     "Magnolie-Organizer-Android-Tablet-Beta/build.gradle.kts": "31dbddd1c1db50a88ce0777f6bf6e75cdcdde59f19ad6b7932bbeeaf2cf949bc",
+2026-12-02T02:10:21.8136324Z     "Magnolie-Organizer-Android-Tablet-Beta/app/build.gradle.kts": "dbf657e3fe7c56b50588d8320496b3a300ac199bac0ce0d1566d613d76218a7f",
+2026-12-02T02:10:21.8136961Z     "magnolie-notes/gradlew": "734b3879d3501dce471cf0522d3bcbafe76873d9fc5129345b67fb43bd15e933",
+2026-12-02T02:10:21.8137588Z     "magnolie-notes/gradle/wrapper/gradle-wrapper.jar": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f",
+2026-12-02T02:10:21.8138306Z     "magnolie-notes/gradle/wrapper/gradle-wrapper.properties": "f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0"
+2026-12-02T02:10:21.8138946Z   "expectedTests": 78,
+2026-12-02T02:10:21.8139143Z   "executed": true,
+2026-12-02T02:10:21.8139329Z   "prepareOnly": false,
+2026-12-02T02:10:21.8139521Z   "exitCode": 0,
+2026-12-02T02:10:21.8139692Z   "junit": {
+2026-12-02T02:10:21.8139863Z     "tests": 78,
+2026-12-02T02:10:21.8140034Z     "failures": 0,
+2026-12-02T02:10:21.8140207Z     "errors": 0,
+2026-12-02T02:10:21.8140377Z     "skipped": 0
+2026-12-02T02:10:21.8140945Z   "sourcesUnchanged": true
