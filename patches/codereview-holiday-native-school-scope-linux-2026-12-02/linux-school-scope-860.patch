@@ -1,0 +1,328 @@
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -18671,8 +18671,8 @@
+     return (eintraege, vollstaendig) if mit_vollstaendigkeit else eintraege
+ 
+ 
+-def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
+-                      regionen=None, region_erforderlich=False):
++def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
++                      regionen=None, region_erforderlich=False, school_scopes=None):
+     """Holt Feiertage (und auf Wunsch Schulferien) für die genannten Jahre.
+     Liefert {feiertage: [...], bericht: "..."}."""
+     holer = holer or _url_holen
+@@ -18709,15 +18709,24 @@
+     ziele = [(region, "")] if region else (regions_liste or [("", "")])
+     # Refs #860: the embedded official calendars have independent, explicitly
+     # bounded coverage. An unpublished year must not fall through to OpenHolidays.
+-    from magnolie_holiday_catalog import official_holidays
+-    offiziell = official_holidays(land, ziele, jahre, ferien,
+-                                   _REGIONAL.get("language", "EN"), _)
+-    if offiziell is not None:
+-        offiziell["bericht"] = (_("The holidays were imported.") if offiziell["feiertage"] else
+-                                 _("The service returned no entries for this selection."))
+-        return offiziell
+-    from magnolie_holiday_catalog import routed_holidays
+-    quellenplan = routed_holidays(land, ziele, jahre, ferien, _REGIONAL.get("language", "EN"), _)
++    from magnolie_holiday_catalog import official_holidays, validate_school_scopes
++    scopes = validate_school_scopes(land, ziele, ferien, school_scopes, _)
++    offiziell = official_holidays(land, ziele, jahre, ferien and scopes is None,
++                                   _REGIONAL.get("language", "EN"), _)
++    if offiziell is not None:
++        offiziell["bericht"] = (_("The holidays were imported.") if offiziell["feiertage"] else
++                                 _("The service returned no entries for this selection."))
++        if scopes is not None:
++            # A finite legacy catalog has no certified school-type profiles.
++            offiziell["quellen"] = [
++                {"country": land, "region": code, "art": "school-holiday", "year": jahr,
++                 "sourceId": "", "sourceRevision": "", "status": "unavailable", "scope": ""}
++                for jahr in jahre for code in scopes]
++            offiziell["schoolScopes"] = school_scopes
++        return offiziell
++    from magnolie_holiday_catalog import routed_holidays
++    quellenplan = routed_holidays(land, ziele, jahre, ferien, _REGIONAL.get("language", "EN"), _,
++                                   school_scopes=scopes)
+     schulgruppen = _openholidays_schulgruppen(land)
+     gruppenwahl = any(code in schulgruppen for code, _name in ziele)
+     if gruppenwahl and not all(code in schulgruppen for code, _name in ziele):
+@@ -18905,8 +18914,11 @@
+         "items": ", ".join(teile),
+         "years": ", ".join(str(j) for j in jahre)}) if teile else \
+         _("The service returned no entries for this selection.")
+-    return {"feiertage": sauber, "bericht": bericht, "jahre": jahre,
+-            "abrufbereiche": abrufbereiche, "quellen": quellenstatus}
++    result = {"feiertage": sauber, "bericht": bericht, "jahre": jahre,
++              "abrufbereiche": abrufbereiche, "quellen": quellenstatus}
++    if scopes is not None:
++        result["schoolScopes"] = school_scopes
++    return result
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -30278,14 +30290,25 @@
+         nutzlast["requestId"] = nachricht.get("requestId")
+         self.antwort("App.wortGemerkt", nutzlast)
+ 
+-    def _feiertage_arbeit(self, nachricht):
+-        try:
+-            nutzlast = feiertage_abrufen(
+-                nachricht.get("land"), nachricht.get("region"),
+-                nachricht.get("jahre"), bool(nachricht.get("ferien", True)),
+-                regionen=nachricht.get("regionen") or [],
+-                region_erforderlich=bool(
+-                    nachricht.get("regionErforderlich")))
++    def _feiertage_arbeit(self, nachricht):
++        try:
++            scopes = None
++            if "schoolScopes" in nachricht:
++                scopes = nachricht["schoolScopes"]
++                request_id = nachricht.get("requestId")
++                if (not isinstance(scopes, list) or not 1 <= len(scopes) <= 26
++                        or nachricht.get("ferien") is not True
++                        or not isinstance(request_id, str) or not request_id
++                        or len(request_id.encode("utf-8")) > 1024
++                        or ("regionErforderlich" in nachricht
++                            and type(nachricht["regionErforderlich"]) is not bool)):
++                    raise RuntimeError(_("School holidays are not available for this region."))
++            nutzlast = feiertage_abrufen(
++                nachricht.get("land"), nachricht.get("region"),
++                nachricht.get("jahre"), bool(nachricht.get("ferien", True)),
++                regionen=nachricht.get("regionen") or [],
++                region_erforderlich=bool(
++                    nachricht.get("regionErforderlich")), school_scopes=scopes)
+         except Exception as fehler:
+             nutzlast = {"fehler": fehler_deutsch(
+                 fehler, _("Retrieving holidays"))}
+diff --git a/magnolie-organizer/bin/magnolie_holiday_catalog.py b/magnolie-organizer/bin/magnolie_holiday_catalog.py
+--- a/magnolie-organizer/bin/magnolie_holiday_catalog.py
++++ b/magnolie-organizer/bin/magnolie_holiday_catalog.py
+@@ -141,8 +141,37 @@
+             "abrufbereiche": coverage, "jahre": list(years)}
+ 
+ 
+-def routed_holidays(country, targets, years, include_school, language="EN",
+-                    translate=lambda text: text, *, routing_json=None):
++def validate_school_scopes(country, targets, include_school, rows, translate=lambda text: text):
++    """Validate an explicit v1 selection against the actual regional targets.
++
++    None means the legacy request. Empty, duplicate or mismatched selections
++    never authorize the legacy school provider.
++    """
++    if rows is None:
++        return None
++    def invalid():
++        raise RuntimeError(translate("School holidays are not available for this region."))
++    codes = [code for code, _ in targets]
++    if (include_school is not True or not isinstance(rows, list) or not 1 <= len(rows) <= 26
++            or len(codes) != len(set(codes)) or len(rows) != len(codes)):
++        invalid()
++    scopes = {}
++    for row in rows:
++        if (not isinstance(row, dict) or set(row) != {"version", "country", "region", "scope"}
++                or type(row["version"]) is not int or row["version"] != 1
++                or row["country"] != country or not isinstance(row["region"], str)
++                or row["region"] not in codes or row["region"] in scopes
++                or not isinstance(row["scope"], str)
++                or not re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", row["scope"])):
++            invalid()
++        scopes[row["region"]] = row["scope"]
++    if set(scopes) != set(codes):
++        invalid()
++    return scopes
++
++
++def routed_holidays(country, targets, years, include_school, language="EN",
++                    translate=lambda text: text, *, routing_json=None, school_scopes=None):
+     """Select reviewed data per type/region/year without granting fallback trust.
+ 
+     A policy manages its data type even where no candidate has been approved.
+@@ -230,7 +259,9 @@
+                             and re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", candidate["scope"]))
+                     if (candidate["status"] != "verified" or year not in candidate["years"]
+                             or code and code not in candidate["regions"]
+-                            or not code and candidate["requiresRegion"]):
++                            or not code and candidate["requiresRegion"]
++                            or kind == "school-holiday" and school_scopes is not None
++                            and candidate["scope"] != school_scopes[code]):
+                         continue
+                     chosen = dict(candidate, id=source_id)
+                     break
+@@ -246,7 +277,19 @@
+                     state.update(sourceId=chosen["id"], sourceRevision=chosen["revision"],
+                                  status="verified" if result["feiertage"] else "unavailable", scope=chosen["scope"])
+                 states.append(state)
+-    return {"managedKinds": managed, "managedScopes": managed_scopes, "regionalKinds": regional_kinds,
+-            "feiertage": rows, "abrufbereiche": coverage, "quellen": states,
++    if school_scopes is not None:
++        # Explicit requests for an unowned region are not legacy queries.
++        # Record every missing region/year as unavailable, without replacement authority.
++        recorded = {(state["region"], state["year"]) for state in states
++                    if state["art"] == "school-holiday"}
++        for code in school_scopes:
++            managed_scopes.add(("school-holiday", code))
++            for year in years:
++                if (code, year) not in recorded:
++                    states.append({"country": country, "region": code, "art": "school-holiday",
++                                   "year": year, "sourceId": "", "sourceRevision": "",
++                                   "status": "unavailable", "scope": ""})
++    return {"managedKinds": managed, "managedScopes": managed_scopes, "regionalKinds": regional_kinds,
++            "feiertage": rows, "abrufbereiche": coverage, "quellen": states,
+             "publicRegionAliases": dict(aliases.get(country, {}))}
+ 
+diff --git a/magnolie-organizer/pruefungen/test_holiday_native_school_scope.py b/magnolie-organizer/pruefungen/test_holiday_native_school_scope.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_holiday_native_school_scope.py
+@@ -0,0 +1,151 @@
++"""Refs #860: actual Linux worker, exact school source and callback correlation."""
++import ast
++from copy import deepcopy
++import json
++import unittest
++from unittest.mock import patch
++from urllib.parse import parse_qs, urlsplit
++
++import magnolie_holiday_catalog_data as data
++import test_holiday_regional_ownership as regional
++from test_holiday_fetch_coverage import SOURCE, published
++
++
++class NativeSchoolScopeTests(unittest.TestCase):
++    def setUp(self):
++        fixture = regional.RegionalOwnershipTests()
++        fixture.setUp()
++        self.routing = fixture.routing
++        self.product = fixture.host.product
++        alternate = deepcopy(fixture.profile)
++        alternate["scope"] = "other-school"
++        alternate["calendar"]["entries"][0].update(
++            sourceRecordId="alternate-1", name="Synthetic other school")
++        self.routing["sources"]["synthetic-other"] = alternate
++        fixture.policy["sources"].append("synthetic-other")
++        self.requests = []
++        self.responses = []
++        nodes = [node for node in ast.walk(ast.parse(SOURCE.read_text(encoding="utf-8")))
++                 if isinstance(node, ast.FunctionDef) and node.name == "_feiertage_arbeit"]
++        self.assertEqual(len(nodes), 1)
++        env = dict(feiertage_abrufen=self.fetch, fehler_deutsch=lambda error, _: str(error),
++                   _=lambda text: text)
++        exec(compile(ast.Module(body=nodes, type_ignores=[]), str(SOURCE), "exec"), env)
++        self.worker = env["_feiertage_arbeit"]
++
++    def antwort(self, name, payload):
++        self.responses.append((name, payload))
++
++    def fetch(self, *args, **kwargs):
++        def http(url):
++            uri = urlsplit(url)
++            fields = {key: value[0] for key, value in parse_qs(uri.query).items()}
++            self.requests.append((uri.path, fields.get("subdivisionCode", "")))
++            return json.dumps(published(fields))
++        with patch.object(data, "ROUTING_JSON", json.dumps(self.routing)):
++            return self.product["feiertage_abrufen"](*args, holer=http, **kwargs)
++
++    @staticmethod
++    def row(region="DE-SN", scope="other-school", country="DE"):
++        return dict(version=1, country=country, region=region, scope=scope)
++
++    def message(self, **overrides):
++        msg = dict(land="DE", region="DE-SN", jahre=[2026], ferien=True,
++                   requestId="scope-review-860", schoolScopes=[self.row()])
++        msg.update(overrides)
++        return msg
++
++    def request(self, msg):
++        self.requests.clear()
++        self.responses.clear()
++        self.worker(self, msg)
++        self.assertEqual(len(self.responses), 1)
++        name, result = self.responses[0]
++        self.assertEqual(name, "App.feiertageErgebnis")
++        self.assertEqual(result["requestId"], msg.get("requestId"))
++        return result
++
++    @staticmethod
++    def schools(result):
++        return [row for row in result["feiertage"] if row["art"] == "school-holiday"]
++
++    def test_explicit_worker_selects_second_profile(self):
++        msg = self.message()
++        result = self.request(msg)
++        self.assertEqual([x.get("sourceId") for x in self.schools(result)], ["synthetic-other"],
++                         "explicit school scope must select the second profile")
++        self.assertEqual(result["schoolScopes"], msg["schoolScopes"])
++        self.assertEqual(self.requests, [("/PublicHolidays", "DE-SN")])
++        self.assertEqual(result["quellen"][0]["scope"], "other-school")
++        self.assertFalse(any(x["art"] == "school-holiday" for x in result["abrufbereiche"]))
++
++    def test_invalid_requests_never_fetch(self):
++        cases = []
++        for key in ("ferien", "requestId"):
++            msg = self.message()
++            del msg[key]
++            cases.append(msg)
++        for key, value in (("ferien", False), ("ferien", "true"), ("requestId", ""),
++                           ("requestId", 1), ("requestId", "x" * 1025), ("schoolScopes", None),
++                           ("schoolScopes", []), ("schoolScopes", "other-school"),
++                           ("schoolScopes", [self.row(), self.row()]),
++                           ("regionErforderlich", "false")):
++            cases.append(self.message(**{key: value}))
++        for key, value in (("version", True), ("version", "1"), ("version", 2),
++                           ("country", "PL"), ("region", "DE-BY"), ("region", []),
++                           ("scope", ""), ("scope", "school/unsafe"), ("extra", "x")):
++            cases.append(self.message(schoolScopes=[dict(self.row(), **{key: value})]))
++        cases.append(self.message(region="", regionErforderlich=True,
++                                  schoolScopes=[self.row(region="")]))
++        for msg in cases:
++            with self.subTest(msg=msg):
++                result = self.request(msg)
++                self.assertIn("fehler", result)
++                self.assertNotIn("schoolScopes", result)
++                self.assertEqual(self.requests, [])
++
++    def test_unowned_sibling_is_not_legacy_school_query(self):
++        msg = self.message(region="", regionen=[["DE-SN", "Saxony"], ["DE-BY", "Bavaria"]],
++                           schoolScopes=[self.row(), self.row(region="DE-BY")])
++        result = self.request(msg)
++        self.assertEqual([x["sourceId"] for x in self.schools(result)], ["synthetic-other"])
++        self.assertEqual({x["region"]: x["status"] for x in result["quellen"]},
++                         {"DE-SN": "verified", "DE-BY": "unavailable"})
++        self.assertEqual(self.requests, [("/PublicHolidays", "DE-SN"), ("/PublicHolidays", "DE-BY")])
++        self.assertFalse(any(x["art"] == "school-holiday" for x in result["abrufbereiche"]))
++
++    def test_blocked_wrong_scope_unpublished_remain_unavailable(self):
++        for scope, year, status in (("missing-school", 2026, "verified"),
++                                     ("other-school", 2026, "blocked"),
++                                     ("other-school", 2027, "verified")):
++            with self.subTest(scope=scope, year=year, status=status):
++                self.routing["sources"]["synthetic-other"]["status"] = status
++                result = self.request(self.message(jahre=[year], schoolScopes=[self.row(scope=scope)]))
++                self.assertEqual(self.schools(result), [])
++                self.assertEqual([(x["status"], x["sourceId"]) for x in result["quellen"]],
++                                 [("unavailable", "")])
++                self.assertEqual(self.requests, [("/PublicHolidays", "DE-SN")])
++
++    def test_legacy_and_finite_catalog(self):
++        msg = self.message()
++        del msg["schoolScopes"]
++        del msg["ferien"]
++        old = self.request(msg)
++        self.assertEqual([x["sourceId"] for x in self.schools(old)], ["synthetic-de-sn"])
++        self.assertNotIn("schoolScopes", old)
++        msg = self.message(land="US", region="US-FED", schoolScopes=[self.row("US-FED", country="US")])
++        explicit = self.request(msg)
++        self.assertEqual(self.schools(explicit), [])
++        self.assertEqual(explicit["quellen"][0]["status"], "unavailable")
++        self.assertEqual(explicit["schoolScopes"], msg["schoolScopes"])
++        self.assertEqual(self.requests, [])
++        del msg["schoolScopes"]
++        legacy = self.request(msg)
++        self.assertEqual([x for x in legacy["feiertage"] if x["art"] == "public-holiday"],
++                         explicit["feiertage"])
++        self.assertEqual([x for x in legacy["abrufbereiche"] if x["art"] == "public-holiday"],
++                         explicit["abrufbereiche"])
++
++
++if __name__ == "__main__":
++    unittest.main()
