@@ -1,0 +1,130 @@
+2026-12-02T04:31:30.9801306Z 01-projection.patch: OK
+2026-12-02T04:31:30.9801655Z 02-linux.patch: OK
+2026-12-02T04:31:30.9801898Z 03-swift.patch: OK
+2026-12-02T04:31:30.9802141Z 04-csharp.patch: OK
+2026-12-02T04:31:30.9803349Z 05-kotlin.patch: OK
+2026-12-02T04:31:31.0149073Z 972a03f1fc9a8845f6f81ce8fd293036876c86fa59b574dab71e0405f6168535  patches/codereview-holiday-native-school-scope-linux-2026-12-02/linux-school-scope-860.patch
+2026-12-02T04:31:32.1328659Z test_explicit_worker_selects_second_profile (test_holiday_native_school_scope.NativeSchoolScopeTests.test_explicit_worker_selects_second_profile) ... FAIL
+2026-12-02T04:31:32.1329308Z 
+2026-12-02T04:31:32.1329897Z ======================================================================
+2026-12-02T04:31:32.1330561Z FAIL: test_explicit_worker_selects_second_profile (test_holiday_native_school_scope.NativeSchoolScopeTests.test_explicit_worker_selects_second_profile)
+2026-12-02T04:31:32.1331252Z ----------------------------------------------------------------------
+2026-12-02T04:31:32.1331638Z Traceback (most recent call last):
+2026-12-02T04:31:32.1332370Z   File "/home/runner/work/Magnolie-Organizer/Magnolie-Organizer/magnolie-organizer/pruefungen/test_holiday_native_school_scope.py", line 75, in test_explicit_worker_selects_second_profile
+2026-12-02T04:31:32.1333254Z     self.assertEqual([x.get("sourceId") for x in self.schools(result)], ["synthetic-other"],
+2026-12-02T04:31:32.1333758Z AssertionError: Lists differ: ['synthetic-de-sn'] != ['synthetic-other']
+2026-12-02T04:31:32.1334031Z 
+2026-12-02T04:31:32.1334123Z First differing element 0:
+2026-12-02T04:31:32.1334345Z 'synthetic-de-sn'
+2026-12-02T04:31:32.1334559Z 'synthetic-other'
+2026-12-02T04:31:32.1334673Z 
+2026-12-02T04:31:32.1334758Z - ['synthetic-de-sn']
+2026-12-02T04:31:32.1334953Z ?             ^ ^^^
+2026-12-02T04:31:32.1335059Z 
+2026-12-02T04:31:32.1335137Z + ['synthetic-other']
+2026-12-02T04:31:32.1335324Z ?             ^^^ ^
+2026-12-02T04:31:32.1335559Z  : explicit school scope must select the second profile
+2026-12-02T04:31:32.1335833Z 
+2026-12-02T04:31:32.1335971Z ----------------------------------------------------------------------
+2026-12-02T04:31:32.1336427Z Ran 1 test in 1.010s
+2026-12-02T04:31:32.1336549Z 
+2026-12-02T04:31:32.1336622Z FAILED (failures=1)
+2026-12-02T04:31:32.1337107Z PASS reproduced ignored explicit school scope on actual Linux worker
+2026-12-02T04:31:33.6057390Z test_blocked_wrong_scope_unpublished_remain_unavailable (test_holiday_native_school_scope.NativeSchoolScopeTests.test_blocked_wrong_scope_unpublished_remain_unavailable) ... ok
+2026-12-02T04:31:34.5572963Z test_explicit_worker_selects_second_profile (test_holiday_native_school_scope.NativeSchoolScopeTests.test_explicit_worker_selects_second_profile) ... ok
+2026-12-02T04:31:35.4878010Z test_invalid_requests_never_fetch (test_holiday_native_school_scope.NativeSchoolScopeTests.test_invalid_requests_never_fetch) ... ok
+2026-12-02T04:31:36.4474700Z test_legacy_and_finite_catalog (test_holiday_native_school_scope.NativeSchoolScopeTests.test_legacy_and_finite_catalog) ... ok
+2026-12-02T04:31:37.4170335Z test_unowned_sibling_is_not_legacy_school_query (test_holiday_native_school_scope.NativeSchoolScopeTests.test_unowned_sibling_is_not_legacy_school_query) ... ok
+2026-12-02T04:31:37.8649158Z test_2025_christmas_ends_december31_and_does_not_invent_new_year (test_holiday_multisource.MultiSourceTests.test_2025_christmas_ends_december31_and_does_not_invent_new_year) ... ok
+2026-12-02T04:31:38.3180307Z test_2028_has_only_published_winter_not_invented_whole_year (test_holiday_multisource.MultiSourceTests.test_2028_has_only_published_winter_not_invented_whole_year) ... ok
+2026-12-02T04:31:38.7509964Z test_bad_record_identity_fails_closed (test_holiday_multisource.MultiSourceTests.test_bad_record_identity_fails_closed) ... ok
+2026-12-02T04:31:39.1508270Z test_blocked_unverified_retired_sources_do_not_use_old_school_endpoint (test_holiday_multisource.MultiSourceTests.test_blocked_unverified_retired_sources_do_not_use_old_school_endpoint) ... ok
+2026-12-02T04:31:39.5793996Z test_czech_missing_and_unpublished_scopes_never_fall_back (test_holiday_multisource.MultiSourceTests.test_czech_missing_and_unpublished_scopes_never_fall_back) ... ok
+2026-12-02T04:31:40.0569714Z test_czech_prague_groups_and_district_keep_official_spring_dates (test_holiday_multisource.MultiSourceTests.test_czech_prague_groups_and_district_keep_official_spring_dates) ... ok
+2026-12-02T04:31:40.5193045Z test_czech_public_alias_works_without_school_and_keeps_administrative_scope (test_holiday_multisource.MultiSourceTests.test_czech_public_alias_works_without_school_and_keeps_administrative_scope) ... ok
+2026-12-02T04:31:40.9356776Z test_czech_public_failure_retains_reviewed_school_and_selected_receipt (test_holiday_multisource.MultiSourceTests.test_czech_public_failure_retains_reviewed_school_and_selected_receipt) ... ok
+2026-12-02T04:31:41.3814550Z test_czech_unknown_regions_are_rejected_before_http (test_holiday_multisource.MultiSourceTests.test_czech_unknown_regions_are_rejected_before_http) ... ok
+2026-12-02T04:31:41.8160163Z test_failure_without_any_verified_data_remains_operation_error (test_holiday_multisource.MultiSourceTests.test_failure_without_any_verified_data_remains_operation_error) ... ok
+2026-12-02T04:31:42.3050812Z test_invalid_metadata_and_absent_calendar_fail_closed (test_holiday_multisource.MultiSourceTests.test_invalid_metadata_and_absent_calendar_fail_closed) ... ok
+2026-12-02T04:31:42.7349130Z test_legacy_polish_hold_remains_when_policy_is_deliberately_absent (test_holiday_multisource.MultiSourceTests.test_legacy_polish_hold_remains_when_policy_is_deliberately_absent) ... ok
+2026-12-02T04:31:43.1669723Z test_malformed_public_alias_metadata_fails_before_http (test_holiday_multisource.MultiSourceTests.test_malformed_public_alias_metadata_fails_before_http) ... ok
+2026-12-02T04:31:43.6196417Z test_malformed_public_date_types_do_not_discard_verified_school_source (test_holiday_multisource.MultiSourceTests.test_malformed_public_date_types_do_not_discard_verified_school_source) ... ok
+2026-12-02T04:31:44.1266363Z test_missing_region_foreign_region_and_unpublished_year_stay_unavailable (test_holiday_multisource.MultiSourceTests.test_missing_region_foreign_region_and_unpublished_year_stay_unavailable) ... ok
+2026-12-02T04:31:44.5939874Z test_multiple_regions_keep_independent_record_and_receipt_identity (test_holiday_multisource.MultiSourceTests.test_multiple_regions_keep_independent_record_and_receipt_identity) ... ok
+2026-12-02T04:31:45.0244641Z test_only_explicitly_eligible_secondary_source_may_be_selected (test_holiday_multisource.MultiSourceTests.test_only_explicitly_eligible_secondary_source_may_be_selected) ... ok
+2026-12-02T04:31:45.4776569Z test_provider_codes_bind_real_voivodeships_without_letter_guessing (test_holiday_multisource.MultiSourceTests.test_provider_codes_bind_real_voivodeships_without_letter_guessing) ... ok
+2026-12-02T04:31:45.9314034Z test_real_entry_point_combines_public_api_and_ministry_school_facts (test_holiday_multisource.MultiSourceTests.test_real_entry_point_combines_public_api_and_ministry_school_facts) ... ok
+2026-12-02T04:31:46.3917143Z test_resource_limits_and_wrapped_timeouts_are_not_successful_partial_imports (test_holiday_multisource.MultiSourceTests.test_resource_limits_and_wrapped_timeouts_are_not_successful_partial_imports) ... ok
+2026-12-02T04:31:46.8235355Z test_school_facts_survive_independent_public_service_failure (test_holiday_multisource.MultiSourceTests.test_school_facts_survive_independent_public_service_failure) ... ok
+2026-12-02T04:31:47.3595513Z test_school_opt_out_leaves_public_fetch_unchanged (test_holiday_multisource.MultiSourceTests.test_school_opt_out_leaves_public_fetch_unchanged) ... ok
+2026-12-02T04:31:47.7805861Z test_exact_owned_and_unpublished (test_holiday_regional_ownership.RegionalOwnershipTests.test_exact_owned_and_unpublished) ... ok
+2026-12-02T04:31:48.1998854Z test_invalid_ownership_rejected_before_provider (test_holiday_regional_ownership.RegionalOwnershipTests.test_invalid_ownership_rejected_before_provider) ... ok
+2026-12-02T04:31:48.6365652Z test_mixed_selection_does_not_globally_block_or_leak (test_holiday_regional_ownership.RegionalOwnershipTests.test_mixed_selection_does_not_globally_block_or_leak) ... ok
+2026-12-02T04:31:49.0380604Z test_opt_out_and_original_countrywide_policies (test_holiday_regional_ownership.RegionalOwnershipTests.test_opt_out_and_original_countrywide_policies) ... ok
+2026-12-02T04:31:49.4429842Z test_sibling_keeps_existing_query_but_not_national_authority (test_holiday_regional_ownership.RegionalOwnershipTests.test_sibling_keeps_existing_query_but_not_national_authority) ... ok
+2026-12-02T04:31:49.9534437Z test_sibling_rejects_managed_and_out_of_year_rows (test_holiday_regional_ownership.RegionalOwnershipTests.test_sibling_rejects_managed_and_out_of_year_rows) ... ok
+2026-12-02T04:31:50.3880938Z test_unselected_and_blocked_never_fall_back (test_holiday_regional_ownership.RegionalOwnershipTests.test_unselected_and_blocked_never_fall_back) ... ok
+2026-12-02T04:31:50.8482087Z test_2025_christmas_ends_december31_and_does_not_invent_new_year (test_holiday_multisource.MultiSourceTests.test_2025_christmas_ends_december31_and_does_not_invent_new_year) ... ok
+2026-12-02T04:31:51.2942881Z test_2028_has_only_published_winter_not_invented_whole_year (test_holiday_multisource.MultiSourceTests.test_2028_has_only_published_winter_not_invented_whole_year) ... ok
+2026-12-02T04:31:51.7048126Z test_bad_record_identity_fails_closed (test_holiday_multisource.MultiSourceTests.test_bad_record_identity_fails_closed) ... ok
+2026-12-02T04:31:52.1843959Z test_blocked_unverified_retired_sources_do_not_use_old_school_endpoint (test_holiday_multisource.MultiSourceTests.test_blocked_unverified_retired_sources_do_not_use_old_school_endpoint) ... ok
+2026-12-02T04:31:52.6264229Z test_czech_missing_and_unpublished_scopes_never_fall_back (test_holiday_multisource.MultiSourceTests.test_czech_missing_and_unpublished_scopes_never_fall_back) ... ok
+2026-12-02T04:31:53.1207082Z test_czech_prague_groups_and_district_keep_official_spring_dates (test_holiday_multisource.MultiSourceTests.test_czech_prague_groups_and_district_keep_official_spring_dates) ... ok
+2026-12-02T04:31:53.5238141Z test_czech_public_alias_works_without_school_and_keeps_administrative_scope (test_holiday_multisource.MultiSourceTests.test_czech_public_alias_works_without_school_and_keeps_administrative_scope) ... ok
+2026-12-02T04:31:53.9448441Z test_czech_public_failure_retains_reviewed_school_and_selected_receipt (test_holiday_multisource.MultiSourceTests.test_czech_public_failure_retains_reviewed_school_and_selected_receipt) ... ok
+2026-12-02T04:31:54.3618640Z test_czech_unknown_regions_are_rejected_before_http (test_holiday_multisource.MultiSourceTests.test_czech_unknown_regions_are_rejected_before_http) ... ok
+2026-12-02T04:31:54.7689850Z test_failure_without_any_verified_data_remains_operation_error (test_holiday_multisource.MultiSourceTests.test_failure_without_any_verified_data_remains_operation_error) ... ok
+2026-12-02T04:31:55.1771016Z test_invalid_metadata_and_absent_calendar_fail_closed (test_holiday_multisource.MultiSourceTests.test_invalid_metadata_and_absent_calendar_fail_closed) ... ok
+2026-12-02T04:31:55.5772712Z test_legacy_polish_hold_remains_when_policy_is_deliberately_absent (test_holiday_multisource.MultiSourceTests.test_legacy_polish_hold_remains_when_policy_is_deliberately_absent) ... ok
+2026-12-02T04:31:56.0530379Z test_malformed_public_alias_metadata_fails_before_http (test_holiday_multisource.MultiSourceTests.test_malformed_public_alias_metadata_fails_before_http) ... ok
+2026-12-02T04:31:56.5116566Z test_malformed_public_date_types_do_not_discard_verified_school_source (test_holiday_multisource.MultiSourceTests.test_malformed_public_date_types_do_not_discard_verified_school_source) ... ok
+2026-12-02T04:31:56.9417443Z test_missing_region_foreign_region_and_unpublished_year_stay_unavailable (test_holiday_multisource.MultiSourceTests.test_missing_region_foreign_region_and_unpublished_year_stay_unavailable) ... ok
+2026-12-02T04:31:57.3842355Z test_multiple_regions_keep_independent_record_and_receipt_identity (test_holiday_multisource.MultiSourceTests.test_multiple_regions_keep_independent_record_and_receipt_identity) ... ok
+2026-12-02T04:31:57.8030180Z test_only_explicitly_eligible_secondary_source_may_be_selected (test_holiday_multisource.MultiSourceTests.test_only_explicitly_eligible_secondary_source_may_be_selected) ... ok
+2026-12-02T04:31:58.2793207Z test_provider_codes_bind_real_voivodeships_without_letter_guessing (test_holiday_multisource.MultiSourceTests.test_provider_codes_bind_real_voivodeships_without_letter_guessing) ... ok
+2026-12-02T04:31:58.7257781Z test_real_entry_point_combines_public_api_and_ministry_school_facts (test_holiday_multisource.MultiSourceTests.test_real_entry_point_combines_public_api_and_ministry_school_facts) ... ok
+2026-12-02T04:31:59.1548655Z test_resource_limits_and_wrapped_timeouts_are_not_successful_partial_imports (test_holiday_multisource.MultiSourceTests.test_resource_limits_and_wrapped_timeouts_are_not_successful_partial_imports) ... ok
+2026-12-02T04:31:59.5629247Z test_school_facts_survive_independent_public_service_failure (test_holiday_multisource.MultiSourceTests.test_school_facts_survive_independent_public_service_failure) ... ok
+2026-12-02T04:31:59.9597690Z test_school_opt_out_leaves_public_fetch_unchanged (test_holiday_multisource.MultiSourceTests.test_school_opt_out_leaves_public_fetch_unchanged) ... ok
+2026-12-02T04:32:00.4069049Z test_all_nine_austrian_requests_use_provider_codes_with_iso_coverage (test_holiday_fetch_coverage.HolidayCoverageTests.test_all_nine_austrian_requests_use_provider_codes_with_iso_coverage) ... ok
+2026-12-02T04:32:00.8237504Z test_all_nine_austrian_response_aliases_return_to_iso_identity (test_holiday_fetch_coverage.HolidayCoverageTests.test_all_nine_austrian_response_aliases_return_to_iso_identity) ... ok
+2026-12-02T04:32:01.2242250Z test_austrian_all_regions_and_opt_out_keep_original_scope_contract (test_holiday_fetch_coverage.HolidayCoverageTests.test_austrian_all_regions_and_opt_out_keep_original_scope_contract) ... ok
+2026-12-02T04:32:01.6296996Z test_blank_or_partly_malformed_names_do_not_certify_coverage (test_holiday_fetch_coverage.HolidayCoverageTests.test_blank_or_partly_malformed_names_do_not_certify_coverage) ... ok
+2026-12-02T04:32:02.0530275Z test_byte_limit_failure_is_not_downgraded_to_school_absence (test_holiday_fetch_coverage.HolidayCoverageTests.test_byte_limit_failure_is_not_downgraded_to_school_absence) ... ok
+2026-12-02T04:32:02.4851607Z test_country_query_remains_distinct_from_a_subdivision (test_holiday_fetch_coverage.HolidayCoverageTests.test_country_query_remains_distinct_from_a_subdivision) ... ok
+2026-12-02T04:32:02.9191730Z test_cross_year_full_dates_survive_inclusive_query (test_holiday_fetch_coverage.HolidayCoverageTests.test_cross_year_full_dates_survive_inclusive_query) ... ok
+2026-12-02T04:32:03.3610213Z test_each_year_region_and_kind_has_its_own_success_scope (test_holiday_fetch_coverage.HolidayCoverageTests.test_each_year_region_and_kind_has_its_own_success_scope) ... ok
+2026-12-02T04:32:03.8425595Z test_empty_pages_do_not_certify_unpublished_years (test_holiday_fetch_coverage.HolidayCoverageTests.test_empty_pages_do_not_certify_unpublished_years) ... ok
+2026-12-02T04:32:04.2615460Z test_every_austrian_response_scope_must_be_known_even_if_nationwide (test_holiday_fetch_coverage.HolidayCoverageTests.test_every_austrian_response_scope_must_be_known_even_if_nationwide) ... ok
+2026-12-02T04:32:04.7052998Z test_failed_later_school_year_preserves_successful_other_years (test_holiday_fetch_coverage.HolidayCoverageTests.test_failed_later_school_year_preserves_successful_other_years) ... ok
+2026-12-02T04:32:05.1299216Z test_invalid_end_correction_does_not_certify_coverage (test_holiday_fetch_coverage.HolidayCoverageTests.test_invalid_end_correction_does_not_certify_coverage) ... ok
+2026-12-02T04:32:05.5377014Z test_invalid_requested_subdivision_fails_before_http (test_holiday_fetch_coverage.HolidayCoverageTests.test_invalid_requested_subdivision_fails_before_http) ... ok
+2026-12-02T04:32:05.9483500Z test_known_austrian_iso_responses_and_unicode_normalization_remain_valid (test_holiday_fetch_coverage.HolidayCoverageTests.test_known_austrian_iso_responses_and_unicode_normalization_remain_valid) ... ok
+2026-12-02T04:32:06.3619861Z test_missing_required_end_keeps_point_fallback_without_coverage (test_holiday_fetch_coverage.HolidayCoverageTests.test_missing_required_end_keeps_point_fallback_without_coverage) ... ok
+2026-12-02T04:32:06.7898063Z test_missing_required_nationwide_keeps_row_without_coverage (test_holiday_fetch_coverage.HolidayCoverageTests.test_missing_required_nationwide_keeps_row_without_coverage) ... ok
+2026-12-02T04:32:07.1946461Z test_missing_required_region_does_not_certify_school (test_holiday_fetch_coverage.HolidayCoverageTests.test_missing_required_region_does_not_certify_school) ... ok
+2026-12-02T04:32:07.5918135Z test_mixed_known_and_unknown_austrian_response_is_not_complete (test_holiday_fetch_coverage.HolidayCoverageTests.test_mixed_known_and_unknown_austrian_response_is_not_complete) ... ok
+2026-12-02T04:32:07.9895576Z test_nationwide_row_can_be_returned_by_subdivision_query (test_holiday_fetch_coverage.HolidayCoverageTests.test_nationwide_row_can_be_returned_by_subdivision_query) ... ok
+2026-12-02T04:32:08.4244458Z test_one_failed_school_region_does_not_certify_that_region (test_holiday_fetch_coverage.HolidayCoverageTests.test_one_failed_school_region_does_not_certify_that_region) ... ok
+2026-12-02T04:32:08.9078260Z test_opt_out_certifies_only_public_holidays (test_holiday_fetch_coverage.HolidayCoverageTests.test_opt_out_certifies_only_public_holidays) ... ok
+2026-12-02T04:32:09.4121120Z test_original_parser_list_call_remains_supported (test_holiday_fetch_coverage.HolidayCoverageTests.test_original_parser_list_call_remains_supported) ... ok
+2026-12-02T04:32:09.8471761Z test_parent_child_and_short_region_codes_are_related (test_holiday_fetch_coverage.HolidayCoverageTests.test_parent_child_and_short_region_codes_are_related) ... ok
+2026-12-02T04:32:10.2547201Z test_polish_managed_school_source_never_falls_back_without_region (test_holiday_fetch_coverage.HolidayCoverageTests.test_polish_managed_school_source_never_falls_back_without_region) ... ok
+2026-12-02T04:32:10.6732951Z test_public_failure_keeps_existing_whole_operation_error (test_holiday_fetch_coverage.HolidayCoverageTests.test_public_failure_keeps_existing_whole_operation_error) ... ok
+2026-12-02T04:32:11.0871771Z test_rows_outside_requested_year_do_not_certify_it (test_holiday_fetch_coverage.HolidayCoverageTests.test_rows_outside_requested_year_do_not_certify_it) ... ok
+2026-12-02T04:32:11.4683342Z test_skipped_invalid_row_keeps_valid_rows_without_coverage (test_holiday_fetch_coverage.HolidayCoverageTests.test_skipped_invalid_row_keeps_valid_rows_without_coverage) ... ok
+2026-12-02T04:32:11.8890067Z test_tolerated_bad_scope_metadata_does_not_certify_coverage (test_holiday_fetch_coverage.HolidayCoverageTests.test_tolerated_bad_scope_metadata_does_not_certify_coverage) ... ok
+2026-12-02T04:32:12.2924653Z test_unknown_austrian_request_fails_before_network (test_holiday_fetch_coverage.HolidayCoverageTests.test_unknown_austrian_request_fails_before_network) ... ok
+2026-12-02T04:32:12.7226896Z test_unknown_austrian_response_codes_never_confirm_region_or_country (test_holiday_fetch_coverage.HolidayCoverageTests.test_unknown_austrian_response_codes_never_confirm_region_or_country) ... ok
+2026-12-02T04:32:13.1860840Z test_unreadable_school_payload_is_not_a_successful_empty_page (test_holiday_fetch_coverage.HolidayCoverageTests.test_unreadable_school_payload_is_not_a_successful_empty_page) ... ok
+2026-12-02T04:32:13.6068956Z test_unscoped_regional_row_cannot_certify_countrywide_response (test_holiday_fetch_coverage.HolidayCoverageTests.test_unscoped_regional_row_cannot_certify_countrywide_response) ... ok
+2026-12-02T04:32:14.0549901Z test_valid_empty_wrapper_has_no_replacement_authority (test_holiday_fetch_coverage.HolidayCoverageTests.test_valid_empty_wrapper_has_no_replacement_authority) ... ok
+2026-12-02T04:32:14.5039333Z test_vienna_group_preserves_lower_austria_and_burgenland_iso_scopes (test_holiday_fetch_coverage.HolidayCoverageTests.test_vienna_group_preserves_lower_austria_and_burgenland_iso_scopes) ... ok
+2026-12-02T04:32:14.9308560Z test_wrong_country_or_unrelated_region_does_not_certify_query (test_holiday_fetch_coverage.HolidayCoverageTests.test_wrong_country_or_unrelated_region_does_not_certify_query) ... ok
+2026-12-02T04:32:15.3676624Z test_wrong_json_shapes_never_authorize_cache_removal (test_holiday_fetch_coverage.HolidayCoverageTests.test_wrong_json_shapes_never_authorize_cache_removal) ... ok
+2026-12-02T04:32:15.3677656Z 
+2026-12-02T04:32:15.3678357Z ----------------------------------------------------------------------
+2026-12-02T04:32:15.3678707Z Ran 92 tests in 42.765s
+2026-12-02T04:32:15.3678840Z 
+2026-12-02T04:32:15.3678918Z OK
+2026-12-02T04:32:15.8548983Z {"ok": true, "countries": 36, "entries": 3028, "generatedFiles": 10, "checkOnly": true}
