@@ -148,7 +148,7 @@ diff --git a/magnolie-organizer/bin/magnolie_holiday_catalog.py b/magnolie-organ
                          continue
                      chosen = dict(candidate, id=source_id)
                      break
-@@ -246,7 +277,19 @@
+@@ -246,6 +277,18 @@
                      state.update(sourceId=chosen["id"], sourceRevision=chosen["revision"],
                                   status="verified" if result["feiertage"] else "unavailable", scope=chosen["scope"])
                  states.append(state)
@@ -169,7 +169,6 @@ diff --git a/magnolie-organizer/bin/magnolie_holiday_catalog.py b/magnolie-organ
 +    return {"managedKinds": managed, "managedScopes": managed_scopes, "regionalKinds": regional_kinds,
 +            "feiertage": rows, "abrufbereiche": coverage, "quellen": states,
              "publicRegionAliases": dict(aliases.get(country, {}))}
- 
 diff --git a/magnolie-organizer/pruefungen/test_holiday_native_school_scope.py b/magnolie-organizer/pruefungen/test_holiday_native_school_scope.py
 new file mode 100644
 --- /dev/null
@@ -183,9 +182,9 @@ new file mode 100644
 +from unittest.mock import patch
 +from urllib.parse import parse_qs, urlsplit
 +
++from test_holiday_fetch_coverage import SOURCE, published
 +import magnolie_holiday_catalog_data as data
 +import test_holiday_regional_ownership as regional
-+from test_holiday_fetch_coverage import SOURCE, published
 +
 +
 +class NativeSchoolScopeTests(unittest.TestCase):

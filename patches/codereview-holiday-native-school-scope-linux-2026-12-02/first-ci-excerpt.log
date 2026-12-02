@@ -1,0 +1,9 @@
+2026-12-02T04:30:23.7952357Z 01-projection.patch: OK
+2026-12-02T04:30:23.7952821Z 02-linux.patch: OK
+2026-12-02T04:30:23.7953056Z 03-swift.patch: OK
+2026-12-02T04:30:23.7953313Z 04-csharp.patch: OK
+2026-12-02T04:30:23.7953572Z 05-kotlin.patch: OK
+2026-12-02T04:30:23.8249892Z 1991b446606d35ebe9c30cc613504e5652a4ebb74dfe6cf01eb5622b8bc970d9  patches/codereview-holiday-native-school-scope-linux-2026-12-02/linux-school-scope-860.patch
+2026-12-02T04:30:23.8327017Z error: patch failed: magnolie-organizer/bin/magnolie_holiday_catalog.py:246
+2026-12-02T04:30:23.8327688Z error: magnolie-organizer/bin/magnolie_holiday_catalog.py: patch does not apply
+2026-12-02T04:30:23.8342810Z ##[error]Process completed with exit code 1.
