@@ -1,0 +1,288 @@
+[
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "before": [
+      [
+        "builder passes exact v1 key",
+        false
+      ],
+      [
+        "old host public only without mutating persisted choice",
+        false
+      ],
+      [
+        "legacy choice retains previous request",
+        true
+      ],
+      [
+        "unavailable explicit choice public only",
+        false
+      ],
+      [
+        "local holidays do not emit scope",
+        true
+      ],
+      [
+        "uncorrelated GUI builder unchanged",
+        true
+      ],
+      [
+        "actual MCP sends scope and imports matching reply",
+        false
+      ],
+      [
+        "MCP old host public only, school years unconfirmed",
+        false
+      ],
+      [
+        "MCP missing echo rejected",
+        false
+      ],
+      [
+        "MCP wrong echo rejected",
+        false
+      ],
+      [
+        "MCP wrong ID rejected",
+        false
+      ],
+      [
+        "MCP wrong year rejected",
+        true
+      ],
+      [
+        "MCP reinit epoch rejected",
+        false
+      ],
+      [
+        "MCP selection generation rejected",
+        true
+      ],
+      [
+        "MCP wrong school row scope rejected",
+        false
+      ],
+      [
+        "MCP wrong verified proof rejected",
+        false
+      ],
+      [
+        "MCP unavailable proof accepted",
+        true
+      ]
+    ],
+    "after": [
+      [
+        "builder passes exact v1 key",
+        true
+      ],
+      [
+        "old host public only without mutating persisted choice",
+        true
+      ],
+      [
+        "legacy choice retains previous request",
+        true
+      ],
+      [
+        "unavailable explicit choice public only",
+        true
+      ],
+      [
+        "local holidays do not emit scope",
+        true
+      ],
+      [
+        "uncorrelated GUI builder unchanged",
+        true
+      ],
+      [
+        "actual MCP sends scope and imports matching reply",
+        true
+      ],
+      [
+        "MCP old host public only, school years unconfirmed",
+        true
+      ],
+      [
+        "MCP missing echo rejected",
+        true
+      ],
+      [
+        "MCP wrong echo rejected",
+        true
+      ],
+      [
+        "MCP wrong ID rejected",
+        true
+      ],
+      [
+        "MCP wrong year rejected",
+        true
+      ],
+      [
+        "MCP reinit epoch rejected",
+        true
+      ],
+      [
+        "MCP selection generation rejected",
+        true
+      ],
+      [
+        "MCP wrong school row scope rejected",
+        true
+      ],
+      [
+        "MCP wrong verified proof rejected",
+        true
+      ],
+      [
+        "MCP unavailable proof accepted",
+        true
+      ]
+    ]
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "before": [
+      [
+        "builder passes exact v1 key",
+        false
+      ],
+      [
+        "old host public only without mutating persisted choice",
+        false
+      ],
+      [
+        "legacy choice retains previous request",
+        true
+      ],
+      [
+        "unavailable explicit choice public only",
+        false
+      ],
+      [
+        "local holidays do not emit scope",
+        true
+      ],
+      [
+        "uncorrelated GUI builder unchanged",
+        true
+      ],
+      [
+        "actual MCP sends scope and imports matching reply",
+        false
+      ],
+      [
+        "MCP old host public only, school years unconfirmed",
+        false
+      ],
+      [
+        "MCP missing echo rejected",
+        false
+      ],
+      [
+        "MCP wrong echo rejected",
+        false
+      ],
+      [
+        "MCP wrong ID rejected",
+        false
+      ],
+      [
+        "MCP wrong year rejected",
+        true
+      ],
+      [
+        "MCP reinit epoch rejected",
+        false
+      ],
+      [
+        "MCP selection generation rejected",
+        true
+      ],
+      [
+        "MCP wrong school row scope rejected",
+        false
+      ],
+      [
+        "MCP wrong verified proof rejected",
+        false
+      ],
+      [
+        "MCP unavailable proof accepted",
+        true
+      ]
+    ],
+    "after": [
+      [
+        "builder passes exact v1 key",
+        true
+      ],
+      [
+        "old host public only without mutating persisted choice",
+        true
+      ],
+      [
+        "legacy choice retains previous request",
+        true
+      ],
+      [
+        "unavailable explicit choice public only",
+        true
+      ],
+      [
+        "local holidays do not emit scope",
+        true
+      ],
+      [
+        "uncorrelated GUI builder unchanged",
+        true
+      ],
+      [
+        "actual MCP sends scope and imports matching reply",
+        true
+      ],
+      [
+        "MCP old host public only, school years unconfirmed",
+        true
+      ],
+      [
+        "MCP missing echo rejected",
+        true
+      ],
+      [
+        "MCP wrong echo rejected",
+        true
+      ],
+      [
+        "MCP wrong ID rejected",
+        true
+      ],
+      [
+        "MCP wrong year rejected",
+        true
+      ],
+      [
+        "MCP reinit epoch rejected",
+        true
+      ],
+      [
+        "MCP selection generation rejected",
+        true
+      ],
+      [
+        "MCP wrong school row scope rejected",
+        true
+      ],
+      [
+        "MCP wrong verified proof rejected",
+        true
+      ],
+      [
+        "MCP unavailable proof accepted",
+        true
+      ]
+    ]
+  }
+]
