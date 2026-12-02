@@ -1,0 +1,824 @@
+diff --git a/ARBEITSSTAND.md b/ARBEITSSTAND.md
+index 992f931dbd2022a199076ec67591cdd98056f56b..47ab7a3d3f96c7d952c253e63a91a2c1f99fb1ec 100644
+--- a/ARBEITSSTAND.md
++++ b/ARBEITSSTAND.md
+@@ -1,5 +1,18 @@
+ # Aktueller Arbeitsstand
+ 
++## Linux-Tray unter Plasma – Messpatch zu #896
++
++Der Messpatch auf Basis von `59412ec6` erfasst GTK-Wartezeiten und Dienstaufrufe
++parallel zu Plasmas StatusNotifier-Abruf. Im Test mit GTK3 und einem privaten
++Sitzungsbus lassen sich ein blockierter Hauptthread und eine asynchron verzögerte
++Antwort bei derselben vorgegebenen Wartezeit unterscheiden. Die Paketlisten
++für DEB, RPM, Flatpak und AppImage enthalten den Messhelfer.
++
++Der nächste Prüfschritt ist die [Messung beim Verbinden und Trennen](magnolie-organizer/pruefungen/TRAY-PLASMA-LATENZ.md)
++unter Kubuntu mit echtem KDE Connect. Die Ursache der im Gast beobachteten
++9,05 bis 11,57 Sekunden ist offen. Prüfnachweis und Übernahmestand stehen in
++[#896](https://github.com/maik3531/Magnolie-Organizer/issues/896).
++
+ ## Linux-Tray unter Plasma – #895
+ 
+ Der Organizer gibt die Buchgrafik und Aktivitätsmarkierungen als direktes
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+index 09e085b14437ebf4e3bbb50eb0a16654dc6b82e3..a1e1b07bbc7ec248ff255560f349a5ceb749ca15 100755
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -127,6 +127,7 @@ from magnolie_telefon import NativeConnectionBatchSave, PhoneService, PORT as TE
+ from magnolie_anruf_audio import AnrufBluetooth, open_bluetooth_settings
+ from magnolie_phone_region import enrich_call as telefon_anreichern, match_key as telefon_schluessel
+ from magnolie_asset import read_asset
++import magnolie_tray_trace as _tray_trace
+ from magnolie_kdeconnect import DEVICE_ID, SmsSubmissionJournal, create_backend, local_device_name
+ from magnolie_hintergrund import (KDEConnectProxy, PhoneServiceProxy, daemon_available,
+     ensure_automatic_services as background_services_ensure,
+@@ -22825,7 +22826,10 @@ class Fenster(_FENSTER_BASIS):
+         test = getattr(self, '_tray_test_stand', lambda:None)()
+         if test is not None:schluessel = test
+         if getattr(self, "_tray_medien_symbol", None) == (self._tray_indikator, schluessel):
++            _tray_trace.mark("tray.icon.cached")
+             return
++        _tray_trace.mark("tray.icon.selected", kde=schluessel[3], notes=schluessel[2],
++                         preview=test is not None)
+         symbol = "magnolie-organizer"
+         if any(schluessel):
+             if not getattr(self, "_tray_medien_ordner", None):
+@@ -22833,32 +22837,38 @@ class Fenster(_FENSTER_BASIS):
+             symbol = os.path.join(self._tray_medien_ordner.name,
+                                   "book-%d-%d-%d-%d-%d.svg" % schluessel)
+             if not os.path.isfile(symbol):
+-                bild = tray_medien_svg(magnolie_logo_pfad(vector=True), *schluessel)
+-                with open(symbol, "xb") as ausgabe:
+-                    ausgabe.write(bild)
++                with _tray_trace.span("tray.icon.svg"):
++                    bild = tray_medien_svg(magnolie_logo_pfad(vector=True), *schluessel)
++                    with open(symbol, "xb") as ausgabe:
++                        ausgabe.write(bild)
+         if self._tray_art == "statusicon":
+             if any(schluessel): self._tray_indikator.set_from_file(symbol)
+             else: self._tray_indikator.set_from_icon_name(symbol)
+         elif self._tray_art == "xapp":
+             self._tray_indikator.set_icon_name(symbol)
+         else:
+-            self._tray_indikator.set_icon_full(symbol, FENSTER_TITEL)
++            with _tray_trace.span("appindicator.set_icon_full"):
++                self._tray_indikator.set_icon_full(symbol, FENSTER_TITEL)
+         self._tray_medien_symbol = (self._tray_indikator, schluessel)
+ 
+     def _tray_medien_aktualisieren(self):
+         # Read current native ownership, not the possibly delayed event payload.
+         try:
+-            bericht = self._telefon.report() if self._telefon else {}
++            with _tray_trace.span("tray.phone.report"):
++                bericht = self._telefon.report() if self._telefon else {}
+         except (IPCError, OSError):
+             debug_ausnahme("phone.tray.media_unavailable")
+             bericht = {}
+         aktiv = bericht.get("media_activity") or {}
+         self._tray_medien = (aktiv.get("synchronizing") is True or getattr(self, '_sync_laeuft', False) is True,
+                             aktiv.get("camera") is True)
+-        self._tray_verbindungen = tray_verbindungsstand(bericht, tray_kde_verbindungsstand())
++        with _tray_trace.span("tray.kde.connection"):
++            self._tray_verbindungen = tray_verbindungsstand(bericht, tray_kde_verbindungsstand())
+         self._tray_spiegelung = aktiv.get('mirroring') is True
+-        self._tray_personal_sync = tray_personal_sync_stand(self._telefon)
+-        self._tray_zaehler_anzeigen()
++        with _tray_trace.span("tray.phone.sync_activity"):
++            self._tray_personal_sync = tray_personal_sync_stand(self._telefon)
++        with _tray_trace.span("tray.indicator.update"):
++            self._tray_zaehler_anzeigen()
+         return False
+ 
+     def _tray_personal_sync_aktualisieren(self):
+@@ -27621,9 +27631,11 @@ class Fenster(_FENSTER_BASIS):
+     def _telefon_bericht(self):
+         bericht, fehler = None, None
+         try:
+-            self._telefon_dienst_pflegen()
++            with _tray_trace.span("phone.status.maintain"):
++                self._telefon_dienst_pflegen()
+             if self._telefon:
+-                bericht = self._telefon.report()
++                with _tray_trace.span("phone.status.report"):
++                    bericht = self._telefon.report()
+         except (IPCError, OSError):
+             debug_ausnahme("phone.status.unavailable")
+             fehler = _("The phone connection is not available.")
+@@ -27632,23 +27644,33 @@ class Fenster(_FENSTER_BASIS):
+             # This is a UI projection, not a change to saved phone settings.
+             bericht = {"possible": False, "enabled": False, "listening": False,
+                        "port": TELEFON_PORT, "peers": []}
+-        bericht["kdeconnect"] = kdeconnect_sms_stand()
++        with _tray_trace.span("phone.status.kde"):
++            bericht["kdeconnect"] = kdeconnect_sms_stand()
+         bericht["error"] = fehler if fehler is not None else getattr(self, "_telefon_fehler", "")
+         return bericht
+ 
+     def _telefon_stand_melden(self):
+         self._kde_legacy_einstellungen_migrieren()
+-        _kdeconnect_backend(self._kde_ereignis)
++        with _tray_trace.span("phone.status.backend"):
++            _kdeconnect_backend(self._kde_ereignis)
+         if self._telefon:
+             try:
+-                self._telefon.replay_personal_sync()
++                with _tray_trace.span("phone.status.replay"):
++                    self._telefon.replay_personal_sync()
+             except (IPCError, OSError):
+                 debug_ausnahme("phone.status.replay_unavailable")
+         self.antwort("App.telefonStand", self._telefon_bericht())
+         current_call = getattr(self, "_aktueller_anruf_hinweis", None)
+         if current_call and not self._gesperrt:
+             self._telefon_ereignis("incoming_call", current_call)
+-        GLib.idle_add(lambda: (self._tray_telefone_aktualisieren(), self._tray_medien_aktualisieren(), False)[2])
++
++        def tray_aktualisieren():
++            with _tray_trace.span("tray.phone.menu"):
++                self._tray_telefone_aktualisieren()
++            self._tray_medien_aktualisieren()
++            return False
++
++        GLib.idle_add(_tray_trace.idle_callback("phone_status", tray_aktualisieren))
+ 
+     def _telefon_backupziel(self,nachricht):
+         """Read native owners off the UI thread, then open only a native picker."""
+@@ -28154,7 +28176,7 @@ class Fenster(_FENSTER_BASIS):
+ 
+     def _kde_ereignis(self, art, nutzlast):
+         if art in ('connection_changed', 'pairing_status'):
+-            GLib.idle_add(self._tray_medien_aktualisieren)
++            GLib.idle_add(_tray_trace.idle_callback(art, self._tray_medien_aktualisieren))
+         if art == 'digitizer':
+             def zeichnen():
+                 if self._organizer_vertraut():
+@@ -32941,6 +32963,7 @@ def haupt():
+         nach_anzeigen=(setup_aktionen_nach_start if setup_auswahl else None))
+     try:
+         debug_notiz("startup.gtk-main", state="enter")
++        _tray_trace.start_heartbeat(GLib)
+         Gtk.main()
+     finally:
+         debug_notiz("startup.gtk-main", state="exit")
+diff --git a/magnolie-organizer/bin/magnolie_tray_trace.py b/magnolie-organizer/bin/magnolie_tray_trace.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..1855e3e4d50a77957047ebfe9476b25b434309ea
+--- /dev/null
++++ b/magnolie-organizer/bin/magnolie_tray_trace.py
+@@ -0,0 +1,105 @@
++"""Opt-in timing of the Linux tray on CLOCK_MONOTONIC (issue #896)."""
++
++from contextlib import contextmanager, nullcontext
++from itertools import count
++import json
++import os
++import sys
++import threading
++import time
++
++
++_path = os.environ.get("MAGNOLIE_TRAY_TRACE")
++_fd = None
++_lock = threading.Lock()
++_ids = count(1)
++_off = nullcontext()
++_heartbeat_started = False
++_INTERVAL_MS = 250
++
++
++def _emit(event, now, **fields):
++    # Call sites supply fixed labels, booleans and timings, never IPC payloads.
++    global _fd, _path
++    with _lock:
++        if not _path:
++            return
++        try:
++            if _fd is None:
++                _fd = os.open(_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
++            record = dict(event=event, mono_ns=now, pid=os.getpid(),
++                          tid=threading.get_native_id(), **fields)
++            os.write(_fd, (json.dumps(record, separators=(",", ":")) + "\n").encode("ascii"))
++        except OSError:
++            _path = None
++            if _fd is not None:
++                try:
++                    os.close(_fd)
++                except OSError:
++                    pass
++                _fd = None
++            try:
++                sys.stderr.write("MAGNOLIE_TRAY_TRACE: cannot write trace; recording disabled.\n")
++            except OSError:
++                pass
++
++
++def mark(event, **fields):
++    if _path:
++        _emit(event, time.monotonic_ns(), **fields)
++
++
++@contextmanager
++def _interval(name, ident, start, fields):
++    _emit(name + ".begin", start, id=ident, **fields)
++    ok = False
++    try:
++        yield
++        ok = True
++    finally:
++        end = time.monotonic_ns()
++        _emit(name + ".end", end, id=ident, elapsed_ms=(end - start) / 1e6, ok=ok)
++
++
++def span(name):
++    if not _path:
++        return _off
++    return _interval(name, next(_ids), time.monotonic_ns(), {})
++
++
++def idle_callback(cause, callback):
++    if not _path:
++        return callback
++    ident = next(_ids)
++    queued = time.monotonic_ns()
++    _emit("gtk.idle.queued", queued, id=ident, cause=cause)
++
++    def dispatch(*args):
++        start = time.monotonic_ns()
++        fields = dict(cause=cause, queue_ms=(start - queued) / 1e6)
++        with _interval("gtk.idle", ident, start, fields):
++            return callback(*args)
++
++    return dispatch
++
++
++def start_heartbeat(glib):
++    """Called on the GTK thread just before entering the main loop."""
++    global _heartbeat_started
++    if not _path or _heartbeat_started:
++        return
++    previous = time.monotonic_ns()
++    _emit("gtk.heartbeat.start", previous, interval_ms=_INTERVAL_MS)
++    if not _path:
++        return
++
++    def tick():
++        nonlocal previous
++        now = time.monotonic_ns()
++        gap_ms = (now - previous) / 1e6
++        _emit("gtk.heartbeat", now, gap_ms=gap_ms, late_ms=max(0, gap_ms - _INTERVAL_MS))
++        previous = now
++        return bool(_path)
++
++    glib.timeout_add(_INTERVAL_MS, tick)
++    _heartbeat_started = True
+diff --git a/magnolie-organizer/debian/install b/magnolie-organizer/debian/install
+index fbd7249d435ef7904199b8aa7661201b37363a66..f9bd3de21dfad4d90591fb77e01d91dde09ef17d 100644
+--- a/magnolie-organizer/debian/install
++++ b/magnolie-organizer/debian/install
+@@ -6,6 +6,7 @@ bin/magnolie_time_sync.py              usr/bin
+ bin/magnolie_time_control.py           usr/bin
+ bin/magnolie_timezone.py               usr/bin
+ bin/magnolie_appimage_lifecycle.py      usr/bin
++bin/magnolie_tray_trace.py      usr/bin
+ bin/magnolie_call_actors.py            usr/bin
+ bin/magnolie_cycle.py                  usr/bin
+ bin/magnolie_kdeconnect.py             usr/bin
+diff --git a/magnolie-organizer/flatpak/io.gitlab.maik3531.MagnolieOrganizer.json b/magnolie-organizer/flatpak/io.gitlab.maik3531.MagnolieOrganizer.json
+index dabaccd8fdd9c50ae71b745ca2201673aa62b6b0..f6d4bf659e443e5038766f98584b4315fe557520 100644
+--- a/magnolie-organizer/flatpak/io.gitlab.maik3531.MagnolieOrganizer.json
++++ b/magnolie-organizer/flatpak/io.gitlab.maik3531.MagnolieOrganizer.json
+@@ -58,6 +58,7 @@
+         "install -m 0644 bin/magnolie_kde_transfer.py /app/bin/",
+         "install -m 0644 bin/magnolie_optional_phone.py /app/bin/",
+         "install -m 0644 bin/magnolie_appimage_lifecycle.py /app/bin/",
++        "install -m 0644 bin/magnolie_tray_trace.py /app/bin/",
+         "cp -a web/. /app/share/magnolie-organizer/web/",
+         "python3 -c 'import json,re,pathlib; v=re.search(r\"^[^(]+\\(([^)]+)\\)\",pathlib.Path(\"debian/changelog\").read_text()).group(1); pathlib.Path(\"/app/share/magnolie-organizer/version.json\").write_text(json.dumps({\"version\":v})+\"\\n\")'",
+         "install -m 0644 klang/erinnerung.wav /app/share/magnolie-organizer/klang/erinnerung.wav",
+diff --git a/magnolie-organizer/pruefungen/TRAY-PLASMA-LATENZ.md b/magnolie-organizer/pruefungen/TRAY-PLASMA-LATENZ.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a20f3a94ff4213ba38bff772475bb7c7577a5d3
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/TRAY-PLASMA-LATENZ.md
+@@ -0,0 +1,96 @@
++# Plasma Wayland · Antwortzeit des Organizer-Trays (#896)
++
++Beim früheren Lauf unter Kubuntu 26.04 / Plasma 6.6.4 kamen die passenden
++StatusNotifier-Antworten beim Verbinden nach 11,15 s, beim Trennen nach
++9,05 s. Diese Messung erfasst parallel GTK und den Sitzungsbus. Beide
++Prozesse verwenden im selben Gast `time.monotonic_ns()`. Die Zeitstempel
++des Beobachters geben den Eingang bei diesem Prozess an.
++
++## Aufzeichnen
++
++1. Den gepatchten Linux-Organizer in derselben Plasma-Benutzersitzung wie
++   plasmashell verwenden. Commit, Paketprüfsumme, Plasma-/KDE-Connect-Version
++   und Sitzungsart notieren. Den Organizer regulär beenden, auch im Tray.
++   Bei einer bereits laufenden GUI übernimmt die Einzelinstanz den Aufruf.
++2. In Bash einen eigenen Messordner im Laufzeitverzeichnis anlegen und
++   den gepatchten Organizer starten. Für einen gültigen Lauf muss
++   `gtk.jsonl` neu sein. Das Programm erstellt diese Datei mit Modus 0600.
++   Ein bereits vorhandenes Ziel oder ein Schreibfehler schaltet die Messung ab.
++
++   ```bash
++   messordner=$(mktemp -d "${XDG_RUNTIME_DIR:?}/magnolie-tray-XXXXXX")
++   MAGNOLIE_TRAY_TRACE="$messordner/gtk.jsonl" magnolie-organizer &
++   ```
++
++3. Auf das neutrale Symbol und mindestens eine Zeile `gtk.heartbeat` in
++   `gtk.jsonl` warten. Im selben Terminal aus dem Quellverzeichnis
++   `magnolie-organizer` den Beobachter starten. Er benötigt PyGObject (Gio)
++   und die Berechtigung zum passiven Beobachten des eigenen Sitzungsbusses.
++
++   ```bash
++   set -o pipefail
++   /usr/bin/python3 pruefungen/tray_statusnotifier_trace.py --seconds 120 | tee "$messordner/bus.jsonl"
++   ```
++
++   Bei mehreren Einträgen oder generischem Item-Pfad den registrierten
++   Organizer-Eintrag ermitteln und mit `--item 'SERVICE/PFAD'` angeben.
++   `--panel` wählt bei Bedarf die verifizierte Busverbindung von plasmashell.
++   Der Beobachter bindet sich für den Lauf an beide eindeutigen Busnamen.
++   Nach einem Neustart von Panel oder Organizer eine neue Messung beginnen.
++
++   ```bash
++   gdbus call --session --dest org.kde.StatusNotifierWatcher --object-path /StatusNotifierWatcher \
++     --method org.freedesktop.DBus.Properties.Get org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems
++   ```
++
++4. Nach `sni.ready` zunächst den neutralen Panel-Ausschnitt aufnehmen. Ein
++   tatsächlich gekoppeltes KDE-Connect-Gerät verbinden. Auf die passende
++   `sni.getall.reply` mit `kde=connected` warten und denselben Ausschnitt
++   erneut aufnehmen. Danach trennen, die Antwort und den neutralen
++   Ausschnitt erfassen. Weitere Tray-Aktivitäten und die Symbol-Testvorschau
++   für diesen Vergleich ruhen lassen. Frühe und spätere Bilder getrennt
++   kennzeichnen. Ein gültiger Buslauf allein belegt keine sichtbare Farbe.
++5. Den Beobachter auslaufen lassen oder mit Strg+C beenden. Offene
++   Seriennummern in `sni.stop.pending` kennzeichnen unvollständige Paare.
++   Den Organizer regulär beenden, damit die GTK-Aufzeichnung endet.
++
++## Lesen der beiden Spuren
++
++Chronologische Ausgabe mit Python aus demselben Terminal:
++
++```bash
++python3 - "$messordner/gtk.jsonl" "$messordner/bus.jsonl" <<'PY'
++import json
++import sys
++rows = []
++for name in sys.argv[1:]:
++    with open(name) as source:
++        rows.extend(json.loads(line) for line in source)
++for row in sorted(rows, key=lambda r: r["mono_ns"]):
++    print(json.dumps(row, ensure_ascii=False))
++PY
++```
++
++| Messpunkt | Was sich ablesen lässt |
++| --- | --- |
++| `gtk.idle.queued/begin/end` | Anlass und lokale `id` verbinden Einreihung mit Ausführung. `queue_ms` misst die Wartezeit, `elapsed_ms` die Callbackdauer. |
++| `gtk.heartbeat` | Abstand zweier GLib-Callbacks (`gap_ms`) und Verspätung gegenüber 250 ms (`late_ms`). `mono_ns` bezeichnet das Ende dieses Abstands. |
++| `tray.phone.report`, `tray.kde.connection`, `tray.phone.sync_activity` | Beginn und Ende der Dienstabfragen beim Aktualisieren des Symbols. `phone.status.*` und `tray.phone.menu` erfassen zusätzliche Dienst- und Menüabfragen bei der Telefon-Statusmeldung. |
++| `tray.icon.selected/cached`, `tray.icon.svg`, `appindicator.set_icon_full` | Gewählter Verbindungszustand oder Cachetreffer, gegebenenfalls Erzeugung der SVG-Datei, Übergabe an den Indikator. `preview=true` kennzeichnet die Testvorschau. |
++| `sni.new_icon`, `sni.getall.call/reply/error` | Signal des Organizer-Items und Plasmas tatsächliches Aufruf-/Antwortpaar. Derselbe Wert von `serial` bindet die Antwort an den Aufruf. `elapsed_ms` misst nur dieses Paar. |
++
++Für beide Übergänge die Zeitspanne von `call` bis zur passenden `reply`
++mit den GTK-Zeiten vergleichen. Ein langer Dienstaufruf auf der Thread-ID
++(`tid`) des Herzschlags und eine überlappende GTK-Lücke grenzen den
++betroffenen Code ein. Bei regelmäßigen Herzschlägen während einer späten
++Antwort bleiben andere Abschnitte der Übergabe zu untersuchen. Ein
++zeitlicher Überlapp allein weist keine Ursache nach. `ok` am Ende eines
++Messabschnitts bedeutet, dass der umschlossene Code zurückgekehrt ist.
++Ein intern behandelter Dienstfehler kann dabei einen Ersatzwert liefern.
++
++Die beiden Prozesse vergeben lokale Kennungen für verschiedene Zwecke.
++Der Abgleich über die Prozessgrenze verwendet Zeit, Signalfolge und den
++aus `IconName` gelesenen Zustand. `neutral` steht für das normale Buch,
++`inactive` für eine andere bekannte Variante ohne KDE-Markierung und
++`unknown` für eine fehlende oder unbekannte Symbolangabe. Gerätedaten,
++Dienstnutzlasten und vollständige Symbolpfade gehören nicht zur Messspur.
+diff --git a/magnolie-organizer/pruefungen/test_tray_latency_trace.py b/magnolie-organizer/pruefungen/test_tray_latency_trace.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..75cc534ab3232e2add32cc761201ae5d09973b9a
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_tray_latency_trace.py
+@@ -0,0 +1,171 @@
++"""Clock, error handling and idle behaviour of the #896 recorder."""
++from collections import deque
++import importlib.util
++import json
++from pathlib import Path
++from types import MethodType, SimpleNamespace
++
++import pytest
++
++
++@pytest.fixture
++def recorder(tmp_path, monkeypatch):
++    target = tmp_path / "tray.jsonl"
++    monkeypatch.setenv("MAGNOLIE_TRAY_TRACE", str(target))
++    source = Path(__file__).resolve().parents[1] / "bin/magnolie_tray_trace.py"
++    spec = importlib.util.spec_from_file_location("isolated_tray_trace", source)
++    trace = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(trace)
++    yield trace, target
++    if trace._fd is not None:
++        trace.os.close(trace._fd)
++
++
++def test_off_does_not_schedule_or_read_clock(recorder, monkeypatch):
++    trace, target = recorder
++    monkeypatch.setattr(trace, "_path", None)
++    monkeypatch.setattr(trace, "time", object())
++    def callback():
++        return False
++    assert trace.idle_callback("connection_changed", callback) is callback
++    with trace.span("tray.phone.report"):
++        trace.mark("tray.icon.cached")
++    trace.start_heartbeat(None)
++    assert not target.exists()
++
++
++def test_stall_measured_from_last_dispatch_and_no_catchup(recorder, monkeypatch):
++    trace, target = recorder
++    now = 25_000_000_000
++    monkeypatch.setattr(trace, "time", SimpleNamespace(monotonic_ns=lambda: now))
++    timers = []
++    glib = SimpleNamespace(timeout_add=lambda ms, func: timers.append((ms, func)))
++    trace.start_heartbeat(glib)
++    trace.start_heartbeat(glib)
++    (interval, tick), = timers
++    assert interval == 250
++    now += interval * 1_000_000
++    assert tick()
++    now += 12_250_000_000
++    assert tick()
++    now += interval * 1_000_000
++    assert tick()
++    reports = [json.loads(line) for line in target.read_text().splitlines()]
++    assert [r["event"] for r in reports] == ["gtk.heartbeat.start"] + ["gtk.heartbeat"] * 3
++    assert [r["late_ms"] for r in reports[1:]] == [0, 12000, 0]
++    assert target.stat().st_mode & 0o777 == 0o600
++
++
++def test_existing_file_left_intact_and_callable_error_propagates(recorder):
++    trace, target = recorder
++    target.write_text("existing")
++    with pytest.raises(KeyError):
++        with trace.span("tray.phone.report"):
++            raise KeyError()
++    assert target.read_text() == "existing"
++    def callback():
++        return True
++    assert trace.idle_callback("pairing_status", callback) is callback
++    trace.start_heartbeat(None)
++
++
++def test_callback_returns_and_keeps_exceptions_out_of_trace(recorder):
++    trace, target = recorder
++    def fail():
++        raise ValueError("private fixture")
++    dispatch = trace.idle_callback("connection_changed", fail)
++    with pytest.raises(ValueError, match="private fixture"):
++        dispatch()
++    assert trace.idle_callback("pairing_status", lambda n: n)(17) == 17
++    data = target.read_text()
++    assert "private fixture" not in data
++    queued, begin, end, other, _, normal_end = map(json.loads, data.splitlines())
++    assert queued["id"] == begin["id"] == end["id"] != other["id"]
++    assert queued["mono_ns"] <= begin["mono_ns"] <= end["mono_ns"]
++    assert begin["queue_ms"] >= 0 and end["elapsed_ms"] >= 0
++    assert end["ok"] is False and normal_end["ok"] is True
++
++
++def test_two_queued_changes_and_duplicate_set_the_expected_icons(recorder, monkeypatch):
++    from test_tray_media_activity import ROOT, product
++
++    trace, output = recorder
++    monkeypatch.setattr(product, "_tray_trace", trace)
++
++    pending = deque()
++    monkeypatch.setattr(product, "GLib", SimpleNamespace(idle_add=pending.append))
++    connected = True
++    monkeypatch.setattr(product, "tray_kde_verbindungsstand",
++                        lambda: {"connected": connected, "count": int(connected)})
++    monkeypatch.setattr(product, "magnolie_logo_pfad", lambda **_: ROOT / "symbole/magnolie-organizer.svg")
++
++    icons = []
++    window = SimpleNamespace(
++        _telefon=SimpleNamespace(report=lambda: {"peers": [{"display_name": "private-test-name"}]},
++                                 tray_sync_activity=lambda: {}),
++        _tray_indikator=SimpleNamespace(set_icon_full=lambda icon, _: icons.append(icon)),
++        _tray_art="appindicator", _tray_einstellungen={})
++    for name in ("_kde_ereignis", "_tray_medien_aktualisieren", "_tray_zaehler_anzeigen",
++                 "_tray_medien_symbol_setzen"):
++        setattr(window, name, MethodType(getattr(product.Fenster, name), window))
++
++    try:
++        for _ in range(2):
++            window._kde_ereignis("connection_changed", {"device_id": "private-test-id"})
++        assert not icons
++        assert pending.popleft()() is False
++        connected = False
++        assert pending.popleft()() is False
++        window._kde_ereignis("connection_changed", {})
++        assert pending.popleft()() is False
++        assert len(icons) == 2
++        assert icons[0].endswith("book-0-0-0-1-0.svg")
++        assert icons[1] == "magnolie-organizer"
++    finally:
++        if getattr(window, "_tray_medien_ordner", None):
++            window._tray_medien_ordner.cleanup()
++
++    raw = output.read_text()
++    assert "private-test" not in raw
++    records = [json.loads(line) for line in raw.splitlines()]
++    def events(name):
++        return [record for record in records if record["event"] == name]
++
++    queued = [record["id"] for record in events("gtk.idle.queued")]
++    assert len(queued) == len(set(queued)) == 3
++    assert [record["id"] for record in events("gtk.idle.begin")] == queued
++    assert [record["id"] for record in events("gtk.idle.end")] == queued
++    assert [record["kde"] for record in events("tray.icon.selected")] == [True, False]
++    assert len(events("tray.icon.cached")) == 1
++    assert len(events("tray.icon.svg.end")) == 1
++    assert len(events("appindicator.set_icon_full.end")) == 2
++    for name in ("tray.phone.report", "tray.kde.connection", "tray.phone.sync_activity"):
++        assert len(events(name + ".end")) == 3
++
++
++def test_phone_status_records_competing_service_queries(recorder, monkeypatch):
++    from test_phone_status_failure import Phone, product
++
++    trace, output = recorder
++    queued = []
++    monkeypatch.setattr(product, "_tray_trace", trace)
++    monkeypatch.setattr(product, "_kdeconnect_backend", lambda callback: None)
++    monkeypatch.setattr(product, "kdeconnect_sms_stand", lambda: {})
++    monkeypatch.setattr(product, "GLib", SimpleNamespace(idle_add=queued.append))
++    phone = Phone(OSError, "replay")
++    window = SimpleNamespace(
++        _telefon=phone, _kde_ereignis=lambda *args: None,
++        _kde_legacy_einstellungen_migrieren=lambda: None, _telefon_dienst_pflegen=lambda: None,
++        antwort=lambda *args: None, _tray_telefone_aktualisieren=lambda: None,
++        _tray_medien_aktualisieren=lambda: False)
++    window._telefon_bericht = MethodType(product.Fenster._telefon_bericht, window)
++    product.Fenster._telefon_stand_melden(window)
++    assert len(queued) == 1 and queued[0]() is False
++    records = [json.loads(line) for line in output.read_text().splitlines()]
++    ended = {r["event"]: r["ok"] for r in records if r["event"].endswith(".end")}
++    assert ended == {
++        "phone.status.backend.end": True, "phone.status.replay.end": False,
++        "phone.status.maintain.end": True, "phone.status.report.end": True,
++        "phone.status.kde.end": True, "tray.phone.menu.end": True, "gtk.idle.end": True,
++    }
++    assert next(r for r in records if r["event"] == "gtk.idle.begin")["cause"] == "phone_status"
+diff --git a/magnolie-organizer/pruefungen/test_tray_statusnotifier_trace.py b/magnolie-organizer/pruefungen/test_tray_statusnotifier_trace.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..156f06a5f4cd492d1482b2cecbc772dcb693066e
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_tray_statusnotifier_trace.py
+@@ -0,0 +1,64 @@
++"""Gegenproben für den passiven GetAll-Beobachter ohne laufende Plasma-Sitzung."""
++
++import io
++import json
++import unittest
++from contextlib import redirect_stdout
++from unittest.mock import patch
++
++from tray_statusnotifier_trace import Gio, GLib, ITEM, PROPERTIES, message_filter
++
++
++PANEL, TARGET, ALIAS, PATH = ":1.20", ":1.21", "org.example.Item", "/Item"
++
++
++def request(serial, sender=PANEL, destination=ALIAS, interface=ITEM):
++    message = Gio.DBusMessage.new_method_call(destination, PATH, PROPERTIES, "GetAll")
++    message.set_sender(sender)
++    message.set_serial(serial)
++    message.set_body(GLib.Variant("(s)", (interface,)))
++    return message
++
++
++def reply(call, icon, sender=TARGET):
++    message = call.new_method_reply()
++    message.set_sender(sender)
++    message.set_body(GLib.Variant("(a{sv})", ({"IconName": GLib.Variant("s", icon)},)))
++    return message
++
++
++class GetAllTests(unittest.TestCase):
++    def test_overlapping_calls_wrong_peers_error_and_missing_reply(self):
++        pending = {}
++        observe = message_filter(PANEL, TARGET, ALIAS, PATH, pending)
++        first, second = request(10), request(11, destination=TARGET)
++        failed, missing = request(12), request(13)
++        error = failed.new_method_error_literal("org.example.Error", "private error text")
++        error.set_sender(TARGET)
++        messages = [
++            (0, first), (2, second), (3, request(10, sender=":1.50")),
++            (4, reply(first, "unrelated", sender=":1.50")),
++            (5, reply(request(10, sender=":1.50"), "unrelated")),
++            (6, request(20, destination=":1.50")), (7, request(21, interface="org.example.Noise")),
++            (10, reply(second, "magnolie-organizer")), (12, failed), (14, error),
++            (21, reply(first, "/private/book-0-0-0-1-0.svg")), (25, missing),
++        ]
++        out = io.StringIO()
++        with redirect_stdout(out):
++            for ms, message in messages:
++                with patch("tray_statusnotifier_trace.time.monotonic_ns", return_value=ms * 1_000_000):
++                    observe(None, message, True, None)
++        self.assertEqual(pending, {13: 25_000_000})
++        self.assertNotIn("private", out.getvalue())
++        rows = [json.loads(line) for line in out.getvalue().splitlines()]
++        self.assertEqual([(r["event"], r["serial"]) for r in rows], [
++            ("sni.getall.call", 10), ("sni.getall.call", 11), ("sni.getall.reply", 11),
++            ("sni.getall.call", 12), ("sni.getall.error", 12), ("sni.getall.reply", 10),
++            ("sni.getall.call", 13),
++        ])
++        self.assertEqual([(r["elapsed_ms"], r.get("kde")) for r in rows if "elapsed_ms" in r],
++                         [(8, "neutral"), (2, None), (21, "connected")])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/magnolie-organizer/pruefungen/tray_statusnotifier_trace.py b/magnolie-organizer/pruefungen/tray_statusnotifier_trace.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..38fa74cfadf0889ae548881064e0818cb6143a79
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/tray_statusnotifier_trace.py
+@@ -0,0 +1,148 @@
++#!/usr/bin/python3
++"""Beobachtet Plasmas GetAll am Organizer-Symbol im Linux-Sitzungsbus (#896).
++
++mono_ns ist die Beobachtungszeit im Filterprozess (CLOCK_MONOTONIC).
++Die überwachten Verbindungen bleiben für einen Durchlauf fest gebunden.
++"""
++
++import argparse
++import json
++import re
++import signal
++import sys
++import time
++
++from gi.repository import Gio, GLib
++
++
++DBUS = "org.freedesktop.DBus"
++DBUS_PATH = "/org/freedesktop/DBus"
++PROPERTIES = DBUS + ".Properties"
++ITEM = "org.kde.StatusNotifierItem"
++WATCHER = "org.kde.StatusNotifierWatcher"
++
++
++def owner(bus, name):
++    result = bus.call_sync(DBUS, DBUS_PATH, DBUS, "GetNameOwner",
++                           GLib.Variant("(s)", (name,)), GLib.VariantType.new("(s)"),
++                           Gio.DBusCallFlags.NONE, 3000, None)
++    return result.unpack()[0]
++
++
++def organizer_item(bus, registered):
++    if not registered:
++        result = bus.call_sync(WATCHER, "/StatusNotifierWatcher", PROPERTIES, "Get",
++                               GLib.Variant("(ss)", (WATCHER, "RegisteredStatusNotifierItems")),
++                               GLib.VariantType.new("(v)"), Gio.DBusCallFlags.NO_AUTO_START, 3000, None)
++        items = [entry for entry in result.unpack()[0]
++                 if entry.endswith(("/magnolie_organizer", "/magnolie-organizer"))]
++        if len(items) != 1:
++            raise ValueError("Organizer-Eintrag nicht eindeutig. --item SERVICE/PFAD angeben.")
++        registered = items[0]
++    service, slash, tail = registered.partition("/")
++    path = slash + tail if slash else "/StatusNotifierItem"
++    if not Gio.dbus_is_name(service) or not GLib.Variant.is_object_path(path):
++        raise ValueError("Ungültiger --item-Eintrag")
++    return service, path
++
++
++def kde_state(reply):
++    if reply is None or reply.get_type_string() != "(a{sv})":
++        return "unknown"
++    icon = reply.get_child_value(0).lookup_value("IconName", GLib.VariantType.new("s"))
++    if icon is None:
++        return "unknown"
++    name = icon.get_string().rsplit("/", 1)[-1]
++    if name == "magnolie-organizer":
++        return "neutral"
++    state = re.fullmatch(r"book-[01]-[01]-[01]-([01])-[01]\.svg", name)
++    if state is None:
++        return "unknown"
++    return "connected" if state[1] == "1" else "inactive"
++
++
++def emit(event, mono_ns, **fields):
++    print(json.dumps(dict(event=event, mono_ns=mono_ns, **fields)), flush=True)
++
++
++def message_filter(panel, target, service, path, pending):
++    def observe(connection, message, incoming, data):
++        if not incoming:
++            return message
++        now = time.monotonic_ns()
++        kind = message.get_message_type()
++        if kind == Gio.DBusMessageType.METHOD_CALL:
++            if (message.get_sender() == panel and message.get_destination() in (target, service)
++                    and message.get_path() == path and message.get_interface() == PROPERTIES
++                    and message.get_member() == "GetAll" and message.get_body().unpack() == (ITEM,)):
++                serial = message.get_serial()
++                pending[serial] = now
++                emit("sni.getall.call", now, serial=serial)
++            return None  # Fremde Aufrufe dürfen keine Antwort des Beobachters auslösen.
++        if kind == Gio.DBusMessageType.SIGNAL:
++            if (message.get_sender() == target and message.get_path() == path
++                    and message.get_interface() == ITEM and message.get_member() == "NewIcon"):
++                emit("sni.new_icon", now)
++        elif (kind in (Gio.DBusMessageType.METHOD_RETURN, Gio.DBusMessageType.ERROR)
++              and message.get_sender() in (target, DBUS) and message.get_destination() == panel):
++            serial = message.get_reply_serial()
++            start = pending.pop(serial, None)
++            if start is not None:
++                fields = {"serial": serial, "elapsed_ms": round((now - start) / 1_000_000, 3)}
++                if kind == Gio.DBusMessageType.ERROR:
++                    emit("sni.getall.error", now, **fields)
++                else:
++                    emit("sni.getall.reply", now, kde=kde_state(message.get_body()), **fields)
++        return message
++
++    return observe
++
++
++def trace(bus, item, panel_name, seconds):
++    service, path = organizer_item(bus, item)
++    target = owner(bus, service)
++    panel = owner(bus, panel_name)
++    rules = [
++        f"type='signal',sender='{target}',path='{path}',interface='{ITEM}',member='NewIcon'",
++        f"type='method_call',sender='{panel}',path='{path}',interface='{PROPERTIES}',member='GetAll',arg0='{ITEM}'",
++        f"type='method_return',sender='{target}',destination='{panel}'",
++        f"type='error',sender='{target}',destination='{panel}'",
++        f"type='error',sender='{DBUS}',destination='{panel}'",
++    ]
++    monitor = Gio.DBusConnection.new_for_address_sync(
++        Gio.dbus_address_get_for_bus_sync(Gio.BusType.SESSION, None),
++        Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION,
++        None, None)
++    pending = {}
++
++    monitor.add_filter(message_filter(panel, target, service, path, pending), None)
++    monitor.call_sync(DBUS, DBUS_PATH, DBUS + ".Monitoring", "BecomeMonitor",
++                      GLib.Variant("(asu)", (rules, 0)), GLib.VariantType.new("()"),
++                      Gio.DBusCallFlags.NONE, 3000, None)
++    loop = GLib.MainLoop()
++    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGINT, loop.quit)
++    GLib.timeout_add_seconds(seconds, loop.quit)
++    emit("sni.ready", time.monotonic_ns(), panel=panel, item=target)
++    loop.run()
++    monitor.close_sync(None)
++    emit("sni.stop", time.monotonic_ns(), pending=sorted(pending))
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--item", help="Registrierter Organizer-Eintrag SERVICE/PFAD")
++    parser.add_argument("--panel", default="org.kde.plasmashell", help="D-Bus-Name des Panelprozesses")
++    parser.add_argument("--seconds", type=int, default=120, help="Beobachtungsdauer (Standard 120 s)")
++    args = parser.parse_args()
++    if args.seconds <= 0:
++        parser.error("--seconds muss positiv sein")
++    try:
++        trace(Gio.bus_get_sync(Gio.BusType.SESSION, None), args.item, args.panel, args.seconds)
++    except (GLib.Error, ValueError) as error:
++        print(error, file=sys.stderr)
++        return 1
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/magnolie-organizer/rpm/magnolie-organizer.spec b/magnolie-organizer/rpm/magnolie-organizer.spec
+index 0643261b1bc4d3b65797818e737c8e3b6a729845..79ed40793f6d1be37c438565e1f508ac708d8553 100644
+--- a/magnolie-organizer/rpm/magnolie-organizer.spec
++++ b/magnolie-organizer/rpm/magnolie-organizer.spec
+@@ -215,6 +215,7 @@ install -Dpm 0644 bin/magnolie_kde_mpris.py %{buildroot}%{_bindir}/magnolie_kde_
+ install -Dpm 0644 bin/magnolie_kde_volume.py %{buildroot}%{_bindir}/magnolie_kde_volume.py
+ install -Dpm 0644 bin/magnolie_timezone.py %{buildroot}%{_bindir}/magnolie_timezone.py
+ install -Dpm 0644 bin/magnolie_appimage_lifecycle.py %{buildroot}%{_bindir}/magnolie_appimage_lifecycle.py
++install -Dpm 0644 bin/magnolie_tray_trace.py %{buildroot}%{_bindir}/magnolie_tray_trace.py
+ install -Dpm 0644 bin/magnolie_office_profile.py %{buildroot}%{_bindir}/magnolie_office_profile.py
+ install -Dpm 0644 bin/magnolie_own_profile.py %{buildroot}%{_bindir}/magnolie_own_profile.py
+ install -Dpm 0644 bin/magnolie_pdf.py %{buildroot}%{_bindir}/magnolie_pdf.py
+diff --git a/magnolie-organizer/werkzeuge/appimage_bauen.sh b/magnolie-organizer/werkzeuge/appimage_bauen.sh
+index d13e9e4f0dd5071be64d71805a92c54af76fc1b0..71ce8700f46a8bd99c1ae92ee14f0dc9f03a3780 100755
+--- a/magnolie-organizer/werkzeuge/appimage_bauen.sh
++++ b/magnolie-organizer/werkzeuge/appimage_bauen.sh
+@@ -207,6 +207,7 @@ install -m 0644 "$WURZEL/bin/magnolie_kde_mpris.py" "$APPDIR/usr/bin/magnolie_kd
+ install -m 0644 "$WURZEL/bin/magnolie_kde_volume.py" "$APPDIR/usr/bin/magnolie_kde_volume.py"
+ install -m 0644 "$WURZEL/bin/magnolie_timezone.py" "$APPDIR/usr/bin/magnolie_timezone.py"
+ install -m 0644 "$WURZEL/bin/magnolie_appimage_lifecycle.py" "$APPDIR/usr/bin/magnolie_appimage_lifecycle.py"
++install -m 0644 "$WURZEL/bin/magnolie_tray_trace.py" "$APPDIR/usr/bin/magnolie_tray_trace.py"
+ install -m 0644 "$WURZEL/bin/magnolie_office_profile.py" "$APPDIR/usr/bin/magnolie_office_profile.py"
+ install -m 0644 "$WURZEL/bin/magnolie_own_profile.py" "$APPDIR/usr/bin/magnolie_own_profile.py"
+ install -m 0644 "$WURZEL/bin/magnolie_pdf.py" "$APPDIR/usr/bin/magnolie_pdf.py"
