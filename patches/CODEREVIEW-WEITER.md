@@ -1,3 +1,36 @@
+## 03.12.2026 – #860: integrierte Bridge-CI bestätigt; Linux-Writer-/Wiederöffnungsprobe vorbereitet
+
+Frisch main `7a449cba5c168cc2c25cb509ce5ff299d288955c` unverändert, AGENTS/ARBEITSSTAND/#113/#860 gelesen. #860 offen, #854 geschlossen, #853/#128/#691 offen; keine Übernahme aus Issue-Status abgeleitet. Codex-Readback [7361499992](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7361499992) bestätigt getrennte Zuständigkeiten und letzten Reviewstand. Eigene Transportreservierung 7336727336 und separate Selektorreservierung 7322773501 gelesen und erhalten.
+
+[CI 46990099147](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46990099147) auf exakt `3449b7bb5fdf6fa1edcaacf81a3116fe0a18543c` completed/success, alle 3 Matrixjobs; [Guard 46990099035](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46990099035) 2/2 success. Originalprotokolle aller fünf Jobs direkt gelesen. Je Matrixjob 12/12 Linux und 12/12 Windows JS-Bridge-/Savefälle mit kontrolliertem Host-ACK, insgesamt 24 fachliche Editionsfälle (nicht 72 unabhängige Fälle). Desktop Python 92/92; C# 161/161 (.NET Linux-Quellhost), Katalog 36 Länder/3028 Einträge/10 Ausgaben. Swift 7/7 plus 57/58 (ein optionaler Live-Skip); Kotlin/JVM 78/78 ohne Skips. Storage 66 Tests und vier beabsichtigte Dateien ohne Verstöße. Kein neuer nativer Dateischreibnachweis aus diesem Lauf.
+
+Originalprotokollauszüge (UTC):
+```text
+143854433928 (Mac, 10954 Zeilen)
+2026-12-02T22:58:08.5534340Z PASS linux integrated JS bridge/save 12/12 (controlled host ACK)
+2026-12-02T22:58:08.6909700Z PASS windows integrated JS bridge/save 12/12 (controlled host ACK)
+2026-12-02T22:59:20.8460950Z 	 Executed 58 tests, with 1 test skipped and 0 failures (0 unexpected) in 14.187 (14.191) seconds
+143854434306 (Desktop, 1986 Zeilen)
+2026-12-02T22:58:07.5840155Z PASS linux integrated JS bridge/save 12/12 (controlled host ACK)
+2026-12-02T22:58:07.6935892Z PASS windows integrated JS bridge/save 12/12 (controlled host ACK)
+2026-12-02T22:58:52.8680377Z Ran 92 tests in 44.491s
+2026-12-02T22:59:33.7081599Z {"total":161,"passed":161,"failed":0,"runtime":"8.0.34","scope":"actual C# methods / offline HTTP / Linux source host"}
+143854434422 (Tablet, 1940 Zeilen)
+2026-12-02T22:58:19.0074654Z PASS linux integrated JS bridge/save 12/12 (controlled host ACK)
+2026-12-02T22:58:19.0901304Z PASS windows integrated JS bridge/save 12/12 (controlled host ACK)
+2026-12-02T22:59:32.7451420Z     "tests": 78,
+2026-12-02T22:59:32.7452357Z     "skipped": 0
+143854433374 (Storage, 434 Zeilen)
+2026-12-02T22:58:02.3148492Z {"base": "931278b0e4400bb49ffa186e3e6dee582962a4e9", "commits_checked": 1, "entries_checked": 4, "head": "3449b7bb5fdf6fa1edcaacf81a3116fe0a18543c", "safe": true, "violations": []}
+2026-12-02T22:58:05.5314597Z Ran 66 tests in 3.106s
+```
+
+**Neue Prüflieferung (noch nicht ausgeführt):** [Reviewcommit 92e709c082e4fae934d17504b7a1f89196fc17bd](https://github.com/maik3531/Magnolie-Organizer/tree/92e709c082e4fae934d17504b7a1f89196fc17bd/patches/codereview-holiday-school-capability-2026-12-02), auf erwarteter Elternrevision 3449b7bb…; exakt drei Änderungen (zwei neue Prüfarbeitsdateien, 20 zusätzliche Workflowzeilen), vollständiger 45-Einträge-Wurzelbaum; alle übrigen 43 Wurzelobjekte unverändert, exakter Vergleich vor Ref-Update; alle drei Inhalte/Blobpins zurückgelesen. [Linux-Testkandidat](https://github.com/maik3531/Magnolie-Organizer/blob/92e709c082e4fae934d17504b7a1f89196fc17bd/patches/codereview-holiday-school-capability-2026-12-02/test_holiday_native_save_wire_860.py), Blob 58647533d7870222315487f3038f3474353ff080, [Bericht](https://github.com/maik3531/Magnolie-Organizer/blob/92e709c082e4fae934d17504b7a1f89196fc17bd/patches/codereview-holiday-school-capability-2026-12-02/native-save-wire-README.md), Workflowblob 8ee0531ff059380443391167677b1a183928b367. CI verwendet exakt die im selben Job durch echte JS-Quellprobe erzeugten vier erfolgreichen Save-Umschläge (GUI/MCP mit/ohne Hostfähigkeit), vorhandene headless Host-Fixture, tatsächlichen Linux-Dispatcher/seriellen Worker/atomaren Writer, native Verschlüsselung, SaveACK, Dateihash und frisches natives Buchladen. 24 Fälle vorgesehen (4 Kombinationen × Klartext/verschlüsselt × Erfolg/alte Epoch/vorheriger Schreibfehler); CI verlangt exakt 24 JUnit-Fälle ohne Skip. Alte Epoch wird durch bereits geänderten gespeicherten Ausgangsbestand modelliert, kein echter Restore-UI-Aufruf; Fehler vor Primärdateischreiben injiziert, kein ungewisser Post-Rename-Commit. Kein Produktpatch/Quellenfreigabe. Lokal kein Checkout möglich (DNS-Auflösung github.com fehlgeschlagen); kein lokaler Produktlauf. [CI 46998059073](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46998059073) queued, [Guard 46998059067](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46998059067) in_progress zuletzt gelesen. Noch kein neuer Test bestätigt. Native Fenster-/Callback-Gegenstellen der bestehenden Host-Fixture bleiben kontrolliert; echte ACK-Rückkopplung in denselben JS-Kontext und vollständige JS-App.init-Normalisierung aus dem nativen Readback, C#-Writer-Parität, installierte Abnahmen und sämtliche Quellen-/Abdeckungsrestlücken bleiben offen.
+
+**Nächster freier Schritt:** frischen main/#860/Ownership und Review-/Monitoring-Ref prüfen; Originalprotokolle genau dieses neuen CI-Kandidaten auswerten, bei Fehler Fixture/Abhängigkeit/Produktfehler sauber trennen. Danach echte ACK-Rückkopplung und Windows-native Quellwriter-Prüfung vorbereiten; keine doppelte Selektorarbeit. Keine neuen Issues, kein main-Merge, kein Release, Monitoring nicht pausieren.
+
+---
+
 ## 02.12.2026 – #860 integrierte GUI/MCP-Bridge-/SaveACK-Quellprobe
 
 Main frisch 7a449cba5c168cc2c25cb509ce5ff299d288955c unverändert; #860 offen, Codex-Readback 7360266148 und getrennte Reservierungen 7336727336/7322773501 gelesen. [Reviewlieferung 3449b7bb5fdf6fa1edcaacf81a3116fe0a18543c](https://github.com/maik3531/Magnolie-Organizer/tree/3449b7bb5fdf6fa1edcaacf81a3116fe0a18543c/patches/codereview-holiday-school-capability-2026-12-02) auf Elternrevision 931278b0e4400bb49ffa186e3e6dee582962a4e9: genau vier Reviewdateien, vollständiger 45-Einträge-Wurzelbaum und alle vier Blobpins zurückgelesen. **24/24 neue integrierte V8-Quellfälle** (je 12 Linux/Windows), echte GUI/MCP-Sender-/Empfänger-, Importer-, Statusnormalisierungs-, Savequeue- und ACK-Funktionen; je Lane mit/ohne Hostfähigkeit Erfolg, falsches Jahr, Savefehler; falsche ACK-ID abgewiesen, MCP persisted erst nach positiver korrelierter Antwort. Auswahl, bestehende Daten und Quellenbelege erhalten; Public-only-Warnung nach relevantem JSON-Normalisierungsrundlauf. Erster Fixtureentwurf fehlte eine tatsächliche Hilfsfunktion, nach deren Einbindung bestanden; kein Produktfehler daraus abgeleitet. Kontrollierte Hostantworten/ACKs, kein nativer Dateischreibvorgang oder vollständiger App.init-Kaltstart. Keine Produktänderung, neue Quelle oder Jahresfreigabe. Neuer gepinnter CI-Aufruf vorbereitet, noch kein neuer CI-Erfolg belegt. Probe 307d2f7179902908ac1a56fb05e7d7cdf6284751, Ergebnis c4b4600917fce7ad0f978ca2f4627c653339998b.
