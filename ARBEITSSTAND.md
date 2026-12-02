@@ -48,6 +48,25 @@ Schließen und Wiederöffnen erhalten. Unter Ubuntu lief der Organizer
 über XWayland und nutzte im Testgast den vorhandenen optionalen
 Grafik-Kompatibilitätsmodus. Die Paketfreigabe bleibt bei [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113).
 
+## Linux-AppImage und Enchant – #897
+
+Der [Prüfläufer für #897](magnolie-organizer/pruefungen/APPIMAGE-ENCHANT.md)
+ermittelt für jedes Wörterbuch den gewählten Provider und prüft zwei Wörter
+über Enchant sowie über den Vorschlagspfad des gepackten Organizers.
+14 gezielte Tests und 18 bestehende AppImage-Tests bestanden.
+
+Auf Debian 13.7 lud Enchant 2.3.2 aus dem öffentlichen AppImage 2.0.30
+keinen der drei Systemprovider. Im isolierten Gegenversuch mit den originalen
+Ubuntu-26.04-Modulen und installierten Wörterbüchern für Deutsch und US-Englisch
+traten dieselben drei Symbolfehler auf. Enchant 2.8.2 aus Ubuntu wählte auf
+demselben Prüfstand für beide Sprachen Hunspell und bewertete die Wortpaare
+korrekt. Der Organizer im öffentlichen AppImage meldete zusätzlich die fehlende
+Python-Anbindung für Vorschläge.
+
+Der native Lauf mit dem privaten 2.0.31-Kandidaten `e587ede0…` auf dem
+Ubuntu-26.04-Desktop einschließlich sichtbarer Unterstreichung und Vorschlägen
+ist in [#897](https://github.com/maik3531/Magnolie-Organizer/issues/897) offen.
+
 ## Debian-Pakettests – #893
 
 Die Testadapter für GTK/WebKit, den benutzereigenen Dienst und die
