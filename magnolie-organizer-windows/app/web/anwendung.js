@@ -34759,7 +34759,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   function bereiteKontaktDateiPruefungVor(liste, quelle = "", nurAblehnen = false, providerZielId = "", lokaleQuelle = false) {
     const providerZiel = providerZielId ? DATEN.kontakte.find(k => k.id === providerZielId) : null;
     if (providerZielId && (!providerZiel || liste.length !== 1)) return null;
-    const bestand = DATEN, revision = kanonischerEntwurf(DATEN);
+    const bestand = DATEN;
     const index = { bindungen: new Map(), uids: new Map(), mails: new Map(), telefone: new Map() };
     const namen = new Map();
     bestand.kontakte.forEach(k => { indexiereKontakt(index, k); baumKontaktIndexiere(namen, k); });
@@ -34806,7 +34806,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       plan.hash = await personalSyncHash(kanonischerEntwurf(["kontakt_import", bereich, inhalt]));
       plan.abgelehnt = ablehnungen.has(plan.hash);
     }));
-    return { bestand, revision, providerIds: providerZiel ? [providerZiel.id] : [], providerZiel, plaene, ablehnungen, hashes };
+    return { bestand, providerIds: providerZiel ? [providerZiel.id] : [], providerZiel, plaene, ablehnungen, hashes };
   }
 
   function wendeKontaktDateiVorgabenAn({ plaene, bestand }) {
@@ -34953,12 +34953,20 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return { teile, doppelt, counts, changed: !!(teile.length || kontaktImport.length) };
   }
 
+  function kontaktDateiVergleichsstand(daten) {
+    // Ein Update-Ergebnis wird separat gespeichert und verändert den Importplan nicht.
+    const { letztePruefung, letzteVersion, letzteUrl, letztePruefsumme, letzterFehler, ...update } = daten.einstellungen.update;
+    return { ...daten, einstellungen: { ...daten.einstellungen, update } };
+  }
+
   function pruefeKontaktDateiImport(liste, quelle = "", nurAblehnen = false, providerZielId = "", lokaleQuelle = false) {
     if (gesperrt || kontaktDateiPruefungSchliessen) return Promise.resolve(null);
     const vorbereitung = bereiteKontaktDateiPruefungVor(liste, quelle, nurAblehnen, providerZielId, lokaleQuelle);
     if (!vorbereitung) return Promise.resolve(null);
-    const { bestand, revision, providerZiel, plaene, hashes } = vorbereitung;
-    const buchJSON = JSON.stringify(bestand);
+    const { bestand, providerZiel, plaene, hashes } = vorbereitung;
+    const vergleichsstand = kontaktDateiVergleichsstand(bestand);
+    const buchJSON = JSON.stringify(vergleichsstand);
+    const revision = kanonischerEntwurf(vergleichsstand);
     const restfelder = kontaktKonfliktRestfelder;
     return new Promise(resolve => {
       const schleier = el("div", "eingabe-schleier kontakt-datei-pruefung"), dialog = el("section", "eingabe-dialog");
@@ -34976,8 +34984,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         beendeModal(schleier); schleier.remove(); resolve(wert);
       };
       kontaktDateiPruefungSchliessen = () => schliessen(null);
-      const gueltig = () => DATEN === bestand && !gesperrt &&
-        (JSON.stringify(DATEN) === buchJSON || kanonischerEntwurf(DATEN) === revision);
+      const gueltig = () => {
+        if (DATEN !== bestand || gesperrt) return false;
+        const aktuell = kontaktDateiVergleichsstand(DATEN);
+        return JSON.stringify(aktuell) === buchJSON || kanonischerEntwurf(aktuell) === revision;
+      };
       const beschreibeFelder = k => [
         [_("First name"), k.vorname], [_("Last name"), k.nachname], [_("Name"), k.anzeigename], [_("Company"), k.firma], [_("Note"), k.notiz],
         [_("Birthday"), k.geburtstag], [_("Anniversary"), k.jubilaeum],
@@ -41946,7 +41957,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
               review.payload.kontakte = review.preparation.plaene.map(plan => plan.karte);
             }
             if (signal.aborted || DATEN !== book || JSON.stringify(DATEN) !== before || mcpImportPruefungen.get(key) !== review) throw new MagnolieMcp.ToolError("conflict", "Book changed during import preparation");
-            review.bookCanonical = review.preparation?.revision ?? kanonischerEntwurf(book); review.preparing = false;
+            review.bookCanonical = kanonischerEntwurf(book); review.preparing = false;
             return mcpImportPruefMetadaten(mcpLeseImportPruefung(key, owner));
           } finally { if (review.preparing) mcpVerwerfeImportPruefung(key); }
         } },

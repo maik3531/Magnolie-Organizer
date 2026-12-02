@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## Kontakt-Dateivorschau und Updateprüfung – #898
+
+Ein eingehendes Ergebnis der automatischen Updateprüfung ändert den
+gespeicherten Update-Status, ohne den Kontaktimport zu verwerfen.
+Änderungen an Kontakten, Geburtstagen und Benutzereinstellungen sowie
+Buchwechsel und Sperre machen eine offene Vorschau weiterhin ungültig.
+Der Import benötigt nach wie vor den Wiederherstellungssnapshot.
+
+Die Linux- und Windows-Weboberflächen wurden mit Rückrufen während der
+Vorschau und während des Snapshots geprüft. Im isolierten GTK-Vergleich
+brach die unveränderte Paketlaufzeit beim verzögerten Update-Ergebnis
+mit „Conflict“ ab. Mit der Quellkorrektur wurde dieselbe VCF übernommen;
+Kontakt und Update-Ergebnis waren nach regulärem Schließen gespeichert.
+Der korrigierte Organizer muss noch als Paket abgenommen werden.
+
 ## Linux-Tray unter Plasma – #895
 
 Der Organizer gibt die Buchgrafik und Aktivitätsmarkierungen als direktes
