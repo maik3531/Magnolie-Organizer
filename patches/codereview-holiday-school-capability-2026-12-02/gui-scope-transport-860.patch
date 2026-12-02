@@ -1,0 +1,333 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -35274,3 +35274,3 @@
+ 
+-  // The MCP native path already has a unique request ID. GUI follows separately.
++  // GUI and MCP use the same request and school-scope correlation contract.
+   function feiertagsAntwortScopePasst(value, payload, requestId, hostEpoch) {
+@@ -35298,26 +35298,64 @@
+ 
+-  function starteFeiertage(jahre) {
+-    const o = DATEN.einstellungen.ort;
+-    if (!Bruecke.vorhanden) {
+-      zettel(_("Holiday retrieval is available only in the installed application."));
+-      return;
+-    }
+-    if (!o.land) { zettel(_("Select a country first.")); return; }
+-    const land = LAENDER.find((l) => l.code === o.land);
+-    if (!land || (o.region && !land.regionen.some(([code]) => code === o.region))) {
+-      zettel(_("School holidays are not available for this region."));
+-      return;
+-    }
+-    if (feiertageLaufen) return;
+-    const abruf = effektiveFeiertagsAuswahl(o);
+-    feiertageLaufen = true;
+-    letzteSchulferienAbrufe.delete(DATEN);
+-    feiertageAnfrage = { daten: DATEN, generation: feiertagsAuswahlGeneration(),
+-      land: o.land, region: o.region, ferien: abruf.ferien, ferienAuswahl: o.ferien,
+-      alleRegionen: o.alleRegionen, jahre: Array.isArray(jahre) ? jahre.slice() : [] };
+-    const knopfFeld = $("#ort-abrufen");
+-    if (knopfFeld) knopfFeld.disabled = true;
+-    ortStandAktualisieren();
+-    Bruecke.sende({ cmd: "feiertage", ...feiertagsAbrufDaten(abruf, land, jahre) });
+-  }
++  // Only the matching GUI request may release the shared busy flag.
++  function beendeGuiFeiertagsAnfrage(anfrage) {
++    if (!anfrage || feiertageAnfrage !== anfrage) return false;
++    clearTimeout(anfrage.timer);
++    feiertageAnfrage = null;
++    feiertageLaufen = false;
++    const knopf = $("#ort-abrufen");
++    if (knopf) knopf.disabled = false;
++    return true;
++  }
++
++  function guiFeiertagsAnfrageAktuell(anfrage) {
++    return initialisiert && !gesperrt && anfrage.hostEpoch === holidayHostEpoch &&
++      feiertagsAuswahlPasst(anfrage) && anfrage.generation === feiertagsAuswahlGeneration();
++  }
++
++  function guiFeiertagsAbrufFehler(fehler) {
++    const stand = $("#ort-stand");
++    if (stand) stand.textContent = _("Retrieval failed.");
++    zettel(fehler || _("Retrieval failed."));
++  }
++
++  function starteFeiertage(jahre) {
++    const o = DATEN.einstellungen.ort;
++    if (!Bruecke.vorhanden) {
++      zettel(_("Holiday retrieval is available only in the installed application."));
++      return;
++    }
++    if (!initialisiert || gesperrt) return;
++    if (!o.land) { zettel(_("Select a country first.")); return; }
++    const land = LAENDER.find((l) => l.code === o.land);
++    if (!land || (o.region && !land.regionen.some(([code]) => code === o.region))) {
++      zettel(_("School holidays are not available for this region."));
++      return;
++    }
++    if (feiertageLaufen) return;
++    if (!Array.isArray(jahre) || !jahre.length || jahre.length > 3 ||
++        !jahre.every(year => Number.isInteger(year) && year >= 1900 && year <= 2200) ||
++        new Set(jahre).size !== jahre.length) { guiFeiertagsAbrufFehler(); return; }
++    const abruf = effektiveFeiertagsAuswahl(o);
++    const payload = feiertagsAbrufDaten(abruf, land, jahre.slice(), true);
++    const requestId = crypto.randomUUID();
++    const anfrage = { daten: DATEN, generation: feiertagsAuswahlGeneration(),
++      land: o.land, region: o.region, ferien: payload.ferien, ferienAuswahl: o.ferien,
++      alleRegionen: o.alleRegionen, jahre: payload.jahre.slice(),
++      ...(payload.schoolScopes ? { schulbereichAuswahl: { ...payload.schoolScopes[0] } } : {}),
++      requestId, payload, hostEpoch: holidayHostEpoch, timer: null };
++    feiertageLaufen = true;
++    feiertageAnfrage = anfrage;
++    letzteSchulferienAbrufe.delete(DATEN);
++    const knopfFeld = $("#ort-abrufen");
++    if (knopfFeld) knopfFeld.disabled = true;
++    ortStandAktualisieren();
++    // Bound a lost callback without importing an uncorrelated legacy reply.
++    anfrage.timer = setTimeout(() => {
++      if (!beendeGuiFeiertagsAnfrage(anfrage)) return;
++      if (guiFeiertagsAnfrageAktuell(anfrage)) guiFeiertagsAbrufFehler();
++      else ortStandAktualisieren();
++    }, 180000);
++    if (!Bruecke.sende({ cmd: "feiertage", ...payload, requestId }) &&
++        beendeGuiFeiertagsAnfrage(anfrage)) guiFeiertagsAbrufFehler();
++  }
+ 
+@@ -37325,5 +37363,6 @@
+     init(nutzlast) {
+-      holidaySchoolScopesV1 = false;
+-      holidayHostEpoch++;
+-      verwerfeZyklusAnzeige();
++      holidaySchoolScopesV1 = false;
++      holidayHostEpoch++;
++      beendeGuiFeiertagsAnfrage(feiertageAnfrage);
++      verwerfeZyklusAnzeige();
+       notesOriginalGeladenText = null;
+@@ -38813,30 +38852,30 @@
+     },
+-    feiertageErgebnis(nutzlast) {
+-      if (nutzlast?.requestId) { mcpNativeAntwort(nutzlast, "feiertageErgebnis"); return; }
+-      nutzlast = nutzlast || {};
+-      if (!feiertageAnfrage) return;
+-      feiertageLaufen = false;
+-      const anfrage = feiertageAnfrage;
+-      feiertageAnfrage = null;
+-      if (!feiertagsAuswahlPasst(anfrage) || anfrage.generation !== feiertagsAuswahlGeneration()) {
+-        const knopf = $("#ort-abrufen"), stand = $("#ort-stand");
+-        if (knopf) knopf.disabled = false;
+-        if (stand) stand.textContent = ortStandText();
+-        return;
+-      }
+-      if (nutzlast.fehler || wendeFeiertageDatenAn(nutzlast, anfrage) === null) {
+-        const stand = $("#ort-stand");
+-        if (stand) stand.textContent = _("Retrieval failed.");
+-        const k = $("#ort-abrufen");
+-        if (k) k.disabled = false;
+-        zettel(nutzlast.fehler || _("Retrieval failed."));
+-        return;
+-      }
+-      planeSpeichern();
+-      zeichneAlles();
+-      if (!$("#einstellungen-schleier").classList.contains("verborgen")) {
+-        baueEinstellungen();
+-      }
+-      zettel(nutzlast.feiertage?.length ? _("The holidays were imported.") : _("The service returned no entries for this selection."));
+-    },
++    feiertageErgebnis(nutzlast) {
++      const anfrage = feiertageAnfrage;
++      if (!anfrage || nutzlast?.requestId !== anfrage.requestId) {
++        if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "feiertageErgebnis");
++        return;
++      }
++      if (!beendeGuiFeiertagsAnfrage(anfrage)) return;
++      if (!guiFeiertagsAnfrageAktuell(anfrage)) {
++        ortStandAktualisieren();
++        return;
++      }
++      const { requestId, payload, hostEpoch, timer, ...importAnfrage } = anfrage;
++      if (nutzlast.fehler || !feiertagsAntwortScopePasst(nutzlast, payload, requestId, hostEpoch) ||
++          wendeFeiertageDatenAn(nutzlast, importAnfrage) === null) {
++        guiFeiertagsAbrufFehler(nutzlast.fehler);
++        return;
++      }
++      planeSpeichern();
++      zeichneAlles();
++      if (!$("#einstellungen-schleier").classList.contains("verborgen")) {
++        baueEinstellungen();
++      }
++      const meldung = nutzlast.feiertage?.length ? _("The holidays were imported.") : _("The service returned no entries for this selection.");
++      const land = LAENDER.find(item => item.code === anfrage.land);
++      zettel(anfrage.ferienAuswahl && !payload.ferien && land?.ferienArt !== "local" ?
++        meldung + " " + uebersetzt("School holiday coverage could not be confirmed for %(years)s.",
++          { years: payload.jahre.join(", ") }) : meldung);
++    },
+     regionalStand(nutzlast) { mcpNativeAntwort(nutzlast || {}, "regionalStand"); },
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -33975,3 +33975,3 @@
+ 
+-  // The MCP native path already has a unique request ID. GUI follows separately.
++  // GUI and MCP use the same request and school-scope correlation contract.
+   function feiertagsAntwortScopePasst(value, payload, requestId, hostEpoch) {
+@@ -33999,27 +33999,64 @@
+ 
+-  function starteFeiertage(jahre) {
+-    const o = DATEN.einstellungen.ort;
+-    if (!Bruecke.vorhanden) {
+-      zettel(_("Holiday retrieval is available only in the installed application."));
+-      return;
+-    }
+-    if (!o.land) { zettel(_("Select a country first.")); return; }
+-    const land = LAENDER.find((l) => l.code === o.land);
+-    if (!land || (o.region && !land.regionen.some(([code]) => code === o.region))) {
+-      zettel(_("School holidays are not available for this region."));
+-      return;
+-    }
+-    if (feiertageLaufen) return;
+-    const abruf = effektiveFeiertagsAuswahl(o);
+-    feiertageLaufen = true;
+-    letzteSchulferienAbrufe.delete(DATEN);
+-    feiertageAnfrage = { daten: DATEN, generation: feiertagsAuswahlGeneration(),
+-      land: o.land, region: o.region, ferien: abruf.ferien, ferienAuswahl: o.ferien,
+-      alleRegionen: o.alleRegionen, jahre: Array.isArray(jahre) ? jahre.slice() : [] };
+-    const knopfFeld = $("#ort-abrufen");
+-    if (knopfFeld) knopfFeld.disabled = true;
+-    ortStandAktualisieren();
+-    const { land: landCode, region, regionen, regionErforderlich, ferien } = feiertagsAbrufDaten(abruf, land, jahre);
+-    Bruecke.sende({ cmd: "feiertage", land: landCode, region, regionen, regionErforderlich, jahre, ferien });
+-  }
++  // Only the matching GUI request may release the shared busy flag.
++  function beendeGuiFeiertagsAnfrage(anfrage) {
++    if (!anfrage || feiertageAnfrage !== anfrage) return false;
++    clearTimeout(anfrage.timer);
++    feiertageAnfrage = null;
++    feiertageLaufen = false;
++    const knopf = $("#ort-abrufen");
++    if (knopf) knopf.disabled = false;
++    return true;
++  }
++
++  function guiFeiertagsAnfrageAktuell(anfrage) {
++    return initialisiert && !gesperrt && anfrage.hostEpoch === holidayHostEpoch &&
++      feiertagsAuswahlPasst(anfrage) && anfrage.generation === feiertagsAuswahlGeneration();
++  }
++
++  function guiFeiertagsAbrufFehler(fehler) {
++    const stand = $("#ort-stand");
++    if (stand) stand.textContent = _("Retrieval failed.");
++    zettel(fehler || _("Retrieval failed."));
++  }
++
++  function starteFeiertage(jahre) {
++    const o = DATEN.einstellungen.ort;
++    if (!Bruecke.vorhanden) {
++      zettel(_("Holiday retrieval is available only in the installed application."));
++      return;
++    }
++    if (!initialisiert || gesperrt) return;
++    if (!o.land) { zettel(_("Select a country first.")); return; }
++    const land = LAENDER.find((l) => l.code === o.land);
++    if (!land || (o.region && !land.regionen.some(([code]) => code === o.region))) {
++      zettel(_("School holidays are not available for this region."));
++      return;
++    }
++    if (feiertageLaufen) return;
++    if (!Array.isArray(jahre) || !jahre.length || jahre.length > 3 ||
++        !jahre.every(year => Number.isInteger(year) && year >= 1900 && year <= 2200) ||
++        new Set(jahre).size !== jahre.length) { guiFeiertagsAbrufFehler(); return; }
++    const abruf = effektiveFeiertagsAuswahl(o);
++    const payload = feiertagsAbrufDaten(abruf, land, jahre.slice(), true);
++    const requestId = crypto.randomUUID();
++    const anfrage = { daten: DATEN, generation: feiertagsAuswahlGeneration(),
++      land: o.land, region: o.region, ferien: payload.ferien, ferienAuswahl: o.ferien,
++      alleRegionen: o.alleRegionen, jahre: payload.jahre.slice(),
++      ...(payload.schoolScopes ? { schulbereichAuswahl: { ...payload.schoolScopes[0] } } : {}),
++      requestId, payload, hostEpoch: holidayHostEpoch, timer: null };
++    feiertageLaufen = true;
++    feiertageAnfrage = anfrage;
++    letzteSchulferienAbrufe.delete(DATEN);
++    const knopfFeld = $("#ort-abrufen");
++    if (knopfFeld) knopfFeld.disabled = true;
++    ortStandAktualisieren();
++    // Bound a lost callback without importing an uncorrelated legacy reply.
++    anfrage.timer = setTimeout(() => {
++      if (!beendeGuiFeiertagsAnfrage(anfrage)) return;
++      if (guiFeiertagsAnfrageAktuell(anfrage)) guiFeiertagsAbrufFehler();
++      else ortStandAktualisieren();
++    }, 180000);
++    if (!Bruecke.sende({ cmd: "feiertage", ...payload, requestId }) &&
++        beendeGuiFeiertagsAnfrage(anfrage)) guiFeiertagsAbrufFehler();
++  }
+ 
+@@ -36126,5 +36163,6 @@
+     init(nutzlast) {
+-      holidaySchoolScopesV1 = false;
+-      holidayHostEpoch++;
+-      verwerfeZyklusAnzeige();
++      holidaySchoolScopesV1 = false;
++      holidayHostEpoch++;
++      beendeGuiFeiertagsAnfrage(feiertageAnfrage);
++      verwerfeZyklusAnzeige();
+       notesOriginalGeladenText = null;
+@@ -37539,30 +37577,30 @@
+     },
+-    feiertageErgebnis(nutzlast) {
+-      if (nutzlast?.requestId) { mcpNativeAntwort(nutzlast, "feiertageErgebnis"); return; }
+-      nutzlast = nutzlast || {};
+-      if (!feiertageAnfrage) return;
+-      feiertageLaufen = false;
+-      const anfrage = feiertageAnfrage;
+-      feiertageAnfrage = null;
+-      if (!feiertagsAuswahlPasst(anfrage) || anfrage.generation !== feiertagsAuswahlGeneration()) {
+-        const knopf = $("#ort-abrufen"), stand = $("#ort-stand");
+-        if (knopf) knopf.disabled = false;
+-        if (stand) stand.textContent = ortStandText();
+-        return;
+-      }
+-      if (nutzlast.fehler || wendeFeiertageDatenAn(nutzlast, anfrage) === null) {
+-        const stand = $("#ort-stand");
+-        if (stand) stand.textContent = _("Retrieval failed.");
+-        const k = $("#ort-abrufen");
+-        if (k) k.disabled = false;
+-        zettel(nutzlast.fehler || _("Retrieval failed."));
+-        return;
+-      }
+-      planeSpeichern();
+-      zeichneAlles();
+-      if (!$("#einstellungen-schleier").classList.contains("verborgen")) {
+-        baueEinstellungen();
+-      }
+-      zettel(nutzlast.feiertage?.length ? _("The holidays were imported.") : _("The service returned no entries for this selection."));
+-    },
++    feiertageErgebnis(nutzlast) {
++      const anfrage = feiertageAnfrage;
++      if (!anfrage || nutzlast?.requestId !== anfrage.requestId) {
++        if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "feiertageErgebnis");
++        return;
++      }
++      if (!beendeGuiFeiertagsAnfrage(anfrage)) return;
++      if (!guiFeiertagsAnfrageAktuell(anfrage)) {
++        ortStandAktualisieren();
++        return;
++      }
++      const { requestId, payload, hostEpoch, timer, ...importAnfrage } = anfrage;
++      if (nutzlast.fehler || !feiertagsAntwortScopePasst(nutzlast, payload, requestId, hostEpoch) ||
++          wendeFeiertageDatenAn(nutzlast, importAnfrage) === null) {
++        guiFeiertagsAbrufFehler(nutzlast.fehler);
++        return;
++      }
++      planeSpeichern();
++      zeichneAlles();
++      if (!$("#einstellungen-schleier").classList.contains("verborgen")) {
++        baueEinstellungen();
++      }
++      const meldung = nutzlast.feiertage?.length ? _("The holidays were imported.") : _("The service returned no entries for this selection.");
++      const land = LAENDER.find(item => item.code === anfrage.land);
++      zettel(anfrage.ferienAuswahl && !payload.ferien && land?.ferienArt !== "local" ?
++        meldung + " " + uebersetzt("School holiday coverage could not be confirmed for %(years)s.",
++          { years: payload.jahre.join(", ") }) : meldung);
++    },
+     regionalStand(nutzlast) { mcpNativeAntwort(nutzlast || {}, "regionalStand"); },

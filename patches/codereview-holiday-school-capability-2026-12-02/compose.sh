@@ -129,3 +129,31 @@ done
 git diff --exit-code -- contracts/holiday-source-routing.json
 git diff --check
 echo 'PASS complete pinned composition including MCP scope transport'
+
+# Bind the actual GUI request/receiver lifecycle after the MCP transport stage.
+git show "$review_head:patches/codereview-holiday-school-capability-2026-12-02/gui-scope-transport-860.patch" > "$RUNNER_TEMP/gui-scope.patch"
+git show "$review_head:patches/codereview-holiday-school-capability-2026-12-02/gui-scope-probe.cjs" > "$RUNNER_TEMP/gui-scope-probe.cjs"
+test "$(git hash-object "$RUNNER_TEMP/gui-scope.patch")" = 6d2337f1c310fe0175c2d511423b0f5169ba6c84
+test "$(git hash-object "$RUNNER_TEMP/gui-scope-probe.cjs")" = 5566c3a3f4312a5e87a6f710c6981113a16ebb1f
+cp magnolie-organizer/web/anwendung.js "$RUNNER_TEMP/linux-before-gui-scope.js"
+cp magnolie-organizer-windows/app/web/anwendung.js "$RUNNER_TEMP/windows-before-gui-scope.js"
+git apply --check "$RUNNER_TEMP/gui-scope.patch"
+git apply "$RUNNER_TEMP/gui-scope.patch"
+git apply --reverse --check "$RUNNER_TEMP/gui-scope.patch"
+node --check magnolie-organizer/web/anwendung.js
+node --check magnolie-organizer-windows/app/web/anwendung.js
+node --check "$RUNNER_TEMP/gui-scope-probe.cjs"
+for edition in linux windows; do
+  if test "$edition" = linux; then
+    product=magnolie-organizer/web/anwendung.js
+  else
+    product=magnolie-organizer-windows/app/web/anwendung.js
+  fi
+  node "$RUNNER_TEMP/gui-scope-probe.cjs" "$RUNNER_TEMP/$edition-before-gui-scope.js" "$product" > "$RUNNER_TEMP/$edition-gui-scope-result.json"
+  cat "$RUNNER_TEMP/$edition-gui-scope-result.json"
+  node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if(r.before.length!==28 || r.after.length!==28 || r.before.filter(x=>x[1]===true).length!==6 || !r.after.every(x=>x[1]===true) || new Set(r.after.map(x=>x[0])).size!==28 || !r.before.every((x,i)=>x[0]===r.after[i][0])) process.exit(1);' "$RUNNER_TEMP/$edition-gui-scope-result.json"
+  echo "PASS $edition GUI scope 28/28 after"
+done
+git diff --exit-code -- contracts/holiday-source-routing.json
+git diff --check
+echo 'PASS complete pinned composition including GUI scope transport'

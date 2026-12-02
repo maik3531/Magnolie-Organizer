@@ -1,0 +1,468 @@
+{
+  "magnolie-organizer/web/anwendung.js": {
+    "regionalAnchors": 5,
+    "desktopHunks": 39,
+    "reverseByteEqual": true,
+    "before": [
+      [
+        "explicit scope + request identity",
+        false
+      ],
+      [
+        "older host public-only without changing selection",
+        false
+      ],
+      [
+        "legacy school request remains supported",
+        true
+      ],
+      [
+        "incompatible selection keeps public retrieval",
+        true
+      ],
+      [
+        "local calendar does not request school data",
+        true
+      ],
+      [
+        "matching reply imports once and saves",
+        false
+      ],
+      [
+        "uncorrelated legacy reply cannot consume pending GUI request",
+        false
+      ],
+      [
+        "other request routes to MCP without consuming GUI",
+        true
+      ],
+      [
+        "wrong year fails matching request",
+        false
+      ],
+      [
+        "duplicate years fail matching request",
+        false
+      ],
+      [
+        "missing scope echo fails",
+        false
+      ],
+      [
+        "mismatched scope echo fails",
+        false
+      ],
+      [
+        "mismatched school row scope fails",
+        false
+      ],
+      [
+        "mismatched verified school proof fails",
+        false
+      ],
+      [
+        "away-and-back generation invalidates matching old reply",
+        false
+      ],
+      [
+        "book identity invalidates old reply",
+        false
+      ],
+      [
+        "reinit retires GUI request but not future one",
+        false
+      ],
+      [
+        "locked reply does not import",
+        false
+      ],
+      [
+        "send failure clears busy and enables retry",
+        false
+      ],
+      [
+        "timeout releases request and late reply cannot consume retry",
+        false
+      ],
+      [
+        "native error clears only its matching request",
+        false
+      ],
+      [
+        "runtime correlation metadata not passed to importer",
+        false
+      ],
+      [
+        "public-only imported with effective false and coverage warning",
+        false
+      ],
+      [
+        "duplicate request years rejected before native send",
+        false
+      ],
+      [
+        "locked start cannot send",
+        false
+      ],
+      [
+        "MCP busy flag blocks GUI start",
+        true
+      ],
+      [
+        "reinit does not release an MCP-owned busy flag",
+        true
+      ],
+      [
+        "synchronous callback does not leak timer",
+        false
+      ]
+    ],
+    "after": [
+      [
+        "explicit scope + request identity",
+        true
+      ],
+      [
+        "older host public-only without changing selection",
+        true
+      ],
+      [
+        "legacy school request remains supported",
+        true
+      ],
+      [
+        "incompatible selection keeps public retrieval",
+        true
+      ],
+      [
+        "local calendar does not request school data",
+        true
+      ],
+      [
+        "matching reply imports once and saves",
+        true
+      ],
+      [
+        "uncorrelated legacy reply cannot consume pending GUI request",
+        true
+      ],
+      [
+        "other request routes to MCP without consuming GUI",
+        true
+      ],
+      [
+        "wrong year fails matching request",
+        true
+      ],
+      [
+        "duplicate years fail matching request",
+        true
+      ],
+      [
+        "missing scope echo fails",
+        true
+      ],
+      [
+        "mismatched scope echo fails",
+        true
+      ],
+      [
+        "mismatched school row scope fails",
+        true
+      ],
+      [
+        "mismatched verified school proof fails",
+        true
+      ],
+      [
+        "away-and-back generation invalidates matching old reply",
+        true
+      ],
+      [
+        "book identity invalidates old reply",
+        true
+      ],
+      [
+        "reinit retires GUI request but not future one",
+        true
+      ],
+      [
+        "locked reply does not import",
+        true
+      ],
+      [
+        "send failure clears busy and enables retry",
+        true
+      ],
+      [
+        "timeout releases request and late reply cannot consume retry",
+        true
+      ],
+      [
+        "native error clears only its matching request",
+        true
+      ],
+      [
+        "runtime correlation metadata not passed to importer",
+        true
+      ],
+      [
+        "public-only imported with effective false and coverage warning",
+        true
+      ],
+      [
+        "duplicate request years rejected before native send",
+        true
+      ],
+      [
+        "locked start cannot send",
+        true
+      ],
+      [
+        "MCP busy flag blocks GUI start",
+        true
+      ],
+      [
+        "reinit does not release an MCP-owned busy flag",
+        true
+      ],
+      [
+        "synchronous callback does not leak timer",
+        true
+      ]
+    ]
+  },
+  "magnolie-organizer-windows/app/web/anwendung.js": {
+    "regionalAnchors": 5,
+    "desktopHunks": 39,
+    "reverseByteEqual": true,
+    "before": [
+      [
+        "explicit scope + request identity",
+        false
+      ],
+      [
+        "older host public-only without changing selection",
+        false
+      ],
+      [
+        "legacy school request remains supported",
+        true
+      ],
+      [
+        "incompatible selection keeps public retrieval",
+        true
+      ],
+      [
+        "local calendar does not request school data",
+        true
+      ],
+      [
+        "matching reply imports once and saves",
+        false
+      ],
+      [
+        "uncorrelated legacy reply cannot consume pending GUI request",
+        false
+      ],
+      [
+        "other request routes to MCP without consuming GUI",
+        true
+      ],
+      [
+        "wrong year fails matching request",
+        false
+      ],
+      [
+        "duplicate years fail matching request",
+        false
+      ],
+      [
+        "missing scope echo fails",
+        false
+      ],
+      [
+        "mismatched scope echo fails",
+        false
+      ],
+      [
+        "mismatched school row scope fails",
+        false
+      ],
+      [
+        "mismatched verified school proof fails",
+        false
+      ],
+      [
+        "away-and-back generation invalidates matching old reply",
+        false
+      ],
+      [
+        "book identity invalidates old reply",
+        false
+      ],
+      [
+        "reinit retires GUI request but not future one",
+        false
+      ],
+      [
+        "locked reply does not import",
+        false
+      ],
+      [
+        "send failure clears busy and enables retry",
+        false
+      ],
+      [
+        "timeout releases request and late reply cannot consume retry",
+        false
+      ],
+      [
+        "native error clears only its matching request",
+        false
+      ],
+      [
+        "runtime correlation metadata not passed to importer",
+        false
+      ],
+      [
+        "public-only imported with effective false and coverage warning",
+        false
+      ],
+      [
+        "duplicate request years rejected before native send",
+        false
+      ],
+      [
+        "locked start cannot send",
+        false
+      ],
+      [
+        "MCP busy flag blocks GUI start",
+        true
+      ],
+      [
+        "reinit does not release an MCP-owned busy flag",
+        true
+      ],
+      [
+        "synchronous callback does not leak timer",
+        false
+      ]
+    ],
+    "after": [
+      [
+        "explicit scope + request identity",
+        true
+      ],
+      [
+        "older host public-only without changing selection",
+        true
+      ],
+      [
+        "legacy school request remains supported",
+        true
+      ],
+      [
+        "incompatible selection keeps public retrieval",
+        true
+      ],
+      [
+        "local calendar does not request school data",
+        true
+      ],
+      [
+        "matching reply imports once and saves",
+        true
+      ],
+      [
+        "uncorrelated legacy reply cannot consume pending GUI request",
+        true
+      ],
+      [
+        "other request routes to MCP without consuming GUI",
+        true
+      ],
+      [
+        "wrong year fails matching request",
+        true
+      ],
+      [
+        "duplicate years fail matching request",
+        true
+      ],
+      [
+        "missing scope echo fails",
+        true
+      ],
+      [
+        "mismatched scope echo fails",
+        true
+      ],
+      [
+        "mismatched school row scope fails",
+        true
+      ],
+      [
+        "mismatched verified school proof fails",
+        true
+      ],
+      [
+        "away-and-back generation invalidates matching old reply",
+        true
+      ],
+      [
+        "book identity invalidates old reply",
+        true
+      ],
+      [
+        "reinit retires GUI request but not future one",
+        true
+      ],
+      [
+        "locked reply does not import",
+        true
+      ],
+      [
+        "send failure clears busy and enables retry",
+        true
+      ],
+      [
+        "timeout releases request and late reply cannot consume retry",
+        true
+      ],
+      [
+        "native error clears only its matching request",
+        true
+      ],
+      [
+        "runtime correlation metadata not passed to importer",
+        true
+      ],
+      [
+        "public-only imported with effective false and coverage warning",
+        true
+      ],
+      [
+        "duplicate request years rejected before native send",
+        true
+      ],
+      [
+        "locked start cannot send",
+        true
+      ],
+      [
+        "MCP busy flag blocks GUI start",
+        true
+      ],
+      [
+        "reinit does not release an MCP-owned busy flag",
+        true
+      ],
+      [
+        "synchronous callback does not leak timer",
+        true
+      ]
+    ]
+  }
+}
