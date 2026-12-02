@@ -1,7 +1,0 @@
-PASS v1 profile bytes and durable snapshot
-PASS v1 normal unlock rejects archive
-FAIL v1 archive bytes preserved: BetaError(errorDescription: Optional("Encrypted or unrecognized document; refusing plaintext fallback."))
-PASS v2 profile bytes and durable snapshot
-PASS v2 normal unlock rejects archive
-FAIL v2 archive bytes preserved: BetaError(errorDescription: Optional("Encrypted or unrecognized document; refusing plaintext fallback."))
-4/6 passed

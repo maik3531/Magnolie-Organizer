@@ -1,4 +1,0 @@
-<resources>
-    <string name="telefon_kontaktgruppen_schreiben">Разрешить этому компьютеру изменять данные контактов</string>
-    <string name="telefon_kontaktgruppen_schreiben_hinweis">Группы, номера телефонов и адреса электронной почты существующих контактов синхронизируются автоматически.</string>
-</resources>

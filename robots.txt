@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://maik3531.github.io/Magnolie-Organizer/sitemap.xml

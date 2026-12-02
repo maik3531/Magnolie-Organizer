@@ -1,7 +1,0 @@
-PASS manifest case 0
-PASS manifest case 1
-PASS manifest case 2
-PASS manifest case 3
-PASS manifest case 4
-PASS manifest case 5
-6/6 manifest dispatch cases passed (controlled parser/hash/receipt doubles)
