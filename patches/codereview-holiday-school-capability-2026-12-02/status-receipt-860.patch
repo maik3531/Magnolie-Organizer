@@ -1,0 +1,146 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -35115,6 +35115,9 @@
+     const quellen = Array.isArray(value.quellen) ? normalisiereFeiertagsQuellenNachweise(value.quellen, value) : null;
+     if (historischesGebiet && !quellen?.some(proof => proof.region === value.region)) return null;
+-    // Display evidence only. Persisted status never authorizes cache replacement.
+-    return { land: value.land, region: value.region, ferien: value.ferien, alleRegionen: value.alleRegionen,
++    // Display evidence only. Persisted status never authorizes cache replacement.
++    const ferienNichtAbgerufen = value.ferienNichtAbgerufen === true && !value.ferien &&
++      land.ferienArt !== "local" && value.offeneJahre.length === jahre.length;
++    return { land: value.land, region: value.region, ferien: value.ferien, alleRegionen: value.alleRegionen,
++      ...(ferienNichtAbgerufen ? { ferienNichtAbgerufen: true } : {}),
+       jahre: jahre.slice().sort((a, b) => a - b), offeneJahre: value.offeneJahre.slice().sort((a, b) => a - b),
+       offeneFeiertagsJahre: value.offeneFeiertagsJahre.slice().sort((a, b) => a - b),
+@@ -35134,5 +35137,6 @@
+       if (!clean) continue;
+       for (const year of clean.jahre.slice().reverse()) {
+-        const key = JSON.stringify([clean.land, clean.region, clean.alleRegionen, clean.ferien, year]);
++        const key = JSON.stringify([clean.land, clean.region, clean.alleRegionen, clean.ferien,
++          clean.ferienNichtAbgerufen === true, year]);
+         if (seen.has(key)) continue;
+         const quellen = clean.quellen?.filter(proof => proof.year === year);
+@@ -35166,5 +35170,5 @@
+     const ortPasst = feiertagsAuswahlPasst(abruf, false);
+     const verlauf = Array.isArray(o.abrufVerlauf) && o.abrufVerlauf.length ? o.abrufVerlauf : ortPasst ? [abruf] : [];
+-    const feiertagsJahre = new Map(), ferienJahre = new Map();
++    const feiertagsJahre = new Map(), ferienJahre = new Map(), ferienStatus = new Map();
+     for (const item of verlauf) {
+       if (!item || item.land !== o.land || item.region !== o.region || item.alleRegionen !== o.alleRegionen) continue;
+@@ -35171,6 +35175,7 @@
+       for (const year of item.jahre || []) {
+         feiertagsJahre.set(year, item);
+-        if (item.ferien) ferienJahre.set(year, item);
++        if (item.ferien) ferienJahre.set(year, item);
++        if (item.ferien || item.ferienNichtAbgerufen === true) ferienStatus.set(year, item);
+       }
+     }
+     let offen = o.ferien && LAENDER.find(land => land.code === o.land)?.ferienArt !== "local"
+@@ -35177,3 +35182,3 @@
+-      ? [...ferienJahre].filter(([year, item]) => item.offeneJahre.includes(year)).map(([year]) => year).sort((a, b) => a - b) : [];
++      ? [...ferienStatus].filter(([year, item]) => item.offeneJahre.includes(year)).map(([year]) => year).sort((a, b) => a - b) : [];
+     if (o.land === "CZ" && !o.region && o.ferien) {
+       // Derive unconfirmed years only from Czech cache rows, not global retrieval metadata.
+@@ -44656,4 +44661,8 @@
+     const schulferienAngefragt = ferienAbrufen && (schulferiengebiete || !land.regionen.length ||
+       !!region || anfrage.alleRegionen || kalenderQuellenRegel(country, "school-holiday"));
+-    const offeneJahre = schulferienAngefragt ? fehlendeJahre("school-holiday", targets) : [];
++    // A public-only fallback is not a successful school retrieval. Keep this
++    // separate from source evidence and persist the requested but skipped years.
++    const ferienNichtAbgerufen = anfrage.ferienAuswahl === true && !anfrage.ferien && land.ferienArt !== "local";
++    const offeneJahre = schulferienAngefragt ? fehlendeJahre("school-holiday", targets) :
++      ferienNichtAbgerufen ? years.slice().sort((a, b) => a - b) : [];
+     const offeneFeiertagsJahre = fehlendeJahre("public-holiday", schulgruppe ? new Set([""]) : targets);
+@@ -44660,3 +44669,3 @@
+-    const nachweis = normalisiereFeiertagsAbrufNachweis({ ...anfrage, jahre: years, offeneJahre, offeneFeiertagsJahre, quellen });
++    const nachweis = normalisiereFeiertagsAbrufNachweis({ ...anfrage, jahre: years, offeneJahre, offeneFeiertagsJahre, quellen, ferienNichtAbgerufen });
+     if (nachweis) {
+       const previous = Array.isArray(settings.abrufVerlauf) ? settings.abrufVerlauf : [];
+@@ -44664,5 +44673,5 @@
+       settings.abrufNachweis = nachweis;
+     }
+-    letzteSchulferienAbrufe.set(DATEN, { ...anfrage, offeneJahre, offeneFeiertagsJahre, quellen });
++    letzteSchulferienAbrufe.set(DATEN, { ...anfrage, offeneJahre, offeneFeiertagsJahre, quellen, ferienNichtAbgerufen });
+     ortStandAktualisieren();
+     return imported;
+@@ -44708,5 +44717,5 @@
+                 !feiertagsAntwortScopePasst(value, payload, requestId, hostEpoch)) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval failed or returned unexpected years or school scope");
+             mcpEditorPruefen();
+-            const imported = wendeFeiertageDatenAn(value, { ...abruf, ferien: payload.ferien, daten: book, jahre: args.years });
++            const imported = wendeFeiertageDatenAn(value, { ...abruf, ferien: payload.ferien, ferienAuswahl: settings.ferien, daten: book, jahre: args.years });
+             if (imported === null) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval returned data outside the requested scope");
+             const coverage = letzteSchulferienAbrufe.get(book);
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -33816,6 +33816,9 @@
+     const quellen = Array.isArray(value.quellen) ? normalisiereFeiertagsQuellenNachweise(value.quellen, value) : null;
+     if (historischesGebiet && !quellen?.some(proof => proof.region === value.region)) return null;
+-    // Display evidence only. Persisted status never authorizes cache replacement.
+-    return { land: value.land, region: value.region, ferien: value.ferien, alleRegionen: value.alleRegionen,
++    // Display evidence only. Persisted status never authorizes cache replacement.
++    const ferienNichtAbgerufen = value.ferienNichtAbgerufen === true && !value.ferien &&
++      land.ferienArt !== "local" && value.offeneJahre.length === jahre.length;
++    return { land: value.land, region: value.region, ferien: value.ferien, alleRegionen: value.alleRegionen,
++      ...(ferienNichtAbgerufen ? { ferienNichtAbgerufen: true } : {}),
+       jahre: jahre.slice().sort((a, b) => a - b), offeneJahre: value.offeneJahre.slice().sort((a, b) => a - b),
+       offeneFeiertagsJahre: value.offeneFeiertagsJahre.slice().sort((a, b) => a - b),
+@@ -33835,5 +33838,6 @@
+       if (!clean) continue;
+       for (const year of clean.jahre.slice().reverse()) {
+-        const key = JSON.stringify([clean.land, clean.region, clean.alleRegionen, clean.ferien, year]);
++        const key = JSON.stringify([clean.land, clean.region, clean.alleRegionen, clean.ferien,
++          clean.ferienNichtAbgerufen === true, year]);
+         if (seen.has(key)) continue;
+         const quellen = clean.quellen?.filter(proof => proof.year === year);
+@@ -33867,5 +33871,5 @@
+     const ortPasst = feiertagsAuswahlPasst(abruf, false);
+     const verlauf = Array.isArray(o.abrufVerlauf) && o.abrufVerlauf.length ? o.abrufVerlauf : ortPasst ? [abruf] : [];
+-    const feiertagsJahre = new Map(), ferienJahre = new Map();
++    const feiertagsJahre = new Map(), ferienJahre = new Map(), ferienStatus = new Map();
+     for (const item of verlauf) {
+       if (!item || item.land !== o.land || item.region !== o.region || item.alleRegionen !== o.alleRegionen) continue;
+@@ -33872,6 +33876,7 @@
+       for (const year of item.jahre || []) {
+         feiertagsJahre.set(year, item);
+-        if (item.ferien) ferienJahre.set(year, item);
++        if (item.ferien) ferienJahre.set(year, item);
++        if (item.ferien || item.ferienNichtAbgerufen === true) ferienStatus.set(year, item);
+       }
+     }
+     let offen = o.ferien && LAENDER.find(land => land.code === o.land)?.ferienArt !== "local"
+@@ -33878,3 +33883,3 @@
+-      ? [...ferienJahre].filter(([year, item]) => item.offeneJahre.includes(year)).map(([year]) => year).sort((a, b) => a - b) : [];
++      ? [...ferienStatus].filter(([year, item]) => item.offeneJahre.includes(year)).map(([year]) => year).sort((a, b) => a - b) : [];
+     if (o.land === "CZ" && !o.region && o.ferien) {
+       // Derive unconfirmed years only from Czech cache rows, not global retrieval metadata.
+@@ -43418,4 +43423,8 @@
+     const schulferienAngefragt = ferienAbrufen && (schulferiengebiete || !land.regionen.length ||
+       !!region || anfrage.alleRegionen || kalenderQuellenRegel(country, "school-holiday"));
+-    const offeneJahre = schulferienAngefragt ? fehlendeJahre("school-holiday", targets) : [];
++    // A public-only fallback is not a successful school retrieval. Keep this
++    // separate from source evidence and persist the requested but skipped years.
++    const ferienNichtAbgerufen = anfrage.ferienAuswahl === true && !anfrage.ferien && land.ferienArt !== "local";
++    const offeneJahre = schulferienAngefragt ? fehlendeJahre("school-holiday", targets) :
++      ferienNichtAbgerufen ? years.slice().sort((a, b) => a - b) : [];
+     const offeneFeiertagsJahre = fehlendeJahre("public-holiday", schulgruppe ? new Set([""]) : targets);
+@@ -43422,3 +43431,3 @@
+-    const nachweis = normalisiereFeiertagsAbrufNachweis({ ...anfrage, jahre: years, offeneJahre, offeneFeiertagsJahre, quellen });
++    const nachweis = normalisiereFeiertagsAbrufNachweis({ ...anfrage, jahre: years, offeneJahre, offeneFeiertagsJahre, quellen, ferienNichtAbgerufen });
+     if (nachweis) {
+       const previous = Array.isArray(settings.abrufVerlauf) ? settings.abrufVerlauf : [];
+@@ -43426,5 +43435,5 @@
+       settings.abrufNachweis = nachweis;
+     }
+-    letzteSchulferienAbrufe.set(DATEN, { ...anfrage, offeneJahre, offeneFeiertagsJahre, quellen });
++    letzteSchulferienAbrufe.set(DATEN, { ...anfrage, offeneJahre, offeneFeiertagsJahre, quellen, ferienNichtAbgerufen });
+     ortStandAktualisieren();
+     return imported;
+@@ -43470,5 +43479,5 @@
+                 !feiertagsAntwortScopePasst(value, payload, requestId, hostEpoch)) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval failed or returned unexpected years or school scope");
+             mcpEditorPruefen();
+-            const imported = wendeFeiertageDatenAn(value, { ...abruf, ferien: payload.ferien, daten: book, jahre: args.years });
++            const imported = wendeFeiertageDatenAn(value, { ...abruf, ferien: payload.ferien, ferienAuswahl: settings.ferien, daten: book, jahre: args.years });
+             if (imported === null) throw new MagnolieMcp.ToolError("native_operation_failed", "Native holiday retrieval returned data outside the requested scope");
+             const coverage = letzteSchulferienAbrufe.get(book);

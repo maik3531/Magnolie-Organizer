@@ -157,3 +157,29 @@ done
 git diff --exit-code -- contracts/holiday-source-routing.json
 git diff --check
 echo 'PASS complete pinned composition including GUI scope transport'
+
+# The status receipt candidate must run against the actual importer and normalizers.
+git show "$review_head:patches/codereview-holiday-school-capability-2026-12-02/status-receipt-860.patch" > "$RUNNER_TEMP/status-receipt.patch"
+git show "$review_head:patches/codereview-holiday-school-capability-2026-12-02/status-receipt-probe.cjs" > "$RUNNER_TEMP/status-receipt-probe.cjs"
+test "$(git hash-object "$RUNNER_TEMP/status-receipt.patch")" = 55bd1eda5bfb2774cc47e42b2922f673e8b3b2c0
+test "$(git hash-object "$RUNNER_TEMP/status-receipt-probe.cjs")" = 88b720f0026b4b0b04aecd998de1c62f78241d87
+cp magnolie-organizer/web/anwendung.js "$RUNNER_TEMP/linux-before-status-receipt.js"
+cp magnolie-organizer-windows/app/web/anwendung.js "$RUNNER_TEMP/windows-before-status-receipt.js"
+git apply --check "$RUNNER_TEMP/status-receipt.patch"
+git apply "$RUNNER_TEMP/status-receipt.patch"
+git apply --reverse --check "$RUNNER_TEMP/status-receipt.patch"
+node --check magnolie-organizer/web/anwendung.js
+node --check magnolie-organizer-windows/app/web/anwendung.js
+node --check "$RUNNER_TEMP/status-receipt-probe.cjs"
+for edition in linux windows; do
+  if test "$edition" = linux; then
+    product=magnolie-organizer/web/anwendung.js
+  else
+    product=magnolie-organizer-windows/app/web/anwendung.js
+  fi
+  node "$RUNNER_TEMP/status-receipt-probe.cjs" "$RUNNER_TEMP/$edition-before-status-receipt.js" "$product"
+  echo "PASS $edition status receipt 12/17 before, 17/17 after"
+done
+git diff --exit-code -- contracts/holiday-source-routing.json
+git diff --check
+echo 'PASS complete pinned composition including skipped-school status receipt'

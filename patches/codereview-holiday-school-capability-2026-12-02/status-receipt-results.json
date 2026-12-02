@@ -1,0 +1,293 @@
+{
+  "regionalBase": "77f27ea4ae0e344c73db819f9ae7eef6a7900af9",
+  "reviewParent": "9a2459d86a0156b7e32e2c6a56a365ccd2dd3915",
+  "scope": "Transcription of executed V8 product-function fixture output in this review run; controlled book/JSON receipt roundtrip, no native I/O or complete-year evidence",
+  "result": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "before": [
+        [
+          "exact PL selection is supported",
+          true
+        ],
+        [
+          "actual importer accepts public row",
+          true
+        ],
+        [
+          "fallback reports skipped school year before reopen",
+          false
+        ],
+        [
+          "fallback keeps previous school row and selected scope",
+          true
+        ],
+        [
+          "receipt does not claim school fetch",
+          true
+        ],
+        [
+          "warning survives receipt JSON roundtrip",
+          false
+        ],
+        [
+          "scope survives normalizer roundtrip",
+          true
+        ],
+        [
+          "fallback marker durable",
+          false
+        ],
+        [
+          "ordinary public refresh cannot erase skipped school receipt",
+          false
+        ],
+        [
+          "ordinary public-only import does not invent school warning",
+          true
+        ],
+        [
+          "prior school source receipt retained",
+          true
+        ],
+        [
+          "skipped refresh warns even with earlier school evidence",
+          false
+        ],
+        [
+          "later complete display receipt clears skipped warning",
+          true
+        ],
+        [
+          "warning not shown for another region",
+          true
+        ],
+        [
+          "local calendars not marked as skipped remote school request",
+          true
+        ],
+        [
+          "inconsistent stored marker not accepted",
+          true
+        ],
+        [
+          "wrong response year cannot mutate receipt",
+          true
+        ]
+      ],
+      "after": [
+        [
+          "exact PL selection is supported",
+          true
+        ],
+        [
+          "actual importer accepts public row",
+          true
+        ],
+        [
+          "fallback reports skipped school year before reopen",
+          true
+        ],
+        [
+          "fallback keeps previous school row and selected scope",
+          true
+        ],
+        [
+          "receipt does not claim school fetch",
+          true
+        ],
+        [
+          "warning survives receipt JSON roundtrip",
+          true
+        ],
+        [
+          "scope survives normalizer roundtrip",
+          true
+        ],
+        [
+          "fallback marker durable",
+          true
+        ],
+        [
+          "ordinary public refresh cannot erase skipped school receipt",
+          true
+        ],
+        [
+          "ordinary public-only import does not invent school warning",
+          true
+        ],
+        [
+          "prior school source receipt retained",
+          true
+        ],
+        [
+          "skipped refresh warns even with earlier school evidence",
+          true
+        ],
+        [
+          "later complete display receipt clears skipped warning",
+          true
+        ],
+        [
+          "warning not shown for another region",
+          true
+        ],
+        [
+          "local calendars not marked as skipped remote school request",
+          true
+        ],
+        [
+          "inconsistent stored marker not accepted",
+          true
+        ],
+        [
+          "wrong response year cannot mutate receipt",
+          true
+        ]
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "before": [
+        [
+          "exact PL selection is supported",
+          true
+        ],
+        [
+          "actual importer accepts public row",
+          true
+        ],
+        [
+          "fallback reports skipped school year before reopen",
+          false
+        ],
+        [
+          "fallback keeps previous school row and selected scope",
+          true
+        ],
+        [
+          "receipt does not claim school fetch",
+          true
+        ],
+        [
+          "warning survives receipt JSON roundtrip",
+          false
+        ],
+        [
+          "scope survives normalizer roundtrip",
+          true
+        ],
+        [
+          "fallback marker durable",
+          false
+        ],
+        [
+          "ordinary public refresh cannot erase skipped school receipt",
+          false
+        ],
+        [
+          "ordinary public-only import does not invent school warning",
+          true
+        ],
+        [
+          "prior school source receipt retained",
+          true
+        ],
+        [
+          "skipped refresh warns even with earlier school evidence",
+          false
+        ],
+        [
+          "later complete display receipt clears skipped warning",
+          true
+        ],
+        [
+          "warning not shown for another region",
+          true
+        ],
+        [
+          "local calendars not marked as skipped remote school request",
+          true
+        ],
+        [
+          "inconsistent stored marker not accepted",
+          true
+        ],
+        [
+          "wrong response year cannot mutate receipt",
+          true
+        ]
+      ],
+      "after": [
+        [
+          "exact PL selection is supported",
+          true
+        ],
+        [
+          "actual importer accepts public row",
+          true
+        ],
+        [
+          "fallback reports skipped school year before reopen",
+          true
+        ],
+        [
+          "fallback keeps previous school row and selected scope",
+          true
+        ],
+        [
+          "receipt does not claim school fetch",
+          true
+        ],
+        [
+          "warning survives receipt JSON roundtrip",
+          true
+        ],
+        [
+          "scope survives normalizer roundtrip",
+          true
+        ],
+        [
+          "fallback marker durable",
+          true
+        ],
+        [
+          "ordinary public refresh cannot erase skipped school receipt",
+          true
+        ],
+        [
+          "ordinary public-only import does not invent school warning",
+          true
+        ],
+        [
+          "prior school source receipt retained",
+          true
+        ],
+        [
+          "skipped refresh warns even with earlier school evidence",
+          true
+        ],
+        [
+          "later complete display receipt clears skipped warning",
+          true
+        ],
+        [
+          "warning not shown for another region",
+          true
+        ],
+        [
+          "local calendars not marked as skipped remote school request",
+          true
+        ],
+        [
+          "inconsistent stored marker not accepted",
+          true
+        ],
+        [
+          "wrong response year cannot mutate receipt",
+          true
+        ]
+      ]
+    }
+  ]
+}
