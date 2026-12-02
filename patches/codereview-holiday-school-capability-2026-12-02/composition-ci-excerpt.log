@@ -1,0 +1,115 @@
+## GitHub Actions job 143369295017; 9534 log lines; selected literal lines
+2026-12-02T09:50:56.6632500Z Review artefacts 4528fc6dd12f7451d85061d0b78f23b5d4e95dfa; regional product base 77f27ea4ae0e344c73db819f9ae7eef6a7900af9
+2026-12-02T09:50:56.8375620Z 01-projection.patch: OK
+2026-12-02T09:50:56.8377960Z 02-linux.patch: OK
+2026-12-02T09:50:56.8378510Z 03-swift.patch: OK
+2026-12-02T09:50:56.8384030Z 04-csharp.patch: OK
+2026-12-02T09:50:56.8385400Z 05-kotlin.patch: OK
+2026-12-02T09:50:57.2412010Z /Users/runner/work/_temp/scope-0.patch: OK
+2026-12-02T09:50:57.3129250Z /Users/runner/work/_temp/scope-1.patch: OK
+2026-12-02T09:50:57.3739750Z /Users/runner/work/_temp/scope-2.patch: OK
+2026-12-02T09:50:57.4178850Z /Users/runner/work/_temp/scope-3.patch: OK
+2026-12-02T09:50:57.4662550Z /Users/runner/work/_temp/scope-4.patch: OK
+2026-12-02T09:50:58.2896510Z Tablet before: true native capability lost (reproduced)
+2026-12-02T09:50:58.2897360Z Tablet after true => true
+2026-12-02T09:50:58.2898040Z Tablet after false => false
+2026-12-02T09:50:58.2898640Z Tablet after undefined => false
+2026-12-02T09:50:58.2899340Z Tablet after null => false
+2026-12-02T09:50:58.2899920Z Tablet after 1 => false
+2026-12-02T09:50:58.2900570Z Tablet after true => false
+2026-12-02T09:50:58.2901280Z Tablet after [object Object] => false
+2026-12-02T09:50:58.2901910Z Tablet after  => false
+2026-12-02T09:50:58.2902610Z Mac projection preserves native payload true
+2026-12-02T09:50:58.2903370Z Mac projection preserves native payload false
+2026-12-02T09:50:58.2904280Z Mac projection preserves native payload undefined
+2026-12-02T09:50:58.2964220Z PASS complete pinned regional + native scope + capability composition
+2026-12-02T09:51:01.8423560Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+2026-12-02T09:51:01.8425750Z Target: arm64-apple-macosx15.0
+2026-12-02T09:51:41.2574080Z /Users/runner/work/_temp/scope-product/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:282:30: warning: call to main actor-isolated initializer 'init(identifier:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+2026-12-02T09:51:41.3028700Z /Users/runner/work/_temp/scope-product/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:282:30: warning: call to main actor-isolated initializer 'init(identifier:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+2026-12-02T09:51:41.3451460Z /Users/runner/work/_temp/scope-product/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:282:30: warning: call to main actor-isolated initializer 'init(identifier:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+2026-12-02T09:51:41.3664840Z /Users/runner/work/_temp/scope-product/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:282:30: warning: call to main actor-isolated initializer 'init(identifier:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+2026-12-02T09:51:41.3884640Z /Users/runner/work/_temp/scope-product/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:282:30: warning: call to main actor-isolated initializer 'init(identifier:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+2026-12-02T09:51:41.4102890Z /Users/runner/work/_temp/scope-product/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift:282:30: warning: call to main actor-isolated initializer 'init(identifier:)' in a synchronous nonisolated context; this is an error in the Swift 6 language mode
+2026-12-02T09:52:19.5415690Z Build complete! (37.34s)
+2026-12-02T09:52:20.4165260Z 	 Executed 7 tests, with 0 failures (0 unexpected) in 0.072 (0.073) seconds
+2026-12-02T09:52:20.4168240Z 	 Executed 7 tests, with 0 failures (0 unexpected) in 0.072 (0.073) seconds
+2026-12-02T09:52:20.4170510Z 	 Executed 7 tests, with 0 failures (0 unexpected) in 0.072 (0.075) seconds
+2026-12-02T09:52:21.5656960Z Build complete! (0.23s)
+2026-12-02T09:52:39.4846910Z 	 Executed 58 tests, with 1 test skipped and 0 failures (0 unexpected) in 17.623 (17.628) seconds
+2026-12-02T09:52:39.4848130Z 	 Executed 58 tests, with 1 test skipped and 0 failures (0 unexpected) in 17.623 (17.628) seconds
+2026-12-02T09:52:39.4850670Z 	 Executed 58 tests, with 1 test skipped and 0 failures (0 unexpected) in 17.623 (17.630) seconds
+
+## GitHub Actions job 143369295650; 549 log lines; selected literal lines
+2026-12-02T09:50:48.2980488Z Review artefacts 4528fc6dd12f7451d85061d0b78f23b5d4e95dfa; regional product base 77f27ea4ae0e344c73db819f9ae7eef6a7900af9
+2026-12-02T09:50:48.3561589Z 01-projection.patch: OK
+2026-12-02T09:50:48.3562151Z 02-linux.patch: OK
+2026-12-02T09:50:48.3562706Z 03-swift.patch: OK
+2026-12-02T09:50:48.3566250Z 04-csharp.patch: OK
+2026-12-02T09:50:48.3566774Z 05-kotlin.patch: OK
+2026-12-02T09:50:48.5418261Z /home/runner/work/_temp/scope-0.patch: OK
+2026-12-02T09:50:48.5907725Z /home/runner/work/_temp/scope-1.patch: OK
+2026-12-02T09:50:48.6180563Z /home/runner/work/_temp/scope-2.patch: OK
+2026-12-02T09:50:48.6429378Z /home/runner/work/_temp/scope-3.patch: OK
+2026-12-02T09:50:48.6661633Z /home/runner/work/_temp/scope-4.patch: OK
+2026-12-02T09:50:48.9390780Z Tablet before: true native capability lost (reproduced)
+2026-12-02T09:50:48.9391836Z Tablet after true => true
+2026-12-02T09:50:48.9392338Z Tablet after false => false
+2026-12-02T09:50:48.9395319Z Tablet after undefined => false
+2026-12-02T09:50:48.9395925Z Tablet after null => false
+2026-12-02T09:50:48.9397490Z Tablet after 1 => false
+2026-12-02T09:50:48.9397878Z Tablet after true => false
+2026-12-02T09:50:48.9398302Z Tablet after [object Object] => false
+2026-12-02T09:50:48.9398704Z Tablet after  => false
+2026-12-02T09:50:48.9399099Z Mac projection preserves native payload true
+2026-12-02T09:50:48.9399525Z Mac projection preserves native payload false
+2026-12-02T09:50:48.9400120Z Mac projection preserves native payload undefined
+2026-12-02T09:50:48.9441176Z PASS complete pinned regional + native scope + capability composition
+2026-12-02T09:51:32.0244056Z Ran 92 tests in 42.514s
+2026-12-02T09:51:32.0244841Z OK
+2026-12-02T09:52:01.6811670Z Build succeeded.
+2026-12-02T09:52:01.6812100Z     0 Warning(s)
+2026-12-02T09:52:01.6812540Z     0 Error(s)
+2026-12-02T09:52:01.6923569Z {"total":161,"passed":161,"failed":0,"runtime":"8.0.34","scope":"actual C# methods / offline HTTP / Linux source host"}
+2026-12-02T09:52:02.3915935Z {"ok": true, "countries": 36, "entries": 3028, "generatedFiles": 10, "checkOnly": true}
+
+## GitHub Actions job 143369295653; 503 log lines; selected literal lines
+2026-12-02T09:50:43.2453875Z Review artefacts 4528fc6dd12f7451d85061d0b78f23b5d4e95dfa; regional product base 77f27ea4ae0e344c73db819f9ae7eef6a7900af9
+2026-12-02T09:50:43.2702795Z 01-projection.patch: OK
+2026-12-02T09:50:43.2703164Z 02-linux.patch: OK
+2026-12-02T09:50:43.2703960Z 03-swift.patch: OK
+2026-12-02T09:50:43.2710566Z 04-csharp.patch: OK
+2026-12-02T09:50:43.2711013Z 05-kotlin.patch: OK
+2026-12-02T09:50:43.4134995Z /home/runner/work/_temp/scope-0.patch: OK
+2026-12-02T09:50:43.4582058Z /home/runner/work/_temp/scope-1.patch: OK
+2026-12-02T09:50:43.4837426Z /home/runner/work/_temp/scope-2.patch: OK
+2026-12-02T09:50:43.5081403Z /home/runner/work/_temp/scope-3.patch: OK
+2026-12-02T09:50:43.5319532Z /home/runner/work/_temp/scope-4.patch: OK
+2026-12-02T09:50:43.9821929Z Tablet before: true native capability lost (reproduced)
+2026-12-02T09:50:43.9822408Z Tablet after true => true
+2026-12-02T09:50:43.9822702Z Tablet after false => false
+2026-12-02T09:50:43.9823035Z Tablet after undefined => false
+2026-12-02T09:50:43.9823335Z Tablet after null => false
+2026-12-02T09:50:43.9823620Z Tablet after 1 => false
+2026-12-02T09:50:43.9823889Z Tablet after true => false
+2026-12-02T09:50:43.9824185Z Tablet after [object Object] => false
+2026-12-02T09:50:43.9824540Z Tablet after  => false
+2026-12-02T09:50:43.9824853Z Mac projection preserves native payload true
+2026-12-02T09:50:43.9825262Z Mac projection preserves native payload false
+2026-12-02T09:50:43.9825656Z Mac projection preserves native payload undefined
+2026-12-02T09:50:43.9910297Z PASS complete pinned regional + native scope + capability composition
+2026-12-02T09:51:49.0634608Z BUILD SUCCESSFUL in 1m 4s
+2026-12-02T09:51:49.2558059Z     "tests": 78,
+2026-12-02T09:51:49.2558218Z     "failures": 0,
+2026-12-02T09:51:49.2558377Z     "errors": 0,
+2026-12-02T09:51:49.2558598Z     "skipped": 0
+2026-12-02T09:51:49.2559054Z   "sourcesUnchanged": true
+
+## GitHub Actions job 143369295350; 430 log lines; selected literal lines
+2026-12-02T09:50:42.8208565Z {"base": "40343825281d31023ea0f7f0e27b5b60e876bc3b", "commits_checked": 1, "entries_checked": 3, "head": "4528fc6dd12f7451d85061d0b78f23b5d4e95dfa", "safe": true, "violations": []}
+2026-12-02T09:50:44.7657589Z Ran 66 tests in 1.772s
+2026-12-02T09:50:44.7657934Z OK
+2026-12-02T09:51:08.3194395Z 336 passed in 19.45s
+
+## GitHub Actions job 143369295846; 220 log lines; selected literal lines
+
