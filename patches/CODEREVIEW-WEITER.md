@@ -1,3 +1,48 @@
+## 02.12.2026 – #860: Statusnachweis-Komposition vollständig grün
+
+[CI 46980954449](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46980954449) und [Storage-Guard 46980954557](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46980954557) auf exakt Reviewcommit `931278b0e4400bb49ffa186e3e6dee582962a4e9` completed/success. Frisch Produkt-main 7a449cba5c168cc2c25cb509ce5ff299d288955c unverändert, Review-/Monitoring-Ref und eigene Reservierung frisch geprüft. Drei CI-Jobs und beide Guardjobs erfolgreich. Originalprotokolle der drei CI-Jobs und des Storage-Jobs direkt gelesen. Je CI-Host tatsächliche Anwendung des neuen Statusreceipt-Patches und die neue Produktfunktionsprobe je Linux-/Windows-Webedition nachgewiesen (je 12/17 vorher → 17/17 nachher; 34/34 je Host, nicht 102 unabhängige fachliche Fälle). Desktop Python 92/92, C# 161/161 (.NET Linux-Quellhost), Generator 36 Länder/3028 Einträge/10 Dateien; Tablet Kotlin/JVM 78/78 ohne Skips; Swift 7/7 plus 57/58 Kalender (ein optionaler Live-Skip, null Fehler). Dies ist der neue vollständige Review-Kompositionsnachweis, nicht rückwirkend ein grüner früherer GUI-Lauf. Keine installierte Abnahme, kein physischer Tablet-/Windows-Gerätetest, kein echter nativer SaveACK/Buch-Wiederöffnungsnachweis. Keine neue Quelle, keine Jahresfreigabe. Guard bestätigt fünf beabsichtigte neue/geänderte Dateien, 66 Storage-Werkzeugtests; früherer roter Wiederherstellungscommit bleibt gesondert dokumentiert. [Gelieferter Patch und Probe](https://github.com/maik3531/Magnolie-Organizer/tree/931278b0e4400bb49ffa186e3e6dee582962a4e9/patches/codereview-holiday-school-capability-2026-12-02).
+
+Originalprotokollauszüge (unveränderte Zeilen, keine neu ausgeführten Tests):
+
+Job 143821534058 (Tablet, 1602 Zeilen):
+```text
+2026-12-02T22:03:58.7882507Z PASS linux status receipt 12/17 before, 17/17 after
+2026-12-02T22:03:58.8733676Z PASS windows status receipt 12/17 before, 17/17 after
+2026-12-02T22:03:59.2329580Z PASS complete pinned composition including skipped-school status receipt
+2026-12-02T22:05:20.1380923Z     "tests": 78,
+2026-12-02T22:05:20.1381541Z     "skipped": 0
+```
+
+Job 143821534627 (Desktop, 1648 Zeilen):
+```text
+2026-12-02T22:03:54.5796078Z PASS linux status receipt 12/17 before, 17/17 after
+2026-12-02T22:03:54.6583413Z PASS windows status receipt 12/17 before, 17/17 after
+2026-12-02T22:03:54.8607412Z PASS complete pinned composition including skipped-school status receipt
+2026-12-02T22:04:26.6688693Z Ran 92 tests in 31.210s
+2026-12-02T22:04:48.5934352Z {"total":161,"passed":161,"failed":0,"runtime":"8.0.34","scope":"actual C# methods / offline HTTP / Linux source host"}
+2026-12-02T22:04:49.0936110Z {"ok": true, "countries": 36, "entries": 3028, "generatedFiles": 10, "checkOnly": true}
+```
+
+Job 143821534787 (Mac, 10616 Zeilen):
+```text
+2026-12-02T22:03:55.6409340Z PASS linux status receipt 12/17 before, 17/17 after
+2026-12-02T22:03:55.7922200Z PASS windows status receipt 12/17 before, 17/17 after
+2026-12-02T22:03:56.0889880Z PASS complete pinned composition including skipped-school status receipt
+2026-12-02T22:05:26.7443930Z 	 Executed 7 tests, with 0 failures (0 unexpected) in 0.070 (0.071) seconds
+2026-12-02T22:05:48.1002720Z 	 Executed 58 tests, with 1 test skipped and 0 failures (0 unexpected) in 19.461 (19.465) seconds
+```
+
+Job 143821533188 (Storage, 434 Zeilen):
+```text
+2026-12-02T22:03:40.2769934Z {"base": "9a2459d86a0156b7e32e2c6a56a365ccd2dd3915", "commits_checked": 1, "entries_checked": 5, "head": "931278b0e4400bb49ffa186e3e6dee582962a4e9", "safe": true, "violations": []}
+2026-12-02T22:03:41.7033318Z Ran 66 tests in 1.267s
+2026-12-02T22:03:41.7033480Z OK
+```
+
+**Nächster Schritt:** tatsächliche Bridge-Paritätsfixture von GUI/MCP bis zum nativen SaveACK und vollständige Buch-Wiederöffnung (Schulbereichsauswahl, Quellen-/Abrufstatus) prüfen. Vorher frischen main/#860/Ownership und bereits übernommene Teilstände lesen, die getrennte Selektorreservierung nicht doppeln. Sichere Altbestandsablösung und vollständige 71-Länder-/Regions-/Schulgruppen-/Jahres-/Kulturabdeckung sowie installierte Abnahmen offen. Keine neuen Issues, kein main-Merge, kein Release; Monitoring nicht pausieren.
+
+---
+
 ## 02.12.2026 – #860: ausgelassenen Schulferienabruf im gespeicherten Abrufnachweis kennzeichnen
 
 Frisch main `7a449cba5c168cc2c25cb509ce5ff299d288955c` unverändert, AGENTS.md, ARBEITSSTAND.md, #113, #860 und jüngste Ownership-Readbacks gelesen. #128/#691 weiterhin offen, keine Übernahme aus diesem Status abgeleitet. #860 bleibt offen, keine offene #860-PR aus der Suche. Eigene Transportreservierung 7336727336 und separate Selektorreservierung 7322773501 unverändert; letzter Codex-Readback 7357088144 bestätigt die vorherige unvollständige GUI-Kompositions-CI. Keine konkurrierende Selektorarbeit.
