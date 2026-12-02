@@ -1,3 +1,0 @@
-# Preserve the original CI artifact bytes across Windows and Linux checkouts.
-*.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
-*.log -text -whitespace

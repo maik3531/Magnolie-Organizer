@@ -1,4 +1,0 @@
-<resources>
-    <string name="telefon_kontaktgruppen_schreiben">Allow this computer to edit contact data</string>
-    <string name="telefon_kontaktgruppen_schreiben_hinweis">Groups, phone numbers and email addresses of existing contacts are synchronized automatically.</string>
-</resources>

@@ -101,3 +101,31 @@ node "$RUNNER_TEMP/host-gate-probe.cjs" "$RUNNER_TEMP/windows-before-host-gate.j
 git diff --exit-code -- contracts/holiday-source-routing.json
 git diff --check
 echo 'PASS complete pinned regional + native scope + capability + six desktop scope stages + shared host gate composition'
+
+# The MCP transport candidate was not exercised by the previous workflow.
+git show "$review_head:patches/codereview-holiday-school-capability-2026-12-02/mcp-scope-transport-860.patch" > "$RUNNER_TEMP/mcp-scope.patch"
+git show "$review_head:patches/codereview-holiday-school-capability-2026-12-02/mcp-scope-probe.cjs" > "$RUNNER_TEMP/mcp-scope-probe.cjs"
+test "$(git hash-object "$RUNNER_TEMP/mcp-scope.patch")" = 1fbd8d234ead6dcbaa3a06bf3c0c3124d80919b9
+test "$(git hash-object "$RUNNER_TEMP/mcp-scope-probe.cjs")" = a19902afb0a4b708d08648ab21e19eb624580321
+cp magnolie-organizer/web/anwendung.js "$RUNNER_TEMP/linux-before-mcp-scope.js"
+cp magnolie-organizer-windows/app/web/anwendung.js "$RUNNER_TEMP/windows-before-mcp-scope.js"
+git apply --check "$RUNNER_TEMP/mcp-scope.patch"
+git apply "$RUNNER_TEMP/mcp-scope.patch"
+git apply --reverse --check "$RUNNER_TEMP/mcp-scope.patch"
+node --check magnolie-organizer/web/anwendung.js
+node --check magnolie-organizer-windows/app/web/anwendung.js
+node --check "$RUNNER_TEMP/mcp-scope-probe.cjs"
+for edition in linux windows; do
+  if test "$edition" = linux; then
+    product=magnolie-organizer/web/anwendung.js
+  else
+    product=magnolie-organizer-windows/app/web/anwendung.js
+  fi
+  node "$RUNNER_TEMP/mcp-scope-probe.cjs" "$RUNNER_TEMP/$edition-before-mcp-scope.js" "$product" > "$RUNNER_TEMP/$edition-mcp-scope-result.json"
+  cat "$RUNNER_TEMP/$edition-mcp-scope-result.json"
+  node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if(r.before.length!==17 || r.after.length!==17 || r.before.filter(x=>x[1]===true).length!==6 || !r.after.every(x=>x[1]===true) || new Set(r.after.map(x=>x[0])).size!==17 || !r.before.every((x,i)=>x[0]===r.after[i][0])) process.exit(1);' "$RUNNER_TEMP/$edition-mcp-scope-result.json"
+  echo "PASS $edition MCP scope 6/17 before, 17/17 after"
+done
+git diff --exit-code -- contracts/holiday-source-routing.json
+git diff --check
+echo 'PASS complete pinned composition including MCP scope transport'
