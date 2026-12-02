@@ -125,7 +125,7 @@ const imageDigests = {
   "14-karteikarte.png": "b4473e167b7d4ab798d1b3fa87045b29f2bbf7ffb2b28f6c69a8e65426998b18",
   "15-rechtsklick-anrufen.png": "6929566b97f55217580349ca5aa75eab2fe9ebba8b6e9ead80bbb8e8a31303e5",
   "19-karte-mit-sms.png": "2760e3e5089ac7d937e3a7c025f1cc4087ed7482ba6ac753d9598beced1d5538",
-  "21-sms-getippt.png": "0429b755aabe489d831e098997640de84f7eff9cf32bca03f2498cf28fc55ea7",
+  "21-sms-getippt.png": "b32ebd99806a329a1312bff0f97c4706049a1b153bad69d343c8bb57e9755d82",
   "kaffee-qr.mga": "64cd1c64d5b9e981b802c72ec06acc3e6148161029b8e34f201ec457cc736c83",
   "maik-walter.mga": "e53a06005b02b81fa15cc99e22fe5f6804fd851b91eeddff16880d8bfc7ce0ae"
 };
