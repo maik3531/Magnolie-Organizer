@@ -29,6 +29,18 @@ jobs:
           git apply --reverse --check patches/codereview-holiday-native-school-scope-mac-2026-12-01/mac-school-scope-860.patch
           git diff --exit-code -- contracts/holiday-source-routing.json Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift
           swift --version
+          shasum -a 256 patches/codereview-holiday-native-school-scope-mac-2026-12-01/explicit-ferien-flag-860.patch
+          git apply --check patches/codereview-holiday-native-school-scope-mac-2026-12-01/explicit-ferien-flag-860.patch
+          git apply --include='Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayScopeSelectionTests.swift' patches/codereview-holiday-native-school-scope-mac-2026-12-01/explicit-ferien-flag-860.patch
+          if swift test --package-path Magnolie-Organizer-macOS-Beta --filter HolidayScopeSelectionTests/testExplicitScopeRequiresExplicitFerienFlag > "$RUNNER_TEMP/explicit-flag-before.log" 2>&1; then
+            cat "$RUNNER_TEMP/explicit-flag-before.log"
+            echo "Expected missing-flag regression did not reproduce"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/explicit-flag-before.log"
+          grep -F 'XCTAssertThrowsError failed' "$RUNNER_TEMP/explicit-flag-before.log" | grep -F 'explicit schoolScopes requires ferien=true'
+          git apply --include='Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Contract.swift' patches/codereview-holiday-native-school-scope-mac-2026-12-01/explicit-ferien-flag-860.patch
+          git apply --reverse --check patches/codereview-holiday-native-school-scope-mac-2026-12-01/explicit-ferien-flag-860.patch
           swift test --package-path Magnolie-Organizer-macOS-Beta --filter HolidayScopeSelectionTests
           swift build --package-path Magnolie-Organizer-macOS-Beta --target MacBeta
           swift test --package-path Magnolie-Organizer-macOS-Beta --filter HolidayServiceTests

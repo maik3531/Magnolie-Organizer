@@ -1,0 +1,33 @@
+diff --git a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Contract.swift b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Contract.swift
+--- a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Contract.swift
++++ b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Contract.swift
+@@ -182,4 +182,7 @@
+         }
+         let scopes = try HolidayService.SchoolSelection.decode(fields["schoolScopes"])
++        if scopes != nil, (fields["ferien"] as? Bool) != true {
++            throw BetaError("Invalid bridge fields.")
++        }
+         return try HolidayService.Query(country: text("land"), regions: regions,
+             years: fields["jahre"] as? [Int] ?? [], includeSchool: fields["ferien"] as? Bool ?? true,
+diff --git a/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayScopeSelectionTests.swift b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayScopeSelectionTests.swift
+--- a/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayScopeSelectionTests.swift
++++ b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayScopeSelectionTests.swift
+@@ -123,4 +123,18 @@
+         XCTAssertTrue(result.entries.contains { $0.kind == "public-holiday" })
+     }
++    func testExplicitScopeRequiresExplicitFerienFlag() throws {
++        let valid = selection("PL", "PL-LB", "general-public-school")
++        var explicit = fields("PL", ["PL-LB"], [2027], [valid])
++        XCTAssertTrue(try request(explicit).holidayQuery(language: "DE").includeSchool)
++        explicit.removeValue(forKey: "ferien")
++        XCTAssertThrowsError(try request(explicit).holidayQuery(language: "DE"),
++            "explicit schoolScopes requires ferien=true")
++        explicit["ferien"] = false
++        XCTAssertThrowsError(try request(explicit).holidayQuery(language: "DE"))
++        var legacy = fields(); legacy.removeValue(forKey: "ferien")
++        XCTAssertTrue(try request(legacy).holidayQuery(language: "DE").includeSchool)
++        legacy["ferien"] = false
++        XCTAssertFalse(try request(legacy).holidayQuery(language: "DE").includeSchool)
++    }
+     func testInvalidSelectionEnvelopesAreRejected() throws {
+         let valid = selection("PL", "PL-LB", "general-public-school")

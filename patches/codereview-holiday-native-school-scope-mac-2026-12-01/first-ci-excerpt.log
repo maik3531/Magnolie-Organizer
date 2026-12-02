@@ -1,0 +1,38 @@
+2026-12-01T22:54:43.3180740Z 050584c0b7539aa1f13cada13273f76c7c0572bf7e593261ae2669de9460ad31  patches/codereview-holiday-native-school-scope-mac-2026-12-01/mac-school-scope-860.patch
+2026-12-01T22:54:47.7957550Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+2026-12-01T22:54:47.7958780Z Target: arm64-apple-macosx15.0
+2026-12-01T22:56:02.0993250Z Test Case '-[BetaCoreTests.HolidayScopeSelectionTests testCzechPublicAliasAndNegativeScope]' passed (0.013 seconds).
+2026-12-01T22:56:02.0996090Z Test Case '-[BetaCoreTests.HolidayScopeSelectionTests testExplicitUnownedAndFiniteLegacyCatalogNeverSubstitute]' passed (0.039 seconds).
+2026-12-01T22:56:02.0998050Z Test Case '-[BetaCoreTests.HolidayScopeSelectionTests testInvalidSelectionEnvelopesAreRejected]' passed (0.005 seconds).
+2026-12-01T22:56:02.0999600Z Test Case '-[BetaCoreTests.HolidayScopeSelectionTests testLegacyPriorityAndExplicitScope]' passed (0.009 seconds).
+2026-12-01T22:56:02.1001990Z Test Case '-[BetaCoreTests.HolidayScopeSelectionTests testPerRegionChoicesAreNotUnited]' passed (0.013 seconds).
+2026-12-01T22:56:02.1003690Z Test Case '-[BetaCoreTests.HolidayScopeSelectionTests testYearAndBlockedScopeDoNotSelectAlternative]' passed (0.010 seconds).
+2026-12-01T22:56:02.1004370Z Test Suite 'HolidayScopeSelectionTests' passed at 2026-12-01 22:56:02.036.
+2026-12-01T22:56:02.1004850Z 	 Executed 6 tests, with 0 failures (0 unexpected) in 0.088 (0.089) seconds
+2026-12-01T22:56:02.1005940Z 	 Executed 6 tests, with 0 failures (0 unexpected) in 0.088 (0.090) seconds
+2026-12-01T22:56:02.1006810Z 	 Executed 6 tests, with 0 failures (0 unexpected) in 0.088 (0.095) seconds
+2026-12-01T22:56:03.5520110Z Build of target: 'MacBeta' complete! (0.55s)
+2026-12-01T22:56:23.4998180Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift:1220: -[BetaCoreTests.HolidayServiceTests testLivePublicHolidayServiceWhenRequested] : Test skipped - Enable the explicit read-only public holiday integration check on a network-enabled Mac runner.
+2026-12-01T22:56:23.4999670Z Test Case '-[BetaCoreTests.HolidayServiceTests testLivePublicHolidayServiceWhenRequested]' skipped (0.013 seconds).
+2026-12-01T22:56:23.5059220Z 	 Executed 58 tests, with 1 test skipped and 0 failures (0 unexpected) in 17.941 (17.946) seconds
+2026-12-01T22:56:23.5060450Z 	 Executed 58 tests, with 1 test skipped and 0 failures (0 unexpected) in 17.941 (17.946) seconds
+2026-12-01T22:56:23.5061480Z 	 Executed 58 tests, with 1 test skipped and 0 failures (0 unexpected) in 17.941 (17.948) seconds
+2026-12-01T22:56:30.1401000Z PASS owned region
+2026-12-01T22:56:30.1401800Z PASS sibling keeps HTTP
+2026-12-01T22:56:30.1402400Z PASS exact sibling scope
+2026-12-01T22:56:30.1402880Z PASS mixed regions
+2026-12-01T22:56:30.1405060Z PASS national blocked
+2026-12-01T22:56:30.1405520Z PASS unpublished blocked
+2026-12-01T22:56:30.1405940Z PASS blocked owner
+2026-12-01T22:56:30.1406360Z PASS blocked owner sibling
+2026-12-01T22:56:30.1406720Z PASS opt-out
+2026-12-01T22:56:30.1407310Z PASS invalid ownership 0
+2026-12-01T22:56:30.1407960Z PASS invalid ownership 1
+2026-12-01T22:56:30.1408410Z PASS invalid ownership 2
+2026-12-01T22:56:30.1408770Z PASS invalid ownership 3
+2026-12-01T22:56:30.1409040Z PASS invalid ownership 4
+2026-12-01T22:56:30.1409340Z PASS invalid ownership 5
+2026-12-01T22:56:30.1409740Z PASS foreign profile rejected
+2026-12-01T22:56:30.1431540Z PASS legacy PL
+2026-12-01T22:56:30.1431870Z PASS legacy CZ
+2026-12-01T22:56:30.1432190Z RESULT 18/18
