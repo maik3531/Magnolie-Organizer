@@ -1,0 +1,58 @@
+name: Review school capability composition 860
+on:
+  push:
+    branches: [review/holiday-school-capability-860-20261202]
+permissions:
+  contents: read
+jobs:
+  compose-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            suite: desktop
+          - os: macos-15
+            suite: mac
+          - os: ubuntu-24.04
+            suite: tablet
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Compose all pinned patches and exercise actual projection transport
+        shell: bash
+        run: bash patches/codereview-holiday-school-capability-2026-12-02/compose.sh
+      - name: Linux Python and C sharp product tests
+        if: matrix.suite == 'desktop'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/scope-product"
+          python3 -B -m py_compile magnolie-organizer/bin/magnolie-organizer magnolie-organizer/bin/magnolie_holiday_catalog.py
+          (cd magnolie-organizer/pruefungen && python3 -B -m unittest -v test_holiday_native_school_scope test_holiday_regional_ownership test_holiday_multisource test_holiday_fetch_coverage)
+          python3 -B magnolie-organizer-windows/tests/holiday-fetch-coverage.py --build-dir "$RUNNER_TEMP/scope-composed"
+          python3 -B tools/generate_holiday_catalog.py --check
+      - name: Swift MacBeta build and product tests
+        if: matrix.suite == 'mac'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/scope-product"
+          swift --version
+          swift build --package-path Magnolie-Organizer-macOS-Beta --target MacBeta
+          swift test --package-path Magnolie-Organizer-macOS-Beta --filter HolidayScopeSelectionTests
+          swift test --package-path Magnolie-Organizer-macOS-Beta --filter HolidayServiceTests
+      - name: Kotlin service JVM tests
+        if: matrix.suite == 'tablet'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/scope-product"
+          git show 45cd8da590a7f40c487ebfd9797ea1681f3e096e:patches/review-regional-kotlin-860/kotlin-host.py > "$RUNNER_TEMP/kotlin-host.py"
+          export JAVA_HOME="${JAVA_HOME_21_X64:-/usr/lib/jvm/java-21-openjdk-amd64}"
+          "$JAVA_HOME/bin/java" -version
+          python3 -B "$RUNNER_TEMP/kotlin-host.py" --repository "$PWD" --expected-commit 77f27ea4ae0e344c73db819f9ae7eef6a7900af9 --output "$RUNNER_TEMP/scope-composed"

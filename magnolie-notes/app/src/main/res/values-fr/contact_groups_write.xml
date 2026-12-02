@@ -1,0 +1,4 @@
+<resources>
+    <string name="telefon_kontaktgruppen_schreiben">Autoriser cet ordinateur à modifier les contacts</string>
+    <string name="telefon_kontaktgruppen_schreiben_hinweis">Les groupes, numéros de téléphone et adresses e-mail des contacts existants sont synchronisés automatiquement.</string>
+</resources>

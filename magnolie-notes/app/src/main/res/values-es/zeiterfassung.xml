@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zeit_titel">Registro de tiempo</string>
+    <string name="zeit_art">Actividad</string>
+    <string name="zeit_beginn">Inicio</string>
+    <string name="zeit_ende">Fin</string>
+    <string name="zeit_pause">Pausa (minutos)</string>
+    <string name="zeit_gesamt">Tiempo total</string>
+    <string name="zeit_starten">Desliza para iniciar</string>
+    <string name="zeit_pausieren">Desliza para pausar</string>
+    <string name="zeit_fortsetzen">Desliza para reanudar</string>
+    <string name="zeit_beenden">Desliza para finalizar</string>
+    <string name="zeit_bestaetigen">Confirmar</string>
+    <string name="zeit_frueh">Turno de mañana</string>
+    <string name="zeit_spaet">Turno de tarde</string>
+    <string name="zeit_nacht">Turno de noche</string>
+    <string name="zeit_neu">Entrada manual</string>
+    <string name="zeit_leer">Aún no hay tiempos registrados.</string>
+    <string name="zeit_korrektur">Editar registro</string>
+    <string name="zeit_ungueltig">Comprueba las fechas, las horas y la pausa. La hora local seleccionada debe existir en esta zona horaria.</string>
+    <string name="zeit_speichern_fehler">No se pudo guardar el registro. Vuelve a abrirlo e inténtalo de nuevo.</string>
+    <string name="zeit_einstellungen">Ajustes</string>
+    <string name="zeit_aktiv">Activar el registro de tiempo</string>
+    <string name="zeit_hinweis">Al desactivarlo se conservan los registros existentes.</string>
+    <string name="zeit_laufend">En curso</string>
+    <string name="zeit_pause_aktiv">En pausa</string>
+    <string name="zeit_systemrechte">Permisos de la aplicación</string>
+    <string name="zeit_benachrichtigungen">Notificaciones</string>
+    <string name="zeit_menue">Menú de registro de tiempo</string>
+    <string name="zeit_optionen">Ajustes del registro de tiempo</string>
+    <string name="zeit_erfasste">Tiempos registrados</string>
+    <string name="zeit_loeschen_frage">¿Mover este registro a la papelera de Notes durante 30 días? Los registros de Organizer se conservan.</string>
+    <string name="zeit_papierkorb_bis">En la papelera hasta %1$s</string>
+    <string name="zeit_monat">Mes</string>
+    <string name="zeit_monat_entfernen">Eliminar selección</string>
+    <string name="zeit_monat_entfernen_frage">¿Mover los registros de este mes a la papelera de Notes durante 30 días? Los registros de Organizer se conservan.</string>
+    <string name="zeit_druck_name">Nombre</string><string name="zeit_druck_datum">Fecha</string>
+    <string name="zeit_druck_enddatum">Fecha de fin</string><string name="zeit_druck_stunden">Horas</string>
+    <string name="zeit_druck_unterschrift">Firma</string><string name="zeit_druck_summe">Total</string>
+    <string name="zeit_druck_uhrzeit">Hora</string><string name="zeit_drucken">Imprimir</string>
+    <string name="zeit_alle_tage">Todos los días</string><string name="zeit_druck_zeitumstellung">Cambio de hora (min)</string>
+    <string name="zeit_druck_fehler">No se pudo iniciar la impresión.</string>
+    <string name="zeit_feste_pausen">Pausas programadas</string>
+    <string name="zeit_feste_pause_neu">Añadir intervalo de pausa</string>
+    <string name="zeit_pausen_neustart">Los cambios se aplican a los nuevos registros.</string>
+    <string name="zeit_pause_ersetzt">Tu pausa manual sustituye a toda la pausa programada.</string>
+    <string name="zeit_pause_wecksignal">Aviso un minuto antes de que termine la duración de pausa elegida.</string>
+    <string name="zeit_feierabend">Alarma de fin de jornada</string>
+    <string name="zeit_pausen_einrechnen">Incluir pausas</string>
+    <string name="zeit_automatisch_beenden">Finalizar el registro automáticamente</string>
+    <string name="zeit_feierabend_signal">Se ha alcanzado el objetivo de fin de jornada elegido.</string>
+    <string name="zeit_wlan_titel">Inicio automático por Wi-Fi</string>
+    <string name="zeit_wlan_warten">Esperando la red Wi-Fi elegida</string>
+    <string name="zeit_wlan_hinweis">Inicia al detectar el SSID elegido, sin conectarse ni iniciar sesión. Se mantiene una notificación de supervisión. Abre la aplicación tras reiniciar el dispositivo.</string>
+    <string name="zeit_wlan_suchen">Buscar redes Wi-Fi visibles</string>
+    <string name="zeit_wlan_sperre">Bloqueo después de cada parada (minutos)</string>
+    <string name="zeit_wlan_neustart">Tras el bloqueo, una detección nueva puede iniciar otro registro aunque la red haya seguido visible.</string>
+    <string name="zeit_wlan_rechte">Android necesita la búsqueda de Wi-Fi, permiso de ubicación precisa y servicios de ubicación. El sistema puede retrasar las búsquedas.</string>
+    <string name="zeit_wlan_system">Ajustes Wi-Fi de Android</string>
+    <string name="zeit_wlan_ort">Ajustes de ubicación de Android</string>
+</resources>

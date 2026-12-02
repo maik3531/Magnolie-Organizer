@@ -1,0 +1,63 @@
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -25691,6 +25691,7 @@
+         senden_start = time.monotonic()
+         Fenster._medien_papierkorb_aufbewahrung_laden(self)
+         self.antwort("App.init", {"daten": daten, "neu": ist_neu,
++                                  "holidaySchoolScopesV1": True,
+                                   "speicherTextV1": not getattr(self, "_chromium", None),
+                                   "speicherTextV2": not getattr(self, "_chromium", None),
+                                   "echterErststart": echter_erststart,
+@@ -25789,6 +25790,7 @@
+         Fenster._medien_papierkorb_aufbewahrung_laden(self)
+         self._erinnerungsprojektion_aktualisieren()
+         self.antwort("App.init", {"daten": daten, "neu": False,
++                                  "holidaySchoolScopesV1": True,
+                                   "speicherTextV1": not getattr(self, "_chromium", None),
+                                   "speicherTextV2": not getattr(self, "_chromium", None),
+                                   "datenPfad": daten_datei(),
+diff --git a/magnolie-organizer-windows/BridgeDispatcher.cs b/magnolie-organizer-windows/BridgeDispatcher.cs
+--- a/magnolie-organizer-windows/BridgeDispatcher.cs
++++ b/magnolie-organizer-windows/BridgeDispatcher.cs
+@@ -716,6 +716,7 @@
+         await form.SendAsync("App.init", new
+         {
+             gesperrt = false,
++            holidaySchoolScopesV1 = true,
+             kennwort = encryption.Session is not null,
+             daten = data,
+             neu = isNew,
+diff --git a/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift b/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift
+--- a/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift
++++ b/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift
+@@ -265,6 +265,7 @@
+         }
+         localize(preferences)
+         send("init", ["daten": data, "neu": new, "echterErststart": new, "gesperrt": locked,
++                      "holidaySchoolScopesV1": !locked,
+                       "regional": preferences.isEmpty ? ["language": "system"] : preferences,
+                       "kennwort": encryption != nil, "datenPfad": store.file.path,
+                       "trayVerfuegbar": false, "handbuchInstalliert": manualVersion != nil,
+diff --git a/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt b/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt
+--- a/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt
++++ b/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt
+@@ -432,6 +432,7 @@
+                     startupMark(StartupPhase.VAULT_OPEN_END, epoch)
+                     runOnUiThread { if (epoch == generation) documentSession = loaded.session }
+                     respond("init",JSONObject().put("daten",loaded.value?.getJSONObject("data") ?: JSONObject.NULL)
++                        .put("holidaySchoolScopesV1",true)
+                         .put("session",loaded.session.id).put("revision",loaded.session.revision),epoch)
+                 }
+             }
+diff --git a/Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js b/Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js
+--- a/Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js
++++ b/Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js
+@@ -454,6 +454,7 @@
+     try { if (payload.daten !== null) validateImport(JSON.stringify(data)); }
+     catch (_) { blockStorage({text:tr('Import failed.'),outcome:'load-validation'}); return; }
+     window.App.init({daten:data,neu:false,regional:data.einstellungen.regional,
++      holidaySchoolScopesV1:payload.holidaySchoolScopesV1===true,
+       trayVerfuegbar:false,handbuchInstalliert:false,datenPfad:'Android / AES-GCM / Keystore'});
+     status(beta(1));
+     T.oeffneBuch();

@@ -1,0 +1,362 @@
+"""Real phone-change publication keeps immutable original/earlier save history."""
+from dataclasses import replace
+from hashlib import sha256
+from pathlib import Path
+import sys
+
+import pytest
+
+sys.path.insert(0,str(Path(__file__).parents[1]/'bin'))
+from magnolie_file_transfer import TransferError
+from magnolie_photo_mappings import PhotoMappingAssociation,photo_version_path
+from magnolie_transfer_job_index import ProtectedTransferJobIndex
+from test_file_authenticated_desktop import native
+from test_file_desktop_receive import receiving,reconnect,chunk
+from test_file_desktop_album_worker import prepared,phone_batches,ALBUM
+from test_file_desktop_sources import ready_source,request
+from test_file_desktop_media import media,dispatch,send_offer
+from test_file_desktop_photo_review import end_normal_source
+
+
+def cycle(fixture,full,data=b'hello',**options):
+    connection=fixture[3]
+    with phone_batches(fixture,[full],insertion_witness=True,content=data,**options) as (chunks,saved,_,_,errors):
+        worker=connection.start_album_worker(connection.issue_receive_action(),ALBUM,True)
+        assert worker.join(40),worker.progress()
+        assert not errors
+        return worker.progress(),tuple(chunks),tuple(saved)
+
+
+def changed(full,char,data):
+    return replace(full,source_id=char*32,transfer_id=char*32,files=(replace(full.files[0],id=char*32,
+        size=len(data),sha256=sha256(data).hexdigest()),),total_bytes=len(data))
+
+
+def test_relocation_original_lookup_uses_exact_historical_root_not_version_head(receiving):
+    connection=receiving[3];full=prepared(receiving)[0]
+    assert cycle(receiving,full)[0]['state']=='complete'
+    _,(original,),_=connection._mappings.candidate_page('images')
+    assert cycle(receiving,changed(full,'c',b'new version'),b'new version')[0]['state']=='complete'
+    snapshot,(latest,)=connection._mappings.lookup((original.association,))
+    assert latest!=original and latest.association==original.association
+    before=tuple((path.relative_to(receiving[4]),path.read_bytes()) for path in receiving[4].rglob('*') if path.is_file())
+    outputs=receiving[2].send.call_count
+    lookup=connection._mappings._lookup_relocation_originals
+    assert lookup((original.protected_record_sha256,))==(snapshot,(original,))
+    for selected in ((latest.protected_record_sha256,),
+            (original.protected_record_sha256,'0'*64),
+            (original.protected_record_sha256,original.protected_record_sha256)):
+        with pytest.raises(TransferError,match='original_mapping_required'):lookup(selected)
+    assert connection._mappings.lookup((original.association,))==(snapshot,(latest,))
+    assert tuple((path.relative_to(receiving[4]),path.read_bytes()) for path in receiving[4].rglob('*') if path.is_file())==before
+    assert receiving[2].send.call_count==outputs
+
+
+def test_changed_phone_versions_publish_without_replacement_and_preserve_all_receipts_and_pc_crops(receiving):
+    connection=receiving[3];target=receiving[4];full=prepared(receiving)[0]
+    state,chunks,saved=cycle(receiving,full)
+    assert state['state']=='complete' and len(chunks)==len(saved)==1,state
+    association=PhotoMappingAssociation('c'*64,sha256(b'worker-photo-0').hexdigest(),'images')
+    _,(original,)=connection._mappings.lookup((association,))
+    original_blob=connection._mappings._db.execute('SELECT payload FROM mappings WHERE association=?',(association.key,)).fetchone()[0]
+    original_target=target/full.files[0].path;before=(original_target.stat().st_ino,original_target.read_bytes())
+    evidence=[]
+    for char,data in (('c',b'world'),('d',b'again')):
+        full=changed(full,char,data)
+        state,chunks,saved=cycle(receiving,full,data)
+        assert state['state']=='complete' and len(chunks)==len(saved)==1,state
+        _,(current,)=connection._mappings.lookup((association,))
+        path=target/photo_version_path(association,full.files[0])
+        assert path.read_bytes()==data and current.relative_path==str(path.relative_to(target))
+        assert (original_target.stat().st_ino,original_target.read_bytes())==before
+        assert connection._mappings._db.execute('SELECT payload FROM mappings WHERE association=?',(association.key,)).fetchone()[0]==original_blob
+        _,(old,)=connection._mappings.lookup_saved((association,),(original.receipt_sha256,))
+        assert old==original
+        evidence.append((current,path,path.stat().st_ino,data))
+        # A fresh scan of the same frozen content is metadata-only.
+        repeat=changed(full,'e' if char=='c' else 'f',data)
+        state,chunks,saved=cycle(receiving,repeat,data)
+        assert state['state']=='complete' and state['known_files']==1 and not chunks and not saved,state
+    assert connection._mappings.read().count==4 # Immutable root + 2 versions + separate head.
+    for record,path,inode,data in evidence:
+        assert (path.stat().st_ino,path.read_bytes())==(inode,data)
+        _,(old,)=connection._mappings.lookup_saved((association,),(record.receipt_sha256,))
+        assert old==record
+    protection=connection._authority.protection
+    with connection._catalog.inspect_jobs() as (parent,jobs):
+        assert len(jobs)==3 and all(job.reserved_bytes==0 for job in jobs)
+        for job in jobs:
+            with ProtectedTransferJobIndex(parent,job.accepted.manifest,job.accepted.binding,lambda:None,
+                    protection.seal,protection.unseal,owner=job.owner,accepted=job.accepted) as index:
+                connection._verify_completed_mapping_job(index,job,index.media_history)
+                if job.owner!=original.job_owner:assert index.media_history.version_parents
+    latest=evidence[-1][1];latest.write_bytes(b'PC crop of latest phone version')
+    latest_before=(latest.stat().st_ino,latest.read_bytes())
+    state,chunks,saved=cycle(receiving,changed(full,'2',b'again'),b'again')
+    assert state['state']=='complete' and not chunks and not saved,state
+    assert (latest.stat().st_ino,latest.read_bytes())==latest_before
+    state,chunks,saved=cycle(receiving,changed(full,'3',b'other'),b'other')
+    assert state['state']=='conflicts' and not chunks and not saved,state
+    assert state['conflicts'][0].decision=='conflict_edit_edit'
+    assert (latest.stat().st_ino,latest.read_bytes())==latest_before
+    assert (original_target.stat().st_ino,original_target.read_bytes())==before
+
+
+@pytest.mark.parametrize('edit_before_resume',[False,True],ids=['unchanged_parent','edited_parent'])
+def test_version_clean_stop_resumes_only_with_exact_current_parent(receiving,edit_before_resume):
+    connection=receiving[3];full=prepared(receiving)[0]
+    assert cycle(receiving,full)[0]['state']=='complete'
+    original=receiving[4]/full.files[0].path;before=(original.stat().st_ino,original.read_bytes())
+    full=changed(full,'c',b'world')
+    with phone_batches(receiving,[full],insertion_witness=True,content=b'world',block_chunk=True) as (_,saved,entered,release,errors):
+        worker=connection.start_album_worker(connection.issue_receive_action(),ALBUM,True)
+        # Wait for native review and stage setup, not for stop or resume.
+        assert entered.wait(20),worker.progress()
+        job=connection._run.job
+        history=connection._run.receiver._index.media_history
+        assert history.version_parents and history.wire()['format']==3
+        worker.stop();release.set();assert worker.join(20),worker.progress()
+        assert not saved and not errors and worker.progress()['state']=='canceled',worker.progress()
+    assert (original.stat().st_ino,original.read_bytes())==before
+    assert connection._run is None and job.owner in {item.owner for item in connection._catalog.jobs()}
+    events=connection._catalog._registry.attempts(connection._catalog.jobs())
+    assert [(value['operation'],value['owner']) for value,_ in events]==[('closed',job.owner)]
+    ready_source(receiving)
+    req=request(receiving,'media_page');reply=media(req,job.accepted.manifest)
+    reply['body']['page']['insertion_witness']=True
+    reply['body']['page']['entries'][0]['photo_id']=history.entries[0].photo_id
+    dispatch(receiving,reply)
+    offered,result=send_offer(receiving,job.accepted.manifest);dispatch(receiving,result)
+    if edit_before_resume:
+        edit=b'local edit before original version resume'
+        original.write_bytes(edit)
+        jobs=connection._catalog.jobs();mapping=connection._mappings.read()
+        outputs=receiving[2].send.call_count
+        with pytest.raises(TransferError, match='^file_desktop_photo_version_parent_edited$'):
+            connection.resume_pending_offer(connection.issue_receive_action(),offered['message_id'],job.owner)
+        assert connection._run is None and receiving[2].send.call_count==outputs
+        assert connection._catalog.jobs()==jobs and connection._catalog._registry.attempts(jobs)==events
+        assert connection._mappings.read()==mapping and (original.stat().st_ino,original.read_bytes())==(before[0],edit)
+        assert not list(receiving[4].glob('Versionen/**/*.jpg'))
+        return
+    connection.resume_pending_offer(connection.issue_receive_action(),offered['message_id'],job.owner)
+    assert connection._run.job.owner==job.owner and connection._run.receiver._index.media_history==history
+    assert connection._run.receiver._publisher is not None
+    events=connection._catalog._registry.attempts(connection._catalog.jobs())
+    assert [value['operation'] for value,_ in events]==['closed','consumed']
+    while True:
+        req=connection.request_next_chunk()
+        if req is None:break
+        dispatch(receiving,chunk(req,b'world'))
+    connection.publish_received(connection.issue_receive_action())
+    connection.finish_saved_receive(connection.issue_receive_action(),retire_cache=True)
+    end_normal_source(receiving)
+    association=PhotoMappingAssociation(history.source_epoch,history.entries[0].photo_id,history.media_type)
+    _,(current,)=connection._mappings.lookup((association,))
+    assert (receiving[4]/current.relative_path).read_bytes()==b'world'
+    assert (original.stat().st_ino,original.read_bytes())==before
+    assert len(connection._catalog.jobs())==2 and all(job.reserved_bytes==0 for job in connection._catalog.jobs())
+
+
+def test_existing_version_target_is_not_adopted_or_overwritten_and_original_head_stays_unchanged(receiving):
+    connection=receiving[3];full=prepared(receiving)[0]
+    assert cycle(receiving,full)[0]['state']=='complete'
+    association=PhotoMappingAssociation('c'*64,sha256(b'worker-photo-0').hexdigest(),'images')
+    snapshot,records=connection._mappings.lookup((association,));full=changed(full,'c',b'world')
+    path=receiving[4]/photo_version_path(association,full.files[0]);path.parent.mkdir(mode=0o700,parents=True)
+    path.write_bytes(b'world');before=(path.stat().st_ino,path.read_bytes())
+    state,_,saved=cycle(receiving,full,b'world')
+    assert state['state']=='held' and not saved,state
+    assert (path.stat().st_ino,path.read_bytes())==before
+    assert connection._mappings.lookup((association,))==(snapshot,records)
+    assert (receiving[4]/'Camera/0.jpg').read_bytes()==b'hello'
+
+
+def test_restart_uses_immutable_receipts_for_original_and_version_without_republication(receiving,monkeypatch):
+    connection=receiving[3];full=prepared(receiving)[0]
+    assert cycle(receiving,full)[0]['state']=='complete'
+    assert cycle(receiving,changed(full,'c',b'world'),b'world')[0]['state']=='complete'
+    association=PhotoMappingAssociation('c'*64,sha256(b'worker-photo-0').hexdigest(),'images')
+    snapshot,records=connection._mappings.lookup((association,));jobs=connection._catalog.jobs()
+    before={path.relative_to(receiving[4]):(path.stat().st_ino,path.read_bytes()) for path in receiving[4].rglob('*') if path.is_file()}
+    with reconnect(receiving) as fresh:
+        reopened=fresh[3]
+        assert reopened._mappings.lookup((association,))==(snapshot,records)
+        def forbidden(*args,**kwargs):pytest.fail('Historical version recovery reopened publication/cache/source')
+        monkeypatch.setattr(reopened._mappings,'commit_saved_history',forbidden)
+        for job in jobs:
+            evidence=reopened.recover_saved_confirmation(reopened.issue_receive_action(),job.owner)
+            assert evidence.owner==job.owner
+        assert reopened._run is None
+        assert [call.args[0]['kind'] for call in fresh[2].send.call_args_list]==['file_transfer.saved']*2
+    assert {path.relative_to(receiving[4]):(path.stat().st_ino,path.read_bytes()) for path in receiving[4].rglob('*') if path.is_file()}==before
+
+
+def test_mixed_new_photo_and_changed_version_share_real_batch_without_replacing_old_target(receiving):
+    connection=receiving[3];full=prepared(receiving)[0]
+    assert cycle(receiving,full)[0]['state']=='complete'
+    first=changed(full,'c',b'world');new=replace(first.files[0],id='d'*32,path='Camera/new.jpg')
+    mixed=replace(first,files=(first.files[0],new),total_bytes=10)
+    photos={'Camera/0.jpg':sha256(b'worker-photo-0').hexdigest(),'Camera/new.jpg':sha256(b'worker-new-photo').hexdigest()}
+    state,chunks,saved=cycle(receiving,mixed,b'world',photo_ids=photos)
+    assert state['state']=='complete' and state['saved_files']==2 and len(chunks)==2 and len(saved)==1,state
+    assert (receiving[4]/'Camera/0.jpg').read_bytes()==b'hello'
+    assert (receiving[4]/'Camera/new.jpg').read_bytes()==b'world'
+    assert connection._mappings.read().count==4
+    repeat=replace(mixed,source_id='e'*32,transfer_id='e'*32)
+    state,chunks,saved=cycle(receiving,repeat,b'world',photo_ids=photos)
+    assert state['state']=='complete' and state['known_files']==2 and not chunks and not saved,state
+
+
+def test_pc_edit_during_version_download_is_held_before_publication_or_head_advance(receiving):
+    connection=receiving[3];full=prepared(receiving)[0]
+    assert cycle(receiving,full)[0]['state']=='complete'
+    before=connection._mappings.read();target=receiving[4]/full.files[0].path
+    version=changed(full,'c',b'world')
+    with phone_batches(receiving,[version],insertion_witness=True,content=b'world',block_chunk=True) as (_,saved,entered,release,errors):
+        worker=connection.start_album_worker(connection.issue_receive_action(),ALBUM,True)
+        assert entered.wait(10),worker.progress()
+        target.write_bytes(b'concurrent PC edit must survive');inode=target.stat().st_ino
+        release.set();assert worker.join(20),worker.progress()
+        assert not errors and worker.progress()['state']=='held' and not saved,worker.progress()
+        assert worker.progress()['error']=='file_desktop_photo_version_parent_edited'
+    assert target.read_bytes()==b'concurrent PC edit must survive' and target.stat().st_ino==inode
+    assert connection._mappings.read()==before and not list(receiving[4].glob('Versionen/**/*.jpg'))
+
+
+@pytest.mark.parametrize('outcome',['intent_only','completed_move','independent_receive','version_alias','folder_completed','folder_then_book_save','folder_then_same_bytes_save'])
+def test_photo_review_and_version_publication_respect_the_original_relocation_owner(receiving,outcome):
+    from contextlib import closing
+    from magnolie_media_relocation_journal import ProtectedMediaRelocationJournal
+    from magnolie_media_relocation_owner import ProtectedRelocationOwner
+    from magnolie_media_relocation_record import MediaRelocationRecord, RelocationFileWitness, bind_relocation_selection
+    from magnolie_media_retention import NativeMediaRetention
+    from test_media_relocation_record import ANIMATED
+
+    connection=receiving[3];root=receiving[4];authority=connection._authority
+    seed=prepared(receiving)[0]
+    path='Camera/saved.gif';options={};version=None
+    if outcome=='version_alias':
+        baseline=changed(replace(seed,files=(replace(seed.files[0],path='Camera/baseline.gif'),)),'1',ANIMATED)
+        assert cycle(receiving,baseline,ANIMATED)[0]['state']=='complete'
+        _,(prior,),_=connection._mappings.candidate_page('images')
+        version=changed(baseline,'c',ANIMATED+b'phone edit')
+        path=photo_version_path(prior.association,version.files[0])
+        options['photo_ids']={path:sha256(b'different original on phone').hexdigest()}
+    full=changed(replace(seed,files=(replace(seed.files[0],path=path),)),'a',ANIMATED)
+    kinds={path:'animation'}
+    state,chunks,saved=cycle(receiving,full,ANIMATED,media_kinds=kinds,**options)
+    assert state['state']=='complete' and len(chunks)==len(saved)==1,state
+    snapshot,mappings,_=connection._mappings.candidate_page('images')
+    mapping,=(entry for entry in mappings if entry.relative_path==path)
+    prefs=connection._preferences.read();jobs=connection._catalog.jobs()
+    old=root/mapping.relative_path;new=root/'Animationen'/mapping.relative_path
+    if outcome in ('folder_completed','folder_then_book_save','folder_then_same_bytes_save'):
+        from magnolie_media_relocation_record import (MissingGifTargetDraft, bind_gif_relocation_folder_plan,
+            inspect_relocation_target_parents)
+        relative=str(new.relative_to(root))
+        with NativeMediaRetention(authority.binding.native_directory) as book:
+            saved_book=book.saved_book_version()
+        parents=inspect_relocation_target_parents(mapping.destination,relative,lambda:True)
+        member=MissingGifTargetDraft('4'*32,saved_book,prefs.version,mapping.protected_record_sha256,
+            mapping.destination,mapping.relative_path,mapping.parent_keys,relative,parents,
+            RelocationFileWitness(mapping.file_key,len(ANIMATED),sha256(ANIMATED).hexdigest()))
+        plan=bind_gif_relocation_folder_plan((member,),mapping.destination)
+        def selected():return connection._mappings.lookup((mapping.association,))==(snapshot,(mapping,))
+        with closing(ProtectedRelocationOwner(authority)) as owner, closing(ProtectedMediaRelocationJournal(authority)) as journal:
+            owner._move_after_confirmed_gif_folder_creation(owner._issue_confirmed_action(selected),journal,plan,mapping.destination)
+        with reconnect(receiving) as fresh:
+            reopened=fresh[3];prepared(fresh)
+            observed,=reopened._inspect_gif_relocation_recovery(reopened.issue_receive_action())
+            assert observed.state=='moved' and not observed.grants_write_authority
+            state,chunks,saved=cycle(fresh,changed(full,'b',ANIMATED),ANIMATED,media_kinds=kinds)
+            assert state['state']=='complete' and state['known_files']==1 and not chunks and not saved,state
+            assert reopened._mappings.lookup((mapping.association,))==(snapshot,(mapping,))
+            if outcome in ('folder_then_book_save','folder_then_same_bytes_save'):
+                from magnolie_media_retention import saved_book_retention
+                from magnolie_telefon import canonical, strict_json
+                native_root=Path(reopened._authority.binding.native_directory)
+                book_path=native_root.parent/'daten.json'
+                original_bytes=book_path.read_bytes()
+                changed_book=strict_json(original_bytes)
+                if outcome=='folder_then_book_save':
+                    changed_book['relocation_regression_fixture']='unrelated book edit'
+                with saved_book_retention(native_root,changed_book) as publication:
+                    book_path.write_bytes(canonical(changed_book) if outcome=='folder_then_book_save' else original_bytes)
+                assert not publication
+                if outcome=='folder_then_same_bytes_save':assert book_path.read_bytes()==original_bytes
+                with NativeMediaRetention(native_root) as book:assert book.saved_book_version()!=saved_book
+                state,chunks,saved=cycle(fresh,changed(full,'c',ANIMATED),ANIMATED,media_kinds=kinds)
+                assert state['state']=='held' and state['error']=='photo_relocation_original_book_changed',state
+                assert not chunks and not saved and reopened._mappings.lookup((mapping.association,))==(snapshot,(mapping,))
+        assert not old.exists() and new.read_bytes()==ANIMATED and new.stat().st_ino==mapping.file_key[1]
+        return
+    target_chain=tuple(reversed(new.parents[:len(new.relative_to(root).parts)]))
+    assert target_chain[0]==root
+    # mkdir(parents=True) uses the host umask for intermediate parents, not
+    # the requested leaf mode. Create each synthetic parent explicitly.
+    for parent in target_chain[1:]:parent.mkdir(mode=0o700)
+    def key(path):
+        info=path.stat();return info.st_dev,info.st_ino
+    target_parents=tuple(key(parent) for parent in target_chain)
+    with NativeMediaRetention(authority.binding.native_directory) as book:
+        record=MediaRelocationRecord('4'*32,'0'*64,book.saved_book_version(),prefs.version,
+            mapping.protected_record_sha256,key(root),mapping.parent_keys,target_parents,
+            mapping.relative_path,str(new.relative_to(root)),RelocationFileWitness(mapping.file_key,len(ANIMATED),sha256(ANIMATED).hexdigest()))
+    selection=bind_relocation_selection((record,),occupied=());confirmed=selection[0].selection_sha256
+    def current():
+        return connection._mappings.lookup((mapping.association,))==(snapshot,(mapping,)) and connection._catalog.jobs()==jobs
+    with closing(ProtectedRelocationOwner(authority)) as owner, closing(ProtectedMediaRelocationJournal(authority)) as journal:
+        action=owner._issue_confirmed_action(current)
+        if outcome!='intent_only':owner._move_original_animation_selection(action,journal,selection,mapping.destination,confirmed)
+        else:owner.record_confirmed_intent(action,selection,mapping.destination,confirmed)
+
+    state,chunks,saved=cycle(receiving,changed(full,'b',ANIMATED),ANIMATED,media_kinds=kinds,**options)
+    assert not chunks and not saved and current(),state
+    if outcome=='intent_only':
+        assert state['state']=='held' and state['error']=='photo_relocation_original_checkpoint_required',state
+        assert old.read_bytes()==ANIMATED and not new.exists()
+        return
+    assert state['state']=='complete' and state['known_files']==1,state
+    assert not old.exists() and new.read_bytes()==ANIMATED and key(new)==mapping.file_key
+    if outcome=='version_alias':
+        state,chunks,saved=cycle(receiving,version,ANIMATED+b'phone edit')
+        assert state['state']=='held' and state['error']=='photo_relocation_aliased_target_held',state
+        assert not chunks and not saved and current()
+        assert not old.exists() and new.read_bytes()==ANIMATED and key(new)==mapping.file_key
+        assert (root/prior.relative_path).read_bytes()==ANIMATED
+        return
+    if outcome=='independent_receive':
+        def offer(path,marker):
+            synthetic=b'other original'
+            modified=changed(replace(full,files=(replace(full.files[0],path=path),)),marker,synthetic)
+            return cycle(receiving,modified,synthetic,media_kinds={path:'image'},
+                photo_ids={path:sha256(path.encode()).hexdigest()})
+        before=connection._catalog.jobs()
+        for path,marker in (('Camera/SAVED.GIF','d'),('Animationen/Camera/saved.gif','e')):
+            state,chunks,saved=offer(path,marker)
+            assert state['state']=='held' and state['error']=='photo_relocation_aliased_target_held',state
+            assert not chunks and not saved and connection._catalog.jobs()==before
+        state,chunks,saved=offer('Camera/other.jpg','f')
+        assert state['state']=='complete' and len(chunks)==len(saved)==1,state
+        assert (root/'Camera/other.jpg').read_bytes()==b'other original'
+        assert not old.exists() and new.read_bytes()==ANIMATED and key(new)==mapping.file_key
+        assert connection._mappings.lookup((mapping.association,))[1]==(mapping,)
+        return
+    incoming=ANIMATED+b'synthetic phone version'
+    version=changed(full,'c',incoming)
+    with phone_batches(receiving,[version],insertion_witness=True,content=incoming,block_chunk=True,
+            media_kinds=kinds) as (chunks,saved,entered,release,errors):
+        worker=connection.start_album_worker(connection.issue_receive_action(),ALBUM,True)
+        try:
+            # This setup includes three protected reviews and stage creation.
+            # The offer and the in-flight chunk keep their real wire deadlines.
+            assert entered.wait(35),worker.progress()
+            new.write_bytes(b'concurrent saved GIF edit')
+        finally:release.set()
+        assert worker.join(30),worker.progress()
+        assert not errors and not saved and worker.progress()['state']=='held',worker.progress()
+        assert worker.progress()['error']=='file_desktop_photo_version_parent_edited'
+    assert not old.exists() and new.read_bytes()==b'concurrent saved GIF edit' and key(new)==mapping.file_key
+    assert connection._mappings.lookup((mapping.association,))==(snapshot,(mapping,))
+    assert not list(root.glob('Versionen/**/*.gif'))

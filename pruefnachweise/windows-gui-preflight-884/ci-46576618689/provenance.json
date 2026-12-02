@@ -1,0 +1,63 @@
+{
+  "schema": "magnolie.windows-gui-preflight-evidence.v1",
+  "issue": 884,
+  "sourceCommit": "9972c30913c72d14e582b2f775600209fb2d2de4",
+  "sourceTree": "9ed2c9320c6c4d865edc0ebea441ed4b0cf675b4",
+  "workflowRunId": 46576618689,
+  "workflowJobId": 142400587560,
+  "workflowJobName": "gui-preflight",
+  "workflowJobConclusion": "success",
+  "workflowJobUrl": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/46576618689/job/142400587560",
+  "runner": "windows-2022 (Microsoft Windows Server 2022, 10.0.20348)",
+  "artifactId": 15452951645,
+  "artifactName": "Windows-GUI-preflight-probe-evidence",
+  "artifactZipSha256": "f7876ecc3795e18a036df4f5f6b2973e280518f3bc58bcda9cf5424bdb3f4e79",
+  "artifactZipSize": 5621,
+  "artifactSha256VerifiedAfterDownload": true,
+  "nativeMeasurement": "BLOCKED/2; interactive Session 2, client 1028x749, work area 1024x728",
+  "nativeChildLaunch": "requested but blocked; no child started",
+  "nativeReadyPathExecuted": false,
+  "installedPackageAcceptance": "not-assessed",
+  "originalArtifactFiles": [
+    {
+      "name": "build.log",
+      "size": 333,
+      "sha256": "a7cde97bbc43211b1ca89bc7ad79ff4bd7f2537dc879845275cc29e5a54b81f9"
+    },
+    {
+      "name": "native-smoke-summary.json",
+      "size": 338,
+      "sha256": "0ba6c521b25df7056c3467333a61bfd3e201f5bb0a07f2b931527da37c6ef065"
+    },
+    {
+      "name": "policy-tests.log",
+      "size": 3066,
+      "sha256": "29ba36c97fa1329a4f286df1a8eaf63c35056b09f94e62f790e69ff12ce63348"
+    },
+    {
+      "name": "sentinel.json",
+      "size": 1429,
+      "sha256": "84d905d6314ee55220e7ac5e8a979bbe7ed18d93f481ed0ae1e07912ca1ec70a"
+    },
+    {
+      "name": "sentinel.log",
+      "size": 1453,
+      "sha256": "2e1ebedb413b87e41321fb95f1a0dda23f01798f109e262be7ca0862df11741a"
+    },
+    {
+      "name": "standalone.json",
+      "size": 1430,
+      "sha256": "236f096b9ffc63c653608ef55d0eb59cce7966cf4dd4b24ea96f1ebf869bbe4e"
+    },
+    {
+      "name": "standalone.log",
+      "size": 1454,
+      "sha256": "b26ad5cea7d07f111237f7d614ad7ffef3047108334019b574cccb64a0131b4e"
+    },
+    {
+      "name": "verification.log",
+      "size": 71,
+      "sha256": "c679e2cffd01aadbbbf7f33a2dd8e2b719470551754d433b116b18c88e345aea"
+    }
+  ]
+}

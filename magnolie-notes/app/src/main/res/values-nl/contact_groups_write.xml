@@ -1,0 +1,4 @@
+<resources>
+    <string name="telefon_kontaktgruppen_schreiben">Deze computer toestaan contactgegevens te wijzigen</string>
+    <string name="telefon_kontaktgruppen_schreiben_hinweis">Groepen, telefoonnummers en e-mailadressen van bestaande contacten worden automatisch gesynchroniseerd.</string>
+</resources>

@@ -1,0 +1,175 @@
+Calendar data attribution
+
+The bundled UK bank holiday calendar is derived from GOV.UK:
+https://www.gov.uk/bank-holidays
+
+Contains public sector information licensed under the Open Government Licence v3.0:
+https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+
+Calendar data retrieved at runtime from the OpenHolidays API is licensed under
+the Open Database Licence (ODbL). Source and licence information:
+https://www.openholidaysapi.org/en/faq/
+
+Additional reviewed official calendar facts (reviewed 2026-11-29)
+----------------------------------------------------------------
+The additional country calendars contain selected factual dates, original
+normalization, translations and scope annotations. They are not official
+publications or endorsements by the issuing authorities. Source pages, PDF
+copies, photographs, coats of arms and government logos are not bundled.
+Publisher licences below apply only to their respective source material and
+retain their exclusions; no common open licence is asserted for government
+websites or for all countries in the catalog. The application code's licence
+does not relicense third-party source publications.
+
+Canada
+Source authorities: Government of Canada; the governments of Alberta,
+British Columbia, Manitoba, Saskatchewan, Ontario, New Brunswick,
+Newfoundland and Labrador, Prince Edward Island, Northwest Territories,
+Nunavut and Yukon; the Province of Nova Scotia; and Quebec's CNESST.
+Federal source: Employment and Social Development Canada, "Annual vacations
+and general holidays for employees working for federally regulated employers":
+https://www.canada.ca/en/services/jobs/workplace/federal-labour-standards/vacations-holidays.html
+The federal website's non-commercial reproduction terms are not a general
+commercial redistribution permission or an Open Government Licence for all
+Canadian sources: https://www.canada.ca/en/transparency/terms.html
+Contains information from the Government of Manitoba, licensed under the
+OpenMB Information and Data Use License (Manitoba.ca/OpenMB).
+OpenMB licence and exclusions:
+https://manitoba.ca/asset_library/en/legal/OpenMB-Information-Data-Use-Licence.pdf
+https://manitoba.ca/legal/copyright.html
+Manitoba sources: https://gov.mb.ca/labour/standards/print,doc,quick_guide,factsheet.html
+https://www.edu.gov.mb.ca/k12/schools/schooldiv.html
+https://web2.gov.mb.ca/laws/regs/current/101-95.php?lang=en
+Provincial and territorial publisher conditions remain separate. No general
+reuse licence was established for the indexed Ontario/New Brunswick evidence.
+
+Australia
+The following source families identify CC BY 4.0, subject to their published
+exclusions. Dates were selected for the reviewed years, normalized and given
+original annotations; these modifications are the project's responsibility.
+Licence: https://creativecommons.org/licenses/by/4.0/
+- Australian Capital Territory: public holidays and school-term information.
+  https://www.act.gov.au/living-in-the-act/public-holidays-school-terms-and-daylight-saving
+  Source notice: https://www.act.gov.au/copyright
+- State of New South Wales: public-holiday and school-holiday pages.
+  https://www.nsw.gov.au/about-nsw/public-holidays
+  https://www.nsw.gov.au/about-nsw/school-holidays
+  Source notice: https://www.nsw.gov.au/nsw-government/about-website/copyright
+- NSW school calendars: © State of New South Wales (Department of Education), 2023.
+  https://education.nsw.gov.au/schooling/calendars/2026
+  https://education.nsw.gov.au/schooling/calendars/2027
+  Source notice: https://education.nsw.gov.au/rights-and-accountability/copyright
+- State of Queensland: public holidays.
+  https://www.qld.gov.au/recreation/travel/holidays/public
+  Source notice: https://www.qld.gov.au/legal/copyright
+- Queensland school calendars: © State of Queensland (Department of Education) 2026.
+  Source pages updated 22 January and 19 June 2026 respectively:
+  https://education.qld.gov.au/about-us/calendar/term-dates
+  https://education.qld.gov.au/about/Pages/futureDates.aspx
+  Source notice: https://qed.qld.gov.au/copyright-statement
+- Government of Tasmania, Department for Education, Children and Young People:
+  https://www.decyp.tas.gov.au/learning/term-dates/
+  Source notice: https://www.decyp.tas.gov.au/about-us/using-this-website/copyright-and-disclaimer/
+- State of Victoria: school-term dates.
+  https://www.vic.gov.au/school-term-dates-and-holidays-victoria
+  Source notice: https://www.vic.gov.au/copyright
+- Department of Education, Western Australia: future term dates.
+  https://www.education.wa.edu.au/future-term-dates/
+  Source notice: https://www.education.wa.edu.au/copyright
+  That notice also requests a CC logo when reproducing copyright material;
+  no original WA page, artwork or logo is included in this factual dataset.
+The Northern Territory Government, SafeWork SA, South Australian Department
+for Education, WorkSafe Tasmania, Business Victoria and WA Government general
+portal have separate restrictive or mixed notices. Their pages are factual
+research sources, not a blanket CC-BY or commercial reproduction grant.
+
+New Zealand
+Govt.nz public-holiday and anniversary-date source: © New Zealand Crown and
+Govt.nz, licensed by the Public Service Commission under CC BY 4.0.
+https://www.govt.nz/browse/work-and-tax/public-holidays-and-work/dates-for-public-holidays-and-anniversary-days/
+https://www.govt.nz/about/the-govt-nz-website/using-this-website/copyright-and-attribution/
+https://creativecommons.org/licenses/by/4.0/
+Dates were selected and normalized; employment-schedule and regional choices
+and explanatory labels were added by this project. No official endorsement.
+Additional factual sources: Employment New Zealand and the Ministry of
+Education. Their copyright conditions differ from Govt.nz's:
+https://www.employment.govt.nz/employment-new-zealand/copyright
+https://www.education.govt.nz/copyright
+The Ministry's website identifies CC BY-NC 4.0 and links the International
+deed: https://creativecommons.org/licenses/by-nc/4.0/
+This is not a commercial reuse grant for its original pages or publications.
+Only independently normalized school-break facts are included; source page
+bodies, layouts, images and PDFs are excluded.
+
+Japan
+Source: Cabinet Office, Government of Japan (内閣府), national holiday data.
+https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv
+https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html
+The official e-Gov dataset identifies the licence as "CC BY" without a
+version in the reviewed metadata; no particular version is inferred:
+https://data.e-gov.go.jp/data/dataset/cao_20190522_0002/resource/d9ad35a5-6c9c-4127-bdbe-aa138fdffe42
+Changes: selected 2026/2027 dates, original English translations, explanatory
+comments and distinction between substitute and citizens' holidays where the
+CSV uses 休日. Japanese original names are retained in the source metadata.
+
+Other additional authorities
+Denmark: Retsinformation, Danmarks Nationalbank and Vejle Municipality.
+Norway: Lovdata, Arbeidstilsynet, Norges Bank and the City of Oslo.
+China: General Office of the State Council, People's Republic of China;
+official reproductions by Shache County and Zhengzhou Municipal governments.
+India: Department of Personnel and Training, Government of India; official
+NHSRC, ICMR and NIC/S3WaaS mirrors, with PIB corroboration. NHSRC/ICMR source
+acknowledgement and accurate-reproduction conditions are retained; restrictions
+of other mirrors are not treated as a general reproduction permission.
+Ukraine: Verkhovna Rada, President of Ukraine, Shepetivka City Council and the
+State Service for Ethnopolitics and Freedom of Conscience.
+The 22 Arab League countries and Chad retain separate issuing-authority
+attribution per record, including national gazettes, ministries, courts,
+regional administrations and official news agencies. No common Arabic calendar
+or general source-publication licence is asserted. Chad is informational only.
+The original publications of these authorities remain subject to their own
+terms. Only factual records, original annotations and provenance are bundled.
+
+Detailed source and rights references
+See contracts/holiday-country-sources.md and the source URLs and identifiers
+in contracts/holiday-official-catalog.json in the project source tree.
+The public #860 review package, codereview-holiday-global-2026-11-29, contains:
+- sources/canada-oceania/SOURCE_REVIEW.md and ATTRIBUTION.md;
+- sources/asia-ukraine/SOURCE_REPORT.md and ATTRIBUTION.md;
+- sources/arabic/SOURCE_REPORT.md and SOURCE_LICENSES.md;
+- sources/nordic/README.md and source-manifest.json.
+These reports identify individual publishers, licence notices, capture hashes
+and limitations. No original raw-source archive is part of that public package.
+
+Shared decorative festival identities
+The separate contracts/holiday-festival-identities.json registry reuses the
+existing project-drawn Christmas vector for explicitly reviewed festival dates
+and scopes. It does not confer legal time off and does not move a festival to an
+observed substitute holiday. Its sources include the OpenHolidays API (ODbL,
+https://www.openholidaysapi.org/en/faq/), the national tourism organizations of
+Japan, India, Denmark, Norway and Sweden, Canadian Heritage, Te Papa, and the
+issuing churches/cultural authorities identified with source URLs in the registry.
+Only factual date identities and original annotations are included. Original
+source pages, photographs and government/church logos are not bundled. The
+source review and the licensed OpenHolidays date evidence are in the #860 review
+package under sources/cultural-festivals, with their separate attribution.
+
+Czech school-calendar source routing (reviewed 2026-11-30)
+--------------------------------------------------------
+Source authority: Ministerstvo skolstvi, mladeze a telovychovy (MSMT),
+Czech Ministry of Education, Youth and Sports.
+https://msmt.gov.cz/organizace-skolniho-roku
+The managed cz-msmt-general profile contains selected, independently
+normalized factual dates and school-district memberships from the ministry's
+published 2026/2027 and 2027/2028 calendars. It includes original translations
+and scope annotations, not copies of ministry pages, PDFs, logos or artwork.
+No blanket open licence is claimed for ministry publications, and no official
+endorsement is implied. Source URLs and captured-document hashes are retained
+in contracts/holiday-source-routing.json and the #860 MŠMT review package.
+
+The 76 existing provider district identifiers remain compatibility identities
+from OpenHolidays, with the ODbL attribution above. CZ-PR-1-5 and CZ-PR-6-10
+are application-owned school-calendar group identifiers, not ISO subdivisions
+or OpenHolidays administrative codes. Their explicit ministry memberships
+must not be guessed from district numbers. Both groups use the existing
+CZ-PR administrative identity only for the separate public-holiday query.
