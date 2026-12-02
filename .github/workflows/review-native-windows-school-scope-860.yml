@@ -1,0 +1,52 @@
+name: Review native Windows school scope 860
+on:
+  push:
+    branches: [review/holiday-native-school-scope-windows-860-20261202]
+permissions:
+  contents: read
+jobs:
+  csharp-school-scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Compose pinned regional basis and test actual C sharp parser and worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 77f27ea4ae0e344c73db819f9ae7eef6a7900af9 HEAD
+          git diff --exit-code 77f27ea4ae0e344c73db819f9ae7eef6a7900af9 HEAD -- magnolie-organizer-windows/BridgeDispatcher.cs magnolie-organizer-windows/BridgeDispatcherContract.cs magnolie-organizer-windows/OfficialHolidayCatalog.cs magnolie-organizer-windows/OpenHolidayData.cs magnolie-organizer-windows/tests contracts/holiday-source-routing.json patches/review-regional-integrated-860
+          (cd patches/review-regional-integrated-860 && sha256sum -c SHA256SUMS)
+          for p in patches/review-regional-integrated-860/0*.patch; do git apply --check "$p"; git apply "$p"; done
+          git diff --exit-code -- contracts/holiday-source-routing.json
+          p="patches/codereview-holiday-native-school-scope-windows-2026-12-02/windows-school-scope-860.patch"
+          sha256sum "$p"
+          git apply --check "$p"
+          dotnet --list-sdks
+          git apply --include='magnolie-organizer-windows/tests/holiday-fetch-coverage*' "$p"
+          set +e
+          MAGNOLIE_SCOPE_REVIEW_CASE='explicit school scope parser and worker' python3 -B magnolie-organizer-windows/tests/holiday-fetch-coverage.py --build-dir "$RUNNER_TEMP/scope-parser-before" >"$RUNNER_TEMP/scope-parser-before.log" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/scope-parser-before.log"
+          test "$rc" -eq 1
+          grep -F 'FAIL explicit school scope parser and worker: Bridge-Feld ungültig.' "$RUNNER_TEMP/scope-parser-before.log"
+          grep -F '"total":1,"passed":0,"failed":1' "$RUNNER_TEMP/scope-parser-before.log"
+          set +e
+          MAGNOLIE_SCOPE_REVIEW_CASE='explicit school scope direct worker' python3 -B magnolie-organizer-windows/tests/holiday-fetch-coverage.py --build-dir "$RUNNER_TEMP/scope-worker-before" >"$RUNNER_TEMP/scope-worker-before.log" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/scope-worker-before.log"
+          test "$rc" -eq 1
+          grep -F 'FAIL explicit school scope direct worker: Explicit school scope must select the second profile; actual=synthetic-de-sn' "$RUNNER_TEMP/scope-worker-before.log"
+          grep -F '"total":1,"passed":0,"failed":1' "$RUNNER_TEMP/scope-worker-before.log"
+          git apply --reverse --include='magnolie-organizer-windows/tests/holiday-fetch-coverage*' "$p"
+          git apply --check "$p"
+          git apply "$p"
+          git apply --reverse --check "$p"
+          python3 -B magnolie-organizer-windows/tests/holiday-fetch-coverage.py --build-dir "$RUNNER_TEMP/scope-after"
+          python3 -B tools/generate_holiday_catalog.py --check
+          git diff --exit-code -- contracts/holiday-source-routing.json

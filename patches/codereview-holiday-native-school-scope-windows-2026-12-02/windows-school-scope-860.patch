@@ -1,0 +1,290 @@
+diff --git a/magnolie-organizer-windows/BridgeDispatcher.cs b/magnolie-organizer-windows/BridgeDispatcher.cs
+--- a/magnolie-organizer-windows/BridgeDispatcher.cs
++++ b/magnolie-organizer-windows/BridgeDispatcher.cs
+@@ -2405,17 +2405,34 @@
+             var targets = region.Length > 0
+                 ? new[] { new HolidayRegion(region, "") }
+                 : regions.Count > 0 ? regions.ToArray() : new[] { new HolidayRegion("", "") };
++            Dictionary<string, string>? scopes = null;
++            if (message.TryGetProperty("schoolScopes", out var scopeRows))
++            {
++                if (!message.TryGetProperty("ferien", out var explicitSchool) || explicitSchool.ValueKind != JsonValueKind.True ||
++                    !includeSchool || requestId.Length == 0 || System.Text.Encoding.UTF8.GetByteCount(requestId) > 1024 ||
++                    (message.TryGetProperty("regionErforderlich", out var required) &&
++                        required.ValueKind is not (JsonValueKind.True or JsonValueKind.False)))
++                    throw new ArgumentException(T("School holidays are not available for this region."));
++                scopes = OfficialHolidayCatalog.ValidateSchoolScopes(country,
++                    targets.Select(target => (target.Code, target.Name)).ToArray(), scopeRows, T);
++            }
+             if (OfficialHolidayCatalog.TryFetch(country, targets.Select(target => (target.Code, target.Name)).ToArray(),
+-                years, includeSchool, CultureInfo.CurrentUICulture.Name, T, out var officialEntries, out var officialCoverage))
++                years, includeSchool && scopes is null, CultureInfo.CurrentUICulture.Name, T, out var officialEntries, out var officialCoverage))
+             {
+                 var officialReport = officialEntries.Count == 0 ? T("The service returned no entries for this selection.") : T("The holidays were imported.");
+-                await form.SendAsync("App.feiertageErgebnis", new { requestId, feiertage = officialEntries,
+-                    bericht = officialReport, jahre = years, abrufbereiche = officialCoverage });
++                if (scopes is null)
++                    await form.SendAsync("App.feiertageErgebnis", new { requestId, feiertage = officialEntries,
++                        bericht = officialReport, jahre = years, abrufbereiche = officialCoverage });
++                else
++                    await form.SendAsync("App.feiertageErgebnis", new { requestId, feiertage = officialEntries,
++                        bericht = officialReport, jahre = years, abrufbereiche = officialCoverage,
++                        schoolScopes = scopeRows, quellen = (from year in years from code in scopes.Keys
++                            select new HolidaySourceState(country, code, "school-holiday", year, "", "", "unavailable", "")).ToArray() });
+                 return;
+             }
+             var sourcePlan = OfficialHolidayCatalog.FetchRouted(country,
+                 targets.Select(target => (target.Code, target.Name)).ToArray(), years, includeSchool,
+-                CultureInfo.CurrentUICulture.Name, T);
++                CultureInfo.CurrentUICulture.Name, T, schoolScopes: scopes);
+             var schoolGroups = OpenHolidayData.SchoolHolidayGroups(country);
+             var groupSelection = targets.Any(target => schoolGroups.Contains(target.Code));
+             if (groupSelection && targets.Any(target => !schoolGroups.Contains(target.Code)))
+@@ -2498,8 +2515,12 @@
+                         regionName = suffix, nationwide = nationwide, regions = scopes };
+                 }).OrderBy(item => item.von).ThenBy(item => item.name).ToArray();
+             var report = clean.Length == 0 ? T("The service returned no entries for this selection.") : T("The holidays were imported.");
+-            await form.SendAsync("App.feiertageErgebnis", new { requestId, feiertage = clean, bericht = report, jahre = years,
+-                abrufbereiche = coverage, quellen = sources });
++            if (scopes is null)
++                await form.SendAsync("App.feiertageErgebnis", new { requestId, feiertage = clean, bericht = report, jahre = years,
++                    abrufbereiche = coverage, quellen = sources });
++            else
++                await form.SendAsync("App.feiertageErgebnis", new { requestId, feiertage = clean, bericht = report, jahre = years,
++                    abrufbereiche = coverage, quellen = sources, schoolScopes = scopeRows });
+         }
+         catch (Exception error)
+         {
+diff --git a/magnolie-organizer-windows/OfficialHolidayCatalog.cs b/magnolie-organizer-windows/OfficialHolidayCatalog.cs
+--- a/magnolie-organizer-windows/OfficialHolidayCatalog.cs
++++ b/magnolie-organizer-windows/OfficialHolidayCatalog.cs
+@@ -146,9 +146,37 @@
+ 
+     // Policy ownership and source eligibility are distinct: a blocked or
+     // unpublished managed scope must never silently fall through to an API.
++    internal static Dictionary<string, string> ValidateSchoolScopes(string country,
++        IReadOnlyList<(string Code, string Name)> targets, JsonElement rows, Func<string, string> translate)
++    {
++        void Require(bool ok)
++        {
++            if (!ok) throw new ArgumentException(translate("School holidays are not available for this region."));
++        }
++        var codes = targets.Select(target => target.Code).ToHashSet(StringComparer.Ordinal);
++        Require(rows.ValueKind == JsonValueKind.Array && rows.GetArrayLength() is >= 1 and <= 26 &&
++            codes.Count == targets.Count && rows.GetArrayLength() == codes.Count);
++        var scopes = new Dictionary<string, string>(StringComparer.Ordinal);
++        foreach (var row in rows.EnumerateArray())
++        {
++            Require(row.ValueKind == JsonValueKind.Object &&
++                row.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal)
++                    .SequenceEqual(new[] { "country", "region", "scope", "version" }) &&
++                row.GetProperty("version").ValueKind == JsonValueKind.Number &&
++                row.GetProperty("version").TryGetInt32(out var version) && version == 1 &&
++                row.GetProperty("country").ValueKind == JsonValueKind.String && Text(row, "country") == country &&
++                row.GetProperty("region").ValueKind == JsonValueKind.String && codes.Contains(Text(row, "region")) &&
++                row.GetProperty("scope").ValueKind == JsonValueKind.String &&
++                Regex.IsMatch(Text(row, "scope"), @"\A[A-Za-z0-9._:-]{1,128}\z") &&
++                scopes.TryAdd(Text(row, "region"), Text(row, "scope")));
++        }
++        Require(codes.SetEquals(scopes.Keys));
++        return scopes;
++    }
++
+     internal static RoutedResult FetchRouted(string country, IReadOnlyList<(string Code, string Name)> targets,
+         IReadOnlyList<int> years, bool includeSchool, string language, Func<string, string> translate,
+-        string? routingJson = null)
++        string? routingJson = null, IReadOnlyDictionary<string, string>? schoolScopes = null)
+     {
+         void Require(bool condition)
+         {
+@@ -242,7 +270,9 @@
+                             value.TryGetInt32(out var sourceYear) && sourceYear is >= 1900 and <= 2200));
+                     if (Text(candidate, "status") != "verified" || !sourceYears.EnumerateArray().Any(value => value.GetInt32() == year) ||
+                         target.Code.Length > 0 && !regionCodes.EnumerateArray().Any(value => value.GetString() == target.Code) ||
+-                        target.Code.Length == 0 && candidate.GetProperty("requiresRegion").GetBoolean()) continue;
++                        target.Code.Length == 0 && candidate.GetProperty("requiresRegion").GetBoolean() ||
++                        kind == "school-holiday" && schoolScopes is not null &&
++                            Text(candidate, "scope") != schoolScopes[target.Code]) continue;
+                     chosen = candidate; chosenId = id.GetString()!; break;
+                 }
+                 if (chosen is not { } selected)
+@@ -259,6 +289,18 @@
+                 entries.AddRange(rows); coverage.AddRange(scopes);
+                 states.Add(new HolidaySourceState(country, target.Code, kind, year, source.Id, source.Revision,
+                     rows.Count > 0 ? "verified" : "unavailable", source.Scope));
++            }
++        }
++        if (schoolScopes is not null)
++        {
++            var recorded = states.Where(state => state.art == "school-holiday")
++                .Select(state => (state.region, state.year)).ToHashSet();
++            foreach (var code in schoolScopes.Keys)
++            {
++                managedScopes.Add(("school-holiday", code));
++                foreach (var year in years)
++                    if (!recorded.Contains((code, year)))
++                        states.Add(new HolidaySourceState(country, code, "school-holiday", year, "", "", "unavailable", ""));
+             }
+         }
+         return new RoutedResult(managed, entries, coverage, states, publicAliases, managedScopes, regionalKinds);
+diff --git a/magnolie-organizer-windows/BridgeDispatcherContract.cs b/magnolie-organizer-windows/BridgeDispatcherContract.cs
+--- a/magnolie-organizer-windows/BridgeDispatcherContract.cs
++++ b/magnolie-organizer-windows/BridgeDispatcherContract.cs
+@@ -46,7 +46,7 @@
+         ["update_pruefen"] = S(), ["update_herunterladen"] = S(), ["update_installieren"] = S(),
+         ["wetter"] = S(T("ort"), B("ohneOrtAbrufen"), N("kennung")),
+         ["zeitzone_erkennen"] = S(T("requestId"), J("expectedRegional"), O("expectedBookSource", JsonValueKind.String)),
+-        ["feiertage"] = S(T("land"), T("region"), A("regionen"), B("regionErforderlich"), A("jahre"), B("ferien"), O("requestId", JsonValueKind.String)), ["regional_einstellungen"] = S(J("regional"), O("requestId", JsonValueKind.String), O("expectedRegional", JsonValueKind.Object), O("expectedBookSource", JsonValueKind.String)), ["regional_einstellungen_status"] = S(O("requestId", JsonValueKind.String)), ["import"] = S(O("art", JsonValueKind.String), O("daten", JsonValueKind.String), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)),
++        ["feiertage"] = S(T("land"), T("region"), A("regionen"), B("regionErforderlich"), A("jahre"), B("ferien"), O("requestId", JsonValueKind.String), O("schoolScopes", JsonValueKind.Array)), ["regional_einstellungen"] = S(J("regional"), O("requestId", JsonValueKind.String), O("expectedRegional", JsonValueKind.Object), O("expectedBookSource", JsonValueKind.String)), ["regional_einstellungen_status"] = S(O("requestId", JsonValueKind.String)), ["import"] = S(O("art", JsonValueKind.String), O("daten", JsonValueKind.String), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)),
+         ["import_lokal"] = S(O("bereich", JsonValueKind.String), O("quelle", JsonValueKind.String), O("requestId", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)), ["export"] = S(T("art"), A("daten"), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False)), ["brief"] = S(J("kontakt"), O("absender", JsonValueKind.String), O("layout", JsonValueKind.String), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False), O("open_with_registered_app", JsonValueKind.True, JsonValueKind.False)),
+         ["adressen_ods"] = S(T("titel"), A("spalten"), A("zeilen"), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False), O("open_with_registered_app", JsonValueKind.True, JsonValueKind.False)),
+         ["planer_ods"] = S(T("layout"), N("jahr"), O("monat", JsonValueKind.Number), T("titel"), A("spalten"), A("zeilen"), A("stile"), A("inhalte"), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False), O("open_with_registered_app", JsonValueKind.True, JsonValueKind.False)),
+diff --git a/magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt b/magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt
+--- a/magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt
++++ b/magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt
+@@ -1136,6 +1136,112 @@
+                     old.Value.GetProperty("quellen")[0].GetProperty("status").GetString() == "unavailable", "Countrywide protection changed");
+             }
+         }));
++        System.Text.Json.Nodes.JsonNode ScopeRouting()
++        {
++            var routing = RegionalRouting();
++            var alternate = routing["sources"]!["synthetic-de-sn"]!.DeepClone();
++            alternate["scope"] = "other-school";
++            alternate["calendar"]!["entries"]![0]!["sourceRecordId"] = "alternate-1";
++            alternate["calendar"]!["entries"]![0]!["name"] = "Synthetic other school";
++            routing["sources"]!["synthetic-other"] = alternate;
++            routing["policies"]!.AsArray().Last()!["sources"]!.AsArray().Add("synthetic-other");
++            return routing;
++        }
++        System.Text.Json.Nodes.JsonObject ScopeRow(string region = "DE-SN", string scope = "other-school", string country = "DE") =>
++            new() { ["version"] = 1, ["country"] = country, ["region"] = region, ["scope"] = scope };
++        System.Text.Json.Nodes.JsonObject ScopeMessage() => new() {
++            ["cmd"] = "feiertage", ["requestId"] = "scope-860", ["land"] = "DE", ["region"] = "DE-SN",
++            ["regionen"] = new System.Text.Json.Nodes.JsonArray(), ["regionErforderlich"] = false,
++            ["jahre"] = new System.Text.Json.Nodes.JsonArray(2026), ["ferien"] = true,
++            ["schoolScopes"] = new System.Text.Json.Nodes.JsonArray(ScopeRow())
++        };
++        async Task<Result> ScopeFetch(System.Text.Json.Nodes.JsonObject message, string? routing = null, bool parse = true)
++        {
++            using var handler = new OfflineHttp(Published);
++            var host = new HolidayFetchCoverageHost(handler) { routingOverride = routing ?? ScopeRouting().ToJsonString() };
++            using var client = host.http;
++            using var parsed = parse ? BridgeDispatcherContract.Parse(message.ToJsonString()) : JsonDocument.Parse(message.ToJsonString());
++            await host.FetchHolidaysAsync(parsed.RootElement);
++            var expectedId = message["requestId"] is System.Text.Json.Nodes.JsonValue id && id.TryGetValue<string>(out var value) ? value : "";
++            Check(host.form.Result.GetProperty("requestId").GetString() == expectedId, "Uncorrelated callback");
++            return new Result(host.form.Result, handler.Requests);
++        }
++        cases.Add(("explicit school scope parser and worker", async () => {
++            var message = ScopeMessage();
++            var result = await ScopeFetch(message);
++            Check(SchoolRows(result).Single().GetProperty("sourceId").GetString() == "synthetic-other", "Explicit school scope must select the second profile");
++            Check(result.Value.GetProperty("schoolScopes").GetRawText() == message["schoolScopes"]!.ToJsonString(), "Scope echo changed");
++            Check(result.Requests.Count == 1 && result.Requests[0].Path == "/PublicHolidays", "School fallback");
++            Check(result.Value.GetProperty("quellen")[0].GetProperty("scope").GetString() == "other-school", "Wrong source scope");
++        }));
++        cases.Add(("explicit school scope direct worker", async () => {
++            var result = await ScopeFetch(ScopeMessage(), parse: false);
++            var sourceId = SchoolRows(result).Single().GetProperty("sourceId").GetString();
++            Check(sourceId == "synthetic-other", "Explicit school scope must select the second profile; actual=" + sourceId);
++        }));
++        cases.Add(("explicit school scope invalid requests", async () => {
++            var invalid = new List<System.Text.Json.Nodes.JsonObject>();
++            foreach (var key in new[] { "ferien", "requestId" }) { var msg = ScopeMessage(); msg.Remove(key); invalid.Add(msg); }
++            foreach (var (key, value) in new (string, System.Text.Json.Nodes.JsonNode?)[] {
++                ("ferien", false), ("ferien", "true"), ("requestId", ""), ("requestId", 1), ("requestId", new string('x', 1025)),
++                ("schoolScopes", null), ("schoolScopes", new System.Text.Json.Nodes.JsonArray()),
++                ("schoolScopes", "other-school"), ("regionErforderlich", "false") })
++            { var msg = ScopeMessage(); msg[key] = value; invalid.Add(msg); }
++            foreach (var (key, value) in new (string, System.Text.Json.Nodes.JsonNode?)[] {
++                ("version", true), ("version", "1"), ("version", 2), ("country", "PL"), ("region", "DE-BY"),
++                ("region", null), ("scope", ""), ("scope", "other-school\n"), ("extra", "x") })
++            { var msg = ScopeMessage(); msg["schoolScopes"]![0]![key] = value; invalid.Add(msg); }
++            var duplicate = ScopeMessage(); duplicate["schoolScopes"]!.AsArray().Add(ScopeRow()); invalid.Add(duplicate);
++            foreach (var msg in invalid)
++            {
++                var response = await ScopeFetch(msg, parse: false);
++                Check(response.Requests.Count == 0 && response.Value.TryGetProperty("fehler", out _) &&
++                    !response.Value.TryGetProperty("schoolScopes", out _), "Invalid explicit request reached provider: " + msg.ToJsonString());
++            }
++            var malformed = ScopeMessage(); malformed["schoolScopes"] = "other-school";
++            try { using var parsed = BridgeDispatcherContract.Parse(malformed.ToJsonString()); throw new Exception("Invalid array accepted"); }
++            catch (InvalidDataException) { }
++        }));
++        cases.Add(("explicit school scope unavailable and sibling", async () => {
++            var message = ScopeMessage(); message["region"] = "";
++            message["regionen"] = System.Text.Json.Nodes.JsonNode.Parse("""[["DE-SN","Saxony"],["DE-BY","Bavaria"]]""");
++            message["schoolScopes"] = new System.Text.Json.Nodes.JsonArray(ScopeRow(), ScopeRow("DE-BY"));
++            var mixed = await ScopeFetch(message);
++            Check(SchoolRows(mixed).Single().GetProperty("sourceId").GetString() == "synthetic-other", "Wrong mixed school rows");
++            Check(mixed.Requests.Count == 2 && mixed.Requests.All(x => x.Path == "/PublicHolidays"), "Unowned region reached school HTTP");
++            Check(mixed.Value.GetProperty("quellen").EnumerateArray().Any(x => x.GetProperty("region").GetString() == "DE-BY" &&
++                x.GetProperty("status").GetString() == "unavailable"), "Missing negative sibling receipt");
++            foreach (var (scope, year, status) in new[] { ("missing-school", 2026, "verified"), ("other-school", 2026, "blocked"), ("other-school", 2027, "verified") })
++            {
++                var msg = ScopeMessage(); msg["schoolScopes"] = new System.Text.Json.Nodes.JsonArray(ScopeRow(scope: scope));
++                msg["jahre"] = new System.Text.Json.Nodes.JsonArray(year);
++                var routing = ScopeRouting(); routing["sources"]!["synthetic-other"]!["status"] = status;
++                var result = await ScopeFetch(msg, routing.ToJsonString());
++                Check(SchoolRows(result).Length == 0 && result.Requests.Count == 1 && result.Requests[0].Path == "/PublicHolidays" &&
++                    result.Value.GetProperty("quellen")[0].GetProperty("status").GetString() == "unavailable", "Unapproved scope used fallback");
++            }
++        }));
++        cases.Add(("explicit school scope legacy and finite catalog", async () => {
++            var msg = ScopeMessage(); msg.Remove("schoolScopes");
++            var legacy = await ScopeFetch(msg);
++            Check(SchoolRows(legacy).Single().GetProperty("sourceId").GetString() == "synthetic-de-sn" &&
++                !legacy.Value.TryGetProperty("schoolScopes", out _), "Legacy changed");
++            msg = ScopeMessage(); msg["land"] = "US"; msg["region"] = "US-FED";
++            msg["schoolScopes"] = new System.Text.Json.Nodes.JsonArray(ScopeRow("US-FED", country: "US"));
++            var finite = await ScopeFetch(msg);
++            Check(SchoolRows(finite).Length == 0 && finite.Requests.Count == 0 &&
++                finite.Value.GetProperty("quellen")[0].GetProperty("status").GetString() == "unavailable", "Finite catalog invented school authorization");
++            msg.Remove("schoolScopes");
++            var old = await ScopeFetch(msg);
++            Check(old.Value.GetProperty("feiertage").EnumerateArray().Where(x => x.GetProperty("art").GetString() == "public-holiday")
++                .Select(x => x.GetRawText()).SequenceEqual(finite.Value.GetProperty("feiertage").EnumerateArray().Select(x => x.GetRawText())), "Finite public holidays changed");
++        }));
++        var filter = Environment.GetEnvironmentVariable("MAGNOLIE_SCOPE_REVIEW_CASE");
++        if (!string.IsNullOrEmpty(filter))
++        {
++            cases = cases.Where(test => test.Name == filter).ToList();
++            Check(cases.Count == 1, "Unknown or ambiguous scope review filter");
++        }
+         var failed = 0;
+         foreach (var test in cases) {
+             try { await test.Run(); Console.WriteLine("PASS " + test.Name); }
+diff --git a/magnolie-organizer-windows/tests/holiday-fetch-coverage.py b/magnolie-organizer-windows/tests/holiday-fetch-coverage.py
+--- a/magnolie-organizer-windows/tests/holiday-fetch-coverage.py
++++ b/magnolie-organizer-windows/tests/holiday-fetch-coverage.py
+@@ -44,10 +44,17 @@
+     members.append(record)
+     # Test seam only: pass the optional registry fixture into the actual
+     # bridge's router call, leaving the generated production registry intact.
+-    call = "CultureInfo.CurrentUICulture.Name, T);\n            var schoolGroups"
+-    if members[0].count(call) != 1:
++    calls = [
++        ("CultureInfo.CurrentUICulture.Name, T);\n            var schoolGroups",
++         "CultureInfo.CurrentUICulture.Name, T, routingOverride);\n            var schoolGroups"),
++        ("CultureInfo.CurrentUICulture.Name, T, schoolScopes: scopes);\n            var schoolGroups",
++         "CultureInfo.CurrentUICulture.Name, T, routingOverride, schoolScopes: scopes);\n            var schoolGroups"),
++    ]
++    if sum(members[0].count(before) for before, _ in calls) != 1:
+         raise RuntimeError("Actual routing call boundary changed")
+-    members[0] = members[0].replace(call, "CultureInfo.CurrentUICulture.Name, T, routingOverride);\n            var schoolGroups")
++    for before, after in calls:
++        members[0] = members[0].replace(before, after)
++    (target / "BridgeDispatcherContract.cs").write_bytes((project / "BridgeDispatcherContract.cs").read_bytes())
+     actual = "#nullable enable\nnamespace MagnolieOrganizer.Windows; public sealed partial class HolidayFetchCoverageHost {\n" + "\n".join(members) + "\n}\n"
+     (target / "ProviderMethods.g.cs").write_text(actual)
+     setup = (project / "FirstRunSetupState.cs").read_text()
+@@ -111,7 +118,7 @@
+ ''')
+     (target / "NuGet.Config").write_text('<configuration><packageSources><clear /></packageSources></configuration>\n')
+     inputs = {str(path.relative_to(args.source_root)): hashlib.sha256(path.read_bytes()).hexdigest()
+-              for path in (project / "BridgeDispatcher.cs", project / "OpenHolidayData.cs", project / "FirstRunSetupState.cs")}
++              for path in (project / "BridgeDispatcher.cs", project / "OpenHolidayData.cs", project / "FirstRunSetupState.cs", project / "BridgeDispatcherContract.cs")}
+     inputs["case_file_sha256"] = hashlib.sha256(fixture.read_bytes()).hexdigest()
+     inputs["host_preparer_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+     inputs[str(manifest_path.relative_to(args.source_root))] = hashlib.sha256(manifest_raw).hexdigest()
