@@ -1,0 +1,60 @@
+2026-12-02T00:02:42.8143190Z d979af0b2a33e8ee761163d0d237198837fd4241
+2026-12-02T00:02:46.7206210Z d979af0b2a33e8ee761163d0d237198837fd4241
+2026-12-02T00:02:47.4615800Z [36;1mgit diff --exit-code 0ea2f431f06b4d7a3b6b2cd23dd35ccfa96d5cfb HEAD -- . ':!.github/workflows/review-native-mac-school-scope-860.yml' ':!patches/codereview-holiday-native-school-scope-mac-2026-12-01'[0m
+2026-12-02T00:02:47.4680650Z [36;1mtest "$(git hash-object "$RUNNER_TEMP/03-swift.patch")" = bb3f6e714d8178fc4aa726d9df0ae5a3b93458c5[0m
+2026-12-02T00:02:47.4682620Z [36;1mgit apply --check "$RUNNER_TEMP/03-swift.patch"[0m
+2026-12-02T00:02:47.4683120Z [36;1mgit apply "$RUNNER_TEMP/03-swift.patch"[0m
+2026-12-02T00:02:47.4687080Z [36;1mgit apply --check patches/codereview-holiday-native-school-scope-mac-2026-12-01/mac-school-scope-860.patch[0m
+2026-12-02T00:02:47.4688080Z [36;1mgit apply patches/codereview-holiday-native-school-scope-mac-2026-12-01/mac-school-scope-860.patch[0m
+2026-12-02T00:02:47.4689610Z [36;1mgit apply --reverse --check patches/codereview-holiday-native-school-scope-mac-2026-12-01/mac-school-scope-860.patch[0m
+2026-12-02T00:02:47.4690700Z [36;1mgit diff --exit-code -- contracts/holiday-source-routing.json Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift[0m
+2026-12-02T00:02:47.4693760Z [36;1mgit apply --check patches/codereview-holiday-native-school-scope-mac-2026-12-01/explicit-ferien-flag-860.patch[0m
+2026-12-02T00:02:47.4694870Z [36;1mgit apply --include='Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayScopeSelectionTests.swift' patches/codereview-holiday-native-school-scope-mac-2026-12-01/explicit-ferien-flag-860.patch[0m
+2026-12-02T00:02:47.4709390Z [36;1mgit apply --include='Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Contract.swift' patches/codereview-holiday-native-school-scope-mac-2026-12-01/explicit-ferien-flag-860.patch[0m
+2026-12-02T00:02:47.4710530Z [36;1mgit apply --reverse --check patches/codereview-holiday-native-school-scope-mac-2026-12-01/explicit-ferien-flag-860.patch[0m
+2026-12-02T00:02:47.4718500Z [36;1mgit diff --exit-code -- contracts/holiday-source-routing.json Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift[0m
+2026-12-02T00:02:47.8605220Z 050584c0b7539aa1f13cada13273f76c7c0572bf7e593261ae2669de9460ad31  patches/codereview-holiday-native-school-scope-mac-2026-12-01/mac-school-scope-860.patch
+2026-12-02T00:02:52.5265970Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+2026-12-02T00:02:52.5267830Z Target: arm64-apple-macosx15.0
+2026-12-02T00:02:52.5720210Z edc5fe71e0a1b8cddb15bb5f15c9772f097ce987680ca3122ff550acd16df7cd  patches/codereview-holiday-native-school-scope-mac-2026-12-01/explicit-ferien-flag-860.patch
+2026-12-02T00:04:39.7468750Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayScopeSelectionTests.swift:130: error: -[BetaCoreTests.HolidayScopeSelectionTests testExplicitScopeRequiresExplicitFerienFlag] : XCTAssertThrowsError failed: did not throw an error - explicit schoolScopes requires ferien=true
+2026-12-02T00:04:39.7469660Z Test Case '-[BetaCoreTests.HolidayScopeSelectionTests testExplicitScopeRequiresExplicitFerienFlag]' failed (0.492 seconds).
+2026-12-02T00:04:39.7470480Z 	 Executed 1 test, with 1 failure (0 unexpected) in 0.492 (0.492) seconds
+2026-12-02T00:04:39.7470870Z 	 Executed 1 test, with 1 failure (0 unexpected) in 0.492 (0.492) seconds
+2026-12-02T00:04:39.7471470Z 	 Executed 1 test, with 1 failure (0 unexpected) in 0.492 (0.499) seconds
+2026-12-02T00:04:39.7486310Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayScopeSelectionTests.swift:130: error: -[BetaCoreTests.HolidayScopeSelectionTests testExplicitScopeRequiresExplicitFerienFlag] : XCTAssertThrowsError failed: did not throw an error - explicit schoolScopes requires ferien=true
+2026-12-02T00:04:49.5146630Z Test Case '-[BetaCoreTests.HolidayScopeSelectionTests testCzechPublicAliasAndNegativeScope]' passed (0.009 seconds).
+2026-12-02T00:04:49.5350810Z Test Case '-[BetaCoreTests.HolidayScopeSelectionTests testExplicitScopeRequiresExplicitFerienFlag]' passed (0.003 seconds).
+2026-12-02T00:04:49.5554390Z Test Case '-[BetaCoreTests.HolidayScopeSelectionTests testExplicitUnownedAndFiniteLegacyCatalogNeverSubstitute]' passed (0.044 seconds).
+2026-12-02T00:04:49.5760600Z Test Case '-[BetaCoreTests.HolidayScopeSelectionTests testInvalidSelectionEnvelopesAreRejected]' passed (0.005 seconds).
+2026-12-02T00:04:49.5916730Z Test Case '-[BetaCoreTests.HolidayScopeSelectionTests testLegacyPriorityAndExplicitScope]' passed (0.014 seconds).
+2026-12-02T00:04:49.5961820Z Test Case '-[BetaCoreTests.HolidayScopeSelectionTests testPerRegionChoicesAreNotUnited]' passed (0.018 seconds).
+2026-12-02T00:04:49.6006350Z Test Case '-[BetaCoreTests.HolidayScopeSelectionTests testYearAndBlockedScopeDoNotSelectAlternative]' passed (0.015 seconds).
+2026-12-02T00:04:49.6011180Z 	 Executed 7 tests, with 0 failures (0 unexpected) in 0.109 (0.110) seconds
+2026-12-02T00:04:49.6015440Z 	 Executed 7 tests, with 0 failures (0 unexpected) in 0.109 (0.110) seconds
+2026-12-02T00:04:49.6017790Z 	 Executed 7 tests, with 0 failures (0 unexpected) in 0.109 (0.112) seconds
+2026-12-02T00:04:51.2557000Z Build of target: 'MacBeta' complete! (0.51s)
+2026-12-02T00:05:16.5909300Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift:1220: -[BetaCoreTests.HolidayServiceTests testLivePublicHolidayServiceWhenRequested] : Test skipped - Enable the explicit read-only public holiday integration check on a network-enabled Mac runner.
+2026-12-02T00:05:16.5911380Z Test Case '-[BetaCoreTests.HolidayServiceTests testLivePublicHolidayServiceWhenRequested]' skipped (0.009 seconds).
+2026-12-02T00:05:16.6317750Z 	 Executed 58 tests, with 1 test skipped and 0 failures (0 unexpected) in 22.960 (22.968) seconds
+2026-12-02T00:05:16.6323700Z 	 Executed 58 tests, with 1 test skipped and 0 failures (0 unexpected) in 22.960 (22.969) seconds
+2026-12-02T00:05:16.6331240Z 	 Executed 58 tests, with 1 test skipped and 0 failures (0 unexpected) in 22.960 (22.972) seconds
+2026-12-02T00:05:27.6048690Z PASS owned region
+2026-12-02T00:05:27.6049560Z PASS sibling keeps HTTP
+2026-12-02T00:05:27.6049810Z PASS exact sibling scope
+2026-12-02T00:05:27.6057470Z PASS mixed regions
+2026-12-02T00:05:27.6057730Z PASS national blocked
+2026-12-02T00:05:27.6058070Z PASS unpublished blocked
+2026-12-02T00:05:27.6060970Z PASS blocked owner
+2026-12-02T00:05:27.6062170Z PASS blocked owner sibling
+2026-12-02T00:05:27.6062880Z PASS opt-out
+2026-12-02T00:05:27.6063160Z PASS invalid ownership 0
+2026-12-02T00:05:27.6063480Z PASS invalid ownership 1
+2026-12-02T00:05:27.6063800Z PASS invalid ownership 2
+2026-12-02T00:05:27.6064140Z PASS invalid ownership 3
+2026-12-02T00:05:27.6065430Z PASS invalid ownership 4
+2026-12-02T00:05:27.6065790Z PASS invalid ownership 5
+2026-12-02T00:05:27.6066080Z PASS foreign profile rejected
+2026-12-02T00:05:27.6066370Z PASS legacy PL
+2026-12-02T00:05:27.6066580Z PASS legacy CZ
+2026-12-02T00:05:27.6066860Z RESULT 18/18
