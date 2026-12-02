@@ -2,7 +2,7 @@
 
 [Zur Zeitungsseite der Magnolie Presseschau](https://maik3531.github.io/Magnolie-Organizer/presse/)
 
-**Prüfstand: 26. November 2026 (MEZ)**
+**Prüfstand: 2. Dezember 2026 (MEZ)**
 
 > **Herzlichen Dank an alle, die über Magnolie berichten, das Projekt vorstellen oder weiterempfehlen. Eure Unterstützung hilft, Magnolie bekannter und noch mehr Menschen zugänglich zu machen.**
 >
@@ -12,15 +12,15 @@ Diese Sammlung enthält Originalartikel, redaktionelle Erwähnungen, Softwarever
 
 | Art der Fundstelle | Anzahl |
 | --- | ---: |
-| Veröffentlichte Originalartikel in anderen Medien | 5 |
+| Veröffentlichte Originalartikel in anderen Medien | 6 |
 | Redaktionelle Erwähnung im Wochenrückblick | 1 |
 | Aktuell belegte Verzeichnis- und Listenfundstellen | 17 |
 | Eigener veröffentlichter Originalbeitrag | 1 |
 | Historische Nachweise ohne aktuelle Inhaltsbestätigung | 2 |
 | Weiterverbreitungen und Feedspuren | 6 |
-| Angekündigte Veröffentlichung | 1 |
+| Angekündigte Veröffentlichungen | 0 |
 
-Damit sind **6 veröffentlichte Originalbeiträge** erfasst: fünf Artikel in anderen Medien und ein eigener Projektbeitrag. Die übrigen Fundstellen werden gesondert gezählt. Mehrere Sprachfassungen oder Ansichten desselben Eintrags zählen zusammen als eine Fundstelle. Der Gesamtprüfstand bezeichnet den letzten Abgleich; ältere Einzelbelege behalten ihr eigenes Abrufdatum.
+Damit sind **7 veröffentlichte Originalbeiträge** erfasst: sechs Artikel in anderen Medien und ein eigener Projektbeitrag. Die übrigen Fundstellen werden gesondert gezählt. Mehrere Sprachfassungen oder Ansichten desselben Eintrags zählen zusammen als eine Fundstelle. Der Gesamtprüfstand bezeichnet den letzten Abgleich; ältere Einzelbelege behalten ihr eigenes Abrufdatum.
 
 ## 1. Berichte ohne dokumentierte Einreichung
 
@@ -103,6 +103,18 @@ Un artículo sobre el almacenamiento local, la sincronización y las copias de s
 Vom Entwickler verfasster und redaktionell bearbeiteter Gastbeitrag über lokale Speicherung, Synchronisation und Sicherung einer digitalen Agenda unter eigener Kontrolle.
 
 **Einordnung:** Entwickler-Gastbeitrag; der erste Entwurf entstand mit KI-Unterstützung. Die Vorstellung stützt sich auf Projektdokumentation und Quellcode, ohne unabhängigen Funktionstest.
+
+#### LinuxParty
+
+[Magnolie Organizer: una agenda gratuita para Linux y Windows con calendario, tareas y notas que recupera el estilo de las agendas de papel](https://www.linuxparty.es/50-office-software/12827-magnolie-organizer-agenda-libre-para-linux-y-windows-con-20-idiomas.html)
+
+**Veröffentlicht:** 27. November 2026 · **Eingereicht von:** Maik Walter · **Sprache:** Spanisch
+
+Una presentación del organizador de escritorio, su diseño de agenda de papel y el almacenamiento local de los datos.
+
+Vorstellung der Buchoberfläche, der lokalen Datenhaltung und der Funktionen für Linux und Windows; kein unabhängiger Funktionstest.
+
+**Einordnung:** Eingereichter Gastbeitrag mit redaktionell überarbeitetem Titel. **Nachweis:** Originalseite am 2. Dezember 2026 direkt geprüft.
 
 ### USA · Englisch
 
@@ -438,23 +450,7 @@ Eigene, mit KI-Unterstützung erstellte und selbst veröffentlichte Projektvorst
 
 ## 8. Angekündigte Veröffentlichungen
 
-**1 Zusage · Veröffentlichung noch nicht bestätigt**
-
-Angekündigte Beiträge werden erst nach Prüfung der veröffentlichten Originalseite zu den erschienenen Artikeln gezählt.
-
-### LinuxParty · Spanisch
-
-**Magnolie Organizer: una agenda gratuita para Linux y Windows con calendario, tareas y notas que recupera el estilo de las agendas de papel**
-
-**Angekündigter Veröffentlichungstermin: 27. November 2026.**
-
-Laut der an Maik Walter übermittelten Redaktionszusage wurde die eingereichte Projektvorstellung angenommen und der Titel redaktionell überarbeitet. Als Veröffentlichungstermin ist der 27. November 2026 angekündigt.
-
-Die **Zuordnung zu LinuxParty wird aus dem identischen Titel der dokumentierten Einreichung abgeleitet**: „Magnolie Organizer: agenda libre para Linux y Windows con 20 idiomas“.
-
-Bei der Nachprüfung am 26. November 2026 enthalten weder die Startseite noch der aktuelle Atom-Feed einen Magnolie-Beitrag; eine öffentliche Artikeladresse ist weiterhin nicht bestätigt. **Diese Ankündigung zählt nicht als veröffentlichter Originalartikel.**
-
-[Zum Medium LinuxParty](https://www.linuxparty.es/)
+Derzeit sind keine angekündigten Veröffentlichungen offen.
 
 ## Pflege und Projektquellen
 
