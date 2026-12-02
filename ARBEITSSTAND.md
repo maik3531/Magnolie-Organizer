@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## Linux-Tray unter Plasma – #895
+
+Der Organizer gibt die Buchgrafik und Aktivitätsmarkierungen als direktes
+SVG aus. Das behebt den transparenten Tray-Zustand beim Laden durch Qt.
+26 gezielte Tests und alle 32 Symbolzustände unter zwei Qt-Versionen
+wurden geprüft. Mit dem separat gebauten Organizer-DEB war in Kubuntu
+26.04 unter Plasma Wayland bei tatsächlicher KDE-Connect-Verbindung der
+Wechsel von neutral zu gelb und nach Trennung zurück zu neutral sichtbar.
+Fenster und Testgast wurden regulär beendet.
+
+Die verzögerten StatusNotifier-Antworten werden in
+[#896](https://github.com/maik3531/Magnolie-Organizer/issues/896) verfolgt.
+Die Freigabe und übrigen Paketprüfungen bleiben in
+[#113](https://github.com/maik3531/Magnolie-Organizer/issues/113).
+
 ## Debian-Pakettests – #893
 
 Die Testadapter für GTK/WebKit, den benutzereigenen Dienst und die
