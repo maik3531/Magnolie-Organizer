@@ -1,3 +1,56 @@
+## 02.12.2026 – #860: reparierte MCP-Kompositions-CI erfolgreich, Storage-Guard separat rot
+
+Frisch main `5caa4b558cadaedc76e0aff0071176054f8f5b31` unverändert; AGENTS/ARBEITSSTAND/#113/#860 sowie Status #128/#691 und #698 gelesen. #860 bleibt offen, Transportreservierung 7336727336 und separate Selektorreservierung 7322773501 unverändert. Reviewhead `e1b1fb25aaeeffc0c8f409cb48aefbb8af3eb34c`, Monitorhead `0a2d6185b541f6549656d4253985d6a5280578f7`. Codex-Readback [7353544867](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7353544867) bestätigt reparierten Baum und MCP-CI.
+
+[CI 46934092877](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46934092877) auf exakt `e1b1fb25aaeeffc0c8f409cb48aefbb8af3eb34c` completed/success, alle drei Jobs grün, Originalprotokolle der drei Jobs direkt gelesen. Je Prüfhost 6/17 vorher und 17/17 nachher für beide Desktop-Webfrontends; damit 34/34 MCP-Nachherfälle pro Host, nicht 102 unabhängige fachliche Fälle. Vollständige gepinnte Komposition erfolgreich. Kein neuer Produktpatch, kein Produkt-main-Test, kein installierter GUI-/APK-/Windows-Init-Nachweis, keine neue Quellenfreigabe. GUI-Korrelation und dauerhafter Speicher-/Wiederöffnungsnachweis offen.
+
+**Separater negativer Befund:** [Storage-Guard 46934092894](https://github.com/maik3531/Magnolie-Organizer/actions/runs/46934092894) failure (windows-update success, storage failure, nachfolgende Storage-Prüfschritte skipped). Der Guard bewertet die Wiederherstellung gegenüber dem beschädigten Vorgänger f9e43c54… als Neueinführung des historischen Blobs `media/Magnolie-Werbepaket.zip` (4e18775ac00b81db3c5dd5df9c963f837a392026, 15.643.120 Bytes, Grenzwert 5.242.880; Archivpfad muss Package Registry nutzen). Dies ist kein MCP-Produkttestfehler und kein grüner Gesamtguard. Kein Guard-Bypass, keine Löschung oder Historienumschreibung; keine Änderung des Archivs. Der wiederhergestellte Baum ist gegenüber dem intakten Vorgänger nur im Composer verändert. Für den Guard bleibt eine reguläre, mit bestehenden Zuständigkeiten koordinierte Lösung nötig; keine neue Issueanlage. Windows-x64-Lauf 46934092875 zuletzt in_progress, kein Ergebnis daraus abgeleitet.
+
+Auszüge aus direkt gelesenen Originalprotokollen (nicht neue Testläufe):
+
+Job 143650823743, 1355 Zeilen:
+```text
+2026-12-02T17:39:07.8183266Z PASS linux MCP scope 6/17 before, 17/17 after
+2026-12-02T17:39:07.8904021Z PASS windows MCP scope 6/17 before, 17/17 after
+2026-12-02T17:39:08.2080840Z PASS complete pinned composition including MCP scope transport
+2026-12-02T17:39:49.2218569Z Ran 92 tests in 40.530s
+2026-12-02T17:40:10.0026276Z {"total":161,"passed":161,"failed":0,"runtime":"8.0.34","scope":"actual C# methods / offline HTTP / Linux source host"}
+2026-12-02T17:40:10.5342471Z {"ok": true, "countries": 36, "entries": 3028, "generatedFiles": 10, "checkOnly": true}
+```
+
+Job 143650823897, 10354 Zeilen:
+```text
+2026-12-02T17:39:12.4337450Z PASS linux MCP scope 6/17 before, 17/17 after
+2026-12-02T17:39:12.5694660Z PASS windows MCP scope 6/17 before, 17/17 after
+2026-12-02T17:39:12.7994890Z PASS complete pinned composition including MCP scope transport
+2026-12-02T17:40:21.9298780Z 	 Executed 7 tests, with 0 failures (0 unexpected) in 0.068 (0.069) seconds
+2026-12-02T17:40:21.9299940Z 	 Executed 7 tests, with 0 failures (0 unexpected) in 0.068 (0.069) seconds
+2026-12-02T17:40:21.9301330Z 	 Executed 7 tests, with 0 failures (0 unexpected) in 0.068 (0.071) seconds
+2026-12-02T17:40:21.9302800Z ◇ Test run started.
+2026-12-02T17:40:42.0302800Z Test Case '-[BetaCoreTests.HolidayServiceTests testEveryVerifiedPolishRegionUsesOfficialWinterDatesWithoutSchoolHTTP]' passed (0.032 seconds).
+2026-12-02T17:40:42.0396600Z 	 Executed 58 tests, with 1 test skipped and 0 failures (0 unexpected) in 18.835 (18.840) seconds
+2026-12-02T17:40:42.0397770Z 	 Executed 58 tests, with 1 test skipped and 0 failures (0 unexpected) in 18.835 (18.840) seconds
+2026-12-02T17:40:42.0398750Z 	 Executed 58 tests, with 1 test skipped and 0 failures (0 unexpected) in 18.835 (18.842) seconds
+```
+
+Job 143650823920, 1309 Zeilen:
+```text
+2026-12-02T17:39:11.2360854Z PASS linux MCP scope 6/17 before, 17/17 after
+2026-12-02T17:39:11.3228435Z PASS windows MCP scope 6/17 before, 17/17 after
+2026-12-02T17:39:11.4166511Z PASS complete pinned composition including MCP scope transport
+2026-12-02T17:40:30.1682370Z     "tests": 78,
+2026-12-02T17:40:30.1683372Z     "skipped": 0
+```
+
+Job 143650823921, 314 Zeilen:
+```text
+2026-12-02T17:39:08.4103407Z {"base": "f9e43c54df120b43ab9d353fbe2d2e6bc0e15457", "commits_checked": 1, "entries_checked": 4918, "head": "e1b1fb25aaeeffc0c8f409cb48aefbb8af3eb34c", "safe": false, "violations": [{"commit": "e1b1fb25aaeeffc0c8f409cb48aefbb8af3eb34c", "object_id": "4e18775ac00b81db3c5dd5df9c963f837a392026", "path": "media/Magnolie-Werbepaket.zip", "reason": "release package/archive path must use the package registry"}, {"commit": "e1b1fb25aaeeffc0c8f409cb48aefbb8af3eb34c", "object_id": "4e18775ac00b81db3c5dd5df9c963f837a392026", "path": "media/Magnolie-Werbepaket.zip", "reason": "Git blob is 15643120 bytes; maximum is 5242880"}]}
+```
+
+**Nächster Schritt:** frisch main/#860/Ownership und Review-/Monitoring-Ref prüfen; GUI-Request-/Scope-Korrelation ohne Selektorumbau, tatsächliche Importer-/Bridge-Parität, Speicherung/Wiederöffnung und vollständige Länderabdeckung weiter offen. Guard-Befund bei fachlich passendem bestehendem Issue koordinieren; keine Schutzabschwächung. Keine neuen Issues, kein main-Merge, kein Release, Monitoring aktiv lassen.
+
+---
+
 ## 02.12.2026 – #860: Review- und Monitoring-Baum repariert, MCP-CI wieder ausführbar
 
 Frischer main `5caa4b558cadaedc76e0aff0071176054f8f5b31` unverändert, AGENTS/ARBEITSSTAND/#113/#860 sowie #128/#691 gelesen. #860 bleibt offen, Transportreservierung 7336727336 und separate Selektorreservierung 7322773501 unverändert. Kein Push-CI-Lauf für f9e43c54… gefunden. Konkrete Ursache: [Vergleich](https://github.com/maik3531/Magnolie-Organizer/compare/45df3f1ac8566027455abd0b7a9f8207b1b57922...f9e43c54df120b43ab9d353fbe2d2e6bc0e15457) zeigt 300 gelistete Löschungen (API-Limit); Git-Wurzelbaum 63590bc3… enthält nur patches, statt 45 Wurzeleinträgen des Elternbaums 305c3e12…. Workflow, MCP-Patch und Probe am defekten Ref 404, am intakten Elterncommit lesbar. Auch Monitoringcommit 634b989a… hatte nur patches als Wurzel; intakter Elternbaum 41a5813b… bestätigt. Die frühere alleinige Composer-/Ref-Rücklesung war unzureichend.
