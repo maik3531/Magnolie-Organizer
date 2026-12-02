@@ -1,0 +1,243 @@
+diff --git a/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt b/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt
+--- a/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt
++++ b/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt
+@@ -29,9 +29,16 @@
+     }
+     data class Region(val code: String, val name: String)
+ 
++    /** Stable v1 school-type identity, separate from provider and year. */
++    data class SchoolSelection(val country: String, val region: String, val scope: String) {
++        fun organizerValue(): JSONObject = JSONObject().put("version", 1)
++            .put("country", country).put("region", region).put("scope", scope)
++    }
++
+     class Query(
+         country: String, regions: List<Region> = emptyList(), years: List<Int>, includeSchool: Boolean,
+-        regionRequired: Boolean = false, language: String = "EN", val requestId: String? = null
++        regionRequired: Boolean = false, language: String = "EN", val requestId: String? = null,
++        schoolScopes: List<SchoolSelection>? = null
+     ) {
+         val country: String
+         val regions: List<Region>
+@@ -39,6 +46,7 @@
+         val includeSchool: Boolean
+         val language: String
+         val displayLanguage: String
++        val schoolScopes: List<SchoolSelection>?
+         init {
+             this.country = country.trim().uppercase(Locale.ROOT)
+             if (country.length > 32 || !COUNTRY.matches(this.country) || years.isEmpty() || years.size > 256 ||
+@@ -54,6 +62,13 @@
+                 Region(code, it.name.trim())
+             }.distinctBy { it.code }.toList()
+             if (this.country in OfficialHolidayCatalogData.exclusiveCountries && this.regions.size > 1) invalidQuery()
++            if (schoolScopes != null) {
++                val targets = if (this.regions.isEmpty()) setOf("") else this.regions.map { it.code }.toSet()
++                if (!includeSchool || (regionRequired && this.regions.isEmpty()) || requestId == null ||
++                    schoolScopes.size != targets.size || schoolScopes.map { it.region }.toSet() != targets ||
++                    schoolScopes.any { it.country != this.country || !SOURCE_ID.matches(it.scope) }) invalidQuery()
++            }
++            this.schoolScopes = schoolScopes?.toList()
+             this.years = years.distinct().sorted()
+             this.includeSchool = includeSchool && (!regionRequired || this.regions.isNotEmpty())
+             this.language = providerLanguage(language)
+@@ -63,7 +78,7 @@
+         companion object {
+             /** The bridge supplies the current saved UI language, never a remote URL. */
+             fun fromMessage(message: JSONObject, language: String = "EN"): Query {
+-                val allowed = setOf("cmd", "land", "region", "regionen", "jahre", "ferien", "regionErforderlich", "requestId", "session", "revision")
++                val allowed = setOf("cmd", "land", "region", "regionen", "jahre", "ferien", "regionErforderlich", "requestId", "session", "revision", "schoolScopes")
+                 if (message.keys().asSequence().any { it !in allowed } || message.opt("cmd") != "feiertage") invalidQuery()
+                 for (key in listOf("session", "revision")) if (message.has(key) && message.opt(key) !is String) invalidQuery()
+                 fun string(key: String, default: String? = null): String = when (val value = message.opt(key)) {
+@@ -112,8 +127,21 @@
+                     is String -> raw
+                     else -> invalidQuery()
+                 }
++                val schoolScopes = if (message.has("schoolScopes")) {
++                    if (message.opt("ferien") != true || requestId == null) invalidQuery()
++                    val rows = message.optJSONArray("schoolScopes") ?: invalidQuery()
++                    if (rows.length() !in 1..26) invalidQuery()
++                    (0 until rows.length()).map { index ->
++                        val row = rows.optJSONObject(index) ?: invalidQuery()
++                        val version = row.opt("version")
++                        if (row.keys().asSequence().toSet() != setOf("version", "country", "region", "scope") ||
++                            (version !is Int && version !is Long) || (version as Number).toLong() != 1L) invalidQuery()
++                        SchoolSelection(row.opt("country") as? String ?: invalidQuery(),
++                            row.opt("region") as? String ?: invalidQuery(), row.opt("scope") as? String ?: invalidQuery())
++                    }
++                } else null
+                 return Query(country, if (selected.isNotBlank()) listOf(Region(selected, "")) else regions,
+-                    years, boolean("ferien", true), boolean("regionErforderlich", false), language, requestId)
++                    years, boolean("ferien", true), boolean("regionErforderlich", false), language, requestId, schoolScopes)
+             }
+         }
+     }
+@@ -147,12 +175,14 @@
+     }
+ 
+     data class Result(val entries: List<Entry>, val years: List<Int>, val requestId: String?, val report: String,
+-        val coverage: List<Coverage> = emptyList(), val sources: List<SourceState> = emptyList()) {
++        val coverage: List<Coverage> = emptyList(), val sources: List<SourceState> = emptyList(),
++        val schoolScopes: List<SchoolSelection>? = null) {
+         fun callbackValue(): JSONObject = JSONObject().put("feiertage", JSONArray(entries.map { it.organizerValue() }))
+             .put("jahre", JSONArray(years)).put("bericht", report)
+             .put("abrufbereiche", JSONArray(coverage.map { it.organizerValue() }))
+             .put("quellen", JSONArray(sources.map { it.organizerValue() }))
+             .also { if (requestId != null) it.put("requestId", requestId) }
++            .also { if (schoolScopes != null) it.put("schoolScopes", JSONArray(schoolScopes.map { row -> row.organizerValue() })) }
+     }
+ 
+     private data class Key(val start: String, val end: String, val name: String, val kind: String,
+@@ -249,7 +279,7 @@
+             val owned = managedRegions[kind] ?: return true
+             return region.isEmpty() || region in owned
+         }
+-        fun source(country: String, kind: String, region: String, year: Int): SourceProfile? {
++        fun source(country: String, kind: String, region: String, year: Int, requiredSchoolScope: String? = null): SourceProfile? {
+             for (id in policies[kind].orEmpty()) {
+                 val raw = sources.optJSONObject(id) ?: continue
+                 if (raw.opt("status") != "verified") continue
+@@ -278,6 +308,7 @@
+                 }.toSet()
+                 val calendar = raw.optJSONObject("calendar") ?: invalidResponse()
+                 if (sourceCountry != country || sourceKind != kind || year !in years ||
++                    (kind == "school-holiday" && requiredSchoolScope != null && scope != requiredSchoolScope) ||
+                     requiresRegion && region.isEmpty() || region.isNotEmpty() && region !in regions) continue
+                 return SourceProfile(id, revision, scope, kind, requiresRegion, regions, calendar)
+             }
+@@ -296,9 +327,16 @@
+         // A recognized finite catalog never falls back to another provider for
+         // an unpublished year. Preserve cancellation/deadline checks offline.
+         if (query.country in OFFICIAL_REGIONS) {
+-            val result = officialResult(query) { remainingMillis() }
++            val explicit = query.schoolScopes
++            val publicQuery = if (explicit == null) query else Query(query.country, query.regions, query.years,
++                false, language = query.displayLanguage, requestId = query.requestId)
++            val result = officialResult(publicQuery) { remainingMillis() }
+             remainingMillis()
+-            return result
++            // The finite legacy catalog does not certify school-type profiles.
++            return if (explicit == null) result else result.copy(
++                sources = query.years.flatMap { year -> explicit.map { selected ->
++                    SourceState(query.country, selected.region, "school-holiday", year, "", "", "unavailable", "")
++                } }, schoolScopes = explicit)
+         }
+         val routing = Routing(routingJson, query.country)
+         val selections: List<Region?> = if (query.regions.isEmpty()) listOf(null) else query.regions
+@@ -321,8 +359,12 @@
+         for (year in query.years) for ((endpoint, kind) in kinds) for (region in
+             if (groupSelection && kind == "public-holiday") listOf(null) else selections) {
+             remainingMillis()
+-            if (routing.owns(kind, region?.code.orEmpty())) {
+-                val source = routing.source(query.country, kind, region?.code.orEmpty(), year)
++            val explicitSchool = kind == "school-holiday" && query.schoolScopes != null
++            val selectedScope = if (explicitSchool) query.schoolScopes!!.single { it.region == region?.code.orEmpty() }.scope else null
++            val owned = routing.owns(kind, region?.code.orEmpty())
++            if (owned || explicitSchool) {
++                // A missing/unowned explicit profile must never enter the legacy school HTTP path.
++                val source = if (owned) routing.source(query.country, kind, region?.code.orEmpty(), year, selectedScope) else null
+                 if (source == null) {
+                     sources.add(SourceState(query.country, region?.code.orEmpty(), kind, year, "", "", "unavailable", ""))
+                 } else {
+@@ -543,7 +585,7 @@
+         }.sortedWith(compareBy({ it.start }, { it.name }, { it.kind }, { it.providerType }, { it.temporalScope }, { it.comment },
+             { it.sourceId }, { it.sourceRecordId }, { it.selectedRegions.joinToString(",") }))
+         remainingMillis()
+-        return Result(entries, query.years, query.requestId, report(entries, query), coverage.toList(), sources.toList())
++        return Result(entries, query.years, query.requestId, report(entries, query), coverage.toList(), sources.toList(), query.schoolScopes)
+     }
+ 
+     companion object {
+diff --git a/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt b/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt
+--- a/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt
++++ b/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt
+@@ -1291,4 +1291,88 @@
+             assertTrue(schoolRows(r).isEmpty()); assertEquals(listOf("unavailable"), r.sources.map { it.status })
+         }
+     }
++
++    private fun scopeRow(country: String, region: String, scope: String) =
++        JSONObject().put("version", 1).put("country", country).put("region", region).put("scope", scope)
++
++    private fun scopeMessage(codes: List<String> = listOf("DE-SN"), year: Int = 2026,
++        country: String = "DE") = JSONObject().put("cmd", "feiertage").put("land", country)
++        .put("region", "").put("regionen", JSONArray(codes.map { JSONArray(listOf(it, it)) }))
++        .put("jahre", JSONArray(listOf(year))).put("ferien", true).put("requestId", "scope-review-860")
++
++    @Test fun explicitScopeBridgeAcceptsExactProfileAndEchoesRequest() {
++        val scopes = JSONArray().put(scopeRow("DE", "DE-SN", "synthetic-only"))
++        val msg = scopeMessage().put("schoolScopes", scopes)
++        val query = HolidayService.Query.fromMessage(JSONObject(msg.toString()))
++        val transport = regionalTransport()
++        val r = HolidayService(transport, routingJson = regionalRouting()).fetch(query)
++        assertEquals(listOf("synthetic-de-sn"), schoolRows(r).map { it.sourceId })
++        assertEquals(listOf("verified"), r.sources.map { it.status })
++        assertEquals(listOf("/PublicHolidays"), transport.requests.map { it.uri.path })
++        assertTrue(r.coverage.none { it.kind == "school-holiday" })
++        val envelope = JSONObject(r.callbackValue().toString())
++        assertEquals("scope-review-860", envelope.getString("requestId"))
++        val row = envelope.getJSONArray("schoolScopes").getJSONObject(0)
++        assertEquals("DE", row.getString("country")); assertEquals("DE-SN", row.getString("region"))
++        assertEquals("synthetic-only", row.getString("scope")); assertEquals(1, row.getInt("version"))
++    }
++
++    @Test fun explicitScopeRejectsInvalidOrUncorrelatedRequests() {
++        fun message() = scopeMessage().put("schoolScopes", JSONArray().put(scopeRow("DE", "DE-SN", "synthetic-only")))
++        fun changed(key: String, value: Any) = message().also { it.getJSONArray("schoolScopes").getJSONObject(0).put(key, value) }
++        val missingFlag = message().also { it.remove("ferien") }
++        val missingId = message().also { it.remove("requestId") }
++        for (msg in listOf(missingFlag, missingId, message().put("ferien", false), message().put("ferien", "true"),
++            message().put("requestId", ""), message().put("schoolScopes", JSONObject.NULL),
++            message().put("schoolScopes", JSONArray()), changed("version", true), changed("version", "1"),
++            changed("country", "PL"), changed("region", "DE-BY"), changed("scope", ""), changed("extra", "x"),
++            message().put("schoolScopes", JSONArray().put(scopeRow("DE", "DE-SN", "synthetic-only"))
++                .put(scopeRow("DE", "DE-SN", "synthetic-only"))))) {
++            expect("holiday_invalid_query") { HolidayService.Query.fromMessage(msg) }
++        }
++        val legacy = scopeMessage().also { it.remove("ferien"); it.remove("requestId") }
++        assertTrue(HolidayService.Query.fromMessage(legacy).includeSchool)
++    }
++
++    @Test fun explicitScopeUnownedSiblingDoesNotFallBackOrUnionCalendars() {
++        val msg = scopeMessage(listOf("DE-SN", "DE-BY")).put("schoolScopes", JSONArray()
++            .put(scopeRow("DE", "DE-SN", "synthetic-only")).put(scopeRow("DE", "DE-BY", "other-school")))
++        val transport = regionalTransport()
++        val r = HolidayService(transport, routingJson = regionalRouting()).fetch(HolidayService.Query.fromMessage(msg))
++        assertEquals(listOf("synthetic-de-sn"), schoolRows(r).map { it.sourceId })
++        assertEquals(mapOf("DE-SN" to "verified", "DE-BY" to "unavailable"), r.sources.associate { it.region to it.status })
++        assertEquals(2, transport.requests.count { it.uri.path == "/PublicHolidays" })
++        assertTrue(transport.requests.none { it.uri.path == "/SchoolHolidays" })
++        assertTrue(r.coverage.none { it.kind == "school-holiday" })
++    }
++
++    @Test fun explicitScopeWrongTypeBlockedAndUnpublishedRemainUnavailable() {
++        for ((scope, year, blocked) in listOf(Triple("other-school", 2026, false),
++            Triple("synthetic-only", 2026, true), Triple("synthetic-only", 2027, false))) {
++            val msg = scopeMessage(year = year).put("schoolScopes", JSONArray().put(scopeRow("DE", "DE-SN", scope)))
++            val transport = regionalTransport()
++            val r = HolidayService(transport, routingJson = regionalRouting(blocked = blocked)).fetch(HolidayService.Query.fromMessage(msg))
++            assertTrue(schoolRows(r).isEmpty())
++            assertEquals("unavailable", r.sources.single().status)
++            assertEquals("", r.sources.single().sourceId)
++            assertEquals(listOf("/PublicHolidays"), transport.requests.map { it.uri.path })
++            assertTrue(r.coverage.none { it.kind == "school-holiday" })
++        }
++    }
++
++    @Test fun explicitScopeFiniteCatalogKeepsPublicRowsAndLegacyEnvelope() {
++        val transport = regionalTransport()
++        val service = HolidayService(transport)
++        val legacyMsg = scopeMessage(listOf("US-FED"), country = "US")
++        val legacy = service.fetch(HolidayService.Query.fromMessage(legacyMsg))
++        val explicit = service.fetch(HolidayService.Query.fromMessage(legacyMsg.put("schoolScopes",
++            JSONArray().put(scopeRow("US", "US-FED", "other-school")))))
++        assertTrue(legacy.entries.isNotEmpty())
++        assertEquals(legacy.entries.filter { it.kind == "public-holiday" }, explicit.entries)
++        assertEquals(legacy.coverage.filter { it.kind == "public-holiday" }, explicit.coverage)
++        assertEquals("unavailable", explicit.sources.single().status)
++        assertTrue(transport.requests.isEmpty())
++        assertFalse(legacy.callbackValue().has("schoolScopes"))
++        assertTrue(explicit.callbackValue().has("schoolScopes"))
++    }
+ }
