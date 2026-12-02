@@ -373,6 +373,14 @@ install -m 0644 "$WURZEL/werkzeuge/appimage_runtime.py" \
     /usr/share/doc/libfakekey0/copyright \
     "$APPDIR/usr/share/doc/magnolie-organizer/libfakekey-copyright"
 
+# GTK opens im-ibus through its input-method registry, outside the usual ELF
+# dependency scan. Stage both sides of the client ABI before linuxdeploy.
+install -m 0755 "/usr/lib/$MULTIARCH/gtk-3.0/3.0.0/immodules/im-ibus.so" \
+    "$APPDIR/usr/lib/im-ibus.so"
+install -m 0644 "/usr/lib/$MULTIARCH/libibus-1.0.so.5" "$APPDIR/usr/lib/libibus-1.0.so.5"
+install -m 0644 /usr/share/doc/ibus-gtk3/copyright \
+    "$APPDIR/usr/share/doc/magnolie-organizer/ibus-copyright"
+
 for bibliothek in $EDS_BIBLIOTHEKEN \
     "/usr/lib/$MULTIARCH/libnotify.so.4" \
     "/usr/lib/$MULTIARCH/libexpat.so.1" \
@@ -415,6 +423,7 @@ set -- --appdir "$APPDIR" --executable "$APPDIR/usr/bin/python$PYTHON_VERSION" \
     --desktop-file "$APPDIR/usr/share/applications/io.gitlab.maik3531.MagnolieOrganizer.desktop" \
     --icon-file "$APPDIR/usr/share/icons/hicolor/256x256/apps/magnolie-organizer.png"
 "$LINUXDEPLOY" --appimage-extract-and-run "$@"
+sh "$WURZEL/pruefungen/test_appimage_ibus.sh" "$APPDIR"
 
 # Typelibs und die von linuxdeploy erzeugte ELF-Closure muessen dieselbe
 # EDS/libical-ABI beschreiben. Host-Fallbacks wuerden Arch mit ABI 4 brechen.

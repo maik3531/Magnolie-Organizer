@@ -1,6 +1,7 @@
 """Relocate WebKit's absolute sandbox helper paths in a private runtime copy."""
 import os
 from pathlib import Path
+import re
 import secrets
 import shutil
 import signal
@@ -8,6 +9,44 @@ import subprocess
 import sys
 
 from appimage_graphics import select
+
+
+def configure_ibus(appdir, runtime, env):
+    # The handbook and background service can outlive a previous AppRun mount.
+    original = env.pop("MAGNOLIE_HOST_IM_CACHE", None)
+    if original is not None:
+        if original:
+            env["GTK_IM_MODULE_FILE"] = original
+        else:
+            env.pop("GTK_IM_MODULE_FILE", None)
+    # Match the bundled Debian GTK3's registry lookup, including user overrides.
+    libdir = Path("/usr/lib/x86_64-linux-gnu")
+    if "GTK_EXE_PREFIX" in env:
+        libdir = Path(env["GTK_EXE_PREFIX"]) / "lib"
+    default = libdir / "gtk-3.0/3.0.0/immodules.cache"
+    source = Path(env.get("GTK_IM_MODULE_FILE", default))
+    try:
+        registry = source.read_bytes() if source.is_file() else b""
+    except OSError:
+        registry = b""
+
+    # The fixed-format private path also works with quotes, backslashes and
+    # spaces in an extracted AppDir. Keep the host's context IDs and locales.
+    module = runtime / "im-ibus.so"
+    header = b'"' + os.fsencode(module) + b'"'
+    module_line = br'(?m)^([ \t]*)"(?:(?:[^"\\\r\n]|\\.)*/)?im-ibus\.so"(?=[ \t]*(?:#.*)?\r?$)'
+    registry, count = re.subn(module_line, lambda match: match[1] + header, registry)
+    if not count:
+        if "GTK_IM_MODULE_FILE" in env:
+            return  # Respect custom registries that intentionally omit IBus.
+        # Allow a desktop or GTK_IM_MODULE to request IBus on a host without
+        # its GTK client. Empty default locales preserve GTK's auto-selection.
+        registry += b'\n\n' + header + b'\n"ibus" "IBus" "ibus" "" ""\n'
+    module.symlink_to(appdir / "usr/lib/im-ibus.so")
+    cache = runtime / "immodules.cache"
+    cache.write_bytes(registry)
+    env["MAGNOLIE_HOST_IM_CACHE"] = env.get("GTK_IM_MODULE_FILE", "")
+    env["GTK_IM_MODULE_FILE"] = str(cache)
 
 
 def sandbox_helper(env, bundled):
@@ -59,6 +98,7 @@ def launch(appdir, args):
     else:
         raise RuntimeError("Cannot allocate private WebKit runtime")
     try:
+        configure_ibus(appdir, runtime, env)
         # The proxy's namespace binds the helper file, not the application's
         # usr/bin. A symlink works accidentally under /tmp but breaks elsewhere.
         shutil.copy2(appdir / "usr/bin/bwrap", runtime / "b")

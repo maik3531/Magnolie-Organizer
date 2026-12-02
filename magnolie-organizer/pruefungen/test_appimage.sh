@@ -26,6 +26,7 @@ DISPLAY= WAYLAND_DISPLAY= timeout 20s "$APPIMAGE" --appimage-extract-and-run \
 APPDIR="$ARBEIT/squashfs-root"
 PROGRAMM_PFAD="$APPDIR/usr/share/magnolie-organizer/python"
 test -x "$APPDIR/AppRun"
+sh "$WURZEL/pruefungen/test_appimage_ibus.sh" "$APPDIR"
 cmp "$APPDIR/usr/share/doc/magnolie-organizer/PROTECTED-ASSETS-LICENSE.txt" \
     "$(dirname -- "$0")/../PROTECTED-ASSETS-LICENSE.txt"
 test -s "$APPDIR/usr/share/magnolie-organizer/web/kaffee-qr.mga"

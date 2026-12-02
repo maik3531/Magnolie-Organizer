@@ -15,6 +15,24 @@ Die verzögerten StatusNotifier-Antworten werden in
 Die Freigabe und übrigen Paketprüfungen bleiben in
 [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113).
 
+## Linux-AppImage und IBus – #894
+
+Die Korrektur für [#894](https://github.com/maik3531/Magnolie-Organizer/issues/894)
+packt das GTK-Eingabemodul und die IBus-Clientbibliothek aus der Jammy-Baubasis
+zusammen. Die GTK-Registrierung verweist für IBus auf das Modul der laufenden
+AppImage-Instanz. Der IBus-Dienst und die Auswahl der Eingabemethode gehören
+weiterhin zur Desktopsitzung.
+
+21 gezielte AppImage-Quelltests sowie die GTK-Paketprüfung bestanden.
+Der regulär gebaute Kandidat bestand die [native IBus-Abnahme unter Mint
+22.3 Cinnamon/X11 und Ubuntu 26.04 GNOME](https://github.com/maik3531/Magnolie-Organizer/issues/894#issuecomment-7339057813).
+Im Organizer wurden IBus-Vorbearbeitung und `CommitText` mit „é“,
+die fünf geladenen Bibliotheken aus dem AppImage sowie ein geschützter
+WebKit-Webprozess nachgewiesen. Die Testnotiz blieb nach regulärem
+Schließen und Wiederöffnen erhalten. Unter Ubuntu lief der Organizer
+über XWayland und nutzte im Testgast den vorhandenen optionalen
+Grafik-Kompatibilitätsmodus. Die Paketfreigabe bleibt bei [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113).
+
 ## Debian-Pakettests – #893
 
 Die Testadapter für GTK/WebKit, den benutzereigenen Dienst und die
