@@ -1,0 +1,9 @@
+# #860 – Native Tablet-Schulbereichsauswahl (CI-Kandidat, noch nicht abgenommen)
+
+Basis: aktueller Produkt-main 0ea2f431f06b4d7a3b6b2cd23dd35ccfa96d5cfb; beide tatsächlichen Kotlin-Dateien bytegleich zur gebundenen Regionalbasis 77f27ea4ae0e344c73db819f9ae7eef6a7900af9. 05-kotlin.patch Gitblob 05c46b6b084967f5a187ac3a94c0cd4eb144e087. Erst Regionalstufe, dann tablet-school-scope-860.patch anwenden; die CI komponiert die gesamten gebundenen Regionalstufen. Kein Produkt-main-Merge.
+
+Das bisherige Query.fromMessage weist schoolScopes als unbekanntes Feld ab (Quellbefund). Kandidat: exakte v1-Schulbereichsschlüssel je Gebiet mit ausdrücklichem ferien=true und requestId, unveränderte Legacy-Argumente, verifizierte Profile mit passender Art/Region/Jahr/Schulbereich; keine ungebundene HTTP-Ausweichquelle. Öffentliche Feiertage getrennt; endlicher Katalog ohne belegte Scope-Profile gibt nur öffentliche Daten plus negative Schulbelege zurück. Result.callbackValue spiegelt angenommene explizite Auswahl und Request-ID. MainActivity nutzt bereits die tatsächlichen Query-/Result-Funktionen; keine Änderung an Session-/Restore-Schranken.
+
+Fünf neue JUnit-Methoden im vorhandenen Testhost: exakter Schlüssel/Provenienz/JSON-Echo, fehlerhafte Eingaben, Mehrregion/keine Vereinigung, abweichende/gesperrte/unveröffentlichte Profile, endlicher Katalog/Legacy. Synthetische Profile; keine Quellenregisteränderung. Vorwärts-Textpatch im JS-Isolat gegen die tatsächlichen Regionalquellen nachvollzogen. Workflow führt gezielte Vorher-Reproduktion und vollständigen Kotlin/JUnit-Hosttest aus; **noch kein Compiler- oder Testerfolg behauptet**. Kein Android-SDK/APK-/WebView-/Geräte-/verschlüsselter Speicher-/Live-Quellennachweis; gemeinsame Capability-Verhandlung, UI/Setup und vollständige Länderabdeckung separat offen.
+
+Eigene Reservierung #860 Kommentar 7331419591; GUI-Reservierung 7322773501 unangetastet.
