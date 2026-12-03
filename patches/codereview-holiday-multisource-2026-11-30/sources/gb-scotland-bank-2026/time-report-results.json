@@ -1,0 +1,4810 @@
+{
+  "inputs": {
+    "linux": "ec5f3fe5fb9328e273182517ba65ac4bf3fd8eca",
+    "windows": "290a30d5d5772b3f8628e70acb93848a4fa9d4a1"
+  },
+  "total": 480,
+  "passed": 480,
+  "failed": [],
+  "cases": [
+    {
+      "edition": "linux",
+      "id": "en-GB Scotland command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Scotland actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Scotland printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Scotland local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Scotland gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Scotland no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Edinburgh command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Edinburgh actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Edinburgh printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Edinburgh local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Edinburgh gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Edinburgh no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB England command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB England actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB England printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB England local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB England gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB England no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Wales command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Wales actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Wales printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Wales local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Wales gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Wales no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB country only command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB country only actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB country only printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB country only local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB country only gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB country only no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB disabled command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB disabled actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB disabled printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB disabled local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB disabled gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB disabled no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB school closure command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB school closure actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB school closure printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB school closure local entry minutes",
+      "actual": [
+        29822940,
+        29823420,
+        30
+      ],
+      "expected": [
+        29822940,
+        29823420,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB school closure gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB school closure no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB school return command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB school return actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB school return printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB school return local entry minutes",
+      "actual": [
+        29775420,
+        29775900,
+        30
+      ],
+      "expected": [
+        29775420,
+        29775900,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB school return gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB school return no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Bank control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Bank control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Bank control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Bank control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Bank control gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB Bank control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB HalfDay control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB HalfDay control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB HalfDay control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB HalfDay control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB HalfDay control gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "en-GB HalfDay control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Scotland command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Scotland actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Scotland printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Scotland local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Scotland gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Scotland no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Edinburgh command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Edinburgh actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Edinburgh printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Edinburgh local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Edinburgh gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Edinburgh no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE England command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE England actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE England printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE England local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE England gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE England no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Wales command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Wales actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Wales printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Wales local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Wales gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Wales no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE country only command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE country only actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE country only printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE country only local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE country only gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE country only no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE disabled command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE disabled actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE disabled printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE disabled local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE disabled gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE disabled no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE school closure command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE school closure actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE school closure printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE school closure local entry minutes",
+      "actual": [
+        29822940,
+        29823420,
+        30
+      ],
+      "expected": [
+        29822940,
+        29823420,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE school closure gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE school closure no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE school return command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE school return actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE school return printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE school return local entry minutes",
+      "actual": [
+        29775420,
+        29775900,
+        30
+      ],
+      "expected": [
+        29775420,
+        29775900,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE school return gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE school return no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Bank control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Bank control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Bank control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Bank control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Bank control gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE Bank control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE HalfDay control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE HalfDay control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE HalfDay control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE HalfDay control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE HalfDay control gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "de-DE HalfDay control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Scotland command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Scotland actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Scotland printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Scotland local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Scotland gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Scotland no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Edinburgh command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Edinburgh actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Edinburgh printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Edinburgh local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Edinburgh gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Edinburgh no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG England command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG England actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG England printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG England local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG England gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG England no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Wales command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Wales actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Wales printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Wales local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Wales gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Wales no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG country only command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG country only actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG country only printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG country only local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG country only gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG country only no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG disabled command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG disabled actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG disabled printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG disabled local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG disabled gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG disabled no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG school closure command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG school closure actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG school closure printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG school closure local entry minutes",
+      "actual": [
+        29822940,
+        29823420,
+        30
+      ],
+      "expected": [
+        29822940,
+        29823420,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG school closure gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG school closure no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG school return command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG school return actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG school return printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG school return local entry minutes",
+      "actual": [
+        29775420,
+        29775900,
+        30
+      ],
+      "expected": [
+        29775420,
+        29775900,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG school return gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG school return no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Bank control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Bank control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Bank control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Bank control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Bank control gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG Bank control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG HalfDay control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG HalfDay control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG HalfDay control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG HalfDay control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG HalfDay control gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "ar-EG HalfDay control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Scotland command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Scotland actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Scotland printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Scotland local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Scotland gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Scotland no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Edinburgh command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Edinburgh actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Edinburgh printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Edinburgh local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Edinburgh gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Edinburgh no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL England command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL England actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL England printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL England local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL England gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL England no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Wales command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Wales actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Wales printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Wales local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Wales gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Wales no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL country only command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL country only actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL country only printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL country only local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL country only gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL country only no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL disabled command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL disabled actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL disabled printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL disabled local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL disabled gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL disabled no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL school closure command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL school closure actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL school closure printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL school closure local entry minutes",
+      "actual": [
+        29822940,
+        29823420,
+        30
+      ],
+      "expected": [
+        29822940,
+        29823420,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL school closure gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL school closure no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL school return command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL school return actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL school return printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL school return local entry minutes",
+      "actual": [
+        29775420,
+        29775900,
+        30
+      ],
+      "expected": [
+        29775420,
+        29775900,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL school return gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL school return no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Bank control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Bank control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Bank control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Bank control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Bank control gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL Bank control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL HalfDay control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL HalfDay control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL HalfDay control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL HalfDay control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL HalfDay control gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "pl-PL HalfDay control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Scotland command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Scotland actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Scotland printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Scotland local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Scotland gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Scotland no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Edinburgh command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Edinburgh actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Edinburgh printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Edinburgh local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Edinburgh gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Edinburgh no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB England command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB England actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB England printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB England local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB England gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB England no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Wales command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Wales actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Wales printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Wales local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Wales gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Wales no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB country only command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB country only actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB country only printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB country only local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB country only gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB country only no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB disabled command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB disabled actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB disabled printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB disabled local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB disabled gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB disabled no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB school closure command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB school closure actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB school closure printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB school closure local entry minutes",
+      "actual": [
+        29822940,
+        29823420,
+        30
+      ],
+      "expected": [
+        29822940,
+        29823420,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB school closure gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB school closure no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB school return command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB school return actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB school return printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB school return local entry minutes",
+      "actual": [
+        29775420,
+        29775900,
+        30
+      ],
+      "expected": [
+        29775420,
+        29775900,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB school return gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB school return no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Bank control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Bank control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Bank control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Bank control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Bank control gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB Bank control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB HalfDay control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB HalfDay control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB HalfDay control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB HalfDay control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB HalfDay control gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "en-GB HalfDay control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Scotland command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Scotland actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Scotland printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Scotland local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Scotland gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Scotland no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Edinburgh command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Edinburgh actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Edinburgh printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Edinburgh local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Edinburgh gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Edinburgh no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE England command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE England actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE England printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE England local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE England gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE England no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Wales command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Wales actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Wales printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Wales local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Wales gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Wales no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE country only command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE country only actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE country only printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE country only local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE country only gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE country only no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE disabled command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE disabled actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE disabled printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE disabled local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE disabled gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE disabled no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE school closure command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE school closure actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE school closure printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE school closure local entry minutes",
+      "actual": [
+        29822940,
+        29823420,
+        30
+      ],
+      "expected": [
+        29822940,
+        29823420,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE school closure gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE school closure no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE school return command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE school return actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE school return printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE school return local entry minutes",
+      "actual": [
+        29775420,
+        29775900,
+        30
+      ],
+      "expected": [
+        29775420,
+        29775900,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE school return gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE school return no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Bank control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Bank control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Bank control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Bank control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Bank control gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE Bank control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE HalfDay control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE HalfDay control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE HalfDay control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE HalfDay control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE HalfDay control gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "de-DE HalfDay control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Scotland command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Scotland actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Scotland printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Scotland local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Scotland gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Scotland no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Edinburgh command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Edinburgh actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Edinburgh printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Edinburgh local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Edinburgh gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Edinburgh no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG England command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG England actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG England printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG England local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG England gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG England no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Wales command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Wales actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Wales printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Wales local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Wales gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Wales no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG country only command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG country only actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG country only printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG country only local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG country only gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG country only no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG disabled command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG disabled actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG disabled printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG disabled local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG disabled gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG disabled no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG school closure command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG school closure actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG school closure printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG school closure local entry minutes",
+      "actual": [
+        29822940,
+        29823420,
+        30
+      ],
+      "expected": [
+        29822940,
+        29823420,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG school closure gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG school closure no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG school return command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG school return actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG school return printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG school return local entry minutes",
+      "actual": [
+        29775420,
+        29775900,
+        30
+      ],
+      "expected": [
+        29775420,
+        29775900,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG school return gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG school return no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Bank control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Bank control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Bank control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Bank control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Bank control gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG Bank control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG HalfDay control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG HalfDay control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG HalfDay control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG HalfDay control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG HalfDay control gross pause net totals",
+      "actual": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "expected": [
+        "٠٨:٠٠",
+        "٣٠",
+        "٠٧:٣٠"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "ar-EG HalfDay control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Scotland command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Scotland actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Scotland printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Scotland local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Scotland gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Scotland no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Edinburgh command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Edinburgh actual holiday row",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Edinburgh printable holiday row",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Edinburgh local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Edinburgh gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Edinburgh no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL England command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL England actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL England printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL England local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL England gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL England no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Wales command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Wales actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Wales printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Wales local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Wales gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Wales no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL country only command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL country only actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL country only printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL country only local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL country only gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL country only no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL disabled command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL disabled actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL disabled printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL disabled local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL disabled gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL disabled no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL school closure command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL school closure actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL school closure printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL school closure local entry minutes",
+      "actual": [
+        29822940,
+        29823420,
+        30
+      ],
+      "expected": [
+        29822940,
+        29823420,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL school closure gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL school closure no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL school return command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL school return actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL school return printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL school return local entry minutes",
+      "actual": [
+        29775420,
+        29775900,
+        30
+      ],
+      "expected": [
+        29775420,
+        29775900,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL school return gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL school return no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Bank control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Bank control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Bank control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Bank control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Bank control gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL Bank control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL HalfDay control command",
+      "actual": "zeit_ods",
+      "expected": "zeit_ods",
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL HalfDay control actual holiday row",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL HalfDay control printable holiday row",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL HalfDay control local entry minutes",
+      "actual": [
+        29691900,
+        29692380,
+        30
+      ],
+      "expected": [
+        29691900,
+        29692380,
+        30
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL HalfDay control gross pause net totals",
+      "actual": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "expected": [
+        "08:00",
+        "30",
+        "07:30"
+      ],
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "pl-PL HalfDay control no state mutation",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    }
+  ],
+  "mutations": [
+    {
+      "edition": "linux",
+      "id": "print holiday highlight removed",
+      "detected": true,
+      "failedCases": [
+        "en-GB Scotland printable holiday row",
+        "en-GB Edinburgh printable holiday row",
+        "de-DE Scotland printable holiday row",
+        "de-DE Edinburgh printable holiday row",
+        "ar-EG Scotland printable holiday row",
+        "ar-EG Edinburgh printable holiday row",
+        "pl-PL Scotland printable holiday row",
+        "pl-PL Edinburgh printable holiday row"
+      ]
+    },
+    {
+      "edition": "linux",
+      "id": "class filter removed",
+      "detected": true,
+      "failedCases": [
+        "en-GB country only actual holiday row",
+        "en-GB country only printable holiday row",
+        "en-GB school closure actual holiday row",
+        "en-GB school closure printable holiday row",
+        "en-GB school return actual holiday row",
+        "en-GB school return printable holiday row",
+        "en-GB Bank control actual holiday row",
+        "en-GB Bank control printable holiday row",
+        "en-GB HalfDay control actual holiday row",
+        "en-GB HalfDay control printable holiday row",
+        "de-DE country only actual holiday row",
+        "de-DE country only printable holiday row",
+        "de-DE school closure actual holiday row",
+        "de-DE school closure printable holiday row",
+        "de-DE school return actual holiday row",
+        "de-DE school return printable holiday row",
+        "de-DE Bank control actual holiday row",
+        "de-DE Bank control printable holiday row",
+        "de-DE HalfDay control actual holiday row",
+        "de-DE HalfDay control printable holiday row",
+        "ar-EG country only actual holiday row",
+        "ar-EG country only printable holiday row",
+        "ar-EG school closure actual holiday row",
+        "ar-EG school closure printable holiday row",
+        "ar-EG school return actual holiday row",
+        "ar-EG school return printable holiday row",
+        "ar-EG Bank control actual holiday row",
+        "ar-EG Bank control printable holiday row",
+        "ar-EG HalfDay control actual holiday row",
+        "ar-EG HalfDay control printable holiday row",
+        "pl-PL country only actual holiday row",
+        "pl-PL country only printable holiday row",
+        "pl-PL school closure actual holiday row",
+        "pl-PL school closure printable holiday row",
+        "pl-PL school return actual holiday row",
+        "pl-PL school return printable holiday row",
+        "pl-PL Bank control actual holiday row",
+        "pl-PL Bank control printable holiday row",
+        "pl-PL HalfDay control actual holiday row",
+        "pl-PL HalfDay control printable holiday row"
+      ]
+    },
+    {
+      "edition": "linux",
+      "id": "actual net minutes removed on holidays",
+      "detected": true,
+      "failedCases": [
+        "en-GB Scotland gross pause net totals",
+        "en-GB Edinburgh gross pause net totals",
+        "de-DE Scotland gross pause net totals",
+        "de-DE Edinburgh gross pause net totals",
+        "ar-EG Scotland gross pause net totals",
+        "ar-EG Edinburgh gross pause net totals",
+        "pl-PL Scotland gross pause net totals",
+        "pl-PL Edinburgh gross pause net totals"
+      ]
+    },
+    {
+      "edition": "windows",
+      "id": "print holiday highlight removed",
+      "detected": true,
+      "failedCases": [
+        "en-GB Scotland printable holiday row",
+        "en-GB Edinburgh printable holiday row",
+        "de-DE Scotland printable holiday row",
+        "de-DE Edinburgh printable holiday row",
+        "ar-EG Scotland printable holiday row",
+        "ar-EG Edinburgh printable holiday row",
+        "pl-PL Scotland printable holiday row",
+        "pl-PL Edinburgh printable holiday row"
+      ]
+    },
+    {
+      "edition": "windows",
+      "id": "class filter removed",
+      "detected": true,
+      "failedCases": [
+        "en-GB country only actual holiday row",
+        "en-GB country only printable holiday row",
+        "en-GB school closure actual holiday row",
+        "en-GB school closure printable holiday row",
+        "en-GB school return actual holiday row",
+        "en-GB school return printable holiday row",
+        "en-GB Bank control actual holiday row",
+        "en-GB Bank control printable holiday row",
+        "en-GB HalfDay control actual holiday row",
+        "en-GB HalfDay control printable holiday row",
+        "de-DE country only actual holiday row",
+        "de-DE country only printable holiday row",
+        "de-DE school closure actual holiday row",
+        "de-DE school closure printable holiday row",
+        "de-DE school return actual holiday row",
+        "de-DE school return printable holiday row",
+        "de-DE Bank control actual holiday row",
+        "de-DE Bank control printable holiday row",
+        "de-DE HalfDay control actual holiday row",
+        "de-DE HalfDay control printable holiday row",
+        "ar-EG country only actual holiday row",
+        "ar-EG country only printable holiday row",
+        "ar-EG school closure actual holiday row",
+        "ar-EG school closure printable holiday row",
+        "ar-EG school return actual holiday row",
+        "ar-EG school return printable holiday row",
+        "ar-EG Bank control actual holiday row",
+        "ar-EG Bank control printable holiday row",
+        "ar-EG HalfDay control actual holiday row",
+        "ar-EG HalfDay control printable holiday row",
+        "pl-PL country only actual holiday row",
+        "pl-PL country only printable holiday row",
+        "pl-PL school closure actual holiday row",
+        "pl-PL school closure printable holiday row",
+        "pl-PL school return actual holiday row",
+        "pl-PL school return printable holiday row",
+        "pl-PL Bank control actual holiday row",
+        "pl-PL Bank control printable holiday row",
+        "pl-PL HalfDay control actual holiday row",
+        "pl-PL HalfDay control printable holiday row"
+      ]
+    },
+    {
+      "edition": "windows",
+      "id": "actual net minutes removed on holidays",
+      "detected": true,
+      "failedCases": [
+        "en-GB Scotland gross pause net totals",
+        "en-GB Edinburgh gross pause net totals",
+        "de-DE Scotland gross pause net totals",
+        "de-DE Edinburgh gross pause net totals",
+        "ar-EG Scotland gross pause net totals",
+        "ar-EG Edinburgh gross pause net totals",
+        "pl-PL Scotland gross pause net totals",
+        "pl-PL Edinburgh gross pause net totals"
+      ]
+    }
+  ],
+  "mutationsDetected": 6,
+  "ref": "48cb36626967053dc7a2274b953ad49edd143e73",
+  "catalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007"
+}
