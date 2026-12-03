@@ -1,0 +1,27 @@
+{
+  "country": "FR",
+  "baseRevision": "853c6f61d6d39b321ebf061f4d9df6b358556d52",
+  "complete": false,
+  "scope": "regional statutory abolition commemoration only",
+  "areas": [
+    "FR-YT",
+    "FR-MQ",
+    "FR-GP",
+    "FR-MF",
+    "FR-GY",
+    "FR-BL",
+    "FR-RU"
+  ],
+  "years": [
+    2026,
+    2027,
+    2028
+  ],
+  "confirmedProviderRows": 18,
+  "confirmedAreaYears": 21,
+  "sourceStatus": "legal-scope-and-captured-provider-match",
+  "liveSourceStatus": "unavailable-in-this-run",
+  "productStatus": "integration-not-rechecked",
+  "mayotteAdditionalStatus": "scope-and-dates-open",
+  "deleteAuthority": false
+}

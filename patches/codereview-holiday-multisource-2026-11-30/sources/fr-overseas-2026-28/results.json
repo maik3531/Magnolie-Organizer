@@ -1,0 +1,722 @@
+{
+  "runtime": "V8 function execution",
+  "base": {
+    "passed": 120,
+    "total": 120,
+    "checks": [
+      {
+        "name": "law/decree exact area set",
+        "ok": true
+      },
+      {
+        "name": "seven distinct areas",
+        "ok": true
+      },
+      {
+        "name": "law/decree date FR-YT",
+        "ok": true
+      },
+      {
+        "name": "metadata exact code and ISO FR-YT",
+        "ok": true
+      },
+      {
+        "name": "inventory selectable FR-YT",
+        "ok": true
+      },
+      {
+        "name": "law/decree date FR-MQ",
+        "ok": true
+      },
+      {
+        "name": "metadata exact code and ISO FR-MQ",
+        "ok": true
+      },
+      {
+        "name": "inventory selectable FR-MQ",
+        "ok": true
+      },
+      {
+        "name": "law/decree date FR-GP",
+        "ok": true
+      },
+      {
+        "name": "metadata exact code and ISO FR-GP",
+        "ok": true
+      },
+      {
+        "name": "inventory selectable FR-GP",
+        "ok": true
+      },
+      {
+        "name": "law/decree date FR-MF",
+        "ok": true
+      },
+      {
+        "name": "metadata exact code and ISO FR-MF",
+        "ok": true
+      },
+      {
+        "name": "inventory selectable FR-MF",
+        "ok": true
+      },
+      {
+        "name": "law/decree date FR-GY",
+        "ok": true
+      },
+      {
+        "name": "metadata exact code and ISO FR-GY",
+        "ok": true
+      },
+      {
+        "name": "inventory selectable FR-GY",
+        "ok": true
+      },
+      {
+        "name": "law/decree date FR-BL",
+        "ok": true
+      },
+      {
+        "name": "metadata exact code and ISO FR-BL",
+        "ok": true
+      },
+      {
+        "name": "inventory selectable FR-BL",
+        "ok": true
+      },
+      {
+        "name": "law/decree date FR-RU",
+        "ok": true
+      },
+      {
+        "name": "metadata exact code and ISO FR-RU",
+        "ok": true
+      },
+      {
+        "name": "inventory selectable FR-RU",
+        "ok": true
+      },
+      {
+        "name": "18 provider rows",
+        "ok": true
+      },
+      {
+        "name": "unique source identifiers",
+        "ok": true
+      },
+      {
+        "name": "2026 exact six dates",
+        "ok": true
+      },
+      {
+        "name": "2026-04-27 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2026-04-27 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2026-04-27 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2026-05-22 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2026-05-22 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2026-05-22 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2026-05-27 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2026-05-27 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2026-05-27 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2026-06-10 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2026-06-10 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2026-06-10 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2026-10-09 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2026-10-09 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2026-10-09 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2026-12-20 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2026-12-20 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2026-12-20 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2026 FR-YT single exact date",
+        "ok": true
+      },
+      {
+        "name": "2026 FR-MQ single exact date",
+        "ok": true
+      },
+      {
+        "name": "2026 FR-GP single exact date",
+        "ok": true
+      },
+      {
+        "name": "2026 FR-MF single exact date",
+        "ok": true
+      },
+      {
+        "name": "2026 FR-GY single exact date",
+        "ok": true
+      },
+      {
+        "name": "2026 FR-BL single exact date",
+        "ok": true
+      },
+      {
+        "name": "2026 FR-RU single exact date",
+        "ok": true
+      },
+      {
+        "name": "2026 no extension FR-SP",
+        "ok": true
+      },
+      {
+        "name": "2026 no extension FR-ZA",
+        "ok": true
+      },
+      {
+        "name": "2026 no extension FR-ZB",
+        "ok": true
+      },
+      {
+        "name": "2026 no extension FR-ZC",
+        "ok": true
+      },
+      {
+        "name": "2026 no extension FR-CO",
+        "ok": true
+      },
+      {
+        "name": "2027 exact six dates",
+        "ok": true
+      },
+      {
+        "name": "2027-04-27 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2027-04-27 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2027-04-27 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2027-05-22 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2027-05-22 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2027-05-22 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2027-05-27 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2027-05-27 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2027-05-27 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2027-06-10 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2027-06-10 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2027-06-10 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2027-10-09 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2027-10-09 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2027-10-09 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2027-12-20 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2027-12-20 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2027-12-20 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2027 FR-YT single exact date",
+        "ok": true
+      },
+      {
+        "name": "2027 FR-MQ single exact date",
+        "ok": true
+      },
+      {
+        "name": "2027 FR-GP single exact date",
+        "ok": true
+      },
+      {
+        "name": "2027 FR-MF single exact date",
+        "ok": true
+      },
+      {
+        "name": "2027 FR-GY single exact date",
+        "ok": true
+      },
+      {
+        "name": "2027 FR-BL single exact date",
+        "ok": true
+      },
+      {
+        "name": "2027 FR-RU single exact date",
+        "ok": true
+      },
+      {
+        "name": "2027 no extension FR-SP",
+        "ok": true
+      },
+      {
+        "name": "2027 no extension FR-ZA",
+        "ok": true
+      },
+      {
+        "name": "2027 no extension FR-ZB",
+        "ok": true
+      },
+      {
+        "name": "2027 no extension FR-ZC",
+        "ok": true
+      },
+      {
+        "name": "2027 no extension FR-CO",
+        "ok": true
+      },
+      {
+        "name": "2028 exact six dates",
+        "ok": true
+      },
+      {
+        "name": "2028-04-27 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2028-04-27 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2028-04-27 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2028-05-22 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2028-05-22 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2028-05-22 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2028-05-27 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2028-05-27 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2028-05-27 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2028-06-10 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2028-06-10 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2028-06-10 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2028-10-09 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2028-10-09 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2028-10-09 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2028-12-20 exactly one source row",
+        "ok": true
+      },
+      {
+        "name": "2028-12-20 exact scope",
+        "ok": true
+      },
+      {
+        "name": "2028-12-20 full-day regional public",
+        "ok": true
+      },
+      {
+        "name": "2028 FR-YT single exact date",
+        "ok": true
+      },
+      {
+        "name": "2028 FR-MQ single exact date",
+        "ok": true
+      },
+      {
+        "name": "2028 FR-GP single exact date",
+        "ok": true
+      },
+      {
+        "name": "2028 FR-MF single exact date",
+        "ok": true
+      },
+      {
+        "name": "2028 FR-GY single exact date",
+        "ok": true
+      },
+      {
+        "name": "2028 FR-BL single exact date",
+        "ok": true
+      },
+      {
+        "name": "2028 FR-RU single exact date",
+        "ok": true
+      },
+      {
+        "name": "2028 no extension FR-SP",
+        "ok": true
+      },
+      {
+        "name": "2028 no extension FR-ZA",
+        "ok": true
+      },
+      {
+        "name": "2028 no extension FR-ZB",
+        "ok": true
+      },
+      {
+        "name": "2028 no extension FR-ZC",
+        "ok": true
+      },
+      {
+        "name": "2028 no extension FR-CO",
+        "ok": true
+      },
+      {
+        "name": "no expanded rights or coverage",
+        "ok": true
+      },
+      {
+        "name": "Mayotte extra agreements retained as unknown",
+        "ok": true
+      }
+    ],
+    "scopeFacts": [
+      {
+        "date": "2026-04-27",
+        "id": "584b0723-23b0-49e8-ab38-415f685348cc",
+        "scopes": [
+          "FR-YT"
+        ]
+      },
+      {
+        "date": "2026-05-22",
+        "id": "4b7041da-aed4-4ed7-9619-4f08d0d12f76",
+        "scopes": [
+          "FR-MQ"
+        ]
+      },
+      {
+        "date": "2026-05-27",
+        "id": "bf91d47d-680e-4469-99ab-bd9b157671da",
+        "scopes": [
+          "FR-MF",
+          "FR-GP"
+        ]
+      },
+      {
+        "date": "2026-06-10",
+        "id": "3a6d576b-9f46-4278-a82b-d06b0c170697",
+        "scopes": [
+          "FR-GY"
+        ]
+      },
+      {
+        "date": "2026-10-09",
+        "id": "b3d8f616-2e48-4679-866c-dcfbabfde2dd",
+        "scopes": [
+          "FR-BL"
+        ]
+      },
+      {
+        "date": "2026-12-20",
+        "id": "07cb6c6f-9202-42d3-9e9f-bc34a1e1e3c5",
+        "scopes": [
+          "FR-RU"
+        ]
+      },
+      {
+        "date": "2027-04-27",
+        "id": "140006d4-f811-4ad2-ba3d-530e17815b87",
+        "scopes": [
+          "FR-YT"
+        ]
+      },
+      {
+        "date": "2027-05-22",
+        "id": "3e4fcc06-4fba-4d49-89ee-7a1d20d436f7",
+        "scopes": [
+          "FR-MQ"
+        ]
+      },
+      {
+        "date": "2027-05-27",
+        "id": "a943066f-c954-439a-a9e1-8bb5c6307093",
+        "scopes": [
+          "FR-MF",
+          "FR-GP"
+        ]
+      },
+      {
+        "date": "2027-06-10",
+        "id": "2f24b4a0-ee13-45ec-b37b-09694ed35c28",
+        "scopes": [
+          "FR-GY"
+        ]
+      },
+      {
+        "date": "2027-10-09",
+        "id": "d69ad69b-cc7a-4289-8e43-1fe003697e84",
+        "scopes": [
+          "FR-BL"
+        ]
+      },
+      {
+        "date": "2027-12-20",
+        "id": "a778a8cc-a195-47e7-9d3a-634652eea6d8",
+        "scopes": [
+          "FR-RU"
+        ]
+      },
+      {
+        "date": "2028-04-27",
+        "id": "7e999675-c335-495a-a156-86f2be0f7bda",
+        "scopes": [
+          "FR-YT"
+        ]
+      },
+      {
+        "date": "2028-05-22",
+        "id": "9805611b-89cb-4dbe-935a-7736f1cea7e4",
+        "scopes": [
+          "FR-MQ"
+        ]
+      },
+      {
+        "date": "2028-05-27",
+        "id": "e8b155bb-6a45-4dbd-80b1-065bd2064d99",
+        "scopes": [
+          "FR-MF",
+          "FR-GP"
+        ]
+      },
+      {
+        "date": "2028-06-10",
+        "id": "0504abd6-35bd-41c6-b106-a851137fa5ef",
+        "scopes": [
+          "FR-GY"
+        ]
+      },
+      {
+        "date": "2028-10-09",
+        "id": "5c3fdc79-4273-4d51-8adc-275cd21898b0",
+        "scopes": [
+          "FR-BL"
+        ]
+      },
+      {
+        "date": "2028-12-20",
+        "id": "55f207d6-7e28-45e3-8b23-3caba5ca568e",
+        "scopes": [
+          "FR-RU"
+        ]
+      }
+    ]
+  },
+  "negative": [
+    {
+      "name": "missing row",
+      "detected": true,
+      "failed": [
+        "18 provider rows",
+        "2026 exact six dates",
+        "2026-04-27 exactly one source row",
+        "2026-04-27 exact scope",
+        "2026-04-27 full-day regional public",
+        "2026 FR-YT single exact date"
+      ]
+    },
+    {
+      "name": "wrong date",
+      "detected": true,
+      "failed": [
+        "2026 exact six dates",
+        "2026-04-27 exactly one source row",
+        "2026-04-27 exact scope",
+        "2026-04-27 full-day regional public",
+        "2026 FR-YT single exact date"
+      ]
+    },
+    {
+      "name": "nationwide",
+      "detected": true,
+      "failed": [
+        "2026-04-27 full-day regional public"
+      ]
+    },
+    {
+      "name": "wrong type",
+      "detected": true,
+      "failed": [
+        "2026-04-27 full-day regional public"
+      ]
+    },
+    {
+      "name": "part-day",
+      "detected": true,
+      "failed": [
+        "2026-04-27 full-day regional public"
+      ]
+    },
+    {
+      "name": "missing shared region",
+      "detected": true,
+      "failed": [
+        "2026-05-27 exact scope",
+        "2026 FR-GP single exact date"
+      ]
+    },
+    {
+      "name": "foreign region",
+      "detected": true,
+      "failed": [
+        "2026-04-27 exact scope",
+        "2026 no extension FR-SP"
+      ]
+    },
+    {
+      "name": "duplicate row",
+      "detected": true,
+      "failed": [
+        "18 provider rows",
+        "unique source identifiers",
+        "2026 exact six dates",
+        "2026-04-27 exactly one source row",
+        "2026 FR-YT single exact date"
+      ]
+    },
+    {
+      "name": "extended interval",
+      "detected": true,
+      "failed": [
+        "2026-04-27 full-day regional public"
+      ]
+    },
+    {
+      "name": "wrong ISO",
+      "detected": true,
+      "failed": [
+        "metadata exact code and ISO FR-GP"
+      ]
+    },
+    {
+      "name": "missing UI scope",
+      "detected": true,
+      "failed": [
+        "inventory selectable FR-GP"
+      ]
+    },
+    {
+      "name": "invented delete authority",
+      "detected": true,
+      "failed": [
+        "no expanded rights or coverage"
+      ]
+    }
+  ],
+  "negativePassed": 12
+}

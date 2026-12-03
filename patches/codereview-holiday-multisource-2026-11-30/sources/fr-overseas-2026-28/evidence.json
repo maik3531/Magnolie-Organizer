@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-03",
+  "revision": "853c6f61d6d39b321ebf061f4d9df6b358556d52",
+  "paths": [
+    "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/FR-PublicHolidays.json",
+    "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/FR-Subdivisions.json",
+    "patches/codereview-holiday-regional-2026-11-30/coverage-inventory.json"
+  ],
+  "pins": [
+    "19073a60a65089a46c465713b76cae82d2cf098d",
+    "a8b4c72548a5cf0b028b7ed5fb9517c619f2972a",
+    "b759cac8b32705ad3555efbfb4622139e4948dd0"
+  ],
+  "legalSources": [
+    "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000035902463",
+    "https://www.legifrance.gouv.fr/loda/id/LEGITEXT000019266468/2025-02-02",
+    "https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006072050/LEGISCTA000006160771/2026-05-28"
+  ],
+  "sourceMode": "Legally defined dates transcribed independently from L3422-2 and decree 83-1003 article 1; not raw HTTP bytes; two legal documents are not independent statistical sources.",
+  "years": [
+    2026,
+    2027,
+    2028
+  ],
+  "law": {
+    "FR-YT": "04-27",
+    "FR-MQ": "05-22",
+    "FR-GP": "05-27",
+    "FR-MF": "05-27",
+    "FR-GY": "06-10",
+    "FR-BL": "10-09",
+    "FR-RU": "12-20"
+  },
+  "decree": {
+    "FR-GP": "05-27",
+    "FR-GY": "06-10",
+    "FR-MQ": "05-22",
+    "FR-YT": "04-27",
+    "FR-RU": "12-20",
+    "FR-BL": "10-09",
+    "FR-MF": "05-27"
+  },
+  "iso": {
+    "FR-GP": "FR-971",
+    "FR-GY": "FR-973",
+    "FR-MQ": "FR-972",
+    "FR-YT": "FR-976",
+    "FR-RU": "FR-974",
+    "FR-BL": "FR-BL",
+    "FR-MF": "FR-MF"
+  },
+  "nonScope": [
+    "FR-SP",
+    "FR-ZA",
+    "FR-ZB",
+    "FR-ZC",
+    "FR-CO"
+  ],
+  "mayotteAdditional": "L3422-3 preserves additional holidays provided by collective agreements or usages, including Miradji, Idi-el-Fitri, Idi-el-Kabir, Maoulid. No dates, general entitlement or source completeness established.",
+  "api": "Direct official JSON attempts for seven overseas areas, 2026 and five areas 2028, were inaccessible through web retrieval. No API content, raw bytes or nonpublication inferred.",
+  "status": {
+    "productApproved": false,
+    "complete": false,
+    "deleteAuthority": false,
+    "individualWorkEntitlement": false,
+    "cultureRuleApproved": false
+  }
+}
