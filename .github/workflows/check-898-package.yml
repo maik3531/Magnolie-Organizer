@@ -1,0 +1,132 @@
+name: Installed Mac contact import (issue 898)
+on:
+  push:
+    branches: [check/898-macos-package]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  installed-import:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    env:
+      PRODUCT_SHA: 52b06e58ab105b86718f53ade4fe55d6cee55c4b
+    steps:
+      - name: Check out the GUI test at the triggering commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: packagecheck
+          persist-credentials: false
+      # Expects shell=bash; permissions contents:read, actions:read.
+      # Checkout CI harness at root first; product/ is a separate checkout of the review commit.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 52b06e58ab105b86718f53ade4fe55d6cee55c4b
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Reuse the project's reviewed private CPython SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          arch="$(uname -m)"
+          case "$arch" in
+            arm64) artifact=15122996395; digest=526a51d0bd58824faa33f2453fc94ee2ad62b39deea05eae049805b6ba6e3726 ;;
+            x86_64) artifact=15122883740; digest=319ee90a09cff175bd6e7ca53a8e4e85357a9a3f8476617fbfbacceb78ef024e ;;
+            *) exit 1 ;;
+          esac
+          donor="$RUNNER_TEMP/sdk-donor"
+          sdk="$RUNNER_TEMP/import-python"
+          mkdir "$donor"
+          if gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$donor/artifact.zip"; then
+            echo "$digest  $donor/artifact.zip" | shasum -a 256 -c -
+            ditto -x -k "$donor/artifact.zip" "$donor/proof"
+            cd "$donor/proof"
+            shasum -a 256 -c SHA256SUMS
+            ditto -x -k "Magnolie-Organizer-macOS-2.0.30-beta.1-$arch.zip" "$donor/bundle"
+            contents="$donor/bundle/Magnolie Organizer macOS Beta-2.0.30-beta.1/Magnolie Organizer macOS Beta.app/Contents"
+            mkdir "$sdk"
+            ditto "$contents/Helpers/ImportPython.app" "$sdk/ImportPython.app"
+            cp "$contents/Resources/ImportPython/runtime.json" "$sdk/runtime.json"
+          else
+            python3 "$GITHUB_WORKSPACE/product/Magnolie-Organizer-macOS-Beta/tools/import_python_bundle.py" --download --source-archive "$RUNNER_TEMP/Python-3.15.2.tar.xz" --output "$sdk"
+          fi
+      - name: Generate the exact review source and build its standard optimized DMG
+        working-directory: product
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 52b06e58ab105b86718f53ade4fe55d6cee55c4b
+          if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          (
+            cd magnolie-organizer
+            mkdir -p web/i18n
+            while read -r language; do
+              python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"
+            done < po/LINGUAS
+          )
+          cd Magnolie-Organizer-macOS-Beta
+          python3 tools/project_import_helper.py --prepare-dependencies
+          python3 tools/project_ui.py freeze --confirm-desktop-frozen
+          python3 tools/project_ui.py generate
+          export MACOS_BETA_IMPORT_PYTHON="$RUNNER_TEMP/import-python/ImportPython.app/Contents/MacOS/python3.15"
+          export MACOSX_DEPLOYMENT_TARGET=12.7
+          swift build -c release --build-tests --jobs 3
+          python3 tools/build_dev.py --import-runtime "$RUNNER_TEMP/import-python" --non-notarized-output "$RUNNER_TEMP/candidate" --expected-commit 52b06e58ab105b86718f53ade4fe55d6cee55c4b
+      - name: Install and verify the application from its disk image
+        working-directory: product
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate="$RUNNER_TEMP/candidate"
+          image="$candidate/$(jq -r '.image.name' "$candidate/candidate.json")"
+          test "$(jq -r '.sourceCommit' "$candidate/candidate.json")" = 52b06e58ab105b86718f53ade4fe55d6cee55c4b
+          echo "$(jq -r '.image.sha256' "$candidate/candidate.json")  $image" | shasum -a 256 -c -
+          python3 Magnolie-Organizer-macOS-Beta/tools/candidate_sources.py verify --expected-commit 52b06e58ab105b86718f53ade4fe55d6cee55c4b --proof "$candidate/sources.json"
+          mount="$RUNNER_TEMP/installed-from"
+          mkdir "$mount"
+          hdiutil verify "$image"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$image"
+          trap 'hdiutil detach "$mount"' EXIT
+          app_name="Magnolie Organizer macOS Beta.app"
+          mkdir -p "$HOME/Applications"
+          installed="$HOME/Applications/$app_name"
+          test ! -e "$installed"
+          ditto "$mount/$app_name" "$installed"
+          codesign --verify --strict --deep "$installed"
+          cmp "$mount/$app_name/Contents/Resources/UI/web/anwendung.js" "$installed/Contents/Resources/UI/web/anwendung.js"
+          cmp Magnolie-Organizer-macOS-Beta/Generated/web/anwendung.js "$installed/Contents/Resources/UI/web/anwendung.js"
+          shasum -a 256 "$image" "$installed/Contents/MacOS/Magnolie Organizer macOS Beta" "$installed/Contents/Resources/UI/web/anwendung.js"
+          echo "INSTALLED_APP=$installed" >> "$GITHUB_ENV"
+      - name: Use the installed app and select both files through the macOS Open dialog
+        shell: bash
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          bash packagecheck/run-gui.sh "$INSTALLED_APP" "$RUNNER_TEMP/picker-evidence" "$GITHUB_WORKSPACE/product"
+          codesign --verify --deep --strict "$INSTALLED_APP"
+      - name: Preserve the test record
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mac-contact-picker-${{ matrix.arch }}-evidence
+          path: |
+            ${{ runner.temp }}/picker-evidence/
+            ${{ runner.temp }}/candidate/candidate.json
+          retention-days: 7
+          if-no-files-found: warn
