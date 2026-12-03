@@ -1,0 +1,133 @@
+{
+  "fixtureOnly": true,
+  "sourceBlobs": {
+    "linux": "ec5f3fe5fb9328e273182517ba65ac4bf3fd8eca",
+    "windows": "290a30d5d5772b3f8628e70acb93848a4fa9d4a1"
+  },
+  "results": [
+    {
+      "edition": "linux",
+      "checks": {
+        "originalImport": true,
+        "oldProviderIdentityLost": true,
+        "noProofNoChange": true,
+        "nationalSourceAccepted": true,
+        "oldRowsPreserved": true,
+        "noDeletionAuthority": true,
+        "dateConflictReproduced": true,
+        "foreignAndSchoolNotProjected": true,
+        "allUserLikeDataPreserved": true,
+        "repeatedStableSourceIds": true,
+        "repeatedNoAdditionalRows": true,
+        "exactProjectionDedup": true,
+        "freshBookCorrect": true
+      },
+      "oldRows": 10,
+      "newRows": 10,
+      "storedAfter": 23,
+      "projectedJune": [
+        {
+          "date": "2027-06-04",
+          "name": "June Holiday",
+          "country": "IE",
+          "nationwide": true,
+          "regions": []
+        },
+        {
+          "date": "2027-06-07",
+          "name": "June Holiday",
+          "country": "IE",
+          "nationwide": true,
+          "regions": []
+        }
+      ],
+      "receipt": {
+        "land": "IE",
+        "region": "",
+        "ferien": false,
+        "alleRegionen": false,
+        "jahre": [
+          2027
+        ],
+        "offeneJahre": [],
+        "offeneFeiertagsJahre": [
+          2027
+        ],
+        "quellen": [
+          {
+            "country": "IE",
+            "region": "",
+            "art": "public-holiday",
+            "year": 2027,
+            "sourceId": "ie-statutory-fixture",
+            "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "status": "verified",
+            "scope": "national-statutory-public"
+          }
+        ]
+      }
+    },
+    {
+      "edition": "windows",
+      "checks": {
+        "originalImport": true,
+        "oldProviderIdentityLost": true,
+        "noProofNoChange": true,
+        "nationalSourceAccepted": true,
+        "oldRowsPreserved": true,
+        "noDeletionAuthority": true,
+        "dateConflictReproduced": true,
+        "foreignAndSchoolNotProjected": true,
+        "allUserLikeDataPreserved": true,
+        "repeatedStableSourceIds": true,
+        "repeatedNoAdditionalRows": true,
+        "exactProjectionDedup": true,
+        "freshBookCorrect": true
+      },
+      "oldRows": 10,
+      "newRows": 10,
+      "storedAfter": 23,
+      "projectedJune": [
+        {
+          "date": "2027-06-04",
+          "name": "June Holiday",
+          "country": "IE",
+          "nationwide": true,
+          "regions": []
+        },
+        {
+          "date": "2027-06-07",
+          "name": "June Holiday",
+          "country": "IE",
+          "nationwide": true,
+          "regions": []
+        }
+      ],
+      "receipt": {
+        "land": "IE",
+        "region": "",
+        "ferien": false,
+        "alleRegionen": false,
+        "jahre": [
+          2027
+        ],
+        "offeneJahre": [],
+        "offeneFeiertagsJahre": [
+          2027
+        ],
+        "quellen": [
+          {
+            "country": "IE",
+            "region": "",
+            "art": "public-holiday",
+            "year": 2027,
+            "sourceId": "ie-statutory-fixture",
+            "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "status": "verified",
+            "scope": "national-statutory-public"
+          }
+        ]
+      }
+    }
+  ]
+}
