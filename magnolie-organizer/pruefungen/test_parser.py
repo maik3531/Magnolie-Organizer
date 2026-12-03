@@ -3282,6 +3282,7 @@ class _TrayFensterProbe:
     _tray_telefone = _TrayMenuProbe("Telefone")
     _tray_telefon_verbinden_eintrag = None
     def _tray_telefon_zeigen(self, *_werte): pass
+    def _tray_telefon_cache(self): return {"enabled": True, **self._telefon.report()}
 
 tray_gtk_alt = m.Gtk
 m.Gtk = _TrayGtkProbe

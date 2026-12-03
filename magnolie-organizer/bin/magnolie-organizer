@@ -21784,6 +21784,12 @@ class Fenster(_FENSTER_BASIS):
             self._tray_einstellungen["aktiv"] and
             self._tray_einstellungen["autostart"])
         self._regional = dict(_REGIONAL)
+        self._tray_status_laeuft = False
+        self._tray_status_ausstehend = False
+        self._tray_status_cache = (None, True, {})
+        self._telefon_stand_sperre = threading.Lock()
+        self._telefon_stand_laeuft = False
+        self._telefon_stand_ausstehend = False
         self._tray_indikator = None
         self._tray_art = ""
         self._tray_window_hidden = False
@@ -22241,9 +22247,9 @@ class Fenster(_FENSTER_BASIS):
         GLib.idle_add(lambda: (self.sende_js("App.trayEinstellungen();"), False)[1])
 
     def _tray_telefon_zeigen(self, _eintrag, kennung):
-        if self._gesperrt or not self._telefon:
+        bericht = self._tray_telefon_cache()
+        if bericht.get("enabled") is not True:
             return
-        bericht = self._telefon.report()
         partner = next((item for item in bericht.get("peers", [])
                         if item.get("device_id") == kennung), None)
         if not partner:
@@ -22257,25 +22263,36 @@ class Fenster(_FENSTER_BASIS):
             "kennung": kennung, "name": name, "status": status})
 
     def _tray_telefon_verbinden(self, *_egal):
-        if self._gesperrt or not self._telefon or not self._telefon.enabled:
-            return
-        partner = self._telefon.report().get("peers", [])
-        if not tray_telefon_verbinden_sichtbar(self._tray_einstellungen, True, partner):
+        source = self._telefon
+        bericht = self._tray_telefon_cache()
+        partner = bericht.get("peers", [])
+        if not tray_telefon_verbinden_sichtbar(self._tray_einstellungen, bericht.get("enabled") is True, partner):
             return
         self._tray_zeigen()
+        def verbinden():
+            try:
+                if self._gesperrt or self._telefon is not source:
+                    return
+                frisch = source.tray_report()
+                peers = frisch.get("peers", [])
+                if not tray_telefon_verbinden_sichtbar(self._tray_einstellungen, frisch.get("enabled") is True, peers):
+                    return
+                if ([item.get("device_id") for item in peers] != [item.get("device_id") for item in partner]
+                        or self._gesperrt or self._telefon is not source):
+                    return
+                if peers:
+                    source.resume_connection()
+                else:
+                    source.open_pairing()
+            except Exception as fehler:
+                debug_notiz("tray.phone.reconnect.failed", cause=type(fehler).__name__)
+                self.antwort("App.telefonPairingFehler", {"fehler": _("The phone connection is not available.")})
+            finally:
+                self._telefon_stand_melden()
+
+        threading.Thread(target=verbinden, daemon=True).start()
         if partner:
-            def wiederverbinden():
-                try:
-                    self._telefon.resume_connection()
-                except Exception as fehler:
-                    debug_notiz("tray.phone.reconnect.failed", cause=type(fehler).__name__)
-                    self.antwort("App.telefonPairingFehler", {"fehler": _("The phone connection is not available.")})
-                finally:
-                    self._telefon_stand_melden()
-            threading.Thread(target=wiederverbinden, daemon=True).start()
             self._tray_telefon_zeigen(None, partner[0].get("device_id") or "")
-        else:
-            threading.Thread(target=self._telefon_pairing_oeffnen, daemon=True).start()
 
     def _phone_screen_begin_original(self, parent, probe, width, height, density, *, require_original, track=lambda *_: None, deadline=None):
         """GTK-thread entry after the single explicit native viewing action.
@@ -22654,26 +22671,37 @@ class Fenster(_FENSTER_BASIS):
         if view is not None:
             view.stop()
 
+    def _tray_telefon_cache(self):
+        source, gesperrt, bericht = self._tray_status_cache
+        if not self._gesperrt and not gesperrt and source is self._telefon:
+            return bericht
+        return {}
+
     def _tray_telefone_aktualisieren(self):
         eintrag = getattr(self, "_tray_telefone", None)
         if not eintrag:
             return
-        try:
-            aktiv = bool(not self._gesperrt and self._telefon and self._telefon.enabled)
-            partner_liste = self._telefon.report().get("peers", []) if aktiv else []
-        except (IPCError, OSError):
-            debug_ausnahme("phone.tray.peers_unavailable")
-            aktiv, partner_liste = False, []
+        bericht = self._tray_telefon_cache()
+        aktiv = bericht.get("enabled") is True
+        partner_liste = bericht.get("peers", []) if aktiv else []
+        partner_liste = sorted(partner_liste,
+                              key=lambda p: str(p.get("display_name") or "").casefold())
+        view = getattr(self, "_phone_screen_window", None)
+        spiegeln = not self._gesperrt and view is not None and view.available
+        verbinden = getattr(self, "_tray_telefon_verbinden_eintrag", None)
+        verbinden_sichtbar = bool(verbinden and tray_telefon_verbinden_sichtbar(
+            self._tray_einstellungen, aktiv, partner_liste))
+        signatur = (eintrag, view if spiegeln else None, verbinden_sichtbar, aktiv,
+                    tuple((p.get("device_id"), p.get("display_name")) for p in partner_liste))
+        if signatur == getattr(self, "_tray_telefon_menue_signatur", None):
+            return
         untermenue = Gtk.Menu()
-        for partner in sorted(partner_liste,
-                              key=lambda p: str(p.get("display_name") or "").casefold()):
+        for partner in partner_liste:
             name = str(partner.get("display_name") or _("Unknown phone"))[:60]
             telefon = Gtk.MenuItem(label=name)
             telefon.connect("activate", self._tray_telefon_zeigen,
                             partner.get("device_id") or "")
             untermenue.append(telefon)
-        view = getattr(self, "_phone_screen_window", None)
-        spiegeln = not self._gesperrt and view is not None and view.available
         if spiegeln:
             for label, action in ((_('Show phone screen'), view.show), (_('Stop screen mirroring'), view.stop)):
                 item = Gtk.MenuItem(label=label)
@@ -22681,10 +22709,10 @@ class Fenster(_FENSTER_BASIS):
                 untermenue.append(item)
         eintrag.set_submenu(untermenue)
         eintrag.set_visible(spiegeln or (aktiv and bool(partner_liste)))
-        verbinden = getattr(self, "_tray_telefon_verbinden_eintrag", None)
         if verbinden:
-            verbinden.set_visible(tray_telefon_verbinden_sichtbar(self._tray_einstellungen, aktiv, partner_liste))
+            verbinden.set_visible(verbinden_sichtbar)
         untermenue.show_all()
+        self._tray_telefon_menue_signatur = signatur
 
     def _tray_beenden(self, *_egal):
         self._beenden_anfragen()
@@ -22702,6 +22730,7 @@ class Fenster(_FENSTER_BASIS):
                     display=bool(os.environ.get("DISPLAY")),
                     session_bus=bool(os.environ.get("DBUS_SESSION_BUS_ADDRESS")))
         if not aktiv:
+            self._tray_status_cache = (None, True, {})
             if self._tray_indikator:
                 if self._tray_art in ("statusicon", "xapp"):
                     self._tray_indikator.set_visible(False)
@@ -22717,6 +22746,7 @@ class Fenster(_FENSTER_BASIS):
                 self._tray_indikator.set_status(AppIndicator.IndicatorStatus.ACTIVE)
             self._tray_zaehler_anzeigen()
             self._tray_telefone_aktualisieren()
+            self._tray_status_planen()
             return True
         try:
             desktop = str(os.environ.get("XDG_CURRENT_DESKTOP") or "").upper()
@@ -22778,7 +22808,7 @@ class Fenster(_FENSTER_BASIS):
             self._tray_indikator = indikator
             self._tray_menu = menu
             self._tray_telefone_aktualisieren()
-            self._tray_medien_aktualisieren()
+            self._tray_status_planen()
             debug_notiz("tray.update.ready", indicator_type=self._tray_art)
             return True
         except Exception as fehler:
@@ -22845,24 +22875,67 @@ class Fenster(_FENSTER_BASIS):
             self._tray_indikator.set_icon_full(symbol, FENSTER_TITEL)
         self._tray_medien_symbol = (self._tray_indikator, schluessel)
 
-    def _tray_medien_aktualisieren(self):
-        # Read current native ownership, not the possibly delayed event payload.
-        try:
-            bericht = self._telefon.report() if self._telefon else {}
-        except (IPCError, OSError):
-            debug_ausnahme("phone.tray.media_unavailable")
-            bericht = {}
+    def _tray_status_planen(self):
+        """GTK entry: at most one read and one pending refresh per window."""
+        indikator = self._tray_indikator
+        if not indikator or self._wirklich_beenden:
+            return False
+        if self._tray_status_laeuft:
+            self._tray_status_ausstehend = True
+            return False
+        self._tray_status_laeuft = True
+        source, gesperrt = self._telefon, self._gesperrt
+
+        def lesen():
+            bericht, kde, personal = {}, {}, False
+            try:
+                if source is not None:
+                    bericht = source.tray_report()
+                if isinstance(source, PhoneServiceProxy):
+                    personal = tray_personal_sync_stand(source)
+            except (IPCError, OSError):
+                debug_ausnahme("phone.tray.status_unavailable")
+            finally:
+                kde = tray_kde_verbindungsstand()
+                GLib.idle_add(anwenden, bericht, kde, personal)
+
+        def anwenden(bericht, kde, personal):
+            self._tray_status_laeuft = False
+            ausstehend = self._tray_status_ausstehend
+            self._tray_status_ausstehend = False
+            if not self._wirklich_beenden and self._tray_indikator:
+                aktuell = (indikator is self._tray_indikator and source is self._telefon
+                           and gesperrt == self._gesperrt)
+                if aktuell and not ausstehend:
+                    self._tray_status_cache = (source, gesperrt, bericht if not gesperrt else {})
+                    if not isinstance(source, PhoneServiceProxy):
+                        personal = tray_personal_sync_stand(source)
+                    self._tray_medien_aktualisieren(bericht, kde, personal)
+                    self._tray_telefone_aktualisieren()
+                if ausstehend or not aktuell:
+                    self._tray_status_planen()
+            return False
+
+        threading.Thread(target=lesen, daemon=True, name="magnolie-tray-status").start()
+        return False
+
+    def _tray_medien_aktualisieren(self, bericht, kde, personal):
         aktiv = bericht.get("media_activity") or {}
         self._tray_medien = (aktiv.get("synchronizing") is True or getattr(self, '_sync_laeuft', False) is True,
                             aktiv.get("camera") is True)
-        self._tray_verbindungen = tray_verbindungsstand(bericht, tray_kde_verbindungsstand())
+        self._tray_verbindungen = tray_verbindungsstand(bericht, kde)
         self._tray_spiegelung = aktiv.get('mirroring') is True
-        self._tray_personal_sync = tray_personal_sync_stand(self._telefon)
+        self._tray_personal_sync = personal
         self._tray_zaehler_anzeigen()
         return False
 
     def _tray_personal_sync_aktualisieren(self):
-        self._tray_personal_sync = tray_personal_sync_stand(self._telefon)
+        # The local activity counter deliberately does not take the phone
+        # service monitor. Daemon IPC, however, belongs on the worker.
+        phone = self._telefon
+        if isinstance(phone, PhoneServiceProxy):
+            return self._tray_status_planen()
+        self._tray_personal_sync = tray_personal_sync_stand(phone)
         self._tray_zaehler_anzeigen()
         return False
 
@@ -22960,6 +23033,8 @@ class Fenster(_FENSTER_BASIS):
         fenster_zustand_schreiben(self._fenster)
 
     def _bei_ende(self, *_egal):
+        self._wirklich_beenden = True
+        self._tray_status_cache = (None, True, {})
         if (getattr(self, "_phone_screen_window", None) is not None or
                 getattr(self, "_phone_screen_daemon_pending", None) is not None):
             self._phone_screen_stop()
@@ -24143,7 +24218,7 @@ class Fenster(_FENSTER_BASIS):
                 threading.Thread(target=lambda: self._telefon_mcp(nachricht), daemon=True).start()
 
         elif befehl == "telefon_stand":
-            threading.Thread(target=self._telefon_stand_melden, daemon=True).start()
+            self._telefon_stand_melden()
 
         elif befehl == "kde_mcp":
             threading.Thread(target=lambda: self._kde_mcp(nachricht), daemon=True).start()
@@ -25627,6 +25702,7 @@ class Fenster(_FENSTER_BASIS):
         self._speicher_text_verwerfen()
         self._kennwort = getattr(self, "_kennwort", "")
         self._gesperrt = True
+        self._tray_status_cache = (None, True, {})
         if (getattr(self, "_phone_screen_window", None) is not None or
                 getattr(self, "_phone_screen_daemon_pending", None) is not None):
             self._phone_screen_stop()
@@ -26316,7 +26392,7 @@ class Fenster(_FENSTER_BASIS):
             GLib.idle_add(self._tray_personal_sync_aktualisieren)
             return
         if art == "media_activity":
-            GLib.idle_add(self._tray_medien_aktualisieren)
+            GLib.idle_add(self._tray_status_planen)
             return
         if art == "incoming_call":
             nutzlast = telefon_anreichern(nutzlast, _REGIONAL["homeCountry"],
@@ -27311,6 +27387,8 @@ class Fenster(_FENSTER_BASIS):
 
     def _telefon_dienst_pflegen(self, start_listener=True):
         with self._telefon_sperre:
+            if getattr(self, "_wirklich_beenden", False):
+                return False
             if not start_listener and self._telefon is not None:
                 return False
             stand = background_settings_read()
@@ -27637,6 +27715,36 @@ class Fenster(_FENSTER_BASIS):
         return bericht
 
     def _telefon_stand_melden(self):
+        # The full report still probes Bluetooth for the settings page. Never
+        # run it (or proxy service maintenance) in a GTK/event callback.
+        with self._telefon_stand_sperre:
+            if self._wirklich_beenden:
+                return
+            if self._telefon_stand_laeuft:
+                self._telefon_stand_ausstehend = True
+                return
+            self._telefon_stand_laeuft = True
+        GLib.idle_add(self._tray_status_planen)
+        threading.Thread(target=self._telefon_stand_arbeiter, daemon=True,
+                         name="magnolie-phone-status").start()
+
+    def _telefon_stand_arbeiter(self):
+        try:
+            while not self._wirklich_beenden:
+                self._telefon_stand_lesen()
+                with self._telefon_stand_sperre:
+                    if not self._telefon_stand_ausstehend:
+                        self._telefon_stand_laeuft = False
+                        return
+                    self._telefon_stand_ausstehend = False
+        except Exception:
+            with self._telefon_stand_sperre:
+                self._telefon_stand_laeuft = self._telefon_stand_ausstehend = False
+            raise
+        with self._telefon_stand_sperre:
+            self._telefon_stand_laeuft = self._telefon_stand_ausstehend = False
+
+    def _telefon_stand_lesen(self):
         self._kde_legacy_einstellungen_migrieren()
         _kdeconnect_backend(self._kde_ereignis)
         if self._telefon:
@@ -27644,11 +27752,14 @@ class Fenster(_FENSTER_BASIS):
                 self._telefon.replay_personal_sync()
             except (IPCError, OSError):
                 debug_ausnahme("phone.status.replay_unavailable")
-        self.antwort("App.telefonStand", self._telefon_bericht())
+        bericht = self._telefon_bericht()
+        if self._wirklich_beenden:
+            return
+        self.antwort("App.telefonStand", bericht)
         current_call = getattr(self, "_aktueller_anruf_hinweis", None)
         if current_call and not self._gesperrt:
             self._telefon_ereignis("incoming_call", current_call)
-        GLib.idle_add(lambda: (self._tray_telefone_aktualisieren(), self._tray_medien_aktualisieren(), False)[2])
+        GLib.idle_add(self._tray_status_planen)
 
     def _telefon_backupziel(self,nachricht):
         """Read native owners off the UI thread, then open only a native picker."""
@@ -28154,7 +28265,7 @@ class Fenster(_FENSTER_BASIS):
 
     def _kde_ereignis(self, art, nutzlast):
         if art in ('connection_changed', 'pairing_status'):
-            GLib.idle_add(self._tray_medien_aktualisieren)
+            GLib.idle_add(self._tray_status_planen)
         if art == 'digitizer':
             def zeichnen():
                 if self._organizer_vertraut():
@@ -30541,7 +30652,7 @@ class Fenster(_FENSTER_BASIS):
         debug_einrichten()
         start = time.monotonic()
         debug_notiz("sync.begin")
-        tray_refresh = getattr(self, '_tray_medien_aktualisieren', None)
+        tray_refresh = getattr(self, '_tray_status_planen', None)
         if callable(tray_refresh):GLib.idle_add(tray_refresh)
         try:
             if nachricht.get("mcp") is True:

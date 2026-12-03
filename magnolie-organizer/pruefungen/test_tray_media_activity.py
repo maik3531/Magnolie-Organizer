@@ -95,6 +95,13 @@ def ui_methods(*names):
     return namespace
 
 
+def render_fixture(methods, window):
+    """Supply a fresh fixture snapshot to the GTK renderer without worker timing."""
+    snapshot = window._telefon.report() if window._telefon else {}
+    return methods['_tray_medien_aktualisieren'](window, snapshot,
+        methods['tray_kde_verbindungsstand'](), False)
+
+
 @pytest.mark.parametrize('kind', ['appindicator', 'xapp', 'statusicon'])
 def test_actual_frontend_reads_current_owner_status_and_preserves_notification_badge(kind, monkeypatch):
     names = ('_tray_medien_aktualisieren', '_tray_zaehler_anzeigen', '_tray_medien_symbol_setzen')
@@ -110,17 +117,17 @@ def test_actual_frontend_reads_current_owner_status_and_preserves_notification_b
         _tray_indikator=indicator, _tray_art=kind, _tray_einstellungen={'zaehler': True}, _tray_zaehler=7)
     for name in names: setattr(window, name, lambda *args, name=name: methods[name](window, *args))
     try:
-        assert window._tray_medien_aktualisieren() is False
+        assert render_fixture(methods, window) is False
         assert window._tray_medien == (True, True)
         assert any('book-1-1-0-0-0.svg' in str(args) for _, args in calls)
         assert any('Synchronizing …' in str(args) and 'Phone camera active' in str(args) and '7 notifications' in str(args)
                    for name, args in calls if name == 'set_tooltip_text')
         if kind != 'statusicon': assert any(name == 'set_label' and args[0] == '7' for name, args in calls)
         state.update(synchronizing=False) # Stale END refresh still retains live camera.
-        window._tray_medien_aktualisieren()
+        render_fixture(methods, window)
         assert window._tray_medien == (False, True)
         state.update(camera=False)
-        window._tray_medien_aktualisieren()
+        render_fixture(methods, window)
         assert window._tray_medien == (False, False)
         assert any(args[0] == 'magnolie-organizer' for name, args in calls if name in ('set_icon_full', 'set_icon_name', 'set_from_icon_name'))
     finally:
@@ -142,7 +149,7 @@ def test_actual_daemon_ticket_and_frontend_refresh_use_live_state_not_queued_end
     state = {'synchronizing': True, 'camera': False}
     window = SimpleNamespace(_telefon=SimpleNamespace(report=lambda: {'media_activity': dict(state)}))
     window._tray_zaehler_anzeigen = lambda: refreshes.append(window._tray_medien)
-    window._tray_medien_aktualisieren = lambda: methods['_tray_medien_aktualisieren'](window)
+    window._tray_status_planen = lambda: render_fixture(methods, window)
     methods['_telefon_ereignis'](window, event['event'], {'synchronizing': False})
     assert not refreshes # GTK updates are marshalled, never made on the worker lane.
     function, args = pending.pop(0); function(*args)
@@ -166,7 +173,7 @@ def test_icon_render_failure_does_not_suppress_existing_badge_or_tooltip():
 
 
 def test_phone_status_refresh_after_service_replacement_does_not_keep_old_activity_icon():
-    methods = ui_methods('_telefon_stand_melden', '_tray_medien_aktualisieren')
+    methods = ui_methods('_telefon_stand_lesen', '_tray_medien_aktualisieren')
     queued = []; calls = []
     methods['GLib'] = SimpleNamespace(idle_add=lambda function: queued.append(function))
     methods['_kdeconnect_backend'] = lambda callback: None
@@ -176,8 +183,9 @@ def test_phone_status_refresh_after_service_replacement_does_not_keep_old_activi
         antwort=lambda *args: calls.append('status'), _telefon_bericht=lambda: {},
         _tray_telefone_aktualisieren=lambda: calls.append('menu'))
     window._tray_zaehler_anzeigen = lambda: calls.append(window._tray_medien)
-    window._tray_medien_aktualisieren = lambda: methods['_tray_medien_aktualisieren'](window)
-    methods['_telefon_stand_melden'](window)
+    window._wirklich_beenden = False
+    window._tray_status_planen = lambda: (calls.append('menu'), render_fixture(methods, window))[1]
+    methods['_telefon_stand_lesen'](window)
     assert window._tray_medien == (True, False)
     assert queued.pop()() is False
     assert window._tray_medien == (False, False) and calls == ['status', 'menu', (False, False)]

@@ -36,6 +36,10 @@ class Phone:
         self.check('report')
         return deepcopy(self.live)
 
+    def tray_report(self):
+        self.check('enabled')
+        return self.report()
+
     def replay_personal_sync(self):
         self.check('replay')
         self.replayed += 1
@@ -52,12 +56,16 @@ def status_host(monkeypatch):
     monkeypatch.setattr(product, '_kdeconnect_backend', lambda *args: None)
     monkeypatch.setattr(product, 'kdeconnect_sms_stand', lambda: {'available': True})
     monkeypatch.setattr(product, 'tray_kde_verbindungsstand', lambda: {'connected': True, 'count': 1})
-    monkeypatch.setattr(product, 'GLib', SimpleNamespace(idle_add=lambda callback: queued.append(callback)))
-    window = SimpleNamespace(_telefon_fehler='', _gesperrt=False,
+    monkeypatch.setattr(product, 'GLib', SimpleNamespace(idle_add=lambda callback, *args: queued.append(lambda: callback(*args))))
+    window = SimpleNamespace(_telefon_fehler='', _gesperrt=False, _wirklich_beenden=False,
+        _tray_indikator=object(), _tray_status_laeuft=False, _tray_status_ausstehend=False,
+        _tray_status_cache=(None, True, {}),
         _telefon_dienst_pflegen=lambda: None, _kde_legacy_einstellungen_migrieren=lambda: None,
         _kde_ereignis=lambda *args: None, antwort=lambda *args: answers.append(args),
         _tray_telefone_aktualisieren=lambda: None, _tray_zaehler_anzeigen=lambda: None)
-    for name in ('_telefon_bericht', '_tray_medien_aktualisieren'):
+    monkeypatch.setattr(product, 'threading', SimpleNamespace(
+        Thread=lambda target, **_kw: SimpleNamespace(start=target)))
+    for name in ('_telefon_bericht', '_tray_medien_aktualisieren', '_tray_status_planen', '_tray_telefon_cache'):
         setattr(window, name, MethodType(getattr(product.Fenster, name), window))
     return window, queued, answers, diagnostics
 
@@ -89,29 +97,29 @@ def test_failed_phone_status_clears_stale_capabilities_and_recovers(status_host,
 def test_replay_failure_does_not_suppress_status_or_later_tray_refresh(status_host, error):
     window, queued, answers, diagnostics = status_host
     window._telefon = phone = Phone(error, 'replay')
-    product.Fenster._telefon_stand_melden(window)
+    product.Fenster._telefon_stand_lesen(window)
     assert answers[-1][0] == 'App.telefonStand' and answers[-1][1]['listening']
-    assert len(queued) == 1 and queued.pop()() is False
+    assert len(queued) == 1 and queued.pop()() is False and queued.pop()() is False
     assert window._tray_verbindungen == (True, True) and diagnostics
     phone.stage = None
-    product.Fenster._telefon_stand_melden(window)
-    assert phone.replayed == 1 and len(answers) == 2 and queued.pop()() is False
+    product.Fenster._telefon_stand_lesen(window)
+    assert phone.replayed == 1 and len(answers) == 2 and queued.pop()() is False and queued.pop()() is False
 
 
 @pytest.mark.parametrize('error', [IPCError, OSError])
 def test_failed_media_status_retires_phone_icons_but_preserves_other_native_activity(status_host, error):
-    window, _, _, diagnostics = status_host
+    window, queued, _, diagnostics = status_host
     window._telefon = phone = Phone(error, 'report')
     window._tray_medien = (True, True)
     window._tray_verbindungen = (True, True)
     window._tray_spiegelung = True
     window._sync_laeuft = True
-    assert window._tray_medien_aktualisieren() is False
+    assert window._tray_status_planen() is False and queued.pop()() is False
     assert window._tray_medien == (True, False)
     assert window._tray_verbindungen == (False, True)
     assert window._tray_spiegelung is False and diagnostics
     phone.stage = None
-    assert window._tray_medien_aktualisieren() is False
+    assert window._tray_status_planen() is False and queued.pop()() is False
     assert window._tray_medien == (True, True)
     assert window._tray_verbindungen == (True, True) and window._tray_spiegelung is True
 
@@ -132,31 +140,32 @@ class Item:
 @pytest.mark.parametrize('error', [IPCError, OSError])
 @pytest.mark.parametrize('stage', ['enabled', 'report'])
 def test_failed_tray_phone_read_hides_stale_peer_but_keeps_existing_stop_action(status_host, monkeypatch, error, stage):
-    window, _, _, diagnostics = status_host
+    window, queued, _, diagnostics = status_host
     monkeypatch.setattr(product, 'Gtk', SimpleNamespace(Menu=Menu, MenuItem=Item))
     window._telefon = phone = Phone(error, stage)
     window._tray_telefone = Item()
     window._tray_telefon_verbinden_eintrag = Item()
     window._tray_einstellungen = {}
     window._tray_telefon_zeigen = lambda *args: None
+    window._tray_telefone_aktualisieren = MethodType(product.Fenster._tray_telefone_aktualisieren, window)
     window._phone_screen_window = SimpleNamespace(available=True, show=lambda: None, stop=lambda: None)
 
-    product.Fenster._tray_telefone_aktualisieren(window)
+    window._tray_status_planen(); queued.pop()()
     assert [item.label for item in window._tray_telefone.submenu.items] == ['Show phone screen', 'Stop screen mirroring']
     assert window._tray_telefone.visible and not window._tray_telefon_verbinden_eintrag.visible
     assert diagnostics
     window._phone_screen_window = None
-    product.Fenster._tray_telefone_aktualisieren(window)
+    window._tray_status_planen(); queued.pop()()
     assert not window._tray_telefone.visible and window._tray_telefone.submenu.items == []
     phone.stage = None
-    product.Fenster._tray_telefone_aktualisieren(window)
+    window._tray_status_planen(); queued.pop()()
     assert window._tray_telefone.visible
     assert [item.label for item in window._tray_telefone.submenu.items] == ['Fixture phone']
 
 
 @pytest.mark.parametrize('method,stage', [
-    ('_telefon_bericht', 'report'), ('_telefon_stand_melden', 'replay'),
-    ('_tray_medien_aktualisieren', 'report'), ('_tray_telefone_aktualisieren', 'enabled')])
+    ('_telefon_bericht', 'report'), ('_telefon_stand_lesen', 'replay'),
+    ('_tray_status_planen', 'report'), ('_tray_status_planen', 'enabled')])
 def test_status_guards_do_not_hide_unrelated_programming_errors(status_host, method, stage):
     window, _, _, _ = status_host
     window._telefon = Phone(TypeError, stage)

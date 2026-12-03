@@ -4353,6 +4353,20 @@ class PhoneService:
                 raise ValueError('file_desktop_native_route_unavailable')
         connection.receive(payload)
 
+    def tray_report(self):
+        """Read only live phone state; never discover Bluetooth adapters/devices."""
+        with self.lock:
+            peers = [(peer.get("device_id", ""), peer.get("display_name", ""),
+                      peer.get("last_contact_ms", 0)) for peer in self.store.peers]
+            transports = dict(self.connection_transports)
+            enabled = self.enabled is True
+        return {"enabled": enabled, "media_activity": self._native_media_activity(),
+                "peers": [{"device_id": peer_id, "display_name": name,
+                           "last_contact_ms": last_contact,
+                           "state": "online_" + transports[peer_id] if transports.get(peer_id) else "offline",
+                           "status": without_device_identifiers(self.store.status(peer_id))}
+                          for peer_id, name, last_contact in peers]}
+
     def report(self):
         with self.lock:
             for peer_id, value in list(self.transient_identifiers.items()):
