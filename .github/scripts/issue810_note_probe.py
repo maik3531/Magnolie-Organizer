@@ -209,29 +209,33 @@ def compare_rules(adb, owner, state, candidate, summary, evidence):
     adb(['shell', 'wm', 'size', '800x660'], 10)
     adb(['shell', 'wm', 'density', '160'], 10)
     variants = summary['instrumentationComparisons'] = []
-    for variant in ('packaged',):
-        session.prepare_test_process(owner, state, 'note-layout-' + variant)
-        output = adb(['shell', 'am', 'instrument', '-w', '-r', '-e', 'stage', 'note-layout-probe',
-                      '-e', 'variant', variant, '-e', 'case', 'note-layout-' + variant,
+    for stage in ('note-layout-probe', 'note-layout-reopen'):
+        session.prepare_test_process(owner, state, stage)
+        output = adb(['shell', 'am', 'instrument', '-w', '-r', '-e', 'stage', stage,
+                      '-e', 'variant', 'packaged', '-e', 'case', stage,
                       '-e', 'injector', 'shell', PACKAGE + '.test/' +
                       'io.gitlab.maik3531.magnolietabletbeta.NativeTabletInstrumentation'], 120)
         marker = 'INSTRUMENTATION_RESULT: stream='
         if marker not in output:
-            raise RuntimeError('No instrumentation result')
+            raise RuntimeError('No instrumentation result for ' + stage)
         proof, _ = json.JSONDecoder().raw_decode(output.split(marker, 1)[1].lstrip())
-        if proof.get('sourceHash') != candidate['sourceHash'] or proof.get('stage') != 'note-layout-probe':
+        if proof.get('sourceHash') != candidate['sourceHash'] or proof.get('stage') != stage:
             raise RuntimeError('Unbound instrumentation result')
-        checks = [c for c in proof['checks'] if c['name'].startswith('note surface: ') or c['name'] in (
+        checks = [c for c in proof['checks'] if c['name'].startswith(('note surface: ', 'cold reopen: ')) or c['name'] in (
             'note layout geometry', 'actual body tap', 'original body unreachable',
             'trusted focus then native keys and independent fields after SaveACK')]
         error = str(proof.get('error') or '')
         diagnostic = next((line.strip() for line in error.splitlines() if line.strip()), '')[:240]
-        variants.append(dict(variant=variant, checks=checks, passed=proof.get('passed') is True,
+        variants.append(dict(variant='packaged', stage=stage, checks=checks, passed=proof.get('passed') is True,
                              diagnostic=diagnostic))
         if proof.get('passed') is not True or not re.search(r'INSTRUMENTATION_CODE:\s*-1\b', output):
-            raise RuntimeError('Incomplete measurement on ' + variant)
-        if not any(c['name'].endswith('after SaveACK') for c in checks):
-            raise RuntimeError('Patched body input was not proved')
+            raise RuntimeError('Incomplete measurement on ' + stage)
+        names = {c['name'] for c in checks}
+        required = ({'trusted focus then native keys and independent fields after SaveACK'}
+                    if stage == 'note-layout-probe' else {'cold reopen: process changed',
+                    'cold reopen: same note ID and exact editor values', 'cold reopen: exact vault values'})
+        if not required <= names:
+            raise RuntimeError('Incomplete instrumentation checks on ' + stage)
     return dict(status='passed', scope='instrumented debug WebView on the same signed beta bytes')
 
 

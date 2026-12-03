@@ -77,6 +77,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "permissions-revoked" -> systemPermissions(revoked = true)
                 "domains" -> domains()
                 "note-layout-probe" -> noteLayoutProbe()
+                "note-layout-reopen" -> noteLayoutReopen()
                 "basics" -> basics()
                 "restart" -> {launch(); assertPersisted()}
                 "layout" -> {launch(); checkLayout(); navigation()}
@@ -107,7 +108,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "verify-reboot" -> verifyReboot()
                 else -> error("Unknown stage")
             }
-            if (stage !in listOf("services", "system-records", "absolute-notifications", "note-layout-probe")) capture(stage)
+            if (stage !in listOf("services", "system-records", "absolute-notifications", "note-layout-probe", "note-layout-reopen")) capture(stage)
         } catch(t: Throwable) {
             error=t
             android.util.Log.e("TabletNativeTest","FAIL $stage",t)
@@ -864,6 +865,39 @@ class NativeTabletInstrumentation : Instrumentation() {
         val text = row.getString("text")
         check(row.getString("titel")==title && text.contains("BodyProbe") && text.replaceFirst("BodyProbe","")==originalBody)
         pass("trusted focus then native keys and independent fields after SaveACK",true)
+        val receipt = File(targetContext.filesDir, "note-layout-reopen.json")
+        check(receipt.createNewFile()) {"Compact fixture receipt already exists"}
+        receipt.writeText(JSONObject().put("id",row.getString("id")).put("titel",title)
+            .put("text",text).put("pid",android.os.Process.myPid()).toString())
+    }
+
+    private fun noteLayoutReopen() {
+        check(android.os.Build.VERSION.SDK_INT == 35 && targetContext.packageName.endsWith(".tablet.beta"))
+        val receipt = File(targetContext.filesDir, "note-layout-reopen.json")
+        val expected = JSONObject(receipt.readText())
+        val oldPid = expected.getInt("pid")
+        val newPid = android.os.Process.myPid()
+        check(oldPid > 0 && newPid != oldPid) {"Compact fixture did not reopen in a new process"}
+        pass("cold reopen: process changed",JSONObject().put("before",oldPid).put("after",newPid))
+        launch()
+        val id = JSONObject.quote(expected.getString("id"))
+        val title = expected.getString("titel")
+        val text = expected.getString("text")
+        val tab = "document.querySelector('button[data-fokus=\"register:notizen\"]')"
+        check(value("!!$tab") == "true") {"Notes register button missing"}
+        raw("$tab.click()")
+        val rows = "Array.from(document.querySelectorAll('[data-notiz-id]')).filter(n=>n.dataset.notizId===$id)"
+        waitFor("saved compact note page button") {value("$rows.length===1 && !!$rows[0].querySelector('button.zeilen-aktion')") == "true"}
+        raw("$rows[0].querySelector('button.zeilen-aktion').click()")
+        waitFor("compact note row selected") {value("$rows[0]?.querySelector('button.zeilen-aktion')?.getAttribute('aria-current')==='true'") == "true"}
+        val values = JSONObject(value("({title:document.querySelector('#notiz-titel').value,body:document.querySelector('#notiz-text').innerText})"))
+        check(values.getString("title")==title && values.getString("body")==text) {"Reopened editor differs from compact fixture"}
+        pass("cold reopen: same note ID and exact editor values",true)
+        val notes = requireNotNull(vault().read()).getJSONObject("data").getJSONArray("notizen")
+        val row = (0 until notes.length()).map(notes::getJSONObject).single {it.getString("id")==expected.getString("id")}
+        check(row.getString("titel")==title && row.getString("text")==text) {"Reopened vault differs from compact fixture"}
+        pass("cold reopen: exact vault values",true)
+        check(receipt.delete())
     }
 
     private fun basics() {
