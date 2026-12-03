@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Windows-Wörterbuch in der ZIP-CI – #891
+
+Der Patchzweig prüft auf dem Baurechner über den Windows-Rechtschreibdienst
+das Wort „Haus“. Ein fehlendes deutsches Wörterbuch liefert Exitcode 2,
+ein Fehler des Prüfers oder ein abgelehntes Wort Exitcode 1. Der reguläre
+Bau protokolliert den ZIP-Hash und den tatsächlichen Exitcode des
+allgemeinen Selbsttests aus dem entpackten ZIP.
+
+Unter Linux bestanden zwölf Regelfälle, zwölf Aufrufe der PowerShell-Vorprüfung
+mit kontrollierten Kindprozessen, vier Prozessprüfungen aus einem Test-ZIP,
+234 Lokalisierungsprüfungen und der Release-Audit. Die native Prüfung des
+endgültigen Pakets wird in [#891](https://github.com/maik3531/Magnolie-Organizer/issues/891)
+verfolgt.
+
 ## Tablet-Produktionsbau – #810
 
 Der Produktionsaufruf aktiviert unter AGP 9 die Unit-Tests für den

@@ -4,20 +4,22 @@ using System.Runtime.InteropServices.ComTypes;
 
 namespace MagnolieOrganizer.Windows;
 
+internal sealed class WindowsDictionaryMissingException(string message) : InvalidOperationException(message) { }
+
 internal static class WindowsSpellChecker
 {
-    internal static (bool Correct, string[] Suggestions) Check(string word, string language)
+    internal static (bool Correct, string[] Suggestions, string LanguageTag) Check(string word, string language)
     {
-        var checker = Create(language);
+        var checker = Create(language, out var languageTag);
         object? errors = null;
         object? suggestions = null;
+        object? error = null;
         try
         {
-            Throw(checker.Check(word, out var errorEnumerator));
+            RequireSuccess(checker.Check(word, out var errorEnumerator));
             errors = errorEnumerator;
-            var result = errorEnumerator.Next(out var error);
-            if (error is null || result != 0) return (true, Array.Empty<string>());
-            Marshal.FinalReleaseComObject(error);
+            var result = errorEnumerator.Next(out error);
+            if (!HasSpellingError(result, error)) return (true, Array.Empty<string>(), languageTag);
             Throw(checker.Suggest(word, out var suggestionEnumerator));
             suggestions = suggestionEnumerator;
             var values = new List<string>();
@@ -25,33 +27,68 @@ internal static class WindowsSpellChecker
             while (values.Count < 8 && suggestionEnumerator.Next(1, buffer, nint.Zero) == 0)
                 if (!string.IsNullOrWhiteSpace(buffer[0]) && !buffer[0].Equals(word, StringComparison.Ordinal) && !values.Contains(buffer[0], StringComparer.Ordinal))
                     values.Add(buffer[0]);
-            return (false, values.ToArray());
+            return (false, values.ToArray(), languageTag);
         }
         finally
         {
-            Release(suggestions); Release(errors); Release(checker);
+            Release(suggestions); Release(error); Release(errors); Release(checker);
+        }
+    }
+
+    internal static bool HasSpellingError(int result, object? error)
+    {
+        if (result == 1 && error is null) return false; // S_FALSE: enumeration exhausted.
+        RequireSuccess(result);
+        if (error is null) throw new InvalidOperationException("IEnumSpellingError.Next returned S_OK without an error object.");
+        return true;
+    }
+
+    internal static int ProbeGermanDictionary(
+        Func<string, string, (bool Correct, string[] Suggestions, string LanguageTag)> check,
+        TextWriter output, TextWriter diagnostics)
+    {
+        try
+        {
+            var result = check("Haus", "de");
+            if (!result.Correct)
+            {
+                diagnostics.WriteLine($"ERROR language={result.LanguageTag} word=Haus rejected");
+                return 1;
+            }
+            output.WriteLine($"READY language={result.LanguageTag} word=Haus");
+            return 0;
+        }
+        catch (WindowsDictionaryMissingException error)
+        {
+            diagnostics.WriteLine($"BLOCKED candidates={string.Join(",", LanguageCandidates("de").Distinct())} {error.Message}");
+            return 2;
+        }
+        catch (Exception error)
+        {
+            diagnostics.WriteLine($"ERROR language=de word=Haus {error.GetType().Name} (0x{error.HResult:X8}): {error.Message}");
+            return 1;
         }
     }
 
     internal static void Add(string word, string language)
     {
-        var checker = Create(language);
+        var checker = Create(language, out _);
         try { Throw(checker.Add(word)); }
         finally { Release(checker); }
     }
 
-    private static ISpellChecker Create(string language)
+    private static ISpellChecker Create(string language, out string languageTag)
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException(T("Windows spell checking is available only on Windows."));
         var factory = (ISpellCheckerFactory)(object)new SpellCheckerFactoryCom();
         try
         {
-            var candidate = SupportedLanguage(language, candidate =>
+            languageTag = SupportedLanguage(language, candidate =>
             {
-                Throw(factory.IsSupported(candidate, out var supported));
+                RequireSuccess(factory.IsSupported(candidate, out var supported));
                 return supported;
             });
-            Throw(factory.CreateSpellChecker(candidate, out var checker));
+            RequireSuccess(factory.CreateSpellChecker(languageTag, out var checker));
             return checker;
         }
         finally { Release(factory); }
@@ -69,15 +106,21 @@ internal static class WindowsSpellChecker
     // The same language selection boundary is testable without creating COM objects.
     internal static string SupportedLanguage(string language, Func<string, bool> isSupported)
     {
-        foreach (var candidate in LanguageCandidates(language))
+        foreach (var candidate in LanguageCandidates(language).Distinct(StringComparer.OrdinalIgnoreCase))
             if (isSupported(candidate)) return candidate;
-        throw new InvalidOperationException(T("No Windows dictionary is installed for this language."));
+        throw new WindowsDictionaryMissingException(T("No Windows dictionary is installed for this language."));
     }
 
     private static string T(string message) => NativeLocalization.Gettext(message);
 
+    private static void RequireSuccess(int result)
+    {
+        Throw(result);
+        if (result != 0) throw new InvalidOperationException($"Unexpected Windows spell checker HRESULT 0x{result:X8}.");
+    }
+
     private static void Throw(int result) { if (result < 0) Marshal.ThrowExceptionForHR(result); }
-    private static void Release(object? value) { if (value is not null && Marshal.IsComObject(value)) Marshal.FinalReleaseComObject(value); }
+    private static void Release(object? value) { if (OperatingSystem.IsWindows() && value is not null && Marshal.IsComObject(value)) Marshal.FinalReleaseComObject(value); }
 
     [ComImport, Guid("7AB36653-1796-484B-BDFA-E74F1DB7C1DC")]
     private sealed class SpellCheckerFactoryCom { }

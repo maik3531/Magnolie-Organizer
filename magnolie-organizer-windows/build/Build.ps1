@@ -251,7 +251,6 @@ try {
     [IO.File]::WriteAllText((Join-Path $publish "build-config.json"), ($config | ConvertTo-Json -Compress), [Text.Encoding]::ASCII)
     Invoke-NativeCommand "bun" @((Join-Path $buildRoot "installer/VerifyBuildConfig.js"), (Join-Path $publish "build-config.json"))
 
-    $app = Join-Path $publish "Magnolie Organizer.exe"
     if ($official) {
         # Only explicitly owned outputs are signed. Never replace vendor signatures.
         # Native phone sidecars have already been signed BEFORE embedding.
@@ -277,7 +276,16 @@ try {
             "artifactTrust=UNSIGNED"
         ) -join "`n"
         [IO.File]::WriteAllText((Join-Path $publish "WINDOWS-RUNTIME-UNVERIFIED.txt"), "$marker`n", [Text.Encoding]::ASCII)
-    } else {
+    }
+    Assert-BinaryPayloadFiles $publish
+    New-DeterministicZip $publish $zipStage
+    Assert-BinaryArchiveBuildConfig $zipStage $hash
+    $zipAudit = Join-Path $stage "zip-audit"
+    [IO.Compression.ZipFile]::ExtractToDirectory($zipStage, $zipAudit)
+    Invoke-NativeCommand "bun" @((Join-Path $buildRoot "build/AuditWebPayload.js"), "--artifact", $publish, $zipAudit)
+    if (-not ($CrossCompile -or $HostedTransport)) {
+        $app = Join-Path $zipAudit "Magnolie Organizer.exe"
+        Write-Host "Windows-Selbsttests aus ZIP SHA256=$((Get-FileHash -LiteralPath $zipStage -Algorithm SHA256).Hash)"
         if ($official) {
             Invoke-WindowsApplicationSelfTest $app '--packaging-self-test'
         }
@@ -286,12 +294,6 @@ try {
             "--configuration", "Release", "--", "--report", (Join-Path $stage "gui-preflight.json"),
             "--run", $app, "--ui-self-test")
     }
-    Assert-BinaryPayloadFiles $publish
-    New-DeterministicZip $publish $zipStage
-    Assert-BinaryArchiveBuildConfig $zipStage $hash
-    $zipAudit = Join-Path $stage "zip-audit"
-    [IO.Compression.ZipFile]::ExtractToDirectory($zipStage, $zipAudit)
-    Invoke-NativeCommand "bun" @((Join-Path $buildRoot "build/AuditWebPayload.js"), "--artifact", $publish, $zipAudit)
 
     if ($BuildInstaller -or $official -or $CrossCompile) {
         $makensisCommand = if ($CrossCompile) { Get-Command makensis -ErrorAction SilentlyContinue } else { Get-Command makensis.exe -ErrorAction SilentlyContinue }

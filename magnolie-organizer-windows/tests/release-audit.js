@@ -221,7 +221,6 @@ for (const token of ["TimeStamperCertificate", '"/all"', '"/tw"', "Ordinal", "$T
 for (const token of [".release-staging-", "New-DeterministicZip", "Enter-ReleaseLock", "Sign-Official", "MAGNOLIE_SIGNTOOL", "--packaging-self-test", "Write-ReleaseChecksums", "Assert-SourceArchive", "Assert-BinaryArchiveBuildConfig", "AuditWebPayload.js", '"--publish", $buildRoot, $publish', '"--artifact", $publish, $zipAudit', "BuildSource.ps1", "sourceForRelease", "installerName", "Signing.Common.ps1", 'Move-Item -LiteralPath $unsignedSetupStage', "CreateInstallerBuildRecord.js", "installerRecordName", "CrossCompile", "WINDOWS-RUNTIME-UNVERIFIED.txt", "windowsRuntimeVerified=false", "windowsVmValidationRequired=true", "artifactTrust=UNSIGNED", "AuditInstaller.js", "NSISDIR", "/tmp/opencode/nsis-root/usr/bin/makensis", "Binärausgabe benötigt MAGNOLIE_CONTRIBUTOR_HASH"]) if (!build.includes(token)) fail(`Build-Invariante fehlt: ${token}`);
 for (const token of ['ExtractToDirectory($sourceForRelease, $sourceProjection)', 'Push-Location $buildRoot', 'MAGNOLIE_LINUX_SOURCE']) if (!build.includes(token)) fail(`Verified source projection missing: ${token}`);
 if (build.includes(".SignerCertificate.Subject.Contains(")) fail("Build akzeptiert Herausgeber-Teiltreffer");
-if (!/if \(\$CrossCompile -or \$HostedTransport\)[\s\S]*?else \{[\s\S]*?--packaging-self-test[\s\S]*?--self-test[\s\S]*?--ui-self-test[\s\S]*?\}/.test(build)) fail("Cross-/Transport-Bau grenzt Windows-Laufzeittests nicht eindeutig ab");
 if (!build.includes('if ($HostedTransport -and ($official -or $BuildInstaller -or $CrossCompile))') ||
     !build.includes('if ($HostedTransport -and $signingRequested.Count)'))
   fail("Transportmodus ist nicht eindeutig von Installer und Signierung getrennt");
@@ -230,10 +229,15 @@ if (!/\$setupStage = Join-Path \$publicationStage \$canonicalInstallerName/.test
     !build.includes('"-DINSTALLER_FILENAME=$canonicalInstallerName"')) fail("Offizieller und Cross-Bau verwenden nicht denselben kanonischen Installernamen");
 if (/canonicalInstallerName\.Replace\([^\r\n]*UNSIGNED/.test(build)) fail("PowerShell-Bau erzeugt weiterhin einen -UNSIGNED-Ausgabenamen");
 if (!/\$unsignedSetupStage = if \(\$official\)[^\r\n]*\.unsigned-[^\r\n]*else \{ \$setupStage \}/.test(build)) fail("Offizielles unsigniertes Staging ist nicht vom kanonischen Ausgabenamen getrennt");
-const runtimeCrossBranch = build.indexOf("if ($CrossCompile -or $HostedTransport) {", build.indexOf("$app ="));
-const runtimeNormalBranch = build.indexOf("    } else {", runtimeCrossBranch);
-const markerWrite = build.indexOf("WINDOWS-RUNTIME-UNVERIFIED.txt");
-if (runtimeCrossBranch < 0 || markerWrite < runtimeCrossBranch || markerWrite > runtimeNormalBranch) fail("Laufzeitmarker ist nicht auf Cross-/Transport-Bau begrenzt");
+const transportBlock = build.match(/if \(\$CrossCompile -or \$HostedTransport\) \{([\s\S]*?)^    \}/m)?.[1] || "";
+if (!transportBlock.includes("WINDOWS-RUNTIME-UNVERIFIED.txt")) fail("Laufzeitmarker fehlt im Cross-/Transport-Bau");
+const nativeBlock = build.match(/if \(-not \(\$CrossCompile -or \$HostedTransport\)\) \{([\s\S]*?)^    \}/m)?.[1] || "";
+if (!nativeBlock.includes('$app = Join-Path $zipAudit "Magnolie Organizer.exe"') ||
+    !nativeBlock.includes("Invoke-WindowsApplicationSelfTest $app '--self-test'") ||
+    !nativeBlock.includes("--packaging-self-test") || !nativeBlock.includes("--ui-self-test") ||
+    build.indexOf('ExtractToDirectory($zipStage, $zipAudit)') < 0 ||
+    build.indexOf(nativeBlock) < build.indexOf('ExtractToDirectory($zipStage, $zipAudit)'))
+  fail("Reguläre Windows-Selbsttests müssen das entpackte ZIP nach der Extraktion prüfen");
 const common = read("build/Release.Common.ps1");
 for (const token of ["Sort-Object", "LastWriteTime", "ExternalAttributes", ".rollback", "Invoke-NativeCommand", '$LASTEXITCODE', '$backedUp', '$installed', "Assert-SourceArchive", "Remove-StaleUnsignedInstallers", "Setup-x64-UNSIGNED"] ) if (!common.includes(token)) fail(`Archiv/Ersetzungs-Invariante fehlt: ${token}`);
 for (const token of ["Get-ReleaseSourceFiles", "-Force", "excludedDirectories", ".release-staging-*", "Compare-Object", "SHA256"] ) if (!common.includes(token)) fail(`Quellenenumerations-/Hash-Invariante fehlt: ${token}`);

@@ -272,10 +272,13 @@ function Invoke-WindowsApplicationSelfTest {
     # PowerShell can return from invoking a WinExe before its process exits.
     $startInfo = [Diagnostics.ProcessStartInfo]::new($FilePath, $TestSwitch)
     $startInfo.UseShellExecute = $false
+    $startInfo.WorkingDirectory = Split-Path -Parent $FilePath
+    Write-Host "Start: `"$FilePath`" $TestSwitch"
     $process = [Diagnostics.Process]::Start($startInfo)
     try {
         $process.WaitForExit()
         $exitCode = $process.ExitCode
+        Write-Host "$TestSwitch Prozess-Exitcode=$exitCode"
         if ($exitCode -ne 0) {
             $error = [InvalidOperationException]::new("Windows-Selbsttest fehlgeschlagen: $TestSwitch (Exitcode $exitCode)")
             $error.Data["Command"] = $FilePath

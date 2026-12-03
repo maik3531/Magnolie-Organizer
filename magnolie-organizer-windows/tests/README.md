@@ -130,7 +130,7 @@ für eine Paketabnahme. Betriebssystem, .NET-/WinForms-Version und Architektur
 stehen im nativen Bericht; die anschließende Anwendung prüft weiterhin ihre
 eigenen tatsächlichen Fenstergrößen.
 
-`build/Build.ps1` führt im regulären Windows-Bau nach dem Publish
+`build/Build.ps1` führt im regulären Windows-Bau aus dem entpackten ZIP
 `--self-test` und `--ui-self-test` aus, im offiziellen Bau zusätzlich
 `--packaging-self-test`. Der Bau wartet auf den tatsächlichen Prozess-Exitcode.
 Den UI-Test startet die paketexterne Vorprüfung; ein blockierter oder
@@ -138,6 +138,18 @@ fehlerhafter Vorlauf stoppt den regulären Windows-Bau ohne GUI-PASS. Der
 UI-Test verwendet ein temporäres `%LOCALAPPDATA%`, startet im Tray verborgen,
 hält das MainForm-HWND über wiederholtes Hide/Restore stabil, rauchtestet DWM
 und bereitet eine native NotifyIcon-Benachrichtigung ohne eigene Popup-Form vor.
+
+Die Windows-CI führt auf dem Baurechner zuerst
+`tests/dictionary-preflight/Invoke-Preflight.ps1` aus. Die Probe verwendet
+dieselbe Windows-Rechtschreibprüfung wie der Organizer und prüft das Wort
+„Haus“. `READY` (0) protokolliert das gewählte deutsche Wörterbuch.
+`BLOCKED` (2) bedeutet, dass Windows für keine der geprüften deutschen
+Sprachkennungen ein Wörterbuch anbietet. Nur der unsignierte Transportbau
+darf dann mit einer Warnung fortfahren. `ERROR` (1), etwa bei einem
+Providerfehler oder abgelehntem Testwort, stoppt auch den Transportbau.
+Beim allgemeinen Selbsttest stehen der ZIP-Hash, der Aufruf und der
+tatsächliche Prozess-Exitcode im Bauprotokoll. Die VM schreibt den
+Exitcode in `vm-result.json` und meldet bei einem Fehlschlag einen Fehler.
 
 Der gehostete CI-Aufruf `-HostedTransport` prüft das Quellarchiv, die Kern-
 und Webtests und den Paketinhalt, führt aber keine Anwendungsselbsttests aus.

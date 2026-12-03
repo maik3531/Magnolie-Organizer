@@ -191,6 +191,7 @@
     <Compile Include="..\PhotoDestinationPaths.cs" Link="PhotoDestinationPaths.cs" />
     <Compile Remove="callstate\**\*.cs" />
     <Compile Remove="cycle-forecast\**\*.cs" />
+    <Compile Remove="dictionary-preflight\**\*.cs" />
     <Compile Remove="gui-preflight\**\*.cs" />
     <Compile Remove="notification-uninstall\**\*.cs" />
     <Compile Remove="kde-media-native\**\*.cs" />

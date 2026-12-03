@@ -59,8 +59,8 @@ internal static class SelfTest
                     Directory.GetFiles(Path.Combine(web, "i18n"), "*.js").Length == 19,
                 "19 Übersetzungskataloge");
 
-            var spelling = WindowsSpellChecker.Check("Haus", "de");
-            Require(spelling.Correct, "deutsche Windows-Rechtschreibprüfung");
+            var dictionaryExit = WindowsSpellChecker.ProbeGermanDictionary(WindowsSpellChecker.Check, Console.Out, Console.Error);
+            if (dictionaryExit != 0) return dictionaryExit;
 
 #if WINDOWS
             var audioOutputs = Task.Run(() => new WindowsAudioOutputs().VerifyUnchangedMuteWrite()).GetAwaiter().GetResult();
