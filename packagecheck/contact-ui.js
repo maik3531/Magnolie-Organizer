@@ -2,6 +2,17 @@
  * actions and keys on the GUI of the signed, installed application. */
 ObjC.import('AppKit');
 ObjC.import('ApplicationServices');
+// Make the out-parameter and the CF/Objective-C bridge explicit on both SDKs.
+for (const [name, signature] of [
+  ['AXUIElementCreateApplication', ['id', ['int']]],
+  ['AXUIElementCopyAttributeValue', ['int', ['id','id','id *']]],
+  ['AXUIElementPerformAction', ['int', ['id','id']]],
+  ['AXUIElementSetAttributeValue', ['int', ['id','id','id']]],
+  ['AXIsProcessTrusted', ['bool', []]]
+]) {
+  try { ObjC.bindFunction(name, signature); }
+  catch (error) { if (typeof $[name] !== 'function') throw error; }
+}
 
 function attr(element, name) {
   const value = Ref();
@@ -64,7 +75,7 @@ function run(args) {
   if (!$.AXIsProcessTrusted()) throw Error('Accessibility permission unavailable for the existing osascript runner; no permission was changed.');
   const ax = $.AXUIElementCreateApplication(pid);
   // Make the complete web accessibility tree available to the assistive client.
-  $.AXUIElementSetAttributeValue(ax, $('AXEnhancedUserInterface'), $.kCFBooleanTrue);
+  $.AXUIElementSetAttributeValue(ax, $('AXEnhancedUserInterface'), $.NSNumber.numberWithBool(true));
   const se = Application('System Events');
   const until = Date.now() + 22000;
   let dump = [];
