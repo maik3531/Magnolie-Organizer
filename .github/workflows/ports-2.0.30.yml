@@ -7,7 +7,13 @@ on:
         description: Candidate to build (tablet-system-records is API34 provider-only; tablet-build-only skips native runtime; tablet-aosp is diagnostic only)
         type: choice
         default: all
-        options: [all, macos, macos-dmg, tablet, tablet-aosp, tablet-components, tablet-api26-components, tablet-timezone-interop, tablet-build-only, tablet-system-records]
+        options: [all, macos, macos-dmg, macos-private-dmg, tablet, tablet-aosp, tablet-components, tablet-api26-components, tablet-timezone-interop, tablet-build-only, tablet-system-records]
+      source_commit:
+        description: Exact source commit for the private macOS package
+        type: string
+      source_sha256:
+        description: SHA-256 of the private shallow Git source archive
+        type: string
       component:
         description: Only filters tablet-components and tablet-api26-components; never full UI acceptance
         type: choice
@@ -224,6 +230,54 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  private-macos:
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'macos-private-dmg' && github.ref == 'refs/heads/work/810-macos-private-transfer'
+    name: Private macOS package transfer (${{ matrix.arch }})
+    environment: macos-private-transfer-810
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 65
+    env:
+      MAC_ARCH: ${{ matrix.arch }}
+      MAC_SOURCE_COMMIT: ${{ inputs.source_commit }}
+      MAC_SOURCE_SHA256: ${{ inputs.source_sha256 }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Fetch and verify the private source archive
+        shell: bash
+        env:
+          PACKAGE_PROJECT: ${{ secrets.PACKAGE_PROJECT }}
+          PACKAGE_USER: ${{ secrets.PACKAGE_USER }}
+          PACKAGE_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
+        run: bash .github/scripts/private-macos-package.sh fetch
+      - name: Build and verify the exact native disk image
+        shell: bash
+        run: bash .github/scripts/private-macos-package.sh build
+      - name: Return package and evidence through private storage
+        if: always() && !cancelled()
+        shell: bash
+        env:
+          PACKAGE_PROJECT: ${{ secrets.PACKAGE_PROJECT }}
+          PACKAGE_USER: ${{ secrets.PACKAGE_USER }}
+          PACKAGE_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
+        run: bash .github/scripts/private-macos-package.sh transfer
+
   tablet:
     name: ${{ inputs.target == 'tablet-build-only' && 'tablet-build-only-no-native-acceptance' || inputs.target == 'tablet-system-records' && 'tablet-system-records-API34-provider-only' || inputs.target == 'tablet-timezone-interop' && 'tablet-timezone-interop-comparison-only' || inputs.target == 'tablet-api26-components' && format('tablet-API26-component-only-{0}', matrix.suite) || inputs.target == 'tablet-aosp' && 'tablet-AOSP-API34-diagnostic-only' || inputs.target == 'tablet-components' && format('tablet-component-only-{0}', matrix.suite) || 'tablet' }}
     strategy:
@@ -232,7 +286,7 @@ jobs:
       matrix:
         # Refs #461/#790/#791: explicit build/provider targets; existing native targets retain their suites.
         suite: ${{ fromJSON(inputs.target == 'tablet-build-only' && '["build"]' || inputs.target == 'tablet-system-records' && '["system-records"]' || (inputs.target == 'tablet-components' || inputs.target == 'tablet-api26-components') && (inputs.component == 'services' && '["services"]' || inputs.component == 'files' && '["files"]' || inputs.component == 'domains' && '["domains"]' || '["services","files","domains"]') || inputs.target == 'tablet-timezone-interop' && '["timezone"]' || '["ui"]') }}
-    if: github.event_name != 'workflow_dispatch' || (inputs.target != 'macos' && inputs.target != 'macos-dmg')
+    if: github.event_name != 'workflow_dispatch' || (inputs.target != 'macos' && inputs.target != 'macos-dmg' && inputs.target != 'macos-private-dmg')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
