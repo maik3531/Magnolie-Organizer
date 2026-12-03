@@ -1,0 +1,391 @@
+{
+  "sources": {
+    "linux": "ec5f3fe5fb9328e273182517ba65ac4bf3fd8eca",
+    "windows": "290a30d5d5772b3f8628e70acb93848a4fa9d4a1"
+  },
+  "results": [
+    {
+      "edition": "linux",
+      "label": "country",
+      "projection": {
+        "enabled": true,
+        "country": "GB",
+        "regions": [],
+        "holidays": [
+          {
+            "date": "2026-06-15",
+            "name": "synthetic national",
+            "country": "GB",
+            "nationwide": true,
+            "regions": []
+          }
+        ]
+      },
+      "expected": [
+        "synthetic national"
+      ]
+    },
+    {
+      "edition": "linux",
+      "label": "all",
+      "projection": {
+        "enabled": true,
+        "country": "GB",
+        "regions": [],
+        "holidays": [
+          {
+            "date": "2026-06-15",
+            "name": "World Cup bank holiday",
+            "country": "GB",
+            "nationwide": false,
+            "regions": [
+              "GB-SCT",
+              "GB-SCT-EDINBURGH"
+            ]
+          },
+          {
+            "date": "2026-06-15",
+            "name": "synthetic national",
+            "country": "GB",
+            "nationwide": true,
+            "regions": []
+          }
+        ]
+      },
+      "expected": [
+        "World Cup bank holiday",
+        "synthetic national"
+      ]
+    },
+    {
+      "edition": "linux",
+      "label": "scotland",
+      "projection": {
+        "enabled": true,
+        "country": "GB",
+        "regions": [
+          "GB-SCT"
+        ],
+        "holidays": [
+          {
+            "date": "2026-06-15",
+            "name": "World Cup bank holiday",
+            "country": "GB",
+            "nationwide": false,
+            "regions": [
+              "GB-SCT",
+              "GB-SCT-EDINBURGH"
+            ]
+          },
+          {
+            "date": "2026-06-15",
+            "name": "synthetic national",
+            "country": "GB",
+            "nationwide": true,
+            "regions": []
+          }
+        ]
+      },
+      "expected": [
+        "World Cup bank holiday",
+        "synthetic national"
+      ]
+    },
+    {
+      "edition": "linux",
+      "label": "edinburgh",
+      "projection": {
+        "enabled": true,
+        "country": "GB",
+        "regions": [
+          "GB-SCT-EDINBURGH"
+        ],
+        "holidays": [
+          {
+            "date": "2026-06-15",
+            "name": "World Cup bank holiday",
+            "country": "GB",
+            "nationwide": false,
+            "regions": [
+              "GB-SCT",
+              "GB-SCT-EDINBURGH"
+            ]
+          },
+          {
+            "date": "2026-06-15",
+            "name": "synthetic national",
+            "country": "GB",
+            "nationwide": true,
+            "regions": []
+          }
+        ]
+      },
+      "expected": [
+        "World Cup bank holiday",
+        "synthetic national"
+      ]
+    },
+    {
+      "edition": "linux",
+      "label": "england",
+      "projection": {
+        "enabled": true,
+        "country": "GB",
+        "regions": [
+          "GB-ENG"
+        ],
+        "holidays": [
+          {
+            "date": "2026-06-15",
+            "name": "synthetic national",
+            "country": "GB",
+            "nationwide": true,
+            "regions": []
+          }
+        ]
+      },
+      "expected": [
+        "synthetic national"
+      ]
+    },
+    {
+      "edition": "linux",
+      "label": "foreign",
+      "projection": {
+        "enabled": true,
+        "country": "DE",
+        "regions": [
+          "DE-SN"
+        ],
+        "holidays": []
+      },
+      "expected": []
+    },
+    {
+      "edition": "linux",
+      "label": "off",
+      "projection": {
+        "enabled": false,
+        "country": "GB",
+        "regions": [
+          "GB-SCT"
+        ],
+        "holidays": []
+      },
+      "expected": []
+    },
+    {
+      "edition": "windows",
+      "label": "country",
+      "projection": {
+        "enabled": true,
+        "country": "GB",
+        "regions": [],
+        "holidays": [
+          {
+            "date": "2026-06-15",
+            "name": "synthetic national",
+            "country": "GB",
+            "nationwide": true,
+            "regions": []
+          }
+        ]
+      },
+      "expected": [
+        "synthetic national"
+      ]
+    },
+    {
+      "edition": "windows",
+      "label": "all",
+      "projection": {
+        "enabled": true,
+        "country": "GB",
+        "regions": [],
+        "holidays": [
+          {
+            "date": "2026-06-15",
+            "name": "World Cup bank holiday",
+            "country": "GB",
+            "nationwide": false,
+            "regions": [
+              "GB-SCT",
+              "GB-SCT-EDINBURGH"
+            ]
+          },
+          {
+            "date": "2026-06-15",
+            "name": "synthetic national",
+            "country": "GB",
+            "nationwide": true,
+            "regions": []
+          }
+        ]
+      },
+      "expected": [
+        "World Cup bank holiday",
+        "synthetic national"
+      ]
+    },
+    {
+      "edition": "windows",
+      "label": "scotland",
+      "projection": {
+        "enabled": true,
+        "country": "GB",
+        "regions": [
+          "GB-SCT"
+        ],
+        "holidays": [
+          {
+            "date": "2026-06-15",
+            "name": "World Cup bank holiday",
+            "country": "GB",
+            "nationwide": false,
+            "regions": [
+              "GB-SCT",
+              "GB-SCT-EDINBURGH"
+            ]
+          },
+          {
+            "date": "2026-06-15",
+            "name": "synthetic national",
+            "country": "GB",
+            "nationwide": true,
+            "regions": []
+          }
+        ]
+      },
+      "expected": [
+        "World Cup bank holiday",
+        "synthetic national"
+      ]
+    },
+    {
+      "edition": "windows",
+      "label": "edinburgh",
+      "projection": {
+        "enabled": true,
+        "country": "GB",
+        "regions": [
+          "GB-SCT-EDINBURGH"
+        ],
+        "holidays": [
+          {
+            "date": "2026-06-15",
+            "name": "World Cup bank holiday",
+            "country": "GB",
+            "nationwide": false,
+            "regions": [
+              "GB-SCT",
+              "GB-SCT-EDINBURGH"
+            ]
+          },
+          {
+            "date": "2026-06-15",
+            "name": "synthetic national",
+            "country": "GB",
+            "nationwide": true,
+            "regions": []
+          }
+        ]
+      },
+      "expected": [
+        "World Cup bank holiday",
+        "synthetic national"
+      ]
+    },
+    {
+      "edition": "windows",
+      "label": "england",
+      "projection": {
+        "enabled": true,
+        "country": "GB",
+        "regions": [
+          "GB-ENG"
+        ],
+        "holidays": [
+          {
+            "date": "2026-06-15",
+            "name": "synthetic national",
+            "country": "GB",
+            "nationwide": true,
+            "regions": []
+          }
+        ]
+      },
+      "expected": [
+        "synthetic national"
+      ]
+    },
+    {
+      "edition": "windows",
+      "label": "foreign",
+      "projection": {
+        "enabled": true,
+        "country": "DE",
+        "regions": [
+          "DE-SN"
+        ],
+        "holidays": []
+      },
+      "expected": []
+    },
+    {
+      "edition": "windows",
+      "label": "off",
+      "projection": {
+        "enabled": false,
+        "country": "GB",
+        "regions": [
+          "GB-SCT"
+        ],
+        "holidays": []
+      },
+      "expected": []
+    }
+  ],
+  "diagnostic": [
+    {
+      "edition": "linux",
+      "sourceRegions": [
+        "GB-SCT"
+      ],
+      "child": [],
+      "parent": [
+        {
+          "date": "2026-06-15",
+          "name": "World Cup bank holiday",
+          "country": "GB",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ]
+        }
+      ],
+      "meaning": "Historical parent-only row injected into current projection; not a reproduced import or persistence path."
+    },
+    {
+      "edition": "windows",
+      "sourceRegions": [
+        "GB-SCT"
+      ],
+      "child": [],
+      "parent": [
+        {
+          "date": "2026-06-15",
+          "name": "World Cup bank holiday",
+          "country": "GB",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT"
+          ]
+        }
+      ],
+      "meaning": "Historical parent-only row injected into current projection; not a reproduced import or persistence path."
+    }
+  ],
+  "ref": "63d89cf928b5dd50ce599a80188da180b07c050d",
+  "catalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "historicalCatalogBlob": "fb20790fade754c403f4522b5f67e61c36305d5d"
+}

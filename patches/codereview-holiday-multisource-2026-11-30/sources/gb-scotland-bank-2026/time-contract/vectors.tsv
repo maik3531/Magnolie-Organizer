@@ -1,0 +1,14 @@
+linux	country	true	GB		synthetic national	synthetic national	end
+linux	all	true	GB		World Cup bank holiday|synthetic national	World Cup bank holiday|synthetic national	end
+linux	scotland	true	GB	GB-SCT	World Cup bank holiday|synthetic national	World Cup bank holiday|synthetic national	end
+linux	edinburgh	true	GB	GB-SCT-EDINBURGH	World Cup bank holiday|synthetic national	World Cup bank holiday|synthetic national	end
+linux	england	true	GB	GB-ENG	synthetic national	synthetic national	end
+linux	foreign	true	DE	DE-SN			end
+linux	off	false	GB	GB-SCT			end
+windows	country	true	GB		synthetic national	synthetic national	end
+windows	all	true	GB		World Cup bank holiday|synthetic national	World Cup bank holiday|synthetic national	end
+windows	scotland	true	GB	GB-SCT	World Cup bank holiday|synthetic national	World Cup bank holiday|synthetic national	end
+windows	edinburgh	true	GB	GB-SCT-EDINBURGH	World Cup bank holiday|synthetic national	World Cup bank holiday|synthetic national	end
+windows	england	true	GB	GB-ENG	synthetic national	synthetic national	end
+windows	foreign	true	DE	DE-SN			end
+windows	off	false	GB	GB-SCT			end
