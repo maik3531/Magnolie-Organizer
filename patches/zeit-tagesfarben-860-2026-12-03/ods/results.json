@@ -1,0 +1,1103 @@
+{
+  "source": "6a6af8655c53d219de5fa790650192274908065e",
+  "python_writer_blob": "d1c0204ec8edd22be2e0542f17195452b4a17ef9",
+  "windows_writer_blob": "db034c0700628030bcdbbdca307c0111de95c909",
+  "ods_archives": 48,
+  "date_rows": 180,
+  "colors_and_visibility": {
+    "Scotland 2026-06-14": {
+      "date_text": "Sun, 14/06/2026",
+      "date_style": "dateSunday",
+      "fills_A_to_K": {
+        "A": "#f4efe5",
+        "B": "#ffffff",
+        "C": "#ffffcc",
+        "D": "#f4efe5",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": "#ffffff",
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedUTC"
+    },
+    "Scotland 2026-06-15": {
+      "date_text": "Mon, 15/06/2026",
+      "date_style": "dateHoliday",
+      "fills_A_to_K": {
+        "A": "#e8f0eb",
+        "B": "#ffffff",
+        "C": "#ffffcc",
+        "D": "#e8f0eb",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": "#ffffff",
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedWorld Cup bank holidayUTC"
+    },
+    "Scotland 2026-06-16": {
+      "date_text": "Tue, 16/06/2026",
+      "date_style": "date",
+      "fills_A_to_K": {
+        "A": "#ffffcc",
+        "B": null,
+        "C": "#ffffcc",
+        "D": "#ffffcc",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": null,
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedUTC"
+    },
+    "Edinburgh 2026-06-14": {
+      "date_text": "So, 14.06.2026",
+      "date_style": "dateSunday",
+      "fills_A_to_K": {
+        "A": "#f4efe5",
+        "B": "#ffffff",
+        "C": "#ffffcc",
+        "D": "#f4efe5",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": "#ffffff",
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedUTC"
+    },
+    "Edinburgh 2026-06-15": {
+      "date_text": "Mo, 15.06.2026",
+      "date_style": "dateHoliday",
+      "fills_A_to_K": {
+        "A": "#e8f0eb",
+        "B": "#ffffff",
+        "C": "#ffffcc",
+        "D": "#e8f0eb",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": "#ffffff",
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedWorld Cup bank holidayUTC"
+    },
+    "Edinburgh 2026-06-16": {
+      "date_text": "Di, 16.06.2026",
+      "date_style": "date",
+      "fills_A_to_K": {
+        "A": "#ffffcc",
+        "B": null,
+        "C": "#ffffcc",
+        "D": "#ffffcc",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": null,
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedUTC"
+    },
+    "England 2026-06-14": {
+      "date_text": "Sun, 14/06/2026",
+      "date_style": "dateSunday",
+      "fills_A_to_K": {
+        "A": "#f4efe5",
+        "B": "#ffffff",
+        "C": "#ffffcc",
+        "D": "#f4efe5",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": "#ffffff",
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedUTC"
+    },
+    "England 2026-06-15": {
+      "date_text": "Mon, 15/06/2026",
+      "date_style": "date",
+      "fills_A_to_K": {
+        "A": "#ffffcc",
+        "B": null,
+        "C": "#ffffcc",
+        "D": "#ffffcc",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": null,
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedUTC"
+    },
+    "England 2026-06-16": {
+      "date_text": "Tue, 16/06/2026",
+      "date_style": "date",
+      "fills_A_to_K": {
+        "A": "#ffffcc",
+        "B": null,
+        "C": "#ffffcc",
+        "D": "#ffffcc",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": null,
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedUTC"
+    },
+    "Scotland disabled 2026-06-14": {
+      "date_text": "So, 14.06.2026",
+      "date_style": "dateSunday",
+      "fills_A_to_K": {
+        "A": "#f4efe5",
+        "B": "#ffffff",
+        "C": "#ffffcc",
+        "D": "#f4efe5",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": "#ffffff",
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedUTC"
+    },
+    "Scotland disabled 2026-06-15": {
+      "date_text": "Mo, 15.06.2026",
+      "date_style": "date",
+      "fills_A_to_K": {
+        "A": "#ffffcc",
+        "B": null,
+        "C": "#ffffcc",
+        "D": "#ffffcc",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": null,
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedUTC"
+    },
+    "Scotland disabled 2026-06-16": {
+      "date_text": "Di, 16.06.2026",
+      "date_style": "date",
+      "fills_A_to_K": {
+        "A": "#ffffcc",
+        "B": null,
+        "C": "#ffffcc",
+        "D": "#ffffcc",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": null,
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedUTC"
+    },
+    "RU holiday on Sunday 2026-01-04": {
+      "date_text": "So, 04.01.2026",
+      "date_style": "dateHoliday",
+      "fills_A_to_K": {
+        "A": "#e8f0eb",
+        "B": "#ffffff",
+        "C": "#ffffcc",
+        "D": "#e8f0eb",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": "#ffffff",
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedNew Year holidaysUTC"
+    },
+    "RU holiday on Sunday 2026-01-16": {
+      "date_text": "Fr, 16.01.2026",
+      "date_style": "date",
+      "fills_A_to_K": {
+        "A": "#ffffcc",
+        "B": null,
+        "C": "#ffffcc",
+        "D": "#ffffcc",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": null,
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedUTC"
+    },
+    "RU holiday on Sunday 2026-01-18": {
+      "date_text": "So, 18.01.2026",
+      "date_style": "dateSunday",
+      "fills_A_to_K": {
+        "A": "#f4efe5",
+        "B": "#ffffff",
+        "C": "#ffffcc",
+        "D": "#f4efe5",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": "#ffffff",
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedUTC"
+    },
+    "RU disabled 2026-01-04": {
+      "date_text": "So, 04.01.2026",
+      "date_style": "dateSunday",
+      "fills_A_to_K": {
+        "A": "#f4efe5",
+        "B": "#ffffff",
+        "C": "#ffffcc",
+        "D": "#f4efe5",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": "#ffffff",
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedUTC"
+    },
+    "RU disabled 2026-01-16": {
+      "date_text": "Fr, 16.01.2026",
+      "date_style": "date",
+      "fills_A_to_K": {
+        "A": "#ffffcc",
+        "B": null,
+        "C": "#ffffcc",
+        "D": "#ffffcc",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": null,
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedUTC"
+    },
+    "RU disabled 2026-01-18": {
+      "date_text": "So, 18.01.2026",
+      "date_style": "dateSunday",
+      "fills_A_to_K": {
+        "A": "#f4efe5",
+        "B": "#ffffff",
+        "C": "#ffffcc",
+        "D": "#f4efe5",
+        "E": "#ffffcc",
+        "F": "#ffcc99",
+        "G": "#ccffff",
+        "H": "#ffcc99",
+        "I": "#ffffff",
+        "J": "#ccffff",
+        "K": "#ffcc99"
+      },
+      "visible_columns": [
+        "A",
+        "C",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "stored_note": "recordedUTC"
+    }
+  },
+  "archives": [
+    {
+      "case": 0,
+      "edition": "linux",
+      "location": "Scotland",
+      "mode": "work",
+      "rows": 3,
+      "totals_minutes": [
+        720,
+        45,
+        675
+      ],
+      "sha256": "4016fe8ff243923a668880e7cf77bc900705e836fcc8583a7e8b4bccd38f1888"
+    },
+    {
+      "case": 1,
+      "edition": "linux",
+      "location": "Scotland",
+      "mode": "meeting",
+      "rows": 3,
+      "totals_minutes": [
+        270,
+        0,
+        270
+      ],
+      "sha256": "7258747d7c9bdec6a1ac941121d80fb9218ea3f40d636b3165047f779be7fbd2"
+    },
+    {
+      "case": 2,
+      "edition": "linux",
+      "location": "Scotland",
+      "mode": "both",
+      "rows": 6,
+      "totals_minutes": [
+        990,
+        45,
+        945
+      ],
+      "sha256": "55249f12447c6b552f509f2b03f4aac18d1ae3cd2ec63c44939723e3568f8201"
+    },
+    {
+      "case": 3,
+      "edition": "linux",
+      "location": "Scotland",
+      "mode": "none",
+      "rows": 3,
+      "totals_minutes": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "983eca108cec68926d47b2dab3772ba23f713f22c6ce7827f7009575776a2239"
+    },
+    {
+      "case": 4,
+      "edition": "linux",
+      "location": "Edinburgh",
+      "mode": "work",
+      "rows": 3,
+      "totals_minutes": [
+        720,
+        45,
+        675
+      ],
+      "sha256": "2814fa5811d491e390fe6abe874f3e9d12e1ae70f2f425e6904f82b36e7517fa"
+    },
+    {
+      "case": 5,
+      "edition": "linux",
+      "location": "Edinburgh",
+      "mode": "meeting",
+      "rows": 3,
+      "totals_minutes": [
+        270,
+        0,
+        270
+      ],
+      "sha256": "f564a9d178067eb042cf46e640eeda3b37f5125479ef5e2069725fca1b1a923e"
+    },
+    {
+      "case": 6,
+      "edition": "linux",
+      "location": "Edinburgh",
+      "mode": "both",
+      "rows": 6,
+      "totals_minutes": [
+        990,
+        45,
+        945
+      ],
+      "sha256": "1ef5ce7649e35a5eef3a8fd0f06910f2321a273d801301154415d8f40495792c"
+    },
+    {
+      "case": 7,
+      "edition": "linux",
+      "location": "Edinburgh",
+      "mode": "none",
+      "rows": 3,
+      "totals_minutes": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "a860dc9aae1c2207dd0e9b963fc77c97ca969a082c98e214a5c5f71cd7661d2b"
+    },
+    {
+      "case": 8,
+      "edition": "linux",
+      "location": "England",
+      "mode": "work",
+      "rows": 3,
+      "totals_minutes": [
+        720,
+        45,
+        675
+      ],
+      "sha256": "bb9cb9c2b296c5845e930cc3e21a0b48fcb15dd7416f37795d6621fb25802e5b"
+    },
+    {
+      "case": 9,
+      "edition": "linux",
+      "location": "England",
+      "mode": "meeting",
+      "rows": 3,
+      "totals_minutes": [
+        270,
+        0,
+        270
+      ],
+      "sha256": "b5315db95ab95ea0cc273344ef74fe7b5a76d98409974dd62ffaedea7ef6e81b"
+    },
+    {
+      "case": 10,
+      "edition": "linux",
+      "location": "England",
+      "mode": "both",
+      "rows": 6,
+      "totals_minutes": [
+        990,
+        45,
+        945
+      ],
+      "sha256": "17c1f6cdadbc96002adebbc367b5654220fb507df43f91e8d985d3c8e5a6ae4f"
+    },
+    {
+      "case": 11,
+      "edition": "linux",
+      "location": "England",
+      "mode": "none",
+      "rows": 3,
+      "totals_minutes": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "c2e5f8a23ef0c82a35a17ecf6283d378e708129923b96ce163ad0ac8160bb825"
+    },
+    {
+      "case": 12,
+      "edition": "linux",
+      "location": "Scotland disabled",
+      "mode": "work",
+      "rows": 3,
+      "totals_minutes": [
+        720,
+        45,
+        675
+      ],
+      "sha256": "80b92f618a778ae9d1e5826a62aa556abbc700e1dd7151f7116059fcc11a9d57"
+    },
+    {
+      "case": 13,
+      "edition": "linux",
+      "location": "Scotland disabled",
+      "mode": "meeting",
+      "rows": 3,
+      "totals_minutes": [
+        270,
+        0,
+        270
+      ],
+      "sha256": "05f42a9cde194139b45db2abea144430fb1b323fc7b55cfdee7b6d64627dfdc5"
+    },
+    {
+      "case": 14,
+      "edition": "linux",
+      "location": "Scotland disabled",
+      "mode": "both",
+      "rows": 6,
+      "totals_minutes": [
+        990,
+        45,
+        945
+      ],
+      "sha256": "5fa025b12192ab40d23274b6898d0e5e5d00d20cc15af6926efd39435216d410"
+    },
+    {
+      "case": 15,
+      "edition": "linux",
+      "location": "Scotland disabled",
+      "mode": "none",
+      "rows": 3,
+      "totals_minutes": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "be8bb288a239afded932326773e6087e23b00dd3e034c35fee39ff5f40a40994"
+    },
+    {
+      "case": 16,
+      "edition": "linux",
+      "location": "RU holiday on Sunday",
+      "mode": "work",
+      "rows": 3,
+      "totals_minutes": [
+        720,
+        45,
+        675
+      ],
+      "sha256": "01ee8e2649e8c1b24b74aa59b425c5195866457a1edc6407f56bee0261d47a52"
+    },
+    {
+      "case": 17,
+      "edition": "linux",
+      "location": "RU holiday on Sunday",
+      "mode": "meeting",
+      "rows": 3,
+      "totals_minutes": [
+        270,
+        0,
+        270
+      ],
+      "sha256": "cc21512d3e5a42c7807af6ab2cf60fb18c7a6f0de42f96e266619c13354350a5"
+    },
+    {
+      "case": 18,
+      "edition": "linux",
+      "location": "RU holiday on Sunday",
+      "mode": "both",
+      "rows": 6,
+      "totals_minutes": [
+        990,
+        45,
+        945
+      ],
+      "sha256": "cbea916b646819bca8f233b2ce91fdc1b46c90ecd49fdad3d095e42f94420dc6"
+    },
+    {
+      "case": 19,
+      "edition": "linux",
+      "location": "RU holiday on Sunday",
+      "mode": "none",
+      "rows": 3,
+      "totals_minutes": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "ab83d90e430aa0ecf1bc4d4feaa5318567ed755f407b04fe0c7acfc5baf587d9"
+    },
+    {
+      "case": 20,
+      "edition": "linux",
+      "location": "RU disabled",
+      "mode": "work",
+      "rows": 3,
+      "totals_minutes": [
+        720,
+        45,
+        675
+      ],
+      "sha256": "a299c3af9ae6d86db9696f2bc910dfd4f0e5591bac713fc9b7c1553bea417030"
+    },
+    {
+      "case": 21,
+      "edition": "linux",
+      "location": "RU disabled",
+      "mode": "meeting",
+      "rows": 3,
+      "totals_minutes": [
+        270,
+        0,
+        270
+      ],
+      "sha256": "e7a2ad6469377139f22dafe090b2ef313b25a09b04d802bfa2ea7fd7d34797c6"
+    },
+    {
+      "case": 22,
+      "edition": "linux",
+      "location": "RU disabled",
+      "mode": "both",
+      "rows": 6,
+      "totals_minutes": [
+        990,
+        45,
+        945
+      ],
+      "sha256": "9d16b2f9c4f0251a1a71ad2c702ce253bda304d2d01814ae639173c8420c4c31"
+    },
+    {
+      "case": 23,
+      "edition": "linux",
+      "location": "RU disabled",
+      "mode": "none",
+      "rows": 3,
+      "totals_minutes": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "66361007e6395cc28ad4fda198022e72bb5dd086919082d3a1599fd2bf010128"
+    },
+    {
+      "case": 24,
+      "edition": "windows",
+      "location": "Scotland",
+      "mode": "work",
+      "rows": 3,
+      "totals_minutes": [
+        720,
+        45,
+        675
+      ],
+      "sha256": "4016fe8ff243923a668880e7cf77bc900705e836fcc8583a7e8b4bccd38f1888"
+    },
+    {
+      "case": 25,
+      "edition": "windows",
+      "location": "Scotland",
+      "mode": "meeting",
+      "rows": 3,
+      "totals_minutes": [
+        270,
+        0,
+        270
+      ],
+      "sha256": "7258747d7c9bdec6a1ac941121d80fb9218ea3f40d636b3165047f779be7fbd2"
+    },
+    {
+      "case": 26,
+      "edition": "windows",
+      "location": "Scotland",
+      "mode": "both",
+      "rows": 6,
+      "totals_minutes": [
+        990,
+        45,
+        945
+      ],
+      "sha256": "55249f12447c6b552f509f2b03f4aac18d1ae3cd2ec63c44939723e3568f8201"
+    },
+    {
+      "case": 27,
+      "edition": "windows",
+      "location": "Scotland",
+      "mode": "none",
+      "rows": 3,
+      "totals_minutes": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "983eca108cec68926d47b2dab3772ba23f713f22c6ce7827f7009575776a2239"
+    },
+    {
+      "case": 28,
+      "edition": "windows",
+      "location": "Edinburgh",
+      "mode": "work",
+      "rows": 3,
+      "totals_minutes": [
+        720,
+        45,
+        675
+      ],
+      "sha256": "2814fa5811d491e390fe6abe874f3e9d12e1ae70f2f425e6904f82b36e7517fa"
+    },
+    {
+      "case": 29,
+      "edition": "windows",
+      "location": "Edinburgh",
+      "mode": "meeting",
+      "rows": 3,
+      "totals_minutes": [
+        270,
+        0,
+        270
+      ],
+      "sha256": "f564a9d178067eb042cf46e640eeda3b37f5125479ef5e2069725fca1b1a923e"
+    },
+    {
+      "case": 30,
+      "edition": "windows",
+      "location": "Edinburgh",
+      "mode": "both",
+      "rows": 6,
+      "totals_minutes": [
+        990,
+        45,
+        945
+      ],
+      "sha256": "1ef5ce7649e35a5eef3a8fd0f06910f2321a273d801301154415d8f40495792c"
+    },
+    {
+      "case": 31,
+      "edition": "windows",
+      "location": "Edinburgh",
+      "mode": "none",
+      "rows": 3,
+      "totals_minutes": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "a860dc9aae1c2207dd0e9b963fc77c97ca969a082c98e214a5c5f71cd7661d2b"
+    },
+    {
+      "case": 32,
+      "edition": "windows",
+      "location": "England",
+      "mode": "work",
+      "rows": 3,
+      "totals_minutes": [
+        720,
+        45,
+        675
+      ],
+      "sha256": "bb9cb9c2b296c5845e930cc3e21a0b48fcb15dd7416f37795d6621fb25802e5b"
+    },
+    {
+      "case": 33,
+      "edition": "windows",
+      "location": "England",
+      "mode": "meeting",
+      "rows": 3,
+      "totals_minutes": [
+        270,
+        0,
+        270
+      ],
+      "sha256": "b5315db95ab95ea0cc273344ef74fe7b5a76d98409974dd62ffaedea7ef6e81b"
+    },
+    {
+      "case": 34,
+      "edition": "windows",
+      "location": "England",
+      "mode": "both",
+      "rows": 6,
+      "totals_minutes": [
+        990,
+        45,
+        945
+      ],
+      "sha256": "17c1f6cdadbc96002adebbc367b5654220fb507df43f91e8d985d3c8e5a6ae4f"
+    },
+    {
+      "case": 35,
+      "edition": "windows",
+      "location": "England",
+      "mode": "none",
+      "rows": 3,
+      "totals_minutes": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "c2e5f8a23ef0c82a35a17ecf6283d378e708129923b96ce163ad0ac8160bb825"
+    },
+    {
+      "case": 36,
+      "edition": "windows",
+      "location": "Scotland disabled",
+      "mode": "work",
+      "rows": 3,
+      "totals_minutes": [
+        720,
+        45,
+        675
+      ],
+      "sha256": "80b92f618a778ae9d1e5826a62aa556abbc700e1dd7151f7116059fcc11a9d57"
+    },
+    {
+      "case": 37,
+      "edition": "windows",
+      "location": "Scotland disabled",
+      "mode": "meeting",
+      "rows": 3,
+      "totals_minutes": [
+        270,
+        0,
+        270
+      ],
+      "sha256": "05f42a9cde194139b45db2abea144430fb1b323fc7b55cfdee7b6d64627dfdc5"
+    },
+    {
+      "case": 38,
+      "edition": "windows",
+      "location": "Scotland disabled",
+      "mode": "both",
+      "rows": 6,
+      "totals_minutes": [
+        990,
+        45,
+        945
+      ],
+      "sha256": "5fa025b12192ab40d23274b6898d0e5e5d00d20cc15af6926efd39435216d410"
+    },
+    {
+      "case": 39,
+      "edition": "windows",
+      "location": "Scotland disabled",
+      "mode": "none",
+      "rows": 3,
+      "totals_minutes": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "be8bb288a239afded932326773e6087e23b00dd3e034c35fee39ff5f40a40994"
+    },
+    {
+      "case": 40,
+      "edition": "windows",
+      "location": "RU holiday on Sunday",
+      "mode": "work",
+      "rows": 3,
+      "totals_minutes": [
+        720,
+        45,
+        675
+      ],
+      "sha256": "01ee8e2649e8c1b24b74aa59b425c5195866457a1edc6407f56bee0261d47a52"
+    },
+    {
+      "case": 41,
+      "edition": "windows",
+      "location": "RU holiday on Sunday",
+      "mode": "meeting",
+      "rows": 3,
+      "totals_minutes": [
+        270,
+        0,
+        270
+      ],
+      "sha256": "cc21512d3e5a42c7807af6ab2cf60fb18c7a6f0de42f96e266619c13354350a5"
+    },
+    {
+      "case": 42,
+      "edition": "windows",
+      "location": "RU holiday on Sunday",
+      "mode": "both",
+      "rows": 6,
+      "totals_minutes": [
+        990,
+        45,
+        945
+      ],
+      "sha256": "cbea916b646819bca8f233b2ce91fdc1b46c90ecd49fdad3d095e42f94420dc6"
+    },
+    {
+      "case": 43,
+      "edition": "windows",
+      "location": "RU holiday on Sunday",
+      "mode": "none",
+      "rows": 3,
+      "totals_minutes": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "ab83d90e430aa0ecf1bc4d4feaa5318567ed755f407b04fe0c7acfc5baf587d9"
+    },
+    {
+      "case": 44,
+      "edition": "windows",
+      "location": "RU disabled",
+      "mode": "work",
+      "rows": 3,
+      "totals_minutes": [
+        720,
+        45,
+        675
+      ],
+      "sha256": "a299c3af9ae6d86db9696f2bc910dfd4f0e5591bac713fc9b7c1553bea417030"
+    },
+    {
+      "case": 45,
+      "edition": "windows",
+      "location": "RU disabled",
+      "mode": "meeting",
+      "rows": 3,
+      "totals_minutes": [
+        270,
+        0,
+        270
+      ],
+      "sha256": "e7a2ad6469377139f22dafe090b2ef313b25a09b04d802bfa2ea7fd7d34797c6"
+    },
+    {
+      "case": 46,
+      "edition": "windows",
+      "location": "RU disabled",
+      "mode": "both",
+      "rows": 6,
+      "totals_minutes": [
+        990,
+        45,
+        945
+      ],
+      "sha256": "9d16b2f9c4f0251a1a71ad2c702ce253bda304d2d01814ae639173c8420c4c31"
+    },
+    {
+      "case": 47,
+      "edition": "windows",
+      "location": "RU disabled",
+      "mode": "none",
+      "rows": 3,
+      "totals_minutes": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "66361007e6395cc28ad4fda198022e72bb5dd086919082d3a1599fd2bf010128"
+    }
+  ]
+}

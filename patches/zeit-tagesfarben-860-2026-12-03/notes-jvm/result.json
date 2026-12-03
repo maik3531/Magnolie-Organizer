@@ -1,0 +1,108 @@
+{
+  "scope": "Unmodified production date, recording and colour mapping code; original JUnit assertions, real AndroidX Compose classes; ordinary host JVM; no device or rendered screen",
+  "compiler": "2.4.21",
+  "compose": "1.7.6",
+  "junit": "JUnit version 4.13.2\n..\nTime: 0.092\n\nOK (2 tests)\n\n",
+  "sources": {
+    "app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitKalender.kt": "907f84086b457a506af05aa98dcc0200325eb6db39982102b63d3620fb410851",
+    "app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/Zeiterfassung.kt": "c01b3ac7486e6cabeaf550b40f99ef4b67c6df2723b7aa8139efffcefefa08dd",
+    "app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitPausen.kt": "a707d0a3166c188c95782e93bff8cd6189533845b6eee62caea94a5301ac5eb0",
+    "app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitPausenlauf.kt": "0827491a1b95b4c4b94dc55f7ce1cfc747f4a93bbc18bddddce84251298cf585",
+    "app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitPausenplan.kt": "19e6e080e271628de474ea04f37a8ea0a585c79cedc108c1f22c0efca0ee989e",
+    "app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitFeierabendwecker.kt": "4070c2e7ffc97b10c425eeaa55a9deda54c16bcfc8307b803ecbd7b2087a1ee2",
+    "app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeige.kt": "030a663a6a025d74ba31af0af9ecfe0fe960227189d1607e86f4b78337406715",
+    "app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeigeTest.kt": "4eb5364ad4aa3faf64dcb627fa2b78db77d737648ae96487107ef0fbb3c9877f"
+  },
+  "artifacts": [
+    {
+      "artifact": "kotlin-compiler-embeddable-2.4.21.jar",
+      "sha256": "ef19419c765e7ac8404465fa026ca8fc4dbb8a822de0fc79aa53c8dce29f1d02",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "kotlin-build-tools-api-2.4.21.jar",
+      "sha256": "c5cd6a49bd072b529ae10809111c16a7aa0f92147e95d288354017fd65799461",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "kotlin-stdlib-2.4.21.jar",
+      "sha256": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "kotlin-script-runtime-2.4.21.jar",
+      "sha256": "a658cf5902a1525a06c264a5e42b437e97a6679ddeef8ca641246f270cf6a013",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "kotlin-reflect-1.6.10.jar",
+      "sha256": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "kotlin-daemon-embeddable-2.4.21.jar",
+      "sha256": "7b3ef24674e5bcffcadfc4e43202ea314194939ecbcdd90a4770b2f1b04e0d07",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "annotations-13.0.jar",
+      "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "kotlinx-coroutines-core-jvm-1.8.0.jar",
+      "sha256": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "kotlin-compose-compiler-plugin-embeddable-2.4.21.jar",
+      "sha256": "634f5c17bed5854548208f2901071f2ead5993ffad25b34fea1668ee9e314b53",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "kotlinx-serialization-core-jvm-1.7.3.jar",
+      "sha256": "f0adde45864144475385cf4aa7e0b7feb27f61fcf9472665ed98cc971b06b1eb",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "hamcrest-core-1.3.jar",
+      "sha256": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "junit-4.13.2.jar",
+      "sha256": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "foundation-android-1.7.6.aar",
+      "sha256": "5ccb96bab040a70f7fdd577faaad75343261c006d42fcc5723a38f50a82f597c",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "ui-android-1.7.6.aar",
+      "sha256": "42df06e3390808c85256a7efd74d448da71cbc168b41497a30535045c926f5b0",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "ui-graphics-android-1.7.6.aar",
+      "sha256": "00c96a2e54b03bc0b72b8fc4327bd2a75b689c689aa01295d870141eb9ddddd0",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "ui-unit-android-1.7.6.aar",
+      "sha256": "9ed6214fdd4da272b0b2582c428f8c3dce5ce6a186c47daaf9fc01aec226a199",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "ui-geometry-android-1.7.6.aar",
+      "sha256": "63eb3d049a8c819e3805d51ce15b9203249ce960ecfd53251126592047bc2ff0",
+      "verified_against": "repository SHA-256"
+    },
+    {
+      "artifact": "runtime-android-1.7.6.aar",
+      "sha256": "482942683274e1961727b2a76d68fe4ab4abb8145fd8b3146142144ce0b25311",
+      "verified_against": "repository SHA-256"
+    }
+  ]
+}
