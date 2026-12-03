@@ -1,3 +1,241 @@
+## 03.12.2026 – #860: echter nativer SaveACK im laufenden JS-Kontext bestätigt
+
+Frisch main `7a449cba5c168cc2c25cb509ce5ff299d288955c` unverändert; AGENTS/ARBEITSSTAND/#113/#860 gelesen, #860 offen. Codex-Readback [7364958184](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7364958184) bestätigt getrennte Zuständigkeiten; Selektor 7322773501 nicht anfassen, Transport 7336727336. Keine neue Produktänderung oder Quellenfreigabe. [CI 47015472055](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47015472055) 3/3 success und [Guard 47015472091](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47015472091) 2/2 success; Reviewstand `4c351fbe0c004f9d6584859deaf44e72b79f29ff`. Alle fünf Originalprotokolle gelesen. Linux-Job 143943744562: 24/24 eindeutige Rückkopplungsfälle (8 Erfolg, 8 alte Epoch, 8 Fehler vor Primärschreiben). Matrix GUI/MCP × Hostfähigkeit × Klartext/verschlüsselt × Modus vollständig, 8 positive und 16 negative native ACKs. Tatsächlicher Dispatcher/Writer/Loader mit Headless-Fixture und V8-Brücke; keine installierte GUI. Originalergebnis 2026-12-03T01:57:06.3508513Z: PASS 24/24 real native ACK feedback cases. Zusätzlich Python 92/92, C# 161/161 (.NET Linux-Quellhost), Swift 64 bestanden/1 optionaler Live-Skip, Kotlin/JVM 78/78 ohne Skips. Storage 66/66, vier beabsichtigte Dateien ohne Verstöße. Wiederholte frühere Fälle nicht als neue Abdeckung zählen.
+
+Originalergebnisdaten (Linux-Job, aus JSON-Protokoll gelesen, je Fall unverändert):
+```json
+[
+  {
+    "lane": "GUI",
+    "capability": false,
+    "encrypted": false,
+    "case": "success",
+    "pass": true,
+    "fileSha256": "18de291ec492a108511f5eb0e23b8060765933f32a2a49db5b2df33b328cb50d",
+    "ackSha256": "18de291ec492a108511f5eb0e23b8060765933f32a2a49db5b2df33b328cb50d",
+    "ackOk": true
+  },
+  {
+    "lane": "GUI",
+    "capability": false,
+    "encrypted": false,
+    "case": "stale-epoch",
+    "pass": true,
+    "fileSha256": "5134866e9e106286bd48dc7b57156f011f3c2e1f979d9fbf49fad61fb09ed7c1",
+    "ackOk": false
+  },
+  {
+    "lane": "GUI",
+    "capability": false,
+    "encrypted": false,
+    "case": "write-error",
+    "pass": true,
+    "fileSha256": "04ba247a6b90fe086f74ea7d375359d3c858380f405fa075218b12b2431eb9d9",
+    "ackOk": false
+  },
+  {
+    "lane": "GUI",
+    "capability": false,
+    "encrypted": true,
+    "case": "success",
+    "pass": true,
+    "fileSha256": "1cf2e6985d6b7278f8b4f1c3614eb9dc7464bf4d5481992866b5f53cdf1170e9",
+    "ackSha256": "d05cd2e8580b66877cb8ee3cde28e730dd68a23c6d02b1d4ac1ed221b0563f3e",
+    "ackOk": true
+  },
+  {
+    "lane": "GUI",
+    "capability": false,
+    "encrypted": true,
+    "case": "stale-epoch",
+    "pass": true,
+    "fileSha256": "f58d32b7664349e8f563799271ba282682539a8a36b5dadeacec8fbbc59035ae",
+    "ackOk": false
+  },
+  {
+    "lane": "GUI",
+    "capability": false,
+    "encrypted": true,
+    "case": "write-error",
+    "pass": true,
+    "fileSha256": "10f016e16ecff32ee2504641ab02971d0d215f9bf109cc6395a77d2a9e549d00",
+    "ackOk": false
+  },
+  {
+    "lane": "GUI",
+    "capability": true,
+    "encrypted": false,
+    "case": "success",
+    "pass": true,
+    "fileSha256": "396b5c2b346ecf0f8106d12c99f43bb99de427920d19aa034c277767287b7523",
+    "ackSha256": "396b5c2b346ecf0f8106d12c99f43bb99de427920d19aa034c277767287b7523",
+    "ackOk": true
+  },
+  {
+    "lane": "GUI",
+    "capability": true,
+    "encrypted": false,
+    "case": "stale-epoch",
+    "pass": true,
+    "fileSha256": "5134866e9e106286bd48dc7b57156f011f3c2e1f979d9fbf49fad61fb09ed7c1",
+    "ackOk": false
+  },
+  {
+    "lane": "GUI",
+    "capability": true,
+    "encrypted": false,
+    "case": "write-error",
+    "pass": true,
+    "fileSha256": "04ba247a6b90fe086f74ea7d375359d3c858380f405fa075218b12b2431eb9d9",
+    "ackOk": false
+  },
+  {
+    "lane": "GUI",
+    "capability": true,
+    "encrypted": true,
+    "case": "success",
+    "pass": true,
+    "fileSha256": "1a8567aca5a096ab89df23c1cf37780fda7443a5c824a650dc1f91eae2d6ced7",
+    "ackSha256": "1a47d541e5e0c825c6f5292cb5bda97fd0b7b075e7662268fb711ee0b672c35f",
+    "ackOk": true
+  },
+  {
+    "lane": "GUI",
+    "capability": true,
+    "encrypted": true,
+    "case": "stale-epoch",
+    "pass": true,
+    "fileSha256": "669cdc8afbadc0be2b9814003d2ac3d9e4db1a2733fdb006b9b2ad96a61d659b",
+    "ackOk": false
+  },
+  {
+    "lane": "GUI",
+    "capability": true,
+    "encrypted": true,
+    "case": "write-error",
+    "pass": true,
+    "fileSha256": "3139a00d79e264e2882102a0acad8e14595315ee792dd724528b8ed04f0597b2",
+    "ackOk": false
+  },
+  {
+    "lane": "MCP",
+    "capability": false,
+    "encrypted": false,
+    "case": "success",
+    "pass": true,
+    "fileSha256": "b9ea95ebbd85e62a5c2dac329ffc1a8d2f382e104d8d0f34c288bb89d3eaa8f3",
+    "ackSha256": "b9ea95ebbd85e62a5c2dac329ffc1a8d2f382e104d8d0f34c288bb89d3eaa8f3",
+    "ackOk": true
+  },
+  {
+    "lane": "MCP",
+    "capability": false,
+    "encrypted": false,
+    "case": "stale-epoch",
+    "pass": true,
+    "fileSha256": "5134866e9e106286bd48dc7b57156f011f3c2e1f979d9fbf49fad61fb09ed7c1",
+    "ackOk": false
+  },
+  {
+    "lane": "MCP",
+    "capability": false,
+    "encrypted": false,
+    "case": "write-error",
+    "pass": true,
+    "fileSha256": "04ba247a6b90fe086f74ea7d375359d3c858380f405fa075218b12b2431eb9d9",
+    "ackOk": false
+  },
+  {
+    "lane": "MCP",
+    "capability": false,
+    "encrypted": true,
+    "case": "success",
+    "pass": true,
+    "fileSha256": "0bd5678fe72f89fedb09ea6b7aabdc91093ca0acaa60f578129d08c16e7c2943",
+    "ackSha256": "050161c6224708b1380d739651ec4df5b8bd1d910d9177095af65039d1ed367a",
+    "ackOk": true
+  },
+  {
+    "lane": "MCP",
+    "capability": false,
+    "encrypted": true,
+    "case": "stale-epoch",
+    "pass": true,
+    "fileSha256": "cb7503e13dcbf1606d0a56d565418191df26e12705fac73cc7412319ad4e56eb",
+    "ackOk": false
+  },
+  {
+    "lane": "MCP",
+    "capability": false,
+    "encrypted": true,
+    "case": "write-error",
+    "pass": true,
+    "fileSha256": "89b5cd07a68b2a0bd652a00f669a59e24502f88ae9406b508ceaef10b9b0b71f",
+    "ackOk": false
+  },
+  {
+    "lane": "MCP",
+    "capability": true,
+    "encrypted": false,
+    "case": "success",
+    "pass": true,
+    "fileSha256": "b97bb802e15356208cf14a63cbc6e2ecd94dd14cb19d2675ea40203e369e3e21",
+    "ackSha256": "b97bb802e15356208cf14a63cbc6e2ecd94dd14cb19d2675ea40203e369e3e21",
+    "ackOk": true
+  },
+  {
+    "lane": "MCP",
+    "capability": true,
+    "encrypted": false,
+    "case": "stale-epoch",
+    "pass": true,
+    "fileSha256": "5134866e9e106286bd48dc7b57156f011f3c2e1f979d9fbf49fad61fb09ed7c1",
+    "ackOk": false
+  },
+  {
+    "lane": "MCP",
+    "capability": true,
+    "encrypted": false,
+    "case": "write-error",
+    "pass": true,
+    "fileSha256": "04ba247a6b90fe086f74ea7d375359d3c858380f405fa075218b12b2431eb9d9",
+    "ackOk": false
+  },
+  {
+    "lane": "MCP",
+    "capability": true,
+    "encrypted": true,
+    "case": "success",
+    "pass": true,
+    "fileSha256": "63eb7a3f2c02dbacfcd422cdb668a4f89fbb180914089593581bc63e0181eebe",
+    "ackSha256": "268b7ae0be016ad85b2012375b47514eeb9e7630033b9324f34e37d17f473692",
+    "ackOk": true
+  },
+  {
+    "lane": "MCP",
+    "capability": true,
+    "encrypted": true,
+    "case": "stale-epoch",
+    "pass": true,
+    "fileSha256": "f3ead6b11c0e133144b057a4b8aa40b8e4522cc7800b5fd4ceed9a6457100e51",
+    "ackOk": false
+  },
+  {
+    "lane": "MCP",
+    "capability": true,
+    "encrypted": true,
+    "case": "write-error",
+    "pass": true,
+    "fileSha256": "166878d75c27c0e21dfdf4a80ca0e714a9c1085663812c8b8b336a4011102b90",
+    "ackOk": false
+  }
+]
+```
+
+**Grenzen / nächster freier Schritt:** Vollständiger App.init-UI-Kaltstart, echter Restore-UI-Aufruf, Fehler nach atomarem Rename, Windows-Writer-Parität, installierte GUI und vollständige Länder-/Quellen-/Altbestandsabdeckung offen. Nächster konkreter Schritt Windows-C#-Writer-/Loader-Quellpfad und bestehende Testfixture lesen; prüfen, ob der echte Windows-ACK analog rückgekoppelt werden kann, ohne Selektorarbeit zu doppeln. Kein neues Issue, kein main-Merge, kein Release, Monitoring nicht pausieren.
+
+---
+
 ## 03.12.2026 – #860: echter nativer ACK im laufenden JS-Kontext – Prüfkandidat
 
 Frisch main `7a449cba5c168cc2c25cb509ce5ff299d288955c` unverändert, AGENTS/ARBEITSSTAND/#113/#860 gelesen; #860/#853/#128/#691 offen, #854 geschlossen. Letzter Codex-Readback 7362578016 und getrennte Reservierungen 7336727336/7322773501 bestätigt; keine Selektorarbeit. [Reviewcommit 4c351fbe0c004f9d6584859deaf44e72b79f29ff](https://github.com/maik3531/Magnolie-Organizer/commit/4c351fbe0c004f9d6584859deaf44e72b79f29ff) auf exakt `92e709c082e4fae934d17504b7a1f89196fc17bd`: drei neue Prüfdateien und 11 Workflowzeilen, vollständiger 45-Einträge-Wurzelbaum, ausschließlich .github/patches-Wurzelobjekte verändert, exakter Vier-Dateien-Compare und vollständige Inhaltsrücklesung vor Ref-Update; Ref anschließend bestätigt. [JS-Probe und nativer Prüfadapter](https://github.com/maik3531/Magnolie-Organizer/tree/4c351fbe0c004f9d6584859deaf44e72b79f29ff/patches/codereview-holiday-school-capability-2026-12-02), [Bericht](https://github.com/maik3531/Magnolie-Organizer/blob/4c351fbe0c004f9d6584859deaf44e72b79f29ff/patches/codereview-holiday-school-capability-2026-12-02/native-feedback-README.md). Die neue Probe gibt den gerade im laufenden V8-Kontext erzeugten Save-Umschlag an den vorhandenen echten Linux-Dispatcher/Writer/Loader (separater pytest-Prozess, temporärer JSON-Transport), nimmt dessen unveränderten ACK in denselben JS-Kontext zurück und prüft zunächst eine gezielte Mutation der ACK-ID. Bei Erfolg frisches natives App.init-Datenobjekt statt der ursprünglichen JS-Serialisierung zur relevanten Normalisierung. 24 eindeutige Fälle vorgesehen: GUI/MCP × Hostfähigkeit × Klartext/verschlüsselt × Erfolg/alte Epoch/Fehler vor Primärschreiben. Kein Ersatz-ACK bei Fehler. [Kompositions-CI 47015472055](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47015472055) und [Guard 47015472091](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47015472091) zuletzt queued. Noch kein neuer Produkt- oder Prüfcode-Test bestätigt; neue Dateien auf CI-Ausführung angewiesen. Keine neue Produktänderung/Quellenfreigabe. Kein installierter GTK/WebKit-Test, vollständiger App.init-UI-Kaltstart, echter Restore-UI-Aufruf, Post-Rename-Fehler, Windows-Writer oder zusätzliche Länderabdeckung nachgewiesen. Nächster Schritt: Originalprotokolle der neuen CI lesen, Prüffehler von Produktbefund trennen; danach vollständiger App.init-Readback/Windows-Writer und Quellen-/Altbestandsabdeckung. Kein neues Issue, kein main-Merge, kein Release, Monitoring nicht pausieren.
