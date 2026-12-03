@@ -1,0 +1,69 @@
+{
+  "checked": "2026-12-03",
+  "region": "FR-YT",
+  "year": 2026,
+  "sourceRevision": "853c6f61d6d39b321ebf061f4d9df6b358556d52",
+  "rawPath": "patches/codereview-holiday-regional-2026-11-30/sources/openholidays/raw/FR-PublicHolidays.json",
+  "rawBlob": "19073a60a65089a46c465713b76cae82d2cf098d",
+  "primaryLaw": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000035902503/2026-07-07",
+  "laborGuide": "https://mayotte.deets.gouv.fr/Les-jours-feries",
+  "laborGuidePdf": "https://mayotte.deets.gouv.fr/sites/mayotte.deets.gouv.fr/IMG/pdf/jours_feries1.pdf#page=2",
+  "laborPresentation": "https://mayotte.deets.gouv.fr/sites/mayotte.deets.gouv.fr/IMG/pdf/application_du_code_du_travail_a_mayotte_au_1er_janvier_2018-2.pdf#page=51",
+  "schoolCalendar": "https://www.ac-mayotte.fr/sites/ac_mayotte/files/2025-12/calendrier-scolaire-2026-2027---mayotte-24459.pdf",
+  "comparisonSource": "https://publicholidays.africa/mayotte/fr/",
+  "events": [
+    {
+      "id": "miradj",
+      "localDate": "2026-01-17",
+      "comparisonDate": "2026-01-16",
+      "sources": [
+        "https://www.mayottehebdo.com/actualite/breves/le-miradj-sera-celebre-le-samedi-17-janvier/",
+        "https://www.linfokwezi.fr/miradj-2026-fixe-au-17-janvier-a-mayotte/"
+      ],
+      "authority": "Grand Cadi, reported",
+      "workScope": "agreement-or-usage",
+      "sourceStatus": "secondary-local-report"
+    },
+    {
+      "id": "eid-al-fitr",
+      "localDate": "2026-03-21",
+      "comparisonDate": "2026-03-20",
+      "sources": [
+        "https://acoua-info.com/la-priere-prevue-a-07h00/",
+        "https://www.drom-com.fr/articles/laid-el-fitr-sera-celebre-ce-samedi-21-mars-mayotte-82611.htm"
+      ],
+      "authority": "local religious announcement, reported",
+      "workScope": "agreement-or-usage",
+      "sourceStatus": "secondary-local-report"
+    },
+    {
+      "id": "eid-al-adha",
+      "localDate": "2026-05-28",
+      "comparisonDate": "2026-05-27",
+      "sources": [
+        "https://lejournaldemayotte.yt/2026/05/18/laid-al-kabir-sera-celebree-le-jeudi-28-mai-2026/",
+        "https://www.linfokwezi.fr/laid-al-kabir-celebre-le-28-mai-a-mayotte/"
+      ],
+      "authority": "Grand Cadi, reported",
+      "workScope": "1998-interprofessional-agreement-current-applicability-unverified",
+      "sourceStatus": "secondary-local-report"
+    },
+    {
+      "id": "mawlid",
+      "localDate": "2026-08-26",
+      "comparisonDate": "2026-08-25",
+      "sources": [
+        "https://www.mayottehebdo.com/actualite/breves/le-maoulide-celebre-le-26-aout-a-mayotte/",
+        "https://lejournaldemayotte.yt/2026/08/25/fermeture-exceptionnelle-des-services-de-la-mairie-en-raison-de-la-fete-de-maoulida/"
+      ],
+      "authority": "Grand Cadi + reported Mamoudzou municipal closure",
+      "workScope": "agreement-or-usage",
+      "sourceStatus": "secondary-local-report"
+    }
+  ],
+  "productApproved": false,
+  "complete": false,
+  "deleteAuthority": false,
+  "workTimeAuthority": false,
+  "cultureRuleApproved": false
+}

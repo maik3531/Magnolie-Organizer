@@ -1,0 +1,35 @@
+{
+  "region": "FR-YT",
+  "year": 2026,
+  "kind": "cultural-and-employer-scope",
+  "status": "partial-secondary-source-evidence",
+  "dates": [
+    {
+      "id": "miradj",
+      "date": "2026-01-17"
+    },
+    {
+      "id": "eid-al-fitr",
+      "date": "2026-03-21"
+    },
+    {
+      "id": "eid-al-adha",
+      "date": "2026-05-28"
+    },
+    {
+      "id": "mawlid",
+      "date": "2026-08-26"
+    }
+  ],
+  "gaps": [
+    "primary local announcements",
+    "current agreement scope and exceptions",
+    "school-specific closures",
+    "2027/2028 dates",
+    "integrated product tests",
+    "culture-rule release"
+  ],
+  "complete": false,
+  "deleteAuthority": false,
+  "productApproved": false
+}

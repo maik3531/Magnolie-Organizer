@@ -1,0 +1,163 @@
+{
+  "method": "V8 audit of transcribed source facts and archived provider rows, not a product test",
+  "checks": [
+    {
+      "name": "exact-region",
+      "ok": true
+    },
+    {
+      "name": "exact-year",
+      "ok": true
+    },
+    {
+      "name": "four-unique-identities",
+      "ok": true
+    },
+    {
+      "name": "no-approval",
+      "ok": true
+    },
+    {
+      "name": "miradj:local-date",
+      "ok": true
+    },
+    {
+      "name": "miradj:one-day-later",
+      "ok": true
+    },
+    {
+      "name": "miradj:two-local-reports",
+      "ok": true
+    },
+    {
+      "name": "miradj:no-primary-pretence",
+      "ok": true
+    },
+    {
+      "name": "miradj:scope",
+      "ok": true
+    },
+    {
+      "name": "eid-al-fitr:local-date",
+      "ok": true
+    },
+    {
+      "name": "eid-al-fitr:one-day-later",
+      "ok": true
+    },
+    {
+      "name": "eid-al-fitr:two-local-reports",
+      "ok": true
+    },
+    {
+      "name": "eid-al-fitr:no-primary-pretence",
+      "ok": true
+    },
+    {
+      "name": "eid-al-fitr:scope",
+      "ok": true
+    },
+    {
+      "name": "eid-al-adha:local-date",
+      "ok": true
+    },
+    {
+      "name": "eid-al-adha:one-day-later",
+      "ok": true
+    },
+    {
+      "name": "eid-al-adha:two-local-reports",
+      "ok": true
+    },
+    {
+      "name": "eid-al-adha:no-primary-pretence",
+      "ok": true
+    },
+    {
+      "name": "eid-al-adha:scope",
+      "ok": true
+    },
+    {
+      "name": "mawlid:local-date",
+      "ok": true
+    },
+    {
+      "name": "mawlid:one-day-later",
+      "ok": true
+    },
+    {
+      "name": "mawlid:two-local-reports",
+      "ok": true
+    },
+    {
+      "name": "mawlid:no-primary-pretence",
+      "ok": true
+    },
+    {
+      "name": "mawlid:scope",
+      "ok": true
+    },
+    {
+      "name": "frozen-provider-length",
+      "ok": true
+    },
+    {
+      "name": "no-named-four-festivals-in-frozen-provider",
+      "ok": true
+    },
+    {
+      "name": "preserve-statutory-april-2026",
+      "ok": true
+    },
+    {
+      "name": "preserve-statutory-april-2027",
+      "ok": true
+    },
+    {
+      "name": "preserve-statutory-april-2028",
+      "ok": true
+    }
+  ],
+  "negativeMutations": [
+    {
+      "name": "wrong-region",
+      "detected": true
+    },
+    {
+      "name": "wrong-date",
+      "detected": true
+    },
+    {
+      "name": "duplicate",
+      "detected": true
+    },
+    {
+      "name": "work-approval",
+      "detected": true
+    },
+    {
+      "name": "delete-approval",
+      "detected": true
+    },
+    {
+      "name": "future-year",
+      "detected": true
+    },
+    {
+      "name": "pretend-primary",
+      "detected": true
+    },
+    {
+      "name": "scope-promotion",
+      "detected": true
+    },
+    {
+      "name": "culture-approval",
+      "detected": true
+    }
+  ],
+  "passed": 29,
+  "total": 29,
+  "negativeDetected": 9,
+  "negativeTotal": 9
+}
