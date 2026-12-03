@@ -35,6 +35,8 @@ fetch_source() {
     git -C "$product" read-tree "$MAC_SOURCE_COMMIT"
     (umask 022; GIT_LFS_SKIP_SMUDGE=1 git -C "$product" checkout-index --all)
     git -C "$product" diff --quiet "$MAC_SOURCE_COMMIT"
+    git -C "$product" --no-optional-locks status --porcelain=v1 --untracked-files=all \
+        > "$proof/git-status-after-extract.txt"
 }
 
 build_image() (
@@ -50,6 +52,8 @@ build_image() (
     done < po/LINGUAS
 
     cd "$product/Magnolie-Organizer-macOS-Beta"
+    git -C "$product" --no-optional-locks status --porcelain=v1 --untracked-files=all \
+        > "$proof/git-status-after-catalogs.txt"
     python3 -B tools/candidate_sources.py record --expected-commit "$MAC_SOURCE_COMMIT" \
         --proof "$proof/source-preflight.json"
     python3 -B tools/check_cloud_environment.py --name "Hosted macOS $MAC_ARCH" \
