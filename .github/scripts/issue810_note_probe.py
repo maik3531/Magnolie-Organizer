@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
@@ -239,9 +240,12 @@ def compare_rules(adb, owner, state, candidate, summary, evidence):
     return dict(status='passed', scope='instrumented debug WebView on the same signed beta bytes')
 
 
-def main():
+def main(compact_only=False):
     os.umask(0o077)
     summary = dict(scope='debug-beta native WebView comparison', package=PACKAGE, status='failed')
+    if compact_only:
+        summary.update(scope='compact instrumented debug WebView cold reopen only',
+                       independentStandardFlow='not run in this isolated comparison')
     with tempfile.TemporaryDirectory(prefix='tablet-note-probe-') as temp:
         evidence = Path(temp)
         try:
@@ -266,11 +270,25 @@ def main():
                     raise RuntimeError('Missing observed WebView provider and version')
                 summary['webview'] = dict(package=provider[1], version=provider[2])
                 def adb(args, timeout):
-                    return session.adb(owned, state, args, timeout)
+                    try:
+                        return session.adb(owned, state, args, timeout)
+                    except subprocess.CalledProcessError as error:
+                        # Paths, typed note values and device output remain private.
+                        command = args[0] if args[0] in ('install', 'shell', 'pull', 'logcat') else 'device'
+                        if command == 'shell' and len(args) > 1 and args[1] in (
+                                'am', 'pm', 'input', 'wm', 'settings', 'dumpsys', 'uiautomator', 'ps'):
+                            command += ' ' + args[1]
+                        summary['adbFailure'] = dict(command=command, exitCode=error.returncode)
+                        raise
                 if adb(['shell', 'pm', 'list', 'packages', PACKAGE], 15).strip():
                     raise RuntimeError('The fresh comparison AVD already contains the beta')
                 native.install(adb, apk, apk_sha)
                 native.installed_bytes(adb, PACKAGE, apk_sha, evidence / 'installed.apk')
+                if compact_only:
+                    summary['compactLayout'] = compare_rules(adb, owned, state, candidate, summary, evidence)
+                    if summary['compactLayout'].get('status') != 'passed':
+                        raise RuntimeError('Compact note write or cold reopen did not complete')
+                    return 0
                 def restart(stage):
                     native.cold_start(adb, owned, PACKAGE, evidence, stage)
                 try:
@@ -301,7 +319,8 @@ def main():
                     owner.signals(), session.locks(session.lock_paths(cfg)):
                 try:
                     session.prepare(owner, cfg)
-                    if session.run_session(owner, cfg, run_tests=exercise) != 0 or 'noteChecks' not in summary:
+                    required = 'compactLayout' if compact_only else 'noteChecks'
+                    if session.run_session(owner, cfg, run_tests=exercise) != 0 or required not in summary:
                         raise RuntimeError('Emulator session exited before note checks completed')
                 finally:
                     summary['ownerPhase'] = owner.state.get('phase')
@@ -325,4 +344,6 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    if sys.argv[1:] not in ([], ['--compact-only']):
+        sys.exit('Expected no arguments or --compact-only')
+    sys.exit(main(compact_only=bool(sys.argv[1:])))

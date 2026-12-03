@@ -69,7 +69,7 @@ jobs:
           python3 -B tools/source-proof.py bind --proof artifacts/source-checkout.json \
             --projection app/build/generated/projection/assets/projection.json \
             --candidate artifacts/candidate.json --output artifacts/sources.json
-      - name: Exercise the installed beta on the owned API 35 WebView
+      - name: Exercise only compact input and cold reopen on a fresh API 35 AVD
         working-directory: Magnolie-Organizer-Android-Tablet-Beta
         run: |
           set -euo pipefail
@@ -78,14 +78,14 @@ jobs:
             --setenv="JAVA_HOME=$JAVA_HOME" \
             -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=200% -p RuntimeMaxSec=890 \
             -p TimeoutStopSec=10 -p KillMode=control-group -p UMask=0077 \
-            --working-directory="$PWD" python3 -B ../.github/scripts/issue810_note_probe.py </dev/null
+            --working-directory="$PWD" python3 -B ../.github/scripts/issue810_note_probe.py --compact-only </dev/null
       - name: Publish the synthetic focus measurements
         if: always()
         working-directory: Magnolie-Organizer-Android-Tablet-Beta
         run: |
           if test -s artifacts/focus-summary.json; then
             cat artifacts/focus-summary.json
-            { echo '### Tablet debug beta on API 35'; echo '```json'; cat artifacts/focus-summary.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            { echo '### Isolated 800x660 debug input and cold reopen on API 35'; echo '```json'; cat artifacts/focus-summary.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'No focus measurement. Inspect the first failing build, SDK or emulator step.' >> "$GITHUB_STEP_SUMMARY"
           fi
