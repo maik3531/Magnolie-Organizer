@@ -89,7 +89,9 @@ def gradle_command(policy, tasks, *, online=False):
     allowed = {":app:testReleaseUnitTest", ":app:assembleRelease"}
     if not tasks or any(task not in allowed for task in tasks):
         raise ValueError("Only release unit tests and the unsigned release APK may be built")
-    properties = ["-PtabletProductionRelease=true",
+    # AGP otherwise registers unit tests only for the disabled debug build type.
+    properties = ["-Pandroid.onlyEnableUnitTestForTheTestedBuildType=false",
+                  "-PtabletProductionRelease=true",
                   "-PtabletReleaseVersionCode=" + str(policy["versionCode"]),
                   "-PtabletReleaseVersionName=" + policy["versionName"]]
     return offline.gradle_command([*properties, *tasks], online=online, rerun=True)

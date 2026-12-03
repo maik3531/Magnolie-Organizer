@@ -3,7 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools">
     <application
         android:label="Magnolie Organizer Android Tablet ${tabletReleaseVersionName}"
-        android:debuggable="false"
         android:testOnly="false"
         tools:replace="android:label" />
 </manifest>

@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Tablet-Produktionsbau – #810
+
+Der Produktionsaufruf aktiviert unter AGP 9 die Unit-Tests für den
+Release-Buildtyp. Gradle setzt die Release-APK weiterhin auf nicht debuggbar;
+die Paketprüfung kontrolliert dieses Merkmal im fertigen Manifest.
+Auf dem privaten Paketstand bestanden 356 Release-Unit-Tests, elf
+Host-Prüfschritte, 198 Web-Prüfungen sowie die Signatur- und Paketprüfung
+der ersten Ausgabe 1.0.0. Die native Abnahme der exakten APK bleibt separat.
+
 ## Kontakt-Dateivorschau und Updateprüfung – #898
 
 Ein eingehendes Ergebnis der automatischen Updateprüfung ändert den
