@@ -1,0 +1,145 @@
+{
+  "date": "2026-12-03",
+  "mainAtAudit": "05d9ab8aed0afdf88a53c1cf9e7568501e88efb3",
+  "mainAtHandoff": "05d9ab8aed0afdf88a53c1cf9e7568501e88efb3",
+  "proofCommit": "dd03b399bf768ec7f5c971057701d503106ee730",
+  "sourceRun": 47217863648,
+  "jobId": 144652020845,
+  "job": {
+    "id": 144652020845,
+    "name": "source-host",
+    "status": "completed",
+    "conclusion": "failure",
+    "run_id": 47217863648,
+    "logs_url": null,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Baseline and existing municipalities",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Official source and temporary candidate",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 4
+      },
+      {
+        "name": "Regenerate official catalog and test real Python host",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 5
+      },
+      {
+        "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      }
+    ]
+  },
+  "guard": [
+    {
+      "id": 144652018764,
+      "name": "storage",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144652019326,
+      "name": "windows-update",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "audit": {
+    "checks": 238,
+    "results": {
+      "DK-AARHUS": {
+        "full": 17,
+        "markers": 1,
+        "derived": 0
+      },
+      "DK-AALBORG": {
+        "full": 15,
+        "markers": 4,
+        "derived": 1
+      },
+      "DK-ODENSE": {
+        "full": 15,
+        "markers": 3,
+        "derived": 0
+      }
+    },
+    "newRegion": "DK-ESBJERG",
+    "fullCandidate": 19,
+    "partialCandidate": 1,
+    "unknownSummerStart": "2028-06-24",
+    "mutationsDetected": 3
+  },
+  "logLines": [
+    "2026-12-03T22:29:41.2121277Z   \"checks\": 238,",
+    "2026-12-03T22:29:42.9956767Z ESBJERG_BASELINE 63 existing scope/year/locale pairs; new scope absent",
+    "2026-12-03T22:29:43.1528808Z curl: (22) The requested URL returned error: 403",
+    "2026-12-03T22:29:43.3136100Z subprocess.CalledProcessError: Command '['curl', '--fail', '--silent', '--show-error', '--location', '--max-time', '60', '--retry', '2', '--output', '/tmp/tmpcdah41k9/raw.html', '--write-out', '%{url_effective}\\n%{content_type}', 'https://skoler.esbjerg.dk/praktisk-information/feriekalender']' returned non-zero exit status 22."
+  ],
+  "sourceCapture": {
+    "httpStatus": 403,
+    "rawBytes": null,
+    "sha256": null,
+    "productCandidateActivated": false,
+    "regeneration": "skipped",
+    "postPatchHost": "skipped"
+  },
+  "scope": {
+    "Aarhus": {
+      "status": "published-intervals-match",
+      "full": 17,
+      "markers": 1,
+      "wholeYearCertified": false
+    },
+    "Aalborg": {
+      "status": "published-intervals-match",
+      "full": 15,
+      "markers": 4,
+      "derivedSummer": 1,
+      "wholeYearCertified": false
+    },
+    "Odense": {
+      "status": "published-intervals-match-indexed-official-text",
+      "full": 15,
+      "markers": 3,
+      "wholeYearCertified": false
+    },
+    "Esbjerg": {
+      "status": "candidate-source-raw-blocked",
+      "full": 19,
+      "partial": 1,
+      "unpublishedEnd": "2028-06-24",
+      "wholeYearCertified": false
+    },
+    "Copenhagen": {
+      "status": "indicative-municipal-plan-not-universal",
+      "wholeYearCertified": false
+    }
+  }
+}
