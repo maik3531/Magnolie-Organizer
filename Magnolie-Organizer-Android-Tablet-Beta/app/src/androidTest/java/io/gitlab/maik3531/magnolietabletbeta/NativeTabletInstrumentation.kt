@@ -76,6 +76,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "permissions-active-revoke" -> revokeDuringContactRead()
                 "permissions-revoked" -> systemPermissions(revoked = true)
                 "domains" -> domains()
+                "note-layout-probe" -> noteLayoutProbe()
                 "basics" -> basics()
                 "restart" -> {launch(); assertPersisted()}
                 "layout" -> {launch(); checkLayout(); navigation()}
@@ -106,7 +107,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "verify-reboot" -> verifyReboot()
                 else -> error("Unknown stage")
             }
-            if (stage !in listOf("services", "system-records", "absolute-notifications")) capture(stage)
+            if (stage !in listOf("services", "system-records", "absolute-notifications", "note-layout-probe")) capture(stage)
         } catch(t: Throwable) {
             error=t
             android.util.Log.e("TabletNativeTest","FAIL $stage",t)
@@ -683,6 +684,127 @@ class NativeTabletInstrumentation : Instrumentation() {
 
     private fun requireOccurrenceRows(expected: JSONObject, actual: JSONObject, boundary: String) =
         NativeDomainAcceptance.requireEqual(expected, actual, "$boundary changed calendar or linked task rows")
+
+    /** Synthetic beta-only A/B capture. Use separate cold instrumentation processes. */
+    private fun noteLayoutProbe() {
+        check(android.os.Build.VERSION.SDK_INT == 35 && targetContext.packageName.endsWith(".tablet.beta"))
+        val mode = options.getString("variant")
+        check(mode == "original" || mode == "rules")
+        val css = targetContext.assets.open("web/tablet.css").use { it.readBytes() }
+        val cssHash = java.security.MessageDigest.getInstance("SHA-256").digest(css)
+            .joinToString("") { "%02x".format(it.toInt() and 255) }
+        check(cssHash == "39829ea0751308067a1cd44be6cd0772e76791d4573057830aa4427bea4c905d")
+        launch()
+        if (mode == "rules") raw("""
+            (()=>{const s=document.createElement('style');
+            s.textContent='.seiten-inhalt.notizen-rechts{overscroll-behavior-y:auto}.notiz-editor{overflow-y:auto}.notiz-editor>.schreibrahmen{min-height:48px}';
+            document.head.append(s)})()
+        """.trimIndent())
+        val fixture = scenario("NativeScenario.note()")
+        saved()
+        val title = fixture.getString("titel")
+        val originalBody = fixture.getString("text")
+        raw("""
+            (()=>{window.noteProbeTap=null;document.addEventListener('pointerdown',e=>{
+            if(e.isTrusted && e.pointerType==='touch')window.noteProbeTap={id:e.target.id,x:e.clientX,y:e.clientY}},
+            true);document.getElementById('notiz-titel').scrollIntoView({block:'center',behavior:'instant'})})()
+        """.trimIndent())
+        fun ime(): Boolean {
+            var visible = false
+            runOnMainSync {visible = web.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime()) == true}
+            return visible
+        }
+        val manager = targetContext.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+        runOnMainSync {manager.hideSoftInputFromWindow(web.windowToken, 0)}
+        waitFor("IME hidden before title tap", 8) { !ime() }
+        val originalHeight = value("innerHeight").toInt()
+        // A virtual EditText can be absent from UiAutomation even while its DOM
+        // input is visible. Measure the actual title target before injecting.
+        val field = nodes().singleOrNull { n -> n.isVisibleToUser &&
+            n.className?.toString() == "android.widget.EditText" && n.text?.toString() == title }
+        val bounds = Rect()
+        field?.getBoundsInScreen(bounds)
+        val location = IntArray(2)
+        runOnMainSync { web.getLocationOnScreen(location) }
+        val scale = value("devicePixelRatio * visualViewport.scale").toDouble()
+        val center = JSONObject(value("""(()=>{const r=document.querySelector('#notiz-titel').getBoundingClientRect();
+            return {x:r.left+r.width/2,y:r.top+r.height/2}})()"""))
+        val tx = if (!bounds.isEmpty) bounds.exactCenterX() else (location[0]+center.getDouble("x")*scale).toFloat()
+        var ty = if (!bounds.isEmpty) bounds.exactCenterY() else (location[1]+center.getDouble("y")*scale).toFloat()
+        injectTouch(tx, ty)
+        SystemClock.sleep(350)
+        if (value("window.noteProbeTap?.id==='notiz-titel'") != "true") {
+            // Use the observed pointer offset (including system bars), then
+            // recompute the current title center after any viewport movement.
+            val first = JSONObject(value("window.noteProbeTap || {}"))
+            check(first.has("y")) {"Title coordinate calibration received no trusted touch"}
+            val desired = value("(()=>{const r=document.querySelector('#notiz-titel').getBoundingClientRect();return r.top+r.height/2})()").toDouble()
+            ty += ((desired - first.getDouble("y")) * scale).toFloat()
+            injectTouch(tx, ty)
+        }
+        waitFor("trusted title touch opens IME", 8) {ime() && value(
+            "window.noteProbeTap?.id==='notiz-titel' && document.activeElement.id==='notiz-titel'") == "true"}
+        val titleTap = JSONObject(value("window.noteProbeTap"))
+        // Measured screen-to-DOM transform includes the native system-bar padding.
+        val offsetX = tx - titleTap.getDouble("x") * scale
+        val offsetY = ty - titleTap.getDouble("y") * scale
+        fun screenX(x: Double) = (offsetX + x * scale).toFloat()
+        fun screenY(y: Double) = (offsetY + y * scale).toFloat()
+        val sample = """
+            (()=>{const b=document.getElementById('notiz-text'),e=b.closest('.notiz-editor'),r=b.getBoundingClientRect();
+            function box(n){const v=n.getBoundingClientRect();let top=Math.max(0,v.top),bottom=Math.min(innerHeight,visualViewport.height,v.bottom);
+              for(let p=n.parentElement;p;p=p.parentElement){if(getComputedStyle(p).overflowY==='visible')continue;
+                const q=p.getBoundingClientRect();top=Math.max(top,q.top);bottom=Math.min(bottom,q.bottom)}
+              return {x:(v.left+v.right)/2,top,bottom}}
+            const f=box(b),p=box(e),x=f.x,y=(f.top+f.bottom)/2,t=document.elementFromPoint(x,y);
+            return {width:innerWidth,height:innerHeight,visibleHeight:visualViewport.height,focus:document.activeElement.id,
+              bodyTop:r.top,bodyBottom:r.bottom,frameHeight:b.parentElement.clientHeight,top:f.top,bottom:f.bottom,
+              x,y,hit:f.bottom-f.top>=20 && b.contains(t),hitId:t?.id||'',editorX:p.x,editorBottom:p.bottom}})()
+        """.trimIndent()
+        waitFor("reduced note viewport with real IME", 8) {
+            ime() && value("Math.min(innerHeight,visualViewport.height)").toDouble() < originalHeight - 60
+        }
+        SystemClock.sleep(350)
+        var state = JSONObject(value(sample))
+        val samples = JSONArray().put(state)
+        repeat(4) {
+            if (!state.getBoolean("hit")) {
+                val x = screenX(state.getDouble("editorX")).toInt()
+                val from = minOf(state.getDouble("visibleHeight") - 12, state.getDouble("editorBottom") - 5)
+                val to = maxOf(65.0, from - 130)
+                check(from - to > 15 && ime())
+                check(shell("input touchscreen swipe $x ${screenY(from).toInt()} $x ${screenY(to).toInt()} 440").isBlank())
+                SystemClock.sleep(500)
+                state = JSONObject(value(sample))
+                samples.put(state)
+            }
+        }
+        val report = JSONObject().put("variant",mode).put("cssSha256",cssHash).put("heightWithoutIme",originalHeight)
+            .put("imeVisible",ime()).put("samples",samples).put("offsetX",offsetX).put("offsetY",offsetY)
+        pass("note layout geometry",report)
+        if (!state.getBoolean("hit")) {
+            check(mode == "original") {"Patched sheet remains unreachable"}
+            pass("original body unreachable",true)
+            return
+        }
+        check(ime() && state.getString("focus") == "notiz-titel")
+        raw("window.noteProbeTap=null")
+        injectTouch(screenX(state.getDouble("x")),screenY(state.getDouble("y")))
+        SystemClock.sleep(350)
+        val tapped = JSONObject(value("({focus:document.activeElement.id,touch:window.noteProbeTap})"))
+        pass("actual body tap",tapped)
+        if (tapped.optJSONObject("touch")?.optString("id") != "notiz-text" || tapped.getString("focus") != "notiz-text") {
+            check(mode == "original") {"Patched tap missed its editor"}
+            return
+        }
+        sendStringSync("BodyProbe")
+        saved()
+        val stored = data().getJSONArray("notizen")
+        val row = (0 until stored.length()).map(stored::getJSONObject).single { it.getString("id")==fixture.getString("id") }
+        val text = row.getString("text")
+        check(row.getString("titel") == title && text.contains("BodyProbe") && text.replaceFirst("BodyProbe","")==originalBody)
+        pass("trusted focus then native keys and independent fields after SaveACK",true)
+    }
 
     private fun basics() {
         launch(); pass("real AssetLoader/WebMessage initialization")

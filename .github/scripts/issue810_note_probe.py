@@ -78,6 +78,48 @@ def public_failure(error):
     return type(error).__name__
 
 
+def compare_rules(adb, owner, state, candidate, summary, evidence):
+    if state['runtimeApi'] != 35 or state['runtimeAbi'] != 'x86_64':
+        raise RuntimeError('Instrumentation needs the API 35 x86_64 owned emulator')
+    test = ARTIFACTS / candidate['testApk']
+    test_hash = native.sha256(test)
+    if not candidate['instrumentationTestOnly'] or test_hash != candidate['testApkSha256']:
+        raise RuntimeError('Unexpected test APK')
+    installed = adb(['install', '-t', str(test)], 90)
+    if installed.strip().splitlines()[-1] != 'Success':
+        raise RuntimeError('Instrumentation installation failed')
+    native.installed_bytes(adb, PACKAGE + '.test', test_hash, evidence / 'installed-test.apk')
+    summary['testApkSha256'] = test_hash
+    adb(['shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1'], 10)
+    adb(['shell', 'wm', 'size', '800x660'], 10)
+    adb(['shell', 'wm', 'density', '160'], 10)
+    variants = summary['instrumentationComparisons'] = []
+    for variant in ('original', 'rules'):
+        session.prepare_test_process(owner, state, 'note-layout-' + variant)
+        output = adb(['shell', 'am', 'instrument', '-w', '-r', '-e', 'stage', 'note-layout-probe',
+                      '-e', 'variant', variant, '-e', 'case', 'note-layout-' + variant,
+                      '-e', 'injector', 'shell', PACKAGE + '.test/' +
+                      'io.gitlab.maik3531.magnolietabletbeta.NativeTabletInstrumentation'], 120)
+        marker = 'INSTRUMENTATION_RESULT: stream='
+        if marker not in output:
+            raise RuntimeError('No instrumentation result')
+        proof, _ = json.JSONDecoder().raw_decode(output.split(marker, 1)[1].lstrip())
+        if proof.get('sourceHash') != candidate['sourceHash'] or proof.get('stage') != 'note-layout-probe':
+            raise RuntimeError('Unbound instrumentation result')
+        checks = [c for c in proof['checks'] if c['name'] in (
+            'note layout geometry', 'actual body tap', 'original body unreachable',
+            'trusted focus then native keys and independent fields after SaveACK')]
+        error = str(proof.get('error') or '')
+        diagnostic = next((line.strip() for line in error.splitlines() if line.strip()), '')[:240]
+        variants.append(dict(variant=variant, checks=checks, passed=proof.get('passed') is True,
+                             diagnostic=diagnostic))
+        if proof.get('passed') is not True or not re.search(r'INSTRUMENTATION_CODE:\s*-1\b', output):
+            raise RuntimeError('Incomplete measurement on ' + variant)
+        if variant == 'rules' and not any(c['name'].endswith('after SaveACK') for c in checks):
+            raise RuntimeError('Patched body input was not proved')
+    return dict(status='passed', scope='instrumented debug WebView on the same signed beta bytes')
+
+
 def main():
     os.umask(0o077)
     summary = dict(scope='debug-beta native WebView comparison', package=PACKAGE, status='failed')
@@ -110,9 +152,7 @@ def main():
                     raise RuntimeError('The fresh comparison AVD already contains the beta')
                 native.install(adb, apk, apk_sha)
                 native.installed_bytes(adb, PACKAGE, apk_sha, evidence / 'installed.apk')
-                native.cold_start(adb, owned, PACKAGE, evidence, 'first')
-                result = note_focus.run(adb, PACKAGE, evidence,
-                    lambda: native.cold_start(adb, owned, PACKAGE, evidence, 'reopened-process'))
+                result = compare_rules(adb, owned, state, candidate, summary, evidence)
                 if result.get('status') != 'passed':
                     raise RuntimeError('Missing completed focus and reopen checks')
                 summary['noteChecks'] = result
