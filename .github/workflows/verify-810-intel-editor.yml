@@ -1,0 +1,71 @@
+name: "Intel macOS editor test for issue 810"
+on:
+  push:
+    branches: ['verify/810-intel-editorlauf']
+permissions:
+  contents: read
+jobs:
+  editor:
+    runs-on: macos-15-intel
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6882844462b412b8101575e1c8e72baee2c0712d
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Prepare dependencies used by the public source test
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(git rev-parse HEAD)" = 6882844462b412b8101575e1c8e72baee2c0712d
+          if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          python3 Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py --prepare-dependencies
+          npm install --prefix "$RUNNER_TEMP/mac-js" --no-audit --no-fund --ignore-scripts --save-exact jsdom@26.1.0
+          cd magnolie-organizer
+          mkdir -p web/i18n
+          while read -r language; do
+            python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"
+          done < po/LINGUAS
+      - name: Run both full Swift suites with the actual editor and AppKit PDF probe
+        shell: bash
+        working-directory: Magnolie-Organizer-macOS-Beta
+        run: |
+          set -euo pipefail
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          export MACOS_BETA_SWIFT="$(command -v swift)"
+          export MACOS_BETA_JSDOM="$RUNNER_TEMP/mac-js/node_modules/jsdom/lib/api.js"
+          test -f "$MACOS_BETA_JSDOM"
+          log="$RUNNER_TEMP/editor-test.log"
+          result=0
+          python3 -u tests/test_host.py SwiftChildLifecycleTests ProjectionTests.test_current_editor_reminders_and_export >"$log" 2>&1 || result=$?
+          python3 - "$log" "$result" <<'PY'
+          from pathlib import Path
+          import re, sys
+          lines = Path(sys.argv[1]).read_text(errors='replace').splitlines()
+          for line in lines:
+              if ('Actual current editor:' in line or re.search(r'Swift (build|test) (started|finished)', line)
+                  or 'SWIFT_' in line or 'Build complete!' in line or 'Executed ' in line and ' failures' in line
+                  or any(name in line for name in ('testCurrentEditorAppointments','testIsolatedRendererAndRealAppKitPdfOutput'))
+                  or 'error:' in line or 'failed' in line.lower() or 'Exception:' in line):
+                  print(line[:550])
+          if int(sys.argv[2]):
+              sys.exit(int(sys.argv[2]))
+          for name in ('testCurrentEditorAppointments', 'testIsolatedRendererAndRealAppKitPdfOutput'):
+              passes = [line for line in lines if 'Test Case' in line and name in line and ' passed' in line]
+              if len(passes) != 2:
+                  sys.exit(f'{name}: expected two actual passes, observed {len(passes)}')
+          for zone in ('UTC', 'Europe/Berlin'):
+              for phase in ('build', 'test'):
+                  if not any(f'Swift {phase} finished (TZ={zone},' in line and 'exit=0)' in line for line in lines):
+                      sys.exit(f'{phase} evidence missing for {zone}')
+          if sum('Actual current editor:' in line and '"checks": 96' in line for line in lines) != 3:
+              sys.exit('Expected three complete 96-check editor runs')
+          PY
