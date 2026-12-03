@@ -56,6 +56,17 @@ jobs:
           /usr/bin/python3 -B -m py_compile "$target"
           /usr/bin/python3 -B -m pytest -q -s -p no:cacheprovider --junitxml="$RUNNER_TEMP/native-save-860.xml" "$target"
           /usr/bin/python3 -B -c 'import sys, xml.etree.ElementTree as E; cases=E.parse(sys.argv[1]).findall(".//testcase"); assert len(cases)==24 and all(not any(c.find(t) is not None for t in ("failure","error","skipped")) for c in cases); print("PASS 24/24 Linux native calendar wire write/reopen cases")' "$RUNNER_TEMP/native-save-860.xml"
+      - name: Linux native ACK feedback into live JS bridge
+        if: matrix.suite == 'desktop'
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/scope-product/magnolie-organizer/pruefungen/test_holiday_native_feedback_860.py"
+          test ! -e "$target"
+          cp patches/codereview-holiday-school-capability-2026-12-02/test_holiday_native_feedback_860.py "$target"
+          /usr/bin/python3 -B -m py_compile "$target"
+          node --check patches/codereview-holiday-school-capability-2026-12-02/native-feedback-probe.cjs
+          node patches/codereview-holiday-school-capability-2026-12-02/native-feedback-probe.cjs "$RUNNER_TEMP/scope-product/magnolie-organizer/web/anwendung.js" "$target"
       - name: Swift MacBeta build and product tests
         if: matrix.suite == 'mac'
         shell: bash
