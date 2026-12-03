@@ -290,6 +290,52 @@ final class DAVSyncPlannerTests: XCTestCase {
             expect(.unsupportedRecord) { _ = try plan(parameterized, state(parameterSeed.state, appointments: parameterLocal), parameterSeed.baseline) }
         }
     }
+    func testTwoEditsAfterRemovingProviderStandardColorDoNotConflict() throws {
+        for property in ["COLOR:red", "COLOR;X-SOURCE=test:red"] {
+            let original = try snapshot(event().replacingOccurrences(of: "END:VEVENT", with: property + "\nEND:VEVENT"))
+            let seeded = try seed(original)
+            var local = seeded.state.appointments
+            local[0]["akzentFarbe"] = "#112233"
+            let first = try plan(original, state(seeded.state, appointments: local), seeded.baseline)
+            let bytes = try XCTUnwrap(first.operations.first?.bytes)
+            let saved = try first.finalize(acknowledgements: ack(first))
+            XCTAssertFalse(try XCTUnwrap(saved.state.appointments[0]["icsRoundtrip"] as? [String]).contains(property), property)
+            let updated = try DAVCalendarSnapshot.decode(context: CalendarTestContext.make(), source: source(),
+                resources: [.init(href: original.resources[0].href, etag: "\"v2\"", data: String(decoding: bytes, as: UTF8.self))], displayTimeZone: "UTC")
+            local = saved.state.appointments
+            local[0]["akzentFarbe"] = "#445566"
+            let second = try plan(updated, state(saved.state, appointments: local), saved.baseline)
+            XCTAssertEqual(second.conflictCopies, 0, property)
+            XCTAssertEqual(second.operations.count, 1, property)
+            let output = String(decoding: try XCTUnwrap(second.operations.first?.bytes), as: UTF8.self)
+            XCTAssertTrue(output.contains("X-MAGNOLIE-ACCENT-COLOR:#445566"), property)
+            XCTAssertFalse(output.components(separatedBy: "\r\n").contains(property), property)
+        }
+    }
+
+    func testClearingAccentUnderExistingWrapperCannotCommitInheritedColor() throws {
+        let original = try snapshot("COLOR:Gold\n" + event() + task())
+        let saved = try seed(original)
+        var appointments = saved.state.appointments
+        XCTAssertEqual(appointments[0]["akzentFarbe"] as? String, "#ffd700")
+        appointments[0]["akzentFarbe"] = ""
+        expect(.unsupportedRecord) {
+            _ = try plan(original, state(saved.state, appointments: appointments), saved.baseline)
+        }
+    }
+
+    func testNativeColorHashKeepsParameterizedAndNestedSourceProperties() throws {
+        func hash(_ lines: [String], _ accent: String = "#112233") throws -> String {
+            try DAVSyncBaseline.hash(["akzentFarbe": accent, "icsRoundtrip": lines], kind: .appointment)
+        }
+        let plain = "x-magnolie-accent-color:#112233"
+        XCTAssertEqual(try hash([plain]), try hash([]))
+        XCTAssertNotEqual(try hash([plain]), try hash([plain], "#445566"))
+        XCTAssertNotEqual(try hash(["X-MAGNOLIE-ACCENT-COLOR;X-SOURCE=test:#112233"]), try hash([]))
+        XCTAssertNotEqual(try hash(["BEGIN:VALARM", plain, "END:VALARM"]), try hash(["BEGIN:VALARM", "END:VALARM"]))
+        XCTAssertNotEqual(try hash(["X-MAGNOLIE-ACCENT-COLOR:invalid"]), try hash([]))
+    }
+
     func testLegacyHashCannotSilentlyAdoptOverUntrackedLocalColor() throws {
         for domain in [Planner.Domain.appointment, .task] {
             let remote = try snapshot(domain == .task ? task() : event()), seeded = try seed(remote)

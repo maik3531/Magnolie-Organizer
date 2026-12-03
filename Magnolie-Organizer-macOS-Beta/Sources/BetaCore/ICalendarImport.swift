@@ -487,7 +487,7 @@ public enum ICalendarImport {
     }
     private static func rawProperties(_ component: Component, complex: Bool) throws -> [String] {
         var retained: Set<String> = ["RRULE", "RDATE", "EXDATE", "EXRULE", "RECURRENCE-ID", "DURATION", "DTSTART", "DTEND", "DUE", "LOCATION", "URL", "ORGANIZER", "ATTENDEE", "ATTACH", "X-ALT-DESC", "TRANSP", "BEGIN", "END", "ACTION", "TRIGGER", "REPEAT"]
-        let generated: Set<String> = ["UID", "DTSTAMP", "LAST-MODIFIED", "SEQUENCE", "DTSTART", "DTEND", "DUE", "SUMMARY", "DESCRIPTION", "CATEGORIES", "CLASS", "STATUS", "PRIORITY", "PERCENT-COMPLETE", "X-MAGNOLIE-ERINNERUNG-AM-TAG", "X-MAGNOLIE-KOSTENSTELLE", "X-MAGNOLIE-KUNDE", "X-MAGNOLIE-ERINNERUNG-TAGE", "X-MAGNOLIE-STANDARDERINNERUNG", "X-MAGNOLIE-DATE", "X-MAGNOLIE-REIHENFOLGE", "X-MAGNOLIE-TASK-IDENTITY", "X-MAGNOLIE-ACCENT-COLOR"]
+        let generated: Set<String> = ["UID", "DTSTAMP", "LAST-MODIFIED", "SEQUENCE", "DTSTART", "DTEND", "DUE", "SUMMARY", "DESCRIPTION", "CATEGORIES", "CLASS", "STATUS", "PRIORITY", "PERCENT-COMPLETE", "X-MAGNOLIE-ERINNERUNG-AM-TAG", "X-MAGNOLIE-KOSTENSTELLE", "X-MAGNOLIE-KUNDE", "X-MAGNOLIE-ERINNERUNG-TAGE", "X-MAGNOLIE-STANDARDERINNERUNG", "X-MAGNOLIE-DATE", "X-MAGNOLIE-REIHENFOLGE", "X-MAGNOLIE-TASK-IDENTITY"]
         if component.property("RECURRENCE-ID") != nil { retained.formUnion(["SUMMARY", "DESCRIPTION", "CATEGORIES", "CLASS", "STATUS", "PRIORITY"]) }
         var depth = 0, result: [String] = []
         for line in component.lines.dropFirst().dropLast() {
@@ -550,7 +550,6 @@ public enum ICalendarImport {
             guard alarm.properties.filter({ $0.name == "ACTION" }).count == 1, alarm.properties.filter({ $0.name == "TRIGGER" }).count == 1 else { throw BetaError("An imported alarm is incomplete or ambiguous.") }
         }
         func reminder(_ name: String) throws -> Int { let n = try ICalendarImport.integer(component.value(name)); return (1...7).contains(n) ? n : 0 }
-        func color() -> String { let text = component.value("X-MAGNOLIE-ACCENT-COLOR"); return ICalendarImport.matches(text, "^#[0-9a-fA-F]{6}$") ? text.lowercased() : "" }
         var raw = try rawProperties(component, complex: complexUIDs.contains(OpaqueUTF8Identity(seriesUID)))
         let title = component.value("SUMMARY")
         if component.name == "VTODO" {
@@ -575,7 +574,7 @@ public enum ICalendarImport {
             var result: [String: Any] = ["uid": baseUID, "titel": title, "faellig": try end.map(resolver.date) ?? "", "faelligZeit": try end.map(resolver.time) ?? "",
                 "startDatum": try start.map(resolver.date) ?? "", "startZeit": try start.map(resolver.time) ?? "", "icsAnzeigeZeitzone": resolver.displayName,
                 "prio": (1...3).contains(priority) ? 1 : priority >= 7 ? 3 : 2, "erledigt": component.value("STATUS").uppercased() == "COMPLETED" || component.value("PERCENT-COMPLETE") == "100",
-                "notiz": component.value("DESCRIPTION"), "kategorien": component.value("CATEGORIES"), "akzentFarbe": color(),
+                "notiz": component.value("DESCRIPTION"), "kategorien": component.value("CATEGORIES"),
                 "erinnern": component.value("X-MAGNOLIE-ERINNERUNG-AM-TAG") == "1", "individuelleErinnerungTage": try reminder("X-MAGNOLIE-ERINNERUNG-TAGE"),
                 "icsSerienUid": recurrence == nil ? "" : seriesUID, "elternUid": parent, "icsElternUid": parent, "icsElternQuelleId": parentSource,
                 "reihenfolge": order, "geaendert": modified, "icsRoundtrip": raw]
@@ -659,7 +658,7 @@ public enum ICalendarImport {
         }
         let isComplex = complex || rules["RRULE"] != nil && repetition == nil
         let record: [String: Any] = ["uid": baseUID, "titel": title.isEmpty ? "Untitled appointment" : title, "datum": date, "endDatum": endDate, "zeit": time, "endZeit": endTime,
-            "icsAnzeigeZeitzone": resolver.displayName, "notiz": component.value("DESCRIPTION"), "kategorien": component.value("CATEGORIES"), "akzentFarbe": color(),
+            "icsAnzeigeZeitzone": resolver.displayName, "notiz": component.value("DESCRIPTION"), "kategorien": component.value("CATEGORIES"),
             "vertraulich": ["CONFIDENTIAL", "PRIVATE"].contains(component.value("CLASS").uppercased()), "vorlaeufig": component.value("STATUS").uppercased() == "TENTATIVE",
             "kostenstelle": component.value("X-MAGNOLIE-KOSTENSTELLE"), "kunde": component.value("X-MAGNOLIE-KUNDE"),
             "individuelleErinnerungTage": try reminder("X-MAGNOLIE-ERINNERUNG-TAGE"), "standardErinnerung": component.value("X-MAGNOLIE-STANDARDERINNERUNG") != "0",
@@ -721,6 +720,13 @@ public enum ICalendarImport {
         let resolver = Resolver(context: context, display: display, displayName: displayName, zones: zones)
         let complexUIDs = Set(items.filter { $0.name == "VEVENT" && $0.property("RECURRENCE-ID") != nil }.map { OpaqueUTF8Identity($0.value("UID")) })
         let calendarName = wrapper?.value("X-WR-CALNAME").trimmingCharacters(in: .whitespaces) ?? ""
+        // RFC 7986 COLOR takes precedence over Apple's opaque RGB extension.
+        let properties = wrapper?.properties ?? []
+        func firstColor(_ name: String) -> (line: String, accent: String)? {
+            properties.lazy.filter { $0.name == name }.compactMap { ICalendarColor.header($0.line) }.first
+        }
+        let calendarColor = firstColor("COLOR") ?? firstColor("X-APPLE-CALENDAR-COLOR")
+        let calendarColorBytes = calendarColor?.line.utf8.count ?? 0
         let fallback = sourcePath(sourceName).isEmpty ? "Calendar" : sourcePath(sourceName)
         let label = calendarName.isEmpty ? fallback : calendarName
         let qualified = !sourceName.isEmpty || !sourceID.isEmpty || !calendarName.isEmpty
@@ -734,9 +740,12 @@ public enum ICalendarImport {
             // Account for repeated source-zone payloads and worst-case JSON
             // escaping before materializing a potentially oversized result.
             let itemBytes = component.lines.reduce(0) { $0 + $1.utf8.count + 2 }
-            projectedBytes += (itemBytes + zoneBytes) * 6 + 8192
+            projectedBytes += (itemBytes + zoneBytes + calendarColorBytes) * 6 + 8192
             guard projectedBytes <= maximumProjectedBytes else { throw BetaError("The projected calendar data exceeds the bounded import size; nothing was imported.") }
             var (collection, record) = try componentRecord(component, complexUIDs: complexUIDs, resolver: resolver)
+            record["icsCalendarColor"] = calendarColor?.line ?? ""
+            record["akzentFarbe"] = ICalendarColor.accent(component.value("X-MAGNOLIE-ACCENT-COLOR"))
+                ?? ICalendarColor.standard(component.value("COLOR")) ?? calendarColor?.accent ?? ""
             if qualified { record["icsQuelleName"] = label; if record["icsQuelleId"] == nil { record["icsQuelleId"] = source } }
             guard let uid = record["uid"] as? String,
                   identities.insert(OpaqueUTF8Identity(parts: [collection, record["icsQuelleId"] as? String ?? "", uid])).inserted else { throw BetaError("Duplicate calendar item identity; nothing was imported.") }

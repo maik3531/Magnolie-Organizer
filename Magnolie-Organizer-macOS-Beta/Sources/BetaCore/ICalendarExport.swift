@@ -131,7 +131,7 @@ public enum ICalendarExport {
     }
     private static let localMetadata: Set<String> = ["id", "uid", "angelegt", "geaendert", "angelegtGeschaetzt", "ursprungApp", "personalGeaendert", "personalVersion", "kalenderQuelle", "syncKalenderUid", "icsQuelleId", "icsQuelleName", "icsImportUid", "icsSerienUid", "icsAnzeigeZeitzone", "icsKomplex", "icsAenderungszeitFehlt", "icsSequence", "icsStatus", "icsTimezones", "icsRoundtrip", "baumFreigabe", "baumGeaendert", "baumInhaltVersion", "baumVersion", "baumQuelle", "persoenlichVerknuepft", "geloescht"]
     private static func validateRecord(_ record: [String: Any], kind: Kind) throws {
-        var allowed = localMetadata.union(["notiz", "kategorien", "akzentFarbe"])
+        var allowed = localMetadata.union(["notiz", "kategorien", "akzentFarbe", "icsCalendarColor"])
         switch kind {
         case .appointments:
             allowed.formUnion(["titel", "datum", "zeit", "endDatum", "endZeit", "ganztag", "ort", "wiederholung", "icsAusnahmen", "icsZusatzDaten", "icsZusatzTermine", "icsRangeOverrides", "icsEndeFehlt", "icsNullDauer", "vertraulich", "vorlaeufig", "kostenstelle", "kunde", "individuelleErinnerungTage", "standardErinnerung", "alarme"])
@@ -254,6 +254,44 @@ public enum ICalendarExport {
             return depth == 0
         }
     }
+    // Reconcile edited component colours only at VEVENT/VTODO scope. VALARM
+    // properties, unknown CSS names and undecided colours in old books are opaque.
+    private static func reconcileSourceColors(_ properties: [Property], for record: [String: Any]) -> [Property] {
+        let accent = ICalendarColor.accent(text(record, "akzentFarbe"))
+        guard accent != nil || record["icsCalendarColor"] != nil else { return properties }
+        let top = topLevel(properties)
+        let original = top.first { $0.name == "X-MAGNOLIE-ACCENT-COLOR" }.flatMap { ICalendarColor.accent($0.value) }
+            ?? top.first { $0.name == "COLOR" }.flatMap { ICalendarColor.standard($0.value) }
+        var inAlarm = false
+        return properties.filter { property in
+            if property.name == "BEGIN" { inAlarm = true }
+            if property.name == "END" { inAlarm = false }
+            guard !inAlarm else { return true }
+            if property.name == "X-MAGNOLIE-ACCENT-COLOR" {
+                // Plain owned values are regenerated from the visible accent.
+                return !property.parameters.isEmpty
+            }
+            if property.name == "COLOR", let color = ICalendarColor.standard(property.value) {
+                return accent == color || (accent != nil && accent == original)
+            }
+            return true
+        }
+    }
+    // Mirror the exported color properties after an acknowledged DAV write,
+    // including the generated override when a provider COLOR line is retained.
+    static func sourceLinesAfterColorEdit(_ record: [String: Any]) throws -> [String]? {
+        guard let lines = record["icsRoundtrip"] as? [String],
+              lines.contains(where: { $0.prefix { $0 != ":" && $0 != ";" }.uppercased() == "COLOR" }) else { return nil }
+        let properties = try lines.map(Property.init)
+        let retained = reconcileSourceColors(properties, for: record)
+        var written = retained.map(\.line)
+        if let accent = ICalendarColor.accent(text(record, "akzentFarbe")),
+           !topLevel(retained).contains(where: { $0.name == "X-MAGNOLIE-ACCENT-COLOR" }) {
+            written.insert("X-MAGNOLIE-ACCENT-COLOR:" + accent, at: 0)
+        }
+        return written == lines ? nil : written
+    }
+
     private static func recurrence(_ record: [String: Any], start: Property?, resolver: Resolver) throws -> [String] {
         guard let value = record["wiederholung"] else { return [] }
         guard let repetition = value as? [String: Any] else { throw BetaError("Invalid structured recurrence.") }
@@ -372,7 +410,7 @@ public enum ICalendarExport {
     }
     private static func component(_ record: [String: Any], kind: Kind, context: CalendarTimeContext, taskParent: String? = nil, timestamp: CalendarInstant, wireUID: String? = nil) throws -> [String] {
         try validateRecord(record, kind: kind)
-        let sources = try raw(record), top = topLevel(sources)
+        let sources = try reconcileSourceColors(raw(record), for: record), top = topLevel(sources)
         let blocks: [[String]]
         if let supplied = record["icsTimezones"] { guard let value = supplied as? [[String]] else { throw BetaError("Invalid source timezone definitions.") }; blocks = value }
         else { blocks = [] }
@@ -437,8 +475,10 @@ public enum ICalendarExport {
         if record["vertraulich"] as? Bool == true { generated.append("CLASS:CONFIDENTIAL") }
         if record["vorlaeufig"] as? Bool == true { generated.append("STATUS:TENTATIVE") }
         if !text(record, "icsStatus").isEmpty { generated.removeAll(where: { $0.hasPrefix("STATUS:") }); generated.append("STATUS:" + text(record, "icsStatus")) }
-        let accent = text(record, "akzentFarbe")
-        if !accent.isEmpty { guard matches(accent, "^#[0-9a-fA-F]{6}$") else { throw BetaError("Invalid calendar accent color.") }; generated.append("X-MAGNOLIE-ACCENT-COLOR:" + accent.lowercased()) }
+        if !text(record, "akzentFarbe").isEmpty {
+            guard let accent = ICalendarColor.accent(text(record, "akzentFarbe")) else { throw BetaError("Invalid calendar accent color.") }
+            generated.append("X-MAGNOLIE-ACCENT-COLOR:" + accent)
+        }
         let reminder = try integer(record["individuelleErinnerungTage"], default: 0)
         guard (0...7).contains(reminder) else { throw BetaError("Invalid custom calendar reminder.") }
         if reminder > 0 { generated.append("X-MAGNOLIE-ERINNERUNG-TAGE:" + String(reminder)) }
@@ -452,9 +492,12 @@ public enum ICalendarExport {
         for line in generated { let property = try Property(line); guard byName[property.name] == nil else { throw BetaError("Conflicting structured calendar fields.") }; byName[property.name] = property }
         let start = top.first(where: { $0.name == "DTSTART" }) ?? byName["DTSTART"]
         for property in top {
-            if property.name == "X-MAGNOLIE-ACCENT-COLOR", !property.parameters.isEmpty,
-               property.value.lowercased() != text(record, "akzentFarbe").lowercased() {
-                throw BetaError("Parameterized source accent color cannot be changed without losing its parameters.")
+            if property.name == "X-MAGNOLIE-ACCENT-COLOR", !property.parameters.isEmpty {
+                guard property.value.lowercased() == text(record, "akzentFarbe").lowercased() else {
+                    throw BetaError("Parameterized source accent color cannot be changed without losing its parameters.")
+                }
+                byName.removeValue(forKey: property.name)
+                continue
             }
             if property.name == "RELATED-TO", property.parameters["RELTYPE"]?.uppercased() != "PARENT" { continue }
             if ["DTSTART", "DTEND", "DUE"].contains(property.name) {
@@ -627,6 +670,12 @@ public enum ICalendarExport {
         let referenced = try Set(components.flatMap { lines in try lines.compactMap { try Property($0).parameters["TZID"].map(OpaqueUTF8Identity.init) } })
         for name in referenced.sorted() where definitions[name] == nil { definitions[name] = try TimeZoneExport.definition(String(decoding: name.bytes, as: UTF8.self), context: context) }
         var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Magnolie Organizer macOS Beta//EN", "CALSCALE:GREGORIAN"]
+        // A VCALENDAR default applies to every component. Mixed selections
+        // retain their individual accents without imposing a shared default.
+        let headers = Set(records.map { record in
+            text(record, "akzentFarbe").isEmpty ? "" : ICalendarColor.header(text(record, "icsCalendarColor"))?.line ?? ""
+        })
+        if headers.count == 1, let header = headers.first, !header.isEmpty { lines.append(header) }
         for name in definitions.keys.sorted() { lines += definitions[name]! }
         lines += components.flatMap { $0 }; lines.append("END:VCALENDAR")
         return lines.map { line -> String in

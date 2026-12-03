@@ -13,6 +13,17 @@ Installation, sichtbarer Erststart und Kaltneustart der signierten APK
 bestanden im isolierten API-35-Emulator. Die vollständige Tablet- und
 Geräteabnahme bleibt offen. [Nachweis in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7377863526).
 
+## Mac-Paketbau und ICS-Kalenderfarben – #810
+
+Der Patchvorschlag auf Basis von `63d89cf9` ergänzt das Feld
+`icsCalendarColor` im Swift-Import auch bei farblosen Einträgen und
+erhält Kalender- und Einzelfarben beim Export. Der bisherige Stand scheiterte
+im Vergleich mit dem Desktopparser bei `ordinal/termine`. Mit dem Patch
+bestanden unter Swift 6.1.2 auf Linux je 59 Vergleiche für Export sowie
+Import mit Wiederexport, darunter 40 für Kalenderfarben. Beim nächsten
+nativen Paketlauf auf Apple Silicon und Intel ist auf Intel zusätzlich
+das separate Zeitlimit des Editortests zu prüfen. [#810](https://github.com/maik3531/Magnolie-Organizer/issues/810)
+
 ## Kontakt-Dateivorschau und Updateprüfung – #898
 
 Ein eingehendes Ergebnis der automatischen Updateprüfung ändert den

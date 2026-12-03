@@ -24,6 +24,20 @@ public enum DAVSyncBaseline {
         fields += companionFields + ["akzentFarbe", "icsAnzeigeZeitzone", "icsElternUid", "ganztag", "standardErinnerung", "vertraulich", "vorlaeufig", "kostenstelle", "kunde", "individuelleErinnerungTage"]
         var projection: [String: Any] = [:]
         for key in Set(fields) { projection[key] = record[key] ?? NSNull() }
+        // Plain owned RGB is already covered by akzentFarbe. Its retained wire
+        // spelling may first appear when our own acknowledged write is read back.
+        if let lines = projection["icsRoundtrip"] as? [String] {
+            var depth = 0
+            projection["icsRoundtrip"] = lines.filter { line in
+                guard let colon = line.firstIndex(of: ":") else { return true }
+                let header = line[..<colon]
+                let name = header.prefix { $0 != ";" }.uppercased()
+                if name == "BEGIN" { depth += 1 }
+                if name == "END" { depth = max(0, depth - 1) }
+                return depth != 0 || header.uppercased() != "X-MAGNOLIE-ACCENT-COLOR"
+                    || ICalendarColor.accent(String(line[line.index(after: colon)...])) == nil
+            }
+        }
         for key in companionFields + ["akzentFarbe", "icsAnzeigeZeitzone", "icsElternUid", "ganztag"] where emptyDefault(projection[key]) { projection[key] = NSNull() }
         if kind == .task {
             for key in ["personen", "icsElternQuelleId", "icsQuelleId"] where emptyDefault(projection[key]) { projection[key] = NSNull() }

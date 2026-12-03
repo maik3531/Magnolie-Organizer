@@ -87,7 +87,7 @@ public enum DAVSyncPlanner {
             for response in acknowledgements {
                 guard responses.updateValue(response, forKey: response.operationID) == nil else { throw DAVSyncPlannerError.invalidAcknowledgement }
             }
-            var resourceETags: [URL: String] = [:]
+            var resourceETags: [URL: String] = [:], written = Set<Key>()
             for operation in operations {
                 guard let response = responses[operation.id], response.href == operation.href else { throw DAVSyncPlannerError.invalidAcknowledgement }
                 if operation.kind == .delete {
@@ -97,6 +97,7 @@ public enum DAVSyncPlanner {
                         throw DAVSyncPlannerError.invalidAcknowledgement
                     }
                     resourceETags[operation.href] = etag
+                    written.formUnion(operation.componentKeys)
                 }
             }
             var values = ["appointment": preview.appointments, "task": preview.tasks, "anniversary": preview.anniversaries]
@@ -114,6 +115,9 @@ public enum DAVSyncPlanner {
                 guard let index = lookup[OpaqueUTF8Identity(parts: [assignment.domain.rawValue, assignment.uid])] else { throw DAVSyncPlannerError.invalidAcknowledgement }
                 let etag = resourceETags[assignment.href] ?? assignment.etag
                 guard DAVSyncPlanner.validETag(etag) else { throw DAVSyncPlannerError.invalidAcknowledgement }
+                if written.contains(assignment.key), let lines = try ICalendarExport.sourceLinesAfterColorEdit(records[index]) {
+                    records[index]["icsRoundtrip"] = lines
+                }
                 let hash = try DAVSyncBaseline.hash(records[index], kind: assignment.domain)
                 var bindings = records[index]["syncQuellen"] as? [String: Any] ?? [:]
                 bindings[sourceUID] = ["id": assignment.href.absoluteString, "etag": etag,
@@ -388,7 +392,14 @@ public enum DAVSyncPlanner {
             guard !updates.isEmpty || !insertions.isEmpty || !deletions.isEmpty else { continue }
             var replacements: [ICalendarResourcePatch.Replacement] = [], additions: [ICalendarResourcePatch.Replacement] = []
             var extractedGroups: [OpaqueUTF8Identity: [Key: Data]] = [:], extractionBytes = 0
+            let inheritsColor = resource.calendarProperties.contains { ICalendarColor.header($0) != nil }
             for key in (updates.union(insertions)).sorted(by: { ordered($0) < ordered($1) }) {
+                // A component-only DAV replacement retains the original VCALENDAR
+                // wrapper, so it cannot clear a color that would be inherited again.
+                if inheritsColor, let record = desired[key]?.value,
+                   record["icsCalendarColor"] != nil, text(record, "akzentFarbe").isEmpty {
+                    throw DAVSyncPlannerError.unsupportedRecord
+                }
                 let identity = group(key)
                 if extractedGroups[identity] == nil {
                     let members = desiredGroups[identity]!.sorted { ordered($0) < ordered($1) }

@@ -12,6 +12,60 @@ final class ICalendarImportTests: XCTestCase {
     }
     private func data(_ body: String) -> Data { Data(("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" + body + "END:VCALENDAR\r\n").utf8) }
     private let event = "BEGIN:VEVENT\r\nUID:public\r\nDTSTART:20260328T100000Z\r\nDTEND:20260328T110000Z\r\nSUMMARY:Public item\r\nEND:VEVENT\r\n"
+    func testCalendarColorPrefersStandardHeaderAndIgnoresAlarmColor() throws {
+        let context = try CalendarTestContext.make()
+        let alarm = "BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT10M\r\nCOLOR:Coral\r\nEND:VALARM\r\n"
+        let body = event.replacingOccurrences(of: "END:VEVENT", with: alarm + "END:VEVENT")
+        let invalid = "COLOR;X-SOURCE=test:red\r\nX-APPLE-CALENDAR-COLOR:#12345680\r\n"
+        let apple = "X-APPLE-CALENDAR-COLOR:#AB12CDFF"
+        let standard = "color:DarkGrey"
+        for (headers, expectedLine, expectedAccent) in [
+            (invalid, "", ""),
+            (invalid + apple + "\r\n", apple, "#ab12cd"),
+            (apple + "\r\n" + standard + "\r\nCOLOR:red\r\n", standard, "#a9a9a9")
+        ] {
+            let decoded = try ICalendarImport.decode(data(headers + body), context: context, displayTimeZone: "UTC")
+            let record = try XCTUnwrap(decoded.appointments.first)
+            XCTAssertEqual(record["icsCalendarColor"] as? String, expectedLine)
+            XCTAssertEqual(record["akzentFarbe"] as? String, expectedAccent)
+            let encoded = try ICalendarExport.encode([record], context: context, kind: .appointments, defaultTimeZone: "UTC")
+            XCTAssertTrue(encoded.contains(alarm))
+        }
+    }
+
+    func testInvalidStoredHeaderCannotBecomeACalendarProperty() throws {
+        let context = try CalendarTestContext.make()
+        let decoded = try ICalendarImport.decode(data(event), context: context, displayTimeZone: "UTC")
+        var record = try XCTUnwrap(decoded.appointments.first)
+        record["akzentFarbe"] = "#112233"
+        for invalid in ["COLOR:future-color", "COLOR;X-SOURCE=test:red", "X-APPLE-CALENDAR-COLOR:#12345600",
+                        "COLOR:red\r\nX-UNRELATED:injected"] {
+            record["icsCalendarColor"] = invalid
+            let encoded = try ICalendarExport.encode([record], context: context, kind: .appointments, defaultTimeZone: "UTC")
+            let imported = try ICalendarImport.decode(Data(encoded.utf8), context: context, displayTimeZone: "UTC")
+            XCTAssertFalse(imported.calendarProperties.contains("X-UNRELATED:injected"))
+            XCTAssertFalse(encoded.contains(invalid))
+            XCTAssertEqual(imported.appointments.first?["icsCalendarColor"] as? String, "")
+            XCTAssertEqual(imported.appointments.first?["akzentFarbe"] as? String, "#112233")
+        }
+    }
+
+    func testLegacySourceColorSurvivesUntilExplicitlyCleared() throws {
+        let context = try CalendarTestContext.make()
+        let body = event.replacingOccurrences(of: "END:VEVENT", with: "COLOR:Coral\r\nEND:VEVENT")
+        let decoded = try ICalendarImport.decode(data(body), context: context, displayTimeZone: "UTC")
+        var record = try XCTUnwrap(decoded.appointments.first)
+        record.removeValue(forKey: "icsCalendarColor")
+        record["akzentFarbe"] = ""
+        let legacy = try ICalendarExport.encode([record], context: context, kind: .appointments, defaultTimeZone: "UTC")
+        XCTAssertTrue(legacy.contains("\r\nCOLOR:Coral\r\n"))
+        record["icsCalendarColor"] = ""
+        let cleared = try ICalendarExport.encode([record], context: context, kind: .appointments, defaultTimeZone: "UTC")
+        XCTAssertFalse(cleared.contains("\r\nCOLOR:Coral\r\n"))
+        let imported = try ICalendarImport.decode(Data(cleared.utf8), context: context, displayTimeZone: "UTC")
+        XCTAssertEqual(imported.appointments.first?["akzentFarbe"] as? String, "")
+    }
+
     func testUnfoldingUnknownFieldsAndWrapperMetadataArePreserved() throws {
         let body = "X-PROVIDER-CALENDAR;X-PARAM=opaque:keep\r\nBEGIN:VEVENT\r\nUID:folded\r\nDTSTART;VALUE=DATE:20260328\r\nSUMMARY:Long \\nlabel\r\nDESCRIPTION:First\\nSecond\\, item\r\nX-OPAQUE;X-TOKEN=alpha:part-\r\n two\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\n"
         let result = try ICalendarImport.decode(data(body), context: try CalendarTestContext.make(), displayTimeZone: "UTC")

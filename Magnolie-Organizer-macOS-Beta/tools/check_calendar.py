@@ -24,6 +24,35 @@ def canonical():
     return module
 
 
+def color_cases(module):
+    fixtures = json.loads((BETA.parent / 'contracts/calendar-color-remainders.json').read_text())
+    result = []
+    for fixture in fixtures:
+        group = fixture['section']
+        name = 'color-' + fixture['id']
+        kind = 'ics-' + group
+        records = module.ics_lesen(fixture['input'])[group]
+        source_line = fixture['preserve_line']
+        keep = {line: True for line in ('X-OWNED:keep', source_line) if line}
+        result.append(dict(name=name, kind=kind, records=records, source=fixture['input'], colorLines=keep))
+        # Export the actual editor values with the original raw properties
+        # still attached. The desktop writer independently decides which survive.
+        for change, accent in [('edit', '#123456'), ('clear', '')]:
+            edited = [dict(record, akzentFarbe=accent) for record in records]
+            wire = getattr(module, 'ics_schreiben_' + group)(edited).splitlines()
+            result.append(dict(name=name + '-' + change, kind=kind, records=edited,
+                               colorLines={line: line in wire for line in keep}))
+
+    # A common default is safe only when every record carries that exact header.
+    shared = next(case for case in result if case['name'] == 'color-birthday-calendar')['records'][0]
+    for label, fields in [('same-header', dict(akzentFarbe='#112233')),
+                          ('different', dict(icsCalendarColor='COLOR:blue', akzentFarbe='#0000ff')),
+                          ('cleared', dict(akzentFarbe='')), ('absent', dict(icsCalendarColor='', akzentFarbe=''))]:
+        second = dict(shared, uid='second', icsSerienUid='second', **fields)
+        result.append(dict(name='color-selection-' + label, kind='ics-jahrestage', records=[shared, second]))
+    return result
+
+
 def cases(module):
     all_day = {'uid': 'monthly-ordinal', 'titel': 'Zweiter Donnerstag', 'datum': '2024-01-11', 'zeit': '',
                'wiederholung': {'art': 'monthly', 'bis': '', 'ordinal': 2, 'wochentag': 'TH'}}
@@ -71,6 +100,7 @@ def cases(module):
         'BEGIN:VEVENT\r\nUID:civil-' + day + '\r\nDTSTART:' + day + 'T120000Z\r\nSUMMARY:Gregorian civil\r\nEND:VEVENT\r\n'
         for day in ['00010615', '00990615', '15821004', '15821005', '15821010', '15821011', '24000229', '99990615']) + 'END:VCALENDAR\r\n')
     result.append(dict(name='proleptic-civil', kind='ics-termine', records=module.ics_lesen(source)['termine'], source=source))
+    result.extend(color_cases(module))
     writers = {'ics-termine': module.ics_schreiben_termine, 'ics-aufgaben': module.ics_schreiben_aufgaben, 'ics-jahrestage': module.ics_schreiben_jahrestage}
     groups = {'ics-termine': 'termine', 'ics-aufgaben': 'aufgaben', 'ics-jahrestage': 'jahrestage'}
     for case in result:
@@ -80,6 +110,12 @@ def cases(module):
         case['importSource'] = case.get('source') or writers[case['kind']](case['records'])
         parsed = module.ics_lesen(case['importSource'])
         case['importExpected'] = {group: parsed[group] for group in ['termine', 'aufgaben', 'jahrestage']}
+        if case['name'].startswith('color-'):
+            # Both writers add the exclusive DTEND to an all-day event whose
+            # input omitted it. Compare fresh import and reexport separately.
+            group = groups[case['kind']]
+            reference = writers[case['kind']](parsed[group])
+            case['reexportExpected'] = {group: module.ics_lesen(reference)[group]}
     return result
 
 
@@ -102,6 +138,11 @@ def validate(module, fixtures, output):
         if [stable(value) for value in actual] != [stable(value) for value in case['expected']]:
             raise AssertionError('Canonical semantic roundtrip differs: ' + case['name'] + '\n' + json.dumps(
                 {'expected': [stable(x) for x in case['expected']], 'actual': [stable(x) for x in actual]}, ensure_ascii=True))
+        if 'colorLines' in case:
+            lines = serialized.replace('\n ', '').splitlines()
+            for line, expected_present in case['colorLines'].items():
+                if (line in lines) != expected_present:
+                    raise AssertionError(f"Colour property differs: {case['name']}: {line}")
         if case['name'] == 'dst-series':
             lower = datetime(2026, 3, 27, tzinfo=timezone.utc)
             upper = datetime(2026, 4, 4, tzinfo=timezone.utc)
@@ -158,7 +199,8 @@ def validate_imports(module, fixtures, output):
             if actual:
                 reexport = output / (case['name'] + '-reimport-' + group + '.ics')
                 reread = module.ics_lesen(reexport.read_text())[group]
-                if [stable(record) for record in reread] != [stable(record) for record in expected]:
+                expected_after_write = case.get('reexportExpected', {}).get(group, expected)
+                if [stable(record) for record in reread] != [stable(record) for record in expected_after_write]:
                     raise AssertionError('Native import/reexport canonical roundtrip differs: ' + case['name'] + '/' + group)
             for source_record, native_record in zip(expected, actual):
                 # Extra retained source parameters are allowed; every property
