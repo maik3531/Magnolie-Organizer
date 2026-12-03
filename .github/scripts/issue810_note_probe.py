@@ -168,11 +168,16 @@ def compare_hidden_keyboard(adb, evidence, restart, original_error, result):
             raise RuntimeError('Control title retained focus')
         editor = view.body()
         view.require_focus(editor, 'Control body')
-        address = view.address(editor)
+
+        prefix = None
+        if not note_focus.resource(editor):
+            prefix, paired = view.body_after_title(view.title(title))
+            if paired is not editor:
+                raise RuntimeError('Control body does not follow its title')
         adb(['shell', 'input', 'text', body], 10)
         view = screen('after-input')
         view.title(title)
-        if note_focus.body_value(view.body(address)) != body:
+        if note_focus.body_value(view.verified_body(view.title(title), prefix)) != body:
             raise RuntimeError('Control body differs after typing')
         restart()
         view = screen('restart')
@@ -181,7 +186,7 @@ def compare_hidden_keyboard(adb, evidence, restart, original_error, result):
         tap(view, view.button((title,), row=True), 'saved-page')
         view = screen('reopened')
         view.title(title)
-        if note_focus.body_value(view.body(address)) != body:
+        if note_focus.body_value(view.verified_body(view.title(title), prefix)) != body:
             raise RuntimeError('Control body differs after cold reopen')
         result.update(status='passed', keyboardHiddenBeforeTap=True, titleUnchanged=True, coldReopen=True)
     except Exception as error:
@@ -262,10 +267,10 @@ def main():
                     raise RuntimeError('The fresh comparison AVD already contains the beta')
                 native.install(adb, apk, apk_sha)
                 native.installed_bytes(adb, PACKAGE, apk_sha, evidence / 'installed.apk')
-                native.cold_start(adb, owned, PACKAGE, evidence, 'first')
                 def restart(stage):
                     native.cold_start(adb, owned, PACKAGE, evidence, stage)
                 try:
+                    restart('first')
                     try:
                         result = note_focus.run(adb, PACKAGE, evidence, lambda: restart('reopened-process'))
                     except RuntimeError as error:

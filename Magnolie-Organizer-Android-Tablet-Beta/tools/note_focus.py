@@ -78,7 +78,7 @@ class Screen:
                        and any(matches(label) for label in labels(n))], 'button ' + names[0])
 
     def title(self, marker):
-        fields = [n for n in self.controls if resource(n) == 'notiz-titel']
+        fields = [n for n in self.controls if n.get('class') == EDIT and resource(n) == 'notiz-titel']
         if not fields:
             fields = [n for n in self.controls if n.get('class') == EDIT
                       and not resource(n) and n.get('text') == marker]
@@ -87,27 +87,37 @@ class Screen:
             raise RuntimeError('The note title changed')
         return field
 
-    def address(self, field):
-        # WebView may replace a textbox's accessible label with its actual
-        # value. Locate the same node by class and sibling index from the
-        # WebView, without choosing a field merely because it contains our text.
-        path = []
-        while field.get('class') != 'android.webkit.WebView':
-            parent = self.parents[field]
-            kind = field.get('class')
-            peers = [n for n in parent if n.get('class') == kind]
-            path.append((kind, peers.index(field)))
-            field = parent
-        return tuple(reversed(path))
+    def webview(self, node):
+        while node.get('class') != 'android.webkit.WebView':
+            node = self.parents[node]
+        return node
 
-    def body(self, previous_address=None):
+    def body_after_title(self, title):
+        # Non-editable wrappers can change when Chromium exposes the typed
+        # value. Bind the editable sequence within this title's own WebView.
+        web = self.webview(title)
+        fields = [n for n in web.iter('node') if n in self.controls and n.get('class') == EDIT
+                  and self.webview(n) is web]
+        index = fields.index(title)
+        body = unique(fields[index + 1:], 'editable after the note title')
+        if resource(body):
+            raise RuntimeError('Expected an ID-less note body after the title')
+        return tuple(resource(n) for n in fields[:index + 1]), body
+
+    def verified_body(self, title, prefix):
+        if prefix is None:
+            return unique([n for n in self.controls if resource(n) == 'notiz-text'
+                           and self.webview(n) is self.webview(title)], 'identified note body')
+        observed, editor = self.body_after_title(title)
+        if observed != prefix:
+            raise RuntimeError('Editable sequence through the note title changed')
+        return editor
+
+    def body(self):
         fields = [n for n in self.controls if resource(n) == 'notiz-text']
         if not fields:
             fields = [n for n in self.controls if n.get('class') == EDIT and not resource(n)
                       and any(empty_editor_label(n.get(key)) for key in ('content-desc', 'text', 'hint'))]
-        if not fields and previous_address:
-            fields = [n for n in self.controls if n.get('class') == EDIT and not resource(n)
-                      and self.address(n) == previous_address]
         return unique(fields, 'note body')
 
     def require_focus(self, field, role):
@@ -220,18 +230,23 @@ def run(adb, package, evidence, restart):
     if field.get('focused') == 'true':
         raise RuntimeError('The note title retained input focus after the body tap')
     screen.require_focus(editor, 'Note body')
-    address = screen.address(editor)
+    prefix = None
+    if not resource(editor):
+        prefix, paired = screen.body_after_title(field)
+        if paired is not editor:
+            raise RuntimeError('Focused note body does not follow its title')
     adb(['shell', 'input', 'text', body], 10)
     screen = observe('after-input')
-    screen.title(title)
-    if body_value(screen.body(address)) != body:
+    editor = screen.verified_body(screen.title(title), prefix)
+    screen.require_focus(editor, 'Note body after typing')
+    if body_value(editor) != body:
         raise RuntimeError('The note body did not receive exactly the input marker')
 
     restart()
     tap_button(observe('restart'), notes, 'reopen-notes')
     tap_button(observe('reopen-list'), (title,), 'reopen-note', row=True)
     screen = observe('reopened')
-    screen.title(title)
-    if body_value(screen.body(address)) != body:
+    editor = screen.verified_body(screen.title(title), prefix)
+    if body_value(editor) != body:
         raise RuntimeError('The reopened note body differs from the input marker')
     return dict(status='passed', bodyFocus=True, titleUnchanged=True, coldReopen=True)

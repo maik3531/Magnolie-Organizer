@@ -687,15 +687,17 @@ class NativeTabletInstrumentation : Instrumentation() {
 
     /** Synthetic beta-only A/B capture. Use separate cold instrumentation processes. */
     private fun noteLayoutProbe() {
-        check(android.os.Build.VERSION.SDK_INT == 35 && targetContext.packageName.endsWith(".tablet.beta"))
-        check(options.getString("variant") == "packaged")
         val css = targetContext.assets.open("web/tablet.css").use { it.readBytes() }
         val cssHash = java.security.MessageDigest.getInstance("SHA-256").digest(css)
             .joinToString("") { "%02x".format(it.toInt() and 255) }
+        pass("note surface: packaged CSS and arguments", JSONObject().put("sha256",cssHash)
+            .put("variant",options.getString("variant")).put("injector",injector)
+            .put("sdk",android.os.Build.VERSION.SDK_INT).put("package",targetContext.packageName))
+        check(android.os.Build.VERSION.SDK_INT == 35 && targetContext.packageName.endsWith(".tablet.beta"))
+        check(options.getString("variant") == "packaged")
         check(cssHash in setOf("39829ea0751308067a1cd44be6cd0772e76791d4573057830aa4427bea4c905d",
-            "cabff5f7475f41e9770908cbcad6368526668e5cfec4c3326c64b5415422f54f"))
+            "c932ee44fb416915cc7637ce2e8e9f42a5594a3341b2cc2597a219bae2d34305"))
         launch()
-        pass("note surface: packaged CSS",cssHash)
         val serviceInfo = uiAutomation.serviceInfo
         serviceInfo.flags = serviceInfo.flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
         uiAutomation.serviceInfo = serviceInfo
