@@ -1,0 +1,91 @@
+name: Tablet note focus on API 35 (debug comparison)
+
+on:
+  push:
+    branches: [work/810-android-focus-probe]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: issue-810-android-focus-probe
+  cancel-in-progress: false
+
+jobs:
+  focus:
+    if: github.ref == 'refs/heads/work/810-android-focus-probe'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      MAGNOLIE_JS_RUNTIME: node
+      NODE_PATH: ${{ github.workspace }}/.ci-js/node_modules
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Bind app inputs to the checkout and verify the reference tag
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse v2.0.30^{commit})" = 067c38934b539943d8e1720abafd8a80b401d797
+          cd Magnolie-Organizer-Android-Tablet-Beta
+          python3 -B tests/test_source_proof.py
+          python3 -B tools/source-proof.py capture --expected-commit "$GITHUB_SHA" --output artifacts/source-checkout.json
+      - name: Prepare the standard tablet build gate and independent Android 35 runtime
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo apt-get update
+          sudo apt-get install -y gettext openjdk-21-jdk-headless libvirt-daemon-system libvirt-clients acl
+          sudo systemctl start libvirtd
+          sudo setfacl -m "u:$(id -un):rw" /run/libvirt/libvirt-sock /dev/kvm
+          export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          timeout 600 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            'platforms;android-37.2' 'build-tools;36.0.0' 'emulator' 'system-images;android-35;google_apis;x86_64'
+          npm install --prefix .ci-js --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          (
+            cd magnolie-organizer
+            mkdir -p web/i18n
+            while read -r language; do
+              python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"
+            done < po/LINGUAS
+          )
+          mkdir -p /tmp/opencode "$GITHUB_WORKSPACE/../Test-VMs-20260912" "$HOME/.local/share/magnolie-testing/vms/rebuild-20260912"
+          sudo loginctl enable-linger "$(id -un)"
+          sudo systemctl start "user@$(id -u).service"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
+      - name: Build and verify the public debug beta
+        working-directory: Magnolie-Organizer-Android-Tablet-Beta
+        run: |
+          set -euo pipefail
+          bash tools/build-beta.sh --readiness
+          bash tools/build-beta.sh --online
+          python3 -B tools/source-proof.py bind --proof artifacts/source-checkout.json \
+            --projection app/build/generated/projection/assets/projection.json \
+            --candidate artifacts/candidate.json --output artifacts/sources.json
+      - name: Exercise the installed beta on the owned API 35 WebView
+        working-directory: Magnolie-Organizer-Android-Tablet-Beta
+        run: |
+          set -euo pipefail
+          systemd-run --user --wait --pipe --collect \
+            --setenv="ANDROID_HOME=$ANDROID_HOME" --setenv="ANDROID_SDK_ROOT=$ANDROID_HOME" \
+            --setenv="JAVA_HOME=$JAVA_HOME" \
+            -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=200% -p RuntimeMaxSec=890 \
+            -p TimeoutStopSec=10 -p KillMode=control-group -p UMask=0077 \
+            --working-directory="$PWD" python3 -B ../.github/scripts/issue810_note_probe.py </dev/null
+      - name: Publish the synthetic focus measurements
+        if: always()
+        working-directory: Magnolie-Organizer-Android-Tablet-Beta
+        run: |
+          if test -s artifacts/focus-summary.json; then
+            cat artifacts/focus-summary.json
+            { echo '### Tablet debug beta on API 35'; echo '```json'; cat artifacts/focus-summary.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'No focus measurement. Inspect the first failing build, SDK or emulator step.' >> "$GITHUB_STEP_SUMMARY"
+          fi
