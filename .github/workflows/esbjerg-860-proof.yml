@@ -1,0 +1,29 @@
+name: Esbjerg source and host proof 860
+on:
+  push:
+    branches: [review/dk-esbjerg-860-20261203]
+    paths: ['patches/dk-esbjerg-860-20261203/**', '.github/workflows/esbjerg-860-proof.yml']
+permissions:
+  contents: read
+jobs:
+  source-host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Baseline and existing municipalities
+        run: |
+          node patches/dk-esbjerg-860-20261203/audit.cjs .
+          python3 patches/dk-esbjerg-860-20261203/verify_host.py baseline /tmp/esbjerg-before.json
+      - name: Official source and temporary candidate
+        run: python3 patches/dk-esbjerg-860-20261203/prepare.py
+      - name: Regenerate official catalog and test real Python host
+        run: |
+          python3 tools/generate_holiday_catalog.py
+          python3 tools/generate_holiday_catalog.py --check
+          python3 patches/dk-esbjerg-860-20261203/verify_host.py patched /tmp/esbjerg-before.json
+          python3 -m unittest discover -s magnolie-organizer/pruefungen -p test_holiday_fetch_coverage.py
+          git diff --check
+          git diff -- contracts/holiday-official-catalog.json | sha256sum

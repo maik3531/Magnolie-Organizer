@@ -1,0 +1,25 @@
+{
+  "checks": 238,
+  "results": {
+    "DK-AARHUS": {
+      "full": 17,
+      "markers": 1,
+      "derived": 0
+    },
+    "DK-AALBORG": {
+      "full": 15,
+      "markers": 4,
+      "derived": 1
+    },
+    "DK-ODENSE": {
+      "full": 15,
+      "markers": 3,
+      "derived": 0
+    }
+  },
+  "newRegion": "DK-ESBJERG",
+  "fullCandidate": 19,
+  "partialCandidate": 1,
+  "unknownSummerStart": "2028-06-24",
+  "mutationsDetected": 3
+}
