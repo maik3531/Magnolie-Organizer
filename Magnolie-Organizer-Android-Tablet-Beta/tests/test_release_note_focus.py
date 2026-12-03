@@ -16,6 +16,7 @@ class NoteDevice:
     def __init__(self, defect=None, child_value=False):
         self.defect = defect
         self.child_value = child_value
+        self.empty_editor_hint = ''
         self.screen = 'home'
         self.focus = ''
         self.title = ''
@@ -65,7 +66,8 @@ class NoteDevice:
             if self.child_value:
                 # Some WebViews stop exposing the label after typing and report
                 # the value on a text child of the original ID-less textbox.
-                editor = node('body', '', 'EditText', desc='' if body else 'Note text')
+                editor = node('body', self.empty_editor_hint if not body else '', 'EditText',
+                              desc='' if body or self.empty_editor_hint else 'Note text')
                 if body:
                     ET.SubElement(editor, 'node', {'class': 'android.widget.TextView',
                         'text': body, 'package': PACKAGE, 'enabled': 'true', 'bounds': editor.get('bounds')})
@@ -204,6 +206,27 @@ class NoteFocusTests(unittest.TestCase):
         self.assertTrue(self.exercise(device)['coldReopen'])
         self.assertEqual(device.restarts, 1)
         self.assertEqual([target for target, _ in device.text_commands], ['dialog-title', 'body'])
+
+    def test_idless_placeholder_before_and_after_tap_then_actual_text(self):
+        for hint in ('  Write here …\n', 'Write here', 'Write here...', 'Hier schreiben …',
+                     'Note text, Write here …', 'Hier schreiben …\nNotiztext'):
+            with self.subTest(hint=hint):
+                device = NoteDevice(child_value=True)
+                device.empty_editor_hint = hint
+                self.assertTrue(self.exercise(device)['coldReopen'])
+                self.assertEqual([target for target, _ in device.text_commands], ['dialog-title', 'body'])
+
+    def test_placeholder_must_be_a_complete_known_label_on_one_field(self):
+        for hint in ('Write here another note', 'Hier schreiben …xyz', 'Note text Hier schreiben'):
+            with self.subTest(hint=hint):
+                device = NoteDevice(child_value=True)
+                device.empty_editor_hint = hint
+                with self.assertRaisesRegex(RuntimeError, 'one note body, observed 0'):
+                    self.exercise(device)
+        device = NoteDevice('ambiguous', child_value=True)
+        device.empty_editor_hint = 'Write here …'
+        with self.assertRaisesRegex(RuntimeError, 'one note body, observed 2'):
+            self.exercise(device)
 
     def test_duplicate_idless_label_stops_before_input(self):
         device = NoteDevice('ambiguous', child_value=True)

@@ -76,6 +76,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "permissions-active-revoke" -> revokeDuringContactRead()
                 "permissions-revoked" -> systemPermissions(revoked = true)
                 "domains" -> domains()
+                "note-layout-probe" -> noteLayoutProbe()
                 "basics" -> basics()
                 "restart" -> {launch(); assertPersisted()}
                 "layout" -> {launch(); checkLayout(); navigation()}
@@ -106,7 +107,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "verify-reboot" -> verifyReboot()
                 else -> error("Unknown stage")
             }
-            if (stage !in listOf("services", "system-records", "absolute-notifications")) capture(stage)
+            if (stage !in listOf("services", "system-records", "absolute-notifications", "note-layout-probe")) capture(stage)
         } catch(t: Throwable) {
             error=t
             android.util.Log.e("TabletNativeTest","FAIL $stage",t)
@@ -683,6 +684,187 @@ class NativeTabletInstrumentation : Instrumentation() {
 
     private fun requireOccurrenceRows(expected: JSONObject, actual: JSONObject, boundary: String) =
         NativeDomainAcceptance.requireEqual(expected, actual, "$boundary changed calendar or linked task rows")
+
+    /** Synthetic beta-only A/B capture. Use separate cold instrumentation processes. */
+    private fun noteLayoutProbe() {
+        check(android.os.Build.VERSION.SDK_INT == 35 && targetContext.packageName.endsWith(".tablet.beta"))
+        check(options.getString("variant") == "packaged")
+        val css = targetContext.assets.open("web/tablet.css").use { it.readBytes() }
+        val cssHash = java.security.MessageDigest.getInstance("SHA-256").digest(css)
+            .joinToString("") { "%02x".format(it.toInt() and 255) }
+        check(cssHash in setOf("39829ea0751308067a1cd44be6cd0772e76791d4573057830aa4427bea4c905d",
+            "cabff5f7475f41e9770908cbcad6368526668e5cfec4c3326c64b5415422f54f"))
+        launch()
+        pass("note surface: packaged CSS",cssHash)
+        val serviceInfo = uiAutomation.serviceInfo
+        serviceInfo.flags = serviceInfo.flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        uiAutomation.serviceInfo = serviceInfo
+        val fixture = scenario("NativeScenario.note()")
+        saved()
+        val title = fixture.getString("titel")
+        val originalBody = fixture.getString("text")
+        raw("""
+            (()=>{window.noteProbeTap=null;document.addEventListener('pointerdown',e=>{
+            if(e.isTrusted && e.pointerType==='touch')window.noteProbeTap={id:e.target.id,body:!!document.getElementById('notiz-text')?.contains(e.target),x:e.clientX,y:e.clientY}},
+            true);document.getElementById('notiz-titel').scrollIntoView({block:'center',behavior:'instant'})})()
+        """.trimIndent())
+        fun windowSample(): JSONObject {
+            val result = JSONObject()
+            runOnMainSync {
+                val decor = activity.window.decorView
+                val root = decor.rootWindowInsets
+                val windowBounds = activity.windowManager.currentWindowMetrics.bounds
+                val point = IntArray(2)
+                web.getLocationOnScreen(point)
+                val frame = Rect()
+                web.getWindowVisibleDisplayFrame(frame)
+                val mask = android.view.WindowInsets.Type.ime()
+                val shown = root?.isVisible(mask) == true
+                val bottom = root?.getInsets(mask)?.bottom ?: 0
+                result.put("imeVisible",shown).put("imeInsetBottom",bottom)
+                    .put("window",JSONArray(listOf(windowBounds.left,windowBounds.top,windowBounds.right,windowBounds.bottom)))
+                    .put("visibleFrame",JSONArray(listOf(frame.left,frame.top,frame.right,frame.bottom)))
+                    .put("web",JSONArray(listOf(point[0],point[1],point[0]+web.width,point[1]+web.height)))
+                    .put("webPadding",JSONArray(listOf(web.paddingLeft,web.paddingTop,web.paddingRight,web.paddingBottom)))
+                    .put("parent",web.parent.javaClass.simpleName)
+                    .put("windowFocused",web.hasWindowFocus())
+                val parent = web.parent as? android.view.View
+                if (parent != null) result.put("parentPadding",JSONArray(listOf(parent.paddingLeft,parent.paddingTop,
+                    parent.paddingRight,parent.paddingBottom)))
+            }
+            val keyboard = JSONArray()
+            for (win in uiAutomation.windows) {
+                if (win.type != android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD) continue
+                val rect = Rect().also { win.getBoundsInScreen(it) }
+                if (!rect.isEmpty) keyboard.put(JSONArray(listOf(rect.left,rect.top,rect.right,rect.bottom)))
+            }
+            result.put("imeWindows",keyboard)
+            return result
+        }
+        fun domSample(): JSONObject = JSONObject(value("""
+            (()=>{const b=document.getElementById('notiz-text'),t=document.getElementById('notiz-titel'),
+            e=b.closest('.notiz-editor'),v=visualViewport;
+            function box(n){const r=n.getBoundingClientRect();let l=Math.max(0,r.left),h=Math.max(0,r.top),
+              right=Math.min(innerWidth,r.right),bottom=Math.min(innerHeight,r.bottom);
+              for(let p=n.parentElement;p;p=p.parentElement){const q=p.getBoundingClientRect(),s=getComputedStyle(p);
+              if(s.overflowY!=='visible'){h=Math.max(h,q.top);bottom=Math.min(bottom,q.bottom)}
+              if(s.overflowX!=='visible'){l=Math.max(l,q.left);right=Math.min(right,q.right)}}
+              return [l,h,right,bottom]}
+            return {width:innerWidth,height:innerHeight,visualWidth:v.width,visualHeight:v.height,
+              visualX:v.offsetLeft,visualY:v.offsetTop,scale:devicePixelRatio*v.scale,focus:document.activeElement.id,
+              title:box(t),body:box(b),editor:box(e),desk:box(document.getElementById('schreibtisch')),frameHeight:b.parentElement.clientHeight}})()
+        """.trimIndent()))
+        fun observe(stage:String):JSONObject {
+            val state = windowSample().put("dom",domSample())
+            pass("note surface: " + stage,state)
+            return state
+        }
+        val manager = targetContext.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+        runOnMainSync {manager.hideSoftInputFromWindow(web.windowToken, 0)}
+        SystemClock.sleep(350)
+        observe("before keyboard stabilization")
+        waitFor("IME hidden before title tap", 8) { !windowSample().getBoolean("imeVisible") }
+        val before = observe("before title tap")
+        // A virtual EditText can be absent from UiAutomation even while its DOM
+        // input is visible. Measure the actual title target before injecting.
+        val field = nodes().singleOrNull { n -> n.isVisibleToUser &&
+            n.className?.toString() == "android.widget.EditText" && n.text?.toString() == title }
+        val bounds = Rect()
+        field?.getBoundsInScreen(bounds)
+        val location = IntArray(2)
+        runOnMainSync { web.getLocationOnScreen(location) }
+        val scale = value("devicePixelRatio * visualViewport.scale").toDouble()
+        val center = JSONObject(value("""(()=>{const r=document.querySelector('#notiz-titel').getBoundingClientRect();
+            return {x:r.left+r.width/2,y:r.top+r.height/2}})()"""))
+        val tx = if (!bounds.isEmpty) bounds.exactCenterX() else (location[0]+center.getDouble("x")*scale).toFloat()
+        var ty = if (!bounds.isEmpty) bounds.exactCenterY() else (location[1]+center.getDouble("y")*scale).toFloat()
+        injectTouch(tx, ty)
+        SystemClock.sleep(350)
+        observe("after first title tap")
+        if (value("window.noteProbeTap?.id==='notiz-titel'") != "true") {
+            // Use the observed pointer offset (including system bars), then
+            // recompute the current title center after any viewport movement.
+            val first = JSONObject(value("window.noteProbeTap || {}"))
+            check(first.has("y")) {"Title coordinate calibration received no trusted touch"}
+            val desired = value("(()=>{const r=document.querySelector('#notiz-titel').getBoundingClientRect();return r.top+r.height/2})()").toDouble()
+            ty += ((desired - first.getDouble("y")) * scale).toFloat()
+            injectTouch(tx, ty)
+        }
+        waitFor("trusted title touch opens IME", 8) {windowSample().getBoolean("imeVisible") && value(
+            "window.noteProbeTap?.id==='notiz-titel' && document.activeElement.id==='notiz-titel'") == "true"}
+        SystemClock.sleep(400)
+        val titleTap = JSONObject(value("window.noteProbeTap"))
+        val calibrateWeb = before.getJSONArray("web")
+        val calibrateDom = before.getJSONObject("dom")
+        val relativeX = tx - calibrateWeb.getDouble(0) - (titleTap.getDouble("x")-calibrateDom.getDouble("visualX"))*scale
+        val relativeY = ty - calibrateWeb.getDouble(1) - (titleTap.getDouble("y")-calibrateDom.getDouble("visualY"))*scale
+        fun point(state:JSONObject, box:String): JSONObject {
+            val dom = state.getJSONObject("dom")
+            val native = state.getJSONArray("web")
+            val win = state.getJSONArray("window")
+            val rect = dom.getJSONArray(box)
+            val dpr = dom.getDouble("scale")
+            val left = native.getDouble(0)+relativeX-dom.getDouble("visualX")*dpr
+            val top = native.getDouble(1)+relativeY-dom.getDouble("visualY")*dpr
+            val x0 = maxOf(native.getDouble(0),win.getDouble(0),left+maxOf(rect.getDouble(0),dom.getDouble("visualX"))*dpr)
+            val x1 = minOf(native.getDouble(2),win.getDouble(2),left+minOf(rect.getDouble(2),dom.getDouble("visualX")+dom.getDouble("visualWidth"))*dpr)
+            val x = (x0+x1)/2
+            var y0 = maxOf(native.getDouble(1),win.getDouble(1),top+maxOf(rect.getDouble(1),dom.getDouble("visualY"))*dpr)
+            var y1 = minOf(native.getDouble(3),win.getDouble(3),top+minOf(rect.getDouble(3),dom.getDouble("visualY")+dom.getDouble("visualHeight"))*dpr)
+            val keyboards = state.getJSONArray("imeWindows")
+            val bottomInset = state.getInt("imeInsetBottom")
+            if (state.getBoolean("imeVisible") && bottomInset > 0) y1=minOf(y1,win.getDouble(3)-bottomInset)
+            for (i in 0 until keyboards.length()) {
+                val k = keyboards.getJSONArray(i)
+                if (x < k.getDouble(0) || x >= k.getDouble(2) || k.getDouble(3)<=y0 || k.getDouble(1)>=y1) continue
+                if (k.getDouble(1)-y0 >= y1-k.getDouble(3)) y1=minOf(y1,k.getDouble(1))
+                else y0=maxOf(y0,k.getDouble(3))
+            }
+            val y = (y0+y1)/2
+            val mapped = JSONObject().put("x",x.toInt()).put("y",y.toInt()).put("y0",y0).put("y1",y1)
+            val cssX=(x-left)/dpr
+            val cssY=(y-top)/dpr
+            val hit=value("(()=>{const e=document.elementFromPoint($cssX,$cssY);return !!e && document.getElementById('notiz-text').contains(e)})()")=="true"
+            val proved = state.getBoolean("imeVisible") && (keyboards.length()>0 || bottomInset>0) &&
+                state.getBoolean("windowFocused") && x1-x0>=8 && y1-y0>=12
+            return mapped.put("safe",proved).put("bodyHit",hit).put("cssX",cssX).put("cssY",cssY)
+        }
+        var state = observe("ime-open")
+        var body = point(state,"body")
+        for (attempt in 0 until 4) {
+            pass("note surface: body candidate " + attempt,body)
+            if (body.getBoolean("safe") && body.getBoolean("bodyHit")) break
+            val editor = point(state,"editor")
+            val strip = if (editor.getBoolean("safe") && editor.getDouble("y1")-editor.getDouble("y0")>=48) editor else point(state,"desk")
+            if (!strip.getBoolean("safe")) break
+            val x = strip.getInt("x")
+            val from = strip.getDouble("y1").toInt()-4
+            val to = maxOf(strip.getDouble("y0").toInt()+4,from-130)
+            if (from-to < 24) break
+            check(shell("input touchscreen swipe $x $from $x $to 440").isBlank())
+            SystemClock.sleep(650)
+            state=observe("after swipe " + (attempt+1))
+            body=point(state,"body")
+        }
+        pass("note surface: final candidate",body)
+        check(body.getBoolean("safe") && body.getBoolean("bodyHit")) {"No physically visible note body tap area"}
+        check(state.getJSONObject("dom").getString("focus")=="notiz-titel") {"Note title lost focus before the tap"}
+        raw("window.noteProbeTap=null")
+        injectTouch(body.getInt("x").toFloat(),body.getInt("y").toFloat())
+        SystemClock.sleep(350)
+        val tapped=JSONObject(value("({focus:document.activeElement.id,touch:window.noteProbeTap})"))
+        pass("actual body tap",tapped)
+        check(tapped.optJSONObject("touch")?.optBoolean("body") == true && tapped.getString("focus") == "notiz-text") {
+            "Physical tap failed to focus the note body"
+        }
+        sendStringSync("BodyProbe")
+        saved()
+        val stored = requireNotNull(vault().read()).getJSONObject("data").getJSONArray("notizen")
+        val row = (0 until stored.length()).map(stored::getJSONObject).single { it.getString("id")==fixture.getString("id") }
+        val text = row.getString("text")
+        check(row.getString("titel")==title && text.contains("BodyProbe") && text.replaceFirst("BodyProbe","")==originalBody)
+        pass("trusted focus then native keys and independent fields after SaveACK",true)
+    }
 
     private fun basics() {
         launch(); pass("real AssetLoader/WebMessage initialization")
