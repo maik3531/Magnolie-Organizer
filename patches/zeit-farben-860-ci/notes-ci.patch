@@ -21,7 +21,7 @@ index c2924c4384d848c81b1b52e89130ce77a8a0461d..ff41821356c9ba01ea818e46e1c177d8
                  for (entry in records) {
                      val start = entry?.localStart() ?: date.atStartOfDay()
 diff --git a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitKalender.kt b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitKalender.kt
-index 15166fd7ba129e3d9900b3c3b8b5a73d1fc8d46c..88422eb681d047bcaf3e3c6afef94bd9636fee2b 100644
+index 15166fd7ba129e3d9900b3c3b8b5a73d1fc8d46c..179a0a8d71547bec29a35776f2b5f6fd53dc5914 100644
 --- a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitKalender.kt
 +++ b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitKalender.kt
 @@ -1,6 +1,7 @@
@@ -36,7 +36,7 @@ index 15166fd7ba129e3d9900b3c3b8b5a73d1fc8d46c..88422eb681d047bcaf3e3c6afef94bd9
          return this
      }
  
-+    internal fun markierung(date: LocalDate) = ZeitTagMarkierung(date.dayOfWeek == DayOfWeek.SUNDAY, names(date))
++    internal fun markierung(date: LocalDate) = ZeitTagMarkierung(date, names(date))
 +
      fun names(date: LocalDate): List<String> {
          if (!enabled) return emptyList()
@@ -51,10 +51,10 @@ index 15166fd7ba129e3d9900b3c3b8b5a73d1fc8d46c..88422eb681d047bcaf3e3c6afef94bd9
 +    Normal(""), Sonntag("sunday"), Feiertag("holiday")
 +}
 +
-+internal data class ZeitTagMarkierung(val sonntag: Boolean, val feiertage: List<String>) {
++internal data class ZeitTagMarkierung(val datum: LocalDate, val feiertage: List<String>) {
 +    val art: ZeitTagArt get() = when {
 +        feiertage.isNotEmpty() -> ZeitTagArt.Feiertag
-+        sonntag -> ZeitTagArt.Sonntag
++        datum.dayOfWeek == DayOfWeek.SUNDAY -> ZeitTagArt.Sonntag
 +        else -> ZeitTagArt.Normal
 +    }
 +}
@@ -77,7 +77,7 @@ index 33c8fe1fe2fa504e0df6f47a32671595c8992bc2..2257729893a302e39029affeaa36ef25
          Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 diff --git a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeige.kt b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeige.kt
 new file mode 100644
-index 0000000000000000000000000000000000000000..e34382d7d76f4f11cad72cb4ded5535a54a1684e
+index 0000000000000000000000000000000000000000..8835ba4033fed014a78673f8741e2aac1684ff3f
 --- /dev/null
 +++ b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeige.kt
 @@ -0,0 +1,34 @@
@@ -100,7 +100,7 @@ index 0000000000000000000000000000000000000000..e34382d7d76f4f11cad72cb4ded5535a
 +}
 +
 +// Match the existing dates in the printed timesheet. Both surfaces use explicit dark ink.
-+internal fun ZeitTagMarkierung.anzeige(datum: LocalDate, locale: Locale): ZeitTagAnzeige {
++internal fun ZeitTagMarkierung.anzeige(locale: Locale): ZeitTagAnzeige {
 +    val farbe = when (art) {
 +        ZeitTagArt.Feiertag -> Color(0xFFE8F0EB)
 +        ZeitTagArt.Sonntag -> Color(0xFFF4EFE5)
@@ -114,7 +114,7 @@ index 0000000000000000000000000000000000000000..e34382d7d76f4f11cad72cb4ded5535a
 +
 +@Composable
 +internal fun zeitTagAnzeige(datum: LocalDate, kalender: ZeitKalender, locale: Locale): ZeitTagAnzeige =
-+    remember(datum, kalender, locale) { kalender.markierung(datum).anzeige(datum, locale) }
++    remember(datum, kalender, locale) { kalender.markierung(datum).anzeige(locale) }
 diff --git a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeiterfassungBlatt.kt b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeiterfassungBlatt.kt
 index f3fd643456ff2e97041ccc6660562b82d0ea66cf..c45d864fb8938af6a6c84bf82cacabd46c4ec218 100644
 --- a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeiterfassungBlatt.kt
@@ -202,7 +202,7 @@ index 5dfc505ce4894f65bf398d7c614cd32bb686f52e..415c2c46fb47b9222b5380f0f166979c
  }
 diff --git a/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeigeTest.kt b/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeigeTest.kt
 new file mode 100644
-index 0000000000000000000000000000000000000000..f4a051018df34a0eeacccb17a49e462f72683d54
+index 0000000000000000000000000000000000000000..02a3afae0d4c99ee5a8d83b995c94a1ad237f29c
 --- /dev/null
 +++ b/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeigeTest.kt
 @@ -0,0 +1,47 @@
@@ -226,7 +226,7 @@ index 0000000000000000000000000000000000000000..f4a051018df34a0eeacccb17a49e462f
 +        ZeitFeiertag(so.toString(), "Ausland", "AT", nationwide = true)))
 +
 +    @Test fun regularSundayHolidayAndCoincidenceKeepTextAndDistinctColours() {
-+        fun label(day: LocalDate, cal: ZeitKalender = kalender) = cal.markierung(day).anzeige(day, Locale.GERMANY)
++        fun label(day: LocalDate, cal: ZeitKalender = kalender) = cal.markierung(day).anzeige(Locale.GERMANY)
 +        val normal = label(werktag.plusDays(1)); val nurSonntag = label(so, kalender.copy(enabled = false))
 +        val nurFeiertag = label(werktag); val zusammen = label(so)
 +        assertNull(normal.farbe); assertEquals("", normal.hinweis)
@@ -238,7 +238,7 @@ index 0000000000000000000000000000000000000000..f4a051018df34a0eeacccb17a49e462f
 +        assertNull(label(werktag, kalender.copy(regions = setOf("BY"))).farbe)
 +        assertNull(label(werktag, kalender.copy(enabled = false)).farbe)
 +        assertEquals(nurFeiertag, label(werktag, kalender.copy(regions = emptySet())))
-+        assertEquals("Sunday · Test-Sonntagsfeiertag", kalender.markierung(so).anzeige(so, Locale.US).hinweis)
++        assertEquals("Sunday · Test-Sonntagsfeiertag", kalender.markierung(so).anzeige(Locale.US).hinweis)
 +    }
 +
 +    @Test fun overnightBookingRemainsOnItsLocalStartDayForAnyActivity() {
@@ -248,7 +248,7 @@ index 0000000000000000000000000000000000000000..f4a051018df34a0eeacccb17a49e462f
 +                zone = "America/New_York", type = kind)
 +            assertEquals(LocalDate.of(2026, 10, 31), entry.localStart().toLocalDate())
 +            assertEquals(so, entry.localEnd()!!.toLocalDate())
-+            assertNull(kalender.markierung(entry.localStart().toLocalDate()).anzeige(entry.localStart().toLocalDate(), Locale.US).farbe)
++            assertNull(kalender.markierung(entry.localStart().toLocalDate()).anzeige(Locale.US).farbe)
 +            assertEquals(480L, entry.totalMinutes())
 +        }
 +    }
