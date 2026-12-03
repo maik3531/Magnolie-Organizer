@@ -277,6 +277,24 @@ def exercise(adb, owner, policy, apk, previous_apk, evidence):
                             finalBytes=True, upgradeInstall=policy['mode'] == 'upgrade'))
 
 
+def diagnose_note_focus(adb, owner, policy, apk_sha, evidence):
+    # Load the optional UI probe only for a requested run on the owned AVD.
+    from note_focus import run
+
+    package = policy['applicationId']
+    record = dict(schema=1, scope='tablet-note-focus', applicationId=package,
+                  sourceCommit=policy['sourceCommit'], apkSha256=apk_sha)
+    def restart():
+        cold_start(adb, owner, package, evidence, 'note-reopen')
+    try:
+        run(adb, package, evidence, restart)
+    except Exception as error:
+        publish_report(evidence / 'note-focus.json',
+                       dict(record, status='failed', reason=str(error)))
+        raise
+    publish_report(evidence / 'note-focus.json', dict(record, status='passed'))
+
+
 def resource_limits():
     relative = Path('/proc/self/cgroup').read_text().strip().split('::', 1)[1].lstrip('/')
     group = Path('/sys/fs/cgroup') / relative
@@ -312,6 +330,8 @@ def main(argv=None):
     parser.add_argument('--apk', type=Path, required=True)
     parser.add_argument('--previous-apk', type=Path)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--diagnose-note-focus', action='store_true',
+                        help='Trace title/body input and reopen a synthetic note after the package checks')
     parser.add_argument('--main-slot-granted', action='store_true')
     opts = parser.parse_args(argv)
     if not opts.main_slot_granted:
@@ -351,6 +371,8 @@ def main(argv=None):
                     runtimeAbi=ABI, runtimeBuildFingerprint=fingerprint,
                     sdkVersions=state.get('sdkVersions', {})), indent=2) + '\n', encoding='utf-8')
                 result = exercise(call, owned, policy, opts.apk, opts.previous_apk, evidence)
+                if opts.diagnose_note_focus:
+                    diagnose_note_focus(call, owned, policy, package['apkSha256'], evidence)
                 result.update(runtimeBuildFingerprint=fingerprint)
                 return 0
             code = session.run_session(owner, config, run_tests=tests)

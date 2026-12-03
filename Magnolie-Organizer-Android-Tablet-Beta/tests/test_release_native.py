@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import tempfile
 import time
 import types
@@ -251,6 +252,34 @@ class NativeCommandTests(unittest.TestCase):
 
 
 class ReceiptTests(unittest.TestCase):
+    def test_optional_note_probe_is_bound_to_the_verified_apk(self):
+        for fail in (False, True):
+            with self.subTest(fail=fail), tempfile.TemporaryDirectory() as folder:
+                evidence = Path(folder)
+                policy = dict(applicationId=PACKAGE, sourceCommit='a' * 40)
+                owner, adb = FakeOwner(), FakeAdb()
+
+                def probe(call, package, directory, restart):
+                    self.assertIs(call, adb)
+                    self.assertEqual((package, directory), (PACKAGE, evidence))
+                    if fail:
+                        raise RuntimeError('Title still focused')
+                    restart()
+
+                with patch.dict(sys.modules, note_focus=types.SimpleNamespace(run=probe)), \
+                     patch.object(native, 'cold_start') as cold:
+                    if fail:
+                        with self.assertRaisesRegex(RuntimeError, 'Title still focused'):
+                            native.diagnose_note_focus(adb, owner, policy, SHA, evidence)
+                        cold.assert_not_called()
+                    else:
+                        native.diagnose_note_focus(adb, owner, policy, SHA, evidence)
+                        cold.assert_called_once_with(adb, owner, PACKAGE, evidence, 'note-reopen')
+                record = json.loads((evidence / 'note-focus.json').read_text())
+                self.assertEqual(record['apkSha256'], SHA)
+                self.assertEqual(record['sourceCommit'], policy['sourceCommit'])
+                self.assertEqual(record['status'], 'failed' if fail else 'passed')
+
     def test_success_publication_is_atomic_and_refuses_existing_receipt(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'native.json'

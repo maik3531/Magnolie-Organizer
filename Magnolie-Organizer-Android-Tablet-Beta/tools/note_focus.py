@@ -1,0 +1,189 @@
+"""Observe note input through the production WebView's Android accessibility tree."""
+import json
+import re
+import time
+import uuid
+
+from note_focus_state import capture
+
+
+EDIT = 'android.widget.EditText'
+BODY_LABELS = ('Note text', 'Notiztext')
+PLACEHOLDERS = (*BODY_LABELS, 'Write here …', 'Hier schreiben …')
+BOUNDS = re.compile(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]')
+
+
+def unique(nodes, role):
+    if len(nodes) != 1:
+        raise RuntimeError(f'Expected one {role}, observed {len(nodes)}')
+    return nodes[0]
+
+
+def labels(node):
+    return [value.strip() for item in node.iter('node')
+            for key in ('text', 'content-desc') if (value := item.get(key, '')).strip()]
+
+
+def resource(node):
+    return node.get('resource-id', '').rsplit('/', 1)[-1]
+
+
+class Screen:
+    def __init__(self, root, package):
+        self.parents = {child: parent for parent in root.iter() for child in parent}
+        self.controls = set()
+        for web in root.iter('node'):
+            if web.get('class') == 'android.webkit.WebView' and web.get('package') == package:
+                self.controls.update(n for n in web.iter('node') if n.get('package') == package
+                                     and n.get('enabled') == 'true'
+                                     and n.get('visible-to-user') != 'false')
+
+    def button(self, names, row=False):
+        def matches(label):
+            if label in names:
+                return True
+            # The page row also contains its page number and modification date.
+            return row and any(label.startswith(name + ' ') or label.startswith(name + '\n')
+                               for name in names)
+        return unique([n for n in self.controls if n.get('class') == 'android.widget.Button'
+                       and any(matches(label) for label in labels(n))], 'button ' + names[0])
+
+    def title(self, marker):
+        fields = [n for n in self.controls if resource(n) == 'notiz-titel']
+        if not fields:
+            fields = [n for n in self.controls if n.get('class') == EDIT
+                      and not resource(n) and n.get('text') == marker]
+        field = unique(fields, 'note title')
+        if field.get('text') != marker:
+            raise RuntimeError('The note title changed')
+        return field
+
+    def address(self, field):
+        # WebView may replace a textbox's accessible label with its actual
+        # value. Locate the same node by class and sibling index from the
+        # WebView, without choosing a field merely because it contains our text.
+        path = []
+        while field.get('class') != 'android.webkit.WebView':
+            parent = self.parents[field]
+            kind = field.get('class')
+            peers = [n for n in parent if n.get('class') == kind]
+            path.append((kind, peers.index(field)))
+            field = parent
+        return tuple(reversed(path))
+
+    def body(self, previous_address=None):
+        fields = [n for n in self.controls if resource(n) == 'notiz-text']
+        if not fields:
+            fields = [n for n in self.controls if n.get('class') == EDIT and not resource(n)
+                      and any(n.get(key) in BODY_LABELS for key in ('content-desc', 'text', 'hint'))]
+        if not fields and previous_address:
+            fields = [n for n in self.controls if n.get('class') == EDIT and not resource(n)
+                      and self.address(n) == previous_address]
+        return unique(fields, 'note body')
+
+    def require_focus(self, field, role):
+        subtree = set(field.iter('node'))
+        focused = {n for n in self.controls if n.get('focused') == 'true'}
+        if not focused.intersection(subtree) or any(n.get('class') == EDIT for n in focused - subtree):
+            raise RuntimeError(f'{role} has no unambiguous Android input focus')
+
+    def bounds(self, node):
+        boxes = []
+        while node is not None:
+            if node.tag == 'node':
+                match = BOUNDS.fullmatch(node.get('bounds', ''))
+                if not match:
+                    raise RuntimeError('Missing accessibility bounds')
+                boxes.append(tuple(map(int, match.groups())))
+            node = self.parents.get(node)
+        left, top = max(0, max(b[0] for b in boxes)), max(0, max(b[1] for b in boxes))
+        right, bottom = min(b[2] for b in boxes), min(b[3] for b in boxes)
+        if left >= right or top >= bottom:
+            raise RuntimeError('The target has no visible area')
+        return left, top, right, bottom
+
+
+def body_value(field):
+    # Some WebViews expose the contenteditable value on a child text node.
+    own = field.get('text', '')
+    if own and own not in PLACEHOLDERS:
+        return own
+    return ''.join(n.get('text', '') for n in field.iter('node')
+                   if n is not field and n.get('text') not in PLACEHOLDERS)
+
+
+def run(adb, package, evidence, restart):
+    suffix = uuid.uuid4().hex[:12]
+    title, body = 'FocusTitle' + suffix, 'FocusBody' + suffix
+
+    def trace(event):
+        with (evidence / 'note-actions.jsonl').open('a', encoding='utf-8') as log:
+            log.write(json.dumps(dict(unixNs=time.time_ns(), **event)) + '\n')
+
+    def observe(stage):
+        screen = Screen(capture(adb, package, evidence, stage), package)
+        focused = [dict(id=resource(n), nodeClass=n.get('class'), bounds=n.get('bounds'))
+                   for n in screen.controls if n.get('focused') == 'true']
+        trace(dict(stage=stage, focused=sorted(focused, key=lambda n: (n['id'], n['bounds'] or ''))))
+        return screen
+
+    def tap(screen, node, action):
+        left, top, right, bottom = screen.bounds(node)
+        x, y = (left + right) // 2, (top + bottom) // 2
+        if action == 'tap-body':
+            x, y = left + min(8, (right - left) // 2), top + min(8, (bottom - top) // 2)
+        trace(dict(action=action, bounds=[left, top, right, bottom], x=x, y=y))
+        adb(['shell', 'input', 'tap', str(x), str(y)], 10)
+
+    def tap_button(screen, names, action, row=False):
+        tap(screen, screen.button(names, row), action)
+
+    notes = ('Notes', 'Notizen')
+    tap_button(observe('start'), notes, 'notes')
+    tap_button(observe('notes'), ('New page', 'Neue Seite'), 'new-page')
+    dialog = observe('create-dialog')
+    create = ('Create', 'Anlegen')
+    dialog.button(create)
+    # The new-page dialog deliberately focuses its title on opening.
+    field = unique([n for n in dialog.controls if n.get('class') == EDIT
+                    and n.get('focused') == 'true' and re.fullmatch(r'(?:feld-[0-9]+)?', resource(n))],
+                   'focused new-page title')
+    dialog.require_focus(field, 'New-page title')
+    adb(['shell', 'input', 'text', title], 10)
+    dialog = observe('named-dialog')
+    field = unique([n for n in dialog.controls if n.get('class') == EDIT
+                    and n.get('text') == title], 'named new-page title')
+    dialog.require_focus(field, 'New-page title')
+    tap_button(dialog, create, 'create')
+
+    screen = observe('created')
+    field = screen.title(title)
+    if field.get('focused') != 'true':
+        tap(screen, field, 'focus-title')
+    screen = observe('before-body')
+    screen.require_focus(screen.title(title), 'Note title')
+    editor = screen.body()
+    if body_value(editor):
+        raise RuntimeError('The new note body is not empty')
+    tap(screen, editor, 'tap-body')
+    screen = observe('after-tap')
+    field = screen.title(title)
+    editor = screen.body()
+    if field.get('focused') == 'true':
+        raise RuntimeError('The note title retained input focus after the body tap')
+    screen.require_focus(editor, 'Note body')
+    address = screen.address(editor)
+    adb(['shell', 'input', 'text', body], 10)
+    screen = observe('after-input')
+    screen.title(title)
+    if body_value(screen.body(address)) != body:
+        raise RuntimeError('The note body did not receive exactly the input marker')
+
+    restart()
+    tap_button(observe('restart'), notes, 'reopen-notes')
+    tap_button(observe('reopen-list'), (title,), 'reopen-note', row=True)
+    screen = observe('reopened')
+    screen.title(title)
+    if body_value(screen.body(address)) != body:
+        raise RuntimeError('The reopened note body differs from the input marker')
+    return dict(status='passed', bodyFocus=True, titleUnchanged=True, coldReopen=True)

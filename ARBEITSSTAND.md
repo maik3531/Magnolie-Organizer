@@ -19,6 +19,14 @@ Kaltneustart im isolierten API-35-Emulator. Die installierten Bytes stimmten
 beide Male mit der geprüften APK überein. Notiz- und Geräteabnahme werden
 getrennt geprüft. [Nachweis in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7384143392).
 
+Der optionale Diagnoselauf `--diagnose-note-focus` erfasst im isolierten
+API-35-Emulator Fenster, Bildschirmtastatur, Editorgrenzen und Eingabefokus
+rund um den Tap auf den Notiztext. Nach bestätigtem Fokuswechsel prüft er
+den Testtitel und den Textmarker auch nach einem kalten App-Neustart.
+Auf Basis von `6a6af865` bestanden 119 Python-Hosttests der Release-Werkzeuge
+und 206 Webprüfungen. Die native Messung mit der signierten APK `4620eb83…`
+steht aus. [Vorheriger Emulatorbefund in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7384237347).
+
 ## Mac-Paketbau und ICS-Kalenderfarben – #810
 
 Der Swift-Import liefert `icsCalendarColor` auch bei farblosen Einträgen.

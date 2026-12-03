@@ -115,6 +115,33 @@ Testworkflow enthält keine Signierzugänge, native Freigaben oder Publisher.
 Die Anbindung an das private Produktionsverfahren bleibt eine Voraussetzung
 für die tatsächliche Veröffentlichung.
 
+## Notizfokus auf der signierten Tablet-APK untersuchen (#810)
+
+Für den isolierten API-35-Lauf mit englischer oder deutscher Oberfläche den
+vorhandenen Aufruf von `tools/release-native.py` um `--diagnose-note-focus`
+ergänzen. APK, Policy und Paketbeleg müssen zueinander passen. Der Prüfer
+legt auf der frischen AVD eine Seite mit einem eindeutigen Testtitel an.
+Er ermittelt vor dem Tap die sichtbaren Grenzen des Texteditors und liest
+anschließend den Android-Eingabefokus erneut aus. Bleibt der Titel fokussiert
+oder ist das Zielfeld mehrdeutig, endet der Lauf vor der Eingabe des
+Textmarkers. Andernfalls sendet der Prüfer den Marker über Android, vergleicht
+Titel und Text und öffnet die Seite nach einem kalten App-Neustart über ihren
+Testtitel erneut. Beide Feldwerte müssen exakt übereinstimmen.
+
+Das private Verzeichnis neben der Berichtdatei (Endung `.evidence`) enthält
+die UI-Hierarchien, die tatsächlichen Tap-Koordinaten, die Fenster- und
+Tastaturdiagnose sowie die zeitliche Abfolge der Messungen. Zum Vergleich
+eines fehlgeschlagenen Taps dienen die Aufnahmen `before-body` und `after-tap`
+sowie die Fokus- und Koordinatenfolge in `note-actions.jsonl`.
+`focused="true"` im UI-Baum bezeichnet den von Android gemeldeten Eingabefokus.
+Der WindowManager zeigt, welchem Fenster der Fokus gehört. Der
+Eingabemethodendienst und die in `imeInsets` aufgeführten Android-Fensterangaben
+geben Aufschluss über Sichtbarkeit und Lage der Bildschirmtastatur. Eine leere
+Liste bedeutet, dass der WindowManager diese Angabe nicht geliefert hat. Diese Beobachtungen erfolgen nacheinander.
+`note-focus.json` ordnet das Ergebnis dem APK-Hash und Quellstand zu. Bei
+einem Diagnosefehler bleiben die Rohdaten erhalten und der Prozess endet
+mit einem Fehlerstatus. Die vollständige Produktabnahme hat eigene Prüfkriterien.
+
 ## Vollständiger nativer Abnahmebeleg
 
 Ein Startbeleg allein schaltet den Abschluss bewusst nicht frei. Der externe
