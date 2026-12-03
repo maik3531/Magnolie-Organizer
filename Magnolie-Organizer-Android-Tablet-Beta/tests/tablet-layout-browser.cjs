@@ -34,6 +34,93 @@ function check(value, message) {
   if (!value) failures.push(message);
 }
 
+async function checkNoteTouch(page, context, prefix, viewport) {
+  // Start a normal note with the title focused, then shrink the available
+  // window as for an IME. This models layout only, not Android input dispatch.
+  await page.setViewportSize({ width: viewport.width, height: Math.max(viewport.height, 800) });
+  await page.locator('[data-fokus="register:notizen"]').tap();
+  await page.getByRole("button", { name: /^(New page|Neue Seite)$/ }).tap();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox").pressSequentially("LayoutProbe");
+  await dialog.getByRole("button", { name: /^(Create|Anlegen)$/ }).tap();
+  await page.waitForFunction(() => document.activeElement.id === "notiz-titel");
+  await page.setViewportSize(viewport);
+  async function settle() {
+    // A tap delivered while a fling is still moving the sheet only stops
+    // scrolling. Wait for the actual editor rectangle to settle before tapping.
+    await page.evaluate(() => new Promise((resolve, reject) => {
+      const field = document.getElementById("notiz-text");
+      let position = "", since = performance.now(), start = since;
+      function frame(time) {
+        const rect = field.getBoundingClientRect();
+        const next = [innerHeight, rect.top, rect.bottom].join(",");
+        if (position !== next) { position = next; since = time; }
+        if (time - since > 250) resolve();
+        else if (time - start > 4000) reject(new Error("Note sheet did not settle"));
+        else requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }));
+  }
+  await settle();
+  const cdp = await context.newCDPSession(page);
+  async function geometry() {
+    return page.evaluate(() => {
+      const field = document.getElementById("notiz-text");
+      function visibleBox(node) {
+        const rect = node.getBoundingClientRect();
+        let top = Math.max(rect.top, 0), bottom = Math.min(rect.bottom, innerHeight);
+        for (let p = node.parentElement; p; p = p.parentElement) {
+          if (getComputedStyle(p).overflowY === "visible") continue;
+          const box = p.getBoundingClientRect();
+          top = Math.max(top, box.top);
+          bottom = Math.min(bottom, box.bottom);
+        }
+        return { x: (rect.left + rect.right) / 2, top, bottom };
+      }
+      const box = visibleBox(field), y = (box.top + box.bottom) / 2;
+      return { box, editor: visibleBox(field.closest(".notiz-editor")),
+        hit: box.bottom - box.top >= 28 && field.contains(document.elementFromPoint(box.x, y)),
+        frameHeight: field.parentElement.clientHeight };
+    });
+  }
+  let state = await geometry();
+  const initialFrameHeight = state.frameHeight;
+  let swipes = 0;
+  for (; !state.hit && swipes < 5; swipes++) {
+    // Deliver an upward finger gesture over the editor, including any scroll
+    // hand-off to the containing page. Never force focus or activate the body.
+    const x = Math.round(state.editor.x);
+    const from = Math.min(viewport.height - 12, state.editor.bottom - 4);
+    const to = Math.max(80, from - 130);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: from }] });
+    for (let part = 1; part <= 6; part++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove",
+        touchPoints: [{ x, y: from + (to - from) * part / 6 }] });
+      await page.waitForTimeout(24);
+    }
+    await page.waitForTimeout(120);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await settle();
+    state = await geometry();
+  }
+  await cdp.detach();
+  check(state.hit, prefix + "reachable note text after touch scrolling");
+  if (!state.hit) return { ...state, initialFrameHeight, swipes };
+  await page.touchscreen.tap(state.box.x, (state.box.top + state.box.bottom) / 2);
+  const focused = await page.waitForFunction(() => document.activeElement.id === "notiz-text",
+    null, { timeout: 1500 }).then(() => true, () => false);
+  check(focused, prefix + "touch transfers input focus from note title to body");
+  if (focused) {
+    await page.keyboard.type("BodyProbe");
+    await page.waitForFunction(() => window.readLayoutBook()?.notizen.some(note =>
+      note.titel === "LayoutProbe" && note.text === "BodyProbe"));
+    check(await page.locator("#notiz-titel").inputValue() === "LayoutProbe",
+      prefix + "received body typing with unchanged title");
+  }
+  return { ...state, focused, initialFrameHeight, swipes };
+}
+
 (async () => {
   assert.ok(fs.existsSync(path.join(web, "index.html")), "Generate the tablet projection first");
   if (output) fs.mkdirSync(output, { recursive: true });
@@ -63,6 +150,7 @@ function check(value, message) {
         const session = crypto.randomUUID();
         let revision = crypto.randomUUID();
         let disk = null;
+        window.readLayoutBook = () => disk;
         window.TabletNative = { postMessage(text) {
           const request = JSON.parse(text);
           setTimeout(() => {
@@ -180,7 +268,13 @@ function check(value, message) {
       check(resized.stacked === !!spec.columns && resized.width <= (spec.columns ? 600 : 1280) + 1,
         prefix + "live resize changes page arrangement without horizontal document overflow");
       check(resized.note === "Unchanged local text", prefix + "live resize retains local content");
-      results.push({ ...spec, layout, settings, errors });
+      const noteViewports = {
+        landscape: 800, "compact-landscape": 390, portrait: 900,
+        "resized-keyboard-window": 360, "compact-keyboard-window": 360, "narrow-split": 480,
+      };
+      const height = noteViewports[spec.name];
+      const note = height ? await checkNoteTouch(page, context, prefix, { width: spec.width, height }) : null;
+      results.push({ ...spec, layout, settings, errors, note });
       await context.close();
     }
     const result = { browser: browser.version(), scope: "Chromium host layout with synthetic native bridge; no Android acceptance",
