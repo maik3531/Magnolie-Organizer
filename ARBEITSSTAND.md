@@ -2,6 +2,15 @@
 
 ## Tablet-Produktionsbau – #810
 
+Bei einem auf 800 × 390 CSS-Pixel verkleinerten Fenster konnte der
+Schreibrahmen für den Notiztext auf null Höhe schrumpfen. Der Fehler ließ sich
+mit den Webdateien der signierten Tablet-APK 1.0.0 im WebKit-Host wiederholen.
+Das Tablet-Stylesheet hält den Rahmen jetzt mindestens 48 Pixel hoch und
+erlaubt vertikales Scrollen. Die beigesteuerten Chromium-Prüfungen bestätigten
+Tap, Fokuswechsel und den simulierten Speichervorgang. Neubau und native
+Notizabnahme mit den korrigierten Paketdateien stehen aus.
+[Quellpatch und Layoutnachweis in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7388407593).
+
 Der Produktionsaufruf aktiviert unter AGP 9 die Unit-Tests für den
 Release-Buildtyp. Gradle setzt die Release-APK weiterhin auf nicht debuggbar;
 die Paketprüfung kontrolliert dieses Merkmal im fertigen Manifest.

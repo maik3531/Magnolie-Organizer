@@ -33,6 +33,11 @@ button:disabled { opacity: .5; cursor: not-allowed; }
   overscroll-behavior: contain; scroll-padding-block: 12px;
 }
 body :is(input, textarea, [contenteditable=true], button, summary) { scroll-margin-block: 12px; }
+/* The title and attachment controls can fill a short split-screen page.
+   Keep at least one touch target for the note text and let the sheet scroll. */
+.seiten-inhalt.notizen-rechts { overscroll-behavior-y: auto; }
+.notiz-editor { overflow-y: auto; }
+.notiz-editor > .schreibrahmen { min-height: 48px; }
 /* Dialog bounds apply in landscape too, including a keyboard-reduced window. */
 body [role=dialog] {
   max-width: calc(100vw - 16px);
