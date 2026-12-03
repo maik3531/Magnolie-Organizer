@@ -823,7 +823,7 @@ def _request_shape(operation, arguments):
         "configure_receive": {"clipboard_enabled", "file_enabled", "device_id",
             "clipboard_mode", "file_mode", "download_directory"},
         "accept_receive": {"receive_id", "directory"}, "reject_receive": {"receive_id"},
-        "phone_report": set(), "phone_tray_sync_activity": set(), "phone_mcp_status": set(), "phone_mcp_action": {"request"}, "phone_mcp_device_status_result": {"request_id"}, "phone_set_enabled": {"enabled"},
+        "phone_report": set(), "phone_tray_report": set(), "phone_tray_sync_activity": set(), "phone_mcp_status": set(), "phone_mcp_action": {"request"}, "phone_mcp_device_status_result": {"request_id"}, "phone_set_enabled": {"enabled"},
         "phone_photo_sync_action": {"peer_id", "fingerprint", "request"},
         "phone_photo_sync_destination_choice": {"peer_id", "fingerprint", "destination_action", "media_type", "selection", "path", "witness", "book_version", "book_witness"},
         "phone_photo_sync_backup_locations": {"peer_id", "fingerprint", "media_type", "backup_action", "version", "book_version", "path"},
@@ -2568,6 +2568,7 @@ class IPCServer:
             return phone.set_call_audio(arguments["peer_id"], arguments["prefer_pc"], arguments.get("address"), arguments.get("echo_cancel"))
         calls = {
             "phone_report": ("report", ()),
+            "phone_tray_report": ("tray_report", ()),
             "phone_photo_sync_action": ("photo_sync_action", ("peer_id", "fingerprint", "request")),
             "phone_photo_sync_destination_choice": ("photo_sync_destination_choice", ("peer_id", "fingerprint", "destination_action", "media_type", "selection", "path", "witness", "book_version", "book_witness")),
             "phone_photo_sync_backup_locations": ("photo_sync_backup_locations", ("peer_id", "fingerprint", "media_type", "backup_action", "version", "book_version", "path")),
@@ -3468,7 +3469,11 @@ class PhoneServiceProxy:
 
     def screen_view_report(self):
         return ipc_request('phone_report', path=self.path, timeout=2)
-    def tray_sync_activity(self): return self._call('tray_sync_activity')
+    def tray_report(self):
+        return ipc_request('phone_tray_report', {}, self.path, timeout=1)
+
+    def tray_sync_activity(self):
+        return ipc_request('phone_tray_sync_activity', {}, self.path, timeout=1)
 
     def photo_sync_action(self, peer_id, fingerprint, request):
         return self._call("photo_sync_action", peer_id=peer_id, fingerprint=fingerprint, request=request)

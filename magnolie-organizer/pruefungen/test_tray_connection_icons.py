@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 import threading
 
 import pytest
-from test_tray_media_activity import product, ROOT, ui_methods
+from test_tray_media_activity import product, ROOT, ui_methods, render_fixture
 
 
 @pytest.mark.parametrize('notes,kde,color', [(False,False,'#d8b25c'), (True,False,'#ffffff'), (False,True,'#f7d777'), (True,True,'#ee9846')])
@@ -56,14 +56,14 @@ def test_native_frontend_uses_live_reports_not_late_event_claims_and_keeps_origi
     window = SimpleNamespace(_telefon=SimpleNamespace(report=lambda:native), _tray_indikator=indicator, _tray_art='appindicator')
     window._tray_zaehler_anzeigen = lambda:methods['_tray_medien_symbol_setzen'](window,*window._tray_medien)
     try:
-        methods['_tray_medien_aktualisieren'](window);assert calls[-1][0] == 'magnolie-organizer'
-        native['peers'][0]['state'] = 'online_wifi';methods['_tray_medien_aktualisieren'](window)
+        render_fixture(methods, window);assert calls[-1][0] == 'magnolie-organizer'
+        native['peers'][0]['state'] = 'online_wifi';render_fixture(methods, window)
         assert window._tray_verbindungen == (True,False) and calls[-1][0].endswith('book-0-0-1-0-0.svg')
-        kde.update(connected=True,count=1);methods['_tray_medien_aktualisieren'](window)
+        kde.update(connected=True,count=1);render_fixture(methods, window)
         assert calls[-1][0].endswith('book-0-0-1-1-0.svg')
-        native['peers'][0]['state'] = 'offline';methods['_tray_medien_aktualisieren'](window)
+        native['peers'][0]['state'] = 'offline';render_fixture(methods, window)
         assert calls[-1][0].endswith('book-0-0-0-1-0.svg')
-        kde.update(connected=False,count=0);methods['_tray_medien_aktualisieren'](window)
+        kde.update(connected=False,count=0);render_fixture(methods, window)
         assert calls[-1][0] == 'magnolie-organizer'
     finally:
         if getattr(window,'_tray_medien_ordner',None):window._tray_medien_ordner.cleanup()
@@ -76,7 +76,7 @@ def test_kde_connection_events_only_schedule_fresh_native_projection_not_payload
     methods['tray_kde_verbindungsstand'] = lambda:dict(native)
     window = SimpleNamespace(_telefon=None)
     window._tray_zaehler_anzeigen = lambda:observed.append(window._tray_verbindungen)
-    window._tray_medien_aktualisieren = lambda:methods['_tray_medien_aktualisieren'](window)
+    window._tray_status_planen = lambda:render_fixture(methods, window)
     methods['_kde_ereignis'](window,'connection_changed',{'connected':False})
     assert not observed
     native.update(connected=True,count=1)
@@ -101,7 +101,7 @@ def test_actual_calendar_sync_worker_marks_real_activity_until_io_ends_without_h
         entered.set();assert release.wait(5);return {'ok':True}
     window._sync_ausfuehren = work
     window._tray_zaehler_anzeigen = lambda:observed.append(window._tray_medien)
-    window._tray_medien_aktualisieren = lambda:methods['_tray_medien_aktualisieren'](window)
+    window._tray_status_planen = lambda:render_fixture(methods, window)
     worker = threading.Thread(target=methods['_sync_arbeit'],args=(window,{}))
     worker.start()
     try:
