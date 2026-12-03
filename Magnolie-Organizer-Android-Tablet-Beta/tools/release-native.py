@@ -14,6 +14,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -169,6 +170,17 @@ def install(adb, apk, expected_sha, upgrade=False):
         raise RuntimeError('APK changed during installation')
 
 
+def startup_error(log):
+    # WebView 124 can deliberately leave an empty variations seed file when
+    # its service has no new seed. Keep the line in evidence, but require
+    # actual app readiness and rendered content before treating startup as OK.
+    empty_seed = re.compile(
+        r"\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+\s+\d+\s+\d+\s+E\s+chromium\s*:"
+        r" \[\d+/\d+\.\d+:ERROR:variations_seed_loader\.cc\(37\)\] Seed missing signature\.")
+    failure = re.compile(r"FATAL EXCEPTION|Fatal signal|\bANR in\b|\bE\s+chromium\s*:")
+    return any(failure.search(line) and not empty_seed.fullmatch(line) for line in log.splitlines())
+
+
 def cold_start(adb, owner, package, evidence, stage):
     if adb(['shell', 'am', 'force-stop', package], 15).strip():
         raise RuntimeError('Cannot stop the app for a cold start')
@@ -189,7 +201,8 @@ def cold_start(adb, owner, package, evidence, stage):
         pid = pids[0]
         log = adb(['logcat', '-d', '-v', 'threadtime', '--pid=' + str(pid),
                    'MagnolieStartup:D', 'AndroidRuntime:E', 'chromium:E', '*:S'], 15)
-        if re.search(r'FATAL EXCEPTION|Fatal signal|\bANR in\b|\bE\s+chromium\s*:', log):
+        if startup_error(log):
+            (evidence / (stage + '-startup.txt')).write_text(log, encoding='utf-8')
             raise RuntimeError('App reported a fatal or WebView error during startup')
         generation = ready_generation(log, pid)
         if generation is not None:
@@ -200,15 +213,42 @@ def cold_start(adb, owner, package, evidence, stage):
         raise RuntimeError('Production activity is not the resumed foreground activity')
     (evidence / (stage + '-startup.txt')).write_text(log, encoding='utf-8')
     (evidence / (stage + '-activity.txt')).write_text(activities, encoding='utf-8')
-    remote = '/sdcard/tablet-release-' + stage + '.xml'
-    adb(['shell', 'uiautomator', 'dump', remote], 30)
-    hierarchy = evidence / (stage + '-ui.xml')
-    adb(['pull', remote, str(hierarchy)], 30)
-    if not visible_webview(hierarchy.read_text(encoding='utf-8'), package):
+    # Native readiness can precede a usable accessibility tree. Each dump
+    # uses a fresh remote name so a failed observation cannot reuse old XML.
+    for attempt in range(1, 4):
+        remote = f'/sdcard/tablet-release-{stage}-{attempt}.xml'
+        report = evidence / f'{stage}-ui-dump-{attempt}.txt'
+        dump = adb(['shell', 'uiautomator', 'dump', remote], 20)
+        report.write_text(dump, encoding='utf-8')
+        if not any(f'UI {label} dumped to: {remote}' in dump.splitlines()
+                   for label in ('hierarchy', 'hierchary')):
+            continue
+        hierarchy = evidence / f'{stage}-ui-{attempt}.xml'
+        try:
+            adb(['pull', remote, str(hierarchy)], 10)
+        except subprocess.CalledProcessError as error:
+            report.write_text(dump + '\n' + str(error.output or error), encoding='utf-8')
+            if not re.search(r'does not exist|No such file or directory', str(error.output or '')):
+                raise
+            continue
+        if visible_webview(hierarchy.read_text(encoding='utf-8'), package):
+            final_hierarchy = evidence / (stage + '-ui.xml')
+            hierarchy.rename(final_hierarchy)
+            break
+    else:
         raise RuntimeError('No visible production WebView content after startup')
+    log = adb(['logcat', '-d', '-v', 'threadtime', '--pid=' + str(pid),
+               'MagnolieStartup:D', 'AndroidRuntime:E', 'chromium:E', '*:S'], 15)
+    with (evidence / (stage + '-startup.txt')).open('a', encoding='utf-8') as stream:
+        stream.write('\n--- After UI observation ---\n' + log)
+    if startup_error(log):
+        raise RuntimeError('App reported a fatal or WebView error during UI observation')
+    activities = adb(['shell', 'dumpsys', 'activity', 'activities'], 15)
+    if not resumed(activities, package):
+        raise RuntimeError('Production activity is no longer the resumed foreground activity')
     if app_pids(adb(['shell', 'ps', '-A', '-o', 'PID,NAME'], 15), package) != [pid]:
         raise RuntimeError('App process changed after the UI observation')
-    return dict(passed=True, pid=pid, generation=generation, uiSha256=sha256(hierarchy))
+    return dict(passed=True, pid=pid, generation=generation, uiSha256=sha256(final_hierarchy))
 
 
 def exercise(adb, owner, policy, apk, previous_apk, evidence):

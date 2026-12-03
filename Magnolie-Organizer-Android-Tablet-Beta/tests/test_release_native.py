@@ -59,6 +59,8 @@ class FakeAdb:
         self.corrupt_installed = False
         self.fail_install = False
         self.missing_ui = False
+        self.dump_unavailable = 0
+        self.dump_label = 'hierarchy'
         self.stale_log_pid = False
         self.wrong_activity = False
 
@@ -101,11 +103,22 @@ class FakeAdb:
         if args[:3] == ['shell', 'dumpsys', 'activity']:
             return 'mResumedActivity: ActivityRecord{a u0 ' + ('foreign/activity' if self.wrong_activity else COMPONENT) + ' t9}\n'
         if args[:3] == ['shell', 'uiautomator', 'dump']:
-            return 'UI hierarchy dumped to: ' + args[-1]
+            if self.dump_unavailable:
+                self.dump_unavailable -= 1
+                return 'ERROR: could not get idle state.'
+            return f'UI {self.dump_label} dumped to: ' + args[-1]
         raise AssertionError('Unexpected command: ' + repr(args))
 
 
 class ParserTests(unittest.TestCase):
+    def test_only_exact_webview_variations_seed_diagnostic_is_nonfatal(self):
+        line = ('12-03 13:07:24.625  3461  3510 E chromium: '
+                '[1203/130724.625168:ERROR:variations_seed_loader.cc(37)] Seed missing signature.')
+        self.assertFalse(native.startup_error(line))
+        self.assertTrue(native.startup_error(line.replace('(37)', '(44)')))
+        self.assertTrue(native.startup_error(line + '\nFATAL EXCEPTION: main'))
+        self.assertTrue(native.startup_error(line + '\n E chromium: renderer process terminated'))
+
     def test_only_exact_package_main_process_is_selected(self):
         text = 'PID NAME\n1 init\n2 ' + PACKAGE + '\n3 ' + PACKAGE + '.beta\n4 ' + PACKAGE + ':service\n'
         self.assertEqual(native.app_pids(text, PACKAGE), [2])
@@ -193,6 +206,18 @@ class NativeCommandTests(unittest.TestCase):
         self.adb.missing_ui = True
         with self.assertRaisesRegex(RuntimeError, 'WebView content'):
             self.run_checks()
+
+    def test_failed_dump_is_not_pulled_and_next_observation_uses_fresh_xml(self):
+        self.adb.dump_unavailable = 1
+        self.assertTrue(self.run_checks()['checks']['firstStart'])
+        paths = [args[3] for args in self.adb.calls if args[:3] == ['shell', 'uiautomator', 'dump']]
+        self.assertEqual(len(paths), 3)
+        self.assertEqual(len(set(paths)), 3)
+        self.assertFalse(any(args[:2] == ['pull', paths[0]] for args in self.adb.calls))
+
+    def test_android_35_dump_spelling_still_requires_visible_content(self):
+        self.adb.dump_label = 'hierchary'
+        self.assertTrue(self.run_checks()['checks']['restart'])
 
     def test_foreign_foreground_activity_is_not_a_pass(self):
         self.adb.wrong_activity = True
