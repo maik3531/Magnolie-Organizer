@@ -2,7 +2,6 @@
 (() => {
   'use strict';
   const document = window.document;
-  const name = 'Magnolie Organizer Android Tablet Beta 2.0.30Beta';
   const supported = new Set(['bereit','speichern','beenden_bereit','beenden_abgebrochen',
     'drucken','ablage_kopieren','ablage_holen','tablet_import','tablet_export','tablet_export_ics',
     'feiertage','tablet_notifications','tablet_about','tablet_replace','tablet_import_cancel','tablet_calendar_import_done','erinnerung_einrichten','tablet_loaded']);
@@ -637,7 +636,7 @@
   }
   document.addEventListener('DOMContentLoaded',()=>{
     const bar = document.createElement('aside'); bar.id = 'tablet-bar';
-    const title = document.createElement('strong'); title.textContent = name;
+    const title = document.createElement('strong'); title.textContent = document.title;
     const details = document.createElement('details');
     const summary = document.createElement('summary'); summary.textContent = tr('About');
     const info = document.createElement('p'); info.id='tablet-limits'; info.textContent=beta(1);

@@ -263,10 +263,11 @@ class ArchiveAndSourceTest(FileFixture):
             gate.verify_package(apk, policy(), self.folder)
         tool.assert_not_called()
 
-    def source_fixture(self, payload=b"fixture projected asset"):
+    def source_fixture(self, payload=b"fixture projected asset", release_version=None):
         root = self.folder / "tablet"
         projection = root / "app/build/generated/projection/assets/projection.json"
-        put_json(projection, {"outputs": {"assets/web/app.js": digest(b"fixture projected asset")}})
+        put_json(projection, {"releaseVersion": policy()["versionName"] if release_version is None else release_version,
+                              "outputs": {"assets/web/app.js": digest(b"fixture projected asset")}})
         rebound = {"sourceCommit": policy()["sourceCommit"], "projectionSourceHash": "3" * 64}
         sources = put_json(self.folder / "sources.json", rebound)
         apk = put_zip(self.folder / "source.apk", [("assets/projection.json", projection.read_bytes()),
@@ -285,6 +286,12 @@ class ArchiveAndSourceTest(FileFixture):
         root, _, sources, apk, module = self.source_fixture(payload=b"different payload")
         with patch.object(gate, "ROOT", root), patch.object(gate, "load_source_module", return_value=module):
             with self.assertRaises(ValueError):
+                gate.verify_source_binding(policy(), sources, apk)
+
+    def test_projection_web_version_must_match_production_policy(self):
+        root, _, sources, apk, module = self.source_fixture(release_version="9.9.9")
+        with patch.object(gate, "ROOT", root), patch.object(gate, "load_source_module", return_value=module):
+            with self.assertRaisesRegex(ValueError, "approved release version"):
                 gate.verify_source_binding(policy(), sources, apk)
 
     def test_projection_json_must_match_exact_build_bytes(self):

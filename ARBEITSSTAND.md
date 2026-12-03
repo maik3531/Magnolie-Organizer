@@ -7,7 +7,11 @@ Release-Buildtyp. Gradle setzt die Release-APK weiterhin auf nicht debuggbar;
 die Paketprüfung kontrolliert dieses Merkmal im fertigen Manifest.
 Auf dem privaten Paketstand bestanden 356 Release-Unit-Tests, elf
 Host-Prüfschritte, 198 Web-Prüfungen sowie die Signatur- und Paketprüfung
-der ersten Ausgabe 1.0.0. Die native Abnahme der exakten APK bleibt separat.
+der ersten Ausgabe 1.0.0. Der Produktionsbau bindet den sichtbaren Titel
+der Weboberfläche an dieselbe Version wie das Android-Manifest.
+Installation, sichtbarer Erststart und Kaltneustart der signierten APK
+bestanden im isolierten API-35-Emulator. Die vollständige Tablet- und
+Geräteabnahme bleibt offen. [Nachweis in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7377863526).
 
 ## Kontakt-Dateivorschau und Updateprüfung – #898
 

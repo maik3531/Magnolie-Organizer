@@ -24,6 +24,7 @@ val productionVersionName = if (productionRelease) {
 val projection = tasks.register<Exec>("projectDesktop") {
     workingDir(rootDir)
     commandLine(System.getenv("MAGNOLIE_JS_RUNTIME") ?: "bun", "tools/project-web.cjs")
+    environment("MAGNOLIE_TABLET_WEB_RELEASE_VERSION", if (productionRelease) productionVersionName else "")
     // Always reread the live canonical source, including concurrent UI corrections.
     outputs.upToDateWhen { false }
 }

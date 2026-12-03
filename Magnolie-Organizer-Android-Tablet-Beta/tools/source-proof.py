@@ -155,7 +155,13 @@ def bind(repo: Path, proof: dict, projection_path: Path, candidate_path: Path | 
     inputs = projection.get("inputs")
     if not isinstance(inputs, dict) or not inputs:
         raise ValueError("Projection has no input hashes")
-    if digest(encoded(inputs)) != projection.get("sourceHash"):
+    release_version = projection.get("releaseVersion")
+    hash_input = inputs
+    if release_version is not None:
+        if not isinstance(release_version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", release_version):
+            raise ValueError("Invalid production Tablet web version")
+        hash_input = {"inputs": inputs, "releaseVersion": release_version}
+    if digest(encoded(hash_input)) != projection.get("sourceHash"):
         raise ValueError("Projection source hash is inconsistent")
     for name, expected in inputs.items():
         if not isinstance(expected, str) or not HEX64.fullmatch(expected):

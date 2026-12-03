@@ -10,6 +10,12 @@ const windowsWeb = path.join(parent, 'magnolie-organizer-windows/app/web');
 const calendarNotice = 'calendar-data-NOTICE.txt';
 const out = path.join(root, 'app/build/generated/projection');
 const sha = b => createHash('sha256').update(b).digest('hex');
+const releaseVersion = process.env.MAGNOLIE_TABLET_WEB_RELEASE_VERSION || null;
+if (releaseVersion !== null && !/^[0-9]+\.[0-9]+\.[0-9]+$/.test(releaseVersion)) {
+  throw Error('Invalid production Tablet web version');
+}
+const editionTitle = releaseVersion === null ? 'Magnolie Organizer Android Tablet Beta 2.0.30Beta'
+  : `Magnolie Organizer Android Tablet ${releaseVersion}`;
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).sort((a,b) => a.name.localeCompare(b.name, 'en'))
     .flatMap(e => { const p = path.join(dir, e.name);
@@ -38,7 +44,7 @@ const inputs = [...walk(desktop).filter(file => !desktopTimezoneOutputs.has(file
   ...['app/build.gradle.kts','build.gradle.kts','settings.gradle.kts','gradle.properties','package.json','bun.lock'].map(f => path.join(root,f))];
 const buffers = new Map(inputs.map(p => [p, fs.readFileSync(p)]));
 const hashes = Object.fromEntries([...buffers].map(([p,b]) => [path.relative(parent,p),sha(b)]).sort(([a],[b])=>a.localeCompare(b,'en')));
-const sourceHash = sha(JSON.stringify(hashes));
+const sourceHash = sha(JSON.stringify(releaseVersion === null ? hashes : {inputs:hashes, releaseVersion}));
 function markCandidateStale(reason) {
   const file=path.join(root,'artifacts/candidate.json');
   if (!fs.existsSync(file)) return;
@@ -50,6 +56,7 @@ function markCandidateStale(reason) {
 }
 if (process.argv.includes('--check')) {
   const manifest = JSON.parse(fs.readFileSync(path.join(out,'assets/projection.json')));
+  if ((manifest.releaseVersion ?? null) !== releaseVersion) throw Error('Tablet web projection has a different release version');
   if (sourceHash !== manifest.sourceHash) {
     const changed=Object.keys({...manifest.inputs,...hashes}).filter(p=>manifest.inputs[p]!==hashes[p]);
     markCandidateStale('Source inputs changed: '+changed.join(', '));
@@ -235,7 +242,7 @@ generated.set('assets/web/anwendung.js', Buffer.from(regionalSource.replace(anch
   '  window.MagnolieTabletActions = { afterSave: (action, failed) => navigiereMitGuard(() => nachDauerhaftemSpeichern(action, failed)), persist: (action, failed) => nachDauerhaftemSpeichern(action, failed), exportCalendar: art => starteExport(art) };\n'+systemActions+anchor)));
 let html = timezonePatcher.module.exports.stripCanonicalBootstrap(buffers.get(path.join(desktop,'index.html')).toString());
 if (!html.includes('<script src="anwendung.js"></script>')) throw Error('Desktop entry point changed');
-html = html.replace('<title>Magnolie Organizer</title>', '<title>Magnolie Organizer Android Tablet Beta 2.0.30Beta</title>')
+html = html.replace('<title>Magnolie Organizer</title>', `<title>${editionTitle}</title>`)
   .replace('</head>', '<link rel="stylesheet" href="desktop-fonts.css">\n<link rel="stylesheet" href="tablet.css">\n<script src="tablet.js"></script>\n</head>');
 if(html.split('<script src="tablet.js"></script>').length!==2) throw Error('Tablet bootstrap ordering anchor changed');
 html=html.replace('<script src="tablet.js"></script>','<script src="normative-timezones.js"></script>\n<script src="tablet.js"></script>');
@@ -294,8 +301,9 @@ for (const [p,b] of buffers) if (!b.equals(fs.readFileSync(p))) throw Error('Sou
 fs.mkdirSync(out,{recursive:true});
 fs.rmSync(out,{recursive:true});
 for (const [p,b] of generated) { const dest = path.join(out,p); fs.mkdirSync(path.dirname(dest),{recursive:true}); fs.writeFileSync(dest,b); }
-const manifest = {format:1, kind:'debug-beta-generated-build-projection', sourceHash, inputs:hashes,
-  transformations:['index: beta title, adapter and responsive stylesheet',
+const manifest = {format:1, kind:releaseVersion === null ? 'debug-beta-generated-build-projection' : 'production-generated-build-projection',
+  sourceHash, inputs:hashes, ...(releaseVersion === null ? {} : {releaseVersion}),
+  transformations:['index: Tablet title, adapter and responsive stylesheet',
     'timezones: verified common normative data/resolver/runtime/license loaded synchronously before the adapter and app with hash-checked shared app/worker time-path adapters',
     'alarms: shared port-adapters helper preserves opaque DISPLAY properties/parameters and blocks ambiguous edits',
     'fonts: live Windows font-face rules, bundled font bytes and licenses (no Android system-font substitution)',

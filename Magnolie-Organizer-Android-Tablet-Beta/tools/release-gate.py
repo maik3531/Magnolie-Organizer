@@ -287,6 +287,8 @@ def verify_source_binding(policy, sources_path, apk):
     if read_json(sources_path) != rebound:
         fail("Build source proof no longer matches the complete current checkout")
     projection = read_json(projection_path)
+    if projection.get("releaseVersion") != policy["versionName"]:
+        fail("Tablet web projection differs from the approved release version")
     with zipfile.ZipFile(apk) as archive:
         if archive.read("assets/projection.json") != projection_path.read_bytes():
             fail("APK projection differs from the source-bound build")

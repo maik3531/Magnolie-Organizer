@@ -192,7 +192,8 @@ def run_build(args):
     owner = session.Owner(runtime=870, state_path=output / "build-owner.json")
     env = dict(os.environ, JAVA_HOME=os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-21-openjdk-amd64"),
                ANDROID_HOME=str(session.SDK), ANDROID_SDK_ROOT=str(session.SDK),
-               MAGNOLIE_JS_RUNTIME=runtime, PYTHONDONTWRITEBYTECODE="1")
+               MAGNOLIE_JS_RUNTIME=runtime, PYTHONDONTWRITEBYTECODE="1",
+               MAGNOLIE_TABLET_WEB_RELEASE_VERSION=policy["versionName"])
     code = 1
     with owner.signals(), session.locks(session.lock_paths(config)), tempfile.TemporaryDirectory(prefix="tablet-release-", dir="/tmp/opencode") as temporary:
         env.update(TMPDIR=temporary, JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=" + temporary)

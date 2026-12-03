@@ -13,6 +13,9 @@ let passed=0;
 const ok = (condition,label) => {assert.ok(condition,label); passed++; console.log('PASS '+label);};
 (async()=>{
   const beta=JSON.parse(fs.readFileSync(path.join(root,'web/beta-i18n.json')));
+  const releaseVersion=process.env.MAGNOLIE_TABLET_WEB_RELEASE_VERSION || null;
+  const expectedTitle=releaseVersion === null ? 'Magnolie Organizer Android Tablet Beta 2.0.30Beta'
+    : `Magnolie Organizer Android Tablet ${releaseVersion}`;
   passed+=require('./webview-startup.test.cjs')({root});
   passed+=await require('./deferred-startup.test.cjs')({web});
   ok(Object.keys(beta).length===20 && Object.values(beta).every(x=>x.length===4 && x.every(Boolean)), '20 manual beta locales');
@@ -123,6 +126,8 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     }};
     for(const f of ['normative-timezones.js','beta-i18n.js','tablet.js','i18n.js','i18n-active.js','i18n-start.js','mcp-protocol.js',...(fs.existsSync(path.join(web,'appearance.js'))?['appearance.js']:[]),'anwendung.js']) w.eval(read(f));
     await wait(); await wait();
+    assert.equal(w.document.title,expectedTitle);
+    ok(w.document.querySelector('#tablet-bar > strong')?.textContent===expectedTitle,'Tablet heading and window title match the selected edition');
     return dom;
   }
   let dom=await open(), w=dom.window, T=w.OrganizerTest;
