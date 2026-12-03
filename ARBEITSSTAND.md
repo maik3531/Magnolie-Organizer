@@ -15,14 +15,18 @@ Geräteabnahme bleibt offen. [Nachweis in #810](https://github.com/maik3531/Magn
 
 ## Mac-Paketbau und ICS-Kalenderfarben – #810
 
-Der Patchvorschlag auf Basis von `63d89cf9` ergänzt das Feld
-`icsCalendarColor` im Swift-Import auch bei farblosen Einträgen und
-erhält Kalender- und Einzelfarben beim Export. Der bisherige Stand scheiterte
-im Vergleich mit dem Desktopparser bei `ordinal/termine`. Mit dem Patch
-bestanden unter Swift 6.1.2 auf Linux je 59 Vergleiche für Export sowie
-Import mit Wiederexport, darunter 40 für Kalenderfarben. Beim nächsten
-nativen Paketlauf auf Apple Silicon und Intel ist auf Intel zusätzlich
-das separate Zeitlimit des Editortests zu prüfen. [#810](https://github.com/maik3531/Magnolie-Organizer/issues/810)
+Der Swift-Import liefert `icsCalendarColor` auch bei farblosen Einträgen.
+Beim ICS-Export bleiben Kalender- und Einzelfarben erhalten; gemischte oder
+gelöschte Farben werden nicht durch eine gemeinsame Kopffarbe überschrieben.
+Unter Swift 6.1.2 auf Linux bestanden je 59 Vergleiche für Export und Import
+mit Wiederexport, darunter 40 Kalenderfarbenfälle.
+
+Der Editor-Prüfer trennt Swift-Bau und Testzeit. Auf Intel macOS 15.7.9
+liefen die vollständigen Swift-Suiten in UTC und Europe/Berlin mit je
+560 gemeldeten Tests, fünf übersprungen und null Fehlern. Editor-XCTest und
+nativer AppKit-PDF-Test bestanden in beiden Läufen.
+[Quell- und Prüfnachweis in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7379475378).
+Die Prüfung der endgültigen DMG-Dateien für Apple Silicon und Intel bleibt offen.
 
 ## Kontakt-Dateivorschau und Updateprüfung – #898
 
