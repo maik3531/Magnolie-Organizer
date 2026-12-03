@@ -2,9 +2,13 @@
 
 import json
 import re
+import subprocess
 import time
 import uuid
 import xml.etree.ElementTree as ET
+
+
+IDLE_ERRORS = {'ERROR: could not get idle state.', 'ERROR: null root node returned by UiTestAutomationBridge.'}
 
 
 def capture(adb, package, evidence, stage):
@@ -25,6 +29,10 @@ def capture(adb, package, evidence, stage):
                 output = adb(args, timeout)
                 stream.write(output)
                 return output
+            except subprocess.CalledProcessError as exc:
+                record['exitCode'] = exc.returncode
+                stream.write(str(exc.output if exc.output is not None else exc))
+                raise
             except Exception as exc:
                 stream.write(str(getattr(exc, 'output', None) or exc))
                 raise
@@ -33,15 +41,31 @@ def capture(adb, package, evidence, stage):
 
     with (evidence / f'{prefix}.json').open('x', encoding='utf-8') as manifest:
         try:
-            size = observe('display-size', ['shell', 'wm', 'size'], 10)
-            windows = observe('window', ['shell', 'dumpsys', 'window', 'displays'], 10)
-            ime = observe('input-method', ['shell', 'dumpsys', 'input_method'], 15)
-            # Never accept an old dump after a command failure, even for a retried stage.
-            remote = f'/sdcard/tablet-focus-{uuid.uuid4().hex}.xml'
-            reply = observe('dump', ['shell', 'uiautomator', 'dump', remote], 20)
-            if not any(f'UI {label} dumped to: {remote}' in reply.splitlines()
-                       for label in ('hierarchy', 'hierchary')):
-                raise RuntimeError('Missing fresh accessibility dump')
+            for attempt in (1, 2):
+                metadata['dumpAttempts'] = attempt
+                size = observe('display-size', ['shell', 'wm', 'size'], 10)
+                windows = observe('window', ['shell', 'dumpsys', 'window', 'displays'], 10)
+                ime = observe('input-method', ['shell', 'dumpsys', 'input_method'], 15)
+                remote = f'/sdcard/tablet-focus-{uuid.uuid4().hex}.xml'
+                try:
+                    reply = observe('dump', ['shell', 'uiautomator', 'dump', remote], 20)
+                except subprocess.CalledProcessError as exc:
+                    if not isinstance(exc.output, str) or exc.output.strip() not in IDLE_ERRORS:
+                        raise
+                    reply = exc.output
+                receipts = [line for line in reply.splitlines() if line.startswith(('UI hierarchy dumped to:',
+                                                                                     'UI hierchary dumped to:'))]
+                if len(receipts) == 1 and receipts[0] in (f'UI hierarchy dumped to: {remote}',
+                                                          f'UI hierchary dumped to: {remote}'):
+                    break
+                if attempt == 2 or reply.strip() not in {'', *IDLE_ERRORS}:
+                    raise RuntimeError('Missing fresh accessibility dump')
+                # Keep both attempts. The established filenames and summary below
+                # must describe the same sample as the hierarchy actually pulled.
+                for record in metadata['commands']:
+                    label = record['observation']
+                    (evidence / f'{prefix}-{label}.txt').rename(evidence / f'{prefix}-first-{label}.txt')
+                    record['observation'] = 'first-' + label
             xml = evidence / f'{prefix}-ui.xml'
             observe('pull', ['pull', remote, str(xml)], 10)
             if not xml.is_file() or xml.stat().st_size > 4 * 1024 * 1024:

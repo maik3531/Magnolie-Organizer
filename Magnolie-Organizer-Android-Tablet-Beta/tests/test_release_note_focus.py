@@ -62,13 +62,28 @@ class NoteDevice:
                     title += 'unexpected'
                 if self.defect == 'wrong-reopened-body':
                     body += ' '
-            node('title', title, 'EditText', 'notiz-titel')
+            if self.child_value:
+                search = node('search', '', 'EditText', 'notiz-suche')
+                if body and self.defect == 'search-stole-focus':
+                    search.set('focused', 'true')
+                if body and self.defect == 'title-in-search-only':
+                    search.set('resource-id', '')
+                    search.set('text', title)
+                    title = 'Unrelated note'
+            node('title', title, 'EditText', '' if self.child_value else 'notiz-titel')
             if self.child_value:
                 # Some WebViews stop exposing the label after typing and report
                 # the value on a text child of the original ID-less textbox.
                 editor = node('body', self.empty_editor_hint if not body else '', 'EditText',
                               desc='' if body or self.empty_editor_hint else 'Note text')
                 if body:
+                    # Chromium rebuilt its non-editable parents after the first input.
+                    web.remove(editor)
+                    wrapper = ET.SubElement(web, 'node', {'class': 'android.view.View',
+                        'package': PACKAGE, 'enabled': 'true', 'bounds': web.get('bounds')})
+                    wrapper.append(editor)
+                    if self.defect == 'another-editor-after-input':
+                        node('unrelated', '', 'EditText')
                     ET.SubElement(editor, 'node', {'class': 'android.widget.TextView',
                         'text': body, 'package': PACKAGE, 'enabled': 'true', 'bounds': editor.get('bounds')})
             else:
@@ -227,6 +242,17 @@ class NoteFocusTests(unittest.TestCase):
         device.empty_editor_hint = 'Write here …'
         with self.assertRaisesRegex(RuntimeError, 'one note body, observed 2'):
             self.exercise(device)
+
+    def test_idless_body_binding_rejects_other_editors_and_changed_focus(self):
+        for defect, reason in [('another-editor-after-input', 'editable after the note title, observed 2'),
+                               ('search-stole-focus', 'no unambiguous Android input focus'),
+                               ('title-in-search-only', 'editable after the note title, observed 2')]:
+            with self.subTest(defect=defect):
+                device = NoteDevice(defect, child_value=True)
+                with self.assertRaisesRegex(RuntimeError, reason):
+                    self.exercise(device)
+                self.assertEqual(device.restarts, 0)
+                self.assertEqual([target for target, _ in device.text_commands], ['dialog-title', 'body'])
 
     def test_duplicate_idless_label_stops_before_input(self):
         device = NoteDevice('ambiguous', child_value=True)
