@@ -1,0 +1,28 @@
+name: Review Enchant relocation 897
+on:
+  push:
+    branches: [review/appimage-enchant-relocation-897-20261203]
+permissions:
+  contents: read
+jobs:
+  jammy:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Measure native Jammy broker and private provider relocation
+        shell: bash
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          test "$VERSION_ID" = 22.04
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libenchant-2-2 hunspell-en-us
+          version="$(dpkg-query -W -f='${Version}' libenchant-2-2)"
+          case "$version" in 2.3.2-*) ;; *) echo "Unexpected broker version $version"; exit 1 ;; esac
+          printf 'Jammy libenchant-2-2 %s\n' "$version"
+          probe=patches/codereview-appimage-enchant-2026-12-03/enchant_relocation_probe.py
+          test "$(git hash-object "$probe")" = c58f68b4f91ec44531a070e6ef7200343133d757
+          python3 -B "$probe" /usr/lib/x86_64-linux-gnu/libenchant-2.so.2 /usr/lib/x86_64-linux-gnu/enchant-2 /usr/share/hunspell

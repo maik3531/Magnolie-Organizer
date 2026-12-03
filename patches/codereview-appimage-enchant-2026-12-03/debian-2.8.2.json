@@ -1,0 +1,69 @@
+{
+  "librarySha256": "f47fd15867c01371c0f861d503b33bae967b27761bec9769fb4e5efd722a3678",
+  "providerSha256": {
+    "enchant_aspell.so": "ee9c892f2f438ce84adc99d6a838570a9f769cd8bb56989627d3913f16315e5c",
+    "enchant_hspell.so": "da3770bf4f757d9345efbe57d7392b365bc97f3f2baf43b7ff0fb41b89aee0b5",
+    "enchant_hunspell.so": "657ce01d67344397c10cff7847380c00b0087b67838a2ea2d477f8543eba85e8"
+  },
+  "privateRelocationVerified": true,
+  "host": {
+    "version": "2.8.2",
+    "prefixBefore": "/usr",
+    "prefixAfter": "/usr",
+    "providers": [
+      {
+        "name": "aspell",
+        "file": "/usr/lib/x86_64-linux-gnu/enchant-2/enchant_aspell.so"
+      },
+      {
+        "name": "hspell",
+        "file": "/usr/lib/x86_64-linux-gnu/enchant-2/enchant_hspell.so"
+      },
+      {
+        "name": "hunspell",
+        "file": "/usr/lib/x86_64-linux-gnu/enchant-2/enchant_hunspell.so"
+      }
+    ],
+    "words": [
+      0,
+      1
+    ],
+    "stderr": ""
+  },
+  "private": {
+    "version": "2.8.2",
+    "prefixBefore": "/tmp/magnolie-897-y8opw_d4/private/usr",
+    "prefixAfter": "/tmp/magnolie-897-y8opw_d4/private/usr",
+    "providers": [
+      {
+        "name": "aspell",
+        "file": "/tmp/magnolie-897-y8opw_d4/private/usr/lib/x86_64-linux-gnu/enchant-2/enchant_aspell.so"
+      },
+      {
+        "name": "hunspell",
+        "file": "/tmp/magnolie-897-y8opw_d4/private/usr/lib/x86_64-linux-gnu/enchant-2/enchant_hunspell.so"
+      },
+      {
+        "name": "hspell",
+        "file": "/tmp/magnolie-897-y8opw_d4/private/usr/lib/x86_64-linux-gnu/enchant-2/enchant_hspell.so"
+      }
+    ],
+    "words": [
+      0,
+      1
+    ],
+    "stderr": "",
+    "requestedPrefix": "/tmp/magnolie-897-y8opw_d4/private/usr",
+    "allModulesPrivate": true
+  },
+  "empty": {
+    "version": "2.8.2",
+    "prefixBefore": "/tmp/magnolie-897-y8opw_d4/empty/usr",
+    "prefixAfter": "/tmp/magnolie-897-y8opw_d4/empty/usr",
+    "providers": [],
+    "words": null,
+    "stderr": "",
+    "requestedPrefix": "/tmp/magnolie-897-y8opw_d4/empty/usr",
+    "allModulesPrivate": true
+  }
+}
