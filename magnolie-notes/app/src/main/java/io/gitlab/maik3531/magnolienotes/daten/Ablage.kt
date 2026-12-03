@@ -716,12 +716,22 @@ class Ablage private constructor(
         records
     }
 
-    fun personalSyncSnapshotMitAnhaengen(modules: Set<String>, format: Int = 2): PersonalSyncSnapshot = synchronized(sperre) {
+    fun personalSyncSnapshotMitAnhaengen(modules: Set<String>, format: Int = 2): PersonalSyncSnapshot =
+        personalSyncSnapshotMitAnhaengen(modules, format, onlyAdvertised = false, beforeReplace = null)
+
+    internal fun personalSyncConnectionSnapshot(modules: Set<String>, format: Int, beforeReplace: () -> Unit): PersonalSyncSnapshot =
+        personalSyncSnapshotMitAnhaengen(modules, format, onlyAdvertised = true, beforeReplace = beforeReplace)
+
+    private fun personalSyncSnapshotMitAnhaengen(modules: Set<String>, format: Int, onlyAdvertised: Boolean,
+        beforeReplace: (() -> Unit)?): PersonalSyncSnapshot = synchronized(sperre) {
         require(format in setOf(2, 3, EintragsUrsprung.FORMAT))
         val (neu, records) = PersonalSync.reconcile(_bestand.value, modules, format)
-        if (neu != _bestand.value) schreibeBestand(neu)
+        if (neu != _bestand.value) schreibeBestand(neu, beforeReplace)
+        val selected = if (onlyAdvertised) records.filter { it.kind == "note" }.map { it.id }.toSet() else null
         val attachments = linkedMapOf<String, PersonalSync.AttachmentSnapshot>()
-        _bestand.value.notizen.filter(PersonalSync::ownNote).flatMap { it.anhaenge }.forEach { attachment ->
+        _bestand.value.notizen.filter { note ->
+            PersonalSync.ownNote(note) && (selected == null || PersonalSync.noteWireId(neu.personalSync, note.id) in selected)
+        }.flatMap { it.anhaenge }.forEach { attachment ->
             PersonalSync.attachmentDescriptor(attachment)?.let { snapshot ->
                 attachments[(snapshot.descriptor["sha256"] as JsonPrimitive).content] = snapshot
             }
@@ -787,7 +797,12 @@ class Ablage private constructor(
 
     fun personalSyncApplyOnce(records: List<PersonalSyncRecord>, attachments: Map<String, Anhang>,
                               batchKey: String, modules: Set<String>, format: Int,
-                              sendItem: Pair<String, String>? = null): PersonalSyncResult? = synchronized(sperre) {
+                              sendItem: Pair<String, String>? = null): PersonalSyncResult? =
+        personalSyncApplyOnce(records, attachments, batchKey, modules, format, sendItem, null, null)
+
+    private fun personalSyncApplyOnce(records: List<PersonalSyncRecord>, attachments: Map<String, Anhang>,
+        batchKey: String, modules: Set<String>, format: Int, sendItem: Pair<String, String>?,
+        beforeReplace: (() -> Unit)?, validatePreparedBook: ((Bestand) -> Unit)?): PersonalSyncResult? = synchronized(sperre) {
         if (batchKey in _bestand.value.personalSync.applied_batches) return@synchronized null
         // Content, clocks, incoming changes and replay protection share one durable write.
         var input = _bestand.value
@@ -809,9 +824,21 @@ class Ablage private constructor(
         val applied = (result.bestand.personalSync.applied_batches + batchKey).takeLast(500)
         val durable = result.copy(bestand = result.bestand.copy(
             personalSync = result.bestand.personalSync.copy(applied_batches = applied)))
+        validatePreparedBook?.invoke(durable.bestand)
         sichereNotizZusammenfuehrung(durable.bestand)
-        schreibeBestand(durable.bestand)
+        schreibeBestand(durable.bestand, beforeReplace)
         durable
+    }
+
+    internal fun personalSyncSaveInitialConnectionContent(records: List<PersonalSyncRecord>, attachments: Map<String, Anhang>,
+        batchKey: String, format: Int, beforeReplace: () -> Unit, validatePreparedBook: (Bestand) -> Unit): Pair<JsonObject, Int> = synchronized(sperre) {
+        check(records.isNotEmpty() && !baumNachrichtenTransaktion && batchKey !in _bestand.value.personalSync.applied_batches)
+        val modules = records.map { if (it.kind == "task") "tasks" else "notes" }.toSet()
+        val previous = actorSavedSequence
+        val result = checkNotNull(personalSyncApplyOnce(records, attachments, batchKey, modules, format, null,
+            beforeReplace, validatePreparedBook))
+        check(result.bestand === _bestand.value && actorSavedSequence == previous + 1)
+        checkNotNull(personalActorSavedBookState()) to result.conflicts
     }
 
     internal fun personalSyncApplyScopedOnce(records: List<PersonalSyncRecord>, attachments: Map<String, Anhang>,

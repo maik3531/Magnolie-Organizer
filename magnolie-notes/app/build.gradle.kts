@@ -73,8 +73,8 @@ android {
         applicationId = "io.gitlab.maik3531.magnolienotes"
         minSdk = 26
         targetSdk = if (target37Validierung) 37 else 35
-        versionCode = 21
-        versionName = "1.0.21"
+        versionCode = 22
+        versionName = "1.0.22"
         buildConfigField("boolean", "FDROID_DISTRIBUTION", fdroidBau.toString())
         buildConfigField("boolean", "PRIVATE_PC_VIDEO_RECEIVE", privatePcVideoReceive.toString())
         buildConfigField("boolean", "PRIVATE_PC_IMAGE_BATCH_RECEIVE", privatePcImageBatchReceive.toString())
@@ -260,7 +260,9 @@ tasks.withType<Test>().configureEach {
     // Windows test host; unchanged Kotlin classes are not evidence they still pass.
     if (cross) outputs.upToDateWhen { false }
     val crossClasses = listOf("*.TelefonWlanInvitationTest", "*.TelefonBluetoothSetupTest",
-        "*.BaumReceiptInteropTest", "*.LiveprobeTest", "*.PersonalCustomTransportTest", "*.PersonalNoteModeTransportTest", "*.PersonalSyncActorTransportTest", "*.TimeSyncTransportTest", "*.ContactReadTransportTest", "*.DeveloperDiagnosticsTransportTest", "*.NativeMediaSupportSessionTest")
+        "*.BaumReceiptInteropTest", "*.LiveprobeTest", "*.PersonalCustomTransportTest", "*.PersonalNoteModeTransportTest",
+        "*.PersonalConnectionDaemonTransportTest", "*.PersonalSyncActorTransportTest", "*.TimeSyncTransportTest",
+        "*.ContactReadTransportTest", "*.DeveloperDiagnosticsTransportTest", "*.NativeMediaSupportSessionTest")
     filter {
         crossClasses.forEach { if (cross) includeTestsMatching(it) else excludeTestsMatching(it) }
     }

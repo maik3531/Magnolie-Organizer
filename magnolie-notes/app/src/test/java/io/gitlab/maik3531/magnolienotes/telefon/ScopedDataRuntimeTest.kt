@@ -131,6 +131,36 @@ class ScopedDataRuntimeTest {
     @Test fun provenanceFormatProducesACompleteMatchingScopedReply() = exercise("receive-request", 14)
     @Test fun scopedWifiRequestOnBluetoothLeavesNoRunOrScope() = exercise("receive-auto-wifi-bluetooth", 14)
     @Test fun scopedConnectionRequestOnCurrentBluetoothNeedsItsOwnRunPolicy() = exercise("receive-auto-connection", 14)
+
+    @Test fun fullConnectionStartCommitsOnTheOriginalWifiReader() = exercise("receive-auto-connection-full", 14)
+
+    @Test fun importConnectionStartCommitsOnTheOriginalBluetoothReader() = exercise("receive-auto-connection-import", 3)
+
+    @Test fun fullConnectionFromNotesSendsBatchesAndOriginalPiecesInAckOrderOnWifi() = exercise("outgoing-content-full", 14)
+
+    @Test fun importConnectionFromNotesSendsBatchesAndOriginalPiecesInAckOrderOnBluetooth() = exercise("outgoing-content-import", 3)
+
+    @Test fun fullConnectionFromNotesSavesAndConfirmsTheByteIdenticalReplyOriginal() = exercise("outgoing-content-full-reply-original", 14)
+
+    @Test fun nativeReaderStartsFullConnectionOnWifiOnlyAfterNegotiation() = exercise("outgoing-content-full-native-start", 14)
+
+    @Test fun nativeReaderStartsImportConnectionOnBluetoothOnlyAfterNegotiation() = exercise("outgoing-content-import-native-start", 3)
+
+    @Test fun nativeReaderCompletesFullConnectionAsInitiator() = exercise("outgoing-content-full-native-progress", 14)
+
+    @Test fun nativeReaderCompletesImportConnectionAsInitiator() = exercise("outgoing-content-import-native-progress", 3)
+
+    @Test fun nativeReaderCompletesFullConnectionAsResponder() = exercise("receive-auto-connection-batch-full-native-progress", 14)
+
+    @Test fun nativeReaderCompletesImportConnectionAsResponder() = exercise("receive-auto-connection-batch-import-native-progress", 3)
+
+    @Test fun initialFullBatchNeedsTheWrittenStartAckAndStagesWithoutBookWrites() = exercise("receive-auto-connection-batch-full", 14)
+
+    @Test fun initialImportBatchAllowsEmptyLegAndRejectsReverseNotes() = exercise("receive-auto-connection-batch-import", 3)
+
+    @Test fun initialFullBatchConfirmsOriginalsOnlyAfterNativeSaveAndTheOriginalResultAck() = exercise("receive-auto-connection-batch-original", 14)
+
+    @Test fun initialFullBatchRejectsACompleteOriginalWithDifferentBytes() = exercise("receive-auto-connection-batch-bad-original", 14)
     @Test fun scopedConnectionRequestWaitsForTheActuallyAdvertisedRevision() =
         exercise("receive-auto-connection-advertisement", 14)
     @Test fun scopedConnectionRequestFromTheNonElectedPeerDoesNotCreateARun() =
@@ -570,8 +600,8 @@ class ScopedDataRuntimeTest {
         assertNull(queue.duplicateResult(peer.device_id, wire.string("message_id")))
     }
 
-    private fun connectionTestReport(manifest: JsonObject, runBody: JsonObject, transport: String = "bluetooth"): JsonObject {
-        val report = buildJsonObject {
+    private fun connectionTestReportBody(runBody: JsonObject, transport: String): JsonObject =
+        buildJsonObject {
             put("format", runBody.getValue("format")); put("run_id", runBody.string("run_id")); put("state", "complete")
             put("trigger", PersonalAutoSync.CONNECTION); put("transport", transport); put("error", "none")
             val zero = buildJsonObject { for (name in listOf("notes", "tasks", "notebooks")) put(name, 0) }
@@ -586,9 +616,10 @@ class ScopedDataRuntimeTest {
                 put("trash", JsonObject(zero + ("attachments" to JsonPrimitive(0))))
             })
         }
-        return TelefonNachrichten.message(PhoneContentScope.DATA_KIND,
-            PhoneContentScope.wrap("personal_sync.report", report, manifest), 60_000)
-    }
+
+    private fun connectionTestReport(manifest: JsonObject, runBody: JsonObject, transport: String = "bluetooth"): JsonObject =
+        TelefonNachrichten.message(PhoneContentScope.DATA_KIND,
+            PhoneContentScope.wrap("personal_sync.report", connectionTestReportBody(runBody, transport), manifest), 60_000)
 
     private fun replacementConnectionAck(work: TelefonWerk, peer: TelefonPeer, requestId: String) {
         val active = field(TelefonWerk::class.java, "activeChannel")
@@ -618,11 +649,1351 @@ class ScopedDataRuntimeTest {
         }
     }
 
+    private fun checkAutomaticFullConnectionStart(work: TelefonWerk, peer: TelefonPeer, channel: TelefonSecureChannel,
+        session: PersonalNoteSession, db: android.database.sqlite.SQLiteDatabase, queue: TelefonQueue,
+        contentMode: String, format: Int, failNextFlush: AtomicBoolean, sent: () -> List<JsonObject>,
+        ack: (String, String, String) -> Unit, retireSession: () -> Unit) {
+        fun start() = work.startAutomaticFullConnectionContent(peer, channel, 0L)
+        val capabilities = session.fullConnectionCapabilitiesSent
+        session.fullConnectionCapabilitiesSent = null
+        assertNull(start())
+        session.fullConnectionCapabilitiesSent = capabilities
+        val grants = session.connectionGrantsSent
+        session.connectionGrantsSent = null
+        assertNull(start())
+        session.connectionGrantsSent = grants
+        val echoed = session.sharedReceived
+        session.sharedReceived = null
+        assertNull(start())
+        session.sharedReceived = echoed
+        assertFalse(session.connectionAutoCommitted)
+        assertTrue(sent().isEmpty())
+
+        db.execSQL("CREATE TRIGGER fail_automatic_start BEFORE INSERT ON personal_run " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic automatic request failure'); END")
+        try {
+            assertNull(start())
+            assertFalse(session.connectionAutoCommitted)
+            assertNull(session.outgoingContentStart)
+            assertTrue(sent().isEmpty())
+        } finally { db.execSQL("DROP TRIGGER fail_automatic_start") }
+        failNextFlush.set(true)
+        assertTrue(runCatching { start() }.exceptionOrNull() is java.io.IOException)
+        val frame = sent().single()
+        val id = frame.string("message_id")
+        val wrapper = frame.getValue("body").jsonObject
+        val request = wrapper.getValue("body").jsonObject
+        val runId = request.string("run_id")
+        assertEquals(PersonalSyncProtokoll.CONNECTION_DATA_KIND, frame.string("kind"))
+        assertEquals(contentMode, wrapper.string("content_mode"))
+        assertEquals(SharedSyncSettings.connectionContentHash(checkNotNull(echoed)), wrapper.string("settings_sha256"))
+        assertEquals("personal_sync.request", wrapper.string("kind"))
+        assertEquals(format.toLong(), request.long("format"))
+        assertEquals(PersonalAutoSync.CONNECTION, request.string("trigger"))
+        assertEquals(listOf(JsonPrimitive("notes")), request.getValue("modules").jsonArray.toList())
+        assertEquals(3_600_000L, frame.long("expires_ms") - frame.long("created_ms"))
+        assertEquals("connection_only", queue.personalRunPolicy(peer.device_id, runId))
+        assertFalse(queue.containsScopedRun(peer.device_id, runId))
+        assertNull(queue.outboxWireMessage(peer.device_id, id))
+        fun acknowledged() = queue.readConnectionContentStart(peer.device_id, runId)?.get("ack_received")
+        ack(id, "accepted", "none")
+        assertEquals(JsonPrimitive(false), acknowledged())
+        assertEquals(frame, start())
+        assertEquals(frame, sent().single())
+        assertNull(start())
+        assertTrue(sent().isEmpty())
+        replacementConnectionAck(work, peer, id)
+        assertEquals(JsonPrimitive(false), acknowledged())
+        session.automaticContentStartRetryAfterMs = 0L
+        assertEquals(frame, start())
+        assertEquals(frame, sent().single())
+        ack(id, "duplicate", "none")
+        assertEquals(JsonPrimitive(true), acknowledged())
+        session.automaticContentStartRetryAfterMs = 0L
+        assertNull(start())
+        retireSession()
+        assertNull(start())
+        assertTrue(sent().isEmpty())
+    }
+
+    private fun checkNativeConnectionProgression(work: TelefonWerk, peer: TelefonPeer, channel: TelefonSecureChannel,
+        queue: TelefonQueue, documents: Ablage, request: JsonObject, startedLocally: Boolean,
+        failBookWrites: AtomicBoolean, sent: () -> List<JsonObject>, receive: (JsonObject) -> JsonObject,
+        ack: (String, String, String) -> Unit) {
+        fun pump(): List<JsonObject> {
+            work.sendReadySessionWork(peer, channel, 0L)
+            return sent().filter { it["kind"] == JsonPrimitive(PersonalSyncProtokoll.CONNECTION_DATA_KIND) }
+        }
+        fun accept(frame: JsonObject) = ack(frame.string("message_id"), "accepted", "none")
+        fun envelope(frame: JsonObject) = frame.getValue("body").jsonObject
+        fun kind(frame: JsonObject) = envelope(frame).string("kind")
+        fun body(frame: JsonObject) = envelope(frame).getValue("body").jsonObject
+        val original = initialFullConnectionOriginal()
+        val phone = documents.notizen().single { it.titel == "Mobile" }
+        val data = "data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(original)
+        documents.setzeNotiz(phone.copy(anhaenge = listOf(Anhang("native-progress", "Notes original.png", "image", data))))
+        val start = if (startedLocally) pump().single() else request
+        assertEquals("personal_sync.request", kind(start))
+        val runId = body(start).string("run_id")
+        val format = body(start).long("format").toInt()
+        val importing = envelope(start)["content_mode"] == JsonPrimitive("phone_import")
+        fun reported() = queue.personalRunMarked(peer.device_id, runId, "reported")
+        fun wrap(kind: String, body: JsonObject) = TelefonNachrichten.message(
+            PersonalSyncProtokoll.CONNECTION_DATA_KIND, JsonObject(envelope(start) + mapOf(
+                "kind" to JsonPrimitive(kind), "body" to body)), 60_000)
+
+        fun sendNotesLeg() {
+            val batches = mutableListOf<JsonObject>()
+            do {
+                val batch = pump().single()
+                assertEquals("personal_sync.batch", kind(batch))
+                assertEquals(!startedLocally, body(batch).getValue("reply").jsonPrimitive.content.toBooleanStrict())
+                batches += batch
+                assertTrue(pump().isEmpty())
+                accept(batch)
+            } while (body(batch)["last"] != JsonPrimitive(true))
+            val first = outgoingInitialOriginalRequest(batches)
+            val bytes = ByteArrayOutputStream()
+            for ((window, indices) in listOf(first to (0..7), outgoingOriginalRequestForRange(first, 8, 9) to (8..8))) {
+                assertEquals("accepted", receive(window).string("status"))
+                for (index in indices) {
+                    val piece = pump().single()
+                    assertEquals("personal_sync.attachment_chunk", kind(piece))
+                    assertEquals(index.toLong(), body(piece).long("index"))
+                    bytes.write(java.util.Base64.getDecoder().decode(body(piece).string("data")))
+                    accept(piece)
+                }
+                assertTrue(pump().isEmpty())
+            }
+            assertArrayEquals(original, bytes.toByteArray())
+            assertEquals("accepted", receive(outgoingOriginalResult(first)).string("status"))
+        }
+
+        fun receiveOrganizerLeg() {
+            val records = if (importing) emptyList() else listOf(initialContentNote(documents, peer.device_id, format, withOriginal = true))
+            val aggregate = PersonalSync.recordsHash(records)
+            val batch = PersonalSyncProtokoll.batch(runId, records, 0, true, startedLocally, format, aggregate)
+            assertEquals("accepted", receive(wrap("personal_sync.batch", batch)).string("status"))
+            if (importing) return
+            for (expected in listOf(0..7, 8..8)) {
+                val window = pump().single()
+                assertEquals("personal_sync.attachment_request", kind(window))
+                val want = body(window).getValue("wants").jsonArray.single().jsonObject
+                assertEquals(listOf(expected.first, expected.last + 1),
+                    want.getValue("ranges").jsonArray.single().jsonArray.map { it.jsonPrimitive.content.toInt() })
+                assertTrue(pump().isEmpty())
+                accept(window)
+                for (index in expected) {
+                    val begin = index * PersonalSyncProtokoll.CHUNK_RAW
+                    val bytes = original.copyOfRange(begin, minOf(original.size, begin + PersonalSyncProtokoll.CHUNK_RAW))
+                    val piece = buildJsonObject {
+                        put("format", 2); put("run_id", runId); put("reply", startedLocally)
+                        put("records_hash", aggregate); put("sha256", want.getValue("sha256")); put("index", index)
+                        put("data", java.util.Base64.getEncoder().encodeToString(bytes))
+                    }
+                    assertEquals("accepted", receive(wrap("personal_sync.attachment_chunk", piece)).string("status"))
+                }
+            }
+            failBookWrites.set(true)
+            try {
+                assertTrue(pump().isEmpty())
+                assertTrue(documents.notizen().none { it.titel == records.single().value.string("title") })
+            } finally {
+                failBookWrites.set(false)
+            }
+            val result = pump().single()
+            assertEquals("personal_sync.attachment_result", kind(result))
+            val saved = documents.notizen().single { it.titel == records.single().value.string("title") }.anhaenge.single()
+            assertEquals(data, saved.daten)
+            assertTrue(pump().isEmpty())
+            accept(result)
+        }
+
+        if (startedLocally) {
+            assertTrue(pump().isEmpty())
+            replacementConnectionAck(work, peer, start.string("message_id"))
+            assertTrue(pump().isEmpty())
+            accept(start)
+            sendNotesLeg()
+            receiveOrganizerLeg()
+            assertTrue(pump().isEmpty())
+            assertFalse(reported())
+            assertEquals("accepted", receive(organizerConnectionReport(envelope(start), if (importing) "bluetooth" else "wifi")).string("status"))
+        } else {
+            assertEquals("accepted", receive(start).string("status"))
+            assertTrue(pump().isEmpty())
+            receiveOrganizerLeg()
+            sendNotesLeg()
+            val report = pump().single()
+            assertEquals("personal_sync.report", kind(report))
+            assertFalse(reported())
+            replacementConnectionAck(work, peer, report.string("message_id"))
+            assertFalse(reported())
+            assertTrue(pump().isEmpty())
+            accept(report)
+        }
+        assertTrue(reported())
+        assertTrue(pump().isEmpty())
+    }
+
+    private fun checkOutgoingContentStart(work: TelefonWerk, peer: TelefonPeer, channel: TelefonSecureChannel,
+        queue: TelefonQueue, session: PersonalNoteSession, frame: JsonObject, start: (String, String) -> JsonObject,
+        marker: () -> JsonObject?, sent: () -> List<JsonObject>, ack: (String, String, String) -> Unit,
+        failNextFlush: AtomicBoolean, failBookWrites: AtomicBoolean, source: TelefonAblage, documents: Ablage,
+        pump: () -> Unit, receive: (JsonObject) -> JsonObject, withReplyOriginal: Boolean,
+        retireSession: () -> Unit) {
+        val db = (field(TelefonQueue::class.java, "helper").get(queue) as TelefonDatenbank).writableDatabase
+        val envelope = frame.getValue("body").jsonObject
+        val runId = envelope.getValue("body").jsonObject.string("run_id")
+        val format = envelope.getValue("body").jsonObject.long("format").toInt()
+        val peerId = peer.device_id
+        val id = frame.string("message_id")
+        fun submit(value: JsonObject = frame) = work.sendFullConnectionStart(peer, channel, 0L, value)
+        fun stage() = work.stageOutgoingInitialConnectionContentBatches(peer, channel, 0L, runId)
+        fun sendNext() = work.sendNextOutgoingInitialConnectionBatch(peer, channel, 0L, runId)
+        fun readReply() = work.readReplyConnectionContentBatches(peer, channel, 0L, runId)
+        fun saveReply(id: String) = work.saveReplyConnectionContent(peer, channel, 0L, id)
+        fun sendReplyResult(id: String) = work.sendInitialConnectionOriginalResult(peer, channel, 0L, id, reply = true)
+        val incoming = initialContentNote(documents, peerId, format, withOriginal = withReplyOriginal)
+        val importing = envelope["content_mode"] == JsonPrimitive("phone_import")
+        val replyRecords = if (importing) emptyList() else listOf(incoming)
+        val replyFrame = outgoingConnectionReply(envelope, runId, replyRecords, format)
+        fun assertReplyHeld() {
+            assertEquals("not_granted", receive(replyFrame).string("error"))
+            assertFalse(queue.receivedMatches(peerId, replyFrame))
+            assertNull(readReply())
+            assertNull(saveReply(runId))
+        }
+        fun accept() = ack(id, "accepted", "none")
+        accept()
+        assertNull(marker())
+        assertNull(stage())
+        assertNull(sendNext())
+        val expired = TelefonNachrichten.message(PersonalSyncProtokoll.CONNECTION_DATA_KIND, envelope,
+            1_000, now = System.currentTimeMillis() - 2_000)
+        TelefonNachrichten.validateHeader(expired) // The general header still permits this clock skew.
+        assertTrue(runCatching { submit(expired) }.exceptionOrNull() is IllegalStateException)
+        assertNull(marker())
+        assertTrue(runCatching { submit(start(runId, "f".repeat(64))) }.isFailure)
+        db.execSQL("CREATE TRIGGER fail_outgoing_start BEFORE INSERT ON personal_run " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic outgoing request failure'); END")
+        try {
+            assertTrue(runCatching { submit() }.exceptionOrNull() is android.database.sqlite.SQLiteException)
+            assertNull(queue.personalRun(peerId, runId)); assertFalse(session.connectionAutoCommitted)
+            assertTrue(sent().none { it["kind"] == JsonPrimitive(PersonalSyncProtokoll.CONNECTION_DATA_KIND) })
+        } finally { db.execSQL("DROP TRIGGER fail_outgoing_start") }
+        failNextFlush.set(true)
+        assertTrue(runCatching { submit() }.exceptionOrNull() is java.io.IOException)
+        sent() // The fixture captured the attempt, but flush did not complete.
+        assertEquals(JsonPrimitive(false), marker()?.get("ack_received"))
+        assertTrue(session.connectionAutoCommitted)
+        assertFalse(requireNotNull(session.outgoingContentStart).written)
+        assertTrue(runCatching {
+            submit(start(java.util.UUID.randomUUID().toString(), envelope.string("settings_sha256")))
+        }.isFailure)
+        accept()
+        assertEquals(JsonPrimitive(false), marker()?.get("ack_received"))
+        submit()
+        assertEquals(frame, sent().single { it["kind"] == JsonPrimitive(PersonalSyncProtokoll.CONNECTION_DATA_KIND) })
+        assertTrue(requireNotNull(session.outgoingContentStart).written)
+        replacementConnectionAck(work, peer, id)
+        assertEquals(JsonPrimitive(false), marker()?.get("ack_received"))
+        assertNull(queue.outboxWireMessage(peerId, id))
+        ack(id, "rejected", "temporary_failure")
+        assertEquals(JsonPrimitive(false), marker()?.get("ack_received"))
+        assertNull(stage())
+        ack(id, "duplicate", "none")
+        assertEquals(JsonPrimitive(true), marker()?.get("ack_received"))
+        assertEquals(frame, marker()?.get("frame"))
+        assertEquals("connection_only", queue.personalRunPolicy(peerId, runId))
+        assertFalse(queue.containsScopedRun(peerId, runId))
+        val staged = checkOutgoingInitialBatches(db, queue, source, peerId, runId, envelope, ::stage, marker, sent, ack, pump)
+        val originalRequest = outgoingInitialOriginalRequest(staged)
+        assertReplyHeld()
+        assertEquals("not_granted", receive(originalRequest).string("error"))
+        assertFalse(queue.receivedMatches(peerId, originalRequest))
+        checkOutgoingInitialBatchWrites(db, peerId, runId, staged, ::sendNext, marker, sent, ack, failNextFlush) {
+            replacementConnectionAck(work, peer, it)
+        }
+        fun readPieces() = work.readOutgoingInitialOriginalPieces(peer, channel, 0L, runId)
+        fun sendPiece() = work.sendNextOutgoingInitialOriginalPiece(peer, channel, 0L, runId)
+        assertNull(sendPiece())
+        checkOutgoingInitialOriginalRequest(db, queue, peerId, runId, originalRequest, ::readPieces, receive, failNextFlush)
+        checkOutgoingInitialOriginalWrites(db, queue, peerId, runId, originalRequest, ::sendPiece, marker, sent, ack, failNextFlush,
+            receive, { replacementConnectionAck(work, peer, it) }, ::assertReplyHeld)
+        if (importing) {
+            val reversedNotes = outgoingConnectionReply(envelope, runId, listOf(incoming), format)
+            assertEquals("not_granted", receive(reversedNotes).string("error"))
+            assertFalse(queue.receivedMatches(peerId, reversedNotes))
+        }
+        val book = documents.bestand.value
+        failNextFlush.set(true)
+        assertTrue(runCatching { receive(replyFrame) }.exceptionOrNull() is java.io.IOException)
+        assertNull(readReply())
+        assertNull(saveReply(runId))
+        assertTrue(queue.receivedMatches(peerId, replyFrame))
+        assertEquals("duplicate", receive(replyFrame).string("status"))
+        val reply = checkNotNull(readReply()).single()
+        assertEquals(replyFrame["message_id"], reply["message_id"])
+        assertEquals(replyRecords, PersonalSyncProtokoll.decodeBatch(reply.getValue("body").jsonObject))
+        assertTrue(documents.bestand.value === book)
+        assertTrue(queue.readyPersonalBatches(peerId, runId).isEmpty())
+        val report = organizerConnectionReport(envelope, if (importing) "bluetooth" else "wifi")
+        fun assertReportHeld() {
+            assertEquals("not_granted", receive(report).string("error"))
+            assertFalse(queue.receivedMatches(peerId, report))
+            assertFalse(queue.personalRunMarked(peerId, runId, "reported"))
+        }
+        assertReportHeld()
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val file = java.io.File(context.filesDir, "notizen.json")
+        assertNull(sendReplyResult(runId))
+        if (withReplyOriginal) {
+            checkReplyOriginalTransfer(runId, reply, file, ::saveReply, receive, ack, sent, failNextFlush,
+                { work.sendInitialConnectionOriginalWindow(peer, channel, 0L, runId, reply = true) },
+                { work.readInitialConnectionOriginals(peer, channel, 0L, runId, reply = true) })
+        }
+        checkInitialContentBookSave(peerId, runId, queue, documents, file, replyRecords, ::saveReply,
+            failBookWrites, originalsReady = withReplyOriginal, receiptKey = "reply_save")
+        val afterReply = file.readBytes()
+        if (withReplyOriginal) {
+            val hash = reply.getValue("body").jsonObject.string("records_hash")
+            checkInitialContentOriginalResult(peerId, runId, queue, hash, ::sendReplyResult, sent,
+                failNextFlush, ack, { replacementConnectionAck(work, peer, it) }, reply = true, beforeAck = ::assertReportHeld)
+        } else assertNull(sendReplyResult(runId))
+        assertEquals("duplicate", receive(replyFrame).string("status"))
+        assertArrayEquals(afterReply, file.readBytes())
+        checkOrganizerConnectionReport(db, queue, peerId, runId, report, receive, failNextFlush)
+        assertArrayEquals(afterReply, file.readBytes())
+        if (!importing) {
+            documents.setzeNotiz(documents.notizen().first { it.titel == "Mobile" })
+            val afterLocalSave = file.readBytes()
+            assertTrue(runCatching { saveReply(runId) }.isFailure)
+            if (withReplyOriginal) assertTrue(runCatching { sendReplyResult(runId) }.isFailure)
+            assertArrayEquals(afterLocalSave, file.readBytes())
+        }
+        retireSession()
+        assertNull(stage())
+        assertNull(sendNext())
+        assertNull(readPieces())
+        assertNull(sendPiece())
+        assertEquals("not_granted", receive(originalRequest).string("error"))
+        assertEquals("not_granted", receive(outgoingOriginalResult(originalRequest)).string("error"))
+        assertEquals("not_granted", receive(replyFrame).string("error"))
+        assertEquals("not_granted", receive(report).string("error"))
+        assertNull(readReply())
+        assertNull(saveReply(runId))
+    }
+
+    private fun organizerConnectionReport(wrapper: JsonObject, transport: String): JsonObject {
+        val report = connectionTestReportBody(wrapper.getValue("body").jsonObject, transport)
+        return TelefonNachrichten.message(PersonalSyncProtokoll.CONNECTION_DATA_KIND, JsonObject(wrapper + mapOf(
+            "kind" to JsonPrimitive("personal_sync.report"), "body" to report)), 30_000)
+    }
+
+    private fun checkOrganizerConnectionReport(db: android.database.sqlite.SQLiteDatabase, queue: TelefonQueue,
+        peerId: String, runId: String, report: JsonObject, receive: (JsonObject) -> JsonObject, failNextFlush: AtomicBoolean) {
+        val wrapper = report.getValue("body").jsonObject
+        val body = wrapper.getValue("body").jsonObject
+        val wrongTransport = if (body.string("transport") == "wifi") "bluetooth" else "wifi"
+        val wrong = JsonObject(report + ("body" to JsonObject(wrapper +
+            ("body" to JsonObject(body + ("transport" to JsonPrimitive(wrongTransport)))))))
+        assertEquals("not_granted", receive(wrong).string("error"))
+        val id = report.string("message_id")
+        val failInsert = "CREATE TRIGGER fail_connection_report_insert BEFORE INSERT ON inbox WHEN NEW.message_id='$id' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic report staging failure'); END"
+        db.execSQL(failInsert)
+        try {
+            assertEquals("temporary_failure", receive(report).string("error"))
+            assertFalse(queue.receivedMatches(peerId, report))
+            assertFalse(queue.personalRunMarked(peerId, runId, "reported"))
+        } finally { db.execSQL("DROP TRIGGER fail_connection_report_insert") }
+        failNextFlush.set(true)
+        assertTrue(runCatching { receive(report) }.exceptionOrNull() is java.io.IOException)
+        assertTrue(queue.receivedMatches(peerId, report))
+        assertFalse(queue.personalRunMarked(peerId, runId, "reported"))
+        val another = JsonObject(report + ("message_id" to JsonPrimitive(java.util.UUID.randomUUID().toString())))
+        assertEquals("not_granted", receive(another).string("error"))
+        db.execSQL("CREATE TRIGGER fail_connection_report_ack BEFORE UPDATE ON personal_run WHEN NEW.run_id='$runId' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic report ACK receipt failure'); END")
+        try {
+            assertEquals("duplicate", receive(report).string("status"))
+            assertFalse(queue.personalRunMarked(peerId, runId, "reported"))
+        } finally { db.execSQL("DROP TRIGGER fail_connection_report_ack") }
+        assertEquals("duplicate", receive(report).string("status"))
+        assertTrue(queue.personalRunMarked(peerId, runId, "reported"))
+        assertEquals("duplicate", receive(report).string("status"))
+    }
+
+    private fun checkReplyOriginalTransfer(runId: String, reply: JsonObject, file: java.io.File, saveReply: (String) -> JsonObject?,
+        receive: (JsonObject) -> JsonObject, ack: (String, String, String) -> Unit, sent: () -> List<JsonObject>,
+        failNextFlush: AtomicBoolean, sendWindow: () -> JsonObject?, readOriginals: () -> Map<String, ByteArray>?) {
+        val bytes = initialFullConnectionOriginal()
+        val before = file.readBytes()
+        val aggregate = reply.getValue("body").jsonObject.string("records_hash")
+        assertNull(saveReply(runId))
+        for (range in listOf(0 until 8, 8 until 9)) {
+            val request = checkNotNull(sendWindow())
+            assertEquals(request, sent().single())
+            val wrapper = request.getValue("body").jsonObject
+            val body = wrapper.getValue("body").jsonObject
+            assertEquals(JsonPrimitive(true), body["reply"])
+            assertEquals(aggregate, body.string("records_hash"))
+            val want = body.getValue("wants").jsonArray.single().jsonObject
+            assertEquals("[[${range.first},${range.last + 1}]]", want.getValue("ranges").toString())
+            fun piece(index: Int, isReply: Boolean): JsonObject {
+                val first = index * PersonalSyncProtokoll.CHUNK_RAW
+                val last = minOf(bytes.size, first + PersonalSyncProtokoll.CHUNK_RAW)
+                val chunk = buildJsonObject {
+                    put("format", 2); put("run_id", runId); put("reply", isReply)
+                    put("records_hash", aggregate)
+                    put("sha256", want.getValue("sha256")); put("index", index)
+                    put("data", java.util.Base64.getEncoder().encodeToString(bytes.copyOfRange(first, last)))
+                }
+                return TelefonNachrichten.message(PersonalSyncProtokoll.CONNECTION_DATA_KIND, JsonObject(wrapper + mapOf(
+                    "kind" to JsonPrimitive("personal_sync.attachment_chunk"), "body" to chunk)), 25_000)
+            }
+            val firstPiece = piece(range.first, true)
+            assertEquals("not_granted", receive(firstPiece).string("error"))
+            ack(request.string("message_id"), "accepted", "none")
+            assertEquals("not_granted", receive(piece(range.first, false)).string("error"))
+            for (index in range) {
+                val frame = if (index == range.first) firstPiece else piece(index, true)
+                if (index == 8) {
+                    failNextFlush.set(true)
+                    assertTrue(runCatching { receive(frame) }.exceptionOrNull() is java.io.IOException)
+                    assertNull(readOriginals())
+                    assertNull(saveReply(runId))
+                    assertEquals("duplicate", receive(frame).string("status"))
+                } else assertEquals("accepted", receive(frame).string("status"))
+            }
+        }
+        assertNull(sendWindow())
+        val originals = checkNotNull(readOriginals())
+        try { assertArrayEquals(bytes, originals.values.single()) }
+        finally { originals.values.forEach { it.fill(0) } }
+        assertArrayEquals(before, file.readBytes())
+    }
+
+    private fun outgoingConnectionReply(wrapper: JsonObject, runId: String, records: List<PersonalSyncRecord>, format: Int): JsonObject {
+        val batch = PersonalSyncProtokoll.batch(runId, records, 0, last = true, reply = true, format = format,
+            recordsHash = PersonalSync.recordsHash(records))
+        return TelefonNachrichten.message(PersonalSyncProtokoll.CONNECTION_DATA_KIND,
+            JsonObject(wrapper + mapOf("kind" to JsonPrimitive("personal_sync.batch"), "body" to batch)), 30_000)
+    }
+
+    private fun checkOutgoingInitialOriginalWrites(db: android.database.sqlite.SQLiteDatabase, queue: TelefonQueue, peerId: String, runId: String,
+        request: JsonObject, sendPiece: () -> JsonObject?, marker: () -> JsonObject?, sent: () -> List<JsonObject>,
+        ack: (String, String, String) -> Unit, failNextFlush: AtomicBoolean, receive: (JsonObject) -> JsonObject,
+        replacementAck: (String) -> Unit, assertReplyHeld: () -> Unit) {
+        fun group() = marker()?.get("outgoing_original_pieces")?.jsonObject
+        fun count() = group()?.get("acknowledged_count")
+        val trigger = "CREATE TRIGGER fail_initial_original_send BEFORE INSERT ON meta WHEN NEW.key='personal_connection_content:$peerId:$runId' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic original-piece ledger failure'); END"
+        db.execSQL(trigger)
+        try {
+            assertTrue(runCatching { sendPiece() }.exceptionOrNull() is android.database.sqlite.SQLiteException)
+            assertNull(group())
+            assertTrue(sent().isEmpty())
+        } finally { db.execSQL("DROP TRIGGER fail_initial_original_send") }
+        failNextFlush.set(true)
+        assertTrue(runCatching { sendPiece() }.exceptionOrNull() is java.io.IOException)
+        val first = sent().single()
+        val firstId = first.string("message_id")
+        ack(firstId, "accepted", "none")
+        assertNull(count())
+        val followOn = outgoingOriginalRequestForRange(request, 8, 9, ttl = 20_000)
+        var previousWindowLastId = firstId
+        val raw = ByteArrayOutputStream()
+        for (index in 0..7) {
+            val frame = checkNotNull(sendPiece())
+            assertEquals(frame, sent().single())
+            val id = frame.string("message_id")
+            previousWindowLastId = id
+            if (index == 0) {
+                assertEquals(first, frame)
+                replacementAck(id)
+                assertNull(count())
+                db.execSQL(trigger)
+                try {
+                    ack(id, "accepted", "none")
+                    assertNull(count())
+                } finally { db.execSQL("DROP TRIGGER fail_initial_original_send") }
+            } else {
+                ack(firstId, "accepted", "none")
+                assertEquals(JsonPrimitive(index), count())
+            }
+            val wrapper = frame.getValue("body").jsonObject
+            val original = wrapper.getValue("body").jsonObject
+            assertEquals("personal_sync.attachment_chunk", wrapper.string("kind"))
+            assertEquals(request.getValue("body").jsonObject.getValue("body").jsonObject["reply"], original["reply"])
+            assertEquals(index.toLong(), original.long("index"))
+            assertEquals(runId, original.string("run_id"))
+            assertEquals(queue.personalRunExpiry(peerId, runId), frame.long("expires_ms"))
+            raw.write(java.util.Base64.getDecoder().decode(original.string("data")))
+            if (index == 7) {
+                assertEquals("not_granted", receive(followOn).string("error"))
+                assertFalse(queue.receivedMatches(peerId, followOn))
+            }
+            ack(id, "duplicate", "none")
+            assertEquals(JsonPrimitive(index + 1), count())
+            assertNull(queue.outboxWireMessage(peerId, id))
+        }
+        assertEquals(request["message_id"], group()?.get("window_id"))
+        assertNull(sendPiece())
+        assertTrue(sent().isEmpty())
+        assertEquals("not_granted", receive(outgoingOriginalRequestForRange(request, 0, 1)).string("error"))
+        assertEquals("duplicate", receive(request).string("status"))
+        assertNull(sendPiece())
+        assertTrue(sent().isEmpty())
+
+        assertEquals("accepted", receive(followOn).string("status"))
+        ack(previousWindowLastId, "duplicate", "none")
+        assertNull(group())
+        assertEquals("duplicate", receive(request).string("status"))
+        val final = checkNotNull(sendPiece())
+        assertEquals(final, sent().single())
+        assertEquals(followOn["message_id"], group()?.get("window_id"))
+        assertEquals(queue.personalRunExpiry(peerId, runId), final.long("expires_ms"))
+        val original = final.getValue("body").jsonObject.getValue("body").jsonObject
+        assertEquals(8L, original.long("index"))
+        raw.write(java.util.Base64.getDecoder().decode(original.string("data")))
+        val result = outgoingOriginalResult(request)
+        assertEquals("not_granted", receive(result).string("error"))
+        assertFalse(queue.receivedMatches(peerId, result))
+        ack(firstId, "accepted", "none")
+        assertNull(count())
+        ack(final.string("message_id"), "accepted", "none")
+        assertEquals(JsonPrimitive(1), count())
+        assertNull(sendPiece())
+        assertTrue(sent().isEmpty())
+        val delivered = checkNotNull(marker()?.get("outgoing_original_delivered")).jsonObject
+        assertEquals((0..8).map(::JsonPrimitive), delivered.getValue(original.string("sha256")).jsonArray.toList())
+        val bytes = raw.toByteArray()
+        assertArrayEquals(initialFullConnectionOriginal(), bytes)
+        assertEquals(1, javax.imageio.ImageIO.read(ByteArrayInputStream(bytes)).width)
+        checkOutgoingOriginalResult(db, queue, peerId, result, marker, receive, failNextFlush, assertReplyHeld)
+    }
+
+    private fun outgoingOriginalResult(frame: JsonObject): JsonObject {
+        val wrapper = frame.getValue("body").jsonObject
+        val request = wrapper.getValue("body").jsonObject
+        val want = request.getValue("wants").jsonArray.single().jsonObject
+        val body = buildJsonObject {
+            put("format", 2); put("run_id", request.getValue("run_id")); put("reply", request.getValue("reply"))
+            put("records_hash", request.getValue("records_hash"))
+            put("sha256", want.getValue("sha256"))
+            put("state", "complete"); put("error", "none")
+        }
+        return TelefonNachrichten.message(PersonalSyncProtokoll.CONNECTION_DATA_KIND, JsonObject(wrapper + mapOf(
+            "kind" to JsonPrimitive("personal_sync.attachment_result"), "body" to body)), 15_000)
+    }
+
+    private fun checkOutgoingOriginalResult(db: android.database.sqlite.SQLiteDatabase, queue: TelefonQueue, peerId: String,
+        frame: JsonObject, marker: () -> JsonObject?, receive: (JsonObject) -> JsonObject, failNextFlush: AtomicBoolean,
+        assertReplyHeld: () -> Unit) {
+        val id = frame.string("message_id")
+        val wrapper = frame.getValue("body").jsonObject
+        val body = wrapper.getValue("body").jsonObject
+        fun withResultFields(fields: Map<String, kotlinx.serialization.json.JsonElement>): JsonObject =
+            TelefonNachrichten.message(PersonalSyncProtokoll.CONNECTION_DATA_KIND, JsonObject(wrapper + ("body" to JsonObject(body + fields))), 15_000)
+        fun receiptState() = db.query("inbox", arrayOf("state"), "peer_id=? AND message_id=?", arrayOf(peerId, id),
+            null, null, null).use { if (it.moveToFirst()) it.getString(0) else null }
+        val wrongHash = withResultFields(mapOf("sha256" to JsonPrimitive("f".repeat(64))))
+        val wrongLeg = withResultFields(mapOf("reply" to JsonPrimitive(body["reply"] != JsonPrimitive(true))))
+        val failure = withResultFields(mapOf("state" to JsonPrimitive("failed"), "error" to JsonPrimitive("save_failed")))
+        for (invalid in listOf(wrongHash, wrongLeg, failure)) {
+            assertEquals("not_granted", receive(invalid).string("error"))
+            assertFalse(queue.receivedMatches(peerId, invalid))
+        }
+        db.execSQL("CREATE TRIGGER fail_outgoing_result BEFORE INSERT ON inbox WHEN NEW.message_id='$id' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic original result receipt failure'); END")
+        try {
+            assertEquals("temporary_failure", receive(frame).string("error"))
+            assertNull(receiptState())
+            assertNull(marker()?.get("outgoing_original_result_ids"))
+        } finally { db.execSQL("DROP TRIGGER fail_outgoing_result") }
+        val runId = body.string("run_id")
+        val deadline = minOf(checkNotNull(queue.personalRunExpiry(peerId, runId)), frame.long("expires_ms"))
+        failNextFlush.set(true)
+        assertTrue(runCatching { receive(frame) }.exceptionOrNull() is java.io.IOException)
+        assertEquals("staged", receiptState())
+        assertReplyHeld()
+        assertTrue(queue.receivedMatches(peerId, frame))
+        assertEquals(JsonPrimitive(id), marker()?.get("outgoing_original_result_ids")?.jsonObject?.get(body.string("sha256")))
+        assertEquals(deadline, queue.personalRunExpiry(peerId, runId))
+        assertEquals("not_granted", receive(withResultFields(emptyMap())).string("error"))
+        assertEquals("duplicate", receive(frame).string("status"))
+        assertEquals("staged_ack_written", receiptState())
+    }
+
+    private fun outgoingInitialOriginalRequest(batches: List<JsonObject>): JsonObject {
+        val wrapper = batches.last().getValue("body").jsonObject
+        val batch = wrapper.getValue("body").jsonObject
+        val descriptor = batches.flatMap {
+            PersonalSyncProtokoll.decodeBatch(it.getValue("body").jsonObject.getValue("body").jsonObject)
+        }.single { it.value["title"] == JsonPrimitive("Mobile") }.value.getValue("attachments").jsonArray.single().jsonObject
+        val body = buildJsonObject {
+            put("format", 2); put("run_id", batch.getValue("run_id")); put("reply", batch.getValue("reply"))
+            put("records_hash", batch.getValue("records_hash"))
+            put("wants", JsonArray(listOf(buildJsonObject {
+                put("sha256", descriptor.getValue("sha256"))
+                put("ranges", JsonArray(listOf(JsonArray(listOf(JsonPrimitive(0), JsonPrimitive(8))))))
+            })))
+        }
+        return TelefonNachrichten.message(PersonalSyncProtokoll.CONNECTION_DATA_KIND,
+            JsonObject(wrapper + mapOf("kind" to JsonPrimitive("personal_sync.attachment_request"), "body" to body)), 30_000)
+    }
+
+    private fun outgoingOriginalRequestForRange(frame: JsonObject, first: Int, end: Int, ttl: Long = 30_000): JsonObject {
+        val wrapper = frame.getValue("body").jsonObject
+        val body = wrapper.getValue("body").jsonObject
+        val original = body.getValue("wants").jsonArray.single().jsonObject
+        val range = JsonArray(listOf(JsonPrimitive(first), JsonPrimitive(end)))
+        val want = JsonObject(original + ("ranges" to JsonArray(listOf(range))))
+        val request = JsonObject(body + ("wants" to JsonArray(listOf(want))))
+        return TelefonNachrichten.message(PersonalSyncProtokoll.CONNECTION_DATA_KIND, JsonObject(wrapper + ("body" to request)), ttl)
+    }
+
+    private fun checkOutgoingInitialOriginalRequest(db: android.database.sqlite.SQLiteDatabase, queue: TelefonQueue,
+        peerId: String, runId: String, frame: JsonObject, readPieces: () -> List<Triple<String, Int, ByteArray>>?,
+        receive: (JsonObject) -> JsonObject, failNextFlush: AtomicBoolean) {
+        val wrapper = frame.getValue("body").jsonObject
+        val body = wrapper.getValue("body").jsonObject
+        val want = body.getValue("wants").jsonArray.single().jsonObject
+        val hash = want.string("sha256")
+        fun requestWith(wanted: JsonObject): JsonObject = TelefonNachrichten.message(PersonalSyncProtokoll.CONNECTION_DATA_KIND,
+            JsonObject(wrapper + ("body" to JsonObject(body + ("wants" to JsonArray(listOf(wanted)))))), 30_000)
+        fun forRange(first: Int, end: Int): JsonObject =
+            requestWith(JsonObject(want + ("ranges" to JsonArray(listOf(JsonArray(listOf(JsonPrimitive(first), JsonPrimitive(end))))))))
+        assertNull(readPieces())
+        for (invalid in listOf(forRange(0, 9), forRange(8, 10), requestWith(JsonObject(want + ("sha256" to JsonPrimitive("f".repeat(64))))))) {
+            assertEquals("not_granted", receive(invalid).string("error"))
+            assertFalse(queue.receivedMatches(peerId, invalid))
+        }
+        val trigger = "CREATE TRIGGER fail_initial_original_pull BEFORE INSERT ON inbox WHEN NEW.kind='personal_sync.connection_data' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic original request receipt failure'); END"
+        db.execSQL(trigger)
+        try {
+            assertEquals("temporary_failure", receive(frame).string("error"))
+            assertNull(queue.readConnectionContentStart(peerId, runId)?.get("outgoing_original_window"))
+            assertFalse(queue.receivedMatches(peerId, frame))
+        } finally { db.execSQL("DROP TRIGGER fail_initial_original_pull") }
+        failNextFlush.set(true)
+        assertTrue(runCatching { receive(frame) }.exceptionOrNull() is java.io.IOException)
+        assertNull(readPieces())
+        assertTrue(queue.receivedMatches(peerId, frame))
+        assertEquals(frame.long("expires_ms"), queue.personalRunExpiry(peerId, runId))
+        assertEquals("not_granted", receive(forRange(8, 9)).string("error"))
+        assertEquals("duplicate", receive(frame).string("status"))
+        val pieces = checkNotNull(readPieces())
+        assertEquals((0..7).toList(), pieces.map { it.second })
+        assertTrue(pieces.all { it.first == hash && it.third.size == PersonalSyncProtokoll.CHUNK_RAW })
+        val firstWindow = ByteArrayOutputStream()
+        pieces.forEach { firstWindow.write(it.third); it.third.fill(0) }
+        assertArrayEquals(initialFullConnectionOriginal().copyOfRange(0, 8 * PersonalSyncProtokoll.CHUNK_RAW), firstWindow.toByteArray())
+    }
+
+    private fun checkOutgoingInitialBatches(db: android.database.sqlite.SQLiteDatabase, queue: TelefonQueue, source: TelefonAblage,
+        peerId: String, runId: String, requestWrapper: JsonObject, stage: () -> List<JsonObject>?, marker: () -> JsonObject?,
+        sent: () -> List<JsonObject>, ack: (String, String, String) -> Unit, pump: () -> Unit): List<JsonObject> {
+        fun originals() = db.query("personal_attachment_transfer", arrayOf("sha256"), "peer_id=? AND run_id=?",
+            arrayOf(peerId, runId), null, null, null).use { it.count }
+        db.execSQL("CREATE TRIGGER fail_outgoing_batches BEFORE INSERT ON outbox WHEN NEW.kind='personal_sync.connection_data' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic outgoing batch failure'); END")
+        try {
+            assertTrue(runCatching { stage() }.exceptionOrNull() is android.database.sqlite.SQLiteException)
+            assertNull(marker()?.get("outgoing_batches"))
+            assertEquals(0, originals())
+            assertTrue(sent().isEmpty())
+        } finally { db.execSQL("DROP TRIGGER fail_outgoing_batches") }
+        val staged = checkNotNull(stage())
+        assertEquals(2, staged.size)
+        val request = requestWrapper.getValue("body").jsonObject
+        val bodies = staged.mapIndexed { index, frame ->
+            val wrapper = frame.getValue("body").jsonObject
+            val body = wrapper.getValue("body").jsonObject
+            assertEquals(requestWrapper["content_mode"], wrapper["content_mode"])
+            assertEquals(requestWrapper["settings_sha256"], wrapper["settings_sha256"])
+            assertEquals(request["format"], body["format"])
+            assertEquals("personal_sync.batch", wrapper.string("kind"))
+            assertEquals(JsonPrimitive(false), body["reply"])
+            assertEquals(JsonPrimitive(index == staged.lastIndex), body["last"])
+            assertEquals(index.toLong(), body.long("sequence"))
+            assertEquals(queue.personalRunExpiry(peerId, runId), frame.long("expires_ms"))
+            body
+        }
+        val records = bodies.flatMap { PersonalSyncProtokoll.validateBatchForRequest(request, it) }
+        assertEquals(setOf("note", "notebook"), records.map { it.kind }.toSet())
+        val note = records.single { it.value["title"] == JsonPrimitive("Mobile") }
+        assertEquals("Mobile", note.value.string("title"))
+        val descriptor = note.value.getValue("attachments").jsonArray.single().jsonObject
+        val hash = descriptor.string("sha256")
+        val aggregate = PersonalSync.recordsHash(records)
+        assertTrue(bodies.all { it.string("records_hash") == aggregate })
+        assertEquals(1, originals())
+        val raw = ByteArrayOutputStream()
+        db.query("personal_attachment_chunk", arrayOf("chunk_index", "payload"),
+            "peer_id=? AND run_id=? AND reply=0 AND direction='outgoing' AND records_hash=? AND sha256=?",
+            arrayOf(peerId, runId, aggregate, hash), null, null, "chunk_index").use { rows ->
+            while (rows.moveToNext()) {
+                val primary = "$peerId:$runId:0:outgoing:$aggregate:$hash:${rows.getInt(0)}"
+                val bytes = source.decryptPayload(rows.getBlob(1), "personal_attachment_chunk", primary)
+                try { raw.write(bytes) } finally { bytes.fill(0) }
+            }
+        }
+        assertArrayEquals(initialFullConnectionOriginal(), raw.toByteArray())
+        assertEquals(staged, stage())
+        assertTrue(sent().isEmpty())
+        val frame = staged.first()
+        val id = frame.string("message_id")
+        ack(id, "accepted", "none")
+        assertEquals(frame, queue.outboxWireMessage(peerId, id))
+        pump()
+        assertTrue(sent().none { it["kind"] == JsonPrimitive(PersonalSyncProtokoll.CONNECTION_DATA_KIND) })
+        assertEquals(0, queue.attempts(id))
+        assertEquals(staged, stage())
+        return staged
+    }
+
+    private fun checkOutgoingInitialBatchWrites(db: android.database.sqlite.SQLiteDatabase, peerId: String, runId: String,
+        staged: List<JsonObject>, sendNext: () -> JsonObject?, marker: () -> JsonObject?, sent: () -> List<JsonObject>,
+        ack: (String, String, String) -> Unit, failNextFlush: AtomicBoolean, replacementAck: (String) -> Unit) {
+        val first = staged.first()
+        val second = staged.last()
+        val firstId = first.string("message_id")
+        val secondId = second.string("message_id")
+        fun count() = marker()?.get("outgoing_batches")?.jsonObject?.get("acknowledged_count")
+        fun accept(id: String) = ack(id, "accepted", "none")
+        failNextFlush.set(true)
+        assertTrue(runCatching { sendNext() }.exceptionOrNull() is java.io.IOException)
+        assertEquals(first, sent().single())
+        accept(firstId)
+        assertNull(count())
+        assertEquals(first, sendNext())
+        assertEquals(first, sent().single())
+        accept(secondId)
+        replacementAck(firstId)
+        assertNull(count())
+        val trigger = "CREATE TRIGGER fail_outgoing_batch_ack BEFORE INSERT ON meta WHEN NEW.key='personal_connection_content:$peerId:$runId' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic batch ACK receipt failure'); END"
+        db.execSQL(trigger)
+        try {
+            accept(firstId)
+            assertNull(count())
+        } finally { db.execSQL("DROP TRIGGER fail_outgoing_batch_ack") }
+        ack(firstId, "duplicate", "none")
+        assertEquals(JsonPrimitive(1), count())
+        assertEquals(second, sendNext())
+        assertEquals(second, sent().single())
+        accept(firstId)
+        assertEquals(JsonPrimitive(1), count())
+        accept(secondId)
+        assertEquals(JsonPrimitive(2), count())
+        assertNull(sendNext())
+        assertTrue(sent().isEmpty())
+    }
+
+    private fun addOutgoingContentFixtureNotes(documents: Ablage, bookId: String) {
+        repeat(32) { index ->
+            documents.setzeNotiz(Notiz("outgoing-$index", "Outgoing note $index", notizbuchId = bookId))
+        }
+        documents.setzeAufgabe(Aufgabe("unselected-task", "Unselected task"))
+    }
+
+    private fun initialContentNote(documents: Ablage, peerId: String, format: Int, withOriginal: Boolean): PersonalSyncRecord {
+        val note = documents.personalSyncSnapshot(setOf("notes"), format).single {
+            it.kind == "note" && it.value["title"] == JsonPrimitive("Mobile")
+        }
+        val fields = note.value.toMutableMap()
+        fields["title"] = JsonPrimitive("Incoming organizer note")
+        if (format == 14) fields["origin_app"] = JsonPrimitive("organizer")
+        if (withOriginal) {
+            val data = "data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(initialFullConnectionOriginal())
+            val original = requireNotNull(PersonalSync.attachmentDescriptor(Anhang("desktop-original", "Original.png", "image", data)))
+            fields["attachments"] = JsonArray(listOf(original.descriptor))
+        } else fields["attachments"] = JsonArray(emptyList())
+        val value = JsonObject(fields)
+        return note.copy(id = "desktop-original", clock = listOf(io.gitlab.maik3531.magnolienotes.daten.PersonalSyncClock(peerId, 1)),
+            value = value, hash = PersonalSync.hash(value))
+    }
+
+    private fun initialFullConnectionOriginal(): ByteArray {
+        val png = ByteArrayOutputStream().use { buffer ->
+            val image = java.awt.image.BufferedImage(1, 1, java.awt.image.BufferedImage.TYPE_INT_RGB)
+            check(javax.imageio.ImageIO.write(image, "png", buffer))
+            buffer.toByteArray()
+        }
+        val type = "tEXt".encodeToByteArray()
+        val text = "Comment\u0000".encodeToByteArray() + ByteArray(8 * PersonalSyncProtokoll.CHUNK_RAW) { 'a'.code.toByte() }
+        val crc = java.util.zip.CRC32().apply { update(type); update(text) }
+        val chunk = java.nio.ByteBuffer.allocate(12 + text.size).putInt(text.size).put(type).put(text)
+            .putInt(crc.value.toInt()).array()
+        val beforeEnd = png.size - 12
+        return png.copyOfRange(0, beforeEnd) + chunk + png.copyOfRange(beforeEnd, png.size)
+    }
+
+    private fun checkInitialContentBatch(peer: TelefonPeer, queue: TelefonQueue, documents: Ablage,
+        session: PersonalNoteSession, request: JsonObject, remoteNote: PersonalSyncRecord, book: java.io.File,
+        failNextFlush: AtomicBoolean, receive: (JsonObject) -> JsonObject, readReady: (String) -> List<JsonObject>?,
+        saveBook: (String) -> JsonObject?, failBookWrites: AtomicBoolean,
+        sendOriginalWindow: (String) -> JsonObject?, writtenFrames: () -> List<JsonObject>,
+        ack: (String, String, String) -> Unit, replacementAck: (String) -> Unit,
+        readOriginals: (String) -> Map<String, ByteArray>?, sendOriginalResult: (String) -> JsonObject?,
+        stageReply: (String) -> List<JsonObject>?, sendReply: (String) -> JsonObject?,
+        sendReplyPiece: (String) -> JsonObject?, readReplyPieces: (String) -> List<Triple<String, Int, ByteArray>>?,
+        sendReport: (String) -> JsonObject?,
+        corruptOriginal: Boolean, retireSession: () -> Unit) {
+        val peerId = peer.device_id
+        val wrapped = request.getValue("body").jsonObject
+        val body = wrapped.getValue("body").jsonObject
+        val runId = body.string("run_id")
+        val format = body.long("format").toInt()
+        val importing = wrapped["content_mode"] == JsonPrimitive("phone_import")
+        val secondValue = JsonObject(remoteNote.value + ("title" to JsonPrimitive("Second organizer note")))
+        val secondNote = remoteNote.copy(id = "desktop-second", value = secondValue, hash = PersonalSync.hash(secondValue))
+        val records = if (importing) emptyList() else listOf(remoteNote, secondNote)
+        val replyWithOriginal = !corruptOriginal &&
+            (importing || (remoteNote.value["attachments"] as? JsonArray)?.isNotEmpty() == true)
+        if (replyWithOriginal) {
+            val phone = documents.notizen().single { it.titel == "Mobile" }
+            val data = "data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(initialFullConnectionOriginal())
+            documents.setzeNotiz(phone.copy(anhaenge = listOf(Anhang("native-reply", "Notes original.png", "image", data))))
+        }
+        documents.setzeAufgabe(Aufgabe("outside-request", titel = "Unselected task"))
+        if (importing) repeat(33) { documents.setzeNotiz(Notiz("reply-note-$it", "Reply note $it")) }
+        val aggregate = PersonalSync.recordsHash(records)
+        val before = book.readBytes()
+        fun batch(rows: List<PersonalSyncRecord> = records, sequence: Int = 0, reply: Boolean = false,
+            hash: String = PersonalSync.recordsHash(rows), ttl: Long = 30_000, last: Boolean = true): JsonObject =
+            TelefonNachrichten.message(PersonalSyncProtokoll.CONNECTION_DATA_KIND, JsonObject(wrapped + mapOf(
+                "kind" to JsonPrimitive("personal_sync.batch"),
+                "body" to PersonalSyncProtokoll.batch(runId, rows, sequence, last, reply, format, hash))), ttl)
+        val firstRows = if (importing) emptyList() else listOf(remoteNote)
+        val frame = batch(firstRows, hash = aggregate, last = importing)
+        val frameId = frame.string("message_id")
+        fun notStaged() {
+            assertNull(queue.duplicateResult(peerId, frameId))
+            assertFalse(queue.receivedMatches(peerId, frame))
+        }
+        assertEquals("not_granted", receive(frame).string("error"))
+        notStaged()
+        failNextFlush.set(true)
+        assertTrue(runCatching { receive(request) }.exceptionOrNull() is java.io.IOException)
+        assertEquals(JsonPrimitive(false), queue.readConnectionContentStart(peerId, runId)?.get("ack_written"))
+        assertEquals("not_granted", receive(frame).string("error"))
+        notStaged()
+        assertEquals("duplicate", receive(request).string("status"))
+        assertEquals(JsonPrimitive(true), queue.readConnectionContentStart(peerId, runId)?.get("ack_written"))
+        assertEquals("not_granted", receive(batch(reply = true)).string("error"))
+        assertEquals("invalid_schema", receive(batch(rows = emptyList(), sequence = 1)).string("error"))
+        if (importing) assertEquals("not_granted", receive(batch(rows = listOf(remoteNote))).string("error"))
+        val inner = frame.getValue("body").jsonObject.getValue("body").jsonObject
+        val legacy = TelefonNachrichten.message("personal_sync.batch", inner, 30_000)
+        assertEquals("rejected", receive(legacy).string("status"))
+        assertFalse(queue.receivedMatches(peerId, legacy))
+
+        val db = (field(TelefonQueue::class.java, "helper").get(queue) as TelefonDatenbank).writableDatabase
+        fun sendAndCheckReply() {
+            fun beforeBatchAck(frames: List<JsonObject>): JsonObject? {
+                assertNull(sendReport(runId))
+                if (!replyWithOriginal) return null
+                val premature = outgoingInitialOriginalRequest(frames)
+                assertEquals("not_granted", receive(premature).string("error"))
+                assertFalse(queue.receivedMatches(peerId, premature))
+                return premature
+            }
+            val pull = checkResponderReplyBatches(db, queue, peerId, runId, stageReply, sendReply, writtenFrames, ack, replacementAck,
+                failNextFlush, expectedMultipleBatches = importing, beforeBatchAck = ::beforeBatchAck)
+            if (pull != null) {
+                assertNull(sendReport(runId))
+                val wrapper = pull.getValue("body").jsonObject
+                val wrongLeg = JsonObject(wrapper.getValue("body").jsonObject + ("reply" to JsonPrimitive(false)))
+                val wrong = JsonObject(pull + ("body" to JsonObject(wrapper + ("body" to wrongLeg))))
+                assertEquals("not_granted", receive(wrong).string("error"))
+                assertFalse(queue.receivedMatches(peerId, wrong))
+                failNextFlush.set(true)
+                assertTrue(runCatching { receive(pull) }.exceptionOrNull() is java.io.IOException)
+                assertTrue(queue.receivedMatches(peerId, pull))
+                assertNull(readReplyPieces(runId))
+                assertNull(sendReplyPiece(runId))
+                assertEquals("duplicate", receive(pull).string("status"))
+                val pieces = checkNotNull(readReplyPieces(runId))
+                try { assertEquals((0..7).toList(), pieces.map { it.second }) }
+                finally { pieces.forEach { it.third.fill(0) } }
+                checkOutgoingInitialOriginalWrites(db, queue, peerId, runId, pull, { sendReplyPiece(runId) },
+                    { queue.readConnectionContentStart(peerId, runId) }, writtenFrames, ack, failNextFlush, receive, replacementAck) {
+                    assertFalse(queue.personalRunMarked(peerId, runId, "reported"))
+                    assertNull(sendReport(runId))
+                }
+            }
+            val saved = book.readBytes()
+            val replies = checkNotNull(stageReply(runId)).flatMap {
+                PersonalSyncProtokoll.decodeBatch(it.getValue("body").jsonObject.getValue("body").jsonObject)
+            }
+            checkNotesResponderReport(db, queue, peerId, runId, { sendReport(runId) }, writtenFrames, ack, replacementAck,
+                failNextFlush) { report ->
+                assertEquals(if (importing) "bluetooth" else "wifi", report.string("transport"))
+                assertEquals(format.toLong(), report.long("format"))
+                assertEquals(records.count { it.kind == "note" }.toLong(), report.getValue("received").jsonObject.long("notes"))
+                assertEquals(replies.count { it.kind == "note" }.toLong(), report.getValue("sent").jsonObject.long("notes"))
+                assertEquals(if (replyWithOriginal) 1L else 0L, report.getValue("attachments").jsonObject.long("sent"))
+                assertEquals(if (!importing && replyWithOriginal) 1L else 0L, report.getValue("attachments").jsonObject.long("received"))
+            }
+            assertArrayEquals(saved, book.readBytes())
+        }
+        db.execSQL("CREATE TRIGGER fail_content_batch BEFORE INSERT ON inbox WHEN NEW.kind='personal_sync.connection_data' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic initial batch receipt failure'); END")
+        try {
+            assertEquals("temporary_failure", receive(frame).string("error"))
+            notStaged()
+            assertEquals(request.long("expires_ms"), queue.personalRunExpiry(peerId, runId))
+        } finally { db.execSQL("DROP TRIGGER fail_content_batch") }
+        db.execSQL("CREATE TRIGGER fail_content_batch_ack BEFORE UPDATE OF state ON inbox WHEN NEW.state='staged_ack_written' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic batch ACK receipt failure'); END")
+        try {
+            assertEquals("accepted", receive(frame).string("status"))
+        } finally { db.execSQL("DROP TRIGGER fail_content_batch_ack") }
+        assertTrue(queue.receivedMatches(peerId, frame))
+        assertEquals(frame.long("expires_ms"), queue.personalRunExpiry(peerId, runId))
+        val expectedFrames = mutableListOf(frame)
+        if (!importing) {
+            val final = batch(listOf(secondNote), sequence = 1, hash = aggregate)
+            assertEquals("accepted", receive(final).string("status"))
+            expectedFrames += final
+        }
+        assertNull(readReady(runId))
+        assertNull(saveBook(runId))
+        assertNull(stageReply(runId))
+        assertNull(sendReply(runId))
+        assertNull(sendReport(runId))
+        assertNull(sendOriginalWindow(runId))
+        assertNull(readOriginals(runId))
+        assertTrue(writtenFrames().isEmpty())
+        failNextFlush.set(true)
+        assertTrue(runCatching { receive(frame) }.exceptionOrNull() is java.io.IOException)
+        assertNull(readReady(runId))
+        assertEquals("duplicate", receive(frame).string("status"))
+        assertEquals(expectedFrames.map { it["message_id"] }, readReady(runId)?.map { it["message_id"] })
+        assertEquals(records, readReady(runId)?.flatMap { PersonalSyncProtokoll.decodeBatch(it.getValue("body").jsonObject) })
+        val differentId = JsonObject(frame + ("message_id" to JsonPrimitive(java.util.UUID.randomUUID().toString())))
+        assertEquals("invalid_schema", receive(differentId).string("error"))
+        assertFalse(queue.receivedMatches(peerId, differentId))
+        assertTrue(queue.readyPersonalBatches(peerId, runId).isEmpty())
+        assertFalse(queue.containsScopedRun(peerId, runId))
+        assertNotNull(session.receivedConnectionRequestHash)
+        assertArrayEquals(before, book.readBytes())
+        checkInitialContentBookSave(peerId, runId, queue, documents, book, records, saveBook, failBookWrites)
+        checkInitialContentOriginalWindow(peerId, runId, queue, aggregate, records, sendOriginalWindow, writtenFrames,
+            failNextFlush, receive, ack, replacementAck, readOriginals, corruptOriginal)
+        assertNull(sendOriginalResult(runId))
+        assertTrue(writtenFrames().isEmpty())
+        if (records.any { (it.value["attachments"] as? JsonArray)?.isNotEmpty() == true }) {
+            assertArrayEquals(before, book.readBytes())
+            if (corruptOriginal) {
+                assertTrue(runCatching { saveBook(runId) }.exceptionOrNull() is TelefonProtokollFehler)
+                assertNull(queue.readConnectionContentStart(peerId, runId)?.get("initial_save"))
+                assertArrayEquals(before, book.readBytes())
+            } else {
+                checkInitialContentBookSave(peerId, runId, queue, documents, book, records, saveBook, failBookWrites,
+                    originalsReady = true)
+                assertNull(stageReply(runId))
+                checkInitialContentOriginalResult(peerId, runId, queue, aggregate, sendOriginalResult, writtenFrames,
+                    failNextFlush, ack, replacementAck, beforeAck = { assertNull(stageReply(runId)) })
+                sendAndCheckReply()
+                val saved = book.readBytes()
+                documents.setzeBaum(documents.baum.value.copy(syncEpoch = java.util.UUID.randomUUID().toString()))
+                assertTrue(runCatching { saveBook(runId) }.isFailure)
+                assertTrue(runCatching { sendOriginalResult(runId) }.isFailure)
+                assertArrayEquals(saved, book.readBytes())
+            }
+        } else {
+            sendAndCheckReply()
+            documents.setzeNotiz(documents.notizen().first { it.titel == "Mobile" })
+            assertTrue(runCatching { sendReply(runId) }.isFailure)
+        }
+        val after = book.readBytes()
+        retireSession()
+        assertEquals("not_granted", receive(frame).string("error"))
+        assertTrue(runCatching { readReady(runId) }.isFailure)
+        assertTrue(runCatching { saveBook(runId) }.isFailure)
+        assertTrue(runCatching { sendOriginalWindow(runId) }.isFailure)
+        assertTrue(runCatching { readOriginals(runId) }.isFailure)
+        assertTrue(runCatching { sendOriginalResult(runId) }.isFailure)
+        assertNull(sendReply(runId))
+        assertNull(sendReplyPiece(runId))
+        assertNull(readReplyPieces(runId))
+        assertNull(sendReport(runId))
+        assertTrue(writtenFrames().isEmpty())
+        assertArrayEquals(after, book.readBytes())
+    }
+
+    private fun checkResponderReplyBatches(db: android.database.sqlite.SQLiteDatabase, queue: TelefonQueue, peerId: String, runId: String,
+        stage: (String) -> List<JsonObject>?, send: (String) -> JsonObject?, framesWritten: () -> List<JsonObject>,
+        ack: (String, String, String) -> Unit, replacementAck: (String) -> Unit, failNextFlush: AtomicBoolean,
+        expectedMultipleBatches: Boolean, beforeBatchAck: (List<JsonObject>) -> JsonObject?): JsonObject? {
+        fun staged() = queue.readConnectionContentStart(peerId, runId)?.get("outgoing_batches") as? JsonObject
+        db.execSQL("CREATE TRIGGER fail_reply_batch BEFORE INSERT ON outbox WHEN NEW.kind='personal_sync.connection_data' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic outgoing reply failure'); END")
+        try {
+            assertTrue(runCatching { stage(runId) }.exceptionOrNull() is android.database.sqlite.SQLiteException)
+            assertNull(staged())
+            assertTrue(framesWritten().isEmpty())
+        } finally { db.execSQL("DROP TRIGGER fail_reply_batch") }
+        val frames = checkNotNull(stage(runId))
+        if (expectedMultipleBatches) assertEquals(2, frames.size)
+        assertEquals(frames, stage(runId))
+        val batches = frames.map {
+            assertEquals(queue.personalRunExpiry(peerId, runId), it.long("expires_ms"))
+            it.getValue("body").jsonObject.getValue("body").jsonObject
+        }
+        val records = batches.flatMap(PersonalSyncProtokoll::decodeBatch)
+        assertTrue(records.any { it.kind == "note" && it.value["title"] == JsonPrimitive("Mobile") })
+        assertTrue(records.all { it.kind in setOf("note", "notebook") })
+        assertEquals(JsonPrimitive(PersonalSync.recordsHash(records)), batches.first()["records_hash"])
+        val pull = beforeBatchAck(frames)
+        for ((index, frame) in frames.withIndex()) {
+            val id = frame.string("message_id")
+            assertEquals(JsonPrimitive(true), batches[index]["reply"])
+            assertEquals(index.toLong(), batches[index].long("sequence"))
+            assertEquals(JsonPrimitive(index == frames.lastIndex), batches[index]["last"])
+            val prior = staged()?.get("acknowledged_count")
+            ack(id, "accepted", "none")
+            assertEquals(prior, staged()?.get("acknowledged_count"))
+            failNextFlush.set(true)
+            assertTrue(runCatching { send(runId) }.exceptionOrNull() is java.io.IOException)
+            framesWritten()
+            ack(id, "accepted", "none")
+            assertEquals(prior, staged()?.get("acknowledged_count"))
+            assertEquals(frame, send(runId))
+            assertEquals(frame, framesWritten().single())
+            replacementAck(id)
+            assertEquals(prior, staged()?.get("acknowledged_count"))
+            ack(id, "accepted", "none")
+            assertEquals(JsonPrimitive(index + 1), staged()?.get("acknowledged_count"))
+        }
+        assertNull(send(runId))
+        assertTrue(framesWritten().isEmpty())
+        return pull
+    }
+
+    private fun checkNotesResponderReport(db: android.database.sqlite.SQLiteDatabase, queue: TelefonQueue, peerId: String, runId: String,
+        send: () -> JsonObject?, framesWritten: () -> List<JsonObject>, ack: (String, String, String) -> Unit,
+        replacementAck: (String) -> Unit, failNextFlush: AtomicBoolean, checkReport: (JsonObject) -> Unit) {
+        fun reported() = queue.personalRunMarked(peerId, runId, "reported")
+        fun staged() = queue.readConnectionContentStart(peerId, runId)?.get("outgoing_report") as? JsonObject
+        db.execSQL("CREATE TRIGGER fail_notes_report BEFORE INSERT ON meta WHEN NEW.key='personal_connection_content:$peerId:$runId' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic outgoing report staging failure'); END")
+        try {
+            assertTrue(runCatching { send() }.exceptionOrNull() is android.database.sqlite.SQLiteException)
+            assertNull(staged())
+            assertTrue(framesWritten().isEmpty())
+        } finally { db.execSQL("DROP TRIGGER fail_notes_report") }
+        failNextFlush.set(true)
+        assertTrue(runCatching { send() }.exceptionOrNull() is java.io.IOException)
+        val frame = checkNotNull(staged()?.get("frame")).jsonObject
+        assertEquals(frame, framesWritten().single())
+        assertEquals(queue.personalRunExpiry(peerId, runId), frame.long("expires_ms"))
+        val wrapper = frame.getValue("body").jsonObject
+        assertEquals("personal_sync.report", wrapper.string("kind"))
+        checkReport(wrapper.getValue("body").jsonObject)
+        val id = frame.string("message_id")
+        ack(id, "accepted", "none")
+        assertFalse(reported())
+        assertEquals(frame, send())
+        assertEquals(frame, framesWritten().single())
+        replacementAck(id)
+        ack(id, "rejected", "not_granted")
+        assertFalse(reported())
+        db.execSQL("CREATE TRIGGER fail_notes_report_ack BEFORE UPDATE ON personal_run WHEN NEW.run_id='$runId' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic outgoing report ACK failure'); END")
+        try {
+            ack(id, "duplicate", "none")
+            assertFalse(reported())
+        } finally { db.execSQL("DROP TRIGGER fail_notes_report_ack") }
+        assertEquals(frame, send())
+        assertEquals(frame, framesWritten().single())
+        ack(id, "duplicate", "none")
+        assertTrue(reported())
+        assertNull(send())
+        assertTrue(framesWritten().isEmpty())
+    }
+
+    private fun checkInitialContentOriginalResult(peerId: String, runId: String, queue: TelefonQueue,
+        aggregate: String, sendResult: (String) -> JsonObject?, sent: () -> List<JsonObject>, failNextFlush: AtomicBoolean,
+        ack: (String, String, String) -> Unit, replacementAck: (String) -> Unit, reply: Boolean = false,
+        beforeAck: () -> Unit = {}) {
+        val saveKey = if (reply) "reply_save" else "initial_save"
+        val resultKey = if (reply) "reply_original_results" else "initial_original_results"
+        val saved = checkNotNull(queue.readConnectionContentStart(peerId, runId)?.get(saveKey)).jsonObject
+        val hash = saved.getValue("originals").jsonArray.single().jsonPrimitive.content
+        fun result() = (queue.readConnectionContentStart(peerId, runId)?.get(resultKey) as? JsonObject)
+            ?.get(hash)?.jsonObject
+        val db = (field(TelefonQueue::class.java, "helper").get(queue) as TelefonDatenbank).writableDatabase
+        val trigger = "CREATE TRIGGER fail_original_result BEFORE INSERT ON meta WHEN NEW.key='personal_connection_content:$peerId:$runId' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic original Result failure'); END"
+        db.execSQL(trigger)
+        try {
+            assertTrue(runCatching { sendResult(runId) }.exceptionOrNull() is android.database.sqlite.SQLiteException)
+            assertNull(result())
+            assertTrue(sent().isEmpty())
+        } finally { db.execSQL("DROP TRIGGER fail_original_result") }
+        failNextFlush.set(true)
+        assertTrue(runCatching { sendResult(runId) }.exceptionOrNull() is java.io.IOException)
+        val frame = checkNotNull(result()).getValue("frame").jsonObject
+        val id = frame.string("message_id")
+        assertEquals(frame, sent().single())
+        assertEquals(JsonPrimitive(false), result()?.get("written"))
+        ack(id, "accepted", "none")
+        assertNull(result()?.get("ack_received"))
+        assertEquals(frame, sendResult(runId))
+        assertEquals(frame, sent().single())
+        assertEquals(JsonPrimitive(true), result()?.get("written"))
+        assertNull(queue.outboxWireMessage(peerId, id))
+        val wrapper = frame.getValue("body").jsonObject
+        val body = wrapper.getValue("body").jsonObject
+        assertEquals("personal_sync.attachment_result", wrapper.string("kind"))
+        assertEquals(2L, body.long("format"))
+        assertEquals("complete", body.string("state"))
+        assertEquals(JsonPrimitive(reply), body["reply"])
+        assertEquals(hash, body.string("sha256"))
+        assertEquals(aggregate, body.string("records_hash"))
+        assertEquals(queue.personalRunExpiry(peerId, runId), frame.long("expires_ms"))
+        replacementAck(id)
+        assertNull(result()?.get("ack_received"))
+        beforeAck()
+        db.execSQL(trigger)
+        try {
+            ack(id, "accepted", "none")
+            assertNull(result()?.get("ack_received"))
+        } finally { db.execSQL("DROP TRIGGER fail_original_result") }
+        ack(id, "duplicate", "none")
+        assertEquals(JsonPrimitive(true), result()?.get("ack_received"))
+        assertNull(sendResult(runId))
+        assertTrue(sent().isEmpty())
+    }
+
+    private fun checkInitialContentOriginalWindow(peerId: String, runId: String, queue: TelefonQueue,
+        aggregate: String, records: List<PersonalSyncRecord>, sendWindow: (String) -> JsonObject?,
+        sent: () -> List<JsonObject>, failNextFlush: AtomicBoolean, receive: (JsonObject) -> JsonObject,
+        ack: (String, String, String) -> Unit, replacementAck: (String) -> Unit,
+        readOriginals: (String) -> Map<String, ByteArray>?, corruptOriginal: Boolean) {
+        val originals = records.flatMap { (it.value["attachments"] as? JsonArray).orEmpty() }
+        if (originals.isEmpty()) {
+            assertNull(sendWindow(runId))
+            assertNull(readOriginals(runId))
+            assertTrue(sent().isEmpty())
+            return
+        }
+        val hash = originals.first().jsonObject.string("sha256")
+        fun window() = queue.readConnectionContentStart(peerId, runId)?.get("initial_original_window") as? JsonObject
+        fun missing() = queue.missingAttachmentRanges(peerId, runId, false, aggregate, hash)
+        val db = (field(TelefonQueue::class.java, "helper").get(queue) as TelefonDatenbank).writableDatabase
+        db.execSQL("CREATE TRIGGER fail_original_request BEFORE INSERT ON meta WHEN NEW.key='personal_connection_content:$peerId:$runId' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic original request failure'); END")
+        try {
+            assertTrue(runCatching { sendWindow(runId) }.exceptionOrNull() is android.database.sqlite.SQLiteException)
+            assertNull(window())
+            assertTrue(missing().isEmpty())
+            assertTrue(sent().isEmpty())
+        } finally { db.execSQL("DROP TRIGGER fail_original_request") }
+        failNextFlush.set(true)
+        assertTrue(runCatching { sendWindow(runId) }.exceptionOrNull() is java.io.IOException)
+        val frame = checkNotNull(window()).getValue("frame").jsonObject
+        assertEquals(frame, sent().single())
+        assertEquals(JsonPrimitive(false), window()?.get("written"))
+        assertEquals(listOf(listOf(0, 9)), missing())
+        val wrapped = frame.getValue("body").jsonObject
+        val request = wrapped.getValue("body").jsonObject
+        val want = request.getValue("wants").jsonArray.single().jsonObject
+        assertEquals("personal_sync.attachment_request", wrapped.string("kind"))
+        assertEquals("two_way", wrapped.string("content_mode"))
+        assertEquals(2L, request.long("format"))
+        assertEquals(JsonPrimitive(false), request["reply"])
+        assertEquals(aggregate, request.string("records_hash"))
+        assertEquals(hash, want.string("sha256"))
+        assertEquals("[[0,8]]", want.getValue("ranges").toString())
+        assertEquals(queue.personalRunExpiry(peerId, runId), frame.long("expires_ms"))
+        val windowId = frame.string("message_id")
+        ack(windowId, "accepted", "none")
+        assertNull(window()?.get("ack_received"))
+        assertEquals(frame, sendWindow(runId))
+        assertEquals(frame, sent().single())
+        assertEquals(JsonPrimitive(true), window()?.get("written"))
+        assertNull(queue.outboxWireMessage(peerId, windowId))
+        checkInitialContentOriginalChunks(peerId, runId, queue, aggregate, hash, frame, receive, ack, replacementAck,
+            sendWindow, sent, failNextFlush, readOriginals, corruptOriginal)
+    }
+
+    private fun checkInitialContentOriginalChunks(peerId: String, runId: String, queue: TelefonQueue,
+        aggregate: String, hash: String, window: JsonObject, receive: (JsonObject) -> JsonObject,
+        ack: (String, String, String) -> Unit, replacementAck: (String) -> Unit, sendWindow: (String) -> JsonObject?,
+        sent: () -> List<JsonObject>, failNextFlush: AtomicBoolean, readOriginals: (String) -> Map<String, ByteArray>?,
+        corruptOriginal: Boolean) {
+        val request = window.getValue("body").jsonObject
+        val original = initialFullConnectionOriginal()
+        fun chunk(index: Int, short: Boolean = false, settingsHash: String = request.string("settings_sha256")): JsonObject {
+            val begin = index * PersonalSyncProtokoll.CHUNK_RAW
+            val end = if (short) begin + 1 else minOf(original.size, begin + PersonalSyncProtokoll.CHUNK_RAW)
+            val bytes = original.copyOfRange(begin, end)
+            if (corruptOriginal && index == 8) bytes[0] = (bytes[0].toInt() xor 1).toByte()
+            val body = buildJsonObject {
+                put("format", 2); put("run_id", runId); put("reply", false)
+                put("records_hash", aggregate); put("sha256", hash); put("index", index)
+                put("data", java.util.Base64.getEncoder().encodeToString(bytes))
+            }
+            val envelope = JsonObject(request + mapOf("kind" to JsonPrimitive("personal_sync.attachment_chunk"),
+                "body" to body, "settings_sha256" to JsonPrimitive(settingsHash)))
+            return TelefonNachrichten.message(PersonalSyncProtokoll.CONNECTION_DATA_KIND, envelope, 24_000)
+        }
+        fun missing() = queue.missingAttachmentRanges(peerId, runId, false, aggregate, hash)
+        val frame = chunk(0)
+        val windowId = window.string("message_id")
+        assertEquals("not_granted", receive(frame).string("error"))
+        replacementAck(windowId)
+        assertEquals("not_granted", receive(frame).string("error"))
+        ack(windowId, "rejected", "temporary_failure")
+        assertEquals("not_granted", receive(frame).string("error"))
+        ack(windowId, "duplicate", "none")
+        assertEquals("not_granted", receive(chunk(8)).string("error"))
+        assertEquals("not_granted", receive(chunk(0, settingsHash = "f".repeat(64))).string("error"))
+        assertEquals("invalid_schema", receive(chunk(0, short = true)).string("error"))
+        assertEquals(listOf(listOf(0, 9)), missing())
+
+        val db = (field(TelefonQueue::class.java, "helper").get(queue) as TelefonDatenbank).writableDatabase
+        db.execSQL("CREATE TRIGGER fail_original_chunk BEFORE INSERT ON inbox WHEN NEW.kind='personal_sync.connection_data' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic original chunk failure'); END")
+        try {
+            assertEquals("temporary_failure", receive(frame).string("error"))
+            assertEquals(listOf(listOf(0, 9)), missing())
+            assertFalse(queue.receivedMatches(peerId, frame))
+        } finally { db.execSQL("DROP TRIGGER fail_original_chunk") }
+        assertEquals("accepted", receive(frame).string("status"))
+        assertEquals(listOf(listOf(1, 9)), missing())
+        assertTrue(queue.receivedMatches(peerId, frame))
+        assertEquals(frame.long("expires_ms"), queue.personalRunExpiry(peerId, runId))
+        assertEquals("duplicate", receive(frame).string("status"))
+        assertEquals("not_granted", receive(chunk(0)).string("error"))
+
+        for (index in 1..6) assertEquals("accepted", receive(chunk(index)).string("status"))
+        val boundary = chunk(7)
+        failNextFlush.set(true)
+        assertTrue(runCatching { receive(boundary) }.exceptionOrNull() is java.io.IOException)
+        assertEquals(listOf(listOf(8, 9)), missing())
+        assertEquals(window, sendWindow(runId))
+        assertEquals(window, sent().single())
+        val final = chunk(8)
+        assertEquals("not_granted", receive(final).string("error"))
+        assertEquals("duplicate", receive(boundary).string("status"))
+
+        val next = checkNotNull(sendWindow(runId))
+        assertEquals(next, sent().single())
+        assertFalse(next["message_id"] == window["message_id"])
+        assertEquals(frame.long("expires_ms"), next.long("expires_ms"))
+        val nextWant = next.getValue("body").jsonObject.getValue("body").jsonObject.getValue("wants").jsonArray.single().jsonObject
+        assertEquals("[[8,9]]", nextWant.getValue("ranges").toString())
+        assertEquals("not_granted", receive(final).string("error"))
+        assertEquals("duplicate", receive(frame).string("status"))
+        ack(next.string("message_id"), "accepted", "none")
+        failNextFlush.set(true)
+        assertTrue(runCatching { receive(final) }.exceptionOrNull() is java.io.IOException)
+        assertNull(readOriginals(runId))
+        assertEquals("duplicate", receive(final).string("status"))
+        assertTrue(missing().isEmpty())
+        assertNull(sendWindow(runId))
+        assertTrue(sent().isEmpty())
+        if (corruptOriginal) {
+            assertTrue(runCatching { readOriginals(runId) }.exceptionOrNull() is TelefonProtokollFehler)
+        } else {
+            val ready = checkNotNull(readOriginals(runId))
+            assertEquals(setOf(hash), ready.keys)
+            assertArrayEquals(original, ready.getValue(hash))
+            assertEquals(1, javax.imageio.ImageIO.read(ByteArrayInputStream(ready.getValue(hash))).width)
+        }
+        assertFalse(queue.incomingAttachmentComplete(peerId, runId, false, aggregate, hash))
+        assertTrue(sent().isEmpty())
+    }
+
+    private fun checkInitialContentBookSave(peerId: String, runId: String, queue: TelefonQueue, documents: Ablage, book: java.io.File,
+        records: List<PersonalSyncRecord>, saveBook: (String) -> JsonObject?, failBookWrites: AtomicBoolean,
+        originalsReady: Boolean = false, receiptKey: String = "initial_save") {
+        val before = book.readBytes()
+        fun savedReceipt() = queue.readConnectionContentStart(peerId, runId)?.get(receiptKey)
+        if (!originalsReady && records.any { (it.value["attachments"] as? JsonArray)?.isNotEmpty() == true }) {
+            assertNull(saveBook(runId))
+            assertNull(savedReceipt())
+            assertArrayEquals(before, book.readBytes())
+            return
+        }
+        if (records.isNotEmpty()) {
+            failBookWrites.set(true)
+            try {
+                assertTrue(runCatching { saveBook(runId) }.isFailure)
+                assertNull(savedReceipt())
+                assertArrayEquals(before, book.readBytes())
+            } finally { failBookWrites.set(false) }
+        }
+        val db = (field(TelefonQueue::class.java, "helper").get(queue) as TelefonDatenbank).writableDatabase
+        db.execSQL("CREATE TRIGGER fail_initial_save BEFORE INSERT ON meta WHEN NEW.key='personal_connection_content:$peerId:$runId' " +
+            "BEGIN SELECT RAISE(ABORT,'synthetic book receipt failure'); END")
+        try {
+            assertTrue(runCatching { saveBook(runId) }.exceptionOrNull() is android.database.sqlite.SQLiteException)
+            assertNull(savedReceipt())
+        } finally { db.execSQL("DROP TRIGGER fail_initial_save") }
+        val after = book.readBytes()
+        assertEquals(records.isEmpty(), before.contentEquals(after))
+        val receipt = checkNotNull(saveBook(runId))
+        assertEquals(receipt, savedReceipt())
+        val witness = receipt.getValue("saved_book")
+        if (records.isEmpty()) assertEquals(kotlinx.serialization.json.JsonNull, witness)
+        else {
+            assertEquals(documents.personalActorSavedBookState(), witness)
+            val titles = documents.bestand.value.notizen.map { it.titel }
+            assertTrue("Mobile" in titles)
+            assertTrue(records.all { it.value.string("title") in titles })
+        }
+        assertEquals(receipt, saveBook(runId))
+        assertArrayEquals(after, book.readBytes())
+        if (originalsReady) {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            // Startup normalizes and re-encrypts the file. Give the new
+            // writer a copy so it cannot replace the live fixture's book.
+            val copy = java.nio.file.Files.createTempDirectory(context.cacheDir.toPath(), "notes-original-reopen-").toFile()
+            val reopened = try {
+                book.copyTo(java.io.File(copy, book.name))
+                val isolated = object : android.content.ContextWrapper(context) {
+                    override fun getApplicationContext(): Context = this
+                    override fun getFilesDir(): java.io.File = copy
+                }
+                Ablage.fuerTest(isolated) { SecretKeySpec(ByteArray(32) { 19 }, "AES") }.bestand.value
+            } finally {
+                copy.deleteRecursively()
+            }
+            assertEquals(1, receipt.getValue("originals").jsonArray.size)
+            val original = initialFullConnectionOriginal()
+            for (record in records) {
+                val note = reopened.notizen.single { it.titel == record.value.string("title") }
+                val saved = note.anhaenge.single()
+                assertEquals("Original.png", saved.name)
+                assertEquals("image", saved.art)
+                assertArrayEquals(original, java.util.Base64.getDecoder().decode(saved.daten.substringAfter(',')))
+            }
+            assertArrayEquals(after, book.readBytes())
+        }
+    }
+
     private fun exercise(mode: String, format: Int = 3) {
         val automaticReconnect = mode.startsWith("auto-late-")
         val customWifi = mode.startsWith("custom-wlan-")
         val connectionStart = mode.startsWith("start-auto-connection")
-        val connectionAutomation = mode.startsWith("receive-auto-connection") || connectionStart
+        val fullOutbound = mode.startsWith("outgoing-content-")
+        val automaticFullStart = mode.endsWith("-native-start")
+        val automaticFullProgression = mode.endsWith("-native-progress")
+        val connectionAutomation = mode.startsWith("receive-auto-connection") || connectionStart || fullOutbound
+        val initialContent = mode.startsWith("receive-auto-connection-batch-")
+        val fullStart = mode in setOf("receive-auto-connection-full", "receive-auto-connection-import") || fullOutbound || initialContent
+        val importStart = mode in setOf("receive-auto-connection-import", "outgoing-content-import", "receive-auto-connection-batch-import",
+            "outgoing-content-import-native-start") || mode.endsWith("-import-native-progress")
         val multiConnectionReply = mode == "receive-auto-connection-multi-report-reply"
         val actorDeletion = mode.startsWith("actor-deletions")
         val actorCommit = mode.startsWith("actor-commit")
@@ -659,8 +2030,9 @@ class ScopedDataRuntimeTest {
             val book = documents.legeNotizbuchAn("Field notes")
             documents.setzeNotiz(Notiz("phone-note", "Mobile", "Initial phone text", notizbuchId = book.id, angelegt = 1, geaendert = 2,
                 ursprungApp = if (format == 14) "notes" else "",
-                anhaenge = if (connectionStart) listOf(Anhang("original", "Synthetic original.png", "image",
-                    "data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(initialConnectionOriginal()))) else emptyList(),
+                 anhaenge = if (connectionStart || fullOutbound) listOf(Anhang("original", "Synthetic original.png", "image",
+                     "data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(
+                         if (fullOutbound) initialFullConnectionOriginal() else initialConnectionOriginal()))) else emptyList(),
                 baumQuelle = if (mode == "send-route") "linked-origin" else "",
                 persoenlichVerknuepft = mode == "send-route"))
             if (mode == "start-auto-connection-attachment")
@@ -670,6 +2042,7 @@ class ScopedDataRuntimeTest {
                     notizbuchId = book.id, angelegt = 1, geaendert = 2, ursprungApp = "notes"))
             }
             if (connectionStart || automaticReconnect || actorDeletion || actorCommit || mode.startsWith("actor-producer-incoming-mixed-") || mode.startsWith("send-") || mode in setOf("manual", "actor", "actor-snapshot", "actor-cancel", "actor-cancel-pending", "actor-revoked", "actor-transport")) documents.setzeAufgabe(Aufgabe("phone-task", "Mobile task"))
+            if (fullOutbound) addOutgoingContentFixtureNotes(documents, book.id)
             if (mode.startsWith("send-")) {
                 documents.setzeNotiz(Notiz("private-note", "Unselected note", "Never transfer", notizbuchId = book.id))
                 documents.setzeAufgabe(Aufgabe("private-task", "Unselected task",
@@ -681,7 +2054,7 @@ class ScopedDataRuntimeTest {
             storage.setEnabled(true); storage.setPersonalSync(true, true, true, false, false)
             val nonElectedPeer = mode == "receive-auto-connection-higher-uuid"
             val peerId = when {
-                connectionStart || nonElectedPeer -> "ffffffff-ffff-4fff-bfff-ffffffffffff"
+                connectionStart || fullOutbound || nonElectedPeer -> "ffffffff-ffff-4fff-bfff-ffffffffffff"
                 connectionAutomation -> "00000000-0000-4000-8000-000000000000"
                 else -> "22222222-2222-4222-8222-222222222222"
             }
@@ -708,15 +2081,17 @@ class ScopedDataRuntimeTest {
             }
             val deletionGrant = actorDeletion || actorTerminal || actorProducer && mode != "actor-producer-no-grants" || mode in setOf("delete", "skip-delete")
             val connectionVersions = if (connectionAutomation) listOf(PersonalAutoSync.VERSION) else emptyList()
+            val fullVersions = if (fullStart) listOf(PersonalSyncProtokoll.CONNECTION_CONTENT_VERSION) else emptyList()
             val missingRemoteFormat = mode == "receive-auto-connection-remote-format"
             val newerFormat = if (format == 14 || missingRemoteFormat) listOf(14) else emptyList()
             val peer = TelefonPeer(peerId, "Synthetic desktop", TelefonKrypto.b64(ByteArray(32) { 23 }),
                 own_device = true, remote_own_device = true, personal_notes_sync_granted = !customWifi, personal_tasks_sync_granted = !customWifi,
                 capabilities_revision = if (connectionAutomation) 2 else 0,
+                grants_revision = if (fullStart) 2 else 0,
                 remote_personal_notes_sync_granted = !customWifi, remote_personal_tasks_sync_granted = !customWifi,
                 personal_deletions_sync_granted = deletionGrant, remote_personal_deletions_sync_granted = deletionGrant,
                 remote_personal_notes_sync_available = true, remote_personal_tasks_sync_available = true,
-                remote_personal_notes_sync_versions = (listOf(1, 2, 3, 5, 9, 10) + connectionVersions + newerFormat +
+                remote_personal_notes_sync_versions = (listOf(1, 2, 3, 5, 9, 10) + connectionVersions + fullVersions + newerFormat +
                     if (nativeActor) listOf(12) else emptyList()).filterNot { missingRemoteFormat && it == 3 }.sorted(),
                 remote_personal_tasks_sync_versions = (listOf(1, 2, 3, 4, 6, 7, 9, 10) + connectionVersions + newerFormat +
                     if (nativeActor) listOf(12) else emptyList()).sorted())
@@ -727,7 +2102,8 @@ class ScopedDataRuntimeTest {
             if (connectionAutomation) work.sharedLocalCapabilities = {
                 TelefonCapabilities.phase1().mapValues { (name, value) ->
                     if (name in setOf("personal_notes_sync", "personal_tasks_sync"))
-                        value.copy(versions = (value.versions + PersonalAutoSync.VERSION)
+                        value.copy(versions = (value.versions + PersonalAutoSync.VERSION +
+                            (if (name == "personal_notes_sync") fullVersions else emptyList()))
                             .filterNot { mode == "receive-auto-connection-local-format" && name == "personal_tasks_sync" && it == 3 }
                             .sorted()) else value
                 }
@@ -795,7 +2171,8 @@ class ScopedDataRuntimeTest {
             }
             val lateAdvertisement = mode == "receive-auto-connection-advertisement"
             if (connectionAutomation && !lateAdvertisement) queueConnectionAdvertisement(peer.capabilities_revision)
-            var local = work.changeSharedSetting(peerId, peer.static_public, "content_mode", JsonPrimitive("phone_scope"))
+            val modeChoice = if (importStart) "phone_import" else if (fullStart) "two_way" else "phone_scope"
+            var local = work.changeSharedSetting(peerId, peer.static_public, "content_mode", JsonPrimitive(modeChoice))
             if (automaticReconnect) local = work.changeSharedSetting(peerId, peer.static_public, "auto_mode", JsonPrimitive("wifi"))
             if (customWifi) {
                 work.changeSharedSetting(peerId, peer.static_public, "auto_mode", JsonPrimitive("wifi"))
@@ -803,7 +2180,7 @@ class ScopedDataRuntimeTest {
             }
             if (connectionAutomation) local = work.changeSharedSetting(peerId, peer.static_public, "auto_mode", JsonPrimitive("connection"))
             if (actorTerminal || actorProducer && mode != "actor-producer-skip" || mode.startsWith("actor-deletions-origin") || mode in setOf("delete", "actor-deletions")) local = work.changeSharedSetting(peerId, peer.static_public, "skip_deletions", JsonPrimitive(false))
-            val transport = if (connectionStart || mode == "custom-wlan-bluetooth") TelefonTransportArt.BLUETOOTH else TelefonTransportArt.WIFI
+            val transport = if (connectionStart || importStart || mode == "custom-wlan-bluetooth") TelefonTransportArt.BLUETOOTH else TelefonTransportArt.WIFI
             field(TelefonWerk::class.java, "activeTransport").set(work, transport to pipe)
             val identity = storage.identity("Synthetic"); val actor = identity.first.device_id; identity.second.fill(0)
             val shared = SharedSyncSettings.merge(SharedSyncSettings.create(peerId), local, peerId, actor)
@@ -815,7 +2192,7 @@ class ScopedDataRuntimeTest {
                 @Suppress("UNCHECKED_CAST")
                 val sessions = field(TelefonWerk::class.java, "noteSessions").get(work) as MutableMap<TelefonSecureChannel, PersonalNoteSession>
                 sessions[channel] = session
-                if (connectionStart || customWifi) field(TelefonWerk::class.java, "activeChannel").set(work, channel)
+                if (connectionStart || customWifi || fullStart) field(TelefonWerk::class.java, "activeChannel").set(work, channel)
                 work.receiveMessage(peer, TelefonNachrichten.message(SharedSyncSettings.KIND, shared, 60000), channel, 0)
                 val pump = TelefonWerk::class.java.getDeclaredMethod("sendDue", TelefonPeer::class.java, TelefonSecureChannel::class.java,
                     Long::class.javaPrimitiveType, Boolean::class.javaPrimitiveType).apply { isAccessible = true }
@@ -833,13 +2210,115 @@ class ScopedDataRuntimeTest {
                         val clear = TelefonKrypto.entschluesseln(ByteArray(32) { 11 },
                             TelefonKrypto.nonce(ByteArray(4) { 12 }, envelope.long("seq")),
                             java.util.Base64.getDecoder().decode(envelope.string("ciphertext")), TelefonKanonisch.bytes(header))
-                        try { result += TelefonKanonisch.json.parseToJsonElement(clear.decodeToString()) as JsonObject }
-                        finally { clear.fill(0) }
+                         try { result += TelefonKanonisch.json.parseToJsonElement(clear.decodeToString()) as JsonObject }
+                         finally { clear.fill(0) }
                     }
                     return result
                 }
-                 fun ack(id: String, status: String = "accepted", error: String = "none") =
-                     work.handleSessionAck(peer, TelefonNachrichten.ack(id, status, error), session, 0L, transport)
+                fun ack(id: String, status: String = "accepted", error: String = "none") =
+                    work.handleSessionAck(peer, TelefonNachrichten.ack(id, status, error), session, 0L, transport)
+                fun exerciseFullConnection() {
+                    val actualSettings = sent().single { it["kind"] == JsonPrimitive(SharedSyncSettings.KIND) }
+                    val digest = SharedSyncSettings.connectionContentHash(shared)
+                    fun start(runId: String, hash: String = digest) = TelefonNachrichten.message(
+                        PersonalSyncProtokoll.CONNECTION_DATA_KIND, buildJsonObject {
+                            put("format", 1); put("content_mode", modeChoice); put("settings_sha256", hash)
+                            put("kind", "personal_sync.request")
+                            put("body", buildJsonObject {
+                                put("format", format); put("run_id", runId); put("trigger", PersonalAutoSync.CONNECTION)
+                                put("modules", JsonArray(listOf(JsonPrimitive("notes"))))
+                            })
+                        }, 60_000)
+                    fun receiveStart(frame: JsonObject): JsonObject {
+                        try {
+                            work.receiveMessage(peer, frame, channel, 0L)
+                        } catch (error: java.io.IOException) {
+                            sent()
+                            throw error
+                        }
+                        return sent().single { it["type"] == JsonPrimitive("ack") && it["message_id"] == frame["message_id"] }
+                    }
+                    val runId = java.util.UUID.randomUUID().toString()
+                    val frame = start(runId)
+                    assertEquals("not_granted", receiveStart(frame).string("error"))
+                    queue.queue(peerId, "grants.update", TelefonNachrichten.grants(peer.grants_revision, personalNotes = true,
+                        personalTasks = true), 60_000)
+                    pump.invoke(work, peer, channel, 0L, false)
+                    assertTrue(sent().any { it["kind"] == JsonPrimitive("grants.update") })
+                    assertEquals("not_granted", receiveStart(frame).string("error"))
+                    if (automaticFullStart) {
+                        assertNull(work.startAutomaticFullConnectionContent(peer, channel, 0L))
+                        assertTrue(sent().isEmpty())
+                    }
+                    ack(actualSettings.string("message_id"))
+                    assertEquals(digest, session.acknowledgedContentSettings)
+                    assertEquals("not_granted", receiveStart(start(runId, "f".repeat(64))).string("error"))
+                    val db = (field(TelefonQueue::class.java, "helper").get(queue) as TelefonDatenbank).writableDatabase
+                    fun marker() = queue.readConnectionContentStart(peerId, runId)
+                    if (automaticFullStart) {
+                        checkAutomaticFullConnectionStart(work, peer, channel, session, db, queue, modeChoice, format,
+                            failNextFlush, ::sent, ::ack) { sessions[channel] = PersonalNoteSession() }
+                        return
+                    }
+                    if (automaticFullProgression) {
+                        checkNativeConnectionProgression(work, peer, channel, queue, documents, frame, fullOutbound,
+                            failBookWrites, ::sent, ::receiveStart, ::ack)
+                        return
+                    }
+                    if (!fullOutbound) {
+                        assertNull(work.startAutomaticFullConnectionContent(peer, channel, 0L))
+                        assertTrue(sent().isEmpty())
+                    }
+                    if (fullOutbound) {
+                        checkOutgoingContentStart(work, peer, channel, queue, session, frame, ::start, ::marker, ::sent, ::ack,
+                            failNextFlush, failBookWrites, storage, documents,
+                            { pump.invoke(work, peer, channel, 0L, false) }, ::receiveStart, mode.endsWith("-reply-original")) {
+                            sessions[channel] = PersonalNoteSession()
+                        }
+                        return
+                    }
+                    if (initialContent) {
+                        val remote = initialContentNote(documents, peerId, format, mode.endsWith("-original"))
+                        checkInitialContentBatch(peer, queue, documents, session, frame, remote,
+                            java.io.File(context.filesDir, "notizen.json"), failNextFlush, ::receiveStart,
+                            { work.readInitialConnectionContentBatches(peer, channel, 0L, it) },
+                            { work.saveInitialConnectionContent(peer, channel, 0L, it) }, failBookWrites,
+                            { work.sendInitialConnectionOriginalWindow(peer, channel, 0L, it) }, ::sent, ::ack,
+                            { replacementConnectionAck(work, peer, it) },
+                            { work.readInitialConnectionOriginals(peer, channel, 0L, it) },
+                             { work.sendInitialConnectionOriginalResult(peer, channel, 0L, it) },
+                             { work.stageOutgoingReplyConnectionContentBatches(peer, channel, 0L, it) },
+                             { work.sendNextOutgoingReplyConnectionBatch(peer, channel, 0L, it) },
+                             { work.sendNextOutgoingInitialOriginalPiece(peer, channel, 0L, it, reply = true) },
+                             { work.readOutgoingInitialOriginalPieces(peer, channel, 0L, it, reply = true) },
+                             { work.sendOutgoingConnectionContentReport(peer, channel, 0L, it) }, mode.endsWith("-bad-original")) {
+                            sessions[channel] = PersonalNoteSession()
+                        }
+                        return
+                    }
+                    db.execSQL("CREATE TRIGGER fail_full_start BEFORE INSERT ON inbox WHEN NEW.kind='personal_sync.connection_data' " +
+                        "BEGIN SELECT RAISE(ABORT,'synthetic incoming request failure'); END")
+                    try {
+                        assertEquals("temporary_failure", receiveStart(frame).string("error"))
+                        assertNull(queue.personalRun(peerId, runId)); assertNull(session.receivedConnectionRequestHash)
+                    } finally { db.execSQL("DROP TRIGGER fail_full_start") }
+                    assertEquals("accepted", receiveStart(frame).string("status"))
+                    assertEquals("connection_only", queue.personalRunPolicy(peerId, runId))
+                    assertFalse(queue.containsScopedRun(peerId, runId)); assertNull(session.localContentScope)
+                    assertTrue(queue.receivedMatches(peerId, frame))
+                    assertEquals("duplicate", receiveStart(frame).string("status"))
+                    val competing = java.util.UUID.randomUUID().toString()
+                    assertEquals("not_granted", receiveStart(start(competing)).string("error"))
+                    assertNull(queue.personalRun(peerId, competing))
+                    assertEquals(JsonPrimitive(true), marker()?.get("ack_written"))
+                    assertEquals(frame, marker()?.get("frame"))
+                    sessions[channel] = PersonalNoteSession()
+                    assertEquals("not_granted", receiveStart(frame).string("error"))
+                }
+                if (fullStart) {
+                    exerciseFullConnection()
+                    return@use
+                }
                  if (mode == "receive-auto-connection") {
                      val actual = sent().single { it["kind"] == JsonPrimitive(SharedSyncSettings.KIND) }
                      val actualId = actual.string("message_id")
