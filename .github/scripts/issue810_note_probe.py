@@ -80,7 +80,13 @@ def sample(directory, stage):
                 field_id = 'dialog' if re.fullmatch(r'feld-\d+', field_id) else 'other'
             bounds = n.get('bounds', '')
             if note_focus.BOUNDS.fullmatch(bounds):
-                fields.append(dict(field=field_id, bounds=bounds, focused=n.get('focused') == 'true'))
+                safe_labels = {}
+                for key in ('text', 'content-desc', 'hint'):
+                    label = n.get(key, '')
+                    if re.fullmatch(r'[\s\u200b]*(?:Write here|Hier schreiben|Note text|Notiztext|Focus(?:Body|Title)[0-9a-f]{12})[. …\s\u200b]*',label):
+                        safe_labels[key] = label
+                fields.append(dict(field=field_id, bounds=bounds, focused=n.get('focused') == 'true',
+                                   diagnosticLabels=safe_labels))
         result['editors'] = fields
     return result
 
@@ -92,6 +98,94 @@ def public_failure(error):
         if re.fullmatch(r'[A-Za-z0-9 /.,:()_-]{1,180}', reason):
             return reason
     return type(error).__name__
+
+
+def compare_hidden_keyboard(adb, evidence, restart, original_error, result):
+    # Use this control only for a measured pre-tap obstruction. A lost focus
+    # after a real tap is a different failure and must keep its own evidence.
+    if not (str(original_error) == 'The target has no visible area' or
+            re.fullmatch(r'Visible IME covers tap-body at \(\d+, \d+\)', str(original_error))):
+        return
+    before = evidence / 'note-focus-before-body-ui.xml'
+    if not before.is_file() or (evidence / 'note-focus-after-tap.json').exists():
+        return
+
+    def screen(stage):
+        root = note_focus.capture(adb, PACKAGE, evidence, 'control-' + stage)
+        meta = json.loads(read(evidence / f'note-focus-control-{stage}.json'))
+        return note_focus.Screen(root, PACKAGE, meta['imeInsets'])
+
+    def target(view, node, at_start=False):
+        left, top, right, bottom = view.bounds(node)
+        if at_start:
+            return left + min(8, (right - left) // 2), top + min(8, (bottom - top) // 2)
+        return (left + right) // 2, (top + bottom) // 2
+
+    def covered(view, point):
+        x, y = point
+        return any(l <= x < r and t <= y < b for l, t, r, b in view.ime_bounds)
+
+    def tap(view, node, action, at_start=False):
+        point = target(view, node, at_start)
+        if covered(view, point):
+            raise RuntimeError('Visible IME covers control ' + action)
+        result['taps'].append(dict(action=action, x=point[0], y=point[1]))
+        adb(['shell', 'input', 'tap', *map(str, point)], 10)
+
+    result.update(status='failed', taps=[])
+    try:
+        title = note_focus.unique([n.get('text') for n in ET.parse(before).iter('node')
+            if n.get('package') == PACKAGE and n.get('class') == note_focus.EDIT
+            and n.get('focused') == 'true' and re.fullmatch(r'FocusTitle[0-9a-f]{12}', n.get('text', ''))],
+            'focused synthetic title')
+        body = 'FocusBody' + title.removeprefix('FocusTitle')
+        view = screen('before')
+        view.require_focus(view.title(title), 'Control title')
+        editor = view.body()
+        if note_focus.body_value(editor):
+            raise RuntimeError('Control note was not empty')
+        if not any(r > l and b > t for l, t, r, b in view.ime_bounds):
+            raise RuntimeError('No visible IME rectangle before control')
+        try:
+            point = target(view, editor, True)
+        except RuntimeError as error:
+            if str(error) != 'The target has no visible area':
+                raise
+        else:
+            if not covered(view, point):
+                raise RuntimeError('Original obstruction changed before control')
+        adb(['shell', 'input', 'keyevent', 'KEYCODE_BACK'], 10)
+        view = screen('hidden')
+        if any(r > l and b > t for l, t, r, b in view.ime_bounds):
+            raise RuntimeError('Control BACK did not hide the IME')
+        view.title(title)
+        editor = view.body()
+        if note_focus.body_value(editor):
+            raise RuntimeError('Control note changed while hiding keyboard')
+        tap(view, editor, 'body', at_start=True)
+        view = screen('after-tap')
+        if view.title(title).get('focused') == 'true':
+            raise RuntimeError('Control title retained focus')
+        editor = view.body()
+        view.require_focus(editor, 'Control body')
+        address = view.address(editor)
+        adb(['shell', 'input', 'text', body], 10)
+        view = screen('after-input')
+        view.title(title)
+        if note_focus.body_value(view.body(address)) != body:
+            raise RuntimeError('Control body differs after typing')
+        restart()
+        view = screen('restart')
+        tap(view, view.button(('Notes', 'Notizen')), 'notes')
+        view = screen('list')
+        tap(view, view.button((title,), row=True), 'saved-page')
+        view = screen('reopened')
+        view.title(title)
+        if note_focus.body_value(view.body(address)) != body:
+            raise RuntimeError('Control body differs after cold reopen')
+        result.update(status='passed', keyboardHiddenBeforeTap=True, titleUnchanged=True, coldReopen=True)
+    except Exception as error:
+        result['failure'] = public_failure(error)
 
 
 def main():
@@ -127,8 +221,16 @@ def main():
                 native.install(adb, apk, apk_sha)
                 native.installed_bytes(adb, PACKAGE, apk_sha, evidence / 'installed.apk')
                 native.cold_start(adb, owned, PACKAGE, evidence, 'first')
-                result = note_focus.run(adb, PACKAGE, evidence,
-                    lambda: native.cold_start(adb, owned, PACKAGE, evidence, 'reopened-process'))
+                def restart(stage):
+                    native.cold_start(adb, owned, PACKAGE, evidence, stage)
+                try:
+                    result = note_focus.run(adb, PACKAGE, evidence, lambda: restart('reopened-process'))
+                except RuntimeError as error:
+                    control = {}
+                    compare_hidden_keyboard(adb, evidence, lambda: restart('control-process'), error, control)
+                    if control:
+                        summary['hiddenKeyboardControl'] = control
+                    raise
                 if result.get('status') != 'passed':
                     raise RuntimeError('Missing completed focus and reopen checks')
                 summary['noteChecks'] = result
@@ -152,6 +254,10 @@ def main():
             summary['failure'] = public_failure(error)
         finally:
             summary['stages'] = [item for stage in STAGES if (item := sample(evidence, stage))]
+            if 'hiddenKeyboardControl' in summary:
+                control_stages = ('before', 'hidden', 'after-tap', 'after-input', 'restart', 'list', 'reopened')
+                summary['hiddenKeyboardControl']['stages'] = [item for stage in control_stages
+                    if (item := sample(evidence, 'control-' + stage))]
             trace = read(evidence / 'note-actions.jsonl')
             summary['taps'] = [obj for line in trace.splitlines()
                                if 'action' in (obj := json.loads(line))]
