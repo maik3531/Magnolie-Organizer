@@ -1,0 +1,456 @@
+{
+  "checks": [
+    {
+      "name": "statutory rule 2026",
+      "passed": true
+    },
+    {
+      "name": "10 unique national public 2026",
+      "passed": true
+    },
+    {
+      "name": "no Good Friday 2026",
+      "passed": true
+    },
+    {
+      "name": "statutory rule 2027",
+      "passed": true
+    },
+    {
+      "name": "10 unique national public 2027",
+      "passed": true
+    },
+    {
+      "name": "no Good Friday 2027",
+      "passed": true
+    },
+    {
+      "name": "statutory rule 2028",
+      "passed": true
+    },
+    {
+      "name": "10 unique national public 2028",
+      "passed": true
+    },
+    {
+      "name": "no Good Friday 2028",
+      "passed": true
+    },
+    {
+      "name": "February Friday exception 2030",
+      "passed": true
+    },
+    {
+      "name": "public shape f523f305-dfd7-4f82-bf0b-6c4746b225f1",
+      "passed": true
+    },
+    {
+      "name": "public shape 1303da05-486c-420d-932a-534f0a4d1b51",
+      "passed": true
+    },
+    {
+      "name": "public shape 6475b93c-540c-4204-ba76-21f24d537442",
+      "passed": true
+    },
+    {
+      "name": "public shape 190b72cd-c2d3-44e5-a42e-f98485372f4c",
+      "passed": true
+    },
+    {
+      "name": "public shape 257045ce-aef2-497e-8b08-df89f5a48e2f",
+      "passed": true
+    },
+    {
+      "name": "public shape a3903553-da0d-418a-8550-f9d38318e843",
+      "passed": true
+    },
+    {
+      "name": "public shape d79eec81-fae5-46c6-b9ad-3d9be961ddc3",
+      "passed": true
+    },
+    {
+      "name": "public shape c5dca3fa-7aa5-41a0-bd17-616bb512c9f1",
+      "passed": true
+    },
+    {
+      "name": "public shape c5bbcfd2-cc3f-4592-b684-15968257152c",
+      "passed": true
+    },
+    {
+      "name": "public shape 9083162f-3bd6-4883-a336-7f4f64975f03",
+      "passed": true
+    },
+    {
+      "name": "public shape b73ecd1d-2c34-4734-a372-0d28e6a47160",
+      "passed": true
+    },
+    {
+      "name": "public shape 160093c0-3146-4add-bdb8-1fe8daa2764a",
+      "passed": true
+    },
+    {
+      "name": "public shape f33743cf-12d2-4b6f-a268-cdce3d51c44a",
+      "passed": true
+    },
+    {
+      "name": "public shape 863d848c-6858-4d13-8833-10b4999b49e5",
+      "passed": true
+    },
+    {
+      "name": "public shape 97eb268c-3762-4c48-b4a2-faf728bfdee3",
+      "passed": true
+    },
+    {
+      "name": "public shape c23ad0c4-523c-47d4-83aa-2b6ce6bac568",
+      "passed": true
+    },
+    {
+      "name": "public shape 422c11af-9d28-4646-b697-2b31c63e63fd",
+      "passed": true
+    },
+    {
+      "name": "public shape 3da3456f-9891-452b-8e55-56f73081999e",
+      "passed": true
+    },
+    {
+      "name": "public shape 50fda45d-b6e2-48db-89c5-78d44bcdb273",
+      "passed": true
+    },
+    {
+      "name": "public shape 2e3a11fc-538c-4b6d-a240-ff6559890a85",
+      "passed": true
+    },
+    {
+      "name": "public shape 295618c5-1c7a-4b16-9df6-46d31487045a",
+      "passed": true
+    },
+    {
+      "name": "public shape 655ca428-c7d6-433d-9ca2-e73d3e88e91f",
+      "passed": true
+    },
+    {
+      "name": "public shape a61dc62f-4944-401e-99ef-9fb671b03c4c",
+      "passed": true
+    },
+    {
+      "name": "public shape 009289f0-99e6-434d-87d2-b7a4a192ca85",
+      "passed": true
+    },
+    {
+      "name": "public shape 7286abce-fc8f-4756-9390-68933d56121d",
+      "passed": true
+    },
+    {
+      "name": "public shape 9335e118-f143-469d-ae06-73a1de065eca",
+      "passed": true
+    },
+    {
+      "name": "public shape 495b59f7-64bc-42f6-9f18-8619f1b6f38e",
+      "passed": true
+    },
+    {
+      "name": "public shape 2d577be3-a187-45f7-8bcc-4d79eb6e709f",
+      "passed": true
+    },
+    {
+      "name": "public shape abab0c58-b0d7-4fe1-8391-7ef0975bf0cc",
+      "passed": true
+    },
+    {
+      "name": "public shape e34c8417-7bba-4152-b6e8-a186b5cf9d99",
+      "passed": true
+    },
+    {
+      "name": "exact public mismatch",
+      "passed": true
+    },
+    {
+      "name": "school group metadata empty",
+      "passed": true
+    },
+    {
+      "name": "2025/26 Christmas excludes last day and reopening",
+      "passed": true
+    },
+    {
+      "name": "2025/26 Easter excludes last day and reopening",
+      "passed": true
+    },
+    {
+      "name": "2025/26 February primary vs post",
+      "passed": true
+    },
+    {
+      "name": "2025/26 October exact weekday scope",
+      "passed": true
+    },
+    {
+      "name": "2025/26 Easter contingency distinct",
+      "passed": true
+    },
+    {
+      "name": "2026/27 Christmas excludes last day and reopening",
+      "passed": true
+    },
+    {
+      "name": "2026/27 Easter excludes last day and reopening",
+      "passed": true
+    },
+    {
+      "name": "2026/27 February primary vs post",
+      "passed": true
+    },
+    {
+      "name": "2026/27 October exact weekday scope",
+      "passed": true
+    },
+    {
+      "name": "2026/27 Easter contingency distinct",
+      "passed": true
+    },
+    {
+      "name": "2027/28 Christmas excludes last day and reopening",
+      "passed": true
+    },
+    {
+      "name": "2027/28 Easter excludes last day and reopening",
+      "passed": true
+    },
+    {
+      "name": "2027/28 February primary vs post",
+      "passed": true
+    },
+    {
+      "name": "2027/28 October exact weekday scope",
+      "passed": true
+    },
+    {
+      "name": "2027/28 Easter contingency distinct",
+      "passed": true
+    },
+    {
+      "name": "2028/29 Christmas excludes last day and reopening",
+      "passed": true
+    },
+    {
+      "name": "2028/29 Easter excludes last day and reopening",
+      "passed": true
+    },
+    {
+      "name": "2028/29 February primary vs post",
+      "passed": true
+    },
+    {
+      "name": "2028/29 October exact weekday scope",
+      "passed": true
+    },
+    {
+      "name": "2028/29 Easter contingency distinct",
+      "passed": true
+    },
+    {
+      "name": "exact four captured school rows",
+      "passed": true
+    },
+    {
+      "name": "Christmas and Easter start one day early",
+      "passed": true
+    },
+    {
+      "name": "16 standard source intervals overlap capture window",
+      "passed": true
+    },
+    {
+      "name": "12 additional standard intervals absent",
+      "passed": true
+    },
+    {
+      "name": "candidate not activated or deletion-authoritative",
+      "passed": true
+    }
+  ],
+  "passed": 67,
+  "total": 67,
+  "missingPublic": [
+    "2027-06-07"
+  ],
+  "extraPublic": [
+    {
+      "id": "c23ad0c4-523c-47d4-83aa-2b6ce6bac568",
+      "date": "2027-06-04"
+    }
+  ],
+  "discrepancies": [
+    {
+      "id": "b177c314-588b-4faa-9d52-e09565e2e230",
+      "key": "christmas",
+      "actual": [
+        "2025-12-19",
+        "2026-01-04"
+      ],
+      "expected": [
+        "2025-12-20",
+        "2026-01-04"
+      ],
+      "match": false,
+      "nationwide": true
+    },
+    {
+      "id": "f0a366a4-7377-4837-b78c-b6290b611cb8",
+      "key": "febPost",
+      "actual": [
+        "2026-02-16",
+        "2026-02-20"
+      ],
+      "expected": [
+        "2026-02-16",
+        "2026-02-20"
+      ],
+      "match": true,
+      "nationwide": true
+    },
+    {
+      "id": "c876b04f-74c4-4210-8283-c57f9c38228f",
+      "key": "febPrimary",
+      "actual": [
+        "2026-02-19",
+        "2026-02-20"
+      ],
+      "expected": [
+        "2026-02-19",
+        "2026-02-20"
+      ],
+      "match": true,
+      "nationwide": true
+    },
+    {
+      "id": "803e90b4-d8b9-434b-84b9-94ce779d41f9",
+      "key": "easter",
+      "actual": [
+        "2026-03-27",
+        "2026-04-12"
+      ],
+      "expected": [
+        "2026-03-28",
+        "2026-04-12"
+      ],
+      "match": false,
+      "nationwide": true
+    }
+  ],
+  "absentSchoolIntervals": [
+    {
+      "key": "oct",
+      "start": "2026-10-26",
+      "end": "2026-10-30",
+      "year": "2026/27"
+    },
+    {
+      "key": "christmas",
+      "start": "2026-12-23",
+      "end": "2027-01-05",
+      "year": "2026/27"
+    },
+    {
+      "key": "febPrimary",
+      "start": "2027-02-18",
+      "end": "2027-02-19",
+      "year": "2026/27"
+    },
+    {
+      "key": "febPost",
+      "start": "2027-02-15",
+      "end": "2027-02-19",
+      "year": "2026/27"
+    },
+    {
+      "key": "easter",
+      "start": "2027-03-20",
+      "end": "2027-04-04",
+      "year": "2026/27"
+    },
+    {
+      "key": "oct",
+      "start": "2027-10-25",
+      "end": "2027-10-29",
+      "year": "2027/28"
+    },
+    {
+      "key": "christmas",
+      "start": "2027-12-23",
+      "end": "2028-01-05",
+      "year": "2027/28"
+    },
+    {
+      "key": "febPrimary",
+      "start": "2028-02-24",
+      "end": "2028-02-25",
+      "year": "2027/28"
+    },
+    {
+      "key": "febPost",
+      "start": "2028-02-21",
+      "end": "2028-02-25",
+      "year": "2027/28"
+    },
+    {
+      "key": "easter",
+      "start": "2028-04-08",
+      "end": "2028-04-23",
+      "year": "2027/28"
+    },
+    {
+      "key": "oct",
+      "start": "2028-10-30",
+      "end": "2028-11-03",
+      "year": "2028/29"
+    },
+    {
+      "key": "christmas",
+      "start": "2028-12-23",
+      "end": "2029-01-07",
+      "year": "2028/29"
+    }
+  ],
+  "mutations": [
+    {
+      "name": "wrong public candidate",
+      "detected": true
+    },
+    {
+      "name": "extra Good Friday",
+      "detected": true
+    },
+    {
+      "name": "wrong public type",
+      "detected": true
+    },
+    {
+      "name": "missing captured holiday",
+      "detected": true
+    },
+    {
+      "name": "merged school cohorts",
+      "detected": true
+    },
+    {
+      "name": "instruction day included",
+      "detected": true
+    },
+    {
+      "name": "school deletion authority",
+      "detected": true
+    },
+    {
+      "name": "unexpected school group",
+      "detected": true
+    }
+  ],
+  "inputPins": [
+    "0ffb255ccc9fea1e75c308f392d6ccc60ecb7ef2",
+    "5ffd7801749688a72375a15ff3acd5a28d961311",
+    "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+    "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+  ],
+  "sourceCommit": "853c6f61d6d39b321ebf061f4d9df6b358556d52"
+}
