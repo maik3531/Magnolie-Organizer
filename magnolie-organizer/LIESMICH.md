@@ -228,9 +228,15 @@ aus, während WLAN unverändert weiterläuft.
 Der AppImage-Bau bündelt Python, PyGObject, GTK/WebKit-Laufzeitbibliotheken,
 Typelibs, Übersetzungen und alle Organizer-Ressourcen. Die verwendeten Fassungen
 von `linuxdeploy` und `appimagetool` sind mitsamt SHA-256-Prüfsummen im Bauplan
-festgeschrieben. Gebaut und gegen den gepackten Programmkern geprüft wird mit:
+festgeschrieben. Der Jammy-Bau benötigt `bwrap` für den isolierten Enchant-Quellbau
+und bündelt Broker, kompatible Provider sowie deutsche und US-englische
+Hunspell-Wörterbücher. Weitere Hunspell-Wörterbücher können aus den üblichen
+System- und Benutzerpfaden gelesen werden. Quellen und Lizenztexte der
+gebündelten Rechtschreibkomponenten liegen unter
+`usr/share/doc/magnolie-organizer/spelling-source` im AppImage.
+Gebaut und gegen den gepackten Programmkern geprüft wird mit:
 
-    werkzeuge/appimage_bauen.sh
+    werkzeuge/appimage_jammy_bauen.sh
     pruefungen/test_appimage.sh ../Magnolie-Organizer-2.0.30-x86_64.AppImage
 
 Unter Wayland verwendet das AppImage standardmäßig den nativen Grafikpfad mit

@@ -25,9 +25,12 @@ wurden geprüft. Mit dem separat gebauten Organizer-DEB war in Kubuntu
 Wechsel von neutral zu gelb und nach Trennung zurück zu neutral sichtbar.
 Fenster und Testgast wurden regulär beendet.
 
-Die verzögerten StatusNotifier-Antworten werden in
-[#896](https://github.com/maik3531/Magnolie-Organizer/issues/896) verfolgt.
-Die Freigabe und übrigen Paketprüfungen bleiben in
+[#896](https://github.com/maik3531/Magnolie-Organizer/issues/896) entkoppelt die
+Abfrage des Telefonstatus vom GTK-Thread. 47 gezielte Quelltests bestanden.
+Am privaten DEB waren der sichtbare Plasma-Wechsel, der lokale Rückfall
+und die Reaktion bei kontrolliertem Bluetooth-Zeitlimit erfolgreich.
+Die Ursache der ursprünglichen BlueZ-Zeitüberschreitung bleibt offen.
+Paketfreigabe und übrige Abnahmen bleiben bei
 [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113).
 
 ## Linux-AppImage und IBus – #894
@@ -70,9 +73,14 @@ bewertete beide Wortpaare richtig. Dem Organizer-Vorschlagspfad fehlte
 weiterhin die Python-Anbindung: Der Prüfläufer erkannte die gefüllten
 Fehlerfelder, obwohl auch die Tippfehler `richtig=True` zurückgaben.
 
-Der native Lauf mit dem privaten 2.0.31-Kandidaten `e587ede0…` auf dem
-Ubuntu-26.04-Desktop einschließlich sichtbarer Unterstreichung und Vorschlägen
-ist in [#897](https://github.com/maik3531/Magnolie-Organizer/issues/897) offen.
+Der Jammy-Bau erzeugt einen gemeinsam gebauten und verschiebbaren Enchant-Broker
+mit privaten Providern. Das AppImage enthält PyEnchant, deutsche und
+US-englische Hunspell-Wörterbücher und die zugehörigen Quellen und Lizenzen.
+Der reproduzierte private Ersatzkandidat bestand alle sieben nativen
+Startprüfungen. Auf Ubuntu 26.04 wurden die sichtbare Unterstreichung des
+falschen Wortes und echte Korrekturvorschläge separat bestätigt.
+Die Nachweise stehen in [#897](https://github.com/maik3531/Magnolie-Organizer/issues/897);
+die Paketfreigabe bleibt bei #113.
 
 ## Debian-Pakettests – #893
 

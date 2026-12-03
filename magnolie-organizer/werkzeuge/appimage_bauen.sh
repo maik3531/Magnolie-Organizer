@@ -425,6 +425,28 @@ set -- --appdir "$APPDIR" --executable "$APPDIR/usr/bin/python$PYTHON_VERSION" \
 "$LINUXDEPLOY" --appimage-extract-and-run "$@"
 sh "$WURZEL/pruefungen/test_appimage_ibus.sh" "$APPDIR"
 
+# Enchant discovers providers outside the ELF dependency scan. Replace the
+# distribution broker after linuxdeploy so it cannot rediscover host modules.
+if [ -n "${APPIMAGE_ENCHANT_PAYLOAD:-}" ]; then
+    test -f "$APPIMAGE_ENCHANT_PAYLOAD/usr/lib/libenchant-2.so.2"
+    cp -a "$APPIMAGE_ENCHANT_PAYLOAD/usr/." "$APPDIR/usr/"
+    (
+        docs="$APPDIR/usr/share/doc/magnolie-organizer/spelling-source"
+        cd "$docs"
+        sha256sum -c --quiet SHA256SUMS
+    )
+    (
+        profil=$(mktemp -d)
+        trap 'rm -rf -- "$profil"' EXIT
+        HOME="$profil" XDG_CONFIG_HOME="$profil" XDG_DATA_HOME="$profil" \
+            LD_LIBRARY_PATH="$APPDIR/usr/lib/$MULTIARCH:$APPDIR/usr/lib" \
+            PYTHONHOME="$APPDIR/usr" PYTHONPATH="$APPDIR/usr/lib/python3/dist-packages" \
+            PYENCHANT_LIBRARY_PATH="$APPDIR/usr/lib/libenchant-2.so.2" \
+            XDG_DATA_DIRS="$APPDIR/usr/share" "$APPDIR/usr/bin/python3" -S -B \
+            "$WURZEL/pruefungen/test_appimage_spelling.py" "$APPDIR"
+    )
+fi
+
 # Typelibs und die von linuxdeploy erzeugte ELF-Closure muessen dieselbe
 # EDS/libical-ABI beschreiben. Host-Fallbacks wuerden Arch mit ABI 4 brechen.
 typelib_pfad="$APPDIR/usr/lib/$MULTIARCH/girepository-1.0"
@@ -519,6 +541,9 @@ MULTIARCH=x86_64-linux-gnu
 export PATH="$APPDIR/usr/bin:$PATH"
 export PYTHONHOME="$APPDIR/usr"
 export PYTHONPATH="$APPDIR/usr/lib/python3/dist-packages"
+if [ -d "$APPDIR/usr/lib/enchant-2" ]; then
+    export PYENCHANT_LIBRARY_PATH="$APPDIR/usr/lib/libenchant-2.so.2"
+fi
 export PYTHONTZPATH="$APPDIR/usr/share/zoneinfo"
 export LD_LIBRARY_PATH="$APPDIR/usr/lib/$MULTIARCH:$APPDIR/usr/lib:${LD_LIBRARY_PATH:-}"
 export GI_TYPELIB_PATH="$APPDIR/usr/lib/$MULTIARCH/girepository-1.0"

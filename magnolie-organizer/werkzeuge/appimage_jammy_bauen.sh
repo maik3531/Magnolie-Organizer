@@ -22,7 +22,7 @@ PROOT="$PROOT_WURZEL/usr/bin/proot"
 SNAPSHOT=20260820T000000Z
 BASIS_STAND="$SNAPSHOT-openssl-theme1-recurrence-tzdata1-cairo1-eds-soup2-compat1-pdf1-audio1-ibus1"
 
-for befehl in curl dpkg-deb dpkg-parsechangelog sha256sum tar timeout; do
+for befehl in bwrap curl dpkg-deb dpkg-parsechangelog dpkg-query sha256sum tar timeout; do
     command -v "$befehl" >/dev/null || {
         printf '%s\n' "Fehlendes Werkzeug fuer den rootlosen AppImage-Bau: $befehl" >&2
         exit 1
@@ -66,7 +66,7 @@ apt_ausfuehren() {
     for pause in 0 15 45; do
         [ "$pause" -eq 0 ] || sleep "$pause"
         if timeout --foreground "$zeitlimit" "$PROOT" \
-                -0 -r "$ROOTFS" -b /dev -b /proc -w / \
+                -0 -r "${APT_WURZEL:-$ROOTFS}" -b /dev -b /proc -w / \
                 /usr/bin/env DEBIAN_FRONTEND=noninteractive \
                 /usr/bin/apt-get -o APT::Sandbox::User=root \
                 -o Acquire::Retries=2 -o Acquire::http::Timeout=30 \
@@ -109,9 +109,20 @@ if [ ! -e "$ROOTFS/usr/lib/x86_64-linux-gnu/libfakekey.so.0" ]; then
     apt_ausfuehren install -y --no-install-recommends libfakekey0 libxtst6
 fi
 
+# Keep build dependencies and their APT upgrades out of the platform runtime.
+SPELL_ARBEIT=$(mktemp -d "$ARBEIT/spelling-XXXXXX")
+trap 'rm -rf -- "$SPELL_ARBEIT"' EXIT
+cp -a --reflink=auto "$ROOTFS" "$SPELL_ARBEIT/root"
+APT_WURZEL="$SPELL_ARBEIT/root" apt_ausfuehren install -y --no-install-recommends \
+    make g++ pkg-config libglib2.0-dev libhunspell-dev libpspell-dev hspell zlib1g-dev \
+    python3-enchant hunspell-en-us hunspell-de-de
+/bin/sh "$WURZEL/werkzeuge/appimage_enchant.sh" "$SPELL_ARBEIT/root" "$SPELL_ARBEIT" \
+    "$ARBEIT/spelling-source-cache" "$SNAPSHOT"
+
 "$PROOT" -0 -r "$ROOTFS" -b /dev -b /proc -b "$WURZEL" -b "$HANDBUCH" -b "$ARBEIT" \
     -b "$(dirname -- "$AUSGABE")" -w "$WURZEL" \
     /usr/bin/env MAGNOLIE_CONTRIBUTOR_HASH="${MAGNOLIE_CONTRIBUTOR_HASH:-}" \
     SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-}" APPIMAGE_BUILD_DIR="$BAU/appimage" \
+    APPIMAGE_ENCHANT_PAYLOAD="$SPELL_ARBEIT/payload" \
     APPIMAGE_TOOL_DIR="$BAU/werkzeuge" /bin/sh werkzeuge/appimage_bauen.sh \
     "$AUSGABE"
