@@ -1,0 +1,41 @@
+
+        // Refs #860: exercise the actual C# bridge and generated catalog.
+        var kalundborgRows = new string[][] {
+            new[] { "2025-12-20", "2026-01-04", "Christmas break", "Weihnachtsferien", "Juleferie" },
+            new[] { "2026-02-07", "2026-02-15", "Winter break", "Winterferien", "Vinterferie" },
+            new[] { "2026-03-28", "2026-04-06", "Easter break", "Osterferien", "Påskeferie" },
+            new[] { "2026-05-14", "2026-05-17", "Ascension break", "Ferien zu Christi Himmelfahrt", "Kristi Himmelfartsferie" },
+            new[] { "2026-05-23", "2026-05-25", "Pentecost break", "Pfingstferien", "Pinseferie" },
+            new[] { "2026-06-05", "2026-06-05", "Constitution Day — school closure", "Verfassungstag – schulfrei", "Grundlovsdag" },
+            new[] { "2028-10-14", "2028-10-22", "Autumn break", "Herbstferien", "Efterårsferie" },
+            new[] { "2028-12-21", "2029-01-02", "Christmas break", "Weihnachtsferien", "Juleferie" }
+        };
+        var kalundborgAreas = new[] { "DK-KALUNDBORG", "DK-ROSKILDE", "DK-VEJLE", "DK-AARHUS", "DK-AALBORG", "DK-ODENSE" };
+        var kalundborgLanguages = new[] { "en", "de", "da" };
+        var kalundborgPrevious = CultureInfo.CurrentUICulture;
+        try {
+            for (var languageIndex = 0; languageIndex < kalundborgLanguages.Length; languageIndex++) {
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(kalundborgLanguages[languageIndex]);
+                foreach (var area in kalundborgAreas) {
+                    var full = await Fetch(_ => throw new InvalidOperationException("Unexpected HTTP"), country: "DK", region: area, years: [2026, 2027, 2028], school: true);
+                    var off = await Fetch(_ => throw new InvalidOperationException("Unexpected HTTP"), country: "DK", region: area, years: [2026, 2027, 2028], school: false);
+                    Check(!full.Value.TryGetProperty("fehler", out _) && !off.Value.TryGetProperty("fehler", out _), area + ": bridge error");
+                    var entries = full.Value.GetProperty("feiertage").EnumerateArray().ToArray();
+                    var schoolRows = entries.Where(row => row.GetProperty("art").GetString() == "school-holiday").ToArray();
+                    var offRows = off.Value.GetProperty("feiertage").EnumerateArray().ToArray();
+                    bool HasRegion(JsonElement row, string region) => row.GetProperty("regions").EnumerateArray().Any(code => code.GetString() == region);
+                    Check(entries.Length > 0 && full.Requests.Count == 0 && off.Requests.Count == 0, area + ": empty or HTTP");
+                    Check(offRows.Select(row => row.GetRawText()).SequenceEqual(entries.Where(row => row.GetProperty("art").GetString() != "school-holiday").Select(row => row.GetRawText())), area + ": public entries changed");
+                    Check(Scopes(full).SetEquals(Scopes(off)) && !Scopes(full).Any(value => value.Contains("|school-holiday|")), area + ": coverage changed");
+                    Check(schoolRows.All(row => row.GetProperty("country").GetString() == "DK" && !row.GetProperty("nationwide").GetBoolean() && HasRegion(row, area)), area + ": scope leakage");
+                    foreach (var expected in kalundborgRows) {
+                        var matches = schoolRows.Where(row => row.GetProperty("von").GetString() == expected[0] &&
+                            row.GetProperty("bis").GetString() == expected[1] && row.GetProperty("providerType").GetString() == "School" &&
+                            row.GetProperty("temporalScope").GetString() == "FullDay" && HasRegion(row, "DK-KALUNDBORG")).ToArray();
+                        Check(matches.Length == (area == kalundborgAreas[0] ? 1 : 0), area + ": " + expected[0]);
+                        if (area == kalundborgAreas[0]) Check(matches[0].GetProperty("name").GetString() == expected[languageIndex + 2], area + ": locale " + expected[0]);
+                    }
+                }
+            }
+        } finally { CultureInfo.CurrentUICulture = kalundborgPrevious; }
+        Console.WriteLine("KALUNDBORG_CSHARP_OK 18 area/language pairs; 8 exact intervals in each target locale");
