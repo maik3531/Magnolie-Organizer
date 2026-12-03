@@ -1,0 +1,37 @@
+name: Zeitnachweis Notes 860
+on:
+  push:
+    branches: [review/zeit-farben-860-ci-20261203]
+    paths: ['patches/zeit-farben-860-ci/notes-ci.patch', '.github/workflows/zeit-farben-860-ci.yml']
+permissions:
+  contents: read
+jobs:
+  notes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Pruefpatch anwenden
+        run: git apply --check patches/zeit-farben-860-ci/notes-ci.patch && git apply patches/zeit-farben-860-ci/notes-ci.patch
+      - name: Android SDK vorbereiten
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          test -f "$ANDROID_HOME/platforms/android-37.2/android.jar"
+      - name: Notes Zeiterfassung, Karten und Monatsdruck
+        working-directory: magnolie-notes
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          bash gradlew --no-daemon --max-workers 2 -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.ZeitTagAnzeigeTest' --tests '*.ZeitMonatsDruckUiTest' --tests '*.ZeitDruckTest'
+      - name: Ergebniszahlen
+        if: always()
+        working-directory: magnolie-notes
+        run: |
+          python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          for path in sorted(pathlib.Path('app/build/test-results/testReleaseUnitTest').glob('TEST-*.xml')):
+              suite = ET.parse(path).getroot()
+              print(suite.get('name'), 'tests', suite.get('tests'), 'failures', suite.get('failures'), 'errors', suite.get('errors'), 'skipped', suite.get('skipped'))
+          PY

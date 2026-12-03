@@ -1,0 +1,255 @@
+diff --git a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitDruckvorlage.kt b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitDruckvorlage.kt
+index c2924c4384d848c81b1b52e89130ce77a8a0461d..ff41821356c9ba01ea818e46e1c177d8d711a8e6 100644
+--- a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitDruckvorlage.kt
++++ b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitDruckvorlage.kt
+@@ -3,7 +3,6 @@ package io.gitlab.maik3531.magnolienotes.daten
+ import android.icu.text.DateTimePatternGenerator
+ import android.icu.text.SimpleDateFormat
+ import android.icu.util.TimeZone
+-import java.time.DayOfWeek
+ import java.time.LocalDateTime
+ import java.time.YearMonth
+ import java.time.ZoneOffset
+@@ -47,8 +46,7 @@ object ZeitDruckvorlage {
+         val rows = buildString {
+             for (day in days.sorted()) {
+                 val date = month.atDay(day)
+-                val holidays = calendar.names(date)
+-                val style = if (holidays.isNotEmpty()) "holiday" else if (date.dayOfWeek == DayOfWeek.SUNDAY) "sunday" else ""
++                val style = calendar.markierung(date).art.cssKlasse
+                 val records: List<Zeiteintrag?> = selected[day]?.map { it } ?: listOf(null)
+                 for (entry in records) {
+                     val start = entry?.localStart() ?: date.atStartOfDay()
+diff --git a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitKalender.kt b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitKalender.kt
+index 15166fd7ba129e3d9900b3c3b8b5a73d1fc8d46c..88422eb681d047bcaf3e3c6afef94bd9636fee2b 100644
+--- a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitKalender.kt
++++ b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitKalender.kt
+@@ -1,6 +1,7 @@
+ package io.gitlab.maik3531.magnolienotes.daten
+ 
+ import kotlinx.serialization.Serializable
++import java.time.DayOfWeek
+ import java.time.LocalDate
+ 
+ /** Read-only projection of the paired Organizer's existing calendar settings. */
+@@ -23,6 +24,8 @@ data class ZeitKalender(
+         return this
+     }
+ 
++    internal fun markierung(date: LocalDate) = ZeitTagMarkierung(date.dayOfWeek == DayOfWeek.SUNDAY, names(date))
++
+     fun names(date: LocalDate): List<String> {
+         if (!enabled) return emptyList()
+         fun normalized(value: String): String = value.trim().uppercase(java.util.Locale.ROOT).let {
+@@ -38,3 +41,16 @@ data class ZeitKalender(
+ @Serializable
+ data class ZeitFeiertag(val date: String, val name: String, val country: String,
+                        val nationwide: Boolean = false, val regions: Set<String> = emptySet())
++
++/** The holiday takes colour precedence; the local Sunday and all applicable names remain readable. */
++internal enum class ZeitTagArt(val cssKlasse: String) {
++    Normal(""), Sonntag("sunday"), Feiertag("holiday")
++}
++
++internal data class ZeitTagMarkierung(val sonntag: Boolean, val feiertage: List<String>) {
++    val art: ZeitTagArt get() = when {
++        feiertage.isNotEmpty() -> ZeitTagArt.Feiertag
++        sonntag -> ZeitTagArt.Sonntag
++        else -> ZeitTagArt.Normal
++    }
++}
+diff --git a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeitMonate.kt b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeitMonate.kt
+index 33c8fe1fe2fa504e0df6f47a32671595c8992bc2..2257729893a302e39029affeaa36ef256e8486f0 100644
+--- a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeitMonate.kt
++++ b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeitMonate.kt
+@@ -88,7 +88,11 @@ internal fun ZeitMonate(stand: ZeiterfassungStand, speichert: Boolean, speichern
+                     picked = if (checked) picked + day else picked - day
+                 }), verticalAlignment = Alignment.CenterVertically) {
+                 Checkbox(day in picked, null, enabled = !speichert)
+-                Text(dayFormat.format(month.atDay(day)))
++                val datum = month.atDay(day)
++                val tag = zeitTagAnzeige(datum, stand.calendar, locale)
++                // The selector's localized date already includes the weekday.
++                Text(listOf(dayFormat.format(datum), tag.feiertage).filter { it.isNotEmpty() }.joinToString(" · "),
++                    modifier = tag.hintergrund, color = Magnolie.tinte)
+             }
+         }
+         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+diff --git a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeige.kt b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeige.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e34382d7d76f4f11cad72cb4ded5535a54a1684e
+--- /dev/null
++++ b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeige.kt
+@@ -0,0 +1,34 @@
++package io.gitlab.maik3531.magnolienotes.ui
++
++import androidx.compose.foundation.background
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.remember
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.graphics.Color
++import io.gitlab.maik3531.magnolienotes.daten.ZeitKalender
++import io.gitlab.maik3531.magnolienotes.daten.ZeitTagArt
++import io.gitlab.maik3531.magnolienotes.daten.ZeitTagMarkierung
++import java.time.LocalDate
++import java.time.format.TextStyle
++import java.util.Locale
++
++internal data class ZeitTagAnzeige(val farbe: Color?, val hinweis: String, val feiertage: String) {
++    val hintergrund: Modifier get() = farbe?.let { Modifier.background(it) } ?: Modifier
++}
++
++// Match the existing dates in the printed timesheet. Both surfaces use explicit dark ink.
++internal fun ZeitTagMarkierung.anzeige(datum: LocalDate, locale: Locale): ZeitTagAnzeige {
++    val farbe = when (art) {
++        ZeitTagArt.Feiertag -> Color(0xFFE8F0EB)
++        ZeitTagArt.Sonntag -> Color(0xFFF4EFE5)
++        ZeitTagArt.Normal -> return ZeitTagAnzeige(null, "", "")
++    }
++    val namen = feiertage.joinToString(", ")
++    val hinweis = listOf(datum.dayOfWeek.getDisplayName(TextStyle.FULL, locale), namen)
++        .filter { it.isNotEmpty() }.joinToString(" · ")
++    return ZeitTagAnzeige(farbe, hinweis, namen)
++}
++
++@Composable
++internal fun zeitTagAnzeige(datum: LocalDate, kalender: ZeitKalender, locale: Locale): ZeitTagAnzeige =
++    remember(datum, kalender, locale) { kalender.markierung(datum).anzeige(datum, locale) }
+diff --git a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeiterfassungBlatt.kt b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeiterfassungBlatt.kt
+index f3fd643456ff2e97041ccc6660562b82d0ea66cf..c45d864fb8938af6a6c84bf82cacabd46c4ec218 100644
+--- a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeiterfassungBlatt.kt
++++ b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeiterfassungBlatt.kt
+@@ -98,7 +98,11 @@ fun ZeiterfassungBlatt(stand: ZeiterfassungStand, speichert: Boolean, speichern:
+             val zone = TimeZone.getTimeZone(ZoneId.of(entry.zone))
+             fun time(minute: Long) = entry.displayTime(minute, locale, DateFormat.is24HourFormat(context))
+             fun date(minute: Long) = DateFormat.getDateFormat(context).apply { timeZone = zone }.format(Date(minute * 60000))
+-            Wertzeile(stringResource(R.string.zeit_beginn), date(entry.startMinute) + " · " + time(entry.startMinute))
++            // Monthly time reports book the whole record to its original local start date.
++            val tag = zeitTagAnzeige(entry.localStart().toLocalDate(), stand.calendar, locale)
++            val beginn = listOf(date(entry.startMinute), time(entry.startMinute), tag.hinweis)
++                .filter { it.isNotEmpty() }.joinToString(" · ")
++            Wertzeile(stringResource(R.string.zeit_beginn), beginn, tag.hintergrund)
+             Wertzeile(stringResource(R.string.zeit_ende), entry.endMinute?.let { date(it) + " · " + time(it) }
+                 ?: stringResource(if (stand.isPaused(entry, now)) R.string.zeit_pause_aktiv else R.string.zeit_laufend))
+             if (entry.endMinute == null) {
+diff --git a/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/ZeitMonatsDruckUiTest.kt b/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/ZeitMonatsDruckUiTest.kt
+index 5dfc505ce4894f65bf398d7c614cd32bb686f52e..415c2c46fb47b9222b5380f0f166979c49d2ba0a 100644
+--- a/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/ZeitMonatsDruckUiTest.kt
++++ b/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/ZeitMonatsDruckUiTest.kt
+@@ -47,14 +47,17 @@ class ZeitMonatsDruckUiTest {
+     private var saves = 0
+     private var registrations = 0
+ 
+-    private fun launch() {
++    private fun launch(karte: String? = null) {
+         controller = Robolectric.buildActivity(ComponentActivity::class.java).create()
+         view = ComposeView(controller!!.get()); view.setParentCompositionContext(recomposer)
+         controller!!.get().setContentView(view)
+         scope.launch { recomposer.runRecomposeAndApplyChanges() }
+         view.setContent { MagnolieThema {
+             androidx.compose.material3.Text(selection.value?.name.orEmpty())
+-            if (visible.value) ZeitMonate(time.value, false,
++            if (karte != null) ZeiterfassungBlatt(time.value, false,
++                { change, done -> saves++; time.value = change(time.value); done() },
++                karte, {}, {}, {}, { _, _ -> })
++            else if (visible.value) ZeitMonate(time.value, false,
+                 { change, done -> saves++; time.value = change(time.value); done() }, {}, PapierkorbEinstellungen(trash.value, 0),
+                 beiEntfernen = if (nativeRemoval) ({ entries, month, policy, done ->
+                     removedScopes += month; time.value = time.value.removeLocal(entries, month = month, papierkorb = policy); done()
+@@ -162,5 +165,43 @@ class ZeitMonatsDruckUiTest {
+         assertEquals(0, saves)
+     }
+ 
++    private fun kalender() = ZeitKalender(true, "DE", setOf("SN"), listOf(
++        ZeitFeiertag("2026-11-18", "Buß- und Bettag", "DE", regions = setOf("DE-SN")),
++        ZeitFeiertag("2026-11-18", "Fremde Region", "DE", regions = setOf("BY"))))
++
++    @Test fun historyShowsRegionalHolidayBesideStartOfMeetingUsingItsOwnTimeZone() {
++        // Tuesday in UTC, Wednesday 00:30 at the recorded location.
++        val start = Instant.parse("2026-11-17T23:30:00Z").epochSecond / 60
++        val meeting = Zeiteintrag(startMinute = start, endMinute = start + 120, pauseMinutes = 15,
++            zone = "Europe/Berlin", type = "Meeting")
++        time.value = time.value.copy(entries = listOf(meeting), calendar = kalender())
++        launch("history")
++        fun visibleLabels() = nodes().joinToString("\n") { text(it) }
++        assertTrue(visibleLabels().contains("Meeting"))
++        assertTrue(visibleLabels().contains("Mittwoch · Buß- und Bettag"))
++        assertFalse(visibleLabels().contains("Fremde Region"))
++        time.value = time.value.copy(calendar = kalender().copy(enabled = false)); frames()
++        assertFalse(visibleLabels().contains("Buß- und Bettag"))
++        assertEquals(listOf(meeting), time.value.entries); assertEquals(105L, meeting.totalMinutes())
++        assertEquals(0, saves)
++    }
++
++    @Test fun runningShiftDisplaysLocalizedSundayEvenWithoutHolidaySync() {
++        val shift = entry(1).copy(endMinute = null, type = "Stationsdienst")
++        time.value = time.value.copy(entries = listOf(shift), calendar = ZeitKalender())
++        launch("tracking")
++        val labels = nodes().joinToString("\n") { text(it) }
++        assertTrue(labels.contains("Stationsdienst")); assertTrue(labels.contains("Sonntag"))
++        assertEquals(listOf(shift), time.value.entries); assertEquals(0, saves)
++    }
++
++    @Test fun monthDaySelectorShowsOnlyApplicableHolidayNames() {
++        time.value = time.value.copy(entries = listOf(entry(1)), calendar = kalender())
++        launch(); click(checks().single())
++        val labels = nodes().joinToString("\n") { text(it) }
++        assertTrue(labels.contains("Buß- und Bettag")); assertFalse(labels.contains("Fremde Region"))
++        assertEquals(0, saves)
++    }
++
+     @After fun close() { controller?.pause()?.stop()?.destroy(); recomposer.cancel(); scope.cancel() }
+ }
+diff --git a/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeigeTest.kt b/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeigeTest.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..f4a051018df34a0eeacccb17a49e462f72683d54
+--- /dev/null
++++ b/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeigeTest.kt
+@@ -0,0 +1,47 @@
++package io.gitlab.maik3531.magnolienotes.ui
++
++import io.gitlab.maik3531.magnolienotes.daten.ZeitFeiertag
++import io.gitlab.maik3531.magnolienotes.daten.ZeitKalender
++import io.gitlab.maik3531.magnolienotes.daten.Zeiteintrag
++import java.time.Instant
++import java.time.LocalDate
++import java.util.Locale
++import org.junit.Assert.*
++import org.junit.Test
++
++class ZeitTagAnzeigeTest {
++    private val so = LocalDate.of(2026, 11, 1)
++    private val werktag = LocalDate.of(2026, 11, 18)
++    private val kalender = ZeitKalender(true, "DE", setOf("SN"), listOf(
++        ZeitFeiertag(werktag.toString(), "Buß- und Bettag", "DE", regions = setOf("DE-SN")),
++        ZeitFeiertag(so.toString(), "Test-Sonntagsfeiertag", "DE", nationwide = true),
++        ZeitFeiertag(so.toString(), "Ausland", "AT", nationwide = true)))
++
++    @Test fun regularSundayHolidayAndCoincidenceKeepTextAndDistinctColours() {
++        fun label(day: LocalDate, cal: ZeitKalender = kalender) = cal.markierung(day).anzeige(day, Locale.GERMANY)
++        val normal = label(werktag.plusDays(1)); val nurSonntag = label(so, kalender.copy(enabled = false))
++        val nurFeiertag = label(werktag); val zusammen = label(so)
++        assertNull(normal.farbe); assertEquals("", normal.hinweis)
++        assertEquals("Sonntag", nurSonntag.hinweis); assertNotNull(nurSonntag.farbe)
++        assertEquals("Mittwoch · Buß- und Bettag", nurFeiertag.hinweis); assertNotNull(nurFeiertag.farbe)
++        assertNotEquals(nurSonntag.farbe, nurFeiertag.farbe)
++        assertEquals("Sonntag · Test-Sonntagsfeiertag", zusammen.hinweis)
++        assertEquals(nurFeiertag.farbe, zusammen.farbe)
++        assertNull(label(werktag, kalender.copy(regions = setOf("BY"))).farbe)
++        assertNull(label(werktag, kalender.copy(enabled = false)).farbe)
++        assertEquals(nurFeiertag, label(werktag, kalender.copy(regions = emptySet())))
++        assertEquals("Sunday · Test-Sonntagsfeiertag", kalender.markierung(so).anzeige(so, Locale.US).hinweis)
++    }
++
++    @Test fun overnightBookingRemainsOnItsLocalStartDayForAnyActivity() {
++        val start = Instant.parse("2026-11-01T02:00:00Z").epochSecond / 60
++        for (kind in listOf("Meeting", "Arbeit", "Frei benannter Nachtdienst")) {
++            val entry = Zeiteintrag(startMinute = start, endMinute = start + 510, pauseMinutes = 30,
++                zone = "America/New_York", type = kind)
++            assertEquals(LocalDate.of(2026, 10, 31), entry.localStart().toLocalDate())
++            assertEquals(so, entry.localEnd()!!.toLocalDate())
++            assertNull(kalender.markierung(entry.localStart().toLocalDate()).anzeige(entry.localStart().toLocalDate(), Locale.US).farbe)
++            assertEquals(480L, entry.totalMinutes())
++        }
++    }
++}
