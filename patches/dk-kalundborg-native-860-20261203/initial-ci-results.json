@@ -1,0 +1,264 @@
+{
+  "review": "b80f87c04cdb629c288d7eedde10d0921fee1f6f",
+  "base": "05d9ab8aed0afdf88a53c1cf9e7568501e88efb3",
+  "run": 47201531473,
+  "guard": 47201531300,
+  "patchBlob": "da773f4bd071f14faff42ad5a0ad6de7f15ffdf5",
+  "jobs": [
+    {
+      "id": 144594206407,
+      "name": "host (swift, macos-15)",
+      "status": "in_progress",
+      "conclusion": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Apply exact catalog patch and bind generated data",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5
+        },
+        {
+          "name": "Actual CSharp bridge",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6
+        },
+        {
+          "name": "Actual Swift service",
+          "status": "in_progress",
+          "conclusion": null,
+          "number": 7
+        },
+        {
+          "name": "Actual Kotlin service JVM",
+          "status": "pending",
+          "conclusion": null,
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "pending",
+          "conclusion": null,
+          "number": 15
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "pending",
+          "conclusion": null,
+          "number": 16
+        }
+      ]
+    },
+    {
+      "id": 144594206776,
+      "name": "host (kotlin, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Apply exact catalog patch and bind generated data",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5
+        },
+        {
+          "name": "Actual CSharp bridge",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6
+        },
+        {
+          "name": "Actual Swift service",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7
+        },
+        {
+          "name": "Actual Kotlin service JVM",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ]
+    },
+    {
+      "id": 144594206938,
+      "name": "host (csharp, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Apply exact catalog patch and bind generated data",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Actual CSharp bridge",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Actual Swift service",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7
+        },
+        {
+          "name": "Actual Kotlin service JVM",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": 144594206776,
+      "name": "host (kotlin, ubuntu-24.04)",
+      "conclusion": "success",
+      "lines": [
+        "2026-12-03T20:58:07.5168342Z {\"ok\": true, \"countries\": 36, \"entries\": 3036, \"generatedFiles\": 10, \"checkOnly\": false}",
+        "2026-12-03T20:58:08.1474807Z {\"ok\": true, \"countries\": 36, \"entries\": 3036, \"generatedFiles\": 10, \"checkOnly\": true}",
+        "2026-12-03T20:58:09.2465362Z \u001b[36;1mprint(\"KALUNDBORG_KOTLIN_OK\")\u001b[0m",
+        "2026-12-03T20:59:30.2136143Z   \"junit\": {",
+        "2026-12-03T20:59:30.2136314Z     \"tests\": 68,",
+        "2026-12-03T20:59:30.2136468Z     \"failures\": 0,",
+        "2026-12-03T20:59:30.2136633Z     \"errors\": 0,",
+        "2026-12-03T20:59:30.2136796Z     \"skipped\": 0",
+        "2026-12-03T20:59:30.3234465Z KALUNDBORG_KOTLIN_OK"
+      ]
+    },
+    {
+      "id": 144594206938,
+      "name": "host (csharp, ubuntu-24.04)",
+      "conclusion": "success",
+      "lines": [
+        "2026-12-03T20:58:12.4855691Z {\"ok\": true, \"countries\": 36, \"entries\": 3036, \"generatedFiles\": 10, \"checkOnly\": false}",
+        "2026-12-03T20:58:13.0671859Z {\"ok\": true, \"countries\": 36, \"entries\": 3036, \"generatedFiles\": 10, \"checkOnly\": true}",
+        "2026-12-03T20:58:14.3270377Z \u001b[36;1mgrep -F 'KALUNDBORG_CSHARP_OK' \"$RUNNER_TEMP/kalundborg-csharp.log\"\u001b[0m",
+        "2026-12-03T20:58:33.5621810Z     0 Warning(s)",
+        "2026-12-03T20:58:33.5622130Z     0 Error(s)",
+        "2026-12-03T20:58:33.5623247Z KALUNDBORG_CSHARP_OK 18 area/language pairs; 8 exact intervals in each target locale",
+        "2026-12-03T20:58:33.5690270Z {\"total\":149,\"passed\":149,\"failed\":0,\"runtime\":\"8.0.34\",\"scope\":\"actual C# methods / offline HTTP / Linux source host\"}",
+        "2026-12-03T20:58:33.5691002Z KALUNDBORG_CSHARP_OK 18 area/language pairs; 8 exact intervals in each target locale"
+      ]
+    }
+  ]
+}
