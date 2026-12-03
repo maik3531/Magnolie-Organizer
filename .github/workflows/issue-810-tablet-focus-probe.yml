@@ -1,20 +1,20 @@
-name: Verify native Tablet viewport resizing on API 35
+name: Measure baseline Tablet keyboard and native touch targets on API 35
 
 on:
   push:
-    branches: [work/810-android-container-probe]
+    branches: [work/810-android-original-host-probe]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: issue-810-android-container-probe
+  group: issue-810-android-original-host-probe
   cancel-in-progress: false
 
 jobs:
   focus:
-    if: github.ref == 'refs/heads/work/810-android-container-probe'
+    if: github.ref == 'refs/heads/work/810-android-original-host-probe'
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     env:

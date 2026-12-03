@@ -8,18 +8,15 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.Insets
 import android.net.Uri
 import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
 import android.print.PrintManager
 import android.text.InputType
-import android.view.WindowInsets
 import android.webkit.*
 import android.widget.CheckBox
 import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.webkit.JavaScriptReplyProxy
@@ -200,8 +197,19 @@ class MainActivity : Activity() {
         startupMark(StartupPhase.WEBVIEW_CREATE_BEGIN)
         web = WebView(this)
         startupMark(StartupPhase.WEBVIEW_CREATE_END)
-        val bookBackground = Color.rgb(38,55,46)
-        web.setBackgroundColor(bookBackground)
+        // Target 35 edge-to-edge: keep binder controls outside system bars and the IME.
+        web.setOnApplyWindowInsetsListener { view, insets ->
+            if (Build.VERSION.SDK_INT >= 30) {
+                val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.ime())
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            } else {
+                @Suppress("DEPRECATION")
+                view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+                    insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+            }
+            insets
+        }
+        web.setBackgroundColor(Color.rgb(38,55,46))
         secureSettings(web)
         web.settings.javaScriptEnabled = true
         web.settings.builtInZoomControls = true
@@ -252,26 +260,7 @@ class MainActivity : Activity() {
                 dispatch(parseObject(raw))
             } catch (_: Exception) { respond("error", getString(R.string.failed)) }
         }
-        // Resize the actual WebView when the IME appears so the document can reflow.
-        // The padding belongs to the parent that measures the browser viewport.
-        setContentView(FrameLayout(this).apply {
-            setBackgroundColor(bookBackground)
-            setOnApplyWindowInsetsListener { frame, insets ->
-                if (Build.VERSION.SDK_INT >= 30) {
-                    val handled = WindowInsets.Type.systemBars() or WindowInsets.Type.ime()
-                    val occupied = insets.getInsets(handled)
-                    frame.setPadding(occupied.left, occupied.top, occupied.right, occupied.bottom)
-                    WindowInsets.Builder(insets).setInsets(handled, Insets.NONE).build()
-                } else {
-                    @Suppress("DEPRECATION")
-                    frame.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
-                        insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
-                    @Suppress("DEPRECATION")
-                    insets.replaceSystemWindowInsets(0, 0, 0, 0)
-                }
-            }
-            addView(web)
-        })
+        setContentView(web)
         startupMark(StartupPhase.LOAD_URL)
         web.loadUrl(START)
     }
