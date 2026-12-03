@@ -24,6 +24,7 @@ class NoteDevice:
         self.text_commands = []
         self.actions = {}
         self.restarts = 0
+        self.back_count = 0
 
     def xml(self):
         top = ET.Element('hierarchy', rotation='0')
@@ -33,6 +34,8 @@ class NoteDevice:
 
         def node(action, label, kind='Button', resource='', desc=''):
             y = 70 * (len(self.actions) + 1)
+            if action == 'create' and self.back_count:
+                y += 100
             bounds = (20, y, 620, y + 60)
             self.actions[bounds] = action
             return ET.SubElement(web, 'node', {
@@ -96,7 +99,17 @@ class NoteDevice:
         if args == ['shell', 'wm', 'size']:
             return 'Physical size: 1280x800'
         if args == ['shell', 'dumpsys', 'window', 'displays']:
-            return f'mCurrentFocus=Window{{123 u0 {PACKAGE}/.MainActivity}}'
+            cover_dialog = self.screen == 'dialog' and self.defect in (
+                'dialog-ime', 'dialog-ime-stays', 'dialog-ime-changes-title')
+            cover_body = self.screen == 'editor' and self.defect == 'body-ime'
+            visible = (cover_dialog and (not self.back_count or self.defect == 'dialog-ime-stays')) or cover_body
+            return (f'mCurrentFocus=Window{{123 u0 {PACKAGE}/.MainActivity}}\n'
+                    f'  InsetsSource id=3 type=ime frame=[0,145][1280,800] visible={str(visible).lower()}')
+        if args == ['shell', 'input', 'keyevent', 'KEYCODE_BACK']:
+            self.back_count += 1
+            if self.defect == 'dialog-ime-changes-title':
+                self.title = 'Unexpected replacement'
+            return ''
         if args == ['shell', 'dumpsys', 'input_method']:
             return 'mInputShown=true'
         if args[:3] == ['shell', 'uiautomator', 'dump']:
@@ -162,6 +175,29 @@ class NoteFocusTests(unittest.TestCase):
             flow.Screen(root, PACKAGE).button((marker,), row=True)
         button.set('text', marker + ' Page 2')
         self.assertIs(flow.Screen(root, PACKAGE).button((marker,), row=True), button)
+
+    def test_covered_create_is_tapped_at_fresh_position_after_one_back(self):
+        device = NoteDevice('dialog-ime')
+        self.assertTrue(self.exercise(device)['coldReopen'])
+        self.assertEqual(device.back_count, 1)
+
+    def test_keyboard_dismissal_requires_same_title_and_uncovered_create(self):
+        for defect, reason in [('dialog-ime-stays', 'still covers Create'),
+                               ('dialog-ime-changes-title', 'named new-page title')]:
+            with self.subTest(defect=defect):
+                device = NoteDevice(defect)
+                with self.assertRaisesRegex(RuntimeError, reason):
+                    self.exercise(device)
+                self.assertEqual(device.back_count, 1)
+                self.assertEqual(device.screen, 'dialog')
+
+    def test_covered_body_is_reported_before_tap_without_dismissing_keyboard(self):
+        device = NoteDevice('body-ime')
+        with self.assertRaisesRegex(RuntimeError, 'Visible IME covers tap-body'):
+            self.exercise(device)
+        self.assertEqual(device.focus, 'title')
+        self.assertEqual(device.back_count, 0)
+        self.assertEqual([target for target, _ in device.text_commands], ['dialog-title'])
 
     def test_idless_editor_with_text_child(self):
         device = NoteDevice(child_value=True)
