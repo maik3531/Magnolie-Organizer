@@ -48,9 +48,9 @@ async function environment() {
       dialog: b.w.document.querySelector('[data-import-anwenden]')?.closest('section')?.textContent.slice(0, 1600),
       messages: b.messages.slice(-4).map(m => ({ cmd: m.cmd, id: m.id, token: m.token })) }));
   };
-  b.prepare = async () => {
+  b.prepare = async (format = 'lotus') => {
     let result, error;
-    b.w.App.macOSBetaPrepareFileImport('lotus').then(value => { result = value; }, value => { error = value; });
+    b.w.App.macOSBetaPrepareFileImport(format).then(value => { result = value; }, value => { error = value; });
     await b.until(() => result || error);
     if (error) throw error;
     assert.equal(typeof result.token, 'string'); checks++;
@@ -149,4 +149,52 @@ for (const mode of ['save-rejected', 'renderer-threw']) {
     for (const field of ['termine', 'aufgaben', 'kontakte', 'notizen']) equal(saved[field].length, 1, mode + ' retry saves exactly the retained ' + field);
   } finally { b.close(); }
 }
-console.log(`Actual OR6 helper → projected Mac UI: ${checks} checks; explicit WebCrypto, real contact preview and shared Save-ACK path; synthetic transport, no native persistence claim.`);
+
+// The Mac bridge currently has no scheduled update delivery. Exercise the
+// projected desktop callback directly at the native picker/parser boundary.
+for (const format of ['vcf', 'ldif', 'claws', 'lotus']) {
+  const b = await environment();
+  try {
+    const token = await b.prepare(format);
+    b.w.App.updateErgebnis({ ok: false, fehler: 'test update status', version: '1.0',
+      url: 'https://example.test/update', sha256: 'a'.repeat(64) });
+    const incoming = { art: format, kontakte: [{ vorname: 'Alice', nachname: 'Beispiel' }] };
+    const commit = b.w.App.macOSBetaCommitFileImport(incoming, token);
+    if (format === 'lotus') {
+      await assert.rejects(commit, /Conflict/); checks++;
+      b.w.App.macOSBetaCancelFileImport(token);
+    } else {
+      let receipt, error;
+      commit.then(value => { receipt = value; }, value => { error = value; });
+      await b.until(() => b.w.document.querySelector('[data-import-anwenden]') || error);
+      assert.ifError(error); checks++;
+      const dialog = b.w.document.querySelector('[data-import-anwenden]').closest('[role=dialog]');
+      Array.from(dialog.querySelectorAll('button')).find(button => button.textContent === 'Cancel').click();
+      await b.until(() => receipt || error);
+      assert.ifError(error); checks++;
+      equal(receipt, { ok: true, changed: false, saveConfirmed: false }, format + ' cancellation cannot claim the update as an import');
+      equal(b.t.daten().kontakte.length, 0, format + ' cancellation leaves no contact');
+      equal(b.t.daten().einstellungen.update.letzterFehler, 'test update status', format + ' retains the independent callback');
+    }
+  } finally { b.close(); }
+}
+
+for (const phase of ['picker', 'preview']) {
+  const b = await environment();
+  try {
+    const token = await b.prepare('vcf'), book = b.t.daten();
+    const changeSetting = () => { book.einstellungen.update.automatisch = !book.einstellungen.update.automatisch; };
+    if (phase === 'picker') changeSetting();
+    const commit = b.w.App.macOSBetaCommitFileImport({ art: 'vcf', kontakte: [{ vorname: 'Alice', nachname: 'Beispiel' }] }, token);
+    const rejected = assert.rejects(commit, error => error.message === 'Conflict');
+    if (phase === 'preview') {
+      await b.until(() => b.w.document.querySelector('[data-import-anwenden]')?.closest('[aria-busy]')?.getAttribute('aria-busy') === 'false');
+      changeSetting();
+      b.w.document.querySelector('[data-import-anwenden]').click();
+    }
+    await rejected; checks++;
+    equal(book.kontakte.length, 0, phase + ' setting conflict leaves no contact');
+    b.w.App.macOSBetaCancelFileImport(token);
+  } finally { b.close(); }
+}
+console.log(`Actual OR6 helper and projected Mac file import: ${checks} checks; explicit WebCrypto, real contact preview and shared Save-ACK path; synthetic transport, no native persistence claim.`);

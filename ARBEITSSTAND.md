@@ -15,6 +15,13 @@ mit „Conflict“ ab. Mit der Quellkorrektur wurde dieselbe VCF übernommen;
 Kontakt und Update-Ergebnis waren nach regulärem Schließen gespeichert.
 Der korrigierte Organizer muss noch als Paket abgenommen werden.
 
+Die Mac-Dateiimportbrücke nutzt dieselbe Kontaktvergleichsfunktion für VCF,
+LDIF und Claws. Sie bestätigt den Import erst nach tatsächlicher Übernahme
+und dem erforderlichen Speicherschritt. Installierte 2.0.30-Beta-Prüf-DMGs
+bestanden den sichtbaren macOS-Dateidialog, Import und Wiederöffnen auf
+Intel und Apple Silicon. Die finalen 2.0.31-DMGs und ihre Abnahme bleiben
+separat offen. [Nachweis in #898](https://github.com/maik3531/Magnolie-Organizer/issues/898#issuecomment-7369582752).
+
 ## Linux-Tray unter Plasma – #895
 
 Der Organizer gibt die Buchgrafik und Aktivitätsmarkierungen als direktes

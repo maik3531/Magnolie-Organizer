@@ -695,6 +695,13 @@ def project(snapshot, target):
     text = replace_once(text, "            App.importErgebnis(eingang, termineNormalisiert, pruefung); resolve();",
                         "            try { Promise.resolve(App.importErgebnis(eingang, termineNormalisiert, pruefung)).then(resolve, reject); }\n"
                         "            catch (error) { reject(error); }")
+    text = replace_once(text, "          }, () => { setupImportBeenden(); resolve(); }));",
+                        "          }, error => {\n"
+                        "            setupImportBeenden();\n"
+                        "            if (macOSBetaFileImport?.committing) reject(error); else resolve();\n"
+                        "          }));")
+    apply_file = "      const { teile, doppelt, counts, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);"
+    text = replace_once(text, apply_file, "      macOSBetaFileImportWillApply();\n" + apply_file)
     text = replace_once(text, "      zettel(text);\n      setupImportBeenden();\n    },\n    printErgebnis(nutzlast) {",
                         "      macOSBetaFileImportNotice(text);\n      setupImportBeenden();\n    },\n    printErgebnis(nutzlast) {")
     calendar_import = snapshot[str((BETA / "Projection/system-calendar-import.js").relative_to(REPO))].decode()
