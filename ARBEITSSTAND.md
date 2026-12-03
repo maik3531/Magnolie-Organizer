@@ -125,6 +125,15 @@ und `gtk-webkit` unter Debian 13. GTK/WebKit prüfte 20 Sprachen, die
 Startressourcen und die native Brücke. Das DEB wurde nicht neu gebaut.
 Die separate Firewallprüfung wurde nicht ausgeführt.
 
+## macOS-Editorprüfung auf Intel – #810
+
+Der Folgepatch trennt den Bau der Swift-Tests von ihrer Ausführung. Beide
+Phasen melden Zeitzone, Dauer und Ergebnis. Die vollständige Testsuite läuft
+mit frisch erzeugten Editordaten in UTC und Europe/Berlin. Der zweite Lauf
+kann die innerhalb derselben Prüfung gebauten Testdateien wiederverwenden.
+Pacific/Honolulu bleibt die dritte Web-Gegenprobe.
+[Prüfstand im Issue](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7378938564)
+
 ## Tablet-Produktionsgate #810 – 1. Dezember 2026
 
 Der separate Produktionspfad aus [#810](https://github.com/maik3531/Magnolie-Organizer/issues/810)

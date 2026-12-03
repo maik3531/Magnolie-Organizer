@@ -25,6 +25,28 @@ import check_calendar
 
 
 class SwiftChildLifecycleTests(unittest.TestCase):
+    def test_editor_build_and_full_suite_use_same_scratch_and_live_fixture(self):
+        env = {"TZ": "Europe/Berlin", "MACOS_BETA_EDITOR_FIXTURES": "fresh/editor-records.json"}
+        with patch.object(check_editor, "run_swift") as run:
+            check_editor.run_editor_swift("swift", Path("build"), env)
+        options = ["--scratch-path", "build", "--jobs", "2"]
+        self.assertEqual(run.call_count, 2)
+        build, tests = run.call_args_list
+        self.assertEqual(build.args, (["swift", "build", "--build-tests", *options], env))
+        self.assertEqual(build.kwargs, {"timeout": check_editor.BUILD_TIMEOUT})
+        self.assertEqual(tests.args, (["swift", "test", "--skip-build", *options], env))
+        self.assertGreater(check_editor.HOST_TIMEOUT,
+                           check_editor.JS_TIMEOUT + check_editor.BUILD_TIMEOUT + check_editor.TEST_TIMEOUT)
+
+    def test_failed_build_never_executes_stale_tests(self):
+        for failure in (subprocess.CalledProcessError(1, ["swift", "build"]),
+                        subprocess.TimeoutExpired(["swift", "build"], check_editor.BUILD_TIMEOUT)):
+            with self.subTest(failure=type(failure).__name__):
+                with patch.object(check_editor, "run_swift", side_effect=failure) as run:
+                    with self.assertRaises(type(failure)):
+                        check_editor.run_editor_swift("swift", Path("build"), {})
+                    run.assert_called_once()
+
     def test_timeout_kills_only_owned_group_and_preserves_failure(self):
         child = Mock(pid=7654321)
         child.wait.side_effect = [subprocess.TimeoutExpired(['swift'],270),
@@ -653,15 +675,16 @@ class ProjectionTests(unittest.TestCase):
     def test_current_editor_reminders_and_export(self):
         runtime = self.javascript()
         swift = os.environ.get("MACOS_BETA_SWIFT") or shutil.which("swift")
-        for zone in ["UTC", "Pacific/Honolulu", "Europe/Berlin"]:
-            with self.subTest(host_zone=zone):
-                args = [sys.executable, "tools/check_editor.py", "--js-runtime", runtime]
-                if swift and zone != "Pacific/Honolulu":
-                    args += ["--swift", swift]
-                result = subprocess.run(args, cwd=BETA, env=dict(os.environ, TZ=zone),
-                                        capture_output=True, text=True, timeout=300)
-                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                print(result.stdout.strip())
+        with tempfile.TemporaryDirectory(prefix="macOS-editor-build-") as scratch:
+            for zone in ["UTC", "Pacific/Honolulu", "Europe/Berlin"]:
+                with self.subTest(host_zone=zone):
+                    args = [sys.executable, "tools/check_editor.py", "--js-runtime", runtime]
+                    if swift and zone != "Pacific/Honolulu":
+                        args += ["--swift", swift, "--swift-scratch-path", scratch]
+                    result = subprocess.run(args, cwd=BETA, env=dict(os.environ, TZ=zone),
+                                            capture_output=True, text=True, timeout=check_editor.HOST_TIMEOUT if "--swift" in args else 300)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    print(result.stdout.strip())
         if not swift:
             print("Swift core execution NOT run in this host collection; use MACOS_BETA_SWIFT or tools/check_editor.py --swift.")
 
