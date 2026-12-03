@@ -13,6 +13,12 @@ Installation, sichtbarer Erststart und Kaltneustart der signierten APK
 bestanden im isolierten API-35-Emulator. Die vollständige Tablet- und
 Geräteabnahme bleibt offen. [Nachweis in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7377863526).
 
+Die Produktionsausgabe verwendet lokalisierte Hinweise ohne Beta-Kennzeichnung.
+Die neue signierte APK 1.0.0 zeigte den Hinweis beim Erststart und beim
+Kaltneustart im isolierten API-35-Emulator. Die installierten Bytes stimmten
+beide Male mit der geprüften APK überein. Notiz- und Geräteabnahme werden
+getrennt geprüft. [Nachweis in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7384143392).
+
 ## Mac-Paketbau und ICS-Kalenderfarben – #810
 
 Der Swift-Import liefert `icsCalendarColor` auch bei farblosen Einträgen.

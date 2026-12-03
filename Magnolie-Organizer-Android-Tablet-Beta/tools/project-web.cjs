@@ -253,11 +253,12 @@ generated.set('assets/web/tablet.js',Buffer.concat([buffers.get(path.join(root,'
 generated.set('assets/web/tablet.css',Buffer.concat([generated.get('assets/web/tablet.css'),
   Buffer.from('\n'),buffers.get(path.join(parent,'port-adapters/legacy-display.css'))]));
 const systemStrings=JSON.parse(buffers.get(path.join(root,'web/system-import-i18n.json')));
+const betaStrings = buffers.get(path.join(root,'web/beta-i18n.json')).toString();
+const beta = JSON.parse(betaStrings);
 const systemKeys=['title','copyNote','windowNote','busy','scope','allowAccess','startDate','endDate','identityConflict'];
-if (Object.keys(systemStrings).sort().join() !== Object.keys(JSON.parse(buffers.get(path.join(root,'web/beta-i18n.json')))).sort().join() ||
+if (Object.keys(systemStrings).sort().join() !== Object.keys(beta).sort().join() ||
     Object.values(systemStrings).some(value=>Object.keys(value).sort().join()!==[...systemKeys].sort().join() || systemKeys.some(key=>typeof value[key]!=='string' || !value[key].trim())))
   throw Error('Complete Android import translations in all 20 locales are required');
-generated.set('assets/web/beta-i18n.js',Buffer.from('window.TabletStrings = '+buffers.get(path.join(root,'web/beta-i18n.json'))+';\nwindow.TabletSystemStrings = '+JSON.stringify(systemStrings)+';'));
 const catalogs = {};
 let active = '/* Generated from the live canonical catalogs. */\n';
 for (const [p,b] of buffers) if (p.startsWith(desktop+'/i18n/')) {
@@ -276,7 +277,6 @@ const labels = {cancel:'Cancel', close:'Close', import_label:'Import', export_la
   save_failed:'Warning: The data could not be saved.', import_failed:'Import failed.',
   notifications:'Notifications', custom:'Custom', about:'About',
   replacement:'The current data will be backed up first and then completely replaced with this file:\n%(path)s'};
-const beta = JSON.parse(buffers.get(path.join(root,'web/beta-i18n.json')));
 const nativeStartup = JSON.parse(buffers.get(path.join(root,'web/native-startup-i18n.json')));
 const nativeStartupKeys = ['webview_title','webview_body','webview_update','webview_settings','webview_retry','webview_no_update','webview_unknown_provider'];
 if (Object.keys(nativeStartup).sort().join() !== Object.keys(beta).sort().join()) throw Error('All 20 native startup locales are required');
@@ -286,16 +286,31 @@ for (const [locale,strings] of Object.entries(nativeStartup)) {
 }
 if (Object.keys(beta).length !== 20) throw Error('All 20 beta locales are required');
 const xml = s => '"'+s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','\\"').replaceAll("'","\\'").replaceAll('\n','\\n')+'"';
+const tabletStrings = {};
 for (const [locale,strings] of Object.entries(beta)) {
   const catalog = catalogs[locale==='zh_CN'?'zh-cn':locale] || {};
+  if (releaseVersion === null) {
+    tabletStrings[locale] = strings;
+  } else {
+    // The first sentence identifies the beta. Keep the localized capability
+    // details that follow it, including the notification and consent limits.
+    const limits = strings[1].match(/^[^.。।]+[.。।]\s*(\S.*)$/u)?.[1];
+    const unavailable = locale === 'en' ? 'Unavailable' : catalog.Unavailable;
+    if (!limits || !unavailable) throw Error('Incomplete production Tablet translation: '+locale);
+    tabletStrings[locale] = [unavailable, limits, ...strings.slice(2)];
+  }
+  const [unavailable, limits] = tabletStrings[locale];
   const values = {...Object.fromEntries(Object.entries(labels).map(([k,id])=> {
     if (locale !== 'en' && !catalog[id]) throw Error('Missing reused translation: '+locale+' / '+id);
     return [k,catalog[id] || id];
-  })), unavailable:strings[0], limits:strings[1], ...nativeStartup[locale]};
+  })), unavailable, limits, ...nativeStartup[locale]};
   const qualifier = locale==='en' ? 'values' : locale==='zh_CN' ? 'values-zh-rCN' : 'values-'+locale;
   generated.set('res/'+qualifier+'/strings.xml',Buffer.from('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'+
     Object.entries(values).map(([k,v])=>'  <string name="'+k+'" formatted="false">'+xml(v)+'</string>').join('\n')+'\n</resources>\n'));
 }
+generated.set('assets/web/beta-i18n.js',Buffer.from('window.TabletStrings = '+
+  (releaseVersion === null ? betaStrings : JSON.stringify(tabletStrings))+
+  ';\nwindow.TabletSystemStrings = '+JSON.stringify(systemStrings)+';'));
 // Detect mid-projection edits before replacing the previous generated projection.
 for (const [p,b] of buffers) if (!b.equals(fs.readFileSync(p))) throw Error('Source changed while projecting: '+p);
 fs.mkdirSync(out,{recursive:true});

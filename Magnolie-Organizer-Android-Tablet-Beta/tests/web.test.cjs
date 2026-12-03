@@ -131,6 +131,31 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     return dom;
   }
   let dom=await open(), w=dom.window, T=w.OrganizerTest;
+  for (const [locale, betaCopy] of Object.entries(beta)) {
+    const copy = Array.from(w.TabletStrings[locale]);
+    if (releaseVersion === null) {
+      assert.deepEqual(copy, betaCopy);
+    } else {
+      w.MagnolieI18n.setLocale(locale);
+      assert.equal(copy[0], w.MagnolieI18n.gettext('Unavailable'));
+      assert.ok(copy[1] && copy[1] !== betaCopy[1] && betaCopy[1].endsWith(copy[1]), locale);
+      assert.deepEqual(copy.slice(2), betaCopy.slice(2));
+    }
+    const qualifier = locale==='en' ? 'values' : locale==='zh_CN' ? 'values-zh-rCN' : 'values-'+locale;
+    const xml = fs.readFileSync(path.join(web,'../../res',qualifier,'strings.xml'),'utf8');
+    const resource = new w.DOMParser().parseFromString(xml,'text/xml');
+    for (const [i, name] of ['unavailable','limits'].entries()) {
+      assert.equal(resource.querySelector(`string[name="${name}"]`).textContent.slice(1,-1)
+        .replace(/\\(['"])/g,'$1'), copy[i], `${locale}: web and Android ${name}`);
+    }
+  }
+  w.MagnolieI18n.setLocale('en');
+  if (releaseVersion !== null) {
+    assert.match(w.TabletStrings.en[1], /^Android data can be copied with permission;/);
+    assert.match(w.TabletStrings.de[1], /^Android-Daten lassen sich mit Berechtigung übernehmen;/);
+  }
+  ok(w.document.querySelector('#tablet-limits').textContent===w.TabletStrings.en[1],
+    'visible Tablet limits and all 20 web/Android translations match the selected edition');
   ok(!!disk && w.document.querySelector('#buch.offen'),'real binder initializes through JSON bridge and saves');
   ok(w.document.querySelector('#seite-links') && w.document.querySelector('#seite-rechts'),'both canonical binder pages present');
   T.daten().termine.push({id:'calendar-1',datum:'2030-05-10',zeit:'10:00',titel:'Calendar beta',wiederholung:{art:'none'}});
