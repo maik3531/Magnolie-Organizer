@@ -1,0 +1,115 @@
+{
+  "sourceCommit": "853c6f61d6d39b321ebf061f4d9df6b358556d52",
+  "sourcePath": "patches/codereview-holiday-regional-2026-11-30/sources/nordic-british/catalog-shard.json",
+  "sourceBlob": "00e595843d9592994c808e432447f26e135fea05",
+  "expected": [
+    [
+      "2026-01-01",
+      "New Year’s Day"
+    ],
+    [
+      "2026-01-02",
+      "2nd January"
+    ],
+    [
+      "2026-04-03",
+      "Good Friday"
+    ],
+    [
+      "2026-05-04",
+      "Early May bank holiday"
+    ],
+    [
+      "2026-05-25",
+      "Spring bank holiday"
+    ],
+    [
+      "2026-06-15",
+      "World Cup bank holiday"
+    ],
+    [
+      "2026-08-03",
+      "Summer bank holiday"
+    ],
+    [
+      "2026-11-30",
+      "St Andrew’s Day"
+    ],
+    [
+      "2026-12-25",
+      "Christmas Day"
+    ],
+    [
+      "2026-12-28",
+      "Boxing Day"
+    ]
+  ],
+  "positive": {
+    "checks": 71,
+    "errors": []
+  },
+  "mutations": [
+    {
+      "name": "missing one-off",
+      "errors": [
+        "row count",
+        "2026-06-15 identity count",
+        "2026-06-15 end",
+        "2026-06-15 name",
+        "2026-06-15 division",
+        "2026-06-15 type",
+        "2026-06-15 exact scopes",
+        "one-off no other division"
+      ]
+    },
+    {
+      "name": "wrong end",
+      "errors": [
+        "2026-06-15 end"
+      ]
+    },
+    {
+      "name": "wrong sibling region",
+      "errors": [
+        "2026-06-15 exact scopes"
+      ]
+    },
+    {
+      "name": "nationwide",
+      "errors": [
+        "2026-06-15 exact scopes"
+      ]
+    },
+    {
+      "name": "false school closure",
+      "errors": [
+        "no Edinburgh school closure from one-off"
+      ]
+    },
+    {
+      "name": "false annual school authority",
+      "errors": [
+        "no school deletion authority"
+      ]
+    },
+    {
+      "name": "actual Boxing date instead of substitute",
+      "errors": [
+        "2026-12-28 identity count",
+        "2026-12-28 end",
+        "2026-12-28 name",
+        "2026-12-28 division",
+        "2026-12-28 type",
+        "2026-12-28 exact scopes",
+        "Boxing substitute label",
+        "2026-12-26 not Scottish bank holiday"
+      ]
+    },
+    {
+      "name": "repeat special holiday",
+      "errors": [
+        "no recurring special holiday"
+      ]
+    }
+  ]
+}

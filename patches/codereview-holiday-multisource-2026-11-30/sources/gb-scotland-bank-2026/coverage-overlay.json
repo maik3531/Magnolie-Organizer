@@ -1,0 +1,18 @@
+{
+  "issue": 860,
+  "country": "GB",
+  "region": "GB-SCT",
+  "year": 2026,
+  "scope": "national-bank-holidays-only",
+  "status": "partial-reviewed",
+  "datesChecked": 10,
+  "child": "GB-SCT-EDINBURGH",
+  "schoolClosureOnSpecialDate": false,
+  "schoolYearReplacement": false,
+  "employmentEntitlement": "employer-specific",
+  "culture": "not-certified",
+  "productTest": "open",
+  "productTakeover": "pending",
+  "complete": false,
+  "sourceBlob": "00e595843d9592994c808e432447f26e135fea05"
+}
