@@ -29,7 +29,15 @@ def resource(node):
 
 
 class Screen:
-    def __init__(self, root, package):
+    def __init__(self, root, package, ime_sources=()):
+        self.ime_bounds = []
+        for source in ime_sources:
+            if not re.search(r'\bvisible=true\b', source):
+                continue
+            frame = re.search(r'\bframe=(\[-?\d+,-?\d+\]\[-?\d+,-?\d+\])', source)
+            if not frame:
+                raise RuntimeError('Visible IME has no readable frame')
+            self.ime_bounds.append(tuple(map(int, BOUNDS.fullmatch(frame[1]).groups())))
         self.parents = {child: parent for parent in root.iter() for child in parent}
         self.controls = set()
         for web in root.iter('node'):
@@ -129,7 +137,9 @@ def run(adb, package, evidence, restart):
             log.write(json.dumps(dict(unixNs=time.time_ns(), **event)) + '\n')
 
     def observe(stage):
-        screen = Screen(capture(adb, package, evidence, stage), package)
+        root = capture(adb, package, evidence, stage)
+        state = json.loads((evidence / f'note-focus-{stage}.json').read_text(encoding='utf-8'))
+        screen = Screen(root, package, state['imeInsets'])
         focused = [dict(id=resource(n), nodeClass=n.get('class'), bounds=n.get('bounds'))
                    for n in screen.controls if n.get('focused') == 'true']
         trace(dict(stage=stage, focused=sorted(focused, key=lambda n: (n['id'], n['bounds'] or ''))))
@@ -140,8 +150,14 @@ def run(adb, package, evidence, restart):
         x, y = (left + right) // 2, (top + bottom) // 2
         if action == 'tap-body':
             x, y = left + min(8, (right - left) // 2), top + min(8, (bottom - top) // 2)
-        trace(dict(action=action, bounds=[left, top, right, bottom], x=x, y=y))
+        covered = any(l <= x < r and t <= y < b for l, t, r, b in screen.ime_bounds)
+        trace(dict(action=action, bounds=[left, top, right, bottom], x=x, y=y, coveredByIme=covered))
+        if covered:
+            if action == 'create':
+                return False
+            raise RuntimeError(f'Visible IME covers {action} at ({x}, {y})')
         adb(['shell', 'input', 'tap', str(x), str(y)], 10)
+        return True
 
     def tap_button(screen, names, action, row=False):
         tap(screen, screen.button(names, row), action)
@@ -158,11 +174,22 @@ def run(adb, package, evidence, restart):
                    'focused new-page title')
     dialog.require_focus(field, 'New-page title')
     adb(['shell', 'input', 'text', title], 10)
-    dialog = observe('named-dialog')
-    field = unique([n for n in dialog.controls if n.get('class') == EDIT
-                    and n.get('text') == title], 'named new-page title')
-    dialog.require_focus(field, 'New-page title')
-    tap_button(dialog, create, 'create')
+    dialog_field = resource(field)
+
+    def create_page(stage):
+        screen = observe(stage)
+        field = unique([n for n in screen.controls if n.get('class') == EDIT
+                        and resource(n) == dialog_field and n.get('text') == title], 'named new-page title')
+        screen.require_focus(field, 'New-page title')
+        return tap(screen, screen.button(create), 'create')
+
+    if not create_page('named-dialog'):
+        # A keyboard covering the dialog button is a setup obstacle. Re-read
+        # the same dialog and its fresh coordinates after exactly one BACK.
+        trace(dict(action='dismiss-dialog-ime'))
+        adb(['shell', 'input', 'keyevent', 'KEYCODE_BACK'], 10)
+        if not create_page('named-dialog-after-ime'):
+            raise RuntimeError('Visible IME still covers Create after BACK')
 
     screen = observe('created')
     field = screen.title(title)

@@ -21,7 +21,7 @@ spec.loader.exec_module(native)
 session = native.session
 PACKAGE = session.BETA_PACKAGE
 CURRENT_WEBVIEW = r'Current WebView package \(name, version\):\s*\(([\w.]+),\s*([\d.]+)\)'
-STAGES = ('start', 'notes', 'create-dialog', 'named-dialog', 'created', 'before-body',
+STAGES = ('start', 'notes', 'create-dialog', 'named-dialog', 'named-dialog-after-ime', 'created', 'before-body',
           'after-tap', 'after-input', 'restart', 'reopen-list', 'reopened')
 
 
