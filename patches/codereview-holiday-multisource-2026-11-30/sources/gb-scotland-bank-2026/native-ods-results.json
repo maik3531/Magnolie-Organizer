@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-03",
+  "main": "48cb36626967053dc7a2274b953ad49edd143e73",
+  "review": "596302ece109aa1bc631df5b2c16ee5fe290dc99",
+  "run": 47100977336,
+  "guardRun": 47100976777,
+  "records": [
+    {
+      "writer": "Linux Python",
+      "job": 144234336453,
+      "rawResultLines": [
+        "2026-12-03T11:58:24.9212357Z {\"id\": \"linux / Scotland\", \"dateStyle\": \"dateHoliday\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"18e1e1bd66a3054c4eab824ec6a495ea6a1f327387080b37ec51155ddb1d86d8\", \"ok\": true}",
+        "2026-12-03T11:58:24.9239153Z {\"id\": \"linux / Edinburgh\", \"dateStyle\": \"dateHoliday\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"5aad345fd32fd32540e78ab2c0fc639b55d47044308bbe16ac1bf71086245d57\", \"ok\": true}",
+        "2026-12-03T11:58:24.9267204Z {\"id\": \"linux / England\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"ee9a3d75df85eba2a92795085be43325d8dcabaad82022bbed12dc11913b0c28\", \"ok\": true}",
+        "2026-12-03T11:58:24.9294188Z {\"id\": \"linux / country only\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"36513a18d17b1c61f9b794e8be82737b6a423a4e2744c1c3e399f949f09a7b2d\", \"ok\": true}",
+        "2026-12-03T11:58:24.9322040Z {\"id\": \"linux / explicit all regions\", \"dateStyle\": \"dateHoliday\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"945d3f1acc89fb99ec0d8d3345d1a6d3010ed43efe60e4cd5a75ec8e031632cd\", \"ok\": true}",
+        "2026-12-03T11:58:24.9353703Z {\"id\": \"linux / disabled\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"9c11e4c2e0b30868477cbe3de470fadc8400fcec34b7fb35025a695443d11623\", \"ok\": true}",
+        "2026-12-03T11:58:24.9380849Z {\"id\": \"linux / school closure\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"8a1767d43f85b3ca972e92afdc9b4628eecb8f97f10855969748a4c3b2c7126f\", \"ok\": true}",
+        "2026-12-03T11:58:24.9407883Z {\"id\": \"linux / school resumes\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"619affe6d8e86f0f0a96e45aa056bc893adef7df7e50b9851f9aa044969ee25e\", \"ok\": true}",
+        "2026-12-03T11:58:24.9435385Z {\"id\": \"linux / Bank canary\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"ee9a3d75df85eba2a92795085be43325d8dcabaad82022bbed12dc11913b0c28\", \"ok\": true}",
+        "2026-12-03T11:58:24.9462341Z {\"id\": \"linux / HalfDay canary\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"5da519e0f369de1f4b2f8cdc8dc7b31a5777aa17fe50a843980753487d465b2f\", \"ok\": true}",
+        "2026-12-03T11:58:24.9489436Z {\"id\": \"windows / Scotland\", \"dateStyle\": \"dateHoliday\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"18e1e1bd66a3054c4eab824ec6a495ea6a1f327387080b37ec51155ddb1d86d8\", \"ok\": true}",
+        "2026-12-03T11:58:24.9516701Z {\"id\": \"windows / Edinburgh\", \"dateStyle\": \"dateHoliday\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"5aad345fd32fd32540e78ab2c0fc639b55d47044308bbe16ac1bf71086245d57\", \"ok\": true}",
+        "2026-12-03T11:58:24.9544350Z {\"id\": \"windows / England\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"ee9a3d75df85eba2a92795085be43325d8dcabaad82022bbed12dc11913b0c28\", \"ok\": true}",
+        "2026-12-03T11:58:24.9571305Z {\"id\": \"windows / country only\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"36513a18d17b1c61f9b794e8be82737b6a423a4e2744c1c3e399f949f09a7b2d\", \"ok\": true}",
+        "2026-12-03T11:58:24.9598560Z {\"id\": \"windows / explicit all regions\", \"dateStyle\": \"dateHoliday\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"945d3f1acc89fb99ec0d8d3345d1a6d3010ed43efe60e4cd5a75ec8e031632cd\", \"ok\": true}",
+        "2026-12-03T11:58:24.9625724Z {\"id\": \"windows / disabled\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"9c11e4c2e0b30868477cbe3de470fadc8400fcec34b7fb35025a695443d11623\", \"ok\": true}",
+        "2026-12-03T11:58:24.9652688Z {\"id\": \"windows / school closure\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"8a1767d43f85b3ca972e92afdc9b4628eecb8f97f10855969748a4c3b2c7126f\", \"ok\": true}",
+        "2026-12-03T11:58:24.9680211Z {\"id\": \"windows / school resumes\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"619affe6d8e86f0f0a96e45aa056bc893adef7df7e50b9851f9aa044969ee25e\", \"ok\": true}",
+        "2026-12-03T11:58:24.9707786Z {\"id\": \"windows / Bank canary\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"ee9a3d75df85eba2a92795085be43325d8dcabaad82022bbed12dc11913b0c28\", \"ok\": true}",
+        "2026-12-03T11:58:24.9734688Z {\"id\": \"windows / HalfDay canary\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"5da519e0f369de1f4b2f8cdc8dc7b31a5777aa17fe50a843980753487d465b2f\", \"ok\": true}"
+      ],
+      "passLine": "2026-12-03T11:58:24.9739363Z PASS 20/20 actual ODS archives, cells, formulas, and cached totals."
+    },
+    {
+      "writer": "Windows C#",
+      "job": 144234336834,
+      "rawResultLines": [
+        "2026-12-03T11:59:38.3752059Z {\"id\": \"linux / Scotland\", \"dateStyle\": \"dateHoliday\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"7726b798a18681a0497122ca0299442787043a0ba2ccc61daccfb591eb4fbf45\", \"ok\": true}",
+        "2026-12-03T11:59:38.3772243Z {\"id\": \"linux / Edinburgh\", \"dateStyle\": \"dateHoliday\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"53bc3211884493bed6dcb7e7aaa80a9573a1356b953717507064ec47e474397b\", \"ok\": true}",
+        "2026-12-03T11:59:38.3792047Z {\"id\": \"linux / England\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"6162867d3150a9e435a3877e260c4c01bb9c5c62df249e0f31515dcd220d7384\", \"ok\": true}",
+        "2026-12-03T11:59:38.3811212Z {\"id\": \"linux / country only\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"82220a6cfc49de79872c702c5c729ebe9ba109799d603e875e7806480f4d5032\", \"ok\": true}",
+        "2026-12-03T11:59:38.3830445Z {\"id\": \"linux / explicit all regions\", \"dateStyle\": \"dateHoliday\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"91a2a4e3edfe8229386b316a3a78432253ad91a12cde767475d17a4cc8325d8d\", \"ok\": true}",
+        "2026-12-03T11:59:38.3855700Z {\"id\": \"linux / disabled\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"f2db632b29328a8bd8fc26cc915ba254326b30f29bb5631dab64ae90226fcaae\", \"ok\": true}",
+        "2026-12-03T11:59:38.3879539Z {\"id\": \"linux / school closure\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"a1d5fa53c9702e6f963a20c7074b9c79c3e8be5dfe9610c6d6b8cddd375760a2\", \"ok\": true}",
+        "2026-12-03T11:59:38.3908481Z {\"id\": \"linux / school resumes\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"a0e3022ef009e44e9e2b9cf3dc51d4194923e41e876e5206eb8db6297f3da2ad\", \"ok\": true}",
+        "2026-12-03T11:59:38.3937550Z {\"id\": \"linux / Bank canary\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"6162867d3150a9e435a3877e260c4c01bb9c5c62df249e0f31515dcd220d7384\", \"ok\": true}",
+        "2026-12-03T11:59:38.3966363Z {\"id\": \"linux / HalfDay canary\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"1c3d7310af7ff70a1ec4028dd5e84858fd18838acf8a4758019a16b0612b0974\", \"ok\": true}",
+        "2026-12-03T11:59:38.3995393Z {\"id\": \"windows / Scotland\", \"dateStyle\": \"dateHoliday\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"7726b798a18681a0497122ca0299442787043a0ba2ccc61daccfb591eb4fbf45\", \"ok\": true}",
+        "2026-12-03T11:59:38.4024611Z {\"id\": \"windows / Edinburgh\", \"dateStyle\": \"dateHoliday\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"53bc3211884493bed6dcb7e7aaa80a9573a1356b953717507064ec47e474397b\", \"ok\": true}",
+        "2026-12-03T11:59:38.4047144Z {\"id\": \"windows / England\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"6162867d3150a9e435a3877e260c4c01bb9c5c62df249e0f31515dcd220d7384\", \"ok\": true}",
+        "2026-12-03T11:59:38.4066201Z {\"id\": \"windows / country only\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"82220a6cfc49de79872c702c5c729ebe9ba109799d603e875e7806480f4d5032\", \"ok\": true}",
+        "2026-12-03T11:59:38.4085345Z {\"id\": \"windows / explicit all regions\", \"dateStyle\": \"dateHoliday\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"91a2a4e3edfe8229386b316a3a78432253ad91a12cde767475d17a4cc8325d8d\", \"ok\": true}",
+        "2026-12-03T11:59:38.4105453Z {\"id\": \"windows / disabled\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"f2db632b29328a8bd8fc26cc915ba254326b30f29bb5631dab64ae90226fcaae\", \"ok\": true}",
+        "2026-12-03T11:59:38.4123162Z {\"id\": \"windows / school closure\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"a1d5fa53c9702e6f963a20c7074b9c79c3e8be5dfe9610c6d6b8cddd375760a2\", \"ok\": true}",
+        "2026-12-03T11:59:38.4142128Z {\"id\": \"windows / school resumes\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"a0e3022ef009e44e9e2b9cf3dc51d4194923e41e876e5206eb8db6297f3da2ad\", \"ok\": true}",
+        "2026-12-03T11:59:38.4161004Z {\"id\": \"windows / Bank canary\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"6162867d3150a9e435a3877e260c4c01bb9c5c62df249e0f31515dcd220d7384\", \"ok\": true}",
+        "2026-12-03T11:59:38.4179655Z {\"id\": \"windows / HalfDay canary\", \"dateStyle\": \"date\", \"sundayStyle\": \"dateSunday\", \"grossMinutes\": 540, \"pauseMinutes\": 35, \"netMinutes\": 505, \"sha256\": \"469d34b150eddcfdc04ec7d890667bcfe6316175c91cc04a186e196ad79b558a\", \"ok\": true}"
+      ],
+      "passLine": "2026-12-03T11:59:38.4190287Z PASS 20/20 actual ODS archives, cells, formulas, and cached totals."
+    }
+  ],
+  "guards": [
+    [
+      "2026-12-03T11:58:58.8813188Z CoreTests: 1/1 Gruppen bestanden."
+    ],
+    [
+      "2026-12-03T11:58:42.3028123Z 336 passed in 15.79s"
+    ]
+  ],
+  "scope": "20 independently generated desktop payloads per writer; 40 actual archive checks, not 40 distinct input vectors. Raw CI result lines, not full job logs. No installed GUI, Calc recalculation, translated labels or individual contractual target time."
+}
