@@ -1,0 +1,42 @@
+{
+  "country": "IE",
+  "asOf": "2026-12-03",
+  "complete": false,
+  "baseInventory": "853c6f61d6d39b321ebf061f4d9df6b358556d52",
+  "productTakeoverStatus": "pending-no-main-merge",
+  "public": {
+    "status": "partial-reviewed",
+    "years": [
+      2026,
+      2027,
+      2028
+    ],
+    "capturedMatched": 29,
+    "capturedTotal": 30,
+    "wrongDate": "2027-06-04",
+    "expectedDate": "2027-06-07",
+    "replacementAuthority": false
+  },
+  "school": {
+    "status": "partial-reviewed",
+    "publishedSchoolYears": [
+      "2025/26",
+      "2026/27",
+      "2027/28",
+      "2028/29"
+    ],
+    "sourceStandardIntervals": 20,
+    "overlapCaptureWindow": 16,
+    "captured": 4,
+    "missing": 12,
+    "startDateDiscrepancies": 2,
+    "scopeSelection": "test-open",
+    "contingencyAndSummer": "test-open",
+    "replacementAuthority": false
+  },
+  "culture": {
+    "status": "test-open"
+  },
+  "integratedProductTests": "test-open",
+  "installedAcceptance": "test-open"
+}
