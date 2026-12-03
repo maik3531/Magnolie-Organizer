@@ -1,0 +1,46 @@
+name: Mac contact import verification (issue 898)
+on:
+  push:
+    branches: [check/898-macos-native]
+permissions:
+  contents: read
+jobs:
+  import:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Generate and verify the Mac UI from this checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          (
+            cd magnolie-organizer
+            while read -r language; do
+              python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"
+            done < po/LINGUAS
+          )
+          cd Magnolie-Organizer-macOS-Beta
+          python3 tools/project_import_helper.py --prepare-dependencies
+          python3 tools/project_ui.py freeze --confirm-desktop-frozen
+          python3 tools/project_ui.py generate
+          python3 tools/project_ui.py check
+      - name: Test the contact preview in WKWebView and reopen the saved profile
+        working-directory: Magnolie-Organizer-macOS-Beta
+        shell: bash
+        run: |
+          set -euo pipefail
+          export MACOS_BETA_UI_PATH="$PWD/Generated"
+          swift test --jobs 3 --filter ContactFileImportWebKitTests 2>&1 | tee "$RUNNER_TEMP/test.log"
+          grep -E 'Executed 1 test, with 0 failures' "$RUNNER_TEMP/test.log"
