@@ -8,8 +8,7 @@ from note_focus_state import capture
 
 
 EDIT = 'android.widget.EditText'
-BODY_LABELS = ('Note text', 'Notiztext')
-PLACEHOLDERS = (*BODY_LABELS, 'Write here …', 'Hier schreiben …')
+BODY_LABELS = (('Note text', 'Write here'), ('Notiztext', 'Hier schreiben'))
 BOUNDS = re.compile(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]')
 
 
@@ -22,6 +21,20 @@ def unique(nodes, role):
 def labels(node):
     return [value.strip() for item in node.iter('node')
             for key in ('text', 'content-desc') if (value := item.get(key, '')).strip()]
+
+
+def empty_editor_label(value):
+    # The WebView can expose the :empty::before text instead of the ARIA label.
+    # Keep the full EN/DE strings, including combined name/description variants.
+    if not value:
+        return False
+    label = ' '.join(value.split())
+    label = re.sub(r'(Write here|Hier schreiben)\s*(?:…|\.\.\.)', r'\1', label)
+    for name, hint in BODY_LABELS:
+        if label in (name, hint, name + ' ' + hint, hint + ' ' + name,
+                     name + ', ' + hint, hint + ', ' + name):
+            return True
+    return False
 
 
 def resource(node):
@@ -91,7 +104,7 @@ class Screen:
         fields = [n for n in self.controls if resource(n) == 'notiz-text']
         if not fields:
             fields = [n for n in self.controls if n.get('class') == EDIT and not resource(n)
-                      and any(n.get(key) in BODY_LABELS for key in ('content-desc', 'text', 'hint'))]
+                      and any(empty_editor_label(n.get(key)) for key in ('content-desc', 'text', 'hint'))]
         if not fields and previous_address:
             fields = [n for n in self.controls if n.get('class') == EDIT and not resource(n)
                       and self.address(n) == previous_address]
@@ -122,10 +135,10 @@ class Screen:
 def body_value(field):
     # Some WebViews expose the contenteditable value on a child text node.
     own = field.get('text', '')
-    if own and own not in PLACEHOLDERS:
+    if own and not empty_editor_label(own):
         return own
     return ''.join(n.get('text', '') for n in field.iter('node')
-                   if n is not field and n.get('text') not in PLACEHOLDERS)
+                   if n is not field and not empty_editor_label(n.get('text')))
 
 
 def run(adb, package, evidence, restart):
