@@ -35,6 +35,7 @@ jobs:
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
+          export JAVA_TOOL_OPTIONS="-Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2/"
           bash gradlew --info --no-daemon --max-workers 2 -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.ZeitTagAnzeigeTest' --tests '*.ZeitMonatsDruckUiTest' --tests '*.ZeitDruckTest'
       - name: Ergebniszahlen
         if: always()
