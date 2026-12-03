@@ -1,0 +1,334 @@
+{
+  "sourceBlobs": {
+    "linux": "ec5f3fe5fb9328e273182517ba65ac4bf3fd8eca",
+    "windows": "290a30d5d5772b3f8628e70acb93848a4fa9d4a1"
+  },
+  "historicalBlobs": {
+    "linux": "0720b09ca76a36dbfdf0e310667cd827ebc32bf3",
+    "windows": "2c44da5e9f1078f7bb13986b3b7d8c616cddf662"
+  },
+  "catalog": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "historicalCatalog": "fb20790fade754c403f4522b5f67e61c36305d5d",
+  "results": [
+    {
+      "edition": "linux",
+      "checks": {
+        "oldImport": true,
+        "loadPreservesLegacy": true,
+        "offlineGapReproduced": true,
+        "emptyNoDeletion": true,
+        "emptyNoCoverage": true,
+        "positiveThreeTimes": true,
+        "oneRecordSameId": true,
+        "bothAreas": true,
+        "unrelatedPreserved": true,
+        "schoolUnexpanded": true,
+        "noCoverageClaim": true,
+        "repeatConverges": true
+      },
+      "legacy": {
+        "id": "linux-generated-1",
+        "von": "2026-06-15",
+        "bis": "2026-06-15",
+        "name": "World Cup bank holiday",
+        "art": "public-holiday",
+        "providerType": "Public",
+        "temporalScope": "FullDay",
+        "comment": "",
+        "region": "GB-SCT",
+        "regionName": "",
+        "country": "GB",
+        "nationwide": false,
+        "regions": [
+          "GB-SCT"
+        ]
+      },
+      "offline": {
+        "child": [],
+        "parent": [
+          {
+            "date": "2026-06-15",
+            "name": "World Cup bank holiday",
+            "country": "GB",
+            "nationwide": false,
+            "regions": [
+              "GB-SCT"
+            ]
+          }
+        ],
+        "england": []
+      },
+      "emptyReceipt": {
+        "land": "GB",
+        "region": "GB-SCT-EDINBURGH",
+        "ferien": false,
+        "alleRegionen": false,
+        "jahre": [
+          2026
+        ],
+        "offeneJahre": [],
+        "offeneFeiertagsJahre": [
+          2026
+        ],
+        "quellen": []
+      },
+      "refresh": {
+        "first": {
+          "id": "linux-generated-1",
+          "von": "2026-06-15",
+          "bis": "2026-06-15",
+          "name": "World Cup bank holiday (Scotland, Edinburgh council schools)",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "region": "GB-SCT,GB-SCT-EDINBURGH",
+          "regionName": "Scotland, Edinburgh council schools",
+          "country": "GB",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT",
+            "GB-SCT-EDINBURGH"
+          ]
+        },
+        "second": {
+          "id": "linux-generated-1",
+          "von": "2026-06-15",
+          "bis": "2026-06-15",
+          "name": "World Cup bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "region": "GB-SCT-EDINBURGH",
+          "regionName": "",
+          "country": "GB",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT",
+            "GB-SCT-EDINBURGH"
+          ]
+        },
+        "third": {
+          "id": "linux-generated-1",
+          "von": "2026-06-15",
+          "bis": "2026-06-15",
+          "name": "World Cup bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "region": "GB-SCT-EDINBURGH",
+          "regionName": "",
+          "country": "GB",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT",
+            "GB-SCT-EDINBURGH"
+          ]
+        },
+        "byteStableFirstToSecond": false
+      },
+      "child": [
+        {
+          "date": "2026-06-15",
+          "name": "World Cup bank holiday",
+          "country": "GB",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT",
+            "GB-SCT-EDINBURGH"
+          ]
+        }
+      ],
+      "parent": [
+        {
+          "date": "2026-06-15",
+          "name": "World Cup bank holiday",
+          "country": "GB",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT",
+            "GB-SCT-EDINBURGH"
+          ]
+        }
+      ],
+      "england": [],
+      "positiveReceipt": {
+        "land": "GB",
+        "region": "GB-SCT-EDINBURGH",
+        "ferien": false,
+        "alleRegionen": false,
+        "jahre": [
+          2026
+        ],
+        "offeneJahre": [],
+        "offeneFeiertagsJahre": [
+          2026
+        ],
+        "quellen": []
+      }
+    },
+    {
+      "edition": "windows",
+      "checks": {
+        "oldImport": true,
+        "loadPreservesLegacy": true,
+        "offlineGapReproduced": true,
+        "emptyNoDeletion": true,
+        "emptyNoCoverage": true,
+        "positiveThreeTimes": true,
+        "oneRecordSameId": true,
+        "bothAreas": true,
+        "unrelatedPreserved": true,
+        "schoolUnexpanded": true,
+        "noCoverageClaim": true,
+        "repeatConverges": true
+      },
+      "legacy": {
+        "id": "windows-generated-1",
+        "von": "2026-06-15",
+        "bis": "2026-06-15",
+        "name": "World Cup bank holiday",
+        "art": "public-holiday",
+        "providerType": "Public",
+        "temporalScope": "FullDay",
+        "comment": "",
+        "region": "GB-SCT",
+        "regionName": "",
+        "country": "GB",
+        "nationwide": false,
+        "regions": [
+          "GB-SCT"
+        ]
+      },
+      "offline": {
+        "child": [],
+        "parent": [
+          {
+            "date": "2026-06-15",
+            "name": "World Cup bank holiday",
+            "country": "GB",
+            "nationwide": false,
+            "regions": [
+              "GB-SCT"
+            ]
+          }
+        ],
+        "england": []
+      },
+      "emptyReceipt": {
+        "land": "GB",
+        "region": "GB-SCT-EDINBURGH",
+        "ferien": false,
+        "alleRegionen": false,
+        "jahre": [
+          2026
+        ],
+        "offeneJahre": [],
+        "offeneFeiertagsJahre": [
+          2026
+        ],
+        "quellen": []
+      },
+      "refresh": {
+        "first": {
+          "id": "windows-generated-1",
+          "von": "2026-06-15",
+          "bis": "2026-06-15",
+          "name": "World Cup bank holiday (Scotland, Edinburgh council schools)",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "region": "GB-SCT,GB-SCT-EDINBURGH",
+          "regionName": "Scotland, Edinburgh council schools",
+          "country": "GB",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT",
+            "GB-SCT-EDINBURGH"
+          ]
+        },
+        "second": {
+          "id": "windows-generated-1",
+          "von": "2026-06-15",
+          "bis": "2026-06-15",
+          "name": "World Cup bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "region": "GB-SCT-EDINBURGH",
+          "regionName": "",
+          "country": "GB",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT",
+            "GB-SCT-EDINBURGH"
+          ]
+        },
+        "third": {
+          "id": "windows-generated-1",
+          "von": "2026-06-15",
+          "bis": "2026-06-15",
+          "name": "World Cup bank holiday",
+          "art": "public-holiday",
+          "providerType": "Public",
+          "temporalScope": "FullDay",
+          "comment": "",
+          "region": "GB-SCT-EDINBURGH",
+          "regionName": "",
+          "country": "GB",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT",
+            "GB-SCT-EDINBURGH"
+          ]
+        },
+        "byteStableFirstToSecond": false
+      },
+      "child": [
+        {
+          "date": "2026-06-15",
+          "name": "World Cup bank holiday",
+          "country": "GB",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT",
+            "GB-SCT-EDINBURGH"
+          ]
+        }
+      ],
+      "parent": [
+        {
+          "date": "2026-06-15",
+          "name": "World Cup bank holiday",
+          "country": "GB",
+          "nationwide": false,
+          "regions": [
+            "GB-SCT",
+            "GB-SCT-EDINBURGH"
+          ]
+        }
+      ],
+      "england": [],
+      "positiveReceipt": {
+        "land": "GB",
+        "region": "GB-SCT-EDINBURGH",
+        "ferien": false,
+        "alleRegionen": false,
+        "jahre": [
+          2026
+        ],
+        "offeneJahre": [],
+        "offeneFeiertagsJahre": [
+          2026
+        ],
+        "quellen": []
+      }
+    }
+  ],
+  "ref": "7adceb91c9fbcc00683568d484ea3114e820d6e4",
+  "oldRef": "f74dbc58114361eafa738a458ceaeb87fda4c165"
+}
