@@ -1,6 +1,12 @@
   // #785: the existing parser/merge rules still own format semantics. This
   // native bridge binds the source result to a book and waits for durable save.
   let macOSBetaFileImport = null;
+  function macOSBetaFileImportRevision(format) {
+    return JSON.stringify(["vcf", "ldif", "claws"].includes(format) ? kontaktDateiVergleichsstand(DATEN) : DATEN);
+  }
+  function macOSBetaFileImportWillApply() {
+    if (macOSBetaFileImport?.committing) macOSBetaFileImport.applyStarted = true;
+  }
   function macOSBetaFileImportSave() {
     return new Promise((resolve, reject) => {
       let settled = false;
@@ -35,7 +41,7 @@
       if (settings && !settings.classList.contains("verborgen")) schliesseEinstellungen();
       await new Promise((resolve, reject) => mitMutationsSnapshot("pre-file-import", resolve, reject));
       if (DATEN !== pending.book || gesperrt || window.MacBeta.calendarImportBlocked()) throw new Error(_("Conflict"));
-      pending.before = JSON.stringify(DATEN);
+      pending.before = macOSBetaFileImportRevision(format);
       pending.expires = Date.now() + 5 * 60 * 1000;
       return { token: pending.token };
     } catch (error) {
@@ -55,7 +61,7 @@
     const operation = macOSBetaFileImport;
     if (!operation || operation.token !== token || operation.committing || operation.expires < Date.now() ||
         DATEN !== operation.book || gesperrt || !initialisiert || window.MacBeta.calendarImportBlocked() ||
-        JSON.stringify(DATEN) !== operation.before) throw new Error(_("Conflict"));
+        macOSBetaFileImportRevision(operation.format) !== operation.before) throw new Error(_("Conflict"));
     operation.committing = true;
     let saved = false;
     try {
@@ -67,14 +73,15 @@
       }
       await App.macOSBetaNativeCalendarResult(payload);
       if (DATEN !== operation.book || gesperrt || window.MacBeta.calendarImportBlocked()) throw new Error(_("Conflict"));
-      const changed = JSON.stringify(DATEN) !== operation.before;
+      const changed = macOSBetaFileImportRevision(operation.format) !== operation.before;
+      if (changed && !operation.applyStarted) throw new Error(_("Conflict"));
       if (changed) await macOSBetaFileImportSave();
       saved = true;
       if (DATEN !== operation.book || gesperrt || window.MacBeta.calendarImportBlocked()) throw new Error(_("Conflict"));
       if (operation.notice) zettel(operation.notice);
       return { ok: true, changed, saveConfirmed: changed };
     } catch (error) {
-      if (!saved && DATEN === operation.book && JSON.stringify(DATEN) !== operation.before)
+      if (!saved && operation.applyStarted && DATEN === operation.book && macOSBetaFileImportRevision(operation.format) !== operation.before)
         throw new Error(window.MacBeta.text("Imported data is present, but saving was not confirmed. Save the pending changes before importing again.") + " " + String(error?.message || error));
       throw error;
     } finally {

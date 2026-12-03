@@ -15,6 +15,26 @@ mit „Conflict“ ab. Mit der Quellkorrektur wurde dieselbe VCF übernommen;
 Kontakt und Update-Ergebnis waren nach regulärem Schließen gespeichert.
 Der korrigierte Organizer muss noch als Paket abgenommen werden.
 
+### macOS-Beta
+
+Beim Mac-Dateiimport konnte ein Abbruch oder ein wegen geänderter Buchdaten
+verworfener Import als gespeichert bestätigt werden, obwohl kein Kontakt
+übernommen wurde. Der Mac-Adapter erkennt jetzt, ob die Übernahme tatsächlich
+begonnen hat. Bei VCF, LDIF und Claws nutzt er denselben Vergleich der
+Update-Statusfelder wie die gemeinsame Kontaktvorschau. Ein fehlgeschlagener
+Pflicht-Snapshot wird an den aufrufenden Dateidialog gemeldet.
+
+17 VCF-/LDIF-Fälle prüfen den Rückruf bei Dateiauswahl, Vorschau und Snapshot
+sowie echte Konflikte, Sperre und Buchwechsel. Die Beta hat keinen automatischen
+Updater. Die Tests lösen den gemeinsamen Ergebnisrückruf gezielt aus.
+
+Der [native WKWebView-Lauf auf macOS 15](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47047207460)
+bestand auf Apple Silicon und Intel. Beide Dateiformate liefen durch den
+erzeugten Importhelfer. Nach dem erneuten Öffnen des temporären Profils waren
+beide Kontakte mit Namen, E-Mail und Geburtstag genau einmal vorhanden.
+Der Test übergibt die Dateipfade direkt. Die Bedienung des macOS-Dateidialogs
+im installierten App-Paket bleibt offen.
+
 ## Linux-Tray unter Plasma – #895
 
 Der Organizer gibt die Buchgrafik und Aktivitätsmarkierungen als direktes
