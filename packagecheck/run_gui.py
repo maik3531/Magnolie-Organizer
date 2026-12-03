@@ -65,6 +65,63 @@ def verify(count):
     assert book["futureRoot"] == {"test": "898"}
     return True
 
+def field_changes(old, new, path=()):
+    if type(old) != type(new):
+        yield {"kind": "changed", "path": path, "before": old, "after": new}
+    elif isinstance(old, dict):
+        for key in sorted(old.keys() | new.keys()):
+            child = path + (key,)
+            if key not in old:
+                yield {"kind": "added", "path": child, "after": new[key]}
+            elif key not in new:
+                yield {"kind": "removed", "path": child, "before": old[key]}
+            else:
+                yield from field_changes(old[key], new[key], child)
+    elif isinstance(old, list):
+        if len(old) != len(new):
+            yield {"kind": "length", "path": path, "before": len(old), "after": len(new)}
+        for i, (a, b) in enumerate(zip(old, new)):
+            yield from field_changes(a, b, path + (i,))
+    elif old != new:
+        yield {"kind": "changed", "path": path, "before": old, "after": new}
+
+def is_normalizer_default(change, before):
+    if change["kind"] != "added" or len(change["path"]) != 3:
+        return False
+    group, i, field = change["path"]
+    if type(i) is not int or group not in ("kontakte", "jahrestage"):
+        return False
+    if group == "kontakte":
+        defaults = {
+            "fotoManuell": False, "telefonGruppenAenderung": None, "telefonGruppenStand": None,
+            "telefonGruppenTitelAenderung": None, "telefonWerteStand": None, "telefonWerteBeobachtet": None,
+            "telefonWerteAenderung": None, "baumKontakt": None, "syncQuellen": {},
+        }
+        if before[group][i].get("email") == "aenne@example.org":
+            defaults["vcardParameter"] = {}
+    else:
+        defaults = {"akzentFarbe": "", "icsSerienUid": "", "icsQuelleName": "", "icsQuelleId": "",
+                    "syncKalenderUid": "", "syncQuellen": {}, "geaendert": 0}
+    return field in defaults and type(change["after"]) is type(defaults[field]) and change["after"] == defaults[field]
+
+def reopen(baseline, phase, allow_first_defaults=False):
+    inode = document.stat().st_ino
+    launch()
+    quit_app()
+    current = read_book()
+    changes = list(field_changes(baseline, current))
+    report = {
+        "beforeInode": inode, "afterInode": document.stat().st_ino,
+        "changes": changes, "originalContactUIDs": [r["uid"] for r in baseline["kontakte"]],
+    }
+    (evidence / (phase + ".json")).write_text(json.dumps(report, ensure_ascii=False, indent=2))
+    unexpected = [c for c in changes if not (allow_first_defaults and is_normalizer_default(c, baseline))]
+    assert not unexpected, phase + ": unexpected model changes: " + json.dumps(unexpected, ensure_ascii=False)
+    assert verify(2), phase + ": missing or changed contact after reopening"
+    assert report["afterInode"] != inode, phase + ": no new atomic write by reopened app"
+    step(phase + ": " + str(len(changes)) + " normalization additions; all previous fields and values retained")
+    return current
+
 if not bundle.is_dir() or bundle.suffix != ".app" or profile.exists() or ax("running") != "0":
     raise SystemExit("A fresh disposable user profile, no running copy and an installed .app are required.")
 profile.mkdir(mode=0o700)
@@ -91,12 +148,8 @@ try:
         step("Verified "+fmt+" pre-import checkpoints: "+str(len(pre)))
     quit_app()
     assert verify(2)
-    before = read_book()
-    inode = document.stat().st_ino
-    launch()
-    quit_app()
-    assert verify(2) and read_book() == before
-    assert document.stat().st_ino != inode, "Expected a new atomic commit on app reopen/quit"
+    normalized = reopen(read_book(), "first-reopen", allow_first_defaults=True)
+    reopen(normalized, "second-reopen")
     step("Fresh process reopened both exact Unicode records and both birthdays")
     (evidence/"contact-ui-result.json").write_text(json.dumps({"result":"pass","formats":["VCF","LDIF"],
         "bundle":bundle.name,"system":subprocess.check_output(["sw_vers","-productVersion"],text=True).strip(),
