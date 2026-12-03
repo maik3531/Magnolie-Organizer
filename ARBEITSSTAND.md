@@ -32,7 +32,19 @@ liefen die vollständigen Swift-Suiten in UTC und Europe/Berlin mit je
 560 gemeldeten Tests, fünf übersprungen und null Fehlern. Editor-XCTest und
 nativer AppKit-PDF-Test bestanden in beiden Läufen.
 [Quell- und Prüfnachweis in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7379475378).
-Die Prüfung der endgültigen DMG-Dateien für Apple Silicon und Intel bleibt offen.
+
+Der Kalenderprüfer baut die Swift-Tests und startet sie anschließend mit
+eigener Frist. Auf Intel macOS 15.7.9 brauchte der Kaltbau 163,2 Sekunden,
+die vollständige Testphase 140,4 Sekunden. Beide blieben unter ihrer
+jeweiligen 300-Sekunden-Frist. XCTest meldete 560 Tests, vier übersprungen
+und null Fehler. Der Desktop-Parser bestätigte alle 59 Exporte und 59
+Import-/Wiederexportfälle.
+[Kalenderpatch und nativer Prüfnachweis in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7387935802).
+
+Für den privaten Intel-Kandidaten 1.0.0 stehen die Übernahme des
+Kalenderpatches, die separate UTC-WebKit-Zeichenprobe und die Abnahme des
+finalen DMG aus. Auf Apple Silicon wurde das private 1.0.0-DMG bereits auf
+Start, Speichern und Wiederöffnen geprüft. [Paketbefund in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7384988410).
 
 ## Kontakt-Dateivorschau und Updateprüfung – #898
 
