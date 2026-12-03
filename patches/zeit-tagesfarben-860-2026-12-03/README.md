@@ -42,4 +42,4 @@ python3 ods/verify_print.py /pfad/zur/pdf/case-18.pdf
 python3 notes-jvm/run.py /pfad/zum/gepatchten/checkout --report ergebnis.json
 ```
 
-Der vollständige Android-Test mit den Compose-Oberflächen und dem Monatsdruck hat einen eigenen Lauf. Der Integrationsstand einschließlich des Ergebnisses dieses Laufs ist im Issue dokumentiert. [Android-Lauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47164480112) · [Übergabe in #860](https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7386481242)
+Im regulären Android-Gradle-Build bestanden alle 16 ausgewählten Tests. Darunter waren neun Robolectric-Tests für die Compose-Oberfläche, fünf Drucktests und zwei Tests der Datumsanzeige. Kein Test wurde übersprungen. Die im Projekt festgelegten Versionen und Prüfsummen blieben aktiv. [Vollständiger Prüflauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47165592130/job/144464664292)
