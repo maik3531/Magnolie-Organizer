@@ -1,0 +1,700 @@
+{
+  "main": "6a6af8655c53d219de5fa790650192274908065e",
+  "catalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "reviewed": "2026-12-03",
+  "method": "V8 audit using connector-read actual catalog JSON; independently transcribed dates from three official municipal pages; raw HTML bytes unavailable (curl DNS error 6). No product execution.",
+  "source": {
+    "DK-VEJLE": {
+      "url": "https://www.vejle.dk/da/service-og-selvbetjening/borger/boern-skole-og-familie/skole-og-uddannelse/skoleliv/ferier-og-andre-fridage-i-skoleaaret/",
+      "updated": "2026-11-09",
+      "facts": [
+        [
+          "2026-06-27",
+          "2026-08-10",
+          "summer"
+        ],
+        [
+          "2026-10-10",
+          "2026-10-18",
+          "autumn"
+        ],
+        [
+          "2026-12-19",
+          "2027-01-03",
+          "christmas"
+        ],
+        [
+          "2027-02-13",
+          "2027-02-21",
+          "winter"
+        ],
+        [
+          "2027-03-20",
+          "2027-03-29",
+          "easter"
+        ],
+        [
+          "2027-05-06",
+          "2027-05-09",
+          "ascension"
+        ],
+        [
+          "2027-05-15",
+          "2027-05-17",
+          "pentecost"
+        ],
+        [
+          "2027-06-26",
+          "2027-08-09",
+          "summer"
+        ],
+        [
+          "2027-10-16",
+          "2027-10-24",
+          "autumn"
+        ],
+        [
+          "2027-12-18",
+          "2028-01-02",
+          "christmas"
+        ],
+        [
+          "2028-02-12",
+          "2028-02-20",
+          "winter"
+        ],
+        [
+          "2028-04-08",
+          "2028-04-17",
+          "easter"
+        ],
+        [
+          "2028-05-25",
+          "2028-05-28",
+          "ascension"
+        ],
+        [
+          "2028-06-03",
+          "2028-06-05",
+          "pentecost"
+        ]
+      ],
+      "openEnd": [
+        "2028-06-24"
+      ],
+      "gradeSpecific": [
+        "2027-06-21",
+        "2028-06-19"
+      ]
+    },
+    "DK-ROSKILDE": {
+      "url": "https://www.roskilde.dk/da-dk/service-og-selvbetjening/borger/skole-og-uddannelse/folkeskole/skoleferier-og-lukkedage/",
+      "updated": "2026-11-26",
+      "facts": [
+        [
+          "2026-10-10",
+          "2026-10-18",
+          "autumn"
+        ],
+        [
+          "2026-12-19",
+          "2027-01-03",
+          "christmas"
+        ],
+        [
+          "2027-02-20",
+          "2027-02-28",
+          "winter"
+        ],
+        [
+          "2027-03-20",
+          "2027-03-29",
+          "easter"
+        ],
+        [
+          "2027-05-06",
+          "2027-05-09",
+          "ascension"
+        ],
+        [
+          "2027-05-15",
+          "2027-05-17",
+          "pentecost"
+        ],
+        [
+          "2027-06-26",
+          "2027-08-08",
+          "summer"
+        ],
+        [
+          "2027-10-16",
+          "2027-10-24",
+          "autumn"
+        ],
+        [
+          "2027-12-22",
+          "2028-01-03",
+          "christmas"
+        ],
+        [
+          "2028-02-19",
+          "2028-02-27",
+          "winter"
+        ],
+        [
+          "2028-04-08",
+          "2028-04-17",
+          "easter"
+        ],
+        [
+          "2028-05-01",
+          "2028-05-01",
+          "closed"
+        ],
+        [
+          "2028-05-25",
+          "2028-05-28",
+          "ascension"
+        ],
+        [
+          "2028-06-03",
+          "2028-06-05",
+          "pentecost"
+        ],
+        [
+          "2028-06-05",
+          "2028-06-05",
+          "constitution"
+        ],
+        [
+          "2028-06-24",
+          "2028-08-08",
+          "summer"
+        ]
+      ],
+      "markers": [
+        "2026-08-10",
+        "2027-08-09",
+        "2028-08-09"
+      ],
+      "gradeSpecific": [
+        "2027-05-20"
+      ]
+    },
+    "DK-KALUNDBORG": {
+      "url": "https://www.kalundborg.dk/service-and-selvbetjening/boern-unge-and-familie/skoler-sfo-og-uddannelser/skoleferier",
+      "approved": [
+        "2024-06-12",
+        "2026-05-07"
+      ],
+      "facts": [
+        [
+          "2025-12-20",
+          "2026-01-04",
+          "christmas"
+        ],
+        [
+          "2026-02-07",
+          "2026-02-15",
+          "winter"
+        ],
+        [
+          "2026-03-28",
+          "2026-04-06",
+          "easter"
+        ],
+        [
+          "2026-05-14",
+          "2026-05-17",
+          "ascension"
+        ],
+        [
+          "2026-05-23",
+          "2026-05-25",
+          "pentecost"
+        ],
+        [
+          "2026-06-05",
+          "2026-06-05",
+          "constitution"
+        ],
+        [
+          "2026-06-27",
+          "2026-08-09",
+          "summer"
+        ],
+        [
+          "2026-10-10",
+          "2026-10-18",
+          "autumn"
+        ],
+        [
+          "2026-12-19",
+          "2027-01-04",
+          "christmas"
+        ],
+        [
+          "2027-02-13",
+          "2027-02-21",
+          "winter"
+        ],
+        [
+          "2027-03-20",
+          "2027-03-29",
+          "easter"
+        ],
+        [
+          "2027-05-06",
+          "2027-05-09",
+          "ascension"
+        ],
+        [
+          "2027-05-15",
+          "2027-05-17",
+          "pentecost"
+        ],
+        [
+          "2027-06-26",
+          "2027-08-08",
+          "summer"
+        ],
+        [
+          "2027-10-16",
+          "2027-10-24",
+          "autumn"
+        ],
+        [
+          "2027-12-18",
+          "2028-01-03",
+          "christmas"
+        ],
+        [
+          "2028-02-12",
+          "2028-02-20",
+          "winter"
+        ],
+        [
+          "2028-04-08",
+          "2028-04-17",
+          "easter"
+        ],
+        [
+          "2028-05-25",
+          "2028-05-28",
+          "ascension"
+        ],
+        [
+          "2028-06-03",
+          "2028-06-05",
+          "pentecost"
+        ],
+        [
+          "2028-06-24",
+          "2028-08-14",
+          "summer"
+        ],
+        [
+          "2028-10-14",
+          "2028-10-22",
+          "autumn"
+        ],
+        [
+          "2028-12-21",
+          "2029-01-02",
+          "christmas"
+        ],
+        [
+          "2029-02-10",
+          "2029-02-18",
+          "winter"
+        ],
+        [
+          "2029-03-24",
+          "2029-04-02",
+          "easter"
+        ],
+        [
+          "2029-05-10",
+          "2029-05-13",
+          "ascension"
+        ],
+        [
+          "2029-05-19",
+          "2029-05-21",
+          "pentecost"
+        ],
+        [
+          "2029-06-02",
+          "2029-06-05",
+          "constitution"
+        ]
+      ]
+    }
+  },
+  "result": {
+    "result": {
+      "regions": {
+        "DK-VEJLE": {
+          "publishedCompleteIntervals": 14,
+          "exactMatches": 14,
+          "catalogIntervals": 14
+        },
+        "DK-ROSKILDE": {
+          "publishedCompleteIntervals": 16,
+          "exactMatches": 16,
+          "catalogIntervals": 16
+        },
+        "DK-KALUNDBORG": {
+          "publishedCompleteIntervals": 28,
+          "exactMatches": 15,
+          "catalogIntervals": 15
+        }
+      },
+      "errors": [],
+      "missing": [
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2025-12-20",
+          "bis": "2026-01-04",
+          "kind": "christmas",
+          "intersects2026to2028": true
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2026-02-07",
+          "bis": "2026-02-15",
+          "kind": "winter",
+          "intersects2026to2028": true
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2026-03-28",
+          "bis": "2026-04-06",
+          "kind": "easter",
+          "intersects2026to2028": true
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2026-05-14",
+          "bis": "2026-05-17",
+          "kind": "ascension",
+          "intersects2026to2028": true
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2026-05-23",
+          "bis": "2026-05-25",
+          "kind": "pentecost",
+          "intersects2026to2028": true
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2026-06-05",
+          "bis": "2026-06-05",
+          "kind": "constitution",
+          "intersects2026to2028": true
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2028-10-14",
+          "bis": "2028-10-22",
+          "kind": "autumn",
+          "intersects2026to2028": true
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2028-12-21",
+          "bis": "2029-01-02",
+          "kind": "christmas",
+          "intersects2026to2028": true
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2029-02-10",
+          "bis": "2029-02-18",
+          "kind": "winter",
+          "intersects2026to2028": false
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2029-03-24",
+          "bis": "2029-04-02",
+          "kind": "easter",
+          "intersects2026to2028": false
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2029-05-10",
+          "bis": "2029-05-13",
+          "kind": "ascension",
+          "intersects2026to2028": false
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2029-05-19",
+          "bis": "2029-05-21",
+          "kind": "pentecost",
+          "intersects2026to2028": false
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2029-06-02",
+          "bis": "2029-06-05",
+          "kind": "constitution",
+          "intersects2026to2028": false
+        }
+      ],
+      "checks": 219
+    },
+    "mutations": [
+      {
+        "name": "wrong-end",
+        "detected": true,
+        "errors": [
+          "DK-VEJLE no unsupported interval 2026-06-27"
+        ]
+      },
+      {
+        "name": "duplicate",
+        "detected": true,
+        "errors": [
+          "DK-ROSKILDE no duplicate 2026-10-10"
+        ]
+      },
+      {
+        "name": "wrong-type",
+        "detected": true,
+        "errors": [
+          "DK-ROSKILDE no unsupported interval 2026-08-10",
+          "DK-ROSKILDE school restart not vacation 2026-08-10"
+        ]
+      },
+      {
+        "name": "wrong-scope",
+        "detected": true,
+        "errors": [
+          "DK-KALUNDBORG exact school scope 2026-06-27"
+        ]
+      },
+      {
+        "name": "false-complete",
+        "detected": true,
+        "errors": [
+          "DK-KALUNDBORG no calendar-year coverage assertion"
+        ]
+      },
+      {
+        "name": "invented-end",
+        "detected": true,
+        "errors": [
+          "DK-VEJLE no unsupported interval 2028-06-24",
+          "DK-VEJLE no invented end 2028-06-24"
+        ]
+      }
+    ],
+    "candidate": [
+      {
+        "country": "DK",
+        "von": "2025-12-20",
+        "bis": "2026-01-04",
+        "kind": "christmas",
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "DK-KALUNDBORG"
+        ],
+        "sourceIds": [
+          "dk-kalundborg-school"
+        ],
+        "dateBasis": "published-inclusive"
+      },
+      {
+        "country": "DK",
+        "von": "2026-02-07",
+        "bis": "2026-02-15",
+        "kind": "winter",
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "DK-KALUNDBORG"
+        ],
+        "sourceIds": [
+          "dk-kalundborg-school"
+        ],
+        "dateBasis": "published-inclusive"
+      },
+      {
+        "country": "DK",
+        "von": "2026-03-28",
+        "bis": "2026-04-06",
+        "kind": "easter",
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "DK-KALUNDBORG"
+        ],
+        "sourceIds": [
+          "dk-kalundborg-school"
+        ],
+        "dateBasis": "published-inclusive"
+      },
+      {
+        "country": "DK",
+        "von": "2026-05-14",
+        "bis": "2026-05-17",
+        "kind": "ascension",
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "DK-KALUNDBORG"
+        ],
+        "sourceIds": [
+          "dk-kalundborg-school"
+        ],
+        "dateBasis": "published-inclusive"
+      },
+      {
+        "country": "DK",
+        "von": "2026-05-23",
+        "bis": "2026-05-25",
+        "kind": "pentecost",
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "DK-KALUNDBORG"
+        ],
+        "sourceIds": [
+          "dk-kalundborg-school"
+        ],
+        "dateBasis": "published-inclusive"
+      },
+      {
+        "country": "DK",
+        "von": "2026-06-05",
+        "bis": "2026-06-05",
+        "kind": "constitution",
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "DK-KALUNDBORG"
+        ],
+        "sourceIds": [
+          "dk-kalundborg-school"
+        ],
+        "dateBasis": "published-inclusive"
+      },
+      {
+        "country": "DK",
+        "von": "2028-10-14",
+        "bis": "2028-10-22",
+        "kind": "autumn",
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "DK-KALUNDBORG"
+        ],
+        "sourceIds": [
+          "dk-kalundborg-school"
+        ],
+        "dateBasis": "published-inclusive"
+      },
+      {
+        "country": "DK",
+        "von": "2028-12-21",
+        "bis": "2029-01-02",
+        "kind": "christmas",
+        "art": "school-holiday",
+        "providerType": "School",
+        "temporalScope": "FullDay",
+        "nationwide": false,
+        "regions": [
+          "DK-KALUNDBORG"
+        ],
+        "sourceIds": [
+          "dk-kalundborg-school"
+        ],
+        "dateBasis": "published-inclusive"
+      }
+    ],
+    "candidateChecks": {
+      "eightInWindow": true,
+      "allInWindowNowPresent": true,
+      "noNewErrors": true,
+      "unchangedExisting": true,
+      "unchangedCoverage": true,
+      "fiveBeyondWindow": true
+    },
+    "afterCandidate": {
+      "regions": {
+        "DK-VEJLE": {
+          "publishedCompleteIntervals": 14,
+          "exactMatches": 14,
+          "catalogIntervals": 14
+        },
+        "DK-ROSKILDE": {
+          "publishedCompleteIntervals": 16,
+          "exactMatches": 16,
+          "catalogIntervals": 16
+        },
+        "DK-KALUNDBORG": {
+          "publishedCompleteIntervals": 28,
+          "exactMatches": 23,
+          "catalogIntervals": 23
+        }
+      },
+      "errors": [],
+      "missing": [
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2029-02-10",
+          "bis": "2029-02-18",
+          "kind": "winter",
+          "intersects2026to2028": false
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2029-03-24",
+          "bis": "2029-04-02",
+          "kind": "easter",
+          "intersects2026to2028": false
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2029-05-10",
+          "bis": "2029-05-13",
+          "kind": "ascension",
+          "intersects2026to2028": false
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2029-05-19",
+          "bis": "2029-05-21",
+          "kind": "pentecost",
+          "intersects2026to2028": false
+        },
+        {
+          "region": "DK-KALUNDBORG",
+          "von": "2029-06-02",
+          "bis": "2029-06-05",
+          "kind": "constitution",
+          "intersects2026to2028": false
+        }
+      ],
+      "checks": 235
+    }
+  }
+}
