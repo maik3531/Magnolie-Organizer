@@ -26,6 +26,9 @@ jobs:
           swift --version
           if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
           export PATH="$(brew --prefix gettext)/bin:$PATH"
+          python3 -m venv "$RUNNER_TEMP/mac-python"
+          "$RUNNER_TEMP/mac-python/bin/pip" install --disable-pip-version-check cryptography==46.0.3
+          echo "$RUNNER_TEMP/mac-python/bin" >> "$GITHUB_PATH"
           python3 Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py --prepare-dependencies
           (
             cd magnolie-organizer
