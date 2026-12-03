@@ -7,10 +7,15 @@ import importlib.util
 import json
 import os
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
+from check_editor import BUILD_TIMEOUT, run_swift_suite
 from project_ui import BETA, LINUX
+
+
+TEST_TIMEOUT = 300
+# Allow for fixture generation, process cleanup and the independent desktop oracle.
+HOST_TIMEOUT = BUILD_TIMEOUT + TEST_TIMEOUT + 60
 
 
 def canonical():
@@ -268,7 +273,8 @@ def main():
         if args.swift:
             output = root / 'exported'; output.mkdir()
             env = dict(os.environ, MACOS_BETA_CALENDAR_FIXTURES=str(fixture), MACOS_BETA_CALENDAR_OUTPUT=str(output))
-            completed = subprocess.run([args.swift, 'test', '--scratch-path', str(root / 'swift-build'), '--jobs', '2'], cwd=BETA, env=env, check=False, timeout=300)
+            completed = run_swift_suite(args.swift, root / 'swift-build', env,
+                                        test_timeout=TEST_TIMEOUT, check_test=False)
             validate_fresh_outputs(completed, module, fixtures, output)
         else:
             print('Swift calendar export NOT executed; pass --swift for native/portable validation.', flush=True)

@@ -36,7 +36,7 @@ def technical_swift_tail(output):
     return '\n'.join(lines[-24:])[-4096:]
 
 
-def run_swift(command, env, *, timeout=TEST_TIMEOUT):
+def run_swift(command, env, *, timeout=TEST_TIMEOUT, check=True):
     phase = command[1]
     started = time.monotonic()
     zone = env.get('TZ', 'system')
@@ -66,14 +66,16 @@ def run_swift(command, env, *, timeout=TEST_TIMEOUT):
         output.seek(0)
         print(output.read().decode('utf-8',errors='replace'), end='', flush=True)
         print(f'Swift {phase} finished (TZ={zone}, elapsed={time.monotonic() - started:.1f}s, exit={code})', flush=True)
-        if code:
-            raise subprocess.CalledProcessError(code, command)
+        result = subprocess.CompletedProcess(command, code)
+        if check:
+            result.check_returncode()
+        return result
 
 
-def run_editor_swift(swift, scratch, env):
+def run_swift_suite(swift, scratch, env, *, test_timeout=TEST_TIMEOUT, check_test=True):
     options = ["--scratch-path", str(scratch), "--jobs", "2"]
     run_swift([swift, "build", "--build-tests", *options], env, timeout=BUILD_TIMEOUT)
-    run_swift([swift, "test", "--skip-build", *options], env)
+    return run_swift([swift, "test", "--skip-build", *options], env, timeout=test_timeout, check=check_test)
 
 
 def main():
@@ -106,7 +108,7 @@ def main():
         print("Actual current editor: " + json.dumps(summary), flush=True)
         if args.swift:
             env = dict(os.environ, MACOS_BETA_EDITOR_FIXTURES=str(fixture), MACOS_BETA_UI_PATH=str(root / "UI"))
-            run_editor_swift(args.swift, args.swift_scratch_path or root / "swift-build", env)
+            run_swift_suite(args.swift, args.swift_scratch_path or root / "swift-build", env)
         if inventory(inputs()) != inventory(snapshot):
             raise RuntimeError("Desktop sources changed during the editor tests; rerun against current sources.")
 

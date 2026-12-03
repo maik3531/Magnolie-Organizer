@@ -28,13 +28,14 @@ class SwiftChildLifecycleTests(unittest.TestCase):
     def test_editor_build_and_full_suite_use_same_scratch_and_live_fixture(self):
         env = {"TZ": "Europe/Berlin", "MACOS_BETA_EDITOR_FIXTURES": "fresh/editor-records.json"}
         with patch.object(check_editor, "run_swift") as run:
-            check_editor.run_editor_swift("swift", Path("build"), env)
+            check_editor.run_swift_suite("swift", Path("build"), env)
         options = ["--scratch-path", "build", "--jobs", "2"]
         self.assertEqual(run.call_count, 2)
         build, tests = run.call_args_list
         self.assertEqual(build.args, (["swift", "build", "--build-tests", *options], env))
         self.assertEqual(build.kwargs, {"timeout": check_editor.BUILD_TIMEOUT})
         self.assertEqual(tests.args, (["swift", "test", "--skip-build", *options], env))
+        self.assertEqual(tests.kwargs, {"timeout": check_editor.TEST_TIMEOUT, "check": True})
         self.assertGreater(check_editor.HOST_TIMEOUT,
                            check_editor.JS_TIMEOUT + check_editor.BUILD_TIMEOUT + check_editor.TEST_TIMEOUT)
 
@@ -44,7 +45,7 @@ class SwiftChildLifecycleTests(unittest.TestCase):
             with self.subTest(failure=type(failure).__name__):
                 with patch.object(check_editor, "run_swift", side_effect=failure) as run:
                     with self.assertRaises(type(failure)):
-                        check_editor.run_editor_swift("swift", Path("build"), {})
+                        check_editor.run_swift_suite("swift", Path("build"), {}, check_test=False)
                     run.assert_called_once()
 
     def test_timeout_kills_only_owned_group_and_preserves_failure(self):
@@ -78,6 +79,24 @@ class SwiftChildLifecycleTests(unittest.TestCase):
 
 
 class CalendarOracleGateTests(unittest.TestCase):
+    def test_calendar_only_defers_the_test_exit_to_its_oracle(self):
+        with patch.object(sys, "argv", ["check_calendar.py", "--swift", "swift"]), \
+             patch.dict(os.environ), \
+             patch.object(check_editor, "run_swift") as run, \
+             patch.object(check_calendar, "validate_fresh_outputs") as validate:
+            check_calendar.main()
+        self.assertEqual(run.call_count, 2)
+        build, tests = run.call_args_list
+        options = ["--scratch-path", str(validate.call_args.args[3].parent / "swift-build"), "--jobs", "2"]
+        self.assertEqual(build.args[0], ["swift", "build", "--build-tests", *options])
+        self.assertEqual(tests.args[0], ["swift", "test", "--skip-build", *options])
+        self.assertEqual(build.kwargs, {"timeout": check_calendar.BUILD_TIMEOUT})
+        self.assertEqual(tests.kwargs, {"timeout": check_calendar.TEST_TIMEOUT, "check": False})
+        self.assertEqual(tests.args[1]["TZ"], "UTC")
+        self.assertEqual(tests.args[1]["MACOS_BETA_CALENDAR_OUTPUT"], str(validate.call_args.args[3]))
+        self.assertIs(validate.call_args.args[0], run.return_value)
+        self.assertGreater(check_calendar.HOST_TIMEOUT, check_calendar.BUILD_TIMEOUT + check_calendar.TEST_TIMEOUT)
+
     def artifacts(self, output):
         # Real published-parser inputs; this fixture does not emulate Swift or
         # claim native execution. It proves independent validation still runs
@@ -693,7 +712,8 @@ class ProjectionTests(unittest.TestCase):
         args = [sys.executable, "tools/check_calendar.py"]
         if swift:
             args += ["--swift", swift]
-        result = subprocess.run(args, cwd=BETA, capture_output=True, text=True, timeout=360)
+        result = subprocess.run(args, cwd=BETA, capture_output=True, text=True,
+                                timeout=check_calendar.HOST_TIMEOUT if swift else 360)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         print(result.stdout.strip())
 
