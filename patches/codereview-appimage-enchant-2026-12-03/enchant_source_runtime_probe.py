@@ -40,7 +40,7 @@ def child(root, mode, binding):
         result = worker(root / "lib/libenchant-2.so.2", None)
         assert result["prefixAfter"] == str(root), result
         providers = result["providers"]
-        assert bool(providers) == expected, result
+        assert {p["name"] for p in providers} == ({"aspell", "hspell", "hunspell"} if expected else set()), result
         assert all(Path(p["file"]).resolve().is_relative_to(root / "lib/enchant-2") for p in providers), result
         assert result["words"] == ([0, 1] if expected else None), result
         # The previous worker frees its broker before returning, so mappings
@@ -50,10 +50,10 @@ def child(root, mode, binding):
         assert Path(enchant.__file__).resolve().is_relative_to(root / "lib/python3/dist-packages"), enchant.__file__
         broker = enchant.Broker()
         providers = broker.describe()
-        assert bool(providers) == expected, providers
+        assert {p.name for p in providers} == ({"aspell", "hspell", "hunspell"} if expected else set()), providers
         assert all(Path(p.file).resolve().is_relative_to(root / "lib/enchant-2") for p in providers), providers
         assert broker.dict_exists("en_US") == expected
-        result = {"providers": [list(p) for p in providers]}
+        result = {"providers": [{"name": p.name, "file": p.file} for p in providers]}
         if expected:
             broker.set_ordering("en_US", "hunspell")
             dictionary = broker.request_dict("en_US")
