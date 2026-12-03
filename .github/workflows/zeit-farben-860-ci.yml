@@ -19,12 +19,37 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
           test -f "$ANDROID_HOME/platforms/android-37.2/android.jar"
+      - name: Gesperrte Kotlin-Pluginmarker aus Maven Central bereitstellen
+        working-directory: magnolie-notes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, subprocess, xml.etree.ElementTree as ET
+          version = '2.4.21'
+          metadata = ET.parse('gradle/verification-metadata.xml')
+          for plugin in ('compose', 'serialization'):
+              group = 'org.jetbrains.kotlin.plugin.' + plugin
+              artifact = group + '.gradle.plugin'
+              name = artifact + '-' + version + '.pom'
+              path = '/'.join([group.replace('.', '/'), artifact, version, name])
+              dest = Path('build/ci-markers') / path
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              subprocess.run(['curl', '--fail', '--silent', '--show-error', '--location', '--retry', '3', '--max-time', '30', 'https://repo.maven.apache.org/maven2/' + path, '-o', dest], check=True)
+              selector = ".//{*}component[@group='%s'][@name='%s'][@version='%s']/{*}artifact[@name='%s']/{*}sha256" % (group, artifact, version, name)
+              expected = metadata.find(selector).get('value')
+              assert hashlib.sha256(dest.read_bytes()).hexdigest() == expected
+          settings = Path('settings.gradle.kts')
+          before = 'pluginManagement {\n    repositories {'
+          txt = settings.read_text()
+          assert txt.count(before) == 1
+          settings.write_text(txt.replace(before, before + '\n        maven { url = uri("build/ci-markers") }'))
+          PY
       - name: Notes Zeiterfassung, Karten und Monatsdruck
         working-directory: magnolie-notes
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
-          bash gradlew --no-daemon --max-workers 2 -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.ZeitTagAnzeigeTest' --tests '*.ZeitMonatsDruckUiTest' --tests '*.ZeitDruckTest'
+          bash gradlew --info --no-daemon --max-workers 2 -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.ZeitTagAnzeigeTest' --tests '*.ZeitMonatsDruckUiTest' --tests '*.ZeitDruckTest'
       - name: Ergebniszahlen
         if: always()
         working-directory: magnolie-notes
