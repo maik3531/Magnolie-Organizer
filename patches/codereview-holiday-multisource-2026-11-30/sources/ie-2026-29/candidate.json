@@ -1,0 +1,184 @@
+{
+  "country": "IE",
+  "status": "source-candidate-not-activated",
+  "schoolCoverageComplete": false,
+  "schoolDeletionAuthority": false,
+  "publicDeletionAuthority": false,
+  "sourceRefs": {
+    "law": "https://www.irishstatutebook.ie/eli/1997/act/20/enacted/en/print.html",
+    "february": "https://www.irishstatutebook.ie/eli/2022/si/50/made/en/pdf",
+    "wrc": "https://www.workplacerelations.ie/en/what_you_should_know/public-holidays",
+    "fssu": "https://www.fssu.ie/app/uploads/2026/11/P09-27-Financial-Guideline-Public-Holidays-2026-2027.pdf",
+    "school2022": "https://www.gov.ie/en/department-of-education/circulars/standardisation-of-the-school-year-in-respect-of-primary-post-primary-schools-for-the-years-202324-202425-and-202526/",
+    "school2026": "https://www.gov.ie/en/department-of-education/circulars/standardisation-of-the-school-year-in-respect-of-primary-post-primary-schools-for-the-years-202627-202728-and-202829/",
+    "school2022Copy": "https://www.into.ie/app/uploads/2022/11/Circular-0072-2022.pdf",
+    "school2026Copy": "https://www.into.ie/app/uploads/2026/02/2026.01.30_FINAL_Circular_SSY_2026.29_30_Jan_2026_English.pdf",
+    "reuse": "https://www.gov.ie/en/department-of-education/organisation-information/re-use-of-public-sector-information-in-the-department-of-education/"
+  },
+  "publicDates": {
+    "2026": [
+      "01-01",
+      "02-02",
+      "03-17",
+      "04-06",
+      "05-04",
+      "06-01",
+      "08-03",
+      "10-26",
+      "12-25",
+      "12-26"
+    ],
+    "2027": [
+      "01-01",
+      "02-01",
+      "03-17",
+      "03-29",
+      "05-03",
+      "06-07",
+      "08-02",
+      "10-25",
+      "12-25",
+      "12-26"
+    ],
+    "2028": [
+      "01-01",
+      "02-07",
+      "03-17",
+      "04-17",
+      "05-01",
+      "06-05",
+      "08-07",
+      "10-30",
+      "12-25",
+      "12-26"
+    ]
+  },
+  "schoolYears": [
+    {
+      "year": "2025/26",
+      "source": "0072/2022 p.8",
+      "oct": [
+        "2025-10-27",
+        "2025-10-31"
+      ],
+      "christmas": [
+        "2025-12-20",
+        "2026-01-04"
+      ],
+      "christmasLastInstruction": "2025-12-19",
+      "christmasReopen": "2026-01-05",
+      "febPrimary": [
+        "2026-02-19",
+        "2026-02-20"
+      ],
+      "febPost": [
+        "2026-02-16",
+        "2026-02-20"
+      ],
+      "easter": [
+        "2026-03-28",
+        "2026-04-12"
+      ],
+      "easterLastInstruction": "2026-03-27",
+      "easterReopen": "2026-04-13",
+      "easterContingencyStart": "2026-04-02",
+      "easterContingencyScope": "school-authority"
+    },
+    {
+      "year": "2026/27",
+      "source": "0018/2026 p.8",
+      "oct": [
+        "2026-10-26",
+        "2026-10-30"
+      ],
+      "christmas": [
+        "2026-12-23",
+        "2027-01-05"
+      ],
+      "christmasLastInstruction": "2026-12-22",
+      "christmasReopen": "2027-01-06",
+      "febPrimary": [
+        "2027-02-18",
+        "2027-02-19"
+      ],
+      "febPost": [
+        "2027-02-15",
+        "2027-02-19"
+      ],
+      "easter": [
+        "2027-03-20",
+        "2027-04-04"
+      ],
+      "easterLastInstruction": "2027-03-19",
+      "easterReopen": "2027-04-05",
+      "easterContingencyStart": "2027-03-25",
+      "easterContingencyScope": "primary-explicit"
+    },
+    {
+      "year": "2027/28",
+      "source": "0018/2026 p.9",
+      "oct": [
+        "2027-10-25",
+        "2027-10-29"
+      ],
+      "christmas": [
+        "2027-12-23",
+        "2028-01-05"
+      ],
+      "christmasLastInstruction": "2027-12-22",
+      "christmasReopen": "2028-01-06",
+      "febPrimary": [
+        "2028-02-24",
+        "2028-02-25"
+      ],
+      "febPost": [
+        "2028-02-21",
+        "2028-02-25"
+      ],
+      "easter": [
+        "2028-04-08",
+        "2028-04-23"
+      ],
+      "easterLastInstruction": "2028-04-07",
+      "easterReopen": "2028-04-24",
+      "easterContingencyStart": "2028-04-13",
+      "easterContingencyScope": "primary-explicit"
+    },
+    {
+      "year": "2028/29",
+      "source": "0018/2026 p.10",
+      "oct": [
+        "2028-10-30",
+        "2028-11-03"
+      ],
+      "christmas": [
+        "2028-12-23",
+        "2029-01-07"
+      ],
+      "christmasLastInstruction": "2028-12-22",
+      "christmasReopen": "2029-01-08",
+      "febPrimary": [
+        "2029-02-15",
+        "2029-02-16"
+      ],
+      "febPost": [
+        "2029-02-12",
+        "2029-02-16"
+      ],
+      "easter": [
+        "2029-03-24",
+        "2029-04-08"
+      ],
+      "easterLastInstruction": "2029-03-23",
+      "easterReopen": "2029-04-09",
+      "easterContingencyStart": "2029-03-29",
+      "easterContingencyScope": "primary-explicit"
+    }
+  ],
+  "notes": [
+    "Inclusive dates. For Christmas/Easter, intervals are between the final instruction day and reopening day, including intervening weekends; October/February use the dates explicitly stated in the circular.",
+    "February primary extension to the post-primary interval is discretionary; post-primary can shorten to the primary interval under contingency. Do not combine them or infer a school choice.",
+    "Easter standard interval may be modified; 0018/2026 explicitly describes primary shortening. No actual school-level attendance or summer-calendar coverage asserted.",
+    "National public holidays do not establish automatic employer time off, replacement Monday, school closure or cultural motif. No automatic statutory date extension to Northern Ireland."
+  ]
+}
