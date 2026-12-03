@@ -1,0 +1,84 @@
+name: Scotland native ODS follow-up 860
+'on':
+  push:
+    branches:
+      - review/holiday-ods-860-20261203
+    paths:
+      - .github/workflows/holiday-ods-860.yml
+      - patches/codereview-holiday-ods-2026-12-03/**
+permissions:
+  contents: read
+jobs:
+  python-writer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Actual desktop payload and native Python ODS
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/ods-proof"
+          proof="$RUNNER_TEMP/ods-proof"
+          python -m pip install --disable-pip-version-check cryptography
+          git rev-parse HEAD HEAD:magnolie-organizer/bin/magnolie-organizer HEAD:magnolie-organizer-windows/DocumentExportService.Time.cs
+          node patches/codereview-holiday-ods-2026-12-03/payload.cjs . HEAD "$proof/fixture.json"
+          python -B patches/codereview-holiday-ods-2026-12-03/python_writer.py . "$proof/fixture.json" "$proof/archives"
+          python -B patches/codereview-holiday-ods-2026-12-03/verify.py "$proof/fixture.json" "$proof/archives" "$proof/result.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Scotland-python-ods-proof
+          path: ${{ runner.temp }}/ods-proof
+          if-no-files-found: warn
+  windows-writer:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.408'
+      - name: Actual desktop payload and native Windows C# ODS
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $proof = Join-Path $env:RUNNER_TEMP 'ods-proof'
+          New-Item -ItemType Directory $proof | Out-Null
+          git rev-parse HEAD HEAD:magnolie-organizer/bin/magnolie-organizer HEAD:magnolie-organizer-windows/DocumentExportService.Time.cs
+          if ($LASTEXITCODE -ne 0) { throw 'source binding failed' }
+          $env:MAGNOLIE_ODS_SCOTLAND_FIXTURE = Join-Path $proof 'fixture.json'
+          $env:MAGNOLIE_ODS_SCOTLAND_OUTPUT = Join-Path $proof 'archives'
+          $env:MAGNOLIE_TEST_SOURCE_ROOT = $env:GITHUB_WORKSPACE
+          node patches/codereview-holiday-ods-2026-12-03/payload.cjs . HEAD $env:MAGNOLIE_ODS_SCOTLAND_FIXTURE
+          if ($LASTEXITCODE -ne 0) { throw 'payload failed' }
+          python -B patches/codereview-holiday-ods-2026-12-03/prepare_cs.py .
+          if ($LASTEXITCODE -ne 0) { throw 'test adapter failed' }
+          dotnet restore magnolie-organizer-windows/tests/CoreTests.csproj --locked-mode
+          if ($LASTEXITCODE -ne 0) { throw 'restore failed' }
+          dotnet run --project magnolie-organizer-windows/tests/CoreTests.csproj -c Release --no-restore -- "Scotland native ODS follow-up"
+          if ($LASTEXITCODE -ne 0) { throw 'native writer failed' }
+          python -B patches/codereview-holiday-ods-2026-12-03/verify.py $env:MAGNOLIE_ODS_SCOTLAND_FIXTURE $env:MAGNOLIE_ODS_SCOTLAND_OUTPUT (Join-Path $proof 'result.json')
+          if ($LASTEXITCODE -ne 0) { throw 'archive verification failed' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Scotland-windows-ods-proof
+          path: ${{ runner.temp }}/ods-proof
+          if-no-files-found: warn
