@@ -52,9 +52,21 @@ Sunday and holiday rows use distinct restrained background colors with dark,
 legible text in both ODS and Android print output. Holiday eligibility follows
 the **existing Organizer region setting** (country and applicable subdivision),
 reused by Notes without an additional region preference. Do not infer it from
-language, phone location or time zone. A regional holiday must match that
-subdivision when one is selected. If Organizer has no subdivision selected, **all
-available holidays of the configured country**, including regional ones, qualify.
+language, phone location or time zone. The Organizer selects eligible full-day
+public holidays before sending a read-only calendar projection. A known regional
+holiday needs a matching selected area, or the explicitly selected all-regions
+mode where that choice is supported. A country-only choice does not imply all
+regions; nationwide holidays remain eligible. The Organizer resolves documented
+parent/child applicability and includes the selected descendant code in the
+projected row when needed, without changing the source row. School holidays,
+observances and partial-day dates do not become full-day holiday annotations.
+
+The existing v7 `regions` array is empty both for country-only and explicit
+all-regions projections. Notes must use the supplied, already filtered holiday
+rows, not infer all regional holidays or obtain its own holiday list. For legacy
+peers, an empty array continues to accept the supplied same-country rows; a
+nonempty array retains the existing normalized exact-region or nationwide check.
+This clarification does not change the wire format or the legacy receiver.
 If holidays are disabled in Organizer, omit holiday annotations and highlighting
 entirely; Sunday highlighting remains. Reuse this existing toggle without adding
 another holiday switch in Notes.
