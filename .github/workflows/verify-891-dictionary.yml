@@ -1,0 +1,40 @@
+name: Windows-Wörterbuch zu Issue 891 prüfen
+on:
+  push:
+    branches: [verify/891-native-dictionary-only]
+    paths: ['.github/workflows/verify-891-dictionary.yml']
+permissions:
+  contents: read
+jobs:
+  dictionary:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d51a45ce92a2aefa605efbfa304982ed26e45862
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.408'
+      - name: Prüfer und Rückgabecodes im selben Windows-Kontext vergleichen
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $sha = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $sha -ne 'd51a45ce92a2aefa605efbfa304982ed26e45862') { throw 'Unerwarteter Quellstand' }
+          & pwsh -NoProfile -File tests/dictionary-preflight/Invoke-Preflight.ps1 -HostedTransport
+          $transport = $LASTEXITCODE
+          & dotnet tests/dictionary-preflight/bin/Release/net8.0/DictionaryPreflight.dll
+          $native = $LASTEXITCODE
+          & pwsh -NoProfile -File tests/dictionary-preflight/Invoke-Preflight.ps1
+          $regular = $LASTEXITCODE
+          Write-Host "Refs #891 HEAD=$sha native=$native transport=$transport regular=$regular"
+          if ($native -notin @(0,2) -or $transport -ne 0 -or $regular -ne $native) {
+            throw 'Wörterbuchstatus und Prozess-Exitcodes sind inkonsistent oder fehlerhaft.'
+          }
+          exit 0
