@@ -11,6 +11,15 @@ Tap, Fokuswechsel und den simulierten Speichervorgang. Neubau und native
 Notizabnahme mit den korrigierten Paketdateien stehen aus.
 [Quellpatch und Layoutnachweis in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7388407593).
 
+Die Android-Ansicht verkleinert nun auch die WebView selbst, wenn die
+Bildschirmtastatur Platz belegt. Mit derselben CSS blieb im API-35-Gegenlauf am
+alten Host kein sichtbares Tippziel für den Notiztext. Mit dem Container-Patch
+traf der echte Tipp das Textfeld; Android-Speicherbestätigung und unabhängiges
+Rücklesen derselben Notiz-ID bestätigten Text und unveränderten Titel.
+Die getrennte Kaltstartprüfung der Debug-Vergleiche erreichte keine sichtbare
+Accessibility-Hierarchie. Die signierte 1.0.0 muss separat abgenommen werden.
+[Android-Gegenlauf und Quellpatch in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7389962361).
+
 Der Produktionsaufruf aktiviert unter AGP 9 die Unit-Tests für den
 Release-Buildtyp. Gradle setzt die Release-APK weiterhin auf nicht debuggbar;
 die Paketprüfung kontrolliert dieses Merkmal im fertigen Manifest.
