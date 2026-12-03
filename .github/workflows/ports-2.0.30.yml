@@ -14,6 +14,10 @@ on:
       source_sha256:
         description: SHA-256 of the private shallow Git source archive
         type: string
+      private_intel_only:
+        description: Run only Intel in the private DMG lane
+        type: boolean
+        default: false
       component:
         description: Only filters tablet-components and tablet-api26-components; never full UI acceptance
         type: choice
@@ -238,11 +242,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        include:
-          - runner: macos-15
-            arch: arm64
-          - runner: macos-15-intel
-            arch: x86_64
+        include: ${{ fromJSON(inputs.private_intel_only && '[{"runner":"macos-15-intel","arch":"x86_64"}]' || '[{"runner":"macos-15","arch":"arm64"},{"runner":"macos-15-intel","arch":"x86_64"}]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 65
     env:
