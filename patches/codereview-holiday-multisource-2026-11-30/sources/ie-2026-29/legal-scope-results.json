@@ -1,0 +1,191 @@
+{
+  "basis": "6a6af8655c53d219de5fa790650192274908065e",
+  "candidateBlob": "2e0ff33c3a624bb2f00ccc6aebad1919b8699c66",
+  "routingBlob": "2a24f74e931572d8fb15b9e26bc0a7100c081689",
+  "generatorBlob": "3cf874029f5218239bde18572c6d9e94e0a300e8",
+  "checks": [
+    {
+      "name": "2026 epiphany not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2026 ascension not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2026 corpus not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2026 assumption not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2026 allSaints not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2026 immaculateConception not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2026 goodFriday not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2026 statutory February date",
+      "pass": true
+    },
+    {
+      "name": "2026 Feb 1 only when actual statutory date",
+      "pass": true
+    },
+    {
+      "name": "2026 no recurring 2022 commemoration",
+      "pass": true
+    },
+    {
+      "name": "2026 Boxing/St Stephen statutory date unshifted",
+      "pass": true
+    },
+    {
+      "name": "2027 epiphany not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2027 ascension not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2027 corpus not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2027 assumption not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2027 allSaints not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2027 immaculateConception not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2027 goodFriday not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2027 statutory February date",
+      "pass": true
+    },
+    {
+      "name": "2027 Feb 1 only when actual statutory date",
+      "pass": true
+    },
+    {
+      "name": "2027 no recurring 2022 commemoration",
+      "pass": true
+    },
+    {
+      "name": "2027 Boxing/St Stephen statutory date unshifted",
+      "pass": true
+    },
+    {
+      "name": "2028 epiphany not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2028 ascension not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2028 corpus not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2028 assumption not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2028 allSaints not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2028 immaculateConception not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2028 goodFriday not general public holiday",
+      "pass": true
+    },
+    {
+      "name": "2028 statutory February date",
+      "pass": true
+    },
+    {
+      "name": "2028 Feb 1 only when actual statutory date",
+      "pass": true
+    },
+    {
+      "name": "2028 no recurring 2022 commemoration",
+      "pass": true
+    },
+    {
+      "name": "2028 Boxing/St Stephen statutory date unshifted",
+      "pass": true
+    },
+    {
+      "name": "candidate not activated",
+      "pass": true
+    },
+    {
+      "name": "no public deletion grant",
+      "pass": true
+    },
+    {
+      "name": "no school deletion grant",
+      "pass": true
+    },
+    {
+      "name": "no IE profile in actual main",
+      "pass": true
+    },
+    {
+      "name": "no IE policy in actual main",
+      "pass": true
+    },
+    {
+      "name": "generator requires source SHA256 format",
+      "pass": true
+    },
+    {
+      "name": "generator binds normalized calendar revision",
+      "pass": true
+    }
+  ],
+  "mutations": [
+    {
+      "name": "promote employer substitute",
+      "detected": true
+    },
+    {
+      "name": "promote culture date",
+      "detected": true
+    },
+    {
+      "name": "repeat 2022 special",
+      "detected": true
+    },
+    {
+      "name": "replace Boxing Day",
+      "detected": true
+    },
+    {
+      "name": "grant public deletion",
+      "detected": true
+    }
+  ],
+  "scope": "Reference source and static source-contract checks only; raw authority bytes missing."
+}
