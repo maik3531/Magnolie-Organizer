@@ -1,0 +1,932 @@
+{
+  "inputs": {
+    "linux": "ec5f3fe5fb9328e273182517ba65ac4bf3fd8eca",
+    "windows": "290a30d5d5772b3f8628e70acb93848a4fa9d4a1"
+  },
+  "total": 118,
+  "passed": 118,
+  "failed": [],
+  "cases": [
+    {
+      "edition": "linux",
+      "id": "GB/GB-SCT special work calendar",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-SCT June export",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-SCT Edinburgh school selection",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-SCT school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-SCT marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-SCT marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-SCT-EDINBURGH special work calendar",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-SCT-EDINBURGH June export",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-SCT-EDINBURGH Edinburgh school selection",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-SCT-EDINBURGH school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-SCT-EDINBURGH marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-SCT-EDINBURGH marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-ENG special work calendar",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-ENG June export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-ENG Edinburgh school selection",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-ENG school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-ENG marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-ENG marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-WLS special work calendar",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-WLS June export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-WLS Edinburgh school selection",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-WLS school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-WLS marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-WLS marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-NIR special work calendar",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-NIR June export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-NIR Edinburgh school selection",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-NIR school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-NIR marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-NIR marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-ENG-LEEDS-LA special work calendar",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-ENG-LEEDS-LA June export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-ENG-LEEDS-LA Edinburgh school selection",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-ENG-LEEDS-LA school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-ENG-LEEDS-LA marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/GB-ENG-LEEDS-LA marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/ special work calendar",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/ June export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/ Edinburgh school selection",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/ school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/ marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "GB/ marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "DE/DE-SN special work calendar",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "DE/DE-SN June export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "DE/DE-SN Edinburgh school selection",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "DE/DE-SN school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "DE/DE-SN marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "DE/DE-SN marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "export includes selected child",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "export retains original scope",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "school is not created by June public date",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "source immutable",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "holidays disabled",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "disabled region gate",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "synthetic {\"providerType\":\"Bank\"}",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "synthetic {\"providerType\":\"Optional\"}",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "synthetic {\"providerType\":\"Observance\"}",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "synthetic {\"temporalScope\":\"HalfDay\"}",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "linux",
+      "id": "synthetic {\"art\":\"school-holiday\",\"providerType\":\"School\"}",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-SCT special work calendar",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-SCT June export",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-SCT Edinburgh school selection",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-SCT school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-SCT marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-SCT marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-SCT-EDINBURGH special work calendar",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-SCT-EDINBURGH June export",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-SCT-EDINBURGH Edinburgh school selection",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-SCT-EDINBURGH school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-SCT-EDINBURGH marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-SCT-EDINBURGH marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-ENG special work calendar",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-ENG June export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-ENG Edinburgh school selection",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-ENG school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-ENG marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-ENG marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-WLS special work calendar",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-WLS June export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-WLS Edinburgh school selection",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-WLS school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-WLS marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-WLS marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-NIR special work calendar",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-NIR June export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-NIR Edinburgh school selection",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-NIR school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-NIR marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-NIR marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-ENG-LEEDS-LA special work calendar",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-ENG-LEEDS-LA June export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-ENG-LEEDS-LA Edinburgh school selection",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-ENG-LEEDS-LA school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-ENG-LEEDS-LA marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/GB-ENG-LEEDS-LA marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/ special work calendar",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/ June export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/ Edinburgh school selection",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/ school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/ marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "GB/ marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "DE/DE-SN special work calendar",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "DE/DE-SN June export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "DE/DE-SN Edinburgh school selection",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "DE/DE-SN school excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "DE/DE-SN marker excluded from school",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "DE/DE-SN marker excluded from time export",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "export includes selected child",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "export retains original scope",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "school is not created by June public date",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "source immutable",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "holidays disabled",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "disabled region gate",
+      "actual": false,
+      "expected": false,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "synthetic {\"providerType\":\"Bank\"}",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "synthetic {\"providerType\":\"Optional\"}",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "synthetic {\"providerType\":\"Observance\"}",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "synthetic {\"temporalScope\":\"HalfDay\"}",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "edition": "windows",
+      "id": "synthetic {\"art\":\"school-holiday\",\"providerType\":\"School\"}",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    }
+  ],
+  "mutations": [
+    {
+      "edition": "linux",
+      "id": "ignore public subtype",
+      "detected": true,
+      "failedCases": [
+        "synthetic {\"providerType\":\"Bank\"}",
+        "synthetic {\"providerType\":\"Optional\"}",
+        "synthetic {\"providerType\":\"Observance\"}"
+      ]
+    },
+    {
+      "edition": "linux",
+      "id": "ignore partial-day scope",
+      "detected": true,
+      "failedCases": [
+        "synthetic {\"temporalScope\":\"HalfDay\"}"
+      ]
+    },
+    {
+      "edition": "linux",
+      "id": "ignore classifier in time export",
+      "detected": true,
+      "failedCases": [
+        "GB/GB-SCT-EDINBURGH school excluded from time export",
+        "GB/GB-SCT-EDINBURGH marker excluded from time export",
+        "GB/ June export",
+        "GB/ school excluded from time export",
+        "GB/ marker excluded from time export",
+        "synthetic {\"providerType\":\"Bank\"}",
+        "synthetic {\"providerType\":\"Optional\"}",
+        "synthetic {\"providerType\":\"Observance\"}",
+        "synthetic {\"temporalScope\":\"HalfDay\"}",
+        "synthetic {\"art\":\"school-holiday\",\"providerType\":\"School\"}"
+      ]
+    },
+    {
+      "edition": "linux",
+      "id": "ignore region selection",
+      "detected": true,
+      "failedCases": [
+        "GB/ special work calendar",
+        "GB/ June export",
+        "GB/ Edinburgh school selection"
+      ]
+    },
+    {
+      "edition": "windows",
+      "id": "ignore public subtype",
+      "detected": true,
+      "failedCases": [
+        "synthetic {\"providerType\":\"Bank\"}",
+        "synthetic {\"providerType\":\"Optional\"}",
+        "synthetic {\"providerType\":\"Observance\"}"
+      ]
+    },
+    {
+      "edition": "windows",
+      "id": "ignore partial-day scope",
+      "detected": true,
+      "failedCases": [
+        "synthetic {\"temporalScope\":\"HalfDay\"}"
+      ]
+    },
+    {
+      "edition": "windows",
+      "id": "ignore classifier in time export",
+      "detected": true,
+      "failedCases": [
+        "GB/GB-SCT-EDINBURGH school excluded from time export",
+        "GB/GB-SCT-EDINBURGH marker excluded from time export",
+        "GB/ June export",
+        "GB/ school excluded from time export",
+        "GB/ marker excluded from time export",
+        "synthetic {\"providerType\":\"Bank\"}",
+        "synthetic {\"providerType\":\"Optional\"}",
+        "synthetic {\"providerType\":\"Observance\"}",
+        "synthetic {\"temporalScope\":\"HalfDay\"}",
+        "synthetic {\"art\":\"school-holiday\",\"providerType\":\"School\"}"
+      ]
+    },
+    {
+      "edition": "windows",
+      "id": "ignore region selection",
+      "detected": true,
+      "failedCases": [
+        "GB/ special work calendar",
+        "GB/ June export",
+        "GB/ Edinburgh school selection"
+      ]
+    }
+  ],
+  "mutationsDetected": 8,
+  "ref": "48cb36626967053dc7a2274b953ad49edd143e73",
+  "catalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007"
+}
