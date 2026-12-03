@@ -1,0 +1,17 @@
+name: Kalundborg Quellenbeleg 860
+on:
+  push:
+    branches: [review/dk-kalundborg-source-860-20261203]
+    paths: ['patches/dk-kalundborg-source-860-20261203/**', '.github/workflows/kalundborg-source-860.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Vorprüfung und amtliche Quelle
+        run: python3 'patches/dk-kalundborg-source-860-20261203/capture_and_verify.py'
