@@ -4,8 +4,9 @@ import WebKit
 import XCTest
 @testable import BetaCore
 
-/// Issue #898. Exercise the projected file transaction with an already parsed
-/// contact. The Beta has no native updater; inject the shared result handler.
+/// Issue #898. Parse the repository's real VCF/LDIF files with the staged helper.
+/// The Beta has no native updater; inject the shared result handler. The test supplies
+/// the selected paths in place of NSOpenPanel and uses a temporary unencrypted profile.
 @MainActor final class ContactFileImportWebKitTests: XCTestCase, WKScriptMessageHandler {
     private var store: AtomicStore!
     private var web: WKWebView!
@@ -55,7 +56,7 @@ import XCTest
         } catch { XCTFail("Contact import test transport: \(error)") }
     }
 
-    private func runInPage(_ body: String) async throws -> Any {
+    private func runInPage(_ body: String, arguments: [String: Any] = [:]) async throws -> Any {
         let bounded = """
             let timer;
             try {
@@ -65,10 +66,39 @@ import XCTest
             } finally { clearTimeout(timer); }
             """
         return try await withCheckedThrowingContinuation { continuation in
-            web.callAsyncJavaScript(bounded, arguments: [:], in: nil, in: .page) { (result: Result<Any, Error>) in
+            web.callAsyncJavaScript(bounded, arguments: arguments, in: nil, in: .page) { (result: Result<Any, Error>) in
                 continuation.resume(with: result)
             }
         }
+    }
+
+    private func parseContactFixture(format: String, ui: URL) throws -> [String: Any] {
+        let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let file = repository.appendingPathComponent("magnolie-organizer/pruefungen/fixtures/golden-kontakt." + format)
+        let input = try FileImportProtocol.Input(bytes: Data(contentsOf: file), format: format,
+            name: file.lastPathComponent, language: "en", timeZone: "Europe/Berlin", homeCountry: "DE")
+        let helper = ui.appendingPathComponent("ImportHelper")
+        let manifest = try Data(contentsOf: helper.appendingPathComponent("manifest.json"))
+        let process = Process()
+        let python = ProcessInfo.processInfo.environment["MACOS_BETA_IMPORT_PYTHON"]
+        process.executableURL = URL(fileURLWithPath: python ?? "/usr/bin/env")
+        process.arguments = (python == nil ? ["python3"] : []) +
+            ["-I", "-S", "-B", helper.appendingPathComponent("helper.py").path]
+        process.currentDirectoryURL = helper
+        let request = Pipe(), reply = Pipe()
+        process.standardInput = request
+        process.standardOutput = reply
+        try process.run()
+        // These two regression fixtures are 377 and 854 bytes. Read the response
+        // before waiting so stdout remains drainable even for the longer LDIF record.
+        try request.fileHandleForWriting.write(contentsOf: input.header + input.bytes)
+        try request.fileHandleForWriting.close()
+        let output = try reply.fileHandleForReading.readToEnd() ?? Data()
+        process.waitUntilExit()
+        XCTAssertEqual(process.terminationReason, .exit)
+        XCTAssertEqual(process.terminationStatus, 0)
+        return try FileImportProtocol.response(output, input: input, manifestSHA256: FileImportProtocol.digest(manifest))
     }
 
     func testDelayedUpdateThroughoutContactImportAndDurableReadback() async throws {
@@ -116,12 +146,41 @@ import XCTest
             """)
         XCTAssertEqual(stale as? String, "Conflict")
 
+        for format in ["vcf", "ldif"] {
+            let payload = try parseContactFixture(format: format, ui: root)
+            try await importWithDelayedUpdates(format: format, payload: payload)
+        }
+        XCTAssertEqual(checkpointReasons, ["pre-file-import", "pre-file-import", "pre-contact-import",
+                                           "pre-file-import", "pre-contact-import"])
+
+        let bytes = try Data(contentsOf: store.file)
+        XCTAssertEqual(bytes, Data(try XCTUnwrap(acknowledgedText).utf8))
+        store = nil
+        store = try AtomicStore(directory: profile)
+        let text = try XCTUnwrap(store.load())
+        XCTAssertEqual(bytes, Data(text.utf8))
+        let book = try Document.object(text)
+        let contacts = try XCTUnwrap(book["kontakte"] as? [[String: Any]])
+        XCTAssertEqual(contacts.count, 2)
+        for (name, family, email, birthday) in [("Jörg", "Müller", "joerg@example.org", "--02-29"),
+                                               ("Änne", "Bei,spiel", "aenne@example.org", "1980-04-03")] {
+            let contact = try XCTUnwrap(contacts.first { $0["email"] as? String == email })
+            XCTAssertEqual(contact["vorname"] as? String, name)
+            XCTAssertEqual(contact["nachname"] as? String, family)
+            XCTAssertEqual(contact["geburtstag"] as? String, birthday)
+        }
+        XCTAssertEqual((book["futureRoot"] as? [String: String])?["keep"], "edited")
+        let settings = try XCTUnwrap(book["einstellungen"] as? [String: Any])
+        let update = try XCTUnwrap(settings["update"] as? [String: Any])
+        XCTAssertEqual(update["letzteVersion"] as? String, "2.0.34")
+        XCTAssertEqual(update["letztePruefsumme"] as? String, String(repeating: "f", count: 64))
+    }
+
+    private func importWithDelayedUpdates(format: String, payload: [String: Any]) async throws {
         let receipt = try await runInPage("""
-            const {token} = await App.macOSBetaPrepareFileImport('vcf');
+            const {token} = await App.macOSBetaPrepareFileImport(format);
             App.updateErgebnis({ok:true, version:'2.0.32'});
-            const pending = App.macOSBetaCommitFileImport({
-                art:'vcf', datei:'sample.vcf', kontakte:[{vorname:'Ada', nachname:'Beispiel'}]
-            }, token);
+            const pending = App.macOSBetaCommitFileImport(payload, token);
             const clickPreview = async () => {
                 for (let i = 0; i < 500; i++) {
                     const button = document.querySelector('[data-import-anwenden]');
@@ -139,28 +198,10 @@ import XCTest
             };
             const [result] = await Promise.all([pending, clickPreview()]);
             return result;
-            """)
+            """, arguments: ["format": format, "payload": payload])
         let result = try XCTUnwrap(receipt as? [String: Any])
         XCTAssertEqual(result["changed"] as? Bool, true)
         XCTAssertEqual(result["saveConfirmed"] as? Bool, true)
-        XCTAssertEqual(checkpointReasons, ["pre-file-import", "pre-file-import", "pre-contact-import"])
-
-        let bytes = try Data(contentsOf: store.file)
-        XCTAssertEqual(bytes, Data(try XCTUnwrap(acknowledgedText).utf8))
-        store = nil
-        store = try AtomicStore(directory: profile)
-        let text = try XCTUnwrap(store.load())
-        XCTAssertEqual(bytes, Data(text.utf8))
-        let book = try Document.object(text)
-        let contacts = try XCTUnwrap(book["kontakte"] as? [[String: Any]])
-        XCTAssertEqual(contacts.count, 1)
-        XCTAssertEqual(contacts.first?["vorname"] as? String, "Ada")
-        XCTAssertEqual(contacts.first?["nachname"] as? String, "Beispiel")
-        XCTAssertEqual((book["futureRoot"] as? [String: String])?["keep"], "edited")
-        let settings = try XCTUnwrap(book["einstellungen"] as? [String: Any])
-        let update = try XCTUnwrap(settings["update"] as? [String: Any])
-        XCTAssertEqual(update["letzteVersion"] as? String, "2.0.34")
-        XCTAssertEqual(update["letztePruefsumme"] as? String, String(repeating: "f", count: 64))
     }
 }
 #endif
