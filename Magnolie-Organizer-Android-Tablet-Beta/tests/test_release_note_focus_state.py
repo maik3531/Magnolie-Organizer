@@ -1,6 +1,7 @@
 """Host fixtures for native note-focus observations, including failed dumps."""
 import importlib.util
 import json
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -23,6 +24,7 @@ class CaptureTests(unittest.TestCase):
         self.xml = (f'<hierarchy rotation="1"><node package="{PACKAGE}" enabled="true" '
                     'class="android.webkit.WebView" /></hierarchy>')
         self.dump_error = False
+        self.first_reply = None
         self.ime = '  mInputShown=true\n  mServedView=android.webkit.WebView{abc}\n'
 
     def adb(self, args, timeout):
@@ -36,6 +38,12 @@ class CaptureTests(unittest.TestCase):
             return self.ime
         if args[:3] == ['shell', 'uiautomator', 'dump']:
             self.remote = args[-1]
+            if self.first_reply is not None:
+                reply, self.first_reply = self.first_reply, None
+                self.ime = 'mInputShown=false'
+                if isinstance(reply, Exception):
+                    raise reply
+                return reply
             if self.dump_error:
                 return 'ERROR: could not get idle state.\n'
             return 'UI hierchary dumped to: ' + self.remote + '\n'
@@ -66,10 +74,40 @@ class CaptureTests(unittest.TestCase):
         self.dump_error = True
         with self.assertRaisesRegex(RuntimeError, 'Missing fresh'):
             self.capture()
+        self.assertEqual(sum(call[1:3] == ['uiautomator', 'dump'] for call in self.calls), 2)
         self.assertFalse(any(call[0] == 'pull' for call in self.calls))
         self.assertIn('idle', (self.folder / 'note-focus-after-tap-dump.txt').read_text())
         with self.assertRaises(FileExistsError):
             self.capture()
+
+    def test_transient_failure_reobserves_complete_state_and_pulls_only_second_dump(self):
+        self.first_reply = '\n'
+        self.assertEqual(self.capture().tag, 'hierarchy')
+        expected = ['wm', 'dumpsys', 'dumpsys', 'uiautomator'] * 2
+        self.assertEqual([call[1] for call in self.calls[:-1]], expected)
+        first, second = [call[-1] for call in self.calls if call[1:3] == ['uiautomator', 'dump']]
+        self.assertNotEqual(first, second)
+        self.assertEqual(self.calls[-1][:2], ['pull', second])
+        manifest = json.loads((self.folder / 'note-focus-after-tap.json').read_text())
+        self.assertEqual(manifest['dumpAttempts'], 2)
+        self.assertIn('true', (self.folder / 'note-focus-after-tap-first-input-method.txt').read_text())
+        self.assertEqual((self.folder / 'note-focus-after-tap-input-method.txt').read_text(), 'mInputShown=false')
+        self.assertEqual((self.folder / 'note-focus-after-tap-first-dump.txt').read_text(), '\n')
+        self.assertIn(second, (self.folder / 'note-focus-after-tap-dump.txt').read_text())
+        for record in manifest['commands']:
+            self.assertLessEqual(record['startMs'], record['endMs'])
+
+    def test_retry_accepts_only_named_idle_errors_from_nonzero_exit(self):
+        self.first_reply = subprocess.CalledProcessError(1, ['adb'], output='ERROR: could not get idle state.\n')
+        self.assertEqual(self.capture().tag, 'hierarchy')
+        manifest = json.loads((self.folder / 'note-focus-after-tap.json').read_text())
+        self.assertEqual(manifest['commands'][3]['exitCode'], 1)
+
+    def test_wrong_remote_rejected_immediately_without_pull_or_retry(self):
+        self.first_reply = 'UI hierarchy dumped to: /sdcard/previous.xml'
+        with self.assertRaisesRegex(RuntimeError, 'Missing fresh'):
+            self.capture()
+        self.assertEqual(len(self.calls), 4)
 
     def test_missing_input_method_state_retains_window_and_ui_evidence(self):
         self.ime = "Can't find service: input_method"
