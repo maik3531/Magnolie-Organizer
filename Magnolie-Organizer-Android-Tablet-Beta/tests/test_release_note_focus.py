@@ -43,7 +43,7 @@ class NoteDevice:
             })
 
         if self.screen == 'home':
-            node('notes', 'Notes')
+            node('notes', 'NOTES')
         elif self.screen == 'list':
             node('new', 'New page')
             if self.restored:
@@ -131,6 +131,37 @@ class NoteFocusTests(unittest.TestCase):
         self.assertEqual(device.restarts, 1)
         self.assertEqual([target for target, _ in device.text_commands], ['dialog-title', 'body'])
         self.assertNotEqual(device.title, device.body)
+
+    def test_localized_button_labels_and_ambiguous_variants(self):
+        device = NoteDevice()
+        names = ('Notes', 'Notizen')
+        root = ET.fromstring(device.xml())
+        web = root.find('node')
+        button = web.find('node')
+        for label in ('NOTES', 'NOTIZEN', 'NOTES  Notes', 'Notizen\nNOTIZEN'):
+            with self.subTest(label=label):
+                button.set('text', label)
+                self.assertIs(flow.Screen(root, PACKAGE).button(names), button)
+        for label in ('Notes Notes Notes', 'Notes Notizen', 'Notes settings'):
+            with self.subTest(unexpected=label):
+                button.set('text', label)
+                with self.assertRaisesRegex(RuntimeError, 'observed 0'):
+                    flow.Screen(root, PACKAGE).button(names)
+        button.set('text', 'Notes')
+        ET.SubElement(web, 'node', dict(button.attrib, text='NOTES'))
+        with self.assertRaisesRegex(RuntimeError, 'observed 2'):
+            flow.Screen(root, PACKAGE).button(names)
+
+    def test_saved_page_marker_is_case_sensitive(self):
+        device = NoteDevice()
+        root = ET.fromstring(device.xml())
+        button = root.find('./node/node')
+        marker = 'FocusTitleABC'
+        button.set('text', marker.upper() + ' Page 2')
+        with self.assertRaisesRegex(RuntimeError, 'observed 0'):
+            flow.Screen(root, PACKAGE).button((marker,), row=True)
+        button.set('text', marker + ' Page 2')
+        self.assertIs(flow.Screen(root, PACKAGE).button((marker,), row=True), button)
 
     def test_idless_editor_with_text_child(self):
         device = NoteDevice(child_value=True)

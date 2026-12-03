@@ -39,12 +39,20 @@ class Screen:
                                      and n.get('visible-to-user') != 'false')
 
     def button(self, names, row=False):
+        # Chromium may expose the uppercased tab text, its title, or both.
+        # Only fixed localized actions permit a case/spacing variant or one repeat.
+        actions = set()
+        if not row:
+            for name in names:
+                label = ' '.join(name.split()).casefold()
+                actions.update((label, label + ' ' + label))
+
         def matches(label):
-            if label in names:
-                return True
-            # The page row also contains its page number and modification date.
-            return row and any(label.startswith(name + ' ') or label.startswith(name + '\n')
-                               for name in names)
+            if row:
+                # A saved page label can include the page number and modification date.
+                return any(label == name or label.startswith((name + ' ', name + '\n'))
+                           for name in names)
+            return ' '.join(label.split()).casefold() in actions
         return unique([n for n in self.controls if n.get('class') == 'android.widget.Button'
                        and any(matches(label) for label in labels(n))], 'button ' + names[0])
 
