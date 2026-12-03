@@ -1,0 +1,27 @@
+name: Kalundborg Katalogpatch 860
+on:
+  push:
+    branches: [review/dk-kalundborg-source-860-20261203]
+    paths: ['patches/dk-kalundborg-catalog-860-20261203/**', '.github/workflows/kalundborg-catalog-860.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Baseline und Patch
+        run: |
+          python3 'patches/dk-kalundborg-catalog-860-20261203/verify_host.py' baseline "$RUNNER_TEMP/kalundborg-baseline.json"
+          git apply --check 'patches/dk-kalundborg-catalog-860-20261203/catalog.patch'
+          git apply 'patches/dk-kalundborg-catalog-860-20261203/catalog.patch'
+          python3 tools/generate_holiday_catalog.py
+          python3 tools/generate_holiday_catalog.py --check
+          python3 'patches/dk-kalundborg-catalog-860-20261203/verify_host.py' patched "$RUNNER_TEMP/kalundborg-baseline.json"
+          git diff --stat
+      - name: Bestehende Hostregressionen
+        working-directory: magnolie-organizer/pruefungen
+        run: python3 -m unittest test_holiday_official_catalog test_holiday_global_catalog test_holiday_multisource

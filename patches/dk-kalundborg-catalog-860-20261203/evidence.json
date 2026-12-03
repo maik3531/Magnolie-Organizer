@@ -1,0 +1,215 @@
+{
+  "base": "0b02eabb506b390be2e92c0aab40b7e1f40da294",
+  "catalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "sourceRun": 47186464709,
+  "sourceJob": 144539692644,
+  "source": {
+    "id": "dk-kalundborg-school-20261203",
+    "url": "https://www.kalundborg.dk/service-and-selvbetjening/boern-unge-and-familie/skoler-sfo-og-uddannelser/skoleferier",
+    "finalUrl": "https://www.kalundborg.dk/service-and-selvbetjening/boern-unge-and-familie/skoler-sfo-og-uddannelser/skoleferier",
+    "bytes": 22105,
+    "sha256": "3cc6dceca3a17957d6aba1e35efc22f14f8231e82f61db112ce7bb7554f58789",
+    "fetchedAt": "2026-12-03T19:34:29.623909+00:00",
+    "captureFormat": "html",
+    "contentType": "text/html; charset=utf-8",
+    "rawFile": "dk-kalundborg-school-20261203.html",
+    "rawFileIncluded": false,
+    "captureStatus": "captured",
+    "use": "calendar-facts-or-scope",
+    "attribution": "Kalundborg Kommune, Børn- og Familieudvalget, decisions 12.06.2024 and 07.05.2026; factual dates only"
+  },
+  "rows": [
+    {
+      "country": "DK",
+      "von": "2025-12-20",
+      "bis": "2026-01-04",
+      "name": "Christmas break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-KALUNDBORG"
+      ],
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified.",
+      "names": {
+        "EN": "Christmas break",
+        "DE": "Weihnachtsferien",
+        "DA": "Juleferie"
+      },
+      "sourceIds": [
+        "dk-kalundborg-school-20261203"
+      ],
+      "sourceFactId": "dk-kalundborg-2025-12-20-christmas",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2026-02-07",
+      "bis": "2026-02-15",
+      "name": "Winter break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-KALUNDBORG"
+      ],
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified.",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien",
+        "DA": "Vinterferie"
+      },
+      "sourceIds": [
+        "dk-kalundborg-school-20261203"
+      ],
+      "sourceFactId": "dk-kalundborg-2026-02-07-winter",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2026-03-28",
+      "bis": "2026-04-06",
+      "name": "Easter break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-KALUNDBORG"
+      ],
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified.",
+      "names": {
+        "EN": "Easter break",
+        "DE": "Osterferien",
+        "DA": "Påskeferie"
+      },
+      "sourceIds": [
+        "dk-kalundborg-school-20261203"
+      ],
+      "sourceFactId": "dk-kalundborg-2026-03-28-easter",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2026-05-14",
+      "bis": "2026-05-17",
+      "name": "Ascension break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-KALUNDBORG"
+      ],
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified.",
+      "names": {
+        "EN": "Ascension break",
+        "DE": "Ferien zu Christi Himmelfahrt",
+        "DA": "Kristi Himmelfartsferie"
+      },
+      "sourceIds": [
+        "dk-kalundborg-school-20261203"
+      ],
+      "sourceFactId": "dk-kalundborg-2026-05-14-ascension",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2026-05-23",
+      "bis": "2026-05-25",
+      "name": "Pentecost break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-KALUNDBORG"
+      ],
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified.",
+      "names": {
+        "EN": "Pentecost break",
+        "DE": "Pfingstferien",
+        "DA": "Pinseferie"
+      },
+      "sourceIds": [
+        "dk-kalundborg-school-20261203"
+      ],
+      "sourceFactId": "dk-kalundborg-2026-05-23-pentecost",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2026-06-05",
+      "bis": "2026-06-05",
+      "name": "Constitution Day — school closure",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-KALUNDBORG"
+      ],
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified.",
+      "names": {
+        "EN": "Constitution Day — school closure",
+        "DE": "Verfassungstag – schulfrei",
+        "DA": "Grundlovsdag"
+      },
+      "sourceIds": [
+        "dk-kalundborg-school-20261203"
+      ],
+      "sourceFactId": "dk-kalundborg-2026-06-05-constitution",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2028-10-14",
+      "bis": "2028-10-22",
+      "name": "Autumn break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-KALUNDBORG"
+      ],
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified.",
+      "names": {
+        "EN": "Autumn break",
+        "DE": "Herbstferien",
+        "DA": "Efterårsferie"
+      },
+      "sourceIds": [
+        "dk-kalundborg-school-20261203"
+      ],
+      "sourceFactId": "dk-kalundborg-2028-10-14-autumn",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2028-12-21",
+      "bis": "2029-01-02",
+      "name": "Christmas break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-KALUNDBORG"
+      ],
+      "comment": "Published dates apply only to the selected school authority/type. Dates are inclusive; local school exceptions and additional training days are not certified.",
+      "names": {
+        "EN": "Christmas break",
+        "DE": "Weihnachtsferien",
+        "DA": "Juleferie"
+      },
+      "sourceIds": [
+        "dk-kalundborg-school-20261203"
+      ],
+      "sourceFactId": "dk-kalundborg-2028-12-21-christmas",
+      "dateBasis": "published-inclusive"
+    }
+  ]
+}
