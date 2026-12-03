@@ -32,6 +32,13 @@ fetch_source() {
     test "$(git -C "$product" rev-parse HEAD)" = "$MAC_SOURCE_COMMIT"
     test "$(git -C "$product" rev-parse refs/heads/published-oracle)" = \
         067c38934b539943d8e1720abafd8a80b401d797
+    # The archived repository carries Linux's configuration. On a
+    # case-insensitive APFS volume, Tests/ and tests/ share a directory.
+    mkdir "$state/Case-Probe"
+    if [[ "$state/Case-Probe" -ef "$state/case-probe" ]]; then
+        git -C "$product" config --local core.ignoreCase true
+    fi
+    rmdir "$state/Case-Probe"
     git -C "$product" read-tree "$MAC_SOURCE_COMMIT"
     (umask 022; GIT_LFS_SKIP_SMUDGE=1 git -C "$product" checkout-index --all)
     git -C "$product" diff --quiet "$MAC_SOURCE_COMMIT"
