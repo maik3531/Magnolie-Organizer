@@ -38,5 +38,5 @@ function audit(candidate, publicRows, schoolRows, groups, subdivisions){
 const candidate=JSON.parse(fs.readFileSync(path.join(__dirname,'candidate.json'),'utf8'));
 const root=process.argv[2];if(!root)throw Error('pass raw capture directory from commit 853c6f61d6d39b321ebf061f4d9df6b358556d52');
 const names=['IE-PublicHolidays.json','IE-SchoolHolidays.json','IE-Groups.json','IE-Subdivisions.json'];const pins=["0ffb255ccc9fea1e75c308f392d6ccc60ecb7ef2","5ffd7801749688a72375a15ff3acd5a28d961311","0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc","0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"];
-const inputs=names.map((n,i)=>{const b=fs.readFileSync(path.join(root,n));const sha=crypto.createHash('sha1').update('blob '+b.length+'\\0'.replace('\\0','\0')).update(b).digest('hex');if(sha!==pins[i])throw Error(n+' unexpected blob '+sha);return JSON.parse(b);});
+const inputs=names.map((n,i)=>{const b=fs.readFileSync(path.join(root,n));const sha=crypto.createHash('sha1').update('blob '+b.length).update(Buffer.from([0])).update(b).digest('hex');if(sha!==pins[i])throw Error(n+' unexpected blob '+sha);return JSON.parse(b);});
 const result=audit(candidate,...inputs);console.log(JSON.stringify(result,null,2));if(result.passed!==result.total)process.exitCode=1;
