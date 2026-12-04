@@ -134,7 +134,14 @@
         throw new Error("Calendar source metadata is invalid; import was not applied.");
       }
       if (old && Object.hasOwn(old, hash)) {
-        if (JSON.stringify(old[hash]) !== JSON.stringify(metadata)) throw new Error("Conflicting calendar source metadata.");
+        // A saved book and a fresh parser response can order object keys differently.
+        // Calendar properties are ordered lines and must still match exactly.
+        const ordered = (_, value) => value && typeof value === "object" && !Array.isArray(value)
+          ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]))
+          : value;
+        if (JSON.stringify(old[hash], ordered) !== JSON.stringify(metadata, ordered)) {
+          throw new Error("Conflicting calendar source metadata.");
+        }
         return false;
       }
       if (commit) {

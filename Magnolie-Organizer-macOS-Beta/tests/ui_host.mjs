@@ -109,9 +109,13 @@ try {
   assert.equal(t.daten().icsImportSources[importedHeader.sourceSHA256].calendarProperties[1], "X-PROVIDER:retain"); assertions++;
   t.speichereJetzt();
   const calendarSave = messages.filter(m => m.cmd === "speichern").at(-1);
-  assert.equal(JSON.parse(calendarSave.text).icsImportSources[importedHeader.sourceSHA256].calendarProperties[0], "METHOD:PUBLISH"); assertions++;
+  const savedHeader = JSON.parse(calendarSave.text).icsImportSources[importedHeader.sourceSHA256];
+  assert.equal(savedHeader.calendarProperties[0], "METHOD:PUBLISH"); assertions++;
   w.MacBeta.receive("gespeichert", { id: calendarSave.id, ok: true });
   const importedCount = t.daten().termine.length;
+  // The native JSON readback can return the same metadata with sorted keys.
+  t.daten().icsImportSources[importedHeader.sourceSHA256] = Object.fromEntries(
+    Object.keys(savedHeader).sort().map(key => [key, savedHeader[key]]));
   w.MacBeta.receive("importErgebnis", calendarPayload);
   assert.equal(t.daten().termine.length, importedCount); assertions++;
   const beforeRejected = JSON.stringify(t.daten().icsImportSources);
@@ -119,6 +123,12 @@ try {
   assert.equal(JSON.stringify(t.daten().icsImportSources), beforeRejected); assertions++;
   assert.throws(() => w.MacBeta.calendarMetadata(t.daten(), { icsImportMetadata: { ...importedHeader, sourceSHA256: "__proto__" } }, false)); assertions++;
   assert.throws(() => w.MacBeta.receive("importErgebnis", { ...calendarPayload, icsImportMetadata: { ...importedHeader, calendarProperties: ["X-CONFLICT:reject"] } })); assertions++;
+  assert.throws(() => w.MacBeta.calendarMetadata(t.daten(), { icsImportMetadata: {
+    ...importedHeader, calendarProperties: [...importedHeader.calendarProperties].reverse()
+  } }, false), /Conflicting calendar source metadata/); assertions++;
+  assert.throws(() => w.MacBeta.calendarMetadata(t.daten(), { icsImportMetadata: {
+    ...importedHeader, extra: true
+  } }, false), /Conflicting calendar source metadata/); assertions++;
   assert.equal(t.daten().termine.length, importedCount); assertions++;
   t.oeffneEinstellungen();
   const davRevision = "1".repeat(64), savedDAVRevision = "2".repeat(64);
