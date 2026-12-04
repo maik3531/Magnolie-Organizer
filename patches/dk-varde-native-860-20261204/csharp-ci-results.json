@@ -1,0 +1,53 @@
+{
+  "reviewCommit": "1c0d5d78b14a74a2788fbafe42f9640493b48eae",
+  "patchBlob": "14ba35b94131ee9dd34c73992422a3aa31a9f986",
+  "factsBlob": "915a224b1ef7714d13ef16d360a961a5497d2539",
+  "run": 47354640103,
+  "jobs": [
+    {
+      "id": 145115806617,
+      "name": "host (kotlin, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145115807166,
+      "name": "host (swift, macos-15)",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 145115807267,
+      "name": "host (csharp, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "guardRun": 47354640104,
+  "guardJobs": [
+    {
+      "id": 145115798402,
+      "name": "storage",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145115799510,
+      "name": "windows-update",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "csharpOriginalLines": [
+    "2026-12-04T14:30:34.7247613Z {\"ok\": true, \"countries\": 36, \"entries\": 3050, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "2026-12-04T14:30:35.5364607Z {\"ok\": true, \"countries\": 36, \"entries\": 3050, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "2026-12-04T14:30:57.0023011Z Build succeeded.",
+    "2026-12-04T14:30:57.0023369Z     0 Warning(s)",
+    "2026-12-04T14:30:57.0023711Z     0 Error(s)",
+    "2026-12-04T14:30:57.0024955Z VARDE_CSHARP_OK 21 area/language pairs; 22 exact intervals in each target locale",
+    "2026-12-04T14:30:57.0100823Z {\"total\":149,\"passed\":149,\"failed\":0,\"runtime\":\"8.0.34\",\"scope\":\"actual C# methods / offline HTTP / Linux source host\"}",
+    "2026-12-04T14:30:57.0105840Z VARDE_CSHARP_OK 21 area/language pairs; 22 exact intervals in each target locale",
+    "2026-12-04T14:30:57.5731310Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+  ],
+  "scope": "Linux source host; no installed Windows acceptance. Other jobs require separate log evaluation."
+}
