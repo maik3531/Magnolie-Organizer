@@ -1,0 +1,8 @@
+{
+  "dateBoundaryWeekdays": 46,
+  "negativeWeekdayMutations": 46,
+  "rows": 23,
+  "scope": "DK-SOENDERBORG",
+  "base": "3f6d93004754bde12389d088ba1ca17c1a8c43c3",
+  "limits": "V8 date arithmetic only; raw-source and product CI not yet verified"
+}
