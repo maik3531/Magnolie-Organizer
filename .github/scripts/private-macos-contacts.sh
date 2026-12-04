@@ -21,7 +21,7 @@ esac
 scope="${MAC_EXISTING_DMG_SCOPE:-contacts}"
 case "$scope" in
     contacts|calendar) ;;
-    restore)
+    restore|matrix)
         previous_run=47359533281
         if [[ $MAC_ARCH == arm64 ]]; then
             commit=efc75cf042cfdd01e8fedcdda39411fbbc284f4f
@@ -101,7 +101,20 @@ case "${1:-}" in
         codesign --verify --deep --strict "$installed" > "$evidence/codesign.log" 2>&1
         hdiutil detach "$mount" >> "$evidence/mount.log" 2>&1
         mounted=false
-        if [[ $scope == restore ]]; then
+        if [[ $scope == matrix ]]; then
+            oracle="$product/port-adapters/tests/timezone-interop-oracle.json"
+            printf '%s  %s\n' 03c3278c744c8e121c3cdb4d1b6f7b3518adebdb10bca36affb3b7a6def72238 "$oracle" |
+                shasum -a 256 -c -
+            swiftc -swift-version 5 -parse-as-library .github/scripts/private-macos-timezone-matrix.swift \
+                -o "$scratch/matrix-host" > "$evidence/matrix-build.log" 2>&1
+            "$scratch/matrix-host" "$installed/Contents/Resources/UI/web/index.html" \
+                .github/scripts/private-macos-timezone-matrix.js "$oracle" "$evidence/matrix-ui-result.json" \
+                > "$evidence/matrix-runtime.log" 2>&1
+            jq -e '.result=="pass" and .assertions==444 and .clocks==37 and
+                .phases==["UTC","America/New_York","UTC"] and .nativeWorker==true and .workerResponses>=222' \
+                "$evidence/matrix-ui-result.json" > /dev/null
+            test_scope='native WKWebView timezone matrix from exact DMG web resources'
+        elif [[ $scope == restore ]]; then
             python3 -B .github/scripts/private-macos-calendar-import.py --restore "$installed" "$evidence" \
                 "$gui/packagecheck/contact-ui.js" "$fixtures"
             jq -e --arg arch "$MAC_ARCH" '.result=="pass" and .arch==$arch and
