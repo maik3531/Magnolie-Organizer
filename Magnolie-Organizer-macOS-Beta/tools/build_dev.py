@@ -70,8 +70,14 @@ def main():
     build_environment = dict(os.environ, MACOSX_DEPLOYMENT_TARGET=minimum)
     manifest = verify()
     # Mac tests exercise the actual CryptoKit, CommonCrypto and POSIX implementation.
-    subprocess.run(["swift", "test", "-c", configuration, "--jobs", "2"], cwd=BETA, check=True, timeout=300,
-                   env=dict(build_environment, MACOS_BETA_UI_PATH=str(GENERATED)))
+    test_environment = dict(build_environment, MACOS_BETA_UI_PATH=str(GENERATED))
+    test = ["swift", "test", "-c", configuration, "--jobs", "2"]
+    if candidate:
+        # A cold release compile can use most of the test execution budget on Intel.
+        subprocess.run(["swift", "build", "--build-tests", "-c", configuration, "--jobs", "2"],
+                       cwd=BETA, check=True, timeout=300, env=test_environment)
+        test.append("--skip-build")
+    subprocess.run(test, cwd=BETA, check=True, timeout=300, env=test_environment)
     build = ["swift", "build", "-c", configuration]
     subprocess.run([*build, "--jobs", "2"], cwd=BETA, check=True, timeout=300, env=build_environment)
     binaries = Path(subprocess.check_output([*build, "--show-bin-path"], cwd=BETA, text=True, env=build_environment).strip())
@@ -84,7 +90,7 @@ def main():
     else:
         output.parent.mkdir(exist_ok=True)
     output.mkdir(mode=0o700 if candidate else 0o777)
-    app = output / "Magnolie Organizer macOS Beta.app"
+    app = output / (identity["name"] + ".app")
     if app.exists() or app.is_symlink():
         raise RuntimeError("Existing development app retained. Choose another working copy or explicitly remove your own old build first.")
     contents = app / "Contents"
@@ -93,7 +99,8 @@ def main():
     shutil.copy2(BETA / "Resources/Info.plist", contents / "Info.plist")
     with (contents / "Info.plist").open("rb") as stream:
         info = plistlib.load(stream)
-    assert info["CFBundleIdentifier"] == "io.gitlab.maik3531.MagnolieOrganizer.macOSBeta"
+    assert info["CFBundleIdentifier"] == identity["bundleIdentifier"] == "io.gitlab.maik3531.MagnolieOrganizer.macOSBeta"
+    assert info["CFBundleName"] == info["CFBundleDisplayName"] == identity["name"]
     assert info["MagnolieBetaVersion"] == identity["version"]
     assert info["CFBundleShortVersionString"] == identity["bundleShortVersion"]
     assert info["CFBundleVersion"] == identity["bundleVersion"]

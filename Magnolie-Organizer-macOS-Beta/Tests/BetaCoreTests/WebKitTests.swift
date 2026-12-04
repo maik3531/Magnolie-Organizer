@@ -35,7 +35,7 @@ import XCTest
         web.loadFileURL(entry, allowingReadAccessTo: root)
         await fulfillment(of: [loaded], timeout: 20)
         let title = try await web.evaluateJavaScript("document.title")
-        XCTAssertEqual(title as? String, "Magnolie Organizer macOS Beta")
+        XCTAssertEqual(title as? String, "Magnolie Organizer macOS")
         _ = try await web.evaluateJavaScript("""
             window.MacBeta.receive('init', {daten: {termine: [], aufgaben: [], kontakte: [], notizen: [],
               einstellungen: {allgemein: {handbuchHinweisGezeigt: true}}}, neu: false,

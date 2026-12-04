@@ -1,21 +1,21 @@
-# macOS Beta Identity, Data And Release Policy
+# macOS Identity, Data And Release Policy
 
 ## Version And Names
 
-`Resources/BetaIdentity.json` is the Beta version input: **2.0.30-beta.1**.
-The projected About/version and Beta release-note metadata use it.
-The target desktop baseline is 2.0.30; this prerelease identity does not imply
-native feature parity or completed macOS acceptance. Desktop release
-notes advertising unavailable native sync features are not presented as Beta features.
+`Resources/BetaIdentity.json` is the macOS version input: **1.0.0**.
+The projected About/version and macOS release-note metadata use it.
+This release is versioned independently from the 2.0.31 desktop source baseline.
+Desktop release notes advertising unavailable native sync features are excluded.
 
-- Display name, executable and `.app`: `Magnolie Organizer macOS Beta`.
+- Display name and `.app`: `Magnolie Organizer macOS`.
+- Executable: `Magnolie Organizer macOS Beta`.
 - Bundle identifier: `io.gitlab.maik3531.MagnolieOrganizer.macOSBeta`.
-- `CFBundleShortVersionString`: `2.0.30` (Apple numeric format).
-- `CFBundleVersion`: `2030.1` (numeric Beta build sequence).
-- `MagnolieBetaVersion`: `2.0.30-beta.1` (full semantic prerelease identity).
+- `CFBundleShortVersionString`: `1.0.0` (Apple numeric format).
+- `CFBundleVersion`: `2031.1` (continues the numeric build sequence).
+- `MagnolieBetaVersion`: `1.0.0` (full macOS version stored under the existing key).
 - Development artifact path:
-  `Output/Magnolie Organizer macOS Beta-2.0.30-beta.1/Magnolie Organizer macOS Beta.app`.
-- Export/recovery filenames contain `macOS Beta`; generated build records contain
+  `Output/Magnolie Organizer macOS-1.0.0/Magnolie Organizer macOS.app`.
+- Generated build records contain
   the full version, source input hashes and explicit native-UI/release false flags.
 
 Changing a version requires changing the identity input and matching plist values;

@@ -38,6 +38,7 @@ class BundleBuild(unittest.TestCase):
         self.source = {"portCommit": self.commit}
         self.architectures = "arm64\n"
         self.fail_image_verify = False
+        self.fail_swift_phase = None
 
     def tool_output(self, args, **kwargs):
         if args[:2] == ["swift", "build"]:
@@ -47,9 +48,11 @@ class BundleBuild(unittest.TestCase):
         self.fail(f"Unexpected tool command: {args!r}")
 
     def run_tool(self, args, **kwargs):
+        if self.fail_swift_phase is not None and self.fail_swift_phase in args:
+            raise subprocess.TimeoutExpired(args, kwargs["timeout"])
         if args[:2] == ["hdiutil", "create"]:
             source = Path(args[args.index("-srcfolder") + 1])
-            self.assertEqual([path.name for path in source.iterdir()], ["Magnolie Organizer macOS Beta.app"])
+            self.assertEqual([path.name for path in source.iterdir()], ["Magnolie Organizer macOS.app"])
             self.assertFalse(Path(args[-1]).is_relative_to(source))
             Path(args[-1]).write_bytes(b"synthetic disk image bytes")
         if args[:2] == ["hdiutil", "verify"]:
@@ -80,8 +83,17 @@ class BundleBuild(unittest.TestCase):
         with self.build("--non-notarized-output", str(self.destination), "--expected-commit", self.commit) as (calls, capture):
             build_dev.main()
         commands = [call.args[0] for call in calls.call_args_list]
-        self.assertIn(["swift", "test", "-c", "release", "--jobs", "2"], commands)
-        self.assertIn(["swift", "build", "-c", "release", "--jobs", "2"], commands)
+        swift_calls = [call for call in calls.call_args_list if call.args[0][0] == "swift"]
+        self.assertEqual([call.args[0] for call in swift_calls], [
+            ["swift", "build", "--build-tests", "-c", "release", "--jobs", "2"],
+            ["swift", "test", "-c", "release", "--jobs", "2", "--skip-build"],
+            ["swift", "build", "-c", "release", "--jobs", "2"],
+        ])
+        for call in swift_calls[:2]:
+            self.assertEqual(call.kwargs["timeout"], 300)
+            self.assertTrue(call.kwargs["check"])
+            self.assertEqual(call.kwargs["env"]["MACOSX_DEPLOYMENT_TARGET"], "12.7")
+            self.assertEqual(call.kwargs["env"]["MACOS_BETA_UI_PATH"], str(self.generated))
         self.assertTrue(any(command[:4] == ["codesign", "--force", "--sign", "-"] for command in commands))
         capture.assert_called_with(self.repo, self.commit)
         self.assertEqual(capture.call_count, 2)
@@ -106,6 +118,16 @@ class BundleBuild(unittest.TestCase):
         self.assertEqual(create[1:6], ["create", "-format", "UDZO", "-fs", "HFS+"])
         self.assertEqual(verify, ["hdiutil", "verify", create[-1]])
 
+    def test_candidate_stops_before_packaging_if_either_swift_phase_times_out(self):
+        for phase in ("--build-tests", "--skip-build"):
+            with self.subTest(phase=phase):
+                self.fail_swift_phase = phase
+                with self.build("--non-notarized-output", str(self.destination), "--expected-commit", self.commit) as (calls, _):
+                    with self.assertRaises(subprocess.TimeoutExpired):
+                        build_dev.main()
+                self.assertIn(phase, calls.call_args.args[0])
+                self.assertFalse(self.destination.exists())
+
     def test_failed_image_verification_never_writes_candidate_record(self):
         self.fail_image_verify = True
         with self.build("--non-notarized-output", str(self.destination), "--expected-commit", self.commit):
@@ -129,6 +151,7 @@ class BundleBuild(unittest.TestCase):
         with self.build() as (calls, capture):
             build_dev.main()
         commands = [call.args[0] for call in calls.call_args_list]
+        self.assertIn(["swift", "test", "-c", "debug", "--jobs", "2"], commands)
         self.assertIn(["swift", "build", "-c", "debug", "--jobs", "2"], commands)
         self.assertFalse(any(command[0] == "hdiutil" for command in commands))
         capture.assert_not_called()

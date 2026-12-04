@@ -2,6 +2,7 @@
 """Read-only canonical sources -> disposable macOS Beta projection, never a hand-maintained UI fork."""
 import argparse
 import hashlib
+from html import escape
 import json
 from pathlib import Path
 import re
@@ -864,7 +865,7 @@ def project(snapshot, target):
                                               b"\n" + snapshot["port-adapters/legacy-display.css"])
     index = target / "web/index.html"
     html = replace_once(strip_canonical_timezone_bootstrap(index.read_text()), "<title>Magnolie Organizer</title>",
-                        "<title>Magnolie Organizer macOS Beta</title>\n<link rel=\"stylesheet\" href=\"macos-beta.css\">")
+                        f'<title>{escape(identity["name"])}</title>\n<link rel="stylesheet" href="macos-beta.css">')
     # All existing catalogs are copied and registered; locale selection still belongs to the canonical UI.
     catalogs = sorted((target / "web/i18n").glob("*.js"))
     html = replace_once(html, '<script src="i18n-active.js"></script>',

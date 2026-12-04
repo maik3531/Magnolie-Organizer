@@ -7,7 +7,8 @@ import BetaCore
 
 final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler,
                   WKNavigationDelegate, UNUserNotificationCenterDelegate {
-    private let name = "Magnolie Organizer macOS Beta"
+    private let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
+        ?? "Magnolie Organizer macOS"
     private let printing = PrintHost()
     private lazy var communication = CommunicationLaunchBroker(system: CommunicationSystemLauncher())
     private var manual: ManualHost?
@@ -570,7 +571,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private func savePanel(_ data: Data, suffix: String) throws -> String? {
         let panel = NSSavePanel()
         panel.title = name + " Export"
-        panel.nameFieldStringValue = "Magnolie Organizer macOS Beta-" + UUID().uuidString + suffix
+        panel.nameFieldStringValue = name + "-" + UUID().uuidString + suffix
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         // A dialog never authorizes replacing the live profile or its lease.

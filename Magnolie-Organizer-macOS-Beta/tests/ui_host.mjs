@@ -9,7 +9,7 @@ let assertions = 0;
 const a = await boot(root); assertions++;
 try {
   const { w, messages, t } = a;
-  assert.equal(w.document.title, "Magnolie Organizer macOS Beta"); assertions++;
+  assert.equal(w.document.title, "Magnolie Organizer macOS"); assertions++;
   assert.ok(w.document.getElementById("buch")); assertions++;
   assert.ok(w.document.getElementById("macos-beta-capabilities")); assertions++;
   w.MacBeta.send({ cmd: "speichern", id: 7, text: "{}" }, "hostTest");
@@ -175,7 +175,8 @@ try {
   const enable = messages.find(m => m.cmd === "kennwort_setzen");
   assert.equal(enable?.sicherungen, false); assertions++;
   // No recurrence parity claim: this reuses only the desktop open-app due-item checker.
-  const now = new Date();
+  // The host harness freezes the browser clock at boot; use that clock for the due item.
+  const now = new w.Date();
   t.daten().einstellungen.erinnerung.an = true;
   t.daten().einstellungen.erinnerung.vorlauf = 0;
   t.daten().termine.push({ id: "due", titel: "Synthetic due appointment", datum: t.isoHeute(),

@@ -130,6 +130,7 @@ private enum CalendarStage: String {
             return JSON.stringify({phase,viewport:{width:innerWidth,height:innerHeight,devicePixelRatio},
               geometry:rect?{left:rect.left,top:rect.top,right:rect.right,bottom:rect.bottom,width:rect.width,height:rect.height}:null,
               canvas:canvas?{width:canvas.width,height:canvas.height,pointerEvents:getComputedStyle(canvas).pointerEvents,touchAction:getComputedStyle(canvas).touchAction}:null,
+              readiness:phase==='failure'?(window.__domainDrawingReadiness??null):null,
               valid:window.MagnolieZeichnen.valid(module?.drawing),drawing:JSON.stringify(module?.drawing??null).slice(0,6000),
               pixelChanged:canvas?canvas.toDataURL('image/png')!==window.__domainCanvasBefore:null,
               pointerCounts:window.__domainPointers,receipts:window.__domainEventReceipts||[],replay:window.__domainReplayDiagnostics||null});

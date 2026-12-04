@@ -166,10 +166,12 @@ class ProjectionTests(unittest.TestCase):
     def test_identity_and_no_stable_workflow(self):
         with (BETA / "Resources/Info.plist").open("rb") as stream:
             info = plistlib.load(stream)
-        self.assertEqual(info["CFBundleName"], "Magnolie Organizer macOS Beta")
+        self.assertEqual(info["CFBundleName"], "Magnolie Organizer macOS")
+        self.assertEqual(info["CFBundleDisplayName"], info["CFBundleName"])
         self.assertEqual(info["CFBundleIdentifier"], "io.gitlab.maik3531.MagnolieOrganizer.macOSBeta")
         identity = json.loads((BETA / "Resources/BetaIdentity.json").read_text())
-        self.assertEqual(identity["version"], "2.0.30-beta.1")
+        self.assertEqual(identity["name"], info["CFBundleName"])
+        self.assertEqual(identity["version"], "1.0.0")
         self.assertEqual(info["MagnolieBetaVersion"], identity["version"])
         self.assertEqual(info["CFBundleShortVersionString"], identity["bundleShortVersion"])
         self.assertEqual(info["CFBundleVersion"], identity["bundleVersion"])
@@ -217,11 +219,11 @@ class ProjectionTests(unittest.TestCase):
                     else:
                         self.assertEqual(actual, data)
             html = (a / "web/index.html").read_text()
-            self.assertIn("Magnolie Organizer macOS Beta", html)
+            self.assertIn("<title>Magnolie Organizer macOS</title>", html)
             self.assertIn("connect-src 'none'", html)
             app = (a / "web/anwendung.js").read_text()
             self.assertIn('const SPEICHER_SCHLUESSEL = "magnolie-organizer-macOSBeta-daten";', app)
-            self.assertIn('const FASSUNG = "2.0.30-beta.1";', app)
+            self.assertIn('const FASSUNG = "1.0.0";', app)
             self.assertFalse(any(file.suffix.lower() in {".pem", ".key", ".pub", ".p12", ".mobileprovision"} for file in a.rglob("*")))
             for src in re.findall(r'<script src="([^"]+)"', html):
                 self.assertTrue((a / "web" / src).is_file(), src)
@@ -338,7 +340,8 @@ class ProjectionTests(unittest.TestCase):
                 expected["termine"] = [dict(row, icsCalendarColor="") for row in case["document"]["termine"]]
                 self.assertEqual(codec.ics_lesen(case["source"]), expected, case["name"])
         app_key = "magnolie-organizer/web/anwendung.js"
-        published = subprocess.check_output(["git", "show", "067c38934b539943d8e1720abafd8a80b401d797:" + app_key], cwd=projection.REPO)
+        published_commit = "067c38934b539943d8e1720abafd8a80b401d797"
+        published = subprocess.check_output(["git", "show", published_commit + ":" + app_key], cwd=projection.REPO)
         for name in ["occurrence-identity.js", "occurrence-identity-patch.json", "occurrence-identity-projection.cjs"]:
             key = "port-adapters/" + name
             self.assertEqual(projection.inventory(self.snapshot)[key], projection.digest(self.snapshot[key]))
@@ -356,7 +359,11 @@ class ProjectionTests(unittest.TestCase):
         # that contract must not be silently turned into a current Mac build.
         with self.assertRaisesRegex(ValueError, "Canonical contact-only birthday anchor changed"):
             projection.project_contact_copy_birthdays(published.decode())
-        historical = dict(self.snapshot); historical[app_key] = published
+        historical = dict(self.snapshot)
+        historical[app_key] = published
+        manual_key = "magnolie-handbuch/web/version.json"
+        historical[manual_key] = subprocess.check_output(
+            ["git", "show", published_commit + ":" + manual_key], cwd=projection.REPO)
         with tempfile.TemporaryDirectory(prefix="macOS-Beta-old-contact-contract-") as temp:
             temp = canonical_temporary_root(temp)
             # #867 also guards the current bridge before reaching the contact

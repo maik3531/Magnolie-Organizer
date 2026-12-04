@@ -13,9 +13,6 @@ from pathlib import Path
 from candidate_sources import REPO, verify
 from import_python_bundle import sha256
 
-APP_NAME = "Magnolie Organizer macOS Beta.app"
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", required=True, type=Path)
@@ -47,6 +44,10 @@ def main():
         raise ValueError("The DMG or source proof differs from the frozen candidate.")
     source = json.loads(source_path.read_text())
     verify(REPO, candidate["sourceCommit"], source)
+    identity = json.loads((Path(__file__).resolve().parents[1] / "Resources/BetaIdentity.json").read_text())
+    if candidate["version"] != identity["version"] or candidate["bundleIdentifier"] != identity["bundleIdentifier"]:
+        raise ValueError("The candidate identity differs from the frozen source.")
+    app_name = identity["name"] + ".app"
     output = args.output.resolve()
     if output.is_relative_to(directory) or output.is_relative_to(REPO):
         raise ValueError("Use a new private evidence directory outside the sources and candidate.")
@@ -58,11 +59,11 @@ def main():
         mount.mkdir()
         applications = Path(work) / "Applications"
         applications.mkdir()
-        copied = applications / APP_NAME
+        copied = applications / app_name
         subprocess.run(["hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", str(mount), str(image)],
                        check=True, timeout=60)
         try:
-            mounted = mount / APP_NAME
+            mounted = mount / app_name
             if not mounted.is_dir() or mounted.is_symlink():
                 raise ValueError("Expected app bundle missing from the mounted image.")
             subprocess.run(["ditto", str(mounted), str(copied)], check=True, timeout=90)
@@ -72,9 +73,13 @@ def main():
         with (copied / "Contents" / "Info.plist").open("rb") as info_file:
             info = plistlib.load(info_file)
         if (info["CFBundleIdentifier"] != candidate["bundleIdentifier"]
-                or info["MagnolieBetaVersion"] != candidate["version"]):
+                or info["MagnolieBetaVersion"] != candidate["version"]
+                or info["CFBundleDisplayName"] != identity["name"]
+                or info["CFBundleShortVersionString"] != identity["bundleShortVersion"]
+                or info["CFBundleVersion"] != identity["bundleVersion"]
+                or info["CFBundleExecutable"] != "Magnolie Organizer macOS Beta"):
             raise ValueError("The copied app does not match the candidate identity.")
-        executable = copied / "Contents" / "MacOS" / APP_NAME.removesuffix(".app")
+        executable = copied / "Contents" / "MacOS" / info["CFBundleExecutable"]
         architectures = subprocess.check_output(["xcrun", "lipo", "-archs", str(executable)], text=True, timeout=20)
         if architectures.split() != [arch]:
             raise ValueError("The copied app does not match the candidate architecture.")

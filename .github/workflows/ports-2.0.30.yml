@@ -65,6 +65,17 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/port-proof"
+          python3 -B - <<'PY' >> "$GITHUB_ENV"
+          import json, re
+          from pathlib import Path
+          identity = json.loads(Path("Magnolie-Organizer-macOS-Beta/Resources/BetaIdentity.json").read_text())
+          name, version = identity["name"], identity["version"]
+          assert re.fullmatch(r"[a-zA-Z0-9 ]+", name)
+          assert re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}(?:-[a-zA-Z0-9.-]+)?", version)
+          print(f"MACOS_PACKAGE_VERSION={version}")
+          print(f"MACOS_DEV_OUTPUT=Output/{name}-{version}")
+          print(f"MACOS_DEV_APP={name}.app")
+          PY
           python3 Magnolie-Organizer-macOS-Beta/tests/test_candidate_sources.py
           python3 Magnolie-Organizer-macOS-Beta/tests/test_build_dev.py
           python3 Magnolie-Organizer-macOS-Beta/tools/candidate_sources.py record --expected-commit "$GITHUB_SHA" \
@@ -146,7 +157,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/check_native_file_import_process.py \
-            --bundle "$PWD/Output/Magnolie Organizer macOS Beta-2.0.30-beta.1/Magnolie Organizer macOS Beta.app" \
+            --bundle "$PWD/$MACOS_DEV_OUTPUT/$MACOS_DEV_APP" \
             --sources "$RUNNER_TEMP/port-proof/sources.json" --expected-commit "$GITHUB_SHA" \
             --output "$RUNNER_TEMP/port-proof/native-file-import-process-$MACOS_ARCH.json"
       - name: Verify optimized Swift code for the later stable integration
@@ -170,27 +181,28 @@ jobs:
         run: |
           set -euo pipefail
           test "$(uname -m)" = "$MACOS_ARCH"
-          swift tools/smoke_app.swift "$PWD/Output/Magnolie Organizer macOS Beta-2.0.30-beta.1/Magnolie Organizer macOS Beta.app" "$RUNNER_TEMP/port-proof"
+          swift tools/smoke_app.swift "$PWD/$MACOS_DEV_OUTPUT/$MACOS_DEV_APP" "$RUNNER_TEMP/port-proof"
       - name: Package the ad-hoc development app with its evidence
         if: inputs.target != 'macos-dmg'
         working-directory: Magnolie-Organizer-macOS-Beta
         run: |
           set -euo pipefail
-          output='Output/Magnolie Organizer macOS Beta-2.0.30-beta.1'
-          app="$output/Magnolie Organizer macOS Beta.app"
+          output="$MACOS_DEV_OUTPUT"
+          app="$output/$MACOS_DEV_APP"
+          archive="Magnolie-Organizer-macOS-$MACOS_PACKAGE_VERSION-$MACOS_ARCH.zip"
           python3 tools/candidate_sources.py verify --expected-commit "$GITHUB_SHA" \
             --proof "$RUNNER_TEMP/port-proof/sources.json"
           codesign --verify --strict "$app"
           cp "$RUNNER_TEMP/port-proof/sources.json" "$output/sources.json"
           cp SourceFreeze.json "$output/SourceFreeze.json"
           cp README.md FEATURE-MATRIX.md "$output/"
-          ditto -c -k --sequesterRsrc --keepParent "$output" "$RUNNER_TEMP/port-proof/Magnolie-Organizer-macOS-2.0.30-beta.1-$MACOS_ARCH.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$output" "$RUNNER_TEMP/port-proof/$archive"
           cd "$RUNNER_TEMP/port-proof"
-          shasum -a 256 Magnolie-Organizer-macOS-2.0.30-beta.1-$MACOS_ARCH.zip > SHA256SUMS
+          shasum -a 256 "$archive" > SHA256SUMS
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: inputs.target != 'macos-dmg'
         with:
-          name: macOS-2.0.30-beta.1-${{ matrix.arch }}-development-candidate
+          name: macOS-${{ env.MACOS_PACKAGE_VERSION }}-${{ matrix.arch }}-development-candidate
           path: ${{ runner.temp }}/port-proof/
           if-no-files-found: error
           retention-days: 14
