@@ -1,0 +1,94 @@
+{
+  "baseCommit": "05d9ab8aed0afdf88a53c1cf9e7568501e88efb3",
+  "ci": {
+    "attempt": 1,
+    "updatedAt": "2026-12-04T02:06:55Z",
+    "conclusion": "success",
+    "createdAt": "2026-12-04T02:04:11Z",
+    "headCommit": "34b899bd85e37f5dd306d5323cbabbe48febc13c",
+    "jobs": [
+      {
+        "applicationCompiledAndLinked": true,
+        "architecture": "arm64",
+        "build": "24H232",
+        "buildSeconds": 47.88,
+        "conclusion": "success",
+        "jobID": 144758487613,
+        "macOS": "15.8.2",
+        "runner": "macos-15",
+        "swift": "6.1.2",
+        "syntheticTests": 44,
+        "testFailures": 0
+      },
+      {
+        "applicationCompiledAndLinked": true,
+        "architecture": "x86_64",
+        "build": "24G830",
+        "buildSeconds": 59.58,
+        "conclusion": "success",
+        "jobID": 144758488287,
+        "macOS": "15.7.9",
+        "runner": "macos-15-intel",
+        "swift": "6.1.2",
+        "syntheticTests": 44,
+        "testFailures": 0
+      }
+    ],
+    "runID": 47248693976,
+    "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/47248693976"
+  },
+  "date": "2026-12-04",
+  "evidenceLimits": {
+    "appStarted": false,
+    "bannerObserved": false,
+    "fullTimezoneMatrixAcceptance": false,
+    "installedPackageAcceptance": false,
+    "nativeNotificationDelivery": false,
+    "rebootOrWakeAcceptance": false,
+    "releaseAcceptance": false,
+    "repeatedTestsAreIndependentCases": false,
+    "soundObserved": false
+  },
+  "host": {
+    "architecture": "x86_64",
+    "currentParserAndProjectedImportScheduler": {
+      "assertions": 17,
+      "failures": 0,
+      "syntheticNativeTransport": true
+    },
+    "gitDiffCheck": true,
+    "node": "24.22.3",
+    "os": "Linux",
+    "patchAppliesToBase": true,
+    "preparationAndEvidenceTests": {
+      "failures": 0,
+      "skipped": 0,
+      "synthetic": true,
+      "total": 44
+    },
+    "projectionDependencyNote": "Host-local gettext 0.23.1 used; gettext 1.0 package required unavailable GLIBC_2.43/libxml2.so.16. No product dependency changed.",
+    "python": "3.12.16",
+    "pythonCompileCheck": true
+  },
+  "issue": 680,
+  "nextStep": "Use the documented regular ICS import and consent menu in an exact, probe-enabled native app; collect request-bound screen/audio observations and retain the confidential control through the observation window.",
+  "schema": 1,
+  "scope": "Native macOS application compilation and synthetic probe/fixture tests; no notification delivery test",
+  "sourceFilesSHA256": {
+    ".github/workflows/macos-reminder-probe.yml": "d9abda4687e055946a7d8637f5e831faa153a1cca8be5409c50e756993dc88a2",
+    "ARBEITSSTAND.md": "967dd890e9fc55fe14184991c0d55dcdd79ead99f1a436c7fc90cc43eafd431d",
+    "Magnolie-Organizer-macOS-Beta/README.md": "01b6b7d5ee2b82319c8de98af8bec4d114cbd7d9936b595b29dc83b3161bdc3c",
+    "Magnolie-Organizer-macOS-Beta/REMINDER-DELIVERY-PROBE.md": "05d7ff5b32988d8eab35bcf9c889143cf3fd0604fce35dc105987dcee434d646",
+    "Magnolie-Organizer-macOS-Beta/Sources/MacBeta/FileImportHost.swift": "a6d49147c7530a01beab37b3ec80aa8bd08e44d5a1b4a81e616c122eeee4c77b",
+    "Magnolie-Organizer-macOS-Beta/Sources/MacBeta/ReminderDeliveryProbe.swift": "f22506769eacb91621bcd481190bb6a199d8aba470af195c42e358435c98b73b",
+    "Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift": "a83ffe6b5307d740fe099159e0877ede89c5aa563f69e7ae1169e2b778304d0d",
+    "Magnolie-Organizer-macOS-Beta/tests/reminder_delivery_fixture.mjs": "8d36ba1581373e68a818b9bda3bb9a4edecc0ad3e0b0cfad84dd37dcd08485d2",
+    "Magnolie-Organizer-macOS-Beta/tests/test_prepare_reminder_delivery.py": "6a5f95248257d917f2c341b9d27ad48cb137ed7fd558d74ec2243e8da017a1e1",
+    "Magnolie-Organizer-macOS-Beta/tests/test_reminder_delivery.py": "bb72ea13f443f79b99b16c5f1f5e77699380e407b7a15444e95990a68265624b",
+    "Magnolie-Organizer-macOS-Beta/tools/check_reminder_delivery.py": "c6aa4c16d8e63677763d92518a2101a1c9adcb492eb94572e8b810b901776399",
+    "Magnolie-Organizer-macOS-Beta/tools/check_reminder_delivery_fixture.py": "6a3bb53b45cf215c96f984c8a373d09bdbf5dbf50ac5cd429e51fb6c172fedb1",
+    "Magnolie-Organizer-macOS-Beta/tools/prepare_reminder_delivery.py": "48072a369d1abadf12ead1a49ad4f0233f6a1e2cdccc2d5b3a1d0b165c53a221"
+  },
+  "testedSourceCommit": "34b899bd85e37f5dd306d5323cbabbe48febc13c",
+  "testedSourceTree": "24a2421469c99c0fe13d98a21f19dd9d64f6b4c3"
+}

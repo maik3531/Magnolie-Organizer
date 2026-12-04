@@ -14,10 +14,12 @@ synthetischem Profil; normale Profile und Präsentationsoptionen bleiben erhalte
 44 synthetische Vorbereitungs-/Auswertungsprüfungen und 17 Prüfungen des echten
 projizierten ICS-Import-/Speicher-/Schedulerwegs bestanden unter Linux.
 Die Quellen wurden unabhängig auf Callback-/Profil- und Beleggrenzen geprüft.
-Der gezielte Workflow `macos-reminder-probe.yml` kompiliert dieselbe Anwendung
-mit Apple-SDK für Apple Silicon und Intel und führt die synthetischen
-Belegprüfungen aus. Er startet keine App und liefert keinen Zustellungsnachweis.
-Sein tatsächliches Laufergebnis wird im bestehenden Issue ergänzt.
+Der gezielte [Mac-Lauf 47248693976](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47248693976)
+bestand auf Quellcommit `34b899bd85e37f5dd306d5323cbabbe48febc13c`: tatsächlicher
+Swift-6.1.2-Anwendungsbau auf Apple Silicon/macOS 15.8.2 und Intel/macOS 15.7.9,
+jeweils dieselben 44 synthetischen Belegtests ohne Fehler. Bauzeiten 47,88 und
+59,58 Sekunden. [Gebundener Prüfnachweis](pruefnachweise/macos-reminder-probe-680/validation.json).
+Dieser Lauf startete keine App und lieferte keinen Zustellungsnachweis.
 
 Bereitstellung zur Codex-Übernahme im Arbeitszweig
 `work/issue-680-macos-reminder-probe-20261204`; kein Merge nach `main` aus

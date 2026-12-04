@@ -11,6 +11,25 @@ Die bisherige Mac-Projektion aus #839 belegt den Brückenaufruf. Der vorliegende
 Patch schafft die Beobachtung für den noch fehlenden nativen Nachweis; seine
 Linux-Hosttests belegen keine macOS-Zustellung.
 
+## Tatsächlicher Prüfstand – 4. Dezember 2026
+
+Geprüfter Quellcommit: `34b899bd85e37f5dd306d5323cbabbe48febc13c`, Tree
+`24a2421469c99c0fe13d98a21f19dd9d64f6b4c3`. Der nachfolgende Dokumentationsstand
+ergänzt nur diese Nachweise; die instrumentierten Produktquellen bleiben gleich.
+
+| Umgebung | Nachweis |
+| --- | --- |
+| Linux, Python 3.12.16 / Node 24.22.3 | 44 synthetische Vorbereitungs-/Auswertungsprüfungen; 17 Prüfaussagen im tatsächlichen Parser-/projizierten Import-/Schedulerweg |
+| Apple Silicon, macOS 15.8.2, Swift 6.1.2 | Echter Produktbau einschließlich neuer Instrumentierung und Link erfolgreich; 44 synthetische Tests bestanden; Bau 47,88 Sekunden |
+| Intel, macOS 15.7.9, Swift 6.1.2 | Echter Produktbau einschließlich neuer Instrumentierung und Link erfolgreich; 44 synthetische Tests bestanden; Bau 59,58 Sekunden |
+
+[Originaler Mac-Lauf, Versuch 1](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47248693976)
+und [dauerhafter Nachweis mit Quellhashes](../pruefnachweise/macos-reminder-probe-680/validation.json).
+Die 44 Tests sind wiederholte Ausführungen derselben Fälle auf verschiedenen
+Systemen. Der CI-Lauf startete die App nicht; Banner, Ton und Zustellung im
+installierten Paket bleiben nativ nachzuweisen. Das im Folgenden beschriebene
+Prüfverfahren ist dafür vorbereitet.
+
 ## Was tatsächlich gemessen wird
 
 | Stufe | Beleg und Grenze |
