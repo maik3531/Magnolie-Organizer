@@ -21,6 +21,18 @@ esac
 scope="${MAC_EXISTING_DMG_SCOPE:-contacts}"
 case "$scope" in
     contacts|calendar) ;;
+    restore)
+        previous_run=47359533281
+        if [[ $MAC_ARCH == arm64 ]]; then
+            commit=efc75cf042cfdd01e8fedcdda39411fbbc284f4f
+            image_sha=79ba9f0b9f27fa2b7608dff69001709f509b22070979eab584330fa067093ada
+            archive_sha=1e04b0d47760d15b80e86a84066d97808ed5be8be21ebd8e4bb3ce4d7abbec65
+        else
+            commit=461308bfb16675b48d958c917a2473e4fcb762d0
+            image_sha=a5da2591428a10a54f9bdad951e8d29b723487d22a6b7bd28baaab842ad4df0e
+            archive_sha=7302a64704d4112e2d550e1463e475a5879d8ee36d4c9997b162c0fac65fd866
+        fi
+        ;;
     *) exit 64 ;;
 esac
 scratch="${RUNNER_TEMP:?}/private-macos-$scope-import"
@@ -38,7 +50,7 @@ case "${1:-}" in
         mkdir -p "$evidence"
         archive="$scratch/candidate.tar"
         curl --silent --show-error --fail --location --proto '=https' --proto-redir '=https' \
-            --connect-timeout 15 --max-time 150 --max-filesize 40000000 --user "${PACKAGE_USER:?}:${PACKAGE_TOKEN:?}" \
+            --connect-timeout 15 --max-time 150 --max-filesize 48000000 --user "${PACKAGE_USER:?}:${PACKAGE_TOKEN:?}" \
             --output "$archive" "$(registry)/macos-candidate-return/$previous_run-1/$MAC_ARCH-package.tar"
         printf '%s  %s\n' "$archive_sha" "$archive" | shasum -a 256 -c -
         tar -xOf "$archive" "return/$filename" > "$image"
@@ -67,7 +79,7 @@ case "${1:-}" in
         fixtures="$product/magnolie-organizer/pruefungen/fixtures"
         if [[ $scope == calendar ]]; then
             [[ $(git hash-object "$fixtures/golden-komplex.ics") == 81ca44e34ac9a347e116268cef01b7f8c5f6548b ]]
-        else
+        elif [[ $scope == contacts ]]; then
             [[ $(git hash-object "$fixtures/golden-kontakt.vcf") == 6e719419ccf02536727b01734546f8094137a0c2 ]]
             [[ $(git hash-object "$fixtures/golden-kontakt.ldif") == 6a945725114ba1b5e2a1ea94b7ad63cdd28d1cea ]]
         fi
@@ -89,7 +101,14 @@ case "${1:-}" in
         codesign --verify --deep --strict "$installed" > "$evidence/codesign.log" 2>&1
         hdiutil detach "$mount" >> "$evidence/mount.log" 2>&1
         mounted=false
-        if [[ $scope == calendar ]]; then
+        if [[ $scope == restore ]]; then
+            python3 -B .github/scripts/private-macos-calendar-import.py --restore "$installed" "$evidence" \
+                "$gui/packagecheck/contact-ui.js" "$fixtures"
+            jq -e --arg arch "$MAC_ARCH" '.result=="pass" and .arch==$arch and
+                .observedNativePanels==1 and .normalCloseAndReopen==true and
+                .priorBookRecovered==true and .separateProcess==true' "$evidence/restore-ui-result.json" > /dev/null
+            test_scope='native local calendar backup restore and separate process reopen'
+        elif [[ $scope == calendar ]]; then
             python3 -B .github/scripts/private-macos-calendar-import.py "$installed" "$evidence" \
                 "$gui/packagecheck/contact-ui.js" "$fixtures/golden-komplex.ics" ${smoke[@]+"${smoke[@]}"}
             jq -e --arg arch "$MAC_ARCH" '.result=="pass" and .arch==$arch and

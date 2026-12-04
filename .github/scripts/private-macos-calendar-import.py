@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 from zoneinfo import ZoneInfo
+from uuid import UUID
 
 
 def verify_series(book, fixture):
@@ -38,7 +39,18 @@ def verify_series(book, fixture):
                                             "icsAnzeigeZeitzone", "icsKomplex", "icsSerienUid", "icsRoundtrip")}
 
 
-def main(bundle, evidence, driver, fixture, smoke=None):
+def verify_restored_book(book, appointment):
+    rows = book["termine"]
+    assert book["futureRoot"] == {"test": "680-restored"} and len(rows) == 1
+    fields = ("id", "uid", "titel", "datum", "zeit", "endZeit", "notiz")
+    assert {field: rows[0][field] for field in fields} == appointment
+    epoch = UUID(book["syncEpoch"])
+    assert UUID(book["syncMetadaten"]["syncEpoch"]) == epoch
+    assert book["syncNachRestore"]["loeschungsfrei"] is True
+    return str(epoch)
+
+
+def main(bundle, evidence, driver, fixture, smoke=None, *, restore=False):
     profile = Path.home() / "Library/Application Support/io.gitlab.maik3531.MagnolieOrganizer.macOSBeta"
     document = profile / "organizer.json"
     runner = evidence.parent / "calendar-import-ui.js"
@@ -47,6 +59,11 @@ finders.ics = {roles:button, labels:['Calendar file (.ics/.vcs/.lcs)*']};
 finders.imported = {roles:['AXStaticText','AXGroup'], labels:['Imported: 1 appointment.*']};
 finders.duplicate = {roles:['AXStaticText','AXGroup'],
                      labels:['Nothing new was found. 1 existing entry skipped.*']};
+finders.security = {roles:button, labels:['einst-tab-sicherheit', 'Security']};
+finders.chooseBackup = {roles:button, labels:['Restore backup …']};
+finders.confirmRestore = {roles:button, labels:['sicherung-bestaetigen', 'Restore']};
+finders.restored = {roles:['AXStaticText', 'AXGroup'],
+                    labels:['Backup restored. The previous data was backed up automatically.']};
 """
     runner.write_text(driver.read_text(encoding="utf-8") + extension, encoding="utf-8")
 
@@ -67,11 +84,11 @@ finders.duplicate = {roles:['AXStaticText','AXGroup'],
         ax("settings", "observe")
 
     def close():
-        ax("quit")
+        requested = ax("quit")
         deadline = time.monotonic() + 40
         while time.monotonic() < deadline:
             if ax("running") == "0":
-                return
+                return requested
             time.sleep(0.5)
         raise RuntimeError("The installed application did not close normally")
 
@@ -97,12 +114,48 @@ finders.duplicate = {roles:['AXStaticText','AXGroup'],
     if profile.exists() or profile.is_symlink():
         raise RuntimeError("Existing profile refused")
     profile.mkdir(mode=0o700)
+    original_marker = "680-live" if restore else "810-ics"
     document.write_text(json.dumps({
-        "termine": [], "aufgaben": [], "kontakte": [], "notizen": [], "futureRoot": {"test": "810-ics"},
+        "termine": [], "aufgaben": [], "kontakte": [], "notizen": [], "futureRoot": {"test": original_marker},
         "einstellungen": {"allgemein": {"handbuchHinweisGezeigt": True}},
     }), encoding="utf-8")
+    document.chmod(0o600)
     try:
         launch()
+        if restore:
+            appointment = {
+                "id": "test-680-calendar", "uid": "test-680-calendar@example.invalid",
+                "titel": "Wiederhergestellter Prüftermin", "datum": "2027-01-15",
+                "zeit": "10:30", "endZeit": "11:45", "notiz": "Kalenderprüfung #680",
+            }
+            fixture = evidence.parent / "macos-restore-fixture.json"
+            synthetic = book()
+            synthetic.update(termine=[appointment], futureRoot={"test": "680-restored"})
+            synthetic["einstellungen"]["regional"] = {"language": "en", "timeZone": "UTC"}
+            fixture.write_text(json.dumps(synthetic, ensure_ascii=False), encoding="utf-8")
+            ax("settings")
+            ax("security")
+            ax("chooseBackup")
+            ax("openPanel")
+            ax("chooseFile", fixture)
+            ax("confirmRestore")
+            ax("restored", "observe")
+            restored_epoch = verify_restored_book(book(), appointment)
+            recovery = profile / "Recovery-macOS-Beta"
+            assert any(json.loads(path.read_bytes()).get("futureRoot") == {"test": original_marker}
+                       for path in recovery.glob("*.json")), "Pre-restore book was not retained"
+            first = close()
+            inode = document.stat().st_ino
+            launch()
+            second = close()
+            assert first != second and document.stat().st_ino != inode
+            assert verify_restored_book(book(), appointment) == restored_epoch
+            (evidence / "restore-ui-result.json").write_text(json.dumps({
+                "result": "pass", "arch": os.uname().machine, "observedNativePanels": 1,
+                "priorBookRecovered": True, "separateProcess": True, "normalCloseAndReopen": True,
+                "persistedCalendar": appointment, "stableRestoreEpoch": restored_epoch,
+            }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            return
         import_file("imported")
         close()
         imported = verify_series(book(), fixture)
@@ -132,4 +185,8 @@ finders.duplicate = {roles:['AXStaticText','AXGroup'],
 
 
 if __name__ == "__main__":
-    main(*(Path(value).resolve(strict=True) for value in sys.argv[1:]))
+    args = sys.argv[1:]
+    restore = args[0] == "--restore"
+    if restore:
+        args = args[1:]
+    main(*(Path(value).resolve(strict=True) for value in args), restore=restore)
