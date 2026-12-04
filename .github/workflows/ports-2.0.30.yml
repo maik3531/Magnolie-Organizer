@@ -18,6 +18,10 @@ on:
         description: Run only Intel in the private DMG lane
         type: boolean
         default: false
+      verify_existing_dmg:
+        description: Check native file import from both previously returned private DMGs
+        type: boolean
+        default: false
       prior_intel_host_evidence:
         description: Optional private return run ID and SHA-256 (run:sha256) for resuming at the Intel release-test phase
         type: string
@@ -268,6 +272,7 @@ jobs:
         with:
           node-version: '22'
       - name: Fetch and verify the private source archive
+        if: ${{ !inputs.verify_existing_dmg }}
         shell: bash
         env:
           PACKAGE_PROJECT: ${{ secrets.PACKAGE_PROJECT }}
@@ -275,16 +280,54 @@ jobs:
           PACKAGE_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
         run: bash .github/scripts/private-macos-package.sh fetch
       - name: Build and verify the exact native disk image
+        if: ${{ !inputs.verify_existing_dmg }}
         shell: bash
         run: bash .github/scripts/private-macos-package.sh build
       - name: Return package and evidence through private storage
-        if: always() && !cancelled()
+        if: always() && !cancelled() && !inputs.verify_existing_dmg
         shell: bash
         env:
           PACKAGE_PROJECT: ${{ secrets.PACKAGE_PROJECT }}
           PACKAGE_USER: ${{ secrets.PACKAGE_USER }}
           PACKAGE_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
         run: bash .github/scripts/private-macos-package.sh transfer
+      - name: Check out the reviewed native file-picker driver
+        if: inputs.verify_existing_dmg
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 775bd7e7463be1db6611f316ad1bcbc3dee20de0
+          path: mac-contact-driver
+          sparse-checkout: packagecheck
+          persist-credentials: false
+      - name: Check out byte-identical contact fixtures
+        if: inputs.verify_existing_dmg
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: eb485ff824012febf140d689b433da2e0f4adfe5
+          path: mac-contact-fixtures
+          sparse-checkout: magnolie-organizer/pruefungen/fixtures
+          persist-credentials: false
+      - name: Read back the selected private DMG
+        if: inputs.verify_existing_dmg
+        shell: bash
+        env:
+          PACKAGE_PROJECT: ${{ secrets.PACKAGE_PROJECT }}
+          PACKAGE_USER: ${{ secrets.PACKAGE_USER }}
+          PACKAGE_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
+        run: bash .github/scripts/private-macos-contacts.sh fetch
+      - name: Verify native VCF and LDIF import from the selected DMG
+        if: inputs.verify_existing_dmg
+        shell: bash
+        timeout-minutes: 8
+        run: bash .github/scripts/private-macos-contacts.sh verify
+      - name: Return only contact-test evidence through private storage
+        if: always() && !cancelled() && inputs.verify_existing_dmg
+        shell: bash
+        env:
+          PACKAGE_PROJECT: ${{ secrets.PACKAGE_PROJECT }}
+          PACKAGE_USER: ${{ secrets.PACKAGE_USER }}
+          PACKAGE_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
+        run: bash .github/scripts/private-macos-contacts.sh transfer
 
   tablet:
     name: ${{ inputs.target == 'tablet-build-only' && 'tablet-build-only-no-native-acceptance' || inputs.target == 'tablet-system-records' && 'tablet-system-records-API34-provider-only' || inputs.target == 'tablet-timezone-interop' && 'tablet-timezone-interop-comparison-only' || inputs.target == 'tablet-api26-components' && format('tablet-API26-component-only-{0}', matrix.suite) || inputs.target == 'tablet-aosp' && 'tablet-AOSP-API34-diagnostic-only' || inputs.target == 'tablet-components' && format('tablet-component-only-{0}', matrix.suite) || 'tablet' }}
