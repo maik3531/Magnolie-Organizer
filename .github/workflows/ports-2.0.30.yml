@@ -18,6 +18,9 @@ on:
         description: Run only Intel in the private DMG lane
         type: boolean
         default: false
+      prior_intel_host_evidence:
+        description: Optional private return run ID and SHA-256 (run:sha256) for resuming at the Intel release-test phase
+        type: string
       component:
         description: Only filters tablet-components and tablet-api26-components; never full UI acceptance
         type: choice
@@ -249,6 +252,7 @@ jobs:
       MAC_ARCH: ${{ matrix.arch }}
       MAC_SOURCE_COMMIT: ${{ inputs.source_commit }}
       MAC_SOURCE_SHA256: ${{ inputs.source_sha256 }}
+      MAC_PRIOR_HOST_EVIDENCE: ${{ inputs.prior_intel_host_evidence }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

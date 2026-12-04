@@ -44,6 +44,17 @@ fetch_source() {
     git -C "$product" diff --quiet "$MAC_SOURCE_COMMIT"
     git -C "$product" --no-optional-locks status --porcelain=v1 --untracked-files=all \
         > "$proof/git-status-after-extract.txt"
+    if [[ -n "${MAC_PRIOR_HOST_EVIDENCE:-}" ]]; then
+        [[ "$MAC_ARCH" == x86_64 && "$MAC_PRIOR_HOST_EVIDENCE" =~ ^([0-9]+):([0-9a-f]{64})$ ]]
+        local previous_run="${BASH_REMATCH[1]}" previous_digest="${BASH_REMATCH[2]}"
+        local prior="$state/prior-host.tar"
+        [[ "$previous_run" != "$GITHUB_RUN_ID" ]]
+        url="$(registry)/macos-candidate-return/$previous_run-1/x86_64-evidence.tar"
+        curl --silent --show-error --fail --location --proto '=https' --proto-redir '=https' \
+            --connect-timeout 15 --max-time 120 --max-filesize 33554432 --user "$PACKAGE_USER:$PACKAGE_TOKEN" \
+            --output "$prior" "$url"
+        printf '%s  %s\n' "$previous_digest" "$prior" | shasum -a 256 -c -
+    fi
 }
 
 build_image() (
@@ -65,6 +76,11 @@ build_image() (
         --proof "$proof/source-preflight.json"
     python3 -B tools/check_cloud_environment.py --name "Hosted macOS $MAC_ARCH" \
         --require-native-build --output "$proof/environment.json"
+    if [[ -n "${MAC_PRIOR_HOST_EVIDENCE:-}" ]]; then
+        python3 -B "$GITHUB_WORKSPACE/.github/scripts/check-private-intel-host-reuse.py" \
+            "$state/prior-host.tar" "$MAC_PRIOR_HOST_EVIDENCE" "$proof/source-preflight.json" \
+            "$proof/environment.json" > "$proof/host-reused.json"
+    fi
     python3 -B tools/project_import_helper.py --prepare-dependencies
     python3 -B tools/import_python_bundle.py --download \
         --source-archive "$state/Python-3.15.2.tar.xz" --output "$state/import-python"
@@ -82,7 +98,11 @@ build_image() (
     python3 -B tools/check_current_sources.py --js-runtime node
     python3 -B tools/check_file_import.py --js-runtime node --ui "$PWD/Generated"
     "$state/python-env/bin/python" -B tools/crypto_vectors.py --check
-    "$state/python-env/bin/python" -B tests/test_host.py
+    if [[ -n "${MAC_PRIOR_HOST_EVIDENCE:-}" ]]; then
+        echo 'Reusing only the attested Intel host suite. The optimized native suite and DMG checks run below.'
+    else
+        "$state/python-env/bin/python" -B tests/test_host.py
+    fi
     MACOS_BETA_LIVE_HOLIDAYS=1 python3 -B tools/build_dev.py --import-runtime "$state/import-python" \
         --non-notarized-output "$candidate" --expected-commit "$MAC_SOURCE_COMMIT"
     python3 -B tools/check_candidate_dmg.py --candidate "$candidate" --output "$proof/native"
