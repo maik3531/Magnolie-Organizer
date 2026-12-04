@@ -18,6 +18,19 @@ registry() {
     printf 'https://gitlab.com/api/v4/projects/%s/packages/generic' "$PACKAGE_PROJECT"
 }
 
+fetch_intel_evidence() {
+    local reference=$1 prior=$2
+    [[ "$MAC_ARCH" == x86_64 && "$reference" =~ ^([0-9]+):([0-9a-f]{64})$ ]]
+    local previous_run="${BASH_REMATCH[1]}" previous_digest="${BASH_REMATCH[2]}"
+    [[ "$previous_run" != "$GITHUB_RUN_ID" ]]
+    local url
+    url="$(registry)/macos-candidate-return/$previous_run-1/x86_64-evidence.tar"
+    curl --silent --show-error --fail --location --proto '=https' --proto-redir '=https' \
+        --connect-timeout 15 --max-time 120 --max-filesize 33554432 --user "$PACKAGE_USER:$PACKAGE_TOKEN" \
+        --output "$prior" "$url"
+    printf '%s  %s\n' "$previous_digest" "$prior" | shasum -a 256 -c -
+}
+
 fetch_source() {
     mkdir -p "$product" "$proof"
     local url
@@ -45,15 +58,11 @@ fetch_source() {
     git -C "$product" --no-optional-locks status --porcelain=v1 --untracked-files=all \
         > "$proof/git-status-after-extract.txt"
     if [[ -n "${MAC_PRIOR_HOST_EVIDENCE:-}" ]]; then
-        [[ "$MAC_ARCH" == x86_64 && "$MAC_PRIOR_HOST_EVIDENCE" =~ ^([0-9]+):([0-9a-f]{64})$ ]]
-        local previous_run="${BASH_REMATCH[1]}" previous_digest="${BASH_REMATCH[2]}"
-        local prior="$state/prior-host.tar"
-        [[ "$previous_run" != "$GITHUB_RUN_ID" ]]
-        url="$(registry)/macos-candidate-return/$previous_run-1/x86_64-evidence.tar"
-        curl --silent --show-error --fail --location --proto '=https' --proto-redir '=https' \
-            --connect-timeout 15 --max-time 120 --max-filesize 33554432 --user "$PACKAGE_USER:$PACKAGE_TOKEN" \
-            --output "$prior" "$url"
-        printf '%s  %s\n' "$previous_digest" "$prior" | shasum -a 256 -c -
+        fetch_intel_evidence "$MAC_PRIOR_HOST_EVIDENCE" "$state/prior-host.tar"
+    fi
+    if [[ -n "${MAC_PRIOR_RELEASE_EVIDENCE:-}" ]]; then
+        [[ -n "${MAC_PRIOR_HOST_EVIDENCE:-}" ]]
+        fetch_intel_evidence "$MAC_PRIOR_RELEASE_EVIDENCE" "$state/prior-release.tar"
     fi
 }
 
@@ -103,8 +112,14 @@ build_image() (
     else
         "$state/python-env/bin/python" -B tests/test_host.py
     fi
-    MACOS_BETA_LIVE_HOLIDAYS=1 python3 -B tools/build_dev.py --import-runtime "$state/import-python" \
-        --non-notarized-output "$candidate" --expected-commit "$MAC_SOURCE_COMMIT"
+    set -- --import-runtime "$state/import-python" --non-notarized-output "$candidate" --expected-commit "$MAC_SOURCE_COMMIT"
+    if [[ -n "${MAC_PRIOR_RELEASE_EVIDENCE:-}" ]]; then
+        python3 -B "$GITHUB_WORKSPACE/.github/scripts/check-private-intel-host-reuse.py" \
+            "$state/prior-release.tar" "$MAC_PRIOR_RELEASE_EVIDENCE" "$proof/source-preflight.json" \
+            "$proof/environment.json" --release > "$proof/release-tests-reused.json"
+        set -- "$@" --retry-live-holidays "$proof/release-tests-reused.json"
+    fi
+    MACOS_BETA_LIVE_HOLIDAYS=1 python3 -B tools/build_dev.py "$@"
     python3 -B tools/check_candidate_dmg.py --candidate "$candidate" --output "$proof/native"
 
     local image

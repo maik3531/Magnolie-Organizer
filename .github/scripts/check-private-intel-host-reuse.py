@@ -14,6 +14,8 @@ PACKAGE_FILES = {
 HOST_ENVIRONMENT = ("system", "architecture", "kernelRelease", "pageBytes", "apple")
 PROOF_FIELDS = ("format", "gitObjectFormat", "referenceDesktopCommit", "referenceDesktopTag", "sourcePolicy")
 MAX_BYTES = 32 * 1024 * 1024
+LIVE_TEST = "BetaCoreTests.HolidayServiceTests/testLivePublicHolidayServiceWhenRequested"
+XCTEST = "Test Case '-[BetaCoreTests.HolidayServiceTests testLivePublicHolidayServiceWhenRequested]'"
 
 
 def require(condition, message):
@@ -21,7 +23,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def verify(archive, reference, source_proof, current_environment):
+def verify(archive, reference, source_proof, current_environment, *, release=False):
     match = re.fullmatch(r"([0-9]+):([a-f0-9]{64})", reference)
     require(match is not None, "A prior run ID and exact digest are required.")
     run, digest = match.groups()
@@ -56,6 +58,29 @@ def verify(archive, reference, source_proof, current_environment):
         require(environment[field] == current_environment[field], f"Native host environment differs: {field}")
     require(current_environment["apple"]["nativeBuildPrerequisitesObserved"] is True, "Native prerequisites are missing.")
 
+    if release:
+        failures = re.findall(r"^Test Case .* failed \([0-9.]+ seconds\)\.$", log, re.M)
+        require(len(failures) == 1 and failures[0].startswith(XCTEST + " failed ("),
+                "The live holiday case must be the only failed XCTest.")
+        require(re.search(r'^.*HolidayService\.swift:\d+: error: -\[BetaCoreTests\.HolidayServiceTests '
+                          r'testLivePublicHolidayServiceWhenRequested\] : failed: caught error: "timeout"$', log, re.M),
+                "The live case did not report the confirmed network timeout.")
+        require(re.search(r"^Build complete! \([0-9.]+s\)$", log, re.M) and
+                re.search(r"^Test Suite 'All tests' failed at [^\n]+\n[ \t]+Executed 560 tests, with 6 tests skipped and "
+                          r"1 failure \(1 unexpected\)", log, re.M) and
+                re.search(r"^macOS Beta build blocked: Command '\['swift', 'test', '-c', 'release', "
+                          r".*'--skip-build'\]' returned non-zero exit status 1\.$", log, re.M),
+                "The complete optimized suite did not return its expected final summary.")
+        require(not re.search(r"^.*: error: (?!-\[BetaCoreTests\.HolidayServiceTests "
+                              r"testLivePublicHolidayServiceWhenRequested\])", log, re.M),
+                "The optimized suite reported another error.")
+        return {
+            "schema": 1, "scope": "macos-intel-release-suite-live-timeout", "priorRun": int(run),
+            "priorAttempt": 1, "priorEvidenceSha256": digest, "priorCommit": prior["portCommit"],
+            "portCommit": source_proof["portCommit"], "changedPackagePaths": sorted(changed),
+            "failedTest": LIVE_TEST, "tests": 560, "skipped": 6, "passed": 553,
+        }
+
     summary = re.findall(r"^Ran ([0-9]+) tests in ([0-9.]+)s\n\nOK \(skipped=([0-9]+)\)\n", log, re.M)
     require(len(summary) == 1 and summary[0][0] == "39" and summary[0][2] == "1",
             "The prior Intel host suite has no complete passing summary.")
@@ -70,9 +95,17 @@ def verify(archive, reference, source_proof, current_environment):
 
 
 if __name__ == "__main__":
-    archive, reference, source, environment = sys.argv[1:]
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    parser.add_argument("reference")
+    parser.add_argument("source", type=Path)
+    parser.add_argument("environment", type=Path)
+    parser.add_argument("--release", action="store_true")
+    args = parser.parse_args()
     try:
-        print(json.dumps(verify(Path(archive), reference, json.loads(Path(source).read_text()),
-                                json.loads(Path(environment).read_text())), indent=2))
+        print(json.dumps(verify(args.archive, args.reference, json.loads(args.source.read_text()),
+                                json.loads(args.environment.read_text()), release=args.release), indent=2))
     except (OSError, ValueError, KeyError, tarfile.TarError) as error:
         raise SystemExit(f"Cannot resume the Intel release phase: {error}") from error
