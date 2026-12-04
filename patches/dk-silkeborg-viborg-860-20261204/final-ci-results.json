@@ -1,0 +1,50 @@
+{
+  "basis": "05d9ab8aed0afdf88a53c1cf9e7568501e88efb3",
+  "patchBlob": "f1d9d23ad47227f104aabd48ed364db03da7fc20",
+  "sourceAuditBlob": "9dc72dee8ec13fb750b8289f052b19a816e42c96",
+  "evidenceBlob": "f424f618db09be5de1eb734d6bac8f97ee4a67a0",
+  "sourceRun": 47292668645,
+  "sourceJob": 144904572575,
+  "sourceCommit": "2aa09fa83e8bf7d832ac3e2365d400df0b4a1262",
+  "sourceRowsCompared": 48,
+  "sourceRowCounts": {
+    "silkeborg": 32,
+    "viborg": 16
+  },
+  "sourceAuditOriginalLine": "2026-12-04T07:52:16.5333277Z {\"assertions\":77,\"detected\":8,\"mutations\":8}",
+  "hostRun": 47293075183,
+  "hostJob": 144905912791,
+  "hostCommit": "e1daacb45192fca5f72c022d1d6de480e50c835a",
+  "hostOriginalLines": [
+    "2026-12-04T07:55:15.4591312Z Baseline rejects unlisted region: DK-SILKEBORG School holidays are not available for this region.",
+    "2026-12-04T07:55:15.4592307Z Baseline rejects unlisted region: DK-VIBORG School holidays are not available for this region.",
+    "2026-12-04T07:55:15.4593438Z Baseline: 63 existing scope/year/language combinations captured",
+    "2026-12-04T07:55:16.1852110Z {\"ok\": true, \"countries\": 36, \"entries\": 3056, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "2026-12-04T07:55:16.8817605Z {\"ok\": true, \"countries\": 36, \"entries\": 3056, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "2026-12-04T07:55:20.9123885Z DK_BASELINE_OK 54 selected municipality responses unchanged; 9 country-only projections differ exclusively by scoped school rows",
+    "2026-12-04T07:55:20.9125962Z DK_SILKEBORG_VIBORG_HOST_OK 90 checks across 18 new scope/year/language combinations; 54 selected municipality combinations unchanged; 9 country-only projections checked",
+    "2026-12-04T07:55:36.9897885Z Ran 36 tests in 16.007s",
+    "2026-12-04T07:55:36.9898151Z OK"
+  ],
+  "guard": [
+    {
+      "name": "windows-update",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "storage",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "limitations": [
+    "raw comparison function executed in V8 against original job log; saved Node wrapper not separately executed",
+    "municipal HTML and PDF from same issuer; not independent authority",
+    "Silkeborg Easter PDF label text contradicts current HTML and PDF shading; HTML 20 March and PDF grid agree; 22 March 2027 Monday not Saturday",
+    "Silkeborg summer 2028 end parenthesized in PDF; withheld pending clarification; Viborg end not yet determined",
+    "Jan–May 2026 and later 2028 holidays not verified from current sources",
+    "no C#/Kotlin/Swift/installed package or new GUI test",
+    "no annual deletion authority; no holiday or timekeeping changes"
+  ]
+}
