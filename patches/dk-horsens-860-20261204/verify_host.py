@@ -28,7 +28,44 @@ if sys.argv[1]=="baseline":
     print("Baseline: 63 existing scope/year/language combinations captured")
 else:
     old=json.loads(Path(sys.argv[2]).read_text())
-    assert records==old,"Existing scope responses changed"
+    # A country-only response is an informational catalogue of all known
+    # regions; adding a municipality legitimately changes its school rows.
+    # Compare every existing selected municipality byte-for-byte, and restore
+    # the country-only projection by stripping ONLY the new regional scope.
+    # Do not discard any existing row, public holiday, or coverage change.
+    from copy import deepcopy
+    def canon(rows):
+        return sorted(json.dumps(row,sort_keys=True,ensure_ascii=False) for row in rows)
+    def expected_school(year,locale):
+        return {key(dict(r,name=r["names"][locale.upper()])) for r in proof["rows"]
+                if r["von"]<=f"{year}-12-31" and r["bis"]>=f"{year}-01-01"}
+    for label,before in old.items():
+        now=records[label]
+        if not label.startswith("/"):
+            assert now==before, "Existing selected region changed: "+label
+            continue
+        _,year,locale=label.split("/")
+        assert now["off"]==before["off"], "Country public-only changed: "+label
+        restored=deepcopy(now["full"])
+        new_rows=[]
+        keep=[]
+        for row in restored["feiertage"]:
+            if "DK-HORSENS" not in row["regions"]:
+                keep.append(row)
+                continue
+            assert row["art"]=="school-holiday" and not row["nationwide"], label
+            assert row["region"]=="" and row["regionName"]=="", label
+            new_rows.append(dict(row,regions=["DK-HORSENS"]))
+            row["regions"].remove("DK-HORSENS")
+            if row["regions"]:
+                keep.append(row)
+        assert len(new_rows)==len(expected_school(year,locale)), label
+        assert set(map(key,new_rows))==expected_school(year,locale), label
+        restored["feiertage"]=canon(keep)
+        expected=deepcopy(before["full"])
+        expected["feiertage"]=canon(expected["feiertage"])
+        assert restored==expected, "Country scope differs beyond Horsens rows: "+label
+    print("HORSENS_BASELINE_OK 54 selected municipality responses unchanged; 9 country-only projections differ exclusively by scoped Horsens school rows")
     checks=0
     for year in (2026,2027,2028):
         for locale in ("en","de","da"):
@@ -42,4 +79,4 @@ else:
             assert set(map(key,public(full)))==set(map(key,public(off)))==set(map(key,public(records[f"/{year}/{locale}"]["full"])))
             assert not any(s["art"]=="school-holiday" for s in full["abrufbereiche"])
             checks+=5
-    print(f"HORSENS_HOST_OK {checks} checks across 9 new scope/year/language combinations; 63 existing combinations unchanged")
+    print(f"HORSENS_HOST_OK {checks} checks across 9 new scope/year/language combinations; 54 selected municipality combinations unchanged; 9 country-only projections checked")
