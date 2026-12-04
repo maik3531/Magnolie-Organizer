@@ -18,7 +18,12 @@ case "$MAC_ARCH" in
         ;;
     *) exit 65 ;;
 esac
-scratch="${RUNNER_TEMP:?}/private-macos-contact-import"
+scope="${MAC_EXISTING_DMG_SCOPE:-contacts}"
+case "$scope" in
+    contacts|calendar) ;;
+    *) exit 64 ;;
+esac
+scratch="${RUNNER_TEMP:?}/private-macos-$scope-import"
 filename="Magnolie-Organizer-macOS-1.0.0-$MAC_ARCH-not-notarized.dmg"
 image="$scratch/$filename"
 evidence="$scratch/evidence"
@@ -45,8 +50,12 @@ case "${1:-}" in
         [[ $(git -C "$gui" rev-parse HEAD) == 775bd7e7463be1db6611f316ad1bcbc3dee20de0 ]]
         git -C "$gui" diff --quiet HEAD -- packagecheck
         fixtures="$product/magnolie-organizer/pruefungen/fixtures"
-        [[ $(git hash-object "$fixtures/golden-kontakt.vcf") == 6e719419ccf02536727b01734546f8094137a0c2 ]]
-        [[ $(git hash-object "$fixtures/golden-kontakt.ldif") == 6a945725114ba1b5e2a1ea94b7ad63cdd28d1cea ]]
+        if [[ $scope == calendar ]]; then
+            [[ $(git hash-object "$fixtures/golden-komplex.ics") == 81ca44e34ac9a347e116268cef01b7f8c5f6548b ]]
+        else
+            [[ $(git hash-object "$fixtures/golden-kontakt.vcf") == 6e719419ccf02536727b01734546f8094137a0c2 ]]
+            [[ $(git hash-object "$fixtures/golden-kontakt.ldif") == 6a945725114ba1b5e2a1ea94b7ad63cdd28d1cea ]]
+        fi
         printf '%s  %s\n' "$image_sha" "$image" | shasum -a 256 -c -
         mount="$scratch/mounted"
         mkdir "$mount" "$scratch/Applications"
@@ -65,26 +74,38 @@ case "${1:-}" in
         codesign --verify --deep --strict "$installed" > "$evidence/codesign.log" 2>&1
         hdiutil detach "$mount" >> "$evidence/mount.log" 2>&1
         mounted=false
-        bash "$gui/packagecheck/run-gui.sh" "$installed" "$evidence" "$product"
+        if [[ $scope == calendar ]]; then
+            python3 -B .github/scripts/private-macos-calendar-import.py "$installed" "$evidence" \
+                "$gui/packagecheck/contact-ui.js" "$fixtures/golden-komplex.ics"
+            jq -e --arg arch "$MAC_ARCH" '.result=="pass" and .arch==$arch and
+                .observedNativePanels==2 and .repeatedImportSkipped==true and .normalCloseAndReopen==true' \
+                "$evidence/calendar-ui-result.json" > /dev/null
+            test_scope='native ICS series import and duplicate suppression'
+        else
+            bash "$gui/packagecheck/run-gui.sh" "$installed" "$evidence" "$product"
+            jq -e --arg arch "$MAC_ARCH" '.result=="pass" and .arch==$arch and .formats==["VCF","LDIF"] and
+                .observedNativePanels==2 and .checkpointVerification==true and .normalCloseAndReopen==true' \
+                "$evidence/contact-ui-result.json" > /dev/null
+            test_scope='native VCF and LDIF import'
+        fi
         codesign --verify --deep --strict "$installed" >> "$evidence/codesign.log" 2>&1
-        jq -e --arg arch "$MAC_ARCH" '.result=="pass" and .arch==$arch and .formats==["VCF","LDIF"] and
-            .observedNativePanels==2 and .checkpointVerification==true and .normalCloseAndReopen==true' \
-            "$evidence/contact-ui-result.json" > /dev/null
-        jq -n --arg arch "$MAC_ARCH" --arg commit "$commit" --arg sha "$image_sha" \
-            '{scope:"native VCF and LDIF import", architecture:$arch, sourceCommit:$commit,
+        jq -n --arg arch "$MAC_ARCH" --arg commit "$commit" --arg sha "$image_sha" --arg scope "$test_scope" \
+            '{scope:$scope, architecture:$arch, sourceCommit:$commit,
               dmgSha256:$sha, fullNativeAcceptance:false, publicationPerformed:false}' > "$evidence/dmg-binding.json"
         ;;
     transfer)
         [[ -d $evidence ]]
-        result="$scratch/$MAC_ARCH-contact-evidence.tar"
+        registry_scope=$scope
+        [[ $scope != contacts ]] || registry_scope=contact
+        result="$scratch/$MAC_ARCH-$registry_scope-evidence.tar"
         tar -cf "$result" -C "$scratch" evidence
         digest=$(shasum -a 256 "$result" | cut -d' ' -f1)
-        url="$(registry)/macos-dmg-contact-evidence/${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}/${result##*/}"
+        url="$(registry)/macos-dmg-$registry_scope-evidence/${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}/${result##*/}"
         status=$(curl --silent --show-error --fail --proto '=https' --connect-timeout 15 --max-time 120 \
             --user "${PACKAGE_USER:?}:${PACKAGE_TOKEN:?}" --upload-file "$result" --output /dev/null \
             --write-out '%{http_code}' "$url")
         [[ $status == 201 ]]
-        printf 'Private contact evidence %s %s\n' "$MAC_ARCH" "$digest"
+        printf 'Private %s evidence %s %s\n' "$registry_scope" "$MAC_ARCH" "$digest"
         ;;
     *) exit 64 ;;
 esac
