@@ -1,0 +1,592 @@
+diff --git a/contracts/holiday-official-catalog.json b/contracts/holiday-official-catalog.json
+index 8cc2b34..9147bb9 100644
+--- a/contracts/holiday-official-catalog.json
++++ b/contracts/holiday-official-catalog.json
+@@ -67607,7 +67607,8 @@
+         "DK-AALBORG",
+         "DK-ODENSE",
+         "DK-ROSKILDE",
+-        "DK-KALUNDBORG"
++        "DK-KALUNDBORG",
++        "DK-HJOERRING"
+       ],
+       "regionNames": {
+         "DK-VEJLE": {
+@@ -67639,6 +67640,11 @@
+           "en": "Kalundborg municipal schools",
+           "de": "Kommunale Schulen in Kalundborg",
+           "da": "Kalundborg Kommunes folkeskoler"
++        },
++        "DK-HJOERRING": {
++          "en": "Hjørring municipal schools",
++          "de": "Kommunale Schulen in Hjørring",
++          "da": "Hjørring Kommunes folkeskoler"
+         }
+       },
+       "allowAllRegions": false,
+@@ -67778,6 +67784,48 @@
+           "rawFileIncluded": false,
+           "captureStatus": "captured",
+           "use": "calendar-facts-or-scope"
++        },
++        {
++          "id": "dk-hjoerring-current-20261205",
++          "url": "https://hjoerring.dk/borger/boern-unge-og-familie/skole/skolernes-ferieplan",
++          "finalUrl": "https://hjoerring.dk/borger/boern-unge-og-familie/skole/skolernes-ferieplan",
++          "bytes": 35008,
++          "sha256": "6de21f5dcf44c96676f6c9281a3e833c2b3569f457939bb7a90dd010a045e6e2",
++          "fetchedAt": "2026-12-04T23:09:17.940819+00:00",
++          "captureFormat": "html",
++          "contentType": "text/html",
++          "rawFileIncluded": false,
++          "captureStatus": "captured",
++          "use": "calendar-facts-or-scope",
++          "attribution": "Hjørring Kommune, municipal folkeskole calendar; factual dates only; incomplete calendar-year coverage."
++        },
++        {
++          "id": "dk-hjoerring-archive-20261205",
++          "url": "https://taarsskole.aula.dk/sites/taarsskole.aula.dk/files/arkiv/Download_filer/Ferieplan%20-%202025-26_0.pdf",
++          "finalUrl": "https://taarsskole.aula.dk/sites/taarsskole.aula.dk/files/arkiv/Download_filer/Ferieplan%20-%202025-26_0.pdf",
++          "bytes": 797186,
++          "sha256": "d65ebfba0b83a7ab10b25859de66612331ffeb9ff08683dde4ca9f205e9a977f",
++          "fetchedAt": "2026-12-04T23:09:18.660332+00:00",
++          "captureFormat": "pdf",
++          "contentType": "application/pdf",
++          "rawFileIncluded": false,
++          "captureStatus": "captured",
++          "use": "calendar-facts-or-scope",
++          "attribution": "Hjørring Kommune, municipal folkeskole calendar; factual dates only; incomplete calendar-year coverage."
++        },
++        {
++          "id": "dk-hjoerring-mirror-20261205",
++          "url": "https://taarsskole.aula.dk/sites/taarsskole.aula.dk/files/arkiv/Download_filer/Ferieplan%20-%202026-27.pdf",
++          "finalUrl": "https://taarsskole.aula.dk/sites/taarsskole.aula.dk/files/arkiv/Download_filer/Ferieplan%20-%202026-27.pdf",
++          "bytes": 852112,
++          "sha256": "c4167303e6af868e5ddcfca626e6e2bfd26905308ba8fa4aa04bac615ef82fc8",
++          "fetchedAt": "2026-12-04T23:09:19.265586+00:00",
++          "captureFormat": "pdf",
++          "contentType": "application/pdf",
++          "rawFileIncluded": false,
++          "captureStatus": "captured",
++          "use": "calendar-facts-or-scope",
++          "attribution": "Hjørring Kommune, municipal folkeskole calendar; factual dates only; incomplete calendar-year coverage."
+         }
+       ],
+       "entries": [
+@@ -70762,6 +70810,494 @@
+           ],
+           "sourceFactId": "dk-roskilde-2028-08-09-return",
+           "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2025-12-20",
++          "bis": "2026-01-04",
++          "name": "Christmas break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Christmas break",
++            "DE": "Weihnachtsferien",
++            "DA": "Juleferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-archive-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2025-12-20-christmas",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-02-14",
++          "bis": "2026-02-22",
++          "name": "Winter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Winter break",
++            "DE": "Winterferien",
++            "DA": "Vinterferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-archive-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2026-02-14-winter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-03-28",
++          "bis": "2026-04-06",
++          "name": "Easter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Easter break",
++            "DE": "Osterferien",
++            "DA": "Påskeferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-archive-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2026-03-28-easter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-05-14",
++          "bis": "2026-05-17",
++          "name": "Ascension break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Ascension break",
++            "DE": "Ferien zu Christi Himmelfahrt",
++            "DA": "Kristi Himmelfartsferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-archive-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2026-05-14-ascension",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-05-23",
++          "bis": "2026-05-25",
++          "name": "Pentecost break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Pentecost break",
++            "DE": "Pfingstferien",
++            "DA": "Pinseferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-archive-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2026-05-23-pentecost",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-06-05",
++          "bis": "2026-06-05",
++          "name": "Constitution Day — school closure",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Constitution Day — school closure",
++            "DE": "Verfassungstag – schulfrei",
++            "DA": "Grundlovsdag"
++          },
++          "sourceIds": [
++            "dk-hjoerring-archive-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2026-06-05-constitution",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-06-27",
++          "bis": "2026-08-10",
++          "name": "Summer break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published summer start to the day before published school start. Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Summer break",
++            "DE": "Sommerferien",
++            "DA": "Sommerferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-archive-20261205",
++            "dk-hjoerring-current-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2026-06-27-summer",
++          "dateBasis": "between-published-boundaries"
++        },
++        {
++          "country": "DK",
++          "von": "2026-10-10",
++          "bis": "2026-10-18",
++          "name": "Autumn break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Autumn break",
++            "DE": "Herbstferien",
++            "DA": "Efterårsferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-current-20261205",
++            "dk-hjoerring-mirror-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2026-10-10-autumn",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-12-19",
++          "bis": "2027-01-03",
++          "name": "Christmas break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Christmas break",
++            "DE": "Weihnachtsferien",
++            "DA": "Juleferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-current-20261205",
++            "dk-hjoerring-mirror-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2026-12-19-christmas",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-02-20",
++          "bis": "2027-02-28",
++          "name": "Winter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Winter break",
++            "DE": "Winterferien",
++            "DA": "Vinterferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-current-20261205",
++            "dk-hjoerring-mirror-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2027-02-20-winter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-03-20",
++          "bis": "2027-03-29",
++          "name": "Easter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Easter break",
++            "DE": "Osterferien",
++            "DA": "Påskeferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-current-20261205",
++            "dk-hjoerring-mirror-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2027-03-20-easter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-05-06",
++          "bis": "2027-05-09",
++          "name": "Ascension break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Ascension break",
++            "DE": "Ferien zu Christi Himmelfahrt",
++            "DA": "Kristi Himmelfartsferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-current-20261205",
++            "dk-hjoerring-mirror-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2027-05-06-ascension",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-05-15",
++          "bis": "2027-05-17",
++          "name": "Pentecost break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Pentecost break",
++            "DE": "Pfingstferien",
++            "DA": "Pinseferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-current-20261205",
++            "dk-hjoerring-mirror-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2027-05-15-pentecost",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-06-26",
++          "bis": "2027-08-09",
++          "name": "Summer break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published summer start to the day before published school start. Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Summer break",
++            "DE": "Sommerferien",
++            "DA": "Sommerferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-current-20261205",
++            "dk-hjoerring-mirror-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2027-06-26-summer",
++          "dateBasis": "between-published-boundaries"
++        },
++        {
++          "country": "DK",
++          "von": "2027-10-16",
++          "bis": "2027-10-24",
++          "name": "Autumn break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Autumn break",
++            "DE": "Herbstferien",
++            "DA": "Efterårsferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-current-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2027-10-16-autumn",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-12-18",
++          "bis": "2028-01-02",
++          "name": "Christmas break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Christmas break",
++            "DE": "Weihnachtsferien",
++            "DA": "Juleferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-current-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2027-12-18-christmas",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-02-19",
++          "bis": "2028-02-27",
++          "name": "Winter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Winter break",
++            "DE": "Winterferien",
++            "DA": "Vinterferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-current-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2028-02-19-winter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-04-08",
++          "bis": "2028-04-17",
++          "name": "Easter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Easter break",
++            "DE": "Osterferien",
++            "DA": "Påskeferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-current-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2028-04-08-easter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-05-25",
++          "bis": "2028-05-28",
++          "name": "Ascension break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Ascension break",
++            "DE": "Ferien zu Christi Himmelfahrt",
++            "DA": "Kristi Himmelfartsferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-current-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2028-05-25-ascension",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-06-03",
++          "bis": "2028-06-05",
++          "name": "Pentecost break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HJOERRING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Pentecost break",
++            "DE": "Pfingstferien",
++            "DA": "Pinseferie"
++          },
++          "sourceIds": [
++            "dk-hjoerring-current-20261205"
++          ],
++          "sourceFactId": "dk-hjoerring-2028-06-03-pentecost",
++          "dateBasis": "published-inclusive"
+         }
+       ],
+       "workingDays": [],
+@@ -70794,6 +71330,9 @@
+         ],
+         "DK-KALUNDBORG": [
+           ""
++        ],
++        "DK-HJOERRING": [
++          ""
+         ]
+       },
+       "scopeNoticeMaps": {
+@@ -70821,6 +71360,11 @@
+           "en": "Only municipal school lessons in Kalundborg; independent schools, upper-secondary schools, SFO/childcare and school-specific changes are not covered. Published school-year dates do not certify all school closures in a calendar year.",
+           "de": "Nur der Unterricht an kommunalen Schulen in Kalundborg; freie Schulen, die Sekundarstufe II, SFO/Betreuung und schulindividuelle Änderungen sind nicht erfasst. Veröffentlichte Schuljahrstermine bestätigen keine vollständige Kalenderjahresabdeckung.",
+           "da": "Kun undervisning i Kalundborg Kommunes folkeskoler; frie skoler, ungdomsuddannelser, SFO/pasning og lokale skoleændringer er ikke omfattet. Ikke en fuldstændig kalenderårsoversigt."
++        },
++        "DK-HJOERRING": {
++          "en": "Only municipal school lessons in Hjørring; independent schools, upper-secondary schools, SFO/childcare and school-specific changes are not covered. Published school-year dates do not certify all school closures in a calendar year.",
++          "de": "Nur der Unterricht an kommunalen Schulen in Hjørring; freie Schulen, die Sekundarstufe II, SFO/Betreuung und schulindividuelle Änderungen sind nicht erfasst. Veröffentlichte Schuljahrstermine bestätigen keine vollständige Kalenderjahresabdeckung.",
++          "da": "Kun undervisning i Hjørring Kommunes folkeskoler; frie skoler, ungdomsuddannelser, SFO/pasning og lokale skoleændringer er ikke omfattet. Ikke en fuldstændig kalenderårsoversigt."
+         }
+       }
+     },
