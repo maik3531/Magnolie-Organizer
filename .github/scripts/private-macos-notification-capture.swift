@@ -107,18 +107,28 @@ final class NotificationWatch: @unchecked Sendable {
     }
 
     func result() -> [String: Any] {
-        let cases: [[String: Any]] = reminders.map { reminder in
-            let times = appearances[reminder.label] ?? []
+        var cases: [[String: Any]] = []
+        for reminder in reminders {
+            let times: [Double] = appearances[reminder.label] ?? []
             let window = reminder.due...(reminder.due + 36)
-            let peak = reminder.expected ?
-                (times.map { time in
-                    ((Int(time) - 2)...(Int(time) + 2)).map { audio[$0] ?? 0 }.max() ?? 0
-                }.max() ?? 0) : (window.map { audio[$0] ?? 0 }.max() ?? 0)
-            return ["label": reminder.label, "due": reminder.due, "expected": reminder.expected,
-                    "bannerTimes": times, "audioPeak": peak,
-                    "audioSeconds": window.filter { audio[$0] != nil }.count]
+            var peak: Float = 0
+            if reminder.expected {
+                for time in times {
+                    let second = Int(time)
+                    for moment in (second - 2)...(second + 2) {
+                        peak = max(peak, audio[moment] ?? 0)
+                    }
+                }
+            } else {
+                for moment in window { peak = max(peak, audio[moment] ?? 0) }
+            }
+            let count = window.filter { audio[$0] != nil }.count
+            let row: [String: Any] = ["label": reminder.label, "due": reminder.due, "expected": reminder.expected,
+                                     "bannerTimes": times, "audioPeak": peak, "audioSeconds": count]
+            cases.append(row)
         }
-        return ["cases": cases, "audioPeaks": Dictionary(uniqueKeysWithValues: audio.map { (String($0.key), $0.value) })]
+        let peaks = Dictionary(uniqueKeysWithValues: audio.map { (String($0.key), $0.value) })
+        return ["cases": cases, "audioPeaks": peaks]
     }
 }
 
