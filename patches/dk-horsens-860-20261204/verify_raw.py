@@ -23,12 +23,15 @@ raw=Path(sys.argv[1]).read_bytes()
 facts=json.loads(Path(__file__).with_name("facts.json").read_text())
 p=Tables(); p.feed(raw.decode("utf-8-sig"))
 pairs=set()
+labels={"sommerferie":"summer","efterårsferie":"autumn","juleferie":"christmas","vinterferie":"winter","påskeferie":"easter","kristi himmelfart":"ascension","pinseferie":"pentecost","grundlovsdag":"constitution"}
 for row in p.rows:
     if len(row)!=3: continue
     a,b=iso(row[1]),iso(row[2])
     if a and not b and row[0].strip().lower()=="grundlovsdag": b=a
-    if a and b: pairs.add((a,b))
-missing=[(a,b) for _,a,b in facts["rows"] if (a,b) not in pairs]
+    label=row[0].strip().lower()
+    kind=next((v for k,v in labels.items() if label.startswith(k)),None)
+    if kind and a and b: pairs.add((kind,a,b))
+missing=[(k,a,b) for k,a,b in facts["rows"] if (k,a,b) not in pairs]
 assert not missing, missing
 # The separate childcare tables have a different layout; only 3-column
 # school-date rows were matched. Require the exact municipal scope text.
