@@ -1,5 +1,35 @@
 # Aktueller Arbeitsstand
 
+## Windows-Kontakt-Crosshost – Prüfpatch #900
+
+Der [Prüfpatch für #900](https://github.com/maik3531/Magnolie-Organizer/issues/900)
+koordiniert die künstlichen Peerwechsel des Kontakt-Crosshosts mit dem laufenden
+Shared-Settings-Sender. Eine deterministische Negativkontrolle reproduziert
+`shared_settings_peer_changed` beim ungeschützten Wechsel auf
+`pair_commit_pending`, ohne Ausgangsbytes oder verbrauchten Sendeversuch.
+Der geordnete Wechsel erhält die Sperren für unbestätigte Bindung, anderen
+Schlüssel und widerrufene Statusfreigabe. Eine absichtlich entfernte Fixture-Sperre
+lässt die neue Gegenprobe gezielt fehlschlagen.
+
+Auf Basis `3f6d93004754bde12389d088ba1ca17c1a8c43c3` bestanden 14 portable
+Windows-CoreTests-Gruppen einschließlich der drei neuen Lifecycle-Gruppen,
+24 Notes-Settings-/Speichertests sowie 56 Linux-Tests und drei Subtests.
+Der frische Notes-Crosslauf bestand den Windows- und Python-Gruppentitelfall
+mit zwei Tests, null Fehlern und null übersprungenen Fällen. Der Windows-Host
+protokollierte Pending-Sperre, Wiederherstellung, Widerruf und erwartetes EOF
+nach normalem Close und endete mit Exit 0. Auch ein einzelner unveränderter
+Baseline-Crosslauf bestand; der deterministische Fehlernachweis ist deshalb
+vom zufälligen Auftreten im Crosslauf getrennt.
+
+Portable Tests und Windows-Produktprojekt bauten mit .NET SDK 8.0.428 ohne
+Warnungen oder Fehler. Die PE-Metadatenprüfung bestätigte, dass der optionale
+Messpunkt ausschließlich im Testhost vorhanden ist und im Produktbau entfällt.
+Diese Quell-/Robolectric-Prüfungen ersetzen keine native Windows-Installation
+oder Geräteabnahme. Reale Entkopplungs-/Paarungspfade und zusätzliche
+Empfangsrahmen sind in der [Prüfbeschreibung](magnolie-organizer-windows/tests/CONTACT-READ-LIFECYCLE.md)
+ausdrücklich von der gezielten Senderprobe abgegrenzt. Der Patch ist für die
+Übernahme über das bestehende Issue vorbereitet.
+
 ## Notes – plattformübergreifende Release-Prüfung (#899)
 
 Die beiden TCP-Tests für den privaten Notizen- und Aufgabenabgleich prüfen

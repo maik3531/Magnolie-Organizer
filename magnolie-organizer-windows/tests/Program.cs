@@ -398,6 +398,9 @@ runner.Add("Magnolienbaum Kontakte / Fotos / manuelle Löschvorschläge", Contra
 runner.Add("Telefonverbindung / Crypto / Pairingcode / Rahmen / Verträge", TelefonProtocolTests.RunAsync);
 runner.Add("Telefon renewal / existing binding / pending proofs", TelefonRepairTests.RunAsync);
 runner.Add("Notes contacts / read-only / bounded pages / source binding", PhoneContactReadTests.RunAsync);
+runner.Add("Notes contact lifecycle / unfenced fixture switch diagnostic", PhoneContactReadLifecycleTests.UnfencedSwitchDiagnosticAsync);
+runner.Add("Notes contact lifecycle / serialized fixture switch and sender progress", PhoneContactReadLifecycleTests.SerializedSwitchAsync);
+runner.Add("Notes contact lifecycle / pending pairing, changed key and revoked grant", PhoneContactReadLifecycleTests.DeniedReadsDoNotWriteAsync);
 runner.Add("Notes contact groups / separate opt-in / live tickets / saved readback", PhoneContactGroupTests.RunAsync);
 runner.Add("Notes contact values / scoped codec / correlated actual fields", PhoneContactValueWriteTests.RunAsync);
 runner.Add("Developer diagnostics / own Wi-Fi / bounded reports / revocation", DeveloperDiagnosticsTests.RunAsync);

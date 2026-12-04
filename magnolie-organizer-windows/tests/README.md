@@ -2,6 +2,10 @@
 
 Die portablen CoreTests verwenden einen kleinen eigenen Gruppen-Runner ohne zusätzliches Testframework. Er prüft AtomicStore einschließlich Abbruch/Recovery, Verschlüsselungs-Goldens und Manipulation, Gesamtarchive, ICS/VCF/LDIF/Claws/Lotus einschließlich Thunderbird-Fixtures, ODS, Windows Contacts, Graph/OAuth/Token, Reminder einschließlich Neustart/Kennwort/DST, Tray und Magnolienbaum einschließlich echtem Loopback-Netzwerk.
 
+Die [gezielte Kontakt-Crossprüfung für #900](CONTACT-READ-LIFECYCLE.md) trennt
+den synthetischen Peerwechsel vom laufenden Shared-Settings-Sender und prüft
+unbestätigte, geänderte und widerrufene Bindungen ohne zusätzlichen Netzzugriff.
+
 ## Normal
 
 ```powershell

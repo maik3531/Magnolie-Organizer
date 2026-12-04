@@ -8,6 +8,23 @@ namespace MagnolieOrganizer.Windows.Tests;
 
 internal static class PhoneContactReadTests
 {
+    // The cross host deliberately changes persisted peer state while RunAsync
+    // pumps shared settings. A ping/pong fences earlier frames, not a later
+    // pump. Serialize these synthetic changes with that pump's policy gate.
+    internal static async Task SetFixturePeerAsync(TelefonStore store, TelefonPeer peer, CancellationToken cancellation)
+    {
+        await store.NotePolicyGate.WaitAsync(cancellation);
+        try { store.SavePeers([peer]); }
+        finally { store.NotePolicyGate.Release(); }
+    }
+
+    internal static async Task RequireContactReadDeniedAsync(TelefonCoordinator coordinator, string phone, CancellationToken cancellation)
+    {
+        try { await coordinator.ReadContactsAsync(phone, null, cancellation); }
+        catch (InvalidOperationException error) when (error.Message == "contacts_not_granted") { return; }
+        throw new InvalidOperationException("Unconfirmed or revoked contact read reached the network.");
+    }
+
     internal static async Task RunAsync()
     {
         var request = new JsonObject { ["version"] = 5, ["request_id"] = Guid.NewGuid().ToString("D"),
@@ -130,6 +147,16 @@ internal static class PhoneContactReadTests
                 .GetField("online", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(coordinator)!;
             online[phone] = connection;
             var receive = connection.RunAsync();
+            var phases = System.Diagnostics.Stopwatch.StartNew();
+            void Phase(string name) => Console.Error.WriteLine(
+                $"C# contact host phase={name}; elapsed_ms={phases.ElapsedMilliseconds}; receiver={receive.Status}");
+            async Task RequireReceiverRunningAsync(string phase)
+            {
+                Phase(phase);
+                if (!receive.IsCompleted) return;
+                await receive; // Preserve the original sender/receiver failure.
+                throw new InvalidOperationException("Contact host stopped before " + phase);
+            }
             try
             {
                 TestAssert.That(!coordinator.ContactReadAvailable(phone), "Stored capabilities enabled contact access before fresh session controls.");
@@ -179,26 +206,36 @@ internal static class PhoneContactReadTests
                 await (Task)send.Invoke(connection, [new JsonObject { ["type"] = "ping", ["ping_id"] = pingId,
                     ["sent_ms"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() }])!;
                 await pong.Task.WaitAsync(TimeSpan.FromSeconds(5), deadline.Token);
+                await RequireReceiverRunningAsync("wire-fenced");
                 TestAssert.That(store.LoadStatus(phone) is null, "A contact response leaked into ordinary device-status history.");
                 var confirmed = store.LoadPeers().Single();
-                store.SavePeers([confirmed with { State = "pair_commit_pending" }]);
+                await SetFixturePeerAsync(store, confirmed with { State = "pair_commit_pending" }, deadline.Token);
                 TestAssert.That(!coordinator.ContactReadAvailable(phone), "An unconfirmed pairing inherited contact-read access.");
-                store.SavePeers([confirmed]);
-                store.SavePeers([confirmed with { Grants = new JsonObject(confirmed.Grants.Select(pair =>
-                    KeyValuePair.Create(pair.Key, pair.Key == "device_status" ? (JsonNode?)JsonValue.Create(false) : pair.Value?.DeepClone()))) }]);
+                await RequireContactReadDeniedAsync(coordinator, phone, deadline.Token);
+                await RequireReceiverRunningAsync("pending-checked");
+                await SetFixturePeerAsync(store, confirmed, deadline.Token);
+                TestAssert.That(coordinator.ContactReadAvailable(phone), "Restoring the same confirmed peer did not restore contact-read readiness.");
+                await RequireReceiverRunningAsync("paired-restored");
+                await SetFixturePeerAsync(store, confirmed with { Grants = new JsonObject(confirmed.Grants.Select(pair =>
+                    KeyValuePair.Create(pair.Key, pair.Key == "device_status" ? (JsonNode?)JsonValue.Create(false) : pair.Value?.DeepClone()))) }, deadline.Token);
                 TestAssert.That(!coordinator.ContactReadAvailable(phone), "Feature-grant revocation left contact access enabled.");
-                try { await coordinator.ReadContactsAsync(phone, null, deadline.Token); throw new Exception("Revoked contact read reached the network."); }
-                catch (InvalidOperationException) { }
+                await RequireContactReadDeniedAsync(coordinator, phone, deadline.Token);
+                await RequireReceiverRunningAsync("grant-revoked");
                 await (Task)send.Invoke(connection, [new JsonObject { ["type"] = "close", ["reason"] = "normal" }])!;
                 socket.Client.Shutdown(SocketShutdown.Send);
-                try { await receive.WaitAsync(TimeSpan.FromSeconds(5), deadline.Token); } catch (IOException) { }
+                try { await receive.WaitAsync(TimeSpan.FromSeconds(5), deadline.Token); }
+                catch (EndOfStreamException) { Phase("peer-eof-after-close"); }
+                Phase("receiver-collected");
                 Console.WriteLine("C# Notes contact paging, photo, messenger preview, source binding and revocation passed.");
             }
             finally
             {
                 deadline.Cancel();
-                try { await receive; } catch (OperationCanceledException) { } catch (IOException) { }
-                online.Remove(phone);
+                try
+                {
+                    try { await receive; } catch (OperationCanceledException) { } catch (EndOfStreamException) { }
+                }
+                finally { online.Remove(phone); }
             }
             return 0;
         }

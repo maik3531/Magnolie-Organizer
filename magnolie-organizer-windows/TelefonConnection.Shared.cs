@@ -11,6 +11,8 @@ internal sealed partial class TelefonConnection
     internal string? AcknowledgedContentSettings => Volatile.Read(ref acknowledgedContentSettings);
     internal Func<JsonObject> SharedLocalCapabilities { get; set; } = () => TelefonProtocolContract.DesktopCapabilities()["items"]!.AsObject();
     internal Func<Task>? SharedPreferencesChanged { get; set; }
+    // Implemented only in CoreTests; the product compiler removes this optional hook.
+    partial void ObserveSharedSettingsSendBinding();
 
     private bool SharedControlsReady
     {
@@ -59,6 +61,7 @@ internal sealed partial class TelefonConnection
         try
         {
             if (!SharedControlsReady) return;
+            ObserveSharedSettingsSendBinding();
             if (!JsonNode.DeepEquals(body, store.SharedSettings(peer.Id, peer.PublicKey)))
             {
                 store.CompleteOutbox(peer.Id, id);
