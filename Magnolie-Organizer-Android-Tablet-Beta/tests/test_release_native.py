@@ -115,7 +115,9 @@ class ParserTests(unittest.TestCase):
         line = ('12-03 13:07:24.625  3461  3510 E chromium: '
                 '[1203/130724.625168:ERROR:variations_seed_loader.cc(37)] Seed missing signature.')
         self.assertFalse(native.startup_error(line))
+        self.assertFalse(native.startup_error(line.replace('1203/130724.625168:', '')))
         self.assertTrue(native.startup_error(line.replace('(37)', '(44)')))
+        self.assertTrue(native.startup_error(line.replace('Seed missing signature.', 'Seed missing date.')))
         self.assertTrue(native.startup_error(line + '\nFATAL EXCEPTION: main'))
         self.assertTrue(native.startup_error(line + '\n E chromium: renderer process terminated'))
 

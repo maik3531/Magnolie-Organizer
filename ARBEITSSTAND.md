@@ -8,7 +8,8 @@ mit den Webdateien der signierten Tablet-APK 1.0.0 im WebKit-Host wiederholen.
 Das Tablet-Stylesheet hält den Rahmen jetzt mindestens 48 Pixel hoch und
 erlaubt vertikales Scrollen. Die beigesteuerten Chromium-Prüfungen bestätigten
 Tap, Fokuswechsel und den simulierten Speichervorgang. Neubau und native
-Notizabnahme mit den korrigierten Paketdateien stehen aus.
+Notizabnahme wurden anschließend getrennt an der korrigierten signierten
+APK durchgeführt.
 [Quellpatch und Layoutnachweis in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7388407593).
 
 Die Android-Ansicht verkleinert nun auch die WebView selbst, wenn die
@@ -17,7 +18,9 @@ alten Host kein sichtbares Tippziel für den Notiztext. Mit dem Container-Patch
 traf der echte Tipp das Textfeld; Android-Speicherbestätigung und unabhängiges
 Rücklesen derselben Notiz-ID bestätigten Text und unveränderten Titel.
 Die getrennte Kaltstartprüfung der Debug-Vergleiche erreichte keine sichtbare
-Accessibility-Hierarchie. Die signierte 1.0.0 muss separat abgenommen werden.
+Accessibility-Hierarchie. Die signierte 1.0.0 bestand den getrennten
+Notiztest mit echter Eingabe, SaveACK, normalem Schließen und Wiederöffnen.
+[Nativer Notiznachweis](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7398183893).
 [Android-Gegenlauf und Quellpatch in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7389962361).
 
 Der Produktionsaufruf aktiviert unter AGP 9 die Unit-Tests für den
@@ -36,6 +39,15 @@ Die neue signierte APK 1.0.0 zeigte den Hinweis beim Erststart und beim
 Kaltneustart im isolierten API-35-Emulator. Die installierten Bytes stimmten
 beide Male mit der geprüften APK überein. Notiz- und Geräteabnahme werden
 getrennt geprüft. [Nachweis in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7384143392).
+
+Die korrigierte signierte APK bestand außerdem Kalender-Taps, Hoch- und
+Querformat sowie den Android-Dialog für Benachrichtigungen. Nach Widerruf
+der OS-Berechtigung öffnete die App erneut sichtbar; ihre getrennte
+Einwilligung ließ sich deaktivieren. Der Startprüfer erkennt die konkrete
+WebView-124-Seedmeldung in beiden beobachteten Logformaten. Benachrichtigungs-
+zustellung, weitere Provider und die vollständige Abnahme stehen aus.
+[Kalender](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7406194221)
+· [Berechtigungsnachweis](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7406513575).
 
 ## Mac-Paketbau und ICS-Kalenderfarben – #810
 

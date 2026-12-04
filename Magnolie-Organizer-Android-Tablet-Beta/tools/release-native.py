@@ -176,7 +176,7 @@ def startup_error(log):
     # actual app readiness and rendered content before treating startup as OK.
     empty_seed = re.compile(
         r"\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+\s+\d+\s+\d+\s+E\s+chromium\s*:"
-        r" \[\d+/\d+\.\d+:ERROR:variations_seed_loader\.cc\(37\)\] Seed missing signature\.")
+        r" \[(?:\d+/\d+\.\d+:)?ERROR:variations_seed_loader\.cc\(37\)\] Seed missing signature\.")
     failure = re.compile(r"FATAL EXCEPTION|Fatal signal|\bANR in\b|\bE\s+chromium\s*:")
     return any(failure.search(line) and not empty_seed.fullmatch(line) for line in log.splitlines())
 
