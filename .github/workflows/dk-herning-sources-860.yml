@@ -1,0 +1,19 @@
+name: Herning source audit 860
+on:
+  push:
+    branches: [review/dk-herning-sources-860-20261204]
+    paths: ['.github/workflows/dk-herning-sources-860.yml', 'patches/dk-herning-sources-860-20261204/verify_raw.py']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          node patches/dk-herning-sources-860-20261204/audit.cjs contracts/holiday-official-catalog.json
+          curl --fail --location --max-time 60 --output "$RUNNER_TEMP/herning.html" 'https://www.herning.dk/borger/skole-og-uddannelse/skoler/skolernes-ferieplaner'
+          python3 patches/dk-herning-sources-860-20261204/verify_raw.py "$RUNNER_TEMP/herning.html"
