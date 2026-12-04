@@ -155,8 +155,9 @@ def run():
     rows = verify_rows(texts)
     # Negative controls: deleting an exact date row must reject the source.
     negative = 0
-    for phrase in evidence_matches(texts["current"]):
-        altered = {"current": texts["current"].replace(phrase,"missing")}
+    for key, phrase in evidence_matches(texts):
+        altered = dict(texts)
+        altered[key] = texts[key].replace(phrase,"missing")
         try:
             verify_rows(altered)
         except AssertionError:
