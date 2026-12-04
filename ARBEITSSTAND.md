@@ -59,10 +59,18 @@ und null Fehler. Der Desktop-Parser bestätigte alle 59 Exporte und 59
 Import-/Wiederexportfälle.
 [Kalenderpatch und nativer Prüfnachweis in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7387935802).
 
-Für den privaten Intel-Kandidaten 1.0.0 stehen die Übernahme des
-Kalenderpatches, die separate UTC-WebKit-Zeichenprobe und die Abnahme des
-finalen DMG aus. Auf Apple Silicon wurde das private 1.0.0-DMG bereits auf
-Start, Speichern und Wiederöffnen geprüft. [Paketbefund in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7384988410).
+Der geprüfte macOS-Quellstand verwendet die Paketidentität 1.0.0 und
+enthält den Intel-Kalenderprüfer sowie die native WebKit-Zeichenprobe.
+Das private Intel-DMG bestand auf macOS 15.7.9 Signaturprüfung, sichtbaren
+Start, Speichern beim normalen Beenden und Wiederöffnen. Der einzige zuvor
+fehlgeschlagene optimierte Swift-Test, der Live-Abruf von OpenHolidays,
+bestand im gezielten Wiederanlauf. Das Apple-Silicon-DMG bestand seine
+gesonderte Start-, Speicher- und Wiederöffnungsprüfung. Gatekeeper lehnte
+beide nicht notarisierten Ausgaben bei der separaten Prüfung ab.
+Die vollständige Funktionsabnahme einschließlich #680 und die
+Paketfreigabe stehen aus.
+[Intel-Nachweis in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7406041031)
+· [Apple-Silicon-Nachweis](https://github.com/maik3531/Magnolie-Organizer/issues/810#issuecomment-7384988410).
 
 ## Kontakt-Dateivorschau und Updateprüfung – #898
 

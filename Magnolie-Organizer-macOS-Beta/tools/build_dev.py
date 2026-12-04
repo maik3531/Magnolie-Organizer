@@ -15,6 +15,8 @@ from project_ui import BETA, GENERATED, verify
 from airplay_bundle import build_airplay_bundle, macos_deployment_target
 from import_python_bundle import bundle_runtime, sha256
 
+LIVE_HOLIDAYS_TEST = "BetaCoreTests.HolidayServiceTests/testLivePublicHolidayServiceWhenRequested"
+
 
 def verify_macos_deployment(executable, minimum):
     """Refs #806: the outer app requires the exact declared macOS minimum."""
@@ -34,10 +36,15 @@ def main():
     parser.add_argument("--non-notarized-output", type=Path,
                         help="New private output directory for an optimized, ad-hoc-signed candidate")
     parser.add_argument("--expected-commit", help="Full checkout commit required for the optimized candidate")
+    parser.add_argument("--retry-live-holidays", type=Path,
+                        help="Private CI proof of a release suite completed except for the live holiday timeout")
     arguments = parser.parse_args()
     candidate = arguments.non_notarized_output is not None
     if candidate != (arguments.expected_commit is not None):
         parser.error("--non-notarized-output and --expected-commit must be supplied together")
+    retry = arguments.retry_live_holidays
+    if retry is not None and not candidate:
+        parser.error("--retry-live-holidays requires a private optimized candidate")
     if platform.system() != "Darwin":
         raise RuntimeError("Apple macOS host required. Linux and UI-only tests do not provide Apple's SDK; use a suitable macOS VM or runner.")
     for tool in ("xcrun", "swift", "codesign"):
@@ -50,6 +57,12 @@ def main():
         raise RuntimeError("Unsupported deployment target.")
     configuration = "release" if candidate else "debug"
     architecture = platform.machine()
+    if retry is not None:
+        prior = json.loads(retry.read_bytes())
+        if (architecture != "x86_64" or os.environ.get("MACOS_BETA_LIVE_HOLIDAYS") != "1" or
+                prior.get("scope") != "macos-intel-release-suite-live-timeout" or
+                prior.get("portCommit") != arguments.expected_commit or prior.get("failedTest") != LIVE_HOLIDAYS_TEST):
+            raise RuntimeError("The live-case retry does not match the verified Intel release suite.")
     if candidate:
         if not shutil.which("hdiutil"):
             raise RuntimeError("Missing Apple disk image tool: hdiutil")
@@ -83,7 +96,19 @@ def main():
         subprocess.run(["swift", "build", "--build-tests", *test_options],
                        cwd=BETA, check=True, timeout=compile_timeout, env=test_environment)
         test_options.append("--skip-build")
-    subprocess.run(["swift", "test", *test_options], cwd=BETA, check=True, timeout=300, env=test_environment)
+    test_command = ["swift", "test", *test_options]
+    if retry is None:
+        subprocess.run(test_command, cwd=BETA, check=True, timeout=300, env=test_environment)
+    else:
+        print("Reusing the bound Intel release test result except for the live holiday case.", flush=True)
+        test_command += ["--filter", r"^BetaCoreTests\.HolidayServiceTests/testLivePublicHolidayServiceWhenRequested$"]
+        result = subprocess.run(test_command, cwd=BETA, timeout=300, env=test_environment,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+        print(result.stdout, end="", flush=True)
+        result.check_returncode()
+        if ("Test Case '-[BetaCoreTests.HolidayServiceTests testLivePublicHolidayServiceWhenRequested]' passed (" not in result.stdout
+                or "Executed 1 test, with 0 failures (0 unexpected)" not in result.stdout):
+            raise RuntimeError("The selected live holiday case did not execute and pass.")
     build = ["swift", "build", "-c", configuration]
     subprocess.run([*build, "--jobs", "2"], cwd=BETA, check=True, timeout=300, env=build_environment)
     binaries = Path(subprocess.check_output([*build, "--show-bin-path"], cwd=BETA, text=True, env=build_environment).strip())

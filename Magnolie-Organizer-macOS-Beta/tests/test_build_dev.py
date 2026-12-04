@@ -129,6 +129,38 @@ class BundleBuild(unittest.TestCase):
         swift_calls = [call for call in calls.call_args_list if call.args[0][0] == "swift"]
         self.assertEqual([call.kwargs["timeout"] for call in swift_calls], [600, 300, 300])
 
+    def test_live_holiday_retry_requires_a_pass_from_the_selected_test(self):
+        self.architectures = "x86_64\n"
+        proof = self.root / "prior-release.json"
+        proof.write_text(json.dumps({
+            "scope": "macos-intel-release-suite-live-timeout", "portCommit": self.commit,
+            "failedTest": build_dev.LIVE_HOLIDAYS_TEST,
+        }))
+        for outcome in ("pass", "no test", "timeout"):
+            with self.subTest(outcome=outcome):
+                destination = self.destination.with_name(outcome.replace(" ", "-"))
+
+                def run(args, **kwargs):
+                    if "--filter" not in args:
+                        return self.run_tool(args, **kwargs)
+                    self.assertIn("--skip-build", args)
+                    self.assertEqual(args[-1], r"^BetaCoreTests\.HolidayServiceTests/testLivePublicHolidayServiceWhenRequested$")
+                    log = ("Test Case '-[BetaCoreTests.HolidayServiceTests testLivePublicHolidayServiceWhenRequested]' passed (0.25 seconds).\n"
+                           "Executed 1 test, with 0 failures (0 unexpected)\n") if outcome == "pass" else ""
+                    return subprocess.CompletedProcess(args, int(outcome == "timeout"), stdout=log)
+
+                with self.build("--non-notarized-output", str(destination), "--expected-commit", self.commit,
+                                "--retry-live-holidays", str(proof)) as (calls, _):
+                    calls.side_effect = run
+                    with patch.object(build_dev.platform, "machine", return_value="x86_64"), \
+                            patch.dict(build_dev.os.environ, MACOS_BETA_LIVE_HOLIDAYS="1"):
+                        if outcome == "pass":
+                            build_dev.main()
+                        else:
+                            with self.assertRaises((RuntimeError, subprocess.CalledProcessError)):
+                                build_dev.main()
+                self.assertEqual((destination / "candidate.json").is_file(), outcome == "pass")
+
     def test_candidate_stops_before_packaging_if_either_swift_phase_times_out(self):
         for phase in ("--build-tests", "--skip-build"):
             with self.subTest(phase=phase):
