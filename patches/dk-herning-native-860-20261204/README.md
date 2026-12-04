@@ -1,0 +1,3 @@
+# Herning host counterchecks – Refs #860
+
+Exact previously delivered catalog patch blob `f931dff1473c93632677e9e1d4c308846be86b7c` on product main `05d9ab8aed0afdf88a53c1cf9e7568501e88efb3`, review parent `5710c9e5c096b60fcded1bd3f04bf7d671837967`. Test-only adapters from the successful Horsens host probe, with 17 independently source-documented Herning intervals from the prior evidence file. 7 scopes × EN/DE/DA per host, exact dates and locale names, no cross-scope leakage, school-off and unchanged public entries within each probe, no school deletion authority and no HTTP. No source refresh or product merge. C# Linux host, Kotlin JVM, Swift macOS runner; not installed packages/devices. Results pending actual CI.

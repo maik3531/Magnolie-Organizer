@@ -1,0 +1,435 @@
+{
+  "base": "05d9ab8aed0afdf88a53c1cf9e7568501e88efb3",
+  "catalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "sourceProof": {
+    "run": 47269770569,
+    "job": 144829234843,
+    "line": "2026-12-04T04:53:05.6762598Z {\"HERNING_RAW_OK\": true, \"bytes\": 73122, \"sha256\": \"05b7f129ffc6a4bcfa4f68baff024a759b49a86982ba7b6c66f8f09f8473a1e7\", \"rows\": 25, \"mutationsDetected\": 5, \"scope\": \"municipal HTML only; first summer start conflict still open\", \"activation\": false}",
+    "raw": {
+      "HERNING_RAW_OK": true,
+      "bytes": 73122,
+      "sha256": "05b7f129ffc6a4bcfa4f68baff024a759b49a86982ba7b6c66f8f09f8473a1e7",
+      "rows": 25,
+      "mutationsDetected": 5,
+      "scope": "municipal HTML only; first summer start conflict still open",
+      "activation": false
+    }
+  },
+  "rows": [
+    {
+      "country": "DK",
+      "von": "2026-06-29",
+      "bis": "2026-08-09",
+      "name": "Summer break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Summer break",
+        "DE": "Sommerferien",
+        "DA": "Sommerferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2026-06-29-summer",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2026-10-12",
+      "bis": "2026-10-16",
+      "name": "Autumn break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Autumn break",
+        "DE": "Herbstferien",
+        "DA": "Efterårsferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2026-10-12-autumn",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2026-12-21",
+      "bis": "2027-01-04",
+      "name": "Christmas break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Christmas break",
+        "DE": "Weihnachtsferien",
+        "DA": "Juleferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2026-12-21-christmas",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2027-02-15",
+      "bis": "2027-02-19",
+      "name": "Winter break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien",
+        "DA": "Vinterferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2027-02-15-winter",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2027-03-22",
+      "bis": "2027-03-29",
+      "name": "Easter break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Easter break",
+        "DE": "Osterferien",
+        "DA": "Påskeferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2027-03-22-easter",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2027-05-06",
+      "bis": "2027-05-09",
+      "name": "Ascension break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Ascension break",
+        "DE": "Christi Himmelfahrt",
+        "DA": "Kristi Himmelfart"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2027-05-06-ascension",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2027-05-17",
+      "bis": "2027-05-17",
+      "name": "Pentecost break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Pentecost break",
+        "DE": "Pfingstferien",
+        "DA": "Pinseferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2027-05-17-pentecost",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2027-06-28",
+      "bis": "2027-08-08",
+      "name": "Summer break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Summer break",
+        "DE": "Sommerferien",
+        "DA": "Sommerferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2027-06-28-summer",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2027-10-18",
+      "bis": "2027-10-22",
+      "name": "Autumn break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Autumn break",
+        "DE": "Herbstferien",
+        "DA": "Efterårsferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2027-10-18-autumn",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2027-12-22",
+      "bis": "2028-01-05",
+      "name": "Christmas break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Christmas break",
+        "DE": "Weihnachtsferien",
+        "DA": "Juleferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2027-12-22-christmas",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2028-02-14",
+      "bis": "2028-02-18",
+      "name": "Winter break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Winter break",
+        "DE": "Winterferien",
+        "DA": "Vinterferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2028-02-14-winter",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2028-04-10",
+      "bis": "2028-04-17",
+      "name": "Easter break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Easter break",
+        "DE": "Osterferien",
+        "DA": "Påskeferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2028-04-10-easter",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2028-05-25",
+      "bis": "2028-05-28",
+      "name": "Ascension break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Ascension break",
+        "DE": "Christi Himmelfahrt",
+        "DA": "Kristi Himmelfart"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2028-05-25-ascension",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2028-06-05",
+      "bis": "2028-06-05",
+      "name": "Pentecost break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Pentecost break",
+        "DE": "Pfingstferien",
+        "DA": "Pinseferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2028-06-05-pentecost",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2028-06-26",
+      "bis": "2028-08-06",
+      "name": "Summer break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Summer break",
+        "DE": "Sommerferien",
+        "DA": "Sommerferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2028-06-26-summer",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2028-10-16",
+      "bis": "2028-10-20",
+      "name": "Autumn break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Autumn break",
+        "DE": "Herbstferien",
+        "DA": "Efterårsferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2028-10-16-autumn",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
+      "von": "2028-12-21",
+      "bis": "2029-01-03",
+      "name": "Christmas break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Christmas break",
+        "DE": "Weihnachtsferien",
+        "DA": "Juleferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2028-12-21-christmas",
+      "dateBasis": "published-inclusive"
+    }
+  ],
+  "withheld": [],
+  "note": "Final scope decision: the published municipal primary source explicitly starts the 2026 summer vacation on June 29 and ends it on August 9; Talentklasserne corroborates these boundaries, while Valdemarskolen starts June 27. Use the exact municipal dates (also common to the school-specific interval), not the extra weekend. No whole-year claim, no deletion authority. Other source rows retain their explicit weekday boundaries.",
+  "previousCandidate": {
+    "commit": "d8483456b3f3e6f31f4b70dfb06a9cb7f04a5027",
+    "run": 47270029029,
+    "reason": "16-row initial candidate was conservative about the first summer; final scope uses authoritative municipal data rather than suppressing the entire common interval"
+  }
+}
