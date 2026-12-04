@@ -83,19 +83,26 @@
         const state=document.createElement('span');state.textContent=' '+tr('Unavailable');row.append(state);
       }
       controls.append(row);
-      const sourceLabel=document.createElement('label');sourceLabel.textContent=tr(label)+' ';
-      const select=document.createElement('select');select.id='tablet-system-source-'+art;
-      const empty=document.createElement('option');empty.value='';empty.textContent='—';select.append(empty);
       const sources=art==='contacts' ? (systemSnapshot.alleAdressbuecher || systemSnapshot.adressbuecher || []) :
         (systemSnapshot.alleKalender || systemSnapshot.kalender || []);
-      for (const source of Array.isArray(sources) ? sources : []) {
-        if (!source || !new RegExp('^android-'+art+':[0-9a-f]{64}$').test(source.uid) || source.unavailable) continue;
-        const option=document.createElement('option');option.value=source.uid;option.textContent=source.name || source.uid;select.append(option);
+      const sourceId='tablet-system-source-'+art;
+      const choices=document.createElement('fieldset');
+      choices.id=sourceId;choices.className='tablet-system-sources';choices.tabIndex=-1;
+      choices.disabled=!!pendingSystemImport || systemPermissions[art]!=='authorized';
+      const legend=document.createElement('legend');legend.textContent=tr(label);choices.append(legend);
+      const uidPattern=new RegExp('^android-'+art+':[0-9a-f]{64}$');
+      const availableSources=(Array.isArray(sources) ? sources : []).filter(source=>
+        source && uidPattern.test(source.uid) && !source.unavailable);
+      if (!availableSources.some(source=>source.uid===systemSelection[art])) systemSelection[art]='';
+      for (const source of availableSources) {
+        const option=document.createElement('label');
+        const radio=document.createElement('input');
+        radio.type='radio';radio.name=sourceId;radio.id=sourceId+'-'+source.uid.slice(-64);radio.value=source.uid;
+        radio.checked=systemSelection[art]===source.uid;
+        option.append(radio,document.createTextNode(source.name || source.uid));choices.append(option);
       }
-      select.value=systemSelection[art];
-      if (select.value!==systemSelection[art]) systemSelection[art]='';
-      select.disabled=!!pendingSystemImport || systemPermissions[art]!=='authorized';
-      sourceLabel.append(select);controls.append(sourceLabel);
+      if (!availableSources.length) choices.append(document.createTextNode('—'));
+      controls.append(choices);
       if (art==='events') {
         const range=document.createElement('div');
         for (const [key,title] of [['from','startDate'],['to','endDate']]) {
@@ -109,9 +116,13 @@
       const importButton=document.createElement('button');importButton.type='button';importButton.id='tablet-system-import-'+art;
       importButton.textContent=tr('Import')+' '+tr(label);
       const available=()=>!pendingSystemImport && !systemPending && systemPermissions[art]==='authorized' &&
-        !!select.value && !!systemSnapshot.systemImportImplemented?.[art] && !systemSnapshot.fehler;
+        !!systemSelection[art] && !!systemSnapshot.systemImportImplemented?.[art] && !systemSnapshot.fehler;
       importButton.disabled=!available();
-      select.addEventListener('change',()=>{systemSelection[art]=select.value;importButton.disabled=!available();});
+      choices.addEventListener('change',event=>{
+        if (event.target.checked) {
+          systemSelection[art]=event.target.value;importButton.disabled=!available();
+        }
+      });
       importButton.addEventListener('click',()=>readSystem(art));controls.append(importButton);
     }
     const refresh=document.createElement('button');refresh.type='button';refresh.id='tablet-system-refresh';
@@ -130,7 +141,7 @@
       let target=systemFocusReturn ? document.getElementById(systemFocusReturn) : null;
       if (target?.dataset.systemAccess && target.disabled && systemPermissions[target.dataset.systemAccess]==='authorized')
         target=document.getElementById('tablet-system-source-'+target.dataset.systemAccess);
-      if (!target || !root.contains(target) || target.disabled)
+      if (!target || !root.contains(target) || target.matches(':disabled'))
         target=root.querySelector('#tablet-system-import-cancel:not(:disabled)') || root;
       if (target!==root && target.id!=='tablet-system-import-cancel') systemFocusReturn='';
       if (target===root) target.focus({preventScroll:true});

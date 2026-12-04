@@ -133,7 +133,7 @@ function check(value, label) { checks++; if (!value) failures.push(label); }
       await page.waitForFunction(() => document.activeElement?.id === "einstellungen-zu");
       check(await page.evaluate(() => document.activeElement.id === "einstellungen-zu"), prefix + "opening settings focuses its close control");
       await page.locator("#einst-tab-sync").tap();
-      await page.waitForFunction(() => document.querySelector("#tablet-system-source-contacts")?.options.length === 2);
+      await page.waitForFunction(() => document.querySelector("#tablet-system-source-contacts input[type=radio]"));
       check(await page.locator('[data-system-access="contacts"]').textContent() === "Zugriff erlauben: Adressen" &&
         await page.locator('[data-system-access="events"]').textContent() === "Zugriff erlauben: Kalender",
       prefix + "both permission controls use the German Android import labels");
@@ -174,8 +174,11 @@ function check(value, label) { checks++; if (!value) failures.push(label); }
         await page.evaluate(art => systemBrowserFixture.grant(art), art);
         check((await active()).id === "tablet-system-source-" + art,
           prefix + art + " permission result focuses the now available source choice");
-        const select = await touchTarget("#tablet-system-source-" + art, art + " source choice");
-        await select.selectOption(art === "contacts" ? contactsSource : eventsSource);
+        const value = art === "contacts" ? contactsSource : eventsSource;
+        const selector = '#tablet-system-source-' + art + ' label:has(input[value="' + value + '"])';
+        const choice = await touchTarget(selector, art + " source choice");
+        await choice.tap();
+        check(await choice.locator('input').isChecked(), prefix + art + " visible source accepted touch");
       }
       for (const [key, value] of [["from", "2026-11-26"], ["to", "2026-12-10"]]) {
         const input = await touchTarget("#tablet-system-" + key, key + " date");

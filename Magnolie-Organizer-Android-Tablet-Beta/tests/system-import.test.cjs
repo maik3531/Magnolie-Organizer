@@ -48,8 +48,16 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
     T.oeffneEinstellungen();await wait();w.document.getElementById('einst-tab-sync').click();await wait();await wait();
     check(w.document.getElementById('einst-tab-baum').hidden,'tablet setup omits Notes/KDE pairing tab');
     check(messages.every(m=>m.cmd!=='android_systemzugriff' && m.cmd!=='android_systemimport'),'startup and discovery do not read record bodies or prompt for permission');
-    function select(kind){const el=w.document.getElementById('tablet-system-source-'+kind);el.value=kind==='contacts'?contactsSource:eventsSource;
-      el.dispatchEvent(new w.Event('change',{bubbles:true}));}
+    for (const kind of ['contacts','events']) {
+      const source=w.document.getElementById('tablet-system-source-'+kind);
+      check(source.querySelectorAll('input[type=radio]').length===1 && !source.querySelector('input:checked') &&
+        w.document.getElementById('tablet-system-import-'+kind).disabled,
+        kind+' shows an inline single-choice list and waits for an explicit source selection');
+    }
+    function select(kind){
+      const value=kind==='contacts'?contactsSource:eventsSource;
+      w.document.querySelector('#tablet-system-source-'+kind+' input[value="'+value+'"]').click();
+    }
     async function start(kind='contacts'){
       select(kind);const count=messages.filter(m=>m.cmd==='android_systemimport').length;
       w.document.getElementById('tablet-system-import-'+kind).click();await wait();await wait();
