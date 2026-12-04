@@ -1,0 +1,122 @@
+{
+  "issue": 860,
+  "reservation": 7426717141,
+  "main": "3f6d93004754bde12389d088ba1ca17c1a8c43c3",
+  "testedCommit": "a1488cdce8406ef9f5521b3ab87f9363f31ad100",
+  "catalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "patchSHA256": "d5c8dc8d78f155be04b3794c59ff95fd274663e3348322e545b541077c9689a0",
+  "reconstructedHunks": 6,
+  "verifiedRows": 20,
+  "sourceMetadata": [
+    {
+      "id": "dk-hjoerring-current-20261205",
+      "url": "https://hjoerring.dk/borger/boern-unge-og-familie/skole/skolernes-ferieplan",
+      "finalUrl": "https://hjoerring.dk/borger/boern-unge-og-familie/skole/skolernes-ferieplan",
+      "bytes": 35008,
+      "sha256": "6de21f5dcf44c96676f6c9281a3e833c2b3569f457939bb7a90dd010a045e6e2",
+      "fetchedAt": "2026-12-04T23:09:17.940819+00:00",
+      "captureFormat": "html",
+      "contentType": "text/html",
+      "rawFileIncluded": false,
+      "captureStatus": "captured",
+      "use": "calendar-facts-or-scope",
+      "attribution": "Hjørring Kommune, municipal folkeskole calendar; factual dates only; incomplete calendar-year coverage."
+    },
+    {
+      "id": "dk-hjoerring-archive-20261205",
+      "url": "https://taarsskole.aula.dk/sites/taarsskole.aula.dk/files/arkiv/Download_filer/Ferieplan%20-%202025-26_0.pdf",
+      "finalUrl": "https://taarsskole.aula.dk/sites/taarsskole.aula.dk/files/arkiv/Download_filer/Ferieplan%20-%202025-26_0.pdf",
+      "bytes": 797186,
+      "sha256": "d65ebfba0b83a7ab10b25859de66612331ffeb9ff08683dde4ca9f205e9a977f",
+      "fetchedAt": "2026-12-04T23:09:18.660332+00:00",
+      "captureFormat": "pdf",
+      "contentType": "application/pdf",
+      "rawFileIncluded": false,
+      "captureStatus": "captured",
+      "use": "calendar-facts-or-scope",
+      "attribution": "Hjørring Kommune, municipal folkeskole calendar; factual dates only; incomplete calendar-year coverage."
+    },
+    {
+      "id": "dk-hjoerring-mirror-20261205",
+      "url": "https://taarsskole.aula.dk/sites/taarsskole.aula.dk/files/arkiv/Download_filer/Ferieplan%20-%202026-27.pdf",
+      "finalUrl": "https://taarsskole.aula.dk/sites/taarsskole.aula.dk/files/arkiv/Download_filer/Ferieplan%20-%202026-27.pdf",
+      "bytes": 852112,
+      "sha256": "c4167303e6af868e5ddcfca626e6e2bfd26905308ba8fa4aa04bac615ef82fc8",
+      "fetchedAt": "2026-12-04T23:09:19.265586+00:00",
+      "captureFormat": "pdf",
+      "contentType": "application/pdf",
+      "rawFileIncluded": false,
+      "captureStatus": "captured",
+      "use": "calendar-facts-or-scope",
+      "attribution": "Hjørring Kommune, municipal folkeskole calendar; factual dates only; incomplete calendar-year coverage."
+    }
+  ],
+  "run": 47444320391,
+  "job": 145429768096,
+  "guardRun": 47444320397,
+  "jobs": [
+    {
+      "id": 145429768096,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run set -euo pipefail",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        }
+      ]
+    }
+  ],
+  "guardJobs": [
+    {
+      "id": 145429768050,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145429768499,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "originalResultLines": [
+    "2026-12-04T23:09:06.1732298Z Catalog blob: 8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+    "2026-12-04T23:09:17.1412227Z pdftotext version 24.02.0",
+    "2026-12-04T23:09:19.3896803Z HJOERRING_SOURCE_OK 20 verified intervals and 30 negative controls; 131 old DK entries unchanged",
+    "2026-12-04T23:09:19.6100150Z d5c8dc8d78f155be04b3794c59ff95fd274663e3348322e545b541077c9689a0  /home/runner/work/_temp/hjoerring.patch",
+    "2026-12-04T23:09:21.9823224Z Baseline rejects unlisted region: DK-HJOERRING School holidays are not available for this region.",
+    "2026-12-04T23:09:22.7107246Z {\"ok\": true, \"countries\": 36, \"entries\": 3048, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "2026-12-04T23:09:23.4150801Z {\"ok\": true, \"countries\": 36, \"entries\": 3048, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "2026-12-04T23:09:26.0778290Z DK_BASELINE_OK 54 selected municipality responses unchanged; 9 country-only projections differ exclusively by scoped school rows",
+    "2026-12-04T23:09:26.0780993Z DK_HJOERRING_HOST_OK 45 checks across 9 new scope/year/language combinations; 54 selected municipality combinations unchanged; 9 country-only projections checked",
+    "2026-12-04T23:09:42.4904645Z Ran 36 tests in 16.343s",
+    "2026-12-04T23:09:42.4904922Z OK",
+    "2026-12-04T23:09:42.7631517Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+  ]
+}
