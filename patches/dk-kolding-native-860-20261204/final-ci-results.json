@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-04",
+  "issue": 860,
+  "scope": "Kolding exact delivered catalog patch, additional source-host counterchecks only",
+  "run": 47326337974,
+  "runCommit": "bb48f5760daec0a2580be252318f8853ec1fb87c",
+  "patchBlob": "6219ef73b97abb82e4107632a6031533a1d00183",
+  "factsBlob": "8da3954536a2f8a83584ca1e14d3aba733a77817",
+  "main": "eb485ff824012febf140d689b433da2e0f4adfe5",
+  "mainCatalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "jobs": [
+    {
+      "id": 145018329491,
+      "name": "host (csharp, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145018329987,
+      "name": "host (swift, macos-15)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145018330017,
+      "name": "host (kotlin, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "guard": {
+    "run": 47326337738,
+    "jobs": [
+      {
+        "id": 145018328748,
+        "name": "windows-update",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 145018329306,
+        "name": "storage",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "job": "C#",
+      "id": 145018329491,
+      "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/47326337974/job/145018329491",
+      "warningLines": 4,
+      "selectedOriginalLines": [
+        "2026-12-04T11:34:01.3886491Z \u001b[36;1mtest \"$(git hash-object patches/dk-kolding-native-860-20261204/catalog.patch)\" = \"6219ef73b97abb82e4107632a6031533a1d00183\"\u001b[0m",
+        "2026-12-04T11:34:01.3887352Z \u001b[36;1mtest \"$(git hash-object patches/dk-kolding-native-860-20261204/facts.json)\" = \"8da3954536a2f8a83584ca1e14d3aba733a77817\"\u001b[0m",
+        "2026-12-04T11:34:02.2075577Z {\"ok\": true, \"countries\": 36, \"entries\": 3047, \"generatedFiles\": 10, \"checkOnly\": false}",
+        "2026-12-04T11:34:02.9392977Z {\"ok\": true, \"countries\": 36, \"entries\": 3047, \"generatedFiles\": 10, \"checkOnly\": true}",
+        "2026-12-04T11:34:19.6396951Z Build succeeded.",
+        "2026-12-04T11:34:19.6397291Z     0 Warning(s)",
+        "2026-12-04T11:34:19.6397614Z     0 Error(s)",
+        "2026-12-04T11:34:19.6398944Z KOLDING_CSHARP_OK 21 area/language pairs; 19 exact intervals in each target locale",
+        "2026-12-04T11:34:19.6487496Z {\"total\":149,\"passed\":149,\"failed\":0,\"runtime\":\"8.0.34\",\"scope\":\"actual C# methods / offline HTTP / Linux source host\"}",
+        "2026-12-04T11:34:19.6488208Z KOLDING_CSHARP_OK 21 area/language pairs; 19 exact intervals in each target locale",
+        "2026-12-04T11:34:20.1441720Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    },
+    {
+      "job": "Swift",
+      "id": 145018329987,
+      "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/47326337974/job/145018329987",
+      "warningLines": 186,
+      "selectedOriginalLines": [
+        "2026-12-04T11:34:03.8925780Z \u001b[36;1mtest \"$(git hash-object patches/dk-kolding-native-860-20261204/catalog.patch)\" = \"6219ef73b97abb82e4107632a6031533a1d00183\"\u001b[0m",
+        "2026-12-04T11:34:03.8926820Z \u001b[36;1mtest \"$(git hash-object patches/dk-kolding-native-860-20261204/facts.json)\" = \"8da3954536a2f8a83584ca1e14d3aba733a77817\"\u001b[0m",
+        "2026-12-04T11:34:05.3489520Z {\"ok\": true, \"countries\": 36, \"entries\": 3047, \"generatedFiles\": 10, \"checkOnly\": false}",
+        "2026-12-04T11:34:06.4795130Z {\"ok\": true, \"countries\": 36, \"entries\": 3047, \"generatedFiles\": 10, \"checkOnly\": true}",
+        "2026-12-04T11:34:10.0871330Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)",
+        "2026-12-04T11:34:10.0872750Z Target: arm64-apple-macosx15.0",
+        "2026-12-04T11:37:09.3226520Z Build complete! (175.51s)",
+        "2026-12-04T11:37:11.0427450Z Test Case '-[BetaCoreTests.HolidayServiceTests testKoldingCatalogPatchExactIntervalsAndScope]' passed (0.846 seconds).",
+        "2026-12-04T11:37:11.0429040Z \t Executed 1 test, with 0 failures (0 unexpected) in 0.846 (0.846) seconds",
+        "2026-12-04T11:37:11.0435010Z \t Executed 1 test, with 0 failures (0 unexpected) in 0.846 (0.846) seconds",
+        "2026-12-04T11:37:11.0436400Z \t Executed 1 test, with 0 failures (0 unexpected) in 0.846 (0.849) seconds",
+        "2026-12-04T11:37:11.0437280Z KOLDING_SWIFT_OK 21 area/language pairs; 19 exact intervals in each target locale",
+        "2026-12-04T11:37:11.0738520Z KOLDING_SWIFT_OK 21 area/language pairs; 19 exact intervals in each target locale",
+        "2026-12-04T11:37:13.0048420Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    },
+    {
+      "job": "Kotlin",
+      "id": 145018330017,
+      "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/47326337974/job/145018330017",
+      "warningLines": 2,
+      "selectedOriginalLines": [
+        "2026-12-04T11:34:00.8813883Z \u001b[36;1mtest \"$(git hash-object patches/dk-kolding-native-860-20261204/catalog.patch)\" = \"6219ef73b97abb82e4107632a6031533a1d00183\"\u001b[0m",
+        "2026-12-04T11:34:00.8814571Z \u001b[36;1mtest \"$(git hash-object patches/dk-kolding-native-860-20261204/facts.json)\" = \"8da3954536a2f8a83584ca1e14d3aba733a77817\"\u001b[0m",
+        "2026-12-04T11:34:02.1031314Z {\"ok\": true, \"countries\": 36, \"entries\": 3047, \"generatedFiles\": 10, \"checkOnly\": false}",
+        "2026-12-04T11:34:02.7518627Z {\"ok\": true, \"countries\": 36, \"entries\": 3047, \"generatedFiles\": 10, \"checkOnly\": true}",
+        "2026-12-04T11:34:58.6341194Z HolidayServiceTest > koldingCatalogPatchExactIntervalsAndScope PASSED",
+        "2026-12-04T11:35:05.9386497Z   \"expectedTests\": 68,",
+        "2026-12-04T11:35:05.9387365Z     \"tests\": 68,",
+        "2026-12-04T11:35:05.9387527Z     \"failures\": 0,",
+        "2026-12-04T11:35:05.9387688Z     \"errors\": 0,",
+        "2026-12-04T11:35:05.9387842Z     \"skipped\": 0",
+        "2026-12-04T11:35:05.9388149Z   \"sourcesUnchanged\": true",
+        "2026-12-04T11:35:06.0069926Z KOLDING_KOTLIN_OK",
+        "2026-12-04T11:35:06.3276244Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    }
+  ],
+  "limits": [
+    "C# Linux source host, Kotlin JVM, Swift macOS ARM64 targeted XCTest; no installed Windows/Android/macOS or Intel acceptance",
+    "EN/DE/DA targeted; no claim of all 20 locale coverage for this patch",
+    "Swift 186 warning lines including repeats; no demonstrated patch relationship",
+    "Easter 2026 start contradiction and summer 2028 end not resolved; no full-year deletion authority",
+    "No new tests run in this review of existing CI; no new product patch, no merge or release"
+  ]
+}
