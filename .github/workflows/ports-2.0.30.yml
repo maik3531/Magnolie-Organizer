@@ -48,6 +48,10 @@ on:
         description: Check native file roundtrips for former UTC marker zone names
         type: boolean
         default: false
+      preflight_notification_capture:
+        description: Check native runner screen and system audio capture without requesting access
+        type: boolean
+        default: false
       prior_intel_host_evidence:
         description: Optional private return run ID and SHA-256 (run:sha256) for resuming at the Intel release-test phase
         type: string
@@ -270,8 +274,29 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  private-macos-notification-capture:
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'macos-private-dmg' && inputs.preflight_notification_capture && github.ref == 'refs/heads/work/810-macos-private-transfer'
+    name: macOS notification capture preflight (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Observe existing capture permissions and run a stock sound control if available
+        shell: bash
+        run: |
+          set -euo pipefail
+          swiftc -swift-version 5 -parse-as-library .github/scripts/private-macos-notification-capture.swift -o "$RUNNER_TEMP/capture-preflight"
+          "$RUNNER_TEMP/capture-preflight"
+
   private-macos:
-    if: github.event_name == 'workflow_dispatch' && inputs.target == 'macos-private-dmg' && github.ref == 'refs/heads/work/810-macos-private-transfer'
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'macos-private-dmg' && !inputs.preflight_notification_capture && github.ref == 'refs/heads/work/810-macos-private-transfer'
     name: Private macOS package transfer (${{ matrix.arch }})
     environment: macos-private-transfer-810
     strategy:
