@@ -34,3 +34,4 @@ jobs:
           git diff --check
           python3 patches/dk-holstebro-860-20261204/verify_host.py after "$RUNNER_TEMP/old.json"
           python3 -m unittest discover -s magnolie-organizer/pruefungen -p test_holiday_fetch_coverage.py
+# Source gate wording corrected to match the published municipal sentence.
