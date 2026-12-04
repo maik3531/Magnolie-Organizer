@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-04",
+  "run": 47251523985,
+  "head": "7139a6841a5fb3d7268f7bebf3fbb5391604feba",
+  "catalogPatchBlob": "d7d540be252a39013ef3f7f6cf8309de0b98c8d8",
+  "sourceMain": "05d9ab8aed0afdf88a53c1cf9e7568501e88efb3",
+  "jobs": [
+    {
+      "id": 144768179212,
+      "name": "host (swift, macos-15)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144768179629,
+      "name": "host (kotlin, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144768179727,
+      "name": "host (csharp, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "swiftOriginalLines": [
+    "2026-12-04T02:26:05.1279790Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7139a6841a5fb3d7268f7bebf3fbb5391604feba:refs/remotes/origin/review/dk-horsens-native-860-20261204",
+    "2026-12-04T02:26:09.5388660Z  * [new ref]         7139a6841a5fb3d7268f7bebf3fbb5391604feba -> origin/review/dk-horsens-native-860-20261204",
+    "2026-12-04T02:26:10.9444540Z 7139a6841a5fb3d7268f7bebf3fbb5391604feba",
+    "2026-12-04T02:26:11.5573510Z test \"$(git hash-object patches/dk-horsens-native-860-20261204/catalog.patch)\" = \"d7d540be252a39013ef3f7f6cf8309de0b98c8d8\"",
+    "2026-12-04T02:26:11.5574350Z git apply --check patches/dk-horsens-native-860-20261204/catalog.patch",
+    "2026-12-04T02:26:11.5574850Z git apply patches/dk-horsens-native-860-20261204/catalog.patch",
+    "2026-12-04T02:26:11.5575520Z python3 tools/generate_holiday_catalog.py --check",
+    "2026-12-04T02:26:11.5575850Z git diff --check",
+    "2026-12-04T02:26:13.4005780Z {\"ok\": true, \"countries\": 36, \"entries\": 3046, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "2026-12-04T02:26:14.7968200Z {\"ok\": true, \"countries\": 36, \"entries\": 3046, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "2026-12-04T02:26:16.0930340Z grep -F 'HORSENS_SWIFT_OK' \"$RUNNER_TEMP/horsens-swift.log\"",
+    "2026-12-04T02:26:18.2448980Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)",
+    "2026-12-04T02:26:18.2449690Z Target: arm64-apple-macosx15.0",
+    "2026-12-04T02:28:29.3046170Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift:270:19: warning: main actor-isolated property 'dataSource' can not be mutated from a nonisolated context; this is an error in the Swift 6 language mode",
+    "2026-12-04T02:29:47.0747800Z Build complete! (205.85s)",
+    "2026-12-04T02:29:49.6307200Z Test Case '-[BetaCoreTests.HolidayServiceTests testHorsensCatalogPatchExactIntervalsAndScope]' passed (1.254 seconds).",
+    "2026-12-04T02:29:49.6310810Z \t Executed 1 test, with 0 failures (0 unexpected) in 1.254 (1.254) seconds",
+    "2026-12-04T02:29:49.6314620Z \t Executed 1 test, with 0 failures (0 unexpected) in 1.254 (1.255) seconds",
+    "2026-12-04T02:29:49.6316790Z \t Executed 1 test, with 0 failures (0 unexpected) in 1.254 (1.257) seconds",
+    "2026-12-04T02:29:49.6317510Z HORSENS_SWIFT_OK 21 area/language pairs; 18 exact intervals in each target locale",
+    "2026-12-04T02:29:49.6831560Z HORSENS_SWIFT_OK 21 area/language pairs; 18 exact intervals in each target locale"
+  ],
+  "compilerWarningLocations": 92,
+  "warningExamples": [
+    "2026-12-04T02:29:41.9644120Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVCredentialStoreTests.swift:72:81: warning: 'kSecUseAuthenticationUIFail' was deprecated in macOS 11.0: Instead of kSecUseAuthenticationUI, use kSecUseAuthenticationContext and set LAContext.interactionNotAllowed property",
+    "2026-12-04T02:29:42.0135330Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVCredentialStoreTests.swift:102:17: warning: 'SecKeychainCreate' was deprecated in macOS 10.10: SecKeychain is deprecated",
+    "2026-12-04T02:29:42.0401690Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVCredentialStoreTests.swift:107:17: warning: 'SecKeychainDelete' was deprecated in macOS 10.10: SecKeychain is deprecated",
+    "2026-12-04T02:29:42.0693460Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVSyncJournalTests.swift:319:85: warning: 'SecKeychainCreate' was deprecated in macOS 10.10: SecKeychain is deprecated",
+    "2026-12-04T02:29:42.1047740Z /Users/runner/work/Magnolie-Organizer/Magnolie-Organizer/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DAVSyncJournalTests.swift:322:17: warning: 'SecKeychainDelete' was deprecated in macOS 10.10: SecKeychain is deprecated"
+  ],
+  "limits": [
+    "One selected XCTest on arm64 macOS-15; not installed GUI, Intel or package acceptance.",
+    "No new product changes or tests started; C# and Kotlin from same exact CI run.",
+    "January–May 2026 not supported by this source; Randers not activated. No full-year deletion authority."
+  ]
+}
