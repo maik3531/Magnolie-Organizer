@@ -1,0 +1,112 @@
+{
+  "reviewedOn": "2026-12-04",
+  "base": "05d9ab8aed0afdf88a53c1cf9e7568501e88efb3",
+  "catalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "country": "DK",
+  "region": "DK-HORSENS",
+  "source": "https://horsens.dk/ferieplaner",
+  "scope": "municipal Folkeskole lessons only; exclude SFO and other school types",
+  "rows": [
+    [
+      "summer",
+      "2026-06-27",
+      "2026-08-09"
+    ],
+    [
+      "autumn",
+      "2026-10-10",
+      "2026-10-18"
+    ],
+    [
+      "christmas",
+      "2026-12-19",
+      "2027-01-04"
+    ],
+    [
+      "winter",
+      "2027-02-13",
+      "2027-02-21"
+    ],
+    [
+      "easter",
+      "2027-03-20",
+      "2027-03-29"
+    ],
+    [
+      "ascension",
+      "2027-05-06",
+      "2027-05-09"
+    ],
+    [
+      "pentecost",
+      "2027-05-15",
+      "2027-05-17"
+    ],
+    [
+      "constitution",
+      "2027-06-05",
+      "2027-06-05"
+    ],
+    [
+      "summer",
+      "2027-06-26",
+      "2027-08-08"
+    ],
+    [
+      "autumn",
+      "2027-10-16",
+      "2027-10-24"
+    ],
+    [
+      "christmas",
+      "2027-12-18",
+      "2028-01-03"
+    ],
+    [
+      "winter",
+      "2028-02-12",
+      "2028-02-20"
+    ],
+    [
+      "easter",
+      "2028-04-08",
+      "2028-04-17"
+    ],
+    [
+      "ascension",
+      "2028-05-25",
+      "2028-05-28"
+    ],
+    [
+      "pentecost",
+      "2028-06-03",
+      "2028-06-05"
+    ],
+    [
+      "summer",
+      "2028-06-24",
+      "2028-08-13"
+    ],
+    [
+      "autumn",
+      "2028-10-14",
+      "2028-10-22"
+    ],
+    [
+      "christmas",
+      "2028-12-21",
+      "2029-01-03"
+    ]
+  ],
+  "rawHash": null,
+  "status": "candidate-not-activated",
+  "notes": [
+    "2027-06-05 explicitly listed as single Constitution Day in school table, empty end; not a public holiday",
+    "2028-06-05 included in Pentecost interval, no duplicate",
+    "Two summers repeat at school-year boundaries; deduplicate exact dates",
+    "2026 January–May not in current official page; do not copy private aggregator",
+    "Randers https://www.randers.dk/borger/skole-og-uddannelse/folkeskoler/skoleferie/ allows school-specific deviations; no binding municipality-wide calendar",
+    "Horsens Gymnasium https://horsens-gym.dk/nuvaerende-elever/dagligdag-pa-skolen/ ends Christmas break 2027-01-03, not municipal 2027-01-04",
+    "2029 new intervals outside 2026–2028 window; keep 2028 Christmas end"
+  ]
+}
