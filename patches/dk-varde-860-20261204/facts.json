@@ -1,0 +1,183 @@
+{
+  "2025": "https://vardekommune.dk/wp-content/uploads/2024/08/Skolernes-ferieplan-2025-2026.pdf",
+  "2026": "https://vardekommune.dk/wp-content/uploads/2025/08/Skolernes-ferieplan-2026-2027.pdf",
+  "2027": "https://vardekommune.dk/wp-content/uploads/2026/09/Skolernes-ferieplan-2027-2028.pdf",
+  "rows": [
+    [
+      "2025-12-20",
+      "2026-01-04",
+      "christmas",
+      "Juleferie",
+      "Lørdag d. 20. december 2025 Søndag d. 4. januar 2026",
+      "2025"
+    ],
+    [
+      "2026-02-07",
+      "2026-02-15",
+      "winter",
+      "Vinterferie (uge 7)",
+      "Lørdag d. 7. februar 2026 Søndag d. 15. februar 2026",
+      "2025"
+    ],
+    [
+      "2026-03-28",
+      "2026-04-06",
+      "easter",
+      "Påskeferie",
+      "Lørdag d. 28. marts 2026 Mandag d. 6. april 2026",
+      "2025"
+    ],
+    [
+      "2026-05-14",
+      "2026-05-17",
+      "ascension",
+      "Kristi Himmelfartsferie",
+      "Torsdag d. 14. maj 2026 Søndag d. 17. maj 2026",
+      "2025"
+    ],
+    [
+      "2026-05-23",
+      "2026-05-25",
+      "pentecost",
+      "Pinseferie",
+      "Lørdag d. 23. maj 2026 Mandag d. 25. maj 2026",
+      "2025"
+    ],
+    [
+      "2026-06-05",
+      "2026-06-05",
+      "constitution",
+      "Grundlovsdag",
+      "Fredag d. 5. juni 2026",
+      "2025"
+    ],
+    [
+      "2026-06-27",
+      "2026-08-09",
+      "summer",
+      "Sommerferie 2026",
+      "Lørdag d. 27. juni 2026 Søndag d. 9. august 2026",
+      "2026"
+    ],
+    [
+      "2026-10-10",
+      "2026-10-18",
+      "autumn",
+      "Efterårsferie (uge 42)",
+      "Lørdag d. 10. oktober 2026 Søndag d. 18. oktober 2026",
+      "2026"
+    ],
+    [
+      "2026-12-18",
+      "2027-01-03",
+      "christmas",
+      "Juleferie",
+      "Fredag d. 18. december 2026 Søndag d. 3. januar 2027",
+      "2026"
+    ],
+    [
+      "2027-02-13",
+      "2027-02-21",
+      "winter",
+      "Vinterferie (uge 7)",
+      "Lørdag d. 13. februar 2027 Søndag d. 21. februar 2027",
+      "2026"
+    ],
+    [
+      "2027-03-20",
+      "2027-03-29",
+      "easter",
+      "Påskeferie",
+      "Lørdag d. 20. marts 2027 Mandag d. 29. marts 2027",
+      "2026"
+    ],
+    [
+      "2027-05-06",
+      "2027-05-09",
+      "ascension",
+      "Kristi Himmelfartsferie",
+      "Torsdag d. 6. maj 2027 Søndag d. 9. maj 2027",
+      "2026"
+    ],
+    [
+      "2027-05-15",
+      "2027-05-17",
+      "pentecost",
+      "Pinseferie",
+      "Lørdag d. 15. maj 2027 Mandag d. 17. maj 2027",
+      "2026"
+    ],
+    [
+      "2027-06-05",
+      "2027-06-05",
+      "constitution",
+      "Grundlovsdag",
+      "Lørdag d. 5. juni 2027",
+      "2026"
+    ],
+    [
+      "2027-06-26",
+      "2027-08-08",
+      "summer",
+      "Sommerferie 2027",
+      "Lørdag d. 26. juni 2027 Søndag d. 8. august 2027",
+      "2027"
+    ],
+    [
+      "2027-10-16",
+      "2027-10-24",
+      "autumn",
+      "Efterårsferie (uge 42)",
+      "Lørdag d. 16. oktober 2027 Søndag d. 24. oktober 2027",
+      "2027"
+    ],
+    [
+      "2027-12-18",
+      "2028-01-03",
+      "christmas",
+      "Juleferie",
+      "Lørdag d. 18. december 2027 Mandag d. 3. januar 2028",
+      "2027"
+    ],
+    [
+      "2028-02-12",
+      "2028-02-20",
+      "winter",
+      "Vinterferie (uge 7)",
+      "Lørdag d. 12. februar 2028 Søndag d. 20. februar 2028",
+      "2027"
+    ],
+    [
+      "2028-04-08",
+      "2028-04-17",
+      "easter",
+      "Påskeferie",
+      "Lørdag d. 8. april 2028 Mandag d. 17. april 2028",
+      "2027"
+    ],
+    [
+      "2028-05-25",
+      "2028-05-28",
+      "ascension",
+      "Kristi Himmelfartsferie",
+      "Torsdag d. 25. maj 2028 Søndag d. 28. maj 2028",
+      "2027"
+    ],
+    [
+      "2028-06-03",
+      "2028-06-05",
+      "pentecost",
+      "Pinseferie",
+      "Lørdag d. 3. juni 2028 Mandag d. 5. juni 2028",
+      "2027"
+    ],
+    [
+      "2028-06-05",
+      "2028-06-05",
+      "constitution",
+      "Grundlovsdag",
+      "Mandag d. 5. juni 2028",
+      "2027"
+    ]
+  ]
+}

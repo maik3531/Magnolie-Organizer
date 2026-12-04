@@ -1,0 +1,14 @@
+{
+  "basis": "eb485ff824012febf140d689b433da2e0f4adfe5",
+  "catalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "reservation": 7413410897,
+  "rows": 22,
+  "verifiedDateWeekdayBoundaries": 44,
+  "rejectedWrongWeekdays": 44,
+  "excluded": [
+    "2025 dates wholly before supported school years 2026–2028",
+    "unpublished summer 2028 end",
+    "SFO/private/upper-secondary calendars"
+  ],
+  "status": "V8 date/weekday preflight only; raw-source and product CI required"
+}
