@@ -1,0 +1,775 @@
+diff --git a/contracts/holiday-official-catalog.json b/contracts/holiday-official-catalog.json
+--- a/contracts/holiday-official-catalog.json
++++ b/contracts/holiday-official-catalog.json
+@@ -67607,7 +67607,9 @@
+         "DK-AALBORG",
+         "DK-ODENSE",
+         "DK-ROSKILDE",
+-        "DK-KALUNDBORG"
++        "DK-KALUNDBORG",
++        "DK-SILKEBORG",
++        "DK-VIBORG"
+       ],
+       "regionNames": {
+         "DK-VEJLE": {
+@@ -67639,6 +67641,16 @@
+           "en": "Kalundborg municipal schools",
+           "de": "Kommunale Schulen in Kalundborg",
+           "da": "Kalundborg Kommunes folkeskoler"
++        },
++        "DK-SILKEBORG": {
++          "en": "Silkeborg municipal schools",
++          "de": "Kommunale Schulen in Silkeborg",
++          "da": "Silkeborg Kommunes folkeskoler"
++        },
++        "DK-VIBORG": {
++          "en": "Viborg municipal schools",
++          "de": "Kommunale Schulen in Viborg",
++          "da": "Viborg Kommunes folkeskoler"
+         }
+       },
+       "allowAllRegions": false,
+@@ -67778,6 +67790,34 @@
+           "rawFileIncluded": false,
+           "captureStatus": "captured",
+           "use": "calendar-facts-or-scope"
++        },
++        {
++          "id": "dk-silkeborg-school-20261204",
++          "url": "https://silkeborg.dk/borger/skole-og-uddannelse/ferier-fridage-og-pasning",
++          "bytes": 62989,
++          "sha256": "575d35d79ce07101aacd23daf6484928f6b8811e4db9aed1a1f8280b74e0dc10",
++          "fetchedAt": "2026-12-04T07:52:17.523076+00:00",
++          "captureFormat": "html",
++          "contentType": "text/html",
++          "rawFile": "dk-silkeborg-school-20261204.html",
++          "rawFileIncluded": false,
++          "captureStatus": "captured",
++          "use": "calendar-facts-or-scope",
++          "attribution": "Silkeborg Kommune, municipal school holiday plan 2026/27–2027/28, factual dates only; summer 2028 endpoint not certified"
++        },
++        {
++          "id": "dk-viborg-school-20261204",
++          "url": "https://viborg.dk/borger/skole-og-uddannelse/skole/skolernes-ferier-og-fridage/",
++          "bytes": 567662,
++          "sha256": "6e5d3e5d8f054cd3fc07aa0cc98b44612109c64ace761dad90c1d90a050c3513",
++          "fetchedAt": "2026-12-04T07:52:19.056159+00:00",
++          "captureFormat": "html",
++          "contentType": "text/html",
++          "rawFile": "dk-viborg-school-20261204.html",
++          "rawFileIncluded": false,
++          "captureStatus": "captured",
++          "use": "calendar-facts-or-scope",
++          "attribution": "Viborg Kommune, municipal school holiday plan 2026/27–2027/28, factual dates only; summer 2028 endpoint not certified"
+         }
+       ],
+       "entries": [
+@@ -70762,6 +70802,678 @@
+           ],
+           "sourceFactId": "dk-roskilde-2028-08-09-return",
+           "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-06-27",
++          "bis": "2026-08-09",
++          "name": "Summer break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-SILKEBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Summer break",
++            "DE": "Sommerferien",
++            "DA": "Sommerferie"
++          },
++          "sourceIds": [
++            "dk-silkeborg-school-20261204"
++          ],
++          "sourceFactId": "dk-silkeborg-2026-06-27-summer",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-10-10",
++          "bis": "2026-10-18",
++          "name": "Autumn break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-SILKEBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Autumn break",
++            "DE": "Herbstferien",
++            "DA": "Efterårsferie"
++          },
++          "sourceIds": [
++            "dk-silkeborg-school-20261204"
++          ],
++          "sourceFactId": "dk-silkeborg-2026-10-10-autumn",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-12-19",
++          "bis": "2027-01-04",
++          "name": "Christmas break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-SILKEBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Christmas break",
++            "DE": "Weihnachtsferien",
++            "DA": "Juleferie"
++          },
++          "sourceIds": [
++            "dk-silkeborg-school-20261204"
++          ],
++          "sourceFactId": "dk-silkeborg-2026-12-19-christmas",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-02-13",
++          "bis": "2027-02-21",
++          "name": "Winter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-SILKEBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Winter break",
++            "DE": "Winterferien",
++            "DA": "Vinterferie"
++          },
++          "sourceIds": [
++            "dk-silkeborg-school-20261204"
++          ],
++          "sourceFactId": "dk-silkeborg-2027-02-13-winter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-03-20",
++          "bis": "2027-03-29",
++          "name": "Easter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-SILKEBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Easter break",
++            "DE": "Osterferien",
++            "DA": "Påskeferie"
++          },
++          "sourceIds": [
++            "dk-silkeborg-school-20261204"
++          ],
++          "sourceFactId": "dk-silkeborg-2027-03-20-easter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-05-06",
++          "bis": "2027-05-09",
++          "name": "Ascension break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-SILKEBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Ascension break",
++            "DE": "Ferien zu Christi Himmelfahrt",
++            "DA": "Kristi Himmelfartsferie"
++          },
++          "sourceIds": [
++            "dk-silkeborg-school-20261204"
++          ],
++          "sourceFactId": "dk-silkeborg-2027-05-06-ascension",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-05-15",
++          "bis": "2027-05-17",
++          "name": "Pentecost break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-SILKEBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Pentecost break",
++            "DE": "Pfingstferien",
++            "DA": "Pinseferie"
++          },
++          "sourceIds": [
++            "dk-silkeborg-school-20261204"
++          ],
++          "sourceFactId": "dk-silkeborg-2027-05-15-pentecost",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-06-26",
++          "bis": "2027-08-08",
++          "name": "Summer break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-SILKEBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Summer break",
++            "DE": "Sommerferien",
++            "DA": "Sommerferie"
++          },
++          "sourceIds": [
++            "dk-silkeborg-school-20261204"
++          ],
++          "sourceFactId": "dk-silkeborg-2027-06-26-summer",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-10-16",
++          "bis": "2027-10-24",
++          "name": "Autumn break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-SILKEBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Autumn break",
++            "DE": "Herbstferien",
++            "DA": "Efterårsferie"
++          },
++          "sourceIds": [
++            "dk-silkeborg-school-20261204"
++          ],
++          "sourceFactId": "dk-silkeborg-2027-10-16-autumn",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-12-18",
++          "bis": "2028-01-03",
++          "name": "Christmas break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-SILKEBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Christmas break",
++            "DE": "Weihnachtsferien",
++            "DA": "Juleferie"
++          },
++          "sourceIds": [
++            "dk-silkeborg-school-20261204"
++          ],
++          "sourceFactId": "dk-silkeborg-2027-12-18-christmas",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-02-12",
++          "bis": "2028-02-20",
++          "name": "Winter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-SILKEBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Winter break",
++            "DE": "Winterferien",
++            "DA": "Vinterferie"
++          },
++          "sourceIds": [
++            "dk-silkeborg-school-20261204"
++          ],
++          "sourceFactId": "dk-silkeborg-2028-02-12-winter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-04-08",
++          "bis": "2028-04-17",
++          "name": "Easter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-SILKEBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Easter break",
++            "DE": "Osterferien",
++            "DA": "Påskeferie"
++          },
++          "sourceIds": [
++            "dk-silkeborg-school-20261204"
++          ],
++          "sourceFactId": "dk-silkeborg-2028-04-08-easter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-05-25",
++          "bis": "2028-05-28",
++          "name": "Ascension break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-SILKEBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Ascension break",
++            "DE": "Ferien zu Christi Himmelfahrt",
++            "DA": "Kristi Himmelfartsferie"
++          },
++          "sourceIds": [
++            "dk-silkeborg-school-20261204"
++          ],
++          "sourceFactId": "dk-silkeborg-2028-05-25-ascension",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-06-03",
++          "bis": "2028-06-05",
++          "name": "Pentecost break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-SILKEBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Pentecost break",
++            "DE": "Pfingstferien",
++            "DA": "Pinseferie"
++          },
++          "sourceIds": [
++            "dk-silkeborg-school-20261204"
++          ],
++          "sourceFactId": "dk-silkeborg-2028-06-03-pentecost",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-06-27",
++          "bis": "2026-08-09",
++          "name": "Summer break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VIBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Summer break",
++            "DE": "Sommerferien",
++            "DA": "Sommerferie"
++          },
++          "sourceIds": [
++            "dk-viborg-school-20261204"
++          ],
++          "sourceFactId": "dk-viborg-2026-06-27-summer",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-10-10",
++          "bis": "2026-10-18",
++          "name": "Autumn break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VIBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Autumn break",
++            "DE": "Herbstferien",
++            "DA": "Efterårsferie"
++          },
++          "sourceIds": [
++            "dk-viborg-school-20261204"
++          ],
++          "sourceFactId": "dk-viborg-2026-10-10-autumn",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-12-19",
++          "bis": "2027-01-04",
++          "name": "Christmas break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VIBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Christmas break",
++            "DE": "Weihnachtsferien",
++            "DA": "Juleferie"
++          },
++          "sourceIds": [
++            "dk-viborg-school-20261204"
++          ],
++          "sourceFactId": "dk-viborg-2026-12-19-christmas",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-02-13",
++          "bis": "2027-02-21",
++          "name": "Winter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VIBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Winter break",
++            "DE": "Winterferien",
++            "DA": "Vinterferie"
++          },
++          "sourceIds": [
++            "dk-viborg-school-20261204"
++          ],
++          "sourceFactId": "dk-viborg-2027-02-13-winter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-03-20",
++          "bis": "2027-03-29",
++          "name": "Easter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VIBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Easter break",
++            "DE": "Osterferien",
++            "DA": "Påskeferie"
++          },
++          "sourceIds": [
++            "dk-viborg-school-20261204"
++          ],
++          "sourceFactId": "dk-viborg-2027-03-20-easter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-05-06",
++          "bis": "2027-05-09",
++          "name": "Ascension break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VIBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Ascension break",
++            "DE": "Ferien zu Christi Himmelfahrt",
++            "DA": "Kristi Himmelfartsferie"
++          },
++          "sourceIds": [
++            "dk-viborg-school-20261204"
++          ],
++          "sourceFactId": "dk-viborg-2027-05-06-ascension",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-05-15",
++          "bis": "2027-05-17",
++          "name": "Pentecost break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VIBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Pentecost break",
++            "DE": "Pfingstferien",
++            "DA": "Pinseferie"
++          },
++          "sourceIds": [
++            "dk-viborg-school-20261204"
++          ],
++          "sourceFactId": "dk-viborg-2027-05-15-pentecost",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-06-26",
++          "bis": "2027-08-08",
++          "name": "Summer break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VIBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Summer break",
++            "DE": "Sommerferien",
++            "DA": "Sommerferie"
++          },
++          "sourceIds": [
++            "dk-viborg-school-20261204"
++          ],
++          "sourceFactId": "dk-viborg-2027-06-26-summer",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-10-16",
++          "bis": "2027-10-24",
++          "name": "Autumn break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VIBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Autumn break",
++            "DE": "Herbstferien",
++            "DA": "Efterårsferie"
++          },
++          "sourceIds": [
++            "dk-viborg-school-20261204"
++          ],
++          "sourceFactId": "dk-viborg-2027-10-16-autumn",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-12-18",
++          "bis": "2028-01-03",
++          "name": "Christmas break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VIBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Christmas break",
++            "DE": "Weihnachtsferien",
++            "DA": "Juleferie"
++          },
++          "sourceIds": [
++            "dk-viborg-school-20261204"
++          ],
++          "sourceFactId": "dk-viborg-2027-12-18-christmas",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-02-12",
++          "bis": "2028-02-20",
++          "name": "Winter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VIBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Winter break",
++            "DE": "Winterferien",
++            "DA": "Vinterferie"
++          },
++          "sourceIds": [
++            "dk-viborg-school-20261204"
++          ],
++          "sourceFactId": "dk-viborg-2028-02-12-winter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-04-08",
++          "bis": "2028-04-17",
++          "name": "Easter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VIBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Easter break",
++            "DE": "Osterferien",
++            "DA": "Påskeferie"
++          },
++          "sourceIds": [
++            "dk-viborg-school-20261204"
++          ],
++          "sourceFactId": "dk-viborg-2028-04-08-easter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-05-25",
++          "bis": "2028-05-28",
++          "name": "Ascension break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VIBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Ascension break",
++            "DE": "Ferien zu Christi Himmelfahrt",
++            "DA": "Kristi Himmelfartsferie"
++          },
++          "sourceIds": [
++            "dk-viborg-school-20261204"
++          ],
++          "sourceFactId": "dk-viborg-2028-05-25-ascension",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-06-03",
++          "bis": "2028-06-05",
++          "name": "Pentecost and Constitution Day break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VIBORG"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Pentecost and Constitution Day break",
++            "DE": "Pfingst- und Verfassungstagsferien",
++            "DA": "Pinseferie og Grundlovsdag"
++          },
++          "sourceIds": [
++            "dk-viborg-school-20261204"
++          ],
++          "sourceFactId": "dk-viborg-2028-06-03-pentecost",
++          "dateBasis": "published-inclusive"
+         }
+       ],
+       "workingDays": [],
+@@ -70794,6 +71506,12 @@
+         ],
+         "DK-KALUNDBORG": [
+           ""
++        ],
++        "DK-SILKEBORG": [
++          ""
++        ],
++        "DK-VIBORG": [
++          ""
+         ]
+       },
+       "scopeNoticeMaps": {
+@@ -70821,6 +71539,16 @@
+           "en": "Only municipal school lessons in Kalundborg; independent schools, upper-secondary schools, SFO/childcare and school-specific changes are not covered. Published school-year dates do not certify all school closures in a calendar year.",
+           "de": "Nur der Unterricht an kommunalen Schulen in Kalundborg; freie Schulen, die Sekundarstufe II, SFO/Betreuung und schulindividuelle Änderungen sind nicht erfasst. Veröffentlichte Schuljahrstermine bestätigen keine vollständige Kalenderjahresabdeckung.",
+           "da": "Kun undervisning i Kalundborg Kommunes folkeskoler; frie skoler, ungdomsuddannelser, SFO/pasning og lokale skoleændringer er ikke omfattet. Ikke en fuldstændig kalenderårsoversigt."
++        },
++        "DK-SILKEBORG": {
++          "en": "Only municipal school lessons in Silkeborg; independent schools, upper-secondary schools, SFO/childcare and school-specific changes are not covered. Published school-year dates do not certify all school closures in a calendar year. The 2028 summer endpoint is not certified.",
++          "de": "Nur der Unterricht an kommunalen Schulen in Silkeborg; freie Schulen, die Sekundarstufe II, SFO/Betreuung und schulindividuelle Änderungen sind nicht erfasst. Veröffentlichte Schuljahrstermine bestätigen keine vollständige Kalenderjahresabdeckung. Das Sommerferienende 2028 ist nicht bestätigt.",
++          "da": "Kun undervisning i Silkeborg Kommunes folkeskoler; frie skoler, ungdomsuddannelser, SFO/pasning og lokale skoleændringer er ikke omfattet. Ikke en fuldstændig kalenderårsoversigt. Slutdatoen for sommerferien 2028 er ikke bekræftet."
++        },
++        "DK-VIBORG": {
++          "en": "Only municipal school lessons in Viborg; independent schools, upper-secondary schools, SFO/childcare and school-specific changes are not covered. Published school-year dates do not certify all school closures in a calendar year. Some kindergarten classes start later.",
++          "de": "Nur der Unterricht an kommunalen Schulen in Viborg; freie Schulen, die Sekundarstufe II, SFO/Betreuung und schulindividuelle Änderungen sind nicht erfasst. Veröffentlichte Schuljahrstermine bestätigen keine vollständige Kalenderjahresabdeckung. Einige Vorschulklassen beginnen später.",
++          "da": "Kun undervisning i Viborg Kommunes folkeskoler; frie skoler, ungdomsuddannelser, SFO/pasning og lokale skoleændringer er ikke omfattet. Ikke en fuldstændig kalenderårsoversigt. Enkelte børnehaveklasser starter senere."
+         }
+       }
+     },
