@@ -84,9 +84,12 @@ class BundleBuild(unittest.TestCase):
             build_dev.main()
         commands = [call.args[0] for call in calls.call_args_list]
         swift_calls = [call for call in calls.call_args_list if call.args[0][0] == "swift"]
+        test_options = ["-c", "release", "--jobs", "2",
+                        "--scratch-path", str(self.beta / ".build" / "release-tests"),
+                        "-Xswiftc", "-enable-testing"]
         self.assertEqual([call.args[0] for call in swift_calls], [
-            ["swift", "build", "--build-tests", "-c", "release", "--jobs", "2"],
-            ["swift", "test", "-c", "release", "--jobs", "2", "--skip-build"],
+            ["swift", "build", "--build-tests", *test_options],
+            ["swift", "test", *test_options, "--skip-build"],
             ["swift", "build", "-c", "release", "--jobs", "2"],
         ])
         for call in swift_calls[:2]:
@@ -117,6 +120,14 @@ class BundleBuild(unittest.TestCase):
         create, verify = [command for command in commands if command[0] == "hdiutil"]
         self.assertEqual(create[1:6], ["create", "-format", "UDZO", "-fs", "HFS+"])
         self.assertEqual(verify, ["hdiutil", "verify", create[-1]])
+
+    def test_only_intel_release_test_compilation_gets_the_longer_limit(self):
+        self.architectures = "x86_64\n"
+        with self.build("--non-notarized-output", str(self.destination), "--expected-commit", self.commit) as (calls, _):
+            with patch.object(build_dev.platform, "machine", return_value="x86_64"):
+                build_dev.main()
+        swift_calls = [call for call in calls.call_args_list if call.args[0][0] == "swift"]
+        self.assertEqual([call.kwargs["timeout"] for call in swift_calls], [600, 300, 300])
 
     def test_candidate_stops_before_packaging_if_either_swift_phase_times_out(self):
         for phase in ("--build-tests", "--skip-build"):

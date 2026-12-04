@@ -71,13 +71,19 @@ def main():
     manifest = verify()
     # Mac tests exercise the actual CryptoKit, CommonCrypto and POSIX implementation.
     test_environment = dict(build_environment, MACOS_BETA_UI_PATH=str(GENERATED))
-    test = ["swift", "test", "-c", configuration, "--jobs", "2"]
+    test_options = ["-c", configuration, "--jobs", "2"]
     if candidate:
         # A cold release compile can use most of the test execution budget on Intel.
-        subprocess.run(["swift", "build", "--build-tests", "-c", configuration, "--jobs", "2"],
-                       cwd=BETA, check=True, timeout=300, env=test_environment)
-        test.append("--skip-build")
-    subprocess.run(test, cwd=BETA, check=True, timeout=300, env=test_environment)
+        # swift build --build-tests does not enable @testable imports in Release.
+        # Keep test-enabled modules out of the scratch directory used for the app.
+        test_options += ["--scratch-path", str(BETA / ".build" / "release-tests"),
+                         "-Xswiftc", "-enable-testing"]
+        # A cold Intel test-enabled build exceeded 300 s in run 47287985228.
+        compile_timeout = 600 if architecture == "x86_64" else 300
+        subprocess.run(["swift", "build", "--build-tests", *test_options],
+                       cwd=BETA, check=True, timeout=compile_timeout, env=test_environment)
+        test_options.append("--skip-build")
+    subprocess.run(["swift", "test", *test_options], cwd=BETA, check=True, timeout=300, env=test_environment)
     build = ["swift", "build", "-c", configuration]
     subprocess.run([*build, "--jobs", "2"], cwd=BETA, check=True, timeout=300, env=build_environment)
     binaries = Path(subprocess.check_output([*build, "--show-bin-path"], cwd=BETA, text=True, env=build_environment).strip())
