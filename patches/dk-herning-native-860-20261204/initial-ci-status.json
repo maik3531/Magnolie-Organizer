@@ -1,0 +1,43 @@
+{
+  "commit": "50ca51cef27edd135447cb121c718706c34fdb75",
+  "run": 47272942369,
+  "jobs": [
+    {
+      "id": 144839703781,
+      "name": "host (swift, macos-15)",
+      "status": "in_progress",
+      "conclusion": null,
+      "patchAndGenerator": "success"
+    },
+    {
+      "id": 144839704070,
+      "name": "host (csharp, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "patchAndGenerator": "success"
+    },
+    {
+      "id": 144839704179,
+      "name": "host (kotlin, ubuntu-24.04)",
+      "status": "in_progress",
+      "conclusion": null,
+      "patchAndGenerator": "success"
+    }
+  ],
+  "guardRun": 47272942499,
+  "guard": [
+    {
+      "id": 144839705139,
+      "name": "windows-update",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 144839705503,
+      "name": "storage",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "limits": "No final test logs evaluated; no installed device/package acceptance"
+}
