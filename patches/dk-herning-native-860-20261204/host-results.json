@@ -1,0 +1,38 @@
+{
+  "commit": "50ca51cef27edd135447cb121c718706c34fdb75",
+  "run": 47272942369,
+  "jobs": [
+    {
+      "id": 144839703781,
+      "name": "host (swift, macos-15)",
+      "status": "in_progress",
+      "conclusion": null,
+      "patchAndGenerator": "success"
+    },
+    {
+      "id": 144839704070,
+      "name": "host (csharp, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "patchAndGenerator": "success"
+    },
+    {
+      "id": 144839704179,
+      "name": "host (kotlin, ubuntu-24.04)",
+      "status": "in_progress",
+      "conclusion": null,
+      "patchAndGenerator": "success"
+    }
+  ],
+  "logs": {
+    "host (csharp, ubuntu-24.04)": [
+      "2026-12-04T05:19:11.3792094Z {\"ok\": true, \"countries\": 36, \"entries\": 3045, \"generatedFiles\": 10, \"checkOnly\": false}",
+      "2026-12-04T05:19:11.9214442Z {\"ok\": true, \"countries\": 36, \"entries\": 3045, \"generatedFiles\": 10, \"checkOnly\": true}",
+      "2026-12-04T05:19:31.7909319Z HERNING_CSHARP_OK 21 area/language pairs; 17 exact intervals in each target locale",
+      "2026-12-04T05:19:31.7994259Z {\"total\":149,\"passed\":149,\"failed\":0,\"runtime\":\"8.0.34\",\"scope\":\"actual C# methods / offline HTTP / Linux source host\"}",
+      "2026-12-04T05:19:31.7994836Z HERNING_CSHARP_OK 21 area/language pairs; 17 exact intervals in each target locale"
+    ]
+  },
+  "guardRun": 47272942499,
+  "scope": "Source host only; pending jobs not certified"
+}
