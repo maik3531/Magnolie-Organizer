@@ -1,0 +1,588 @@
+{
+  "environment": {
+    "plannedBrowser": "Chromium",
+    "platform": "Linux host with Windows handbook flag",
+    "plannedViewport": {
+      "width": 1024,
+      "height": 768
+    }
+  },
+  "checks": [
+    {
+      "locale": "en",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1321
+    },
+    {
+      "locale": "en",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 951
+    },
+    {
+      "locale": "en",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1167
+    },
+    {
+      "locale": "en",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1220
+    },
+    {
+      "locale": "de",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1558
+    },
+    {
+      "locale": "de",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1066
+    },
+    {
+      "locale": "de",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1357
+    },
+    {
+      "locale": "de",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1355
+    },
+    {
+      "locale": "fr",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1586
+    },
+    {
+      "locale": "fr",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1185
+    },
+    {
+      "locale": "fr",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1461
+    },
+    {
+      "locale": "fr",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1335
+    },
+    {
+      "locale": "es",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1506
+    },
+    {
+      "locale": "es",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1099
+    },
+    {
+      "locale": "es",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1418
+    },
+    {
+      "locale": "es",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1073
+    },
+    {
+      "locale": "it",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1576
+    },
+    {
+      "locale": "it",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1164
+    },
+    {
+      "locale": "it",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1422
+    },
+    {
+      "locale": "it",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1466
+    },
+    {
+      "locale": "nl",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1490
+    },
+    {
+      "locale": "nl",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1106
+    },
+    {
+      "locale": "nl",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1371
+    },
+    {
+      "locale": "nl",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1038
+    },
+    {
+      "locale": "pt",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1489
+    },
+    {
+      "locale": "pt",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1073
+    },
+    {
+      "locale": "pt",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1345
+    },
+    {
+      "locale": "pt",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 925
+    },
+    {
+      "locale": "da",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1406
+    },
+    {
+      "locale": "da",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1054
+    },
+    {
+      "locale": "da",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1313
+    },
+    {
+      "locale": "da",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1166
+    },
+    {
+      "locale": "nb",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1404
+    },
+    {
+      "locale": "nb",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1046
+    },
+    {
+      "locale": "nb",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1336
+    },
+    {
+      "locale": "nb",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1245
+    },
+    {
+      "locale": "tr",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1450
+    },
+    {
+      "locale": "tr",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1012
+    },
+    {
+      "locale": "tr",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1222
+    },
+    {
+      "locale": "tr",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1180
+    },
+    {
+      "locale": "hsb",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1369
+    },
+    {
+      "locale": "hsb",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 991
+    },
+    {
+      "locale": "hsb",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1238
+    },
+    {
+      "locale": "hsb",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1192
+    },
+    {
+      "locale": "ru",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1425
+    },
+    {
+      "locale": "ru",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1060
+    },
+    {
+      "locale": "ru",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1231
+    },
+    {
+      "locale": "ru",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 837
+    },
+    {
+      "locale": "cs",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1382
+    },
+    {
+      "locale": "cs",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 999
+    },
+    {
+      "locale": "cs",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1159
+    },
+    {
+      "locale": "cs",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1200
+    },
+    {
+      "locale": "pl",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1436
+    },
+    {
+      "locale": "pl",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1019
+    },
+    {
+      "locale": "pl",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1226
+    },
+    {
+      "locale": "pl",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1098
+    },
+    {
+      "locale": "uk",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1400
+    },
+    {
+      "locale": "uk",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 999
+    },
+    {
+      "locale": "uk",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1251
+    },
+    {
+      "locale": "uk",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1184
+    },
+    {
+      "locale": "be",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1414
+    },
+    {
+      "locale": "be",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 973
+    },
+    {
+      "locale": "be",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1217
+    },
+    {
+      "locale": "be",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1159
+    },
+    {
+      "locale": "hi",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1360
+    },
+    {
+      "locale": "hi",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 958
+    },
+    {
+      "locale": "hi",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1176
+    },
+    {
+      "locale": "hi",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1163
+    },
+    {
+      "locale": "zh-cn",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 650
+    },
+    {
+      "locale": "zh-cn",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 378
+    },
+    {
+      "locale": "zh-cn",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 465
+    },
+    {
+      "locale": "zh-cn",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 451
+    },
+    {
+      "locale": "ja",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 882
+    },
+    {
+      "locale": "ja",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 619
+    },
+    {
+      "locale": "ja",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 675
+    },
+    {
+      "locale": "ja",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 636
+    },
+    {
+      "locale": "ar",
+      "id": "installing-the-organizer",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1200
+    },
+    {
+      "locale": "ar",
+      "id": "version-and-updates",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 803
+    },
+    {
+      "locale": "ar",
+      "id": "technical-update-trust",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 1022
+    },
+    {
+      "locale": "ar",
+      "id": "technical-update-platforms",
+      "localized": true,
+      "internalReferences": "resolved",
+      "textLength": 941
+    }
+  ],
+  "visual": [],
+  "errors": [],
+  "boundaries": [
+    "No native Windows/WebView2 or Store-installation test",
+    "External navigation and network requests blocked",
+    "Localization checks verify supplied translations, not independent native-speaker review",
+    "Visual pass not run: system Chromium wrapper lacks its executable; Playwright browser download returned HTTP 403 Site Unavailable"
+  ],
+  "summary": {
+    "semanticPageChecks": 80,
+    "localeCount": 20,
+    "visualStatus": "not-run",
+    "displayedParts": 0,
+    "contentOverflows": [],
+    "pageErrors": 0
+  }
+}

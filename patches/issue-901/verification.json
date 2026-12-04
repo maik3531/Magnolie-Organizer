@@ -1,0 +1,112 @@
+{
+  "issue": "https://github.com/maik3531/Magnolie-Organizer/issues/901",
+  "date": "2026-12-04",
+  "base_commit": "3f6d93004754bde12389d088ba1ca17c1a8c43c3",
+  "source_commit": "f6fc6f796ef56223464836b35c1a781cc195b71b",
+  "source_tree": "590e712c3fb9722f6c1db54e15046130aa9d4d2d",
+  "patch": "0001-handbook-store-installation.patch",
+  "patch_sha256": "d9017da8e7124df88d0896205752f45e4ff8dbdf6544ac1a3be5eb2d612ed292",
+  "source_handbook_version": "2.0.30",
+  "target_release": "next handbook edition after 2.0.31; no release version change",
+  "scope": {
+    "canonical_files": 24,
+    "message_changes": 6,
+    "target_catalogs": 19,
+    "languages": 20,
+    "pages": [
+      "installing-the-organizer",
+      "version-and-updates",
+      "technical-update-trust",
+      "technical-update-platforms"
+    ],
+    "generated_windows_copy_in_patch": false
+  },
+  "checks": {
+    "catalog_cli": {
+      "passed": 19
+    },
+    "catalog_pytest": {
+      "passed": 9
+    },
+    "windows_variants": {
+      "passed": true,
+      "variants": 15,
+      "locales": 20,
+      "stages": [
+        "regenerated_source",
+        "regular_windows_projection"
+      ]
+    },
+    "windows_smoke": {
+      "passed": true,
+      "pages": 170,
+      "stages": [
+        "regenerated_source",
+        "regular_windows_projection"
+      ]
+    },
+    "targeted_dom": {
+      "passed": 80,
+      "locales": 20,
+      "pages": 4
+    },
+    "independent_review": {
+      "passed": true,
+      "unchanged_other_messages": true,
+      "unchanged_versions": true
+    },
+    "diff_check": {
+      "passed": true
+    },
+    "patch_application": {
+      "apply_check_passed": true,
+      "applied_to_clean_base": true,
+      "result_tree": "590e712c3fb9722f6c1db54e15046130aa9d4d2d",
+      "matches_source_tree": true
+    }
+  },
+  "limitations": {
+    "native_windows": false,
+    "public_store_installation": false,
+    "real_browser_visual_check": false,
+    "visual_reason": "Chromium executable absent; regular Playwright browser download returned HTTP 403; no screenshot or overflow result claimed",
+    "native_language_review_all_locales": false,
+    "installer_or_release_built": false
+  },
+  "store": {
+    "url": "https://apps.microsoft.com/detail/9PGN3T53HJD3",
+    "public_availability_verified": false,
+    "status_source": "https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7421930285"
+  },
+  "source_sha256": {
+    "ARBEITSSTAND.md": "44f6bfb263f041d61373f5232e9b291b72e8dd7e42a203ca10a84cdb601f7a3a",
+    "magnolie-handbuch/po/ar.po": "7a3b544394563c415fdb120cb602636c2bc0921460bafe3d825328371d946bfc",
+    "magnolie-handbuch/po/be.po": "5e03a1c4496ea60db795802a9e99eb2a1467ac31195ee4526f0c49fcdda97d34",
+    "magnolie-handbuch/po/cs.po": "c2679d64bca03225b38bac1d7fc384071cdb242aed29408a47f0b69bf969aae9",
+    "magnolie-handbuch/po/da.po": "4f5c8094c4f3f23a209a295e60ae733aa28885c3182d57bfa56bf90d6d340538",
+    "magnolie-handbuch/po/de.po": "82ab8407f130f4b6125fd4a009049f90fa081d03abb3ea03a5c1709bc8caacf5",
+    "magnolie-handbuch/po/es.po": "93c5e16ce3429b5f94a4e2b02223900b375fe87f91a9f655c88dbf676422dffc",
+    "magnolie-handbuch/po/fr.po": "4f114331ccf62af4fd5f7f9c557b14eab365c2947149c89338399f46d3f3c9e8",
+    "magnolie-handbuch/po/hi.po": "34fc9c0b713f075addc56be1649d18a62e962ab58e8caba2d5382227d9dfc49d",
+    "magnolie-handbuch/po/hsb.po": "a37555dbb27b00c5ed691954bf41c67115ee5d2e754f087c319779441883a148",
+    "magnolie-handbuch/po/it.po": "95727cb797f7759c25f47e48965efc2105a72da3a03bae48a7f3f2867ee4ff8a",
+    "magnolie-handbuch/po/ja.po": "67287f1b00ef16674a7456fcd37f86639a4a05dca8e1b7996879204cc010827f",
+    "magnolie-handbuch/po/magnolie-handbuch.pot": "32f53c653b6851ecb1c6848efbba326b618b534976fbaf19788727f55b4d04d7",
+    "magnolie-handbuch/po/nb.po": "e08960125c9c02fd2bf733ed136b6d53d1f86de884e608c0b10721abd9007375",
+    "magnolie-handbuch/po/nl.po": "1dc33e5b95ae7ebe7e4a45b28ba0a93689bc70dcc6d9a8aff34f50826f10425d",
+    "magnolie-handbuch/po/pl.po": "d4e8ba42a24f1f87f365ac8bc0c2af29ab4f05c6eae05c12fab8e6dd1ecf3dd6",
+    "magnolie-handbuch/po/pt.po": "87d931ef29cba044950e59e5a8cd5a18998c67876c0375268b4f27c71750215b",
+    "magnolie-handbuch/po/ru.po": "b6d3a7f56cd22bc84a8e3576e84c56d447df051d3659bd453fc131a1e4c321ae",
+    "magnolie-handbuch/po/tr.po": "e5e33cce35630729d9020a9d8fd47227ed419ab85a9b6db003ac43d97eefe4de",
+    "magnolie-handbuch/po/uk.po": "b64f2fbe84a13a6265476f635cdf076111e16d54e1d8e96899d3cd278e23b13d",
+    "magnolie-handbuch/po/zh_CN.po": "455843ca5c0295418b7a653e30cdc94f81b1dcbe1ba57dc76718d39097487876",
+    "magnolie-handbuch/web/i18n-markers.js": "854b0e0a96cdbecc081a4eee35a62135a55db64370c8528258f7a8c3d5a22a93",
+    "magnolie-handbuch/web/inhalt.js": "b9081b8367f28c1be85146cddf0cecc9549b0eef79f27d10fd20479b00e7592a",
+    "magnolie-handbuch/web/platform.js": "d253851bef8febb619fb24299c92a41e934405a9a8f3e5e21665980aeb03cef6"
+  },
+  "publication": {
+    "type": "artifact_branch",
+    "source_commit_published_separately": false,
+    "complete_source_change": "0001-handbook-store-installation.patch"
+  }
+}

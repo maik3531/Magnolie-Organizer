@@ -1,0 +1,22 @@
+CHECK de
+CHECK fr
+CHECK es
+CHECK it
+CHECK nl
+CHECK pt
+CHECK ru
+CHECK cs
+CHECK pl
+CHECK hsb
+CHECK da
+CHECK nb
+CHECK hi
+CHECK zh_CN
+CHECK ja
+CHECK ar
+CHECK uk
+CHECK be
+CHECK tr
+PASS 19 catalog checks
+.........                                                                [100%]
+9 passed in 4.60s

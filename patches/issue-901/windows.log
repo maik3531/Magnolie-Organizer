@@ -1,0 +1,6 @@
+STAGE source
+HANDBOOK WINDOWS VARIANTS PASSED (15 variants, 20 locales; canonical and bundled sync <REPOSITORY>/magnolie-handbuch/web)
+HANDBOOK SMOKE TEST PASSED (170 shared pages; source: canonical and bundled sync <REPOSITORY>/magnolie-handbuch/web)
+STAGE projection
+HANDBOOK WINDOWS VARIANTS PASSED (15 variants, 20 locales; configured <WINDOWS_HANDBOOK_OUTPUT>)
+HANDBOOK SMOKE TEST PASSED (170 shared pages; source: configured <WINDOWS_HANDBOOK_OUTPUT>)
