@@ -85,7 +85,7 @@ def verify_rows(texts):
         seen.add((start, end, kind))
         bound = dates(" ".join(evidence))
         if kind == "summer":
-            assert norm("sommerferie begynder den sidste lørdag i juni") in plain
+            assert norm("sommerferie begynde den sidste lørdag i juni") in plain
             last = dt.date(a.year, 6, 30)
             while last.weekday() != 5:
                 last -= dt.timedelta(days=1)
