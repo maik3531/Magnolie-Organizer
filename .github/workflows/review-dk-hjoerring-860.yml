@@ -18,7 +18,11 @@ jobs:
           actual="$(git hash-object contracts/holiday-official-catalog.json)"
           echo "Catalog blob: $actual"
           test "$actual" = 8cc2b34395bd5b57cbb66de9bf695a01008a7007
-          command -v pdftotext
+          if ! command -v pdftotext; then
+            sudo apt-get update -q
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+          pdftotext -v
           python3 patches/dk-hjoerring-860-20261205/candidate.py
           git diff -- contracts/holiday-official-catalog.json > "$RUNNER_TEMP/hjoerring.patch"
           test -s "$RUNNER_TEMP/hjoerring.patch"
