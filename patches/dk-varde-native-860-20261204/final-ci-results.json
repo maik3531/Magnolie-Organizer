@@ -1,0 +1,71 @@
+{
+  "reviewCommit": "1c0d5d78b14a74a2788fbafe42f9640493b48eae",
+  "patchBlob": "14ba35b94131ee9dd34c73992422a3aa31a9f986",
+  "factsBlob": "915a224b1ef7714d13ef16d360a961a5497d2539",
+  "run": 47354640103,
+  "jobs": [
+    {
+      "id": 145115806617,
+      "name": "host (kotlin, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145115807166,
+      "name": "host (swift, macos-15)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145115807267,
+      "name": "host (csharp, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "guardRun": 47354640104,
+  "guardJobs": [
+    {
+      "id": 145115798402,
+      "name": "storage",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145115799510,
+      "name": "windows-update",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "csharpEvidence": {
+    "path": "csharp-ci-results.json",
+    "blob": "97247dd83780bca9c4c00745b470e321fd5de910",
+    "commit": "b7e57a5325b196a3639efed8fad84d7a9605bd17"
+  },
+  "kotlinEvidence": {
+    "path": "kotlin-ci-results.json",
+    "blob": "023da37d284d441943ef172c2a383b58e92975e3",
+    "commit": "b7e57a5325b196a3639efed8fad84d7a9605bd17"
+  },
+  "swiftOriginalLines": [
+    "2026-12-04T14:30:26.6180920Z Image: macos-15-arm64",
+    "2026-12-04T14:30:37.1812000Z {\"ok\": true, \"countries\": 36, \"entries\": 3050, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "2026-12-04T14:30:38.4077660Z {\"ok\": true, \"countries\": 36, \"entries\": 3050, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "2026-12-04T14:30:42.8438860Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)",
+    "2026-12-04T14:30:42.8441000Z Target: arm64-apple-macosx15.0",
+    "2026-12-04T14:33:41.1264810Z Build complete! (173.69s)",
+    "2026-12-04T14:33:43.0375040Z Test Case '-[BetaCoreTests.HolidayServiceTests testVardeCatalogPatchExactIntervalsAndScope]' started.",
+    "2026-12-04T14:33:43.0377140Z Test Case '-[BetaCoreTests.HolidayServiceTests testVardeCatalogPatchExactIntervalsAndScope]' passed (0.924 seconds).",
+    "2026-12-04T14:33:43.0378750Z \t Executed 1 test, with 0 failures (0 unexpected) in 0.924 (0.924) seconds",
+    "2026-12-04T14:33:43.0380430Z \t Executed 1 test, with 0 failures (0 unexpected) in 0.924 (0.924) seconds",
+    "2026-12-04T14:33:43.0381720Z \t Executed 1 test, with 0 failures (0 unexpected) in 0.924 (0.930) seconds",
+    "2026-12-04T14:33:43.0382450Z VARDE_SWIFT_OK 21 area/language pairs; 22 exact intervals in each target locale",
+    "2026-12-04T14:33:43.0774910Z VARDE_SWIFT_OK 21 area/language pairs; 22 exact intervals in each target locale",
+    "2026-12-04T14:33:45.3588960Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+  ],
+  "swiftWarningLineCount": 186,
+  "mainCompared": "3f6d93004754bde12389d088ba1ca17c1a8c43c3",
+  "mainCatalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "scope": "Swift native compiler and targeted XCTest on hosted macOS ARM64; no installed DMG, Intel, Windows GUI or Android device acceptance. EN/DE/DA targeted; 17 other UI languages and summer end 2028 remain open. No new tests launched; source/Python evidence bound to identical patch. No full-year deletion authority."
+}
