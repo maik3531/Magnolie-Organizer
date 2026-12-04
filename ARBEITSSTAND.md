@@ -1,5 +1,32 @@
 # Aktueller Arbeitsstand
 
+## Mac-Erinnerungszustellung – Prüfpatch #680, 4. Dezember 2026
+
+Auf Basis `05d9ab8aed0afdf88a53c1cf9e7568501e88efb3` ist ein optionaler
+[nativer Erinnerungsprüfer](Magnolie-Organizer-macOS-Beta/REMINDER-DELIVERY-PROBE.md)
+vorbereitet. Er beobachtet den regulären ICS-Dateidialog, die gespeicherte
+UTC-Aufgabe, den Serientermin und den vertraulichen Kontrollfall sowie den
+vorhandenen macOS-Benachrichtigungsweg. Annahme durch `add`, Eingang in
+`willPresent` und bestätigte Bild-/Tonausgabe bleiben getrennte Belege.
+Aktivierung ausschließlich mit eigener Laufkonfiguration und frischem
+synthetischem Profil; normale Profile und Präsentationsoptionen bleiben erhalten.
+
+44 synthetische Vorbereitungs-/Auswertungsprüfungen und 17 Prüfungen des echten
+projizierten ICS-Import-/Speicher-/Schedulerwegs bestanden unter Linux.
+Die Quellen wurden unabhängig auf Callback-/Profil- und Beleggrenzen geprüft.
+Der gezielte Workflow `macos-reminder-probe.yml` kompiliert dieselbe Anwendung
+mit Apple-SDK für Apple Silicon und Intel und führt die synthetischen
+Belegprüfungen aus. Er startet keine App und liefert keinen Zustellungsnachweis.
+Sein tatsächliches Laufergebnis wird im bestehenden Issue ergänzt.
+
+Bereitstellung zur Codex-Übernahme im Arbeitszweig
+`work/issue-680-macos-reminder-probe-20261204`; kein Merge nach `main` aus
+diesem Nutzerauftrag. Die echte native Zustellung und die übrige Zeitmatrix
+bleiben in [#680](https://github.com/maik3531/Magnolie-Organizer/issues/680)
+offen. Nächster Schritt: den quellgebundenen Mac-Kandidaten nach der verlinkten
+Anleitung prüfen, zwei tatsächliche Banner-/Tonbelege und den stummen
+Kontrollfall auf der konkreten Architektur dokumentieren.
+
 ## Tablet-Produktionsbau – #810
 
 Bei einem auf 800 × 390 CSS-Pixel verkleinerten Fenster konnte der

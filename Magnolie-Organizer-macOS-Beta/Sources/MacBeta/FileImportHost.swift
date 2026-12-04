@@ -13,7 +13,8 @@ import BetaCore
                prepare: @escaping () async throws -> [String: Any],
                commit: @escaping ([String: Any], String) async throws -> [String: Any],
                cancel: @escaping (String) async -> Void,
-               translate: @escaping (String) -> String) async {
+               translate: @escaping (String) -> String,
+               observeSelection: ((Data, String) -> Void)? = nil) async {
         guard !busy, isCurrent(), FileImportProtocol.formats.contains(format) else { return }
         busy = true
         defer { busy = false }
@@ -45,6 +46,7 @@ import BetaCore
                 DispatchQueue.global(qos: .userInitiated).async {
                     do {
                         let bytes = try FileImportProcess.readSelected(url)
+                        observeSelection?(bytes, format)
                         let request = try FileImportProtocol.Input(bytes: bytes, format: format, name: url.lastPathComponent,
                             language: language, timeZone: timeZone, homeCountry: homeCountry)
                         var result = try FileImportProcess.run(request, bundle: bundle)

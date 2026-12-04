@@ -69,6 +69,12 @@ and candidate manifests record the actual commit and input hashes. See
 
 ## Target systems and validation
 
+The opt-in [native reminder delivery probe for #680](REMINDER-DELIVERY-PROBE.md)
+observes the ordinary ICS import, durable save and permission-gated notification
+path in a fresh synthetic profile. Submission, foreground receipt and observed
+screen/audio output are separate evidence. Its source checks do not establish
+macOS delivery or release acceptance.
+
 The deployment target is **macOS 12.7 (Monterey) or newer**, for Intel x86_64
 and Apple Silicon arm64. This includes a target for many 2016 Intel Macs whose
 last officially supported system is Monterey; individual models and future macOS

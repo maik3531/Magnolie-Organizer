@@ -36,6 +36,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private var failureCount = 0
     private var unlockAfter = Date.distantPast
     private var notificationConsent = false
+    private var reminderProbe: ReminderDeliveryProbe?
     private var selection: BackupSelection?
     private enum RestoreState { case idle, activeIO, blockedRestartRequired }
     private var restoreState = RestoreState.idle
@@ -49,15 +50,21 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         do {
+            reminderProbe = try ReminderDeliveryProbe.configured()
             guard let resources = Bundle.main.resourceURL else { throw BetaError("Application resources missing.") }
             calendarDatabase = try CalendarTimeContext.bundledDatabase(resources: resources)
             entry = resources.appendingPathComponent("UI/web/index.html")
             guard FileManager.default.fileExists(atPath: entry.path) else {
                 throw BetaError("No frozen generated UI. Run the documented macOS Beta development build.")
             }
-            let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
-                                                     appropriateFor: nil, create: true)
-            store = try AtomicStore(directory: support.appendingPathComponent("io.gitlab.maik3531.MagnolieOrganizer.macOSBeta"))
+            let profile: URL
+            if let reminderProbe { profile = reminderProbe.profileDirectory }
+            else {
+                let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                                         appropriateFor: nil, create: true)
+                profile = support.appendingPathComponent("io.gitlab.maik3531.MagnolieOrganizer.macOSBeta")
+            }
+            store = try AtomicStore(directory: profile)
             davAccounts = DAVAccountService(configuration: try DAVAccountFileStore(directory: store.file.deletingLastPathComponent()))
             let configuration = WKWebViewConfiguration()
             configuration.websiteDataStore = .nonPersistent()
@@ -76,6 +83,9 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             window.center(); window.makeKeyAndOrderFront(nil)
             menu()
             UNUserNotificationCenter.current().delegate = self
+            reminderProbe?.begin { [weak self] in
+                .init(unlocked: self?.plain != nil, consent: self?.notificationConsent == true, active: NSApp.isActive)
+            }
             web.loadFileURL(entry, allowingReadAccessTo: resources.appendingPathComponent("UI"))
             NSApp.activate(ignoringOtherApps: true)
         } catch { alert(error.localizedDescription); NSApp.terminate(nil) }
@@ -146,7 +156,9 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         alert.runModal()
     }
     @objc private func consent() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
+        reminderProbe?.consentRequested()
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, error in
+            self.reminderProbe?.consentResult(granted: granted, error: error)
             DispatchQueue.main.async {
                 self.notificationConsent = granted
                 self.alert(granted ? "Notifications enabled for this session, while the app is open and unlocked. " +
@@ -320,11 +332,15 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                     return try await self.fileImportUI("return await window.App.macOSBetaPrepareFileImport(format);", arguments: ["format": format])
                 }, commit: { payload, token in
                     guard current() else { throw BetaError("The document changed. Start the file import again.") }
-                    return try await self.fileImportUI("return await window.App.macOSBetaCommitFileImport(payload, token);", arguments: ["payload": payload, "token": token])
+                    let receipt = try await self.fileImportUI("return await window.App.macOSBetaCommitFileImport(payload, token);", arguments: ["payload": payload, "token": token])
+                    if receipt["ok"] as? Bool == true { self.reminderProbe?.importCommitted() }
+                    return receipt
                 }, cancel: { token in
                     guard self.documentGeneration == generation else { return }
                     _ = try? await self.fileImportUI("return window.App.macOSBetaCancelFileImport(token);", arguments: ["token": token])
-                }, translate: { self.tr($0) })
+                }, translate: { self.tr($0) }, observeSelection: { [probe = self.reminderProbe] bytes, format in
+                    probe?.selected(bytes: bytes, format: format)
+                })
         }
     }
     @MainActor private func fileImportUI(_ script: String, arguments: [String: Any]) async throws -> [String: Any] {
@@ -717,6 +733,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             let output = try encryption?.encrypt(text) ?? text
             try store.commit(output, preservingCurrent: needsRecovery)
             self.plain = text; authenticatedOrigin = nil; envelope = encryption == nil ? nil : output
+            reminderProbe?.saved(plain: text)
             send("gespeichert", ["id": request.fields["id"]!, "ok": true])
         case .kennwort_setzen:
             guard let plain, encryption == nil, envelope == nil,
@@ -984,6 +1001,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         case .erinnerung_einrichten:
             send("erinnerungStand", ["fehler": "macOS Beta: reminders only while open and unlocked; no wake or background scheduler. Enable notifications in the application menu."])
         case .erinnerung_zeigen:
+            let probeCase = reminderProbe?.bridgeReceived(body: request.text("rumpf"), mode: request.text("art"),
+                unlocked: plain != nil, consent: notificationConsent)
             guard plain != nil, notificationConsent else { throw BetaError("Native notifications require explicit permission in the Beta application menu.") }
             guard ["notification", "sound", "both"].contains(request.text("art")) else { throw BetaError("Unsupported notification mode.") }
             let content = UNMutableNotificationContent()
@@ -991,7 +1010,10 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                 content.title = request.text("kopf"); content.body = request.text("rumpf")
             }
             if request.text("art") != "notification" { content.sound = .default }
-            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)) { error in
+            let notification = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
+            reminderProbe?.submitted(caseID: probeCase, requestID: notification.identifier, mode: request.text("art"))
+            UNUserNotificationCenter.current().add(notification) { error in
+                self.reminderProbe?.completed(requestID: notification.identifier, error: error)
                 if error != nil { DispatchQueue.main.async { self.send("failure", ["cmd": "erinnerung_zeigen", "ok": false, "fehler": "Notification delivery failed."]) } }
             }
         case .notiz_anhang_datei:
@@ -1026,9 +1048,10 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         }
         return .terminateLater
     }
-    func applicationWillTerminate(_ notification: Notification) { airPlay?.suspend() }
+    func applicationWillTerminate(_ notification: Notification) { airPlay?.suspend(); reminderProbe?.terminate() }
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        reminderProbe?.willPresent(notification)
         completionHandler([.banner, .sound])
     }
 }

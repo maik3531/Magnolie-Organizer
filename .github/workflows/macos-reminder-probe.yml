@@ -1,0 +1,50 @@
+name: macOS reminder probe source checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/issue-680-macos-reminder-probe-20261204]
+    paths:
+      - '.github/workflows/macos-reminder-probe.yml'
+      - 'Magnolie-Organizer-macOS-Beta/Sources/**'
+      - 'Magnolie-Organizer-macOS-Beta/tools/*reminder_delivery*.py'
+      - 'Magnolie-Organizer-macOS-Beta/tests/test_*reminder_delivery.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-reminder-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source-check:
+    name: Source check (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check evidence classification with synthetic inputs
+        run: |
+          python3 -m unittest discover -s Magnolie-Organizer-macOS-Beta/tests \
+            -p 'test_*reminder_delivery.py' -v
+      - name: Compile the actual application with Apple's SDK
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '12.7'
+        run: |
+          swift --version
+          sw_vers
+          uname -m
+          swift build --package-path Magnolie-Organizer-macOS-Beta \
+            --scratch-path "$RUNNER_TEMP/reminder-probe-swift" \
+            --product 'Magnolie Organizer macOS Beta' --jobs 2
+      - name: State the scope of this source check
+        run: |
+          echo 'Source build and synthetic evidence tests only. No app launch, notification delivery, package acceptance or publication.'
