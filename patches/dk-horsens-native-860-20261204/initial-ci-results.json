@@ -48,6 +48,18 @@
     "2026-12-04T02:26:36.0043643Z {\"total\":149,\"passed\":149,\"failed\":0,\"runtime\":\"8.0.34\",\"scope\":\"actual C# methods / offline HTTP / Linux source host\"}",
     "2026-12-04T02:26:36.0044370Z HORSENS_CSHARP_OK 21 area/language pairs; 18 exact intervals in each target locale"
   ],
-  "scope": "C# actual host on Linux; Kotlin/Swift status only until original logs read; no installed device or release",
-  "reservation": 7398913540
+  "scope": "Actual C# Linux host and Kotlin JVM/JUnit; Swift status only until original log read; no installed device or release",
+  "reservation": 7398913540,
+  "kotlinOriginalLogLines": [
+    "2026-12-04T02:26:14.6960545Z {\"ok\": true, \"countries\": 36, \"entries\": 3046, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "2026-12-04T02:26:15.2430349Z {\"ok\": true, \"countries\": 36, \"entries\": 3046, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "2026-12-04T02:27:25.7623931Z HolidayServiceTest > horsensCatalogPatchExactIntervalsAndScope PASSED",
+    "2026-12-04T02:27:26.2519807Z BUILD SUCCESSFUL in 1m 8s",
+    "2026-12-04T02:27:26.3871841Z     \"tests\": 68,",
+    "2026-12-04T02:27:26.3872056Z     \"failures\": 0,",
+    "2026-12-04T02:27:26.3872304Z     \"errors\": 0,",
+    "2026-12-04T02:27:26.3872495Z     \"skipped\": 0",
+    "2026-12-04T02:27:26.3872937Z   \"sourcesUnchanged\": true",
+    "2026-12-04T02:27:26.4273287Z HORSENS_KOTLIN_OK"
+  ]
 }
