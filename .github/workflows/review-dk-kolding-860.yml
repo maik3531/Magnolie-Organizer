@@ -1,0 +1,35 @@
+name: DK Kolding catalog candidate 860
+on:
+  push:
+    branches: [review/dk-kolding-860-20261204]
+    paths: ['.github/workflows/review-dk-kolding-860.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          test "$(git hash-object contracts/holiday-official-catalog.json)" = 8cc2b34395bd5b57cbb66de9bf695a01008a7007
+          command -v pdftotext
+          python3 patches/dk-kolding-860-20261204/candidate.py
+          git diff -- contracts/holiday-official-catalog.json > "$RUNNER_TEMP/kolding.patch"
+          test -s "$RUNNER_TEMP/kolding.patch"
+          git diff --check
+          git diff --numstat
+          sha256sum "$RUNNER_TEMP/kolding.patch"
+          cat "$RUNNER_TEMP/kolding.patch"
+          git restore -- contracts/holiday-official-catalog.json
+          python3 patches/dk-kolding-860-20261204/verify_host.py baseline "$RUNNER_TEMP/old.json"
+          git apply --check "$RUNNER_TEMP/kolding.patch"
+          git apply "$RUNNER_TEMP/kolding.patch"
+          python3 tools/generate_holiday_catalog.py
+          python3 tools/generate_holiday_catalog.py --check
+          git diff --check
+          python3 patches/dk-kolding-860-20261204/verify_host.py after "$RUNNER_TEMP/old.json"
+          python3 -m unittest discover -s magnolie-organizer/pruefungen -p test_holiday_fetch_coverage.py
