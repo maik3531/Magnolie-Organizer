@@ -24,22 +24,36 @@ run = function(args) {
   app.activateWithOptions($.NSApplicationActivateIgnoringOtherApps);
   const ax = $.AXUIElementCreateApplication(Number(app.processIdentifier));
   const press = node => node && Number($.AXUIElementPerformAction(node, $('AXPress'))) === 0;
-  const menu = array(attr(attr(ax, 'AXMenuBar'), 'AXChildren'))[0];
+  const menuItems = array(attr(attr(ax, 'AXMenuBar'), 'AXChildren'));
+  const ownerMenus = menuItems.filter(item => /^Magnolie Organizer(?:\\s|$)/.test(str(item, 'AXTitle')));
+  if (ownerMenus.length !== 1)
+    throw Error('Cannot identify the Organizer application menu: ' + menuItems.map(item => str(item, 'AXTitle')).join(' | '));
+  const menu = ownerMenus[0];
   if (!press(menu)) throw Error('Cannot open Organizer application menu');
-  delay(0.5);
-  const toggle = controls(array(attr(menu, 'AXChildren')),
-    {roles:['AXMenuItem'], labels:['Enable in-app notifications...']}, []);
-  if (!press(toggle)) throw Error('Cannot select the normal notification consent action');
+  const request = {roles:['AXMenuItem'], labels:['Enable in-app notifications...', 'Enable in-app notifications…']};
+  const menuUntil = Date.now() + 4000, menuDump = [];
+  let selected = false;
+  while (Date.now() < menuUntil) {
+    if (press(controls(array(attr(menu, 'AXChildren')), request, menuDump))) { selected = true; break; }
+    delay(0.35);
+  }
+  if (!selected) {
+    Application('System Events').keyCode(53);
+    throw Error('Cannot select the normal notification consent action: ' + menuDump.join(' | '));
+  }
   const label = {roles:['AXStaticText','AXGroup','AXWindow'], labels:['Notifications enabled for this session,*']};
+  const denied = {roles:['AXStaticText','AXGroup','AXWindow'], labels:['Notification permission was not granted.*']};
   const ok = {roles:['AXButton'], labels:['OK']};
   const consent = {roles:['AXButton'], labels:['Allow']};
   const until = Date.now() + 27000;
-  let clicked = false;
+  let clicked = false, details = [];
   while (Date.now() < until) {
     for (const window of array(attr(ax, 'AXWindows'))) {
       if (controls([window], label, []) && press(controls([window], ok, [])))
         return clicked ? 'Granted using the native prompt and confirmed Organizer session receipt' :
                          'Confirmed Organizer session notification receipt';
+      if (controls([window], denied, []) && press(controls([window], ok, [])))
+        throw Error('macOS declined notification permission for the Organizer');
     }
     if (!clicked) {
       const services = array($.NSWorkspace.sharedWorkspace.runningApplications).filter(item =>
@@ -52,6 +66,7 @@ run = function(args) {
           const allow = controls([window], consent, dump);
           controls([window], {roles:['AXStaticText','AXWindow','AXGroup'], labels:[]}, dump);
           const text = dump.join(' ').toLowerCase();
+          if (text.includes('magnolie organizer')) details = dump.slice(0, 40);
           if (allow && text.includes('magnolie organizer') && text.includes('notifications') && press(allow)) {
             clicked = true;
             break;
@@ -62,7 +77,8 @@ run = function(args) {
     }
     delay(0.5);
   }
-  throw Error('Organizer notification consent receipt was not observed');
+  throw Error('Organizer notification consent receipt was not observed (Allow clicked: ' + clicked +
+              '): ' + details.join(' | '));
 };
 """
 
