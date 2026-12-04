@@ -1,0 +1,24 @@
+name: Herning catalog patch 860
+on:
+  push:
+    branches: [review/dk-herning-sources-860-20261204]
+    paths: ['patches/dk-herning-sources-860-20261204/catalog.patch', 'patches/dk-herning-sources-860-20261204/verify_host.py', '.github/workflows/dk-herning-catalog-860.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python3 patches/dk-herning-sources-860-20261204/verify_host.py baseline "$RUNNER_TEMP/old.json"
+          git apply --check patches/dk-herning-sources-860-20261204/catalog.patch
+          git apply patches/dk-herning-sources-860-20261204/catalog.patch
+          python3 tools/generate_holiday_catalog.py
+          python3 tools/generate_holiday_catalog.py --check
+          git diff --check
+          python3 patches/dk-herning-sources-860-20261204/verify_host.py after "$RUNNER_TEMP/old.json"
+          python3 -m unittest discover -s magnolie-organizer/pruefungen -p test_holiday_fetch_coverage.py
