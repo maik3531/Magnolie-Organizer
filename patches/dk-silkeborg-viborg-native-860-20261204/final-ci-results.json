@@ -1,0 +1,95 @@
+{
+  "basis": "05d9ab8aed0afdf88a53c1cf9e7568501e88efb3",
+  "patchBlob": "f1d9d23ad47227f104aabd48ed364db03da7fc20",
+  "sourceEvidenceBlob": "f424f618db09be5de1eb734d6bac8f97ee4a67a0",
+  "testCommit": "8b07ca114433211210f658efc888caef48c797da",
+  "run": 47295606452,
+  "jobs": [
+    {
+      "id": 144914300026,
+      "name": "host (csharp, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "patchStep": "success"
+    },
+    {
+      "id": 144914300462,
+      "name": "host (kotlin, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "patchStep": "success"
+    },
+    {
+      "id": 144914300571,
+      "name": "host (swift, macos-15)",
+      "status": "completed",
+      "conclusion": "success",
+      "patchStep": "success"
+    }
+  ],
+  "guardRun": 47295606403,
+  "guardJobs": [
+    {
+      "id": 144914299863,
+      "name": "windows-update",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144914300376,
+      "name": "storage",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "csharpOriginalLines": [
+    "2026-12-04T08:13:17.4495702Z {\"ok\": true, \"countries\": 36, \"entries\": 3056, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "2026-12-04T08:13:18.2503596Z {\"ok\": true, \"countries\": 36, \"entries\": 3056, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "2026-12-04T08:13:43.0463630Z Build succeeded.",
+    "2026-12-04T08:13:43.0463951Z     0 Warning(s)",
+    "2026-12-04T08:13:43.0464391Z     0 Error(s)",
+    "2026-12-04T08:13:43.0465772Z SILKEBORG_VIBORG_CSHARP_OK 24 area/language pairs; 28 exact intervals in each target locale",
+    "2026-12-04T08:13:43.0577051Z {\"total\":149,\"passed\":149,\"failed\":0,\"runtime\":\"8.0.34\",\"scope\":\"actual C# methods / offline HTTP / Linux source host\"}",
+    "2026-12-04T08:13:43.0577820Z SILKEBORG_VIBORG_CSHARP_OK 24 area/language pairs; 28 exact intervals in each target locale",
+    "2026-12-04T08:13:43.5965317Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+  ],
+  "scope": "C# Linux source host, Kotlin JVM, Swift macOS ARM64 targeted XCTest; existing Python and source proof unchanged. No installed device/package or Intel test, no new product change or rerun; EN/DE/DA specifically tested. Warning line count includes repeated output, not unique warnings.",
+  "next": "Own narrow reservation 7405621556 completed; after checking ownership choose independent regional scope or verified historical sources; preserve withheld dates/no deletion authority. No duplicate test.",
+  "kotlinOriginalLines": [
+    "2026-12-04T08:13:21.2222567Z test \"$(git hash-object patches/dk-silkeborg-viborg-native-860-20261204/catalog.patch)\" = \"f1d9d23ad47227f104aabd48ed364db03da7fc20\"",
+    "2026-12-04T08:13:21.2223700Z test \"$(git hash-object patches/dk-silkeborg-viborg-native-860-20261204/evidence.json)\" = \"f424f618db09be5de1eb734d6bac8f97ee4a67a0\"",
+    "2026-12-04T08:13:23.5228740Z {\"ok\": true, \"countries\": 36, \"entries\": 3056, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "2026-12-04T08:13:24.0697263Z {\"ok\": true, \"countries\": 36, \"entries\": 3056, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "2026-12-04T08:14:15.6136701Z HolidayServiceTest > silkeborgViborgCatalogPatchExactIntervalsAndScope PASSED",
+    "2026-12-04T08:14:31.3202731Z   \"expectedTests\": 68,",
+    "2026-12-04T08:14:31.3202956Z   \"executed\": true,",
+    "2026-12-04T08:14:31.3203182Z   \"prepareOnly\": false,",
+    "2026-12-04T08:14:31.3203401Z   \"exitCode\": 0,",
+    "2026-12-04T08:14:31.3203865Z     \"tests\": 68,",
+    "2026-12-04T08:14:31.3204508Z     \"failures\": 0,",
+    "2026-12-04T08:14:31.3204737Z     \"errors\": 0,",
+    "2026-12-04T08:14:31.3204946Z     \"skipped\": 0",
+    "2026-12-04T08:14:31.3205380Z   \"sourcesUnchanged\": true",
+    "2026-12-04T08:14:31.3604327Z SILKEBORG_VIBORG_KOTLIN_OK"
+  ],
+  "swiftOriginalLines": [
+    "2026-12-04T08:13:20.4137770Z test \"$(git hash-object patches/dk-silkeborg-viborg-native-860-20261204/catalog.patch)\" = \"f1d9d23ad47227f104aabd48ed364db03da7fc20\"",
+    "2026-12-04T08:13:20.4138550Z test \"$(git hash-object patches/dk-silkeborg-viborg-native-860-20261204/evidence.json)\" = \"f424f618db09be5de1eb734d6bac8f97ee4a67a0\"",
+    "2026-12-04T08:13:21.9623720Z {\"ok\": true, \"countries\": 36, \"entries\": 3056, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "2026-12-04T08:13:23.1249190Z {\"ok\": true, \"countries\": 36, \"entries\": 3056, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "2026-12-04T08:13:27.1598510Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)",
+    "2026-12-04T08:13:27.1599790Z Target: arm64-apple-macosx15.0",
+    "2026-12-04T08:15:21.0305620Z 208 | /* If the delegate implements -tableView:heightOfRow:, this method immediately re-tiles the table view using row heights it provides.",
+    "2026-12-04T08:15:21.0305630Z ",
+    "2026-12-04T08:16:24.9820330Z Build complete! (173.72s)",
+    "2026-12-04T08:16:27.2990460Z Test Case '-[BetaCoreTests.HolidayServiceTests testSilkeborgViborgCatalogPatchExactIntervalsAndScope]' passed (1.160 seconds).",
+    "2026-12-04T08:16:27.2992900Z \t Executed 1 test, with 0 failures (0 unexpected) in 1.160 (1.161) seconds",
+    "2026-12-04T08:16:27.2995300Z \t Executed 1 test, with 0 failures (0 unexpected) in 1.160 (1.161) seconds",
+    "2026-12-04T08:16:27.2996650Z \t Executed 1 test, with 0 failures (0 unexpected) in 1.160 (1.163) seconds",
+    "2026-12-04T08:16:27.2997500Z SILKEBORG_VIBORG_SWIFT_OK 24 area/language pairs; 28 exact intervals in each target locale",
+    "2026-12-04T08:16:27.3364050Z SILKEBORG_VIBORG_SWIFT_OK 24 area/language pairs; 28 exact intervals in each target locale"
+  ],
+  "swiftWarningLineCount": 186,
+  "currentMain": "77fd9827b5663618a295efb49de0e0c7ca65302a",
+  "currentMainCatalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007"
+}
