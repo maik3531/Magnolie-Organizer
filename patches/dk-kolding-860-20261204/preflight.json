@@ -1,0 +1,24 @@
+{
+  "base": "77fd9827b5663618a295efb49de0e0c7ca65302a",
+  "catalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "factsBlob": "8da3954536a2f8a83584ca1e14d3aba733a77817",
+  "sourceDateAndWeekdayChecks": 19,
+  "negativeDateMutationsRejected": 19,
+  "baselineDkRows": 131,
+  "baselineDkRegions": [
+    "DK-VEJLE",
+    "DK-AARHUS",
+    "DK-AALBORG",
+    "DK-ODENSE",
+    "DK-ROSKILDE",
+    "DK-KALUNDBORG"
+  ],
+  "scopeAbsent": true,
+  "currentRows": 14,
+  "archivedRows": 5,
+  "withheld": [
+    "2026 Easter: conflicting day/date in older PDF; no invented date",
+    "2028 summer: end not published in current source"
+  ],
+  "testType": "V8 checks against manually transcribed published facts and exact base catalog; no raw capture or product test"
+}
