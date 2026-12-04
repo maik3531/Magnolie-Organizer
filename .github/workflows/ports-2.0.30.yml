@@ -52,6 +52,10 @@ on:
         description: Check native runner screen and system audio capture without requesting access
         type: boolean
         default: false
+      verify_notification_delivery:
+        description: Observe foreground OS notifications on the existing DMGs
+        type: boolean
+        default: false
       prior_intel_host_evidence:
         description: Optional private return run ID and SHA-256 (run:sha256) for resuming at the Intel release-test phase
         type: string
@@ -312,7 +316,7 @@ jobs:
       MAC_SOURCE_SHA256: ${{ matrix.arch == 'x86_64' && inputs.intel_source_sha256 || inputs.source_sha256 }}
       MAC_PRIOR_HOST_EVIDENCE: ${{ inputs.prior_intel_host_evidence }}
       MAC_PRIOR_RELEASE_EVIDENCE: ${{ inputs.prior_intel_release_evidence }}
-      MAC_EXISTING_DMG_SCOPE: ${{ inputs.verify_timezone_marker_roundtrip && 'markers' || inputs.verify_timezone_special_cases && 'matrix-special' || inputs.verify_timezone_matrix && 'matrix' || inputs.verify_backup_restore && 'restore' || inputs.verify_calendar_import && 'calendar' || 'contacts' }}
+      MAC_EXISTING_DMG_SCOPE: ${{ inputs.verify_notification_delivery && 'notifications' || inputs.verify_timezone_marker_roundtrip && 'markers' || inputs.verify_timezone_special_cases && 'matrix-special' || inputs.verify_timezone_matrix && 'matrix' || inputs.verify_backup_restore && 'restore' || inputs.verify_calendar_import && 'calendar' || 'contacts' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -364,7 +368,7 @@ jobs:
       - name: Verify the selected native scope from the existing DMG
         if: inputs.verify_existing_dmg
         shell: bash
-        timeout-minutes: 8
+        timeout-minutes: ${{ inputs.verify_notification_delivery && 12 || 8 }}
         run: bash .github/scripts/private-macos-contacts.sh verify
       - name: Verify native ICS reimport from the freshly built DMG
         if: inputs.verify_calendar_import && !inputs.verify_existing_dmg

@@ -21,7 +21,7 @@ esac
 scope="${MAC_EXISTING_DMG_SCOPE:-contacts}"
 case "$scope" in
     contacts|calendar) ;;
-    restore|matrix|matrix-special|markers)
+    restore|matrix|matrix-special|markers|notifications)
         previous_run=47359533281
         if [[ $MAC_ARCH == arm64 ]]; then
             commit=efc75cf042cfdd01e8fedcdda39411fbbc284f4f
@@ -129,6 +129,14 @@ case "${1:-}" in
                 and (if $scope=="matrix-special" then .assertions==48 and (.rows|length)==48 and .workerResponses>=24
                      else .assertions==444 and .clocks==37 and .workerResponses>=222 end)' \
                 "$evidence/matrix-ui-result.json" > /dev/null
+        elif [[ $scope == notifications ]]; then
+            swiftc -swift-version 5 -parse-as-library .github/scripts/private-macos-notification-capture.swift \
+                -o "$scratch/notification-capture" > "$evidence/notification-build.log" 2>&1
+            python3 -B .github/scripts/private-macos-notifications.py "$installed" "$evidence" \
+                "$gui/packagecheck/contact-ui.js" "$scratch/notification-capture" > "$evidence/notification-runtime.log" 2>&1
+            jq -e --arg arch "$MAC_ARCH" '.result=="pass" and .arch==$arch and .foregroundBannerAndAudio==2
+                and .silentControl==1 and .normalClose==true and .savedFixture==true' "$evidence/notifications-ui-result.json" > /dev/null
+            test_scope='installed macOS foreground notification, system audio and silent control'
         elif [[ $scope == markers ]]; then
             python3 -B .github/scripts/private-macos-calendar-import.py --markers "$installed" "$evidence" \
                 "$gui/packagecheck/contact-ui.js" "$fixtures" > "$evidence/marker-runtime.log" 2>&1

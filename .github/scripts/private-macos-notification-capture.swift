@@ -1,8 +1,11 @@
+import AppKit
 import AudioToolbox
+import CoreImage
 import CoreGraphics
 import CoreMedia
 import Foundation
 import ScreenCaptureKit
+import Vision
 
 // A hosted-user capability check: retain only frame/sample counts and signal
 // levels from a stock system sound. Never retain the runner's desktop or audio.
@@ -11,11 +14,19 @@ final class Capture: NSObject, SCStreamOutput, @unchecked Sendable {
     private var frames = 0
     private var audioBuffers = 0
     private var peak: Float = 0
+    private let watch: NotificationWatch?
+
+    init(watch: NotificationWatch? = nil) {
+        self.watch = watch
+    }
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sample: CMSampleBuffer, of type: SCStreamOutputType) {
         guard sample.isValid else { return }
         if type == .screen {
-            if sample.imageBuffer != nil { frames += 1 }
+            if let image = sample.imageBuffer {
+                frames += 1
+                watch?.inspect(image)
+            }
         } else if type == .audio, let format = sample.formatDescription,
                   let spec = CMAudioFormatDescriptionGetStreamBasicDescription(format),
                   spec.pointee.mFormatFlags & kAudioFormatFlagIsFloat != 0, spec.pointee.mBitsPerChannel == 32,
@@ -29,14 +40,85 @@ final class Capture: NSObject, SCStreamOutput, @unchecked Sendable {
             }
             guard status == noErr else { return }
             audioBuffers += 1
-            for value in floats where value.isFinite {
-                peak = max(peak, abs(value))
-            }
+            let level = floats.reduce(Float(0)) { $1.isFinite ? max($0, abs($1)) : $0 }
+            peak = max(peak, level)
+            watch?.recordAudio(level)
         }
     }
 
     func statistics() -> (frames: Int, buffers: Int, peak: Float) {
         queue.sync { (frames, audioBuffers, peak) }
+    }
+}
+
+final class NotificationWatch: @unchecked Sendable {
+    struct Reminder: Decodable {
+        let label: String
+        let due: Int
+        let expected: Bool
+    }
+
+    let reminders: [Reminder]
+    let directory: URL
+    private let context = CIContext()
+    private var lastScan = 0.0
+    private var appearances: [String: [Double]] = [:]
+    private var visible = Set<String>()
+    private var audio: [Int: Float] = [:]
+
+    init(file: String, directory: String) throws {
+        reminders = try JSONDecoder().decode([Reminder].self, from: Data(contentsOf: URL(fileURLWithPath: file)))
+        self.directory = URL(fileURLWithPath: directory)
+    }
+
+    func inspect(_ bitmap: CVImageBuffer) {
+        let now = Date().timeIntervalSince1970
+        guard now - lastScan >= 0.5 else { return }
+        lastScan = now
+        let image = CIImage(cvImageBuffer: bitmap)
+        // The Organizer is on its unrelated Notes pane; inspect only the upper
+        // right of the actual display, where macOS presents notification banners.
+        let width = min(520, image.extent.width)
+        let height = min(460, image.extent.height)
+        let area = CGRect(x: image.extent.maxX - width, y: image.extent.maxY - height, width: width, height: height)
+        guard let crop = context.createCGImage(image, from: area) else { return }
+        let recognition = VNRecognizeTextRequest()
+        recognition.recognitionLevel = .accurate
+        recognition.usesLanguageCorrection = false
+        guard (try? VNImageRequestHandler(cgImage: crop).perform([recognition])) != nil else { return }
+        let strings = (recognition.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        let foreground = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ==
+            "io.gitlab.maik3531.MagnolieOrganizer.macOSBeta"
+        let present = Set(reminders.filter { reminder in
+            strings.contains { $0.localizedCaseInsensitiveContains(reminder.label) }
+        }.map(\.label))
+        for label in present.subtracting(visible) where foreground {
+            appearances[label, default: []].append(now)
+            let name = "banner-\(label)-\(appearances[label]!.count).png"
+            let contents = NSBitmapImageRep(cgImage: crop).representation(using: .png, properties: [:])
+            try? contents?.write(to: directory.appendingPathComponent(name))
+        }
+        visible = present
+    }
+
+    func recordAudio(_ level: Float) {
+        let second = Int(Date().timeIntervalSince1970)
+        audio[second] = max(audio[second] ?? 0, level)
+    }
+
+    func result() -> [String: Any] {
+        let cases: [[String: Any]] = reminders.map { reminder in
+            let times = appearances[reminder.label] ?? []
+            let window = reminder.due...(reminder.due + 36)
+            let peak = reminder.expected ?
+                (times.map { time in
+                    ((Int(time) - 2)...(Int(time) + 2)).map { audio[$0] ?? 0 }.max() ?? 0
+                }.max() ?? 0) : (window.map { audio[$0] ?? 0 }.max() ?? 0)
+            return ["label": reminder.label, "due": reminder.due, "expected": reminder.expected,
+                    "bannerTimes": times, "audioPeak": peak,
+                    "audioSeconds": window.filter { audio[$0] != nil }.count]
+        }
+        return ["cases": cases, "audioPeaks": Dictionary(uniqueKeysWithValues: audio.map { (String($0.key), $0.value) })]
     }
 }
 
@@ -59,16 +141,30 @@ final class Capture: NSObject, SCStreamOutput, @unchecked Sendable {
             }
             let filter = SCContentFilter(display: display, excludingWindows: [])
             let configuration = SCStreamConfiguration()
-            configuration.width = 320
-            configuration.height = 180
+            let args = CommandLine.arguments
+            let watch = args.count == 3 ? try NotificationWatch(file: args[1], directory: args[2]) : nil
+            configuration.width = watch == nil ? 320 : display.width
+            configuration.height = watch == nil ? 180 : display.height
             configuration.minimumFrameInterval = CMTime(value: 1, timescale: 10)
             configuration.capturesAudio = true
             configuration.excludesCurrentProcessAudio = false
-            let capture = Capture()
+            let capture = Capture(watch: watch)
             let stream = SCStream(filter: filter, configuration: configuration, delegate: nil)
             try stream.addStreamOutput(capture, type: .screen, sampleHandlerQueue: capture.queue)
             try stream.addStreamOutput(capture, type: .audio, sampleHandlerQueue: capture.queue)
             try await stream.startCapture()
+            if let watch, let final = watch.reminders.map(\.due).max() {
+                while Date().timeIntervalSince1970 < Double(final + 37) {
+                    try await Task.sleep(nanoseconds: 500_000_000)
+                }
+                try await stream.stopCapture()
+                var result = capture.queue.sync { watch.result() }
+                let statistics = capture.statistics()
+                result["screenFrames"] = statistics.frames
+                result["audioBuffers"] = statistics.buffers
+                try report(result)
+                return
+            }
             try await Task.sleep(nanoseconds: 1_000_000_000)
             let baseline = capture.statistics()
             let sound = Process()
