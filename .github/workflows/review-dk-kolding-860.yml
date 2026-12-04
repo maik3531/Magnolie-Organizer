@@ -15,7 +15,14 @@ jobs:
           persist-credentials: false
       - run: |
           set -euo pipefail
-          test "$(git hash-object contracts/holiday-official-catalog.json)" = 8cc2b34395bd5b57cbb66de9bf695a01008a7007
+          actual="$(git hash-object contracts/holiday-official-catalog.json)"
+          echo "Catalog blob: $actual"
+          test "$actual" = 8cc2b34395bd5b57cbb66de9bf695a01008a7007
+          if ! command -v pdftotext; then
+            echo "Installing PDF extraction tool only on disposable CI runner"
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
           command -v pdftotext
           python3 patches/dk-kolding-860-20261204/candidate.py
           git diff -- contracts/holiday-official-catalog.json > "$RUNNER_TEMP/kolding.patch"
