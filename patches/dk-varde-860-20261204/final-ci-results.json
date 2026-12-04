@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-04",
+  "run": 47347764429,
+  "job": 145091838715,
+  "commit": "78f87b1c81c01c128468e1c2315212d816b73560",
+  "base": "eb485ff824012febf140d689b433da2e0f4adfe5",
+  "catalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "factsBlob": "915a224b1ef7714d13ef16d360a961a5497d2539",
+  "patchSHA256": "6ff65d2345bfe211a4cdcfb890fb12b012bcadaf813af5d7d73f80cf00da9ed0",
+  "verifiedHunks": 6,
+  "checkedRows": 22,
+  "guard": {
+    "run": 47347764326,
+    "jobs": [
+      {
+        "name": "windows-update",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "storage",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "selectedOriginalLines": [
+    "2026-12-04T13:50:49.7582104Z Catalog blob: 8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+    "2026-12-04T13:51:02.7684746Z VARDE_SOURCE_OK 22 exact source rows and 22 negative controls; 131 old DK entries unchanged",
+    "2026-12-04T13:51:02.7690786Z {\"sources\": [{\"id\": \"dk-varde-2025-20261204\", \"url\": \"https://vardekommune.dk/wp-content/uploads/2024/08/Skolernes-ferieplan-2025-2026.pdf\", \"finalUrl\": \"https://vardekommune.dk/wp-content/uploads/2024/08/Skolernes-ferieplan-2025-2026.pdf\", \"bytes\": 37804, \"sha256\": \"9ae668addfa0e65d4561925be234e88a688a6338483f629846f7cccf2cb67e6b\", \"fetchedAt\": \"2026-12-04T13:51:01.129202+00:00\", \"captureFormat\": \"pdf\", \"contentType\": \"application/pdf\", \"rawFileIncluded\": false, \"captureStatus\": \"captured\", \"use\": \"calendar-facts-or-scope\", \"attribution\": \"Varde Kommune, council-approved municipal school calendar; published factual dates only; incomplete calendar-year coverage.\"}, {\"id\": \"dk-varde-2026-20261204\", \"url\": \"https://vardekommune.dk/wp-content/uploads/2025/08/Skolernes-ferieplan-2026-2027.pdf\", \"finalUrl\": \"https://vardekommune.dk/wp-content/uploads/2025/08/Skolernes-ferieplan-2026-2027.pdf\", \"bytes\": 428088, \"sha256\": \"87c6d7d1d1e6210dfa32274a011b2e38b6a826770efb5c1614fadc79033a48c6\", \"fetchedAt\": \"2026-12-04T13:51:02.066650+00:00\", \"captureFormat\": \"pdf\", \"contentType\": \"application/pdf\", \"rawFileIncluded\": false, \"captureStatus\": \"captured\", \"use\": \"calendar-facts-or-scope\", \"attribution\": \"Varde Kommune, council-approved municipal school calendar; published factual dates only; incomplete calendar-year coverage.\"}, {\"id\": \"dk-varde-2027-20261204\", \"url\": \"https://vardekommune.dk/wp-content/uploads/2026/09/Skolernes-ferieplan-2027-2028.pdf\", \"finalUrl\": \"https://vardekommune.dk/wp-content/uploads/2026/09/Skolernes-ferieplan-2027-2028.pdf\", \"bytes\": 52330, \"sha256\": \"b6250a09aa0ded9da12378dfe9414b279a77ffe19434e851704cbc9a9391f3e0\", \"fetchedAt\": \"2026-12-04T13:51:02.666850+00:00\", \"captureFormat\": \"pdf\", \"contentType\": \"application/pdf\", \"rawFileIncluded\": false, \"captureStatus\": \"captured\", \"use\": \"calendar-facts-or-scope\", \"attribution\": \"Varde Kommune, council-approved municipal school calendar; published factual dates only; incomplete calendar-year coverage.\"}]}",
+    "2026-12-04T13:51:03.7898108Z 6ff65d2345bfe211a4cdcfb890fb12b012bcadaf813af5d7d73f80cf00da9ed0  /home/runner/work/_temp/varde.patch",
+    "2026-12-04T13:51:06.1509281Z Baseline rejects unlisted region: DK-VARDE School holidays are not available for this region.",
+    "2026-12-04T13:51:06.7301745Z {\"ok\": true, \"countries\": 36, \"entries\": 3050, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "2026-12-04T13:51:07.2887632Z {\"ok\": true, \"countries\": 36, \"entries\": 3050, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "2026-12-04T13:51:09.4714556Z DK_BASELINE_OK 54 selected municipality responses unchanged; 9 country-only projections differ exclusively by scoped school rows",
+    "2026-12-04T13:51:09.4715810Z DK_VARDE_HOST_OK 45 checks across 9 new scope/year/language combinations; 54 selected municipality combinations unchanged; 9 country-only projections checked",
+    "2026-12-04T13:51:24.9928785Z Ran 36 tests in 15.464s",
+    "2026-12-04T13:51:24.9929056Z OK",
+    "2026-12-04T13:51:25.2182925Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+  ],
+  "limits": [
+    "Python product host only; C#/Kotlin/Swift and installed packages not tested",
+    "Summer 2028 end not published; no calendar-year deletion authority",
+    "third-party reproductions are based on same official sources"
+  ]
+}

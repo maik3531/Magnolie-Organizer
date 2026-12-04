@@ -1,0 +1,632 @@
+diff --git a/contracts/holiday-official-catalog.json b/contracts/holiday-official-catalog.json
+index 8cc2b34..858f6d4 100644
+--- a/contracts/holiday-official-catalog.json
++++ b/contracts/holiday-official-catalog.json
+@@ -67607,7 +67607,8 @@
+         "DK-AALBORG",
+         "DK-ODENSE",
+         "DK-ROSKILDE",
+-        "DK-KALUNDBORG"
++        "DK-KALUNDBORG",
++        "DK-VARDE"
+       ],
+       "regionNames": {
+         "DK-VEJLE": {
+@@ -67639,6 +67640,11 @@
+           "en": "Kalundborg municipal schools",
+           "de": "Kommunale Schulen in Kalundborg",
+           "da": "Kalundborg Kommunes folkeskoler"
++        },
++        "DK-VARDE": {
++          "en": "Varde municipal schools",
++          "de": "Kommunale Schulen in Varde",
++          "da": "Varde Kommunes folkeskoler"
+         }
+       },
+       "allowAllRegions": false,
+@@ -67778,6 +67784,48 @@
+           "rawFileIncluded": false,
+           "captureStatus": "captured",
+           "use": "calendar-facts-or-scope"
++        },
++        {
++          "id": "dk-varde-2025-20261204",
++          "url": "https://vardekommune.dk/wp-content/uploads/2024/08/Skolernes-ferieplan-2025-2026.pdf",
++          "finalUrl": "https://vardekommune.dk/wp-content/uploads/2024/08/Skolernes-ferieplan-2025-2026.pdf",
++          "bytes": 37804,
++          "sha256": "9ae668addfa0e65d4561925be234e88a688a6338483f629846f7cccf2cb67e6b",
++          "fetchedAt": "2026-12-04T13:51:01.129202+00:00",
++          "captureFormat": "pdf",
++          "contentType": "application/pdf",
++          "rawFileIncluded": false,
++          "captureStatus": "captured",
++          "use": "calendar-facts-or-scope",
++          "attribution": "Varde Kommune, council-approved municipal school calendar; published factual dates only; incomplete calendar-year coverage."
++        },
++        {
++          "id": "dk-varde-2026-20261204",
++          "url": "https://vardekommune.dk/wp-content/uploads/2025/08/Skolernes-ferieplan-2026-2027.pdf",
++          "finalUrl": "https://vardekommune.dk/wp-content/uploads/2025/08/Skolernes-ferieplan-2026-2027.pdf",
++          "bytes": 428088,
++          "sha256": "87c6d7d1d1e6210dfa32274a011b2e38b6a826770efb5c1614fadc79033a48c6",
++          "fetchedAt": "2026-12-04T13:51:02.066650+00:00",
++          "captureFormat": "pdf",
++          "contentType": "application/pdf",
++          "rawFileIncluded": false,
++          "captureStatus": "captured",
++          "use": "calendar-facts-or-scope",
++          "attribution": "Varde Kommune, council-approved municipal school calendar; published factual dates only; incomplete calendar-year coverage."
++        },
++        {
++          "id": "dk-varde-2027-20261204",
++          "url": "https://vardekommune.dk/wp-content/uploads/2026/09/Skolernes-ferieplan-2027-2028.pdf",
++          "finalUrl": "https://vardekommune.dk/wp-content/uploads/2026/09/Skolernes-ferieplan-2027-2028.pdf",
++          "bytes": 52330,
++          "sha256": "b6250a09aa0ded9da12378dfe9414b279a77ffe19434e851704cbc9a9391f3e0",
++          "fetchedAt": "2026-12-04T13:51:02.666850+00:00",
++          "captureFormat": "pdf",
++          "contentType": "application/pdf",
++          "rawFileIncluded": false,
++          "captureStatus": "captured",
++          "use": "calendar-facts-or-scope",
++          "attribution": "Varde Kommune, council-approved municipal school calendar; published factual dates only; incomplete calendar-year coverage."
+         }
+       ],
+       "entries": [
+@@ -70762,6 +70810,534 @@
+           ],
+           "sourceFactId": "dk-roskilde-2028-08-09-return",
+           "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2025-12-20",
++          "bis": "2026-01-04",
++          "name": "Christmas break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Christmas break",
++            "DE": "Weihnachtsferien",
++            "DA": "Juleferie"
++          },
++          "sourceIds": [
++            "dk-varde-2025-20261204"
++          ],
++          "sourceFactId": "dk-varde-2025-12-20-christmas",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-02-07",
++          "bis": "2026-02-15",
++          "name": "Winter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Winter break",
++            "DE": "Winterferien",
++            "DA": "Vinterferie"
++          },
++          "sourceIds": [
++            "dk-varde-2025-20261204"
++          ],
++          "sourceFactId": "dk-varde-2026-02-07-winter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-03-28",
++          "bis": "2026-04-06",
++          "name": "Easter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Easter break",
++            "DE": "Osterferien",
++            "DA": "Påskeferie"
++          },
++          "sourceIds": [
++            "dk-varde-2025-20261204"
++          ],
++          "sourceFactId": "dk-varde-2026-03-28-easter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-05-14",
++          "bis": "2026-05-17",
++          "name": "Ascension break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Ascension break",
++            "DE": "Ferien zu Christi Himmelfahrt",
++            "DA": "Kristi Himmelfartsferie"
++          },
++          "sourceIds": [
++            "dk-varde-2025-20261204"
++          ],
++          "sourceFactId": "dk-varde-2026-05-14-ascension",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-05-23",
++          "bis": "2026-05-25",
++          "name": "Pentecost break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Pentecost break",
++            "DE": "Pfingstferien",
++            "DA": "Pinseferie"
++          },
++          "sourceIds": [
++            "dk-varde-2025-20261204"
++          ],
++          "sourceFactId": "dk-varde-2026-05-23-pentecost",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-06-05",
++          "bis": "2026-06-05",
++          "name": "Constitution Day — school closure",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Constitution Day — school closure",
++            "DE": "Verfassungstag – schulfrei",
++            "DA": "Grundlovsdag"
++          },
++          "sourceIds": [
++            "dk-varde-2025-20261204"
++          ],
++          "sourceFactId": "dk-varde-2026-06-05-constitution",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-06-27",
++          "bis": "2026-08-09",
++          "name": "Summer break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Summer break",
++            "DE": "Sommerferien",
++            "DA": "Sommerferie"
++          },
++          "sourceIds": [
++            "dk-varde-2026-20261204"
++          ],
++          "sourceFactId": "dk-varde-2026-06-27-summer",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-10-10",
++          "bis": "2026-10-18",
++          "name": "Autumn break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Autumn break",
++            "DE": "Herbstferien",
++            "DA": "Efterårsferie"
++          },
++          "sourceIds": [
++            "dk-varde-2026-20261204"
++          ],
++          "sourceFactId": "dk-varde-2026-10-10-autumn",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2026-12-18",
++          "bis": "2027-01-03",
++          "name": "Christmas break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Christmas break",
++            "DE": "Weihnachtsferien",
++            "DA": "Juleferie"
++          },
++          "sourceIds": [
++            "dk-varde-2026-20261204"
++          ],
++          "sourceFactId": "dk-varde-2026-12-18-christmas",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-02-13",
++          "bis": "2027-02-21",
++          "name": "Winter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Winter break",
++            "DE": "Winterferien",
++            "DA": "Vinterferie"
++          },
++          "sourceIds": [
++            "dk-varde-2026-20261204"
++          ],
++          "sourceFactId": "dk-varde-2027-02-13-winter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-03-20",
++          "bis": "2027-03-29",
++          "name": "Easter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Easter break",
++            "DE": "Osterferien",
++            "DA": "Påskeferie"
++          },
++          "sourceIds": [
++            "dk-varde-2026-20261204"
++          ],
++          "sourceFactId": "dk-varde-2027-03-20-easter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-05-06",
++          "bis": "2027-05-09",
++          "name": "Ascension break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Ascension break",
++            "DE": "Ferien zu Christi Himmelfahrt",
++            "DA": "Kristi Himmelfartsferie"
++          },
++          "sourceIds": [
++            "dk-varde-2026-20261204"
++          ],
++          "sourceFactId": "dk-varde-2027-05-06-ascension",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-05-15",
++          "bis": "2027-05-17",
++          "name": "Pentecost break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Pentecost break",
++            "DE": "Pfingstferien",
++            "DA": "Pinseferie"
++          },
++          "sourceIds": [
++            "dk-varde-2026-20261204"
++          ],
++          "sourceFactId": "dk-varde-2027-05-15-pentecost",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-06-05",
++          "bis": "2027-06-05",
++          "name": "Constitution Day — school closure",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Constitution Day — school closure",
++            "DE": "Verfassungstag – schulfrei",
++            "DA": "Grundlovsdag"
++          },
++          "sourceIds": [
++            "dk-varde-2026-20261204"
++          ],
++          "sourceFactId": "dk-varde-2027-06-05-constitution",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-06-26",
++          "bis": "2027-08-08",
++          "name": "Summer break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Summer break",
++            "DE": "Sommerferien",
++            "DA": "Sommerferie"
++          },
++          "sourceIds": [
++            "dk-varde-2027-20261204"
++          ],
++          "sourceFactId": "dk-varde-2027-06-26-summer",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-10-16",
++          "bis": "2027-10-24",
++          "name": "Autumn break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Autumn break",
++            "DE": "Herbstferien",
++            "DA": "Efterårsferie"
++          },
++          "sourceIds": [
++            "dk-varde-2027-20261204"
++          ],
++          "sourceFactId": "dk-varde-2027-10-16-autumn",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2027-12-18",
++          "bis": "2028-01-03",
++          "name": "Christmas break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Christmas break",
++            "DE": "Weihnachtsferien",
++            "DA": "Juleferie"
++          },
++          "sourceIds": [
++            "dk-varde-2027-20261204"
++          ],
++          "sourceFactId": "dk-varde-2027-12-18-christmas",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-02-12",
++          "bis": "2028-02-20",
++          "name": "Winter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Winter break",
++            "DE": "Winterferien",
++            "DA": "Vinterferie"
++          },
++          "sourceIds": [
++            "dk-varde-2027-20261204"
++          ],
++          "sourceFactId": "dk-varde-2028-02-12-winter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-04-08",
++          "bis": "2028-04-17",
++          "name": "Easter break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Easter break",
++            "DE": "Osterferien",
++            "DA": "Påskeferie"
++          },
++          "sourceIds": [
++            "dk-varde-2027-20261204"
++          ],
++          "sourceFactId": "dk-varde-2028-04-08-easter",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-05-25",
++          "bis": "2028-05-28",
++          "name": "Ascension break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Ascension break",
++            "DE": "Ferien zu Christi Himmelfahrt",
++            "DA": "Kristi Himmelfartsferie"
++          },
++          "sourceIds": [
++            "dk-varde-2027-20261204"
++          ],
++          "sourceFactId": "dk-varde-2028-05-25-ascension",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-06-03",
++          "bis": "2028-06-05",
++          "name": "Pentecost break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Pentecost break",
++            "DE": "Pfingstferien",
++            "DA": "Pinseferie"
++          },
++          "sourceIds": [
++            "dk-varde-2027-20261204"
++          ],
++          "sourceFactId": "dk-varde-2028-06-03-pentecost",
++          "dateBasis": "published-inclusive"
++        },
++        {
++          "country": "DK",
++          "von": "2028-06-05",
++          "bis": "2028-06-05",
++          "name": "Constitution Day — school closure",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-VARDE"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Constitution Day — school closure",
++            "DE": "Verfassungstag – schulfrei",
++            "DA": "Grundlovsdag"
++          },
++          "sourceIds": [
++            "dk-varde-2027-20261204"
++          ],
++          "sourceFactId": "dk-varde-2028-06-05-constitution",
++          "dateBasis": "published-inclusive"
+         }
+       ],
+       "workingDays": [],
+@@ -70794,6 +71370,9 @@
+         ],
+         "DK-KALUNDBORG": [
+           ""
++        ],
++        "DK-VARDE": [
++          ""
+         ]
+       },
+       "scopeNoticeMaps": {
+@@ -70821,6 +71400,11 @@
+           "en": "Only municipal school lessons in Kalundborg; independent schools, upper-secondary schools, SFO/childcare and school-specific changes are not covered. Published school-year dates do not certify all school closures in a calendar year.",
+           "de": "Nur der Unterricht an kommunalen Schulen in Kalundborg; freie Schulen, die Sekundarstufe II, SFO/Betreuung und schulindividuelle Änderungen sind nicht erfasst. Veröffentlichte Schuljahrstermine bestätigen keine vollständige Kalenderjahresabdeckung.",
+           "da": "Kun undervisning i Kalundborg Kommunes folkeskoler; frie skoler, ungdomsuddannelser, SFO/pasning og lokale skoleændringer er ikke omfattet. Ikke en fuldstændig kalenderårsoversigt."
++        },
++        "DK-VARDE": {
++          "en": "Only municipal school lessons in Varde; independent schools, upper-secondary schools, SFO/childcare and school-specific changes are not covered. Published school-year dates do not certify all school closures in a calendar year.",
++          "de": "Nur der Unterricht an kommunalen Schulen in Varde; freie Schulen, die Sekundarstufe II, SFO/Betreuung und schulindividuelle Änderungen sind nicht erfasst. Veröffentlichte Schuljahrstermine bestätigen keine vollständige Kalenderjahresabdeckung.",
++          "da": "Kun undervisning i Varde Kommunes folkeskoler; frie skoler, ungdomsuddannelser, SFO/pasning og lokale skoleændringer er ikke omfattet. Ikke en fuldstændig kalenderårsoversigt."
+         }
+       }
+     },
