@@ -18,6 +18,30 @@
   "rows": [
     {
       "country": "DK",
+      "von": "2026-06-29",
+      "bis": "2026-08-09",
+      "name": "Summer break",
+      "art": "school-holiday",
+      "providerType": "School",
+      "temporalScope": "FullDay",
+      "nationwide": false,
+      "regions": [
+        "DK-HERNING"
+      ],
+      "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
+      "names": {
+        "EN": "Summer break",
+        "DE": "Sommerferien",
+        "DA": "Sommerferie"
+      },
+      "sourceIds": [
+        "dk-herning-school-20261204"
+      ],
+      "sourceFactId": "dk-herning-2026-06-29-summer",
+      "dateBasis": "published-inclusive"
+    },
+    {
+      "country": "DK",
       "von": "2026-10-12",
       "bis": "2026-10-16",
       "name": "Autumn break",
@@ -401,21 +425,11 @@
       "dateBasis": "published-inclusive"
     }
   ],
-  "withheld": [
-    {
-      "kind": "summer",
-      "von": "2026-06-29",
-      "bis": "2026-08-09",
-      "country": "DK",
-      "regions": [
-        "DK-HERNING"
-      ],
-      "art": "school-holiday",
-      "nationwide": false,
-      "temporalScope": "FullDay",
-      "status": "source-conflict",
-      "deletionAuthority": false
-    }
-  ],
-  "note": "Municipal primary source June 29 2026; Valdemarskolen starts June 27, Talentklasserne June 29. Conservative first summer exclusion until independently reconciled; do not extend other intervals to weekends. No year deletion authority."
+  "withheld": [],
+  "note": "Final scope decision: the published municipal primary source explicitly starts the 2026 summer vacation on June 29 and ends it on August 9; Talentklasserne corroborates these boundaries, while Valdemarskolen starts June 27. Use the exact municipal dates (also common to the school-specific interval), not the extra weekend. No whole-year claim, no deletion authority. Other source rows retain their explicit weekday boundaries.",
+  "previousCandidate": {
+    "commit": "d8483456b3f3e6f31f4b70dfb06a9cb7f04a5027",
+    "run": 47270029029,
+    "reason": "16-row initial candidate was conservative about the first summer; final scope uses authoritative municipal data rather than suppressing the entire common interval"
+  }
 }

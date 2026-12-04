@@ -43,16 +43,40 @@ diff --git a/contracts/holiday-official-catalog.json b/contracts/holiday-officia
 +          "rawFileIncluded": false,
 +          "captureStatus": "captured",
 +          "use": "calendar-facts-or-scope",
-+          "attribution": "Herning Kommune, municipal school holiday plan 2026/27–2028/29; factual dates only; first summer start disputed and excluded"
++          "attribution": "Herning Kommune, municipal school holiday plan 2026/27–2028/29; factual dates only; municipal dates, no extension to school-specific weekend"
 +        }
        ],
        "entries": [
          {
-@@ -70762,7 +70782,391 @@
+@@ -70762,7 +70782,415 @@
            ],
            "sourceFactId": "dk-roskilde-2028-08-09-return",
            "dateBasis": "published-inclusive"
 -        }
++        },
++        {
++          "country": "DK",
++          "von": "2026-06-29",
++          "bis": "2026-08-09",
++          "name": "Summer break",
++          "art": "school-holiday",
++          "providerType": "School",
++          "temporalScope": "FullDay",
++          "nationwide": false,
++          "regions": [
++            "DK-HERNING"
++          ],
++          "comment": "Published dates apply only to the selected municipal school calendar. Dates are inclusive; no complete calendar year is certified.",
++          "names": {
++            "EN": "Summer break",
++            "DE": "Sommerferien",
++            "DA": "Sommerferie"
++          },
++          "sourceIds": [
++            "dk-herning-school-20261204"
++          ],
++          "sourceFactId": "dk-herning-2026-06-29-summer",
++          "dateBasis": "published-inclusive"
 +        },
 +        {
 +          "country": "DK",
