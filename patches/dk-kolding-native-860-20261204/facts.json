@@ -1,0 +1,158 @@
+{
+  "current": "https://www.kolding.dk/borger/skole-og-uddannelse/ferier-lukning-og-behovsaabent",
+  "historic": "https://forbundsskolen.aula.dk/sites/forbundsskolen.aula.dk/files/arkiv/Download_filer/Ferieplan%20for%20skole%C3%A5ret%202025-2026.pdf",
+  "rows": [
+    [
+      "2025-12-20",
+      "2026-01-04",
+      "christmas",
+      "Juleferie",
+      "lørdag d. 20. december 2025 – søndag d. 4. januar 2026",
+      "historic"
+    ],
+    [
+      "2026-02-07",
+      "2026-02-15",
+      "winter",
+      "Vinterferie (uge 7)",
+      "lørdag d. 7. februar – søndag d. 15. februar 2026",
+      "historic"
+    ],
+    [
+      "2026-05-14",
+      "2026-05-15",
+      "ascension",
+      "Kr. himmelfartsdag + 1 dag",
+      "torsdag d. 14. maj + fredag d. 15. maj 2026",
+      "historic"
+    ],
+    [
+      "2026-05-23",
+      "2026-05-25",
+      "pentecost",
+      "Pinseferie",
+      "lørdag d. 23. maj – mandag d. 25. maj 2026",
+      "historic"
+    ],
+    [
+      "2026-06-05",
+      "2026-06-05",
+      "constitution",
+      "Grundlovsdag",
+      "fredag d. 5. juni 2026",
+      "historic"
+    ],
+    [
+      "2026-06-27",
+      "2026-08-09",
+      "summer",
+      "Sommerferie",
+      "lørdag d. 27. juni – søndag d. 9. august 2026",
+      "current"
+    ],
+    [
+      "2026-10-10",
+      "2026-10-18",
+      "autumn",
+      "Efterårsferie (uge 42)",
+      "lørdag d. 10. oktober – søndag d. 18. oktober 2026",
+      "current"
+    ],
+    [
+      "2026-12-19",
+      "2027-01-04",
+      "christmas",
+      "Juleferie",
+      "lørdag d. 19. december 2026 – mandag d. 4. januar 2027",
+      "current"
+    ],
+    [
+      "2027-02-13",
+      "2027-02-21",
+      "winter",
+      "Vinterferie (uge 7)",
+      "lørdag d. 13. februar – søndag d. 21. februar 2027",
+      "current"
+    ],
+    [
+      "2027-03-20",
+      "2027-03-29",
+      "easter",
+      "Påskeferie",
+      "lørdag d. 20. marts – mandag d. 29. marts 2027",
+      "current"
+    ],
+    [
+      "2027-05-06",
+      "2027-05-07",
+      "ascension",
+      "Kr. himmelfartsdag + 1 dag",
+      "torsdag d. 6. maj + fredag d. 7. maj 2027",
+      "current"
+    ],
+    [
+      "2027-05-15",
+      "2027-05-17",
+      "pentecost",
+      "Pinseferie",
+      "lørdag d. 15. maj – mandag d. 17. maj 2027",
+      "current"
+    ],
+    [
+      "2027-06-26",
+      "2027-08-08",
+      "summer",
+      "Sommerferie",
+      "lørdag d. 26. juni – søndag d. 8. august 2027",
+      "current"
+    ],
+    [
+      "2027-10-16",
+      "2027-10-24",
+      "autumn",
+      "Efterårsferie (uge 42)",
+      "lørdag d. 16. oktober – søndag d. 24. oktober 2027",
+      "current"
+    ],
+    [
+      "2027-12-22",
+      "2028-01-05",
+      "christmas",
+      "Juleferie",
+      "onsdag d. 22. december 2027 – onsdag d. 5. januar 2028",
+      "current"
+    ],
+    [
+      "2028-02-12",
+      "2028-02-20",
+      "winter",
+      "Vinterferie (uge 7)",
+      "lørdag d. 12. februar – søndag d. 20. februar 2028",
+      "current"
+    ],
+    [
+      "2028-04-08",
+      "2028-04-17",
+      "easter",
+      "Påskeferie",
+      "lørdag d. 8. april – mandag d. 17. april 2028",
+      "current"
+    ],
+    [
+      "2028-05-25",
+      "2028-05-26",
+      "ascension",
+      "Kr. himmelfartsdag + 1 dag",
+      "torsdag d. 25. maj + fredag d. 26. maj 2028",
+      "current"
+    ],
+    [
+      "2028-06-03",
+      "2028-06-05",
+      "pentecost",
+      "Pinseferie",
+      "lørdag d. 3. juni – mandag d. 5. juni 2028",
+      "current"
+    ]
+  ]
+}

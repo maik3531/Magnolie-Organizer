@@ -1,0 +1,52 @@
+
+    // Refs #860: independently exercise the 19 source-confirmed school rows.
+    func testKoldingCatalogPatchExactIntervalsAndScope() async throws {
+        let expected = [
+            ("2025-12-20", "2026-01-04", "Christmas break", "Weihnachtsferien", "Juleferie"),
+            ("2026-02-07", "2026-02-15", "Winter break", "Winterferien", "Vinterferie"),
+            ("2026-05-14", "2026-05-15", "Ascension break", "Ferien zu Christi Himmelfahrt", "Kristi Himmelfartsferie"),
+            ("2026-05-23", "2026-05-25", "Pentecost break", "Pfingstferien", "Pinseferie"),
+            ("2026-06-05", "2026-06-05", "Constitution Day — school closure", "Verfassungstag – schulfrei", "Grundlovsdag"),
+            ("2026-06-27", "2026-08-09", "Summer break", "Sommerferien", "Sommerferie"),
+            ("2026-10-10", "2026-10-18", "Autumn break", "Herbstferien", "Efterårsferie"),
+            ("2026-12-19", "2027-01-04", "Christmas break", "Weihnachtsferien", "Juleferie"),
+            ("2027-02-13", "2027-02-21", "Winter break", "Winterferien", "Vinterferie"),
+            ("2027-03-20", "2027-03-29", "Easter break", "Osterferien", "Påskeferie"),
+            ("2027-05-06", "2027-05-07", "Ascension break", "Ferien zu Christi Himmelfahrt", "Kristi Himmelfartsferie"),
+            ("2027-05-15", "2027-05-17", "Pentecost break", "Pfingstferien", "Pinseferie"),
+            ("2027-06-26", "2027-08-08", "Summer break", "Sommerferien", "Sommerferie"),
+            ("2027-10-16", "2027-10-24", "Autumn break", "Herbstferien", "Efterårsferie"),
+            ("2027-12-22", "2028-01-05", "Christmas break", "Weihnachtsferien", "Juleferie"),
+            ("2028-02-12", "2028-02-20", "Winter break", "Winterferien", "Vinterferie"),
+            ("2028-04-08", "2028-04-17", "Easter break", "Osterferien", "Påskeferie"),
+            ("2028-05-25", "2028-05-26", "Ascension break", "Ferien zu Christi Himmelfahrt", "Kristi Himmelfartsferie"),
+            ("2028-06-03", "2028-06-05", "Pentecost break", "Pfingstferien", "Pinseferie")
+        ]
+        let scopes = ["DK-KOLDING", "DK-KALUNDBORG", "DK-ROSKILDE","DK-VEJLE","DK-AARHUS","DK-AALBORG","DK-ODENSE"]
+        for (index, language) in ["EN", "DE", "DA"].enumerated() {
+            for scope in scopes {
+                let transport = offlineTransport()
+                let service = HolidayService(transport: transport)
+                let full = try await service.fetchResult(.init(country: "DK", regions: [.init(code: scope, name: scope)],
+                    years: [2026, 2027, 2028], includeSchool: true, language: language))
+                let off = try await service.fetchResult(.init(country: "DK", regions: [.init(code: scope, name: scope)],
+                    years: [2026, 2027, 2028], includeSchool: false, language: language))
+                let school = full.entries.filter { $0.kind == "school-holiday" }
+                XCTAssertFalse(full.entries.isEmpty, scope)
+                XCTAssertEqual(full.entries.filter { $0.kind != "school-holiday" }, off.entries, scope)
+                XCTAssertEqual(full.coverage, off.coverage, scope)
+                XCTAssertFalse(full.coverage.contains { $0.kind == "school-holiday" }, scope)
+                XCTAssertTrue(school.allSatisfy { $0.country == "DK" && !$0.nationwide && $0.regions.contains(scope) }, scope)
+                XCTAssertTrue(transport.requests.isEmpty, scope)
+                XCTAssertEqual(school.filter { $0.regions.contains("DK-KOLDING") }.count, scope == scopes[0] ? 19 : 0, scope)
+                for (start, end, en, de, da) in expected {
+                    let matches = school.filter { $0.start == start && $0.end == end &&
+                        $0.providerType == "School" && $0.temporalScope == "FullDay" &&
+                        $0.regions.contains("DK-KOLDING") }
+                    XCTAssertEqual(matches.count, scope == scopes[0] ? 1 : 0, "\(scope) \(start)")
+                    if scope == scopes[0] { XCTAssertEqual(matches.first?.name, [en, de, da][index]) }
+                }
+            }
+        }
+        print("KOLDING_SWIFT_OK 21 area/language pairs; 19 exact intervals in each target locale")
+    }
