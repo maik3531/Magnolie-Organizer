@@ -1,0 +1,41 @@
+{
+  "reviewCommit": "778f0d4585e77d727b375d9f488581dfb34b0209",
+  "base": "3f6d93004754bde12389d088ba1ca17c1a8c43c3",
+  "patchSha256": "b564970c407dec6bce0f5f29e196ce13d8b8a46ad4e7c57de4a146d7416d418c",
+  "baseBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "factsBlob": "a1bce2d3afb0fca8392d266c83ac97f25f451351",
+  "sourceRun": 47421377802,
+  "sourceJob": 145350498968,
+  "sourceConclusion": "success",
+  "guardRun": 47421377618,
+  "guardJobs": [
+    {
+      "id": 145350498311,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145350498519,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "hunksVerified": 6,
+  "rowsChecked": 23,
+  "originalLines": [
+    "Catalog blob: 8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+    "SOENDERBORG_SOURCE_OK 23 verified intervals and 26 negative controls; 131 old DK entries unchanged",
+    "{\"sources\": [{\"id\": \"dk-soenderborg-current-20261204\", \"url\": \"https://sonderborgkommune.dk/lukkedage-skoler\", \"finalUrl\": \"https://sonderborgkommune.dk/lukkedage-skoler\", \"bytes\": 111943, \"sha256\": \"f9caa00cb30930b865556d3020955bfd20ad5b453ede1aeea5c418ac1d71f597\", \"fetchedAt\": \"2026-12-04T20:43:10.576323+00:00\", \"captureFormat\": \"html\", \"contentType\": \"text/html\", \"rawFileIncluded\": false, \"captureStatus\": \"captured\", \"use\": \"calendar-facts-or-scope\", \"attribution\": \"Sønderborg Kommune, municipal folkeskole calendar; published factual dates and school starts only; incomplete calendar-year coverage.\"}]}",
+    "b564970c407dec6bce0f5f29e196ce13d8b8a46ad4e7c57de4a146d7416d418c  /home/runner/work/_temp/soenderborg.patch",
+    "Baseline rejects unlisted region: DK-SOENDERBORG School holidays are not available for this region.",
+    "Baseline: 63 existing scope/year/language combinations captured",
+    "{\"ok\": true, \"countries\": 36, \"entries\": 3051, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "{\"ok\": true, \"countries\": 36, \"entries\": 3051, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "DK_BASELINE_OK 54 selected municipality responses unchanged; 9 country-only projections differ exclusively by scoped school rows",
+    "DK_SOENDERBORG_HOST_OK 45 checks across 9 new scope/year/language combinations; 54 selected municipality combinations unchanged; 9 country-only projections checked",
+    "Ran 36 tests in 11.642s",
+    "OK",
+    "##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+  ],
+  "patchBlob": "33e34873b1fee0086905c48ed09262135a2a7396"
+}
