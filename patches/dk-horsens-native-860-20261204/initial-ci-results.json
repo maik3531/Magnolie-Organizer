@@ -1,0 +1,53 @@
+{
+  "base": "05d9ab8aed0afdf88a53c1cf9e7568501e88efb3",
+  "review": "7139a6841a5fb3d7268f7bebf3fbb5391604feba",
+  "patchBlob": "d7d540be252a39013ef3f7f6cf8309de0b98c8d8",
+  "run": 47251523985,
+  "jobs": [
+    {
+      "id": 144768179212,
+      "name": "host (swift, macos-15)",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 144768179629,
+      "name": "host (kotlin, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144768179727,
+      "name": "host (csharp, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "guardRun": 47251524176,
+  "guards": [
+    {
+      "id": 144768180044,
+      "name": "windows-update",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144768180521,
+      "name": "storage",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "csharpOriginalLogLines": [
+    "2026-12-04T02:26:10.1950082Z {\"ok\": true, \"countries\": 36, \"entries\": 3046, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "2026-12-04T02:26:10.9976655Z {\"ok\": true, \"countries\": 36, \"entries\": 3046, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "2026-12-04T02:26:35.9929659Z Build succeeded.",
+    "2026-12-04T02:26:35.9930390Z     0 Warning(s)",
+    "2026-12-04T02:26:35.9930731Z     0 Error(s)",
+    "2026-12-04T02:26:35.9931789Z HORSENS_CSHARP_OK 21 area/language pairs; 18 exact intervals in each target locale",
+    "2026-12-04T02:26:36.0043643Z {\"total\":149,\"passed\":149,\"failed\":0,\"runtime\":\"8.0.34\",\"scope\":\"actual C# methods / offline HTTP / Linux source host\"}",
+    "2026-12-04T02:26:36.0044370Z HORSENS_CSHARP_OK 21 area/language pairs; 18 exact intervals in each target locale"
+  ],
+  "scope": "C# actual host on Linux; Kotlin/Swift status only until original logs read; no installed device or release",
+  "reservation": 7398913540
+}
