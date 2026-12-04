@@ -1,0 +1,367 @@
+{
+  "issue": 860,
+  "reservation": 7425254200,
+  "checkedDate": "2026-12-04",
+  "main": "3f6d93004754bde12389d088ba1ca17c1a8c43c3",
+  "catalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "testedCommit": "4b97fc4e0962afe267842d73d308d87de3b0fdee",
+  "originalPatchBlob": "33e34873b1fee0086905c48ed09262135a2a7396",
+  "originalFactsBlob": "a1bce2d3afb0fca8392d266c83ac97f25f451351",
+  "patchSHA256": "b564970c407dec6bce0f5f29e196ce13d8b8a46ad4e7c57de4a146d7416d418c",
+  "runs": [
+    {
+      "id": 47433035527,
+      "head_sha": "4b97fc4e0962afe267842d73d308d87de3b0fdee",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/47433035527"
+    },
+    {
+      "id": 47433035821,
+      "head_sha": "4b97fc4e0962afe267842d73d308d87de3b0fdee",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/47433035821"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 145390990017,
+      "name": "host (swift, macos-15)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Apply exact catalog patch and bind generated data",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Actual CSharp bridge",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Actual Swift service",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual Kotlin service JVM",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "warningLines": 186,
+      "originalResultLines": [
+        "2026-12-04T21:54:18.8722150Z {\"ok\": true, \"countries\": 36, \"entries\": 3051, \"generatedFiles\": 10, \"checkOnly\": false}",
+        "2026-12-04T21:54:20.4460550Z {\"ok\": true, \"countries\": 36, \"entries\": 3051, \"generatedFiles\": 10, \"checkOnly\": true}",
+        "2026-12-04T21:54:24.0376180Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)",
+        "2026-12-04T21:54:24.0376580Z Target: arm64-apple-macosx15.0",
+        "2026-12-04T21:57:14.4491730Z Build complete! (167.01s)",
+        "2026-12-04T21:57:16.5739740Z Test Case '-[BetaCoreTests.HolidayServiceTests testSoenderborgCatalogPatchExactIntervalsAndScope]' passed (1.225 seconds).",
+        "2026-12-04T21:57:16.5743130Z \t Executed 1 test, with 0 failures (0 unexpected) in 1.225 (1.226) seconds",
+        "2026-12-04T21:57:16.5744910Z \t Executed 1 test, with 0 failures (0 unexpected) in 1.225 (1.226) seconds",
+        "2026-12-04T21:57:16.5745830Z \t Executed 1 test, with 0 failures (0 unexpected) in 1.225 (1.227) seconds",
+        "2026-12-04T21:57:16.5746460Z SOENDERBORG_SWIFT_OK 21 area/language pairs; 23 exact intervals in each target locale",
+        "2026-12-04T21:57:16.6141430Z SOENDERBORG_SWIFT_OK 21 area/language pairs; 23 exact intervals in each target locale",
+        "2026-12-04T21:57:19.8208010Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    },
+    {
+      "id": 145390990334,
+      "name": "host (kotlin, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Apply exact catalog patch and bind generated data",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Actual CSharp bridge",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Actual Swift service",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Actual Kotlin service JVM",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "warningLines": 2,
+      "originalResultLines": [
+        "2026-12-04T21:54:20.8690404Z {\"ok\": true, \"countries\": 36, \"entries\": 3051, \"generatedFiles\": 10, \"checkOnly\": false}",
+        "2026-12-04T21:54:21.4050213Z {\"ok\": true, \"countries\": 36, \"entries\": 3051, \"generatedFiles\": 10, \"checkOnly\": true}",
+        "2026-12-04T21:55:21.7784646Z HolidayServiceTest > soenderborgCatalogPatchExactIntervalsAndScope PASSED",
+        "2026-12-04T21:55:36.3881666Z   \"expectedTests\": 68,",
+        "2026-12-04T21:55:36.3883172Z     \"tests\": 68,",
+        "2026-12-04T21:55:36.3883657Z     \"failures\": 0,",
+        "2026-12-04T21:55:36.3883960Z     \"errors\": 0,",
+        "2026-12-04T21:55:36.3884658Z     \"skipped\": 0",
+        "2026-12-04T21:55:36.3885209Z   \"sourcesUnchanged\": true",
+        "2026-12-04T21:55:36.4285243Z SOENDERBORG_KOTLIN_OK",
+        "2026-12-04T21:55:36.6991676Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    },
+    {
+      "id": 145390990375,
+      "name": "host (csharp, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Apply exact catalog patch and bind generated data",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual CSharp bridge",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual Swift service",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Actual Kotlin service JVM",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "warningLines": 4,
+      "originalResultLines": [
+        "2026-12-04T21:54:20.1786496Z {\"ok\": true, \"countries\": 36, \"entries\": 3051, \"generatedFiles\": 10, \"checkOnly\": false}",
+        "2026-12-04T21:54:20.7310973Z {\"ok\": true, \"countries\": 36, \"entries\": 3051, \"generatedFiles\": 10, \"checkOnly\": true}",
+        "2026-12-04T21:54:40.6882621Z Build succeeded.",
+        "2026-12-04T21:54:40.6882918Z     0 Warning(s)",
+        "2026-12-04T21:54:40.6883179Z     0 Error(s)",
+        "2026-12-04T21:54:40.6884086Z SOENDERBORG_CSHARP_OK 21 area/language pairs; 23 exact intervals in each target locale",
+        "2026-12-04T21:54:40.6946541Z {\"total\":149,\"passed\":149,\"failed\":0,\"runtime\":\"8.0.34\",\"scope\":\"actual C# methods / offline HTTP / Linux source host\"}",
+        "2026-12-04T21:54:40.6949233Z SOENDERBORG_CSHARP_OK 21 area/language pairs; 23 exact intervals in each target locale",
+        "2026-12-04T21:54:41.0682482Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    },
+    {
+      "id": 145390991061,
+      "name": "storage",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check every introduced commit against a trusted base",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Exercise storage transaction and Git boundary failures",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare the existing release-gate test dependencies",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify storage export and existing release authorization",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 145390991573,
+      "name": "windows-update",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Restore the existing locked test dependencies",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check the Windows update URL, signature and download boundary",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "EN/DE/DA targeted; 17 other UI languages not tested by this probe",
+    "No installed GUI/device/package or Intel acceptance",
+    "Independent source confirmation and product integration remain open",
+    "Python/source results only from previous unchanged patch; no rerun",
+    "No yearly deletion authority"
+  ]
+}
