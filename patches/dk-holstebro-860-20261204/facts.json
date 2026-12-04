@@ -1,0 +1,91 @@
+{
+  "current": "https://www.holstebro.dk/ferieplaner",
+  "rows": [
+    [
+      "2026-10-10",
+      "2026-10-18",
+      "autumn",
+      "10. oktober 2026 til og med 18. oktober 2026 - Efterårsferie"
+    ],
+    [
+      "2026-12-19",
+      "2027-01-04",
+      "christmas",
+      "19. december 2026 til og med 4. januar 2027 - Juleferie"
+    ],
+    [
+      "2027-02-13",
+      "2027-02-21",
+      "winter",
+      "13. februar 2027 til og med 21. februar 2027 - Vinterferie"
+    ],
+    [
+      "2027-03-20",
+      "2027-03-29",
+      "easter",
+      "20. marts 2027 til og med 29. marts 2027 - Påskeferie"
+    ],
+    [
+      "2027-05-06",
+      "2027-05-09",
+      "ascension",
+      "6. maj 2027 til og med 9. maj 2027 - Kristi Himmelfart"
+    ],
+    [
+      "2027-05-15",
+      "2027-05-17",
+      "pentecost",
+      "15. maj 2027 til og med 17. maj 2027 - Pinseferie"
+    ],
+    [
+      "2027-06-26",
+      "2027-08-10",
+      "summer",
+      "26. juni 2027 - Sommerferien starter",
+      "11. august 2027 - Skolestart"
+    ],
+    [
+      "2027-10-16",
+      "2027-10-24",
+      "autumn",
+      "16. oktober 2027 til og med 24. oktober 2027 - Efterårsferie"
+    ],
+    [
+      "2027-12-18",
+      "2028-01-02",
+      "christmas",
+      "18. december 2027 til og med 2. januar 2028 - Juleferie"
+    ],
+    [
+      "2028-02-12",
+      "2028-02-20",
+      "winter",
+      "12. februar 2028 til og med 20. februar 2028 - Vinterferie"
+    ],
+    [
+      "2028-04-08",
+      "2028-04-17",
+      "easter",
+      "8. april 2028 til og med 17. april 2028 - Påskeferie"
+    ],
+    [
+      "2028-05-25",
+      "2028-05-28",
+      "ascension",
+      "25. maj 2028 til og med 28. maj 2028 - Kristi Himmelfart"
+    ],
+    [
+      "2028-06-03",
+      "2028-06-05",
+      "pentecost_constitution",
+      "3. juni 2028 til og med 5. juni 2028 - Pinseferie inkl. Grundlovsdag"
+    ],
+    [
+      "2026-06-27",
+      "2026-08-09",
+      "summer",
+      "sidste lørdag i juni",
+      "10. august 2026 - Skolestart"
+    ]
+  ]
+}
