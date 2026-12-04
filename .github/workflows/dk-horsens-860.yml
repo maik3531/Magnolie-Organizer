@@ -2,17 +2,23 @@ name: Horsens source audit 860
 on:
   push:
     branches: [review/dk-horsens-860-20261204]
+    paths: ['patches/dk-horsens-860-20261204/catalog.patch', 'patches/dk-horsens-860-20261204/verify_host.py', '.github/workflows/dk-horsens-860.yml']
 permissions:
   contents: read
 jobs:
   source:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: node patches/dk-horsens-860-20261204/audit.cjs .
       - run: |
-          curl --fail --silent --show-error --location --max-time 45 https://horsens.dk/ferieplaner -o "$RUNNER_TEMP/horsens.html"
-          python3 patches/dk-horsens-860-20261204/verify_raw.py "$RUNNER_TEMP/horsens.html"
+          node patches/dk-horsens-860-20261204/audit.cjs .
+          python3 patches/dk-horsens-860-20261204/verify_host.py baseline "$RUNNER_TEMP/old.json"
+          git apply --check patches/dk-horsens-860-20261204/catalog.patch
+          git apply patches/dk-horsens-860-20261204/catalog.patch
+          python3 tools/generate_holiday_catalog.py
+          python3 tools/generate_holiday_catalog.py --check
+          python3 patches/dk-horsens-860-20261204/verify_host.py after "$RUNNER_TEMP/old.json"
+          python3 -m unittest discover -s magnolie-organizer/pruefungen -p test_holiday_fetch_coverage.py
