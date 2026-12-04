@@ -1,0 +1,90 @@
+{
+  "commit": "50ca51cef27edd135447cb121c718706c34fdb75",
+  "run": 47272942369,
+  "jobs": [
+    {
+      "id": 144839703781,
+      "name": "host (swift, macos-15)",
+      "status": "completed",
+      "conclusion": "success",
+      "patchAndGenerator": "success"
+    },
+    {
+      "id": 144839704070,
+      "name": "host (csharp, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "patchAndGenerator": "success"
+    },
+    {
+      "id": 144839704179,
+      "name": "host (kotlin, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "patchAndGenerator": "success"
+    }
+  ],
+  "logs": {
+    "host (csharp, ubuntu-24.04)": [
+      "2026-12-04T05:19:11.3792094Z {\"ok\": true, \"countries\": 36, \"entries\": 3045, \"generatedFiles\": 10, \"checkOnly\": false}",
+      "2026-12-04T05:19:11.9214442Z {\"ok\": true, \"countries\": 36, \"entries\": 3045, \"generatedFiles\": 10, \"checkOnly\": true}",
+      "2026-12-04T05:19:31.7909319Z HERNING_CSHARP_OK 21 area/language pairs; 17 exact intervals in each target locale",
+      "2026-12-04T05:19:31.7994259Z {\"total\":149,\"passed\":149,\"failed\":0,\"runtime\":\"8.0.34\",\"scope\":\"actual C# methods / offline HTTP / Linux source host\"}",
+      "2026-12-04T05:19:31.7994836Z HERNING_CSHARP_OK 21 area/language pairs; 17 exact intervals in each target locale"
+    ],
+    "host (swift, macos-15)": [
+      "2026-12-04T05:18:57.2073940Z Image: macos-15-arm64",
+      "2026-12-04T05:19:07.5246220Z {\"ok\": true, \"countries\": 36, \"entries\": 3045, \"generatedFiles\": 10, \"checkOnly\": false}",
+      "2026-12-04T05:19:08.7433160Z {\"ok\": true, \"countries\": 36, \"entries\": 3045, \"generatedFiles\": 10, \"checkOnly\": true}",
+      "2026-12-04T05:19:11.8494620Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)",
+      "2026-12-04T05:19:11.8495080Z Target: arm64-apple-macosx15.0",
+      "2026-12-04T05:20:53.3045840Z 283 |                 column.title = definition.0; column.width = definition.1; column.minWidth = 80",
+      "2026-12-04T05:21:51.6766040Z Build complete! (157.05s)",
+      "2026-12-04T05:21:53.2975000Z Test Case '-[BetaCoreTests.HolidayServiceTests testHerningCatalogPatchExactIntervalsAndScope]' started.",
+      "2026-12-04T05:21:53.2976140Z Test Case '-[BetaCoreTests.HolidayServiceTests testHerningCatalogPatchExactIntervalsAndScope]' passed (0.853 seconds).",
+      "2026-12-04T05:21:53.2977920Z \t Executed 1 test, with 0 failures (0 unexpected) in 0.853 (0.853) seconds",
+      "2026-12-04T05:21:53.2979490Z \t Executed 1 test, with 0 failures (0 unexpected) in 0.853 (0.853) seconds",
+      "2026-12-04T05:21:53.2981270Z \t Executed 1 test, with 0 failures (0 unexpected) in 0.853 (0.855) seconds",
+      "2026-12-04T05:21:53.2982390Z HERNING_SWIFT_OK 21 area/language pairs; 17 exact intervals in each target locale",
+      "2026-12-04T05:21:53.3365850Z HERNING_SWIFT_OK 21 area/language pairs; 17 exact intervals in each target locale"
+    ],
+    "host (kotlin, ubuntu-24.04)": [
+      "2026-12-04T05:19:05.4125594Z {\"ok\": true, \"countries\": 36, \"entries\": 3045, \"generatedFiles\": 10, \"checkOnly\": false}",
+      "2026-12-04T05:19:06.2120020Z {\"ok\": true, \"countries\": 36, \"entries\": 3045, \"generatedFiles\": 10, \"checkOnly\": true}",
+      "2026-12-04T05:20:15.4103449Z HolidayServiceTest > herningCatalogPatchExactIntervalsAndScope PASSED",
+      "2026-12-04T05:20:24.3061153Z BUILD SUCCESSFUL in 1m 15s",
+      "2026-12-04T05:20:24.4923895Z {",
+      "2026-12-04T05:20:24.4924969Z   \"scope\": \"actual Kotlin/JUnit service host tests; no Android runtime, APK or device acceptance\",",
+      "2026-12-04T05:20:24.4926510Z   \"checkoutCommit\": \"50ca51cef27edd135447cb121c718706c34fdb75\",",
+      "2026-12-04T05:20:24.4927230Z   \"inputSHA256\": {",
+      "2026-12-04T05:20:24.4929149Z     \"Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DAV.kt\": \"6ba73b3361e36684fd5949cfba05c712fe349d299a93248167cfad3d52b4a753\",",
+      "2026-12-04T05:20:24.4930852Z     \"Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/StandardBase64.kt\": \"782141a3693546cbaddf03248ae35ff226f4635b8f61967a05397596933ac4b5\",",
+      "2026-12-04T05:20:24.4932653Z     \"Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt\": \"08b7877224a8e57ed4577bf2c242d4349cd68fb904c0c8ed54f1f976084948a2\",",
+      "2026-12-04T05:20:24.4934942Z     \"Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt\": \"386e72516f86be120e0b34db6a49726f96a47369897c1c84f911f93de750fc6a\",",
+      "2026-12-04T05:20:24.4936796Z     \"Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt\": \"143c0d3f6634cd704a3df47676277fb7ad71d8a23084a626874438779afca3ae\",",
+      "2026-12-04T05:20:24.4938110Z     \"Magnolie-Organizer-Android-Tablet-Beta/build.gradle.kts\": \"31dbddd1c1db50a88ce0777f6bf6e75cdcdde59f19ad6b7932bbeeaf2cf949bc\",",
+      "2026-12-04T05:20:24.4939440Z     \"Magnolie-Organizer-Android-Tablet-Beta/app/build.gradle.kts\": \"83471b683384cf33a38e5204650b5ab3e3c243c399314d0a153fa875699f5c08\",",
+      "2026-12-04T05:20:24.4940543Z     \"magnolie-notes/gradlew\": \"734b3879d3501dce471cf0522d3bcbafe76873d9fc5129345b67fb43bd15e933\",",
+      "2026-12-04T05:20:24.4941485Z     \"magnolie-notes/gradle/wrapper/gradle-wrapper.jar\": \"81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f\",",
+      "2026-12-04T05:20:24.4942523Z     \"magnolie-notes/gradle/wrapper/gradle-wrapper.properties\": \"f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0\"",
+      "2026-12-04T05:20:24.4943213Z   },",
+      "2026-12-04T05:20:24.4943410Z   \"expectedTests\": 68,",
+      "2026-12-04T05:20:24.4943631Z   \"executed\": true,",
+      "2026-12-04T05:20:24.4943837Z   \"prepareOnly\": false,",
+      "2026-12-04T05:20:24.4944048Z   \"exitCode\": 0,",
+      "2026-12-04T05:20:24.4944241Z   \"junit\": {",
+      "2026-12-04T05:20:24.4944420Z     \"tests\": 68,",
+      "2026-12-04T05:20:24.4944607Z     \"failures\": 0,",
+      "2026-12-04T05:20:24.4944871Z     \"errors\": 0,",
+      "2026-12-04T05:20:24.4945054Z     \"skipped\": 0",
+      "2026-12-04T05:20:24.4945227Z   },",
+      "2026-12-04T05:20:24.4945408Z   \"sourcesUnchanged\": true",
+      "2026-12-04T05:20:24.4945626Z }",
+      "2026-12-04T05:20:24.5607795Z HERNING_KOTLIN_OK"
+    ]
+  },
+  "guardRun": 47272942499,
+  "scope": "Final original CI excerpts, 3/3 success. Swift macOS ARM64 targeted source XCTest; Kotlin JVM and C# Linux source host only. No installed device/package or Intel acceptance. January–May 2026 not established; no full-year deletion authority. No rerun or product modification.",
+  "swiftWarningLineOccurrences": 184,
+  "patchBlob": "f931dff1473c93632677e9e1d4c308846be86b7c"
+}
