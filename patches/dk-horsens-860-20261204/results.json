@@ -1,0 +1,9 @@
+{
+  "checks": 95,
+  "negativeMutationsDetected": 5,
+  "negativeMutations": 5,
+  "catalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "runner": "V8 connector JS; Node wrapper not separately run",
+  "rawSource": "local curl exit 6 DNS",
+  "productTests": 0
+}
