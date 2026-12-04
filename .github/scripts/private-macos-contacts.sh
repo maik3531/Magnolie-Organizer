@@ -21,7 +21,7 @@ esac
 scope="${MAC_EXISTING_DMG_SCOPE:-contacts}"
 case "$scope" in
     contacts|calendar) ;;
-    restore|matrix)
+    restore|matrix|matrix-special)
         previous_run=47359533281
         if [[ $MAC_ARCH == arm64 ]]; then
             commit=efc75cf042cfdd01e8fedcdda39411fbbc284f4f
@@ -101,19 +101,34 @@ case "${1:-}" in
         codesign --verify --deep --strict "$installed" > "$evidence/codesign.log" 2>&1
         hdiutil detach "$mount" >> "$evidence/mount.log" 2>&1
         mounted=false
-        if [[ $scope == matrix ]]; then
+        if [[ $scope == matrix || $scope == matrix-special ]]; then
             oracle="$product/port-adapters/tests/timezone-interop-oracle.json"
             printf '%s  %s\n' 03c3278c744c8e121c3cdb4d1b6f7b3518adebdb10bca36affb3b7a6def72238 "$oracle" |
                 shasum -a 256 -c -
             swiftc -swift-version 5 -parse-as-library .github/scripts/private-macos-timezone-matrix.swift \
                 -o "$scratch/matrix-host" > "$evidence/matrix-build.log" 2>&1
-            "$scratch/matrix-host" "$installed/Contents/Resources/UI/web/index.html" \
-                .github/scripts/private-macos-timezone-matrix.js "$oracle" "$evidence/matrix-ui-result.json" \
-                > "$evidence/matrix-runtime.log" 2>&1
-            jq -e '.result=="pass" and .assertions==444 and .clocks==37 and
-                .phases==["UTC","America/New_York","UTC"] and .nativeWorker==true and .workerResponses>=222' \
-                "$evidence/matrix-ui-result.json" > /dev/null
+            matrix_script=.github/scripts/private-macos-timezone-matrix.js
             test_scope='native WKWebView timezone matrix from exact DMG web resources'
+            if [[ $scope == matrix-special ]]; then
+                cases=.github/scripts/private-macos-timezone-special-cases.js
+                printf '%s  %s\n' 2923f2c3bbd16cd51e49f93eb8307e8162a6b2697d28362924efb1b9130843a8 "$cases" |
+                    shasum -a 256 -c - > "$evidence/special-cases-sha256.txt"
+                {
+                    sed '/^try {$/,$d' "$matrix_script"
+                    printf '\nconst initialize = data => window.MacBeta.receive("init", data);\n'
+                    cat "$cases"
+                } > "$scratch/matrix-special.js"
+                matrix_script="$scratch/matrix-special.js"
+                test_scope='native WKWebView timezone special cases from exact DMG web resources'
+            fi
+            "$scratch/matrix-host" "$installed/Contents/Resources/UI/web/index.html" \
+                "$matrix_script" "$oracle" "$evidence/matrix-ui-result.json" \
+                > "$evidence/matrix-runtime.log" 2>&1
+            jq -e --arg scope "$scope" '.result=="pass" and .phases==["UTC","America/New_York","UTC"]
+                and .nativeWorker==true and .payloadSHA256=="2e6b1c9da8c9b2a98d8b9c9c6addb4b93b6de37a19e76120361eff245cc87e9c"
+                and (if $scope=="matrix-special" then .assertions==48 and (.rows|length)==48 and .workerResponses>=24
+                     else .assertions==444 and .clocks==37 and .workerResponses>=222 end)' \
+                "$evidence/matrix-ui-result.json" > /dev/null
         elif [[ $scope == restore ]]; then
             python3 -B .github/scripts/private-macos-calendar-import.py --restore "$installed" "$evidence" \
                 "$gui/packagecheck/contact-ui.js" "$fixtures"
