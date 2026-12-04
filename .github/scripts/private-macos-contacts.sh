@@ -44,7 +44,22 @@ case "${1:-}" in
         tar -xOf "$archive" "return/$filename" > "$image"
         printf '%s  %s\n' "$image_sha" "$image" | shasum -a 256 -c -
         ;;
-    verify)
+    verify|verify-built)
+        smoke=()
+        if [[ $1 == verify-built ]]; then
+            [[ $scope == calendar ]]
+            built="$RUNNER_TEMP/private-mac-package"
+            [[ -f $built/package-verified ]]
+            image="$built/return/$filename"
+            commit="${MAC_SOURCE_COMMIT:?}"
+            image_sha=$(jq -er --arg name "$filename" \
+                '.image | select(.name==$name) | .sha256 | select(test("^[a-f0-9]{64}$"))' \
+                "$built/return/candidate.json")
+            [[ $(git -C "$built/product" rev-parse HEAD) == "$commit" ]]
+            evidence="$built/proof/native-calendar-import"
+            mkdir "$scratch" "$evidence"
+            smoke=("$built/proof/native/bundle-smoke.json")
+        fi
         product="$GITHUB_WORKSPACE/mac-contact-fixtures"
         gui="$GITHUB_WORKSPACE/mac-contact-driver"
         [[ $(git -C "$gui" rev-parse HEAD) == 775bd7e7463be1db6611f316ad1bcbc3dee20de0 ]]
@@ -76,7 +91,7 @@ case "${1:-}" in
         mounted=false
         if [[ $scope == calendar ]]; then
             python3 -B .github/scripts/private-macos-calendar-import.py "$installed" "$evidence" \
-                "$gui/packagecheck/contact-ui.js" "$fixtures/golden-komplex.ics"
+                "$gui/packagecheck/contact-ui.js" "$fixtures/golden-komplex.ics" ${smoke[@]+"${smoke[@]}"}
             jq -e --arg arch "$MAC_ARCH" '.result=="pass" and .arch==$arch and
                 .observedNativePanels==2 and .repeatedImportSkipped==true and .normalCloseAndReopen==true' \
                 "$evidence/calendar-ui-result.json" > /dev/null

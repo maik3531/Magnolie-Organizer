@@ -14,6 +14,12 @@ on:
       source_sha256:
         description: SHA-256 of the private shallow Git source archive
         type: string
+      intel_source_commit:
+        description: Optional different source commit for the Intel macOS package
+        type: string
+      intel_source_sha256:
+        description: SHA-256 of the separate private Intel shallow Git source archive
+        type: string
       private_intel_only:
         description: Run only Intel in the private DMG lane
         type: boolean
@@ -261,8 +267,8 @@ jobs:
     timeout-minutes: 65
     env:
       MAC_ARCH: ${{ matrix.arch }}
-      MAC_SOURCE_COMMIT: ${{ inputs.source_commit }}
-      MAC_SOURCE_SHA256: ${{ inputs.source_sha256 }}
+      MAC_SOURCE_COMMIT: ${{ matrix.arch == 'x86_64' && inputs.intel_source_commit || inputs.source_commit }}
+      MAC_SOURCE_SHA256: ${{ matrix.arch == 'x86_64' && inputs.intel_source_sha256 || inputs.source_sha256 }}
       MAC_PRIOR_HOST_EVIDENCE: ${{ inputs.prior_intel_host_evidence }}
       MAC_PRIOR_RELEASE_EVIDENCE: ${{ inputs.prior_intel_release_evidence }}
       MAC_EXISTING_DMG_SCOPE: ${{ inputs.verify_calendar_import && 'calendar' || 'contacts' }}
@@ -288,16 +294,8 @@ jobs:
         if: ${{ !inputs.verify_existing_dmg }}
         shell: bash
         run: bash .github/scripts/private-macos-package.sh build
-      - name: Return package and evidence through private storage
-        if: always() && !cancelled() && !inputs.verify_existing_dmg
-        shell: bash
-        env:
-          PACKAGE_PROJECT: ${{ secrets.PACKAGE_PROJECT }}
-          PACKAGE_USER: ${{ secrets.PACKAGE_USER }}
-          PACKAGE_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
-        run: bash .github/scripts/private-macos-package.sh transfer
       - name: Check out the reviewed native file-picker driver
-        if: inputs.verify_existing_dmg
+        if: inputs.verify_existing_dmg || inputs.verify_calendar_import
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: 775bd7e7463be1db6611f316ad1bcbc3dee20de0
@@ -305,7 +303,7 @@ jobs:
           sparse-checkout: packagecheck
           persist-credentials: false
       - name: Check out byte-identical import fixtures
-        if: inputs.verify_existing_dmg
+        if: inputs.verify_existing_dmg || inputs.verify_calendar_import
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: eb485ff824012febf140d689b433da2e0f4adfe5
@@ -325,6 +323,19 @@ jobs:
         shell: bash
         timeout-minutes: 8
         run: bash .github/scripts/private-macos-contacts.sh verify
+      - name: Verify native ICS reimport from the freshly built DMG
+        if: inputs.verify_calendar_import && !inputs.verify_existing_dmg
+        shell: bash
+        timeout-minutes: 8
+        run: bash .github/scripts/private-macos-contacts.sh verify-built
+      - name: Return package and evidence through private storage
+        if: always() && !cancelled() && !inputs.verify_existing_dmg
+        shell: bash
+        env:
+          PACKAGE_PROJECT: ${{ secrets.PACKAGE_PROJECT }}
+          PACKAGE_USER: ${{ secrets.PACKAGE_USER }}
+          PACKAGE_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
+        run: bash .github/scripts/private-macos-package.sh transfer
       - name: Return only import-test evidence through private storage
         if: always() && !cancelled() && inputs.verify_existing_dmg
         shell: bash

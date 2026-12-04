@@ -38,7 +38,7 @@ def verify_series(book, fixture):
                                             "icsAnzeigeZeitzone", "icsKomplex", "icsSerienUid", "icsRoundtrip")}
 
 
-def main(bundle, evidence, driver, fixture):
+def main(bundle, evidence, driver, fixture, smoke=None):
     profile = Path.home() / "Library/Application Support/io.gitlab.maik3531.MagnolieOrganizer.macOSBeta"
     document = profile / "organizer.json"
     runner = evidence.parent / "calendar-import-ui.js"
@@ -83,8 +83,19 @@ finders.duplicate = {roles:['AXStaticText','AXGroup'],
         ax("chooseFile", fixture)
         ax(expected, "observe")
 
-    if bundle.suffix != ".app" or not bundle.is_dir() or profile.exists() or ax("running") != "0":
-        raise RuntimeError("Expected an installed app without a running instance or prior profile")
+    if bundle.suffix != ".app" or not bundle.is_dir() or ax("running") != "0":
+        raise RuntimeError("Expected an installed app without a running instance")
+    if smoke is not None:
+        report = json.loads(smoke.read_text(encoding="utf-8"))
+        assert report["normalQuit"] and report["reopenedProfileAtomicallySaved"]
+        assert not profile.is_symlink() and not document.is_symlink()
+        assert hashlib.sha256(document.read_bytes()).hexdigest() == report["reopenedProfileSHA256"]
+        previous = profile.with_name(profile.name + ".hosted-smoke")
+        if previous.exists() or previous.is_symlink():
+            raise RuntimeError("The isolated smoke profile destination already exists")
+        profile.rename(previous)
+    if profile.exists() or profile.is_symlink():
+        raise RuntimeError("Existing profile refused")
     profile.mkdir(mode=0o700)
     document.write_text(json.dumps({
         "termine": [], "aufgaben": [], "kontakte": [], "notizen": [], "futureRoot": {"test": "810-ics"},
@@ -95,6 +106,7 @@ finders.duplicate = {roles:['AXStaticText','AXGroup'],
         import_file("imported")
         close()
         imported = verify_series(book(), fixture)
+        (evidence / "first-saved-series.json").write_text(json.dumps(imported, ensure_ascii=False), encoding="utf-8")
         inode = document.stat().st_ino
 
         launch()
@@ -103,9 +115,12 @@ finders.duplicate = {roles:['AXStaticText','AXGroup'],
         assert document.stat().st_ino != inode, "Reopened app did not write the book on normal closure"
         assert verify_series(book(), fixture) == imported
     except Exception:
-        if ax("running") == "1":
-            (evidence / "calendar-ui-tree.txt").write_text(ax("inspect"), encoding="utf-8")
-            close()
+        try:
+            if ax("running") == "1":
+                (evidence / "calendar-ui-tree.txt").write_text(ax("inspect"), encoding="utf-8")
+                close()
+        except (RuntimeError, subprocess.SubprocessError) as error:
+            print(f"Cleanup: {error}", file=sys.stderr)
         raise
 
     (evidence / "calendar-ui-result.json").write_text(json.dumps({
