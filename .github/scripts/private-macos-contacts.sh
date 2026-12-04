@@ -21,7 +21,7 @@ esac
 scope="${MAC_EXISTING_DMG_SCOPE:-contacts}"
 case "$scope" in
     contacts|calendar) ;;
-    restore|matrix|matrix-special)
+    restore|matrix|matrix-special|markers)
         previous_run=47359533281
         if [[ $MAC_ARCH == arm64 ]]; then
             commit=efc75cf042cfdd01e8fedcdda39411fbbc284f4f
@@ -129,6 +129,13 @@ case "${1:-}" in
                 and (if $scope=="matrix-special" then .assertions==48 and (.rows|length)==48 and .workerResponses>=24
                      else .assertions==444 and .clocks==37 and .workerResponses>=222 end)' \
                 "$evidence/matrix-ui-result.json" > /dev/null
+        elif [[ $scope == markers ]]; then
+            python3 -B .github/scripts/private-macos-calendar-import.py --markers "$installed" "$evidence" \
+                "$gui/packagecheck/contact-ui.js" "$fixtures" > "$evidence/marker-runtime.log" 2>&1
+            jq -e --arg arch "$MAC_ARCH" '.result=="pass" and .arch==$arch and .observedNativePanels==3
+                and .normalCloseAndReopen==true and .separateReimportProfile==true and (.verifiedCases|length)==4' \
+                "$evidence/markers-ui-result.json" > /dev/null
+            test_scope='native marker timezone import, export and separate reimport'
         elif [[ $scope == restore ]]; then
             python3 -B .github/scripts/private-macos-calendar-import.py --restore "$installed" "$evidence" \
                 "$gui/packagecheck/contact-ui.js" "$fixtures"
