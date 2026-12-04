@@ -1,5 +1,15 @@
 # Aktueller Arbeitsstand
 
+## Notes – plattformübergreifende Release-Prüfung (#899)
+
+Die beiden TCP-Tests für den privaten Notizen- und Aufgabenabgleich prüfen
+nach Abschluss direkt, dass die ausgehenden Transfer- und Chunk-Einträge aus
+dem Testdatenspeicher entfernt wurden. Beide Fälle bestanden im gezielten
+Wiederanlauf mit den Linux- und Windows-Testgegenstellen in 35,41 Sekunden.
+Gradle kompilierte den geänderten Kotlin-Test und verwendete die bestehende
+App-Kompilierung weiter. Die breitere Cross-Suite und die Paketfreigabe
+stehen separat aus. [Prüfstand in #899](https://github.com/maik3531/Magnolie-Organizer/issues/899).
+
 ## Tablet-Produktionsbau – #810
 
 Bei einem auf 800 × 390 CSS-Pixel verkleinerten Fenster konnte der

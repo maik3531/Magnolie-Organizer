@@ -223,14 +223,19 @@ class PersonalSyncActorTransportTest {
             assertEquals(JsonPrimitive(true), result["phone_book_report_receipt"])
             if (!windows) assertEquals(JsonPrimitive(true), result["attachment_request_retried"])
             assertEquals(JsonPrimitive(false), result["gui_adoption"]); assertEquals(JsonPrimitive(false), result["book_persisted"])
+            val actorId = result.string("actor_id")
             @Suppress("UNCHECKED_CAST")
             val handles = field(TelefonWerk::class.java, "personalActorHandles").get(runtime) as Map<String, PersonalActorHandle>
-            assertTrue(runtime.personalActorJournal.stopped(requireNotNull(handles[result.string("actor_id")])))
-            val pendingAttachments = TelefonQueue::class.java.getDeclaredMethod("hasAuthenticatedOutgoingAttachments", String::class.java, String::class.java)
-                .apply { isAccessible = true }.invoke(field(TelefonWerk::class.java, "queue").get(runtime), host.string("device_id"), result.string("actor_id")) as Boolean
-            assertFalse("Native transfer completion left outgoing attachment chunks retained", pendingAttachments)
-            assertTrue((field(TelefonWerk::class.java, "queue").get(runtime) as TelefonQueue).readyPersonalBatches()
-                .none { it.first == PersonalSyncActor.storagePeer(result.string("actor_id")) })
+            assertTrue(runtime.personalActorJournal.stopped(requireNotNull(handles[actorId])))
+            val privatePeer = PersonalSyncActor.storagePeer(actorId)
+            val database = (field(TelefonQueue::class.java, "helper").get(queue) as TelefonDatenbank).readableDatabase
+            for (table in listOf("personal_attachment_transfer", "personal_attachment_chunk")) {
+                database.query(table, arrayOf("sha256"), "peer_id IN (?, ?) AND run_id=? AND direction='outgoing'",
+                    arrayOf(peerId, privatePeer, actorId), null, null, null).use { rows ->
+                    assertFalse("Native transfer completion retained outgoing rows in $table", rows.moveToFirst())
+                }
+            }
+            assertTrue(queue.readyPersonalBatches().none { it.first == privatePeer })
             assertEquals(setOf("phone-note"), documents.bestand.value.notizen.map { it.id }.toSet())
             assertEquals(setOf("phone-task"), documents.bestand.value.aufgaben.map { it.id }.toSet())
         } finally {
