@@ -1,0 +1,40 @@
+{
+  "reviewCommit": "1c0d5d78b14a74a2788fbafe42f9640493b48eae",
+  "patchBlob": "14ba35b94131ee9dd34c73992422a3aa31a9f986",
+  "factsBlob": "915a224b1ef7714d13ef16d360a961a5497d2539",
+  "run": 47354640103,
+  "jobs": [
+    {
+      "id": 145115806617,
+      "name": "host (kotlin, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145115807166,
+      "name": "host (swift, macos-15)",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 145115807267,
+      "name": "host (csharp, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "kotlinOriginalLines": [
+    "2026-12-04T14:30:38.9494211Z {\"ok\": true, \"countries\": 36, \"entries\": 3050, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "2026-12-04T14:30:39.5141922Z {\"ok\": true, \"countries\": 36, \"entries\": 3050, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "2026-12-04T14:31:33.2303293Z HolidayServiceTest > vardeCatalogPatchExactIntervalsAndScope PASSED",
+    "2026-12-04T14:31:48.1047245Z BUILD SUCCESSFUL in 1m 6s",
+    "2026-12-04T14:31:48.2649152Z   \"junit\": {",
+    "2026-12-04T14:31:48.2649418Z     \"tests\": 68,",
+    "2026-12-04T14:31:48.2649707Z     \"failures\": 0,",
+    "2026-12-04T14:31:48.2650028Z     \"errors\": 0,",
+    "2026-12-04T14:31:48.2650300Z     \"skipped\": 0",
+    "2026-12-04T14:31:48.2651591Z   \"sourcesUnchanged\": true",
+    "2026-12-04T14:31:48.3062840Z VARDE_KOTLIN_OK"
+  ],
+  "scope": "JVM-JUnit source host; no Android runtime or APK acceptance. Swift original logs still need evaluation."
+}

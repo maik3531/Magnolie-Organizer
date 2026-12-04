@@ -4,6 +4,8 @@ Main `774a68cc6cbd86fcc44d6a38236611e0faa9bcc0`, Katalogblob `8cc2b34395bd5b57cb
 
 **C#-Nachtrag desselben Laufs:** [Original-Ergebniszeilen und Jobstatus](dk-varde-native-860-20261204/csharp-ci-results.json) auf dem Monitoringzweig; [C#-Originaljob](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47354640103/job/145115807267) completed/success, 149/149, .NET 8.0.34/Linux, 0 Compilerwarnungen/-fehler, VARDE_CSHARP_OK 21 Gebiets-/Sprachpaare und 22 genaue Intervalle je Zielsprache. Generator/--check 3050 Einträge/10 Ausgaben. Guard 47354640104 2/2 erfolgreich; Node-20-Veraltungswarnung. Kotlin/Swift-Endprotokolle weiter auszuwerten; keine Wiederholung der C#-Probe.
 
+**Kotlin-Nachtrag desselben Laufs:** [Original-Ergebniszeilen und Jobstatus](dk-varde-native-860-20261204/kotlin-ci-results.json); [Kotlin-Originaljob](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47354640103/job/145115806617) completed/success, 68/68 JVM-JUnit, keine Fehler/Skips, sourcesUnchanged true, vardeCatalogPatchExactIntervalsAndScope PASSED und VARDE_KOTLIN_OK. Keine Android-Geräte-/APK-Prüfung. Nur Swift-Endprotokoll noch auszuwerten; keine Wiederholung der C#/Kotlin-Proben.
+
 ---
 
 ## 04.12.2026 – #860 Varde: 22 kommunale Schulzeilen geprüft zur Übernahme
