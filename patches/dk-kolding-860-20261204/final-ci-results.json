@@ -1,0 +1,52 @@
+{
+  "run": 47314149456,
+  "job": 144976748516,
+  "commit": "d7da2e2d4dbfcdf714fa00a801e00c7b3acddfa0",
+  "patchSha256": "b750f6ee380f65043ed9e173f64ab1ed6c056997f41d472d11cae0551da5c836",
+  "hunks": 6,
+  "originalCatalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "sourceMetadata": [
+    {
+      "id": "dk-kolding-current-20261204",
+      "url": "https://www.kolding.dk/borger/skole-og-uddannelse/ferier-lukning-og-behovsaabent",
+      "finalUrl": "https://www.kolding.dk/borger/skole-og-uddannelse/ferier-lukning-og-behovsaabent",
+      "bytes": 46483,
+      "sha256": "538bdaaf272a605cf7d02ecc95336232cc0a20241b2e57e912b98af446724831",
+      "fetchedAt": "2026-12-04T10:15:52.081231+00:00",
+      "captureFormat": "html",
+      "contentType": "text/html",
+      "rawFileIncluded": false,
+      "captureStatus": "captured",
+      "use": "calendar-facts-or-scope",
+      "attribution": "Kolding Kommune, municipal school calendar; published factual dates only; incomplete coverage."
+    },
+    {
+      "id": "dk-kolding-historic-20261204",
+      "url": "https://forbundsskolen.aula.dk/sites/forbundsskolen.aula.dk/files/arkiv/Download_filer/Ferieplan%20for%20skole%C3%A5ret%202025-2026.pdf",
+      "finalUrl": "https://forbundsskolen.aula.dk/sites/forbundsskolen.aula.dk/files/arkiv/Download_filer/Ferieplan%20for%20skole%C3%A5ret%202025-2026.pdf",
+      "bytes": 62197,
+      "sha256": "de1e5c08009078a2d001c01543cd8b4650c4223b3ffc7f9a6568e9b137c4e33b",
+      "fetchedAt": "2026-12-04T10:15:52.439799+00:00",
+      "captureFormat": "pdf",
+      "contentType": "application/pdf",
+      "rawFileIncluded": false,
+      "captureStatus": "captured",
+      "use": "calendar-facts-or-scope",
+      "attribution": "Kolding Kommune, municipal school calendar; published factual dates only; incomplete coverage."
+    }
+  ],
+  "originalResults": [
+    "Catalog blob: 8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+    "Installing PDF extraction tool only on disposable CI runner",
+    "KOLDING_SOURCE_OK 19 exact source rows and 19 negative controls; 131 old DK entries unchanged",
+    "Baseline rejects unlisted region: DK-KOLDING School holidays are not available for this region.",
+    "Baseline: 63 existing scope/year/language combinations captured",
+    "{\"ok\": true, \"countries\": 36, \"entries\": 3047, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "{\"ok\": true, \"countries\": 36, \"entries\": 3047, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "DK_BASELINE_OK 54 selected municipality responses unchanged; 9 country-only projections differ exclusively by scoped school rows",
+    "DK_KOLDING_HOST_OK 45 checks across 9 new scope/year/language combinations; 54 selected municipality combinations unchanged; 9 country-only projections checked",
+    "Ran 36 tests in 10.826s",
+    "OK"
+  ],
+  "limits": "No installed or native platform check; 2026 Easter and 2028 summer endpoint withheld; same publisher PDF copies not independent. First run failed before source stage because pdftotext was missing; installed extractor only on disposable CI runner."
+}
