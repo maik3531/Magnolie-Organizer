@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-04",
+  "base": "05d9ab8aed0afdf88a53c1cf9e7568501e88efb3",
+  "head": "5710c9e5c096b60fcded1bd3f04bf7d671837967",
+  "patchBlob": "f931dff1473c93632677e9e1d4c308846be86b7c",
+  "sourceRun": 47269770569,
+  "sourceJob": 144829234843,
+  "sourceSha256": "05b7f129ffc6a4bcfa4f68baff024a759b49a86982ba7b6c66f8f09f8473a1e7",
+  "sourceBytes": 73122,
+  "sourceRows": 25,
+  "finalRun": 47270223090,
+  "jobs": [
+    {
+      "id": 144830743893,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "guards": [
+    {
+      "id": 144830743944,
+      "name": "storage",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 144830744158,
+      "name": "windows-update",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "originalLines": [
+    "2026-12-04T04:56:57.9330071Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +5710c9e5c096b60fcded1bd3f04bf7d671837967:refs/remotes/origin/review/dk-herning-sources-860-20261204",
+    "2026-12-04T04:57:02.3179744Z  * [new ref]         5710c9e5c096b60fcded1bd3f04bf7d671837967 -> origin/review/dk-herning-sources-860-20261204",
+    "2026-12-04T04:57:02.9739553Z 5710c9e5c096b60fcded1bd3f04bf7d671837967",
+    "2026-12-04T04:57:03.0287529Z \u001b[36;1mgit apply --check patches/dk-herning-sources-860-20261204/catalog.patch\u001b[0m",
+    "2026-12-04T04:57:03.0287950Z \u001b[36;1mgit apply patches/dk-herning-sources-860-20261204/catalog.patch\u001b[0m",
+    "2026-12-04T04:57:03.0288347Z \u001b[36;1mpython3 tools/generate_holiday_catalog.py\u001b[0m",
+    "2026-12-04T04:57:03.0288675Z \u001b[36;1mpython3 tools/generate_holiday_catalog.py --check\u001b[0m",
+    "2026-12-04T04:57:05.3584829Z Baseline rejects unlisted region: School holidays are not available for this region.",
+    "2026-12-04T04:57:05.3599269Z Baseline: 63 existing scope/year/language combinations captured",
+    "2026-12-04T04:57:05.8934958Z {\"ok\": true, \"countries\": 36, \"entries\": 3045, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "2026-12-04T04:57:06.4088522Z {\"ok\": true, \"countries\": 36, \"entries\": 3045, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "2026-12-04T04:57:09.0950051Z HERNING_BASELINE_OK 54 selected municipality responses unchanged; 9 country-only projections differ exclusively by scoped Herning school rows",
+    "2026-12-04T04:57:09.0951382Z HERNING_HOST_OK 45 checks across 9 new scope/year/language combinations; 54 selected municipality combinations unchanged; 9 country-only projections checked",
+    "2026-12-04T04:57:18.5447804Z Ran 36 tests in 9.401s",
+    "2026-12-04T04:57:18.5448181Z OK"
+  ],
+  "staticPatchCheck": {
+    "hunks": 4,
+    "addedRows": 17,
+    "exactNewRows": true,
+    "allOldRowsUnchanged": true,
+    "publicCoverageUnchanged": true,
+    "schoolCoverageUnchanged": true,
+    "allOtherCountriesUnchanged": true
+  },
+  "limitations": [
+    "No C#/Kotlin/Swift or installed-package testing on Herning patch",
+    "January–May 2026 not available in primary calendar",
+    "Six 2029 rows outside current window; Christmas 2028 remains inclusive through 2029-01-03",
+    "No annual deletion authority; no main merge",
+    "Source conflict June 27 vs June 29 resolved in favor of exact municipal plan, not extra weekend",
+    "Horsens 2025/26 secondary data not promoted to municipal approval"
+  ]
+}
