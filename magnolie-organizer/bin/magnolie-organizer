@@ -17609,6 +17609,7 @@ UPDATE_BASIS = ("https://gitlab.com/maik3531/mint-forgs/-/raw/main/"
 UPDATE_REGISTRY_BASIS = ("https://gitlab.com/api/v4/projects/78301901/"
                          "packages/generic/magnolie-desktop/")
 UPDATE_XML = UPDATE_BASIS + "update.xml"
+UPDATE_DEB_XML = UPDATE_BASIS + "update-deb.xml"
 # Roher öffentlicher Ed25519-Schlüssel für Release-Manifeste, Base64-kodiert.
 UPDATE_SIGNATUR_SCHLUESSEL = "8eJWsygSF9wsF22cuf+sChUUV5RtXEZt38Ngcugn/1Y="
 _LETZTES_HANDBUCH_MANIFEST = {}
@@ -17879,7 +17880,17 @@ def _handbuch_update_url_erlaubt(url, version="", release_version=None):
 
 
 def _update_manifest_url_erlaubt(url):
-    return str(url or "") == UPDATE_XML
+    return str(url or "") in (UPDATE_XML, UPDATE_DEB_XML)
+
+
+def _update_deb_kanal():
+    paketdaten = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+    try:
+        with open(os.path.join(paketdaten, "version.json"), encoding="utf-8") as datei:
+            metadaten = json.load(datei)
+    except (OSError, ValueError):
+        return False
+    return isinstance(metadaten, dict) and metadaten.get("updateChannel") == "deb"
 
 
 def _update_xml_sicher(text):
@@ -18076,11 +18087,23 @@ def update_pruefen(holer=None, oeffentlicher_schluessel=None):
     _VORBEREITETES_UPDATE = {}
     try:
         _update_signaturschluessel_pruefen(oeffentlicher_schluessel)
-        text = (holer or _update_text_holen)(UPDATE_XML)
-        manifest = update_manifest_pruefen(text, oeffentlicher_schluessel)
+        als_appimage = bool(os.environ.get("APPIMAGE"))
+        adressen = (UPDATE_XML, UPDATE_DEB_XML) if not als_appimage and _update_deb_kanal() else (UPDATE_XML,)
+        manifest = None
+        fehler = None
+        for adresse in adressen:
+            try:
+                abruf = (holer or _update_text_holen)(adresse)
+                kandidat = update_manifest_pruefen(abruf, oeffentlicher_schluessel)
+            except Exception as ursache:
+                fehler = ursache
+                continue
+            if manifest is None or versions_schluessel(kandidat["version"]) > versions_schluessel(manifest["version"]):
+                manifest = kandidat
+        if manifest is None:
+            raise fehler
         version = manifest["version"]
         appimage = manifest.get("appimage") or {}
-        als_appimage = bool(os.environ.get("APPIMAGE"))
         paket = appimage.get("url", "") if als_appimage else manifest["url"]
         pruefsumme = (appimage.get("sha256", "") if als_appimage else
                       manifest["sha256"])

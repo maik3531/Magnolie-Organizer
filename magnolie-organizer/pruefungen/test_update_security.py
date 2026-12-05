@@ -359,7 +359,7 @@ TEST_INHALTE = {"deb": b"synthetisches Organizer-DEB",
                 "windows/url": b"synthetischer Windows-Installer"}
 
 
-def signiertes_release(ablage="registry", aenderungen=None):
+def signiertes_release(ablage="registry", aenderungen=None, privat=None):
     basis = (m.UPDATE_BASIS if ablage == "raw" else
              TEST_REGISTRY + TEST_VERSION + "/")
     windows_url = basis + "Magnolie-Organizer-Windows-%s-Setup-x64.exe" % TEST_VERSION
@@ -381,7 +381,7 @@ def signiertes_release(ablage="registry", aenderungen=None):
         "windows/sha256": windows_sha,
     }
     felder.update(aenderungen or {})
-    privat = Ed25519PrivateKey.generate()
+    privat = privat or Ed25519PrivateKey.generate()
     oeffentlich = base64.b64encode(privat.public_key().public_bytes(
         serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode("ascii")
     nachricht = m.update_signatur_nachricht(
@@ -400,6 +400,45 @@ def signiertes_release(ablage="registry", aenderungen=None):
             knoten = ET.SubElement(knoten, teil) if kind is None else kind
         knoten.text = wert
     return ET.tostring(wurzel, encoding="unicode"), oeffentlich
+
+
+@pytest.mark.parametrize(("dediziert", "erwartet"), (
+    ("9.8.6", TEST_VERSION), ("9.8.8", "9.8.8"), ("ungueltig", TEST_VERSION), ("fehlt", TEST_VERSION),
+))
+def test_deb_update_waehlt_neuestes_signiertes_manifest(monkeypatch, dediziert, erwartet):
+    monkeypatch.delenv("APPIMAGE", raising=False)
+    monkeypatch.setattr(m, "_update_deb_kanal", lambda: True)
+    key = Ed25519PrivateKey.generate()
+    gemeinsam, oeffentlich = signiertes_release("raw", privat=key)
+    adresse = m.UPDATE_BASIS + f"magnolie-organizer_{dediziert}_all.deb"
+    spezial = signiertes_release("raw", {"version": dediziert, "deb": adresse}, privat=key)[0]
+    if dediziert == "ungueltig":
+        spezial = gemeinsam.replace("magnolie-organizer_", "fremdes-paket_")
+    aufrufe = []
+
+    def holen(url):
+        aufrufe.append(url)
+        if url == m.UPDATE_XML:
+            return gemeinsam
+        if dediziert == "fehlt":
+            raise RuntimeError("Manifest unavailable")
+        return spezial
+
+    ergebnis = m.update_pruefen(holen, oeffentlich)
+    assert aufrufe == [m.UPDATE_XML, m.UPDATE_DEB_XML]
+    assert ergebnis["ok"] and not ergebnis["aktuell"]
+    assert ergebnis["version"] == erwartet
+    assert ergebnis["url"] == m.UPDATE_BASIS + f"magnolie-organizer_{erwartet}_all.deb"
+
+
+def test_appimage_ignoriert_selbst_mit_deb_kennzeichnung_den_deb_kanal(monkeypatch):
+    monkeypatch.setenv("APPIMAGE", "/tmp/example.AppImage")
+    monkeypatch.setattr(m, "_update_deb_kanal", lambda: True)
+    gemeinsam, oeffentlich = signiertes_release("raw")
+    aufrufe = []
+    ergebnis = m.update_pruefen(lambda url: aufrufe.append(url) or gemeinsam, oeffentlich)
+    assert aufrufe == [m.UPDATE_XML]
+    assert ergebnis["ok"] and ergebnis["url"].endswith(".AppImage")
 
 
 def netz_attrappe(monkeypatch, inhalt, umleitung=None, status=302, *, methoden=None):
@@ -678,8 +717,10 @@ def test_raw_paket_erlaubt_keine_stille_umleitung_zur_registry(tmp_path, monkeyp
 
 def test_manifestadresse_bleibt_exakt_raw(monkeypatch):
     assert m._update_manifest_url_erlaubt(m.UPDATE_XML)
+    assert m._update_manifest_url_erlaubt(m.UPDATE_DEB_XML)
     for url in (TEST_REGISTRY + TEST_VERSION + "/update.xml",
                 m.UPDATE_XML + "?download=1", m.UPDATE_XML + "#download",
+                m.UPDATE_DEB_XML + "?download=1",
                 m.UPDATE_XML.replace("/update.xml", "/./update.xml"),
                 " " + m.UPDATE_XML, m.UPDATE_XML + " "):
         assert not m._update_manifest_url_erlaubt(url)
