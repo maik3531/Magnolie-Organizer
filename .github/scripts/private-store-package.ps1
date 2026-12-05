@@ -90,6 +90,7 @@ if ($Action -eq 'build') {
                 throw 'Store package receipt does not match the candidate.'
             }
             Copy-Item -LiteralPath $package.FullName, (Join-Path $output 'msix-preflight.json') -Destination $proof
+            Move-Item -LiteralPath $zip -Destination $proof
         } *> $log
     } catch {
         $_ | Out-String | Add-Content -LiteralPath $log
@@ -100,7 +101,8 @@ if ($Action -eq 'build') {
 
 if (Test-Path -LiteralPath $proof -PathType Container) {
     $returnUrl = "$(Get-Registry)/windows-store-return/$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
-    foreach ($name in 'store-build.log', 'msix-preflight.json', 'Magnolie-Organizer-Microsoft-Store-2.0.34-x64.msix') {
+    foreach ($name in 'store-build.log', 'msix-preflight.json', 'Magnolie-Organizer-Microsoft-Store-2.0.34-x64.msix',
+        'Magnolie-Organizer-Windows-2.0.34-x64.zip') {
         $file = Join-Path $proof $name
         if (Test-Path -LiteralPath $file -PathType Leaf) {
             Invoke-Checked curl.exe @('--silent', '--show-error', '--fail', '--proto', '=https',
