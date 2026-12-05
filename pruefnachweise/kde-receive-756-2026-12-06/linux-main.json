@@ -1,0 +1,1107 @@
+{
+  "cases": [
+    {
+      "accept_calls": 1,
+      "checks": {
+        "accept_result": true,
+        "exact_accept_members": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_duplicate_output": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "ready_paths_match_output": true,
+        "receive_slots_released": true,
+        "replay_rejected": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "fixed",
+      "elapsed_seconds": 0.3021,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1,
+        "file_ready": 1
+      },
+      "id": "stable-1-fixed",
+      "members": 1,
+      "output_files": {
+        "Prüfung 01 (1).bin": {
+          "sha256": "e2cd8f35e0f4012343385aa4e0323ab03a6bee17b5c272a5e6b4d04a8ec18ef5",
+          "size": 65798
+        },
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 1,
+      "phase": "postconditions",
+      "replay_accept_calls": 1,
+      "scenario": "stable",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 1,
+      "checks": {
+        "accept_result": true,
+        "exact_accept_members": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_duplicate_output": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "ready_paths_match_output": true,
+        "receive_slots_released": true,
+        "replay_rejected": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "selected",
+      "elapsed_seconds": 0.2981,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1,
+        "file_ready": 1
+      },
+      "id": "stable-1-selected",
+      "members": 1,
+      "output_files": {
+        "Prüfung 01 (1).bin": {
+          "sha256": "e2cd8f35e0f4012343385aa4e0323ab03a6bee17b5c272a5e6b4d04a8ec18ef5",
+          "size": 65798
+        },
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 1,
+      "phase": "postconditions",
+      "replay_accept_calls": 1,
+      "scenario": "stable",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 1,
+      "checks": {
+        "accept_result": true,
+        "exact_accept_members": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_duplicate_output": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "ready_paths_match_output": true,
+        "receive_slots_released": true,
+        "replay_rejected": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "fixed",
+      "elapsed_seconds": 0.3062,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1,
+        "file_ready": 2
+      },
+      "id": "stable-2-fixed",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01 (1).bin": {
+          "sha256": "e2cd8f35e0f4012343385aa4e0323ab03a6bee17b5c272a5e6b4d04a8ec18ef5",
+          "size": 65798
+        },
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        },
+        "zweite Datei.txt": {
+          "sha256": "c96c763f39c72c8077e7901797b76ce155418d118a4e0925ad57d89780c514a8",
+          "size": 39
+        }
+      },
+      "payload_tls_transfers": 2,
+      "phase": "postconditions",
+      "replay_accept_calls": 1,
+      "scenario": "stable",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 1,
+      "checks": {
+        "accept_result": true,
+        "exact_accept_members": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_duplicate_output": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "ready_paths_match_output": true,
+        "receive_slots_released": true,
+        "replay_rejected": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "selected",
+      "elapsed_seconds": 0.3062,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1,
+        "file_ready": 2
+      },
+      "id": "stable-2-selected",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01 (1).bin": {
+          "sha256": "e2cd8f35e0f4012343385aa4e0323ab03a6bee17b5c272a5e6b4d04a8ec18ef5",
+          "size": 65798
+        },
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        },
+        "zweite Datei.txt": {
+          "sha256": "c96c763f39c72c8077e7901797b76ce155418d118a4e0925ad57d89780c514a8",
+          "size": 39
+        }
+      },
+      "payload_tls_transfers": 2,
+      "phase": "postconditions",
+      "replay_accept_calls": 1,
+      "scenario": "stable",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 1,
+      "checks": {
+        "accept_result": true,
+        "exact_accept_members": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_duplicate_output": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "pairing_preserved": true,
+        "reader_stopped": true,
+        "ready_paths_match_output": true,
+        "receive_slots_released": true,
+        "replay_rejected": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "fixed",
+      "elapsed_seconds": 0.3023,
+      "events": {
+        "connection_changed": 2,
+        "file_proposal": 1,
+        "file_ready": 1
+      },
+      "id": "reader-ended-1-fixed",
+      "members": 1,
+      "output_files": {
+        "Prüfung 01 (1).bin": {
+          "sha256": "e2cd8f35e0f4012343385aa4e0323ab03a6bee17b5c272a5e6b4d04a8ec18ef5",
+          "size": 65798
+        },
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 1,
+      "phase": "postconditions",
+      "replay_accept_calls": 1,
+      "scenario": "reader-ended",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 1,
+      "checks": {
+        "accept_result": true,
+        "exact_accept_members": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_duplicate_output": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "pairing_preserved": true,
+        "reader_stopped": true,
+        "ready_paths_match_output": true,
+        "receive_slots_released": true,
+        "replay_rejected": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "selected",
+      "elapsed_seconds": 0.2983,
+      "events": {
+        "connection_changed": 2,
+        "file_proposal": 1,
+        "file_ready": 1
+      },
+      "id": "reader-ended-1-selected",
+      "members": 1,
+      "output_files": {
+        "Prüfung 01 (1).bin": {
+          "sha256": "e2cd8f35e0f4012343385aa4e0323ab03a6bee17b5c272a5e6b4d04a8ec18ef5",
+          "size": 65798
+        },
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 1,
+      "phase": "postconditions",
+      "replay_accept_calls": 1,
+      "scenario": "reader-ended",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 1,
+      "accept_error_class": "ProtocolError",
+      "checks": {
+        "accept_result": false,
+        "exact_destination_bytes": false,
+        "exact_proposal_count": true,
+        "exact_ready_events": false,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "pairing_preserved": true,
+        "reader_stopped": true,
+        "receive_slots_released": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "fixed",
+      "elapsed_seconds": 0.2994,
+      "events": {
+        "connection_changed": 2,
+        "file_proposal": 1
+      },
+      "failure_phases": {
+        "accept_result": "accept",
+        "exact_destination_bytes": "accept",
+        "exact_ready_events": "accept"
+      },
+      "id": "reader-ended-2-fixed",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 2,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "reader-ended",
+      "status": "FAIL"
+    },
+    {
+      "accept_calls": 1,
+      "accept_error_class": "ProtocolError",
+      "checks": {
+        "accept_result": false,
+        "exact_destination_bytes": false,
+        "exact_proposal_count": true,
+        "exact_ready_events": false,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "pairing_preserved": true,
+        "reader_stopped": true,
+        "receive_slots_released": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "selected",
+      "elapsed_seconds": 0.3,
+      "events": {
+        "connection_changed": 2,
+        "file_proposal": 1
+      },
+      "failure_phases": {
+        "accept_result": "accept",
+        "exact_destination_bytes": "accept",
+        "exact_ready_events": "accept"
+      },
+      "id": "reader-ended-2-selected",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 2,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "reader-ended",
+      "status": "FAIL"
+    },
+    {
+      "accept_calls": 1,
+      "accept_error_class": "ProtocolError",
+      "checks": {
+        "accept_result": false,
+        "exact_destination_bytes": false,
+        "exact_proposal_count": true,
+        "exact_ready_events": false,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "receive_slots_released": true,
+        "same_settings_returned": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "fixed",
+      "elapsed_seconds": 0.296,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1
+      },
+      "failure_phases": {
+        "accept_result": "accept",
+        "exact_destination_bytes": "accept",
+        "exact_ready_events": "accept"
+      },
+      "id": "same-settings-1-fixed",
+      "members": 1,
+      "output_files": {
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 1,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "same-settings",
+      "status": "FAIL"
+    },
+    {
+      "accept_calls": 1,
+      "accept_error_class": "ProtocolError",
+      "checks": {
+        "accept_result": false,
+        "exact_destination_bytes": false,
+        "exact_proposal_count": true,
+        "exact_ready_events": false,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "receive_slots_released": true,
+        "same_settings_returned": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "selected",
+      "elapsed_seconds": 0.2968,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1
+      },
+      "failure_phases": {
+        "accept_result": "accept",
+        "exact_destination_bytes": "accept",
+        "exact_ready_events": "accept"
+      },
+      "id": "same-settings-1-selected",
+      "members": 1,
+      "output_files": {
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 1,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "same-settings",
+      "status": "FAIL"
+    },
+    {
+      "accept_calls": 1,
+      "accept_error_class": "ProtocolError",
+      "checks": {
+        "accept_result": false,
+        "exact_destination_bytes": false,
+        "exact_proposal_count": true,
+        "exact_ready_events": false,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "receive_slots_released": true,
+        "same_settings_returned": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "fixed",
+      "elapsed_seconds": 0.3032,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1
+      },
+      "failure_phases": {
+        "accept_result": "accept",
+        "exact_destination_bytes": "accept",
+        "exact_ready_events": "accept"
+      },
+      "id": "same-settings-2-fixed",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 2,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "same-settings",
+      "status": "FAIL"
+    },
+    {
+      "accept_calls": 1,
+      "accept_error_class": "ProtocolError",
+      "checks": {
+        "accept_result": false,
+        "exact_destination_bytes": false,
+        "exact_proposal_count": true,
+        "exact_ready_events": false,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "receive_slots_released": true,
+        "same_settings_returned": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "selected",
+      "elapsed_seconds": 0.2996,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1
+      },
+      "failure_phases": {
+        "accept_result": "accept",
+        "exact_destination_bytes": "accept",
+        "exact_ready_events": "accept"
+      },
+      "id": "same-settings-2-selected",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 2,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "same-settings",
+      "status": "FAIL"
+    },
+    {
+      "accept_calls": 1,
+      "accept_error_class": "ProtocolError",
+      "checks": {
+        "accept_result": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "receive_slots_released": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "fixed",
+      "elapsed_seconds": 0.3009,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1,
+        "pairing_status": 1
+      },
+      "id": "unpaired-2-fixed",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 2,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "unpaired",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 1,
+      "accept_error_class": "ProtocolError",
+      "checks": {
+        "accept_result": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "receive_slots_released": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "selected",
+      "elapsed_seconds": 0.3006,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1,
+        "pairing_status": 1
+      },
+      "id": "unpaired-2-selected",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 2,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "unpaired",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 1,
+      "accept_error_class": "ProtocolError",
+      "checks": {
+        "accept_result": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "receive_slots_released": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "fixed",
+      "elapsed_seconds": 0.3007,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1
+      },
+      "id": "receive-disabled-2-fixed",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 2,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "receive-disabled",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 1,
+      "accept_error_class": "ProtocolError",
+      "checks": {
+        "accept_result": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "receive_slots_released": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "selected",
+      "elapsed_seconds": 0.3004,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1
+      },
+      "id": "receive-disabled-2-selected",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 2,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "receive-disabled",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 1,
+      "accept_error_class": "ProtocolError",
+      "checks": {
+        "accept_result": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "receive_slots_released": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "fixed",
+      "elapsed_seconds": 0.3021,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1
+      },
+      "id": "certificate-changed-2-fixed",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 2,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "certificate-changed",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 1,
+      "accept_error_class": "ProtocolError",
+      "checks": {
+        "accept_result": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "receive_slots_released": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "selected",
+      "elapsed_seconds": 0.2993,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1
+      },
+      "id": "certificate-changed-2-selected",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 2,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "certificate-changed",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 1,
+      "accept_error_class": "ProtocolError",
+      "checks": {
+        "accept_result": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "receive_slots_released": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "fixed",
+      "elapsed_seconds": 0.3029,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1,
+        "receive_expired": 1
+      },
+      "id": "expired-2-fixed",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 2,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "expired",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 1,
+      "accept_error_class": "ProtocolError",
+      "checks": {
+        "accept_result": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "receive_slots_released": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "selected",
+      "elapsed_seconds": 0.3069,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 1,
+        "receive_expired": 1
+      },
+      "id": "expired-2-selected",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        }
+      },
+      "payload_tls_transfers": 2,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "expired",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 0,
+      "checks": {
+        "incomplete_collection_removed": true,
+        "no_incomplete_output": true,
+        "no_incomplete_proposal": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "reader_stopped": true,
+        "receive_slots_released": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "fixed",
+      "elapsed_seconds": 0.2944,
+      "events": {
+        "connection_changed": 2
+      },
+      "id": "incomplete-2-fixed",
+      "members": 2,
+      "payload_tls_transfers": 1,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "incomplete",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 0,
+      "checks": {
+        "incomplete_collection_removed": true,
+        "no_incomplete_output": true,
+        "no_incomplete_proposal": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "reader_stopped": true,
+        "receive_slots_released": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "selected",
+      "elapsed_seconds": 0.2951,
+      "events": {
+        "connection_changed": 2
+      },
+      "id": "incomplete-2-selected",
+      "members": 2,
+      "payload_tls_transfers": 1,
+      "phase": "postconditions",
+      "replay_accept_calls": 0,
+      "scenario": "incomplete",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 1,
+      "checks": {
+        "accept_result": true,
+        "exact_accept_members": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "later_file_not_published": true,
+        "later_offer_still_pending": true,
+        "no_duplicate_output": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "ready_paths_match_output": true,
+        "receive_slots_released": true,
+        "replay_rejected": true,
+        "separate_later_offer": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "fixed",
+      "elapsed_seconds": 0.3447,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 2,
+        "file_ready": 2
+      },
+      "id": "later-file-2-fixed",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01 (1).bin": {
+          "sha256": "e2cd8f35e0f4012343385aa4e0323ab03a6bee17b5c272a5e6b4d04a8ec18ef5",
+          "size": 65798
+        },
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        },
+        "zweite Datei.txt": {
+          "sha256": "c96c763f39c72c8077e7901797b76ce155418d118a4e0925ad57d89780c514a8",
+          "size": 39
+        }
+      },
+      "payload_tls_transfers": 3,
+      "phase": "postconditions",
+      "replay_accept_calls": 1,
+      "scenario": "later-file",
+      "status": "PASS"
+    },
+    {
+      "accept_calls": 1,
+      "checks": {
+        "accept_result": true,
+        "exact_accept_members": true,
+        "exact_destination_bytes": true,
+        "exact_proposal_count": true,
+        "exact_ready_events": true,
+        "exact_reviewed_list": true,
+        "existing_original_preserved": true,
+        "later_file_not_published": true,
+        "later_offer_still_pending": true,
+        "no_duplicate_output": true,
+        "no_publication_before_accept": true,
+        "no_remaining_offers": true,
+        "no_wrong_destination": true,
+        "one_complete_proposal": true,
+        "ready_paths_match_output": true,
+        "receive_slots_released": true,
+        "replay_rejected": true,
+        "separate_later_offer": true,
+        "staging_clean": true
+      },
+      "cleanup_complete": true,
+      "control_mutual_tls": true,
+      "destination": "selected",
+      "elapsed_seconds": 0.3452,
+      "events": {
+        "connection_changed": 1,
+        "file_proposal": 2,
+        "file_ready": 2
+      },
+      "id": "later-file-2-selected",
+      "members": 2,
+      "output_files": {
+        "Prüfung 01 (1).bin": {
+          "sha256": "e2cd8f35e0f4012343385aa4e0323ab03a6bee17b5c272a5e6b4d04a8ec18ef5",
+          "size": 65798
+        },
+        "Prüfung 01.bin": {
+          "sha256": "acd829ffdc7befaa084b7fe4c35f1b4c62bc55a89c756cbaf0bb7c8621c059fb",
+          "size": 47
+        },
+        "zweite Datei.txt": {
+          "sha256": "c96c763f39c72c8077e7901797b76ce155418d118a4e0925ad57d89780c514a8",
+          "size": 39
+        }
+      },
+      "payload_tls_transfers": 3,
+      "phase": "postconditions",
+      "replay_accept_calls": 1,
+      "scenario": "later-file",
+      "status": "PASS"
+    }
+  ],
+  "counts": {
+    "FAIL": 6,
+    "PASS": 18
+  },
+  "dependencies": {
+    "cryptography": "50.0.0",
+    "pyOpenSSL": "26.5.1"
+  },
+  "exit_code": 1,
+  "fixture_files": [
+    {
+      "name": "Prüfung 01.bin",
+      "sha256": "e2cd8f35e0f4012343385aa4e0323ab03a6bee17b5c272a5e6b4d04a8ec18ef5",
+      "size": 65798
+    },
+    {
+      "name": "zweite Datei.txt",
+      "sha256": "c96c763f39c72c8077e7901797b76ce155418d118a4e0925ad57d89780c514a8",
+      "size": 39
+    }
+  ],
+  "issues": [
+    756,
+    916
+  ],
+  "limits": {
+    "certificate_change": "synthetic private pairing-store replacement",
+    "destination_choice": "explicit backend argument",
+    "gtk_chooser": false,
+    "installed_package": false,
+    "notification_ui": false,
+    "pairing_setup": "synthetic private fixture",
+    "phone_app": false
+  },
+  "platform": "Linux",
+  "probe_sha256": {
+    "kde_receive_probe.py": "1f69fc6b35644cde756a3600f7e51ff728b52d90a56da2c6a8f820b9201fb155",
+    "kde_receive_probe_transport.py": "ff8fb1aa27ff21da3df11ecd71aae2ae775c0364c4aab8aff79f1f64c668495c"
+  },
+  "python": "3.12.16",
+  "schema": 1,
+  "scope": "linux-backend-loopback-tls",
+  "source": {
+    "git_head": "ae9d8123967ad2643b274294e0db1874d884b53d",
+    "modules_sha256": {
+      "magnolie_digitizer.py": "96058bebc7274784b9c96107a52182ddc66afc3c793985c79a92c1883053e888",
+      "magnolie_kde_filesystem.py": "9e6c918799c3b29896f4c38acbae4828b79e10ef303737702877e9961c655126",
+      "magnolie_kde_input.py": "d1127a0df9a533ef4f422ccee175bbf8e0b997f1de2cca897aecc34a2ca2897d",
+      "magnolie_kde_input_x11.py": "6317ae2850dbeb128d22106a60f499919f024f28eb2ab7d35bb7bd1ea9068f68",
+      "magnolie_kde_media.py": "55aa63874a29067f45090205ba77e121e639aa3e0869b089150bfb436050f1b4",
+      "magnolie_kde_mpris.py": "9ad32ddac01f8e37931e04b7b84b8d2297c4903ebc6f68ec6f4cdb2096e76108",
+      "magnolie_kde_transfer.py": "9e6a8ccbcd0aed26199814f22f6d60a9f440ac3a20ab3717f3a22b9513325802",
+      "magnolie_kde_volume.py": "54b0cbf40fefd0a3f0883fbcac1a31fb3b04ab068bdeaf06757a8862c34c4761",
+      "magnolie_kdeconnect.py": "42be2c9d819feb530b78aebebe9411e56e69c4c9aa6b20c816ead337936bb58d"
+    },
+    "unchanged_during_probe": true
+  },
+  "status": "FAIL",
+  "utc": "2026-12-05T23:15:51.890394+00:00"
+}

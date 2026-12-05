@@ -1,5 +1,28 @@
 # Aktueller Arbeitsstand
 
+## Linux-KDE-Connect – Prüfpatch zu #756 / #916, 6. Dezember 2026
+
+Der [eigenständige Empfangsprüfer](magnolie-organizer/pruefungen/KDE-RECEIVE-PROBE.md)
+verbindet echte lokale Kontroll- und Payload-TLS mit dem unveränderten
+Produktbackend. Auf der öffentlichen Basis `ae9d8123967ad2643b274294e0db1874d884b53d`
+bestehen 18 von 24 Fällen. Nach vollständig angebotenem Staging scheitert
+die Mehrfachauswahl bei Ende des Kontrolllesers in beiden Zielmodi. Erneutes
+Setzen unveränderter Empfangseinstellungen verwirft Einzel- und Mehrfachangebote
+in beiden Modi. Die sechs roten Fälle speichern keine neue Datei; stabile
+Vergleiche, echte Entpaarung über Kontroll-TLS, Rechteentzug, Zertifikatswechsel,
+Ablauf, unvollständige Sammlung und getrennte spätere Angebote sind belegt.
+[Originalbericht](pruefnachweise/kde-receive-756-2026-12-06/linux-main.json).
+Zusätzlich bestanden 53 gezielte Hosttests einschließlich 18 neuer Tests des
+Prüfwerkzeugs; Quellen- und Prüferhashes sowie der Abschluss ohne verbleibende
+Probe-/Produktthreads sind im Nachweis gebunden.
+
+Die in #756 genannten neueren privaten Korrekturstände sind damit nicht
+abgenommen; ihre Wirkung fehlt noch auf der geprüften öffentlichen Basis.
+Nächster Schritt: den verfügbaren Korrekturstand übernehmen und den vollständigen
+Prüfer erneut ausführen. Die Geräte-/Paketabnahme mit echter KDE-Connect-App,
+nativer Zielwahl und Telefon-Dateisystem bleibt in #916 offen. Der Prüfpatch
+ändert keine Produktdatei und führt keine Installation oder Geräteprobe aus.
+
 ## Linux – Originalfoto-Sicherung nach WLAN-Empfang (#921)
 
 Nach bestätigtem Abschluss auf dem Telefon prüft der Linux-Organizer den

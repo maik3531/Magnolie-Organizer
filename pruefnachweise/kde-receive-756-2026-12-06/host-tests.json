@@ -1,0 +1,299 @@
+{
+  "schema": 1,
+  "kind": "selected-pytest-junit-summary",
+  "source_git_head": "ae9d8123967ad2643b274294e0db1874d884b53d",
+  "tests": 53,
+  "new_probe_tests": 18,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "deselected": 123,
+  "elapsed_seconds": 3.891,
+  "source_junit_sha256": "bf6dd7964753e9870a03768f3030ae649017228cbb7d87d3f52764b09c353dd4",
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "magnolie-organizer/pruefungen/test_kde_receive_probe.py",
+    "magnolie-organizer/pruefungen/test_kde_transfer.py",
+    "magnolie-organizer/pruefungen/test_kdeconnect.py",
+    "magnolie-organizer/pruefungen/test_hintergrunddienst.py",
+    "-k",
+    "kde_receive_probe or kde_transfer or file_batch or file_aggregate or batch_revocation or payload_receiver or file_automatic or short_and_overlong or receive_proposal or receive_capabilities or file_receive_confirm"
+  ],
+  "test_modules_sha256": {
+    "magnolie-organizer/pruefungen/test_kde_receive_probe.py": "376c7c2d3e2aa9548dd27ab6f53e7fae0dd818bcc0e096a5efdfb2a2995105db",
+    "magnolie-organizer/pruefungen/test_kde_transfer.py": "e27f4e4e0bd4e7765ab0065043b51b05b0833b3665d0a5fdaac3692dee99147b",
+    "magnolie-organizer/pruefungen/test_kdeconnect.py": "da916b35e1a74fe02fc69f1a70308cc05749944fc95d6f21b6cac82fd1aa9c9b",
+    "magnolie-organizer/pruefungen/test_hintergrunddienst.py": "e8d49c5635b8aa49bc6d4a935f4c501dd4702a04505574f9ab41a8ecd4cbc7a4"
+  },
+  "testcases": [
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_summary_never_passes_missing_failed_or_unknown_evidence[statuses0-expected0]",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_summary_never_passes_missing_failed_or_unknown_evidence[statuses1-expected1]",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_summary_never_passes_missing_failed_or_unknown_evidence[statuses2-expected2]",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_summary_never_passes_missing_failed_or_unknown_evidence[statuses3-expected3]",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_summary_never_passes_missing_failed_or_unknown_evidence[statuses4-expected4]",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_summary_never_passes_missing_failed_or_unknown_evidence[statuses5-expected5]",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_summary_never_passes_missing_failed_or_unknown_evidence[statuses6-expected6]",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_destination_witness_detects_wrong_bytes_and_unexpected_items[different_bytes]",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_destination_witness_detects_wrong_bytes_and_unexpected_items[extra_file]",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_destination_witness_detects_wrong_bytes_and_unexpected_items[symlink]",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_cli_preserves_existing_report_without_starting_product",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_cli_unavailable_source_or_tls_is_blocked_not_passed[missing_directory]",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_cli_unavailable_source_or_tls_is_blocked_not_passed[missing_module]",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_cli_unavailable_source_or_tls_is_blocked_not_passed[missing_tls]",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_loader_refuses_cached_product_from_another_source",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_cli_rejects_source_changes_during_an_otherwise_passing_run",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_stable_two_file_selected_destination_uses_real_control_and_payload_tls",
+      "elapsed_seconds": 0.309
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_receive_probe",
+      "name": "test_cleanup_failure_cannot_leave_a_passing_case",
+      "elapsed_seconds": 0.307
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_transfer",
+      "name": "test_batch_only_offers_complete_list_and_never_accepts_unseen_followups",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_transfer",
+      "name": "test_batch_is_bound_to_exact_connection_not_just_same_peer_and_totals",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_transfer",
+      "name": "test_batch_updates_can_grow_only_before_sealing_and_duplicates_do_not_join",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_transfer",
+      "name": "test_batch_bounds[True-1]",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_transfer",
+      "name": "test_batch_bounds[0-1]",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_transfer",
+      "name": "test_batch_bounds[129-1]",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_transfer",
+      "name": "test_batch_bounds[1-True]",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_transfer",
+      "name": "test_batch_bounds[1--1]",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_transfer",
+      "name": "test_batch_bounds[1-419430401]",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_transfer",
+      "name": "test_batch_size_mismatch_and_missing_files_never_form_proposal",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kde_transfer",
+      "name": "test_discard_removes_only_owned_staging_and_preserves_unrelated_files",
+      "elapsed_seconds": 0.0
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_receive_capabilities_are_independent_opt_in_and_settings_are_strict",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_file_aggregate_hints_reach_task_without_granting_automatic_acceptance",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_file_batch_one_complete_offer_one_destination_and_no_later_authorization[False]",
+      "elapsed_seconds": 0.212
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_file_batch_one_complete_offer_one_destination_and_no_later_authorization[True]",
+      "elapsed_seconds": 0.213
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_file_batch_partial_publication_retry_never_duplicates_saved_files",
+      "elapsed_seconds": 0.202
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_file_batch_keeps_staging_quota_reserved_during_destination_publication",
+      "elapsed_seconds": 0.202
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_file_batch_incomplete_expires_without_an_offer_and_cleans_staging",
+      "elapsed_seconds": 0.002
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_file_batch_reconnection_cannot_append_to_or_accept_previous_connection",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_file_batch_two_queued_send_operations_stay_separate_even_with_equal_totals",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_file_batch_update_is_bounded_and_invalid_update_cancels_collection",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_file_batch_truncated_member_cancels_whole_unreviewed_list",
+      "elapsed_seconds": 0.203
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_file_batch_disconnect_during_download_never_offers_old_connection_files",
+      "elapsed_seconds": 0.202
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_file_batch_changed_connection_refuses_publication_and_removes_only_staging",
+      "elapsed_seconds": 0.202
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_file_batch_same_size_staging_tamper_is_not_published",
+      "elapsed_seconds": 0.206
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_batch_revocation_during_integrity_read_blocks_the_actual_publish[permissions]",
+      "elapsed_seconds": 0.203
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_batch_revocation_during_integrity_read_blocks_the_actual_publish[certificate]",
+      "elapsed_seconds": 0.202
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_batch_revocation_during_integrity_read_blocks_the_actual_publish[connection]",
+      "elapsed_seconds": 0.203
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_batch_revocation_during_integrity_read_blocks_the_actual_publish[deadline]",
+      "elapsed_seconds": 0.202
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_file_automatic_collision_safe_ready_and_no_auto_open",
+      "elapsed_seconds": 0.202
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_short_and_overlong_payloads_are_deleted_without_proposal[parts0]",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_short_and_overlong_payloads_are_deleted_without_proposal[parts1]",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_receive_proposal_expiry_deletes_staging_and_releases_slot_once",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_kdeconnect",
+      "name": "test_payload_receiver_is_mutual_tls_client_and_pins_peer_certificate",
+      "elapsed_seconds": 0.004
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_hintergrunddienst",
+      "name": "test_file_batch_shows_entire_list_and_chooses_one_destination_once",
+      "elapsed_seconds": 0.0
+    }
+  ]
+}
