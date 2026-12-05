@@ -39,7 +39,7 @@ Speicherung und bewusst freigegebener Datenaustausch.
 
 | Plattform | Empfohlenes Paket | Alternative |
 |---|---|---|
-| Linux | [Flatpak x86_64](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-2.0.34-x86_64.flatpak) | [AppImage](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-2.0.34-x86_64.AppImage) · [Debian-Paket](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/magnolie-organizer_2.0.34_all.deb) |
+| Linux | [Debian-Paket](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/magnolie-organizer_2.0.34_all.deb) | [Flatpak x86_64](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-2.0.34-x86_64.flatpak) · [AppImage](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-2.0.34-x86_64.AppImage) |
 | Windows 10/11 x64 | [Installationsprogramm](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-Windows-2.0.34-Setup-x64.exe) | [Portables ZIP](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-Windows-2.0.34-x64.zip) |
 | macOS | [Apple-Silicon-DMG](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-macOS-1.0.1-arm64-not-notarized.dmg) | [Intel-DMG](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-macOS-1.0.1-x86_64-not-notarized.dmg) |
 | Android 8.0+ | [Magnolie Notes APK](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Notes-1.0.22.apk) | [Magnolie Notes bei F-Droid](https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes) |
