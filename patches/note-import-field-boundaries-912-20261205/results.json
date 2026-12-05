@@ -1,0 +1,1908 @@
+{
+  "environment": "V8 connector JS; extracted actual methods with controlled UI, ID and date doubles; no DOM/SaveACK",
+  "counts": [
+    {
+      "ref": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "sha": "4bb27188fc1ecc12cb14f38479fd1ad75c262534",
+      "before": 8,
+      "after": 15,
+      "failed": [
+        "batch forward",
+        "batch reverse",
+        "existing A",
+        "existing B",
+        "empty text versus empty title",
+        "quotes and backslashes",
+        "same attachment collision"
+      ]
+    },
+    {
+      "ref": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "sha": "30a1317c33ecf88471f1ba3d1af43409a0237ad6",
+      "before": 8,
+      "after": 15,
+      "failed": [
+        "batch forward",
+        "batch reverse",
+        "existing A",
+        "existing B",
+        "empty text versus empty title",
+        "quotes and backslashes",
+        "same attachment collision"
+      ]
+    },
+    {
+      "ref": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "sha": "7e48540334e631a776252f061fbfcd0e31a25f5c",
+      "before": 8,
+      "after": 15,
+      "failed": [
+        "batch forward",
+        "batch reverse",
+        "existing A",
+        "existing B",
+        "empty text versus empty title",
+        "quotes and backslashes",
+        "same attachment collision"
+      ]
+    },
+    {
+      "ref": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "sha": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "before": 8,
+      "after": 15,
+      "failed": [
+        "batch forward",
+        "batch reverse",
+        "existing A",
+        "existing B",
+        "empty text versus empty title",
+        "quotes and backslashes",
+        "same attachment collision"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "ref": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "sha": "4bb27188fc1ecc12cb14f38479fd1ad75c262534",
+      "before": [
+        {
+          "name": "batch forward",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "batch reverse",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "existing A",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "existing B",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "empty text versus empty title",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "quotes and backslashes",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "same canonical title/text",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "exact repeat",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "separate attachment name",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment different ids",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "invalid list remains skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment collision",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "blank note skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing exact duplicate",
+          "expected": [
+            0,
+            1,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "distinct non-pipe titles",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "batch forward",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "batch reverse",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing A",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing B",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "empty text versus empty title",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "quotes and backslashes",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same canonical title/text",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "exact repeat",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "separate attachment name",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment different ids",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "invalid list remains skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment collision",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "blank note skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing exact duplicate",
+          "expected": [
+            0,
+            1,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "distinct non-pipe titles",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "ref": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "sha": "30a1317c33ecf88471f1ba3d1af43409a0237ad6",
+      "before": [
+        {
+          "name": "batch forward",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "batch reverse",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "existing A",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "existing B",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "empty text versus empty title",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "quotes and backslashes",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "same canonical title/text",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "exact repeat",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "separate attachment name",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment different ids",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "invalid list remains skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment collision",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "blank note skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing exact duplicate",
+          "expected": [
+            0,
+            1,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "distinct non-pipe titles",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "batch forward",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "batch reverse",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing A",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing B",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "empty text versus empty title",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "quotes and backslashes",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same canonical title/text",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "exact repeat",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "separate attachment name",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment different ids",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "invalid list remains skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment collision",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "blank note skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing exact duplicate",
+          "expected": [
+            0,
+            1,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "distinct non-pipe titles",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "ref": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "sha": "7e48540334e631a776252f061fbfcd0e31a25f5c",
+      "before": [
+        {
+          "name": "batch forward",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "batch reverse",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "existing A",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "existing B",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "empty text versus empty title",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "quotes and backslashes",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "same canonical title/text",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "exact repeat",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "separate attachment name",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment different ids",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "invalid list remains skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment collision",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "blank note skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing exact duplicate",
+          "expected": [
+            0,
+            1,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "distinct non-pipe titles",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "batch forward",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "batch reverse",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing A",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing B",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "empty text versus empty title",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "quotes and backslashes",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same canonical title/text",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "exact repeat",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "separate attachment name",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment different ids",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "invalid list remains skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment collision",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "blank note skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing exact duplicate",
+          "expected": [
+            0,
+            1,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "distinct non-pipe titles",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "ref": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "sha": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "before": [
+        {
+          "name": "batch forward",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "batch reverse",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "existing A",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "existing B",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "empty text versus empty title",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "quotes and backslashes",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "same canonical title/text",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "exact repeat",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "separate attachment name",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment different ids",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "invalid list remains skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment collision",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": false
+        },
+        {
+          "name": "blank note skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing exact duplicate",
+          "expected": [
+            0,
+            1,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "distinct non-pipe titles",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "batch forward",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "batch reverse",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing A",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing B",
+          "expected": [
+            1,
+            0,
+            0
+          ],
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "empty text versus empty title",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "quotes and backslashes",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same canonical title/text",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "exact repeat",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "separate attachment name",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment different ids",
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "observed": [
+            1,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "invalid list remains skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "same attachment collision",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "blank note skipped",
+          "expected": [
+            0,
+            0,
+            1
+          ],
+          "observed": [
+            0,
+            0,
+            1
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "existing exact duplicate",
+          "expected": [
+            0,
+            1,
+            0
+          ],
+          "observed": [
+            0,
+            1,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        },
+        {
+          "name": "distinct non-pipe titles",
+          "expected": [
+            2,
+            0,
+            0
+          ],
+          "observed": [
+            2,
+            0,
+            0
+          ],
+          "preserved": true,
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "exactHunkRoundtrip": true
+}
