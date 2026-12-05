@@ -1,0 +1,8 @@
+FAIL destroy while document loading detaches ownership: destroyed view still registered / busy
+FAIL late page finished does not create adapter or report error: late page callback touched destroyed view: creations=1 destroys=2 errors=[error]
+FAIL late renderer callback is handled without second destroy or response: late renderer callback touched destroyed view: destroys=2 errors=[error]
+FAIL late load error does not destroy twice or respond: late load error touched destroyed view: destroys=2 errors=[error]
+FAIL late adapter start/layout/write/finish after destroy: late adapter results=[false, false, false, false] layoutFailed=false writeFailed=false delegateCalls=1 destroys=2
+PASS ordinary completed print before destroy
+PASS ordinary activity teardown without print retains other cleanup
+RESULT 2 passed / 5 failed

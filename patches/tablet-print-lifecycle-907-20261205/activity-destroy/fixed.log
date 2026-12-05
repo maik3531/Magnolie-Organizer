@@ -1,0 +1,8 @@
+PASS destroy while document loading detaches ownership
+PASS late page finished does not create adapter or report error
+PASS late renderer callback is handled without second destroy or response
+PASS late load error does not destroy twice or respond
+PASS late adapter start/layout/write/finish after destroy
+PASS ordinary completed print before destroy
+PASS ordinary activity teardown without print retains other cleanup
+RESULT 7 passed / 0 failed
