@@ -1567,8 +1567,11 @@ class NativeTabletInstrumentation : Instrumentation() {
     private fun printLifecycle() {
         launch()
         val title = "Synthetic print lifecycle calendar"
-        val today = "OrganizerTest.isoHeute()"
-        val appointment = scenario("NativeScenario.calendar($today, ${JSONObject.quote(title)})")
+        val displayedMonthDate = """(() => {
+            const {jahr, monat} = OrganizerTest.zustand().kalender;
+            return jahr + '-' + String(monat + 1).padStart(2, '0') + '-15';
+        })()""".trimIndent()
+        val appointment = scenario("NativeScenario.calendar($displayedMonthDate, ${JSONObject.quote(title)})")
         val id = appointment.getString("id")
         saved()
         val printViews = MainActivity::class.java.getDeclaredField("printViews").apply { isAccessible = true }
