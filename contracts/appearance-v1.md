@@ -35,11 +35,12 @@ kopiert oder als Programmbestandteil übernommen.
   und das Datum, unabhängig von Kalenderanbieterlisten und deren Namen.
 - Gemeinsame Weihnachtsidentitäten sind in
   [holiday-festival-identities.json](holiday-festival-identities.json) mit eigenen
-  Quellen und Datums-/Bereichsregeln hinterlegt (Refs #860). `christmas` und
-  `christmas-eve` bleiben unterscheidbare Fest- bzw. Vorabendidentitäten und
-  verwenden dasselbe vorhandene Weihnachts-SVG (`santa`). Damit erscheint dasselbe
-  Fest unabhängig von seiner örtlichen Bezeichnung oder einem anderen Festdatum
-  mit demselben Wasserzeichen: beispielsweise Weihnachten am 25. Dezember in
+  Quellen und Datums-/Bereichsregeln hinterlegt (Refs #860/#909). `christmas-eve`
+  verwendet den Weihnachtsmann (`santa`), `christmas` einen eigenen geschmückten
+  Tannenbaum (`christmas-tree`) ohne Weihnachtsmann. In Deutschland erscheinen
+  damit am 24. Dezember der Weihnachtsmann und am 25./26. Dezember nur der Baum.
+  Dasselbe Fest erscheint unabhängig von seiner örtlichen Bezeichnung oder einem
+  anderen Festdatum mit demselben Wasserzeichen: beispielsweise Weihnachten am 25. Dezember in
   Deutschland, Japan und den USA, am 7. Januar in Russland und Ägypten sowie am
   6. Januar im libanesischen Kalender. Die Kennung steht am SVG als
   `data-festival-id`, auch bei der Kombination von Heiligabend und viertem Advent.
@@ -47,6 +48,10 @@ kopiert oder als Programmbestandteil übernommen.
   2026–2028 begrenzt; jahresbezogene IQ-/PS-Regeln gelten nur 2026. Die jeweiligen
   expliziten Bereichseinschränkungen bleiben erhalten. Die übrigen bisherigen
   Motivregeln behalten ihre eigenen Länder- und Jahresgrenzen.
+  Bei gewähltem Kalenderland gibt es außerhalb dieser belegten Weihnachtsregeln
+  kein aus dem deutschen Datum abgeleitetes Weihnachtsmotiv. Ohne Länderauswahl
+  bleibt der allgemeine Weihnachtsmann am 24. Dezember erhalten. Nikolaus und
+  Advent verwenden weiterhin ihre eigenen Regeln.
 - Ein arbeitsfreier Ersatztermin verschiebt keine Festidentität. Der
   US-Bundesbeschäftigten-Ersatzruhetag am 24. Dezember 2027 bleibt kulturell der
   Weihnachtsabend; Weihnachten bleibt am 25. Dezember. Der britische

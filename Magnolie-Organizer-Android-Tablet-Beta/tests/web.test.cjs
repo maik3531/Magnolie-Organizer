@@ -751,6 +751,10 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     T.oeffneEinstellungen();
     w.document.querySelector('#einst-tab-ort').click();
     for(const [country, date, motif] of [
+      ['DE','2026-12-24','santa'],['DE','2026-12-25','christmas-tree'],
+      ['DE','2026-12-26','christmas-tree'],['FR','2026-12-26',null],
+      ['RU','2026-01-06','santa'],['RU','2026-01-07','christmas-tree'],
+      ['RU','2026-12-24',null],['','2026-12-25',null],
       ['CH','2027-08-01','swiss-lantern'],['NL','2025-04-26','kings-crown'],['CZ','2027-10-28','czech-proclamation'],
       ['NL','1999-12-05',null],['NL','2000-12-05','pakjesavond-shoe'],['NL','2027-12-05','pakjesavond-shoe'],
       ['NL','2027-12-06','boots'],['BE','2027-12-05',null],

@@ -4,7 +4,7 @@
   "purpose": "Decorative festival identities only; independent from language, holiday names, leave, school coverage and observed substitutes.",
   "identities": {
     "christmas": {
-      "motif": "santa",
+      "motif": "christmas-tree",
       "family": "christmas"
     },
     "christmas-eve": {

@@ -1007,7 +1007,7 @@
   },
   "unchangedChristmasRegistry": {
     "path": "contracts/holiday-festival-identities.json",
-    "sha256": "5bbd8dbc910feaeecb8287877bbddfceade7e05299a1212c8da20010c1ee45aa",
+    "sha256": "bfbc8820dd8425eb7dc27e0e01aad337a3cbb42d85f21a69e6b1882e2f3fa7e5",
     "ruleCount": 98
   },
   "integrationConstraints": [

@@ -427,7 +427,8 @@ def generated_files(catalog):
     assert festivals["schemaVersion"] == 1
     identities = festivals["identities"]
     assert set(identities) == {"christmas", "christmas-eve"}
-    assert all(value["motif"] == "santa" for value in identities.values())
+    assert {key: value["motif"] for key, value in identities.items()} == {
+        "christmas": "christmas-tree", "christmas-eve": "santa"}
     evidence = {row["id"] for row in festivals["sources"]}
     assert len(evidence) == len(festivals["sources"])
     assert all(row["url"].startswith("https://") for row in festivals["sources"])

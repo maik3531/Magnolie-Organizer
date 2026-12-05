@@ -122,6 +122,19 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
           selectCountry(land === "ES" || motif === "befana-stocking" ? "CZ" : "ES");
           assert.equal(watermarks().length, 0);
         }
+        for (const [date, land, motif] of [
+          ["2026-12-24", "DE", "santa"], ["2026-12-25", "DE", "christmas-tree"],
+          ["2026-12-26", "DE", "christmas-tree"], ["2026-01-06", "RU", "santa"],
+          ["2026-01-07", "RU", "christmas-tree"], ["2026-01-07", "EG", "christmas-tree"],
+          ["2026-12-26", "FR", "none"], ["2026-12-24", "RU", "none"],
+          ["2026-12-24", "", "santa"], ["2026-12-25", "", "none"]
+        ]) {
+          b.t.zustand().kalender.tag = date;
+          await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
+          selectCountry(land);
+          const motifs = [...d.querySelectorAll(`.wo-tag[data-appearance-date="${date}"] [data-appearance-watermark]`)];
+          assert.deepEqual(motifs.map(svg => svg.dataset.appearanceWatermark), motif === "none" ? [] : [motif]);
+        }
         selectCountry("DE");
         b.t.zustand().kalender.tag = "2026-04-30";
         await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
