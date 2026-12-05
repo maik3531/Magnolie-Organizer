@@ -1,0 +1,248 @@
+{
+  "checkedDate": "2026-12-05",
+  "testedCommit": "32628ce3c7a9671944b7279dfba1a384f3801660",
+  "baseMain": "3f6d93004754bde12389d088ba1ca17c1a8c43c3",
+  "patchBlob": "43861267bc1756b0beeacbdec022e7b432b707c9",
+  "patchSha256": "d5c8dc8d78f155be04b3794c59ff95fd274663e3348322e545b541077c9689a0",
+  "factsBlob": "8c572c543fb221bbbec72db2a30b6b0d0f6e8448",
+  "runs": [
+    {
+      "id": 47453306341,
+      "name": "Release storage guard",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47453306531,
+      "name": "Hjoerring native host 860",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "guardJobs": [
+    {
+      "id": 145460333387,
+      "name": "storage",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145460333749,
+      "name": "windows-update",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 145460334350,
+      "name": "host (kotlin, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "warningLineCount": 2,
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "conclusion": "success"
+        },
+        {
+          "name": "Apply exact catalog patch and bind generated data",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Actual CSharp bridge",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Actual Swift service",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Actual Kotlin service JVM",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "originalLogLines": [
+        "2026-12-05T00:17:58.1481922Z {\"ok\": true, \"countries\": 36, \"entries\": 3048, \"generatedFiles\": 10, \"checkOnly\": false}",
+        "2026-12-05T00:17:58.7369749Z {\"ok\": true, \"countries\": 36, \"entries\": 3048, \"generatedFiles\": 10, \"checkOnly\": true}",
+        "2026-12-05T00:17:59.1734570Z print(\"HJOERRING_KOTLIN_OK\")",
+        "2026-12-05T00:19:04.0836488Z HolidayServiceTest > hjoerringCatalogPatchExactIntervalsAndScope PASSED",
+        "2026-12-05T00:19:17.9590693Z BUILD SUCCESSFUL in 1m 15s",
+        "2026-12-05T00:19:18.0868197Z   \"checkoutCommit\": \"32628ce3c7a9671944b7279dfba1a384f3801660\",",
+        "2026-12-05T00:19:18.0879112Z   \"expectedTests\": 68,",
+        "2026-12-05T00:19:18.0880249Z     \"tests\": 68,",
+        "2026-12-05T00:19:18.0880851Z     \"failures\": 0,",
+        "2026-12-05T00:19:18.0881288Z     \"skipped\": 0",
+        "2026-12-05T00:19:18.0881696Z   \"sourcesUnchanged\": true",
+        "2026-12-05T00:19:18.1275531Z HJOERRING_KOTLIN_OK",
+        "2026-12-05T00:19:18.3975243Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    },
+    {
+      "id": 145460334539,
+      "name": "host (swift, macos-15)",
+      "status": "completed",
+      "conclusion": "success",
+      "warningLineCount": 186,
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "conclusion": "success"
+        },
+        {
+          "name": "Apply exact catalog patch and bind generated data",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Actual CSharp bridge",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Actual Swift service",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual Kotlin service JVM",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "originalLogLines": [
+        "2026-12-05T00:17:57.3874830Z {\"ok\": true, \"countries\": 36, \"entries\": 3048, \"generatedFiles\": 10, \"checkOnly\": false}",
+        "2026-12-05T00:17:58.8450950Z {\"ok\": true, \"countries\": 36, \"entries\": 3048, \"generatedFiles\": 10, \"checkOnly\": true}",
+        "2026-12-05T00:17:59.6294700Z grep -F 'HJOERRING_SWIFT_OK' \"$RUNNER_TEMP/hjoerring-swift.log\"",
+        "2026-12-05T00:18:01.8698210Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)",
+        "2026-12-05T00:21:16.4614570Z Build complete! (191.58s)",
+        "2026-12-05T00:21:20.0238020Z Test Case '-[BetaCoreTests.HolidayServiceTests testHjoerringCatalogPatchExactIntervalsAndScope]' passed (1.306 seconds).",
+        "2026-12-05T00:21:20.0239750Z \t Executed 1 test, with 0 failures (0 unexpected) in 1.306 (1.306) seconds",
+        "2026-12-05T00:21:20.0241220Z \t Executed 1 test, with 0 failures (0 unexpected) in 1.306 (1.306) seconds",
+        "2026-12-05T00:21:20.0242670Z \t Executed 1 test, with 0 failures (0 unexpected) in 1.306 (1.311) seconds",
+        "2026-12-05T00:21:20.0325510Z HJOERRING_SWIFT_OK 21 area/language pairs; 20 exact intervals in each target locale",
+        "2026-12-05T00:21:20.0664760Z HJOERRING_SWIFT_OK 21 area/language pairs; 20 exact intervals in each target locale",
+        "2026-12-05T00:21:23.6473090Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    },
+    {
+      "id": 145460335080,
+      "name": "host (csharp, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "warningLineCount": 4,
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "conclusion": "success"
+        },
+        {
+          "name": "Apply exact catalog patch and bind generated data",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual CSharp bridge",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual Swift service",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Actual Kotlin service JVM",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "originalLogLines": [
+        "2026-12-05T00:17:47.3048182Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "2026-12-05T00:17:53.7355029Z {\"ok\": true, \"countries\": 36, \"entries\": 3048, \"generatedFiles\": 10, \"checkOnly\": false}",
+        "2026-12-05T00:17:54.5661905Z {\"ok\": true, \"countries\": 36, \"entries\": 3048, \"generatedFiles\": 10, \"checkOnly\": true}",
+        "2026-12-05T00:17:56.3521306Z grep -F 'HJOERRING_CSHARP_OK' \"$RUNNER_TEMP/hjoerring-csharp.log\"",
+        "2026-12-05T00:18:23.2288205Z Build succeeded.",
+        "2026-12-05T00:18:23.2288993Z     0 Warning(s)",
+        "2026-12-05T00:18:23.2289366Z     0 Error(s)",
+        "2026-12-05T00:18:23.2290665Z HJOERRING_CSHARP_OK 21 area/language pairs; 20 exact intervals in each target locale",
+        "2026-12-05T00:18:23.2371069Z {\"total\":149,\"passed\":149,\"failed\":0,\"runtime\":\"8.0.34\",\"scope\":\"actual C# methods / offline HTTP / Linux source host\"}",
+        "2026-12-05T00:18:23.2382498Z HJOERRING_CSHARP_OK 21 area/language pairs; 20 exact intervals in each target locale",
+        "2026-12-05T00:18:23.8202920Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    }
+  ],
+  "limitations": [
+    "C# Linux host, Kotlin JVM, Swift macOS runner; not installed packages/devices or Intel verification",
+    "17 other target-locale projections, independent source corroboration, summer end 2028 and integration remain open",
+    "No product changes or repeated Python/source tests; Node 20 deprecation, Swift warning lines include repeats"
+  ]
+}
