@@ -1,3 +1,13 @@
+## 06.12.2026 – #292 Microsoft-EAS: Einrichtungsvertrag erhalten, Datenpipeline fehlt
+
+**91 offene Issues: 26 mindestens teilweise fachlich neu bewertet, 6 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 59 reine Inventur.** Main `ae9d8123967ad2643b274294e0db1874d884b53d`; Desktop/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 aus v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, direkte Notes 1.0.22 unter v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a. Release-/Asset-/Tagmetadaten frisch gelesen, 0 offene PRs, Seite 2 leer; laut [#113](https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7446985493) Store 2.0.34.0 öffentlich gelistet, exaktes signiertes MSIX und native Abnahme offen; F-Droid nicht separat geprüft.
+
+[#292](https://github.com/maik3531/Magnolie-Organizer/issues/292#issuecomment-7447890326): 5/5 historische Einrichtungsdateien vorhanden, 2 historisch blobidentisch und 3 weiterentwickelt; alle 5 auf Tag/main identisch. 20/20 kontrollierte V8-Bedingungen an tatsächlichem tbsync-Adapter (zwei synthetische Konten, Kontakte/Kalender, keine falsche Providerquittung, Ticket-/Caller-Guards). Digest/UUID-Doubles, keine echte Kryptographie-, Node-Standard-Suite-, OS-/Providerabnahme. Raw-GitHub-DNS Fehler curl 6; kein Produktpatch. Alte Einrichtungspatches nicht wiederholen. Expliziter EAS-Datenvertrag/gespeicherte Wahl/Providerreadback/Konflikt-/Offlinefälle bleiben offen, kein Graph-/OAuth-Umweg. Priorität P1 (funktionaler Datenpfad). [Prüfmatrix](open-issue-review-2026-12-05/EAS-292.md).
+
+Nächster freier P1-Aktualitätsabgleich: #382 – Termin-Einzellöschung und historischer Mehrfach-Uhrzeiten-Befund; zuerst Thread, Zuständigkeit, Quell- und Patchbasis; bei Reservierung nächstes unabhängiges P1-Issue. Gesamtbestand nicht vollständig; keine Pause, keine eigene Issue-Schließung, keine Produkt-main-Übernahme, kein Release.
+
+---
+
 ## 05.12.2026 – #53 TUXEDO-Grafikbefund; #921-Optimierung und #918-Nachfolge
 
 **91 offene Issues: 25 mindestens teilweise fachlich neu bewertet, 6 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 60 reine Inventur.** Main `3cd11db95fb31cd51c9a92d773f32ae6f1024765`; Desktop/KDE/Handbuch 2.0.34 und Mac/Tablet 1.0.1 aus v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, direkte Notes 1.0.22 unter v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a. Release-/Asset-/Tagmetadaten frisch gelesen, 0 offene PRs, Seite 2 leer (zum Beginn des Laufs); Store laut #113 in Zertifizierung, F-Droid nicht separat geprüft.
