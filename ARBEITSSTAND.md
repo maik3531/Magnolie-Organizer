@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## macOS und Android-Tablet – #810
+
+Die macOS-Quellen enthalten die Identität 1.0.1 (Bundle 2034.1). Für beide
+Architekturen sind Start, korrigierte Ansichten und regulärer Schluss der
+gebauten DMGs nativ belegt. Die Tablet-Produktquellen enthalten 1.0.1
+(Versionscode 2); Upgrade und Start der signierten APK sind belegt. Die
+native Bedienung und der reguläre Schluss auf Tablet bleiben offen.
+[Paketabnahme in #810](https://github.com/maik3531/Magnolie-Organizer/issues/810).
+
 ## Desktop-Kalender – #903
 
 Identische Gedenktage erscheinen in der Tagesansicht einmal, auch wenn sie

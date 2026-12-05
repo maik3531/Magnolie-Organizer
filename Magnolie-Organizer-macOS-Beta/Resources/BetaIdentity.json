@@ -1,8 +1,8 @@
 {
   "name": "Magnolie Organizer macOS",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "bundleIdentifier": "io.gitlab.maik3531.MagnolieOrganizer.macOSBeta",
-  "bundleVersion": "2031.1",
-  "bundleShortVersion": "1.0.0",
+  "bundleVersion": "2034.1",
+  "bundleShortVersion": "1.0.1",
   "minimumSystemVersion": "12.7"
 }
