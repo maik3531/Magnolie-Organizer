@@ -1,0 +1,9 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Prüfkontakt-884;Jörg;;;
+FN:Jörg Prüfkontakt-884
+UID:urn:uuid:88400000-0000-4000-8000-000000000001
+EMAIL;TYPE=HOME:vcf-884@example.test
+BDAY:--02-29
+NOTE:Synthetischer Kontakt für die Windows-Paketabnahme 884.
+END:VCARD

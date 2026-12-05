@@ -1,0 +1,16 @@
+{
+  "schema": "magnolie.windows-acceptance-candidate.v1",
+  "version": "2.0.31",
+  "sourceCommit": "cd328a1d5432fe198c45d986f960d75ed5f74f7a",
+  "sourceArchiveSha256": "6382230a4572de1ccc91cbd6cac9abc769b7c711aac7cffbee3ff00ade724505",
+  "provenance": "https://github.com/maik3531/Magnolie-Organizer/issues/884#issuecomment-7424114423",
+  "installer": {
+    "bytes": 177242650,
+    "sha256": "b14aa10f90f494fd4bd5ded133c5a5a75e116dd6535f9a31b0e3984b963c5e26"
+  },
+  "portable": {
+    "bytes": 257461492,
+    "sha256": "82377ab9aa6db1581e9950b82fdc044fdcd1b144f858ccaf9b592741c82297d9",
+    "fileCount": 695
+  }
+}

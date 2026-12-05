@@ -1,0 +1,14 @@
+version: 1
+
+dn: uid=magnolie-acceptance-884-ldif
+objectClass: top
+objectClass: person
+objectClass: organizationalPerson
+objectClass: inetOrgPerson
+uid: magnolie-acceptance-884-ldif
+cn:: w4RubmUgUHLDvGYsZmFsbC04ODQ=
+givenName:: w4RubmU=
+sn:: UHLDvGYsZmFsbC04ODQ=
+mail: ldif-884@example.test
+dateOfBirth: 1984-04-03
+description: Synthetic contact for Windows package acceptance 884.

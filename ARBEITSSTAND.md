@@ -1,5 +1,29 @@
 # Aktueller Arbeitsstand
 
+## Windows – interaktives Abnahmeskript (#884)
+
+Unter `magnolie-organizer-windows/tests/package-acceptance/` liegt der
+paketexterne Assistent für die bereits gebauten 2.0.31-Dateien. Er bindet
+Setup und ZIP an die in #884 dokumentierten Größen und SHA-256-Werte,
+verwendet die native GUI-Vorprüfung einschließlich READY-/Exit-17-Gegenprobe,
+wartet auf tatsächliche Prozesscodes und vergleicht sämtliche installierten
+Nutzdateien mit dem portablen ZIP. Die sichtbare Installation, Bedienung,
+Handbuch, synthetischer VCF-/LDIF-Import und reguläres Beenden/Neustarten
+erhalten getrennte Prüfschritte. Ein lesender Dateicheck kontrolliert
+Kontakt- und Geburtstagsfelder sowie erhaltene lokale IDs.
+
+Unter Linux/PowerShell 7.7 bestanden 78 Prüfgruppen mit 262 Prüfaussagen
+und separat 24 synthetische Fixturefälle. Prozess- und Ausgabefristen,
+Fehlercodes, Abbruch, Inventare und fehlende/widersprüchliche Belege sind
+geprüft. Ein nativer Windows-Lauf dieses neuen Assistenten fand dabei
+nicht statt. Der kontrollierte Update-Rückruf aus #898, vollständiges
+Authenticode und Releasefreigabe bleiben separat offen. Anleitung und
+öffentliche Entwicklungsprüfzusammenfassung stehen in
+[README](magnolie-organizer-windows/tests/package-acceptance/README.md) und
+[VERIFICATION](magnolie-organizer-windows/tests/package-acceptance/VERIFICATION.md).
+Die Patchübergabe und native Fortsetzung gehören weiterhin zu
+[Issue #884](https://github.com/maik3531/Magnolie-Organizer/issues/884).
+
 ## Notes – plattformübergreifende Release-Prüfung (#899)
 
 Die beiden TCP-Tests für den privaten Notizen- und Aufgabenabgleich prüfen
