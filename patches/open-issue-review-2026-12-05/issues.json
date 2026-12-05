@@ -5,7 +5,7 @@
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a"
   },
-  "open_count": 91,
+  "open_count": 92,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -25,7 +25,8 @@
       917,
       918,
       919,
-      920
+      920,
+      921
     ],
     "removed": [
       245,
@@ -1128,19 +1129,19 @@
       "number": 689,
       "title": "Windows-Kontaktautomatik: korrigiertes Paket und echte Schlüssel-/Konto-/WLAN-/Monitorabnahme – Rest #681",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/689",
-      "updated": "2026-11-16T16:53:33Z",
-      "comments": 0,
+      "updated": "2026-12-05T20:33:47Z",
+      "comments": 1,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Vorhandene Einwilligungs-/Savefixes nicht nachbauen. Konkrete native Paketmatrix ausführen und Grenzen ausdrücklich erhalten.",
-      "evidence": "",
+      "status": "#688-SaveACK-Reihenfolge und #619-Exaktschutz in Release/main erhalten; native Paket-/DPAPI-/Konto-/WLAN-/Monitor-/Providerabnahme offen",
+      "next": "Alte Quellfixes nicht erneut anwenden. Nur autorisierte Abnahme am exakten korrigierten installierten Paket mit vollständiger Consent-/SaveACK-/Restart-/If-Match-/Readback-/Originalbuchkette; keine echte Konto-/Geräteprobe ohne Freigabe.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/689#issuecomment-7444920699",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Kein neuer Patch im Nachweisissue. Vorhandener synthetischer SaveACK-Nachweis beweist keine echte DPAPI-/Konto-/Monitor-/Paketabnahme.",
         "remaining": "Identifizierter korrigierter Paketstand und echte Schlüssel-/ACL-/Konto-/Netz-/Monitor-/Schutznegative samt Providerupdate-/Readback-/SaveACK-Kette."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Quell-/Blobvergleich und historischer Prüfbericht, keine neue native Ausführung",
+      "ownership": "keine aktive Implementierungsreservierung im Fachissue beim Abgleich; vor Arbeit erneut prüfen"
     },
     {
       "number": 691,
@@ -1646,6 +1647,27 @@
       },
       "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
       "ownership": "vor Arbeit vollständig neu lesen"
+    },
+    {
+      "number": 921,
+      "title": "Synthetischer WLAN-Fotoempfang: Abschluss nach SAVED schwankt um die 12-Sekunden-Grenze",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/921",
+      "updated": "2026-12-05T19:52:58Z",
+      "comments": 0,
+      "priority": "P1",
+      "status": "NEUPRÜFUNG OFFEN – neuer gemeldeter synthetischer WLAN-Worker-Timeout nach SAVED, kein bestätigter Gerätefehler",
+      "next": "Vor eigener Arbeit #914/#921/#753/#899 und Codex-Vermerke lesen; vorhandene Messung/identische Quellen prüfen, SAVED→END-Wartezustand zuordnen; Deadline nicht pauschal erhöhen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/921",
+      "history": {
+        "category": "new_report",
+        "related": [
+          914,
+          753,
+          899
+        ]
+      },
+      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+      "ownership": "keine Kommentare bei Erstabruf, verwandte aktive Arbeit frisch prüfen"
     }
   ],
   "closed_followups": [

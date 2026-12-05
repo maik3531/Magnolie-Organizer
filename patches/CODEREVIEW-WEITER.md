@@ -1,3 +1,13 @@
+## 05.12.2026 – #689 Windows-Kontaktautomatik: alte Fixes erhalten; native Abnahme offen
+
+**92 offene Issues: 21 mindestens teilweise fachlich neu bewertet, 7 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 64 reine Inventur.** Main `76c02c0dd4c39349ec91c97dc566b9318927b698`; Desktop/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 aus v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, direkte Notes 1.0.22 unter v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a. Release-/Tag-/Assetmetadaten frisch geprüft, keine Paketbyteprüfung. Store laut #113 in Zertifizierung, F-Droid nicht separat geprüft. 0 offene PRs, Seite 2 leer.
+
+[#689](https://github.com/maik3531/Magnolie-Organizer/issues/689#issuecomment-7444920699) – drei von fünf Dateien aus #688-Fix 1ad8f828 auf Release/main blobidentisch; ACK-Block auf allen drei Pins textidentisch, vier unmittelbare ACK-Racefälle vorhanden. Fünf von neun Dateien aus #619 c063b2de exakt erhalten; aktuelle Bridge bindet Exaktschutz. 15-s-Produktionsmonitor vorhanden, keine neue native Laufzeitprüfung. Alte Fixes nicht erneut anwenden; gesamte korrigierte installierte Consent-/SaveACK-/Neustart-/DPAPI-/WLAN-/Monitor-/If-Match-/Readback-/Originalbuchkette bleibt offen. [Prüfmatrix](open-issue-review-2026-12-05/CONTACT-689.md). Kein Produktpatch, keine persönlichen Daten oder Rechte verändert.
+
+Neu im Bestand [#921](https://github.com/maik3531/Magnolie-Organizer/issues/921) (P1, nur erfasst): gemeldeter synthetischer WLAN-Fotoempfang schwankt an 12-s-Grenze nach SAVED. Keine eigene Reproduktion, keine Aussage zum realen Telefon. #914/#753/#899 und Zuständigkeit vor Arbeit prüfen. Alle bisherigen Nummern weiterhin offen. [Inventar](open-issue-review-2026-12-05/INVENTAR.md) / [JSON](open-issue-review-2026-12-05/issues.json). Nächster unabhängiger P1-Aktualitätsabgleich: #295 Datenprüfsummen (keine persönlichen Daten lesen, frühere Nachweisgrenze beibehalten, Digest-Quell-/Teststand prüfen); bei Reservierung nächstes freies P1. #689 bleibt Abnahmerest, kein Abschluss des Gesamtbestands. Keine Issue-Schließung, keine Produkt-main-Übernahme, kein Release, keine Pause.
+
+---
+
 ## 05.12.2026 – #276 v19-Teilumfang aktuell; Providerkoordination offen
 
 **91 offene Issues:** 20 mindestens teilweise neu bewertet, 7 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 64 reine Inventur. Main `76c02c0dd4c39349ec91c97dc566b9318927b698`; Desktop/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 aus v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, direkte Notes 1.0.22 unter v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a. Release-/Tag-/Asset-Metadaten erneut geprüft, keine Paketbyteprüfung; Store laut #113 in Zertifizierung, F-Droid nicht separat geprüft. 0 offene PRs, Seite 2 leer.
