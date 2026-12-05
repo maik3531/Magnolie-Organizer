@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Linux – Originalfoto-Sicherung nach WLAN-Empfang (#921)
+
+Nach bestätigtem Abschluss auf dem Telefon prüft der Linux-Organizer den
+gespeicherten Buchstand und das Backupziel ohne doppelte Aufrufe derselben
+Prüfung. Im synthetischen WLAN-Lauf mit einem Originalfoto sank die Wartezeit
+von 11,78 auf 9,99 Sekunden bei unveränderter 12-Sekunden-Grenze. Eine
+Buchpause oder ein Wechsel des Backupziels während der Kopie hält die
+Veröffentlichung der Sicherung weiterhin an.
+[Prüfstand in #921](https://github.com/maik3531/Magnolie-Organizer/issues/921);
+die Abnahme der installierten Medien-Synchronisation läuft in
+[#914](https://github.com/maik3531/Magnolie-Organizer/issues/914) weiter.
+
 ## Tablet-Druck – #907
 
 Auf Android API 35 sind Druckabbruch, Freigabe der Druck-WebView,
