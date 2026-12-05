@@ -740,19 +740,19 @@
       "number": 441,
       "title": "Linux/CalDAV: typisierten Jahrestagsabgleich vollständig anschließen – Rest aus #440",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/441",
-      "updated": "2026-11-08T16:05:31Z",
-      "comments": 0,
-      "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Die aktuelle Sperre bis zum vollständigen geprüften Ersatz behalten; Parsererfolg nicht als Sync-Erfolg behandeln.",
-      "evidence": "",
+      "updated": "2026-12-05T16:54:28Z",
+      "comments": 1,
+      "priority": "P1",
+      "status": "Weiterhin relevant: Linux-Schutz vor stiller Auslassung im Release/main enthalten, vollständiger typisierter Jahrestags-Sync fehlt",
+      "next": "Integrierte Sperre behalten. Typisierten Scope mit Ressourcen-/UID-/ETag-/Baseline-/Tombstone- und SaveACK-Bindung entwickeln; bestehende Tests erweitern. Windows separat.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-7441694310",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein vollständiger Jahrestags-Orchestrierungspatch im Issue. Die Sperre ist ein bereits integrierter Datenerhaltsfix, kein erfolgreicher Jahrestagsabgleich.",
         "remaining": "Separater Scope mit UID/ETag/Baseline, Änderungen/Konflikten/Tombstones, Geschwistern derselben Ressource und durable SaveACK."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Quellvergleich vollständiger Linux-Methode und Regressionstestdatei; kein neuer Lauf oder Live-DAV-Nachweis",
+      "ownership": "Thread am 05.12. gelesen, keine aktive #441-Reservierung gefunden; keine Implementierung begonnen"
     },
     {
       "number": 449,
@@ -1142,19 +1142,19 @@
       "number": 683,
       "title": "CalDAV: echter Testserver, Legacy-Baselines und Konfliktmatrix nach installierter Farbformularabnahme – Rest #652",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/683",
-      "updated": "2026-11-29T08:38:47Z",
-      "comments": 2,
+      "updated": "2026-12-05T16:54:25Z",
+      "comments": 3,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Bestehenden Planer/Farbcodec behalten; fehlende Live-/Koordinationsreste separat erfüllen. Android-Providerkopie ist keine DAV-Abnahme.",
-      "evidence": "",
+      "status": "Weiterhin relevant: historischer Achtdateienpatch überholt; Farbcodec/Planer weiterentwickelt, Koordinator und echter Live-/Commitpfad fehlen",
+      "next": "0c367735 nicht erneut anwenden; vorhandene Lease-/Planner-/Journal-/Farbbausteine erhalten. Fehlenden Koordinator isoliert an den tatsächlichen Save-/Journalabschluss binden; echte Servermatrix nur nach Freigabe.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/683#issuecomment-7441693746",
       "history": {
         "category": "implementation_remaining",
         "patch": "Öffentlicher Originalpatch 0c367735 ist erreichbar (94.541 Bytes, SHA 1b828c9e…). Syntaktisch gültig, 5/8 Dateidiffs exakt reverse-check; drei Dateien wurden inzwischen weiterentwickelt. Den alten Achtdateienpatch nicht erneut auf main anwenden.",
         "remaining": "Tatsächliche portbezogene DAV-Koordination/Serverabnahme, If-Match/412, Legacy-Baselines, parallele Remoteänderung, dauerhafter Save/Neustart."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Quell-/Hunkvergleich und rückgelesener früherer Intel-CI-Quellnachweis; kein neuer native Lauf oder vollständige Live-Abnahme",
+      "ownership": "Thread am 05.12. erneut gelesen, keine aktive #683-Reservierung gefunden; keine Implementierung begonnen"
     },
     {
       "number": 689,
