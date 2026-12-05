@@ -506,19 +506,19 @@
       "number": 302,
       "title": "Notes/Organizer: geschützter Restore ohne Papierkorb, historische Zielrechte und physische Gesamtabnahme – Rest #300",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/302",
-      "updated": "2026-11-02T05:30:03Z",
-      "comments": 33,
+      "updated": "2026-12-05T17:35:17Z",
+      "comments": 34,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): An der ausdrücklich letzten Prepare-/Writergrenze weiterarbeiten; keine Readiness-/Markerfreigabe allein aus vorhandenen Helpertests, keine wiederholten Initialmutationen.",
-      "evidence": "",
+      "status": "Teilweise umgesetzt – bisherige Native-Prepare-/Writerbausteine bereits integriert; produktiver Restore-Handoff und Originalquelle ohne Papierkorb offen",
+      "next": "Geschützten Daemon-Prepare → einmaligen tatsächlichen Writer → SaveACK/Confirm-Handoff mit stabilen Owner-/Book-/Target-/Source-/Payloadbindungen und GUI-Mutationsgrenze vervollständigen; Originalquelle ohne Papierkorb und historische Ziel-only-Autorität bleiben offen. Keine Freigabe aus Helpertests.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/302#issuecomment-7442302964",
       "history": {
         "category": "implementation_remaining",
         "patch": "Keine direkte Patchdatei im Thread. Frühere Source-Meilensteine sind schon Codebasis, kein Paket aus 33 alten Kommentaren zum erneuten Einspielen. Restore ohne nachgewiesene Quelle bleibt ausdrücklich gesperrt.",
         "remaining": "Geschützter Restore ohne Papierkorb, historische Zielautorität, ActualSave/Confirm und vollständiger GUI-/Daemon-Handoff, vertiefte Fault-/Kapazitätsfälle und echtes gekoppeltes Telefon."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Quell-/Methoden-/Blob- und Dispatchvergleich, kein neuer Lauf oder vollständiger Patch",
+      "ownership": "33 bisherige Kommentare/Timeline gelesen; keine aktive Reservierung erkannt; eigene reine Neubewertung beendet"
     },
     {
       "number": 306,
