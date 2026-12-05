@@ -1,11 +1,11 @@
 {
   "date": "2026-12-05",
-  "main": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+  "main": "76c02c0dd4c39349ec91c97dc566b9318927b698",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a"
   },
-  "open_count": 92,
+  "open_count": 91,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -17,16 +17,15 @@
       899,
       900,
       901,
-      907,
       908,
-      909,
-      910,
-      911,
       913,
       914,
       915,
       916,
-      917
+      917,
+      918,
+      919,
+      920
     ],
     "removed": [
       245,
@@ -382,26 +381,26 @@
       "number": 276,
       "title": "Telefonkontakte: allgemeine Schreibfreigabe und automatischer bidirektionaler Providerabgleich",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/276",
-      "updated": "2026-11-29T08:38:45Z",
-      "comments": 8,
+      "updated": "2026-12-05T19:30:48Z",
+      "comments": 9,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): v19-Pfad und Gruppenfixes übernehmen als bestehenden Stand; nur Restfelder/Quellenkoordination ergänzen. Unbekannte Basis oder fehlende Schreibfähigkeit nicht freigeben.",
-      "evidence": "",
+      "status": "v19-Teilumfang aktuell; allgemeiner Providerfallback und weitere Felder offen",
+      "next": "Vorhandenen v19-Vertrag erhalten; produktiven Konto-/UID-gebundenen Providerkoordinator abgrenzen und Offline-Reedit/Wiederverbindung/Fremdkonto/Readback prüfen; native Abnahme offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/276#issuecomment-7444047396",
       "history": {
         "category": "implementation_remaining",
         "patch": "Der alte Kommentar „noch kein Transport-/GUI-Aufrufer“ ist überholt. ContactValueWrite.FIELDS begrenzt v19 ausdrücklich auf telefone/emailEintraege; vollständiger beliebiger Kontaktwrite ist damit nicht erledigt.",
         "remaining": "Weitere Kontaktfelder/Fotos, allgemeine quellübergreifende Abgleichkoordination und native Provider-/Fallbackabnahme."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "17 Methoden je Desktopfrontend auf drei Pins identisch; 6 native/Testblobs identisch; 40/40 V8-Guardbedingungen mit Doubles; kein nativer Lauf",
+      "ownership": "8 bisherige Kommentare vor eigenem Audit gelesen; kein neuer aktiver Vermerk im Thread; keine Implementierungsreservierung"
     },
     {
       "number": 278,
       "title": "Windows: nativer Sync-Commit bestätigt gespeicherten erfolgreichen Providerabgleich nicht",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/278",
-      "updated": "2026-10-31T09:41:02Z",
-      "comments": 2,
+      "updated": "2026-12-05T15:40:51Z",
+      "comments": 3,
       "priority": "P1",
       "status": "Quellfix vorhanden: ContainsSavedResult identisch zu a8fce8fa; Testblob identisch auf Release/main",
       "next": "Kein erneuter Markerpatch. Regulären nativen Commit im aktuellen Paket mit SaveACK nachweisen.",
@@ -745,8 +744,8 @@
       "number": 454,
       "title": "Mac/Tablet: persistierte Sync-Epoche und Löschquarantäne bei Wiederherstellung ergänzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/454",
-      "updated": "2026-11-26T13:12:57Z",
-      "comments": 7,
+      "updated": "2026-12-05T15:40:54Z",
+      "comments": 8,
       "priority": "P1",
       "status": "Quellintegration und fünf Faulttests vorhanden; native Restabnahme offen",
       "next": "Keine alten Patches erneut anwenden; tatsächliche fünf Faultfälle, SAF, Mac-Dateidialog, Neustart auf passendem Paket nachweisen.",
@@ -784,8 +783,8 @@
       "number": 465,
       "title": "ICS-Ausnahmeidentität: Altkennungen, gespeicherte Doppelpaare und native Save-/Reopen-Abnahme",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/465",
-      "updated": "2026-12-05T11:11:23Z",
-      "comments": 19,
+      "updated": "2026-12-05T18:48:20Z",
+      "comments": 20,
       "priority": "P1",
       "status": "Teilweise geprüft; autorisierte Altbestandsreparatur und native Wiederöffnung offen; Schutzablehnung auf 2.0.34 dokumentiert",
       "next": "Nur mit geeigneter nativer Grundlage Reparatur vor Normalisierung und exakte Sicherung; keine globale Deduplizierung.",
@@ -1309,8 +1308,8 @@
       "number": 853,
       "title": "Internationale Festtagswasserzeichen: tatsächliche regionale Festtermine und neue Magnolie-SVG-Motive",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/853",
-      "updated": "2026-12-05T14:29:48Z",
-      "comments": 104,
+      "updated": "2026-12-05T19:01:49Z",
+      "comments": 107,
       "priority": "P3",
       "status": "Totensonntag-Folgepatch geliefert, laut neuem Kommentar gerendert geprüft; Altumfang separat",
       "next": "Übernahme-/Anwendungsstand und verbleibende Kultur-/Portmatrix prüfen; keine Doppelarbeit.",
@@ -1381,8 +1380,8 @@
       "number": 873,
       "title": "Telefondateisystem in Nemo und Explorer anzeigen und Speichervolumen nachweisen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/873",
-      "updated": "2026-12-05T12:04:13Z",
-      "comments": 24,
+      "updated": "2026-12-05T19:02:01Z",
+      "comments": 26,
       "priority": "P1",
       "status": "Alter Kapazitätspatch laut Codex privat an 2.0.34 angepasst; Windows-Testprojekt geändert; 30 Python-Fälle berichtet",
       "next": "Keinen alten Patch blind anwenden; privaten Stand und Windows-Bau sowie echte Volume-/Nemo-/Explorer-Prüfung bei freier Zuständigkeit abgleichen.",
@@ -1440,8 +1439,8 @@
       "number": 898,
       "title": "Kontaktimport: Ergebnis der Updateprüfung verwirft offene Dateivorschau als Konflikt",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/898",
-      "updated": "2026-12-03T07:15:55Z",
-      "comments": 11,
+      "updated": "2026-12-05T14:53:50Z",
+      "comments": 12,
       "priority": "P1",
       "status": "Release-Tag Mac-Bridge: 3/7 Fehlerfälle; main: 7/7 Sollverhalten; bestehende Korrektur nicht doppeln",
       "next": "DMG-Bauquelle/Assetbindung klären, korrigierten Stand bei nächster autorisierter Paketprüfung nativ verifizieren. Windows-Abnahme separat.",
@@ -1498,20 +1497,6 @@
       "ownership": "noch zu prüfen"
     },
     {
-      "number": 907,
-      "title": "Tablet: Druck-WebView bleibt nach Startfehler blockiert und behandelt Renderer-Verlust nicht",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/907",
-      "updated": "2026-12-05T11:22:37Z",
-      "comments": 8,
-      "priority": "P1",
-      "status": "Native Testquelle von Codex gesichert, Bau/Emulatorlauf ausstehend; eigener Folgepatch geliefert",
-      "next": "Codex-Umfang nicht doppeln; Renderer-Verlust und reale Paketabnahme gesondert.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/907#issuecomment-7437133652",
-      "history": null,
-      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
-    },
-    {
       "number": 908,
       "title": "Kalender: derselbe Feiertag mit unterschiedlichem Namen aus zwei Quellen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/908",
@@ -1524,51 +1509,6 @@
       "history": null,
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
       "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
-    },
-    {
-      "number": 909,
-      "title": "Kalender-Wasserzeichen: Weihnachtsmann an Heiligabend, Tannenbaum an den Weihnachtstagen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/909",
-      "updated": "2026-12-05T10:52:12Z",
-      "comments": 7,
-      "priority": "P3",
-      "status": "NEUPRÜFUNG OFFEN – seit Audit 29.11. neu im Bestand",
-      "next": "Issue und vollständige Kommentare, PRs, Patchstand und Quellpfad prüfen; erst danach Entscheidung.",
-      "evidence": "",
-      "history": null,
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
-    },
-    {
-      "number": 910,
-      "title": "Kalender-Wasserzeichen: Faschingsmaske am Dienstag, Luftschlangen und Konfetti an den Nachbartagen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/910",
-      "updated": "2026-12-05T10:52:13Z",
-      "comments": 8,
-      "priority": "P3",
-      "status": "NEUPRÜFUNG OFFEN – seit Audit 29.11. neu im Bestand",
-      "next": "Issue und vollständige Kommentare, PRs, Patchstand und Quellpfad prüfen; erst danach Entscheidung.",
-      "evidence": "",
-      "history": null,
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
-    },
-    {
-      "number": 911,
-      "title": "Kalender: gültige Provider-/Sync-Metadatenschlüssel gehen durch geerbte Objekteigenschaften verloren",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/911",
-      "updated": "2026-12-05T12:02:16Z",
-      "comments": 6,
-      "priority": "P1",
-      "status": "Weiterhin relevant in Windows-2.0.34-Tag und main; bestehender enger Patch aktuell, Codex-Folgeintegration berichtet",
-      "next": "Nicht doppeln; private Folgeintegration nicht direkt lesbar (404); native SaveACK/Reopen und tatsächliche Übernahme nachweisen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/911#issuecomment-7440641388",
-      "history": null,
-      "review_level": "V8 15 Bedingungen vor/nach tatsächlich ausgeführt, 7/15→15/15; Text-Rücknahme exakt; main-Blob identisch zum früheren Nachweis",
-      "ownership": "Codex-Folgestand berichtet, keine konkurrierende Arbeit",
-      "review_date": "2026-12-05",
-      "review_main": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 913,
@@ -1605,8 +1545,8 @@
       "number": 915,
       "title": "Bildschirm: Desktop → Notes anbinden, Windows nativ prüfen und KWin-Zweitmonitor abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/915",
-      "updated": "2026-12-05T18:22:54Z",
-      "comments": 0,
+      "updated": "2026-12-05T19:30:22Z",
+      "comments": 5,
       "priority": "P1",
       "status": "Nachfolge #245 – Android→Linux im privaten Paketpaar laut Codex nativ belegt; Desktop→Notes, Windows und echter Zweitmonitor offen",
       "next": "Produktive Senderanbindung und echte Portal/KWin-Zuordnung prüfen; Windows/Gerätefreigabe abwarten; private Belege nicht als veröffentlicht ausgeben.",
@@ -1651,6 +1591,61 @@
         "predecessor": 912,
         "closure": "https://github.com/maik3531/Magnolie-Organizer/issues/912#issuecomment-7443390886"
       }
+    },
+    {
+      "number": 918,
+      "title": "Tablet-Druck: tatsächlichen WebView-Renderer-Verlust und exaktes Folgepaket abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/918",
+      "updated": "2026-12-05T18:55:00Z",
+      "comments": 0,
+      "priority": "P1",
+      "status": "Nachfolge #907 – Druckfix auf main; tatsächlicher Renderer-Verlust und exaktes Folgepaket offen",
+      "next": "Gezielte tatsächliche Android-Renderer-/PrintManager-Abnahme und Paketbindung; alte Druckkorrektur nicht wiederholen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/907#issuecomment-7443560693",
+      "history": {
+        "predecessors": [
+          907
+        ]
+      },
+      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
+      "ownership": "vor Arbeit vollständig neu lesen"
+    },
+    {
+      "number": 919,
+      "title": "Kalender-Metadaten: SaveACK und Wiederöffnung im freizugebenden Windows-, Mac- und Tablet-Paket prüfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/919",
+      "updated": "2026-12-05T18:56:20Z",
+      "comments": 0,
+      "priority": "P1",
+      "status": "Nachfolge #911 – Metadatenfix und Linux-SaveACK laut Codex belegt; native Paketabnahme offen",
+      "next": "Exakte Windows-/Mac-/Tablet-Pakete, Feldwerte, SaveACK, Wiederöffnung; vorhandene Methode nicht erneut patchen. #465 getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/911#issuecomment-7443566179",
+      "history": {
+        "predecessors": [
+          911
+        ]
+      },
+      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
+      "ownership": "vor Arbeit vollständig neu lesen"
+    },
+    {
+      "number": 920,
+      "title": "Kalender-Wasserzeichen: Weihnachts-, Faschings- und Totensonntagmotive in Folgepaketen nativ abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/920",
+      "updated": "2026-12-05T19:01:43Z",
+      "comments": 0,
+      "priority": "P3",
+      "status": "Nachfolge #909/#910 und Totensonntag-Teilpatch #853 – private Motive laut Codex geprüft; native Paketabnahme offen",
+      "next": "Exakte Windows-/Mac-/Tablet-Pakete; Region, Termine und Motive; keine erneute Motivimplementierung ohne Quellvergleich.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/909#issuecomment-7443641280 https://github.com/maik3531/Magnolie-Organizer/issues/910#issuecomment-7443641810",
+      "history": {
+        "predecessors": [
+          909,
+          910
+        ]
+      },
+      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
+      "ownership": "vor Arbeit vollständig neu lesen"
     }
   ],
   "closed_followups": [
@@ -1743,6 +1738,89 @@
       "closed_at": "2026-12-05T18:44:28Z",
       "successor": 917,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/912#issuecomment-7443390886",
+      "assessment": "Fremde dokumentierte Teilabschluss-/Nachfolgeentscheidung, keine eigene neue native Abnahme oder Schließung"
+    },
+    {
+      "previous": {
+        "number": 907,
+        "title": "Tablet: Druck-WebView bleibt nach Startfehler blockiert und behandelt Renderer-Verlust nicht",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/907",
+        "updated": "2026-12-05T11:22:37Z",
+        "comments": 8,
+        "priority": "P1",
+        "status": "Native Testquelle von Codex gesichert, Bau/Emulatorlauf ausstehend; eigener Folgepatch geliefert",
+        "next": "Codex-Umfang nicht doppeln; Renderer-Verlust und reale Paketabnahme gesondert.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/907#issuecomment-7437133652",
+        "history": null,
+        "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+        "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
+      },
+      "closed_at": "2026-12-05T18:56:00Z",
+      "successor": 918,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/907#issuecomment-7443560693",
+      "assessment": "Fremde dokumentierte Teilabschluss-/Nachfolgeentscheidung, keine eigene neue native Abnahme oder Schließung"
+    },
+    {
+      "previous": {
+        "number": 909,
+        "title": "Kalender-Wasserzeichen: Weihnachtsmann an Heiligabend, Tannenbaum an den Weihnachtstagen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/909",
+        "updated": "2026-12-05T10:52:12Z",
+        "comments": 7,
+        "priority": "P3",
+        "status": "NEUPRÜFUNG OFFEN – seit Audit 29.11. neu im Bestand",
+        "next": "Issue und vollständige Kommentare, PRs, Patchstand und Quellpfad prüfen; erst danach Entscheidung.",
+        "evidence": "",
+        "history": null,
+        "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+        "ownership": "noch zu prüfen"
+      },
+      "closed_at": "2026-12-05T19:01:44Z",
+      "successor": 920,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/909#issuecomment-7443641280",
+      "assessment": "Fremde dokumentierte Teilabschluss-/Nachfolgeentscheidung, keine eigene neue native Abnahme oder Schließung"
+    },
+    {
+      "previous": {
+        "number": 910,
+        "title": "Kalender-Wasserzeichen: Faschingsmaske am Dienstag, Luftschlangen und Konfetti an den Nachbartagen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/910",
+        "updated": "2026-12-05T10:52:13Z",
+        "comments": 8,
+        "priority": "P3",
+        "status": "NEUPRÜFUNG OFFEN – seit Audit 29.11. neu im Bestand",
+        "next": "Issue und vollständige Kommentare, PRs, Patchstand und Quellpfad prüfen; erst danach Entscheidung.",
+        "evidence": "",
+        "history": null,
+        "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+        "ownership": "noch zu prüfen"
+      },
+      "closed_at": "2026-12-05T19:01:47Z",
+      "successor": 920,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/910#issuecomment-7443641810",
+      "assessment": "Fremde dokumentierte Teilabschluss-/Nachfolgeentscheidung, keine eigene neue native Abnahme oder Schließung"
+    },
+    {
+      "previous": {
+        "number": 911,
+        "title": "Kalender: gültige Provider-/Sync-Metadatenschlüssel gehen durch geerbte Objekteigenschaften verloren",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/911",
+        "updated": "2026-12-05T12:02:16Z",
+        "comments": 6,
+        "priority": "P1",
+        "status": "Weiterhin relevant in Windows-2.0.34-Tag und main; bestehender enger Patch aktuell, Codex-Folgeintegration berichtet",
+        "next": "Nicht doppeln; private Folgeintegration nicht direkt lesbar (404); native SaveACK/Reopen und tatsächliche Übernahme nachweisen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/911#issuecomment-7440641388",
+        "history": null,
+        "review_level": "V8 15 Bedingungen vor/nach tatsächlich ausgeführt, 7/15→15/15; Text-Rücknahme exakt; main-Blob identisch zum früheren Nachweis",
+        "ownership": "Codex-Folgestand berichtet, keine konkurrierende Arbeit",
+        "review_date": "2026-12-05",
+        "review_main": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+        "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      },
+      "closed_at": "2026-12-05T18:56:22Z",
+      "successor": 919,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/911#issuecomment-7443566179",
       "assessment": "Fremde dokumentierte Teilabschluss-/Nachfolgeentscheidung, keine eigene neue native Abnahme oder Schließung"
     }
   ]
