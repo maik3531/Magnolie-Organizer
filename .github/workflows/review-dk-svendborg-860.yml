@@ -1,0 +1,36 @@
+name: DK Svendborg catalog candidate 860
+on:
+  push:
+    branches: [review/dk-svendborg-860-20261205]
+    paths: ['.github/workflows/review-dk-svendborg-860.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          actual="$(git hash-object contracts/holiday-official-catalog.json)"
+          echo "Catalog blob: $actual"
+          test "$actual" = 8cc2b34395bd5b57cbb66de9bf695a01008a7007
+          python3 patches/dk-svendborg-860-20261205/candidate.py
+          git diff -- contracts/holiday-official-catalog.json > "$RUNNER_TEMP/svendborg.patch"
+          test -s "$RUNNER_TEMP/svendborg.patch"
+          git diff --check
+          git diff --numstat
+          sha256sum "$RUNNER_TEMP/svendborg.patch"
+          cat "$RUNNER_TEMP/svendborg.patch"
+          git restore -- contracts/holiday-official-catalog.json
+          python3 patches/dk-svendborg-860-20261205/verify_host.py baseline "$RUNNER_TEMP/old.json"
+          git apply --check "$RUNNER_TEMP/svendborg.patch"
+          git apply "$RUNNER_TEMP/svendborg.patch"
+          python3 tools/generate_holiday_catalog.py
+          python3 tools/generate_holiday_catalog.py --check
+          git diff --check
+          python3 patches/dk-svendborg-860-20261205/verify_host.py after "$RUNNER_TEMP/old.json"
+          python3 -m unittest discover -s magnolie-organizer/pruefungen -p test_holiday_fetch_coverage.py
