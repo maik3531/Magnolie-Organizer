@@ -9,7 +9,7 @@
 
 <p align="center">
   <strong>Dein privater Organizer, gestaltet wie ein echtes Buch.</strong><br>
-  Kalender, Aufgaben, Kontakte und Notizen für Linux, Windows und Android.
+  Kalender, Aufgaben, Kontakte und Notizen für Linux, Windows, macOS und Android.
 </p>
 
 <p align="center">

@@ -9,7 +9,7 @@
 
 <p align="center">
   <strong>Your private organizer, designed like a real book.</strong><br>
-  Calendar, tasks, contacts and notes for Linux, Windows and Android.
+  Calendar, tasks, contacts and notes for Linux, Windows, macOS and Android.
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 <p align="center">
   <a href="https://github.com/maik3531/Magnolie-Organizer/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/maik3531/Magnolie-Organizer?style=flat-square&color=8b5e34"></a>
   <a href="https://github.com/maik3531/Magnolie-Organizer/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/maik3531/Magnolie-Organizer/total?style=flat-square&color=b08d57"></a>
-  <img alt="Platforms" src="https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20Android-5b2333?style=flat-square">
+  <img alt="Platforms: Linux, Windows, macOS and Android" src="https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS%20%7C%20Android-5b2333?style=flat-square">
   <img alt="License" src="https://img.shields.io/badge/license-GPL--3.0%2B-6b705c?style=flat-square">
 </p>
 
