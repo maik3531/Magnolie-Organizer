@@ -656,6 +656,8 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
       const motifs=[...cell.querySelectorAll('[data-appearance-watermark]')];
       assert.deepEqual(motifs.map(motif=>motif.dataset.appearanceWatermark),expected ? [expected] : [],iso);
       assert.ok(motifs.every(motif=>motif.getAttribute('aria-hidden')==='true'));
+      if (expected==='memorial-gravestone') for (const part of ['headstone','memorial-cross','stone-base'])
+        assert.ok(motifs[0].querySelector(`path[data-motif-part="${part}"]`)?.getAttribute('d'),part);
       if (expected?.includes('carnival')) {
         const svg=motifs[0], mask=expected==='carnival-mask'||expected==='valentine-carnival';
         for (const part of ['mask-outline','eyeholes','mouth'])
@@ -780,6 +782,9 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
       ['FR','2027-02-09',null],['CH','2027-02-10',null],['','2027-02-09',null],
       ['DE','2027-05-06','father-handcart'],['DE','2027-05-09','mother-rose'],['DE','2027-06-01','childrens-candies'],
       ['DE','2027-09-20','childrens-candies'],['DE','2027-10-31','halloween-pumpkin'],
+      ['DE','2026-11-22','memorial-gravestone'],['DE','2028-11-26','memorial-gravestone'],
+      ['DE','2026-11-21',null],['DE','2026-11-23',null],
+      ['FR','2026-11-22',null],['AT','2026-11-22',null],['','2026-11-22',null],
       ['DE','2027-11-20',null],['DE','2027-04-30',null]
     ]) {
       if(T.daten().einstellungen.ort.land!==country) setLocation('#ort-land','value',country);

@@ -88,6 +88,7 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
           ["2026-12-05", "NL", "pakjesavond-shoe"],
           ["2026-11-01", "PL", "polish-memorial-lights"],
           ["2026-10-31", "DE", "halloween-pumpkin"],
+          ["2026-11-22", "DE", "memorial-gravestone"], ["2028-11-26", "DE", "memorial-gravestone"],
           ["2026-02-16", "DE", "carnival-streamers"], ["2026-02-17", "DE", "carnival-mask"], ["2026-02-18", "DE", "carnival-streamers"],
           ["2027-02-08", "DE", "carnival-streamers"], ["2027-02-09", "DE", "carnival-mask"], ["2027-02-10", "DE", "carnival-streamers"],
           ["2028-02-28", "DE", "carnival-streamers"], ["2028-02-29", "DE", "carnival-mask"], ["2028-03-01", "DE", "carnival-streamers"],
@@ -112,6 +113,7 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
             "pakjesavond-shoe": ["shoe", "shoe-detail", "gift", "poem"],
             "may-lily-of-the-valley": ["flower-stem", "bell-flowers", "leaves", "ribbon"],
             "halloween-pumpkin": ["pumpkin-outline", "stem", "carved-eyes", "carved-mouth"],
+            "memorial-gravestone": ["headstone", "memorial-cross", "stone-base"],
             "carnival-mask": ["mask-outline", "harlequin-cap", "bells", "eyeholes", "nose", "mouth"],
             "carnival-streamers": ["streamers", "confetti"],
             "mother-rose": ["rose-bloom", "petals", "stem-and-leaves", "heart"],
@@ -133,7 +135,10 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
           ["2026-12-26", "DE", "christmas-tree"], ["2026-01-06", "RU", "santa"],
           ["2026-01-07", "RU", "christmas-tree"], ["2026-01-07", "EG", "christmas-tree"],
           ["2026-12-26", "FR", "none"], ["2026-12-24", "RU", "none"],
-          ["2026-12-24", "", "santa"], ["2026-12-25", "", "none"]
+          ["2026-12-24", "", "santa"], ["2026-12-25", "", "none"],
+          ["2026-11-21", "DE", "none"], ["2026-11-23", "DE", "none"],
+          ["2026-11-22", "FR", "none"], ["2026-11-22", "AT", "none"],
+          ["2026-11-22", "CH", "none"], ["2026-11-22", "", "none"]
         ]) {
           b.t.zustand().kalender.tag = date;
           await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");

@@ -1279,6 +1279,13 @@ class NativeTabletInstrumentation : Instrumentation() {
                     ['DE', '2028-02-28', 'carnival-streamers', ['streamers', 'confetti']],
                     ['DE', '2028-02-29', 'carnival-mask', ['mask-outline', 'eyeholes', 'mouth']],
                     ['DE', '2028-03-01', 'carnival-streamers', ['streamers', 'confetti']],
+                    ['DE', '2026-11-22', 'memorial-gravestone', ['headstone', 'memorial-cross', 'stone-base']],
+                    ['DE', '2028-11-26', 'memorial-gravestone', ['headstone', 'memorial-cross', 'stone-base']],
+                    ['DE', '2026-11-21', null],
+                    ['DE', '2026-11-23', null],
+                    ['FR', '2026-11-22', null],
+                    ['AT', '2026-11-22', null],
+                    ['', '2026-11-22', null],
                     ['DE', '2027-11-20', null],
                     ['DE', '2027-04-30', null]
                 ]) {
@@ -1337,7 +1344,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                     holidayRecordsUnchanged: true};
             })()
         """.trimIndent())
-        check(proof.getJSONArray("cases").length() == 37)
+        check(proof.getJSONArray("cases").length() == 44)
         check(proof.getJSONArray("advent").length() == 7)
         check(proof.getJSONArray("nationalCases").length() == 102)
         check(proof.getJSONArray("nationalCountries").length() == 12)
