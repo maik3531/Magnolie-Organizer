@@ -1,0 +1,11 @@
+FAIL retry after create failure: printing remained busy or retained view
+FAIL retry after settings failure: printing remained busy or retained view
+FAIL retry after load failure: printing remained busy or retained view
+FAIL renderer loss before print begins: renderer termination not handled
+FAIL renderer loss after manager receives adapter: renderer termination not handled
+FAIL adapter creation failure: adapter creation
+FAIL normal print and repeated finish: delegate used after destroy
+PASS normal main document only; javascript off
+PASS main document failure
+PASS manager failure
+RESULT 3 passed / 7 failed
