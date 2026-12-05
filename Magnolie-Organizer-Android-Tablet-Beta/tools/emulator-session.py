@@ -37,7 +37,7 @@ GRACE = 5
 STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', 'print', 'services', 'calendar-files', 'calendar-watermarks', 'domains', 'timezone-interop', 'system-records',
           'calendar-occurrence-save', 'calendar-occurrence-reopen',
           'permissions', 'permissions-revoked', 'print-contacts', 'print-tasks', 'print-calendar',
-          'print-lifecycle', 'print-anniversaries', 'print-planner-month',
+          'print-lifecycle', 'print-renderer-loss', 'print-anniversaries', 'print-planner-month',
           'notifications', 'absolute-notifications', 'seed-reboot', 'verify-reboot')
 
 

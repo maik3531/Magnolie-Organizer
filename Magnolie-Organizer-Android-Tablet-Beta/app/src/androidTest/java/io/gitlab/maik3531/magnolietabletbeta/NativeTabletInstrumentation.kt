@@ -11,7 +11,13 @@ import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.SslErrorHandler
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -90,6 +96,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "fault" -> fault()
                 "print" -> printPdf()
                 "print-lifecycle" -> printLifecycle()
+                "print-renderer-loss" -> printRendererLoss()
                 "print-contacts" -> printAreaPdf("adressen", "contacts", "Tablet, Synthetic", "NativeScenario.contact()")
                 "print-tasks" -> printAreaPdf("aufgaben", "tasks", "Synthetic PDF task",
                     "NativeScenario.task('Synthetic PDF task', OrganizerTest.isoHeute(), '11:00')")
@@ -1611,6 +1618,138 @@ class NativeTabletInstrumentation : Instrumentation() {
         } == 1) { "Print cancellation and PDF completion changed the stored calendar appointment" }
         check(value("OrganizerTest.daten().termine.some(t=>t.id===${JSONObject.quote(id)} && t.titel===${JSONObject.quote(title)})") == "true")
         pass("the same calendar appointment is visible and stored after normal Back and reopen")
+    }
+
+    private fun printRendererLoss() {
+        check(android.os.Build.VERSION.SDK_INT >= 29) { "WebViewRenderProcess.terminate requires Android API 29" }
+        launch()
+        val title = "Synthetic print renderer calendar"
+        val date = """(() => {const {jahr, monat} = OrganizerTest.zustand().kalender;
+            return jahr + '-' + String(monat + 1).padStart(2, '0') + '-15';})()"""
+        val editorRow = scenario("NativeScenario.calendar($date, ${JSONObject.quote(title)})")
+        val id = editorRow.getString("id")
+        saved()
+        fun stored() = vault().read()!!.getJSONObject("data").getJSONArray("termine").let { rows ->
+            (0 until rows.length()).map(rows::getJSONObject).single { it.getString("id") == id }
+        }
+        fun differences(expected: JSONObject, actual: JSONObject) =
+            (expected.keys().asSequence().toSet() + actual.keys().asSequence().toSet()).sorted().filter { key ->
+                expected.has(key) != actual.has(key) ||
+                    BookRestore.canonical(expected.opt(key)) != BookRestore.canonical(actual.opt(key))
+            }
+        val justSaved = stored()
+        reloadVerified()
+        saved()
+        val original = stored()
+        val editorFields = listOf("id", "titel", "datum", "zeit", "endZeit", "ort")
+        check(editorFields.all { original.optString(it) == editorRow.optString(it) }) {
+            "The normal control reload already changed a calendar editor field"
+        }
+        pass("ordinary reload before printing", JSONArray(differences(justSaved, original)))
+        fun requireOriginal(label: String) {
+            val changed = differences(original, stored())
+            check(changed.isEmpty()) { "$label changed saved calendar fields: ${changed.joinToString()}" }
+            pass(label)
+        }
+        val oldActivity = activity
+        val printViews = MainActivity::class.java.getDeclaredField("printViews").apply { isAccessible = true }
+        val printing = MainActivity::class.java.getDeclaredField("printing").apply { isAccessible = true }
+        val ready = MainActivity::class.java.getDeclaredField("ready").apply { isAccessible = true }
+        fun spooler() = nodes().filter { it.isVisibleToUser && it.packageName?.toString() == "com.android.printspooler" }
+
+        val spoolerId = "com.android.printspooler:id/"
+        openAreaPrint("kalender", title, "NativeScenario.click('#druck-schleier button', 'All')")
+        waitFor("Android print spooler before PDF destination selection") { spooler().isNotEmpty() }
+        if (spooler().none { it.text?.toString() == "Save as PDF" }) {
+            clickNode(spoolerId + "destination_spinner")
+            clickNode("Save as PDF")
+        }
+        waitFor("active native print preview before renderer loss") {
+            val visible = spooler()
+            visible.any { it.viewIdResourceName == spoolerId + "page_number" && !it.text.isNullOrBlank() } &&
+                visible.any { it.viewIdResourceName == spoolerId + "print_button" && it.isEnabled }
+        }
+        val callbacks = JSONObject()
+        fun observe(name: String, previous: WebViewClient) = object : WebViewClient() {
+            override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest) = previous.shouldInterceptRequest(v, r)
+            override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest) = previous.shouldOverrideUrlLoading(v, r)
+            override fun onPageStarted(v: WebView, url: String, icon: Bitmap?) = previous.onPageStarted(v, url, icon)
+            override fun onPageFinished(v: WebView, url: String) = previous.onPageFinished(v, url)
+            override fun onPageCommitVisible(v: WebView, url: String) = previous.onPageCommitVisible(v, url)
+            override fun onReceivedError(v: WebView, r: WebResourceRequest, error: WebResourceError) = previous.onReceivedError(v, r, error)
+            override fun onReceivedHttpError(v: WebView, r: WebResourceRequest, error: WebResourceResponse) = previous.onReceivedHttpError(v, r, error)
+            override fun onReceivedSslError(v: WebView, h: SslErrorHandler, e: android.net.http.SslError) = previous.onReceivedSslError(v, h, e)
+            override fun onRenderProcessGone(v: WebView, detail: RenderProcessGoneDetail): Boolean {
+                val crashed = detail.didCrash()
+                val handled = previous.onRenderProcessGone(v, detail)
+                callbacks.put(name, JSONObject().put("didCrash", crashed).put("handled", handled))
+                return handled
+            }
+        }
+        var sameHandle = false
+        var requested = false
+        var originalMainClient: WebViewClient? = null
+        runOnMainSync {
+            val print = (printViews.get(oldActivity) as Collection<*>).singleOrNull() as? WebView
+                ?: return@runOnMainSync
+            val renderer = print.webViewRenderProcess ?: return@runOnMainSync
+            val mainRenderer = web.webViewRenderProcess ?: return@runOnMainSync
+            sameHandle = renderer === mainRenderer
+            originalMainClient = web.webViewClient
+            web.webViewClient = observe("main", requireNotNull(originalMainClient))
+            print.webViewClient = observe("print", print.webViewClient)
+            requested = renderer.terminate()
+        }
+        check(requested) { "The active print renderer did not accept the termination request" }
+        waitFor("native renderer callback and real print-owner release") {
+            var released = false
+            runOnMainSync {
+                released = callbacks.optJSONObject("print")?.optBoolean("handled") == true &&
+                    (!sameHandle || callbacks.optJSONObject("main")?.optBoolean("handled") == true) &&
+                    !printing.getBoolean(oldActivity) && (printViews.get(oldActivity) as Collection<*>).isEmpty()
+            }
+            released
+        }
+        var observed = JSONObject()
+        runOnMainSync {
+            val mainGone = callbacks.has("main")
+            observed = JSONObject().put("sameHandle", sameHandle).put("callbacks", callbacks)
+                .put("mainReady", ready.getBoolean(oldActivity))
+            if (!mainGone && !observedMainDestroyed) web.webViewClient = requireNotNull(originalMainClient)
+        }
+        check(observed.getBoolean("mainReady") == !observed.getJSONObject("callbacks").has("main"))
+        pass("actual print renderer loss and owner retirement", observed)
+        requireOriginal("renderer loss leaves the saved calendar row intact")
+        clickNode(spoolerId + "expand_collapse_handle", 6)
+        clickNode(spoolerId + "orientation_spinner", 6)
+        clickNode("Landscape", 6)
+        waitFor("PrintSpooler rejects the layout after renderer loss", 12) {
+            val visible = spooler()
+            visible.any { it.viewIdResourceName == spoolerId + "action_button" } &&
+                visible.any { it.viewIdResourceName == spoolerId + "message" && !it.text.isNullOrBlank() }
+        }
+        pass("new native layout request after renderer loss fails without a PDF")
+        dump("print-renderer-loss-spooler")
+        if (spooler().any { it.viewIdResourceName == spoolerId + "orientation_spinner" }) {
+            // Android PrintSpooler consumes the first Back to close its expanded options.
+            sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            waitFor("print options close before dismissing the failed job", 8) {
+                spooler().none { it.viewIdResourceName == spoolerId + "orientation_spinner" }
+            }
+        }
+        if (spooler().isNotEmpty()) sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        waitFor("normal dismissal of the failed print job") { observedMainResumed || observedMainDestroyed }
+
+        if (!observedMainDestroyed) sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        waitFor("normal Back destroys the Activity after renderer loss") { observedMainDestroyed }
+        requireOriginal("normal Back leaves the saved calendar row intact before reopen")
+        launch()
+        check(activity !== oldActivity) { "A fresh Activity was not opened" }
+        requireOriginal("fresh Activity loads the original saved calendar row")
+        saved()
+        requireOriginal("fresh Activity and SaveACK retain the original calendar row")
+        check(value("OrganizerTest.daten().termine.some(t=>t.id===${JSONObject.quote(id)} && t.titel===${JSONObject.quote(title)})") == "true")
+        pass("the original calendar row survives renderer loss and normal reopen")
     }
 
     private fun savePrintedPdf(filename: String) {

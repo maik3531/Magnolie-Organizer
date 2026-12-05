@@ -12,14 +12,20 @@ Veröffentlichung der Sicherung weiterhin an.
 die Abnahme der installierten Medien-Synchronisation läuft in
 [#914](https://github.com/maik3531/Magnolie-Organizer/issues/914) weiter.
 
-## Tablet-Druck – #907
+## Tablet-Druck – #907 und #918
 
 Auf Android API 35 sind Druckabbruch, Freigabe der Druck-WebView,
 anschließender PDF-Druck und reguläres Wiederöffnen mit demselben
 gespeicherten Kalendertermin am Debug-Kandidaten nachgewiesen.
 [Prüfnachweis in #907](https://github.com/maik3531/Magnolie-Organizer/issues/907#issuecomment-7443546085).
-Der tatsächliche Renderer-Verlust und der Nachweis am vorgesehenen
-Folgepaket bleiben in [#918](https://github.com/maik3531/Magnolie-Organizer/issues/918) offen.
+In [#918](https://github.com/maik3531/Magnolie-Organizer/issues/918) ist am
+Debug-Kandidaten auch der Verlust des gemeinsam genutzten Haupt- und
+Druck-Renderers nachgewiesen. Beide WebView-Handler liefen, die Druck-WebView
+wurde freigegeben und Android lehnte ein neues Layout ab. Nach normalem Back,
+frischer Activity und SaveACK blieb die vollständige gespeicherte Terminzeile
+unverändert. Direkte Belege für späte Schreib- und Finish-Callbacks sowie
+die Abnahme des exakten Folgepakets bleiben in
+[#922](https://github.com/maik3531/Magnolie-Organizer/issues/922) offen.
 
 ## macOS und Android-Tablet – #810
 

@@ -30,6 +30,7 @@ SUITES = {
     'print': ['basics', 'print'],
     'print-domains': ['print-contacts', 'print-tasks', 'print-calendar'],
     'print-lifecycle': ['print-lifecycle'],
+    'print-renderer-loss': ['print-renderer-loss'],
     'print-planner': ['print-anniversaries', 'print-planner-month'],
     'notifications': ['notifications'],
     'absolute-notifications': ['absolute-notifications'],
