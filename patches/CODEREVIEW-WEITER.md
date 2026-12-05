@@ -1,3 +1,13 @@
+## 05.12.2026 – #295/#326: Diagnose- und Profilschutz erhalten, historische Ursache und native Isolation offen
+
+**92 offene Issues: 23 mindestens teilweise fachlich neu bewertet, 7 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 62 reine Inventur.** Main `76c02c0dd4c39349ec91c97dc566b9318927b698`; Desktop/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 aus v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, direkte Notes 1.0.22 unter v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a. Release-/Assetmetadaten und beide Tag-Commits frisch gelesen; Store laut #113 in Zertifizierung, F-Droid nicht separat geprüft. 0 offene PRs, Seite 2 der Issues leer; Nummern unverändert.
+
+[#295](https://github.com/maik3531/Magnolie-Organizer/issues/295#issuecomment-7445514844): alle drei Dateien des 0d0f3d97-Diagnosefixes weiterentwickelt, aktuelle Digest-/Testdateien auf Tag/main jeweils blobidentisch. Vollständiger kanonischer Envelope-Hash, Feldhashvergleich, begrenztes ReadShared und synthetische Regressionen vorhanden. Historische Ursache ohne alte Kopie nicht nachweisbar, kein Produktfehler oder Datenverlust daraus ableitbar. [#326](https://github.com/maik3531/Magnolie-Organizer/issues/326#issuecomment-7445515214): zwei der vier 0d13d340-Dateien auf allen drei Pins blobidentisch; fünf Bridge-Guards und Autostart-Guard weiterhin vorhanden. Kein erneutes Einspielen alter Fixes; separate OS-Identität, Schreibrechtsverweigerung, GUI-/Runtime-/Host-/Task-Nachweis offen. #291/#312 geschlossen, historische Ursache separat. Nur Quellprüfung, keine privaten Dateien, keine C#-/Native-Ausführung, kein neuer Patch. [Prüfmatrix](open-issue-review-2026-12-05/PRESERVATION-295-326.md).
+
+[Inventar](open-issue-review-2026-12-05/INVENTAR.md) / [JSON](open-issue-review-2026-12-05/issues.json). Nächster unabhängiger P1-Aktualitätsabgleich: #53 TuxedoOS-Absturz/Hänger, vor Arbeit frischen Thread und vorhandene Grafik-/Paketpfade prüfen; bei Reservierung nächstes freies P1. Keine Schließung, keine Produkt-main-Übernahme, kein Release, keine Pause.
+
+---
+
 ## 05.12.2026 – #689 Windows-Kontaktautomatik: alte Fixes erhalten; native Abnahme offen
 
 **92 offene Issues: 21 mindestens teilweise fachlich neu bewertet, 7 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 64 reine Inventur.** Main `76c02c0dd4c39349ec91c97dc566b9318927b698`; Desktop/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 aus v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, direkte Notes 1.0.22 unter v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a. Release-/Tag-/Assetmetadaten frisch geprüft, keine Paketbyteprüfung. Store laut #113 in Zertifizierung, F-Droid nicht separat geprüft. 0 offene PRs, Seite 2 leer.

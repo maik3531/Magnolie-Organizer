@@ -476,18 +476,18 @@
       "title": "Diagnose: ungeklärte persönliche Datenprüfsummenänderung während isolierter Windows-Probe",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/295",
       "updated": "2026-11-02T08:20:24Z",
-      "comments": 4,
+      "comments": 5,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: diagnosis_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Keine Datenreparatur ohne belegte Ursache; Befund mit Nachweisgrenze offen halten.",
-      "evidence": "",
+      "status": "Diagnosezeuge weiterentwickelt und in Release/main vorhanden; historische Ursache unbelegt",
+      "next": "Alten Diagnosepatch nicht übernehmen. Nur autorisierte vorhandene private Vorher-/Nachherbelege korrelieren; sonst Nachweisgrenze erhalten. Keine Rücksetzung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/295#issuecomment-7445514844",
       "history": {
         "category": "diagnosis_remaining",
         "patch": "Lesender Fingerprint-/Diagnoseweg bereits dokumentiert; keine neue Patchdatei zu übernehmen.",
         "remaining": "Vorhandene private Belege rein lesend korrelieren; keine persönliche Wiederholungsmutation."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Quell-/Blobabgleich; keine neue native Ausführung",
+      "ownership": "Keine aktive Reservierung in gelesenen Kommentaren"
     },
     {
       "number": 302,
@@ -548,18 +548,18 @@
       "title": "Windows-native Abnahme: GUI-Läufe unter eigenem eingeschränktem Testkonto von persönlicher Laufzeit trennen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/326",
       "updated": "2026-11-13T18:26:41Z",
-      "comments": 3,
+      "comments": 4,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Mit #295/#113 abstimmen; vorhandene Isolationskorrektur nicht neu entwickeln.",
-      "evidence": "",
+      "status": "#596-Profilguard in Release/main erhalten; native OS-Isolationsabnahme offen",
+      "next": "Alten Quellfix nicht erneut anwenden; getrenntes OS-Testkonto, verweigerte Schreibrechte, interaktive GUI und eigener Runtime-/Host-/Task-Aufräumnachweis.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/326#issuecomment-7445515214",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Kein fehlender Produktpatch aus dem alten Testprofilbefund. Synthetischer Datenroot ersetzt keinen getrennten OS-Benutzer.",
         "remaining": "GUI/Installed/Portable-Prüfungen im dafür vorgesehenen Konto mit tatsächlicher Zugriffstrennung und Cleanup."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Quell-/Blobabgleich; keine neue native Ausführung",
+      "ownership": "Keine aktive Reservierung in gelesenen Kommentaren"
     },
     {
       "number": 336,
