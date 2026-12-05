@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Desktop-Kalender – #903
+
+Identische Gedenktage erscheinen in der Tagesansicht einmal, auch wenn sie
+aus mehr als einem Kalender kommen. Die Originaldaten bleiben gespeichert;
+Feiertagsarten, Ortsbezug und eigenständige Termine bleiben unterscheidbar.
+In der Wochenansicht erscheinen die vier Grundmotive automatisch. Für
+regionale Motive genügt die normale ausdrückliche Kalenderwahl.
+[Prüf- und Paketstand in #903](https://github.com/maik3531/Magnolie-Organizer/issues/903).
+
 ## Direktrelease 2.0.31 – #113
 
 [Organizer, Handbuch und Akonadi 2.0.31 mit Notes 1.0.22](https://github.com/maik3531/Magnolie-Organizer/releases/tag/v2.0.31)

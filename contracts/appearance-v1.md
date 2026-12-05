@@ -16,9 +16,10 @@ kopiert oder als Programmbestandteil übernommen.
 - 30. Dezember–1. Januar: Sterne; sie haben am überlappenden 30. Dezember Vorrang.
 - 28 statische, unterschiedlich große Elemente, jeweils höchstens 35 CSS-Pixel
   und zusätzlich auf 1 cm CSS-Maß begrenzt; keine Animation/zusätzliche Uhr.
-- Wochen-Tagesfelder verwenden das ausdrücklich gewählte Feiertagsland und
-  das Datum des dargestellten Tages. Ohne bekanntes Land erscheint kein
-  automatisches Festtagsmotiv. Ostern folgt den ausdrücklich belegten Landes-,
+- Wochen-Tagesfelder zeigen die Grundmotive für Nikolaus, Heiligabend,
+  Silvester und Neujahr auch ohne Länderauswahl. Länder- und Regionsmotive
+  verwenden die normale ausdrückliche Kalenderwahl und das Datum des
+  dargestellten Tages. Ostern folgt den ausdrücklich belegten Landes-,
   Regions- und Jahresregeln in `holiday-cultural-calendar.json`; andere bestehende
   Einzelmotive behalten ihre eigenen Regeln. Weitere regionale und kulturelle
   Zuordnungen bleiben offen (#853/#860). Die Kalenderauswahl umfasst 71 Länder;

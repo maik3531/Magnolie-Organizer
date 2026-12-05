@@ -146,7 +146,7 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
           ["DE", "2026-11-29", 1], ["DE", "2026-12-06", 2, "boots"],
           ["DE", "2026-12-13", 3], ["DE", "2026-12-20", 4],
           ["DE", "2028-12-24", 4, "santa"], ["AT", "2026-12-06", 2, "boots"],
-          ["FR", "2026-12-06", 0, "boots"], ["", "2026-12-06", 0]
+          ["FR", "2026-12-06", 0, "boots"], ["", "2026-12-06", 0, "boots"]
         ]) {
           selectCountry(land);
           b.t.zustand().kalender.tag = date;

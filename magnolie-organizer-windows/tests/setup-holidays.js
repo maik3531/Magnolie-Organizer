@@ -59,6 +59,64 @@ function selectLocation(app, doc, selector, value) {
   select.dispatchEvent(new app.w.Event("change"));
 }
 for (const web of inputs.webRoots.map(inputs.resolve)) {
+  const date = "2026-12-06";
+  const observance = (id, source, title, extra = {}) => ({
+    id, uid: id, datum: date, titel: title, notiz: "Gedenktag",
+    kalenderQuelle: { id: source }, ...extra
+  });
+  const rows = [
+    observance("nicholas-a", "calendar-a", "Nikolaustag"),
+    observance("nicholas-b", "calendar-b", "Nikolaustag"),
+    observance("advent-a", "calendar-a", "Zweiter Advent"),
+    observance("advent-b", "calendar-b", "Zweiter Advent"),
+    observance("same-source", "calendar-a", "Nikolaustag"),
+    observance("service", "calendar-b", "Zweiter Advent", { zeit: "10:00" }),
+    observance("market", "calendar-b", "Nikolaustag", { ort: "Marktplatz" }),
+    observance("personal", "", "Nikolaustag"),
+    observance("ordinary-a", "calendar-a", "Treffen", { notiz: "" }),
+    observance("ordinary-b", "calendar-b", "Treffen", { notiz: "" })
+  ];
+  const calendar = boot(web, { termine: rows, einstellungen: { ansicht: "day" } });
+  try {
+    const displayed = () => plain(calendar.t.termineAm(date, true)).map(row => row.id).sort();
+    assert.deepEqual(displayed(), [
+      "advent-a", "market", "nicholas-a", "ordinary-a", "ordinary-b", "service"
+    ]);
+    const saved = JSON.parse(calendar.save());
+    assert.deepEqual(saved.termine.map(row => row.id), rows.map(row => row.id));
+    assert.equal(calendar.t.feiertageAm(date, true).length, 0, "Observances are not public holidays");
+    assert.equal(watermark(calendar, date), "boots", "Default motif appears before opening settings");
+    count++;
+    const reported = saved.termine.slice(0, 4);
+    for (const termine of [
+      reported.filter(row => row.kalenderQuelle.id === "calendar-a"),
+      reported,
+      reported.map(row => ({ ...row, kalenderQuelle: {} }))
+    ]) {
+      const reopened = boot(web, { ...saved, termine });
+      try {
+        reopened.t.zustand().kalender.tag = "2026-12-04";
+        reopened.w.document.querySelector('[data-fokus="kalender:tage-vor"]').click();
+        const titles = reopened.w.document.querySelectorAll("#inhalt-links .tages-ganztags .tt-titel");
+        assert.deepEqual(Array.from(titles, node => node.textContent), ["Nikolaustag", "Zweiter Advent"]);
+      } finally { reopened.close(); }
+    }
+  } finally { calendar.close(); }
+
+  const publicHoliday = {
+    id: "public-a", von: "2026-12-25", bis: "2026-12-25", art: "public-holiday",
+    name: "Weihnachten", country: "DE", nationwide: true
+  };
+  const publicRows = [publicHoliday, { ...publicHoliday, id: "public-b" },
+    { ...publicHoliday, id: "bank", providerType: "Bank" },
+    { ...publicHoliday, id: "school", art: "school-holiday" }];
+  const cached = boot(web, { feiertage: publicRows, einstellungen: { ort: { land: "DE" } } });
+  try {
+    assert.deepEqual(plain(cached.t.feiertageAm(publicHoliday.von, true)).map(row => row.id), ["public-a", "bank", "school"]);
+    assert.deepEqual(JSON.parse(cached.save()).feiertage.map(row => row.id), publicRows.map(row => row.id));
+    count++;
+  } finally { cached.close(); }
+
   for (const language of locales) {
     const b = boot(web, {}, selection({ schoolHolidays: true, schoolHolidayRegion: "DE-SN" }), language);
     try {
@@ -146,10 +204,11 @@ for (const web of inputs.webRoots.map(inputs.resolve)) {
       ] });
       assert.equal(b.t.feiertageAm(date, true).length, 1);
       assert.equal(watermark(b, date), "", "Provider entries cannot authorize a motif");
-      const before = plain(ort);
-      d.querySelector("#ort-motiv-bestaetigen").click();
-      assert.deepEqual(plain(ort), { ...before, motivLand: "FR" });
-      assert.equal(b.holidays().length, 1, "Confirmation does not fetch holidays again");
+      assert.equal(d.querySelector("#ort-motiv-bestaetigen"), null);
+      selectLocation(b, d, "#ort-land", "DE");
+      selectLocation(b, d, "#ort-land", "FR");
+      assert.equal(ort.motivLand, "FR");
+      assert.equal(b.holidays().length, 1, "Calendar selection does not fetch holidays again");
       assert.equal(watermark(b, date), "may-lily-of-the-valley");
       assert.equal(watermark(b, "2026-07-14"), "french-rosette");
       const saved = JSON.parse(b.save());

@@ -444,13 +444,14 @@
     const shared = sharedFestivalMotifs[identity];
     if (shared) return shared;
     if (identity === "easter") return "eggs";
+    const key = value.month + "-" + value.day;
+    const fixed = { "12-6": "boots", "12-24": "santa", "12-31": "rocket", "1-1": "glass" }[key];
+    if (!country) return fixed || "none";
     if (!holidayCountries.has(country)) return "none";
     const national = nationalMotifs[nationalFestival(value, country)];
     if (national) return national;
     const cultural = culturalMotifs[culturalFestival(value, country, region)];
     if (cultural) return cultural;
-    const key = value.month + "-" + value.day;
-    const fixed = { "12-6": "boots", "12-24": "santa", "12-31": "rocket", "1-1": "glass" }[key];
     if (fixed) return fixed;
     const daysFromEaster = (value.date.getTime() - easter(value.year).getTime()) / 86400000;
     if (country === "DE" && value.year >= 1991) {
