@@ -1,7 +1,10 @@
 diff --git a/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt b/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt
 --- a/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt
 +++ b/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt
-@@ -865,51 +865,73 @@
+@@ -862,57 +862,79 @@
+             respond("notice",if(notificationPermission(this)) getString(R.string.saved) else getString(R.string.unavailable))
+         }
+     }
 -    private fun printDocument(html: String) {
 -        val document = html.toByteArray(Charsets.UTF_8)
 -        require(document.size <= MAX_BYTES)
@@ -126,3 +129,6 @@ diff --git a/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/
 +            throw error
 +        }
 +    }
+     override fun onPause() { if (ready) web.evaluateJavascript("window.Tablet.flush()",null); super.onPause() }
+     override fun onResume() { super.onResume(); if (ready) work { AndroidStore.vault(this).read()?.let {scheduleReminders(this,it)} } }
+     @Deprecated("Delegate back to the canonical unsaved-editor guard")
