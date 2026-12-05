@@ -1,0 +1,11 @@
+PASS retry after create failure
+PASS retry after settings failure
+PASS retry after load failure
+PASS renderer loss before print begins
+PASS renderer loss after manager receives adapter
+PASS adapter creation failure
+PASS normal print and repeated finish
+PASS normal main document only; javascript off
+PASS main document failure
+PASS manager failure
+RESULT 10 passed / 0 failed
