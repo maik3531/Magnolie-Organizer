@@ -11763,7 +11763,24 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
       liste.sort(sortiereTermineNachZeit);
     }
     const ausgeschlossen = gruppenAusschlussPruefer(bereich, "appointment");
-    return liste.filter((t) => !istSynchronisierterKalendereintrag(t) && !ausgeschlossen(t));
+    const gedenktage = new Set();
+    return liste.filter(t => !istSynchronisierterKalendereintrag(t) && !ausgeschlossen(t) &&
+      istErsteGedenktagAnzeige(t, gedenktage));
+  }
+
+  function istErsteGedenktagAnzeige(termin, gesehen) {
+    if (termin.zeit || termin.endZeit || (termin.endDatum && termin.endDatum !== termin.datum) ||
+      termin.vertraulich || termin.organisator?.uri || termin.teilnehmer?.length ||
+      termin.alarme?.length || termin.kalenderAnhaenge?.length) return true;
+    const notiz = terminIdentitaetsText(termin.notiz);
+    const ort = terminIdentitaetsText(termin.ort);
+    const istGedenktag = text => /^(gedenktag|observance|memorial day)$/i.test(text);
+    if (![notiz, ort, ...(termin.kategorien || "").split(",").map(text => text.trim())].some(istGedenktag)) return true;
+    // Collapse identical observances in the calendar view only.
+    const schluessel = JSON.stringify([terminIdentitaet(termin), ort, notiz]);
+    if (gesehen.has(schluessel)) return false;
+    gesehen.add(schluessel);
+    return true;
   }
 
   function geburtstagsInhalt(jahrestag) {
@@ -12144,9 +12161,18 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
         liste.push(feiertag);
       }
     }
-    return ferienTagesweiseZusammenfassen(liste).filter((f) =>
+    const sichtbar = ferienTagesweiseZusammenfassen(liste).filter((f) =>
       f.art === "public-holiday" ? feiertagPasstZurRegion(f) : f.art !== "school-holiday" || (DATEN.einstellungen.ort.ferien &&
-        (vergangeneEinblenden || !vergangenAusgeblendet(iso, "school-holiday")))).map(feiertagAnzeige);
+        (vergangeneEinblenden || !vergangenAusgeblendet(iso, "school-holiday"))));
+    const gesehen = new Set();
+    return sichtbar.filter(f => {
+      const schluessel = JSON.stringify([f.von, f.bis, f.art, f.name, feiertagQuelltyp(f),
+        f.temporalScope || "FullDay", f.comment || "", feiertagLand(f), f.nationwide === true,
+        [...new Set(feiertagRegionen(f))].sort(), f.regionName || ""]);
+      if (gesehen.has(schluessel)) return false;
+      gesehen.add(schluessel);
+      return true;
+    }).map(feiertagAnzeige);
   }
 
   function vergangenAusgeblendet(iso, art) {
@@ -16238,13 +16264,6 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const motivRegion = motivLand && !ort.alleRegionen && nachweis.motivRegion === ort.region &&
       land.regionen.some(([code]) => code === ort.region) ? ort.region : "";
     return { motivLand, motivRegion };
-  }
-
-  function bestaetigeMotivOrt() {
-    const ort = DATEN.einstellungen.ort;
-    Object.assign(ort, motivOrtNachweis(ort, { motivLand: ort.land, motivRegion: ort.region }));
-    planeSpeichern();
-    zeichneAlles();
   }
 
   function aktualisiereErscheinungsbild(today = isoHeute()) {
@@ -34927,15 +34946,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       wirkung();
     };
 
-    // Confirm a prefilled scope without changing or refetching holiday settings.
-    const motivWahl = knopf(_("Apply") + " – " + _("Holiday watermark"), "", bestaetigeMotivOrt);
-    motivWahl.id = "ort-motiv-bestaetigen";
-    motivWahl.disabled = !landWahl.value;
-    ab.append(motivWahl);
     landWahl.addEventListener("change", () => {
       aktualisiereLandFlagge(landFlagge, landWahl.value);
       wendeOrtAuswahlDatenAn({ land: landWahl.value });
-      motivWahl.disabled = !landWahl.value;
       planeSpeichern();
       regionenZeigen();
       aktualisiereErscheinungsbild();
