@@ -336,7 +336,16 @@ def primary_linux_deb_link(text, version, organizer_version):
                   lambda match: match[1] + linux_deb_button(version, organizer_version) + match[2], text, flags=re.S)
 
 
-def release_downloads(text, locale, labels, organizer_version, notes_version, notes_url, port_assets, linux_deb):
+def primary_store_link(text, store_button):
+    start, end = "<!-- release-store:windows -->", "<!-- /release-store:windows -->"
+    text, count = re.subn(start + ".*?" + end, lambda match: start + store_button + end, text, flags=re.S)
+    if count != 1 and (count or store_button):
+        raise ValueError("Missing or repeated primary Windows Store marker")
+    return text
+
+
+def release_downloads(text, locale, labels, organizer_version, notes_version, notes_url, port_assets, linux_deb,
+                      store_button):
     release = f"{RELEASE}/tag/v{organizer_version}"
     assets = f"{RELEASE}/download/v{organizer_version}"
     download = labels["downloads"]
@@ -360,6 +369,8 @@ def release_downloads(text, locale, labels, organizer_version, notes_version, no
         buttons = ports.get("tablet" if detail == "tablet_info" else detail, default)
         if detail == "linux" and linux_deb:
             buttons = linux_deb_button(linux_deb, organizer_version) + " " + buttons
+        if detail == "windows" and store_button:
+            buttons += " " + store_button
         rendered.append(
             f'   <article class="download"><h3><bdi>{escape(name)}</bdi></h3>'
             f'<p class="platform-detail"><bdi>{escape(version)}</bdi></p>'
@@ -390,6 +401,13 @@ def outputs():
     if linux_deb and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", linux_deb):
         raise ValueError("Invalid version for the Linux DEB hotfix")
     port_assets = release_port_assets(downloads)
+    store_button = ""
+    if "windows_store_product" in downloads:
+        product = downloads["windows_store_product"]
+        if not isinstance(product, str) or not re.fullmatch(r"[A-Z0-9]{12}", product):
+            raise ValueError("Invalid Windows Store product ID")
+        store_button = (f'<a class="btn" href="https://apps.microsoft.com/detail/{product}">'
+                        '<bdi>Microsoft Store</bdi></a>')
     result = {}
     for code in translations:
         for kind in ("imprint", "privacy"):
@@ -399,6 +417,7 @@ def outputs():
     root_text = primary_port_links(root_text, organizer_version, port_assets,
                                    "Mac-DMGs ansehen", "Tablet-APK ansehen", "Tablet-APK herunterladen")
     root_text = primary_linux_deb_link(root_text, linux_deb, organizer_version)
+    root_text = primary_store_link(root_text, store_button)
     root_text = homepage(config, translations, 'de', 'index.html', root_text)
     if 'data-browser-language' not in root_text:
         root_text = root_text.replace('<head>', '<head>\n<script src="assets/language.js" data-browser-language></script>', 1)
@@ -408,6 +427,7 @@ def outputs():
     english = primary_port_links(english, organizer_version, port_assets,
                                  "View Mac DMGs", "View the tablet APK", "Download the tablet APK")
     english = primary_linux_deb_link(english, linux_deb, organizer_version)
+    english = primary_store_link(english, store_button)
     result['en/index.html'] = homepage(config, translations, 'en', 'en/index.html', english)
 
     sorbian = json.loads((DATA / 'hsb-home.json').read_text(encoding='utf-8'))
@@ -435,7 +455,7 @@ def outputs():
         else:
             text = (ROOT / path).read_text(encoding='utf-8')
         text = release_downloads(text, download_locales[code], translations[code]["labels"],
-                                 organizer_version, notes_version, notes_url, port_assets, linux_deb)
+                                 organizer_version, notes_version, notes_url, port_assets, linux_deb, store_button)
         result[path] = homepage(config, translations, code, path, text)
 
     press = (ROOT / 'presse/index.html').read_text(encoding='utf-8')

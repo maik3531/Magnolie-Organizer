@@ -46,6 +46,10 @@ Speicherung und bewusst freigegebener Datenaustausch.
 | Android-Tablets | [Magnolie Organizer Tablet-APK](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-Tablet-1.0.1.apk) | Eigenständiger Organizer; benötigt Notes nicht |
 | Handbuch | [Debian-Paket](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/magnolie-handbuch_2.0.34_all.deb) | Optionale Komponente des Windows-Installers |
 
+Unter Windows 10 und 11 kannst du Magnolie Organizer auch kostenlos aus dem
+[Microsoft Store](https://apps.microsoft.com/detail/9PGN3T53HJD3) beziehen.
+Diese Ausgabe erhält ihre Updates über den Store.
+
 Die macOS-App hat keine Apple-Developer-ID-Signatur und ist nicht notarisiert.
 macOS kann beim ersten Start warnen oder den Start blockieren.
 

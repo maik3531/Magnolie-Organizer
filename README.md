@@ -56,6 +56,10 @@ sharing first.
 The macOS app has no Apple Developer ID signature and is not notarized. macOS
 may warn or block the first launch.
 
+On Windows 10 and 11, you can also get Magnolie Organizer free from the
+[Microsoft Store](https://apps.microsoft.com/detail/9PGN3T53HJD3).
+That edition receives its updates through the Store.
+
 Magnolie Organizer is also listed in the [AppImage catalogue](https://appimage.github.io/Magnolie-Organizer).
 F-Droid is an alternative Notes distribution channel; available versions and signing
 certificates can differ from the direct project APK. Before changing channels,
