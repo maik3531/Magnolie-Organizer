@@ -29,6 +29,7 @@ SUITES = {
     'storage': ['basics', 'saf', 'fault', 'print'],
     'print': ['basics', 'print'],
     'print-domains': ['print-contacts', 'print-tasks', 'print-calendar'],
+    'print-lifecycle': ['print-lifecycle'],
     'print-planner': ['print-anniversaries', 'print-planner-month'],
     'notifications': ['notifications'],
     'absolute-notifications': ['absolute-notifications'],

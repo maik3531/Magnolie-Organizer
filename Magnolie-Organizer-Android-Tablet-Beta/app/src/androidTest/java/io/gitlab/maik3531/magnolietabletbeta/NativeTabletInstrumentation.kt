@@ -89,6 +89,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "timezone-interop" -> timezoneInterop()
                 "fault" -> fault()
                 "print" -> printPdf()
+                "print-lifecycle" -> printLifecycle()
                 "print-contacts" -> printAreaPdf("adressen", "contacts", "Tablet, Synthetic", "NativeScenario.contact()")
                 "print-tasks" -> printAreaPdf("aufgaben", "tasks", "Synthetic PDF task",
                     "NativeScenario.task('Synthetic PDF task', OrganizerTest.isoHeute(), '11:00')")
@@ -1550,13 +1551,63 @@ class NativeTabletInstrumentation : Instrumentation() {
         saved()
         val filename = "tablet-$name.pdf"
         documentControl(filename, delete = true)
+        openAreaPrint(section, expected, selection)
+        savePrintedPdf(filename)
+    }
+
+    private fun openAreaPrint(section: String, expected: String, selection: String) {
         raw("OrganizerTest.oeffneDruckvorschau(null, '$section')")
         raw(selection)
-        waitFor("print preview contains the saved $name fixture", 12) {
+        waitFor("print preview contains the saved $section fixture", 12) {
             value("document.querySelector('#druck-schleier .druck-vorschau')?.textContent.includes(${JSONObject.quote(expected)})") == "true"
         }
         raw("document.querySelector('#druck-schleier .druck-fuss button').click()")
+    }
+
+    private fun printLifecycle() {
+        launch()
+        val title = "Synthetic print lifecycle calendar"
+        val today = "OrganizerTest.isoHeute()"
+        val appointment = scenario("NativeScenario.calendar($today, ${JSONObject.quote(title)})")
+        val id = appointment.getString("id")
+        saved()
+        val printViews = MainActivity::class.java.getDeclaredField("printViews").apply { isAccessible = true }
+        val printing = MainActivity::class.java.getDeclaredField("printing").apply { isAccessible = true }
+        fun waitForPrintRelease() {
+            waitFor("Organizer resumes and releases its print WebView") {
+                var released = false
+                runOnMainSync { released = observedMainResumed && !printing.getBoolean(activity) &&
+                    (printViews.get(activity) as Collection<*>).isEmpty() }
+                released
+            }
+        }
+        val selection = "NativeScenario.click('#druck-schleier button', 'All')"
+        openAreaPrint("kalender", title, selection)
+        waitFor("Android print spooler before cancellation") {
+            nodes().any { it.isVisibleToUser && it.packageName?.toString() == "com.android.printspooler" }
+        }
+        sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        waitForPrintRelease()
+        pass("Android print cancellation retires the print WebView")
+
+        val filename = "tablet-print-lifecycle.pdf"
+        documentControl(filename, delete = true)
+        openAreaPrint("kalender", title, selection)
         savePrintedPdf(filename)
+        waitForPrintRelease()
+        saved()
+        val originalActivity = activity
+        sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        waitFor("normal Back destroys the original Organizer activity") { observedMainDestroyed }
+        launch()
+        check(activity !== originalActivity)
+        val records = vault().read()!!.getJSONObject("data").getJSONArray("termine")
+        check((0 until records.length()).count {
+            val row = records.getJSONObject(it)
+            row.optString("id") == id && row.optString("titel") == title
+        } == 1) { "Print cancellation and PDF completion changed the stored calendar appointment" }
+        check(value("OrganizerTest.daten().termine.some(t=>t.id===${JSONObject.quote(id)} && t.titel===${JSONObject.quote(title)})") == "true")
+        pass("the same calendar appointment is visible and stored after normal Back and reopen")
     }
 
     private fun savePrintedPdf(filename: String) {
