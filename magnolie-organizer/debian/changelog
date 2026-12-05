@@ -2,6 +2,7 @@ magnolie-organizer (2.0.33) unstable; urgency=medium
 
   * Zeigt die vollständigen Versionshinweise in allen Oberflächensprachen.
   * Zeigt in der Über-Seite die tatsächliche installierte Version an.
+  * Berücksichtigt den separat signierten DEB-Kanal in der Updateprüfung.
 
  -- Maik Walter <maik3531@gmail.com>  Sat, 05 Dec 2026 06:00:00 +0100
 
