@@ -124,7 +124,16 @@ build_image() (
 
     local image
     image=$(python3 -B -c 'import json, sys; print(json.load(open(sys.argv[1]))["image"]["name"])' "$candidate/candidate.json")
-    test "$image" = "Magnolie-Organizer-macOS-1.0.0-$MAC_ARCH-not-notarized.dmg"
+    test "$image" = "Magnolie-Organizer-macOS-1.0.1-$MAC_ARCH-not-notarized.dmg"
+    local mount="$state/focused-volume"
+    mkdir "$mount"
+    hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$candidate/$image" >/dev/null
+    (
+        trap 'hdiutil detach "$mount" >/dev/null' EXIT
+        TZ=UTC node "$GITHUB_WORKSPACE/.github/scripts/check-private-macos-2034-web.mjs" \
+            "$PWD/tests/ui_harness.mjs" "$mount/Magnolie Organizer macOS.app/Contents/Resources/UI" \
+            > "$proof/focused-packaged-ui.log" 2>&1
+    )
     mkdir "$state/return"
     cp "$candidate/$image" "$candidate/candidate.json" "$candidate/sources.json" "$state/return/"
     cd "$state/return"
