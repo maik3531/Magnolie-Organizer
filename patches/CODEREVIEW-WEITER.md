@@ -1,3 +1,15 @@
+## 05.12.2026 – #53 TUXEDO-Grafikbefund; #921-Optimierung und #918-Nachfolge
+
+**91 offene Issues: 25 mindestens teilweise fachlich neu bewertet, 6 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 60 reine Inventur.** Main `3cd11db95fb31cd51c9a92d773f32ae6f1024765`; Desktop/KDE/Handbuch 2.0.34 und Mac/Tablet 1.0.1 aus v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, direkte Notes 1.0.22 unter v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a. Release-/Asset-/Tagmetadaten frisch gelesen, 0 offene PRs, Seite 2 leer (zum Beginn des Laufs); Store laut #113 in Zertifizierung, F-Droid nicht separat geprüft.
+
+[#53](https://github.com/maik3531/Magnolie-Organizer/issues/53#issuecomment-7446740919): Grafikfallback nur opt-in, kein globaler Override im DEB-Starter; Cairo-Abhängigkeit vorhanden; historischer physischer SIGABRT nicht unter 2.0.34 bestätigt. Kein neuer Produktpatch oder nativer Lauf. [#921](https://github.com/maik3531/Magnolie-Organizer/issues/921#issuecomment-7445552102): Codex-Quellfix 807b5b0b auf main, noch nicht im Release-Tag. Gemeldete 11,782→9,991 s bei gleicher 12-s-Grenze; eigene Quellprüfung, keine neue Zeitmessung. #914 aktive native Arbeit nicht doppeln. [#918](https://github.com/maik3531/Magnolie-Organizer/issues/918#issuecomment-7446210216) → #922 (späte Adaptercallbacks und exaktes Folgepaket), Fremdabschluss, keine eigene Native-Abnahme. [Prüfmatrix](open-issue-review-2026-12-05/TUXEDO-53-MEDIA-921.md).
+
+[Inventar](open-issue-review-2026-12-05/INVENTAR.md) / [JSON](open-issue-review-2026-12-05/issues.json).
+
+Nächster freier P1-Aktualitätsabgleich: #292 Microsoft-Internetkonten-Datenpipeline, zuerst Thread/Zuständigkeit/Quellbasis; bei Reservierung nächstes freies P1. Keine eigene Issue-Schließung, keine Produkt-main-Übernahme, kein Release, keine Pause.
+
+---
+
 ## 05.12.2026 – #295/#326: Diagnose- und Profilschutz erhalten, historische Ursache und native Isolation offen
 
 **92 offene Issues: 23 mindestens teilweise fachlich neu bewertet, 7 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 62 reine Inventur.** Main `76c02c0dd4c39349ec91c97dc566b9318927b698`; Desktop/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 aus v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, direkte Notes 1.0.22 unter v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a. Release-/Assetmetadaten und beide Tag-Commits frisch gelesen; Store laut #113 in Zertifizierung, F-Droid nicht separat geprüft. 0 offene PRs, Seite 2 der Issues leer; Nummern unverändert.

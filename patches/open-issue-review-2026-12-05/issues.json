@@ -1,11 +1,11 @@
 {
   "date": "2026-12-05",
-  "main": "76c02c0dd4c39349ec91c97dc566b9318927b698",
+  "main": "3cd11db95fb31cd51c9a92d773f32ae6f1024765",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a"
   },
-  "open_count": 92,
+  "open_count": 91,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -26,7 +26,8 @@
       918,
       919,
       920,
-      921
+      921,
+      922
     ],
     "removed": [
       245,
@@ -39,19 +40,19 @@
       "number": 53,
       "title": "TuxedoOS: Absturzmeldungen und längere Hänger mit Organizer-DEBs 2.0.19/2.0.23",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/53",
-      "updated": "2026-09-29T13:11:59Z",
-      "comments": 4,
+      "updated": "2026-12-05T22:28:19Z",
+      "comments": 5,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: diagnosis_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Nicht aus dem alten VM-Erfolg einen Hardwarefix ableiten; vorhandene Diagnosegrenze beibehalten.",
-      "evidence": "",
+      "status": "Historischer Hardwarebefund nicht erledigt; Fortbestand unter 2.0.34 unbestätigt; kein neuer Patch",
+      "next": "Normales exaktes DEB 2.0.34 in vorhandener TUXEDO-Umgebung; GPU-/Session-/Bibliotheksstand, Prozessmeldungen, Hängerzeiten, redigierte Assertion/Backtrace; keine globale Rendererabschaltung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/53#issuecomment-7446740919",
       "history": {
         "category": "diagnosis_remaining",
         "patch": "Kein offener fertiger Quellpatch. Der aktuelle optionale Grafik-Kompatibilitätsweg wird nur bei MAGNOLIE_GRAPHICS_COMPAT aktiviert; keine pauschale Rendererabschaltung.",
         "remaining": "Symbolisierter physischer GPU-/Abortnachweis und anschließend identischer korrigierter Paketpfad."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+      "ownership": "kein aktiver Vermerk im gelesenen Thread; vor weiterer Arbeit neu lesen"
     },
     {
       "number": 64,
@@ -475,7 +476,7 @@
       "number": 295,
       "title": "Diagnose: ungeklärte persönliche Datenprüfsummenänderung während isolierter Windows-Probe",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/295",
-      "updated": "2026-11-02T08:20:24Z",
+      "updated": "2026-12-05T21:17:12Z",
       "comments": 5,
       "priority": "P1",
       "status": "Diagnosezeuge weiterentwickelt und in Release/main vorhanden; historische Ursache unbelegt",
@@ -547,7 +548,7 @@
       "number": 326,
       "title": "Windows-native Abnahme: GUI-Läufe unter eigenem eingeschränktem Testkonto von persönlicher Laufzeit trennen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/326",
-      "updated": "2026-11-13T18:26:41Z",
+      "updated": "2026-12-05T21:17:13Z",
       "comments": 4,
       "priority": "P2",
       "status": "#596-Profilguard in Release/main erhalten; native OS-Isolationsabnahme offen",
@@ -784,8 +785,8 @@
       "number": 465,
       "title": "ICS-Ausnahmeidentität: Altkennungen, gespeicherte Doppelpaare und native Save-/Reopen-Abnahme",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/465",
-      "updated": "2026-12-05T18:48:20Z",
-      "comments": 20,
+      "updated": "2026-12-05T21:33:06Z",
+      "comments": 23,
       "priority": "P1",
       "status": "Teilweise geprüft; autorisierte Altbestandsreparatur und native Wiederöffnung offen; Schutzablehnung auf 2.0.34 dokumentiert",
       "next": "Nur mit geeigneter nativer Grundlage Reparatur vor Normalisierung und exakte Sicherung; keine globale Deduplizierung.",
@@ -1381,8 +1382,8 @@
       "number": 873,
       "title": "Telefondateisystem in Nemo und Explorer anzeigen und Speichervolumen nachweisen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/873",
-      "updated": "2026-12-05T19:02:01Z",
-      "comments": 26,
+      "updated": "2026-12-05T21:38:59Z",
+      "comments": 28,
       "priority": "P1",
       "status": "Alter Kapazitätspatch laut Codex privat an 2.0.34 angepasst; Windows-Testprojekt geändert; 30 Python-Fälle berichtet",
       "next": "Keinen alten Patch blind anwenden; privaten Stand und Windows-Bau sowie echte Volume-/Nemo-/Explorer-Prüfung bei freier Zuständigkeit abgleichen.",
@@ -1529,14 +1530,14 @@
       "number": 914,
       "title": "Original-Foto-/Videosync: freizugebende Linux-/Windows-/Notes-Kette und offene native Randfälle",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/914",
-      "updated": "2026-12-05T18:06:27Z",
-      "comments": 0,
+      "updated": "2026-12-05T22:26:40Z",
+      "comments": 13,
       "priority": "P1",
-      "status": "Nachfolge #330 – private Laborpfade laut Codex belegt; reguläre Paketkette und sporadischer Vorabfrageausfall offen",
-      "next": "Private Linux/Notes-Quellenbindung, Standardpaket-Erst-/Wiederanlauf, Windows, Rechte/Widerruf/Reopen; keine neue Bestätigung, kein doppelter Altpatch. #338 Zweiweg/Löschungen getrennt.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7442830414",
-      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
-      "ownership": "keine Kommentare im neuen Issue; vor Bearbeitung alten und neuen Thread erneut prüfen",
+      "status": "Nachfolge #330/#921 – synthetischer Backup-Wartepfad auf main korrigiert; native Medienkette offen",
+      "next": "Aktive Codex-Nativprüfung nicht doppeln. #921-Fix 807b5b0b nicht erneut anwenden; veröffentlichte DEB-Basis älter. Paketkette, Daemon-/GUI-Abschluss und übrige Originalpfade separat belegen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/921#issuecomment-7445552102",
+      "review_level": "Nachfolgezuordnung plus aktueller Teilabgleich #921; keine eigene native Prüfung",
+      "ownership": "Codex prüft nativ, zuletzt Kommentar 7446707398; keine parallele Implementierung",
       "history": {
         "predecessor": 330,
         "closure": "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7442830414"
@@ -1546,8 +1547,8 @@
       "number": 915,
       "title": "Bildschirm: Desktop → Notes anbinden, Windows nativ prüfen und KWin-Zweitmonitor abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/915",
-      "updated": "2026-12-05T19:30:22Z",
-      "comments": 5,
+      "updated": "2026-12-05T21:13:21Z",
+      "comments": 10,
       "priority": "P1",
       "status": "Nachfolge #245 – Android→Linux im privaten Paketpaar laut Codex nativ belegt; Desktop→Notes, Windows und echter Zweitmonitor offen",
       "next": "Produktive Senderanbindung und echte Portal/KWin-Zuordnung prüfen; Windows/Gerätefreigabe abwarten; private Belege nicht als veröffentlicht ausgeben.",
@@ -1594,24 +1595,6 @@
       }
     },
     {
-      "number": 918,
-      "title": "Tablet-Druck: tatsächlichen WebView-Renderer-Verlust und exaktes Folgepaket abnehmen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/918",
-      "updated": "2026-12-05T18:55:00Z",
-      "comments": 0,
-      "priority": "P1",
-      "status": "Nachfolge #907 – Druckfix auf main; tatsächlicher Renderer-Verlust und exaktes Folgepaket offen",
-      "next": "Gezielte tatsächliche Android-Renderer-/PrintManager-Abnahme und Paketbindung; alte Druckkorrektur nicht wiederholen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/907#issuecomment-7443560693",
-      "history": {
-        "predecessors": [
-          907
-        ]
-      },
-      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
-      "ownership": "vor Arbeit vollständig neu lesen"
-    },
-    {
       "number": 919,
       "title": "Kalender-Metadaten: SaveACK und Wiederöffnung im freizugebenden Windows-, Mac- und Tablet-Paket prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/919",
@@ -1649,25 +1632,23 @@
       "ownership": "vor Arbeit vollständig neu lesen"
     },
     {
-      "number": 921,
-      "title": "Synthetischer WLAN-Fotoempfang: Abschluss nach SAVED schwankt um die 12-Sekunden-Grenze",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/921",
-      "updated": "2026-12-05T19:52:58Z",
+      "number": 922,
+      "title": "Tablet-Druck: späte Adapter-Callbacks und exaktes Folgepaket abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/922",
+      "updated": "2026-12-05T21:58:41Z",
       "comments": 0,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – neuer gemeldeter synthetischer WLAN-Worker-Timeout nach SAVED, kein bestätigter Gerätefehler",
-      "next": "Vor eigener Arbeit #914/#921/#753/#899 und Codex-Vermerke lesen; vorhandene Messung/identische Quellen prüfen, SAVED→END-Wartezustand zuordnen; Deadline nicht pauschal erhöhen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/921",
+      "status": "Nachfolge #918 – tatsächlicher Renderer-Verlust am Debug-Kandidaten laut Codex belegt; späte Adaptercallbacks und exaktes Folgepaket offen",
+      "next": "Native späte onWrite/onFinish und unveränderte signierte Folge-APK mit PDF/SaveACK/Reopen prüfen; keine Wiederholung alter Druckfixes.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/918#issuecomment-7446210216",
+      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
+      "ownership": "vor Arbeit vollständig neu lesen",
       "history": {
-        "category": "new_report",
-        "related": [
-          914,
-          753,
-          899
+        "predecessors": [
+          918,
+          907
         ]
-      },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "keine Kommentare bei Erstabruf, verwandte aktive Arbeit frisch prüfen"
+      }
     }
   ],
   "closed_followups": [
@@ -1844,6 +1825,55 @@
       "successor": 919,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/911#issuecomment-7443566179",
       "assessment": "Fremde dokumentierte Teilabschluss-/Nachfolgeentscheidung, keine eigene neue native Abnahme oder Schließung"
+    },
+    {
+      "previous": {
+        "number": 918,
+        "title": "Tablet-Druck: tatsächlichen WebView-Renderer-Verlust und exaktes Folgepaket abnehmen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/918",
+        "updated": "2026-12-05T18:55:00Z",
+        "comments": 0,
+        "priority": "P1",
+        "status": "Nachfolge #907 – Druckfix auf main; tatsächlicher Renderer-Verlust und exaktes Folgepaket offen",
+        "next": "Gezielte tatsächliche Android-Renderer-/PrintManager-Abnahme und Paketbindung; alte Druckkorrektur nicht wiederholen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/907#issuecomment-7443560693",
+        "history": {
+          "predecessors": [
+            907
+          ]
+        },
+        "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
+        "ownership": "vor Arbeit vollständig neu lesen"
+      },
+      "successor": 922,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/918#issuecomment-7446210216",
+      "assessment": "Fremde dokumentierte Teilabschluss-/Nachfolgeentscheidung. #921 Quellfix und Regression auf main separat geprüft; keine eigene neue native Ausführung."
+    },
+    {
+      "previous": {
+        "number": 921,
+        "title": "Synthetischer WLAN-Fotoempfang: Abschluss nach SAVED schwankt um die 12-Sekunden-Grenze",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/921",
+        "updated": "2026-12-05T19:52:58Z",
+        "comments": 0,
+        "priority": "P1",
+        "status": "NEUPRÜFUNG OFFEN – neuer gemeldeter synthetischer WLAN-Worker-Timeout nach SAVED, kein bestätigter Gerätefehler",
+        "next": "Vor eigener Arbeit #914/#921/#753/#899 und Codex-Vermerke lesen; vorhandene Messung/identische Quellen prüfen, SAVED→END-Wartezustand zuordnen; Deadline nicht pauschal erhöhen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/921",
+        "history": {
+          "category": "new_report",
+          "related": [
+            914,
+            753,
+            899
+          ]
+        },
+        "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+        "ownership": "keine Kommentare bei Erstabruf, verwandte aktive Arbeit frisch prüfen"
+      },
+      "successor": 914,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/921#issuecomment-7445552102",
+      "assessment": "Fremde dokumentierte Teilabschluss-/Nachfolgeentscheidung. #921 Quellfix und Regression auf main separat geprüft; keine eigene neue native Ausführung."
     }
   ]
 }
