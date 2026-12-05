@@ -1,0 +1,203 @@
+{
+  "basis": "2bdf0e1b3757e158254981260944d58af51bd861",
+  "release": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
+  "sourceBlob": "72ac87a7d55b985ddcc4bbe8588d45eb1072ca61",
+  "releaseSourceBlob": "7e48540334e631a776252f061fbfcd0e31a25f5c",
+  "portBlob": "66a4fd2b4c24347bfd0595d5ed7895d14968674f",
+  "releasePortBlob": "66a4fd2b4c24347bfd0595d5ed7895d14968674f",
+  "fixtureBlob": "a4d56db7c559ea6da96223e7911c30029446a0b9",
+  "extractedMethodsByteIdentical": true,
+  "execution": "V8 JavaScript; exact extracted methods; fixture plus synthetic variants; no product startup/persistence",
+  "passed": 18,
+  "total": 18,
+  "tests": [
+    {
+      "name": "identical qualified pair",
+      "pass": true,
+      "result": {
+        "status": "no-obvious-loss-in-method",
+        "approval": false,
+        "lossPaths": [],
+        "referencePaths": []
+      }
+    },
+    {
+      "name": "different RID",
+      "pass": true,
+      "result": {
+        "status": "different-or-unproven-identity",
+        "approval": false
+      }
+    },
+    {
+      "name": "different source",
+      "pass": true,
+      "result": {
+        "status": "different-or-unproven-identity",
+        "approval": false
+      }
+    },
+    {
+      "name": "different wire UID",
+      "pass": true,
+      "result": {
+        "status": "different-or-unproven-identity",
+        "approval": false
+      }
+    },
+    {
+      "name": "missing RID",
+      "pass": true,
+      "result": {
+        "status": "different-or-unproven-identity",
+        "approval": false
+      }
+    },
+    {
+      "name": "third matching row",
+      "pass": true,
+      "result": {
+        "status": "additional-matching-row",
+        "approval": false
+      }
+    },
+    {
+      "name": "duplicate selection ID",
+      "pass": true,
+      "result": {
+        "status": "ambiguous-selection",
+        "approval": false
+      }
+    },
+    {
+      "name": "unknown field only on removed row",
+      "pass": true,
+      "result": {
+        "status": "unsafe-fold",
+        "approval": false,
+        "lossPaths": [
+          "/futureExtra"
+        ],
+        "referencePaths": []
+      }
+    },
+    {
+      "name": "conflicting opaque values",
+      "pass": true,
+      "result": {
+        "status": "unsafe-fold",
+        "approval": false,
+        "lossPaths": [
+          "/futureIdentity/common"
+        ],
+        "referencePaths": []
+      }
+    },
+    {
+      "name": "conflicting provider mapping",
+      "pass": true,
+      "result": {
+        "status": "unsafe-fold",
+        "approval": false,
+        "lossPaths": [
+          "/syncQuellen/a/id"
+        ],
+        "referencePaths": []
+      }
+    },
+    {
+      "name": "range override lost",
+      "pass": true,
+      "result": {
+        "status": "unsafe-fold",
+        "approval": false,
+        "lossPaths": [
+          "/icsRangeOverrides"
+        ],
+        "referencePaths": []
+      }
+    },
+    {
+      "name": "exception list lost",
+      "pass": true,
+      "result": {
+        "status": "unsafe-fold",
+        "approval": false,
+        "lossPaths": [
+          "/icsAusnahmeTermine"
+        ],
+        "referencePaths": []
+      }
+    },
+    {
+      "name": "timezone list lost",
+      "pass": true,
+      "result": {
+        "status": "unsafe-fold",
+        "approval": false,
+        "lossPaths": [
+          "/icsTimezones"
+        ],
+        "referencePaths": []
+      }
+    },
+    {
+      "name": "bounded list truncation",
+      "pass": true,
+      "result": {
+        "status": "unsafe-fold",
+        "approval": false,
+        "lossPaths": [
+          "/syncKonflikte"
+        ],
+        "referencePaths": []
+      }
+    },
+    {
+      "name": "local note conflict",
+      "pass": true,
+      "result": {
+        "status": "unsafe-fold",
+        "approval": false,
+        "lossPaths": [
+          "/notiz"
+        ],
+        "referencePaths": []
+      }
+    },
+    {
+      "name": "task references union",
+      "pass": true,
+      "result": {
+        "status": "no-obvious-loss-in-method",
+        "approval": false,
+        "lossPaths": [],
+        "referencePaths": []
+      }
+    },
+    {
+      "name": "exact backlink",
+      "pass": true,
+      "result": {
+        "status": "unsafe-fold",
+        "approval": false,
+        "lossPaths": [],
+        "referencePaths": [
+          "/aufgaben/0/opaqueRef"
+        ]
+      }
+    },
+    {
+      "name": "different alias UID still requires reference check",
+      "pass": true,
+      "result": {
+        "status": "unsafe-fold",
+        "approval": false,
+        "lossPaths": [],
+        "referencePaths": [
+          "/aufgaben/0/opaqueRef"
+        ]
+      }
+    }
+  ]
+}
