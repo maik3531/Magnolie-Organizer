@@ -1,0 +1,185 @@
+{
+  "candidateBlob": "6f01ef83e2a1faf56c8b3edd9a368ca38c13d1b6",
+  "pins": {
+    "3d3a968241b0abc693689f03de3ac16aecbdbd8a": {
+      "blobs": {
+        "magnolie-organizer/web/anwendung.js": "7e48540334e631a776252f061fbfcd0e31a25f5c",
+        "port-adapters/occurrence-identity.js": "66a4fd2b4c24347bfd0595d5ed7895d14968674f",
+        "port-adapters/occurrence-identity-patch.json": "d60c2dced80e8778af3729ce4e69bc798e81ab18",
+        "Magnolie-Organizer-macOS-Beta/Projection/macos-beta.js": "ff3a240e72d59bcaf45b41d4cf21280720a48407",
+        "Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js": "d7d072dff75fd1336e3b2b3c16230281453e877b",
+        "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/assets/calendar-native-v2.0.30-oracle.json": "36dd7833b41b285cee72a2bf304b536ed6a46ba4"
+      },
+      "checks": 12,
+      "passed": 12,
+      "findings": [
+        {
+          "name": "Mac existing single record control",
+          "pass": true,
+          "observation": {
+            "rows": 2
+          }
+        },
+        {
+          "name": "Mac existing pair canonical-first blocked",
+          "pass": true,
+          "observation": "Error: macOS Beta refused lossy normalization of existing records."
+        },
+        {
+          "name": "Mac existing pair legacy-first blocked",
+          "pass": true,
+          "observation": "Error: macOS Beta refused lossy normalization of existing records."
+        },
+        {
+          "name": "Mac conflicting pair blocked",
+          "pass": true,
+          "observation": "Error: macOS Beta refused lossy normalization of existing records."
+        },
+        {
+          "name": "Mac targeted candidate passes unchanged guard",
+          "pass": true,
+          "observation": {
+            "rows": 2,
+            "dangling": [],
+            "approval": false
+          }
+        },
+        {
+          "name": "Mac different RID preserved",
+          "pass": true,
+          "observation": {
+            "rows": 3
+          }
+        },
+        {
+          "name": "Tablet existing single record control",
+          "pass": true,
+          "observation": {
+            "rows": 2
+          }
+        },
+        {
+          "name": "Tablet existing pair canonical-first blocked",
+          "pass": true,
+          "observation": "Error: Import failed. $.termine"
+        },
+        {
+          "name": "Tablet existing pair legacy-first blocked",
+          "pass": true,
+          "observation": "Error: Import failed. $.termine"
+        },
+        {
+          "name": "Tablet conflicting pair blocked",
+          "pass": true,
+          "observation": "Error: Import failed. $.termine"
+        },
+        {
+          "name": "Tablet targeted candidate passes unchanged guard",
+          "pass": true,
+          "observation": {
+            "rows": 2,
+            "dangling": [],
+            "approval": false
+          }
+        },
+        {
+          "name": "Tablet different RID preserved",
+          "pass": true,
+          "observation": {
+            "rows": 3
+          }
+        }
+      ]
+    },
+    "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7": {
+      "blobs": {
+        "magnolie-organizer/web/anwendung.js": "4bb27188fc1ecc12cb14f38479fd1ad75c262534",
+        "port-adapters/occurrence-identity.js": "66a4fd2b4c24347bfd0595d5ed7895d14968674f",
+        "port-adapters/occurrence-identity-patch.json": "d60c2dced80e8778af3729ce4e69bc798e81ab18",
+        "Magnolie-Organizer-macOS-Beta/Projection/macos-beta.js": "b3d35c7e85f97240bf93fa77bc706aba58322e8b",
+        "Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js": "c1111de454dc78d9ee715aaa9605e8c05f13319d",
+        "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/assets/calendar-native-v2.0.30-oracle.json": "36dd7833b41b285cee72a2bf304b536ed6a46ba4"
+      },
+      "checks": 12,
+      "passed": 12,
+      "findings": [
+        {
+          "name": "Mac existing single record control",
+          "pass": true,
+          "observation": {
+            "rows": 2
+          }
+        },
+        {
+          "name": "Mac existing pair canonical-first blocked",
+          "pass": true,
+          "observation": "Error: macOS Beta refused lossy normalization of existing records."
+        },
+        {
+          "name": "Mac existing pair legacy-first blocked",
+          "pass": true,
+          "observation": "Error: macOS Beta refused lossy normalization of existing records."
+        },
+        {
+          "name": "Mac conflicting pair blocked",
+          "pass": true,
+          "observation": "Error: macOS Beta refused lossy normalization of existing records."
+        },
+        {
+          "name": "Mac targeted candidate passes unchanged guard",
+          "pass": true,
+          "observation": {
+            "rows": 2,
+            "dangling": [],
+            "approval": false
+          }
+        },
+        {
+          "name": "Mac different RID preserved",
+          "pass": true,
+          "observation": {
+            "rows": 3
+          }
+        },
+        {
+          "name": "Tablet existing single record control",
+          "pass": true,
+          "observation": {
+            "rows": 2
+          }
+        },
+        {
+          "name": "Tablet existing pair canonical-first blocked",
+          "pass": true,
+          "observation": "Error: Import failed. $.termine"
+        },
+        {
+          "name": "Tablet existing pair legacy-first blocked",
+          "pass": true,
+          "observation": "Error: Import failed. $.termine"
+        },
+        {
+          "name": "Tablet conflicting pair blocked",
+          "pass": true,
+          "observation": "Error: Import failed. $.termine"
+        },
+        {
+          "name": "Tablet targeted candidate passes unchanged guard",
+          "pass": true,
+          "observation": {
+            "rows": 2,
+            "dangling": [],
+            "approval": false
+          }
+        },
+        {
+          "name": "Tablet different RID preserved",
+          "pass": true,
+          "observation": {
+            "rows": 3
+          }
+        }
+      ]
+    }
+  }
+}
