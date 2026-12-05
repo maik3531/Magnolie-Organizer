@@ -4,6 +4,7 @@
 from pathlib import Path
 import base64
 import hashlib
+import json
 import re
 import sys
 import tarfile
@@ -101,18 +102,25 @@ for readme_name in ("README.md", "README.DE.md"):
         readme = text(readme_path)
         # Public download links continue to name the published release until promotion.
         readme_version = re.search(r"/Magnolie-Organizer-(\d+\.\d+\.\d+)-x86_64\.flatpak", readme).group(1)
-        assert readme_version in {PUBLISHED_VERSION, VERSION}
+        download_config = WORKSPACE / "assets/legal-locales/release-downloads.json"
+        releases = json.loads(text(download_config)) if download_config.is_file() else {}
+        assert readme_version in {PUBLISHED_VERSION, VERSION, releases.get("organizer_version")}
         assert f"/Magnolie-Organizer-{readme_version}-x86_64.flatpak" in readme
         assert f"/Magnolie-Organizer-{readme_version}-x86_64.AppImage" in readme
-        assert f"/magnolie-organizer_{readme_version}_all.deb" in readme
+        deb_hotfix = re.search(r"/download/v(\d+\.\d+\.\d+)-linux/magnolie-organizer_\1_all\.deb", readme)
+        deb_version = deb_hotfix.group(1) if deb_hotfix else readme_version
+        if releases:
+            assert deb_version == (releases.get("linux_deb_hotfix") or readme_version)
+        assert f"/magnolie-organizer_{deb_version}_all.deb" in readme
         assert f"/Magnolie-Organizer-Windows-{readme_version}-Setup-x64.exe" in readme
         assert f"/Magnolie-Organizer-Windows-{readme_version}-x64.zip" in readme
         assert f"/magnolie-handbuch_{readme_version}_all.deb" in readme
         desktop_download_versions = re.findall(
             r"/Magnolie-Organizer(?:-Windows)?-(\d+\.\d+\.\d+)-"
-            r"|/magnolie-(?:organizer|handbuch)_(\d+\.\d+\.\d+)_", readme)
+            r"|/magnolie-handbuch_(\d+\.\d+\.\d+)_", readme)
         assert desktop_download_versions
         assert all(readme_version in match for match in desktop_download_versions)
+        assert set(re.findall(r"/magnolie-organizer_(\d+\.\d+\.\d+)_all\.deb", readme)) == {deb_version}
 if HANDBOOK.exists():
     handbook_rules = text(HANDBOOK / "debian/rules")
     assert "override_dh_auto_test:" in handbook_rules

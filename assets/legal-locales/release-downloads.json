@@ -1,5 +1,6 @@
 {
   "organizer_version": "2.0.31",
+  "linux_deb_hotfix": "2.0.32",
   "notes_version": "1.0.22",
   "port_assets": {
     "arm64": "Magnolie-Organizer-macOS-1.0.0-arm64-not-notarized.dmg",

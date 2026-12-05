@@ -323,7 +323,19 @@ def primary_port_links(text, version, port_assets, mac_draft, tablet_draft, tabl
     return text
 
 
-def release_downloads(text, locale, labels, organizer_version, notes_version, port_assets):
+def linux_deb_button(version):
+    if not version:
+        return ""
+    url = f"{RELEASE}/download/v{version}-linux/magnolie-organizer_{version}_all.deb"
+    return f'<a class="btn" href="{url}"><bdi>DEB {version}</bdi></a>'
+
+
+def primary_linux_deb_link(text, version):
+    return re.sub(r"(<!-- release-linux-deb -->).*?(<!-- /release-linux-deb -->)",
+                  lambda match: match[1] + linux_deb_button(version) + match[2], text, flags=re.S)
+
+
+def release_downloads(text, locale, labels, organizer_version, notes_version, port_assets, linux_deb):
     release = f"{RELEASE}/tag/v{organizer_version}"
     assets = f"{RELEASE}/download/v{organizer_version}"
     download = labels["downloads"]
@@ -345,6 +357,8 @@ def release_downloads(text, locale, labels, organizer_version, notes_version, po
         default = (f'<a class="btn" href="{link}" aria-label="{escape(name + " · " + download, quote=True)}">'
                    f'{escape(download)}</a>')
         buttons = ports.get("tablet" if detail == "tablet_info" else detail, default)
+        if detail == "linux" and linux_deb:
+            buttons = linux_deb_button(linux_deb) + " " + buttons
         rendered.append(
             f'   <article class="download"><h3><bdi>{escape(name)}</bdi></h3>'
             f'<p class="platform-detail"><bdi>{escape(version)}</bdi></p>'
@@ -368,6 +382,9 @@ def outputs():
     organizer_version, notes_version = downloads["organizer_version"], downloads["notes_version"]
     if not all(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) for version in (organizer_version, notes_version)):
         raise ValueError("Invalid version in the release downloads")
+    linux_deb = downloads.get("linux_deb_hotfix", "")
+    if linux_deb and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", linux_deb):
+        raise ValueError("Invalid version for the Linux DEB hotfix")
     port_assets = release_port_assets(downloads)
     result = {}
     for code in translations:
@@ -377,6 +394,7 @@ def outputs():
     root_text = (ROOT / 'index.html').read_text(encoding='utf-8')
     root_text = primary_port_links(root_text, organizer_version, port_assets,
                                    "Mac-DMGs ansehen", "Tablet-APK ansehen", "Tablet-APK herunterladen")
+    root_text = primary_linux_deb_link(root_text, linux_deb)
     root_text = homepage(config, translations, 'de', 'index.html', root_text)
     if 'data-browser-language' not in root_text:
         root_text = root_text.replace('<head>', '<head>\n<script src="assets/language.js" data-browser-language></script>', 1)
@@ -385,6 +403,7 @@ def outputs():
     english = (ROOT / 'en/index.html').read_text(encoding='utf-8')
     english = primary_port_links(english, organizer_version, port_assets,
                                  "View Mac DMGs", "View the tablet APK", "Download the tablet APK")
+    english = primary_linux_deb_link(english, linux_deb)
     result['en/index.html'] = homepage(config, translations, 'en', 'en/index.html', english)
 
     sorbian = json.loads((DATA / 'hsb-home.json').read_text(encoding='utf-8'))
@@ -412,7 +431,7 @@ def outputs():
         else:
             text = (ROOT / path).read_text(encoding='utf-8')
         text = release_downloads(text, download_locales[code], translations[code]["labels"],
-                                 organizer_version, notes_version, port_assets)
+                                 organizer_version, notes_version, port_assets, linux_deb)
         result[path] = homepage(config, translations, code, path, text)
 
     press = (ROOT / 'presse/index.html').read_text(encoding='utf-8')
