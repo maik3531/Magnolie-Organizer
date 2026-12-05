@@ -46,7 +46,7 @@ sharing first.
 
 | Platform | Recommended package | Alternative |
 |---|---|---|
-| Linux | [Flatpak x86_64](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Organizer-2.0.31-x86_64.flatpak) | [AppImage](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Organizer-2.0.31-x86_64.AppImage) · [Debian package 2.0.32](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.32-linux/magnolie-organizer_2.0.32_all.deb) |
+| Linux | [Flatpak x86_64](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Organizer-2.0.31-x86_64.flatpak) | [AppImage](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Organizer-2.0.31-x86_64.AppImage) · [Debian package 2.0.33](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.33-linux/magnolie-organizer_2.0.33_all.deb) |
 | Windows 10/11 x64 | [Setup](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Organizer-Windows-2.0.31-Setup-x64.exe) | [Portable ZIP](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Organizer-Windows-2.0.31-x64.zip) |
 | macOS | [Apple Silicon DMG](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Organizer-macOS-1.0.0-arm64-not-notarized.dmg) | [Intel DMG](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Organizer-macOS-1.0.0-x86_64-not-notarized.dmg) |
 | Android 8.0+ | [Magnolie Notes APK](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Notes-1.0.22.apk) | [Magnolie Notes on F-Droid](https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes) |
@@ -65,7 +65,7 @@ APK from its website alone does not provide update notifications.
 
 ### Main DEB application – including KDE Plasma
 
-**`magnolie-organizer_2.0.32_all.deb` contains the complete application.**
+**`magnolie-organizer_2.0.33_all.deb` contains the complete application.**
 Use it on KDE Plasma as well, including Kubuntu or Ubuntu-based TuxedoOS.
 GNOME, Cinnamon, Xfce and KDE use the same main package.
 
@@ -79,7 +79,7 @@ installation is rejected if that dependency cannot be satisfied. When using
 downloaded DEBs, install both files together:
 
 ```bash
-sudo apt install ./magnolie-organizer_2.0.32_all.deb ./magnolie-organizer-kde_2.0.31_amd64.deb
+sudo apt install ./magnolie-organizer_2.0.33_all.deb ./magnolie-organizer-kde_2.0.31_amd64.deb
 ```
 
 The main package alone is sufficient to run Organizer on KDE. The add-on is
