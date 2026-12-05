@@ -1,0 +1,195 @@
+{
+  "main": "4ab15ec1fe75eae8863a3fa0e9d61b48fc3ded82",
+  "release": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
+  "blobs": [
+    "72ac87a7d55b985ddcc4bbe8588d45eb1072ca61",
+    "7e48540334e631a776252f061fbfcd0e31a25f5c",
+    "66a4fd2b4c24347bfd0595d5ed7895d14968674f",
+    "36dd7833b41b285cee72a2bf304b536ed6a46ba4",
+    "6f01ef83e2a1faf56c8b3edd9a368ca38c13d1b6"
+  ],
+  "mainResult": {
+    "checks": 8,
+    "passed": 8,
+    "findings": [
+      {
+        "name": "Original implicit fold canonical-first",
+        "pass": true,
+        "observation": {
+          "retained": "canonical-local",
+          "linkedTasks": [
+            "task-new",
+            "task-old"
+          ],
+          "dangling": [
+            "task-old"
+          ]
+        }
+      },
+      {
+        "name": "Original implicit fold legacy-first",
+        "pass": true,
+        "observation": {
+          "retained": "legacy-local",
+          "linkedTasks": [
+            "task-old",
+            "task-new"
+          ],
+          "dangling": [
+            "task-new"
+          ]
+        }
+      },
+      {
+        "name": "Original conflicting notes and unknown field loss",
+        "pass": true,
+        "observation": {
+          "retainedNote": "canonical",
+          "legacyFieldPresent": false
+        }
+      },
+      {
+        "name": "Candidate before full normalization",
+        "pass": true,
+        "observation": {
+          "retained": "legacy-local",
+          "links": [
+            "task-old",
+            "task-new"
+          ],
+          "dangling": []
+        }
+      },
+      {
+        "name": "Candidate after nonfolding event normalization",
+        "pass": true,
+        "observation": {
+          "retained": "legacy-local",
+          "unknown": {
+            "same": 1
+          }
+        }
+      },
+      {
+        "name": "Candidate conflict before normalization rejected",
+        "pass": true,
+        "observation": {
+          "status": "field-conflict",
+          "fields": [
+            "notiz"
+          ]
+        }
+      },
+      {
+        "name": "Candidate after full normalization refused",
+        "pass": true,
+        "observation": {
+          "status": "ambiguous-selection",
+          "dangling": [
+            "task-old"
+          ]
+        }
+      },
+      {
+        "name": "Distinct RID negative control",
+        "pass": true,
+        "observation": {
+          "rows": 3,
+          "dangling": []
+        }
+      }
+    ]
+  },
+  "releaseResult": {
+    "checks": 8,
+    "passed": 8,
+    "findings": [
+      {
+        "name": "Original implicit fold canonical-first",
+        "pass": true,
+        "observation": {
+          "retained": "canonical-local",
+          "linkedTasks": [
+            "task-new",
+            "task-old"
+          ],
+          "dangling": [
+            "task-old"
+          ]
+        }
+      },
+      {
+        "name": "Original implicit fold legacy-first",
+        "pass": true,
+        "observation": {
+          "retained": "legacy-local",
+          "linkedTasks": [
+            "task-old",
+            "task-new"
+          ],
+          "dangling": [
+            "task-new"
+          ]
+        }
+      },
+      {
+        "name": "Original conflicting notes and unknown field loss",
+        "pass": true,
+        "observation": {
+          "retainedNote": "canonical",
+          "legacyFieldPresent": false
+        }
+      },
+      {
+        "name": "Candidate before full normalization",
+        "pass": true,
+        "observation": {
+          "retained": "legacy-local",
+          "links": [
+            "task-old",
+            "task-new"
+          ],
+          "dangling": []
+        }
+      },
+      {
+        "name": "Candidate after nonfolding event normalization",
+        "pass": true,
+        "observation": {
+          "retained": "legacy-local",
+          "unknown": {
+            "same": 1
+          }
+        }
+      },
+      {
+        "name": "Candidate conflict before normalization rejected",
+        "pass": true,
+        "observation": {
+          "status": "field-conflict",
+          "fields": [
+            "notiz"
+          ]
+        }
+      },
+      {
+        "name": "Candidate after full normalization refused",
+        "pass": true,
+        "observation": {
+          "status": "ambiguous-selection",
+          "dangling": [
+            "task-old"
+          ]
+        }
+      },
+      {
+        "name": "Distinct RID negative control",
+        "pass": true,
+        "observation": {
+          "rows": 3,
+          "dangling": []
+        }
+      }
+    ]
+  }
+}
