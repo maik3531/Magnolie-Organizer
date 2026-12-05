@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Tablet-Druck – #907
+
+Auf Android API 35 sind Druckabbruch, Freigabe der Druck-WebView,
+anschließender PDF-Druck und reguläres Wiederöffnen mit demselben
+gespeicherten Kalendertermin am Debug-Kandidaten nachgewiesen.
+[Prüfnachweis in #907](https://github.com/maik3531/Magnolie-Organizer/issues/907#issuecomment-7443546085).
+Der tatsächliche Renderer-Verlust und der Nachweis am vorgesehenen
+Folgepaket bleiben in [#918](https://github.com/maik3531/Magnolie-Organizer/issues/918) offen.
+
 ## macOS und Android-Tablet – #810
 
 Die macOS-Quellen enthalten die Identität 1.0.1 (Bundle 2034.1). Für beide
