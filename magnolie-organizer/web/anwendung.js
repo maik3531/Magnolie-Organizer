@@ -15,89 +15,149 @@
 (function () {
 
   /* Die Fassung erscheint auf der Seite „Über". */
-const FASSUNG = "2.0.31";
+const FASSUNG = "2.0.33";
 const S = (x) => (x === undefined || x === null) ? "" : String(x);
 
-const NEU_IN_DIESER_FASSUNG_FASSUNG = "2.0.31";
+const NEU_IN_DIESER_FASSUNG_FASSUNG = "2.0.33";
 const NEU_IN_DIESER_FASSUNG = {
   "de": [
     "Neu in dieser Version",
+    "Die Versionshinweise zeigen wieder die Änderungen am Organizer und die installierte Version.",
+    "Identische Gedenk- und Feiertage erscheinen im Kalender einmal. Die Grundmotive der Wochenansicht erscheinen automatisch.",
+    "Eine abgeschlossene Updateprüfung verwirft die offene Vorschau beim Kontaktimport nicht mehr.",
     "Magnolie Notes 1.0.22"
   ],
   "en": [
     "What's new in this version",
+    "Release notes again show the changes to Organizer and the installed version.",
+    "Identical observances and holidays appear once in the calendar. The built-in motifs appear automatically in the week view.",
+    "Completing an update check no longer cancels an open contact import preview.",
     "Magnolie Notes 1.0.22"
   ],
   "fr": [
     "Nouveautés de cette version",
+    "Les notes de version affichent de nouveau les changements de l’Organiseur et la version installée.",
+    "Les commémorations et jours fériés identiques n’apparaissent qu’une fois. Les motifs de base s’affichent automatiquement dans la vue de la semaine.",
+    "La fin d’une recherche de mises à jour ne ferme plus l’aperçu d’importation des contacts.",
     "Magnolie Notes 1.0.22"
   ],
   "es": [
     "Novedades de esta versión",
+    "Las notas de versión vuelven a mostrar los cambios del Organizador y la versión instalada.",
+    "Las conmemoraciones y los festivos idénticos aparecen una sola vez. Los motivos básicos se muestran automáticamente en la vista semanal.",
+    "Al terminar la búsqueda de actualizaciones ya no se cierra la vista previa de la importación de contactos.",
     "Magnolie Notes 1.0.22"
   ],
   "it": [
     "Novità di questa versione",
+    "Le note di rilascio mostrano di nuovo le modifiche a Organizer e la versione installata.",
+    "Le ricorrenze e le festività identiche appaiono una volta sola. I motivi di base compaiono automaticamente nella vista settimanale.",
+    "Al termine del controllo degli aggiornamenti l’anteprima di importazione dei contatti rimane aperta.",
     "Magnolie Notes 1.0.22"
   ],
   "nl": [
     "Nieuw in deze versie",
+    "De releaseopmerkingen tonen weer de wijzigingen in Organizer en de geïnstalleerde versie.",
+    "Identieke herdenkingsdagen en feestdagen verschijnen één keer. De standaardmotieven verschijnen automatisch in de weekweergave.",
+    "Na controle op updates blijft het importvoorbeeld voor contacten open.",
     "Magnolie Notes 1.0.22"
   ],
   "pt": [
     "Novidades desta versão",
+    "As notas de versão voltam a mostrar as alterações no Organizer e a versão instalada.",
+    "As datas comemorativas e os feriados idênticos aparecem uma única vez. Os motivos de base aparecem automaticamente na vista semanal.",
+    "Ao terminar a verificação de atualizações, a pré-visualização da importação de contactos continua aberta.",
     "Magnolie Notes 1.0.22"
   ],
   "ru": [
     "Новое в этой версии",
+    "В примечаниях к выпуску снова видны изменения Organizer и установленная версия.",
+    "Одинаковые памятные даты и праздники отображаются один раз. Основные рисунки появляются в недельном виде автоматически.",
+    "По завершении проверки обновлений предварительный просмотр импорта контактов остаётся открытым.",
     "Magnolie Notes 1.0.22"
   ],
   "cs": [
     "Co je nového v této verzi",
+    "Poznámky k vydání opět uvádějí změny v Organizéru a nainstalovanou verzi.",
+    "Stejné pamětní dny a svátky se zobrazují jednou. Základní motivy se v týdenním zobrazení objevují automaticky.",
+    "Dokončení kontroly aktualizací už nezavře náhled importu kontaktů.",
     "Magnolie Notes 1.0.22"
   ],
   "pl": [
     "Nowości w tej wersji",
+    "Informacje o wydaniu ponownie pokazują zmiany w Organizerze i zainstalowaną wersję.",
+    "Identyczne dni pamięci i święta pojawiają się tylko raz. Podstawowe motywy pojawiają się automatycznie w widoku tygodnia.",
+    "Zakończenie sprawdzania aktualizacji nie zamyka już podglądu importu kontaktów.",
     "Magnolie Notes 1.0.22"
   ],
   "hsb": [
     "Nowe w tutej wersiji",
+    "Wersijowe informacije pokazuja zaso změny Organizera a instalowanu wersiju.",
+    "Runje tute samsne spomjatne a swjate dny so jónu pokazuja. Zakładne motiwy so awtomatisce w tydźenskim napohledźe pokazuja.",
+    "Po skónčenju aktualizaciskeje kontrole wostanje přehlad importa kontaktow wočinjeny.",
     "Magnolie Notes 1.0.22"
   ],
   "da": [
     "Nyt i denne version",
+    "Versionsnoterne viser igen ændringerne i Organizer og den installerede version.",
+    "Identiske mærkedage og helligdage vises én gang. Grundmotiverne vises automatisk i ugevisningen.",
+    "Når kontrollen for opdateringer er færdig, forbliver forhåndsvisningen af kontaktimporten åben.",
     "Magnolie Notes 1.0.22"
   ],
   "nb": [
     "Nytt i denne versjonen",
+    "Versjonsmerknadene viser igjen endringene i Organizer og den installerte versjonen.",
+    "Identiske merkedager og helligdager vises én gang. Grunnmotivene vises automatisk i ukevisningen.",
+    "Forhåndsvisningen av kontaktimporten forblir åpen etter at oppdateringssjekken er ferdig.",
     "Magnolie Notes 1.0.22"
   ],
   "hi": [
     "इस संस्करण में नया",
+    "रिलीज़ नोट्स में फिर से Organizer के बदलाव और इंस्टॉल किया गया संस्करण दिखाई देते हैं।",
+    "एक जैसे स्मृति दिवस और छुट्टियाँ केवल एक बार दिखाई देती हैं। साप्ताहिक दृश्य में मूल चित्र अपने आप दिखते हैं।",
+    "अपडेट की जाँच पूरी होने पर संपर्क आयात का पूर्वावलोकन खुला रहता है।",
     "Magnolie Notes 1.0.22"
   ],
   "zh-cn": [
     "此版本的新功能",
+    "发行说明再次显示 Organizer 的变更和已安装的版本。",
+    "相同的纪念日和节假日只显示一次。周视图会自动显示基本节日图案。",
+    "检查更新完成后，联系人导入预览不会再关闭。",
     "Magnolie Notes 1.0.22"
   ],
   "ja": [
     "このバージョンの新機能",
+    "リリースノートに Organizer の変更点とインストール済みのバージョンが再び表示されます。",
+    "同じ記念日や祝日は一度だけ表示されます。週表示では基本のモチーフが自動で表示されます。",
+    "更新の確認が完了しても、連絡先のインポートのプレビューは閉じません。",
     "Magnolie Notes 1.0.22"
   ],
   "ar": [
     "ما الجديد في هذا الإصدار",
+    "تعرض ملاحظات الإصدار مجددًا تغييرات Organizer والإصدار المثبّت.",
+    "تظهر المناسبات والعطلات المتطابقة مرةً واحدة. وتظهر الزخارف الأساسية تلقائيًا في عرض الأسبوع.",
+    "لا يؤدي اكتمال التحقق من التحديثات إلى إغلاق معاينة استيراد جهات الاتصال.",
     "Magnolie Notes 1.0.22"
   ],
   "uk": [
     "Нове в цій версії",
+    "Примітки до випуску знову показують зміни в Organizer та встановлену версію.",
+    "Однакові пам’ятні дні та свята відображаються один раз. Основні мотиви з’являються автоматично у тижневому поданні.",
+    "Після перевірки оновлень попередній перегляд імпорту контактів залишається відкритим.",
     "Magnolie Notes 1.0.22"
   ],
   "be": [
     "Што новага ў гэтай версіі",
+    "Нататкі да выпуску зноў паказваюць змены ў Organizer і ўсталяваную версію.",
+    "Аднолькавыя памятныя дні і святы паказваюцца адзін раз. Асноўныя матывы з’яўляюцца аўтаматычна ў тыднёвым выглядзе.",
+    "Пасля праверкі абнаўленняў папярэдні прагляд імпарту кантактаў застаецца адкрытым.",
     "Magnolie Notes 1.0.22"
   ],
   "tr": [
     "Bu sürümdeki yenilikler",
+    "Sürüm notları Organizer değişikliklerini ve kurulu sürümü yeniden gösteriyor.",
+    "Aynı anma günleri ve tatiller takvimde bir kez görünür. Temel motifler haftalık görünümde otomatik gösterilir.",
+    "Güncelleme denetimi tamamlandığında kişi içe aktarma önizlemesi artık kapanmaz.",
     "Magnolie Notes 1.0.22"
   ]
 };

@@ -1,3 +1,10 @@
+magnolie-organizer (2.0.33) unstable; urgency=medium
+
+  * Zeigt die vollständigen Versionshinweise in allen Oberflächensprachen.
+  * Zeigt in der Über-Seite die tatsächliche installierte Version an.
+
+ -- Maik Walter <maik3531@gmail.com>  Sat, 05 Dec 2026 06:00:00 +0100
+
 magnolie-organizer (2.0.32) unstable; urgency=high
 
   * Zeigt identische Gedenktage, Feiertage und Ferien im Kalender einmal an.

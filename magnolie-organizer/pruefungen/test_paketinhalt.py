@@ -4,6 +4,7 @@
 from pathlib import Path
 import base64
 import hashlib
+import json
 import re
 import sys
 import tarfile
@@ -19,10 +20,11 @@ HANDBOOK = WORKSPACE / "magnolie-handbuch"
 NOTES = WORKSPACE / "magnolie-notes"
 changelog_versions = re.findall(r"^magnolie-organizer \(([^)]+)\)",
                                 (ROOT / "debian/changelog").read_text(encoding="utf-8"), re.M)
-# The 2.0.32 hotfix ships only the Organizer DEB. Other packages and the
+# The Linux hotfix ships only the Organizer DEB. Other packages and the
 # shared update manifest retain the coordinated 2.0.31 release.
-DEB_VERSION, VERSION = changelog_versions[:2]
-assert (DEB_VERSION, VERSION) == ("2.0.32", "2.0.31")
+DEB_VERSION = changelog_versions[0]
+VERSION = "2.0.31"
+assert DEB_VERSION == "2.0.33" and VERSION in changelog_versions[1:]
 from release_gate import BOOTSTRAP_VERSION as PUBLISHED_VERSION
 INTERNAL_NOTE = re.compile(
     r"(REVIEW|ENTWURF|OFFENE[-_ ]?PUNKTE|ANALYSE|PLAN|AUDIT).*\.md$", re.I)
@@ -78,6 +80,14 @@ if NOTES.exists() and all(path.is_file() for path in (
 
 
 assert f'PROGRAMM_FASSUNG = "{DEB_VERSION}"' in text(ROOT / "bin/magnolie-organizer")
+web = text(ROOT / "web/anwendung.js")
+assert re.search(r'^const FASSUNG = "([^"]+)";$', web, re.M).group(1) == DEB_VERSION
+assert re.search(r'^const NEU_IN_DIESER_FASSUNG_FASSUNG = "([^"]+)";$', web, re.M).group(1) == DEB_VERSION
+notes = json.loads(re.search(r'^const NEU_IN_DIESER_FASSUNG = (\{.*?^\});$', web, re.M | re.S).group(1))
+assert len(notes) == 20
+for locale, items in notes.items():
+    assert len(items) == len(notes["en"]) and all(item.strip() for item in items), locale
+    assert any(not item.startswith("Magnolie Notes ") for item in items[1:]), locale
 version_lock = WORKSPACE / "DESKTOP_VERSION"
 if version_lock.exists():
     assert text(version_lock).strip() == VERSION
