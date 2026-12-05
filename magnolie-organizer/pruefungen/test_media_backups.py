@@ -1053,13 +1053,14 @@ def test_actual_album_worker_held_before_source_io_during_exclusive_maintenance_
     monkeypatch.setattr(NativePhotoAlbumWorker,'_command',command)
     assert cycle(fixture,full)[0]['state']=='complete'
 
-@pytest.mark.parametrize('mode',('long_copy','other_writer','book_pause'))
-def test_actual_saved_end_backup_uses_active_copy_owner_not_cleanup_writer_transaction(receiving,monkeypatch,mode):
+@pytest.mark.parametrize('mode',('long_copy','other_writer','book_pause','location_changed'))
+def test_actual_saved_end_backup_uses_active_copy_owner_not_cleanup_writer_transaction(receiving,monkeypatch,tmp_path,mode):
     import sqlite3
     from types import SimpleNamespace
     import magnolie_media_retention as retention_module
     fixture=receiving;connection=fixture[3];full=prepared(fixture)[0];connection.desktop_session()
     directory=connection._authority.binding.native_directory;clock=[100.0]
+    destination=NativeAcceptedDestination.capture(fixture[4])
     if mode=='long_copy':monkeypatch.setattr(retention_module,'time',SimpleNamespace(monotonic=lambda:clock[0]))
     original=backup_module.copy_unique;entered=[]
     def copy(*args,**kwargs):
@@ -1068,19 +1069,27 @@ def test_actual_saved_end_backup_uses_active_copy_owner_not_cleanup_writer_trans
         elif mode=='other_writer':
             with sqlite3.connect(Path(directory)/'phone.db',timeout=0) as writer:
                 writer.execute('INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)',('fixture_active_copy_writer',b'local unrelated metadata'))
+        elif mode=='location_changed':
+            alternate=tmp_path/'replacement-backup-parent';alternate.mkdir(mode=0o700)
+            scope=sha256(canonical(dict(subject=connection._preferences._subject,media_type='images'))).hexdigest()
+            with NativeMediaBackupLocations(directory,scope,lambda:True) as locations:
+                locations.choose(locations.issue_action(),locations.read(),destination,NativeAcceptedDestination.capture(alternate))
         else:
             with retention_module.NativeMediaRetention(directory) as writer:writer.pause()
         return result
     monkeypatch.setattr(backup_module,'copy_unique',copy)
     state=cycle(fixture,full)[0]
     assert entered and (fixture[4]/full.files[0].path).read_bytes()==b'hello'
-    if mode=='book_pause':assert state['state']=='held',state
+    revoked=mode in ('book_pause','location_changed')
+    if revoked:assert state['state']=='held',state
     else:assert state['state']=='complete',state
-    destination=NativeAcceptedDestination.capture(fixture[4])
+    if mode=='location_changed':
+        assert state['error']=='media_backup_locations_changed'
+        assert not (tmp_path/'replacement-backup-parent'/'Backup').exists()
     with NativeMediaBackups(destination,connection._authority.protection,lambda:True) as backups:
-        assert bool(backups.versions()) is (mode!='book_pause')
+        assert bool(backups.versions()) is not revoked
         pending=backups.pending_recovery_versions()
-        assert bool(pending) is (mode=='book_pause')
+        assert bool(pending) is revoked
         if pending:
             mapping=backups.selected_mapping(pending[0])
             assert mapping.saved_sha256==sha256(b'hello').hexdigest() and not mapping.is_saved_receipt

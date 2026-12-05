@@ -3733,8 +3733,9 @@ class NativePhotoAlbumWorker:
                 for association, expected in tuple(self._backup_versions):
                     with policy.active_copy_permit(native_current) as retention:
                         if retention is None:raise TransferError('media_backup_current_saved_book_required')
-                        def current():
-                            native_current();retention.require_current();return True
+                        # The permit itself rechecks native_current through its
+                        # active-copy lease before validating the saved book.
+                        current=retention.require_current
                         # Resolve metadata only through the exact authenticated
                         # historical version, not a current head or a UI path.
                         with connection._mappings.saved_record_lease(association,expected) as (record, _):
@@ -3751,7 +3752,8 @@ class NativePhotoAlbumWorker:
                                 selected=locations.choose(locations.issue_action(),selected,destination,None)
                             storage=selected.current(destination)
                             def storage_current():
-                                current()
+                                # The guarded location read checks this permit
+                                # on entry and under its store lock.
                                 if locations.read()!=selected:raise TransferError('media_backup_locations_changed')
                                 return True
                             create=not os.path.lexists(Path(storage.path)/'Backup')
