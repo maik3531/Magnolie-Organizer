@@ -1,0 +1,143 @@
+{
+  "passed": 28,
+  "total": 28,
+  "tests": [
+    {
+      "name": "historical oracle 0",
+      "pass": true
+    },
+    {
+      "name": "historical oracle 1",
+      "pass": true
+    },
+    {
+      "name": "historical oracle 2",
+      "pass": true
+    },
+    {
+      "name": "historical oracle 3",
+      "pass": true
+    },
+    {
+      "name": "historical oracle 4",
+      "pass": true
+    },
+    {
+      "name": "historical oracle 5",
+      "pass": true
+    },
+    {
+      "name": "historical oracle 6",
+      "pass": true
+    },
+    {
+      "name": "actual hash pair with product task backlink",
+      "pass": true
+    },
+    {
+      "name": "unknown canonical hash",
+      "pass": true
+    },
+    {
+      "name": "source boundary",
+      "pass": true
+    },
+    {
+      "name": "RID boundary",
+      "pass": true
+    },
+    {
+      "name": "third exact row",
+      "pass": true
+    },
+    {
+      "name": "other source with same UID",
+      "pass": true
+    },
+    {
+      "name": "conflicting notes",
+      "pass": true
+    },
+    {
+      "name": "one-sided unknown field",
+      "pass": true
+    },
+    {
+      "name": "equal unknown fields",
+      "pass": true
+    },
+    {
+      "name": "different raw component",
+      "pass": true
+    },
+    {
+      "name": "different timezone component",
+      "pass": true
+    },
+    {
+      "name": "sync binding",
+      "pass": true
+    },
+    {
+      "name": "ambiguous task",
+      "pass": true
+    },
+    {
+      "name": "missing task",
+      "pass": true
+    },
+    {
+      "name": "unconfirmed backlink",
+      "pass": true
+    },
+    {
+      "name": "unknown exact reference",
+      "pass": true
+    },
+    {
+      "name": "embedded reference",
+      "pass": true
+    },
+    {
+      "name": "reference key",
+      "pass": true
+    },
+    {
+      "name": "unresolved canonical UID",
+      "pass": true
+    },
+    {
+      "name": "duplicate selection",
+      "pass": true
+    },
+    {
+      "name": "reverse selection is refused",
+      "pass": true
+    }
+  ],
+  "main": "2bdf0e1b3757e158254981260944d58af51bd861",
+  "release": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
+  "sourceBlobs": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "sha": "72ac87a7d55b985ddcc4bbe8588d45eb1072ca61"
+    },
+    {
+      "path": "port-adapters/occurrence-identity.js",
+      "sha": "66a4fd2b4c24347bfd0595d5ed7895d14968674f"
+    },
+    {
+      "path": "port-adapters/tests/fixtures/legacy-android-alias-evidence.json",
+      "sha": "25c572d6d36d287cc753e1408eba1e90763149a9"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/assets/calendar-native-v2.0.30-oracle.json",
+      "sha": "36dd7833b41b285cee72a2bf304b536ed6a46ba4"
+    }
+  ],
+  "releaseMethodsIdentical": true,
+  "releasePortIdentical": true,
+  "scriptSHA256": "e79f4e05057ecd519e08cfcdd93475fb428759c2eea2351dced7e3fb59253679",
+  "execution": "V8 with standalone SHA-256 checked against abc and seven complete historical canonical/legacy SHA-256 pairs; Node reproduction uses node:crypto",
+  "limits": "No product normalizer, save/reopen, encoded/external refs or actual data modification; strict draft only."
+}
