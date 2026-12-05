@@ -9,7 +9,6 @@
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
-      756,
       873,
       884,
       891,
@@ -23,11 +22,16 @@
       909,
       910,
       911,
-      912,
-      913
+      913,
+      914,
+      915,
+      916,
+      917
     ],
     "removed": [
-      269
+      245,
+      269,
+      330
     ]
   },
   "issues": [
@@ -302,24 +306,6 @@
       "ownership": "noch zu prüfen"
     },
     {
-      "number": 245,
-      "title": "Bildschirm: Spiegelung und echten Zweitmonitor auf Telefon oder Tablet ergänzen",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/245",
-      "updated": "2026-12-05T12:38:46Z",
-      "comments": 70,
-      "priority": "P1",
-      "status": "Resume-Fix privat gesichert; CI-Wächter blockiert gezielte native Prüfung",
-      "next": "Aktuelle Codex-Zuständigkeit respektieren, Paket/Resume/STOP offen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/245#issuecomment-7438107859",
-      "history": {
-        "category": "implementation_remaining",
-        "patch": "Keine direkte .patch-Datei im Thread. Historische private Paket-/Folgequellen sind keine automatische Anwendungsempfehlung auf den aktuellen Hauptstand; die jüngste Sessiondiagnose bleibt als offene konkrete Ursache erhalten.",
-        "remaining": "Installerpaar selbst bedienen, desktop_session-Ursache bestimmen; tatsächliche Portalroute, neuer Monitor und Entfernung der ursprünglichen Registry-Instanz nachweisen."
-      },
-      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
-    },
-    {
       "number": 258,
       "title": "Zeitzonenmanagement: IANA/iCalendar-konforme Technik mit einfacher seniorengerechter Oberfläche",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/258",
@@ -377,19 +363,20 @@
       "number": 275,
       "title": "Internetkonten: Offlinebetrieb, erforderliche Anmeldung und Providerfehler einheitlich führen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/275",
-      "updated": "2026-11-27T18:01:27Z",
-      "comments": 3,
+      "updated": "2026-12-05T18:44:19Z",
+      "comments": 4,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Nur den verbleibenden Zustandsvertrag weiterentwickeln; erfolgreiche Helferbereitschaft und vorhandenes Teilkonto nicht als komplette Datenbereitstellung behandeln.",
-      "evidence": "",
+      "status": "Weiterhin relevant – Pending-/Statusabbruch auf Windows 2.0.34/main reproduziert, enger Korrekturpatch geprüft geliefert; vollständiger Offline-/Auth-/Providervertrag offen",
+      "next": "Teilpatch übernehmen/integriert prüfen (JSDOM und native Störungs-/Readback-Matrix); providergetrennte Statusprojektion, Offline/Auth, Idle-Erholung, Abbruch bei Dauerstörung und generischen Statusfehlertext weiterführen; Warmstartfix nicht wiederholen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/275#issuecomment-7443272773",
       "history": {
         "category": "implementation_remaining",
         "patch": "Historischen Warmstartfix nicht nochmals entwickeln. Kein vollständiger Folgepatch für den noch offenen einheitlichen Kontenablauf.",
         "remaining": "Offline/DNS/Timeout von erforderlicher Anmeldung unterscheiden; echte Teilproviderbereitstellung/Abbruch/Wiederverbindung/Readback."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Quell-/Methodenvergleich plus V8 8/15→15/15 je Pin und 5/5 kontrollierte Brückenfälle; DOM/native Abnahme offen",
+      "ownership": "eigener Teilumfang am 05.12. geprüft übergeben; keine aktive Reservierung aus diesem Lauf",
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/70debad77b68ad91919f32d9eda3e597397b4649/patches/account-status-retry-275-20261205/account-status-retry.patch"
     },
     {
       "number": 276,
@@ -573,24 +560,6 @@
       },
       "review_level": "Inventur, keine aktuelle fachliche Freigabe",
       "ownership": "noch zu prüfen"
-    },
-    {
-      "number": 330,
-      "title": "Datei-/Foto-/Videosynchronisation: Aktivierung, native Integration und Gesamtabnahme",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/330",
-      "updated": "2026-12-05T14:29:48Z",
-      "comments": 255,
-      "priority": "P1",
-      "status": "Aktive Codex-Nativprüfung; Ersteinrichtung Foto+Video bytegleich, Wiederverbindungsabgleich noch abgebrochen",
-      "next": "Reproduktionskennung und privaten Patchstand abgleichen, keine parallele Arbeit.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7439616964",
-      "history": {
-        "category": "implementation_remaining",
-        "patch": "Keine direkte Patchdatei im Thread. Als Übergabekorrektur konkrete aktuelle Funktionen und die tatsächlich noch fehlenden Recovery-/Originalrückwege herausheben; alte private Zwischenstände nicht erneut einspielen.",
-        "remaining": "Dauerhafter Buchzeuge für Windows-Abschluss nach Readback/Neustart, automatische bzw. gemischte Wiederaufnahme, sichere Änderung vorhandener Android-Originale, Löschbelege und installierte Paketpaare."
-      },
-      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
     },
     {
       "number": 336,
@@ -1247,23 +1216,6 @@
       "ownership": "noch zu prüfen"
     },
     {
-      "number": 756,
-      "title": "KDE Connect: Mehrfachauswahl kommt nicht an, Einzeldateien schon",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/756",
-      "updated": "2026-12-05T12:57:05Z",
-      "comments": 11,
-      "priority": "P1",
-      "status": "Teilweise bearbeitet: Linux stiller Fehler korrigiert laut Codex; Windows-Tray-Reopen privat vorbereitet; Mehrfachtransfer offen",
-      "next": "Keine konkurrierende Windows-Reopen-Implementierung. Aktuelle Quellbindung und native Einzel-/Mehrfachmatrix, genau eine Bestätigung; Ordnerdialog nur im Auswahlmodus.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/756#issuecomment-7438341760",
-      "history": null,
-      "review_level": "Aktueller Thread gelesen; Quell-/Patch-/native Gegenprüfung ausstehend",
-      "ownership": "Codex Windows-Reopen, nicht doppeln",
-      "review_date": "2026-12-05",
-      "review_main": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
-      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
-    },
-    {
       "number": 785,
       "title": "Mac-Importparität: aktuelle OR6-/Dateiparser und vollständige native Importwege anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/785",
@@ -1619,20 +1571,6 @@
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
-      "number": 912,
-      "title": "Notizenimport: Trennzeichen im Titel oder Text erzeugt falsche Duplikate",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/912",
-      "updated": "2026-12-05T13:48:34Z",
-      "comments": 5,
-      "priority": "P1",
-      "status": "Patch auf identischer 2.0.34/main-Basis geprüft; private Codex-Integration; keine erneute Methodenprüfung nötig",
-      "next": "Vor Übernahme main und native Dateiauswahl/Save/Reopen prüfen; keine Doppellieferung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/912#issuecomment-7439050227",
-      "history": null,
-      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
-    },
-    {
       "number": 913,
       "title": "Microsoft Store: Sprachangaben aus dem tatsächlichen Organizer-Paket vollständig prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/913",
@@ -1645,6 +1583,167 @@
       "history": null,
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
       "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
+    },
+    {
+      "number": 914,
+      "title": "Original-Foto-/Videosync: freizugebende Linux-/Windows-/Notes-Kette und offene native Randfälle",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/914",
+      "updated": "2026-12-05T18:06:27Z",
+      "comments": 0,
+      "priority": "P1",
+      "status": "Nachfolge #330 – private Laborpfade laut Codex belegt; reguläre Paketkette und sporadischer Vorabfrageausfall offen",
+      "next": "Private Linux/Notes-Quellenbindung, Standardpaket-Erst-/Wiederanlauf, Windows, Rechte/Widerruf/Reopen; keine neue Bestätigung, kein doppelter Altpatch. #338 Zweiweg/Löschungen getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7442830414",
+      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
+      "ownership": "keine Kommentare im neuen Issue; vor Bearbeitung alten und neuen Thread erneut prüfen",
+      "history": {
+        "predecessor": 330,
+        "closure": "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7442830414"
+      }
+    },
+    {
+      "number": 915,
+      "title": "Bildschirm: Desktop → Notes anbinden, Windows nativ prüfen und KWin-Zweitmonitor abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/915",
+      "updated": "2026-12-05T18:22:54Z",
+      "comments": 0,
+      "priority": "P1",
+      "status": "Nachfolge #245 – Android→Linux im privaten Paketpaar laut Codex nativ belegt; Desktop→Notes, Windows und echter Zweitmonitor offen",
+      "next": "Produktive Senderanbindung und echte Portal/KWin-Zuordnung prüfen; Windows/Gerätefreigabe abwarten; private Belege nicht als veröffentlicht ausgeben.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/245#issuecomment-7443076625",
+      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
+      "ownership": "keine Kommentare im neuen Issue; vor Bearbeitung alten und neuen Thread erneut prüfen",
+      "history": {
+        "predecessor": 245,
+        "closure": "https://github.com/maik3531/Magnolie-Organizer/issues/245#issuecomment-7443076625"
+      }
+    },
+    {
+      "number": 916,
+      "title": "KDE Connect: korrigierten Dateiempfang und Telefon-Dateisystem in installierten Linux-/Windows-Paketen abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/916",
+      "updated": "2026-12-05T18:39:24Z",
+      "comments": 0,
+      "priority": "P1",
+      "status": "Nachfolge #756 – Linux/Windows-Empfangsfixe und Dateisystemtests laut Codex; echte KDE-App/Paketabnahme offen",
+      "next": "Exakte Linux-/Windows-Pakete und echte App, Einzel-/Mehrfachliste, Tray/Zielwahl, Widerruf, Dateisystem; native Gerätepausen beachten. Vor neuer Implementierung Quellbindung prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/756#issuecomment-7443316815",
+      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
+      "ownership": "keine Kommentare im neuen Issue; vor Bearbeitung alten und neuen Thread erneut prüfen",
+      "history": {
+        "predecessor": 756,
+        "closure": "https://github.com/maik3531/Magnolie-Organizer/issues/756#issuecomment-7443316815"
+      }
+    },
+    {
+      "number": 917,
+      "title": "Notizenimport: korrigierte Titel-/Textgrenzen im installierten Windows-Paket abnehmen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/917",
+      "updated": "2026-12-05T18:44:26Z",
+      "comments": 0,
+      "priority": "P1",
+      "status": "Nachfolge #912 – Linux GTK/SaveACK/Neustart und Windows Quelltests laut Codex bestätigt; native Windows-Abnahme offen",
+      "next": "Exaktes vorgesehenes Windows-Paket, echte Lotus-CSV-Dateiauswahl, beide Reihenfolgen/Alt-ID, SaveACK und frischer Prozess. Kein neuer Methodenpatch. #449 Anhänge getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/912#issuecomment-7443390886",
+      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
+      "ownership": "keine Kommentare im neuen Issue; vor Bearbeitung alten und neuen Thread erneut prüfen",
+      "history": {
+        "predecessor": 912,
+        "closure": "https://github.com/maik3531/Magnolie-Organizer/issues/912#issuecomment-7443390886"
+      }
+    }
+  ],
+  "closed_followups": [
+    {
+      "previous": {
+        "number": 330,
+        "title": "Datei-/Foto-/Videosynchronisation: Aktivierung, native Integration und Gesamtabnahme",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/330",
+        "updated": "2026-12-05T14:29:48Z",
+        "comments": 255,
+        "priority": "P1",
+        "status": "Aktive Codex-Nativprüfung; Ersteinrichtung Foto+Video bytegleich, Wiederverbindungsabgleich noch abgebrochen",
+        "next": "Reproduktionskennung und privaten Patchstand abgleichen, keine parallele Arbeit.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7439616964",
+        "history": {
+          "category": "implementation_remaining",
+          "patch": "Keine direkte Patchdatei im Thread. Als Übergabekorrektur konkrete aktuelle Funktionen und die tatsächlich noch fehlenden Recovery-/Originalrückwege herausheben; alte private Zwischenstände nicht erneut einspielen.",
+          "remaining": "Dauerhafter Buchzeuge für Windows-Abschluss nach Readback/Neustart, automatische bzw. gemischte Wiederaufnahme, sichere Änderung vorhandener Android-Originale, Löschbelege und installierte Paketpaare."
+        },
+        "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+        "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
+      },
+      "closed_at": "2026-12-05T18:06:29Z",
+      "successor": 914,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7442830414",
+      "assessment": "Fremde dokumentierte Teilabschluss-/Nachfolgeentscheidung, keine eigene neue native Abnahme oder Schließung"
+    },
+    {
+      "previous": {
+        "number": 245,
+        "title": "Bildschirm: Spiegelung und echten Zweitmonitor auf Telefon oder Tablet ergänzen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/245",
+        "updated": "2026-12-05T12:38:46Z",
+        "comments": 70,
+        "priority": "P1",
+        "status": "Resume-Fix privat gesichert; CI-Wächter blockiert gezielte native Prüfung",
+        "next": "Aktuelle Codex-Zuständigkeit respektieren, Paket/Resume/STOP offen.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/245#issuecomment-7438107859",
+        "history": {
+          "category": "implementation_remaining",
+          "patch": "Keine direkte .patch-Datei im Thread. Historische private Paket-/Folgequellen sind keine automatische Anwendungsempfehlung auf den aktuellen Hauptstand; die jüngste Sessiondiagnose bleibt als offene konkrete Ursache erhalten.",
+          "remaining": "Installerpaar selbst bedienen, desktop_session-Ursache bestimmen; tatsächliche Portalroute, neuer Monitor und Entfernung der ursprünglichen Registry-Instanz nachweisen."
+        },
+        "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+        "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
+      },
+      "closed_at": "2026-12-05T18:22:56Z",
+      "successor": 915,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/245#issuecomment-7443076625",
+      "assessment": "Fremde dokumentierte Teilabschluss-/Nachfolgeentscheidung, keine eigene neue native Abnahme oder Schließung"
+    },
+    {
+      "previous": {
+        "number": 756,
+        "title": "KDE Connect: Mehrfachauswahl kommt nicht an, Einzeldateien schon",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/756",
+        "updated": "2026-12-05T12:57:05Z",
+        "comments": 11,
+        "priority": "P1",
+        "status": "Teilweise bearbeitet: Linux stiller Fehler korrigiert laut Codex; Windows-Tray-Reopen privat vorbereitet; Mehrfachtransfer offen",
+        "next": "Keine konkurrierende Windows-Reopen-Implementierung. Aktuelle Quellbindung und native Einzel-/Mehrfachmatrix, genau eine Bestätigung; Ordnerdialog nur im Auswahlmodus.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/756#issuecomment-7438341760",
+        "history": null,
+        "review_level": "Aktueller Thread gelesen; Quell-/Patch-/native Gegenprüfung ausstehend",
+        "ownership": "Codex Windows-Reopen, nicht doppeln",
+        "review_date": "2026-12-05",
+        "review_main": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+        "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      },
+      "closed_at": "2026-12-05T18:39:26Z",
+      "successor": 916,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/756#issuecomment-7443316815",
+      "assessment": "Fremde dokumentierte Teilabschluss-/Nachfolgeentscheidung, keine eigene neue native Abnahme oder Schließung"
+    },
+    {
+      "previous": {
+        "number": 912,
+        "title": "Notizenimport: Trennzeichen im Titel oder Text erzeugt falsche Duplikate",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/912",
+        "updated": "2026-12-05T13:48:34Z",
+        "comments": 5,
+        "priority": "P1",
+        "status": "Patch auf identischer 2.0.34/main-Basis geprüft; private Codex-Integration; keine erneute Methodenprüfung nötig",
+        "next": "Vor Übernahme main und native Dateiauswahl/Save/Reopen prüfen; keine Doppellieferung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/912#issuecomment-7439050227",
+        "history": null,
+        "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+        "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
+      },
+      "closed_at": "2026-12-05T18:44:28Z",
+      "successor": 917,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/912#issuecomment-7443390886",
+      "assessment": "Fremde dokumentierte Teilabschluss-/Nachfolgeentscheidung, keine eigene neue native Abnahme oder Schließung"
     }
   ]
 }
