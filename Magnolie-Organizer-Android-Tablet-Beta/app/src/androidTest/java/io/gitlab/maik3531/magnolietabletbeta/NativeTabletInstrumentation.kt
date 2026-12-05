@@ -1120,7 +1120,12 @@ class NativeTabletInstrumentation : Instrumentation() {
                 if (!cell || cell.querySelector('[data-appearance-watermark]')) throw new Error('Address authorized a motif');
                 organizer.oeffneEinstellungen();
                 document.querySelector('#einst-tab-ort').click();
-                document.querySelector('#ort-motiv-bestaetigen').click();
+                if (document.querySelector('#ort-motiv-bestaetigen')) throw new Error('Unnecessary motif confirmation');
+                const country = document.querySelector('#ort-land');
+                for (const value of ['DE', 'FR']) {
+                    country.value = value;
+                    country.dispatchEvent(new Event('change', {bubbles:true}));
+                }
                 return {country:organizer.daten().einstellungen.ort.motivLand};
             })()
         """.trimIndent())

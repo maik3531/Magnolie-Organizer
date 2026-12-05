@@ -662,7 +662,9 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     assert.match(T.daten().einstellungen.adressen.absender, /Paris/);
     assert.equal(T.feiertageAm('2027-05-01',true).length,1);
     checkMotif('2027-05-01',null);
-    w.document.querySelector('#ort-motiv-bestaetigen').click();
+    assert.equal(w.document.querySelector('#ort-motiv-bestaetigen'), null);
+    setLocation('#ort-land', 'value', 'DE');
+    setLocation('#ort-land', 'value', 'FR');
     checkMotif('2027-05-01','may-lily-of-the-valley');
     T.speichereJetzt();
     await wait();
