@@ -1,0 +1,48 @@
+
+    // Refs #860: independently exercise the 17 source-confirmed school rows.
+    @Test fun svendborgCatalogPatchExactIntervalsAndScope() {
+        val expected = listOf(
+            listOf("2026-06-27", "2026-08-10", "Summer break", "Sommerferien", "Sommerferie"),
+            listOf("2026-10-10", "2026-10-18", "Autumn break", "Herbstferien", "Efterårsferie"),
+            listOf("2026-12-19", "2027-01-03", "Christmas break", "Weihnachtsferien", "Juleferie"),
+            listOf("2027-02-13", "2027-02-21", "Winter break", "Winterferien", "Vinterferie"),
+            listOf("2027-03-20", "2027-03-29", "Easter break", "Osterferien", "Påskeferie"),
+            listOf("2027-05-06", "2027-05-09", "Ascension break", "Ferien zu Christi Himmelfahrt", "Kristi Himmelfartsferie"),
+            listOf("2027-05-15", "2027-05-17", "Pentecost break", "Pfingstferien", "Pinseferie"),
+            listOf("2027-06-26", "2027-08-08", "Summer break", "Sommerferien", "Sommerferie"),
+            listOf("2027-10-16", "2027-10-24", "Autumn break", "Herbstferien", "Efterårsferie"),
+            listOf("2027-12-18", "2028-01-03", "Christmas break", "Weihnachtsferien", "Juleferie"),
+            listOf("2028-02-12", "2028-02-20", "Winter break", "Winterferien", "Vinterferie"),
+            listOf("2028-04-08", "2028-04-17", "Easter break", "Osterferien", "Påskeferie"),
+            listOf("2028-05-25", "2028-05-28", "Ascension break", "Ferien zu Christi Himmelfahrt", "Kristi Himmelfartsferie"),
+            listOf("2028-06-03", "2028-06-05", "Pentecost break", "Pfingstferien", "Pinseferie"),
+            listOf("2028-06-24", "2028-08-09", "Summer break", "Sommerferien", "Sommerferie"),
+            listOf("2028-10-14", "2028-10-22", "Autumn break", "Herbstferien", "Efterårsferie"),
+            listOf("2028-12-20", "2029-01-03", "Christmas break", "Weihnachtsferien", "Juleferie")
+        )
+        val scopes = listOf("DK-SVENDBORG", "DK-KALUNDBORG", "DK-ROSKILDE", "DK-VEJLE", "DK-AARHUS", "DK-AALBORG", "DK-ODENSE")
+        for ((index, language) in listOf("EN", "DE", "DA").withIndex()) {
+            for (scope in scopes) {
+                val transport = offlineTransport()
+                val service = HolidayService(transport)
+                val areas = listOf(HolidayService.Region(scope, scope))
+                val full = service.fetch(HolidayService.Query("DK", areas, listOf(2026, 2027, 2028), true, language = language))
+                val off = service.fetch(HolidayService.Query("DK", areas, listOf(2026, 2027, 2028), false, language = language))
+                val school = full.entries.filter { it.kind == "school-holiday" }
+                assertFalse(scope, full.entries.isEmpty())
+                assertEquals(scope, off.entries, full.entries.filter { it.kind != "school-holiday" })
+                assertEquals(scope, off.coverage, full.coverage)
+                assertFalse(scope, full.coverage.any { it.kind == "school-holiday" })
+                assertTrue(scope, school.all { it.country == "DK" && !it.nationwide && scope in it.regions })
+                assertTrue(scope, transport.requests.isEmpty())
+                assertEquals(scope, if (scope == scopes[0]) 17 else 0, school.count { "DK-SVENDBORG" in it.regions })
+                for (row in expected) {
+                    val matches = school.filter { it.start == row[0] && it.end == row[1] &&
+                        it.providerType == "School" && it.temporalScope == "FullDay" && "DK-SVENDBORG" in it.regions }
+                    assertEquals("$scope ${row[0]}", if (scope == scopes[0]) 1 else 0, matches.size)
+                    if (scope == scopes[0]) assertEquals(row[index + 2], matches.single().name)
+                }
+            }
+        }
+        println("SVENDBORG_KOTLIN_OK 21 area/language pairs; 17 exact intervals in each target locale")
+    }
