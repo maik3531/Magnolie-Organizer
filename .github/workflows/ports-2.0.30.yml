@@ -396,7 +396,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.target == 'windows-private-store' && github.ref == 'refs/heads/work/810-macos-private-transfer'
     environment: macos-private-transfer-810
     runs-on: windows-2025
-    timeout-minutes: 100
+    timeout-minutes: 190
     env:
       STORE_SOURCE_COMMIT: ${{ inputs.source_commit }}
       STORE_SOURCE_SHA256: ${{ inputs.source_sha256 }}
@@ -429,7 +429,9 @@ jobs:
         shell: pwsh
         run: ./.github/scripts/private-store-package.ps1 tools
       - name: Build the Store-specific Windows transport
-        timeout-minutes: 55
+        # The full CoreTests suite was still passing at the 55-minute limit.
+        # Keep a separate job reserve for packing and returning private logs.
+        timeout-minutes: 150
         shell: pwsh
         env:
           MAGNOLIE_CONTRIBUTOR_HASH: ${{ secrets.MAGNOLIE_CONTRIBUTOR_HASH }}
