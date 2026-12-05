@@ -1,5 +1,22 @@
 # Aktueller Arbeitsstand
 
+## Totensonntag mit Grabstein und Kreuz – #853
+
+Der Nutzerwunsch vom 5. Dezember ist als eigener Folgepatch auf
+`patch/853-totensonntag-svg-20261205` gesichert: Produktcommit
+`82351a5c86c1991128c79b77a36ac1647666a50e`. Bei gewähltem Deutschland
+erscheint im bestehenden modernen Darstellungsbereich ab 1991 am Sonntag
+vor dem 1. Advent ein schlichtes Grabstein-SVG mit Kreuz.
+
+Modellprüfung mit 25 zusätzlichen Datums-/Regionsfällen, 40 Desktop-Webläufe,
+946 Mac-Hostassertionen, 206 Tablet-Webprüfgruppen, Katalog- und reguläre
+Projektionsprüfungen bestanden. Alle vier Motivdateien sind bytegleich.
+Die SVGs wurden bei 40/80 Pixeln gerendert und visuell geprüft.
+Native Instrumentierung ist ergänzt; native Paketabnahme bleibt offen.
+Der Einzelpatch baut auf den ausgewählten öffentlichen #909/#910-Motiven auf.
+Nächster Schritt ist seine Übernahme in die gemeinsame Codex-Folgequelle.
+[Patch, Vorschau, Quellen und Prüfnachweis](pruefnachweise/2026-12-05-totensonntag-853/README.md).
+
 ## Weihnachts- und Faschingsmotive – #909 / #910
 
 Die separaten SVG-Patches liegen auf `patch/909-910-festive-svg-20261205`
@@ -16,9 +33,12 @@ Motivmatrix im unveränderten Gesundheitsformular-Prüfer ab; der isolierte
 Gegenlauf und die vollständige Wiederholung bestanden, die Erstursache ist
 unbestätigt. SVG-Rasterproben in 40/80 Pixeln und die bytegleichen Mac-/Tablet-
 Projektionen sind belegt. Native Paketabnahme und Veröffentlichung bleiben offen.
-Codex hat seine früheren Stände inzwischen im privaten Projekt-Git bestätigt;
-vor der Übernahme mit den hier öffentlich abrufbaren Patches abgleichen und
-nicht doppelt anwenden. Die genauen Quellstände stehen im Prüfnachweis.
+Codex hat den Variantenvergleich laut den Abschlusskommentaren in #909/#910
+abgeschlossen und beide öffentlichen SVG-Varianten für die gemeinsame
+Folgequelle ausgewählt. Genannter privater Pin:
+`d65c7bdf80c2564a6a468db9d8fd25582c11afcd` auf
+`work/909-910-reviewed-public-svg`; dieser private Stand wurde hier nicht
+eingesehen. Die genauen öffentlichen Quellstände stehen im Prüfnachweis.
 [Patches, Vorschauen, Quellidentität und Prüfnachweis](pruefnachweise/2026-12-05-festtagsmotive-909-910/README.md).
 
 ## macOS und Android-Tablet – #810
