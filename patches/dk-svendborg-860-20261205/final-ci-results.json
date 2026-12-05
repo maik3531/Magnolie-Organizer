@@ -1,0 +1,53 @@
+{
+  "base": "3f6d93004754bde12389d088ba1ca17c1a8c43c3",
+  "head": "9aff212b22527a724967ae74a302444b02239919",
+  "catalogBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+  "factsBlob": "dbd81af25b229e08d958e749a0ecabb860191bcd",
+  "patchSha256": "0c14f514aa77e8aaa4d923aff1bd126077274add9a5eba408b0fbe5c4bd89fe6",
+  "hunksValidated": 6,
+  "factsValidated": 17,
+  "sourceRun": 47465782226,
+  "sourceJob": 145502094591,
+  "guardRun": 47465784059,
+  "jobResults": [
+    {
+      "id": 145502094591,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "guardResults": [
+    {
+      "id": 145502102015,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145502102360,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "originalResultLines": [
+    "Catalog blob: 8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+    "SVENDBORG_SOURCE_OK 17 verified intervals and 19 negative controls; 131 old DK entries unchanged",
+    "{\"sources\": [{\"id\": \"dk-svendborg-current-20261205\", \"url\": \"https://www.svendborg.dk/borger/boern-unge-og-familie/skole/skoleferier/\", \"finalUrl\": \"https://www.svendborg.dk/borger/boern-unge-og-familie/skole/skoleferier/\", \"bytes\": 534890, \"sha256\": \"9b4121ab8e3ceda39a7ee1ad7ae089429eda94d6ed8bf814b2682084ae21cc22\", \"fetchedAt\": \"2026-12-05T02:09:18.731113+00:00\", \"captureFormat\": \"html\", \"contentType\": \"text/html\", \"rawFileIncluded\": false, \"captureStatus\": \"captured\", \"use\": \"calendar-facts-or-scope\", \"attribution\": \"Svendborg Kommune, municipal folkeskole calendar; published factual dates and school starts only; incomplete calendar-year coverage.\"}]}",
+    "437\t1\tcontracts/holiday-official-catalog.json",
+    "0c14f514aa77e8aaa4d923aff1bd126077274add9a5eba408b0fbe5c4bd89fe6  /home/runner/work/_temp/svendborg.patch",
+    "Baseline rejects unlisted region: DK-SVENDBORG School holidays are not available for this region.",
+    "Baseline: 63 existing scope/year/language combinations captured",
+    "{\"ok\": true, \"countries\": 36, \"entries\": 3045, \"generatedFiles\": 10, \"checkOnly\": false}",
+    "{\"ok\": true, \"countries\": 36, \"entries\": 3045, \"generatedFiles\": 10, \"checkOnly\": true}",
+    "DK_BASELINE_OK 54 selected municipality responses unchanged; 9 country-only projections differ exclusively by scoped school rows",
+    "DK_SVENDBORG_HOST_OK 45 checks across 9 new scope/year/language combinations; 54 selected municipality combinations unchanged; 9 country-only projections checked",
+    "Ran 36 tests in 15.888s",
+    "OK",
+    "##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+  ],
+  "limits": [
+    "19 negative source-row removals, of which two duplicated summer rows; no independent source confirmation",
+    "EN/DE/DA only; C#/Kotlin/Swift and installed packages not run",
+    "2025/26 municipality-wide archive and early 2026 not verified",
+    "No yearly deletion authority or public/work-time changes"
+  ]
+}
