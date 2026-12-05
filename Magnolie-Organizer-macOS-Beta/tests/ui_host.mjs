@@ -357,12 +357,16 @@ try {
     ["FR", "2027-02-09", "none"], ["CH", "2027-02-10", "none"], ["", "2027-02-09", "none"],
     ["DE", "2027-05-06", "father-handcart"], ["DE", "2027-05-09", "mother-rose"],
     ["DE", "2027-06-01", "childrens-candies"], ["DE", "2027-09-20", "childrens-candies"],
+    ["DE", "2026-11-22", "memorial-gravestone"], ["DE", "2028-11-26", "memorial-gravestone"],
+    ["DE", "2026-11-21", "none"], ["DE", "2026-11-23", "none"],
+    ["FR", "2026-11-22", "none"], ["AT", "2026-11-22", "none"], ["", "2026-11-22", "none"],
     ["DE", "2027-10-31", "halloween-pumpkin"], ["DE", "2027-11-20", "none"]
   ]) {
     if (t.daten().einstellungen.ort.land !== country) change("ort-land", "value", country);
     const svg = watermark(await showDate(date), expected);
     const parts = {
       "polish-memorial-lights": ["grave-lantern", "flame", "lantern-glass", "flower-stems", "memorial-flowers"],
+      "memorial-gravestone": ["headstone", "memorial-cross", "stone-base"],
       "may-lily-of-the-valley": ["flower-stem", "bell-flowers", "leaves", "ribbon"],
       "carnival-mask": ["mask-outline", "harlequin-cap", "eyeholes", "mouth"],
       "carnival-streamers": ["streamers", "confetti"],

@@ -119,6 +119,17 @@ kopiert oder als Programmbestandteil übernommen.
   abweichende regionale Termine übertragen. Das
   [Virtuelle Fastnachtsmuseum](https://virtuelles-fastnachtsmuseum.de/themenbereiche/datum-und-termine/)
   belegt den Termin und die regionalen Bräuche, darunter den Fasnetmentig.
+- Bei gewähltem Deutschland erscheint am Totensonntag (Ewigkeitssonntag)
+  ein schlichter Grabstein mit Kreuz. Der Termin ist der Sonntag vor dem
+  1. Advent, also der Sonntag zwischen dem 20. und 26. November; der letzte
+  Novembersonntag kann bereits zum Advent gehören. Die Anzeige folgt dem
+  vorhandenen modernen Darstellungsbereich deutscher Kulturmotive ab 1991;
+  dies ist keine Aussage über den historischen Beginn des Gedenktags.
+  Ohne ausdrückliche Länderwahl und für andere Länder wird daraus kein
+  deutsches Motiv abgeleitet. Kalenderdaten und Adventskerzen bleiben erhalten.
+  Quellen: [EKD zur stillen Zeit](https://www.ekd.de/stille-zeit-51980.htm),
+  [Berlin – Evangelisch zum Ewigkeitssonntag](https://www.berlin-evangelisch.de/beten-und-feiern/kirchliche-festtage/ewigkeitssonntag)
+  und [EKD zum 22. November 2026](https://www.ekd.de/fehrs-zum-ewigkeitssonntag-2026-99462.htm).
 - Bei gewähltem Deutschland erscheint ab 1991 am zweiten Sonntag im Mai
   eine Rose mit einem kleinen Herz zum Muttertag. Der Vatertag erhält einen
   Bollerwagen an Christi Himmelfahrt, 39 Tage nach Ostersonntag. Die

@@ -64,6 +64,11 @@
       { d: "M39 66Q15 57 13 25Q32 34 38 57M40 66Q63 60 69 37Q52 44 43 60M16 33Q28 47 39 66M65 44Q52 56 40 66", fill: "none", "data-motif-part": "leaves" },
       { d: "M38 64Q29 57 24 61Q22 68 38 68Q49 57 55 62Q59 68 42 68M38 68L31 76M42 68L48 75", fill: "none", "data-motif-part": "ribbon" }
     ],
+    "memorial-gravestone": [
+      { d: "M20 66V29C20 17 28 8 40 8S60 17 60 29V66", fill: "none", "data-motif-part": "headstone" },
+      { d: "M37 24H43V34H51V40H43V54H37V40H29V34H37Z", "data-motif-part": "memorial-cross" },
+      { d: "M14 66H66V73H14Z", fill: "none", "data-motif-part": "stone-base" }
+    ],
     "polish-memorial-lights": [
       { d: "M13 38H35L33 67H15ZM11 34H37V39H11ZM12 67H36V72H12Z", fill: "none", "data-motif-part": "grave-lantern" },
       { d: "M24 30C17 28 18 22 22 18L25 12Q25 19 29 22Q32 28 24 30Z", fill: "none", "data-motif-part": "flame" },
@@ -424,6 +429,7 @@
     "de-sn-hexenbrennen": "walpurgis-broom",
     "de-halloween": "halloween-pumpkin",
     "de-mothers-day": "mother-rose",
+    "de-totensonntag": "memorial-gravestone",
     "de-international-childrens-day": "childrens-candies",
     "de-world-childrens-day": "childrens-candies"
   });
@@ -446,6 +452,8 @@
     if (country === "DE" && year >= 1991 && month === 5 && day >= 8 && day <= 14 && date.getUTCDay() === 0)
       return "de-mothers-day";
     if (country === "DE" && year >= 1991) {
+      // Sunday before Advent: 20–26 November, not always the last Sunday in November.
+      if (month === 11 && day >= 20 && day <= 26 && date.getUTCDay() === 0) return "de-totensonntag";
       if (month === 6 && day === 1) return "de-international-childrens-day";
       if (month === 9 && day === 20) return "de-world-childrens-day";
     }
