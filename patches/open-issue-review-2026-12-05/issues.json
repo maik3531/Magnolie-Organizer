@@ -416,16 +416,19 @@
       "updated": "2026-10-31T09:41:02Z",
       "comments": 2,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Keinen erneuten Markerfix oder Journalreset ansetzen. Paketgebundene End-to-End-Bestätigung protokollieren.",
-      "evidence": "",
+      "status": "Quellfix vorhanden: ContainsSavedResult identisch zu a8fce8fa; Testblob identisch auf Release/main",
+      "next": "Kein erneuter Markerpatch. Regulären nativen Commit im aktuellen Paket mit SaveACK nachweisen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/278#issuecomment-7440642108",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Quellfix a8fce8fa und sieben negative Regressionen sind vorhanden; kein neuer Quellpatch erforderlich.",
         "remaining": "Neuer tatsächlich installierter GUI-Produktlauf mit native_commit_confirmed=true und identifizierten Paketbytes."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Quellvergleich und historischer Prüfnachweis; .NET-/Native-Ausführung offen",
+      "ownership": "Keine aktive Reservierung in gelesenen Kommentaren; vor Arbeit neu lesen",
+      "review_date": "2026-12-05",
+      "review_main": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 290,
@@ -776,16 +779,19 @@
       "updated": "2026-11-26T13:12:57Z",
       "comments": 7,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Keinen alten Restorepatch erneut anwenden. Fehlende konkrete Faultpunkte und Plattform-/Paketbindung ausführen, ohne Epochenschutz zu lockern.",
-      "evidence": "",
+      "status": "Quellintegration und fünf Faulttests vorhanden; native Restabnahme offen",
+      "next": "Keine alten Patches erneut anwenden; tatsächliche fünf Faultfälle, SAF, Mac-Dateidialog, Neustart auf passendem Paket nachweisen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/454#issuecomment-7440642755",
       "history": {
         "category": "native_acceptance_only",
         "patch": "c3fe0d99/535d2ee5 und Tablet 1196f3d2/38ce0e85 sind historische Implementierungsstände, deren Funktion im aktuellen Code steckt. Die ältere Formulierung einer fehlenden Vault-Integration ist überholt.",
         "remaining": "Native Mac-Dateidialog-/Crashgrenzen und die verbleibende aktuelle OS-Fehlerinjektionsmatrix. API-35-SAF/Restore/Backup- und zwei Recovery-Belege in #121 sind bereits vorhanden; sie decken nicht automatisch sämtliche fünf historischen OS-Faultpunkte ab."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Quellvergleich; kein neuer native Lauf; b9e9e4fb push-Workflowliste leer",
+      "ownership": "Keine aktive Reservierung in gelesenen Kommentaren; vor Arbeit neu lesen",
+      "review_date": "2026-12-05",
+      "review_main": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 458,
@@ -1100,16 +1106,19 @@
       "updated": "2026-12-05T00:31:40Z",
       "comments": 65,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Bestehende Quellkorrekturen beibehalten und ausschließlich die präzise native Restmatrix abarbeiten.",
-      "evidence": "",
+      "status": "Native Mac-Erlaubnis/Banner/Ton nicht belegt; Tablet-Standardkanal laut dokumentiertem Lauf mit Ton, Heads-up nicht standardmäßig erwartet",
+      "next": "Keine unveränderte Mac-Dialogprobe wiederholen. Geeignete native Umgebung, tatsächliche Einwilligung und restliche aktuelle Zeitmatrix prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/680#issuecomment-7428346023",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Historische Gaza-/Sentinelkorrekturen sind im aktuellen Code; kein weiterer isolierter Quellpatch aus dem Issue erforderlich. Die aktuelle vollständige installierte Plattformmatrix bleibt offen.",
         "remaining": "37 unabhängige Uhren mit aktueller Paketbindung, Save/Restore/getrennter Neustart, echte Mac-Notification-Zustellung und Windows-Datei-Speichern/Reimportdialog. Bereits vorhandene Tablet-#839-Zustellung nicht erneut als fehlend bezeichnen."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Thread gelesen; keine neuen Tests/Quellprüfung",
+      "ownership": "Vor nativer Arbeit Codex-/Umgebungsabgleich",
+      "review_date": "2026-12-05",
+      "review_main": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 682,
@@ -1244,12 +1253,15 @@
       "updated": "2026-12-05T12:57:05Z",
       "comments": 11,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – seit Audit 29.11. neu im Bestand",
-      "next": "Issue und vollständige Kommentare, PRs, Patchstand und Quellpfad prüfen; erst danach Entscheidung.",
-      "evidence": "",
+      "status": "Teilweise bearbeitet: Linux stiller Fehler korrigiert laut Codex; Windows-Tray-Reopen privat vorbereitet; Mehrfachtransfer offen",
+      "next": "Keine konkurrierende Windows-Reopen-Implementierung. Aktuelle Quellbindung und native Einzel-/Mehrfachmatrix, genau eine Bestätigung; Ordnerdialog nur im Auswahlmodus.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/756#issuecomment-7438341760",
       "history": null,
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Thread gelesen; Quell-/Patch-/native Gegenprüfung ausstehend",
+      "ownership": "Codex Windows-Reopen, nicht doppeln",
+      "review_date": "2026-12-05",
+      "review_main": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 785,
@@ -1420,12 +1432,15 @@
       "updated": "2026-12-05T12:04:13Z",
       "comments": 24,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – seit Audit 29.11. neu im Bestand",
-      "next": "Issue und vollständige Kommentare, PRs, Patchstand und Quellpfad prüfen; erst danach Entscheidung.",
-      "evidence": "",
+      "status": "Alter Kapazitätspatch laut Codex privat an 2.0.34 angepasst; Windows-Testprojekt geändert; 30 Python-Fälle berichtet",
+      "next": "Keinen alten Patch blind anwenden; privaten Stand und Windows-Bau sowie echte Volume-/Nemo-/Explorer-Prüfung bei freier Zuständigkeit abgleichen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/873#issuecomment-7437657293",
       "history": null,
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Thread und Originalpatch gelesen; private Anpassung nur berichtet, keine eigene neue Ausführung",
+      "ownership": "Codex-Übernahme dokumentiert, nicht doppeln",
+      "review_date": "2026-12-05",
+      "review_main": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 884,
@@ -1593,12 +1608,15 @@
       "updated": "2026-12-05T12:02:16Z",
       "comments": 6,
       "priority": "P1",
-      "status": "Private Codex-Folgeintegration (56/56 je Desktopquelle berichtet), Projektionen berichtet; main-Übernahme nicht neu geprüft",
-      "next": "Patchstand gegen Release/main und private Folgekorrekturen prüfen, keine parallele Implementierung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/911#issuecomment-7437630628",
+      "status": "Weiterhin relevant in Windows-2.0.34-Tag und main; bestehender enger Patch aktuell, Codex-Folgeintegration berichtet",
+      "next": "Nicht doppeln; private Folgeintegration nicht direkt lesbar (404); native SaveACK/Reopen und tatsächliche Übernahme nachweisen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/911#issuecomment-7440641388",
       "history": null,
-      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
+      "review_level": "V8 15 Bedingungen vor/nach tatsächlich ausgeführt, 7/15→15/15; Text-Rücknahme exakt; main-Blob identisch zum früheren Nachweis",
+      "ownership": "Codex-Folgestand berichtet, keine konkurrierende Arbeit",
+      "review_date": "2026-12-05",
+      "review_main": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 912,
