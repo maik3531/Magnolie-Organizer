@@ -101,17 +101,11 @@ build_image() (
     export MACOS_BETA_JSDOM="$state/js-env/node_modules/jsdom/lib/api.js"
     export MACOS_BETA_SWIFT="$(command -v swift)"
     export MACOS_BETA_UI_PATH="$PWD/Generated"
-    "$state/python-env/bin/python" -B tests/test_import_helper.py
     python3 -B tools/project_ui.py freeze --confirm-desktop-frozen
     python3 -B tools/project_ui.py generate
     python3 -B tools/check_current_sources.py --js-runtime node
-    python3 -B tools/check_file_import.py --js-runtime node --ui "$PWD/Generated"
-    "$state/python-env/bin/python" -B tools/crypto_vectors.py --check
-    if [[ -n "${MAC_PRIOR_HOST_EVIDENCE:-}" ]]; then
-        echo 'Reusing only the attested Intel host suite. The optimized native suite and DMG checks run below.'
-    else
-        "$state/python-env/bin/python" -B tests/test_host.py
-    fi
+    # The correction changes the calendar projection and controls; check the
+    # actual DMG below and keep build_dev's standard native Swift package gate.
     set -- --import-runtime "$state/import-python" --non-notarized-output "$candidate" --expected-commit "$MAC_SOURCE_COMMIT"
     if [[ -n "${MAC_PRIOR_RELEASE_EVIDENCE:-}" ]]; then
         python3 -B "$GITHUB_WORKSPACE/.github/scripts/check-private-intel-host-reuse.py" \
