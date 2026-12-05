@@ -396,7 +396,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.target == 'windows-private-store' && github.ref == 'refs/heads/work/810-macos-private-transfer'
     environment: macos-private-transfer-810
     runs-on: windows-2025
-    timeout-minutes: 90
+    timeout-minutes: 100
     env:
       STORE_SOURCE_COMMIT: ${{ inputs.source_commit }}
       STORE_SOURCE_SHA256: ${{ inputs.source_sha256 }}
@@ -417,19 +417,30 @@ jobs:
         with:
           node-version: '22.23.5'
       - name: Fetch verified private Store source
+        timeout-minutes: 6
         shell: pwsh
         env:
           PACKAGE_PROJECT: ${{ secrets.PACKAGE_PROJECT }}
           PACKAGE_USER: ${{ secrets.PACKAGE_USER }}
           PACKAGE_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
         run: ./.github/scripts/private-store-package.ps1 fetch
-      - name: Build unsigned Store candidate with the native Windows SDK
+      - name: Prepare pinned Store build tools
+        timeout-minutes: 12
+        shell: pwsh
+        run: ./.github/scripts/private-store-package.ps1 tools
+      - name: Build the Store-specific Windows transport
+        timeout-minutes: 55
         shell: pwsh
         env:
           MAGNOLIE_CONTRIBUTOR_HASH: ${{ secrets.MAGNOLIE_CONTRIBUTOR_HASH }}
-        run: ./.github/scripts/private-store-package.ps1 build
+        run: ./.github/scripts/private-store-package.ps1 transport
+      - name: Pack and verify unsigned MSIX with the native Windows SDK
+        timeout-minutes: 8
+        shell: pwsh
+        run: ./.github/scripts/private-store-package.ps1 pack
       - name: Return exact package and evidence through private storage
         if: always() && !cancelled()
+        timeout-minutes: 10
         shell: pwsh
         env:
           PACKAGE_PROJECT: ${{ secrets.PACKAGE_PROJECT }}

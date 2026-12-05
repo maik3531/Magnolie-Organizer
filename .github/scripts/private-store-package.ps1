@@ -1,5 +1,5 @@
 # Refs #113: build privately on Windows without accessing a user's desktop.
-param([Parameter(Mandatory)][ValidateSet('fetch', 'build', 'transfer')][string] $Action)
+param([Parameter(Mandatory)][ValidateSet('fetch', 'tools', 'transport', 'pack', 'transfer')][string] $Action)
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -55,27 +55,38 @@ if ($Action -eq 'fetch') {
     return
 }
 
-if ($Action -eq 'build') {
+if ($Action -in 'tools', 'transport', 'pack') {
     $log = Join-Path $proof 'store-build.log'
+    $venv = Join-Path $stage 'python'
+    $env:MAGNOLIE_PYTHON = Join-Path $venv 'Scripts/python.exe'
+    $kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10/bin'
+    $sdk = Join-Path $kits '10.0.26100.0/x64/makeappx.exe'
+    $transport = Join-Path $stage 'transport'
+    $env:PATH = "$(Join-Path $env:ProgramFiles 'gettext-iconv/bin');$env:PATH"
+    Write-Host "Store phase ${Action}: started."
     try {
         & {
-            Invoke-Checked choco.exe @('install', 'gettext', '--version=0.26.0', '-y', '--no-progress')
-            $env:PATH = "$(Join-Path $env:ProgramFiles 'gettext-iconv/bin');$env:PATH"
-            $null = Get-Command msgfmt.exe, xgettext.exe -ErrorAction Stop
-            $venv = Join-Path $stage 'python'
-            Invoke-Checked python.exe @('-m', 'venv', $venv)
-            $env:MAGNOLIE_PYTHON = Join-Path $venv 'Scripts/python.exe'
-            Invoke-Checked $env:MAGNOLIE_PYTHON @('-m', 'pip', 'install', '--disable-pip-version-check', 'pytest==8.3.5')
-            $kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10/bin'
-            $sdk = Join-Path $kits '10.0.26100.0/x64/makeappx.exe'
+            Write-Output "Store phase ${Action}: started at $([DateTime]::UtcNow.ToString('o'))."
+            if ($Action -eq 'tools') {
+                Write-Output 'Installing pinned gettext.'
+                Invoke-Checked choco.exe @('install', 'gettext', '--version=0.26.0', '-y', '--no-progress', '--execution-timeout=480')
+                $null = Get-Command msgfmt.exe, xgettext.exe -ErrorAction Stop
+                Write-Output 'Creating isolated Python environment.'
+                Invoke-Checked python.exe @('-m', 'venv', $venv)
+                Invoke-Checked $env:MAGNOLIE_PYTHON @('-m', 'pip', 'install', '--disable-pip-version-check', 'pytest==8.3.5')
+                return
+            }
+            if ($Action -eq 'transport') {
+                Invoke-Checked $env:MAGNOLIE_PYTHON @('-B', (Join-Path $source 'magnolie-handbuch/werkzeuge/kataloge_bauen.py'))
+                Write-Output 'Building hosted Store transport.'
+                & (Join-Path $windows 'build/Build.ps1') -HostedTransport -Destination $transport
+                return
+            }
             $tool = Get-Item -LiteralPath $sdk
             if ($tool.VersionInfo.FileVersion -notlike '10.0.26100.*' -or
                 (Get-AuthenticodeSignature -LiteralPath $sdk).Status -ne 'Valid') {
                 throw 'Expected Microsoft-signed Windows SDK 10.0.26100 MakeAppx.'
             }
-            Invoke-Checked $env:MAGNOLIE_PYTHON @('-B', (Join-Path $source 'magnolie-handbuch/werkzeuge/kataloge_bauen.py'))
-            $transport = Join-Path $stage 'transport'
-            & (Join-Path $windows 'build/Build.ps1') -HostedTransport -Destination $transport
             $zip = Join-Path $transport 'Magnolie-Organizer-Windows-2.0.34-x64.zip'
             $hash = (Get-FileHash -LiteralPath $zip).Hash.ToLowerInvariant()
             $output = Join-Path $stage 'output'
@@ -91,11 +102,12 @@ if ($Action -eq 'build') {
             }
             Copy-Item -LiteralPath $package.FullName, (Join-Path $output 'msix-preflight.json') -Destination $proof
             Move-Item -LiteralPath $zip -Destination $proof
-        } *> $log
+        } *>> $log
     } catch {
         $_ | Out-String | Add-Content -LiteralPath $log
-        throw 'Store packaging failed; see returned private build log.'
+        throw "Store phase ${Action} failed; see returned private build log."
     }
+    Write-Host "Store phase ${Action}: completed."
     return
 }
 
