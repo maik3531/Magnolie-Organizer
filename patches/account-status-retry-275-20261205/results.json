@@ -1,0 +1,312 @@
+{
+  "date": "2026-12-05",
+  "runtime": "V8 with controlled doubles",
+  "patchSha256": "4606efdbec19b5239ed3da87d971639c6607e2ef26e27529a09a5ba59e024c2a",
+  "patchBytes": 1426,
+  "exactHunkForwardReverse": true,
+  "results": [
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "before": {
+        "methodLength": 1879,
+        "passed": 8,
+        "total": 15,
+        "cases": [
+          {
+            "name": "pending read failure retains operation guard",
+            "pass": false
+          },
+          {
+            "name": "pending failure keeps stale inventory without readiness",
+            "pass": true
+          },
+          {
+            "name": "pending read failure schedules exactly one delayed read",
+            "pass": false
+          },
+          {
+            "name": "pending read failure must not signal end to source refresh",
+            "pass": false
+          },
+          {
+            "name": "first status failure after accepted native action retains guard and read retry",
+            "pass": false
+          },
+          {
+            "name": "repeated status failure leaves one timer and no premature refresh",
+            "pass": false
+          },
+          {
+            "name": "recovery restores normal pending cadence and completion refreshes once",
+            "pass": false
+          },
+          {
+            "name": "recovery directly to completed state refreshes once",
+            "pass": false
+          },
+          {
+            "name": "authoritative completed provider error releases guard",
+            "pass": true
+          },
+          {
+            "name": "idle read failure does not start retries",
+            "pass": true
+          },
+          {
+            "name": "component preparation keeps original cadence and completion",
+            "pass": true
+          },
+          {
+            "name": "late status during initial native call remains ignored",
+            "pass": true
+          },
+          {
+            "name": "explicit native action failure keeps existing failure path",
+            "pass": true
+          },
+          {
+            "name": "status retry never sends sign-in or mutation",
+            "pass": true
+          },
+          {
+            "name": "authoritative unconfigured status retains existing completion semantics",
+            "pass": true
+          }
+        ]
+      },
+      "after": {
+        "methodLength": 2011,
+        "passed": 15,
+        "total": 15,
+        "cases": [
+          {
+            "name": "pending read failure retains operation guard",
+            "pass": true
+          },
+          {
+            "name": "pending failure keeps stale inventory without readiness",
+            "pass": true
+          },
+          {
+            "name": "pending read failure schedules exactly one delayed read",
+            "pass": true
+          },
+          {
+            "name": "pending read failure must not signal end to source refresh",
+            "pass": true
+          },
+          {
+            "name": "first status failure after accepted native action retains guard and read retry",
+            "pass": true
+          },
+          {
+            "name": "repeated status failure leaves one timer and no premature refresh",
+            "pass": true
+          },
+          {
+            "name": "recovery restores normal pending cadence and completion refreshes once",
+            "pass": true
+          },
+          {
+            "name": "recovery directly to completed state refreshes once",
+            "pass": true
+          },
+          {
+            "name": "authoritative completed provider error releases guard",
+            "pass": true
+          },
+          {
+            "name": "idle read failure does not start retries",
+            "pass": true
+          },
+          {
+            "name": "component preparation keeps original cadence and completion",
+            "pass": true
+          },
+          {
+            "name": "late status during initial native call remains ignored",
+            "pass": true
+          },
+          {
+            "name": "explicit native action failure keeps existing failure path",
+            "pass": true
+          },
+          {
+            "name": "status retry never sends sign-in or mutation",
+            "pass": true
+          },
+          {
+            "name": "authoritative unconfigured status retains existing completion semantics",
+            "pass": true
+          }
+        ]
+      }
+    },
+    {
+      "ref": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+      "blob": "30a1317c33ecf88471f1ba3d1af43409a0237ad6",
+      "before": {
+        "methodLength": 1879,
+        "passed": 8,
+        "total": 15,
+        "cases": [
+          {
+            "name": "pending read failure retains operation guard",
+            "pass": false
+          },
+          {
+            "name": "pending failure keeps stale inventory without readiness",
+            "pass": true
+          },
+          {
+            "name": "pending read failure schedules exactly one delayed read",
+            "pass": false
+          },
+          {
+            "name": "pending read failure must not signal end to source refresh",
+            "pass": false
+          },
+          {
+            "name": "first status failure after accepted native action retains guard and read retry",
+            "pass": false
+          },
+          {
+            "name": "repeated status failure leaves one timer and no premature refresh",
+            "pass": false
+          },
+          {
+            "name": "recovery restores normal pending cadence and completion refreshes once",
+            "pass": false
+          },
+          {
+            "name": "recovery directly to completed state refreshes once",
+            "pass": false
+          },
+          {
+            "name": "authoritative completed provider error releases guard",
+            "pass": true
+          },
+          {
+            "name": "idle read failure does not start retries",
+            "pass": true
+          },
+          {
+            "name": "component preparation keeps original cadence and completion",
+            "pass": true
+          },
+          {
+            "name": "late status during initial native call remains ignored",
+            "pass": true
+          },
+          {
+            "name": "explicit native action failure keeps existing failure path",
+            "pass": true
+          },
+          {
+            "name": "status retry never sends sign-in or mutation",
+            "pass": true
+          },
+          {
+            "name": "authoritative unconfigured status retains existing completion semantics",
+            "pass": true
+          }
+        ]
+      },
+      "after": {
+        "methodLength": 2011,
+        "passed": 15,
+        "total": 15,
+        "cases": [
+          {
+            "name": "pending read failure retains operation guard",
+            "pass": true
+          },
+          {
+            "name": "pending failure keeps stale inventory without readiness",
+            "pass": true
+          },
+          {
+            "name": "pending read failure schedules exactly one delayed read",
+            "pass": true
+          },
+          {
+            "name": "pending read failure must not signal end to source refresh",
+            "pass": true
+          },
+          {
+            "name": "first status failure after accepted native action retains guard and read retry",
+            "pass": true
+          },
+          {
+            "name": "repeated status failure leaves one timer and no premature refresh",
+            "pass": true
+          },
+          {
+            "name": "recovery restores normal pending cadence and completion refreshes once",
+            "pass": true
+          },
+          {
+            "name": "recovery directly to completed state refreshes once",
+            "pass": true
+          },
+          {
+            "name": "authoritative completed provider error releases guard",
+            "pass": true
+          },
+          {
+            "name": "idle read failure does not start retries",
+            "pass": true
+          },
+          {
+            "name": "component preparation keeps original cadence and completion",
+            "pass": true
+          },
+          {
+            "name": "late status during initial native call remains ignored",
+            "pass": true
+          },
+          {
+            "name": "explicit native action failure keeps existing failure path",
+            "pass": true
+          },
+          {
+            "name": "status retry never sends sign-in or mutation",
+            "pass": true
+          },
+          {
+            "name": "authoritative unconfigured status retains existing completion semantics",
+            "pass": true
+          }
+        ]
+      }
+    }
+  ],
+  "bridge": {
+    "blob": "486c77a581758d7cc8fca80e2e339601b8df829e",
+    "passed": 5,
+    "total": 5,
+    "cases": [
+      {
+        "name": "healthy status returns both providers",
+        "pass": true
+      },
+      {
+        "name": "Microsoft exception produces redacted whole-read failure",
+        "pass": true
+      },
+      {
+        "name": "Google exception produces redacted whole-read failure",
+        "pass": true
+      },
+      {
+        "name": "Microsoft control timeout produces redacted whole-read failure",
+        "pass": true
+      },
+      {
+        "name": "next status after errors recovers without reconnect or mutation",
+        "pass": true
+      }
+    ]
+  }
+}
