@@ -17,8 +17,12 @@ from png_pruefen import pruefen as png_pruefen
 WINDOWS = WORKSPACE / "magnolie-organizer-windows"
 HANDBOOK = WORKSPACE / "magnolie-handbuch"
 NOTES = WORKSPACE / "magnolie-notes"
-VERSION = re.match(r"magnolie-organizer \(([^)]+)\)",
-                   (ROOT / "debian/changelog").read_text(encoding="utf-8")).group(1)
+changelog_versions = re.findall(r"^magnolie-organizer \(([^)]+)\)",
+                                (ROOT / "debian/changelog").read_text(encoding="utf-8"), re.M)
+# The 2.0.32 hotfix ships only the Organizer DEB. Other packages and the
+# shared update manifest retain the coordinated 2.0.31 release.
+DEB_VERSION, VERSION = changelog_versions[:2]
+assert (DEB_VERSION, VERSION) == ("2.0.32", "2.0.31")
 from release_gate import BOOTSTRAP_VERSION as PUBLISHED_VERSION
 INTERNAL_NOTE = re.compile(
     r"(REVIEW|ENTWURF|OFFENE[-_ ]?PUNKTE|ANALYSE|PLAN|AUDIT).*\.md$", re.I)
@@ -73,11 +77,11 @@ if NOTES.exists() and all(path.is_file() for path in (
             assert stream is not None and stream.read() == path.read_bytes(), name
 
 
-assert f'PROGRAMM_FASSUNG = "{VERSION}"' in text(ROOT / "bin/magnolie-organizer")
+assert f'PROGRAMM_FASSUNG = "{DEB_VERSION}"' in text(ROOT / "bin/magnolie-organizer")
 version_lock = WORKSPACE / "DESKTOP_VERSION"
 if version_lock.exists():
     assert text(version_lock).strip() == VERSION
-assert f"magnolie-organizer ({VERSION})" in text(ROOT / "debian/changelog").splitlines()[0]
+assert f"magnolie-organizer ({DEB_VERSION})" in text(ROOT / "debian/changelog").splitlines()[0]
 assert f"Version:        {VERSION}" in text(ROOT / "rpm/magnolie-organizer.spec")
 if HANDBOOK.exists():
     assert f"magnolie-handbuch ({VERSION})" in text(
@@ -455,4 +459,4 @@ def test_statische_paketpruefung():
     assert True
 
 
-print(f"Paketinhalt und Linux-Version {VERSION}: ok")
+print(f"Paketinhalt und Linux-Version {DEB_VERSION}: ok")
