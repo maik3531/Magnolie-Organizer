@@ -15,9 +15,11 @@ final class Capture: NSObject, SCStreamOutput, @unchecked Sendable {
     private var audioBuffers = 0
     private var peak: Float = 0
     private let watch: NotificationWatch?
+    private let consent: ConsentWatch?
 
-    init(watch: NotificationWatch? = nil) {
+    init(watch: NotificationWatch? = nil, consent: ConsentWatch? = nil) {
         self.watch = watch
+        self.consent = consent
     }
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sample: CMSampleBuffer, of type: SCStreamOutputType) {
@@ -26,6 +28,7 @@ final class Capture: NSObject, SCStreamOutput, @unchecked Sendable {
             if let image = sample.imageBuffer {
                 frames += 1
                 watch?.inspect(image)
+                consent?.inspect(image)
             }
         } else if type == .audio, let format = sample.formatDescription,
                   let spec = CMAudioFormatDescriptionGetStreamBasicDescription(format),
@@ -48,6 +51,28 @@ final class Capture: NSObject, SCStreamOutput, @unchecked Sendable {
 
     func statistics() -> (frames: Int, buffers: Int, peak: Float) {
         queue.sync { (frames, audioBuffers, peak) }
+    }
+}
+
+final class ConsentWatch {
+    private var lastScan = 0.0
+    private(set) var scanCount = 0
+    private(set) var matchedPrompt = false
+
+    func inspect(_ bitmap: CVImageBuffer) {
+        let now = Date().timeIntervalSince1970
+        guard !matchedPrompt, now - lastScan >= 0.75 else { return }
+        lastScan = now
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = false
+        guard (try? VNImageRequestHandler(cvPixelBuffer: bitmap).perform([request])) != nil else { return }
+        scanCount += 1
+        let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string.lowercased() }
+        let text = lines.joined(separator: " ")
+        matchedPrompt = text.contains("magnolie organizer") &&
+            text.contains("would like to send you notifications") &&
+            lines.contains("allow") && lines.contains(where: { $0.contains("don’t allow") || $0.contains("don't allow") })
     }
 }
 
@@ -152,17 +177,31 @@ final class NotificationWatch: @unchecked Sendable {
             let filter = SCContentFilter(display: display, excludingWindows: [])
             let configuration = SCStreamConfiguration()
             let args = CommandLine.arguments
+            let consent = args.count == 2 && args[1] == "--inspect-consent" ? ConsentWatch() : nil
             let watch = args.count == 3 ? try NotificationWatch(file: args[1], directory: args[2]) : nil
-            configuration.width = watch == nil ? 320 : display.width
-            configuration.height = watch == nil ? 180 : display.height
+            configuration.width = watch == nil && consent == nil ? 320 : display.width
+            configuration.height = watch == nil && consent == nil ? 180 : display.height
             configuration.minimumFrameInterval = CMTime(value: 1, timescale: 10)
-            configuration.capturesAudio = true
+            configuration.capturesAudio = consent == nil
             configuration.excludesCurrentProcessAudio = false
-            let capture = Capture(watch: watch)
+            let capture = Capture(watch: watch, consent: consent)
             let stream = SCStream(filter: filter, configuration: configuration, delegate: nil)
             try stream.addStreamOutput(capture, type: .screen, sampleHandlerQueue: capture.queue)
-            try stream.addStreamOutput(capture, type: .audio, sampleHandlerQueue: capture.queue)
+            if consent == nil {
+                try stream.addStreamOutput(capture, type: .audio, sampleHandlerQueue: capture.queue)
+            }
             try await stream.startCapture()
+            if let consent {
+                print("READY")
+                fflush(stdout)
+                try await Task.sleep(nanoseconds: 32_000_000_000)
+                try await stream.stopCapture()
+                let result: [String: Any] = capture.queue.sync {
+                    ["scans": consent.scanCount, "matchedSystemPrompt": consent.matchedPrompt]
+                }
+                try report(result)
+                return
+            }
             if let watch, let final = watch.reminders.map(\.due).max() {
                 while Date().timeIntervalSince1970 < Double(final + 37) {
                     try await Task.sleep(nanoseconds: 500_000_000)

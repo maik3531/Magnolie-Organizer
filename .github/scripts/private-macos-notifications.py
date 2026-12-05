@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import selectors
 import subprocess
 import sys
 import time
@@ -152,13 +153,31 @@ def run(bundle, evidence, driver, capture):
         print(result, flush=True)
         return result
 
+    def observe_consent():
+        with (evidence / "consent-visual-observer.log").open("w", encoding="utf-8") as log:
+            with subprocess.Popen([capture, "--inspect-consent"], stdout=subprocess.PIPE,
+                                  stderr=log, text=True) as observer:
+                try:
+                    with selectors.DefaultSelector() as ready:
+                        ready.register(observer.stdout, selectors.EVENT_READ)
+                        if not ready.select(12) or observer.stdout.readline().strip() != "READY":
+                            raise RuntimeError("Independent consent visibility observer did not start")
+                    return ax("enableNotices")
+                finally:
+                    try:
+                        output, _ = observer.communicate(timeout=36)
+                    except subprocess.TimeoutExpired:
+                        observer.terminate()
+                        output, _ = observer.communicate(timeout=6)
+                    (evidence / "consent-visual-observer.json").write_text(output, encoding="utf-8")
+
     if ax("running") != "0":
         raise RuntimeError("Expected no already running Organizer")
     try:
         subprocess.run(["/usr/bin/open", "-n", "-a", str(bundle), "--args", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"],
                        check=True, timeout=15)
         ax("settings", "observe")
-        consent = ax("enableNotices")
+        consent = observe_consent()
         calendar, cases = fixture(evidence)
         for action in ("settings", "import", "ics", "openPanel"):
             ax(action)
