@@ -16,31 +16,22 @@ finders.remindersImported = {roles:['AXStaticText','AXGroup'], labels:['Imported
 finders.notes = {roles:button, labels:['Notes','NOTES']};
 const normalRun = run;
 run = function(args) {
-  if (args[1] !== 'enableNotices') return normalRun(args);
+  if (!['openConsentMenu', 'observeNotices'].includes(args[1])) return normalRun(args);
   const expected = 'io.gitlab.maik3531.MagnolieOrganizer.macOSBeta';
   const apps = array($.NSRunningApplication.runningApplicationsWithBundleIdentifier(expected));
   if (apps.length !== 1 || ObjC.unwrap(apps[0].bundleURL.URLByResolvingSymlinksInPath.path) !== args[0] ||
       !$.AXIsProcessTrusted()) throw Error('Expected the exact app and preexisting Accessibility access');
   const app = apps[0];
-  app.activateWithOptions($.NSApplicationActivateIgnoringOtherApps);
   const ax = $.AXUIElementCreateApplication(Number(app.processIdentifier));
   const press = node => node && Number($.AXUIElementPerformAction(node, $('AXPress'))) === 0;
-  const menuItems = array(attr(attr(ax, 'AXMenuBar'), 'AXChildren'));
-  const ownerMenus = menuItems.filter(item => /^Magnolie Organizer(?:\\s|$)/.test(str(item, 'AXTitle')));
-  if (ownerMenus.length !== 1)
-    throw Error('Cannot identify the Organizer application menu: ' + menuItems.map(item => str(item, 'AXTitle')).join(' | '));
-  const menu = ownerMenus[0];
-  if (!press(menu)) throw Error('Cannot open Organizer application menu');
-  const request = {roles:['AXMenuItem'], labels:['Enable in-app notifications...', 'Enable in-app notifications…']};
-  const menuUntil = Date.now() + 4000, menuDump = [];
-  let selected = false;
-  while (Date.now() < menuUntil) {
-    if (press(controls(array(attr(menu, 'AXChildren')), request, menuDump))) { selected = true; break; }
-    delay(0.35);
-  }
-  if (!selected) {
-    Application('System Events').keyCode(53);
-    throw Error('Cannot select the normal notification consent action: ' + menuDump.join(' | '));
+  if (args[1] === 'openConsentMenu') {
+    app.activateWithOptions($.NSApplicationActivateIgnoringOtherApps);
+    const menuItems = array(attr(attr(ax, 'AXMenuBar'), 'AXChildren'));
+    const ownerMenus = menuItems.filter(item => /^Magnolie Organizer(?:\\s|$)/.test(str(item, 'AXTitle')));
+    if (ownerMenus.length !== 1)
+      throw Error('Cannot identify the Organizer application menu: ' + menuItems.map(item => str(item, 'AXTitle')).join(' | '));
+    if (!press(ownerMenus[0])) throw Error('Cannot open Organizer application menu');
+    return String(app.processIdentifier);
   }
   const label = {roles:['AXStaticText','AXGroup','AXWindow'], labels:['Notifications enabled for this session,*']};
   const denied = {roles:['AXStaticText','AXGroup','AXWindow'], labels:['Notification permission was not granted.*']};
@@ -162,7 +153,12 @@ def run(bundle, evidence, driver, capture):
                         ready.register(observer.stdout, selectors.EVENT_READ)
                         if not ready.select(12) or observer.stdout.readline().strip() != "READY":
                             raise RuntimeError("Independent consent visibility observer did not start")
-                    return ax("enableNotices")
+                    pid = ax("openConsentMenu")
+                    if not pid.isascii() or not pid.isdecimal():
+                        raise RuntimeError("The exact Organizer process identity was not returned")
+                    subprocess.run([capture, "--click-consent-menu-item", pid], stdout=log,
+                                   stderr=log, check=True, timeout=7)
+                    return ax("observeNotices")
                 finally:
                     try:
                         output, _ = observer.communicate(timeout=36)

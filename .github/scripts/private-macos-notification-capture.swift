@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import AudioToolbox
 import CoreImage
 import CoreGraphics
@@ -163,7 +164,72 @@ final class NotificationWatch: @unchecked Sendable {
         print(String(decoding: data, as: UTF8.self))
     }
 
+    static func clickConsentMenuItem(_ pid: pid_t) throws {
+        let expectedBundle = "io.gitlab.maik3531.MagnolieOrganizer.macOSBeta"
+        let labels = ["Enable in-app notifications...", "Enable in-app notifications…"]
+        func foregroundMatches() -> Bool {
+            let front = NSWorkspace.shared.frontmostApplication
+            return front?.processIdentifier == pid && front?.bundleIdentifier == expectedBundle
+        }
+        func attribute(_ node: AXUIElement, _ name: String) -> CFTypeRef? {
+            var value: CFTypeRef?
+            guard AXUIElementCopyAttributeValue(node, name as CFString, &value) == .success else { return nil }
+            return value
+        }
+        func children(_ node: AXUIElement) -> [AXUIElement] {
+            attribute(node, kAXChildrenAttribute) as? [AXUIElement] ?? []
+        }
+        let app = AXUIElementCreateApplication(pid)
+        let system = AXUIElementCreateSystemWide()
+        let deadline = Date().addingTimeInterval(4)
+        while Date() < deadline {
+            guard AXIsProcessTrusted(), foregroundMatches() else { break }
+            if let rawBar = attribute(app, kAXMenuBarAttribute), CFGetTypeID(rawBar) == AXUIElementGetTypeID() {
+                let bar = rawBar as! AXUIElement
+                let menus = children(bar).filter {
+                    (attribute($0, kAXTitleAttribute) as? String)?.hasPrefix("Magnolie Organizer") == true
+                }
+                let items = menus.flatMap(children).flatMap(children).filter {
+                    (attribute($0, kAXRoleAttribute) as? String) == kAXMenuItemRole &&
+                    labels.contains(attribute($0, kAXTitleAttribute) as? String ?? "")
+                }
+                if items.count == 1, let position = attribute(items[0], kAXPositionAttribute),
+                   let size = attribute(items[0], kAXSizeAttribute), CFGetTypeID(position) == AXValueGetTypeID(),
+                   CFGetTypeID(size) == AXValueGetTypeID() {
+                    var origin = CGPoint.zero
+                    var extent = CGSize.zero
+                    if AXValueGetValue(position as! AXValue, .cgPoint, &origin),
+                       AXValueGetValue(size as! AXValue, .cgSize, &extent), extent.width > 0, extent.height > 0 {
+                        let point = CGPoint(x: origin.x + extent.width / 2, y: origin.y + extent.height / 2)
+                        var hit: AXUIElement?
+                        if AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &hit) == .success,
+                           let hit, CFEqual(hit, items[0]), foregroundMatches(),
+                           let down = CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown, mouseCursorPosition: point, mouseButton: .left),
+                           let up = CGEvent(mouseEventSource: nil, mouseType: .leftMouseUp, mouseCursorPosition: point, mouseButton: .left) {
+                            down.post(tap: .cghidEventTap)
+                            up.post(tap: .cghidEventTap)
+                            try report(["organizerMenuHitVerified": true, "mouseClickSent": true])
+                            return
+                        }
+                    }
+                }
+            }
+            Thread.sleep(forTimeInterval: 0.15)
+        }
+        throw NSError(domain: "MagnolieMacConsent", code: 1,
+                      userInfo: [NSLocalizedDescriptionKey: "The open Organizer consent item was not the native mouse target"])
+    }
+
     static func main() async throws {
+        let args = CommandLine.arguments
+        if args.count > 1, args[1] == "--click-consent-menu-item" {
+            guard args.count == 3, let pid = pid_t(args[2]), pid > 0 else {
+                throw NSError(domain: "MagnolieMacConsent", code: 2,
+                              userInfo: [NSLocalizedDescriptionKey: "Expected the exact Organizer process ID"])
+            }
+            try clickConsentMenuItem(pid)
+            return
+        }
         guard CGPreflightScreenCaptureAccess() else {
             try report(["status": "blocked", "reason": "Screen and system audio recording permission unavailable"])
             return
@@ -176,7 +242,6 @@ final class NotificationWatch: @unchecked Sendable {
             }
             let filter = SCContentFilter(display: display, excludingWindows: [])
             let configuration = SCStreamConfiguration()
-            let args = CommandLine.arguments
             let consent = args.count == 2 && args[1] == "--inspect-consent" ? ConsentWatch() : nil
             let watch = args.count == 3 ? try NotificationWatch(file: args[1], directory: args[2]) : nil
             configuration.width = watch == nil && consent == nil ? 320 : display.width
