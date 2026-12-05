@@ -1,0 +1,124 @@
+{
+  "release": {
+    "pin": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "bridge": "a1b0dd13afc178b19792eee30ed4c3cd63839378",
+    "desktop": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+    "cases": {
+      "before_update": {
+        "error": "Conflict",
+        "saves": 1,
+        "applied": 0,
+        "contacts": 0
+      },
+      "cancel_update": {
+        "result": {
+          "ok": true,
+          "changed": true,
+          "saveConfirmed": true
+        },
+        "saves": 2,
+        "applied": 0,
+        "contacts": 0
+      },
+      "cancel_setting": {
+        "result": {
+          "ok": true,
+          "changed": true,
+          "saveConfirmed": true
+        },
+        "saves": 2,
+        "applied": 0,
+        "contacts": 0
+      },
+      "apply": {
+        "result": {
+          "ok": true,
+          "changed": true,
+          "saveConfirmed": true
+        },
+        "saves": 2,
+        "applied": 1,
+        "contacts": 1
+      },
+      "before_contact": {
+        "error": "Conflict",
+        "saves": 1,
+        "applied": 0,
+        "contacts": 1
+      },
+      "before_setting": {
+        "error": "Conflict",
+        "saves": 1,
+        "applied": 0,
+        "contacts": 0
+      },
+      "ics_update": {
+        "error": "Conflict",
+        "saves": 1,
+        "applied": 0,
+        "contacts": 0
+      }
+    }
+  },
+  "main": {
+    "pin": "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7",
+    "bridge": "5a0df0bdb2678492017dfa629fde6a5986551d4b",
+    "desktop": "4bb27188fc1ecc12cb14f38479fd1ad75c262534",
+    "cases": {
+      "before_update": {
+        "result": {
+          "ok": true,
+          "changed": true,
+          "saveConfirmed": true
+        },
+        "saves": 2,
+        "applied": 1,
+        "contacts": 1
+      },
+      "cancel_update": {
+        "result": {
+          "ok": true,
+          "changed": false,
+          "saveConfirmed": false
+        },
+        "saves": 1,
+        "applied": 0,
+        "contacts": 0
+      },
+      "cancel_setting": {
+        "error": "Conflict",
+        "saves": 1,
+        "applied": 0,
+        "contacts": 0
+      },
+      "apply": {
+        "result": {
+          "ok": true,
+          "changed": true,
+          "saveConfirmed": true
+        },
+        "saves": 2,
+        "applied": 1,
+        "contacts": 1
+      },
+      "before_contact": {
+        "error": "Conflict",
+        "saves": 1,
+        "applied": 0,
+        "contacts": 1
+      },
+      "before_setting": {
+        "error": "Conflict",
+        "saves": 1,
+        "applied": 0,
+        "contacts": 0
+      },
+      "ics_update": {
+        "error": "Conflict",
+        "saves": 1,
+        "applied": 0,
+        "contacts": 0
+      }
+    }
+  }
+}

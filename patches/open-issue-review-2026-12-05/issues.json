@@ -1476,12 +1476,17 @@
       "updated": "2026-12-03T07:15:55Z",
       "comments": 11,
       "priority": "P1",
-      "status": "Mac-Fix-Commit ist Vorfahr von main, aber Release-Tag hat divergierende Historie; Dateigleichheit noch nicht vollständig geprüft",
-      "next": "Sechs Mac-Dateien auf beiden Pins vergleichen; native Final-DMG und Windows-Abnahme neu binden.",
+      "status": "Release-Tag Mac-Bridge: 3/7 Fehlerfälle; main: 7/7 Sollverhalten; bestehende Korrektur nicht doppeln",
+      "next": "DMG-Bauquelle/Assetbindung klären, korrigierten Stand bei nächster autorisierter Paketprüfung nativ verifizieren. Windows-Abnahme separat.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/898#issuecomment-7370788181",
       "history": null,
-      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
+      "review_level": "aktuelle Quell-/Methodenprüfung; keine native Finalabnahme",
+      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen",
+      "evidence_files": [
+        "898-release-bridge-probe.cjs",
+        "898-release-bridge-results.json",
+        "898-README.md"
+      ]
     },
     {
       "number": 899,
