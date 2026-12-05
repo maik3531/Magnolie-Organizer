@@ -1,5 +1,23 @@
 # Aktueller Arbeitsstand
 
+## Weihnachts- und Faschingsmotive – #909 / #910
+
+Die separaten SVG-Patches liegen auf `patch/909-910-festive-svg-20261205`
+für die Übernahme nach `main`: Weihnachtsmann am belegten lokalen Heiligabend,
+eigener Tannenbaum an den belegten Weihnachtstagen; bei gewähltem Deutschland
+Luftschlangen/Konfetti am Rosenmontag und Aschermittwoch sowie eine Maske am
+Faschingsdienstag. Beide Valentinsherzen bleiben bei Überschneidungen sichtbar.
+Alle 98 Weihnachts-Datums-/Regionsregeln und ihre Quellen sind unverändert.
+
+Gemeinsam bestanden 40 Desktop-Webansichten in 20 Sprachen, 110 Kulturfälle,
+126 Pakjesavond-Prüfungen, 926 Mac-Host-Assertions und im seriellen Wiederlauf
+206 Tablet-Webprüfungen. Der erste Tablet-Gesamtlauf brach nach bestandener
+Motivmatrix im unveränderten Gesundheitsformular-Prüfer ab; der isolierte
+Gegenlauf und die vollständige Wiederholung bestanden, die Erstursache ist
+unbestätigt. SVG-Rasterproben in 40/80 Pixeln und die bytegleichen Mac-/Tablet-
+Projektionen sind belegt. Native Paketabnahme und Veröffentlichung bleiben offen.
+[Patches, Vorschauen, Quellidentität und Prüfnachweis](pruefnachweise/2026-12-05-festtagsmotive-909-910/README.md).
+
 ## macOS und Android-Tablet – #810
 
 Die macOS-Quellen enthalten die Identität 1.0.1 (Bundle 2034.1). Für beide
