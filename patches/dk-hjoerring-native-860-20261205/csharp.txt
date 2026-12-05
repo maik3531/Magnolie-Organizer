@@ -1,0 +1,54 @@
+
+        // Refs #860: exercise the actual C# bridge and generated catalog.
+        var hjoerringRows = new string[][] {
+            new[] { "2025-12-20", "2026-01-04", "Christmas break", "Weihnachtsferien", "Juleferie" },
+            new[] { "2026-02-14", "2026-02-22", "Winter break", "Winterferien", "Vinterferie" },
+            new[] { "2026-03-28", "2026-04-06", "Easter break", "Osterferien", "Påskeferie" },
+            new[] { "2026-05-14", "2026-05-17", "Ascension break", "Ferien zu Christi Himmelfahrt", "Kristi Himmelfartsferie" },
+            new[] { "2026-05-23", "2026-05-25", "Pentecost break", "Pfingstferien", "Pinseferie" },
+            new[] { "2026-06-05", "2026-06-05", "Constitution Day — school closure", "Verfassungstag – schulfrei", "Grundlovsdag" },
+            new[] { "2026-06-27", "2026-08-10", "Summer break", "Sommerferien", "Sommerferie" },
+            new[] { "2026-10-10", "2026-10-18", "Autumn break", "Herbstferien", "Efterårsferie" },
+            new[] { "2026-12-19", "2027-01-03", "Christmas break", "Weihnachtsferien", "Juleferie" },
+            new[] { "2027-02-20", "2027-02-28", "Winter break", "Winterferien", "Vinterferie" },
+            new[] { "2027-03-20", "2027-03-29", "Easter break", "Osterferien", "Påskeferie" },
+            new[] { "2027-05-06", "2027-05-09", "Ascension break", "Ferien zu Christi Himmelfahrt", "Kristi Himmelfartsferie" },
+            new[] { "2027-05-15", "2027-05-17", "Pentecost break", "Pfingstferien", "Pinseferie" },
+            new[] { "2027-06-26", "2027-08-09", "Summer break", "Sommerferien", "Sommerferie" },
+            new[] { "2027-10-16", "2027-10-24", "Autumn break", "Herbstferien", "Efterårsferie" },
+            new[] { "2027-12-18", "2028-01-02", "Christmas break", "Weihnachtsferien", "Juleferie" },
+            new[] { "2028-02-19", "2028-02-27", "Winter break", "Winterferien", "Vinterferie" },
+            new[] { "2028-04-08", "2028-04-17", "Easter break", "Osterferien", "Påskeferie" },
+            new[] { "2028-05-25", "2028-05-28", "Ascension break", "Ferien zu Christi Himmelfahrt", "Kristi Himmelfartsferie" },
+            new[] { "2028-06-03", "2028-06-05", "Pentecost break", "Pfingstferien", "Pinseferie" }
+        };
+        var hjoerringAreas = new[] { "DK-HJOERRING", "DK-KALUNDBORG", "DK-ROSKILDE", "DK-VEJLE", "DK-AARHUS", "DK-AALBORG", "DK-ODENSE" };
+        var hjoerringLanguages = new[] { "en", "de", "da" };
+        var hjoerringPrevious = CultureInfo.CurrentUICulture;
+        try {
+            for (var languageIndex = 0; languageIndex < hjoerringLanguages.Length; languageIndex++) {
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(hjoerringLanguages[languageIndex]);
+                foreach (var area in hjoerringAreas) {
+                    var full = await Fetch(_ => throw new InvalidOperationException("Unexpected HTTP"), country: "DK", region: area, years: [2026, 2027, 2028], school: true);
+                    var off = await Fetch(_ => throw new InvalidOperationException("Unexpected HTTP"), country: "DK", region: area, years: [2026, 2027, 2028], school: false);
+                    Check(!full.Value.TryGetProperty("fehler", out _) && !off.Value.TryGetProperty("fehler", out _), area + ": bridge error");
+                    var entries = full.Value.GetProperty("feiertage").EnumerateArray().ToArray();
+                    var schoolRows = entries.Where(row => row.GetProperty("art").GetString() == "school-holiday").ToArray();
+                    var offRows = off.Value.GetProperty("feiertage").EnumerateArray().ToArray();
+                    bool HasRegion(JsonElement row, string region) => row.GetProperty("regions").EnumerateArray().Any(code => code.GetString() == region);
+                    Check(entries.Length > 0 && full.Requests.Count == 0 && off.Requests.Count == 0, area + ": empty or HTTP");
+                    Check(offRows.Select(row => row.GetRawText()).SequenceEqual(entries.Where(row => row.GetProperty("art").GetString() != "school-holiday").Select(row => row.GetRawText())), area + ": public entries changed");
+                    Check(Scopes(full).SetEquals(Scopes(off)) && !Scopes(full).Any(value => value.Contains("|school-holiday|")), area + ": coverage changed");
+                    Check(schoolRows.All(row => row.GetProperty("country").GetString() == "DK" && !row.GetProperty("nationwide").GetBoolean() && HasRegion(row, area)), area + ": scope leakage");
+                    Check(schoolRows.Count(row => HasRegion(row, "DK-HJOERRING")) == (area == hjoerringAreas[0] ? 20 : 0), area + ": exact school count");
+                    foreach (var expected in hjoerringRows) {
+                        var matches = schoolRows.Where(row => row.GetProperty("von").GetString() == expected[0] &&
+                            row.GetProperty("bis").GetString() == expected[1] && row.GetProperty("providerType").GetString() == "School" &&
+                            row.GetProperty("temporalScope").GetString() == "FullDay" && HasRegion(row, "DK-HJOERRING")).ToArray();
+                        Check(matches.Length == (area == hjoerringAreas[0] ? 1 : 0), area + ": " + expected[0]);
+                        if (area == hjoerringAreas[0]) Check(matches[0].GetProperty("name").GetString() == expected[languageIndex + 2], area + ": locale " + expected[0]);
+                    }
+                }
+            }
+        } finally { CultureInfo.CurrentUICulture = hjoerringPrevious; }
+        Console.WriteLine("HJOERRING_CSHARP_OK 21 area/language pairs; 20 exact intervals in each target locale");
