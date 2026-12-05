@@ -1,0 +1,46 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -7388,7 +7388,8 @@
+       const aus = links && typeof links === "object" && !Array.isArray(links) ? kopie(links) : {};
+       for (const [name, wert] of Object.entries(
+         rechts && typeof rechts === "object" && !Array.isArray(rechts) ? rechts : {})) {
+-        if (!(name in aus)) aus[name] = kopie(wert);
++        if (!Object.hasOwn(aus, name)) Object.defineProperty(aus, name, {
++          value: kopie(wert), enumerable: true, writable: true, configurable: true });
+         else if (aus[name] && wert && typeof aus[name] === "object" &&
+           typeof wert === "object" && !Array.isArray(aus[name]) && !Array.isArray(wert)) {
+           aus[name] = vereinigeObjekt(aus[name], wert);
+@@ -7558,7 +7559,8 @@
+       for (const [key, inhalt] of Object.entries(wert).slice(0, 50)) {
+         if (!/^[A-Za-z0-9_.-]{1,80}$/.test(key) || verdaechtig.test(key)) continue;
+         const teil = sauber(inhalt, tiefe + 1);
+-        if (teil !== undefined) aus[key] = teil;
++        if (teil !== undefined) Object.defineProperty(aus, key, {
++          value: teil, enumerable: true, writable: true, configurable: true });
+       }
+       return aus;
+     };
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -7157,7 +7157,8 @@
+       const aus = links && typeof links === "object" && !Array.isArray(links) ? kopie(links) : {};
+       for (const [name, wert] of Object.entries(
+         rechts && typeof rechts === "object" && !Array.isArray(rechts) ? rechts : {})) {
+-        if (!(name in aus)) aus[name] = kopie(wert);
++        if (!Object.hasOwn(aus, name)) Object.defineProperty(aus, name, {
++          value: kopie(wert), enumerable: true, writable: true, configurable: true });
+         else if (aus[name] && wert && typeof aus[name] === "object" &&
+           typeof wert === "object" && !Array.isArray(aus[name]) && !Array.isArray(wert)) {
+           aus[name] = vereinigeObjekt(aus[name], wert);
+@@ -7327,7 +7328,8 @@
+       for (const [key, inhalt] of Object.entries(wert).slice(0, 50)) {
+         if (!/^[A-Za-z0-9_.-]{1,80}$/.test(key) || verdaechtig.test(key)) continue;
+         const teil = sauber(inhalt, tiefe + 1);
+-        if (teil !== undefined) aus[key] = teil;
++        if (teil !== undefined) Object.defineProperty(aus, key, {
++          value: teil, enumerable: true, writable: true, configurable: true });
+       }
+       return aus;
+     };

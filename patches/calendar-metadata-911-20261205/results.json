@@ -1,0 +1,738 @@
+{
+  "method": "actual full web IIFE, start block disabled, UTC and no-op event doubles; no native save or port build",
+  "pins": {
+    "f3f6ed3d84d8dc2a720e3caab80fcfa5ef4cf3e7": {
+      "magnolie-organizer/web/anwendung.js": {
+        "blob": "4bb27188fc1ecc12cb14f38479fd1ad75c262534",
+        "before": {
+          "checks": 15,
+          "passed": 7,
+          "findings": [
+            {
+              "name": "single normalization retains own special object key, filter and ordinary prototype",
+              "pass": false,
+              "error": "Error: own key missing"
+            },
+            {
+              "name": "single primitive special key retained",
+              "pass": false,
+              "error": "Error: primitive lost"
+            },
+            {
+              "name": "own key inside metadata array retained",
+              "pass": false,
+              "error": "Error: array item lost"
+            },
+            {
+              "name": "normalized metadata survives JSON roundtrip and renormalization",
+              "pass": false,
+              "error": "Error: idempotence/data"
+            },
+            {
+              "name": "single allowed ordinary inherited-name keys retained",
+              "pass": true
+            },
+            {
+              "name": "duplicate appointment normalization merges right-only own keys",
+              "pass": false,
+              "error": "Error: own keys lost"
+            },
+            {
+              "name": "same identity merge retains special namespace",
+              "pass": false,
+              "error": "Error: namespace lost"
+            },
+            {
+              "name": "sync metadata own-key merge",
+              "pass": false,
+              "error": "Error: sync key loss/prototype"
+            },
+            {
+              "name": "existing own special object recursively merged, left conflict unchanged",
+              "pass": true
+            },
+            {
+              "name": "ordinary merge and conflict priority unchanged",
+              "pass": true
+            },
+            {
+              "name": "secret, invalid namespace and invalid key remain rejected",
+              "pass": true
+            },
+            {
+              "name": "key and namespace bounds remain active",
+              "pass": true
+            },
+            {
+              "name": "depth and array limits remain active",
+              "pass": true
+            },
+            {
+              "name": "distinct appointments remain separate",
+              "pass": true
+            },
+            {
+              "name": "whole book normalization and JSON roundtrip preserve own fields",
+              "pass": false,
+              "error": "Error: book roundtrip lost own metadata"
+            }
+          ]
+        },
+        "after": {
+          "checks": 15,
+          "passed": 15,
+          "findings": [
+            {
+              "name": "single normalization retains own special object key, filter and ordinary prototype",
+              "pass": true
+            },
+            {
+              "name": "single primitive special key retained",
+              "pass": true
+            },
+            {
+              "name": "own key inside metadata array retained",
+              "pass": true
+            },
+            {
+              "name": "normalized metadata survives JSON roundtrip and renormalization",
+              "pass": true
+            },
+            {
+              "name": "single allowed ordinary inherited-name keys retained",
+              "pass": true
+            },
+            {
+              "name": "duplicate appointment normalization merges right-only own keys",
+              "pass": true
+            },
+            {
+              "name": "same identity merge retains special namespace",
+              "pass": true
+            },
+            {
+              "name": "sync metadata own-key merge",
+              "pass": true
+            },
+            {
+              "name": "existing own special object recursively merged, left conflict unchanged",
+              "pass": true
+            },
+            {
+              "name": "ordinary merge and conflict priority unchanged",
+              "pass": true
+            },
+            {
+              "name": "secret, invalid namespace and invalid key remain rejected",
+              "pass": true
+            },
+            {
+              "name": "key and namespace bounds remain active",
+              "pass": true
+            },
+            {
+              "name": "depth and array limits remain active",
+              "pass": true
+            },
+            {
+              "name": "distinct appointments remain separate",
+              "pass": true
+            },
+            {
+              "name": "whole book normalization and JSON roundtrip preserve own fields",
+              "pass": true
+            }
+          ]
+        }
+      },
+      "magnolie-organizer-windows/app/web/anwendung.js": {
+        "blob": "30a1317c33ecf88471f1ba3d1af43409a0237ad6",
+        "before": {
+          "checks": 15,
+          "passed": 7,
+          "findings": [
+            {
+              "name": "single normalization retains own special object key, filter and ordinary prototype",
+              "pass": false,
+              "error": "Error: own key missing"
+            },
+            {
+              "name": "single primitive special key retained",
+              "pass": false,
+              "error": "Error: primitive lost"
+            },
+            {
+              "name": "own key inside metadata array retained",
+              "pass": false,
+              "error": "Error: array item lost"
+            },
+            {
+              "name": "normalized metadata survives JSON roundtrip and renormalization",
+              "pass": false,
+              "error": "Error: idempotence/data"
+            },
+            {
+              "name": "single allowed ordinary inherited-name keys retained",
+              "pass": true
+            },
+            {
+              "name": "duplicate appointment normalization merges right-only own keys",
+              "pass": false,
+              "error": "Error: own keys lost"
+            },
+            {
+              "name": "same identity merge retains special namespace",
+              "pass": false,
+              "error": "Error: namespace lost"
+            },
+            {
+              "name": "sync metadata own-key merge",
+              "pass": false,
+              "error": "Error: sync key loss/prototype"
+            },
+            {
+              "name": "existing own special object recursively merged, left conflict unchanged",
+              "pass": true
+            },
+            {
+              "name": "ordinary merge and conflict priority unchanged",
+              "pass": true
+            },
+            {
+              "name": "secret, invalid namespace and invalid key remain rejected",
+              "pass": true
+            },
+            {
+              "name": "key and namespace bounds remain active",
+              "pass": true
+            },
+            {
+              "name": "depth and array limits remain active",
+              "pass": true
+            },
+            {
+              "name": "distinct appointments remain separate",
+              "pass": true
+            },
+            {
+              "name": "whole book normalization and JSON roundtrip preserve own fields",
+              "pass": false,
+              "error": "Error: book roundtrip lost own metadata"
+            }
+          ]
+        },
+        "after": {
+          "checks": 15,
+          "passed": 15,
+          "findings": [
+            {
+              "name": "single normalization retains own special object key, filter and ordinary prototype",
+              "pass": true
+            },
+            {
+              "name": "single primitive special key retained",
+              "pass": true
+            },
+            {
+              "name": "own key inside metadata array retained",
+              "pass": true
+            },
+            {
+              "name": "normalized metadata survives JSON roundtrip and renormalization",
+              "pass": true
+            },
+            {
+              "name": "single allowed ordinary inherited-name keys retained",
+              "pass": true
+            },
+            {
+              "name": "duplicate appointment normalization merges right-only own keys",
+              "pass": true
+            },
+            {
+              "name": "same identity merge retains special namespace",
+              "pass": true
+            },
+            {
+              "name": "sync metadata own-key merge",
+              "pass": true
+            },
+            {
+              "name": "existing own special object recursively merged, left conflict unchanged",
+              "pass": true
+            },
+            {
+              "name": "ordinary merge and conflict priority unchanged",
+              "pass": true
+            },
+            {
+              "name": "secret, invalid namespace and invalid key remain rejected",
+              "pass": true
+            },
+            {
+              "name": "key and namespace bounds remain active",
+              "pass": true
+            },
+            {
+              "name": "depth and array limits remain active",
+              "pass": true
+            },
+            {
+              "name": "distinct appointments remain separate",
+              "pass": true
+            },
+            {
+              "name": "whole book normalization and JSON roundtrip preserve own fields",
+              "pass": true
+            }
+          ]
+        }
+      }
+    },
+    "3d3a968241b0abc693689f03de3ac16aecbdbd8a": {
+      "magnolie-organizer/web/anwendung.js": {
+        "blob": "7e48540334e631a776252f061fbfcd0e31a25f5c",
+        "before": {
+          "checks": 15,
+          "passed": 7,
+          "findings": [
+            {
+              "name": "single normalization retains own special object key, filter and ordinary prototype",
+              "pass": false,
+              "error": "Error: own key missing"
+            },
+            {
+              "name": "single primitive special key retained",
+              "pass": false,
+              "error": "Error: primitive lost"
+            },
+            {
+              "name": "own key inside metadata array retained",
+              "pass": false,
+              "error": "Error: array item lost"
+            },
+            {
+              "name": "normalized metadata survives JSON roundtrip and renormalization",
+              "pass": false,
+              "error": "Error: idempotence/data"
+            },
+            {
+              "name": "single allowed ordinary inherited-name keys retained",
+              "pass": true
+            },
+            {
+              "name": "duplicate appointment normalization merges right-only own keys",
+              "pass": false,
+              "error": "Error: own keys lost"
+            },
+            {
+              "name": "same identity merge retains special namespace",
+              "pass": false,
+              "error": "Error: namespace lost"
+            },
+            {
+              "name": "sync metadata own-key merge",
+              "pass": false,
+              "error": "Error: sync key loss/prototype"
+            },
+            {
+              "name": "existing own special object recursively merged, left conflict unchanged",
+              "pass": true
+            },
+            {
+              "name": "ordinary merge and conflict priority unchanged",
+              "pass": true
+            },
+            {
+              "name": "secret, invalid namespace and invalid key remain rejected",
+              "pass": true
+            },
+            {
+              "name": "key and namespace bounds remain active",
+              "pass": true
+            },
+            {
+              "name": "depth and array limits remain active",
+              "pass": true
+            },
+            {
+              "name": "distinct appointments remain separate",
+              "pass": true
+            },
+            {
+              "name": "whole book normalization and JSON roundtrip preserve own fields",
+              "pass": false,
+              "error": "Error: book roundtrip lost own metadata"
+            }
+          ]
+        },
+        "after": {
+          "checks": 15,
+          "passed": 15,
+          "findings": [
+            {
+              "name": "single normalization retains own special object key, filter and ordinary prototype",
+              "pass": true
+            },
+            {
+              "name": "single primitive special key retained",
+              "pass": true
+            },
+            {
+              "name": "own key inside metadata array retained",
+              "pass": true
+            },
+            {
+              "name": "normalized metadata survives JSON roundtrip and renormalization",
+              "pass": true
+            },
+            {
+              "name": "single allowed ordinary inherited-name keys retained",
+              "pass": true
+            },
+            {
+              "name": "duplicate appointment normalization merges right-only own keys",
+              "pass": true
+            },
+            {
+              "name": "same identity merge retains special namespace",
+              "pass": true
+            },
+            {
+              "name": "sync metadata own-key merge",
+              "pass": true
+            },
+            {
+              "name": "existing own special object recursively merged, left conflict unchanged",
+              "pass": true
+            },
+            {
+              "name": "ordinary merge and conflict priority unchanged",
+              "pass": true
+            },
+            {
+              "name": "secret, invalid namespace and invalid key remain rejected",
+              "pass": true
+            },
+            {
+              "name": "key and namespace bounds remain active",
+              "pass": true
+            },
+            {
+              "name": "depth and array limits remain active",
+              "pass": true
+            },
+            {
+              "name": "distinct appointments remain separate",
+              "pass": true
+            },
+            {
+              "name": "whole book normalization and JSON roundtrip preserve own fields",
+              "pass": true
+            }
+          ]
+        }
+      },
+      "magnolie-organizer-windows/app/web/anwendung.js": {
+        "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+        "before": {
+          "checks": 15,
+          "passed": 7,
+          "findings": [
+            {
+              "name": "single normalization retains own special object key, filter and ordinary prototype",
+              "pass": false,
+              "error": "Error: own key missing"
+            },
+            {
+              "name": "single primitive special key retained",
+              "pass": false,
+              "error": "Error: primitive lost"
+            },
+            {
+              "name": "own key inside metadata array retained",
+              "pass": false,
+              "error": "Error: array item lost"
+            },
+            {
+              "name": "normalized metadata survives JSON roundtrip and renormalization",
+              "pass": false,
+              "error": "Error: idempotence/data"
+            },
+            {
+              "name": "single allowed ordinary inherited-name keys retained",
+              "pass": true
+            },
+            {
+              "name": "duplicate appointment normalization merges right-only own keys",
+              "pass": false,
+              "error": "Error: own keys lost"
+            },
+            {
+              "name": "same identity merge retains special namespace",
+              "pass": false,
+              "error": "Error: namespace lost"
+            },
+            {
+              "name": "sync metadata own-key merge",
+              "pass": false,
+              "error": "Error: sync key loss/prototype"
+            },
+            {
+              "name": "existing own special object recursively merged, left conflict unchanged",
+              "pass": true
+            },
+            {
+              "name": "ordinary merge and conflict priority unchanged",
+              "pass": true
+            },
+            {
+              "name": "secret, invalid namespace and invalid key remain rejected",
+              "pass": true
+            },
+            {
+              "name": "key and namespace bounds remain active",
+              "pass": true
+            },
+            {
+              "name": "depth and array limits remain active",
+              "pass": true
+            },
+            {
+              "name": "distinct appointments remain separate",
+              "pass": true
+            },
+            {
+              "name": "whole book normalization and JSON roundtrip preserve own fields",
+              "pass": false,
+              "error": "Error: book roundtrip lost own metadata"
+            }
+          ]
+        },
+        "after": {
+          "checks": 15,
+          "passed": 15,
+          "findings": [
+            {
+              "name": "single normalization retains own special object key, filter and ordinary prototype",
+              "pass": true
+            },
+            {
+              "name": "single primitive special key retained",
+              "pass": true
+            },
+            {
+              "name": "own key inside metadata array retained",
+              "pass": true
+            },
+            {
+              "name": "normalized metadata survives JSON roundtrip and renormalization",
+              "pass": true
+            },
+            {
+              "name": "single allowed ordinary inherited-name keys retained",
+              "pass": true
+            },
+            {
+              "name": "duplicate appointment normalization merges right-only own keys",
+              "pass": true
+            },
+            {
+              "name": "same identity merge retains special namespace",
+              "pass": true
+            },
+            {
+              "name": "sync metadata own-key merge",
+              "pass": true
+            },
+            {
+              "name": "existing own special object recursively merged, left conflict unchanged",
+              "pass": true
+            },
+            {
+              "name": "ordinary merge and conflict priority unchanged",
+              "pass": true
+            },
+            {
+              "name": "secret, invalid namespace and invalid key remain rejected",
+              "pass": true
+            },
+            {
+              "name": "key and namespace bounds remain active",
+              "pass": true
+            },
+            {
+              "name": "depth and array limits remain active",
+              "pass": true
+            },
+            {
+              "name": "distinct appointments remain separate",
+              "pass": true
+            },
+            {
+              "name": "whole book normalization and JSON roundtrip preserve own fields",
+              "pass": true
+            }
+          ]
+        }
+      }
+    },
+    "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b": {
+      "magnolie-organizer/web/anwendung.js": {
+        "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+        "before": {
+          "checks": 15,
+          "passed": 7,
+          "findings": [
+            {
+              "name": "single normalization retains own special object key, filter and ordinary prototype",
+              "pass": false,
+              "error": "Error: own key missing"
+            },
+            {
+              "name": "single primitive special key retained",
+              "pass": false,
+              "error": "Error: primitive lost"
+            },
+            {
+              "name": "own key inside metadata array retained",
+              "pass": false,
+              "error": "Error: array item lost"
+            },
+            {
+              "name": "normalized metadata survives JSON roundtrip and renormalization",
+              "pass": false,
+              "error": "Error: idempotence/data"
+            },
+            {
+              "name": "single allowed ordinary inherited-name keys retained",
+              "pass": true
+            },
+            {
+              "name": "duplicate appointment normalization merges right-only own keys",
+              "pass": false,
+              "error": "Error: own keys lost"
+            },
+            {
+              "name": "same identity merge retains special namespace",
+              "pass": false,
+              "error": "Error: namespace lost"
+            },
+            {
+              "name": "sync metadata own-key merge",
+              "pass": false,
+              "error": "Error: sync key loss/prototype"
+            },
+            {
+              "name": "existing own special object recursively merged, left conflict unchanged",
+              "pass": true
+            },
+            {
+              "name": "ordinary merge and conflict priority unchanged",
+              "pass": true
+            },
+            {
+              "name": "secret, invalid namespace and invalid key remain rejected",
+              "pass": true
+            },
+            {
+              "name": "key and namespace bounds remain active",
+              "pass": true
+            },
+            {
+              "name": "depth and array limits remain active",
+              "pass": true
+            },
+            {
+              "name": "distinct appointments remain separate",
+              "pass": true
+            },
+            {
+              "name": "whole book normalization and JSON roundtrip preserve own fields",
+              "pass": false,
+              "error": "Error: book roundtrip lost own metadata"
+            }
+          ]
+        },
+        "after": {
+          "checks": 15,
+          "passed": 15,
+          "findings": [
+            {
+              "name": "single normalization retains own special object key, filter and ordinary prototype",
+              "pass": true
+            },
+            {
+              "name": "single primitive special key retained",
+              "pass": true
+            },
+            {
+              "name": "own key inside metadata array retained",
+              "pass": true
+            },
+            {
+              "name": "normalized metadata survives JSON roundtrip and renormalization",
+              "pass": true
+            },
+            {
+              "name": "single allowed ordinary inherited-name keys retained",
+              "pass": true
+            },
+            {
+              "name": "duplicate appointment normalization merges right-only own keys",
+              "pass": true
+            },
+            {
+              "name": "same identity merge retains special namespace",
+              "pass": true
+            },
+            {
+              "name": "sync metadata own-key merge",
+              "pass": true
+            },
+            {
+              "name": "existing own special object recursively merged, left conflict unchanged",
+              "pass": true
+            },
+            {
+              "name": "ordinary merge and conflict priority unchanged",
+              "pass": true
+            },
+            {
+              "name": "secret, invalid namespace and invalid key remain rejected",
+              "pass": true
+            },
+            {
+              "name": "key and namespace bounds remain active",
+              "pass": true
+            },
+            {
+              "name": "depth and array limits remain active",
+              "pass": true
+            },
+            {
+              "name": "distinct appointments remain separate",
+              "pass": true
+            },
+            {
+              "name": "whole book normalization and JSON roundtrip preserve own fields",
+              "pass": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "diffChecks": {
+    "magnolie-organizer/web/anwendung.js": {
+      "exactForward": true,
+      "exactReverse": true
+    },
+    "magnolie-organizer-windows/app/web/anwendung.js": {
+      "exactForward": true,
+      "exactReverse": true
+    }
+  },
+  "patchSHA256": "53d99e636db2422b0f72656526eeb2d069dcddfba98b38c48224a261bb42e0c8",
+  "harnessSHA256": "9c526ae4bce0873f982bc8bbaa7e0999536f084d68017c410217c020c8a2702a"
+}
