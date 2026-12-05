@@ -46,12 +46,12 @@ sharing first.
 
 | Platform | Recommended package | Alternative |
 |---|---|---|
-| Linux | [Flatpak x86_64](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Organizer-2.0.31-x86_64.flatpak) | [AppImage](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Organizer-2.0.31-x86_64.AppImage) · [Debian package 2.0.33](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.33-linux/magnolie-organizer_2.0.33_all.deb) |
-| Windows 10/11 x64 | [Setup](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Organizer-Windows-2.0.31-Setup-x64.exe) | [Portable ZIP](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Organizer-Windows-2.0.31-x64.zip) |
-| macOS | [Apple Silicon DMG](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Organizer-macOS-1.0.0-arm64-not-notarized.dmg) | [Intel DMG](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Organizer-macOS-1.0.0-x86_64-not-notarized.dmg) |
+| Linux | [Flatpak x86_64](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-2.0.34-x86_64.flatpak) | [AppImage](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-2.0.34-x86_64.AppImage) · [Debian package 2.0.33](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/magnolie-organizer_2.0.34_all.deb) |
+| Windows 10/11 x64 | [Setup](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-Windows-2.0.34-Setup-x64.exe) | [Portable ZIP](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-Windows-2.0.34-x64.zip) |
+| macOS | [Apple Silicon DMG](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-macOS-1.0.1-arm64-not-notarized.dmg) | [Intel DMG](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-macOS-1.0.1-x86_64-not-notarized.dmg) |
 | Android 8.0+ | [Magnolie Notes APK](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Notes-1.0.22.apk) | [Magnolie Notes on F-Droid](https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes) |
-| Android tablets | [Magnolie Organizer Tablet APK](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/Magnolie-Organizer-Tablet-1.0.0.apk) | Standalone Organizer; does not require Notes |
-| Handbook | [Debian package](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/magnolie-handbuch_2.0.31_all.deb) | Included as an optional Windows component |
+| Android tablets | [Magnolie Organizer Tablet APK](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-Tablet-1.0.1.apk) | Standalone Organizer; does not require Notes |
+| Handbook | [Debian package](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/magnolie-handbuch_2.0.34_all.deb) | Included as an optional Windows component |
 
 The macOS app has no Apple Developer ID signature and is not notarized. macOS
 may warn or block the first launch.
@@ -65,7 +65,7 @@ APK from its website alone does not provide update notifications.
 
 ### Main DEB application – including KDE Plasma
 
-**`magnolie-organizer_2.0.33_all.deb` contains the complete application.**
+**`magnolie-organizer_2.0.34_all.deb` contains the complete application.**
 Use it on KDE Plasma as well, including Kubuntu or Ubuntu-based TuxedoOS.
 GNOME, Cinnamon, Xfce and KDE use the same main package.
 
@@ -79,7 +79,7 @@ installation is rejected if that dependency cannot be satisfied. When using
 downloaded DEBs, install both files together:
 
 ```bash
-sudo apt install ./magnolie-organizer_2.0.33_all.deb ./magnolie-organizer-kde_2.0.31_amd64.deb
+sudo apt install ./magnolie-organizer_2.0.34_all.deb ./magnolie-organizer-kde_2.0.34_amd64.deb
 ```
 
 The main package alone is sufficient to run Organizer on KDE. The add-on is
@@ -87,8 +87,8 @@ only needed to access calendars/address books configured in KDE.
 
 | Distribution | KDE integration add-on (amd64 / x86_64; main application required) |
 |---|---|
-| Debian 13, Ubuntu / Kubuntu 24.04 and 26.04, Linux Mint 22 | [KDE add-on DEB](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/magnolie-organizer-kde_2.0.31_amd64.deb) |
-| Fedora 42 | [KDE add-on RPM](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.31/magnolie-organizer-kde-2.0.31-1.fc42.x86_64.rpm) |
+| Debian 13, Ubuntu / Kubuntu 24.04 and 26.04, Linux Mint 22 | [KDE add-on DEB](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/magnolie-organizer-kde_2.0.34_amd64.deb) |
+| Fedora 42 | [KDE add-on RPM](https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/magnolie-organizer-kde-2.0.34-1.fc42.x86_64.rpm) |
 
 The optional KDE DEB selects one of three internal native backends from the
 existing, configured KDE packages and their complete ABI dependencies. It does not
@@ -191,9 +191,9 @@ SHA-256 checksums and source archives are attached to the
 | Magnolie Notes for Android | Kotlin, Jetpack Compose | [`magnolie-notes`](magnolie-notes/) |
 | Magnolie Handbook | Python, GTK, HTML/CSS/JavaScript | [`magnolie-handbuch`](magnolie-handbuch/) |
 
-See the tags for [Organizer 2.0.31](https://github.com/maik3531/Magnolie-Organizer/tree/v2.0.31)
+See the tags for [Organizer 2.0.34](https://github.com/maik3531/Magnolie-Organizer/tree/v2.0.34)
 and [Notes 1.0.22](https://github.com/maik3531/Magnolie-Organizer/tree/notes-v1.0.22).
-The [release page](https://github.com/maik3531/Magnolie-Organizer/releases/tag/v2.0.31)
+The [release page](https://github.com/maik3531/Magnolie-Organizer/releases/tag/v2.0.34)
 provides the packages and their source archives.
 
 ## Security and privacy

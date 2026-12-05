@@ -1,5 +1,41 @@
 # Changelog / Änderungen
 
+## 2.0.34 / Notes 1.0.22 — Änderungen seit 2.0.30 / Changes since 2.0.30
+
+### Deutsch
+
+- **Kalender:** Zwei synchronisierte Kopien desselben ganztägigen Festtags wie Nikolaustag oder Zweiter Advent erscheinen nur einmal. Beide Quelldatensätze bleiben im Kalenderbuch erhalten. Bestätigte regionale Kalenderdaten bleiben bestehen, wenn ein Abruf keine verlässlichen Ersatzdaten liefert. (#860, #903)
+- **Festtagsmotive:** Die Grundmotive erscheinen automatisch in der Wochenansicht. Nach der normalen Auswahl des Kalenderlands erscheinen am zweiten Advent in Deutschland zwei Kerzen, am 6. Dezember auch der Nikolausstiefel. Die zusätzliche Schaltfläche „Übernehmen – Festtagswasserzeichen“ entfällt. (#872, #903)
+- **Kontaktabgleich:** Die Standardansicht zeigt die Knopfreihe für ursprüngliche Kontaktquellen und deren Widerruf nicht mehr offen. Freigaben lassen sich weiterhin im Abschnitt „Kontaktabgleich“ verwalten. (#906)
+- **Kontaktimport:** Eine abgeschlossene Updateprüfung verwirft eine laufende Kontaktimport-Vorschau nicht. Wiederherstellungspunkt und Konfliktprüfung beim Übernehmen bleiben erhalten. (#898)
+- **Updates und Versionshinweise:** „Neuerungen“ zeigt die Organizer-Änderungen und die installierte Version. Linux-DEB unterstützt zusätzlich einen eigenen signierten Updatekanal. (#904, #905)
+- **Linux:** Die Telefonstatusabfrage blockiert den Infobereich bei langsamen Bluetooth-Antworten nicht mehr. Das AppImage enthält die Enchant-Module und Wörterbücher für Deutsch und US-Englisch. (#896, #897)
+- **Handbuch und Akonadi:** Auf Organizer 2.0.34 abgestimmt. Das Handbuch erklärt Kalendermotive und Zeitzonen, zeigt das SMS-Schreibfeld lesbarer und unterstützt den PDF-Druck auf Linux Mint 21.3 MATE mit dem dortigen Pillow 9.0.1. (#888, #892)
+- **Eigenständige Ausgaben:** Organizer für Apple Silicon und Intel sowie für Android-Tablets erhält dieselbe Kalenderkorrektur. Magnolie Notes ist seit 2.0.30 von 1.0.21 auf 1.0.22 gestiegen; das Korrekturrelease verwendet dieselbe bereits veröffentlichte APK. Beim geprüften Notes-Upgrade blieben Notizen und Wisch-Einstellungen erhalten. (#810, #113)
+
+#### In Vorbereitung
+
+- **Foto- und Videoabgleich mit dem Telefon:** Abgleich der Originaldateien zwischen Organizer und Telefon. (#330)
+- **Handyspiegelung:** Den Bildschirm des Telefons im Organizer anzeigen. (#245)
+- **Kalender:** Gleichbedeutende Feiertagseinträge aus verschiedenen Quellen zusammenführen und die Wasserzeichen für Weihnachten und Fasching nach Kalenderland und Region verfeinern. (#908, #909, #910)
+
+### English
+
+- **Calendar:** Two synced copies of an all-day observance such as St. Nicholas Day or the Second Sunday of Advent appear once. Both source records stay in the calendar book. Confirmed regional calendar data remain in place when a retrieval cannot supply reliable replacement data. (#860, #903)
+- **Holiday motifs:** Built-in motifs appear automatically in the week view. With Germany selected as the calendar country, the Second Sunday of Advent shows two candles; December 6 also shows St. Nicholas boots. The extra “Apply – Holiday watermark” button has been removed. (#872, #903)
+- **Contact sync:** The default view no longer shows the original-contact-source and revoke buttons. Existing permissions can still be managed under Contact synchronization. (#906)
+- **Contact imports:** Completing an update check no longer cancels an open import preview. Applying the import still requires a recovery snapshot and checks for conflicts. (#898)
+- **Updates and release notes:** “What's new” shows Organizer changes and the installed version. Linux DEB also supports a separately signed update channel. (#904, #905)
+- **Linux:** Slow Bluetooth replies no longer block phone status updates in the system tray. AppImage includes Enchant modules and dictionaries for German and US English. (#896, #897)
+- **Handbook and Akonadi:** Updated for Organizer 2.0.34. The handbook explains holiday motifs and time zones, makes the SMS editor image easier to read, and supports PDF printing with the distribution-provided Pillow 9.0.1 on Linux Mint 21.3 MATE. (#888, #892)
+- **Standalone editions:** Organizer for Apple Silicon, Intel Macs and Android tablets receives the same calendar correction. Magnolie Notes moved from 1.0.21 to 1.0.22 since 2.0.30; this correction uses the same published APK. The tested Notes upgrade preserved notes and swipe settings. (#810, #113)
+
+#### In preparation
+
+- **Photo and video sync with the phone:** Sync original files between Organizer and the phone. (#330)
+- **Phone screen mirroring:** View the phone screen in Organizer. (#245)
+- **Calendar:** Deduplicate equivalent holiday entries from different sources and refine Christmas and Carnival watermarks according to the calendar country and region. (#908, #909, #910)
+
 ## 2.0.30 / Notes 1.0.21 unchanged — 2026-10-31
 
 ### English

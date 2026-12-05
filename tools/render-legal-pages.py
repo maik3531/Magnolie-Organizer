@@ -323,19 +323,20 @@ def primary_port_links(text, version, port_assets, mac_draft, tablet_draft, tabl
     return text
 
 
-def linux_deb_button(version):
+def linux_deb_button(version, organizer_version):
     if not version:
         return ""
-    url = f"{RELEASE}/download/v{version}-linux/magnolie-organizer_{version}_all.deb"
+    tag = f"v{version}" if version == organizer_version else f"v{version}-linux"
+    url = f"{RELEASE}/download/{tag}/magnolie-organizer_{version}_all.deb"
     return f'<a class="btn" href="{url}"><bdi>DEB {version}</bdi></a>'
 
 
-def primary_linux_deb_link(text, version):
+def primary_linux_deb_link(text, version, organizer_version):
     return re.sub(r"(<!-- release-linux-deb -->).*?(<!-- /release-linux-deb -->)",
-                  lambda match: match[1] + linux_deb_button(version) + match[2], text, flags=re.S)
+                  lambda match: match[1] + linux_deb_button(version, organizer_version) + match[2], text, flags=re.S)
 
 
-def release_downloads(text, locale, labels, organizer_version, notes_version, port_assets, linux_deb):
+def release_downloads(text, locale, labels, organizer_version, notes_version, notes_url, port_assets, linux_deb):
     release = f"{RELEASE}/tag/v{organizer_version}"
     assets = f"{RELEASE}/download/v{organizer_version}"
     download = labels["downloads"]
@@ -344,7 +345,7 @@ def release_downloads(text, locale, labels, organizer_version, notes_version, po
         ("Linux", organizer_version, "linux", release),
         ("Windows", organizer_version, "windows", release),
         ("macOS", "DMG · Intel · Apple Silicon", "mac", release),
-        ("Magnolie Notes", f"{notes_version} · APK", "notes", f"{assets}/Magnolie-Notes-{notes_version}.apk"),
+        ("Magnolie Notes", f"{notes_version} · APK", "notes", notes_url),
         (locale["tablet"], "Magnolie Organizer · APK", "tablet_info", release),
         (locale["handbook"], organizer_version + " · DEB", "handbook_info",
          f"{assets}/magnolie-handbuch_{organizer_version}_all.deb"),
@@ -358,7 +359,7 @@ def release_downloads(text, locale, labels, organizer_version, notes_version, po
                    f'{escape(download)}</a>')
         buttons = ports.get("tablet" if detail == "tablet_info" else detail, default)
         if detail == "linux" and linux_deb:
-            buttons = linux_deb_button(linux_deb) + " " + buttons
+            buttons = linux_deb_button(linux_deb, organizer_version) + " " + buttons
         rendered.append(
             f'   <article class="download"><h3><bdi>{escape(name)}</bdi></h3>'
             f'<p class="platform-detail"><bdi>{escape(version)}</bdi></p>'
@@ -380,8 +381,11 @@ def outputs():
     config, operator, translations = load_data()
     downloads = json.loads((DATA / "release-downloads.json").read_text(encoding="utf-8"))
     organizer_version, notes_version = downloads["organizer_version"], downloads["notes_version"]
-    if not all(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) for version in (organizer_version, notes_version)):
+    notes_release = downloads.get("notes_release_version", organizer_version)
+    if not all(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
+               for version in (organizer_version, notes_version, notes_release)):
         raise ValueError("Invalid version in the release downloads")
+    notes_url = f"{RELEASE}/download/v{notes_release}/Magnolie-Notes-{notes_version}.apk"
     linux_deb = downloads.get("linux_deb_hotfix", "")
     if linux_deb and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", linux_deb):
         raise ValueError("Invalid version for the Linux DEB hotfix")
@@ -394,7 +398,7 @@ def outputs():
     root_text = (ROOT / 'index.html').read_text(encoding='utf-8')
     root_text = primary_port_links(root_text, organizer_version, port_assets,
                                    "Mac-DMGs ansehen", "Tablet-APK ansehen", "Tablet-APK herunterladen")
-    root_text = primary_linux_deb_link(root_text, linux_deb)
+    root_text = primary_linux_deb_link(root_text, linux_deb, organizer_version)
     root_text = homepage(config, translations, 'de', 'index.html', root_text)
     if 'data-browser-language' not in root_text:
         root_text = root_text.replace('<head>', '<head>\n<script src="assets/language.js" data-browser-language></script>', 1)
@@ -403,7 +407,7 @@ def outputs():
     english = (ROOT / 'en/index.html').read_text(encoding='utf-8')
     english = primary_port_links(english, organizer_version, port_assets,
                                  "View Mac DMGs", "View the tablet APK", "Download the tablet APK")
-    english = primary_linux_deb_link(english, linux_deb)
+    english = primary_linux_deb_link(english, linux_deb, organizer_version)
     result['en/index.html'] = homepage(config, translations, 'en', 'en/index.html', english)
 
     sorbian = json.loads((DATA / 'hsb-home.json').read_text(encoding='utf-8'))
@@ -431,7 +435,7 @@ def outputs():
         else:
             text = (ROOT / path).read_text(encoding='utf-8')
         text = release_downloads(text, download_locales[code], translations[code]["labels"],
-                                 organizer_version, notes_version, port_assets, linux_deb)
+                                 organizer_version, notes_version, notes_url, port_assets, linux_deb)
         result[path] = homepage(config, translations, code, path, text)
 
     press = (ROOT / 'presse/index.html').read_text(encoding='utf-8')

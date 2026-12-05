@@ -3167,6 +3167,9 @@ body[data-hilfsrahmen="an"] .journal-liste:focus-visible {
 .journal-verfahren select { width: 100%; min-width: 0; }
 .journal-eintrag > .journal-aktionen { margin: 0; }
 
+#sync-kontaktabgleich:not([open]) > .knopfreihe {
+  display: none;
+}
 .sync-wahl {
   display: grid;
   gap: 7px;

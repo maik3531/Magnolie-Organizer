@@ -1,11 +1,12 @@
 {
-  "organizer_version": "2.0.31",
-  "linux_deb_hotfix": "2.0.33",
+  "organizer_version": "2.0.34",
+  "linux_deb_hotfix": "2.0.34",
   "notes_version": "1.0.22",
+  "notes_release_version": "2.0.31",
   "port_assets": {
-    "arm64": "Magnolie-Organizer-macOS-1.0.0-arm64-not-notarized.dmg",
-    "x86_64": "Magnolie-Organizer-macOS-1.0.0-x86_64-not-notarized.dmg",
-    "tablet": "Magnolie-Organizer-Tablet-1.0.0.apk"
+    "arm64": "Magnolie-Organizer-macOS-1.0.1-arm64-not-notarized.dmg",
+    "x86_64": "Magnolie-Organizer-macOS-1.0.1-x86_64-not-notarized.dmg",
+    "tablet": "Magnolie-Organizer-Tablet-1.0.1.apk"
   },
   "languages": {
     "ar": {

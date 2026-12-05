@@ -103,6 +103,61 @@ for (const web of inputs.webRoots.map(inputs.resolve)) {
     }
   } finally { calendar.close(); }
 
+  // The same calendar feed can provide a normalized row and a raw DATE row
+  // under different source IDs. Neither uses the literal "Gedenktag" marker.
+  const imported = (id, uid, source, titel, raw = []) => ({
+    id, uid, datum: date, titel, sync: true, notiz: "Gedenk- und Festtage",
+    icsQuelleId: source, kalenderQuelle: { id: source },
+    icsRoundtrip: ["TRANSP:TRANSPARENT", ...raw]
+  });
+  const dateFields = ["DTSTART;VALUE=DATE:20261206", "DTEND;VALUE=DATE:20261207"];
+  const importedRows = [
+    imported("nicholas-normalized", "nicholas@calendar.invalid", "calendar-a", "Nikolaustag"),
+    imported("nicholas-raw", "nicholas@calendar.invalid", "calendar-b", "Nikolaustag", dateFields),
+    imported("advent-normalized", "advent@calendar.invalid", "calendar-a", "Zweiter Advent"),
+    imported("advent-raw", "advent@calendar.invalid", "calendar-b", "Zweiter Advent", dateFields),
+    imported("nicholas-unrelated", "other@calendar.invalid", "calendar-b", "Nikolaustag"),
+    { ...imported("advent-private", "advent@calendar.invalid", "calendar-c", "Zweiter Advent"), vertraulich: true }
+  ];
+  const synced = boot(web, { termine: importedRows, einstellungen: { ansicht: "day" } });
+  try {
+    synced.t.zustand().kalender.tag = "2026-12-04";
+    synced.w.document.querySelector('[data-fokus="kalender:tage-vor"]').click();
+    const titles = synced.w.document.querySelectorAll("#inhalt-links .tages-ganztags .tt-titel");
+    assert.deepEqual(Array.from(titles, node => node.textContent),
+      ["Nikolaustag", "Nikolaustag", "Zweiter Advent", "Zweiter Advent"]);
+    assert.equal(synced.t.feiertageAm(date, true).length, 0);
+    assert.deepEqual(JSON.parse(synced.save()).termine.map(row => row.id), importedRows.map(row => row.id));
+    count++;
+  } finally { synced.close(); }
+
+  const permissions = boot(web);
+  try {
+    permissions.t.oeffneEinstellungen();
+    permissions.w.document.querySelector("#einst-tab-sync").click();
+    const status = { verfuegbar: true, buchOk: true, kalender: [], adressbuecher: [],
+      originalKontaktUpdates: { verfuegbar: true, freigaben: 0 } };
+    permissions.w.App.edsStatus(status);
+    const doc = permissions.w.document;
+    const panel = () => doc.querySelector("#sync-kontaktabgleich");
+    assert.equal(panel().open, false);
+    assert.deepEqual(Array.from(panel().querySelectorAll("button"), button => button.textContent),
+      ["Original contact sources", "Revoke"]);
+    assert.equal(doc.querySelector("#sync-wahl > .knopfreihe"), null);
+    panel().querySelector("summary").click();
+    assert.equal(panel().open, true);
+    permissions.w.App.edsStatus(status);
+    assert.equal(panel().open, true, "Status refresh keeps the expanded scope");
+    assert.ok(!permissions.messages.some(msg => msg.cmd?.startsWith("kontakt_originalquellen_")));
+    permissions.w.App.edsStatus({ ...status, verfuegbar: false });
+    assert.equal(panel().open, true, "Revocation remains available without a provider connection");
+    const revoke = Array.from(panel().querySelectorAll("button")).find(button => button.textContent === "Revoke");
+    revoke.click();
+    assert.deepEqual(permissions.messages.filter(msg => msg.cmd?.startsWith("kontakt_originalquellen_")),
+      [{ cmd: "kontakt_originalquellen_widerrufen", dauerhaft: true }]);
+    count++;
+  } finally { permissions.close(); }
+
   const publicHoliday = {
     id: "public-a", von: "2026-12-25", bis: "2026-12-25", art: "public-holiday",
     name: "Weihnachten", country: "DE", nationwide: true
