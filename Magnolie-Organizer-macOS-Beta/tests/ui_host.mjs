@@ -308,7 +308,8 @@ try {
   assert.equal(t.feiertageAm("2027-05-01", true).length, 1); assertions++;
   watermark(await showDate("2027-05-01"), "none");
   watermark(await showDate("2027-07-14"), "none");
-  w.document.getElementById("ort-motiv-bestaetigen").click();
+  change("ort-land", "value", "DE");
+  change("ort-land", "value", "FR");
   watermark(await showDate("2027-05-01"), "may-lily-of-the-valley");
   t.speichereJetzt();
   const save = messages.filter(message => message.cmd === "speichern").at(-1);
@@ -328,6 +329,10 @@ try {
     watermark(cell, "may-lily-of-the-valley");
   } finally { reopened.close(); }
   for (const [country, date, expected] of [
+    ["DE", "2026-12-24", "santa"], ["DE", "2026-12-25", "christmas-tree"],
+    ["DE", "2026-12-26", "christmas-tree"], ["FR", "2026-12-26", "none"],
+    ["RU", "2026-01-06", "santa"], ["RU", "2026-01-07", "christmas-tree"],
+    ["RU", "2026-12-24", "none"], ["", "2026-12-25", "none"],
     ["DE", "2027-10-03", "unity-gate"], ["AT", "2027-10-26", "neutrality-parliament"],
     ["CH", "2027-08-01", "swiss-lantern"], ["FR", "2027-07-14", "french-rosette"],
     ["FR", "2001-05-01", "none"], ["FR", "2002-05-01", "may-lily-of-the-valley"],
@@ -377,7 +382,7 @@ try {
     ["DE", "2026-12-20", 4, ["advent"]],
     ["AT", "2028-12-24", 4, ["advent", "santa"]],
     ["FR", "2026-12-06", 0, ["boots"]],
-    ["", "2026-12-06", 0, []]
+    ["", "2026-12-06", 0, ["boots"]]
   ]) {
     change("ort-land", "value", country);
     const cell = await showDate(iso);

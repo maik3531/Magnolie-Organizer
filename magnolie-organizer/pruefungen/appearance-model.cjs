@@ -11,8 +11,14 @@ try {
   assert.equal(appearance.connection("paired", 1), "none", "Pairing/truthy values must never count as a native connection");
   for (const [date, expected] of [["2026-12-05", "none"], ["2026-12-06", "crystals"], ["2026-12-29", "crystals"], ["2026-12-30", "stars"], ["2026-12-31", "stars"], ["2027-01-01", "stars"], ["2027-01-02", "none"], ["2026-02-30", "none"]]) assert.equal(appearance.season(date, "DE"), expected, date);
   for (const country of ["", "ES", "FR", "IT", "AU", "CN", "ZZ"]) assert.equal(appearance.season("2026-12-10", country), "none", country);
-  for (const [date, expected] of [["2026-12-06", "boots"], ["2026-12-24", "santa"], ["2026-12-31", "rocket"], ["2027-01-01", "glass"], ["2026-04-05", "eggs"], ["2026-04-06", "eggs"], ["2027-03-28", "eggs"], ["2027-03-29", "eggs"], ["2026-04-07", "none"]]) assert.equal(appearance.holiday(date, "DE"), expected, date);
+  for (const [date, expected] of [["2026-12-06", "boots"], ["2026-12-24", "santa"], ["2026-12-25", "christmas-tree"], ["2026-12-26", "christmas-tree"], ["2026-12-31", "rocket"], ["2027-01-01", "glass"], ["2026-04-05", "eggs"], ["2026-04-06", "eggs"], ["2027-03-28", "eggs"], ["2027-03-29", "eggs"], ["2026-04-07", "none"]]) assert.equal(appearance.holiday(date, "DE"), expected, date);
   for (const [date, country, expected] of [
+    ["2026-01-06", "RU", "santa"], ["2026-01-07", "RU", "christmas-tree"],
+    ["2026-01-07", "EG", "christmas-tree"], ["2026-01-06", "LB", "christmas-tree"],
+    ["2026-12-24", "RU", "none"], ["2026-12-24", "CN", "none"],
+    ["2026-12-26", "FR", "none"], ["2026-12-26", "GB", "none"],
+    ["2025-12-24", "DE", "none"], ["2029-12-24", "FR", "none"],
+    ["2026-12-24", "", "santa"], ["2026-12-25", "", "none"],
     ["2026-08-01", "CH", "swiss-lantern"], ["2026-08-01", "DE", "none"],
     ["2026-07-14", "FR", "french-rosette"], ["2026-07-14", "BE", "none"],
     ["2001-05-01", "FR", "none"], ["2002-05-01", "FR", "may-lily-of-the-valley"],
@@ -80,7 +86,7 @@ try {
     assert.equal(svg.querySelectorAll("image,script,foreignObject,a").length, 0);
     assert.equal(svg.getAttribute("aria-hidden"), "true");
   }
-  for (const kind of ["boots", "santa", "rocket", "glass", "eggs"]) assert.equal(appearance.stamp(kind).dataset.appearanceWatermark, kind);
+  for (const kind of ["boots", "santa", "christmas-tree", "rocket", "glass", "eggs"]) assert.equal(appearance.stamp(kind).dataset.appearanceWatermark, kind);
   const boots = appearance.stamp("boots"), santa = appearance.stamp("santa");
   assert.equal(boots.querySelectorAll('[data-motif-part="boot"]').length, 2);
   assert.equal(boots.querySelectorAll('[data-motif-part="fur-cuff"]').length, 2);
