@@ -87,10 +87,14 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
           ["2026-01-06", "ES", "three-kings"], ["2026-01-06", "IT", "befana-stocking"],
           ["2026-12-05", "NL", "pakjesavond-shoe"],
           ["2026-11-01", "PL", "polish-memorial-lights"],
-          ["2026-10-31", "DE", "halloween-pumpkin"], ["2026-02-16", "DE", "carnival-mask"],
+          ["2026-10-31", "DE", "halloween-pumpkin"],
+          ["2026-02-16", "DE", "carnival-streamers"], ["2026-02-17", "DE", "carnival-mask"], ["2026-02-18", "DE", "carnival-streamers"],
+          ["2027-02-08", "DE", "carnival-streamers"], ["2027-02-09", "DE", "carnival-mask"], ["2027-02-10", "DE", "carnival-streamers"],
+          ["2028-02-28", "DE", "carnival-streamers"], ["2028-02-29", "DE", "carnival-mask"], ["2028-03-01", "DE", "carnival-streamers"],
           ["2027-05-09", "DE", "mother-rose"], ["2027-05-06", "DE", "father-handcart"],
           ["2027-06-01", "DE", "childrens-candies"], ["2027-09-20", "DE", "childrens-candies"],
-          ["2027-02-14", "DE", "valentine-hearts"], ["1994-02-14", "DE", "valentine-carnival"]
+          ["2027-02-14", "DE", "valentine-hearts"], ["1994-02-14", "DE", "valentine-carnival-streamers"],
+          ["2024-02-14", "DE", "valentine-carnival-streamers"], ["2040-02-14", "DE", "valentine-carnival"]
         ]) {
           b.t.zustand().kalender.tag = date;
           await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
@@ -108,12 +112,14 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
             "pakjesavond-shoe": ["shoe", "shoe-detail", "gift", "poem"],
             "may-lily-of-the-valley": ["flower-stem", "bell-flowers", "leaves", "ribbon"],
             "halloween-pumpkin": ["pumpkin-outline", "stem", "carved-eyes", "carved-mouth"],
-            "carnival-mask": ["mask-outline", "eyeholes", "ribbons", "confetti"],
+            "carnival-mask": ["mask-outline", "harlequin-cap", "bells", "eyeholes", "nose", "mouth"],
+            "carnival-streamers": ["streamers", "confetti"],
             "mother-rose": ["rose-bloom", "petals", "stem-and-leaves", "heart"],
             "father-handcart": ["cart-body", "side-slats", "wheels", "drawbar"],
             "childrens-candies": ["first-wrapped-candy", "second-wrapped-candy", "third-wrapped-candy"],
             "valentine-hearts": ["first-heart", "second-heart"],
-            "valentine-carnival": ["first-heart", "second-heart", "mask-outline", "eyeholes", "ribbons", "confetti"]
+            "valentine-carnival": ["first-heart", "second-heart", "mask-outline", "harlequin-cap", "bells", "eyeholes", "nose", "mouth"],
+            "valentine-carnival-streamers": ["first-heart", "second-heart", "streamers", "confetti"]
           }[motif];
           if (parts) {
             assert.equal(watermarks()[0].getAttribute("focusable"), "false");
@@ -222,7 +228,8 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
         ["italian-ballot", "Italy"], ["polish-banner", "Poland"], ["liechtenstein-lights", "Liechtenstein"],
          ["czech-proclamation", "Czech Republic"], ["three-kings", "Spain", " · 01-06"],
          ["befana-stocking", "Italy", " · 01-06"], ["walpurgis-broom", "Saxony", " · 04-30"],
-         ["halloween-pumpkin", "Germany", " · 10-31"], ["carnival-mask", "Germany", " · Rosenmontag"],
+         ["halloween-pumpkin", "Germany", " · 10-31"], ["carnival-mask", "Germany", " · Faschingsdienstag"],
+         ["carnival-streamers", "Germany", " · Rosenmontag / Aschermittwoch"],
          ["mother-rose", "Germany", " · Muttertag"], ["father-handcart", "Germany", " · Vatertag"],
          ["childrens-candies", "Germany", " · 06-01 / 09-20"], ["valentine-hearts", "Germany", " · 02-14"],
           ["pakjesavond-shoe", "Netherlands", " · 12-05"],

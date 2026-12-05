@@ -109,10 +109,14 @@ kopiert oder als Programmbestandteil übernommen.
   belegt die Verbreitung seit den 1990er-Jahren. Der Reformationstag am
   selben Datum und Allerheiligen am 1. November behalten ihre eigenen
   Kalendereinträge.
-- Bei gewähltem Deutschland erscheint am Rosenmontag eine Faschingsmaske.
-  Der bewegliche Termin liegt nach dem gregorianischen Kalender 48 Tage vor
-  Ostersonntag. Das Motiv gilt für die heutige Landesauswahl ab 1991 und
-  bezeichnet keinen örtlichen Umzug oder arbeitsfreien Tag. Das
+- Bei gewähltem Deutschland zeigen Rosenmontag und Aschermittwoch
+  Luftschlangen und Konfetti ohne Maske; am Faschingsdienstag erscheint eine
+  eigene Harlekinmaske mit Gesichtskontur, Augen und Mund (Nutzerwunsch #910).
+  Die beweglichen Termine liegen nach dem gregorianischen Kalender 48, 47
+  und 46 Tage vor Ostersonntag. Diese Darstellung gilt weiter nur für die
+  heutige deutsche Landesauswahl ab 1991. Sie bezeichnet keinen örtlichen
+  Umzug oder arbeitsfreien Tag und wird nicht auf andere Länder oder deren
+  abweichende regionale Termine übertragen. Das
   [Virtuelle Fastnachtsmuseum](https://virtuelles-fastnachtsmuseum.de/themenbereiche/datum-und-termine/)
   belegt den Termin und die regionalen Bräuche, darunter den Fasnetmentig.
 - Bei gewähltem Deutschland erscheint ab 1991 am zweiten Sonntag im Mai
@@ -130,8 +134,10 @@ kopiert oder als Programmbestandteil übernommen.
   Motiv nicht ([UNICEF](https://www.unicef.de/informieren/aktuelles/blog/einfach-erklaert/weltkindertag/392588)).
 - Am 14. Februar erscheinen bei gewähltem Deutschland ab 1991 zwei Herzen
   als Valentinstagsmotiv. Fällt Rosenmontag auf denselben Tag, etwa 1994
-  oder 2056, erscheinen die beiden Herzen und die Faschingsmaske im selben
-  Wasserzeichen. Der [BR](https://www.br.de/nachrichten/wissen/woher-kommt-der-valentinstag-liebe-geschenke-ursprung,Rom7tSn)
+  oder 2056, erscheinen die beiden Herzen mit Luftschlangen und Konfetti.
+  Dasselbe gilt beim Zusammentreffen mit Aschermittwoch, etwa 2024 oder 2029.
+  Fällt der Faschingsdienstag auf den 14. Februar, etwa 2040, werden beide
+  Herzen mit der Maske kombiniert. Der [BR](https://www.br.de/nachrichten/wissen/woher-kommt-der-valentinstag-liebe-geschenke-ursprung,Rom7tSn)
   belegt den Termin und die moderne Verbreitung des Brauchs.
 - Quellen Italien: [Dekret 387/1947](https://www.gazzettaufficiale.it/eli/id/1947/05/31/047U0387/sg),
   [Festgeschichte des Verteidigungsministeriums](https://www.difesa.it/primopiano/verso-il-2-giugno-la-storia-dello-sfilamento-su-via-dei-fori-imperiali/34716.html),

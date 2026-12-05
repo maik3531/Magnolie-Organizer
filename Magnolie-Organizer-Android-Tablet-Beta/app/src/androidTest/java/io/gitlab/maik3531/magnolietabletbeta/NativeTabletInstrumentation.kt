@@ -1270,7 +1270,15 @@ class NativeTabletInstrumentation : Instrumentation() {
                     ['DE', '2027-06-01', 'childrens-candies', ['first-wrapped-candy', 'second-wrapped-candy', 'third-wrapped-candy']],
                     ['DE', '2027-09-20', 'childrens-candies'],
                     ['DE', '2027-02-14', 'valentine-hearts', ['first-heart', 'second-heart']],
-                    ['DE', '1994-02-14', 'valentine-carnival', ['first-heart', 'second-heart', 'mask-outline']],
+                    ['DE', '1994-02-14', 'valentine-carnival-streamers', ['first-heart', 'second-heart', 'streamers', 'confetti']],
+                    ['DE', '2024-02-14', 'valentine-carnival-streamers', ['first-heart', 'second-heart', 'streamers', 'confetti']],
+                    ['DE', '2040-02-14', 'valentine-carnival', ['first-heart', 'second-heart', 'mask-outline', 'eyeholes', 'mouth']],
+                    ['DE', '2027-02-08', 'carnival-streamers', ['streamers', 'confetti']],
+                    ['DE', '2027-02-09', 'carnival-mask', ['mask-outline', 'eyeholes', 'mouth']],
+                    ['DE', '2027-02-10', 'carnival-streamers', ['streamers', 'confetti']],
+                    ['DE', '2028-02-28', 'carnival-streamers', ['streamers', 'confetti']],
+                    ['DE', '2028-02-29', 'carnival-mask', ['mask-outline', 'eyeholes', 'mouth']],
+                    ['DE', '2028-03-01', 'carnival-streamers', ['streamers', 'confetti']],
                     ['DE', '2027-11-20', null],
                     ['DE', '2027-04-30', null]
                 ]) {
@@ -1281,6 +1289,9 @@ class NativeTabletInstrumentation : Instrumentation() {
                     await organizer.wechsel('aufgaben');
                     await organizer.wechsel('kalender');
                     check(date, expected, parts);
+                    if (expected?.includes('carnival-streamers') &&
+                        document.querySelector('.wo-tag[data-appearance-date="' + date + '"] [data-motif-part="mask-outline"]'))
+                        throw new Error('Mask shown on a carnival neighboring day: ' + date);
                 }
                 locationChoice('#ort-region', 'value', 'DE-SN');
                 check('2027-04-30', 'walpurgis-broom');
@@ -1298,7 +1309,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                     ['DE', '2026-12-20', 4, ['advent']],
                     ['AT', '2028-12-24', 4, ['advent', 'santa']],
                     ['FR', '2026-12-06', 0, ['boots']],
-                    ['', '2026-12-06', 0, []]
+                    ['', '2026-12-06', 0, ['boots']]
                 ]) {
                     locationChoice('#ort-land', 'value', country);
                     organizer.zustand().kalender.tag = date;
@@ -1326,7 +1337,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                     holidayRecordsUnchanged: true};
             })()
         """.trimIndent())
-        check(proof.getJSONArray("cases").length() == 29)
+        check(proof.getJSONArray("cases").length() == 37)
         check(proof.getJSONArray("advent").length() == 7)
         check(proof.getJSONArray("nationalCases").length() == 102)
         check(proof.getJSONArray("nationalCountries").length() == 12)

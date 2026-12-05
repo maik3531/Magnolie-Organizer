@@ -180,10 +180,16 @@
       { d: "M53 51L69 28M65 24L73 30Q77 33 79 29Q80 27 77 25L69 19Q66 17 64 20Q62 22 65 24Z", fill: "none", "data-motif-part": "drawbar" }
     ],
     "carnival-mask": [
-      { d: "M10 28Q24 21 36 32Q40 35 44 32Q56 21 70 28Q72 43 61 53Q52 61 43 52Q40 49 37 52Q28 61 19 53Q8 43 10 28Z", fill: "none", "data-motif-part": "mask-outline" },
-      { d: "M17 35Q25 31 34 41Q26 48 19 44Q16 40 17 35ZM63 35Q55 31 46 41Q54 48 61 44Q64 40 63 35Z", fill: "none", "data-motif-part": "eyeholes" },
-      { d: "M15 47Q3 52 12 59Q19 65 9 71M65 47Q77 52 68 59Q61 65 71 71", fill: "none", "data-motif-part": "ribbons" },
-      { d: "M17 14L22 17M32 13L35 9L38 13M48 12L45 17M60 14L66 19M38 67L42 63L46 67L42 71Z", fill: "none", "data-motif-part": "confetti" }
+      { d: "M19 28Q40 22 61 28L58 49Q55 65 40 74Q25 65 22 49Z", fill: "none", "data-motif-part": "mask-outline" },
+      { d: "M18 28L11 13L30 20L40 10L50 20L69 13L62 28Q40 22 18 28Z", fill: "none", "data-motif-part": "harlequin-cap" },
+      { d: "M13 10A2 2 0 1 1 9 10A2 2 0 1 1 13 10ZM42 6A2 2 0 1 1 38 6A2 2 0 1 1 42 6ZM71 10A2 2 0 1 1 67 10A2 2 0 1 1 71 10Z", "data-motif-part": "bells" },
+      { d: "M25 36Q30 31 35 37Q30 43 25 36ZM45 37Q50 31 55 36Q50 43 45 37Z", "data-motif-part": "eyeholes" },
+      { d: "M40 40L37 49H43", fill: "none", "data-motif-part": "nose" },
+      { d: "M29 53Q40 60 51 53Q48 65 40 65Q32 65 29 53Z", "data-motif-part": "mouth" }
+    ],
+    "carnival-streamers": [
+      { d: "M16 12C31 12 30 28 17 28S4 44 20 44S34 62 18 69M41 8C57 15 25 26 41 36S55 53 40 61Q33 65 38 73M65 14C50 22 77 30 64 41S54 57 68 68", fill: "none", "stroke-width": 3, "data-motif-part": "streamers" },
+      { d: "M7 6L11 9L8 13L4 10ZM32 15L35 11L39 14L36 18ZM71 31L76 32L75 37L70 36ZM6 56L11 54L13 59L8 61ZM55 61L59 64L56 68L52 65Z", "data-motif-part": "confetti" }
     ],
     "halloween-pumpkin": [
       { d: "M40 24C28 15 13 21 9 35C3 53 16 69 31 68Q40 74 49 68C65 69 77 55 72 38C69 24 54 17 40 24ZM26 25C19 34 18 49 22 59M54 25C62 34 62 49 58 59", fill: "none", "data-motif-part": "pumpkin-outline" },
@@ -465,7 +471,9 @@
     const daysFromEaster = (value.date.getTime() - easter(value.year).getTime()) / 86400000;
     if (country === "DE" && value.year >= 1991) {
       const valentine = value.month === 2 && value.day === 14;
-      if (daysFromEaster === -48) return valentine ? "valentine-carnival" : "carnival-mask";
+      if (daysFromEaster === -47) return valentine ? "valentine-carnival" : "carnival-mask";
+      if (daysFromEaster === -48 || daysFromEaster === -46)
+        return valentine ? "valentine-carnival-streamers" : "carnival-streamers";
       if (valentine) return "valentine-hearts";
       if (daysFromEaster === 39) return "father-handcart";
     }
@@ -500,10 +508,12 @@
     svg.dataset.connection = connected; svg.dataset.mode = mode; return svg;
   }
   function stamp(kind) {
-    if (kind !== "valentine-carnival" && !Object.hasOwn(shapes, kind)) return null;
-    const parts = kind === "valentine-carnival" ? [
+    const carnival = kind === "valentine-carnival" ? "carnival-mask" :
+      kind === "valentine-carnival-streamers" ? "carnival-streamers" : "";
+    if (!carnival && !Object.hasOwn(shapes, kind)) return null;
+    const parts = carnival ? [
       ...shapes["valentine-hearts"].map(shape => ({ ...shape, transform: "translate(1 1) scale(.56)" })),
-      ...shapes["carnival-mask"].map(shape => ({ ...shape, transform: "translate(31 32) scale(.60)" }))
+      ...shapes[carnival].map(shape => ({ ...shape, transform: "translate(31 32) scale(.60)" }))
     ] : shapes[kind];
     const svg = element("svg", { viewBox: "0 0 80 80", "aria-hidden": "true", focusable: "false" });
     svg.dataset.appearanceWatermark = kind;
@@ -663,7 +673,8 @@
       ["pakjesavond-shoe", "Netherlands", "12-05"], ["polish-memorial-lights", "Poland", "11-01"],
       ["may-lily-of-the-valley", "France", "05-01"],
       ["walpurgis-broom", "Saxony", "04-30"],
-      ["halloween-pumpkin", "Germany", "10-31"], ["carnival-mask", "Germany", "Rosenmontag"],
+      ["halloween-pumpkin", "Germany", "10-31"], ["carnival-mask", "Germany", "Faschingsdienstag"],
+      ["carnival-streamers", "Germany", "Rosenmontag / Aschermittwoch"],
       ["mother-rose", "Germany", "Muttertag"], ["father-handcart", "Germany", "Vatertag"],
       ["childrens-candies", "Germany", "06-01 / 09-20"],
       ["valentine-hearts", "Germany", "02-14"],
