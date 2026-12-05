@@ -25,11 +25,20 @@ git cherry-pick 42f4a8af3b42ab544e1a17a3e931ec07da80b61e
 ```
 
 Die in älteren Issue-Kommentaren genannten Zweige `work/909-christmas-watermarks`
-und `work/910-carnival-watermarks` sowie die Kurzcommits `e0c97d3c` und
-`10529ea49` waren bei dieser Bearbeitung auf GitHub nicht abrufbar.
-Sollten diese Änderungen noch in einem lokalen Codex-Arbeitsstand liegen,
-vor der Übernahme abgleichen und nicht doppelt anwenden. Die hier verlinkten
-Commits enthalten vollständige, abrufbare Änderungen auf der angegebenen Basis.
+und `work/910-carnival-watermarks` waren bei dieser Bearbeitung im öffentlichen
+GitHub-Repository nicht abrufbar. Codex hat während der Bearbeitung klargestellt,
+dass beide im autorisierten **privaten Projekt-Git** liegen und dort zurückgelesen wurden:
+
+- #909: `e0c97d3cda140df2681fd9f0aaceede371f9cf50`
+  ([Klarstellung im Issue](https://github.com/maik3531/Magnolie-Organizer/issues/909#issuecomment-7436521781)).
+- #910: `10529ea496734e7fd8f82e20aa88adfa87ef0994`
+  ([Klarstellung im Issue](https://github.com/maik3531/Magnolie-Organizer/issues/910#issuecomment-7436522044)).
+
+Diese privaten Quellen wurden in diesem Prüflauf nicht eingesehen. Die hier
+verlinkten öffentlichen Commits sind der angeforderte zweite Abrufstand für
+Codex' angekündigten Abgleich. **Vor der Übernahme beide Varianten vergleichen
+und nicht doppelt anwenden.** Die öffentlichen Patches wurden deshalb nicht
+automatisch mit `main` zusammengeführt.
 
 ## Sichtbares Verhalten
 

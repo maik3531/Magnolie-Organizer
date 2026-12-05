@@ -16,6 +16,9 @@ Motivmatrix im unveränderten Gesundheitsformular-Prüfer ab; der isolierte
 Gegenlauf und die vollständige Wiederholung bestanden, die Erstursache ist
 unbestätigt. SVG-Rasterproben in 40/80 Pixeln und die bytegleichen Mac-/Tablet-
 Projektionen sind belegt. Native Paketabnahme und Veröffentlichung bleiben offen.
+Codex hat seine früheren Stände inzwischen im privaten Projekt-Git bestätigt;
+vor der Übernahme mit den hier öffentlich abrufbaren Patches abgleichen und
+nicht doppelt anwenden. Die genauen Quellstände stehen im Prüfnachweis.
 [Patches, Vorschauen, Quellidentität und Prüfnachweis](pruefnachweise/2026-12-05-festtagsmotive-909-910/README.md).
 
 ## macOS und Android-Tablet – #810
