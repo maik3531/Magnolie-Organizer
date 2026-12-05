@@ -75,6 +75,14 @@ if NOTES.exists() and all(path.is_file() for path in (
 
 
 assert f'PROGRAMM_FASSUNG = "{VERSION}"' in text(ROOT / "bin/magnolie-organizer")
+web = text(ROOT / "web/anwendung.js")
+assert re.search(r'^const FASSUNG = "([^"]+)";$', web, re.M).group(1) == VERSION
+assert re.search(r'^const NEU_IN_DIESER_FASSUNG_FASSUNG = "([^"]+)";$', web, re.M).group(1) == VERSION
+notes = json.loads(re.search(r'^const NEU_IN_DIESER_FASSUNG = (\{.*?^\});$', web, re.M | re.S).group(1))
+assert len(notes) == 20
+for locale, items in notes.items():
+    assert len(items) == len(notes["en"]) and all(item.strip() for item in items), locale
+    assert any(not item.startswith("Magnolie Notes ") for item in items[1:]), locale
 version_lock = WORKSPACE / "DESKTOP_VERSION"
 if version_lock.exists():
     assert text(version_lock).strip() == VERSION
