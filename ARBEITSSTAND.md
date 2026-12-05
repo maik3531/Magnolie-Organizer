@@ -1,5 +1,13 @@
 # Aktueller Arbeitsstand
 
+## Direktrelease 2.0.31 – #113
+
+[Organizer, Handbuch und Akonadi 2.0.31 mit Notes 1.0.22](https://github.com/maik3531/Magnolie-Organizer/releases/tag/v2.0.31)
+sind veröffentlicht. Beide READMEs führen zu den geprüften Release-Dateien,
+einschließlich der beiden macOS-DMGs und der eigenständigen Tablet-APK.
+[F-Droid !60603](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/60603)
+verfolgt die separate Aufnahme von Notes 1.0.22 in den F-Droid-Katalog.
+
 ## Notes – plattformübergreifende Release-Prüfung (#899)
 
 Die beiden TCP-Tests für den privaten Notizen- und Aufgabenabgleich prüfen
