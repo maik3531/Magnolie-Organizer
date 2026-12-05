@@ -347,8 +347,14 @@ try {
     ["LI", "2027-08-15", "liechtenstein-lights"],
     ["CZ", "2027-10-28", "czech-proclamation"], ["ES", "2027-10-12", "spanish-ribbon"],
     ["ES", "2027-01-06", "three-kings"], ["IT", "2027-01-06", "befana-stocking"],
-    ["DE", "2027-01-06", "none"], ["DE", "1994-02-14", "valentine-carnival"],
-    ["DE", "2027-02-14", "valentine-hearts"], ["DE", "2027-02-08", "carnival-mask"],
+    ["DE", "2027-01-06", "none"], ["DE", "1994-02-14", "valentine-carnival-streamers"],
+    ["DE", "2027-02-14", "valentine-hearts"], ["DE", "2024-02-14", "valentine-carnival-streamers"],
+    ["DE", "2040-02-14", "valentine-carnival"],
+    ["DE", "2026-02-16", "carnival-streamers"], ["DE", "2026-02-17", "carnival-mask"], ["DE", "2026-02-18", "carnival-streamers"],
+    ["DE", "2027-02-08", "carnival-streamers"], ["DE", "2027-02-09", "carnival-mask"], ["DE", "2027-02-10", "carnival-streamers"],
+    ["DE", "2028-02-28", "carnival-streamers"], ["DE", "2028-02-29", "carnival-mask"], ["DE", "2028-03-01", "carnival-streamers"],
+    ["DE", "2027-02-07", "none"], ["DE", "2027-02-11", "none"], ["AT", "2027-02-08", "none"],
+    ["FR", "2027-02-09", "none"], ["CH", "2027-02-10", "none"], ["", "2027-02-09", "none"],
     ["DE", "2027-05-06", "father-handcart"], ["DE", "2027-05-09", "mother-rose"],
     ["DE", "2027-06-01", "childrens-candies"], ["DE", "2027-09-20", "childrens-candies"],
     ["DE", "2027-10-31", "halloween-pumpkin"], ["DE", "2027-11-20", "none"]
@@ -357,10 +363,17 @@ try {
     const svg = watermark(await showDate(date), expected);
     const parts = {
       "polish-memorial-lights": ["grave-lantern", "flame", "lantern-glass", "flower-stems", "memorial-flowers"],
-      "may-lily-of-the-valley": ["flower-stem", "bell-flowers", "leaves", "ribbon"]
+      "may-lily-of-the-valley": ["flower-stem", "bell-flowers", "leaves", "ribbon"],
+      "carnival-mask": ["mask-outline", "harlequin-cap", "eyeholes", "mouth"],
+      "carnival-streamers": ["streamers", "confetti"],
+      "valentine-carnival": ["first-heart", "second-heart", "mask-outline", "eyeholes", "mouth"],
+      "valentine-carnival-streamers": ["first-heart", "second-heart", "streamers", "confetti"]
     }[expected] ?? [];
     for (const part of parts) {
       assert.ok(svg.querySelector(`path[data-motif-part="${part}"]`)?.getAttribute("d"), part); assertions++;
+    }
+    if (expected.includes("carnival-streamers")) {
+      assert.equal(svg.querySelector('[data-motif-part="mask-outline"], [data-motif-part="mouth"]'), null); assertions++;
     }
   }
   const date = "2027-04-30";
