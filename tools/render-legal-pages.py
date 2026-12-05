@@ -281,23 +281,125 @@ def german_home(text, config):
     return text
 
 
+RELEASE = "https://github.com/maik3531/Magnolie-Organizer/releases"
+
+
+def release_port_assets(downloads):
+    if "port_assets" not in downloads:
+        return {}
+    assets = downloads["port_assets"]
+    if not isinstance(assets, dict) or set(assets) != {"arm64", "x86_64", "tablet"}:
+        raise ValueError("Port downloads require both Mac architectures and the Tablet APK")
+    for arch in ("arm64", "x86_64"):
+        pattern = rf"Magnolie-Organizer-macOS-[0-9][A-Za-z0-9.-]*-{arch}-not-notarized\.dmg"
+        if not isinstance(assets[arch], str) or not re.fullmatch(pattern, assets[arch]):
+            raise ValueError(f"Invalid macOS {arch} download")
+    tablet = assets["tablet"]
+    if (not isinstance(tablet, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.apk", tablet)
+            or tablet.startswith("Magnolie-Notes")):
+        raise ValueError("Invalid standalone Tablet download")
+    return assets
+
+
+def port_buttons(assets_url, port_assets, tablet_label):
+    if not port_assets:
+        return {}
+    links = {
+        key: f'<a class="btn" href="{assets_url}/{port_assets[key]}"><bdi>{escape(label)}</bdi></a>'
+        for key, label in (("arm64", "Apple Silicon · DMG"), ("x86_64", "Intel · DMG"), ("tablet", tablet_label))
+    }
+    return {"mac": links["arm64"] + " " + links["x86_64"], "tablet": links["tablet"]}
+
+
+def primary_port_links(text, version, port_assets, mac_draft, tablet_draft, tablet_final):
+    release = f"{RELEASE}/tag/v{version}"
+    links = port_buttons(f"{RELEASE}/download/v{version}", port_assets, tablet_final)
+    for port, draft_label in (("mac", mac_draft), ("tablet", tablet_draft)):
+        start, end = f"<!-- release-port:{port} -->", f"<!-- /release-port:{port} -->"
+        anchor = links.get(port, f'<a class="btn" href="{release}">{escape(draft_label)}</a>')
+        text, count = re.subn(start + ".*?" + end, lambda match: start + anchor + end, text, flags=re.S)
+        if count != 1:
+            raise ValueError(f"Missing or repeated primary download marker for {port}")
+    return text
+
+
+def release_downloads(text, locale, labels, organizer_version, notes_version, port_assets):
+    release = f"{RELEASE}/tag/v{organizer_version}"
+    assets = f"{RELEASE}/download/v{organizer_version}"
+    download = labels["downloads"]
+    ports = port_buttons(assets, port_assets, f"APK · {download}")
+    cards = (
+        ("Linux", organizer_version, "linux", release),
+        ("Windows", organizer_version, "windows", release),
+        ("macOS", "DMG · Intel · Apple Silicon", "mac", release),
+        ("Magnolie Notes", f"{notes_version} · APK", "notes", f"{assets}/Magnolie-Notes-{notes_version}.apk"),
+        (locale["tablet"], "Magnolie Organizer · APK", "tablet_info", release),
+        (locale["handbook"], organizer_version + " · DEB", "handbook_info",
+         f"{assets}/magnolie-handbuch_{organizer_version}_all.deb"),
+    )
+    rendered = []
+    for name, version, detail, link in cards:
+        note = f'<p>{escape(locale["mac_note"])}</p>' if detail == "mac" else ""
+        fdroid = ('<a class="text-link" href="https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes/"'
+                  ' aria-label="Magnolie Notes · F-Droid">F-Droid</a>') if detail == "notes" else ""
+        default = (f'<a class="btn" href="{link}" aria-label="{escape(name + " · " + download, quote=True)}">'
+                   f'{escape(download)}</a>')
+        buttons = ports.get("tablet" if detail == "tablet_info" else detail, default)
+        rendered.append(
+            f'   <article class="download"><h3><bdi>{escape(name)}</bdi></h3>'
+            f'<p class="platform-detail"><bdi>{escape(version)}</bdi></p>'
+            f'<p>{escape(locale[detail])}</p>{note}'
+            f'{buttons}{fdroid}</article>'
+        )
+    intro = escape(locale["intro"].format(organizer=organizer_version, notes=notes_version))
+    linux_note = escape(locale["linux_note"])
+    section = (f'\n  <p>{intro}</p>\n  <div class="downloads">\n'
+               + "\n".join(rendered) + f'\n  </div>\n  <p>{linux_note}</p>\n ')
+    pattern = r'(<section id="downloads"[^>]*>\s*<h2 id="downloads-title">.*?</h2>).*?(</section>)'
+    result, count = re.subn(pattern, lambda match: match[1] + section + match[2], text, flags=re.S)
+    if count != 1:
+        raise ValueError("Missing or repeated localized homepage download section")
+    return result
+
+
 def outputs():
     config, operator, translations = load_data()
+    downloads = json.loads((DATA / "release-downloads.json").read_text(encoding="utf-8"))
+    organizer_version, notes_version = downloads["organizer_version"], downloads["notes_version"]
+    if not all(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) for version in (organizer_version, notes_version)):
+        raise ValueError("Invalid version in the release downloads")
+    port_assets = release_port_assets(downloads)
     result = {}
     for code in translations:
         for kind in ("imprint", "privacy"):
             result[str(page_path(code, kind))] = legal_page(config, operator, translations, code, kind)
 
     root_text = (ROOT / 'index.html').read_text(encoding='utf-8')
+    root_text = primary_port_links(root_text, organizer_version, port_assets,
+                                   "Mac-DMGs ansehen", "Tablet-APK ansehen", "Tablet-APK herunterladen")
     root_text = homepage(config, translations, 'de', 'index.html', root_text)
     if 'data-browser-language' not in root_text:
         root_text = root_text.replace('<head>', '<head>\n<script src="assets/language.js" data-browser-language></script>', 1)
     result['index.html'] = root_text
     result['de/index.html'] = german_home(root_text, config)
-    result['en/index.html'] = homepage(config, translations, 'en', 'en/index.html', (ROOT / 'en/index.html').read_text(encoding='utf-8'))
+    english = (ROOT / 'en/index.html').read_text(encoding='utf-8')
+    english = primary_port_links(english, organizer_version, port_assets,
+                                 "View Mac DMGs", "View the tablet APK", "Download the tablet APK")
+    result['en/index.html'] = homepage(config, translations, 'en', 'en/index.html', english)
 
     sorbian = json.loads((DATA / 'hsb-home.json').read_text(encoding='utf-8'))
     sorbian_template = (ROOT / 'tools/templates/hsb-home.html').read_text(encoding='utf-8')
+    download_locales = downloads["languages"]
+    if set(download_locales) != set(translations) - {"de", "en"}:
+        raise ValueError("Localized release downloads must cover every international homepage")
+    fields = {"tablet", "handbook", "intro", "linux", "windows", "mac", "mac_note", "notes",
+              "tablet_info", "handbook_info", "linux_note"}
+    for code, locale in download_locales.items():
+        if (set(locale) != fields or
+                any(not isinstance(value, str) or not value.strip() for value in locale.values())):
+            raise ValueError(f"Incomplete release downloads for {code}")
+        if locale["intro"].count("{organizer}") != 1 or locale["intro"].count("{notes}") != 1:
+            raise ValueError(f"Missing release versions in the download introduction for {code}")
     for entry in config['languages']:
         code = entry['code']
         if code in {'de', 'en'}:
@@ -309,6 +411,8 @@ def outputs():
                 raise ValueError('Unresolved Sorbian homepage text')
         else:
             text = (ROOT / path).read_text(encoding='utf-8')
+        text = release_downloads(text, download_locales[code], translations[code]["labels"],
+                                 organizer_version, notes_version, port_assets)
         result[path] = homepage(config, translations, code, path, text)
 
     press = (ROOT / 'presse/index.html').read_text(encoding='utf-8')

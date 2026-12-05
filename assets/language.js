@@ -5,7 +5,8 @@
   if (!root || !root.document || !root.navigator) return;
   var script = root.document.currentScript;
   if (!script || !script.hasAttribute("data-browser-language")) return;
-  var preferences = root.navigator.languages || [root.navigator.language];
+  var preferences = root.navigator.languages;
+  if (!preferences || !preferences.length) preferences = [root.navigator.language];
   var target = language.destination(root.location.href, script.src, preferences);
   if (target) root.location.replace(target);
 })(typeof window !== "undefined" ? window : null, function () {

@@ -201,6 +201,18 @@ check("script cache query does not change the hosting path", () => {
     "https://example.test/site/assets/language.js?v=713", ["en"]), "https://example.test/site/en/");
 });
 
+check("browser startup uses the single browser language when the preference list is empty", () => {
+  const redirects = [];
+  const window = {
+    document: { currentScript: { hasAttribute: () => true, src: "https://example.test/assets/language.js" } },
+    navigator: { languages: [], language: "fr-CA" },
+    location: { href: "https://example.test/#download", replace: target => redirects.push(target) },
+  };
+  new vm.Script(fs.readFileSync(scriptPath, "utf8"), { filename: scriptPath })
+    .runInNewContext({ window, URL }, { timeout: 1000 });
+  assert.deepEqual(redirects, ["https://example.test/intl/fr/#downloads"]);
+});
+
 if (failures.length) {
   console.error(`Website language routing: ${passed} passed, ${failures.length} failed.\n\n${failures.join("\n\n")}`);
   process.exitCode = 1;

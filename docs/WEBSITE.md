@@ -65,6 +65,17 @@ Die nicht generierten HTML-, CSS- und JavaScript-Quellen direkt bearbeiten.
 `index.html` bleibt die deutsche Hauptvorlage; daraus wird zusätzlich die
 feste deutsche Sprachadresse erzeugt. Den Routing-Code in
 `tools/templates/language.js` ändern; `assets/language.js` wird daraus erstellt.
+Die Downloadkarten der 18 weiteren Sprachseiten werden aus
+`assets/legal-locales/release-downloads.json` erzeugt. Bei einer Freigabe die
+Versionen und Paketlinks zusammen mit den deutschen und englischen
+Downloadkarten aktualisieren. Nur die tatsächlich veröffentlichten
+Release-Dateien verlinken; den Hinweis zu fehlender Apple-Notarisierung direkt
+bei den macOS-Downloads belassen.
+Die Startseiten zeigen echte Programmaufnahmen der Linux-Ausgabe mit
+synthetischen Beispieldaten, jeweils unter `assets/screenshots/<Sprachcode>/`.
+Beim Austausch einer Wochenaufnahme auch die Bildmaße und Vorschauverweise
+für soziale Netzwerke auf der betreffenden Seite aktualisieren. Die
+obersorbische Seite verwendet dafür `tools/templates/hsb-home.html`.
 Die Presseliste zugleich
 in `docs/PRESSE.md` pflegen. In der Navigation aller Sprachseiten ist die
 Presseschau verlinkt. Interne Links bleiben relativ, damit die Website sowohl
