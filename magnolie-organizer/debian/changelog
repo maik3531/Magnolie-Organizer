@@ -1,3 +1,10 @@
+magnolie-organizer (2.0.34) unstable; urgency=medium
+
+  * Zeigt zwei synchronisierte Kopien desselben ganztägigen Festtags einmal.
+  * Zeigt die Freigabeaktionen nur im aufgeklappten Kontaktabgleich.
+
+ -- Maik Walter <maik3531@gmail.com>  Sat, 05 Dec 2026 06:35:00 +0100
+
 magnolie-organizer (2.0.33) unstable; urgency=medium
 
   * Zeigt die vollständigen Versionshinweise in allen Oberflächensprachen.

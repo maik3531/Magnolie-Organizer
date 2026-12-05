@@ -24,7 +24,7 @@ changelog_versions = re.findall(r"^magnolie-organizer \(([^)]+)\)",
 # shared update manifest retain the coordinated 2.0.31 release.
 DEB_VERSION = changelog_versions[0]
 VERSION = "2.0.31"
-assert DEB_VERSION == "2.0.33" and VERSION in changelog_versions[1:]
+assert DEB_VERSION == "2.0.34" and VERSION in changelog_versions[1:]
 from release_gate import BOOTSTRAP_VERSION as PUBLISHED_VERSION
 INTERNAL_NOTE = re.compile(
     r"(REVIEW|ENTWURF|OFFENE[-_ ]?PUNKTE|ANALYSE|PLAN|AUDIT).*\.md$", re.I)

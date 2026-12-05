@@ -15,22 +15,22 @@
 (function () {
 
   /* Die Fassung erscheint auf der Seite „Über". */
-const FASSUNG = "2.0.33";
+const FASSUNG = "2.0.34";
 const S = (x) => (x === undefined || x === null) ? "" : String(x);
 
-const NEU_IN_DIESER_FASSUNG_FASSUNG = "2.0.33";
+const NEU_IN_DIESER_FASSUNG_FASSUNG = "2.0.34";
 const NEU_IN_DIESER_FASSUNG = {
   "de": [
     "Neu in dieser Version",
     "Die Versionshinweise zeigen wieder die Änderungen am Organizer und die installierte Version.",
-    "Identische Gedenk- und Feiertage erscheinen im Kalender einmal. Die Grundmotive der Wochenansicht erscheinen automatisch.",
+    "Identische Gedenk- und Feiertage erscheinen im Kalender einmal, auch wenn derselbe ganztägige Festtag über zwei Quellen synchronisiert wurde. Die Grundmotive der Wochenansicht erscheinen automatisch.",
     "Eine abgeschlossene Updateprüfung verwirft die offene Vorschau beim Kontaktimport nicht mehr.",
     "Magnolie Notes 1.0.22"
   ],
   "en": [
     "What's new in this version",
     "Release notes again show the changes to Organizer and the installed version.",
-    "Identical observances and holidays appear once in the calendar. The built-in motifs appear automatically in the week view.",
+    "Identical observances and holidays appear once in the calendar, including all-day observances synced from two sources. The built-in motifs appear automatically in the week view.",
     "Completing an update check no longer cancels an open contact import preview.",
     "Magnolie Notes 1.0.22"
   ],
@@ -11835,9 +11835,18 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     const notiz = terminIdentitaetsText(termin.notiz);
     const ort = terminIdentitaetsText(termin.ort);
     const istGedenktag = text => /^(gedenktag|observance|memorial day)$/i.test(text);
-    if (![notiz, ort, ...(termin.kategorien || "").split(",").map(text => text.trim())].some(istGedenktag)) return true;
-    // Collapse identical observances in the calendar view only.
-    const schluessel = JSON.stringify([terminIdentitaet(termin), ort, notiz]);
+    const markiert = [notiz, ort, ...(termin.kategorien || "").split(",").map(text => text.trim())].some(istGedenktag);
+    // The same all-day calendar item can be synced as a normalized date or
+    // as a raw iCalendar DATE. Use its external UID, never just its title,
+    // when the provider did not supply an explicit observance marker.
+    const importiert = termin.sync && termin.uid &&
+      kalenderRohFeld(termin, "TRANSP").toUpperCase() === "TRANSPARENT" &&
+      !istWiederkehrend(termin) && !kalenderRohFeld(termin, "RECURRENCE-ID");
+    if (!markiert && !importiert) return true;
+    const inhalt = [terminIdentitaet(termin), ort, notiz];
+    const schluessel = JSON.stringify(markiert ? inhalt : [...inhalt, termin.uid,
+      termin.kategorien, termin.akzentFarbe, termin.vorlaeufig, termin.kostenstelle, termin.kunde,
+      termin.standardErinnerung, kalenderRohFeld(termin, "STATUS")]);
     if (gesehen.has(schluessel)) return false;
     gesehen.add(schluessel);
     return true;
@@ -35300,10 +35309,34 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     for (const field of ["adressbuchUid", "beimStart", "erfolgsmeldungen", "kontaktNeuereBevorzugen"])
       if (values[field] !== undefined) settings[field] = values[field];
   }
+  function baueKontaktAbgleich(wahl, stand) {
+    if (stand?.verfuegbar !== true) return null;
+    if (stand.freigaben === 0) {
+      // Missing usable access does not revoke the existing SaveACK correlation.
+      if (originalKontaktFreigaben > 0 && !originalKontaktDauerNachweis) originalKontaktGeneration++;
+      originalKontaktFreigaben = 0;
+    }
+    const abgleich = el("details");
+    abgleich.id = "sync-kontaktabgleich";
+    abgleich.open = wahl.querySelector("#sync-kontaktabgleich")?.open === true;
+    const knoepfe = el("div", "knopfreihe");
+    knoepfe.append(knopf(_("Original contact sources"), "", () => {
+      if (originalKontaktFreigabeAnfrage || originalKontaktLauf || originalKontaktSpeicher) return;
+      nachDauerhaftemSpeichern(() => {
+        originalKontaktFreigabeAnfrage = crypto.randomUUID();
+        if (!Bruecke.sende({ cmd: "kontakt_originalquellen_freigabe", requestId: originalKontaktFreigabeAnfrage }))
+          originalKontaktFreigabeAnfrage = "";
+      });
+    }), knopf(_("Revoke"), "", () => originalKontaktUpdatesWiderrufen(true)));
+    abgleich.append(el("summary", null, _("Contact synchronization")), knoepfe);
+    return abgleich;
+  }
+
   function fuelleEdsAuswahl(nutzlast) {
     const status = $("#sync-status");
     const wahl = $("#sync-wahl");
     if (!status || !wahl) return;
+    const kontaktAbgleich = baueKontaktAbgleich(wahl, nutzlast.originalKontaktUpdates);
     wahl.textContent = "";
     const syncKnopf = $("#sync-jetzt");
     const kalender = nutzlast.alleKalender || nutzlast.kalender || [];
@@ -35311,6 +35344,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     if (!nutzlast.verfuegbar && !kalender.length && !adressbuecher.length) {
       status.textContent = _("System internet accounts") + ": " + _("Unavailable");
       if (syncKnopf) syncKnopf.disabled = true;
+      if (kontaktAbgleich) wahl.append(kontaktAbgleich);
       return;
     }
     if (syncKnopf && !syncLaeuft) syncKnopf.disabled = false;
@@ -35352,24 +35386,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     }
     wahl.append(kalListe);
 
-    if (nutzlast.originalKontaktUpdates?.verfuegbar === true) {
-      if (nutzlast.originalKontaktUpdates.freigaben === 0) {
-        // Missing usable access is not a human revoke. Keep the authenticated
-        // SaveACK correlation for a known waiting run and its native return.
-        if (originalKontaktFreigaben > 0 && !originalKontaktDauerNachweis) originalKontaktGeneration++;
-        originalKontaktFreigaben = 0; // Status/discovery never grants delivery.
-      }
-      const knoepfe = el("div", "knopfreihe");
-      knoepfe.append(knopf(_("Original contact sources"), "", () => {
-        if (originalKontaktFreigabeAnfrage || originalKontaktLauf || originalKontaktSpeicher) return;
-        nachDauerhaftemSpeichern(() => {
-          originalKontaktFreigabeAnfrage = crypto.randomUUID();
-          if (!Bruecke.sende({ cmd: "kontakt_originalquellen_freigabe", requestId: originalKontaktFreigabeAnfrage }))
-            originalKontaktFreigabeAnfrage = "";
-        });
-      }), knopf(_("Revoke"), "", () => originalKontaktUpdatesWiderrufen(true)));
-      wahl.append(knoepfe);
-    }
+    if (kontaktAbgleich) wahl.append(kontaktAbgleich);
 
     if (nutzlast.buchOk || adressbuecher.length) {
       const adrWahl = auswahlFeld(
