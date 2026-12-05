@@ -121,6 +121,20 @@ class ParserTests(unittest.TestCase):
         self.assertTrue(native.startup_error(line + '\nFATAL EXCEPTION: main'))
         self.assertTrue(native.startup_error(line + '\n E chromium: renderer process terminated'))
 
+    def test_only_missing_code_cache_explains_the_next_index_error_from_same_thread(self):
+        prefix = '12-05 10:27:17.541  3172  3278 E chromium: '
+        index = prefix + '[ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk'
+        for name in ('js', 'wasm'):
+            missing = (prefix + '[ERROR:simple_file_enumerator.cc(21)] opendir '
+                       f'/data/user/0/{PACKAGE}/cache/WebView/Default/HTTP Cache/Code Cache/{name}: '
+                       'No such file or directory (2)')
+            with self.subTest(cache=name):
+                self.assertFalse(native.startup_error(missing + '\n' + index))
+                self.assertTrue(native.startup_error(missing + '\n' + index.replace('3278', '3279')))
+                self.assertTrue(native.startup_error(missing.replace('No such file or directory (2)', 'Permission denied (13)')))
+                self.assertTrue(native.startup_error(missing + '\n' + index + '\nFatal signal 11'))
+        self.assertTrue(native.startup_error(index))
+
     def test_only_exact_package_main_process_is_selected(self):
         text = 'PID NAME\n1 init\n2 ' + PACKAGE + '\n3 ' + PACKAGE + '.beta\n4 ' + PACKAGE + ':service\n'
         self.assertEqual(native.app_pids(text, PACKAGE), [2])

@@ -174,11 +174,26 @@ def startup_error(log):
     # WebView 124 can deliberately leave an empty variations seed file when
     # its service has no new seed. Keep the line in evidence, but require
     # actual app readiness and rendered content before treating startup as OK.
-    empty_seed = re.compile(
-        r"\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+\s+\d+\s+\d+\s+E\s+chromium\s*:"
-        r" \[(?:\d+/\d+\.\d+:)?ERROR:variations_seed_loader\.cc\(37\)\] Seed missing signature\.")
+    chromium = (r"\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+\s+(\d+)\s+(\d+)\s+E\s+chromium\s*:"
+                r" \[(?:\d+/\d+\.\d+:)?ERROR:")
+    empty_seed = re.compile(chromium + r"variations_seed_loader\.cc\(37\)\] Seed missing signature\.")
+    missing_code_cache = re.compile(
+        chromium + r"simple_file_enumerator\.cc\(21\)\] opendir "
+        r"/data/user/0/io\.gitlab\.maik3531\.magnolieorganizer\.tablet/"
+        r"cache/WebView/Default/HTTP Cache/Code Cache/(?:js|wasm): No such file or directory \(2\)")
+    cache_index = re.compile(chromium + r"simple_index_file\.cc\(614\)\] Could not reconstruct index from disk")
     failure = re.compile(r"FATAL EXCEPTION|Fatal signal|\bANR in\b|\bE\s+chromium\s*:")
-    return any(failure.search(line) and not empty_seed.fullmatch(line) for line in log.splitlines())
+    cache_thread = None
+    for line in log.splitlines():
+        missing = missing_code_cache.fullmatch(line)
+        index = cache_index.fullmatch(line)
+        # A first-start code cache need not exist. Keep both lines in the
+        # receipt; a standalone index error or one from another thread fails.
+        if (failure.search(line) and not empty_seed.fullmatch(line) and not missing and
+                not (index and index.groups() == cache_thread)):
+            return True
+        cache_thread = missing.groups() if missing else None
+    return False
 
 
 def cold_start(adb, owner, package, evidence, stage):
