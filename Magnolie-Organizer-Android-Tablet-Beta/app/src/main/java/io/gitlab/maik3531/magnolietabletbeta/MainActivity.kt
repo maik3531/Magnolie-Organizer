@@ -866,15 +866,14 @@ class MainActivity : Activity() {
         val document = html.toByteArray(Charsets.UTF_8)
         require(document.size <= MAX_BYTES)
         check(!printing)
+        val view = WebView(this)
         printing = true
-        val view = WebView(this); secureSettings(view); view.settings.javaScriptEnabled=false
         val documentUrl = "$ORIGIN/print/${java.util.UUID.randomUUID()}"
         printViews.add(view)
         var printStarted = false
         fun release() {
             if (!printViews.remove(view)) return
-            view.destroy()
-            printing = false
+            try { view.destroy() } finally { printing = false }
         }
         fun documentFailed(request: WebResourceRequest) {
             if (request.isForMainFrame && !printStarted && view in printViews) {
@@ -882,36 +881,59 @@ class MainActivity : Activity() {
                 respond("error", getString(R.string.failed))
             }
         }
-        view.webViewClient = object : WebViewClient() {
-            override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse =
-                if (r.isForMainFrame && r.method == "GET" && r.url.toString() == documentUrl)
-                    WebResourceResponse("text/html", "UTF-8", 200, "OK", mapOf("Cache-Control" to "no-store"), ByteArrayInputStream(document))
-                else blocked()
-            override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest) = true
-            override fun onReceivedError(v: WebView, r: WebResourceRequest, error: WebResourceError) = documentFailed(r)
-            override fun onReceivedHttpError(v: WebView, r: WebResourceRequest, response: WebResourceResponse) = documentFailed(r)
-            override fun onPageFinished(v: WebView, url: String) {
-                if (url != documentUrl || printStarted || v !in printViews) return
-                printStarted = true
-                val delegate = v.createPrintDocumentAdapter(appName)
-                val adapter = object : android.print.PrintDocumentAdapter() {
-                    override fun onStart() = delegate.onStart()
-                    override fun onLayout(old: android.print.PrintAttributes?, new: android.print.PrintAttributes?,
-                        signal: android.os.CancellationSignal?, callback: LayoutResultCallback?, extras: Bundle?) =
-                        delegate.onLayout(old,new,signal,callback,extras)
-                    override fun onWrite(pages: Array<out android.print.PageRange>?, destination: android.os.ParcelFileDescriptor?,
-                        signal: android.os.CancellationSignal?, callback: WriteResultCallback?) =
-                        delegate.onWrite(pages,destination,signal,callback)
-                    override fun onFinish() {
-                        try { delegate.onFinish() } finally { release() }
+        try {
+            secureSettings(view); view.settings.javaScriptEnabled=false
+            view.webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse =
+                    if (r.isForMainFrame && r.method == "GET" && r.url.toString() == documentUrl)
+                        WebResourceResponse("text/html", "UTF-8", 200, "OK", mapOf("Cache-Control" to "no-store"), ByteArrayInputStream(document))
+                    else blocked()
+                override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest) = true
+                override fun onReceivedError(v: WebView, r: WebResourceRequest, error: WebResourceError) = documentFailed(r)
+                override fun onReceivedHttpError(v: WebView, r: WebResourceRequest, response: WebResourceResponse) = documentFailed(r)
+                override fun onRenderProcessGone(v: WebView, detail: RenderProcessGoneDetail): Boolean {
+                    if (v !== view) return false
+                    if (v in printViews) {
+                        release()
+                        respond("error", getString(R.string.failed))
+                    }
+                    return true
+                }
+                override fun onPageFinished(v: WebView, url: String) {
+                    if (url != documentUrl || printStarted || v !in printViews) return
+                    printStarted = true
+                    val delegate = try { v.createPrintDocumentAdapter(appName) } catch (_: Exception) {
+                        release(); respond("error", getString(R.string.failed)); return
+                    }
+                    val adapter = object : android.print.PrintDocumentAdapter() {
+                        override fun onStart() { if (view in printViews) delegate.onStart() }
+                        override fun onLayout(old: android.print.PrintAttributes?, new: android.print.PrintAttributes?,
+                            signal: android.os.CancellationSignal?, callback: LayoutResultCallback?, extras: Bundle?) {
+                            if (view in printViews) delegate.onLayout(old,new,signal,callback,extras)
+                            else callback?.onLayoutFailed(getString(R.string.failed))
+                        }
+                        override fun onWrite(pages: Array<out android.print.PageRange>?, destination: android.os.ParcelFileDescriptor?,
+                            signal: android.os.CancellationSignal?, callback: WriteResultCallback?) {
+                            if (view in printViews) delegate.onWrite(pages,destination,signal,callback)
+                            else callback?.onWriteFailed(getString(R.string.failed))
+                        }
+                        override fun onFinish() {
+                            if (view !in printViews) return
+                            try { delegate.onFinish() } finally { release() }
+                        }
+                    }
+                    try { getSystemService(PrintManager::class.java).print(appName,adapter,null) }
+                    catch (_: Exception) {
+                        try { adapter.onFinish() } finally { respond("error",getString(R.string.failed)) }
                     }
                 }
-                try { getSystemService(PrintManager::class.java).print(appName,adapter,null) }
-                catch (_: Exception) { adapter.onFinish(); respond("error",getString(R.string.failed)) }
             }
+            // No bridge, JavaScript, external resources or automatic success message in print documents.
+            view.loadUrl(documentUrl)
+        } catch (error: Exception) {
+            release()
+            throw error
         }
-        // No bridge, JavaScript, external resources or automatic success message in print documents.
-        view.loadUrl(documentUrl)
     }
     override fun onPause() { if (ready) web.evaluateJavascript("window.Tablet.flush()",null); super.onPause() }
     override fun onResume() { super.onResume(); if (ready) work { AndroidStore.vault(this).read()?.let {scheduleReminders(this,it)} } }
@@ -929,6 +951,9 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         cancelHolidayFetch(); cancelAccountDiscovery(); cancelSystemSources(); network.shutdownNow(); accountNetwork.shutdownNow(); systemSourceWorker.shutdownNow(); calendarImportWorker.shutdownNow()
         generation++; ready=false; startupReadyAtElapsed=0L; proxy=null; documentSession=null; documentRequests.cancel()
-        printViews.forEach { it.destroy() }; web.destroy(); super.onDestroy()
+        val closingPrintViews = printViews.toList()
+        printViews.clear()
+        printing = false
+        closingPrintViews.forEach { it.destroy() }; web.destroy(); super.onDestroy()
     }
 }
