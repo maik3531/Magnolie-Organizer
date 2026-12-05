@@ -21,7 +21,7 @@ if (sourceWeb === output) throw new Error("Handbuchquelle und Buildziel müssen 
 
 fs.rmSync(output, { recursive: true, force: true });
 fs.cpSync(sourceWeb, output, { recursive: true });
-for (const name of ["inhalt.js", ...fs.readdirSync(path.join(output, "i18n"))
+for (const name of ["inhalt.js", "platform.js", ...fs.readdirSync(path.join(output, "i18n"))
   .filter((name) => name.endsWith(".js")).map((name) => path.join("i18n", name))]) {
   const file = path.join(output, name);
   const content = fs.readFileSync(file, "utf8")
