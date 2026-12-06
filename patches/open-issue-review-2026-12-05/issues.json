@@ -3,9 +3,11 @@
   "main": "a85dd5c394a9097d9b8e688bddb8e187139c700b",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
-    "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a"
+    "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
+    "notes_source_tag": "notes-v1.0.22",
+    "notes_source_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c"
   },
-  "open_count": 102,
+  "open_count": 103,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -36,7 +38,8 @@
       935,
       937,
       936,
-      938
+      938,
+      941
     ],
     "removed": [
       245,
@@ -196,19 +199,20 @@
       "number": 156,
       "title": "Native Online-Konten: Providerfähigkeiten und Google-Rückabgleich tatsächlich prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/156",
-      "updated": "2026-11-27T18:01:29Z",
-      "comments": 0,
-      "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Vorhandene Providerimplementierung weiterverwenden und ausschließlich konkrete native Matrixreste nachweisen; nur bei reproduziertem neuen Fehler patchen.",
-      "evidence": "",
+      "updated": "2026-12-06T18:15:03Z",
+      "comments": 2,
+      "priority": "P1",
+      "status": "Weiterhin relevant – negative ECal-Schreibquittung in den Originalmethoden reproduziert; enger Korrekturpatch geprüft geliefert; tatsächlicher Google-Rückabgleich und native Rechte offen",
+      "next": "Teilpatch integriert prüfen: regulärer Sync mit negativer Quittung, Cursor, Tombstone, Jahrestag; reale GI-Bindung und unabhängiges Server-Rücklesen, EDS-Readonly-Rechte für Kalender und Adressbuch. #275/#290 nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/156#issuecomment-7462318667",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Kein zusätzlich anzuwendender Patch und kein neuer bestätigter Adapterfehler im Issue.",
         "remaining": "Konkrete installierte Anbieterquellen, Rechte, Save/Sync/Provider-Rücklesen; ursprünglicher Google-Rücksyncbericht bleibt unbestätigt."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Quell-/Methodenvergleich, 18/42 → 42/42 kontrollierte Python-Bedingungen; 3 Hunks auf beiden vollständigen Quellpins vorwärts/rückwärts geprüft; native Abnahme offen",
+      "ownership": "Eigener abgegrenzter Teilpatch geprüft übergeben; keine aktive Reservierung aus diesem Lauf",
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/4a03cf20152503bcfb357de94e313663696840cc/patches/open-issue-review-2026-12-05/eds-calendar-write-156.patch"
     },
     {
       "number": 161,
@@ -1875,6 +1879,19 @@
       },
       "review_level": "Inventur, keine aktuelle fachliche Freigabe",
       "ownership": "In Bearbeitung durch Codex laut aktuellem Thread"
+    },
+    {
+      "number": 941,
+      "title": "Notes: SAVED nach langer MediaStore-Veröffentlichung an das Original binden",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/941",
+      "updated": "2026-12-06T18:13:49Z",
+      "comments": 0,
+      "priority": "P1",
+      "status": "NEUPRÜFUNG OFFEN – Notes-Quellbefund laut #941: kurze Startfrist kann SAVED nach langer MediaStore-Veröffentlichung blockieren; native Android-Reproduktion offen",
+      "next": "Koordination #936/#914 zuerst; Android-Originalpfad mit langen Finalisierungsschritten, verlorener Antwort, Widerruf, SHA-256, SAVED/END und einmaliger Publikation prüfen. Keine Parallelkorrektur der laufenden Medienarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941",
+      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+      "ownership": "Verwandter aktiver Medienumfang #936/#914; #941 ohne eigene Reservierung im gelesenen Thread, vor Beginn neu prüfen."
     }
   ],
   "closed_followups": [
