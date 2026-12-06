@@ -1,0 +1,36 @@
+diff --git a/Magnolie-Organizer-macOS-Beta/tools/project_ui.py b/Magnolie-Organizer-macOS-Beta/tools/project_ui.py
+--- a/Magnolie-Organizer-macOS-Beta/tools/project_ui.py
++++ b/Magnolie-Organizer-macOS-Beta/tools/project_ui.py
+@@ -643,17 +643,31 @@
+     matching = [value for value in regional_candidates if value in text]
+     if len(matching) != 1:
+         raise ValueError("Canonical UI anchor changed; review the regional projection.")
+-    text = replace_once(text, matching[0], '''    const speichern = knopf(_("Save"), "", () => {
++    text = replace_once(text, matching[0], '''    const speichern = knopf(_("Save"), "", async () => {
+       if (!Bruecke.vorhanden || speichern.disabled) return;
+       speichern.disabled = true;
+       const regional = { language: sprache.value, formatLocale: format.value.trim(),
+         hourCycle: stunden.value, firstDayOfWeek: wochenanfang.value, weekRule: "iso",
+         temperatureUnit: temperatur.value, timeZone: zone.value.trim(),
+         homeCountry: isoLand(heimatland.value, "DE") };
++      if (regional.timeZone !== DATEN.einstellungen.regional.timeZone) {
++        const book = DATEN;
++        try {
++          await mitGeschlossenenEinstellungen(async () => {
++            await sichereZeitzonenVerankerung(new AbortController().signal);
++            if (DATEN !== book || gesperrt) throw new Error("source_changed");
++            if (!Bruecke.sende({ cmd: "regional_einstellungen", regional })) speichern.disabled = false;
++          });
++        } catch {
++          speichern.disabled = false;
++          zettel(_("The regional settings could not be saved."));
++        }
++        return;
++      }
+       nachDauerhaftemSpeichern(() => {
+         if (!Bruecke.sende({ cmd: "regional_einstellungen", regional })) speichern.disabled = false;
+       }, () => { speichern.disabled = false; });
+     });''')
+     text = replace_once(text, '    { id: "ort", name: msgid("Country & holidays") },',
+                         '    { id: "regional", name: msgid("Language and regional display") },\n'
+                         '    { id: "ort", name: msgid("Country & holidays") },')

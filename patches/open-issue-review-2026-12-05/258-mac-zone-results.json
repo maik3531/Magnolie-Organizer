@@ -1,0 +1,363 @@
+{
+  "main": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+  "tag": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "sourceBlobs": {
+    "projector": [
+      "0a0bee675ae51dde1a0f8429448a35f9aaea2f62",
+      "5817e1ebf2811749b2ad6181a2d3b5ad0feb5e22"
+    ],
+    "app": [
+      "3f2420aaedaf2c09973a8ae5ed0c4ce3ad7f587e",
+      "f61b99afa2011f57b0d504378ef008bb3cbe2bd3"
+    ]
+  },
+  "summary": {
+    "before": [
+      10,
+      20
+    ],
+    "after": [
+      20,
+      20
+    ],
+    "releaseBefore": [
+      10,
+      20
+    ],
+    "releaseAfter": [
+      20,
+      20
+    ]
+  },
+  "results": {
+    "before": [
+      {
+        "name": "changed local: wait for save",
+        "pass": true
+      },
+      {
+        "name": "changed local: old TZID saved before native",
+        "pass": false
+      },
+      {
+        "name": "due-only task: old TZID saved",
+        "pass": false
+      },
+      {
+        "name": "changed local: no duplicate native",
+        "pass": true
+      },
+      {
+        "name": "unchanged: wait for save",
+        "pass": true
+      },
+      {
+        "name": "unchanged: no anchoring",
+        "pass": true
+      },
+      {
+        "name": "explicit utc untouched",
+        "pass": true
+      },
+      {
+        "name": "explicit date untouched",
+        "pass": true
+      },
+      {
+        "name": "explicit floating untouched",
+        "pass": true
+      },
+      {
+        "name": "ack: native must not be sent",
+        "pass": true
+      },
+      {
+        "name": "ack: button released",
+        "pass": true
+      },
+      {
+        "name": "switch: native must not be sent",
+        "pass": false
+      },
+      {
+        "name": "switch: button released",
+        "pass": false
+      },
+      {
+        "name": "lock: native must not be sent",
+        "pass": false
+      },
+      {
+        "name": "lock: button released",
+        "pass": false
+      },
+      {
+        "name": "mutate: native must not be sent",
+        "pass": false
+      },
+      {
+        "name": "mutate: button released",
+        "pass": false
+      },
+      {
+        "name": "busy: native must not be sent",
+        "pass": false
+      },
+      {
+        "name": "busy: button released",
+        "pass": false
+      },
+      {
+        "name": "send rejected releases button",
+        "pass": true
+      }
+    ],
+    "after": [
+      {
+        "name": "changed local: wait for save",
+        "pass": true
+      },
+      {
+        "name": "changed local: old TZID saved before native",
+        "pass": true
+      },
+      {
+        "name": "due-only task: old TZID saved",
+        "pass": true
+      },
+      {
+        "name": "changed local: no duplicate native",
+        "pass": true
+      },
+      {
+        "name": "unchanged: wait for save",
+        "pass": true
+      },
+      {
+        "name": "unchanged: no anchoring",
+        "pass": true
+      },
+      {
+        "name": "explicit utc untouched",
+        "pass": true
+      },
+      {
+        "name": "explicit date untouched",
+        "pass": true
+      },
+      {
+        "name": "explicit floating untouched",
+        "pass": true
+      },
+      {
+        "name": "ack: native must not be sent",
+        "pass": true
+      },
+      {
+        "name": "ack: button released",
+        "pass": true
+      },
+      {
+        "name": "switch: native must not be sent",
+        "pass": true
+      },
+      {
+        "name": "switch: button released",
+        "pass": true
+      },
+      {
+        "name": "lock: native must not be sent",
+        "pass": true
+      },
+      {
+        "name": "lock: button released",
+        "pass": true
+      },
+      {
+        "name": "mutate: native must not be sent",
+        "pass": true
+      },
+      {
+        "name": "mutate: button released",
+        "pass": true
+      },
+      {
+        "name": "busy: native must not be sent",
+        "pass": true
+      },
+      {
+        "name": "busy: button released",
+        "pass": true
+      },
+      {
+        "name": "send rejected releases button",
+        "pass": true
+      }
+    ],
+    "releaseBefore": [
+      {
+        "name": "changed local: wait for save",
+        "pass": true
+      },
+      {
+        "name": "changed local: old TZID saved before native",
+        "pass": false
+      },
+      {
+        "name": "due-only task: old TZID saved",
+        "pass": false
+      },
+      {
+        "name": "changed local: no duplicate native",
+        "pass": true
+      },
+      {
+        "name": "unchanged: wait for save",
+        "pass": true
+      },
+      {
+        "name": "unchanged: no anchoring",
+        "pass": true
+      },
+      {
+        "name": "explicit utc untouched",
+        "pass": true
+      },
+      {
+        "name": "explicit date untouched",
+        "pass": true
+      },
+      {
+        "name": "explicit floating untouched",
+        "pass": true
+      },
+      {
+        "name": "ack: native must not be sent",
+        "pass": true
+      },
+      {
+        "name": "ack: button released",
+        "pass": true
+      },
+      {
+        "name": "switch: native must not be sent",
+        "pass": false
+      },
+      {
+        "name": "switch: button released",
+        "pass": false
+      },
+      {
+        "name": "lock: native must not be sent",
+        "pass": false
+      },
+      {
+        "name": "lock: button released",
+        "pass": false
+      },
+      {
+        "name": "mutate: native must not be sent",
+        "pass": false
+      },
+      {
+        "name": "mutate: button released",
+        "pass": false
+      },
+      {
+        "name": "busy: native must not be sent",
+        "pass": false
+      },
+      {
+        "name": "busy: button released",
+        "pass": false
+      },
+      {
+        "name": "send rejected releases button",
+        "pass": true
+      }
+    ],
+    "releaseAfter": [
+      {
+        "name": "changed local: wait for save",
+        "pass": true
+      },
+      {
+        "name": "changed local: old TZID saved before native",
+        "pass": true
+      },
+      {
+        "name": "due-only task: old TZID saved",
+        "pass": true
+      },
+      {
+        "name": "changed local: no duplicate native",
+        "pass": true
+      },
+      {
+        "name": "unchanged: wait for save",
+        "pass": true
+      },
+      {
+        "name": "unchanged: no anchoring",
+        "pass": true
+      },
+      {
+        "name": "explicit utc untouched",
+        "pass": true
+      },
+      {
+        "name": "explicit date untouched",
+        "pass": true
+      },
+      {
+        "name": "explicit floating untouched",
+        "pass": true
+      },
+      {
+        "name": "ack: native must not be sent",
+        "pass": true
+      },
+      {
+        "name": "ack: button released",
+        "pass": true
+      },
+      {
+        "name": "switch: native must not be sent",
+        "pass": true
+      },
+      {
+        "name": "switch: button released",
+        "pass": true
+      },
+      {
+        "name": "lock: native must not be sent",
+        "pass": true
+      },
+      {
+        "name": "lock: button released",
+        "pass": true
+      },
+      {
+        "name": "mutate: native must not be sent",
+        "pass": true
+      },
+      {
+        "name": "mutate: button released",
+        "pass": true
+      },
+      {
+        "name": "busy: native must not be sent",
+        "pass": true
+      },
+      {
+        "name": "busy: button released",
+        "pass": true
+      },
+      {
+        "name": "send rejected releases button",
+        "pass": true
+      }
+    ]
+  },
+  "method": "V8 original product methods; controlled doubles; text forward/reverse both pins"
+}
