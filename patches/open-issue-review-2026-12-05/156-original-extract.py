@@ -40,4 +40,3 @@ def eds_event_loeschen(client, uid_wert):
     except TypeError:
         client.remove_object_sync(uid_wert, None, ECal.ObjModType.ALL, None)
 
-

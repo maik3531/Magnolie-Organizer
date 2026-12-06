@@ -48,4 +48,3 @@ def eds_event_loeschen(client, uid_wert):
     if ergebnis is not True:
         raise RuntimeError(_("The calendar backend reported an incomplete result."))
 
-
