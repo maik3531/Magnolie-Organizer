@@ -5,7 +5,7 @@
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a"
   },
-  "open_count": 98,
+  "open_count": 99,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -32,7 +32,8 @@
       924,
       931,
       933,
-      934
+      934,
+      935
     ],
     "removed": [
       245,
@@ -427,19 +428,19 @@
       "number": 290,
       "title": "EDS: Provider-Schreibbeleg und historischen Cache-Auslöser nachverfolgen – Rest #285",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/290",
-      "updated": "2026-11-13T18:26:41Z",
-      "comments": 2,
+      "updated": "2026-12-06T12:25:04Z",
+      "comments": 3,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: external_or_historical",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Als Nachweisrest führen. Keine Blindwrites, Konten-/Quellen-/Cache-Resets oder neue historische Ursachenzuschreibung.",
-      "evidence": "",
+      "status": "Nachweisrest; Präventionsmaßnahmen aus #285 auf Release/main erhalten, historischer Auslöser und tatsächlicher Providerwrite offen",
+      "next": "Nur vorhandene zulässige historische Belege bzw. legitim beauftragten tatsächlichen Providerwrite mit nativer Rücklese-/Speicherquittung verfolgen. Kein Blindwrite, keine Testkontakte, kein Reset.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/290#issuecomment-7457351127",
       "history": {
         "category": "external_or_historical",
         "patch": "Kein ausstehender reproduzierter Quellfehler/Quellpatch in diesem Nachweisissue.",
         "remaining": "Legitim beauftragter tatsächlicher Providerwrite mit Rücklesequittung sowie erreichbare historische Verursachernachweise."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "5 vollständige Dateipaare, 3 blobidentisch, 19/19 statische Textbedingungen je Pin; keine neuen Laufzeittests",
+      "ownership": "Lesende Prüfung abgeschlossen, keine Implementierungsreservierung."
     },
     {
       "number": 292,
@@ -832,19 +833,19 @@
       "number": 500,
       "title": "Fortsetzung #497: zugelassene Windows-Zielgenerationen mit rückrollfestem aktuellem Auswahlowner",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/500",
-      "updated": "2026-11-09T23:52:59Z",
-      "comments": 5,
+      "updated": "2026-12-06T12:25:19Z",
+      "comments": 6,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Vorhandene Zulassungs-/Recoverybausteine weiterverwenden; Getter nicht allein auf Witness.Head umstellen.",
-      "evidence": "",
+      "status": "Teilweise umgesetzt; aktiver Auswahlowner weiter nicht integriert; Codex-Bearbeitungsvermerk offen",
+      "next": "Keine parallele Implementierung; tatsächliche Freigabe und Live-ABA/Drain, Bridge/Renderer und Root1-Originaljob bei dokumentierter Übergabe prüfen. Kein Getter-Umbau auf Witness.Head.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/500#issuecomment-7457354344",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein fertig angeschlossener Laufzeitpatch. ReadNativeMediaDestination delegiert auf ReadOriginalLegacyDestination; bloße Witness-/Stage-Daten erteilen keine IO-Befugnis.",
         "remaining": "Aktiver Auswahlowner, dauerhaft ungültige alte Livekontexte, IO-Drain und tatsächlicher Root1-Datenlebenszyklus."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "6/6 relevante Produkt-/Testblobs zu 8aee0aae auf Tag/main identisch; aktiven Getter vollständig gelesen, kein nativer Neulauf",
+      "ownership": "Letzter Codex-Vermerk 6754692015 weiterhin aktiv; keine eigene Implementierungsreservierung."
     },
     {
       "number": 503,
@@ -1800,6 +1801,24 @@
         "patch": "Kein eigener Patch; #931 zuerst.",
         "remaining": "Geräteuhr-/Zeitzonen-/Zeitwechselmatrix über tatsächliche Schnittstellen und Plattformen."
       }
+    },
+    {
+      "number": 935,
+      "title": "Linux: 12-s-WLAN-Quellprobe bleibt nach SAVED und bestätigtem END beim lokalen Backup aktiv",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/935",
+      "updated": "2026-12-06T12:22:47Z",
+      "comments": 0,
+      "priority": "P1",
+      "status": "NEUPRÜFUNG OFFEN – neuer synthetischer Linux-WLAN-Befund: SAVED/END bestätigt, lokale Backupaktivität nach 12 s noch nicht beendet; auf Basis und #931-Kandidat gemeldet",
+      "next": "Mit #914/#921/#931 koordinieren, lokale Backupzeit nach END messen; 12-s-Grenze und Schutzmechanismen unverändert. Keine konkurrierende Arbeit im Medienumfang.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/935",
+      "history": {
+        "category": "new",
+        "patch": "Kein eigener Patch oder Quelltest",
+        "remaining": "Lokaler Backupabschluss und native Paketabnahme"
+      },
+      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+      "ownership": "Aus laufender Medienprüfung; Zuständigkeit vor Arbeit klären"
     }
   ],
   "closed_followups": [

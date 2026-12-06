@@ -1,3 +1,17 @@
+## 06.12.2026 – #500 Zielgenerationen und #290 EDS-Nachweisrest
+
+**99 offene Issues: 40 mindestens teilweise fachlich neu bewertet, 7 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 52 reine Inventur.** Main `1621618ce8307cc862e476506546d058cfd73833`; Linux/Windows/KDE/Handbuch 2.0.34 und Mac/Tablet 1.0.1 aus v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026 10:18:36 UTC); direkte Notes 1.0.22 unter v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`. GitHub Releases/Assets/Tags frisch geprüft, 0 offene PRs, zweite Issueseite leer. Store 2.0.34.0 laut #113; F-Droid/Play nicht neu live verifiziert. AGENTS/ARBEITSSTAND/#113/#128/#691 und die Fortsetzung gelesen.
+
+[#500](https://github.com/maik3531/Magnolie-Organizer/issues/500#issuecomment-7457354344): 5 C#-Produktdateien und 1 Testdatei des Commits 8aee0aae auf beiden Pins exakt erhalten; aktiver Getter weiterhin Legacy. Codex-Vermerk bleibt aktiv, keine konkurrierende Arbeit. Historische 35 native Gruppen nicht neu ausgeführt. Zulassung/Recovery nicht gleich aktiver Auswahl; Live-ABA/Drain/Root1-Originaljob/Bridge offen.
+
+[#290](https://github.com/maik3531/Magnolie-Organizer/issues/290#issuecomment-7457351127): #285-Prävention und #267-Konsolidierung bestätigt. 5 vollständige Dateipaare, 3 blobidentisch; 19/19 statische Bedingungen je Pin. Private HOME/XDG/Bus-Isolation erhalten, Tests für Write-Fehler, fehlenden Readback und keine automatischen Write-Retries vorhanden. Kein neuer Laufzeitnachweis, kein Testkontakt/Reset; konkreter historischer Auslöser und tatsächlicher legitim beauftragter Providerwrite offen. Kein neuer Produktpatch. [Prüfbericht](open-issue-review-2026-12-05/DESTINATION-EDS-500-290.md).
+
+Neu [#935](https://github.com/maik3531/Magnolie-Organizer/issues/935) P1: synthetischer lokaler Backupabschluss nach bestätigtem SAVED/END auf Basis und #931-Kandidat nach 12 s nicht fertig. #921-Korrektur bereits enthalten, #933 anderer Befund. Keine eigene Reproduktion, keine konkurrierende Medienarbeit.
+
+Nächster freier Aktualitätsabgleich: **#615 – OR6-Verfügbarkeitsinformationen**, zuerst Thread/Zuständigkeit/Quellstand lesen. Aktive Medienumfänge und #500 nicht überschneiden. Gesamtbestand nicht vollständig; keine Pause, kein Produkt-main-Merge, kein Release.
+
+---
+
 ## 06.12.2026 – #243 OR6: integrierte Serienfixe und Grenze der Feldgleichheitsprüfung
 
 **98 offene Issues: 38 mindestens teilweise fachlich neu bewertet, 7 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 53 reine Inventur.** Main `1621618ce8307cc862e476506546d058cfd73833`; Linux/Windows/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 aus v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026 10:18:36 UTC); direkte Notes 1.0.22 unter v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`. GitHub Releases/Tag-Commits/Assets frisch geprüft, 0 offene PRs, zweite Issueseite leer. Microsoft Store 2.0.34.0 laut #113/7446985493; F-Droid/Play nicht neu live verifiziert. AGENTS/ARBEITSSTAND/#113/#128/#691 und #336-Übergabe gelesen.
