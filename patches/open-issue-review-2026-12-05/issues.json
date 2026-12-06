@@ -1,13 +1,13 @@
 {
   "date": "2026-12-06",
-  "main": "6d8f35f0a3172c51178ba6a7f3e7e889edd820b9",
+  "main": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
     "notes_source_tag": "notes-v1.0.22",
     "notes_source_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c"
   },
-  "open_count": 102,
+  "open_count": 103,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -39,7 +39,8 @@
       937,
       936,
       938,
-      941
+      941,
+      946
     ],
     "removed": [
       245,
@@ -940,19 +941,24 @@
       "number": 566,
       "title": "Windows: gemeldete Kontakt-Importkonflikte mit Linux-Verhalten vergleichen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/566",
-      "updated": "2026-11-29T08:38:46Z",
-      "comments": 7,
+      "updated": "2026-12-06T20:57:08Z",
+      "comments": 9,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Keinen CSV-Patch nochmals übernehmen/rebasen. Als verbleibenden Auftrag ausschließlich die konkrete installierte Sammelaktion nachweisen; frühere Quellbelege gelten nicht als persönliche Gesamtursache.",
-      "evidence": "",
+      "status": "Teilweise behoben: alter CSV-Patch vollständig integriert; neuer seitenübergreifender Sammelentscheidungsfehler in Linux/Windows Tag/main reproduziert, enger Korrekturpatch geprüft geliefert; historischer Windows-OR6-Nachweis offen",
+      "next": "Neuen Einzelpatch (nicht alten CSV-Patch) übernehmen, vorhandenen Host-DOM-Runner inkl. neuem page-late-Fall sowie native isolierte Windows-/Linux-Importprobe mit Snapshot/SaveACK und historischem Paketstand durchführen; #572/#574/#898 nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/566#issuecomment-7464799269",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Alle vier verlinkten CSV-/Sammelpatchdateien erreichbar und syntaktisch gültig. Letzter CSV-Einzelpatch SHA af54f87b… vollständig reverse-check auf e7175d1; erneutes Vorwärtsanwenden scheitert erwartbar an bereits vorhandenem Code. Alte Generationen nicht stapeln.",
         "remaining": "Historischer konkreter Paketstand, isolierter Zielbestand, exakte Sammelentscheidung und native Windows-Reproduktion."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Teilabgleich, 8 CSV-Postimages je Pin; 44/56→56/56 V8-Handlerbedingungen, 6 Produkthunks je Pin und 3 Testhunks textuell vorwärts/rückwärts, Syntaxprüfung; keine native DOM-/Paketabnahme",
+      "ownership": "Eigene begrenzte Patchreservierung beendet; vor Folgearbeit neu lesen",
+      "review_date": "2026-12-06",
+      "review_main": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/25d6323de96522e2f9cf05b5deeea6650a1f533b/patches/open-issue-review-2026-12-05/566-bulk-page.patch",
+      "patch_sha256": "aec9b806e01b6cf66f47c5538a9705a89912937da9601de8818741c72c5ab8e1"
     },
     {
       "number": 569,
@@ -1538,8 +1544,8 @@
       "number": 908,
       "title": "Kalender: derselbe Feiertag mit unterschiedlichem Namen aus zwei Quellen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/908",
-      "updated": "2026-12-06T17:33:50Z",
-      "comments": 7,
+      "updated": "2026-12-06T20:27:22Z",
+      "comments": 8,
       "priority": "P1",
       "status": "Aktive Bearbeitung Alias-Patch; Codex: Mac/Tablet-Alias-Dublette auch im Alarm; #928 gemeinsame Abnahme",
       "next": "Kein paralleler Patch; Quellart/Feiertagskennzeichnung und negative Fälle abwarten. Keine konkurrierende Alias-/Alarmkorrektur; #928 gemeinsam verfolgen.",
@@ -1728,8 +1734,8 @@
       "number": 928,
       "title": "Ein Termin oder Anlass, eine Benachrichtigung in allen Organizer-Ausgaben",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/928",
-      "updated": "2026-12-06T17:29:17Z",
-      "comments": 8,
+      "updated": "2026-12-06T20:27:21Z",
+      "comments": 10,
       "priority": "P1",
       "status": "Codex: Mac-/Tablet-/Windows-Quellteilkorrekturen auf main laut Arbeitsstand; Advent-Alias-Entwurf separat, isolierter Linux-D-Bus-Fremdtest 2→1; native Paketabnahme offen",
       "next": "Codex aktiv; #908/#853 abgleichen, finalen C#-/Tablet-Vault-Lauf und Alias-/Paketnachweise abwarten, keine Doppelarbeit.",
@@ -1825,8 +1831,8 @@
       "number": 936,
       "title": "Originalvideos mit mehreren GiB über langsames WLAN und Magnolienbaum zuverlässig fortsetzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/936",
-      "updated": "2026-12-06T19:46:49Z",
-      "comments": 51,
+      "updated": "2026-12-06T20:53:50Z",
+      "comments": 54,
       "priority": "P1",
       "status": "NEUPRÜFUNG OFFEN – Codex aktiv: große Videos, 50-MiB-/400-MiB-Grenzen und unabhängige Transferfrist laut Issue",
       "next": "Hashgebundenen dauerhaften Wiederanlauf über WLAN und tatsächlich eingerichteten Fernweg abnehmen; Unterbrechung, >2/>4 GiB, keine Doppelveröffentlichung; keine konkurrierende Arbeit.",
@@ -1838,8 +1844,8 @@
       "number": 937,
       "title": "Medienautomatik: neue fertige Fotos bei Bestandsänderung ohne manuellen Start abgleichen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/937",
-      "updated": "2026-12-06T19:51:00Z",
-      "comments": 6,
+      "updated": "2026-12-06T20:08:44Z",
+      "comments": 10,
       "priority": "P1",
       "status": "NEUPRÜFUNG OFFEN – Codex aktiv: automatischer Medienanstoß bei neuen/bearbeiteten Originalen fehlt laut Issue",
       "next": "Fertiges neues bzw. bei gleicher Größe/Name/Zeit bearbeitetes Original über produktiven Beobachter/Anstoß erkennen, Offline-Rückkehr und Widerruf prüfen; keine Unterbrechung laufender Transfers. Keine konkurrierende Arbeit.",
@@ -1877,6 +1883,24 @@
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941",
       "review_level": "Inventur, keine aktuelle fachliche Freigabe",
       "ownership": "Verwandter aktiver Medienumfang #936/#914; #941 ohne eigene Reservierung im gelesenen Thread, vor Beginn neu prüfen."
+    },
+    {
+      "number": 946,
+      "title": "Linux-Originalquelle: laufende Blockanforderungen lesen den gesamten Quellcache erneut",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/946",
+      "updated": "2026-12-06T20:48:40Z",
+      "comments": 1,
+      "priority": "P1",
+      "status": "NEUPRÜFUNG OFFEN – Codex aktiv: laufende Blockanforderung liest ganze Quellstufe je Request; laut Fremdprobe 7→1 Blockreads, Integration/Mehr-GiB-Abnahme offen",
+      "next": "Keine konkurrierende Arbeit; Codex-Übernahme und echte Langtransfer-/Paketnachweise #936/#914 abwarten, dann unabhängige Quellen-/Patchprüfung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/946#issuecomment-7464677622",
+      "history": {
+        "category": "implementation_remaining",
+        "patch": "Kein eigener Patch; Codex-Zwischenstand 95d966c7",
+        "remaining": "Öffentliche Quellübernahme, Segment-Fortschritt und native Langtransferabnahme."
+      },
+      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+      "ownership": "In Bearbeitung durch Codex laut aktuellem Thread"
     }
   ],
   "closed_followups": [
@@ -2224,6 +2248,18 @@
       "successor": 936,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/944#issuecomment-7463672285",
       "assessment": "Fremdabschluss: 6d8f35f0 auf main; 68 Tests laut Codex, Ziel-Cache-FD Kapazitätsvorprüfung, verifizierte Stufe erhalten; #936 Paket-/Routenrest."
+    },
+    {
+      "previous": {
+        "number": 945,
+        "title": "Linux-Originalquelle: verschlüsselte Cacheblöcke beim Versiegeln nur einmal zurücklesen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/945",
+        "priority": "P1"
+      },
+      "closed_at": "2026-12-06T20:36:29Z",
+      "successor": 936,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/945#issuecomment-7464501880",
+      "assessment": "Fremdabschluss: b82cff8e auf main; 6→3 pread bei drei Originalblöcken, 5 main-/17 Medienzweigtests laut Codex; laufende Blockanforderungen separat #946, Langtransfer/Paket #936/#914."
     }
   ]
 }
