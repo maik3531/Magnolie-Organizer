@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-06",
+  "date": "2026-12-07",
   "main": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
@@ -7,7 +7,7 @@
     "notes_source_tag": "notes-v1.0.22",
     "notes_source_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c"
   },
-  "open_count": 104,
+  "open_count": 105,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -328,19 +328,23 @@
       "number": 258,
       "title": "Zeitzonenmanagement: IANA/iCalendar-konforme Technik mit einfacher seniorengerechter Oberfläche",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/258",
-      "updated": "2026-11-29T13:39:09Z",
-      "comments": 12,
-      "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): UX-Patch auf aktueller Quelle aufsetzen und bestehende TZID-/Instant-/CAS-Regeln erhalten.",
-      "evidence": "",
+      "updated": "2026-12-06T23:32:32Z",
+      "comments": 14,
+      "priority": "P1",
+      "status": "Teilweise behoben (Desktop-UX/Handbuch/Setupanzeige bereits übernommen); macOS-Zonenwechsel ohne Zeitanker im Host reproduziert; Teilpatch geliefert, native Abnahme offen",
+      "next": "Mac-Projektor/echte SaveACK/WKWebView, Wiederöffnung und ICS mit unverankertem Termin/Aufgabe, UTC/TZID/DATE/floating/Serien sowie erneuter Klick vor Regional-ACK; Tablet-Management/Regionalpfad und bewusste Auswahl im Assistenten getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/258#issuecomment-7467096094",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein separater Übernahmepatch; bestehende Zeittechnik nicht nochmals ersetzen.",
         "remaining": "Einfache automatische Normalansicht, standardmäßig geschlossene Sonderregeln, 20 Sprachfassungen und native Bedienprüfung."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "10/20→20/20 je Pin, tatsächliche V8-Handler-/Anker-/ACK-Methoden mit Doubles; textuelle Hunk-Vorwärts-/Rückwärtsprüfung; kein natives Ergebnis",
+      "ownership": "eigener Teilpatch übergeben; keine aktive eigene Reservierung; Codex vor Weiterarbeit neu lesen",
+      "review_date": "2026-12-07",
+      "review_main": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/ffc7edcc925e7dc5b64bcec4e77db27f59fd72cd/patches/open-issue-review-2026-12-05/258-mac-zone-anchor.patch"
     },
     {
       "number": 272,
@@ -1934,6 +1938,24 @@
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/14d847d82802035b0269a7bb1661d83138e16200/patches/open-issue-review-2026-12-05/947-anniversary-recurrence.patch",
       "patch_git_blob": "086d81dc933a62c97250b1a6ab5951da9fb884d1"
+    },
+    {
+      "number": 948,
+      "title": "Windows x64: Shared-Web-Pakettest mcp-sync-run erreicht den erwarteten Commit nicht",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/948",
+      "updated": "2026-12-06T23:31:10Z",
+      "comments": 0,
+      "priority": "P1",
+      "status": "NEUPRÜFUNG OFFEN – neuer Windows-Paketgatebefund: Shared-Web mcp-sync-run 155/156 Testprogramme, Commit-Übergang fehlt laut Issue",
+      "next": "Exakte Quellpins und Webkopien, SaveACK/commitMessage/negative Kontrollfälle prüfen; Fixture/Timing/Quellabweichung/Paketkomposition trennen. Linux-Übertragbarkeit prüfen. Vor Arbeit Codex-Zuständigkeit frisch abgleichen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/948",
+      "history": {
+        "category": "new",
+        "patch": "Kein eigener Patch oder eigener CI-Nachweis.",
+        "remaining": "Lauf 47697716967 auf ae92d215; vorheriger Lauf 47678178707 auf a85dd5c3 laut Issue grün; tatsächlicher aktueller Fortbestand offen."
+      },
+      "review_level": "Inventur und neuer Issue-Text, keine eigene Quellprüfung",
+      "ownership": "keine Kommentare bei Erstleseprobe; vor Bearbeitung neu prüfen"
     }
   ],
   "closed_followups": [
