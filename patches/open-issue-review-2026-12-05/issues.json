@@ -859,19 +859,19 @@
       "number": 511,
       "title": "Fortsetzung #455: opaque Unicode-JSON-Schlüssel verlustfrei bis zum nativen Mac-Buch erhalten",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/511",
-      "updated": "2026-11-26T08:20:32Z",
-      "comments": 1,
+      "updated": "2026-12-06T01:07:46Z",
+      "comments": 2,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Schutzteilfix nicht wieder anwenden und Scanner nicht isoliert lockern. Für die vollständige Unterstützung fehlt noch ein Ende-zu-Ende-Quellpatch.",
-      "evidence": "",
+      "status": "Weiterhin relevant, teilweise behoben: Schutzteilfix integriert; sichere Ablehnung gleichwertig aussehender verschiedener JSON-Schlüssel in Swift/Linux reproduziert; vollständige Unterstützung fehlt",
+      "next": "Verlustfreie Ganzbuchrepräsentation über Parse/Save/Recovery/DAV/Export entwickeln; bestehende Foundation-Sperre bis zum durchgehenden Nachweis erhalten. Native Intel-/ARM-Abnahme offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/511#issuecomment-7448927170",
       "history": {
         "category": "implementation_remaining",
         "patch": "55a31270 ist ein integrierter Schutzteilfix, kein vollständiger Verlustfreiheitsadapter. Aktuelles Contract.swift nutzt OpaqueUTF8Identity für No-loss-Vergleiche und weist gleichzeitig vorhandene kanonisch äquivalente Schlüssel vor Foundation weiterhin zurück.",
         "remaining": "Verlustfreie Repräsentation gleichzeitig vorhandener NFC/NFD-Schlüssel über Parser, native Validierung, Save/Readback/Restore/DAV und Export; echte identische Schlüssel weiter ablehnen."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+      "ownership": "eigener Aktualitätsabgleich beendet; keine Implementierungsreservierung; vor weiterer Arbeit neu lesen"
     },
     {
       "number": 536,
