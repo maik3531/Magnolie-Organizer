@@ -338,18 +338,21 @@
       "title": "Internetkonten: integrierte Konto-Erweiterungen zusammen mit der Laufzeit automatisch aktualisieren",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/272",
       "updated": "2026-10-28T22:06:13Z",
-      "comments": 0,
+      "comments": 1,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Vorhandene Resolver- und Staginglogik erweitern; nicht rohe Upstream-XPIs über die Magnolie-Adapter kopieren.",
-      "evidence": "",
+      "status": "Weiterhin relevant; Teilmechanismen vorhanden; regelmäßige gemeinsame Aktualisierung fehlt, sequenzielles XPI-Staging birgt Teilgenerationsrisiko (statisch)",
+      "next": "Synthetischer C#-Rotnachweis: zweite neue XPI ungültig, sämtliche alte XPI-Hashes erhalten. Danach authentifizierten gemeinsamen Komponentenvertrag, atomare Generation, Offline-/Retry-/Rollback-/Providerreadback umsetzen; #210/#256 nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7461188975",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein vollständiger automatischer Laufzeit-/Provider-Updatepatch im Issue.",
         "remaining": "Regelmäßiger zusammenpassender Laufzeit-/integrierter Provider-Updatepfad mit Offline-/Rollback-/Readinessnachweis."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "6/6 vollständige Release/main-Blobs identisch; 19/19 statische Text-/Reihenfolgebedingungen je Pin; kein C#-Lauf",
+      "ownership": "Lesender eigener Prüfumfang abgeschlossen; keine aktive Implementierungsreservierung erkennbar",
+      "review_date": "2026-12-06",
+      "review_main": "1621618ce8307cc862e476506546d058cfd73833",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 273,
