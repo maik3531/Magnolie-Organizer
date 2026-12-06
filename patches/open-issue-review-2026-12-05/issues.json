@@ -860,7 +860,7 @@
       "number": 511,
       "title": "Fortsetzung #455: opaque Unicode-JSON-Schlüssel verlustfrei bis zum nativen Mac-Buch erhalten",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/511",
-      "updated": "2026-12-06T01:07:46Z",
+      "updated": "2026-12-06T01:11:15Z",
       "comments": 2,
       "priority": "P1",
       "status": "Weiterhin relevant, teilweise behoben: Schutzteilfix integriert; sichere Ablehnung gleichwertig aussehender verschiedener JSON-Schlüssel in Swift/Linux reproduziert; vollständige Unterstützung fehlt",
@@ -950,19 +950,22 @@
       "number": 571,
       "title": "Windows: berichteten fehlgeschlagenen In-App-Wechsel 2.0.29 auf 2.0.30 eingrenzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/571",
-      "updated": "2026-11-29T08:38:48Z",
-      "comments": 2,
+      "updated": "2026-12-06T06:34:53Z",
+      "comments": 3,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: diagnosis_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Warteanzeige nicht nochmals bauen; ursprüngliche Fehlerdiagnose getrennt weiterverfolgen.",
-      "evidence": "",
+      "status": "Teilfixe integriert: getrennte Downloadfrist 30 s/10 min seit 2.0.30 und Warteanzeige #590; historische Ursache ungeklärt; signierte Release-Metadaten 2.0.30/2.0.34 unabhängig geprüft",
+      "next": "Bei konkretem neuem Fall Ausgangsversion/Kanal, Zeitpunkte SaveACK/Manifest/Download/Hash/Installerübergabe und redigierte Fehler-/Exitdaten; isolierte native Abnahme nur bei Freigabe. Alte Fixe nicht wiederholen. #647/#884 getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/571#issuecomment-7453074438",
       "history": {
         "category": "diagnosis_remaining",
         "patch": "Kein neuer Patch für den bereits implementierten Wartezustand nötig. Vor SaveACK kein Download; Fehler geben die UI wieder frei.",
         "remaining": "Konkrete alte Updateumgebung/Logs für den ursprünglichen Bericht sowie finale native Updateabnahme."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+      "ownership": "kein aktiver Vermerk im gelesenen Thread; vor weiterer Arbeit neu lesen",
+      "review_date": "2026-12-06",
+      "review_main": "ae9d8123967ad2643b274294e0db1874d884b53d",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 578,
@@ -1223,7 +1226,7 @@
       "number": 785,
       "title": "Mac-Importparität: aktuelle OR6-/Dateiparser und vollständige native Importwege anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/785",
-      "updated": "2026-12-04T14:50:14Z",
+      "updated": "2026-12-06T04:34:29Z",
       "comments": 40,
       "priority": "P1",
       "status": "Klassische Importwege integriert; 2 Discovery-Teilpatches auf Tag/main anwendbar, Archivserie unvollständig/nicht integriert",
@@ -1533,8 +1536,8 @@
       "number": 914,
       "title": "Original-Foto-/Videosync: freizugebende Linux-/Windows-/Notes-Kette und offene native Randfälle",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/914",
-      "updated": "2026-12-05T22:29:45Z",
-      "comments": 14,
+      "updated": "2026-12-06T06:35:04Z",
+      "comments": 18,
       "priority": "P1",
       "status": "Nachfolge #330/#921 – synthetischer Backup-Wartepfad auf main korrigiert; native Medienkette offen",
       "next": "Aktive Codex-Nativprüfung nicht doppeln. #921-Fix 807b5b0b nicht erneut anwenden; veröffentlichte DEB-Basis älter. Paketkette, Daemon-/GUI-Abschluss und übrige Originalpfade separat belegen.",
@@ -1550,8 +1553,8 @@
       "number": 915,
       "title": "Bildschirm: Desktop → Notes anbinden, Windows nativ prüfen und KWin-Zweitmonitor abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/915",
-      "updated": "2026-12-06T01:04:08Z",
-      "comments": 16,
+      "updated": "2026-12-06T05:55:58Z",
+      "comments": 19,
       "priority": "P1",
       "status": "Nachfolge #245 – Android→Linux im privaten Paketpaar laut Codex nativ belegt; Desktop→Notes, Windows und echter Zweitmonitor offen",
       "next": "Produktive Senderanbindung und echte Portal/KWin-Zuordnung prüfen; Windows/Gerätefreigabe abwarten; private Belege nicht als veröffentlicht ausgeben.",
@@ -1657,8 +1660,8 @@
       "number": 923,
       "title": "Handbuch: deutsche Fassung für Einsteiger bis erfahrene Nutzer überarbeiten",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/923",
-      "updated": "2026-12-06T00:49:51Z",
-      "comments": 3,
+      "updated": "2026-12-06T01:39:46Z",
+      "comments": 8,
       "priority": "P3",
       "status": "NEUPRÜFUNG OFFEN – neues Handbuchissue; Codex aktiv (Vorwort/Einstieg), Zwischenstand gemeldet; keine eigene Quellprüfung",
       "next": "Codex reservierten Text-/Layoutumfang nicht doppeln; nach Übergabe kapitelweisen Rest, Querverweise, PDF/Buchansicht und installierte Plattformfassungen prüfen; #892/#901 getrennt.",
@@ -1903,6 +1906,20 @@
       "successor": 914,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/921#issuecomment-7445552102",
       "assessment": "Fremde dokumentierte Teilabschluss-/Nachfolgeentscheidung. #921 Quellfix und Regression auf main separat geprüft; keine eigene neue native Ausführung."
+    },
+    {
+      "previous": {
+        "number": 925,
+        "title": "Linux: Mediensperre vom SQLite-Dateideskriptor trennen, ohne bestehende Sperren zu umgehen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/925",
+        "priority": "P1",
+        "status": "Codex-Kandidat: SQLite-POSIX-Sperrfehler behoben laut Abschlusskommentar; keine eigene Quell-/Native-Abnahme",
+        "next": "#914 Paketabnahme und Ordnerauswahl; nicht doppeln."
+      },
+      "closed_at": "2026-12-06T06:35:03Z",
+      "successor": 914,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/925#issuecomment-7453076156",
+      "assessment": "Während dieses Laufs fremd geschlossen. Codex meldet rot/grün und 115 Quelltests, nativen Einstellungs-/Rechteablauf ohne Lesefehler. Kandidat a7178ff4 über GitHub nicht abrufbar (422), main unverändert. Kein eigener Nachweis der Übernahme."
     }
   ]
 }

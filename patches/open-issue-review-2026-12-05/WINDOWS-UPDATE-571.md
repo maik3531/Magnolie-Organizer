@@ -47,3 +47,7 @@ P1, Teilkorrekturen (Frist, Warteanzeige) integriert; ursprüngliche Fehlermeldu
 ## Inventur-Nachtrag
 
 [#925](https://github.com/maik3531/Magnolie-Organizer/issues/925#issuecomment-7452680280) neu; P1 (mögliche SQLite-Sperrverletzung, Datenintegrität/Stabilität), durch Codex reserviert. POSIX-Sperrmechanismus im lokalen Fixture laut Issue belegt, Zusammenhang zum nativen SQLITE_IOERR_SHORT_READ noch offen; keine beobachtete Nutzerdatenbeschädigung behaupten. Nicht parallel implementieren. #924 separater Windows-Befund, vor Arbeit #914/#924 frisch lesen. Keine eigene Issue-Schließung, keine Produkt-main-Änderung, kein Release.
+
+## Nachtrag am Laufende
+
+#925 inzwischen durch Codex geschlossen (06.12.2026 06:35:03 UTC): [Abschlussbericht](https://github.com/maik3531/Magnolie-Organizer/issues/925#issuecomment-7453076156), dort 115 gezielte Quelltests und nativer Einstellungs-/Rechteablauf ohne SQLite-Lesefehler berichtet. Kandidat a7178ff431515bdd1c47fc19a2fdbcc57ff6c6ed öffentlich nicht abrufbar (HTTP 422); main weiterhin ae9d8123. Ordnerauswahl und weitere native Medienkette #914 offen. Keine eigene Übernahme-/Native-Abnahme. Offenbestand bei Laufende wieder 93. #571-Kommentar https://github.com/maik3531/Magnolie-Organizer/issues/571#issuecomment-7453074438 rückgelesen.
