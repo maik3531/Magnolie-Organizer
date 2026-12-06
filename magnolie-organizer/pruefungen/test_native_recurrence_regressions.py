@@ -39,6 +39,8 @@ def test_synchronized_observance_copies_share_the_notification(background, monke
     advent = row("a-a", "advent", "system", "Zweiter Advent")
     copy_nicholas = row("n-b", "nicholas", "import", "Nikolaustag", raw=True)
     copy_advent = row("a-b", "advent", "import", "Zweiter Advent", raw=True)
+    third_nicholas = row("n-c", "nicholas", "another", "Nikolaustag", raw=True)
+    third_advent = row("a-c", "advent", "another", "Zweiter Advent")
     separate_alarm = row("alarm", "advent", "another", "Zweiter Advent",
                          alarme=[{"offsetMinuten": 0}])
     different_day = dict(copy_advent, id="next-day", datum="2026-12-07",
@@ -51,7 +53,7 @@ def test_synchronized_observance_copies_share_the_notification(background, monke
             "sicherheit": {"erinnernTrotzKennwort": True}, "erinnerung": {"an": True}}}
         return m.erinnerungsdaten_auswaehlen(book) if background else book
 
-    items = (copy_nicholas, copy_advent, nicholas, advent, other_nicholas,
+    items = (copy_nicholas, copy_advent, nicholas, advent, third_nicholas, third_advent, other_nicholas,
              separate_alarm, different_day, distinct_region)
     data = snapshot(*items)
     original = json.dumps(data, sort_keys=True)
@@ -59,7 +61,7 @@ def test_synchronized_observance_copies_share_the_notification(background, monke
     assert sorted(item["titel"] for item in result["faellig"]) == [
         "Nikolaustag", "Nikolaustag", "Zweiter Advent", "Zweiter Advent", "Zweiter Advent"]
     assert json.dumps(data, sort_keys=True) == original
-    replay = snapshot(advent, nicholas, other_nicholas, separate_alarm, different_day, distinct_region)
+    replay = snapshot(third_advent, copy_nicholas, other_nicholas, separate_alarm, different_day, distinct_region)
     assert not m.faellige_erinnerungen(replay, now, result["zustand"], vorlauf=0)["faellig"]
     result_next = m.faellige_erinnerungen(replay, now + timedelta(days=1), result["zustand"], vorlauf=0)
     assert [item["titel"] for item in result_next["faellig"]] == ["Zweiter Advent"]

@@ -3,7 +3,8 @@
 ## Kalender – Mehrquellen-Erinnerungen (#927)
 
 Der Linux-Wecker meldet übereinstimmende freie Ganztagskopien mit gleicher
-externer UID aus getrennten Kalenderquellen einmal. Die Quelldatensätze,
+externer UID aus getrennten Kalenderquellen einmal, geprüft mit zwei und drei
+Quellen pro Anlass. Die Quelldatensätze,
 eigenständige Termine und getrennte Alarme bleiben erhalten. Im isolierten
 System-Benachrichtigungsdienst kamen Nikolaustag und Zweiter Advent je einmal
 an; Ausgangsstände lieferten beide doppelt. Der Vergleich mit Windows, macOS
@@ -11,7 +12,8 @@ und dem Android-Tablet sowie die gemeinsame Prüfung der Anzeige, der Motive
 und abweichender Namen sind in [#927](https://github.com/maik3531/Magnolie-Organizer/issues/927),
 [#853](https://github.com/maik3531/Magnolie-Organizer/issues/853) und
 [#908](https://github.com/maik3531/Magnolie-Organizer/issues/908) dokumentiert.
-Korrekturen für die übrigen Ausgaben und die native Paketabnahme bleiben offen.
+Korrekturen für die übrigen Ausgaben und die native Paketabnahme bleiben in
+[#928](https://github.com/maik3531/Magnolie-Organizer/issues/928) offen.
 
 ## Linux – Originalfoto-Sicherung nach WLAN-Empfang (#921)
 
