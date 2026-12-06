@@ -7,7 +7,7 @@
     "notes_source_tag": "notes-v1.0.22",
     "notes_source_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c"
   },
-  "open_count": 103,
+  "open_count": 104,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -40,7 +40,8 @@
       936,
       938,
       941,
-      946
+      946,
+      947
     ],
     "removed": [
       245,
@@ -964,19 +965,22 @@
       "number": 569,
       "title": "Lotus-Jahrestage: separaten ICS-Export samt Wiederholung und Zielbereich prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/569",
-      "updated": "2026-11-13T22:29:14Z",
-      "comments": 2,
+      "updated": "2026-12-06T21:12:28Z",
+      "comments": 3,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: external_or_historical",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Keine jährliche Regel aus CATEGORIES:ANNIVERSARY erfinden; vorhandene Vergleichsbelege nicht erneut ausführen.",
-      "evidence": "",
+      "status": "Weiterhin relevanter historischer Originalexportfall: keine Jahresregel aus ANNIVERSARY allein; Quell- und Zielbereichsentscheidung aktualisiert; konkrete Datei fehlt; neuer expliziter ICS-Teilbefund getrennt #947",
+      "next": "Konkrete private LCS/ICS-Eingabe und Serienanzeige nach read-only Freigabe am tatsächlichen Importpfad prüfen; Originalexport-Gegenprobe nicht wiederholen, fehlende Jahresregel nicht erfinden. #947 separat.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/569#issuecomment-7465037519",
       "history": {
         "category": "external_or_historical",
         "patch": "Kein belastbarer Magnolie-Regelfix oder vollständiger neuer Patch; konkrete LCS/ICS-Eingabe des Berichts fehlt.",
         "remaining": "Konkrete tatsächliche LCS/ICS-Eingabe, Importpfad und Serien-Hinweiszeile des Nutzerfalls."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Teilabgleich: zwei kontrollierte Linux-Zielprädikatfälle, beide Pins; C#/Swift/Kotlin gelesen; Original-LCS-Nachweis historisch",
+      "ownership": "Kein aktiver Vermerk im gelesenen Thread; kein Produktpatch für den Original-LCS-Verlust",
+      "review_date": "2026-12-06",
+      "review_main": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 571,
@@ -1831,12 +1835,12 @@
       "number": 936,
       "title": "Originalvideos mit mehreren GiB über langsames WLAN und Magnolienbaum zuverlässig fortsetzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/936",
-      "updated": "2026-12-06T20:53:50Z",
-      "comments": 54,
+      "updated": "2026-12-06T21:09:59Z",
+      "comments": 55,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – Codex aktiv: große Videos, 50-MiB-/400-MiB-Grenzen und unabhängige Transferfrist laut Issue",
-      "next": "Hashgebundenen dauerhaften Wiederanlauf über WLAN und tatsächlich eingerichteten Fernweg abnehmen; Unterbrechung, >2/>4 GiB, keine Doppelveröffentlichung; keine konkurrierende Arbeit.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/936",
+      "status": "NEUPRÜFUNG OFFEN – Codex aktiv: privater Linux-V2-Empfangspfad mit dauerhaftem Blocknachweis und Segmentquittung laut Fremdprobe; gemeinsame Notes-Gegenprobe offen",
+      "next": "Keine Parallelkorrektur. Codex: gemeinsamer Sender-/Empfänger-Slot, SAVED/END, begrenzter langsamer Datenschreiber und native Mehr-GiB-/Paketabnahme; private Pins nicht als öffentliche Übernahme behandeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/936#issuecomment-7465000805",
       "review_level": "Inventur, keine aktuelle fachliche Freigabe",
       "ownership": "In Bearbeitung durch Codex laut aktuellem Thread"
     },
@@ -1901,6 +1905,29 @@
       },
       "review_level": "Inventur, keine aktuelle fachliche Freigabe",
       "ownership": "In Bearbeitung durch Codex laut aktuellem Thread"
+    },
+    {
+      "number": 947,
+      "title": "ICS: explizit markierte Jahrestage mit Zusatzdaten oder Serienausnahmen nicht zu jährlichen Einträgen umdeuten",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/947",
+      "updated": "2026-12-06T21:16:49Z",
+      "comments": 1,
+      "priority": "P1",
+      "status": "Teilpatch geliefert: explizite Markierung darf Zusatz-/Ausnahmedaten nicht jährlich umdeuten; 35 lokale Prädikatsfälle korrigiert, vollständige Parser-/Roundtripabnahme offen",
+      "next": "Produkt-/Dateiimporttests der drei Plattformen auf Kandidaten ausführen, Raw-/Roundtrip- und detached-Master-Paar prüfen, Windows-Gegenprüfung; kein alter Gesamtpatch; #569 getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/947#issuecomment-7465100850",
+      "history": {
+        "category": "implementation_remaining",
+        "patch": "Einzelpatch mit 3 Produkt- und 3 Testhunks; Git-Blob 086d81dc933a62c97250b1a6ab5951da9fb884d1",
+        "remaining": "Vollständige Import-/Exportkette, tatsächliche Serienprojektion und native Abnahmen; Windows mehrere RRULE nicht geprüft."
+      },
+      "review_level": "Aktueller Teilabgleich, Python 9/15→15/15, Swift/Kotlin je 4/10→10/10; kontrollierte Zustände, 9 Hunk-/Pin-Kombinationen vorwärts/rückwärts textuell",
+      "ownership": "Eigene begrenzte Patchreservierung beendet; vor Folgearbeit neu lesen",
+      "review_date": "2026-12-06",
+      "review_main": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/14d847d82802035b0269a7bb1661d83138e16200/patches/open-issue-review-2026-12-05/947-anniversary-recurrence.patch",
+      "patch_git_blob": "086d81dc933a62c97250b1a6ab5951da9fb884d1"
     }
   ],
   "closed_followups": [
