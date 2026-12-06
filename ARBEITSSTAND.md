@@ -36,7 +36,11 @@ Quelldatensätze bleiben erhalten. Das Tablet übernimmt vorhandene
 Auslieferungsbelege auch beim Wechsel der repräsentierenden Quelle.
 [Quellnachweis in #928](https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7461390676):
 28 Tablet-Editorfälle, 19 Vault-Tests und 380 Mac-Projektionsprüfungen.
-Aliasnamen, der native Windows-Scheduler und die Paketabnahmen bleiben offen.
+Der Windows-Scheduler gruppiert qualifizierte Kopien im Direkt-, Laufzeit-
+und Hintergrundpfad nach der tatsächlichen Sendezeit. Der Drei-Quellen-Fall,
+der Wechsel der Quelle und die Übernahme bereits ausgelöster Alarme nach
+einem Neustart sind im [C#-Quelltest](https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7461465884)
+bestätigt. Aliasnamen und Paketabnahmen bleiben offen.
 
 ## Linux – Originalfoto-Sicherung nach WLAN-Empfang (#921)
 

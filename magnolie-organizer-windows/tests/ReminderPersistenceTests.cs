@@ -8,6 +8,85 @@ namespace MagnolieOrganizer.Windows.Tests;
 
 internal static class ReminderPersistenceTests
 {
+    internal static Task CalendarCopyRemindersAsync()
+    {
+        var date = "2026-12-06";
+        var due = new DateTime(2026, 12, 6, 7, 0, 0, DateTimeKind.Utc);
+        JsonObject Copy(string source, string uid, bool earlier = false) => new()
+        {
+            ["id"] = $"{source}-{uid}", ["uid"] = uid + "@test.invalid", ["datum"] = date, ["titel"] = "Zweiter Advent",
+            ["notiz"] = "Gedenk- und Festtage", ["sync"] = true, ["icsQuelleId"] = source,
+            ["kalenderQuelle"] = new JsonObject { ["id"] = source },
+            ["individuelleErinnerungTage"] = earlier ? 1 : 0, ["standardErinnerung"] = true,
+            ["icsRoundtrip"] = new JsonArray("TRANSP:TRANSPARENT", "DTSTART;VALUE=DATE:20261206", "DTEND;VALUE=DATE:20261207")
+        };
+        var book = new JsonObject
+        {
+            ["termine"] = new JsonArray(Copy("system", "advent"), Copy("import", "advent", true),
+                Copy("subscription", "advent"), Copy("system", "independent")),
+            ["einstellungen"] = JsonNode.Parse("""
+                {"regional":{"timeZone":"Europe/Berlin"},"erinnerung":{"an":true,"vorlauf":0,"verpasste":false},
+                 "sicherheit":{"erinnernTrotzKennwort":true}}
+                """)
+        };
+        var original = book.ToJsonString();
+        foreach (var (name, projection) in new (string, Func<string, string>)[]
+        {
+            ("direct", text => text),
+            ("runtime", ReminderScheduler.SelectRuntimeData),
+            ("background", text => ReminderScheduler.SelectBackgroundData(text)!)
+        })
+        {
+            var prepared = projection(original);
+            var reminders = ReminderScheduler.DueAppointments(prepared, due);
+            var actualDate = new DateTime(2026, 12, 6, 8, 0, 0);
+            TestAssert.That(reminders.Count == 3 && reminders.Count(row => row.Due == actualDate) == 2,
+                $"{name}: expected two alarm candidates at the shared due time, got {reminders.Count(row => row.Due == actualDate)}.");
+            var early = ReminderScheduler.DueAppointments(prepared, due.AddDays(-1));
+            TestAssert.That(early.Count == 1, $"{name}: the intentionally earlier reminder did not remain independent.");
+            var updated = book.DeepClone().AsObject();
+            updated["termine"]!.AsArray().RemoveAt(0);
+            var withoutFirst = ReminderScheduler.DueAppointments(projection(updated.ToJsonString()), due);
+            TestAssert.That(withoutFirst.Select(row => row.Key).Order().SequenceEqual(reminders.Select(row => row.Key).Order()),
+                $"{name}: removing the original representative changed the occurrence's delivery identity.");
+        }
+        var directory = Directory.CreateTempSubdirectory("magnolie-calendar-copy-");
+        try
+        {
+            var state = Path.Combine(directory.FullName, "reminders.json");
+            var alreadyDelivered = Copy("import", "advent");
+            alreadyDelivered.Remove("sync"); // Existing source-qualified delivery key.
+            var legacy = book.DeepClone().AsObject();
+            legacy["termine"] = new JsonArray(alreadyDelivered);
+            var delivered = new List<ReminderNotice>();
+            using (var scheduler = new ReminderScheduler(state, delivered.Add))
+            {
+                scheduler.UpdateData(legacy.ToJsonString());
+                scheduler.RunOnce(due);
+            }
+            TestAssert.That(delivered.Count == 1, "The legacy source reminder was not delivered.");
+            var copies = book.DeepClone().AsObject();
+            copies["termine"]!.AsArray()[1]!["individuelleErinnerungTage"] = 0;
+            delivered.Clear();
+            using (var scheduler = new ReminderScheduler(state, delivered.Add))
+            {
+                scheduler.UpdateData(ReminderScheduler.SelectBackgroundData(copies.ToJsonString())!);
+                scheduler.RunOnce(due);
+            }
+            TestAssert.That(delivered.Count == 1, "Migration repeated the old delivery or suppressed the independent appointment.");
+            copies["termine"]!.AsArray().RemoveAt(1);
+            delivered.Clear();
+            using (var scheduler = new ReminderScheduler(state, delivered.Add))
+            {
+                scheduler.UpdateData(ReminderScheduler.SelectRuntimeData(copies.ToJsonString()));
+                scheduler.RunOnce(due);
+            }
+            TestAssert.That(delivered.Count == 0, "A removed source revived a delivered occurrence.");
+        }
+        finally { directory.Delete(recursive: true); }
+        return Task.CompletedTask;
+    }
+
     internal static Task RunAsync()
     {
         NativeRecurrenceRegressionTests.Run();
