@@ -1,0 +1,60 @@
+{
+  "base": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+  "tag": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "checks": [
+    {
+      "path": "magnolie-organizer/bin/magnolie-organizer",
+      "pin": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+      "blob": "6156217d05807419231716e7e8bbea70be6b8a06",
+      "forwardReverse": true
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie-organizer",
+      "pin": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "blob": "d7ba4fe35bd69e484597151c8bbd1ad126caccba",
+      "forwardReverse": true
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ICalendarImport.swift",
+      "pin": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+      "blob": "d30b01d0efc1180bc227a0f1dfb8ba93f684f751",
+      "forwardReverse": true
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ICalendarImport.swift",
+      "pin": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "blob": "ef424b1b8554c82cade400da51b0feca7c4aecd0",
+      "forwardReverse": true
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt",
+      "pin": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+      "blob": "d2f613b8f82e269608c7b295ee2460f7208d6e0b",
+      "forwardReverse": true
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt",
+      "pin": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "blob": "d2f613b8f82e269608c7b295ee2460f7208d6e0b",
+      "forwardReverse": true
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/test_import_export_vertrag.py",
+      "pin": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+      "blob": "50e640f53aade35d6c586d1bf9e1b668e3cc40a3",
+      "forwardReverse": true
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift",
+      "pin": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+      "blob": "68e040489101b3cc946220d64e80e19442dd64ad",
+      "forwardReverse": true
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImportTest.kt",
+      "pin": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+      "blob": "4987706805541482983d4c04cd4e1dcef927b312",
+      "forwardReverse": true
+    }
+  ]
+}

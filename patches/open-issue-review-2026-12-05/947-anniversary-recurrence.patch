@@ -1,0 +1,138 @@
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -3398,9 +3398,12 @@
+                             _ics_letzter_februartag(rrule, datum)) and
+                             not komplexe_serie and
+                             wiederholungsteile == ["RRULE"])
+-    jahrestag_regel = (not rrule or einfache_jahresregel or
+-                       (wiederholung and wiederholung["art"] == "yearly" and
+-                        not wiederholung["bis"]))
++    jahrestag_regel = (not komplexe_serie and
++                       (not wiederholungsteile or
++                        wiederholungsteile == ["RRULE"] and
++                        (einfache_jahresregel or
++                         (wiederholung and wiederholung["art"] == "yearly" and
++                          not wiederholung["bis"]))))
+     ganztag_jahrestag = (not zeit or (zeit == "00:00" and end_zeit == "23:59"))
+     provider_datum = (_nextcloud_geburtstagsdatum(props) if not komplexe_serie and
+                       (not typ_feld or typ_kategorie == "birthday") else "")
+diff --git a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ICalendarImport.swift b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ICalendarImport.swift
+--- a/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ICalendarImport.swift
++++ b/Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ICalendarImport.swift
+@@ -645,7 +645,7 @@
+         let explicitType = anniversaryType(component.value("X-MAGNOLIE-TYPE-ID"))
+         let legacy = component.value("X-MAGNOLIE-TYP").isEmpty ? component.value("X-MAGNOLIE-JAHRESTAG-TYP") : component.value("X-MAGNOLIE-TYP")
+         let type = explicitType.isEmpty ? (anniversaryType(legacy).isEmpty ? legacy : anniversaryType(legacy)) : explicitType
+-        let yearly = rules["RRULE"] == nil || !complex && recurrenceNames == ["RRULE"] && (component.value("RRULE").uppercased() == "FREQ=YEARLY" || component.value("RRULE").uppercased() == "FREQ=YEARLY;INTERVAL=1") || repetition?["art"] as? String == "yearly" && repetition?["bis"] as? String == ""
++        let yearly = !complex && (recurrenceNames.isEmpty || recurrenceNames == ["RRULE"] && (component.value("RRULE").uppercased() == "FREQ=YEARLY" || component.value("RRULE").uppercased() == "FREQ=YEARLY;INTERVAL=1" || repetition?["art"] as? String == "yearly" && repetition?["bis"] as? String == ""))
+         if !type.isEmpty && yearly && endDate.isEmpty && (time.isEmpty || time == "00:00" && endTime == "23:59") {
+             var sourceDate = date
+             let yearless = component.value("X-MAGNOLIE-DATE")
+diff --git a/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt b/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt
+--- a/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt
++++ b/Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt
+@@ -565,7 +565,7 @@
+         val explicit = anniversaryType(component.value("X-MAGNOLIE-TYPE-ID"))
+         val legacy = component.value("X-MAGNOLIE-TYP").ifEmpty { component.value("X-MAGNOLIE-JAHRESTAG-TYP") }
+         val type = explicit.ifEmpty { anniversaryType(legacy).ifEmpty { legacy } }
+-        val yearly = !rules.containsKey("RRULE") || !complex && recurrenceNames == listOf("RRULE") && upper(component.value("RRULE")) in setOf("FREQ=YEARLY", "FREQ=YEARLY;INTERVAL=1") || repetition?.get("art") == "yearly" && repetition["bis"] == ""
++        val yearly = !complex && (recurrenceNames.isEmpty() || recurrenceNames == listOf("RRULE") && (upper(component.value("RRULE")) in setOf("FREQ=YEARLY", "FREQ=YEARLY;INTERVAL=1") || repetition?.get("art") == "yearly" && repetition["bis"] == ""))
+         if (type.isNotEmpty() && yearly && endDate.isEmpty() && (time.isEmpty() || time == "00:00" && endTime == "23:59")) {
+             var sourceDate = date; val yearless = component.value("X-MAGNOLIE-DATE")
+             if (yearless.isNotEmpty()) {
+diff --git a/magnolie-organizer/pruefungen/test_import_export_vertrag.py b/magnolie-organizer/pruefungen/test_import_export_vertrag.py
+--- a/magnolie-organizer/pruefungen/test_import_export_vertrag.py
++++ b/magnolie-organizer/pruefungen/test_import_export_vertrag.py
+@@ -104,7 +104,25 @@
+ jahrestag_zurueck = m.ics_lesen(m.ics_schreiben_jahrestage([jahrestag]))["jahrestage"][0]
+ pruefe(all(jahrestag_zurueck.get(feld) == jahrestag.get(feld) for feld in (
+     "uid", "name", "datum", "typ")),
+-       "ICS-Jahrestage behalten Typ und Schaltjahrdatum")
++       "ICS-Jahrestage behalten Typ und Schaltjahrdatum")
++
++for fields, marked, expected in (
++        ("", False, False), ("RRULE:FREQ=YEARLY\n", True, True),
++        ("RDATE;VALUE=DATE:20270103\n", True, False),
++        ("RRULE:FREQ=YEARLY\nRDATE;VALUE=DATE:20270103\n", True, False),
++        ("EXDATE;VALUE=DATE:20271205\n", True, False)):
++    text = ("BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nUID:issue947\n"
++            "DTSTART;VALUE=DATE:20261205\nSUMMARY:Fixture\nCATEGORIES:ANNIVERSARY\n"
++            + ("X-MAGNOLIE-JAHRESTAG-TYP:birthday\n" if marked else "")
++            + fields + "END:VEVENT\nEND:VCALENDAR\n")
++    result = m.ics_lesen(text)
++    pruefe(len(result["jahrestage"]) == int(expected) and
++           len(result["termine"]) == int(not expected),
++           "ICS-Jahrestagsziel: " + repr(fields))
++    if not expected and result["termine"]:
++        pruefe(all(line in result["termine"][0]["icsRoundtrip"]
++                   for line in fields.splitlines() if line.startswith(("RDATE", "EXDATE"))),
++               "ICS-Zusatz-/Ausnahmedaten bleiben roh erhalten")
+ 
+ kontakt = {
+     "uid": "vertrag-kontakt", "nachname": "Beispiel", "vorname": "Erika",
+diff --git a/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift
+--- a/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift
++++ b/Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift
+@@ -12,7 +12,29 @@
+     }
+     private func data(_ body: String) -> Data { Data(("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" + body + "END:VCALENDAR\r\n").utf8) }
+     private let event = "BEGIN:VEVENT\r\nUID:public\r\nDTSTART:20260328T100000Z\r\nDTEND:20260328T110000Z\r\nSUMMARY:Public item\r\nEND:VEVENT\r\n"
+-    func testCalendarColorPrefersStandardHeaderAndIgnoresAlarmColor() throws {
++    func testMarkedAnniversaryDoesNotOverrideRecurrenceDates() throws {
++        let context = try CalendarTestContext.make()
++        for (fields, marked, expected) in [
++            ("", false, false), ("RRULE:FREQ=YEARLY\r\n", true, true),
++            ("RDATE;VALUE=DATE:20270103\r\n", true, false),
++            ("RRULE:FREQ=YEARLY\r\nRDATE;VALUE=DATE:20270103\r\n", true, false),
++            ("EXDATE;VALUE=DATE:20271205\r\n", true, false)
++        ] {
++            let body = "BEGIN:VEVENT\r\nUID:issue947\r\nDTSTART;VALUE=DATE:20261205\r\nSUMMARY:Fixture\r\nCATEGORIES:ANNIVERSARY\r\n" +
++                (marked ? "X-MAGNOLIE-JAHRESTAG-TYP:birthday\r\n" : "") + fields + "END:VEVENT\r\n"
++            let result = try ICalendarImport.decode(data(body), context: context, displayTimeZone: "UTC")
++            XCTAssertEqual(result.anniversaries.count, expected ? 1 : 0, fields)
++            XCTAssertEqual(result.appointments.count, expected ? 0 : 1, fields)
++            if !expected {
++                let raw = try XCTUnwrap(result.appointments.first?["icsRoundtrip"] as? [String])
++                for line in fields.components(separatedBy: "\r\n") where line.hasPrefix("RDATE") || line.hasPrefix("EXDATE") {
++                    XCTAssertTrue(raw.contains(line), line)
++                }
++            }
++        }
++    }
++
++    func testCalendarColorPrefersStandardHeaderAndIgnoresAlarmColor() throws {
+         let context = try CalendarTestContext.make()
+         let alarm = "BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT10M\r\nCOLOR:Coral\r\nEND:VALARM\r\n"
+         let body = event.replacingOccurrences(of: "END:VEVENT", with: alarm + "END:VEVENT")
+diff --git a/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImportTest.kt b/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImportTest.kt
+--- a/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImportTest.kt
++++ b/Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImportTest.kt
+@@ -57,7 +57,26 @@
+         }
+     }
+ 
+-    @Test fun unfoldingAndCalendarMetadataPreserveUnknownParametersAndNestedAlarms() {
++    @Test fun markedAnniversaryDoesNotOverrideRecurrenceDates() {
++        for ((fields, marked, expected) in listOf(
++            Triple("", false, false), Triple("RRULE:FREQ=YEARLY\r\n", true, true),
++            Triple("RDATE;VALUE=DATE:20270103\r\n", true, false),
++            Triple("RRULE:FREQ=YEARLY\r\nRDATE;VALUE=DATE:20270103\r\n", true, false),
++            Triple("EXDATE;VALUE=DATE:20271205\r\n", true, false)
++        )) {
++            val body = "BEGIN:VEVENT\r\nUID:issue947\r\nDTSTART;VALUE=DATE:20261205\r\nSUMMARY:Fixture\r\nCATEGORIES:ANNIVERSARY\r\n" +
++                (if (marked) "X-MAGNOLIE-JAHRESTAG-TYP:birthday\r\n" else "") + fields + "END:VEVENT\r\n"
++            val result = decode(body)
++            assertEquals(fields, if (expected) 1 else 0, result.document.getJSONArray("jahrestage").length())
++            assertEquals(fields, if (expected) 0 else 1, result.appointments.size)
++            if (!expected) {
++                val raw = strings(result.appointments.single().getJSONArray("icsRoundtrip"))
++                for (line in fields.split("\r\n").filter { it.startsWith("RDATE") || it.startsWith("EXDATE") }) assertTrue(line, line in raw)
++            }
++        }
++    }
++
++    @Test fun unfoldingAndCalendarMetadataPreserveUnknownParametersAndNestedAlarms() {
+         val body = "X-PROVIDER-CALENDAR;X-PARAM=opaque:keep\r\nBEGIN:VEVENT\r\nUID:folded\r\nDTSTART;VALUE=DATE:20260328\r\nSUMMARY:Long \\nlabel\r\nDESCRIPTION:First\\nSecond\\, item\r\nX-OPAQUE;X-TOKEN=alpha:part-\r\n two\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\n"
+         val result = decode(body); val record = result.appointments.single()
+         assertEquals("First\nSecond, item", record.getString("notiz"))
