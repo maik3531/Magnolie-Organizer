@@ -1,0 +1,44 @@
+PASS modern create UID (True, 'new-uid')
+PASS modern create UID 'direct-uid'
+FAIL modern reject create (False, None)
+FAIL modern reject create (False, 'unexpected')
+FAIL modern reject create (True, None)
+FAIL modern reject create (True, '')
+FAIL modern reject create ()
+FAIL modern reject create (True,)
+FAIL modern reject create False
+FAIL modern reject create None
+PASS modern eds_event_aendern success
+FAIL modern eds_event_aendern reject False
+FAIL modern eds_event_aendern reject None
+PASS modern eds_event_loeschen success
+FAIL modern eds_event_loeschen reject False
+FAIL modern eds_event_loeschen reject None
+PASS modern eds_event_anlegen propagates error, no retry
+PASS modern eds_event_aendern propagates error, no retry
+PASS modern eds_event_loeschen propagates error, no retry
+PASS legacy create UID (True, 'new-uid')
+PASS legacy create UID 'direct-uid'
+FAIL legacy reject create (False, None)
+FAIL legacy reject create (False, 'unexpected')
+FAIL legacy reject create (True, None)
+FAIL legacy reject create (True, '')
+FAIL legacy reject create ()
+FAIL legacy reject create (True,)
+FAIL legacy reject create False
+FAIL legacy reject create None
+PASS legacy eds_event_aendern success
+FAIL legacy eds_event_aendern reject False
+FAIL legacy eds_event_aendern reject None
+PASS legacy eds_event_loeschen success
+FAIL legacy eds_event_loeschen reject False
+FAIL legacy eds_event_loeschen reject None
+PASS legacy eds_event_anlegen propagates error, no retry
+PASS legacy eds_event_aendern propagates error, no retry
+PASS legacy eds_event_loeschen propagates error, no retry
+PASS eds_event_anlegen invalid input no write
+PASS eds_event_aendern invalid input no write
+PASS Akonadi create UID unchanged
+PASS Akonadi exact dispatch unchanged
+SHA256 9fdca75796cdcaae6abc3c7f1d0103076332cd18bc16313500ae573318c14514
+18/42 passed
