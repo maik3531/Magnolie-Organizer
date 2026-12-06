@@ -1,11 +1,11 @@
 {
   "date": "2026-12-06",
-  "main": "ae9d8123967ad2643b274294e0db1874d884b53d",
+  "main": "9655e347355384fc30429ccccb41bded9f43ddbd",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a"
   },
-  "open_count": 93,
+  "open_count": 94,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -860,11 +860,11 @@
       "number": 511,
       "title": "Fortsetzung #455: opaque Unicode-JSON-Schlüssel verlustfrei bis zum nativen Mac-Buch erhalten",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/511",
-      "updated": "2026-12-06T01:11:15Z",
-      "comments": 2,
+      "updated": "2026-12-06T06:59:23Z",
+      "comments": 3,
       "priority": "P1",
-      "status": "Weiterhin relevant, teilweise behoben: Schutzteilfix integriert; sichere Ablehnung gleichwertig aussehender verschiedener JSON-Schlüssel in Swift/Linux reproduziert; vollständige Unterstützung fehlt",
-      "next": "Verlustfreie Ganzbuchrepräsentation über Parse/Save/Recovery/DAV/Export entwickeln; bestehende Foundation-Sperre bis zum durchgehenden Nachweis erhalten. Native Intel-/ARM-Abnahme offen.",
+      "status": "Weiterhin relevant, teilweise behoben: Schutzteilfix integriert; sichere Ablehnung gleichwertig aussehender verschiedener JSON-Schlüssel in Swift/Linux reproduziert; vollständige Unterstützung fehlt; Separater Parserpatch lokal vorbereitet laut neuem Kommentar (59/59 Swift/Linux; noch nicht veröffentlicht)",
+      "next": "Verlustfreie Ganzbuchrepräsentation über Parse/Save/Recovery/DAV/Export entwickeln; bestehende Foundation-Sperre bis zum durchgehenden Nachweis erhalten. Native Intel-/ARM-Abnahme offen. Patchlink, freigegebene Quellübergabe und native Intel-/ARM-Prüfung abwarten; keine parallele Implementierung.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/511#issuecomment-7448927170",
       "history": {
         "category": "implementation_remaining",
@@ -872,7 +872,8 @@
         "remaining": "Verlustfreie Repräsentation gleichzeitig vorhandener NFC/NFD-Schlüssel über Parser, native Validierung, Save/Readback/Restore/DAV und Export; echte identische Schlüssel weiter ablehnen."
       },
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "eigener Aktualitätsabgleich beendet; keine Implementierungsreservierung; vor weiterer Arbeit neu lesen"
+      "ownership": "Neuer lokaler Folgepatch laut Kommentar 7453138312; Freigabe und native Prüfung offen; keine Doppelarbeit.",
+      "latest_related_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/511#issuecomment-7453138312"
     },
     {
       "number": 536,
@@ -1316,11 +1317,11 @@
       "number": 853,
       "title": "Internationale Festtagswasserzeichen: tatsächliche regionale Festtermine und neue Magnolie-SVG-Motive",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/853",
-      "updated": "2026-12-05T19:01:49Z",
-      "comments": 107,
+      "updated": "2026-12-06T07:16:44Z",
+      "comments": 108,
       "priority": "P3",
-      "status": "Totensonntag-Folgepatch geliefert, laut neuem Kommentar gerendert geprüft; Altumfang separat",
-      "next": "Übernahme-/Anwendungsstand und verbleibende Kultur-/Portmatrix prüfen; keine Doppelarbeit.",
+      "status": "Totensonntag-Folgepatch geliefert, laut neuem Kommentar gerendert geprüft; Altumfang separat; Codex: Nikolaus/Advent-Motive in Mac-/Tablet-Webprojektionen korrekt; native Paketabnahme offen",
+      "next": "Übernahme-/Anwendungsstand und verbleibende Kultur-/Portmatrix prüfen; keine Doppelarbeit. #928/#908 gemeinsame Abnahme; übrige Motiv-/Kulturabdeckung bleibt.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/853#issuecomment-7439617067",
       "history": {
         "category": "native_acceptance_only",
@@ -1328,7 +1329,8 @@
         "remaining": "Installierte macOS-App, physisches Tablet und Produktionspakete sowie weitere ausdrücklich offene Festtagsumfänge."
       },
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
+      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen",
+      "latest_related_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/853#issuecomment-7453562085"
     },
     {
       "number": 860,
@@ -1508,15 +1510,16 @@
       "number": 908,
       "title": "Kalender: derselbe Feiertag mit unterschiedlichem Namen aus zwei Quellen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/908",
-      "updated": "2026-12-05T10:22:51Z",
-      "comments": 2,
+      "updated": "2026-12-06T07:16:42Z",
+      "comments": 5,
       "priority": "P1",
-      "status": "Aktive Bearbeitung Alias-Patch",
-      "next": "Kein paralleler Patch; Quellart/Feiertagskennzeichnung und negative Fälle abwarten.",
+      "status": "Aktive Bearbeitung Alias-Patch; Codex: Mac/Tablet-Alias-Dublette auch im Alarm; #928 gemeinsame Abnahme",
+      "next": "Kein paralleler Patch; Quellart/Feiertagskennzeichnung und negative Fälle abwarten. Keine konkurrierende Alias-/Alarmkorrektur; #928 gemeinsam verfolgen.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/908#issuecomment-7436405787",
       "history": null,
       "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen"
+      "ownership": "siehe verlinkten Kommentar; vor Arbeit vollständig neu lesen",
+      "latest_related_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/908#issuecomment-7453561860"
     },
     {
       "number": 913,
@@ -1536,14 +1539,14 @@
       "number": 914,
       "title": "Original-Foto-/Videosync: freizugebende Linux-/Windows-/Notes-Kette und offene native Randfälle",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/914",
-      "updated": "2026-12-06T06:35:04Z",
-      "comments": 18,
+      "updated": "2026-12-06T07:25:25Z",
+      "comments": 20,
       "priority": "P1",
-      "status": "Nachfolge #330/#921 – synthetischer Backup-Wartepfad auf main korrigiert; native Medienkette offen",
-      "next": "Aktive Codex-Nativprüfung nicht doppeln. #921-Fix 807b5b0b nicht erneut anwenden; veröffentlichte DEB-Basis älter. Paketkette, Daemon-/GUI-Abschluss und übrige Originalpfade separat belegen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/921#issuecomment-7445552102",
+      "status": "Nachfolge #330/#921/#925/#926 – Linux→Notes-Originale und unbeaufsichtigte WLAN-Rückkehr im privaten Paketpaar laut Codex bestanden; Gesamtmedienkette offen",
+      "next": "Aktive Codex-Nativprüfung nicht doppeln. Gegenrichtungen, End-/Widerrufsbelege, Windows und exakte freizugebende Paketkette getrennt; #924 eigener Windows-Quellpfad.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/914#issuecomment-7453318271",
       "review_level": "Nachfolgezuordnung plus aktueller Teilabgleich #921; keine eigene native Prüfung",
-      "ownership": "Codex prüft nativ, zuletzt Kommentar 7446707398; keine parallele Implementierung",
+      "ownership": "Codex prüft nativ, jüngster Bericht 7453318271; keine parallele Implementierung",
       "history": {
         "predecessor": 330,
         "closure": "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7442830414"
@@ -1673,14 +1676,48 @@
       "number": 924,
       "title": "Windows: persönliche Notes-Freigaben vom Medienabgleich auf demselben WLAN-Leser trennen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/924",
-      "updated": "2026-12-06T02:51:47Z",
-      "comments": 0,
+      "updated": "2026-12-06T07:25:45Z",
+      "comments": 1,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – neuer Windows-Quellverdacht zu persönlichen Notes-Freigaben und Medienleser, kein Windows-Lauf",
-      "next": "Vor Arbeit #914/#924 und Codex-Zuständigkeit erneut prüfen; aktuellen Direct- und main-Stand, ACK-Witness, monotone Revision, echter Medienwiderruf und geschützte Readerbindung vergleichen; native Paarabnahme getrennt.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/924",
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "Thread bei Erfassung ohne Kommentare; vor Arbeit #914/#924 neu lesen"
+      "status": "Windows-Quellpfad bestätigt auf Release/main; Runtime-Rot-Nachweis offen; kein neuer Produktpatch",
+      "next": "Echte ausgehandelte WLAN-Reader-/ACK-/Medienvereinbarungs-Fixture; drei persönliche Grants isoliert ändern, negative Medien-/Geräte-/ACK-/Replay-/Direct-END-Matrix. Erst nach C#-Rot-Nachweis enger Fix; native Paketabnahme separat.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/924#issuecomment-7453666612",
+      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+      "ownership": "Eigene lesende Prüfung beendet; vor Implementierung #924/#914 frisch koordinieren",
+      "review_date": "2026-12-06",
+      "review_main": "9655e347355384fc30429ccccb41bded9f43ddbd",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "history": {
+        "related": [
+          914
+        ],
+        "report": "https://github.com/maik3531/Magnolie-Organizer/blob/d5c76766ddeb3e6e2b3fa487b417675a9dde811c/patches/open-issue-review-2026-12-05/WINDOWS-MEDIA-924.md",
+        "remaining": "C#-Compiler fehlt, Git-DNS blockiert, exakter Direct-Pin 404; keine Laufzeitreproduktion oder Patchlieferung."
+      }
+    },
+    {
+      "number": 928,
+      "title": "Ein Termin oder Anlass, eine Benachrichtigung in allen Organizer-Ausgaben",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/928",
+      "updated": "2026-12-06T07:18:24Z",
+      "comments": 1,
+      "priority": "P1",
+      "status": "Nachfolge #927: Linux-Teilfix auf main; drei Quellen laut Codex geprüft; Mac/Tablet/Windows und Alias-/Paketabnahme offen",
+      "next": "Codex aktiv, keine Doppelarbeit; #908/#853 zusammen abstimmen, eigenständige Termine und getrennte Alarme erhalten. Keine ungeprüfte titelbasierte Zusammenlegung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7453579642",
+      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
+      "ownership": "Aktive Codex-Reservierung im Issue-Text",
+      "history": {
+        "predecessors": [
+          927
+        ],
+        "related": [
+          908,
+          853,
+          903
+        ],
+        "commit": "9655e347355384fc30429ccccb41bded9f43ddbd"
+      }
     }
   ],
   "closed_followups": [
@@ -1920,6 +1957,30 @@
       "successor": 914,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/925#issuecomment-7453076156",
       "assessment": "Während dieses Laufs fremd geschlossen. Codex meldet rot/grün und 115 Quelltests, nativen Einstellungs-/Rechteablauf ohne Lesefehler. Kandidat a7178ff4 über GitHub nicht abrufbar (422), main unverändert. Kein eigener Nachweis der Übernahme."
+    },
+    {
+      "previous": {
+        "number": 926,
+        "title": "Linux: Laufender Wiederherstellungsstatus darf den gespeicherten Buchnachweis nicht ändern",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/926",
+        "priority": "P1"
+      },
+      "closed_at": "2026-12-06T06:56:01Z",
+      "successor": 914,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/926#issuecomment-7453317848",
+      "assessment": "Fremdabschluss, privater Kandidat 03f3a1b2… laut Codex; 21 Quellprüfungen, native Ordnerwahl und Originaltransfer gemeldet, keine eigene Prüfung oder Produktfreigabe."
+    },
+    {
+      "previous": {
+        "number": 927,
+        "title": "Mehrquellen-Kalender: Doppelte Erinnerungen trotz einmaliger Anzeige (Linux gemeldet)",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/927",
+        "priority": "P1"
+      },
+      "closed_at": "2026-12-06T07:16:41Z",
+      "successor": 928,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/927#issuecomment-7453561522",
+      "assessment": "Fremdabschluss des engen Linux-Scope; Commit 09b4ff4d… und Folgetest 9655e347… auf main; native Ergebnisse und Testzahlen laut Codex, keine eigene Laufzeitprüfung."
     }
   ]
 }
