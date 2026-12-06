@@ -1,0 +1,82 @@
+{
+  "issue": 924,
+  "base_commit": "9655e347355384fc30429ccccb41bded9f43ddbd",
+  "test_only_commit": "d4891725053af52f92d780d8523f3f848f27ad6e",
+  "host": "Linux x64, Debian 13",
+  "sdk": "8.0.428",
+  "runtime": "8.0.34",
+  "configuration": "Release; MagnoliePrivateMediaSettings=true",
+  "baseline": {
+    "exit_code": 1,
+    "groups": 14,
+    "passed": 8,
+    "failed": 6,
+    "failed_scope": "Three personal grants, each enabled and disabled; actual original encrypted reader before new secure ACK.",
+    "execution": "GitHub Actions ubuntu-24.04, job 146017953798, exact test-only commit",
+    "run_id": 47629323678
+  },
+  "candidate": {
+    "exit_code": 0,
+    "new_groups_passed": 14,
+    "existing_guard_groups_passed": 13,
+    "build_warnings": 0,
+    "build_errors": 0
+  },
+  "limits": [
+    "Host checks do not execute Windows DPAPI/native-selection-only groups.",
+    "No installed Windows/Notes package pair or Android device acceptance."
+  ],
+  "log_processing": "Host logs: absolute scratch repository prefix replaced by repository/. Baseline isolation log: exact CI test excerpt, timestamps and ANSI color codes removed.",
+  "logs": [
+    {
+      "file": "isolation-baseline.log",
+      "sha256": "6fdda5c5f4ffaa2763bb34f4f485d75a00a97a168b8fbd28b95aafdea2328ab1"
+    },
+    {
+      "file": "isolation-candidate.log",
+      "sha256": "a13a0960d21d69d1e5c70a3f3ad838aaff7358e07d8747a978011650e69e6ee8"
+    },
+    {
+      "file": "coretests-candidate-build.log",
+      "sha256": "2d019297f9f2c96181c3e17cf9447c7782dbcdc72b64a3a685be6c4273a77800"
+    },
+    {
+      "file": "candidate-metadata-acks.log",
+      "sha256": "5317fd029a3dd301cdd48879126f3917eaded72c861a21ef16c09418ac06d97b"
+    },
+    {
+      "file": "candidate-file-grants.log",
+      "sha256": "0878b9f0306515d82f37578bbce80e1244623df18f38aca99f30c2fdee400f92"
+    },
+    {
+      "file": "candidate-file-transport.log",
+      "sha256": "d774c238e4d51f8184cf3c8d076dee6850cf321e824cde902c523924fb587293"
+    },
+    {
+      "file": "candidate-metadata-commands.log",
+      "sha256": "3df036af6dca324291f8efb4e927805d07b8721b32c72e9344ad4791e832b805"
+    }
+  ],
+  "files": [
+    {
+      "path": "magnolie-organizer-windows/DeviceFileConnectionMetadata.cs",
+      "blob_sha": "d9e1e17e403aa216089c4a5c74873582c14fc4eb",
+      "sha256": "650f516e8972e4b7e6544207cd7a899e3fe66c035c2ad6ba2767f60fbc44fce9"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs",
+      "blob_sha": "0f45253cf29eee80e8644d8f1598e36337bf962d",
+      "sha256": "368b33aaadb421921a55a4538c08442000d47732aa3739f983dcc87b4a663f29"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/PhoneCameraParentTests.cs",
+      "blob_sha": "373e50260e3f5b9543ec1ff792adb5bb45671b38",
+      "sha256": "93f8700ecc4c9971d7ee627785da707fe134da02c0c354c2877f1d43f96fe27c"
+    },
+    {
+      "path": "magnolie-organizer-windows/tests/Program.cs",
+      "blob_sha": "97815683798660bcefb26fa7e0619ed229527bdb",
+      "sha256": "eee162dc0af251f8c47366aa4a24ed85c7ea198660bd3667583cf57eefcb4918"
+    }
+  ]
+}

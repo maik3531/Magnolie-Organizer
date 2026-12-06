@@ -1,0 +1,64 @@
+Magnolie CoreTests: 14 Gruppen
+  FEHLER Media grant isolation / original reader / personal_notes_sync=False (1.23 s)
+         System.InvalidOperationException: Original WLAN media support retired after durable update before its new secure ACK
+   at MagnolieOrganizer.Windows.Tests.TestAssert.That(Boolean condition, String message) in /_/magnolie-organizer-windows/tests/TestRunner.cs:line 41
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.AssertCurrent(String context) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 176
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.ObserveBeforeAck(JsonObject frame, Boolean current) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 199
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.ObserveBeforeAck(JsonObject frame, Boolean current) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 202
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.PersonalAsync(String grant, Boolean enabled, Boolean nativeSelection) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 225
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.PersonalAsync(String grant, Boolean enabled, Boolean nativeSelection) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 228
+   at MagnolieOrganizer.Windows.Tests.TestRunner.RunAsync(String filter) in /_/magnolie-organizer-windows/tests/TestRunner.cs:line 23
+  FEHLER Media grant isolation / original reader / personal_notes_sync=True (0.49 s)
+         System.InvalidOperationException: Original WLAN media support retired after durable update before its new secure ACK
+   at MagnolieOrganizer.Windows.Tests.TestAssert.That(Boolean condition, String message) in /_/magnolie-organizer-windows/tests/TestRunner.cs:line 41
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.AssertCurrent(String context) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 176
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.ObserveBeforeAck(JsonObject frame, Boolean current) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 199
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.ObserveBeforeAck(JsonObject frame, Boolean current) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 202
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.PersonalAsync(String grant, Boolean enabled, Boolean nativeSelection) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 225
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.PersonalAsync(String grant, Boolean enabled, Boolean nativeSelection) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 228
+   at MagnolieOrganizer.Windows.Tests.TestRunner.RunAsync(String filter) in /_/magnolie-organizer-windows/tests/TestRunner.cs:line 23
+  FEHLER Media grant isolation / original reader / personal_tasks_sync=False (0.48 s)
+         System.InvalidOperationException: Original WLAN media support retired after durable update before its new secure ACK
+   at MagnolieOrganizer.Windows.Tests.TestAssert.That(Boolean condition, String message) in /_/magnolie-organizer-windows/tests/TestRunner.cs:line 41
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.AssertCurrent(String context) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 176
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.ObserveBeforeAck(JsonObject frame, Boolean current) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 199
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.ObserveBeforeAck(JsonObject frame, Boolean current) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 202
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.PersonalAsync(String grant, Boolean enabled, Boolean nativeSelection) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 225
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.PersonalAsync(String grant, Boolean enabled, Boolean nativeSelection) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 228
+   at MagnolieOrganizer.Windows.Tests.TestRunner.RunAsync(String filter) in /_/magnolie-organizer-windows/tests/TestRunner.cs:line 23
+  FEHLER Media grant isolation / original reader / personal_tasks_sync=True (0.47 s)
+         System.InvalidOperationException: Original WLAN media support retired after durable update before its new secure ACK
+   at MagnolieOrganizer.Windows.Tests.TestAssert.That(Boolean condition, String message) in /_/magnolie-organizer-windows/tests/TestRunner.cs:line 41
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.AssertCurrent(String context) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 176
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.ObserveBeforeAck(JsonObject frame, Boolean current) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 199
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.ObserveBeforeAck(JsonObject frame, Boolean current) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 202
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.PersonalAsync(String grant, Boolean enabled, Boolean nativeSelection) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 225
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.PersonalAsync(String grant, Boolean enabled, Boolean nativeSelection) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 228
+   at MagnolieOrganizer.Windows.Tests.TestRunner.RunAsync(String filter) in /_/magnolie-organizer-windows/tests/TestRunner.cs:line 23
+  FEHLER Media grant isolation / original reader / personal_deletions_sync=False (0.50 s)
+         System.InvalidOperationException: Original WLAN media support retired after durable update before its new secure ACK
+   at MagnolieOrganizer.Windows.Tests.TestAssert.That(Boolean condition, String message) in /_/magnolie-organizer-windows/tests/TestRunner.cs:line 41
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.AssertCurrent(String context) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 176
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.ObserveBeforeAck(JsonObject frame, Boolean current) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 199
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.ObserveBeforeAck(JsonObject frame, Boolean current) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 202
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.PersonalAsync(String grant, Boolean enabled, Boolean nativeSelection) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 225
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.PersonalAsync(String grant, Boolean enabled, Boolean nativeSelection) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 228
+   at MagnolieOrganizer.Windows.Tests.TestRunner.RunAsync(String filter) in /_/magnolie-organizer-windows/tests/TestRunner.cs:line 23
+  FEHLER Media grant isolation / original reader / personal_deletions_sync=True (0.46 s)
+         System.InvalidOperationException: Original WLAN media support retired after durable update before its new secure ACK
+   at MagnolieOrganizer.Windows.Tests.TestAssert.That(Boolean condition, String message) in /_/magnolie-organizer-windows/tests/TestRunner.cs:line 41
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.AssertCurrent(String context) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 176
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.ObserveBeforeAck(JsonObject frame, Boolean current) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 199
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.Fixture.ObserveBeforeAck(JsonObject frame, Boolean current) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 202
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.PersonalAsync(String grant, Boolean enabled, Boolean nativeSelection) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 225
+   at MagnolieOrganizer.Windows.Tests.DeviceFilePersonalGrantIsolationTests.PersonalAsync(String grant, Boolean enabled, Boolean nativeSelection) in /_/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs:line 228
+   at MagnolieOrganizer.Windows.Tests.TestRunner.RunAsync(String filter) in /_/magnolie-organizer-windows/tests/TestRunner.cs:line 23
+  OK     Media grant isolation / equivalent monotone refresh (0.75 s)
+  OK     Media grant isolation / other grants withdraw before ACK (4.31 s)
+  OK     Media grant isolation / capabilities and own-device withdrawal (1.56 s)
+  OK     Media grant isolation / strict personal grant schema (2.12 s)
+  OK     Media grant isolation / replay and non-increasing revisions (2.59 s)
+  OK     Media grant isolation / rejected and uncommitted metadata (1.08 s)
+  OK     Media grant isolation / real reader secure ACK write failure (0.41 s)
+  OK     Media grant isolation / pairing key and restore boundaries (1.93 s)
+CoreTests: 8/14 Gruppen bestanden.

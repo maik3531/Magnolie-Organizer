@@ -74,7 +74,7 @@ Paketabnahme entsprechend offen.
 ## Testfixture
 
 `PhoneCameraParentTests.Fixture` besitzt einen optionalen Stream-Decorator.
-Nur der neue Fehlerfall verwendet ihn, um genau eine Ausgabe mit `IOException`
-scheitern zu lassen. Verschlüsselung, Sequenzen, ACK-Erzeugung, Socket-Dispose
+Der Decorator beobachtet die ACK-Ausgabe; im Fehlerfall lässt er genau eine
+Ausgabe mit `IOException` scheitern. Verschlüsselung, Sequenzen, ACK-Erzeugung, Socket-Dispose
 und Reader-Abschluss bleiben im Produktcode. Akzeptierte Hello-Zustände,
 Metadaten-Receipts und Medienberechtigungen werden im Test nicht gesetzt.

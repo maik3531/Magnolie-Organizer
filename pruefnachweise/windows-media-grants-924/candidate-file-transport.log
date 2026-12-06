@@ -1,0 +1,7 @@
+Magnolie CoreTests: 5 Gruppen
+  OK     Device file native transport / actual secure echo / read-only identity (0.40 s)
+  OK     Device file native transport / uncertain write / scope withdrawal (0.17 s)
+  OK     Device file native transport / OFF handlers / reserved data isolation (0.03 s)
+  OK     Device file native transport / strict envelope / no expired grace (0.00 s)
+  OK     Device file native transport / lost protected identity / no owner revival (0.03 s)
+CoreTests: 5/5 Gruppen bestanden.

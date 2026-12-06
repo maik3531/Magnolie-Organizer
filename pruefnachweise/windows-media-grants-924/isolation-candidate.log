@@ -1,0 +1,16 @@
+Magnolie CoreTests: 14 Gruppen
+  OK     Media grant isolation / original reader / personal_notes_sync=False (0.82 s)
+  OK     Media grant isolation / original reader / personal_notes_sync=True (0.56 s)
+  OK     Media grant isolation / original reader / personal_tasks_sync=False (0.56 s)
+  OK     Media grant isolation / original reader / personal_tasks_sync=True (0.56 s)
+  OK     Media grant isolation / original reader / personal_deletions_sync=False (0.56 s)
+  OK     Media grant isolation / original reader / personal_deletions_sync=True (0.65 s)
+  OK     Media grant isolation / equivalent monotone refresh (0.76 s)
+  OK     Media grant isolation / other grants withdraw before ACK (4.39 s)
+  OK     Media grant isolation / capabilities and own-device withdrawal (1.62 s)
+  OK     Media grant isolation / strict personal grant schema (2.14 s)
+  OK     Media grant isolation / replay and non-increasing revisions (2.68 s)
+  OK     Media grant isolation / rejected and uncommitted metadata (1.08 s)
+  OK     Media grant isolation / real reader secure ACK write failure (0.40 s)
+  OK     Media grant isolation / pairing key and restore boundaries (1.82 s)
+CoreTests: 14/14 Gruppen bestanden.

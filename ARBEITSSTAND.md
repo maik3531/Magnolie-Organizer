@@ -7,14 +7,17 @@ Der Prüfpatch auf `codex/issue-924-media-isolation` verwendet die Standardbasis
 verliert auf dem Linux-Host im echten verschlüsselten Loopback-WLAN-Leser nach
 jeder der drei persönlichen Freigabeänderungen seine ausgehandelte
 Medienunterstützung: sechs Rotfälle für Ein-/Ausschalten, acht Kontrollgruppen
-bestanden. Die neue Suite prüft die Änderung nach Speicherung vor dem neuen
-ACK. Unter Windows ergänzt sie die tatsächlich gespeicherte und bestätigte
-Medienauswahl mit unverändertem DPAPI-Speicherschutz. Diese Windows-Abnahme
-steht beim ersten Testcommit noch aus; die Paketabnahme bleibt in
+bestanden. Die enge Korrektur erhält den bisherigen Original-Leser bei den
+drei streng validierten persönlichen Grants; alle übrigen Freigaben, der
+vollständige Speicher-/ACK-Vergleich und Widerrufe bleiben gebunden.
+Mit der Korrektur bestanden auf dem Host alle 14 neuen sowie 13 bestehende
+Schutzgruppen. Build: keine Warnungen/Fehler. Der getrennte Windows-CI-Lauf
+prüft zusätzlich die gespeicherte, beidseitig bestätigte Medienauswahl mit
+unverändertem DPAPI sowie Foto-/Video-Saved-Recovery. Diese Ergebnisse werden
+im [Prüfbericht](pruefnachweise/windows-media-grants-924/README.md) nachgetragen.
+Die Abnahme des installierten Windows-/Notes-Paares bleibt in
 [#924](https://github.com/maik3531/Magnolie-Organizer/issues/924) offen.
 [Prüfablauf](magnolie-organizer-windows/tests/MEDIA-GRANT-ISOLATION.md).
-Nächster Schritt: die eng begrenzte Original-Grant-Äquivalenzkorrektur gegen
-dieselben Rotfälle und die bestehenden Widerrufs-/Recovery-Grenzen prüfen.
 
 ## Kalender – Mehrquellen-Erinnerungen (#927)
 

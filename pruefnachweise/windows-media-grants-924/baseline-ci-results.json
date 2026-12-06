@@ -1,0 +1,76 @@
+{
+  "test_commit": "d4891725053af52f92d780d8523f3f848f27ad6e",
+  "run_id": 47629323678,
+  "run_url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/47629323678",
+  "result": "expected regression failure without product correction",
+  "jobs": [
+    {
+      "os": "windows",
+      "job_id": 146017953515,
+      "group_results": [
+        {
+          "passed": 10,
+          "total": 22
+        },
+        {
+          "passed": 5,
+          "total": 5
+        },
+        {
+          "passed": 1,
+          "total": 1
+        },
+        {
+          "passed": 5,
+          "total": 5
+        },
+        {
+          "passed": 2,
+          "total": 2
+        },
+        {
+          "passed": 1,
+          "total": 1
+        },
+        {
+          "passed": 1,
+          "total": 1
+        }
+      ],
+      "passed": 25,
+      "total": 37,
+      "log": "baseline-ci-windows.log",
+      "sha256": "28e934e298e004344dfe1dac115657a2d0dbf36f6f0c0c0a9e82744ea15bab08"
+    },
+    {
+      "os": "ubuntu",
+      "job_id": 146017953798,
+      "group_results": [
+        {
+          "passed": 8,
+          "total": 14
+        },
+        {
+          "passed": 5,
+          "total": 5
+        },
+        {
+          "passed": 1,
+          "total": 1
+        },
+        {
+          "passed": 5,
+          "total": 5
+        },
+        {
+          "passed": 2,
+          "total": 2
+        }
+      ],
+      "passed": 21,
+      "total": 27,
+      "log": "baseline-ci-ubuntu.log",
+      "sha256": "567c85f803151e28f4cc1b2e911e7a4169af2de9c085ef0c461fd44b1e551f96"
+    }
+  ]
+}

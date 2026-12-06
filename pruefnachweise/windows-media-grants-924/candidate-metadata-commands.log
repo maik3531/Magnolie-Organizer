@@ -1,0 +1,4 @@
+Magnolie CoreTests: 2 Gruppen
+  OK     Device file metadata commands / fresh echo / no data authority (0.05 s)
+  OK     Device file metadata commands / withdrawal / monotonic TTL / exact cleanup (0.01 s)
+CoreTests: 2/2 Gruppen bestanden.

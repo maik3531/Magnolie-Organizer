@@ -1,0 +1,7 @@
+Magnolie CoreTests: 5 Gruppen
+  OK     Device file channel metadata / successful secure ACK only (0.37 s)
+  OK     Device file channel metadata / withdrawal / superseded replay / replacement (0.09 s)
+  OK     Device file channel metadata / pairing changes during secure ACK (0.02 s)
+  OK     Device file channel metadata / protected changes cannot revive receipts (0.10 s)
+  OK     Device file channel metadata / withdrawal ACK failure / no historical reconsent (0.04 s)
+CoreTests: 5/5 Gruppen bestanden.

@@ -219,6 +219,27 @@ internal sealed partial class TelefonConnection
             before[field] is JsonObject && JsonNode.DeepEquals(before[field], after[field]);
     }
 
+    private static bool EquivalentOriginalMediaMetadata(string kind, JsonObject before, JsonObject after)
+    {
+        if (EquivalentFileMetadata(kind, before, after)) return true;
+        if (kind != "grants.update") return false;
+        // Begin runs before normal message validation. Preserve the previous
+        // ACK only for complete, strictly typed grants with a higher revision.
+        try
+        {
+            var oldRevision = TelefonProtocolContract.ValidateGrants(before);
+            var newRevision = TelefonProtocolContract.ValidateGrants(after);
+            if (newRevision <= oldRevision) return false;
+        }
+        catch (InvalidDataException) { return false; }
+        var oldGrants = before["grants"]!.AsObject();
+        var newGrants = after["grants"]!.AsObject();
+        // These independent personal choices cannot withdraw an established
+        // original media reader. Every other grant remains part of its binding.
+        return oldGrants.All(item => item.Key is "personal_notes_sync" or "personal_tasks_sync" or "personal_deletions_sync" ||
+            JsonNode.DeepEquals(item.Value, newGrants[item.Key]));
+    }
+
     partial void BeginFileMetadataReceipt(JsonObject message, ref object? attempt)
     {
         var kind = message["kind"]?.GetValue<string>();
@@ -228,7 +249,7 @@ internal sealed partial class TelefonConnection
         lock (fileMetadataGate)
         {
             if (preserveOriginal && fileMetadataReceipts.TryGetValue(kind!, out var receipt) &&
-                message["body"] is JsonObject body && EquivalentFileMetadata(kind!, receipt, body))
+                message["body"] is JsonObject body && EquivalentOriginalMediaMetadata(kind!, receipt, body))
                 previous = receipt;
             // Retire changed authority before processing or attempting output.
             // An equivalent higher revision retains the last actual ACK.
@@ -338,6 +359,13 @@ internal sealed partial class TelefonConnection
                 FileMetadataMatches(receipt.Key, pending.Message["body"]!.AsObject(), current);
     }
 
+    // Called with fileMetadataGate held. Previous is populated only by the
+    // established original reader's preserve path; actual is replaced only
+    // after the exact durable metadata and secure ACK have both been checked.
+    private bool CompletedOriginalMetadataTransition(KeyValuePair<string, JsonObject> receipt, JsonObject actual) =>
+        fileMetadataAttempts.TryGetValue(receipt.Key, out var pending) && ReferenceEquals(pending.Previous, receipt.Value) &&
+        JsonNode.DeepEquals(pending.Message["body"], actual);
+
     // Read-only current-channel metadata witness. Neither data handlers, local
     // consent, OS READ nor a file-control echo is supplied by this predicate.
     internal bool FileMetadataReady(bool videos = false, bool forLegacyActivation = false)
@@ -369,6 +397,7 @@ internal sealed partial class TelefonConnection
         lock (fileMetadataGate)
             return !fileMetadataRevoked && !disposed && !cancellation.IsCancellationRequested && RemoteCloseReason.Length == 0 &&
                 receipts.All(value => fileMetadataReceipts.TryGetValue(value.Key, out var actual) &&
-                    (ReferenceEquals(actual, value.Value) || EquivalentFileMetadata(value.Key, value.Value, actual)));
+                    (ReferenceEquals(actual, value.Value) || EquivalentFileMetadata(value.Key, value.Value, actual) ||
+                        CompletedOriginalMetadataTransition(value, actual)));
     }
 }
