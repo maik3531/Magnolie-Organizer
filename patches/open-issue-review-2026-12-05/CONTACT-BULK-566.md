@@ -1,0 +1,11 @@
+# #566 – Sammelentscheidung nach Seitenwechsel (06.12.2026)
+
+Basis main b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96; Release-Quelle v2.0.34 a70e3f2ee2cdaf3480757d9c871b3ac7f060820b. Beide Desktoppfade. Der vorhandene CSV-Patch 01-566-preserve-csv-contact-fields.patch hat alle acht Postimage-Hunks in den sechs vollständigen Dateien auf beiden Pins; nicht erneut anwenden. #572 und #574 erhalten; #898 nicht ändern.
+
+Reproduktion: 27 synthetische Konfliktpläne, auf erster Seite eine Entscheidung treffen, auf zweite Seite wechseln, erst dort „Apply to the remaining conflicts“ aktivieren. Der reale Checkbox-Handler findet zwar den ersten entschiedenen Plan, sucht dessen Select aber nur in den aktuell gerenderten Zeilen. Ohne DOM-Knoten wird die Aktion nicht ausgeführt. New, Replace und Merge sind im kontrollierten Ereignishandlertest rot. Der Befund ist kein Nachweis der ursprünglichen privaten Windows-OR6-Konstellation.
+
+Korrektur: vorhandene Sammelregel unverändert in eine lokale Funktion verschieben; beide Ereignishandler rufen sie mit dem ausgewählten Plan direkt auf. Kein Seitenwechsel, keine zusätzliche Bestätigung. Entscheidungsversion, Hash-Gate, eindeutige Ziele für zielabhängige Modi, explizite Einzelentscheidungen, Linux-spezifische Provider-Autoskip-Regel und Merge-Listenregeln bleiben erhalten. Keine Änderung an Speicher-/Revisions-/Snapshot-Pfaden.
+
+Ausgeführt: 14 unterschiedliche Handlerfälle je Quellpin und Plattform, vier Kombinationen. Vorher 44/56, nachher 56/56 (je 11→14). Alle 6 Produkthunks auf beiden vollständigen Quellpins vorwärts und rückwärts textuell geprüft, vollständiger JS-Syntaxcompile des Kandidaten je Pin; 3 Testhunks vorwärts/rückwärts und Syntaxcompile. Keine Git-Apply-CLI (DNS blockiert); kein jsdom installiert. Kontrollierter V8-Ereignishandlertest mit DOM-/Plan-/Listendoubles, keine vollständige Browser-/SaveACK-/native Paketabnahme. Zusätzlicher tatsächlicher Host-DOM-Regressionsfall im vorhandenen Runner beigefügt, hier nicht ausgeführt. Keine persönlichen Daten. Historischer Windows-Paketbericht bleibt offen. Kein main-Merge, kein Release.
+
+[Patch](566-bulk-page.patch) · [ausgeführte Bedingungen](566-bulk-page-probe.cjs) · [Ergebnisse und Blobbindung](566-bulk-page-results.json).

@@ -1,0 +1,519 @@
+{
+  "date": "2026-12-06",
+  "main": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "mode": "isolated actual JS callbacks in V8 with DOM/plan/list doubles",
+  "tests": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "ref": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+      "blob": "3f2420aaedaf2c09973a8ae5ed0c4ce3ad7f587e",
+      "fullSyntax": true,
+      "forwardReverseHunks": 3,
+      "before": [
+        {
+          "name": "new: checkbox after page change",
+          "pass": false,
+          "error": "expected true got false"
+        },
+        {
+          "name": "replace: checkbox after page change",
+          "pass": false,
+          "error": "expected true got false"
+        },
+        {
+          "name": "merge: safe list defaults from hidden page",
+          "pass": false,
+          "error": "expected \"merge\" got \"\""
+        },
+        {
+          "name": "new: checkbox first and across pages",
+          "pass": true
+        },
+        {
+          "name": "new: checkbox after choice on same page",
+          "pass": true
+        },
+        {
+          "name": "replace: ambiguous target stays unresolved",
+          "pass": true
+        },
+        {
+          "name": "merge: ambiguous source cannot propagate",
+          "pass": true
+        },
+        {
+          "name": "new: explicit skip preserved",
+          "pass": true
+        },
+        {
+          "name": "newer: no reliable time keeps row unresolved",
+          "pass": true
+        },
+        {
+          "name": "hash wait prevents bulk",
+          "pass": true
+        },
+        {
+          "name": "uncheck does not propagate",
+          "pass": true
+        },
+        {
+          "name": "no selection / only skip cannot seed checkbox",
+          "pass": true
+        },
+        {
+          "name": "merge: heterogeneous list choices not copied",
+          "pass": true
+        },
+        {
+          "name": "provider automatic skip semantics retained",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "new: checkbox after page change",
+          "pass": true
+        },
+        {
+          "name": "replace: checkbox after page change",
+          "pass": true
+        },
+        {
+          "name": "merge: safe list defaults from hidden page",
+          "pass": true
+        },
+        {
+          "name": "new: checkbox first and across pages",
+          "pass": true
+        },
+        {
+          "name": "new: checkbox after choice on same page",
+          "pass": true
+        },
+        {
+          "name": "replace: ambiguous target stays unresolved",
+          "pass": true
+        },
+        {
+          "name": "merge: ambiguous source cannot propagate",
+          "pass": true
+        },
+        {
+          "name": "new: explicit skip preserved",
+          "pass": true
+        },
+        {
+          "name": "newer: no reliable time keeps row unresolved",
+          "pass": true
+        },
+        {
+          "name": "hash wait prevents bulk",
+          "pass": true
+        },
+        {
+          "name": "uncheck does not propagate",
+          "pass": true
+        },
+        {
+          "name": "no selection / only skip cannot seed checkbox",
+          "pass": true
+        },
+        {
+          "name": "merge: heterogeneous list choices not copied",
+          "pass": true
+        },
+        {
+          "name": "provider automatic skip semantics retained",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "fullSyntax": true,
+      "forwardReverseHunks": 3,
+      "before": [
+        {
+          "name": "new: checkbox after page change",
+          "pass": false,
+          "error": "expected true got false"
+        },
+        {
+          "name": "replace: checkbox after page change",
+          "pass": false,
+          "error": "expected true got false"
+        },
+        {
+          "name": "merge: safe list defaults from hidden page",
+          "pass": false,
+          "error": "expected \"merge\" got \"\""
+        },
+        {
+          "name": "new: checkbox first and across pages",
+          "pass": true
+        },
+        {
+          "name": "new: checkbox after choice on same page",
+          "pass": true
+        },
+        {
+          "name": "replace: ambiguous target stays unresolved",
+          "pass": true
+        },
+        {
+          "name": "merge: ambiguous source cannot propagate",
+          "pass": true
+        },
+        {
+          "name": "new: explicit skip preserved",
+          "pass": true
+        },
+        {
+          "name": "newer: no reliable time keeps row unresolved",
+          "pass": true
+        },
+        {
+          "name": "hash wait prevents bulk",
+          "pass": true
+        },
+        {
+          "name": "uncheck does not propagate",
+          "pass": true
+        },
+        {
+          "name": "no selection / only skip cannot seed checkbox",
+          "pass": true
+        },
+        {
+          "name": "merge: heterogeneous list choices not copied",
+          "pass": true
+        },
+        {
+          "name": "provider automatic skip semantics retained",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "new: checkbox after page change",
+          "pass": true
+        },
+        {
+          "name": "replace: checkbox after page change",
+          "pass": true
+        },
+        {
+          "name": "merge: safe list defaults from hidden page",
+          "pass": true
+        },
+        {
+          "name": "new: checkbox first and across pages",
+          "pass": true
+        },
+        {
+          "name": "new: checkbox after choice on same page",
+          "pass": true
+        },
+        {
+          "name": "replace: ambiguous target stays unresolved",
+          "pass": true
+        },
+        {
+          "name": "merge: ambiguous source cannot propagate",
+          "pass": true
+        },
+        {
+          "name": "new: explicit skip preserved",
+          "pass": true
+        },
+        {
+          "name": "newer: no reliable time keeps row unresolved",
+          "pass": true
+        },
+        {
+          "name": "hash wait prevents bulk",
+          "pass": true
+        },
+        {
+          "name": "uncheck does not propagate",
+          "pass": true
+        },
+        {
+          "name": "no selection / only skip cannot seed checkbox",
+          "pass": true
+        },
+        {
+          "name": "merge: heterogeneous list choices not copied",
+          "pass": true
+        },
+        {
+          "name": "provider automatic skip semantics retained",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "ref": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+      "blob": "78b24898c9c254d19c5447cb1540ac8a271a9031",
+      "fullSyntax": true,
+      "forwardReverseHunks": 3,
+      "before": [
+        {
+          "name": "new: checkbox after page change",
+          "pass": false,
+          "error": "expected true got false"
+        },
+        {
+          "name": "replace: checkbox after page change",
+          "pass": false,
+          "error": "expected true got false"
+        },
+        {
+          "name": "merge: safe list defaults from hidden page",
+          "pass": false,
+          "error": "expected \"merge\" got \"\""
+        },
+        {
+          "name": "new: checkbox first and across pages",
+          "pass": true
+        },
+        {
+          "name": "new: checkbox after choice on same page",
+          "pass": true
+        },
+        {
+          "name": "replace: ambiguous target stays unresolved",
+          "pass": true
+        },
+        {
+          "name": "merge: ambiguous source cannot propagate",
+          "pass": true
+        },
+        {
+          "name": "new: explicit skip preserved",
+          "pass": true
+        },
+        {
+          "name": "newer: no reliable time keeps row unresolved",
+          "pass": true
+        },
+        {
+          "name": "hash wait prevents bulk",
+          "pass": true
+        },
+        {
+          "name": "uncheck does not propagate",
+          "pass": true
+        },
+        {
+          "name": "no selection / only skip cannot seed checkbox",
+          "pass": true
+        },
+        {
+          "name": "merge: heterogeneous list choices not copied",
+          "pass": true
+        },
+        {
+          "name": "provider automatic skip semantics retained",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "new: checkbox after page change",
+          "pass": true
+        },
+        {
+          "name": "replace: checkbox after page change",
+          "pass": true
+        },
+        {
+          "name": "merge: safe list defaults from hidden page",
+          "pass": true
+        },
+        {
+          "name": "new: checkbox first and across pages",
+          "pass": true
+        },
+        {
+          "name": "new: checkbox after choice on same page",
+          "pass": true
+        },
+        {
+          "name": "replace: ambiguous target stays unresolved",
+          "pass": true
+        },
+        {
+          "name": "merge: ambiguous source cannot propagate",
+          "pass": true
+        },
+        {
+          "name": "new: explicit skip preserved",
+          "pass": true
+        },
+        {
+          "name": "newer: no reliable time keeps row unresolved",
+          "pass": true
+        },
+        {
+          "name": "hash wait prevents bulk",
+          "pass": true
+        },
+        {
+          "name": "uncheck does not propagate",
+          "pass": true
+        },
+        {
+          "name": "no selection / only skip cannot seed checkbox",
+          "pass": true
+        },
+        {
+          "name": "merge: heterogeneous list choices not copied",
+          "pass": true
+        },
+        {
+          "name": "provider automatic skip semantics retained",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "fullSyntax": true,
+      "forwardReverseHunks": 3,
+      "before": [
+        {
+          "name": "new: checkbox after page change",
+          "pass": false,
+          "error": "expected true got false"
+        },
+        {
+          "name": "replace: checkbox after page change",
+          "pass": false,
+          "error": "expected true got false"
+        },
+        {
+          "name": "merge: safe list defaults from hidden page",
+          "pass": false,
+          "error": "expected \"merge\" got \"\""
+        },
+        {
+          "name": "new: checkbox first and across pages",
+          "pass": true
+        },
+        {
+          "name": "new: checkbox after choice on same page",
+          "pass": true
+        },
+        {
+          "name": "replace: ambiguous target stays unresolved",
+          "pass": true
+        },
+        {
+          "name": "merge: ambiguous source cannot propagate",
+          "pass": true
+        },
+        {
+          "name": "new: explicit skip preserved",
+          "pass": true
+        },
+        {
+          "name": "newer: no reliable time keeps row unresolved",
+          "pass": true
+        },
+        {
+          "name": "hash wait prevents bulk",
+          "pass": true
+        },
+        {
+          "name": "uncheck does not propagate",
+          "pass": true
+        },
+        {
+          "name": "no selection / only skip cannot seed checkbox",
+          "pass": true
+        },
+        {
+          "name": "merge: heterogeneous list choices not copied",
+          "pass": true
+        },
+        {
+          "name": "provider automatic skip semantics retained",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "new: checkbox after page change",
+          "pass": true
+        },
+        {
+          "name": "replace: checkbox after page change",
+          "pass": true
+        },
+        {
+          "name": "merge: safe list defaults from hidden page",
+          "pass": true
+        },
+        {
+          "name": "new: checkbox first and across pages",
+          "pass": true
+        },
+        {
+          "name": "new: checkbox after choice on same page",
+          "pass": true
+        },
+        {
+          "name": "replace: ambiguous target stays unresolved",
+          "pass": true
+        },
+        {
+          "name": "merge: ambiguous source cannot propagate",
+          "pass": true
+        },
+        {
+          "name": "new: explicit skip preserved",
+          "pass": true
+        },
+        {
+          "name": "newer: no reliable time keeps row unresolved",
+          "pass": true
+        },
+        {
+          "name": "hash wait prevents bulk",
+          "pass": true
+        },
+        {
+          "name": "uncheck does not propagate",
+          "pass": true
+        },
+        {
+          "name": "no selection / only skip cannot seed checkbox",
+          "pass": true
+        },
+        {
+          "name": "merge: heterogeneous list choices not copied",
+          "pass": true
+        },
+        {
+          "name": "provider automatic skip semantics retained",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "testPatch": {
+    "path": "magnolie-organizer-windows/tests/contact-import-bulk-new.js",
+    "blob": "1b0aba7b6bc8970a4d392c8c40e6fef38399e849",
+    "hunks": 3,
+    "syntax": true,
+    "jsdomRun": false
+  }
+}

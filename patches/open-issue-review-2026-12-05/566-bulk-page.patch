@@ -1,0 +1,173 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -36421,25 +36421,5 @@
+           wahl.addEventListener("change", () => {
+             entscheidungsVersion++; plan.gewaehlt = true; plan.modus = wahl.value;
+-            // Creating a separate person needs no inferred existing target.
+-            // All target-dependent decisions still require unique identity.
+-            if (rest.checked && hashesFertig && (plan.eindeutig || plan.modus === "new") && plan.modus) {
+-              for (const anderer of plaene) if ((anderer.eindeutig || plan.modus === "new") && (!anderer.modus || providerIds.length && anderer.modus === "skip") && !anderer.gewaehlt &&
+-                  (plan.modus !== "newer" || anderer.neuereEntscheidung)) {
+-                anderer.modus = plan.modus; anderer.gewaehlt = true;
+-                anderer.auswahl.felder = kopie(plan.auswahl.felder);
+-                if (plan.modus === "merge") for (const feld of Object.keys(BAUM_KONTAKT_LISTEN)) {
+-                  const regel = BAUM_KONTAKT_LISTEN[feld], ziel = anderer.kandidaten.find(k => k.id === anderer.zielId);
+-                  const vorgaben = Object.values(plan.auswahl.listen[feld] || {});
+-                  const vorgabe = vorgaben.length && vorgaben.every(wert => wert === vorgaben[0]) && ["keep", "add"].includes(vorgaben[0]) ? vorgaben[0] : null;
+-                  if (vorgabe && ziel) regel.lesen(anderer.karte).forEach((eintrag, nr) => {
+-                    if (!regel.lesen(ziel).some(wert => kanonischerEntwurf(wert) === kanonischerEntwurf(eintrag)))
+-                      (anderer.auswahl.listen[feld] ||= {})[nr] = vorgabe;
+-                  });
+-                }
+-              }
+-              zeilen.querySelectorAll("[data-import-entscheidung]").forEach(feld => {
+-                feld.value = plaene[Number(feld.dataset.importEntscheidung)].modus;
+-              });
+-            }
++            uebertrageRestentscheidung(plan);
+             zeichnen();
+           });
+@@ -36454,5 +36434,28 @@
+         navigation.append(zurueck, weiter); zeilen.append(navigation);
+       };
+-      const anwenden = knopf(_("Apply"), "hauptknopf", async () => {
++      const uebertrageRestentscheidung = plan => {
++        // Creating a separate person needs no inferred existing target.
++        // All target-dependent decisions still require unique identity.
++        if (rest.checked && hashesFertig && (plan.eindeutig || plan.modus === "new") && plan.modus) {
++          for (const anderer of plaene) if ((anderer.eindeutig || plan.modus === "new") && (!anderer.modus || providerIds.length && anderer.modus === "skip") && !anderer.gewaehlt &&
++              (plan.modus !== "newer" || anderer.neuereEntscheidung)) {
++            anderer.modus = plan.modus; anderer.gewaehlt = true;
++            anderer.auswahl.felder = kopie(plan.auswahl.felder);
++            if (plan.modus === "merge") for (const feld of Object.keys(BAUM_KONTAKT_LISTEN)) {
++              const regel = BAUM_KONTAKT_LISTEN[feld], ziel = anderer.kandidaten.find(k => k.id === anderer.zielId);
++              const vorgaben = Object.values(plan.auswahl.listen[feld] || {});
++              const vorgabe = vorgaben.length && vorgaben.every(wert => wert === vorgaben[0]) && ["keep", "add"].includes(vorgaben[0]) ? vorgaben[0] : null;
++              if (vorgabe && ziel) regel.lesen(anderer.karte).forEach((eintrag, nr) => {
++                if (!regel.lesen(ziel).some(wert => kanonischerEntwurf(wert) === kanonischerEntwurf(eintrag)))
++                  (anderer.auswahl.listen[feld] ||= {})[nr] = vorgabe;
++              });
++            }
++          }
++          zeilen.querySelectorAll("[data-import-entscheidung]").forEach(feld => {
++            feld.value = plaene[Number(feld.dataset.importEntscheidung)].modus;
++          });
++        }
++      };
++      const anwenden = knopf(_("Apply"), "hauptknopf", async () => {
+         if (!gueltig()) { schliessen(null); zettel(_("Conflict")); return; }
+         if (!kontaktDateiAuswahlVollstaendig(vorbereitung)) { status.textContent = _("Conflict"); return; }
+@@ -36472,6 +36475,8 @@
+         if (!rest.checked || !hashesFertig) return;
+         const index = plaene.findIndex(plan => plan.gewaehlt && (plan.eindeutig || plan.modus === "new") && plan.modus && plan.modus !== "skip");
+-        const feld = zeilen.querySelector('[data-import-entscheidung="' + index + '"]');
+-        if (feld) feld.dispatchEvent(new Event("change"));
++        if (index < 0) return;
++        entscheidungsVersion++;
++        uebertrageRestentscheidung(plaene[index]);
++        zeichnen();
+       });
+       knoepfe.append(anwenden, knopf(_("Cancel"), "", () => schliessen(null)));
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -35162,25 +35162,5 @@
+           wahl.addEventListener("change", () => {
+             entscheidungsVersion++; plan.gewaehlt = true; plan.modus = wahl.value;
+-            // Creating a separate person needs no inferred existing target.
+-            // All target-dependent decisions still require unique identity.
+-            if (rest.checked && hashesFertig && (plan.eindeutig || plan.modus === "new") && plan.modus) {
+-              for (const anderer of plaene) if ((anderer.eindeutig || plan.modus === "new") && !anderer.modus && !anderer.gewaehlt &&
+-                  (plan.modus !== "newer" || anderer.neuereEntscheidung)) {
+-                anderer.modus = plan.modus; anderer.gewaehlt = true;
+-                anderer.auswahl.felder = kopie(plan.auswahl.felder);
+-                if (plan.modus === "merge") for (const feld of Object.keys(BAUM_KONTAKT_LISTEN)) {
+-                  const regel = BAUM_KONTAKT_LISTEN[feld], ziel = anderer.kandidaten.find(k => k.id === anderer.zielId);
+-                  const vorgaben = Object.values(plan.auswahl.listen[feld] || {});
+-                  const vorgabe = vorgaben.length && vorgaben.every(wert => wert === vorgaben[0]) && ["keep", "add"].includes(vorgaben[0]) ? vorgaben[0] : null;
+-                  if (vorgabe && ziel) regel.lesen(anderer.karte).forEach((eintrag, nr) => {
+-                    if (!regel.lesen(ziel).some(wert => kanonischerEntwurf(wert) === kanonischerEntwurf(eintrag)))
+-                      (anderer.auswahl.listen[feld] ||= {})[nr] = vorgabe;
+-                  });
+-                }
+-              }
+-              zeilen.querySelectorAll("[data-import-entscheidung]").forEach(feld => {
+-                feld.value = plaene[Number(feld.dataset.importEntscheidung)].modus;
+-              });
+-            }
++            uebertrageRestentscheidung(plan);
+             zeichnen();
+           });
+@@ -35195,5 +35175,28 @@
+         navigation.append(zurueck, weiter); zeilen.append(navigation);
+       };
+-      const anwenden = knopf(_("Apply"), "hauptknopf", async () => {
++      const uebertrageRestentscheidung = plan => {
++        // Creating a separate person needs no inferred existing target.
++        // All target-dependent decisions still require unique identity.
++        if (rest.checked && hashesFertig && (plan.eindeutig || plan.modus === "new") && plan.modus) {
++          for (const anderer of plaene) if ((anderer.eindeutig || plan.modus === "new") && !anderer.modus && !anderer.gewaehlt &&
++              (plan.modus !== "newer" || anderer.neuereEntscheidung)) {
++            anderer.modus = plan.modus; anderer.gewaehlt = true;
++            anderer.auswahl.felder = kopie(plan.auswahl.felder);
++            if (plan.modus === "merge") for (const feld of Object.keys(BAUM_KONTAKT_LISTEN)) {
++              const regel = BAUM_KONTAKT_LISTEN[feld], ziel = anderer.kandidaten.find(k => k.id === anderer.zielId);
++              const vorgaben = Object.values(plan.auswahl.listen[feld] || {});
++              const vorgabe = vorgaben.length && vorgaben.every(wert => wert === vorgaben[0]) && ["keep", "add"].includes(vorgaben[0]) ? vorgaben[0] : null;
++              if (vorgabe && ziel) regel.lesen(anderer.karte).forEach((eintrag, nr) => {
++                if (!regel.lesen(ziel).some(wert => kanonischerEntwurf(wert) === kanonischerEntwurf(eintrag)))
++                  (anderer.auswahl.listen[feld] ||= {})[nr] = vorgabe;
++              });
++            }
++          }
++          zeilen.querySelectorAll("[data-import-entscheidung]").forEach(feld => {
++            feld.value = plaene[Number(feld.dataset.importEntscheidung)].modus;
++          });
++        }
++      };
++      const anwenden = knopf(_("Apply"), "hauptknopf", async () => {
+         if (!gueltig()) { schliessen(null); zettel(_("Conflict")); return; }
+         if (!kontaktDateiAuswahlVollstaendig(vorbereitung)) { status.textContent = _("Conflict"); return; }
+@@ -35213,6 +35216,8 @@
+         if (!rest.checked || !hashesFertig) return;
+         const index = plaene.findIndex(plan => plan.gewaehlt && (plan.eindeutig || plan.modus === "new") && plan.modus && plan.modus !== "skip");
+-        const feld = zeilen.querySelector('[data-import-entscheidung="' + index + '"]');
+-        if (feld) feld.dispatchEvent(new Event("change"));
++        if (index < 0) return;
++        entscheidungsVersion++;
++        uebertrageRestentscheidung(plaene[index]);
++        zeichnen();
+       });
+       knoepfe.append(anwenden, knopf(_("Cancel"), "", () => schliessen(null)));
+diff --git a/magnolie-organizer-windows/tests/contact-import-bulk-new.js b/magnolie-organizer-windows/tests/contact-import-bulk-new.js
+--- a/magnolie-organizer-windows/tests/contact-import-bulk-new.js
++++ b/magnolie-organizer-windows/tests/contact-import-bulk-new.js
+@@ -29,5 +29,5 @@
+     ] } });
+     const before = JSON.stringify(T.daten().kontakte);
+-    const count = mode === "success" && checkboxFirst ? 27 : 2;
++    const count = mode === "page-late" || mode === "success" && checkboxFirst ? 27 : 2;
+     const incoming = Array.from({ length: count }, (_, i) => ({ uid: "or6:synthetic:" + i,
+       vorname: "Alex", nachname: "Fixture", notiz: "Incoming " + i }));
+@@ -43,5 +43,12 @@
+     let decision = w.document.querySelector('[data-import-entscheidung="0"]');
+     decision.value = mode === "merge" ? "merge" : "new"; change(decision);
+-    if (!checkboxFirst) { rest.checked = true; change(rest); }
++    if (mode === "page-late") {
++      const next = Array.from(w.document.querySelectorAll(".kontakt-datei-pruefung button")).find(b => b.textContent === "Next");
++      next.click();
++      rest.checked = true; change(rest);
++      assert.equal(w.document.querySelector('[data-import-entscheidung="26"]').value, "new", "Bulk checkbox did not use an earlier page's explicit choice");
++      const prev = Array.from(w.document.querySelectorAll(".kontakt-datei-pruefung button")).find(b => b.textContent === "Previous page");
++      prev.click();
++    } else if (!checkboxFirst) { rest.checked = true; change(rest); }
+     if (mode === "merge") {
+       assert.equal(w.document.querySelector('[data-import-entscheidung="1"]').value, "",
+@@ -93,5 +100,5 @@
+   const results = [];
+   for (const web of require("./web-test-roots")) for (const [checkboxFirst, mode] of [
+-    [true, "success"], [false, "success"], [true, "merge"], [true, "individual"], [true, "cancel"], [true, "stale"]
++    [true, "success"], [false, "success"], [false, "page-late"], [true, "merge"], [true, "individual"], [true, "cancel"], [true, "stale"]
+   ]) {
+     try { await check(web, checkboxFirst, mode); results.push({ web, checkboxFirst, mode, passed: true }); }
