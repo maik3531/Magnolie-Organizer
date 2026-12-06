@@ -7990,6 +7990,46 @@ def _erinnerungsfelder_auswaehlen(quelle, felder):
     return {feld: quelle[feld] for feld in felder if feld in quelle}
 
 
+def _gedenktag_erinnerung(termin):
+    """Only free, one-day synced copies with a shared external identity."""
+    if termin.get("sync") is not True:
+        return None
+    kalender = termin.get("kalenderQuelle")
+    quelle = termin.get("icsQuelleId") or termin.get("syncKalenderUid")
+    if not quelle and isinstance(kalender, dict):
+        quelle = kalender.get("id")
+    uid, datum = termin.get("uid"), termin.get("datum")
+    if not all(isinstance(wert, str) and wert.strip() for wert in (quelle, uid, datum)):
+        return None
+    organisator = termin.get("organisator")
+    if (termin.get("zeit") or termin.get("endZeit") or
+            termin.get("endDatum") not in (None, "", datum) or
+            any(termin.get(feld) for feld in (
+                "vertraulich", "teilnehmer", "kalenderAnhaenge", "alarme", "icsAusnahmen",
+                "icsZusatzDaten", "icsZusatzTermine", "icsAusnahmeTermine", "icsRangeOverrides",
+                "icsSerienUid", "folge", "icsStartUtc")) or
+            (isinstance(organisator, dict) and organisator.get("uri")) or
+            _erinnerung_tage(termin.get("individuelleErinnerungTage")) or
+            wiederholung_art((termin.get("wiederholung") or {}).get("art")) != "none"):
+        return None
+    roh = {name: wert for name, _params, wert in ics_properties(termin.get("icsRoundtrip"))}
+    if (roh.get("TRANSP", "").upper() != "TRANSPARENT" or
+            roh.keys() & {"RECURRENCE-ID", "RRULE", "RDATE", "EXDATE", "EXRULE"} or
+            _strukturierte_alarme(termin)):
+        return None
+
+    def text(feld):
+        wert = str(termin.get(feld) or "").replace("\r\n", "\n").replace("\r", "\n")
+        return unicodedata.normalize("NFC", wert).strip()
+
+    # Match the calendar's synchronized-copy fields. Retain only the digest
+    # in the limited reminder snapshot, never notes or location text.
+    inhalt = [uid, datum, text("titel"), text("ort"), text("notiz"), roh.get("STATUS", "")]
+    inhalt.extend(termin.get(feld) for feld in (
+        "kategorien", "akzentFarbe", "vorlaeufig", "kostenstelle", "kunde", "standardErinnerung"))
+    return [_text_sha256(json.dumps(inhalt, ensure_ascii=False)), quelle]
+
+
 def _alarm_normalisieren(alarm):
     if not isinstance(alarm, dict):
         return None
@@ -8232,6 +8272,10 @@ def erinnerungsdaten_auswaehlen(daten):
                     (vertraulich or not t.get("vertraulich")) and not termin_ausschluss(t)]
     termine = [_erinnerungsfelder_auswaehlen(t, ERINNERUNG_TERMIN_FELDER)
                for t in rohe_termine]
+    for ausgewaehlt, original in zip(termine, rohe_termine):
+        kopie = _gedenktag_erinnerung(original)
+        if kopie is not None:
+            ausgewaehlt["gedenktagErinnerung"] = kopie
     rohe_aufgaben = [t for t in (daten.get("aufgaben") or []) if isinstance(t, dict) and (vertraulich or not t.get("vertraulich"))]
     aufgaben = [_erinnerungsfelder_auswaehlen(t, ERINNERUNG_AUFGABE_FELDER) for t in rohe_aufgaben]
     for ausgewaehlt, original in zip(termine + aufgaben, rohe_termine + rohe_aufgaben):
@@ -8963,6 +9007,16 @@ def faellige_erinnerungen(daten, jetzt, zustand, vorlauf=15, verpasste=True,
                           if 1 <= tage <= 7] +
                    [(groesster_vorlauf + 1439) // 1440 + 1])
 
+    if daten and daten.get("nurErinnerungen") is not True:
+        termine = []
+        for termin in daten.get("termine") or []:
+            if isinstance(termin, dict):
+                kopie = _gedenktag_erinnerung(termin)
+                if kopie is not None or "gedenktagErinnerung" in termin:
+                    termin = dict(termin, gedenktagErinnerung=kopie)
+            termine.append(termin)
+        daten = dict(daten, termine=termine)
+
     def kandidaten():
         for termin in (daten or {}).get("termine") or []:
             if not isinstance(termin, dict) or ausgeschlossen(termin) or not (termin.get("id") or termin.get("uid")):
@@ -8982,7 +9036,30 @@ def faellige_erinnerungen(daten, jetzt, zustand, vorlauf=15, verpasste=True,
                     termin, _termin_erinnerungskennung(termin), beginn, vorlauf, absolut_rechnen=True,
                     legacy=bool((zustand or {}).get("gemeldet")), feste_alarme=False)
 
-    for termin, beginn, meldungen in kandidaten():
+    def meldungskandidaten():
+        kopien = {}
+        for termin, beginn, meldungen in kandidaten():
+            kopie = termin.get("gedenktagErinnerung")
+            if not kopie or termin.get("zeit") or termin.get("endDatum") not in (None, "", termin.get("datum")):
+                yield termin, beginn, meldungen
+                continue
+            for meldung in meldungen:
+                _, erinnerungszeit, tage, basis, _ = meldung
+                schluessel = (kopie[0], beginn, erinnerungszeit, tage, basis)
+                kopien.setdefault(schluessel, []).append((kopie[1], termin, meldung))
+        for (kennung, beginn, erinnerungszeit, tage, basis), gruppe in kopien.items():
+            if len({quelle for quelle, _, _ in gruppe}) != len(gruppe):
+                for _, termin, meldung in gruppe:
+                    yield termin, beginn, (meldung,)
+                continue
+            _, termin, _ = gruppe[0]
+            marke = "gedenktag:%s@%s:v2:standard" % (kennung, beginn.strftime("%Y%m%d%H%M"))
+            # Honor a stored receipt for either source, including pre-upgrade
+            # receipts. A failed delivery only needs to clear the shared mark.
+            alte_marken = {alt for _, _, meldung in gruppe for alt in (meldung[0], *meldung[4])}
+            yield termin, beginn, ((marke, erinnerungszeit, tage, basis, alte_marken),)
+
+    for termin, beginn, meldungen in meldungskandidaten():
         for marke, erinnerungszeit, tage, basis, alte_marken in meldungen:
             if basis < jetzt_utc - timedelta(hours=max(1, rueckblick_stunden)):
                 continue

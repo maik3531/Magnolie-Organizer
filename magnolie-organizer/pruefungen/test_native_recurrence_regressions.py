@@ -23,6 +23,58 @@ def imported(lines, task=False):
 
 
 @pytest.mark.parametrize("background", [False, True])
+def test_synchronized_observance_copies_share_the_notification(background, monkeypatch):
+    monkeypatch.setitem(m._REGIONAL, "timeZone", "Europe/Berlin")
+    now = datetime(2026, 12, 6, 7, tzinfo=timezone.utc)
+
+    def row(id, uid, source, title, raw=False, **extra):
+        lines = ["TRANSP:TRANSPARENT"]
+        if raw:
+            lines += ["DTSTART;VALUE=DATE:20261206", "DTEND;VALUE=DATE:20261207"]
+        return dict(id=id, uid=uid, icsQuelleId=source, datum="2026-12-06", titel=title,
+                    sync=True, notiz="Gedenk- und Festtage", icsRoundtrip=lines, **extra)
+
+    nicholas = row("n-a", "nicholas", "system", "Nikolaustag")
+    other_nicholas = row("other", "other", "import", "Nikolaustag")
+    advent = row("a-a", "advent", "system", "Zweiter Advent")
+    copy_nicholas = row("n-b", "nicholas", "import", "Nikolaustag", raw=True)
+    copy_advent = row("a-b", "advent", "import", "Zweiter Advent", raw=True)
+    separate_alarm = row("alarm", "advent", "another", "Zweiter Advent",
+                         alarme=[{"offsetMinuten": 0}])
+    different_day = dict(copy_advent, id="next-day", datum="2026-12-07",
+                         icsRoundtrip=["TRANSP:TRANSPARENT"])
+    distinct_region = row("region", "advent", "regional", "Zweiter Advent",
+                          ort="Sachsen")
+
+    def snapshot(*items):
+        book = {"termine": list(items), "einstellungen": {
+            "sicherheit": {"erinnernTrotzKennwort": True}, "erinnerung": {"an": True}}}
+        return m.erinnerungsdaten_auswaehlen(book) if background else book
+
+    items = (copy_nicholas, copy_advent, nicholas, advent, other_nicholas,
+             separate_alarm, different_day, distinct_region)
+    data = snapshot(*items)
+    original = json.dumps(data, sort_keys=True)
+    result = m.faellige_erinnerungen(data, now, {}, vorlauf=0)
+    assert sorted(item["titel"] for item in result["faellig"]) == [
+        "Nikolaustag", "Nikolaustag", "Zweiter Advent", "Zweiter Advent", "Zweiter Advent"]
+    assert json.dumps(data, sort_keys=True) == original
+    replay = snapshot(advent, nicholas, other_nicholas, separate_alarm, different_day, distinct_region)
+    assert not m.faellige_erinnerungen(replay, now, result["zustand"], vorlauf=0)["faellig"]
+    result_next = m.faellige_erinnerungen(replay, now + timedelta(days=1), result["zustand"], vorlauf=0)
+    assert [item["titel"] for item in result_next["faellig"]] == ["Zweiter Advent"]
+    same_source = snapshot(nicholas, dict(nicholas, id="n-same-source"))
+    assert len(m.faellige_erinnerungen(same_source, now, {}, vorlauf=0)["faellig"]) == 2
+
+    # A receipt from before this change could name either native row.
+    legacy = {"gemeldet": {"n-a@202612060800:v2:standard": "2026-12-06 08:00"}}
+    switched = m.faellige_erinnerungen(snapshot(copy_nicholas, nicholas), now, legacy, vorlauf=0)
+    assert not switched["faellig"] and not switched["verpasst"]
+    missed = m.faellige_erinnerungen(snapshot(nicholas, copy_nicholas), now + timedelta(hours=1), {}, vorlauf=0)
+    assert len(missed["verpasst"]) == 1
+
+
+@pytest.mark.parametrize("background", [False, True])
 @pytest.mark.parametrize("task", [False, True])
 @pytest.mark.parametrize("mode", ["absolute", "series-outside-window", "relative-start", "relative-end"])
 def test_ics_display_trigger_time_and_replay(mode, task, background):
