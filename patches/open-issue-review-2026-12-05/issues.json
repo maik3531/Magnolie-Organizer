@@ -1,13 +1,13 @@
 {
   "date": "2026-12-06",
-  "main": "a85dd5c394a9097d9b8e688bddb8e187139c700b",
+  "main": "6d8f35f0a3172c51178ba6a7f3e7e889edd820b9",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
     "notes_source_tag": "notes-v1.0.22",
     "notes_source_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c"
   },
-  "open_count": 103,
+  "open_count": 102,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -109,8 +109,8 @@
       "number": 113,
       "title": "Nächster Gesamtkandidat: Restpunkte, private Testlieferung und Paketabnahme",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/113",
-      "updated": "2026-12-05T22:41:45Z",
-      "comments": 784,
+      "updated": "2026-12-06T16:29:12Z",
+      "comments": 785,
       "priority": "P2",
       "status": "Store 2.0.34.0 laut #113 öffentlich gelistet; exaktes Microsoft-signiertes MSIX und native Abnahme offen",
       "next": "Sammelübersicht, keine Produktpatches hier ablegen; Codex-Übernahme nicht doppeln.",
@@ -127,8 +127,8 @@
       "number": 121,
       "title": "Nach Gesamtabnahme: macOS- und Android-Organizer auf Funktions- und Darstellungsparität bringen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/121",
-      "updated": "2026-11-29T08:50:15Z",
-      "comments": 47,
+      "updated": "2026-12-06T16:32:53Z",
+      "comments": 48,
       "priority": "P2",
       "status": "NEUPRÜFUNG OFFEN – historische Einstufung: patch_ready",
       "next": "Historische Empfehlung (nicht frisch bestätigt): Nur den neuen Prüffolgepatch übernehmen; historische Gesamtserien nicht erneut anwenden. Für echte Restarbeiten jeweils das fachliche Einzelissue verwenden. Den veröffentlichten Commit 6a7f13bb beziehungsweise 01-macos-occurrence-oracle.patch nur einmal übernehmen.",
@@ -344,7 +344,7 @@
       "number": 272,
       "title": "Internetkonten: integrierte Konto-Erweiterungen zusammen mit der Laufzeit automatisch aktualisieren",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/272",
-      "updated": "2026-10-28T22:06:13Z",
+      "updated": "2026-12-06T16:58:01Z",
       "comments": 1,
       "priority": "P2",
       "status": "Weiterhin relevant; Teilmechanismen vorhanden; regelmäßige gemeinsame Aktualisierung fehlt, sequenzielles XPI-Staging birgt Teilgenerationsrisiko (statisch)",
@@ -477,19 +477,22 @@
       "number": 294,
       "title": "Windows: Readonly-Kalenderfix paketgebunden übernehmen und echten Feiertagsfeed prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/294",
-      "updated": "2026-11-02T07:09:05Z",
-      "comments": 1,
+      "updated": "2026-12-06T19:56:31Z",
+      "comments": 2,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Kein zusätzlicher Readonly-Quellpatch. Anzeigeprobe als Teilbeleg erhalten und nur verbleibenden Live-Feed-/Paketnachweis ergänzen.",
-      "evidence": "",
+      "status": "Quellfix aus #291 in v2.0.34/main erhalten; Bridge 1.2.6, 14/14 kontrollierte JS-Prüfungen; exakte Paket-/Live-Readonly-Abnahme offen",
+      "next": "Kein weiterer Readonly-Quellpatch. Exakte Direct-/Store-Bytes, tatsächliche Bridgeversion, autorisierte ausgewählte Google-Readonly-Quelle, SaveACK/Datei-Readback und Kalenderwoche ohne Providerwrites nachweisen; Auswahl erhalten.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/294#issuecomment-7463845101",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Quellfix ist vorhanden. Alter Satz „noch nicht persönlich installiert“ ist durch spätere Anzeigeprobe teilweise überholt; spezieller Live-Readonly-/Save-/Readbackrest bleibt.",
         "remaining": "Exakte korrigierte Paketbytes sowie ausgewählter echter Feiertagsfeed, dauerhafter Save/Readback und sichtbare Kalenderwoche."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "8 Release/main-Dateipaare, 7 identisch; 14/14 unterschiedliche V8-Bedingungen an vollständigem JS, keine native Ausführung",
+      "ownership": "Lesender eigener Prüfumfang abgeschlossen; keine aktive Reservierung im gelesenen Thread",
+      "review_date": "2026-12-06",
+      "review_main": "6d8f35f0a3172c51178ba6a7f3e7e889edd820b9",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 295,
@@ -1535,8 +1538,8 @@
       "number": 908,
       "title": "Kalender: derselbe Feiertag mit unterschiedlichem Namen aus zwei Quellen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/908",
-      "updated": "2026-12-06T07:16:42Z",
-      "comments": 5,
+      "updated": "2026-12-06T17:33:50Z",
+      "comments": 7,
       "priority": "P1",
       "status": "Aktive Bearbeitung Alias-Patch; Codex: Mac/Tablet-Alias-Dublette auch im Alarm; #928 gemeinsame Abnahme",
       "next": "Kein paralleler Patch; Quellart/Feiertagskennzeichnung und negative Fälle abwarten. Keine konkurrierende Alias-/Alarmkorrektur; #928 gemeinsam verfolgen.",
@@ -1564,8 +1567,8 @@
       "number": 914,
       "title": "Original-Foto-/Videosync: freizugebende Linux-/Windows-/Notes-Kette und offene native Randfälle",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/914",
-      "updated": "2026-12-06T14:09:27Z",
-      "comments": 27,
+      "updated": "2026-12-06T19:20:39Z",
+      "comments": 28,
       "priority": "P1",
       "status": "Nachfolge #330/#921/#925/#926 – beide getrennten Originalrichtungen und WLAN-Rückkehr privat laut Codex belegt; reguläre Paketkette weiterhin offen",
       "next": "Aktive Codex-Nativprüfung nicht doppeln. Sporadischer Vorabfragehalt #931, SQLite-Lock #930 und separater Abbruch nach JPEG-SAVED ohne Readback/Quellabschluss; Windows und exakte freizugebende Paketkette getrennt.",
@@ -1725,8 +1728,8 @@
       "number": 928,
       "title": "Ein Termin oder Anlass, eine Benachrichtigung in allen Organizer-Ausgaben",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/928",
-      "updated": "2026-12-06T07:18:24Z",
-      "comments": 1,
+      "updated": "2026-12-06T17:29:17Z",
+      "comments": 8,
       "priority": "P1",
       "status": "Codex: Mac-/Tablet-/Windows-Quellteilkorrekturen auf main laut Arbeitsstand; Advent-Alias-Entwurf separat, isolierter Linux-D-Bus-Fremdtest 2→1; native Paketabnahme offen",
       "next": "Codex aktiv; #908/#853 abgleichen, finalen C#-/Tablet-Vault-Lauf und Alias-/Paketnachweise abwarten, keine Doppelarbeit.",
@@ -1804,8 +1807,8 @@
       "number": 934,
       "title": "Synchronisation unabhängig von abweichenden Geräteuhren machen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/934",
-      "updated": "2026-12-06T15:23:57Z",
-      "comments": 33,
+      "updated": "2026-12-06T15:47:54Z",
+      "comments": 38,
       "priority": "P1",
       "status": "NEUPRÜFUNG OFFEN – Codex aktiv; neue übergreifende Geräteuhr-Anforderung, #931 zuerst; weitere Quellpfade noch nicht laufzeitbestätigt",
       "next": "Codex-Teilpakete abwarten; nach dokumentierter Übergabe monotone lokale Fristen, authentifizierte Challenge/Owner und revisionsbasierte Konfliktwahl prüfen. Keine globale Lockerung der Sicherheitsgrenzen; #334 Gegenprobe.",
@@ -1819,29 +1822,11 @@
       }
     },
     {
-      "number": 935,
-      "title": "Linux: 12-s-WLAN-Quellprobe bleibt nach SAVED und bestätigtem END beim lokalen Backup aktiv",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/935",
-      "updated": "2026-12-06T13:43:47Z",
-      "comments": 2,
-      "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – neuer synthetischer Linux-WLAN-Befund: SAVED/END bestätigt, lokale Backupaktivität nach 12 s noch nicht beendet; auf Basis und #931-Kandidat gemeldet",
-      "next": "Mit #914/#921/#931 koordinieren, lokale Backupzeit nach END messen; 12-s-Grenze und Schutzmechanismen unverändert. Keine konkurrierende Arbeit im Medienumfang.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/935",
-      "history": {
-        "category": "new",
-        "patch": "Kein eigener Patch oder Quelltest",
-        "remaining": "Lokaler Backupabschluss und native Paketabnahme"
-      },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "Aus laufender Medienprüfung; Zuständigkeit vor Arbeit klären"
-    },
-    {
       "number": 936,
       "title": "Originalvideos mit mehreren GiB über langsames WLAN und Magnolienbaum zuverlässig fortsetzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/936",
-      "updated": "2026-12-06T14:27:09Z",
-      "comments": 10,
+      "updated": "2026-12-06T19:46:49Z",
+      "comments": 51,
       "priority": "P1",
       "status": "NEUPRÜFUNG OFFEN – Codex aktiv: große Videos, 50-MiB-/400-MiB-Grenzen und unabhängige Transferfrist laut Issue",
       "next": "Hashgebundenen dauerhaften Wiederanlauf über WLAN und tatsächlich eingerichteten Fernweg abnehmen; Unterbrechung, >2/>4 GiB, keine Doppelveröffentlichung; keine konkurrierende Arbeit.",
@@ -1853,8 +1838,8 @@
       "number": 937,
       "title": "Medienautomatik: neue fertige Fotos bei Bestandsänderung ohne manuellen Start abgleichen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/937",
-      "updated": "2026-12-06T14:11:34Z",
-      "comments": 2,
+      "updated": "2026-12-06T19:51:00Z",
+      "comments": 6,
       "priority": "P1",
       "status": "NEUPRÜFUNG OFFEN – Codex aktiv: automatischer Medienanstoß bei neuen/bearbeiteten Originalen fehlt laut Issue",
       "next": "Fertiges neues bzw. bei gleicher Größe/Name/Zeit bearbeitetes Original über produktiven Beobachter/Anstoß erkennen, Offline-Rückkehr und Widerruf prüfen; keine Unterbrechung laufender Transfers. Keine konkurrierende Arbeit.",
@@ -1866,8 +1851,8 @@
       "number": 938,
       "title": "Magnolienbaum: Internetweg im WLAN für bereits gekoppelte eigene Geräte freigeben",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/938",
-      "updated": "2026-12-06T14:36:41Z",
-      "comments": 6,
+      "updated": "2026-12-06T19:14:27Z",
+      "comments": 9,
       "priority": "P1",
       "status": "NEUPRÜFUNG OFFEN – Codex aktiv: einmalige Internetfreigabe auf bereits authentifizierter WLAN-Paarung, auch Laptop/PC; #42 getrennt",
       "next": "Vorhandene Peer-ID und Endpunkt authentifiziert übernehmen, interner ACK, lokaler Weg bevorzugt, automatischer Wechsel und expliziter Widerruf; ohne Magnolienbaum nur lokales WLAN (Organizer↔Notes); keine parallele Implementierung.",
@@ -2179,6 +2164,66 @@
       "successor": 914,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/932#issuecomment-7455140192",
       "assessment": "Fremdabschluss: 636598f7a auf main, zwei SQLite-Gegenproben dort laut Codex grün und 47 Regressionen am Kandidaten; exaktes Folgepaket offen. #930/#931 andere Ursachen. Kein eigener Lauf."
+    },
+    {
+      "previous": {
+        "number": 935,
+        "title": "Linux: 12-s-WLAN-Quellprobe bleibt nach SAVED und bestätigtem END beim lokalen Backup aktiv",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/935",
+        "updated": "2026-12-06T13:43:47Z",
+        "comments": 2,
+        "priority": "P1",
+        "status": "NEUPRÜFUNG OFFEN – neuer synthetischer Linux-WLAN-Befund: SAVED/END bestätigt, lokale Backupaktivität nach 12 s noch nicht beendet; auf Basis und #931-Kandidat gemeldet",
+        "next": "Mit #914/#921/#931 koordinieren, lokale Backupzeit nach END messen; 12-s-Grenze und Schutzmechanismen unverändert. Keine konkurrierende Arbeit im Medienumfang.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/935",
+        "history": {
+          "category": "new",
+          "patch": "Kein eigener Patch oder Quelltest",
+          "remaining": "Lokaler Backupabschluss und native Paketabnahme"
+        },
+        "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+        "ownership": "Aus laufender Medienprüfung; Zuständigkeit vor Arbeit klären"
+      },
+      "closed_at": "2026-12-06T19:20:37Z",
+      "successor": 936,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/935#issuecomment-7463299193",
+      "assessment": "Fremdabschluss: 9 lokale Fälle, drei statt vier Originalprüfungen, WLAN-Quellprobe nach 10,853 s beendet, Backupabschnitt 1,722 s; keine eigene Messung; #914/#936 Paketrest."
+    },
+    {
+      "previous": {
+        "number": 942,
+        "title": "Linux-Telefonverbindung: verschlüsselte Rahmen bei kurzen Lesepausen vollständig empfangen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/942",
+        "priority": "P1"
+      },
+      "closed_at": "2026-12-06T18:34:46Z",
+      "successor": 936,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/942#issuecomment-7462607675",
+      "assessment": "Fremdabschluss: 9564bd9f auf main; 54 Linux-Prüfungen laut Erstnachweis, private Komposition 56 Telefon/Transport + 13 V2; Paket-/Langroutenrest #914/#936."
+    },
+    {
+      "previous": {
+        "number": 943,
+        "title": "Linux-Telefonverbindung: nach unvollständiger Ausgabe den ursprünglichen verschlüsselten Datenstrom schließen",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/943",
+        "priority": "P1"
+      },
+      "closed_at": "2026-12-06T19:26:21Z",
+      "successor": 936,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/943#issuecomment-7463391534",
+      "assessment": "Fremdabschluss: 85ee3b7b auf main; unvollständiges Schreiben schließt ursprünglichen Socket, 56 main-/59 Integrationsprüfungen laut Codex; kein eigener Lauf."
+    },
+    {
+      "previous": {
+        "number": 944,
+        "title": "Linux-Originalmedien: erkannten Platzmangel vor dem Beginn der Veröffentlichung melden",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/944",
+        "priority": "P1"
+      },
+      "closed_at": "2026-12-06T19:45:17Z",
+      "successor": 936,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/944#issuecomment-7463672285",
+      "assessment": "Fremdabschluss: 6d8f35f0 auf main; 68 Tests laut Codex, Ziel-Cache-FD Kapazitätsvorprüfung, verifizierte Stufe erhalten; #936 Paket-/Routenrest."
     }
   ]
 }
