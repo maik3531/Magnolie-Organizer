@@ -1,0 +1,42 @@
+Magnolie CoreTests: 14 Gruppen
+  OK     Media grant isolation / original reader / personal_notes_sync=False (1.33 s)
+  OK     Media grant isolation / original reader / personal_notes_sync=True (0.55 s)
+  OK     Media grant isolation / original reader / personal_tasks_sync=False (0.56 s)
+  OK     Media grant isolation / original reader / personal_tasks_sync=True (0.54 s)
+  OK     Media grant isolation / original reader / personal_deletions_sync=False (0.58 s)
+  OK     Media grant isolation / original reader / personal_deletions_sync=True (0.54 s)
+  OK     Media grant isolation / equivalent monotone refresh (0.73 s)
+  OK     Media grant isolation / other grants withdraw before ACK (4.28 s)
+  OK     Media grant isolation / capabilities and own-device withdrawal (1.59 s)
+  OK     Media grant isolation / strict personal grant schema (2.14 s)
+  OK     Media grant isolation / replay and non-increasing revisions (2.59 s)
+  OK     Media grant isolation / rejected and uncommitted metadata (1.09 s)
+  OK     Media grant isolation / real reader secure ACK write failure (0.40 s)
+  OK     Media grant isolation / pairing key and restore boundaries (1.83 s)
+CoreTests: 14/14 Gruppen bestanden.
+
+Magnolie CoreTests: 5 Gruppen
+  OK     Device file channel metadata / successful secure ACK only (0.27 s)
+  OK     Device file channel metadata / withdrawal / superseded replay / replacement (0.11 s)
+  OK     Device file channel metadata / pairing changes during secure ACK (0.04 s)
+  OK     Device file channel metadata / protected changes cannot revive receipts (0.15 s)
+  OK     Device file channel metadata / withdrawal ACK failure / no historical reconsent (0.06 s)
+CoreTests: 5/5 Gruppen bestanden.
+
+Magnolie CoreTests: 1 Gruppen
+  OK     Device file controls / dedicated own-peer / fresh echo / persistent grants (0.08 s)
+CoreTests: 1/1 Gruppen bestanden.
+
+Magnolie CoreTests: 5 Gruppen
+  OK     Device file native transport / actual secure echo / read-only identity (0.22 s)
+  OK     Device file native transport / uncertain write / scope withdrawal (0.17 s)
+  OK     Device file native transport / OFF handlers / reserved data isolation (0.03 s)
+  OK     Device file native transport / strict envelope / no expired grace (0.00 s)
+  OK     Device file native transport / lost protected identity / no owner revival (0.03 s)
+CoreTests: 5/5 Gruppen bestanden.
+
+Magnolie CoreTests: 2 Gruppen
+  OK     Device file metadata commands / fresh echo / no data authority (0.04 s)
+  OK     Device file metadata commands / withdrawal / monotonic TTL / exact cleanup (0.01 s)
+CoreTests: 2/2 Gruppen bestanden.
+

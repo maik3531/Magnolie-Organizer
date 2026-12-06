@@ -11,10 +11,14 @@ bestanden. Die enge Korrektur erhält den bisherigen Original-Leser bei den
 drei streng validierten persönlichen Grants; alle übrigen Freigaben, der
 vollständige Speicher-/ACK-Vergleich und Widerrufe bleiben gebunden.
 Mit der Korrektur bestanden auf dem Host alle 14 neuen sowie 13 bestehende
-Schutzgruppen. Build: keine Warnungen/Fehler. Der getrennte Windows-CI-Lauf
-prüft zusätzlich die gespeicherte, beidseitig bestätigte Medienauswahl mit
-unverändertem DPAPI sowie Foto-/Video-Saved-Recovery. Diese Ergebnisse werden
-im [Prüfbericht](pruefnachweise/windows-media-grants-924/README.md) nachgetragen.
+Schutzgruppen. Der getrennte CI-Vergleich bestätigt den Fehler auch unter
+Windows mit gespeicherter, beidseitig bestätigter Medienauswahl. Der korrigierte
+Quellstand `49874443f48313da49cfda4fd22a2a3ac9118df3` besteht auf Windows Server
+2022 alle 37 und auf Ubuntu 24.04 alle 27 ausgewählten Gruppen. Unverändertes
+DPAPI, echtes Medien-OFF, ACK-Ausfall sowie Foto-/Video-Saved-Recovery bis
+zum Quellenabschluss bestanden; beide Builds ohne Warnungen/Fehler.
+[Prüfbericht](pruefnachweise/windows-media-grants-924/README.md) und
+[anwendbarer Patch](patches/issue-924/README.md) enthalten die Belege.
 Die Abnahme des installierten Windows-/Notes-Paares bleibt in
 [#924](https://github.com/maik3531/Magnolie-Organizer/issues/924) offen.
 [Prüfablauf](magnolie-organizer-windows/tests/MEDIA-GRANT-ISOLATION.md).

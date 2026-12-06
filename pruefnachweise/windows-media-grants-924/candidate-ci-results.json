@@ -1,0 +1,83 @@
+{
+  "tested_commit": "49874443f48313da49cfda4fd22a2a3ac9118df3",
+  "run_id": 47629649951,
+  "run_url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/47629649951",
+  "status": "completed",
+  "conclusion": "success",
+  "source_only": true,
+  "package_acceptance": false,
+  "jobs": [
+    {
+      "os": "windows-2022",
+      "job_id": 146018994792,
+      "group_results": [
+        {
+          "passed": 22,
+          "total": 22
+        },
+        {
+          "passed": 5,
+          "total": 5
+        },
+        {
+          "passed": 1,
+          "total": 1
+        },
+        {
+          "passed": 5,
+          "total": 5
+        },
+        {
+          "passed": 2,
+          "total": 2
+        },
+        {
+          "passed": 1,
+          "total": 1
+        },
+        {
+          "passed": 1,
+          "total": 1
+        }
+      ],
+      "passed": 37,
+      "total": 37,
+      "build_warnings": 0,
+      "build_errors": 0,
+      "log": "candidate-ci-windows.log",
+      "sha256": "5af4f92b0ff7116f38fde803816f44d18702efab717c749357c6f69e98ad863c"
+    },
+    {
+      "os": "ubuntu-24.04",
+      "job_id": 146018995014,
+      "group_results": [
+        {
+          "passed": 14,
+          "total": 14
+        },
+        {
+          "passed": 5,
+          "total": 5
+        },
+        {
+          "passed": 1,
+          "total": 1
+        },
+        {
+          "passed": 5,
+          "total": 5
+        },
+        {
+          "passed": 2,
+          "total": 2
+        }
+      ],
+      "passed": 27,
+      "total": 27,
+      "build_warnings": 0,
+      "build_errors": 0,
+      "log": "candidate-ci-ubuntu.log",
+      "sha256": "2a4b3140afb6fe10862a9ae9d570c68ca1de9c2cfd5b6df3f276cd8dd0659788"
+    }
+  ]
+}

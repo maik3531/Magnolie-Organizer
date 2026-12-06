@@ -1,0 +1,670 @@
+diff --git a/.github/workflows/windows-media-grants.yml b/.github/workflows/windows-media-grants.yml
+new file mode 100644
+index 0000000..65d300c
+--- /dev/null
++++ b/.github/workflows/windows-media-grants.yml
+@@ -0,0 +1,78 @@
++name: Windows media grant isolation
++
++on:
++  workflow_dispatch:
++  push:
++    paths:
++      - "magnolie-organizer-windows/DeviceFileConnectionMetadata.cs"
++      - "magnolie-organizer-windows/DeviceFileConnectionSharedSettings.cs"
++      - "magnolie-organizer-windows/DeviceFileConnectionTransport.cs"
++      - "magnolie-organizer-windows/TelefonProtocolContract.cs"
++      - "magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs"
++      - "magnolie-organizer-windows/tests/PhoneCameraParentTests.cs"
++      - "magnolie-organizer-windows/tests/Program.cs"
++      - ".github/workflows/windows-media-grants.yml"
++
++permissions:
++  contents: read
++
++jobs:
++  metadata-regression:
++    name: Media metadata (${{ matrix.os }})
++    runs-on: ${{ matrix.os }}
++    timeout-minutes: 15
++    strategy:
++      fail-fast: false
++      matrix:
++        os: [ubuntu-24.04, windows-2022]
++    env:
++      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
++      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
++    steps:
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
++        with:
++          persist-credentials: false
++      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
++        with:
++          dotnet-version: "8.0.428"
++      - name: Build existing CoreTests with locked dependencies
++        shell: pwsh
++        run: |
++          New-Item -ItemType Directory -Path media-grant-evidence | Out-Null
++          "Commit: $env:GITHUB_SHA`nRunner: $env:RUNNER_OS" |
++            Set-Content media-grant-evidence/source.txt
++          dotnet --info | Out-File media-grant-evidence/dotnet.txt
++          dotnet restore magnolie-organizer-windows/tests/CoreTests.csproj --locked-mode
++          if ($LASTEXITCODE -ne 0) { throw 'Locked CoreTests restore failed.' }
++          dotnet build magnolie-organizer-windows/tests/CoreTests.csproj --configuration Release --no-restore -p:MagnoliePrivateMediaSettings=true 2>&1 |
++            Tee-Object media-grant-evidence/build.log
++          if ($LASTEXITCODE -ne 0) { throw 'CoreTests build failed.' }
++      - name: Check personal grants and existing withdrawal guards
++        shell: pwsh
++        run: |
++          $groups = @(
++            @{ Name = 'isolation'; Filter = 'Media grant isolation /' },
++            @{ Name = 'metadata-acks'; Filter = 'Device file channel metadata /' },
++            @{ Name = 'file-grants'; Filter = 'Device file controls /' },
++            @{ Name = 'file-transport'; Filter = 'Device file native transport /' },
++            @{ Name = 'metadata-commands'; Filter = 'Device file metadata commands /' }
++          )
++          if ($IsWindows) {
++            $groups += @(
++              @{ Name = 'saved-photo-recovery'; Filter = 'Media shared transport / Windows original WLAN recover saved photos' },
++              @{ Name = 'saved-video-recovery'; Filter = 'Media shared transport / Windows original WLAN recover saved PC video' }
++            )
++          }
++          $failed = $false
++          foreach ($group in $groups) {
++            dotnet run --project magnolie-organizer-windows/tests/CoreTests.csproj --configuration Release --no-build -- $group.Filter 2>&1 |
++              Tee-Object (Join-Path media-grant-evidence ($group.Name + '.log'))
++            if ($LASTEXITCODE -ne 0) { $failed = $true }
++          }
++          if ($failed) { throw 'Media grant regression or an existing withdrawal guard failed.' }
++      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
++        if: always()
++        with:
++          name: media-grant-evidence-${{ matrix.os }}
++          path: media-grant-evidence/
++          if-no-files-found: error
+diff --git a/magnolie-organizer-windows/DeviceFileConnectionMetadata.cs b/magnolie-organizer-windows/DeviceFileConnectionMetadata.cs
+index 86cd212..d9e1e17 100644
+--- a/magnolie-organizer-windows/DeviceFileConnectionMetadata.cs
++++ b/magnolie-organizer-windows/DeviceFileConnectionMetadata.cs
+@@ -219,6 +219,27 @@ internal sealed partial class TelefonConnection
+             before[field] is JsonObject && JsonNode.DeepEquals(before[field], after[field]);
+     }
+ 
++    private static bool EquivalentOriginalMediaMetadata(string kind, JsonObject before, JsonObject after)
++    {
++        if (EquivalentFileMetadata(kind, before, after)) return true;
++        if (kind != "grants.update") return false;
++        // Begin runs before normal message validation. Preserve the previous
++        // ACK only for complete, strictly typed grants with a higher revision.
++        try
++        {
++            var oldRevision = TelefonProtocolContract.ValidateGrants(before);
++            var newRevision = TelefonProtocolContract.ValidateGrants(after);
++            if (newRevision <= oldRevision) return false;
++        }
++        catch (InvalidDataException) { return false; }
++        var oldGrants = before["grants"]!.AsObject();
++        var newGrants = after["grants"]!.AsObject();
++        // These independent personal choices cannot withdraw an established
++        // original media reader. Every other grant remains part of its binding.
++        return oldGrants.All(item => item.Key is "personal_notes_sync" or "personal_tasks_sync" or "personal_deletions_sync" ||
++            JsonNode.DeepEquals(item.Value, newGrants[item.Key]));
++    }
++
+     partial void BeginFileMetadataReceipt(JsonObject message, ref object? attempt)
+     {
+         var kind = message["kind"]?.GetValue<string>();
+@@ -228,7 +249,7 @@ internal sealed partial class TelefonConnection
+         lock (fileMetadataGate)
+         {
+             if (preserveOriginal && fileMetadataReceipts.TryGetValue(kind!, out var receipt) &&
+-                message["body"] is JsonObject body && EquivalentFileMetadata(kind!, receipt, body))
++                message["body"] is JsonObject body && EquivalentOriginalMediaMetadata(kind!, receipt, body))
+                 previous = receipt;
+             // Retire changed authority before processing or attempting output.
+             // An equivalent higher revision retains the last actual ACK.
+@@ -338,6 +359,13 @@ internal sealed partial class TelefonConnection
+                 FileMetadataMatches(receipt.Key, pending.Message["body"]!.AsObject(), current);
+     }
+ 
++    // Called with fileMetadataGate held. Previous is populated only by the
++    // established original reader's preserve path; actual is replaced only
++    // after the exact durable metadata and secure ACK have both been checked.
++    private bool CompletedOriginalMetadataTransition(KeyValuePair<string, JsonObject> receipt, JsonObject actual) =>
++        fileMetadataAttempts.TryGetValue(receipt.Key, out var pending) && ReferenceEquals(pending.Previous, receipt.Value) &&
++        JsonNode.DeepEquals(pending.Message["body"], actual);
++
+     // Read-only current-channel metadata witness. Neither data handlers, local
+     // consent, OS READ nor a file-control echo is supplied by this predicate.
+     internal bool FileMetadataReady(bool videos = false, bool forLegacyActivation = false)
+@@ -369,6 +397,7 @@ internal sealed partial class TelefonConnection
+         lock (fileMetadataGate)
+             return !fileMetadataRevoked && !disposed && !cancellation.IsCancellationRequested && RemoteCloseReason.Length == 0 &&
+                 receipts.All(value => fileMetadataReceipts.TryGetValue(value.Key, out var actual) &&
+-                    (ReferenceEquals(actual, value.Value) || EquivalentFileMetadata(value.Key, value.Value, actual)));
++                    (ReferenceEquals(actual, value.Value) || EquivalentFileMetadata(value.Key, value.Value, actual) ||
++                        CompletedOriginalMetadataTransition(value, actual)));
+     }
+ }
+diff --git a/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs b/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs
+new file mode 100644
+index 0000000..0f45253
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs
+@@ -0,0 +1,370 @@
++using System.Security.Cryptography;
++using System.Text.Json.Nodes;
++
++namespace MagnolieOrganizer.Windows.Tests;
++
++// Refs #924: exercise the original encrypted reader, not just its JSON comparer.
++// Portable cases establish actual Hello/ACK receipts. Windows cases additionally
++// persist and match the native media choice through the unchanged DPAPI boundary.
++internal static class DeviceFilePersonalGrantIsolationTests
++{
++    internal static readonly string[] PersonalGrants =
++        ["personal_notes_sync", "personal_tasks_sync", "personal_deletions_sync"];
++
++    private static JsonObject Message(string kind, JsonObject body)
++    {
++        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
++        return new() { ["type"] = "message", ["v"] = 1, ["message_id"] = Guid.NewGuid().ToString("D"),
++            ["kind"] = kind, ["created_ms"] = now, ["expires_ms"] = now + 60_000, ["body"] = body.DeepClone() };
++    }
++
++    private static JsonObject Ack(JsonObject frame, string status = "accepted", string error = "none") => new()
++    {
++        ["type"] = "ack", ["message_id"] = frame["message_id"]!.DeepClone(), ["status"] = status, ["error"] = error
++    };
++
++    private static JsonObject Hello()
++    {
++        var frame = Message("media_support.hello", new JsonObject { ["format"] = 1, ["feature"] = "shared_settings" });
++        frame["expires_ms"] = TelefonProtocolContract.Integer(frame["created_ms"]) + 10_000;
++        return frame;
++    }
++
++    // The production secure writer still owns encryption, output, Dispose-on-
++    // failure and reader cleanup. The decorator injects one failed physical write.
++    private sealed class WriteFaultStream(Stream inner) : Stream
++    {
++        internal bool FailNextWrite;
++        internal int FailedWrites;
++        internal Action? BeforeWrite;
++        public override bool CanRead => inner.CanRead;
++        public override bool CanWrite => inner.CanWrite;
++        public override bool CanSeek => false;
++        public override long Length => throw new NotSupportedException();
++        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
++        public override void Flush() => inner.Flush();
++        public override Task FlushAsync(CancellationToken cancellationToken) => inner.FlushAsync(cancellationToken);
++        public override int Read(byte[] buffer, int offset, int count) => inner.Read(buffer, offset, count);
++        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) => inner.ReadAsync(buffer, cancellationToken);
++        public override void Write(byte[] buffer, int offset, int count) { Check(); inner.Write(buffer, offset, count); }
++        public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
++        { Check(); return inner.WriteAsync(buffer, cancellationToken); }
++        private void Check()
++        {
++            BeforeWrite?.Invoke();
++            if (!FailNextWrite) return;
++            FailNextWrite = false; FailedWrites++;
++            throw new IOException("Synthetic original-reader secure ACK write failure (#924)");
++        }
++        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
++        public override void SetLength(long value) => throw new NotSupportedException();
++        protected override void Dispose(bool disposing) { if (disposing) inner.Dispose(); base.Dispose(disposing); }
++    }
++
++    private sealed class Fixture : IAsyncDisposable
++    {
++        internal readonly PhoneCameraParentTests.Fixture Native;
++        internal readonly WriteFaultStream Output;
++        internal TelefonConnection Connection => Native.Connection;
++        internal TelefonStore Store => Native.Store;
++        internal readonly Task Reader;
++        internal readonly JsonObject Capabilities;
++        internal JsonObject Grants;
++        internal JsonObject InitialGrantFrame = null!;
++        internal JsonObject HelloReply = null!;
++        internal JsonObject? Selection;
++        internal Func<bool>? OriginalImport;
++        internal Func<Task>? BeforeAck;
++        internal bool RejectMetadata, IgnoreMetadata;
++        private long sent, received;
++
++        internal Fixture(string? initialGrant = null, bool initialValue = false)
++        {
++            WriteFaultStream? output = null;
++            Native = new(filePairingEpoch: new string('a', 64), receive: Publish,
++                lifetime: TimeSpan.FromSeconds(20), transportDecorator: stream => output = new(stream));
++            Output = output!;
++            Store.SavePeers([Native.Peer]); Store.Enabled = true;
++            Store.SetPersonalSettings(Native.Peer.Id, ownDevice: true, remoteOwnDevice: true);
++            Connection.NativeMediaSupportChecked = true;
++            Capabilities = TelefonProtocolContract.DesktopCapabilities();
++            Capabilities["items"]!["device_status"]!["versions"] = new JsonArray(1, 21, 22);
++            Grants = TelefonProtocolContract.DesktopGrants();
++            if (initialGrant is not null) Grants[initialGrant] = initialValue;
++            Reader = Connection.RunAsync();
++        }
++
++        private async Task<TelefonAck?> Publish(TelefonStore store, TelefonPeer peer, JsonObject message)
++        {
++            if (!RejectMetadata && !IgnoreMetadata)
++            {
++                var body = message["body"]!.AsObject();
++                switch (message["kind"]!.GetValue<string>())
++                {
++                    case "capabilities.update": store.UpdatePeerProtocol(peer.Id, TelefonProtocolContract.Integer(body["revision"]), body["items"]!.AsObject(), 0, null); break;
++                    case "grants.update": store.UpdatePeerProtocol(peer.Id, 0, null, TelefonProtocolContract.Integer(body["revision"]), body["grants"]!.AsObject()); break;
++                    case "personal_sync.settings": store.SetPersonalSettings(peer.Id, remoteOwnDevice: body["own_device"]!.GetValue<bool>()); break;
++                    default: throw new InvalidOperationException("Unexpected ordinary dispatch in media-isolation fixture.");
++                }
++            }
++            if (BeforeAck is not null) await BeforeAck();
++            return RejectMetadata ? new(message["message_id"]!.GetValue<string>(), "rejected", "not_granted") : null;
++        }
++
++        internal Task Send(JsonObject frame) => Native.Send(frame, sent++);
++        internal Task<JsonObject> Read() => Native.Read(received++, 65_536);
++
++        internal async Task Exchange(JsonObject frame, string status = "accepted", string error = "none")
++        {
++            await Send(frame);
++            var response = await Read();
++            while (response["kind"]?.GetValue<string>() is SharedSyncSettings.Kind or PersonalSyncContract.DesktopFeaturesKind or TimeSyncContract.Settings)
++            {
++                await Send(Ack(response)); response = await Read();
++            }
++            TestAssert.That(JsonNode.DeepEquals(Ack(frame, status, error), response),
++                $"Wrong encrypted {frame["kind"]} receipt: {response}");
++        }
++
++        internal async Task Barrier()
++        {
++            var ping = new JsonObject { ["type"] = "ping", ["ping_id"] = Guid.NewGuid().ToString("D"),
++                ["sent_ms"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() };
++            await Send(ping); ping["type"] = "pong";
++            TestAssert.That(JsonNode.DeepEquals(ping, await Read()), "Original authenticated reader did not complete its heartbeat barrier.");
++        }
++
++        internal async Task Seed(bool nativeSelection = false)
++        {
++            await Exchange(Message("capabilities.update", Capabilities));
++            InitialGrantFrame = GrantFrame(1);
++            await Exchange(InitialGrantFrame);
++            await Exchange(Message("personal_sync.settings", new JsonObject { ["format"] = 1, ["own_device"] = true }));
++            var hello = Hello(); await Send(hello);
++            HelloReply = await Read();
++            TestAssert.That(HelloReply["kind"]?.GetValue<string>() == "media_support.hello" &&
++                JsonNode.DeepEquals(HelloReply["body"], hello["body"]) && !Connection.NativeMediaSupportEstablished &&
++                JsonNode.DeepEquals(Ack(hello), await Read()), "Media support did not wait for both actual Hello acknowledgements.");
++            await Send(Ack(HelloReply)); await Barrier();
++            TestAssert.That(Connection.NativeMediaSupportEstablished && Connection.OriginalMediaReceiveSelected &&
++                !Connection.MediaSharedControlsReady && !Store.HasNativeMediaSharedSettings(Native.Peer.Id),
++                "Original reader was not independently negotiated, or portable setup fabricated a native choice.");
++            if (!nativeSelection) return;
++            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Native media selection requires unchanged Windows DPAPI.");
++            var local = Store.LoadOrCreateIdentity(); CryptographicOperations.ZeroMemory(local.PrivateKey);
++            File.WriteAllText(Native.Paths.TelefonStorageKey, Convert.ToBase64String(ProtectedData.Protect(
++                new byte[32], "magnolie-phone-storage-v1"u8.ToArray(), DataProtectionScope.CurrentUser)));
++            var selected = MediaSyncSettings.Create(Native.Peer.Id);
++            selected = MediaSyncSettings.Change(selected, Native.Peer.Id, local.Id, "enabled", JsonValue.Create(true)!);
++            selected = MediaSyncSettings.Change(selected, Native.Peer.Id, local.Id, "direction", JsonValue.Create("phone_to_pc")!);
++            selected = MediaSyncSettings.Change(selected, Native.Peer.Id, local.Id, "videos_enabled", JsonValue.Create(true)!);
++            await Exchange(Message(MediaSyncSettings.Kind, selected));
++            var echo = await Read();
++            TestAssert.That(echo["kind"]?.GetValue<string>() == MediaSyncSettings.Kind, "Native selection did not produce its protected echo.");
++            await Send(Ack(echo)); await Barrier();
++            TestAssert.That(!Connection.PrivateMediaSettingsMatched, "One-sided selection ACK fabricated matching.");
++            await Exchange(Message(MediaSyncSettings.Kind, echo["body"]!.AsObject())); await Barrier();
++            Selection = Store.ReadNativeMediaSharedSettings(Native.Peer.Id, Native.Peer.PublicKey)!.DeepClone().AsObject();
++            OriginalImport = Connection.CapturePrivateMediaPhoneImport(Selection);
++            AssertCurrent("native setup");
++        }
++
++        internal JsonObject GrantFrame(long revision) => Message("grants.update", new JsonObject { ["revision"] = revision, ["grants"] = Grants.DeepClone() });
++
++        internal void AssertCurrent(string context)
++        {
++            TestAssert.That(Connection.NativeMediaSupportEstablished && Connection.FileMetadataReady(videos: true),
++                "Original WLAN media support retired after " + context);
++            if (Selection is null) return;
++            TestAssert.That(Connection.PrivateMediaSettingsMatched && OriginalImport?.Invoke() == true &&
++                JsonNode.DeepEquals(Selection, Store.ReadNativeMediaSharedSettings(Native.Peer.Id, Native.Peer.PublicKey)),
++                "Original matched selection or captured reader changed after " + context);
++        }
++
++        internal void AssertRetired(string context)
++        {
++            TestAssert.That(!Connection.NativeMediaSupportEstablished && !Connection.PrivateMediaSettingsMatched &&
++                OriginalImport?.Invoke() != true, "Revoked original reader remained authoritative: " + context);
++        }
++
++        internal async Task ObserveBeforeAck(JsonObject frame, bool current)
++        {
++            var reached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
++            var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
++            BeforeAck = async () => { reached.TrySetResult(); await release.Task.WaitAsync(TimeSpan.FromSeconds(5)); };
++            var exchange = Exchange(frame);
++            try
++            {
++                await reached.Task.WaitAsync(TimeSpan.FromSeconds(5));
++                if (current) AssertCurrent("durable update before its new secure ACK");
++                else AssertRetired("changed authority before its secure ACK");
++            }
++            finally { BeforeAck = null; release.TrySetResult(); await exchange; }
++            await Barrier();
++        }
++
++        public async ValueTask DisposeAsync()
++        {
++            Connection.Dispose();
++            try
++            {
++                try { await Reader.WaitAsync(TimeSpan.FromSeconds(5)); }
++                catch (Exception error) when (error is IOException or OperationCanceledException or ObjectDisposedException) { }
++            }
++            finally { Native.Dispose(); }
++        }
++    }
++
++    internal static async Task PersonalAsync(string grant, bool enabled, bool nativeSelection = false)
++    {
++        await using var f = new Fixture(grant, !enabled);
++        await f.Seed(nativeSelection);
++        var localGrants = f.Store.LocalGrants().DeepClone();
++        f.Grants[grant] = enabled;
++        var update = f.GrantFrame(2);
++        await f.ObserveBeforeAck(update, current: true);
++        f.AssertCurrent(grant + "=" + enabled);
++        var saved = f.Store.LoadPeers().Single();
++        TestAssert.That(saved.GrantRevision == 2 && JsonNode.DeepEquals(saved.Grants, f.Grants) &&
++            f.Store.ReceivedMatches(f.Native.Peer.Id, update) && JsonNode.DeepEquals(localGrants, f.Store.LocalGrants()) &&
++            !f.Native.HasUnexpectedFrame, "Personal update lost exact durable grants/receipt, altered local rights or renegotiated media.");
++    }
++
++    internal static async Task EquivalentRenewalAsync()
++    {
++        await using var f = new Fixture(); await f.Seed();
++        await f.ObserveBeforeAck(f.GrantFrame(2), current: true);
++        var caps = f.Capabilities.DeepClone().AsObject(); caps["revision"] = 2;
++        await f.ObserveBeforeAck(Message("capabilities.update", caps), current: true);
++        f.AssertCurrent("equivalent monotone metadata renewal");
++    }
++
++    internal static async Task OtherGrantsAsync()
++    {
++        foreach (var grant in TelefonProtocolContract.GrantNames.Except(PersonalGrants))
++        {
++            await using var f = new Fixture(); await f.Seed();
++            f.Grants[grant] = !f.Grants[grant]!.GetValue<bool>();
++            await f.ObserveBeforeAck(f.GrantFrame(2), current: false);
++            f.AssertRetired(grant);
++            await f.Send(Ack(f.HelloReply)); await f.Send(Hello()); await f.Barrier();
++            f.AssertRetired("late Hello ACK after " + grant);
++        }
++    }
++
++    internal static async Task CapabilityAndOwnDeviceAsync()
++    {
++        foreach (var change in new[] { "video", "personal-capability", "own-device" })
++        {
++            await using var f = new Fixture(); await f.Seed();
++            var body = f.Capabilities.DeepClone().AsObject(); body["revision"] = 2;
++            if (change == "video") body["items"]!["device_status"]!["versions"] = new JsonArray(1, 21);
++            if (change == "personal-capability") body["items"]!["personal_notes_sync"]!["versions"] = new JsonArray(1);
++            var frame = change == "own-device"
++                ? Message("personal_sync.settings", new JsonObject { ["format"] = 1, ["own_device"] = false })
++                : Message("capabilities.update", body);
++            await f.ObserveBeforeAck(frame, current: false); f.AssertRetired(change);
++        }
++    }
++
++    internal static async Task InvalidPersonalSchemaAsync()
++    {
++        foreach (var malformed in new[] { "missing", "string", "null", "additional" })
++        {
++            await using var f = new Fixture(); await f.Seed();
++            if (malformed == "missing") f.Grants.Remove("personal_notes_sync");
++            if (malformed == "string") f.Grants["personal_notes_sync"] = "true";
++            if (malformed == "null") f.Grants["personal_notes_sync"] = null;
++            if (malformed == "additional") f.Grants["personal_unknown_sync"] = false;
++            var beforeWrites = 0;
++            f.Output.BeforeWrite = () =>
++            {
++                beforeWrites++;
++                f.AssertRetired("malformed grant before rejected secure ACK: " + malformed);
++            };
++            await f.Exchange(f.GrantFrame(2), "rejected", "invalid_schema");
++            f.Output.BeforeWrite = null;
++            TestAssert.That(beforeWrites > 0, "Invalid schema did not exercise the actual secure ACK writer.");
++            await f.Barrier();
++            f.AssertRetired("malformed grant " + malformed);
++            TestAssert.That(f.Store.LoadPeers().Single().GrantRevision == 1, "Invalid schema changed durable revision.");
++        }
++    }
++
++    internal static async Task ReplayAndRevisionAsync()
++    {
++        foreach (var scenario in new[] { "same", "older", "duplicate" })
++        {
++            await using var f = new Fixture(); await f.Seed();
++            await f.Exchange(f.GrantFrame(2)); await f.Barrier(); f.AssertCurrent("refresh before replay");
++            var frame = scenario == "duplicate" ? f.InitialGrantFrame : f.GrantFrame(scenario == "same" ? 2 : 1);
++            await f.Exchange(frame, scenario == "duplicate" ? "duplicate" : "rejected",
++                scenario == "duplicate" ? "none" : "invalid_schema"); await f.Barrier();
++            f.AssertRetired(scenario + " revision");
++            await f.Exchange(f.GrantFrame(3)); await f.Send(Ack(f.HelloReply)); await f.Send(Hello()); await f.Barrier();
++            f.AssertRetired("new ordinary ACK cannot undo reader retirement");
++        }
++    }
++
++    internal static async Task RejectedAndUncommittedAsync()
++    {
++        foreach (var rejected in new[] { true, false })
++        {
++            await using var f = new Fixture(); await f.Seed();
++            f.RejectMetadata = rejected; f.IgnoreMetadata = !rejected;
++            f.Grants["personal_notes_sync"] = true;
++            await f.Exchange(f.GrantFrame(2), rejected ? "rejected" : "accepted", rejected ? "not_granted" : "none");
++            await f.Barrier(); f.AssertRetired(rejected ? "rejected callback" : "ACK without matching durable grants");
++            TestAssert.That(f.Store.LoadPeers().Single().GrantRevision == 1, "Rejected/uncommitted callback changed metadata.");
++        }
++    }
++
++    internal static async Task AckWriteFailureAsync(bool nativeSelection = false)
++    {
++        await using var f = new Fixture(); await f.Seed(nativeSelection);
++        f.Grants["personal_notes_sync"] = true;
++        var update = f.GrantFrame(2);
++        f.BeforeAck = () => { f.Output.FailNextWrite = true; return Task.CompletedTask; };
++        await f.Send(update);
++        var failed = false;
++        try { await f.Reader.WaitAsync(TimeSpan.FromSeconds(5)); }
++        catch (IOException error) when (error.Message.Contains("#924", StringComparison.Ordinal)) { failed = true; }
++        TestAssert.That(failed && f.Output.FailedWrites == 1 && f.Store.LoadPeers().Single().GrantRevision == 2,
++            "The test did not fail actual secure output after durable metadata commit.");
++        f.AssertRetired("secure ACK output failure and original reader cleanup");
++    }
++
++    internal static async Task DurableIdentityAsync()
++    {
++        foreach (var change in new[] { "pairing", "key", "unpaired", "disabled", "restore" })
++        {
++            await using var f = new Fixture(); await f.Seed();
++            var before = f.Store.LoadPeers().Single();
++            if (change == "pairing") f.Store.SavePeers([before with { FilePairingEpoch = new string('b', 64) }]);
++            if (change == "key") f.Store.SavePeers([before with { PublicKey = Enumerable.Repeat((byte)19, 32).ToArray() }]);
++            if (change == "unpaired") f.Store.SavePeers([before with { State = "pair_commit_pending" }]);
++            if (change == "disabled") f.Store.Enabled = false;
++            if (change == "restore") f.Store.BeginRestore();
++            f.AssertRetired(change);
++            if (change == "restore") f.Store.CompleteRestore(Guid.NewGuid().ToString("D"));
++            f.Store.SavePeers([before]); f.Store.Enabled = true;
++            f.AssertRetired("restored old durable state after " + change);
++        }
++    }
++
++    internal static async Task NativeMediaOffAsync()
++    {
++        await using var f = new Fixture(); await f.Seed(nativeSelection: true);
++        var local = f.Store.ReadFileIdentity();
++        var off = MediaSyncSettings.Change(f.Selection!, f.Native.Peer.Id, local.DeviceId, "enabled", JsonValue.Create(false)!);
++        await f.Exchange(Message(MediaSyncSettings.Kind, off));
++        var echo = await f.Read();
++        TestAssert.That(echo["kind"]?.GetValue<string>() == MediaSyncSettings.Kind, "Media OFF did not emit its new settings receipt.");
++        await f.Send(Ack(echo)); await f.Exchange(Message(MediaSyncSettings.Kind, echo["body"]!.AsObject())); await f.Barrier();
++        var saved = f.Store.ReadNativeMediaSharedSettings(f.Native.Peer.Id, f.Native.Peer.PublicKey)!;
++        TestAssert.That(f.Connection.NativeMediaSupportEstablished && f.Connection.PrivateMediaSettingsMatched &&
++            f.OriginalImport?.Invoke() == false && f.Connection.CapturePrivateMediaPhoneImport(saved) is null &&
++            MediaSyncSettings.Effective(saved)["enabled"]!.GetValue<bool>() == false,
++            "Genuine media OFF failed to revoke the old reader's captured import authority.");
++    }
++}
+diff --git a/magnolie-organizer-windows/tests/MEDIA-GRANT-ISOLATION.md b/magnolie-organizer-windows/tests/MEDIA-GRANT-ISOLATION.md
+new file mode 100644
+index 0000000..c10fc80
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/MEDIA-GRANT-ISOLATION.md
+@@ -0,0 +1,80 @@
++# Persönliche Freigaben und Original-Medienleser (#924)
++
++Die Regression betrifft den bereits authentifizierten WLAN-Leser mit tatsächlich
++ausgehandeltem `media_support.hello`. Änderungen an `personal_notes_sync`,
++`personal_tasks_sync` oder `personal_deletions_sync` dürfen dessen Medienunterstützung
++und eine bereits bestätigte Medienauswahl erhalten. Die vollständige neue
++Freigabeliste muss trotzdem gespeichert und durch den passenden sicheren ACK
++bestätigt werden. Alle übrigen Freigaben, Fähigkeiten und Identitäten bleiben
++Bestandteil der bisherigen Prüfung.
++
++## Ausführen
++
++Im Repository-Stamm mit .NET SDK 8:
++
++```sh
++dotnet restore magnolie-organizer-windows/tests/CoreTests.csproj --locked-mode
++dotnet build magnolie-organizer-windows/tests/CoreTests.csproj -c Release --no-restore -p:MagnoliePrivateMediaSettings=true
++dotnet run --project magnolie-organizer-windows/tests/CoreTests.csproj -c Release --no-build -- "Media grant isolation /"
++```
++
++Der vorhandene Testläufer meldet jede Gruppe einzeln und liefert bei einer
++fehlgeschlagenen oder nicht gefundenen Gruppe einen Fehlercode. Der gezielte
++[CI-Ablauf](../../.github/workflows/windows-media-grants.yml) führt dieselbe Suite
++unter Linux und Windows aus. Er prüft zusätzlich die vorhandenen Metadaten-ACKs,
++Datei-SEND-/RECEIVE-Rechte, sicheren Dateitransport und Metadatenkommandos. Auf
++Windows kommen die vorhandenen Tests für die Wiederaufnahme bereits gespeicherter
++Foto- und Video-Originale bis zum Quellenabschluss hinzu. Die Belege enthalten
++Commit, Betriebssystem, SDK und vollständige Ausgaben. Es werden keine
++Installationspakete gebaut oder veröffentlicht.
++
++## Was tatsächlich geprüft wird
++
++- Alle drei persönlichen Freigaben werden einzeln aktiviert und deaktiviert.
++  Die Prüfung hält den echten Empfang nach dem Speichern vor dem neuen ACK an
++  und kontrolliert den bisherigen Mediennachweis. Danach werden ACK,
++  Heartbeat-Barriere, genaue gespeicherte Freigaben und unveränderte lokale
++  Rechte geprüft. Eine erneute Medienaushandlung wäre ein Fehler.
++- Gleiche Metadaten mit höherer Revision bleiben gültig. Andere Freigaben,
++  geänderte Fähigkeiten und der Widerruf von `own_device` entziehen den
++  ursprünglichen Mediennachweis bereits vor der ACK-Ausgabe.
++- Fehlende, zusätzliche, leere oder falsch typisierte Freigabefelder dürfen
++  weder die gespeicherte Revision ändern noch bis zum abgelehnten ACK eine
++  bestehende Medienberechtigung erhalten.
++- Gleiche/ältere Revisionen, historische Duplikate, abgelehnte Verarbeitung und
++  ein ACK ohne passende gespeicherte Freigaben erzeugen keinen neuen Nachweis.
++  Späte Hello-ACKs dürfen einen verworfenen Leser nicht wiederbeleben.
++- Ein gezielter Schreibfehler unterbricht den echten verschlüsselten ACK nach
++  dem Speichern. Der Original-Leser muss im normalen Fehler-/Aufräumpfad enden.
++  Paarungswechsel, Schlüsseltausch, Entpaarung, Deaktivierung und Restore-Sperre
++  bleiben wirksam, auch wenn alte gespeicherte Daten zurückgestellt werden.
++
++Die portablen Fälle verwenden den vorhandenen C#-Produktcode, echte Loopback-TCP-
++Streams, AES-GCM-Frames und die normalen Reader-/Writer-Pfade. Die Sitzungsschlüssel
++und Geräteidentitäten sind ausschließlich synthetische Testdaten; die eigentliche
++Paarungsoberfläche und ein Android-Gerät gehören nicht zu diesem Test.
++
++## Zusätzliche Windows-Prüfung
++
++Die Windows-Gruppen legen mit dem unveränderten DPAPI-Speicherschutz eine echte
++Medienauswahl an und bestätigen sie durch den vollständigen wechselseitigen
++Einstellungs-/ACK-Austausch. Danach müssen derselbe eingefangene Leser-Nachweis,
++die übereinstimmenden Einstellungen und deren gespeicherter Inhalt bei allen
++sechs persönlichen Änderungen gültig bleiben. Ein tatsächliches Medien-`OFF`
++widerruft den bisherigen Import-Nachweis. Auch der ACK-Schreibfehler wird mit
++dieser zuvor bestätigten Auswahl geprüft.
++
++Die Windows-Gruppen werden ausschließlich unter Windows registriert. Ein grüner
++Linux-Lauf bestätigt deshalb weder DPAPI noch diese zusätzlichen Gruppen. Die
++CI-Logs weisen die tatsächlich ausgeführte Gruppenzahl aus. Auch ein grüner
++Windows-Quelltest ersetzt keine Bedienungs- oder Paketabnahme eines exakt
++bezeichneten Windows-/Notes-Paares. Issue #924 bleibt bis zur dort geforderten
++Paketabnahme entsprechend offen.
++
++## Testfixture
++
++`PhoneCameraParentTests.Fixture` besitzt einen optionalen Stream-Decorator.
++Der Decorator beobachtet die ACK-Ausgabe; im Fehlerfall lässt er genau eine
++Ausgabe mit `IOException` scheitern. Verschlüsselung, Sequenzen, ACK-Erzeugung, Socket-Dispose
++und Reader-Abschluss bleiben im Produktcode. Akzeptierte Hello-Zustände,
++Metadaten-Receipts und Medienberechtigungen werden im Test nicht gesetzt.
+diff --git a/magnolie-organizer-windows/tests/PhoneCameraParentTests.cs b/magnolie-organizer-windows/tests/PhoneCameraParentTests.cs
+index db69f27..373e502 100644
+--- a/magnolie-organizer-windows/tests/PhoneCameraParentTests.cs
++++ b/magnolie-organizer-windows/tests/PhoneCameraParentTests.cs
+@@ -41,7 +41,8 @@ internal static class PhoneCameraParentTests
+         internal bool HasUnexpectedFrame => phone.GetStream().DataAvailable;
+         internal Fixture(string transport = "wifi", string? filePairingEpoch = null,
+             Func<TelefonStore, TelefonPeer, JsonObject, Task<TelefonAck?>>? receive = null, TimeSpan? lifetime = null,
+-            string peerName = "Controlled original parent", Fixture? previous = null, string? authenticatedLocalId = null)
++            string peerName = "Controlled original parent", Fixture? previous = null, string? authenticatedLocalId = null,
++            Func<Stream, Stream>? transportDecorator = null)
+         {
+             deadline = new(lifetime ?? TimeSpan.FromSeconds(10));
+             if (previous is null)
+@@ -69,7 +70,7 @@ internal static class PhoneCameraParentTests
+                 desktop = listener.AcceptTcpClient();
+             }
+             finally { listener.Stop(); }
+-            Connection = new TelefonConnection(Peer, desktop.GetStream(), sessionId, keys.ToArray(), Store,
++            Connection = new TelefonConnection(Peer, transportDecorator?.Invoke(desktop.GetStream()) ?? desktop.GetStream(), sessionId, keys.ToArray(), Store,
+                 (peer, payload) => { LegacyReceives++; return receive?.Invoke(Store, peer, payload) ?? Task.FromResult<TelefonAck?>(null); }, deadline.Token, transport)
+                 { AuthenticatedLocalId = authenticatedLocalId };
+         }
+diff --git a/magnolie-organizer-windows/tests/Program.cs b/magnolie-organizer-windows/tests/Program.cs
+index 3eeaa1b..9781568 100644
+--- a/magnolie-organizer-windows/tests/Program.cs
++++ b/magnolie-organizer-windows/tests/Program.cs
+@@ -276,6 +276,18 @@ runner.Add("Shared preference election / reject non-elected incoming connection
+ runner.Add("Shared preference admission / one committed request before actual ACK", SharedSyncTransportTests.RejectsSecondConnectionRequestAfterUnsentAckAsync);
+ runner.Add("Media support draft / legacy encrypted receive and continuing heartbeat", SharedSyncTransportTests.LegacyMediaSupportAsync);
+ runner.Add("Media support draft / original Windows WLAN reader and withdrawal", SharedSyncTransportTests.NativeMediaSupportAsync);
++foreach (var grant in DeviceFilePersonalGrantIsolationTests.PersonalGrants)
++    foreach (var enabled in new[] { false, true })
++        runner.Add($"Media grant isolation / original reader / {grant}={enabled}",
++            () => DeviceFilePersonalGrantIsolationTests.PersonalAsync(grant, enabled));
++runner.Add("Media grant isolation / equivalent monotone refresh", DeviceFilePersonalGrantIsolationTests.EquivalentRenewalAsync);
++runner.Add("Media grant isolation / other grants withdraw before ACK", DeviceFilePersonalGrantIsolationTests.OtherGrantsAsync);
++runner.Add("Media grant isolation / capabilities and own-device withdrawal", DeviceFilePersonalGrantIsolationTests.CapabilityAndOwnDeviceAsync);
++runner.Add("Media grant isolation / strict personal grant schema", DeviceFilePersonalGrantIsolationTests.InvalidPersonalSchemaAsync);
++runner.Add("Media grant isolation / replay and non-increasing revisions", DeviceFilePersonalGrantIsolationTests.ReplayAndRevisionAsync);
++runner.Add("Media grant isolation / rejected and uncommitted metadata", DeviceFilePersonalGrantIsolationTests.RejectedAndUncommittedAsync);
++runner.Add("Media grant isolation / real reader secure ACK write failure", () => DeviceFilePersonalGrantIsolationTests.AckWriteFailureAsync());
++runner.Add("Media grant isolation / pairing key and restore boundaries", DeviceFilePersonalGrantIsolationTests.DurableIdentityAsync);
+ runner.Add("Phone content scope / subset updates / removal / bounded manifests", PhoneContentScopeTests.RunAsync);
+ runner.Add("Scoped run storage / immutable membership / separate time choice", ScopedRunStorageTests.RunAsync);
+ runner.Add("Baum synchronization snapshot continuity", BaumSyncSnapshotTests.RunAsync);
+@@ -553,6 +565,13 @@ if (OperatingSystem.IsWindows())
+     runner.Add("Media shared transport / Windows actual bilateral ACK exact snapshot and no grants", DeviceFileSharedTransportTests.MatchedAsync);
+     runner.Add("Media shared transport / Windows legacy receive preview remains passive", DeviceFileSharedTransportTests.LegacyManualReceivePreviewAsync);
+     runner.Add("Media shared transport / Windows first receive protected CAS", DeviceFileSharedTransportTests.FirstReceiveConsentAsync);
++    foreach (var grant in DeviceFilePersonalGrantIsolationTests.PersonalGrants)
++        foreach (var enabled in new[] { false, true })
++            runner.Add($"Media grant isolation / Windows matched choice / {grant}={enabled}",
++                () => DeviceFilePersonalGrantIsolationTests.PersonalAsync(grant, enabled, nativeSelection: true));
++    runner.Add("Media grant isolation / Windows matched choice secure ACK write failure",
++        () => DeviceFilePersonalGrantIsolationTests.AckWriteFailureAsync(nativeSelection: true));
++    runner.Add("Media grant isolation / Windows actual media OFF", DeviceFilePersonalGrantIsolationTests.NativeMediaOffAsync);
+     runner.Add("Media shared transport / Windows original WLAN first receive UI", SharedSyncTransportTests.NativeFirstReceiveEntryAsync);
+     runner.Add("Media shared transport / Windows original WLAN first video receive UI", SharedSyncTransportTests.NativeFirstVideoReceiveEntryAsync);
+     runner.Add("Media shared transport / Windows original WLAN first mixed receive UI", SharedSyncTransportTests.NativeFirstMixedReceiveEntryAsync);

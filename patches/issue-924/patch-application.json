@@ -1,0 +1,18 @@
+{
+  "issue": 924,
+  "base": "9655e347355384fc30429ccccb41bded9f43ddbd",
+  "candidate": "49874443f48313da49cfda4fd22a2a3ac9118df3",
+  "file": "windows-media-grants-924.patch",
+  "sha256": "5eacbf6326ef69cc97da88e867b9a1f1e8109c7496482769272eff1c4a162188",
+  "bytes": 41063,
+  "paths": [
+    "magnolie-organizer-windows/DeviceFileConnectionMetadata.cs",
+    "magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs",
+    "magnolie-organizer-windows/tests/PhoneCameraParentTests.cs",
+    "magnolie-organizer-windows/tests/Program.cs",
+    "magnolie-organizer-windows/tests/MEDIA-GRANT-ISOLATION.md",
+    ".github/workflows/windows-media-grants.yml"
+  ],
+  "git_apply_check": "passed",
+  "applied_bytes_equal_candidate": true
+}
