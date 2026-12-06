@@ -79,6 +79,7 @@ class _NativeBatchCacheWriter:
     _domain = _NativeSourceCacheWriter._domain
     _write = _NativeSourceCacheWriter._write
     _read = _NativeSourceCacheWriter._read
+    _read_member = _NativeSourceCacheWriter._read_member
     _guard = _NativeSourceCacheWriter._guard
     close = _NativeSourceCacheWriter.close
     MAX_METADATA = CHUNK_BYTES
@@ -221,6 +222,7 @@ class _NativeBatchCacheReader:
     _private = staticmethod(_NativeSourceCacheWriter._private)
     _domain = _NativeSourceCacheWriter._domain
     _read = _NativeSourceCacheWriter._read
+    _read_member = _NativeSourceCacheWriter._read_member
     _guard = _NativeSourceCacheWriter._guard
 
     def __init__(self, batch, original):

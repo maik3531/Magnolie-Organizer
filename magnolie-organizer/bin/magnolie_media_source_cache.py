@@ -153,11 +153,15 @@ class _NativeSourceCacheWriter:
             witness=dict(key=list(key),sha256=sha256(cipher).hexdigest(),size=len(cipher))
         finally:os.close(fd)
         os.fsync(self._root)
-        decoded,_=self._read(name,witness['size'],witness=witness)
+        decoded=self._read(name,witness)
         if decoded!=bytes(plain):raise TransferError('media_source_cache_readback_changed')
         self._guard();return witness
 
-    def _read(self,name,expected_size,*,witness=None):
+    def _read(self,name,witness):
+        plain,_=self._read_member(name,witness['size'],witness=witness)
+        return plain
+
+    def _read_member(self,name,expected_size,*,witness=None):
         self._guard();fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK,dir_fd=self._root)
         try:
             before=os.fstat(fd);self._private(before)
@@ -195,15 +199,14 @@ class _NativeSourceCacheWriter:
         if self._next!=self._count:raise TransferError('media_source_cache_incomplete')
         members=sha256();raw=sha256()
         for name,witness in self._metadata.items():
-            plain,_=self._read(name,witness['size'],witness=witness)
-            body=strict_json(plain)
+            body=strict_json(self._read(name,witness))
             if body['state']!=('planned' if name=='intent.enc' else 'copying'):raise TransferError('media_source_cache_intent_changed')
         # Both final digests describe the same authenticated read of each
         # pinned block. Only the original write's aggregate may become Ready.
         for index in range(self._count):
             name='chunk-%08x.enc'%index
             expected=min(CHUNK_BYTES,self._size-index*CHUNK_BYTES)+28
-            plain,witness=self._read(name,expected)
+            plain,witness=self._read_member(name,expected)
             plain=bytearray(plain)
             try:raw.update(plain)
             finally:plain[:]=b'\0'*len(plain)
