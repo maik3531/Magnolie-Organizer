@@ -1,3 +1,13 @@
+## 06.12.2026 – #272 gemeinsame Konto-Komponentenaktualisierung fehlt
+
+**102 offene Issues: 44 mindestens teilweise fachlich neu bewertet, 7 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 51 reine Inventur.** Main `1621618ce8307cc862e476506546d058cfd73833`; Tags v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b`, v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a` frisch aufgelöst, aktuelle README nennt Linux/Windows/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1, Notes direkt 1.0.22. Vollständige Release-/Assetliste wegen DNS/Web-Abrufblockade nicht frisch verifiziert; Store laut #113 2.0.34.0, F-Droid-Suchstand 05.12. 1.0.21, Google Play unbestätigt. Zwei gegenläufig sortierte 100er-Issueabfragen ergeben dieselben 102 eindeutigen IDs wie Inventar; 0 offene PRs.
+
+[#272](https://github.com/maik3531/Magnolie-Organizer/issues/272#issuecomment-7461188975): 6/6 C#-Produkt-/Testblobs identisch, 19/19 statische Text-/Reihenfolgebedingungen je Pin. Existierender kompatibler Kandidat kehrt vor Updateworker zurück, Mozilla-MAR repariert fehlende Runtime-Kompatibilität; integrierte XPIs stammen weiterhin aus dem Paket. Regelmäßige gemeinsame Aktualisierung fehlt. Sequenzielles XPI-Staging birgt Teilgenerationsrisiko; C#-Rotnachweis offen. #210/#256 vorhandene Korrekturen nicht doppeln. [Bericht und Quellbindung](open-issue-review-2026-12-05/ACCOUNT-UPDATE-272.md). Keine neue Laufzeitausführung, kein vollständiger Produktpatch, kein Abschluss.
+
+Nächster unabhängiger Prüfschritt **#64 – Provider-Aufgabenadapter** nach frischem Thread-/Quellabgleich, sofern frei; priorisierte P1-Medienarbeit nicht überschneiden. #860/#864 offen. Keine Pause, kein Produkt-main-Merge, kein Release.
+
+---
+
 ## 06.12.2026 – #273 Thunderbird: Import-/Live-Quellenbindung geprüft
 
 **102 offene Issues: 43 mindestens teilweise fachlich neu bewertet, 7 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 52 reine Inventur.** Main `1621618ce8307cc862e476506546d058cfd73833`; Linux/Windows/KDE/Handbuch 2.0.34 und Mac/Tablet 1.0.1 aus v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026 10:18:36 UTC); direkte Notes 1.0.22 unter v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`. Releases/Tags/Assets frisch geprüft, 0 offene PRs, zwei Issueseiten. Store 2.0.34.0 laut #113; F-Droid/Play nicht neu live verifiziert. Fortsetzung/#611, AGENTS/ARBEITSSTAND/#113/#128/#691 gelesen.
