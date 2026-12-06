@@ -171,6 +171,36 @@ class VaultTest {
             assertFalse(url,trustedOrigin(url))
         }
     }
+
+    @Test fun calendarCopyReceiptMigratesFromEitherSourceAndSurvivesItsRemoval() {
+        val directory = Files.createTempDirectory("tablet-calendar-copy-alarm").toFile()
+        try {
+            val identity = key()
+            val instant = 100000L
+            fun key(source: String, id: String, at: Long = instant) =
+                JSONArray().put("kalender").put(source).put(id).put(at).toString()
+            val fromSystem = key("system", "first")
+            val fromImport = key("import", "second")
+            val grouped = key(CALENDAR_COPY_ALARM_SOURCE, "same-qualified-date-and-uid")
+            fun row(id: String, deliveryKey: String, at: Long = instant) = alarm()
+                .put("section", "kalender").put("id", "kalender:$id:$at").put("at", at).put("deliveryKey", deliveryKey)
+            fun copy(id: String, vararg aliases: String) = row(id, grouped).put("deliveryAliases", JSONArray(aliases.toList()))
+
+            val vault = Vault(directory, { identity })
+            val previous = vault.save(data().toString(), JSONArray().put(row("first", fromSystem)).put(row("second", fromImport)))
+            previous.put("enabled", true).getJSONObject("delivered").put(fromImport, instant)
+            vault.write(previous)
+            val reopened = Vault(directory, { identity })
+            val upgraded = reopened.save(data().toString(), JSONArray().put(copy("first", fromSystem, fromImport)))
+            assertTrue(upgraded.getJSONObject("delivered").has(grouped))
+            assertTrue(eligibleAlarms(upgraded, instant).isEmpty())
+
+            val additional = key("system", "first", instant + 60000L)
+            val changed = reopened.save(data().toString(), JSONArray().put(copy("first", fromSystem))
+                .put(row("first", additional, instant + 60000L)))
+            assertEquals(listOf(additional), eligibleAlarms(changed, instant).map(::alarmDeliveryKey))
+        } finally { directory.deleteRecursively() }
+    }
     @Test fun restorePostRenameFailureMustFenceOldSnapshot() {
         val dir=Files.createTempDirectory("tablet-a2").toFile()
         try {

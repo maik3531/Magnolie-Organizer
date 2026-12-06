@@ -11710,9 +11710,17 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
   }
 
   function istErsteGedenktagAnzeige(termin, gesehen) {
+    const schluessel = gedenktagAnzeigeSchluessel(termin);
+    if (schluessel === null) return true;
+    if (gesehen.has(schluessel)) return false;
+    gesehen.add(schluessel);
+    return true;
+  }
+
+  function gedenktagAnzeigeSchluessel(termin) {
     if (termin.zeit || termin.endZeit || (termin.endDatum && termin.endDatum !== termin.datum) ||
       termin.vertraulich || termin.organisator?.uri || termin.teilnehmer?.length ||
-      termin.alarme?.length || termin.kalenderAnhaenge?.length) return true;
+      termin.kalenderAnhaenge?.length) return null;
     const notiz = terminIdentitaetsText(termin.notiz);
     const ort = terminIdentitaetsText(termin.ort);
     const istGedenktag = text => /^(gedenktag|observance|memorial day)$/i.test(text);
@@ -11723,14 +11731,21 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     const importiert = termin.sync && termin.uid &&
       kalenderRohFeld(termin, "TRANSP").toUpperCase() === "TRANSPARENT" &&
       !istWiederkehrend(termin) && !kalenderRohFeld(termin, "RECURRENCE-ID");
-    if (!markiert && !importiert) return true;
+    if (!markiert && !importiert) return null;
+    // Imported copies can have a local reminder in addition to the shared
+    // appointment time. The reminder key groups equal instants separately.
+    if (termin.alarme?.length && (!importiert || termin.alarme.some(alarm =>
+      !alarm.bearbeitbar || alarm.aktion !== "display"))) return null;
     const inhalt = [terminIdentitaet(termin), ort, notiz];
-    const schluessel = JSON.stringify(markiert ? inhalt : [...inhalt, termin.uid,
+    return JSON.stringify(markiert ? inhalt : [...inhalt, termin.uid,
       termin.kategorien, termin.akzentFarbe, termin.vorlaeufig, termin.kostenstelle, termin.kunde,
       termin.standardErinnerung, kalenderRohFeld(termin, "STATUS")]);
-    if (gesehen.has(schluessel)) return false;
-    gesehen.add(schluessel);
-    return true;
+  }
+
+  function kalenderKopieErinnerungsschluessel(termin, at) {
+    if (!termin.sync || !termin.uid) return null;
+    const inhalt = gedenktagAnzeigeSchluessel(termin);
+    return inhalt === null ? null : JSON.stringify([termin.uid, inhalt, at]);
   }
 
   function geburtstagsInhalt(jahrestag) {
@@ -45573,6 +45588,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     pruefeErinnerungen: () => pruefeErinnerungen(false),
     meldeErinnerung: meldeErinnerung,
     terminZeitpunkt: terminZeitpunkt,
+    kalenderKopieErinnerungsschluessel,
     organizerDatumzeitTeile: organizerDatumzeitTeile,
     aktuelleGesundheitsZeit: aktuelleGesundheitsZeit,
     isoHeute: isoHeute,

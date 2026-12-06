@@ -243,11 +243,20 @@
     const add = (item, time, section, custom, mode = '', title = item.titel) => {
       if (!Number.isFinite(time) || time <= 0) return;
       const source = item.icsQuelleId || item.syncKalenderUid || item.kalenderQuelle?.id || '';
-      const deliveryKey = JSON.stringify([section, source, item.id, time]);
+      const originalDeliveryKey = JSON.stringify([section, source, item.id, time]);
+      const copy = section === 'kalender' && !custom ? T.kalenderKopieErinnerungsschluessel(item,time) : null;
+      const copyKey = copy === null ? null : JSON.stringify([section, '\u0000calendar-copy', copy, time]);
+      const deliveryKey = copyKey !== null && copyKey.length <= 4096 ? copyKey : originalDeliveryKey;
       // Absolute alarms are added first, retaining their privacy-aware title.
-      if (result.has(deliveryKey)) return;
+      const existing = result.get(deliveryKey);
+      if (existing) {
+        existing.deliveryAliases?.add(originalDeliveryKey);
+        return;
+      }
       const id = section+':'+item.id+':'+(mode && mode !== 'due' ? mode+':' : '')+time;
-      result.set(deliveryKey,{id, deliveryKey, at:time, title:String(title || tr('Untitled')).slice(0,300), section, custom});
+      const alarm = {id, deliveryKey, at:time, title:String(title || tr('Untitled')).slice(0,300), section, custom};
+      if (deliveryKey !== originalDeliveryKey) alarm.deliveryAliases = new Set([originalDeliveryKey]);
+      result.set(deliveryKey,alarm);
     };
     const recurring = x => !Array.isArray(x.icsRoundtrip || []) ||
       (x.icsRoundtrip || []).some(line => /^\s*(RRULE|RDATE|EXDATE|EXRULE|RECURRENCE-ID)\b/i.test(line)) ||
@@ -320,7 +329,10 @@
         if (days) add(item,early,'aufgaben',custom,'early-'+days);
       } catch (_) { status(beta(0)); }
     }
-    return [...result.values()].sort((a,b)=>a.at-b.at);
+    return Array.from(result.values(), alarm => {
+      if (alarm.deliveryAliases) alarm.deliveryAliases = [...alarm.deliveryAliases];
+      return alarm;
+    }).sort((a,b)=>a.at-b.at);
   }
   function send(message) {
     if (message.cmd === 'sozial' && message.dienst==='custom' && message.aktionArt==='url' &&

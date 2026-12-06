@@ -144,9 +144,30 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
       'Same item and instant has one alarm; different items remain independent');
     savedAlarms=null;
     await new Promise((resolve,reject)=>w.MagnolieTabletActions.persist(resolve,reject));
-    assert.deepEqual(savedAlarms,grouped,'normal document save keeps coincident alarms grouped');
-    cases.push({name:'coincident absolute and normal alarms through document save',alarms:savedAlarms});
-    data.termine=[];
+     assert.deepEqual(savedAlarms,grouped,'normal document save keeps coincident alarms grouped');
+     cases.push({name:'coincident absolute and normal alarms through document save',alarms:savedAlarms});
+     const day = '2026-12-06';
+     const copies = ['system','import','subscription'].map((source,index)=>({
+       id:`advent-${source}`, uid:'advent@test.invalid', datum:day, titel:'Zweiter Advent', sync:true,
+       icsQuelleId:source, kalenderQuelle:{id:source}, notiz:'Gedenk- und Festtage',
+       icsRoundtrip:['TRANSP:TRANSPARENT','DTSTART;VALUE=DATE:20261206','DTEND;VALUE=DATE:20261207'],
+       individuelleErinnerungTage:index===1 ? 1 : 0, standardErinnerung:true,
+     }));
+     const independent = {...copies[0], id:'other-observance', uid:'other@test.invalid'};
+     data.termine=T.normalisiere({termine:[...copies,independent]}).termine;
+     const firstOrder=JSON.parse(JSON.stringify(w.Tablet.alarms()));
+     const groupedCopy=firstOrder.find(alarm=>alarm.deliveryAliases?.length===3);
+     assert.ok(groupedCopy,'one shared alarm retains the three original delivery keys');
+     assert.equal(firstOrder.length,3,'shared due alarm, intentionally earlier alarm, independent same-name occurrence');
+     assert.equal(T.termineAm(day,true).length,2,'calendar and due-alarm grouping agree');
+     assert.equal(T.daten().termine.length,4,'no source records were deleted');
+     data.termine=data.termine.filter(item=>item.id!==copies[0].id).reverse();
+     savedAlarms=null;
+     await new Promise((resolve,reject)=>w.MagnolieTabletActions.persist(resolve,reject));
+     assert.deepEqual(savedAlarms.map(a=>a.deliveryKey).sort(),firstOrder.map(a=>a.deliveryKey).sort(),
+       'changing the representative source does not change delivery identity');
+     cases.push({name:'shared calendar alarm and independent early delivery',alarms:savedAlarms});
+     data.termine=[];
     T.daten().aufgaben=[];
     const module={id:'custom-a3',type:'tasks',title:'Custom',reminders:false,
       items:[{id:'custom-item',title:'Custom task',due:'2030-05-10',time:'10:00',remind:true,done:false}]};

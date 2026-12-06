@@ -168,18 +168,30 @@ internal class Vault(directory: File, key: () -> SecretKey,
         val data = parseObject(OrdinarySaveEpochPolicy(loaded).prepare(text))
         validateData(data)
         require(alarms.length() <= 100000)
+        var aliasCount = 0
         for (i in 0 until alarms.length()) {
             val a = alarms.getJSONObject(i)
             require(a.getString("id").length <= 1024 && a.getLong("at") > 0)
             require(a.getString("section") in setOf("kalender", "aufgaben"))
             require(a.getString("title").length <= 300)
             a.getBoolean("custom")
-            if (a.has("deliveryKey")) {
-                val key = a.getString("deliveryKey")
+            fun keyParts(key: String): JSONArray {
                 require(key.length in 1..4096)
                 val parts = JSONArray(key)
                 require(parts.length() == 4 && parts.getString(0) == a.getString("section") &&
                     parts.get(1) is String && parts.getString(2).isNotEmpty() && parts.getLong(3) == a.getLong("at"))
+                return parts
+            }
+            val deliverySource = if (a.has("deliveryKey")) keyParts(a.getString("deliveryKey")).getString(1) else null
+            if (a.has("deliveryAliases")) {
+                require(deliverySource == CALENDAR_COPY_ALARM_SOURCE && a.getString("section") == "kalender" &&
+                    !a.getBoolean("custom"))
+                val aliases = a.getJSONArray("deliveryAliases")
+                require(aliases.length() in 1..(100000 - aliasCount))
+                aliasCount += aliases.length()
+                for (j in 0 until aliases.length()) {
+                    require(keyParts(aliases.getString(j)).getString(1) != CALENDAR_COPY_ALARM_SOURCE)
+                }
             }
         }
         val value = current ?: JSONObject().put("format", 1).put("enabled", false)

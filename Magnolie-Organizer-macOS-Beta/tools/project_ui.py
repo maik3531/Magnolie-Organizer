@@ -783,7 +783,9 @@ def project(snapshot, target):
                             '''    const jetztWert = new Date();
     const meldeZeitpunkt = (eintrag, aufgabe, at) => {
       const quelle = eintrag.icsQuelleId || eintrag.syncKalenderUid || eintrag.kalenderQuelle?.id || "";
-      const id = JSON.stringify([aufgabe, quelle, eintrag.id, at]);
+      const kopie = aufgabe ? null : kalenderKopieErinnerungsschluessel(eintrag, at);
+      const id = kopie === null ? JSON.stringify([aufgabe, quelle, eintrag.id, at])
+        : JSON.stringify(["kalenderkopie", kopie]);
       if (gemeldeteTermine.has(id)) return false;
       gemeldeteTermine.add(id);
       return true;

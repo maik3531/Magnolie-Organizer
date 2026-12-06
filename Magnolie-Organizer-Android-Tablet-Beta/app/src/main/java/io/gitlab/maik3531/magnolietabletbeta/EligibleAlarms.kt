@@ -3,6 +3,8 @@ package io.gitlab.maik3531.magnolietabletbeta
 import org.json.JSONArray
 import org.json.JSONObject
 
+internal const val CALENDAR_COPY_ALARM_SOURCE = "\u0000calendar-copy"
+
 internal fun alarmDeliveryKey(alarm: JSONObject): String =
     if (alarm.has("deliveryKey")) alarm.getString("deliveryKey") else alarm.getString("id")
 
@@ -72,8 +74,19 @@ internal fun retainAlarmReceipts(
     val oldReceipts = receipts(oldAlarms, alarmKeys(oldAlarms, previousBook), delivered)
     val retained = JSONObject()
     for (index in 0 until active.length()) {
-        val key = alarmDeliveryKey(active.getJSONObject(index))
-        if (oldReceipts.has(key)) retained.put(key, oldReceipts.get(key))
+        val alarm = active.getJSONObject(index)
+        val key = alarmDeliveryKey(alarm)
+        if (oldReceipts.has(key)) {
+            retained.put(key, oldReceipts.get(key))
+        } else {
+            val aliases = alarm.optJSONArray("deliveryAliases") ?: continue
+            for (position in 0 until aliases.length()) {
+                val oldKey = aliases.getString(position)
+                if (!oldReceipts.has(oldKey)) continue
+                retained.put(key, oldReceipts.get(oldKey))
+                break
+            }
+        }
     }
     return retained
 }

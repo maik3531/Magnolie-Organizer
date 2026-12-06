@@ -28,6 +28,16 @@ und abweichender Namen sind in [#927](https://github.com/maik3531/Magnolie-Organ
 Korrekturen für die übrigen Ausgaben und die native Paketabnahme bleiben in
 [#928](https://github.com/maik3531/Magnolie-Organizer/issues/928) offen.
 
+Die Quellprojektionen für macOS und Android-Tablet verwenden bei identischen,
+freien Ganztagskopien mit gleicher externer UID die Kalenderidentität auch
+für Erinnerungen. Der gemeinsame Zeitpunkt wird bei mehreren Quellen einmal
+geplant. Bewusst andere Alarmzeiten, eigenständige Termine und die
+Quelldatensätze bleiben erhalten. Das Tablet übernimmt vorhandene
+Auslieferungsbelege auch beim Wechsel der repräsentierenden Quelle.
+[Quellnachweis in #928](https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7461390676):
+28 Tablet-Editorfälle, 19 Vault-Tests und 380 Mac-Projektionsprüfungen.
+Aliasnamen, der native Windows-Scheduler und die Paketabnahmen bleiben offen.
+
 ## Linux – Originalfoto-Sicherung nach WLAN-Empfang (#921)
 
 Nach bestätigtem Abschluss auf dem Telefon prüft der Linux-Organizer den
