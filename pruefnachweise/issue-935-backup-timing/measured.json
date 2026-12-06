@@ -1,0 +1,555 @@
+{
+  "activity_ended": 1,
+  "activity_started": 1,
+  "automatic_mode": true,
+  "backup_returned": 1,
+  "backup_started": 1,
+  "checkpoint_reached": true,
+  "chunk_requests": 1,
+  "clock": "perf_counter_ns",
+  "deadline_event": "activity_ended",
+  "deadline_met": true,
+  "discover_requests": 1,
+  "end_requests": 1,
+  "end_responses_dispatched": 1,
+  "format": 2,
+  "issue": 935,
+  "limit_seconds": 12,
+  "peer_errors": 0,
+  "related_issues": [
+    753,
+    921
+  ],
+  "saved_messages": 1,
+  "scope": "synthetic-wifi-photo-receive",
+  "source_end_confirmed": 1,
+  "status_requests": 1,
+  "timing": {
+    "active_spans": [
+      {
+        "depth": 0,
+        "elapsed_ns": 86379721,
+        "lane": 2,
+        "phase": "peer.wait_readable",
+        "self_ns": 86379721
+      }
+    ],
+    "elapsed_ns": 4715932494,
+    "events": {
+      "activity_ended": 1,
+      "activity_started": 1,
+      "backup_returned": 1,
+      "backup_started": 1,
+      "chunk_request": 1,
+      "discover": 1,
+      "end_request": 1,
+      "end_response_dispatched": 1,
+      "saved_message": 1,
+      "source_end_confirmed": 1,
+      "status": 1
+    },
+    "marks_ns": {
+      "activity_ended": 4715706052,
+      "activity_started": 1040861082,
+      "backup_returned": 4714864012,
+      "backup_started": 3528275727,
+      "chunk_request": 2095568591,
+      "deadline_wait_started": 38369121,
+      "discover": 1109190947,
+      "end_request": 3506952012,
+      "end_response_dispatched": 3525704825,
+      "saved_message": 3239949956,
+      "source_end_confirmed": 3526955247,
+      "status": 1074517470
+    },
+    "phases": {
+      "backup.active_copy_permit.enter": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 4876574,
+        "inclusive_ns": 10767823,
+        "max_ns": 10767823,
+        "started": 1
+      },
+      "backup.active_copy_permit.exit": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 7211,
+        "inclusive_ns": 7211,
+        "max_ns": 7211,
+        "started": 1
+      },
+      "backup.catalog_verify": {
+        "active": 0,
+        "completed": 8,
+        "errors": 0,
+        "exclusive_ns": 1491338,
+        "inclusive_ns": 1491338,
+        "max_ns": 236368,
+        "started": 8
+      },
+      "backup.close": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 177970,
+        "inclusive_ns": 177970,
+        "max_ns": 177970,
+        "started": 1
+      },
+      "backup.codec_verify_raw": {
+        "active": 0,
+        "completed": 3,
+        "errors": 0,
+        "exclusive_ns": 1106947,
+        "inclusive_ns": 180547755,
+        "max_ns": 60948458,
+        "started": 3
+      },
+      "backup.commit": {
+        "active": 0,
+        "completed": 3,
+        "errors": 0,
+        "exclusive_ns": 1245837,
+        "inclusive_ns": 121078595,
+        "max_ns": 41244655,
+        "started": 3
+      },
+      "backup.copy_permit_current": {
+        "active": 0,
+        "completed": 441,
+        "errors": 0,
+        "exclusive_ns": 403214716,
+        "inclusive_ns": 1069311758,
+        "max_ns": 31294341,
+        "started": 441
+      },
+      "backup.copy_unique": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 435518,
+        "inclusive_ns": 237129609,
+        "max_ns": 237129609,
+        "started": 1
+      },
+      "backup.current": {
+        "active": 0,
+        "completed": 46,
+        "errors": 0,
+        "exclusive_ns": 12565957,
+        "inclusive_ns": 955247442,
+        "max_ns": 61541244,
+        "started": 46
+      },
+      "backup.init": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 1061547,
+        "inclusive_ns": 177290962,
+        "max_ns": 177290962,
+        "started": 1
+      },
+      "backup.locations_choose": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 5101064,
+        "inclusive_ns": 79613496,
+        "max_ns": 79613496,
+        "started": 1
+      },
+      "backup.locations_init": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 108063,
+        "inclusive_ns": 3072692,
+        "max_ns": 3072692,
+        "started": 1
+      },
+      "backup.locations_read": {
+        "active": 0,
+        "completed": 52,
+        "errors": 0,
+        "exclusive_ns": 68320467,
+        "inclusive_ns": 1057878708,
+        "max_ns": 60994798,
+        "started": 52
+      },
+      "backup.native_guard": {
+        "active": 0,
+        "completed": 51,
+        "errors": 0,
+        "exclusive_ns": 488637,
+        "inclusive_ns": 1053181844,
+        "max_ns": 61007507,
+        "started": 51
+      },
+      "backup.native_owner": {
+        "active": 0,
+        "completed": 2,
+        "errors": 0,
+        "exclusive_ns": 1320699,
+        "inclusive_ns": 169181475,
+        "max_ns": 129648390,
+        "started": 2
+      },
+      "backup.object_verify": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 56095,
+        "inclusive_ns": 97873022,
+        "max_ns": 97873022,
+        "started": 1
+      },
+      "backup.operation.enter": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 22275,
+        "inclusive_ns": 40188592,
+        "max_ns": 40188592,
+        "started": 1
+      },
+      "backup.operation.exit": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 10917,
+        "inclusive_ns": 20637425,
+        "max_ns": 20637425,
+        "started": 1
+      },
+      "backup.record": {
+        "active": 0,
+        "completed": 2,
+        "errors": 0,
+        "exclusive_ns": 42614,
+        "inclusive_ns": 42614,
+        "max_ns": 30296,
+        "started": 2
+      },
+      "backup.save": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 971688,
+        "inclusive_ns": 900043179,
+        "max_ns": 900043179,
+        "started": 1
+      },
+      "backup.saved_file.enter": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 273314,
+        "inclusive_ns": 96179988,
+        "max_ns": 96179988,
+        "started": 1
+      },
+      "backup.saved_file.exit": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 149746,
+        "inclusive_ns": 19789812,
+        "max_ns": 19789812,
+        "started": 1
+      },
+      "backup.verify_raw": {
+        "active": 0,
+        "completed": 4,
+        "errors": 1,
+        "exclusive_ns": 927164,
+        "inclusive_ns": 239825822,
+        "max_ns": 63030331,
+        "started": 4
+      },
+      "connection.accept_pending_offer": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 23162526,
+        "inclusive_ns": 608095521,
+        "max_ns": 608095521,
+        "started": 1
+      },
+      "connection.catalog_witness": {
+        "active": 0,
+        "completed": 420,
+        "errors": 0,
+        "exclusive_ns": 104852368,
+        "inclusive_ns": 104852368,
+        "max_ns": 809645,
+        "started": 420
+      },
+      "connection.commit_saved_media": {
+        "active": 0,
+        "completed": 2,
+        "errors": 0,
+        "exclusive_ns": 22460625,
+        "inclusive_ns": 192415853,
+        "max_ns": 172824480,
+        "started": 2
+      },
+      "connection.finish_saved_receive": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 28418406,
+        "inclusive_ns": 206316728,
+        "max_ns": 206316728,
+        "started": 1
+      },
+      "connection.publish_received": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 5215486,
+        "inclusive_ns": 797276514,
+        "max_ns": 797276514,
+        "started": 1
+      },
+      "connection.receive_binding": {
+        "active": 0,
+        "completed": 372,
+        "errors": 0,
+        "exclusive_ns": 401329354,
+        "inclusive_ns": 2021075261,
+        "max_ns": 17302617,
+        "started": 372
+      },
+      "connection.receive_chunk": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 35764,
+        "inclusive_ns": 315663411,
+        "max_ns": 315663411,
+        "started": 1
+      },
+      "connection.receiving_policy": {
+        "active": 0,
+        "completed": 440,
+        "errors": 0,
+        "exclusive_ns": 3053722,
+        "inclusive_ns": 623569417,
+        "max_ns": 11547729,
+        "started": 440
+      },
+      "connection.request_next_chunk": {
+        "active": 0,
+        "completed": 2,
+        "errors": 0,
+        "exclusive_ns": 828355,
+        "inclusive_ns": 109818147,
+        "max_ns": 78634644,
+        "started": 2
+      },
+      "connection.review_pending_photos": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 20329339,
+        "inclusive_ns": 105673421,
+        "max_ns": 105673421,
+        "started": 1
+      },
+      "mappings.checkpoint": {
+        "active": 0,
+        "completed": 423,
+        "errors": 0,
+        "exclusive_ns": 430725022,
+        "inclusive_ns": 474730405,
+        "max_ns": 3743267,
+        "started": 423
+      },
+      "mappings.saved_record_lease.enter": {
+        "active": 0,
+        "completed": 2,
+        "errors": 0,
+        "exclusive_ns": 2654769,
+        "inclusive_ns": 2654769,
+        "max_ns": 1471938,
+        "started": 2
+      },
+      "mappings.saved_record_lease.exit": {
+        "active": 0,
+        "completed": 2,
+        "errors": 0,
+        "exclusive_ns": 2581738,
+        "inclusive_ns": 2813260,
+        "max_ns": 1525450,
+        "started": 2
+      },
+      "mappings.sync": {
+        "active": 0,
+        "completed": 432,
+        "errors": 0,
+        "exclusive_ns": 44891065,
+        "inclusive_ns": 44891065,
+        "max_ns": 619848,
+        "started": 432
+      },
+      "mappings.validate_availability": {
+        "active": 0,
+        "completed": 416,
+        "errors": 0,
+        "exclusive_ns": 3212686,
+        "inclusive_ns": 462428021,
+        "max_ns": 3749136,
+        "started": 416
+      },
+      "peer.deliver": {
+        "active": 0,
+        "completed": 10,
+        "errors": 0,
+        "exclusive_ns": 808935,
+        "inclusive_ns": 808935,
+        "max_ns": 207004,
+        "started": 10
+      },
+      "peer.receive": {
+        "active": 0,
+        "completed": 12,
+        "errors": 0,
+        "exclusive_ns": 2236648,
+        "inclusive_ns": 2236648,
+        "max_ns": 259102,
+        "started": 12
+      },
+      "peer.wait_readable": {
+        "active": 1,
+        "completed": 49,
+        "errors": 0,
+        "exclusive_ns": 4192426301,
+        "inclusive_ns": 4192426301,
+        "max_ns": 101684695,
+        "started": 50
+      },
+      "preferences.read": {
+        "active": 0,
+        "completed": 857,
+        "errors": 0,
+        "exclusive_ns": 1048988390,
+        "inclusive_ns": 1155869384,
+        "max_ns": 11541008,
+        "started": 857
+      },
+      "preferences.sync": {
+        "active": 0,
+        "completed": 857,
+        "errors": 0,
+        "exclusive_ns": 106880994,
+        "inclusive_ns": 106880994,
+        "max_ns": 10264005,
+        "started": 857
+      },
+      "receiver.commit_saved_receipts": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 6844985,
+        "inclusive_ns": 169271891,
+        "max_ns": 169271891,
+        "started": 1
+      },
+      "receiver.publish_completed": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 6949633,
+        "inclusive_ns": 315292009,
+        "max_ns": 315292009,
+        "started": 1
+      },
+      "receiver.receive_chunk": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 7967321,
+        "inclusive_ns": 301410712,
+        "max_ns": 301410712,
+        "started": 1
+      },
+      "receiver.saved_receipt_message": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 1169863,
+        "inclusive_ns": 55243339,
+        "max_ns": 55243339,
+        "started": 1
+      },
+      "retention.book_file": {
+        "active": 0,
+        "completed": 1818,
+        "errors": 0,
+        "exclusive_ns": 168217338,
+        "inclusive_ns": 168217338,
+        "max_ns": 2153120,
+        "started": 1818
+      },
+      "retention.read": {
+        "active": 0,
+        "completed": 1819,
+        "errors": 0,
+        "exclusive_ns": 383832550,
+        "inclusive_ns": 383832550,
+        "max_ns": 2222275,
+        "started": 1819
+      },
+      "retention.saved_book_version": {
+        "active": 0,
+        "completed": 1376,
+        "errors": 0,
+        "exclusive_ns": 35320159,
+        "inclusive_ns": 467263754,
+        "max_ns": 3080424,
+        "started": 1376
+      },
+      "worker.backup_completed_versions": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 2066190,
+        "inclusive_ns": 1186581695,
+        "max_ns": 1186581695,
+        "started": 1
+      },
+      "worker.end_source": {
+        "active": 0,
+        "completed": 1,
+        "errors": 0,
+        "exclusive_ns": 29664,
+        "inclusive_ns": 63233758,
+        "max_ns": 63233758,
+        "started": 1
+      },
+      "worker.require_book": {
+        "active": 0,
+        "completed": 474,
+        "errors": 0,
+        "exclusive_ns": 301745151,
+        "inclusive_ns": 610847560,
+        "max_ns": 28820976,
+        "started": 474
+      },
+      "worker.wait_and_call": {
+        "active": 0,
+        "completed": 20,
+        "errors": 0,
+        "exclusive_ns": 400103813,
+        "inclusive_ns": 3580086015,
+        "max_ns": 1187906230,
+        "started": 20
+      }
+    }
+  },
+  "wait_elapsed_ns": 4677563373
+}

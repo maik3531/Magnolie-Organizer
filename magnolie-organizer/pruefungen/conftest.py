@@ -6,7 +6,7 @@ collect_ignore = ["last_test.py", "test_flatpak.py"]
 
 def pytest_addoption(parser):
     parser.addoption('--photo-receive-timing', metavar='JSON', default=None,
-        help='Write the #753 synthetic automatic WLAN photo receive timing checkpoint.')
+        help='Write the #753/#935 synthetic WLAN receive and local backup timing checkpoint.')
 
 
 @pytest.fixture

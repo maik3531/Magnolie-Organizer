@@ -1,0 +1,22 @@
+{
+  "Pillow": "11.1.0",
+  "base_commit": "1621618ce8307cc862e476506546d058cfd73833",
+  "cryptography": "43.0.0",
+  "issue": 935,
+  "platform": "Linux x86_64",
+  "pytest": "9.2.0",
+  "python": "3.13.5",
+  "reports_sha256": {
+    "baseline.json": "0cf52752249e50371537b6c75074d763e78ea13be6b2a03c70491349cb8e376c",
+    "measured.json": "7aba4fc295425129df56f5ab2ff2c7b1deb8bbac59145666cae070bf52501e60"
+  },
+  "sha256": {
+    "magnolie-organizer/pruefungen/PHOTO_RECEIVE_TIMING.md": "45f233379523431b39789b08b1cb0c8dd5239d30725c7eb9a0fcaf8acb06b9a8",
+    "magnolie-organizer/pruefungen/conftest.py": "11abe1b45cf4146d2e4ddbb670f0c8962681b2ec0fec869a166980e8ed23c825",
+    "magnolie-organizer/pruefungen/photo_receive_timing.py": "c3106b73928f1e7aae9b3a14d9091903a1e7758840ad0ef4a72f3ab4e85268c3",
+    "magnolie-organizer/pruefungen/test_file_desktop_album_worker.py": "eb95be44492610ecda825c4cc2d9db9947049d4523615455e064ea2298af7290",
+    "magnolie-organizer/pruefungen/test_media_backups.py": "bb360f6bf9b1c54a7fee3d306fe82692e22a7e4c903888f02cf1cd0189950a32",
+    "magnolie-organizer/pruefungen/test_media_support_draft.py": "72cc366500aea57e183f397843c2c62b69416de84aecc575fd2891738c7ca009",
+    "magnolie-organizer/pruefungen/test_photo_receive_timing.py": "87d607ac681ed8d9f00adcf40cd5d5cd515e35bae59ba7a96bd70f73046f1d1b"
+  }
+}

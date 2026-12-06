@@ -55,6 +55,8 @@ def phone_batches(fixture, batches, *, block_chunk=None, block_source=False, met
                 kind = message['kind']; body = message['body']
                 if kind == sources.REQUEST:
                     operation = body['operation']
+                    if observe is not None and operation in ('end_run', 'end_resume'):
+                        observe('end_request')
                     if operation=='resume_lookup' and resume_job is not None:
                          send(resume_history(message,resume_job,attempt_phase='accepted' if resume_attempted else None));continue
                     if operation=='abandon_resume' and resume_job is not None:
@@ -79,7 +81,9 @@ def phone_batches(fixture, batches, *, block_chunk=None, block_source=False, met
                         value=response(message,sources.RUN_RESULT,version='b'*64,run_id=resume_id,
                             state='canceled_held' if resume_canceled else 'snapshot_ready',source_io_ended=True,**options)
                         value['expires_ms']=min(value['expires_ms'],message['expires_ms'])
-                        send(value);continue
+                        send(value)
+                        if observe is not None and operation == 'end_resume':observe('end_response_dispatched')
+                        continue
                     if metadata_handler is not None and operation in ('status','configure','configure_videos','discover','catalog_page','request_read'):
                         metadata_handler(message);continue
                     if operation=='batch_run':
@@ -114,6 +118,7 @@ def phone_batches(fixture, batches, *, block_chunk=None, block_source=False, met
                     else:
                         state = 'canceled_held' if canceled else 'empty_ready' if current is None else 'snapshot_ready'
                         send(result(message, run, final, state=state))
+                        if observe is not None and operation == 'end_run':observe('end_response_dispatched')
                 elif kind == 'file_transfer.chunk.request':
                     chunks.append(body['file_id'])
                     if observe is not None:observe('chunk_request')

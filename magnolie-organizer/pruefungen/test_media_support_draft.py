@@ -735,6 +735,14 @@ def exercise_private_receiver(service,peer,channel,wire,connection,session,tmp_p
             else:session.start('sync_shared')
             assert session.join(35) and session.snapshot()['state']=='complete',session.snapshot()
             assert not errors and len(chunks)==len(saved)==1
+            if timing is not None:
+                # Check the frozen evidence, not a fresh product status/guard.
+                report=timing.report
+                assert report['saved_messages']==report['end_requests']==1
+                # The peer can be descheduled after dispatch wakes the worker;
+                # its later observer mark is not another completion condition.
+                assert report['source_end_confirmed']==report['backup_started']==report['backup_returned']==1
+                assert report['timing']['phases']['backup.save']['completed']==1
         if automatic:
             assert connection._receive_binding(media_type=kind)==remote.binding(token,sender_is_local=True)
         local_path=destination/first.path

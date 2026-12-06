@@ -1,4 +1,4 @@
-"""Opt-in, test-only phase measurements for #753; no product telemetry.
+"""Opt-in, test-only receive/backup measurements for #753/#935.
 
 Only fixed phase names, counts and monotonic durations are recorded. Arguments,
 results, exception text, paths, peer identifiers and photo contents are not kept.
@@ -19,6 +19,19 @@ class _Span:
     phase: str
     started_ns: int
     children_ns: int = 0
+
+
+class _MeasuredContext:
+    """Measure actual context entry/exit, never the suspended with-body."""
+
+    def __init__(self, recorder, phase, context):
+        self._recorder, self._phase, self._context = recorder, phase, context
+
+    def __enter__(self):
+        return self._recorder.call(self._phase + '.enter', self._context.__enter__)
+
+    def __exit__(self, *exc):
+        return self._recorder.call(self._phase + '.exit', self._context.__exit__, *exc)
 
 
 class PhaseRecorder:
@@ -92,6 +105,9 @@ class PhaseRecorder:
                     row['exclusive_ns'] += elapsed - span.children_ns
                     row['max_ns'] = max(row['max_ns'], elapsed)
 
+    def context(self, phase, context):
+        return _MeasuredContext(self, phase, context)
+
     def _snapshot_locked(self):
         now = self._clock() if self._started_ns is not None else None
         rows = deepcopy(self._phases)
@@ -134,19 +150,23 @@ class PhotoReceiveTiming(PhaseRecorder):
         snapshot = self.freeze()
         events = snapshot['events']
         wait_started = snapshot['marks_ns'].get('deadline_wait_started')
-        self.report = dict(format=1, issue=753, scope='synthetic-wifi-photo-receive',
+        self.report = dict(format=2, issue=935, related_issues=[753, 921], scope='synthetic-wifi-photo-receive',
             clock='perf_counter_ns', limit_seconds=12, checkpoint_reached=True,
             deadline_event='activity_ended', deadline_met=deadline_met,
             wait_elapsed_ns=None if wait_started is None else snapshot['elapsed_ns'] - wait_started,
             automatic_mode=automatic_mode, chunk_requests=events.get('chunk_request', 0),
             saved_messages=events.get('saved_message', 0), peer_errors=events.get('peer_error', 0),
+            end_requests=events.get('end_request', 0),
+            end_responses_dispatched=events.get('end_response_dispatched', 0),
+            source_end_confirmed=events.get('source_end_confirmed', 0),
+            backup_started=events.get('backup_started', 0), backup_returned=events.get('backup_returned', 0),
             activity_started=events.get('activity_started', 0), activity_ended=events.get('activity_ended', 0),
             status_requests=events.get('status', 0), discover_requests=events.get('discover', 0), timing=snapshot)
 
     def write(self, output):
         if self.report is None:
             # An earlier failure must not appear as a completed deadline probe.
-            self.report = dict(format=1, issue=753, scope='synthetic-wifi-photo-receive',
+            self.report = dict(format=2, issue=935, related_issues=[753, 921], scope='synthetic-wifi-photo-receive',
                 clock='perf_counter_ns', limit_seconds=12, deadline_event='activity_ended', deadline_met=None,
                 checkpoint_reached=False, timing=self.freeze())
         Path(output).write_text(json.dumps(self.report, indent=2, sort_keys=True) + '\n', encoding='utf-8')
@@ -158,6 +178,10 @@ def install_receive_timing(monkeypatch, recorder):
     from magnolie_file_receive import NativeFileReceiveOperation
     from magnolie_photo_preferences import ProtectedPhotoPreferences
     from magnolie_photo_mappings import ProtectedPhotoMappings
+    from magnolie_media_backups import NativeMediaBackups, NativeMediaBackupLocations
+    from magnolie_media_retention import NativeMediaBackupCopyPermit, NativeMediaRetention
+    import magnolie_media_backups as backup_module
+    import magnolie_media_backup_codec as codec_module
     import test_file_desktop_album_worker as peer_fixture
     from test_media_transport import PeerWire
 
@@ -182,6 +206,26 @@ def install_receive_timing(monkeypatch, recorder):
         (ProtectedPhotoMappings, 'validate_availability', 'mappings.validate_availability'),
         (ProtectedPhotoMappings, '_sync', 'mappings.sync'),
         (NativePhotoAlbumWorker, '_wait', 'worker.wait_and_call'),
+        (NativePhotoAlbumWorker, '_end_source', 'worker.end_source'),
+        (NativePhotoAlbumWorker, '_backup_completed_versions', 'worker.backup_completed_versions'),
+        (NativePhotoAlbumWorker, '_require_book', 'worker.require_book'),
+        (NativeMediaBackups, '__init__', 'backup.init'),
+        (NativeMediaBackups, 'save_from_mappings', 'backup.save'),
+        (NativeMediaBackups, '_current', 'backup.current'),
+        (NativeMediaBackups, '_require_native', 'backup.native_guard'),
+        (NativeMediaBackups, '_verify', 'backup.catalog_verify'),
+        (NativeMediaBackups, '_commit', 'backup.commit'),
+        (NativeMediaBackups, '_ensure_native_owner', 'backup.native_owner'),
+        (NativeMediaBackups, '_record', 'backup.record'),
+        (NativeMediaBackups, '_verify_object', 'backup.object_verify'),
+        (NativeMediaBackups, 'close', 'backup.close'),
+        (NativeMediaBackupLocations, '__init__', 'backup.locations_init'),
+        (NativeMediaBackupLocations, 'read', 'backup.locations_read'),
+        (NativeMediaBackupLocations, 'choose', 'backup.locations_choose'),
+        (NativeMediaBackupCopyPermit, 'require_current', 'backup.copy_permit_current'),
+        (NativeMediaRetention, 'saved_book_version', 'retention.saved_book_version'),
+        (NativeMediaRetention, '_read', 'retention.read'),
+        (NativeMediaRetention, '_book_file', 'retention.book_file'),
         (PeerWire, 'receive', 'peer.receive'),
         (PeerWire, 'send', 'peer.deliver'),
     ]
@@ -194,9 +238,46 @@ def install_receive_timing(monkeypatch, recorder):
             def measured(self, *args, **kwargs):
                 if type(self) is not owner:
                     return original(self, *args, **kwargs)
-                return recorder.call(label, original, self, *args, **kwargs)
+                if label == 'worker.backup_completed_versions':
+                    recorder.event('backup_started')
+                result = recorder.call(label, original, self, *args, **kwargs)
+                if label == 'worker.backup_completed_versions':
+                    # A returned loop may also have had no versions to save.
+                    # Product success remains the original test's assertion.
+                    recorder.event('backup_returned')
+                elif label == 'worker.end_source' and getattr(result, 'run_ended', False) is True:
+                    recorder.event('source_end_confirmed')
+                return result
             return measured
         monkeypatch.setattr(owner, name, make_wrapper(owner, label, original))
+    context_points = [
+        (NativeMediaBackups, '_operation', 'backup.operation'),
+        (NativeMediaBackups, '_saved_file', 'backup.saved_file'),
+        (ProtectedPhotoMappings, 'saved_record_lease', 'mappings.saved_record_lease'),
+        (NativeMediaRetention, 'active_copy_permit', 'backup.active_copy_permit'),
+    ]
+    for owner, name, label in context_points:
+        def make_context_wrapper(owner, label, original):
+            @wraps(original)
+            def measured(self, *args, **kwargs):
+                context = original(self, *args, **kwargs)
+                return recorder.context(label, context) if type(self) is owner else context
+            return measured
+        monkeypatch.setattr(owner, name, make_context_wrapper(owner, label, getattr(owner, name)))
+    # Patch only these module-local aliases, not global filesystem/SQLite calls.
+    # copy_unique calls the codec's own verify_raw; keep that nested work visible.
+    functions = [
+        (backup_module, 'verify_raw', 'backup.verify_raw'),
+        (backup_module, 'copy_unique', 'backup.copy_unique'),
+        (codec_module, 'verify_raw', 'backup.codec_verify_raw'),
+    ]
+    for owner, name, label in functions:
+        def make_function_wrapper(label, original):
+            @wraps(original)
+            def measured(*args, **kwargs):
+                return recorder.call(label, original, *args, **kwargs)
+            return measured
+        monkeypatch.setattr(owner, name, make_function_wrapper(label, getattr(owner, name)))
     # Only the synthetic peer's local select alias; no global socket/I/O hook.
     original_select = peer_fixture.select
     monkeypatch.setattr(peer_fixture, 'select',

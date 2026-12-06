@@ -1,0 +1,15 @@
+Unveraenderte Basis: bisherige #753-Messung
+.                                                                        [100%]
+1 passed in 6.88s
+
+Kandidat: finale erweiterte #935-Messung
+.                                                                        [100%]
+1 passed in 6.10s
+
+Kandidat: derselbe WLAN-Test ohne Messoption
+.                                                                        [100%]
+1 passed in 5.84s
+
+Kandidat: Recorder- und Backupgrenzen (plain/measured)
+....................................                                     [100%]
+36 passed in 21.95s

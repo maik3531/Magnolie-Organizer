@@ -1054,7 +1054,8 @@ def test_actual_album_worker_held_before_source_io_during_exclusive_maintenance_
     assert cycle(fixture,full)[0]['state']=='complete'
 
 @pytest.mark.parametrize('mode',('long_copy','other_writer','book_pause','location_changed'))
-def test_actual_saved_end_backup_uses_active_copy_owner_not_cleanup_writer_transaction(receiving,monkeypatch,tmp_path,mode):
+@pytest.mark.parametrize('measured',(False,True),ids=('plain','measured'))
+def test_actual_saved_end_backup_uses_active_copy_owner_not_cleanup_writer_transaction(receiving,monkeypatch,tmp_path,mode,measured):
     import sqlite3
     from types import SimpleNamespace
     import magnolie_media_retention as retention_module
@@ -1078,7 +1079,13 @@ def test_actual_saved_end_backup_uses_active_copy_owner_not_cleanup_writer_trans
             with retention_module.NativeMediaRetention(directory) as writer:writer.pause()
         return result
     monkeypatch.setattr(backup_module,'copy_unique',copy)
+    if measured:
+        from photo_receive_timing import PhaseRecorder,install_receive_timing
+        probe=PhaseRecorder();install_receive_timing(monkeypatch,probe);probe.start()
     state=cycle(fixture,full)[0]
+    if measured:
+        phases=probe.freeze()['phases']
+        assert phases['backup.copy_unique']['completed']==1
     assert entered and (fixture[4]/full.files[0].path).read_bytes()==b'hello'
     revoked=mode in ('book_pause','location_changed')
     if revoked:assert state['state']=='held',state

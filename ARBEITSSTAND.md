@@ -1,5 +1,23 @@
 # Aktueller Arbeitsstand
 
+## Linux – Messpatch für lokalen Foto-Backupabschluss (#935)
+
+Vorbereiteter Messpatch auf Standardbasis
+`1621618ce8307cc862e476506546d058cfd73833`, Zweig
+`work/issue-935-backup-timing`. Er erweitert ausschließlich den vorhandenen
+Testhelfer: END-Anforderung, verarbeitete Antwort, bestätigter Quellenabschluss,
+Backupschleife sowie Buch-/Zielprüfungen, Kopie und Katalog-Commit werden getrennt
+erfasst. Die ursprüngliche 12-Sekunden-Grenze und sämtliche Produktprüfungen
+bleiben erhalten. 28 Recorder-/Verdrahtungstests und acht bestehende Backupfälle
+mit/ohne Instrumentierung bestanden; der echte Quell-WLAN-Test bestand ebenfalls
+mit und ohne Messoption. In der finalen Messung dauerte die lokale Backupschleife
+1,187 Sekunden bei 441 Kopierpermit-Prüfungen; die Ereigniswartephase endete nach
+4,678 Sekunden. Auf diesem Host wurde die ursprüngliche Überschreitung nicht
+reproduziert. [Rohmessungen und Übernahmehinweise](pruefnachweise/issue-935-backup-timing/README.md).
+Nächster Schritt: denselben Messfall auf dem betroffenen Prüfstand ausführen und
+die am roten Prüfpunkt aktive Unterphase auswerten. #935 bleibt für den
+Backupbefund offen; installierte Pakete und #933 sind damit nicht abgenommen.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue
