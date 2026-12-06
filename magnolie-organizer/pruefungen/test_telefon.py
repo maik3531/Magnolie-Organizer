@@ -14,6 +14,8 @@ import time
 import uuid
 from unittest import mock
 
+import pytest
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VEKTORPFAD = os.path.join(ROOT, "pruefungen", "telefon-protokoll-vektoren.json")
 sys.path.insert(0, os.path.join(ROOT, "bin"))
@@ -628,6 +630,41 @@ def test_secure_plaintext_must_be_canonical():
         pass
     else:
         raise AssertionError("non-canonical secure plaintext accepted")
+
+
+@pytest.mark.parametrize("ephemeral", [False, True])
+def test_secure_output_retires_only_after_an_attempted_frame_write(ephemeral):
+    writer, reader = socket.socketpair()
+    with writer, reader:
+        writer.settimeout(0.1)
+        reader.settimeout(0.1)
+        sock = mock.Mock(wraps=writer)
+        channel = phone.SecureChannel(sock, bytes(16), bytes(32), bytes(4), bytes(32), bytes(4))
+        payload = {"type": "ping", "ping_id": str(uuid.uuid4()), "sent_ms": phone.now_ms()}
+
+        def retired_owner():
+            raise PermissionError("original owner retired")
+
+        with pytest.raises(PermissionError, match="original owner retired"):
+            channel.send_ephemeral(payload, retired_owner)
+        assert channel.send_seq == 0
+        sock.sendall.assert_not_called()
+        assert writer.fileno() != -1
+
+        def partial_write(frame):
+            writer.sendall(frame[:8])
+            raise TimeoutError("incomplete frame output")
+
+        sock.sendall.side_effect = partial_write
+        with pytest.raises(TimeoutError, match="incomplete frame output"):
+            if ephemeral:
+                channel.send_ephemeral(payload, lambda: None)
+            else:
+                channel.send(payload)
+        assert channel.send_seq == 1
+        assert len(reader.recv(8)) == 8
+        assert writer.fileno() == -1
+        assert reader.recv(1) == b""
 
 
 def _pending_peer(vectors, expires_ms):

@@ -2882,18 +2882,7 @@ class SecureChannel:
                         native_timeout > deadline - time.monotonic()):
                     raise TimeoutError('ephemeral_control_write_not_bounded')
             admitted()
-            sequence = self.send_seq
-            try:
-                self._send_locked(payload, raw, admitted, at_write)
-            except BaseException:
-                if self.send_seq != sequence:
-                    # After an attempted frame write, a timeout may mean partial
-                    # ciphertext. Never reuse that sequence/parent as if no IO
-                    # happened. Only this original failed socket is retired.
-                    try: self.sock.shutdown(socket.SHUT_RDWR)
-                    except OSError: pass
-                    self.sock.close()
-                raise
+            self._send_locked(payload, raw, admitted, at_write)
         finally:
             self.lock.release()
 
@@ -2909,10 +2898,19 @@ class SecureChannel:
         if at_write is not None:
             at_write()
             current()
-        self.send_seq += 1
         activity = self.sync_activity.enter() if self.sync_activity is not None and tray_sync_data_frame(payload) else None
         try:
-            send_frame(self.sock, dict(aad_object, ciphertext=b64(encrypted)))
+            self.send_seq += 1
+            try:
+                send_frame(self.sock, dict(aad_object, ciphertext=b64(encrypted)))
+            except BaseException:
+                # sendall can fail after writing part of the frame. The next
+                # frame cannot continue this ciphertext on the same socket.
+                with contextlib.suppress(OSError):
+                    self.sock.shutdown(socket.SHUT_RDWR)
+                with contextlib.suppress(OSError):
+                    self.sock.close()
+                raise
             self.last_send = time.monotonic()
             if isinstance(payload, dict) and payload.get('kind') == 'capabilities.update':
                 self.last_capabilities = copy.deepcopy(payload['body'])
