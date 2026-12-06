@@ -5,7 +5,7 @@
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a"
   },
-  "open_count": 95,
+  "open_count": 96,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -29,7 +29,8 @@
       921,
       922,
       923,
-      924
+      924,
+      931
     ],
     "removed": [
       245,
@@ -604,19 +605,24 @@
       "number": 338,
       "title": "Medien-Abgleichrichtung wie Notes wählen: Handy zu PC als Vorgabe, beidseitig nur mit sicherem Rückweg",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/338",
-      "updated": "2026-12-02T18:31:42Z",
-      "comments": 27,
+      "updated": "2026-12-06T09:11:56Z",
+      "comments": 28,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): HOLD beibehalten; neue Arbeit auf tatsächlichen Originalrückweg richten. Eigenen Android-Medienpapierkorb nicht wieder als Pflichtfeature einführen; Nutzer hat ihn aufgehoben.",
-      "evidence": "",
+      "status": "Teilweise behoben: Default Handy→PC, Zwei-Wege-HOLD und Löschsperre auf Release/main erhalten; atomarer Originalrückweg fehlt",
+      "next": "Geeignete vertraglich bestätigte Android-API für atomaren Vergleich und Ersetzen derselben Original-URI suchen; Altbytes, konkurrierende Änderung, gleiche ID, Widerruf, Null-Insert, Wiederanlauf prüfen. Typisierte Löschereignisse und PC-Sicherungsentscheidung offen. Kein eigener Papierkorb; #914/#930/#931 nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/338#issuecomment-7454936397",
       "history": {
         "category": "implementation_remaining",
         "patch": "Keine separate offene Patchdatei. HOLD-Korrekturen einschließlich bb967f45 und Vektorupdate 9b2feb7f sind aktuelle Basis; historische rote Windows-CI-Gruppe nicht erneut mit two_way-positive umgehen.",
-        "remaining": "Atomarer Android-Vergleich und Ersetzen derselben Galerie-ID, geprüfter Archiv-/Konfliktfall, typisierte dauerhafte Löschbelege und gebundene Löschrichtung/Opt-outs."
+        "remaining": "Atomarer Android-Vergleich und Ersetzen derselben Galerie-ID, geprüfter Archiv-/Konfliktfall, typisierte dauerhafte Löschbelege und gebundene Löschrichtung/Opt-outs.",
+        "report": "https://github.com/maik3531/Magnolie-Organizer/blob/f946878a87e32666507dfe47a2c979b7dd0e198f/patches/open-issue-review-2026-12-05/MEDIA-DIRECTION-338.md",
+        "notes_release": "3d3a968241b0abc693689f03de3ac16aecbdbd8a"
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Quell-/Blobvergleich: 15 Paare, 13 identisch, 58/58 statische Textbedingungen; keine neue Laufzeitausführung",
+      "ownership": "Lesende Prüfung beendet; #914/#930/#931 Codex aktiv, vor Folgearbeit koordinieren",
+      "review_date": "2026-12-06",
+      "review_main": "9655e347355384fc30429ccccb41bded9f43ddbd",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 375,
@@ -1539,14 +1545,14 @@
       "number": 914,
       "title": "Original-Foto-/Videosync: freizugebende Linux-/Windows-/Notes-Kette und offene native Randfälle",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/914",
-      "updated": "2026-12-06T08:22:21Z",
-      "comments": 22,
+      "updated": "2026-12-06T08:43:33Z",
+      "comments": 23,
       "priority": "P1",
-      "status": "Nachfolge #330/#921/#925/#926 – Linux→Notes-Originale und unbeaufsichtigte WLAN-Rückkehr im privaten Paketpaar laut Codex bestanden; Gesamtmedienkette offen",
-      "next": "Aktive Codex-Nativprüfung nicht doppeln. Gegenrichtungen, End-/Widerrufsbelege, Windows und exakte freizugebende Paketkette getrennt; #924 eigener Windows-Quellpfad.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/914#issuecomment-7453318271",
+      "status": "Nachfolge #330/#921/#925/#926 – beide getrennten Originalrichtungen und WLAN-Rückkehr privat laut Codex belegt; reguläre Paketkette weiterhin offen",
+      "next": "Aktive Codex-Nativprüfung nicht doppeln. Sporadischer Vorabfragehalt #931, SQLite-Lock #930 und separater Abbruch nach JPEG-SAVED ohne Readback/Quellabschluss; Windows und exakte freizugebende Paketkette getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/914#issuecomment-7454588148",
       "review_level": "Nachfolgezuordnung plus aktueller Teilabgleich #921; keine eigene native Prüfung",
-      "ownership": "Codex prüft nativ, jüngster Bericht 7453318271; keine parallele Implementierung",
+      "ownership": "Codex prüft nativ, keine parallele Implementierung",
       "history": {
         "predecessor": 330,
         "closure": "https://github.com/maik3531/Magnolie-Organizer/issues/330#issuecomment-7442830414"
@@ -1676,14 +1682,14 @@
       "number": 924,
       "title": "Windows: persönliche Notes-Freigaben vom Medienabgleich auf demselben WLAN-Leser trennen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/924",
-      "updated": "2026-12-06T08:32:21Z",
-      "comments": 2,
+      "updated": "2026-12-06T09:11:58Z",
+      "comments": 5,
       "priority": "P1",
-      "status": "Windows-Quellpfad bestätigt auf Release/main; Runtime-Rot-Nachweis offen; kein neuer Produktpatch",
-      "next": "Echte ausgehandelte WLAN-Reader-/ACK-/Medienvereinbarungs-Fixture; drei persönliche Grants isoliert ändern, negative Medien-/Geräte-/ACK-/Replay-/Direct-END-Matrix. Erst nach C#-Rot-Nachweis enger Fix; native Paketabnahme separat.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/924#issuecomment-7453666612",
-      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
-      "ownership": "Eigene lesende Prüfung beendet; vor Implementierung #924/#914 frisch koordinieren",
+      "status": "Fehler nativ auf Windows-Quellrunner reproduziert und durch Codex korrigiert; Patch aktuell/anwendbar auf main, noch nicht übernommen",
+      "next": "Vor Codex-Übernahme Basis und Reservierung erneut lesen; geprüften 6-Dateien-Patch nicht doppeln. Direct-/Store-Installation und Gesamtmedienabnahme separat; #931 anderer Befund.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/924#issuecomment-7454936849",
+      "review_level": "Eigene strikte Textanwendung 11/11 Hunks, 6/6 Kandidatentexte identisch; CI-API Rot/Grün verifiziert, 37/37 Windows und 27/27 Ubuntu laut Codex; kein eigener C#-Lauf",
+      "ownership": "Codex-Patch fertig übergeben; keine eigene parallele Implementierung",
       "review_date": "2026-12-06",
       "review_main": "9655e347355384fc30429ccccb41bded9f43ddbd",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
@@ -1691,8 +1697,9 @@
         "related": [
           914
         ],
-        "report": "https://github.com/maik3531/Magnolie-Organizer/blob/d5c76766ddeb3e6e2b3fa487b417675a9dde811c/patches/open-issue-review-2026-12-05/WINDOWS-MEDIA-924.md",
-        "remaining": "C#-Compiler fehlt, Git-DNS blockiert, exakter Direct-Pin 404; keine Laufzeitreproduktion oder Patchlieferung."
+        "report": "https://github.com/maik3531/Magnolie-Organizer/blob/f946878a87e32666507dfe47a2c979b7dd0e198f/patches/open-issue-review-2026-12-05/MEDIA-DIRECTION-338.md",
+        "remaining": "Produktübernahme, installierte Direct-/Store-Abnahme und Gesamtmedienkette.",
+        "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/f96d7798053c2a450cdccd38ef83310d6e8741e9/patches/issue-924/windows-media-grants-924.patch"
       }
     },
     {
@@ -1730,6 +1737,26 @@
       "next": "Keine konkurrierende Arbeit; bei Wiederkehr konkrete SQLite-DB, Resultatcode, Stack und Transaktion belegen; #914/#925 getrennt; Diagnoseoverlay ist keine Abnahme.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/930#issuecomment-7454410061",
       "history": null,
+      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+      "ownership": "Codex aktiv laut Issue"
+    },
+    {
+      "number": 931,
+      "title": "Notes/Organizer: Mixed-Medienvorabfrage bleibt vereinzelt trotz vereinbarter Rechte ohne Bestätigung",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/931",
+      "updated": "2026-12-06T09:00:56Z",
+      "comments": 2,
+      "priority": "P1",
+      "status": "NEUPRÜFUNG OFFEN – Codex aktiv; regulärer WLAN-Lauf trotz vereinbarter Medienwahl hält vor Originaltransfer",
+      "next": "Native Diagnose der ersten fehlenden/abgewiesenen Grenze; keine Frist- oder Rechteänderung ohne Reproduktion; #930 und SAVED/Readback-Abbruch getrennt. 162 JVM-Tests im Diagnosebuild laut Codex, kein neuer Gastlauf.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/931#issuecomment-7454797212",
+      "history": {
+        "related": [
+          914,
+          930,
+          924
+        ]
+      },
       "review_level": "Inventur, keine aktuelle fachliche Freigabe",
       "ownership": "Codex aktiv laut Issue"
     }
