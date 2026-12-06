@@ -1224,18 +1224,18 @@
       "title": "Mac-Importparität: aktuelle OR6-/Dateiparser und vollständige native Importwege anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/785",
       "updated": "2026-12-04T14:50:14Z",
-      "comments": 39,
+      "comments": 40,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Keine alten Importdateien über aktuelle Parserprojektion legen. Die beiden noch unsupported Bridgebefehle gezielt implementieren; gebundelte aktuelle Parserbasis erhalten.",
-      "evidence": "",
+      "status": "Klassische Importwege integriert; 2 Discovery-Teilpatches auf Tag/main anwendbar, Archivserie unvollständig/nicht integriert",
+      "next": "Discovery-Lebenszyklus vor Dienstabgrenzung übernehmen und nativ prüfen; Archivserie abhängigkeitsgeordnet mit aktueller Basis integrieren, Recovery/Epoch/SaveACK und lokale Quellenautorität ergänzen. #902 nicht wiederholen; #898 separat.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/785#issuecomment-7451615965",
       "history": {
         "category": "implementation_remaining",
         "patch": "Die verlinkten Parser-/Runtime-/Hostpatches sind integriert; aktuelle Importhelferprüfung ist grün. Bridgeinventar benennt gesamtarchiv_waehlen und import_lokal weiterhin ausdrücklich als nicht unterstützt.",
         "remaining": "Vollständiges .magnolie-Gesamtarchiv mit Kennwort/Integrität/Recovery und tatsächliche lokale Mac-Quellwahl; native Picker/Save/Reopen sowie Monterey-/ARM-/Intel-Paketmatrix."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+      "ownership": "kein aktiver Vermerk im gelesenen Thread; vor weiterer Arbeit neu lesen"
     },
     {
       "number": 786,
