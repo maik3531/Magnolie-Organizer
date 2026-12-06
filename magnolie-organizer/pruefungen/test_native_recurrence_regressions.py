@@ -77,6 +77,42 @@ def test_synchronized_observance_copies_share_the_notification(background, monke
 
 
 @pytest.mark.parametrize("background", [False, True])
+def test_advent_alias_uses_the_local_sunday_and_keeps_distinct_alarms(background, monkeypatch):
+    monkeypatch.setitem(m._REGIONAL, "timeZone", "Europe/Berlin")
+    now = datetime(2026, 12, 13, 7, tzinfo=timezone.utc)
+
+    def row(source, title, uid="advent", **extra):
+        return dict(id=f"{source}-{uid}", uid=uid, icsQuelleId=source,
+                    datum="2026-12-13", titel=title, sync=True, notiz="Gedenk- und Festtage",
+                    icsRoundtrip=["TRANSP:TRANSPARENT", "DTSTART;VALUE=DATE:20261213", "DTEND;VALUE=DATE:20261214"],
+                    **extra)
+
+    numeric = row("system", "3. Advent")
+    written = row("import", "Dritter Advent")
+    earlier = row("subscription", "Dritter Advent", individuelleErinnerungTage=1, standardErinnerung=True)
+    other = row("system", "Dritter Advent", uid="independent")
+    original_rows = [numeric, written, earlier, other]
+
+    def check(rows, instant, receipts=None, land="DE"):
+        book = {"termine": rows, "einstellungen": {
+            "ort": {"land": land, "motivLand": land},
+            "sicherheit": {"erinnernTrotzKennwort": True}, "erinnerung": {"an": True}}}
+        data = m.erinnerungsdaten_auswaehlen(book) if background else book
+        return m.faellige_erinnerungen(data, instant, receipts or {}, vorlauf=0, verpasste=False)
+
+    old = check([written], now, land="US")
+    assert len(old["faellig"]) == 1
+    before = check(original_rows, now - timedelta(days=1))
+    assert [entry["individuelleTage"] for entry in before["faellig"]] == [1]
+    on_day = check(original_rows, now, before["zustand"])
+    assert len(on_day["faellig"]) == 2
+    assert not check([earlier, other], now, on_day["zustand"])["faellig"]
+    before["zustand"]["gemeldet"].update(old["zustand"]["gemeldet"])
+    assert len(check(original_rows, now, before["zustand"])["faellig"]) == 1
+    assert len(check([numeric, written], now, land="US")["faellig"]) == 2
+
+
+@pytest.mark.parametrize("background", [False, True])
 @pytest.mark.parametrize("task", [False, True])
 @pytest.mark.parametrize("mode", ["absolute", "series-outside-window", "relative-start", "relative-end"])
 def test_ics_display_trigger_time_and_replay(mode, task, background):

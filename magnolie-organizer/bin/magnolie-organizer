@@ -7990,7 +7990,30 @@ def _erinnerungsfelder_auswaehlen(quelle, felder):
     return {feld: quelle[feld] for feld in felder if feld in quelle}
 
 
-def _gedenktag_erinnerung(termin):
+def _bestaetigtes_kalenderland(daten):
+    ort = (daten.get("einstellungen") or {}).get("ort")
+    return ort.get("land") if isinstance(ort, dict) and ort.get("land") == ort.get("motivLand") else None
+
+
+def _advent_alias(titel, datum, land):
+    if land not in ("DE", "AT"):
+        return None
+    try:
+        tag = datetime.strptime(datum, "%Y-%m-%d").date()
+    except ValueError:
+        return None
+    if tag.year < 1950 or tag.weekday() != 6:
+        return None
+    vierter = tag.replace(month=12, day=24)
+    vierter -= timedelta(days=(vierter.weekday() + 1) % 7)
+    nummer = 4 - (vierter - tag).days // 7
+    if not 1 <= nummer <= 4:
+        return None
+    wort = ("erster", "zweiter", "dritter", "vierter")[nummer - 1]
+    return f"advent:{nummer}" if titel.lower() in (f"{nummer}. advent", f"{wort} advent") else None
+
+
+def _gedenktag_erinnerung(termin, land=None):
     """Only free, one-day synced copies with a shared external identity."""
     if termin.get("sync") is not True:
         return None
@@ -8005,29 +8028,43 @@ def _gedenktag_erinnerung(termin):
     if (termin.get("zeit") or termin.get("endZeit") or
             termin.get("endDatum") not in (None, "", datum) or
             any(termin.get(feld) for feld in (
-                "vertraulich", "teilnehmer", "kalenderAnhaenge", "alarme", "icsAusnahmen",
+                "vertraulich", "teilnehmer", "kalenderAnhaenge", "icsAusnahmen",
                 "icsZusatzDaten", "icsZusatzTermine", "icsAusnahmeTermine", "icsRangeOverrides",
                 "icsSerienUid", "folge", "icsStartUtc")) or
             (isinstance(organisator, dict) and organisator.get("uri")) or
-            _erinnerung_tage(termin.get("individuelleErinnerungTage")) or
             wiederholung_art((termin.get("wiederholung") or {}).get("art")) != "none"):
         return None
     roh = {name: wert for name, _params, wert in ics_properties(termin.get("icsRoundtrip"))}
     if (roh.get("TRANSP", "").upper() != "TRANSPARENT" or
-            roh.keys() & {"RECURRENCE-ID", "RRULE", "RDATE", "EXDATE", "EXRULE"} or
-            _strukturierte_alarme(termin)):
+            roh.keys() & {"RECURRENCE-ID", "RRULE", "RDATE", "EXDATE", "EXRULE"}):
         return None
 
     def text(feld):
         wert = str(termin.get(feld) or "").replace("\r\n", "\n").replace("\r", "\n")
         return unicodedata.normalize("NFC", wert).strip()
 
+    titel = text("titel")
+    alias = _advent_alias(titel, datum, land)
+    alarme = termin.get("alarme") or []
+    strukturiert = _strukturierte_alarme(termin)
+    bisher = not (alarme or strukturiert or _erinnerung_tage(termin.get("individuelleErinnerungTage")))
+    if not bisher and (not alias or
+            any(not isinstance(alarm, dict) or alarm.get("bearbeitbar") is not True or
+                alarm.get("aktion") != "display" for alarm in alarme) or
+            any(absolut for _, _, absolut in strukturiert) or (strukturiert and not alarme)):
+        return None
     # Match the calendar's synchronized-copy fields. Retain only the digest
     # in the limited reminder snapshot, never notes or location text.
-    inhalt = [uid, datum, text("titel"), text("ort"), text("notiz"), roh.get("STATUS", "")]
+    inhalt = [uid, datum, titel, text("ort"), text("notiz"), roh.get("STATUS", "")]
     inhalt.extend(termin.get(feld) for feld in (
         "kategorien", "akzentFarbe", "vorlaeufig", "kostenstelle", "kunde", "standardErinnerung"))
-    return [_text_sha256(json.dumps(inhalt, ensure_ascii=False)), quelle]
+    vorher = _text_sha256(json.dumps(inhalt, ensure_ascii=False))
+    if not alias:
+        return [vorher, quelle]
+    inhalt[2] = alias
+    # Alarm settings do not define the event; the new key includes the actual trigger.
+    inhalt.pop()
+    return [_text_sha256(json.dumps(inhalt, ensure_ascii=False)), quelle, vorher if bisher else None]
 
 
 def _alarm_normalisieren(alarm):
@@ -8272,8 +8309,9 @@ def erinnerungsdaten_auswaehlen(daten):
                     (vertraulich or not t.get("vertraulich")) and not termin_ausschluss(t)]
     termine = [_erinnerungsfelder_auswaehlen(t, ERINNERUNG_TERMIN_FELDER)
                for t in rohe_termine]
+    land = _bestaetigtes_kalenderland(daten)
     for ausgewaehlt, original in zip(termine, rohe_termine):
-        kopie = _gedenktag_erinnerung(original)
+        kopie = _gedenktag_erinnerung(original, land)
         if kopie is not None:
             ausgewaehlt["gedenktagErinnerung"] = kopie
     rohe_aufgaben = [t for t in (daten.get("aufgaben") or []) if isinstance(t, dict) and (vertraulich or not t.get("vertraulich"))]
@@ -9008,10 +9046,11 @@ def faellige_erinnerungen(daten, jetzt, zustand, vorlauf=15, verpasste=True,
                    [(groesster_vorlauf + 1439) // 1440 + 1])
 
     if daten and daten.get("nurErinnerungen") is not True:
+        land = _bestaetigtes_kalenderland(daten)
         termine = []
         for termin in daten.get("termine") or []:
             if isinstance(termin, dict):
-                kopie = _gedenktag_erinnerung(termin)
+                kopie = _gedenktag_erinnerung(termin, land)
                 if kopie is not None or "gedenktagErinnerung" in termin:
                     termin = dict(termin, gedenktagErinnerung=kopie)
             termine.append(termin)
@@ -9045,18 +9084,27 @@ def faellige_erinnerungen(daten, jetzt, zustand, vorlauf=15, verpasste=True,
                 continue
             for meldung in meldungen:
                 _, erinnerungszeit, tage, basis, _ = meldung
-                schluessel = (kopie[0], beginn, erinnerungszeit, tage, basis)
+                legacy_fenster = (tage, basis) if len(kopie) == 2 else None
+                schluessel = (kopie[0], beginn, erinnerungszeit, legacy_fenster)
                 kopien.setdefault(schluessel, []).append((kopie[1], termin, meldung))
-        for (kennung, beginn, erinnerungszeit, tage, basis), gruppe in kopien.items():
+        for (kennung, beginn, erinnerungszeit, legacy_fenster), gruppe in kopien.items():
             if len({quelle for quelle, _, _ in gruppe}) != len(gruppe):
                 for _, termin, meldung in gruppe:
                     yield termin, beginn, (meldung,)
                 continue
-            _, termin, _ = gruppe[0]
-            marke = "gedenktag:%s@%s:v2:standard" % (kennung, beginn.strftime("%Y%m%d%H%M"))
+            _, termin, (_, _, tage, basis, _) = max(gruppe, key=lambda eintrag: eintrag[2][3])
             # Honor a stored receipt for either source, including pre-upgrade
             # receipts. A failed delivery only needs to clear the shared mark.
             alte_marken = {alt for _, _, meldung in gruppe for alt in (meldung[0], *meldung[4])}
+            wandminute = beginn.strftime("%Y%m%d%H%M")
+            if legacy_fenster is None:
+                marke = f"gedenktag:{kennung}@{erinnerungszeit.isoformat(timespec='seconds')}:v3"
+                for _, original, meldung in gruppe:
+                    vorher = original["gedenktagErinnerung"][2]
+                    if vorher and meldung[0].endswith(":v2:standard"):
+                        alte_marken.add(f"gedenktag:{vorher}@{wandminute}:v2:standard")
+            else:
+                marke = f"gedenktag:{kennung}@{wandminute}:v2:standard"
             yield termin, beginn, ((marke, erinnerungszeit, tage, basis, alte_marken),)
 
     for termin, beginn, meldungen in meldungskandidaten():

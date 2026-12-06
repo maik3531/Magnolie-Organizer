@@ -248,15 +248,20 @@
       const copyKey = copy === null ? null : JSON.stringify([section, '\u0000calendar-copy', copy, time]);
       const deliveryKey = copyKey !== null && copyKey.length <= 4096 ? copyKey : originalDeliveryKey;
       // Absolute alarms are added first, retaining their privacy-aware title.
-      const existing = result.get(deliveryKey);
-      if (existing) {
-        existing.deliveryAliases?.add(originalDeliveryKey);
-        return;
+      if (!result.has(deliveryKey)) {
+        const id = section+':'+item.id+':'+(mode && mode !== 'due' ? mode+':' : '')+time;
+        const alarm = {id, deliveryKey, at:time, title:String(title || tr('Untitled')).slice(0,300), section, custom};
+        if (deliveryKey !== originalDeliveryKey) alarm.deliveryAliases = new Set();
+        result.set(deliveryKey,alarm);
       }
-      const id = section+':'+item.id+':'+(mode && mode !== 'due' ? mode+':' : '')+time;
-      const alarm = {id, deliveryKey, at:time, title:String(title || tr('Untitled')).slice(0,300), section, custom};
-      if (deliveryKey !== originalDeliveryKey) alarm.deliveryAliases = new Set([originalDeliveryKey]);
-      result.set(deliveryKey,alarm);
+      const aliases = result.get(deliveryKey).deliveryAliases;
+      if (!aliases) return;
+      aliases.add(originalDeliveryKey);
+      const previousCopy = T.kalenderKopieErinnerungsschluessel(item,time,false);
+      if (previousCopy !== null && previousCopy !== copy) {
+        const previousKey = JSON.stringify([section, '\u0000calendar-copy', previousCopy, time]);
+        if (previousKey.length <= 4096) aliases.add(previousKey);
+      }
     };
     const recurring = x => !Array.isArray(x.icsRoundtrip || []) ||
       (x.icsRoundtrip || []).some(line => /^\s*(RRULE|RDATE|EXDATE|EXRULE|RECURRENCE-ID)\b/i.test(line)) ||

@@ -10,11 +10,19 @@ internal static class ReminderPersistenceTests
 {
     internal static Task CalendarCopyRemindersAsync()
     {
+        CalendarCopyReminders(aliases: false);
+        CalendarCopyReminders(aliases: true);
+        return Task.CompletedTask;
+    }
+
+    private static void CalendarCopyReminders(bool aliases)
+    {
         var date = "2026-12-06";
         var due = new DateTime(2026, 12, 6, 7, 0, 0, DateTimeKind.Utc);
         JsonObject Copy(string source, string uid, bool earlier = false) => new()
         {
-            ["id"] = $"{source}-{uid}", ["uid"] = uid + "@test.invalid", ["datum"] = date, ["titel"] = "Zweiter Advent",
+            ["id"] = $"{source}-{uid}", ["uid"] = uid + "@test.invalid", ["datum"] = date,
+            ["titel"] = aliases && source == "import" ? "2. Advent" : "Zweiter Advent",
             ["notiz"] = "Gedenk- und Festtage", ["sync"] = true, ["icsQuelleId"] = source,
             ["kalenderQuelle"] = new JsonObject { ["id"] = source },
             ["individuelleErinnerungTage"] = earlier ? 1 : 0, ["standardErinnerung"] = true,
@@ -29,6 +37,8 @@ internal static class ReminderPersistenceTests
                  "sicherheit":{"erinnernTrotzKennwort":true}}
                 """)
         };
+        if (aliases)
+            book["einstellungen"]!["ort"] = new JsonObject { ["land"] = "DE", ["motivLand"] = "DE" };
         var original = book.ToJsonString();
         foreach (var (name, projection) in new (string, Func<string, string>)[]
         {
@@ -49,14 +59,22 @@ internal static class ReminderPersistenceTests
             var withoutFirst = ReminderScheduler.DueAppointments(projection(updated.ToJsonString()), due);
             TestAssert.That(withoutFirst.Select(row => row.Key).Order().SequenceEqual(reminders.Select(row => row.Key).Order()),
                 $"{name}: removing the original representative changed the occurrence's delivery identity.");
+            if (aliases)
+            {
+                var elsewhere = book.DeepClone().AsObject();
+                elsewhere["einstellungen"]!["ort"] = new JsonObject { ["land"] = "US", ["motivLand"] = "US" };
+                TestAssert.That(ReminderScheduler.DueAppointments(projection(elsewhere.ToJsonString()), due)
+                    .Count(row => row.Due == actualDate) == 3, $"{name}: alias merged outside its confirmed region.");
+            }
         }
         var directory = Directory.CreateTempSubdirectory("magnolie-calendar-copy-");
         try
         {
             var state = Path.Combine(directory.FullName, "reminders.json");
             var alreadyDelivered = Copy("import", "advent");
-            alreadyDelivered.Remove("sync"); // Existing source-qualified delivery key.
+            if (!aliases) alreadyDelivered.Remove("sync"); // Existing source-qualified delivery key.
             var legacy = book.DeepClone().AsObject();
+            legacy["einstellungen"]!.AsObject().Remove("ort"); // The alias was not recognized before the change.
             legacy["termine"] = new JsonArray(alreadyDelivered);
             var delivered = new List<ReminderNotice>();
             using (var scheduler = new ReminderScheduler(state, delivered.Add))
@@ -84,7 +102,6 @@ internal static class ReminderPersistenceTests
             TestAssert.That(delivered.Count == 0, "A removed source revived a delivered occurrence.");
         }
         finally { directory.Delete(recursive: true); }
-        return Task.CompletedTask;
     }
 
     internal static Task RunAsync()

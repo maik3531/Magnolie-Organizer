@@ -190,7 +190,9 @@ internal class Vault(directory: File, key: () -> SecretKey,
                 require(aliases.length() in 1..(100000 - aliasCount))
                 aliasCount += aliases.length()
                 for (j in 0 until aliases.length()) {
-                    require(keyParts(aliases.getString(j)).getString(1) != CALENDAR_COPY_ALARM_SOURCE)
+                    val alias = aliases.getString(j)
+                    keyParts(alias)
+                    require(alias != a.getString("deliveryKey"))
                 }
             }
         }

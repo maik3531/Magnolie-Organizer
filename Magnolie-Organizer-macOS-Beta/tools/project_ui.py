@@ -786,9 +786,12 @@ def project(snapshot, target):
       const kopie = aufgabe ? null : kalenderKopieErinnerungsschluessel(eintrag, at);
       const id = kopie === null ? JSON.stringify([aufgabe, quelle, eintrag.id, at])
         : JSON.stringify(["kalenderkopie", kopie]);
-      if (gemeldeteTermine.has(id)) return false;
+      const alt = kopie === null ? null : kalenderKopieErinnerungsschluessel(eintrag, at, false);
+      const altId = alt === null || alt === kopie ? null : JSON.stringify(["kalenderkopie", alt]);
+      const gemeldet = gemeldeteTermine.has(id) || (altId !== null && gemeldeteTermine.has(altId));
       gemeldeteTermine.add(id);
-      return true;
+      if (altId !== null) gemeldeteTermine.add(altId);
+      return !gemeldet;
     };
     const absoluteMeldungen = (eintrag, aufgabe) => {
       for (const { at, titel } of festeKalenderAlarme(eintrag, aufgabe)) {

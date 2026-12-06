@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -204,6 +203,19 @@ internal sealed class ReminderScheduler : IDisposable
         AppointmentReminders(json, now, titles, errors, allDay, null);
 
     private const string CalendarCopyPrefix = "calendar-copy:";
+    private readonly record struct CalendarCopy(string Digest, string? Previous = null)
+    {
+        internal string Key(DateTime trigger, string? digest = null) =>
+            $"{CalendarCopyPrefix}{digest ?? Digest}@{trigger.Ticks.ToString(CultureInfo.InvariantCulture)}";
+    }
+
+    private static CalendarCopy? ProjectedCalendarCopy(JsonElement item)
+    {
+        static bool IsDigest(string value) => value.Length == 64 && value.All(char.IsAsciiHexDigitLower);
+        var digest = Text(item, "calendarCopySha256");
+        var previous = Text(item, "calendarCopyPreviousSha256");
+        return IsDigest(digest) ? new CalendarCopy(digest, IsDigest(previous) ? previous : null) : null;
+    }
 
     private static IReadOnlyList<(string Key, DateTime Start, DateTime Due)> AppointmentReminders(
         string json, DateTime now, Dictionary<string, string>? titles, Dictionary<string, string>? errors,
@@ -222,6 +234,7 @@ internal sealed class ReminderScheduler : IDisposable
         var result = new List<(string, DateTime, DateTime)>();
         var appointmentExcluded = ContactGroupExclusions.Create(root, kind: "appointment");
         var projection = True(root, "nurErinnerungen") && Number(root, "version", 0) == 1;
+        var country = ConfirmedCalendarCountry(root);
         foreach (var item in appointments.EnumerateArray())
         {
             if (appointmentExcluded(item)) continue;
@@ -232,8 +245,7 @@ internal sealed class ReminderScheduler : IDisposable
             var maximumLag = alarms.Count == 0 ? 0 : Math.Max(0, -alarms.Min(alarm => alarm.OffsetMinutes));
             var id = Identity(item);
             if (id.Length == 0) id = $"{Text(item, "datum")}|{Text(item, "zeit")}|{Text(item, "titel")}";
-            var group = absolute.Count != 0 ? null : projection ? Text(item, "calendarCopySha256") : CalendarCopyGroup(item);
-            if (group is not { Length: 64 } || !group.All(char.IsAsciiHexDigitLower)) group = null;
+            var group = absolute.Count != 0 ? null : projection ? ProjectedCalendarCopy(item) : CalendarCopyGroup(item, country);
             AddAbsoluteDue(result, item, id, first, absolute, nowUtc, includeMissed, zone, allDay, Text(item, "zeit").Length == 0);
             var lookback = duration + TimeSpan.FromDays(5) + TimeSpan.FromMinutes(maximumLag);
             var lower = lookback.Ticks <= nowUtc.Ticks ? nowUtc.Subtract(lookback) : DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc);
@@ -523,7 +535,7 @@ internal sealed class ReminderScheduler : IDisposable
     private static void AddDue(List<(string Key, DateTime Start, DateTime Due)> result, string id,
         string mode, DateTime start, DateTime due, DateTime now, bool includeMissed, DateTime? reminderEnd = null,
         CalendarRecurrence.SourceZone? zone = null, DateTime? dueUtc = null, DateTime? endUtc = null, DateTime? occurrenceUtc = null,
-        string? copyGroup = null, Dictionary<string, List<string>>? legacyKeys = null)
+        CalendarCopy? copyGroup = null, Dictionary<string, List<string>>? legacyKeys = null)
     {
         var end = reminderEnd ?? start;
         zone ??= CalendarRecurrence.Zone("system");
@@ -537,13 +549,14 @@ internal sealed class ReminderScheduler : IDisposable
         if (occurrenceUtc is not null && zone.IsAmbiguousTime(DateTime.SpecifyKind(start, DateTimeKind.Unspecified)))
             stamp += ":utc-" + occurrenceUtc.Value.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
         var key = $"{id}@{stamp}:{mode}";
-        if (copyGroup is not null)
+        if (copyGroup is { } copy)
         {
-            var copyKey = $"{CalendarCopyPrefix}{copyGroup}@{trigger.Ticks.ToString(CultureInfo.InvariantCulture)}";
+            var copyKey = copy.Key(trigger);
             if (legacyKeys is not null)
             {
                 if (!legacyKeys.TryGetValue(copyKey, out var aliases)) legacyKeys.Add(copyKey, aliases = []);
                 aliases.Add(key);
+                if (copy.Previous is not null) aliases.Add(copy.Key(trigger, copy.Previous));
             }
             key = copyKey;
         }
@@ -708,20 +721,27 @@ internal sealed class ReminderScheduler : IDisposable
                 .Select(item => SelectFields(item, fields)).ToArray()
             : Array.Empty<JsonObject>();
 
-    private static JsonObject[] SelectAppointments(JsonElement root, Func<JsonElement, bool> include) =>
-        root.TryGetProperty("termine", out var values) && values.ValueKind == JsonValueKind.Array
+    private static JsonObject[] SelectAppointments(JsonElement root, Func<JsonElement, bool> include)
+    {
+        var country = ConfirmedCalendarCountry(root);
+        return root.TryGetProperty("termine", out var values) && values.ValueKind == JsonValueKind.Array
             ? values.EnumerateArray().Where(item => item.ValueKind == JsonValueKind.Object && include(item))
-                .Select(SelectAppointment).ToArray()
+                .Select(item => SelectAppointment(item, country)).ToArray()
             : Array.Empty<JsonObject>();
+    }
 
-    private static JsonObject SelectAppointment(JsonElement item)
+    private static JsonObject SelectAppointment(JsonElement item, string country = "")
     {
         var result = SelectFields(item, "id", "uid", "icsQuelleId", "syncKalenderUid", "datum", "zeit", "endDatum", "endZeit", "titel",
             "individuelleErinnerungTage", "standardErinnerung", "wiederholung", "icsAusnahmen",
             "icsZusatzDaten", "icsZusatzTermine", "icsAusnahmeTermine", "icsStatus", "icsTimezones");
         result["icsRoundtrip"] = ReminderRaw(item);
         result["icsRangeOverrides"] = ReminderRanges(item);
-        if (CalendarCopyGroup(item) is { } copy) result["calendarCopySha256"] = copy;
+        if (CalendarCopyGroup(item, country) is { } copy)
+        {
+            result["calendarCopySha256"] = copy.Digest;
+            if (copy.Previous is not null) result["calendarCopyPreviousSha256"] = copy.Previous;
+        }
         if (!item.TryGetProperty("alarme", out var alarms) || alarms.ValueKind != JsonValueKind.Array) return result;
         var selected = new JsonArray();
         foreach (var alarm in alarms.EnumerateArray().Take(32))
@@ -732,7 +752,26 @@ internal sealed class ReminderScheduler : IDisposable
         return result;
     }
 
-    private static string? CalendarCopyGroup(JsonElement item)
+    private static string ConfirmedCalendarCountry(JsonElement root)
+    {
+        var place = Child(Child(root, "einstellungen"), "ort");
+        var country = Text(place, "land");
+        return country == Text(place, "motivLand") ? country : "";
+    }
+
+    private static string? AdventAlias(string title, DateOnly day, string country)
+    {
+        if (country is not ("DE" or "AT") || day.Year < 1950 || day.DayOfWeek != DayOfWeek.Sunday) return null;
+        var fourth = new DateOnly(day.Year, 12, 24);
+        fourth = fourth.AddDays(-(int)fourth.DayOfWeek);
+        var sunday = 4 - (fourth.DayNumber - day.DayNumber) / 7;
+        if (sunday is < 1 or > 4) return null;
+        var word = new[] { "Erster", "Zweiter", "Dritter", "Vierter" }[sunday - 1];
+        return title.Trim().Equals($"{sunday}. Advent", StringComparison.OrdinalIgnoreCase) ||
+            title.Trim().Equals($"{word} Advent", StringComparison.OrdinalIgnoreCase) ? $"advent:{sunday}" : null;
+    }
+
+    private static CalendarCopy? CalendarCopyGroup(JsonElement item, string country)
     {
         var date = Text(item, "datum");
         var end = Text(item, "endDatum");
@@ -740,7 +779,7 @@ internal sealed class ReminderScheduler : IDisposable
         bool HasEntries(string key) => item.TryGetProperty(key, out var value) &&
             value.ValueKind == JsonValueKind.Array && value.GetArrayLength() > 0;
         if (!True(item, "sync") || uid.Length == 0 || !DateOnly.TryParseExact(date, "yyyy-MM-dd",
-                CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ||
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ||
             Text(item, "zeit").Length != 0 || Text(item, "endZeit").Length != 0 || end.Length != 0 && end != date ||
             True(item, "vertraulich") || Text(Child(item, "organisator"), "uri").Length != 0 ||
             HasEntries("teilnehmer") || HasEntries("kalenderAnhaenge") ||
@@ -755,17 +794,25 @@ internal sealed class ReminderScheduler : IDisposable
         if (!properties.Any(property => property.Name == "TRANSP" && property.Value.Equals("TRANSPARENT", StringComparison.OrdinalIgnoreCase)) ||
             properties.Any(property => property.Name is "RRULE" or "RDATE" or "EXDATE" or "EXRULE" or "RECURRENCE-ID"))
             return null;
-        var evidence = JsonSerializer.Serialize(new
+        var evidence = new
         {
             date, uid, title = Text(item, "titel").Normalize(), place = Text(item, "ort").Normalize(),
             notes = Text(item, "notiz").Normalize(), categories = Text(item, "kategorien"),
             accent = Text(item, "akzentFarbe"), provisional = True(item, "vorlaeufig"),
             cost = Text(item, "kostenstelle"), customer = Text(item, "kunde"),
             status = Text(item, "icsStatus"), rawStatus = properties.FirstOrDefault(property => property.Name == "STATUS").Value,
-            summary = properties.FirstOrDefault(property => property.Name == "SUMMARY").Value,
+            summary = (string?)properties.FirstOrDefault(property => property.Name == "SUMMARY").Value,
             location = properties.FirstOrDefault(property => property.Name == "LOCATION").Value
-        });
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(evidence))).ToLowerInvariant();
+        };
+        static string Hash<T>(T value) => Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)))
+            .ToLowerInvariant();
+        var original = Hash(evidence);
+        var source = Text(item, "icsQuelleId") + Text(item, "syncKalenderUid") + Text(Child(item, "kalenderQuelle"), "id");
+        var alias = source.Length == 0 ? null : AdventAlias(evidence.title, day, country);
+        if (alias is null) return new CalendarCopy(original);
+        var canonicalSummary = evidence.summary is null || AdventAlias(evidence.summary, day, country) == alias
+            ? null : evidence.summary;
+        return new CalendarCopy(Hash(new { advent = alias, occurrence = evidence with { title = alias, summary = canonicalSummary } }), original);
     }
 
     private static JsonArray ReminderRaw(JsonElement item)

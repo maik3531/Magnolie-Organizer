@@ -193,6 +193,93 @@ test("DE/AT historical Advent survives; unreviewed country choices do not inheri
   } finally { b.close(); }
 });
 
+test("Advent aliases count once on the selected local Sunday while source rows remain", async web => {
+  const iso = "2026-12-13";
+  const copy = (id, uid, source, titel, datum = iso) => ({
+    id, uid, icsQuelleId: source, datum, titel, sync: true, notiz: "Gedenk- und Festtage",
+    icsRoundtrip: ["TRANSP:TRANSPARENT"]
+  });
+  const b = await boot(web, {termine: [
+    copy("numeric", "advent", "system", "3. Advent"),
+    copy("word", "advent", "import", "Dritter Advent"),
+    copy("other", "unrelated", "system", "Dritter Advent"),
+    copy("wrong-numeric", "advent", "system", "3. Advent", "2026-12-14"),
+    copy("wrong-word", "advent", "import", "Dritter Advent", "2026-12-14")
+  ]});
+  try {
+    const before = records(b);
+    chooseCountry(b, "DE"); chooseRegion(b, "DE-SN");
+    const week = await dayCell(b, iso);
+    expectCell(week, ["advent"], "", 3);
+    assert.equal(week.querySelectorAll(".mini-termin").length, 2);
+    for (const [view, selector] of [
+      ["month", `[data-fokus="kalender-tag:${iso}"] .mini-termin`],
+      ["day", "#inhalt-links .tages-ganztags > *"]
+    ]) {
+      Object.assign(b.t.zustand().kalender, {tag: iso, ansicht: view});
+      await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
+      assert.equal(b.w.document.querySelectorAll(selector).length, 2, view);
+    }
+    assert.equal(b.w.document.querySelectorAll("#inhalt-rechts .tages-ganztags > *").length, 2);
+    chooseCountry(b, "US");
+    expectCell(await dayCell(b, iso));
+    assert.equal(b.t.termineAm(iso, true).length, 3);
+    assert.deepEqual(records(b), before);
+  } finally { b.close(); }
+});
+
+test("Christmas aliases require a matching statutory all-day holiday and a qualified calendar copy", async web => {
+  const first = "2026-12-25", second = "2026-12-26";
+  const official = (datum, name, extra = {}) => ({
+    id: `official-${datum}`, name, von: datum, bis: datum, art: "public-holiday",
+    country: "DE", nationwide: true, providerType: "Public", temporalScope: "FullDay", ...extra
+  });
+  const imported = (id, datum, titel, kategorien, extra = {}) => ({
+    id, uid: `${id}@example.invalid`, icsQuelleId: "import", datum, titel, kategorien, sync: true, ...extra
+  });
+  const book = {
+    feiertage: [official(first, "1. Weihnachtsfeiertag"), official(second, "2. Weihnachtsfeiertag")],
+    termine: [
+      imported("qualified-first", first, "Erster Weihnachtstag", "Public"),
+      imported("qualified-second", second, "Zweiter Weihnachtstag", "Feiertag"),
+      imported("own", first, "Erster Weihnachtstag", ""),
+      imported("optional", second, "Zweiter Weihnachtstag", "Public,Optional"),
+      imported("shift", second, "Zweiter Weihnachtstag", "Public", {zeit: "09:00"})
+    ]
+  };
+  const b = await boot(web, book);
+  try {
+    chooseCountry(b, "DE"); chooseRegion(b, "DE-SN");
+    const snapshot = records(b);
+    const week = await dayCell(b, first);
+    assert.equal(week.querySelectorAll(".mini-termin").length, 1, "only the own all-day appointment remains");
+    assert.equal(b.t.feiertageAm(first, true).length, 1);
+    assert.equal(b.t.feiertageAm(second, true).length, 1);
+    assert.deepEqual(plain(b.t.termineAm(second, true)).map(item => item.id).sort(), ["optional", "shift"]);
+    Object.assign(b.t.zustand().kalender, {tag: first, ansicht: "month"});
+    await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
+    assert.equal(b.w.document.querySelectorAll(`[data-fokus="kalender-tag:${first}"] .mini-termin`).length, 1);
+    Object.assign(b.t.zustand().kalender, {tag: first, ansicht: "day"});
+    await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
+    assert.equal(b.w.document.querySelectorAll("#inhalt-links .tages-ganztags > *").length, 1);
+    chooseCountry(b, "AT");
+    assert.equal(b.t.termineAm(first, true).length, 2, "a German record cannot identify a holiday in Austria");
+    assert.deepEqual(records(b), snapshot);
+  } finally { b.close(); }
+  const partial = await boot(web, {
+    feiertage: [
+      official(first, "1. Weihnachtsfeiertag", {temporalScope: "HalfDay"}),
+      official(second, "2. Weihnachtsfeiertag", {providerType: "Bank"})
+    ],
+    termine: book.termine.slice(0, 2)
+  });
+  try {
+    chooseCountry(partial, "DE");
+    assert.equal(partial.t.termineAm(first, true).length, 1);
+    assert.equal(partial.t.termineAm(second, true).length, 1);
+  } finally { partial.close(); }
+});
+
 test("24 December 2028: Christmas Eve and four Advent candles both survive rendering, SaveACK and cold reopen", async web => {
   const b = await boot(web, {feiertage: [], notizen: [{id: "kept-culture-note", titel: "Keep", text: "Unchanged"}]});
   try {

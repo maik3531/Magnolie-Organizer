@@ -503,17 +503,21 @@
       ...(typeof shape === "string" ? { d: shape } : shape) }));
     return svg;
   }
-  function adventStamp(iso, country, region) {
+  function adventSunday(iso, country, region) {
     const value = dateParts(iso);
-    if (!value || value.month < 11 || value.date.getUTCDay() !== 0) return null;
+    if (!value || value.month < 11 || value.date.getUTCDay() !== 0) return 0;
     const legacy = (country === "DE" || country === "AT") && value.year >= 1950;
-    if (!legacy && !culturalAdventRules.some(rule => cultureApplies(rule, value, country, region))) return null;
+    if (!legacy && !culturalAdventRules.some(rule => cultureApplies(rule, value, country, region))) return 0;
     // The fourth Sunday is the last Sunday strictly before December 25.
     const fourth = new Date(Date.UTC(value.year, 11, 24));
     fourth.setUTCDate(24 - fourth.getUTCDay());
     const count = 4 - (fourth - value.date) / (7 * 86400000);
-    if (count < 1 || count > 4) return null;
+    return count >= 1 && count <= 4 ? count : 0;
+  }
 
+  function adventStamp(iso, country, region) {
+    const count = adventSunday(iso, country, region);
+    if (!count) return null;
     const svg = element("svg", { viewBox: "0 0 80 80", "aria-hidden": "true", focusable: "false",
       "data-appearance-watermark": "advent" });
     const outline = { fill: "none", stroke: "currentColor", "stroke-width": 2,
@@ -694,5 +698,5 @@
   }
   // Only the explicit OS-test button calls a supplied visual-only bridge callback.
   // Ordinary preview selectors never call native APIs or persist anything.
-  window.MagnolieAppearance = Object.freeze({ connection, season, festival, holiday, tray, stamp, crystal, star, update, day, mountDeveloper, nativeResult });
+  window.MagnolieAppearance = Object.freeze({ connection, season, festival, holiday, adventSunday, tray, stamp, crystal, star, update, day, mountDeveloper, nativeResult });
 })();
