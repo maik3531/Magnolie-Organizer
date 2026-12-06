@@ -1,0 +1,9 @@
+source length/FNV1a32: 4759 a1bc5b0d
+PASS: two valid allocated records retained
+PASS: free first note allocation: only second retained
+PASS: free second note allocation: only first retained
+PASS: change non-planner metadata tag: no note filtering
+PASS: missing schema reference rejected
+PASS: live note with freed schema rejected
+PASS: source byte buffer unchanged on successful parses
+7/7 conditions; synthetic parser subset, no native visibility semantics.
