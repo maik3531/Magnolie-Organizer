@@ -1,5 +1,21 @@
 # Aktueller Arbeitsstand
 
+## Windows – persönliche Freigaben und Original-Medienleser (#924)
+
+Der Prüfpatch auf `codex/issue-924-media-isolation` verwendet die Standardbasis
+`9655e347355384fc30429ccccb41bded9f43ddbd`. Der unveränderte Windows-C#-Code
+verliert auf dem Linux-Host im echten verschlüsselten Loopback-WLAN-Leser nach
+jeder der drei persönlichen Freigabeänderungen seine ausgehandelte
+Medienunterstützung: sechs Rotfälle für Ein-/Ausschalten, acht Kontrollgruppen
+bestanden. Die neue Suite prüft die Änderung nach Speicherung vor dem neuen
+ACK. Unter Windows ergänzt sie die tatsächlich gespeicherte und bestätigte
+Medienauswahl mit unverändertem DPAPI-Speicherschutz. Diese Windows-Abnahme
+steht beim ersten Testcommit noch aus; die Paketabnahme bleibt in
+[#924](https://github.com/maik3531/Magnolie-Organizer/issues/924) offen.
+[Prüfablauf](magnolie-organizer-windows/tests/MEDIA-GRANT-ISOLATION.md).
+Nächster Schritt: die eng begrenzte Original-Grant-Äquivalenzkorrektur gegen
+dieselben Rotfälle und die bestehenden Widerrufs-/Recovery-Grenzen prüfen.
+
 ## Kalender – Mehrquellen-Erinnerungen (#927)
 
 Der Linux-Wecker meldet übereinstimmende freie Ganztagskopien mit gleicher

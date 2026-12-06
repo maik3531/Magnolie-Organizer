@@ -276,6 +276,18 @@ runner.Add("Shared preference election / reject non-elected incoming connection 
 runner.Add("Shared preference admission / one committed request before actual ACK", SharedSyncTransportTests.RejectsSecondConnectionRequestAfterUnsentAckAsync);
 runner.Add("Media support draft / legacy encrypted receive and continuing heartbeat", SharedSyncTransportTests.LegacyMediaSupportAsync);
 runner.Add("Media support draft / original Windows WLAN reader and withdrawal", SharedSyncTransportTests.NativeMediaSupportAsync);
+foreach (var grant in DeviceFilePersonalGrantIsolationTests.PersonalGrants)
+    foreach (var enabled in new[] { false, true })
+        runner.Add($"Media grant isolation / original reader / {grant}={enabled}",
+            () => DeviceFilePersonalGrantIsolationTests.PersonalAsync(grant, enabled));
+runner.Add("Media grant isolation / equivalent monotone refresh", DeviceFilePersonalGrantIsolationTests.EquivalentRenewalAsync);
+runner.Add("Media grant isolation / other grants withdraw before ACK", DeviceFilePersonalGrantIsolationTests.OtherGrantsAsync);
+runner.Add("Media grant isolation / capabilities and own-device withdrawal", DeviceFilePersonalGrantIsolationTests.CapabilityAndOwnDeviceAsync);
+runner.Add("Media grant isolation / strict personal grant schema", DeviceFilePersonalGrantIsolationTests.InvalidPersonalSchemaAsync);
+runner.Add("Media grant isolation / replay and non-increasing revisions", DeviceFilePersonalGrantIsolationTests.ReplayAndRevisionAsync);
+runner.Add("Media grant isolation / rejected and uncommitted metadata", DeviceFilePersonalGrantIsolationTests.RejectedAndUncommittedAsync);
+runner.Add("Media grant isolation / real reader secure ACK write failure", () => DeviceFilePersonalGrantIsolationTests.AckWriteFailureAsync());
+runner.Add("Media grant isolation / pairing key and restore boundaries", DeviceFilePersonalGrantIsolationTests.DurableIdentityAsync);
 runner.Add("Phone content scope / subset updates / removal / bounded manifests", PhoneContentScopeTests.RunAsync);
 runner.Add("Scoped run storage / immutable membership / separate time choice", ScopedRunStorageTests.RunAsync);
 runner.Add("Baum synchronization snapshot continuity", BaumSyncSnapshotTests.RunAsync);
@@ -553,6 +565,13 @@ if (OperatingSystem.IsWindows())
     runner.Add("Media shared transport / Windows actual bilateral ACK exact snapshot and no grants", DeviceFileSharedTransportTests.MatchedAsync);
     runner.Add("Media shared transport / Windows legacy receive preview remains passive", DeviceFileSharedTransportTests.LegacyManualReceivePreviewAsync);
     runner.Add("Media shared transport / Windows first receive protected CAS", DeviceFileSharedTransportTests.FirstReceiveConsentAsync);
+    foreach (var grant in DeviceFilePersonalGrantIsolationTests.PersonalGrants)
+        foreach (var enabled in new[] { false, true })
+            runner.Add($"Media grant isolation / Windows matched choice / {grant}={enabled}",
+                () => DeviceFilePersonalGrantIsolationTests.PersonalAsync(grant, enabled, nativeSelection: true));
+    runner.Add("Media grant isolation / Windows matched choice secure ACK write failure",
+        () => DeviceFilePersonalGrantIsolationTests.AckWriteFailureAsync(nativeSelection: true));
+    runner.Add("Media grant isolation / Windows actual media OFF", DeviceFilePersonalGrantIsolationTests.NativeMediaOffAsync);
     runner.Add("Media shared transport / Windows original WLAN first receive UI", SharedSyncTransportTests.NativeFirstReceiveEntryAsync);
     runner.Add("Media shared transport / Windows original WLAN first video receive UI", SharedSyncTransportTests.NativeFirstVideoReceiveEntryAsync);
     runner.Add("Media shared transport / Windows original WLAN first mixed receive UI", SharedSyncTransportTests.NativeFirstMixedReceiveEntryAsync);
