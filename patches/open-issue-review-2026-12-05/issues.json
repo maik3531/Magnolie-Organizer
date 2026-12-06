@@ -5,7 +5,7 @@
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a"
   },
-  "open_count": 94,
+  "open_count": 95,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -1407,15 +1407,15 @@
       "number": 884,
       "title": "Windows-Paketabnahme: Startgrößen-Selbsttest scheitert im isolierten Batch-Desktop",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/884",
-      "updated": "2026-12-05T07:34:51Z",
-      "comments": 33,
+      "updated": "2026-12-06T08:33:50Z",
+      "comments": 34,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – seit Audit 29.11. neu im Bestand",
-      "next": "Issue und vollständige Kommentare, PRs, Patchstand und Quellpfad prüfen; erst danach Entscheidung.",
-      "evidence": "",
+      "status": "Teilweise behoben: Direct-2.0.34-Abnahme laut Codex an beide veröffentlichten Asset-Digests gebunden; Preflight auf main, Assistent nur 2.0.31; Werkzeugnachlauf und Store offen",
+      "next": "Bei autorisierter isolierter Werkzeugprüfung Abschlussbericht, Wrapper-Exit, Streams/Prozessbaum getrennt erfassen; aktuelle Kandidatenbindung und Nutzdateizahl unabhängig ermitteln. Kein PASS bei lebendem Wrapper. Store-MSIX/#898/Upgrade/Deinstallation getrennt; keine neue VM ohne Freigabe.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/884#issuecomment-7454468898",
       "history": null,
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Quell-/Tree-/Release-Metadatenvergleich; keine eigene native Ausführung",
+      "ownership": "Lesende Prüfung abgeschlossen; einmalige Codex-Abnahme abgeschlossen, vor Folgearbeit neu lesen"
     },
     {
       "number": 891,
@@ -1433,10 +1433,10 @@
     },
     {
       "number": 892,
-      "title": "Handbuch: kleine Programmabbildungen lesbar darstellen (nach 2.0.31)",
+      "title": "Handbuch: kleine Programmabbildungen lesbar darstellen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/892",
-      "updated": "2026-12-06T00:41:32Z",
-      "comments": 8,
+      "updated": "2026-12-06T08:32:39Z",
+      "comments": 10,
       "priority": "P3",
       "status": "NEUPRÜFUNG OFFEN – seit Audit 29.11. neu im Bestand",
       "next": "Issue und vollständige Kommentare, PRs, Patchstand und Quellpfad prüfen; erst danach Entscheidung.",
@@ -1494,7 +1494,7 @@
     },
     {
       "number": 901,
-      "title": "Nächster Release: Microsoft Store als Windows-Installationsweg im Handbuch ergänzen",
+      "title": "Windows-Handbuch: Microsoft-Store-Installationsweg im aktuellen Paket prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/901",
       "updated": "2026-12-06T00:24:06Z",
       "comments": 5,
@@ -1539,8 +1539,8 @@
       "number": 914,
       "title": "Original-Foto-/Videosync: freizugebende Linux-/Windows-/Notes-Kette und offene native Randfälle",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/914",
-      "updated": "2026-12-06T07:25:25Z",
-      "comments": 20,
+      "updated": "2026-12-06T08:22:21Z",
+      "comments": 22,
       "priority": "P1",
       "status": "Nachfolge #330/#921/#925/#926 – Linux→Notes-Originale und unbeaufsichtigte WLAN-Rückkehr im privaten Paketpaar laut Codex bestanden; Gesamtmedienkette offen",
       "next": "Aktive Codex-Nativprüfung nicht doppeln. Gegenrichtungen, End-/Widerrufsbelege, Windows und exakte freizugebende Paketkette getrennt; #924 eigener Windows-Quellpfad.",
@@ -1556,8 +1556,8 @@
       "number": 915,
       "title": "Bildschirm: Desktop → Notes anbinden, Windows nativ prüfen und KWin-Zweitmonitor abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/915",
-      "updated": "2026-12-06T05:55:58Z",
-      "comments": 19,
+      "updated": "2026-12-06T08:00:29Z",
+      "comments": 22,
       "priority": "P1",
       "status": "Nachfolge #245 – Android→Linux im privaten Paketpaar laut Codex nativ belegt; Desktop→Notes, Windows und echter Zweitmonitor offen",
       "next": "Produktive Senderanbindung und echte Portal/KWin-Zuordnung prüfen; Windows/Gerätefreigabe abwarten; private Belege nicht als veröffentlicht ausgeben.",
@@ -1623,7 +1623,7 @@
     },
     {
       "number": 920,
-      "title": "Kalender-Wasserzeichen: Weihnachts-, Faschings- und Totensonntagmotive in Folgepaketen nativ abnehmen",
+      "title": "Kalender-Wasserzeichen: Weihnachts-, Faschings- und Totensonntagmotive in aktuellen Paketkandidaten nativ prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/920",
       "updated": "2026-12-06T00:24:13Z",
       "comments": 0,
@@ -1642,7 +1642,7 @@
     },
     {
       "number": 922,
-      "title": "Tablet-Druck: späte Adapter-Callbacks und exaktes Folgepaket abnehmen",
+      "title": "Tablet-Druck: späte Adapter-Callbacks und aktuellen Paketkandidaten abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/922",
       "updated": "2026-12-06T00:24:15Z",
       "comments": 2,
@@ -1661,10 +1661,10 @@
     },
     {
       "number": 923,
-      "title": "Handbuch: deutsche Fassung für Einsteiger bis erfahrene Nutzer überarbeiten",
+      "title": "Handbuch: gleicher Inhalt in allen Sprachen – vom Einstieg bis zum Nachschlagen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/923",
-      "updated": "2026-12-06T01:39:46Z",
-      "comments": 8,
+      "updated": "2026-12-06T08:16:28Z",
+      "comments": 9,
       "priority": "P3",
       "status": "NEUPRÜFUNG OFFEN – neues Handbuchissue; Codex aktiv (Vorwort/Einstieg), Zwischenstand gemeldet; keine eigene Quellprüfung",
       "next": "Codex reservierten Text-/Layoutumfang nicht doppeln; nach Übergabe kapitelweisen Rest, Querverweise, PDF/Buchansicht und installierte Plattformfassungen prüfen; #892/#901 getrennt.",
@@ -1676,8 +1676,8 @@
       "number": 924,
       "title": "Windows: persönliche Notes-Freigaben vom Medienabgleich auf demselben WLAN-Leser trennen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/924",
-      "updated": "2026-12-06T07:25:45Z",
-      "comments": 1,
+      "updated": "2026-12-06T08:32:21Z",
+      "comments": 2,
       "priority": "P1",
       "status": "Windows-Quellpfad bestätigt auf Release/main; Runtime-Rot-Nachweis offen; kein neuer Produktpatch",
       "next": "Echte ausgehandelte WLAN-Reader-/ACK-/Medienvereinbarungs-Fixture; drei persönliche Grants isoliert ändern, negative Medien-/Geräte-/ACK-/Replay-/Direct-END-Matrix. Erst nach C#-Rot-Nachweis enger Fix; native Paketabnahme separat.",
@@ -1718,6 +1718,20 @@
         ],
         "commit": "9655e347355384fc30429ccccb41bded9f43ddbd"
       }
+    },
+    {
+      "number": 930,
+      "title": "Linux: SQLite-Schreibkonkurrenz hält automatischen Foto-/Video-Start an",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/930",
+      "updated": "2026-12-06T08:29:03Z",
+      "comments": 2,
+      "priority": "P1",
+      "status": "NEUPRÜFUNG OFFEN – Codex aktiv; SQLite-Schreibkonkurrenz im ursprünglichen nativen Lauf gemeldet; Diagnosewiederholung ohne Lock",
+      "next": "Keine konkurrierende Arbeit; bei Wiederkehr konkrete SQLite-DB, Resultatcode, Stack und Transaktion belegen; #914/#925 getrennt; Diagnoseoverlay ist keine Abnahme.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/930#issuecomment-7454410061",
+      "history": null,
+      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+      "ownership": "Codex aktiv laut Issue"
     }
   ],
   "closed_followups": [
@@ -1981,6 +1995,18 @@
       "successor": 928,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/927#issuecomment-7453561522",
       "assessment": "Fremdabschluss des engen Linux-Scope; Commit 09b4ff4d… und Folgetest 9655e347… auf main; native Ergebnisse und Testzahlen laut Codex, keine eigene Laufzeitprüfung."
+    },
+    {
+      "previous": {
+        "number": 929,
+        "title": "Linux-Bildschirmspiegelung: echter Wayland-Stream ohne Pufferdauer bricht im Frame-Leser ab",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/929",
+        "priority": "P1"
+      },
+      "closed_at": "2026-12-06T07:50:08Z",
+      "successor": 915,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/929#issuecomment-7453946704",
+      "assessment": "Fremdabschluss: private Kandidatenkorrektur dade2fe0… und native zwei verschiedene JPEG-Frames, Portal-/Reader-/Encoder-Drain laut Codex; 102 Tests bestanden/5 übersprungen, 9+31 Paketchecks. Kein eigener Lauf oder öffentliche Quellübernahme belegt. #915 Viewer/Logind offen."
     }
   ]
 }

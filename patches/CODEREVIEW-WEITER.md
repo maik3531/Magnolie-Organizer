@@ -1,3 +1,15 @@
+## 06.12.2026 – #884 Windows-Direct-Abnahme an Release-Metadaten gebunden; Assistentenrest offen
+
+**95 offene Issues: 35 mindestens teilweise fachlich neu bewertet, 7 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 53 reine Inventur.** Main `9655e347355384fc30429ccccb41bded9f43ddbd`; Linux/Windows/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 aus v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026 10:18:36 UTC); direkte Notes 1.0.22 unter v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`. GitHub Releases/Tags/Assets frisch gelesen, 0 offene PRs, zweite Issueseite leer. Store 2.0.34.0 laut #113/7446985493; F-Droid und Play nicht neu verifiziert. AGENTS/ARBEITSSTAND/#113/#128/#691 und #924-Übergabe gelesen.
+
+[#884](https://github.com/maik3531/Magnolie-Organizer/issues/884#issuecomment-7454468898): beide veröffentlichten Direct-Asset-Digests stimmen exakt mit dem nativen Codex-Bericht 7434238267 überein. Kein eigener Paketbyte-/Native-Nachweis. Vollständige Trees: Tag ohne Preflight/Assistent, main enthält Vorprüfung/Vertrag/Tests und ruft sie in Build.ps1 auf; alter Preflight nicht erneut anwenden. Assistent 808ca5e4 nicht auf main, an 2.0.31 gebunden. Native 2.0.31-Gegenprobe: Kind Exit 0, sechs Marker und test-completed, aber Wrapper bleibt aktiv, äußerer Assistent FAIL; keine Ursache für Nachlauf bestätigt. Kein neuer Produktpatch, keine VM/Installation/Systemänderung. Private Paketquelle 1db2138d… 422. [Prüfbericht](open-issue-review-2026-12-05/WINDOWS-PACKAGE-884.md). Store/Upgrade/Deinstallation/#898-Zeitkonflikt getrennt offen.
+
+Neu #930 (P1, Codex aktiv): ursprünglicher SQLite-Lock in nativer Medienkette; Diagnosewiederholung ohne Lock, kein eigener Fix/Rotnachweis. #929 fremd geschlossen (privater Wayland-Framefix laut Codex), Rest #915. Keine eigene Übernahme oder Doppelarbeit.
+
+Nächster freier P1-Aktualitätsabgleich: **#338 Medien-Abgleichrichtung**; zuerst #338/#914/#930 und Zuständigkeit/Quellstand lesen, bei aktiver Reservierung unabhängiges P1-Issue (z.B. #336, sofern frei). #884 Werkzeugrest erhalten. Gesamtbestand nicht vollständig; keine Pause, kein Produkt-main-Merge, kein Release.
+
+---
+
 ## 06.12.2026 – #924 Windows-Medienfreigaben: Quellpfad bestätigt, C#-Rotnachweis offen
 
 **94 offene Issues: 34 mindestens teilweise fachlich neu bewertet, 7 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 53 reine Inventur.** Main `9655e347355384fc30429ccccb41bded9f43ddbd`; Linux/Windows/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 aus v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026 10:18:36 UTC); direkte Notes 1.0.22 unter v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a` (03:45:16 UTC). Release-/Tag-/Assetmetadaten frisch gelesen, 0 offene PRs, zweite Issueseite leer. Store 2.0.34.0 laut #113; Live-Webabruf fehlgeschlagen, F-Droid-Suchstand 1.0.21 (3 Wochen alt), Play unbestätigt. AGENTS/ARBEITSSTAND/#113/#128/#691 und jüngste #571-Übergabe gelesen.
