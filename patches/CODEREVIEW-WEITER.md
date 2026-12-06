@@ -1,3 +1,17 @@
+## 06.12.2026 – #449 Anhangseingabe und #917 Patchaktualität
+
+**104 offene Issues: 52 mindestens teilweise fachlich neu bewertet, 6 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 46 reine Inventur.** Main `b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96`; v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026 10:18:36 UTC), Linux/Windows/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 (Beta-Produktlinien). Notes direkt 1.0.22 aus v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`; separater Quelltag notes-v1.0.22 @ `0a3a981a7b9461c09794a171e6f2c204a41f0a6c`. GitHub Releases/Assets/Tags frisch abgefragt, Store laut #113, F-Droid/Play nicht neu verifiziert. 0 offene PRs bei Beginn; offene Issueabfragen in beiden Sortierrichtungen ergeben 104 eindeutige Nummern.
+
+[#449](https://github.com/maik3531/Magnolie-Organizer/issues/449#issuecomment-7466064430): 16/16 Produkt-Hunk-Nachbilder des #445-Fixes erhalten, Testdatei auf beiden Pins identisch, keine Wiederholung der früheren DOM-Suite. Neue Abnahmelücke: Lotus-CSV/OR6-Nativparser liefern nur Textnotizen, kein belegtes Anhangs-Quelldokument für die verlangte Dateiauswahl; 24 statische Quellbedingungen bestätigt. Keine neue Produktfehlerbehauptung, keine Format-Erweiterung. [Quellenbindung und Abnahmeplan](open-issue-review-2026-12-05/NOTE-ATTACHMENTS-449-917.md).
+
+[#917](https://github.com/maik3531/Magnolie-Organizer/issues/917#issuecomment-7466067880): bestehender #912-Patch auf vier vollständigen Tag/main-Dateien textuell vorwärts/rückwärts geprüft; noch nicht in öffentlichem main integriert; private Codex-Lieferung und Linux-Nachweis getrennt. Kein neuer Patch, native Windows-Folgepaketprüfung offen.
+
+[#934](https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7465731845) und [#937](https://github.com/maik3531/Magnolie-Organizer/issues/937#issuecomment-7466019806): neue Codex-Fremdnachweise auf privaten Linux-Ständen (16 Inventar-/Staging- und 31 Quellenfälle, bzw. 6 native Quellenfälle für Edit nach Abschluss). Android, gemeinsame und Windows-Anbindung offen. Keine parallele Arbeit; kein eigener Lauf.
+
+Nächster freier unabhängiger Prüfschritt: **#258 – Zeitzonenmanagement und IANA/iCalendar-Datenintegrität**, zuerst aktuellen Thread, Quellen, PRs und Zuständigkeit abgleichen. #449/#917 Native-Reste, #860/#864 und aktive Medienumfänge bleiben im Arbeitsbestand. Keine native Abnahme in diesem Lauf (GI, dotnet, jsdom und installierte Pakete fehlen), kein Produkt-main-Merge, kein Release, keine Pause.
+
+---
+
 ## 06.12.2026 – #569 Lotus-Originalexport und #947 ICS-Zielbereich
 
 **104 offene Issues: 50 mindestens teilweise fachlich neu bewertet, 7 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 47 reine Inventur.** Main `b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96`; v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026 10:18:36 UTC), Linux/Windows/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 (Beta-Produktlinien). Notes direkt 1.0.22 aus v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`; separater Quelltag notes-v1.0.22 @ `0a3a981a7b9461c09794a171e6f2c204a41f0a6c`. GitHub Releases/Assets/Tags frisch abgefragt; Store laut #113 öffentlich, exaktes signiertes MSIX offen; F-Droid/Play nicht neu verifiziert. 0 offene PRs bei Beginn; offene Issueabfragen 100+4 zum Ende.
