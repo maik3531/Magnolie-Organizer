@@ -1,0 +1,13 @@
+Local Python exact-excerpt host; actual stdout:
+28-38 11 e7b47164
+329-353 25 ae153ffe
+383-485 103 9f7f5396
+698-699 2 6eb0384f
+PASS baseline: 2 occurrences retained
+PASS diagnostic: uniform distinct values produce identical target: arbitrary opaque field
+PASS guard: differing values held: arbitrary opaque field
+PASS guard: present/absent difference held: arbitrary opaque field
+PASS diagnostic: uniform distinct values produce identical target: field 15; synthetic values, no Busy semantic inference
+PASS guard: differing values held: field 15; synthetic values, no Busy semantic inference
+PASS guard: present/absent difference held: field 15; synthetic values, no Busy semantic inference
+7/7 diagnostic conditions; no native, binary parser, C#, or full product test

@@ -5,7 +5,7 @@
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a"
   },
-  "open_count": 97,
+  "open_count": 98,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -31,7 +31,8 @@
       923,
       924,
       931,
-      933
+      933,
+      934
     ],
     "removed": [
       245,
@@ -296,19 +297,19 @@
       "number": 243,
       "title": "OR6: verbleibende Overrides, Metadaten und Originalkontexte – Rest #222",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/243",
-      "updated": "2026-11-13T23:53:10Z",
-      "comments": 2,
+      "updated": "2026-12-06T11:21:30Z",
+      "comments": 3,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Nicht erneut bekannte verschobene Slots reparieren; genau die zurückgehaltenen unbekannten Felder separat belegen. #611/#615-Guards erhalten.",
-      "evidence": "",
+      "status": "Teilweise behoben (#614/#616 unverändert integriert); Meeting-/Metadatenrest offen; Methodenprobe belegt Grenze des Gleichheitsguards, kein vollständiger Produktpatch",
+      "next": "Synthetischen unabhängigen Original-Sollfall zu Teilnehmerzuständen und nativen Links ohne Versand/Konten/Netzwerk belegen; unterschiedliche UND gleichförmige bedeutungstragende Felder prüfen, keine geratenen TRANSP-/Metadatenzuordnungen. #615/#611 separat.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/243#issuecomment-7456537593",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein neuer vollständiger Patch für noch unbekannte Formate; Ausgangsliste nennt verschobene Vorkommen noch allgemein, spätere Kommentare und aktueller Code belegen den engen #614/#616-Teil bereits.",
         "remaining": "Unabhängige synthetische Sollbelege zu verbleibenden Meeting-/Container-/Metadatenvarianten, Anhängen und Formatierung."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "11/11 identische Blobs auf Release/main/historischem #616; 7/7 neue synthetische Python-Methodenbedingungen; keine native Abnahme",
+      "ownership": "Eigene Diagnose abgeschlossen; keine Implementierungsreservierung. Vor Folgearbeit Zuständigkeit erneut prüfen."
     },
     {
       "number": 258,
@@ -1546,8 +1547,8 @@
       "number": 914,
       "title": "Original-Foto-/Videosync: freizugebende Linux-/Windows-/Notes-Kette und offene native Randfälle",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/914",
-      "updated": "2026-12-06T09:28:24Z",
-      "comments": 24,
+      "updated": "2026-12-06T10:56:14Z",
+      "comments": 25,
       "priority": "P1",
       "status": "Nachfolge #330/#921/#925/#926 – beide getrennten Originalrichtungen und WLAN-Rückkehr privat laut Codex belegt; reguläre Paketkette weiterhin offen",
       "next": "Aktive Codex-Nativprüfung nicht doppeln. Sporadischer Vorabfragehalt #931, SQLite-Lock #930 und separater Abbruch nach JPEG-SAVED ohne Readback/Quellabschluss; Windows und exakte freizugebende Paketkette getrennt.",
@@ -1745,8 +1746,8 @@
       "number": 931,
       "title": "Notes/Organizer: Mixed-Medienvorabfrage bleibt vereinzelt trotz vereinbarter Rechte ohne Bestätigung",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/931",
-      "updated": "2026-12-06T10:21:46Z",
-      "comments": 7,
+      "updated": "2026-12-06T11:12:36Z",
+      "comments": 9,
       "priority": "P1",
       "status": "NEUPRÜFUNG OFFEN – Codex aktiv; regulärer Lauf ohne Mixed-Antwort; −9 ms Uhrgrenzfall im erfolgreichen Diagnoseablauf",
       "next": "Ablehnungsphase im fehlgeschlagenen Lauf nachweisen; keine Zeit-/Rechtelockerung ohne Reproduktion. #933 separater späterer HOLD.",
@@ -1781,6 +1782,24 @@
       "ownership": "Codex aktiv laut Issue",
       "updated": "2026-12-06T10:50:05Z",
       "comments": 1
+    },
+    {
+      "number": 934,
+      "title": "Synchronisation unabhängig von abweichenden Geräteuhren machen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/934",
+      "updated": "2026-12-06T11:18:40Z",
+      "comments": 1,
+      "priority": "P1",
+      "status": "NEUPRÜFUNG OFFEN – Codex aktiv; neue übergreifende Geräteuhr-Anforderung, #931 zuerst; weitere Quellpfade noch nicht laufzeitbestätigt",
+      "next": "Codex-Teilpakete abwarten; nach dokumentierter Übergabe monotone lokale Fristen, authentifizierte Challenge/Owner und revisionsbasierte Konfliktwahl prüfen. Keine globale Lockerung der Sicherheitsgrenzen; #334 Gegenprobe.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/934#issuecomment-7456501932",
+      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+      "ownership": "Aktiv durch Codex; keine konkurrierende Arbeit",
+      "history": {
+        "category": "new_active_codex",
+        "patch": "Kein eigener Patch; #931 zuerst.",
+        "remaining": "Geräteuhr-/Zeitzonen-/Zeitwechselmatrix über tatsächliche Schnittstellen und Plattformen."
+      }
     }
   ],
   "closed_followups": [
