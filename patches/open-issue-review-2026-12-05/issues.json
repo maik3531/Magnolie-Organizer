@@ -1035,19 +1035,19 @@
       "number": 615,
       "title": "OR6: Pencil-in und natives Busy-Feld getrennt von Serien-Overrides abbilden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/615",
-      "updated": "2026-11-15T08:23:56Z",
-      "comments": 2,
+      "updated": "2026-12-06T13:37:13Z",
+      "comments": 3,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: external_or_historical",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Kein TRANSPARENT aus Pencil-in ableiten. Nur die noch fehlende unabhängige Semantik prüfen; den Hilfetext nicht erneut dekodieren.",
-      "evidence": "",
+      "status": "Weiterhin relevant; Vorläufigkeit abgebildet, native Verfügbarkeit offen; Serien-Schutz erhalten; kein belegbarer neuer Produktpatch",
+      "next": "Synthetischen lokalen Offline-Find-Time-/ICS-Sollfall des OR6-Originalprogramms (Pencil aus/an/aus; Einzeltermin und Serie) unabhängig belegen; Feld 15/18 getrennt, kein Mapping aus Notes oder bloßem STATUS. Erst dann Python/C#/UI/Export-Reimport prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/615#issuecomment-7458310908",
       "history": {
         "category": "external_or_historical",
         "patch": "Kein belegbarer universeller Verfügbarkeitsfix. Der frühere Blocker unlesbare Originalhilfe wurde bereits beseitigt, Semantikrest bleibt.",
         "remaining": "Kontrollierter synthetischer Offline-Verfügbarkeitsvergleich oder unabhängiger Feld-/Exportnachweis."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "7 vollständige Tag/main-Dateipaare blobidentisch, vier Linux-ICS-Funktionen textgleich; 18/18 neue Python-Methodenfälle, keine vollständige Import-/Exportkette",
+      "ownership": "Lesende Prüfung abgeschlossen; keine eigene Implementierungsreservierung."
     },
     {
       "number": 641,
