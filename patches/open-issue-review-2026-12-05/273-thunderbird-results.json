@@ -1,0 +1,70 @@
+{
+  "count": 26,
+  "host": "controlled V8 with doubles; not native",
+  "results": [
+    {
+      "pin": "1621618ce8307cc862e476506546d058cfd73833",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "30a1317c33ecf88471f1ba3d1af43409a0237ad6",
+      "passed": [
+        "explicit Thunderbird import",
+        "contact-assistant Thunderbird import",
+        "other local source",
+        "unavailable bridge produces no native command"
+      ]
+    },
+    {
+      "pin": "1621618ce8307cc862e476506546d058cfd73833",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "4bb27188fc1ecc12cb14f38479fd1ad75c262534",
+      "passed": [
+        "explicit Thunderbird import",
+        "contact-assistant Thunderbird import",
+        "other local source",
+        "unavailable bridge produces no native command"
+      ]
+    },
+    {
+      "pin": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "passed": [
+        "explicit Thunderbird import",
+        "contact-assistant Thunderbird import",
+        "other local source",
+        "unavailable bridge produces no native command"
+      ]
+    },
+    {
+      "pin": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "passed": [
+        "explicit Thunderbird import",
+        "contact-assistant Thunderbird import",
+        "other local source",
+        "unavailable bridge produces no native command"
+      ]
+    },
+    {
+      "pins": [
+        "1621618ce8307cc862e476506546d058cfd73833",
+        "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
+      ],
+      "path": "magnolie-organizer-windows/app/thunderbird/api.js",
+      "blob": "3eebb043adcf7a2a1b939525d645d8d34daa5100",
+      "passed": [
+        "generic HTTPS CardDAV sources discovered",
+        "read-only CardDAV excluded",
+        "local and HTTP resources excluded",
+        "writable CalDAV supports tasks",
+        "read-only calendar visible without tasks",
+        "disabled calendar excluded",
+        "stable profile UID",
+        "separate personal profiles",
+        "managed/personal IDs separated",
+        "profile ID generated and stable"
+      ]
+    }
+  ]
+}
