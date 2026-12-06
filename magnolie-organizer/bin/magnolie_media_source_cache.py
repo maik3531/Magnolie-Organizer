@@ -153,21 +153,27 @@ class _NativeSourceCacheWriter:
             witness=dict(key=list(key),sha256=sha256(cipher).hexdigest(),size=len(cipher))
         finally:os.close(fd)
         os.fsync(self._root)
-        decoded=self._read(name,witness)
+        decoded,_=self._read(name,witness['size'],witness=witness)
         if decoded!=bytes(plain):raise TransferError('media_source_cache_readback_changed')
         self._guard();return witness
 
-    def _read(self,name,witness):
+    def _read(self,name,expected_size,*,witness=None):
         self._guard();fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK,dir_fd=self._root)
         try:
             before=os.fstat(fd);self._private(before)
-            if list(self._key(before))!=witness['key'] or before.st_size!=witness['size'] or not 28<=before.st_size<=CHUNK_BYTES+28:
+            if (before.st_size!=expected_size or not 28<=before.st_size<=CHUNK_BYTES+28
+                    or witness is not None and list(self._key(before))!=witness['key']):
                 raise TransferError('media_source_cache_original_member_required')
             cipher=os.pread(fd,before.st_size+1,0)
             after=os.fstat(fd);named=os.stat(name,dir_fd=self._root,follow_symlinks=False)
-            if (len(cipher)!=before.st_size or self._signature(before)!=self._signature(after) or self._signature(named)!=self._signature(after)
-                    or sha256(cipher).hexdigest()!=witness['sha256']):raise TransferError('media_source_cache_original_member_required')
-            result=self._authority.protection.unseal(cipher,self._domain(name,self._key(after)));self._guard();return result
+            if (len(cipher)!=expected_size or self._signature(before)!=self._signature(after)
+                    or self._signature(named)!=self._signature(after)):
+                raise TransferError('media_source_cache_original_member_required')
+            key=self._key(after)
+            actual=dict(key=list(key),sha256=sha256(cipher).hexdigest(),size=expected_size)
+            if witness is not None and actual!=witness:raise TransferError('media_source_cache_original_member_required')
+            result=self._authority.protection.unseal(cipher,self._domain(name,key));self._guard()
+            return result,actual
         finally:os.close(fd)
 
     def chunk(self,index,data):
@@ -189,20 +195,16 @@ class _NativeSourceCacheWriter:
         if self._next!=self._count:raise TransferError('media_source_cache_incomplete')
         members=sha256();raw=sha256()
         for name,witness in self._metadata.items():
-            body=strict_json(self._read(name,witness))
+            plain,_=self._read(name,witness['size'],witness=witness)
+            body=strict_json(plain)
             if body['state']!=('planned' if name=='intent.enc' else 'copying'):raise TransferError('media_source_cache_intent_changed')
+        # Both final digests describe the same authenticated read of each
+        # pinned block. Only the original write's aggregate may become Ready.
         for index in range(self._count):
-            self._guard();name='chunk-%08x.enc'%index
-            fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK,dir_fd=self._root)
-            try:
-                value=os.fstat(fd);self._private(value)
-                expected=min(CHUNK_BYTES,self._size-index*CHUNK_BYTES)+28
-                if value.st_size!=expected:raise TransferError('media_source_cache_original_member_required')
-                cipher=os.pread(fd,expected+1,0)
-                if len(cipher)!=expected:raise TransferError('media_source_cache_original_member_required')
-                witness=dict(key=list(self._key(value)),sha256=sha256(cipher).hexdigest(),size=expected)
-            finally:os.close(fd)
-            plain=bytearray(self._read(name,witness))
+            name='chunk-%08x.enc'%index
+            expected=min(CHUNK_BYTES,self._size-index*CHUNK_BYTES)+28
+            plain,witness=self._read(name,expected)
+            plain=bytearray(plain)
             try:raw.update(plain)
             finally:plain[:]=b'\0'*len(plain)
             members.update(canonical(dict(index=index,**witness)))
