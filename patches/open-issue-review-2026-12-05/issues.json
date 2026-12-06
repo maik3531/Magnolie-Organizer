@@ -5,7 +5,7 @@
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a"
   },
-  "open_count": 101,
+  "open_count": 102,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -35,7 +35,8 @@
       934,
       935,
       937,
-      936
+      936,
+      938
     ],
     "removed": [
       245,
@@ -138,8 +139,8 @@
       "number": 128,
       "title": "Notes: automatischen Abgleich auf freigegebene aktive Transporte erweitern",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/128",
-      "updated": "2026-11-29T10:56:12Z",
-      "comments": 312,
+      "updated": "2026-12-06T14:29:12Z",
+      "comments": 314,
       "priority": "P1",
       "status": "Historische Hostmatrix und Quoten-/Outbox-Folgearbeiten; echte Funk-/Paketmatrix offen",
       "next": "Aktuellen vollständigen Thread und tatsächlichen Transportvertrag vor Folgearbeit prüfen; historische Patches nicht blind anwenden.",
@@ -354,19 +355,19 @@
       "number": 273,
       "title": "Thunderbird-Quellen beim Import wahlweise dauerhaft synchronisieren",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/273",
-      "updated": "2026-10-28T22:41:56Z",
-      "comments": 0,
+      "updated": "2026-12-06T15:25:33Z",
+      "comments": 1,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Bestehende Bridge/DAV-Engine wiederverwenden; den fehlenden Dialog-/Bindungsschritt ergänzen und stale/read-only/Abbruch prüfen.",
-      "evidence": "",
+      "status": "Teilweise vorbereitet – bestehende Import- und Windows-Live-DAV-Pfade vorhanden; dauerhafte Quellenwahl aus Import fehlt",
+      "next": "Echte Live-Quellenwahl Import vs. Synchronisieren; stabile Profil-/Ressourcen-ID und SaveACK-gebundene Persistenz; Linux-Liveweg belegen; Read-only, Stale, Abbruch, Offline, beide Richtungen und Gruppen prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/273#issuecomment-7459839826",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein vollständiger Patch für die verlangte Wahl im Thunderbird-Importdialog vorhanden.",
         "remaining": "Bewusste Import-/Synchronisieren-Wahl mit Persistenz erst nach erfolgreicher Vorschau/SaveACK und vorhandenem Quellvertrag."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "11 Release/main-Dateipaare, 6 identisch; 26/26 kontrollierte V8-Methodenbedingungen; kein vollständiger Produktpatch oder nativer Lauf",
+      "ownership": "kein aktiver Vermerk im gelesenen Thread; eigene Prüfung beendet; vor Implementierung neu lesen"
     },
     {
       "number": 275,
@@ -1793,8 +1794,8 @@
       "number": 934,
       "title": "Synchronisation unabhängig von abweichenden Geräteuhren machen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/934",
-      "updated": "2026-12-06T14:22:47Z",
-      "comments": 17,
+      "updated": "2026-12-06T15:23:57Z",
+      "comments": 33,
       "priority": "P1",
       "status": "NEUPRÜFUNG OFFEN – Codex aktiv; neue übergreifende Geräteuhr-Anforderung, #931 zuerst; weitere Quellpfade noch nicht laufzeitbestätigt",
       "next": "Codex-Teilpakete abwarten; nach dokumentierter Übergabe monotone lokale Fristen, authentifizierte Challenge/Owner und revisionsbasierte Konfliktwahl prüfen. Keine globale Lockerung der Sicherheitsgrenzen; #334 Gegenprobe.",
@@ -1829,8 +1830,8 @@
       "number": 936,
       "title": "Originalvideos mit mehreren GiB über langsames WLAN und Magnolienbaum zuverlässig fortsetzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/936",
-      "updated": "2026-12-06T14:24:17Z",
-      "comments": 9,
+      "updated": "2026-12-06T14:27:09Z",
+      "comments": 10,
       "priority": "P1",
       "status": "NEUPRÜFUNG OFFEN – Codex aktiv: große Videos, 50-MiB-/400-MiB-Grenzen und unabhängige Transferfrist laut Issue",
       "next": "Hashgebundenen dauerhaften Wiederanlauf über WLAN und tatsächlich eingerichteten Fernweg abnehmen; Unterbrechung, >2/>4 GiB, keine Doppelveröffentlichung; keine konkurrierende Arbeit.",
@@ -1848,6 +1849,24 @@
       "status": "NEUPRÜFUNG OFFEN – Codex aktiv: automatischer Medienanstoß bei neuen/bearbeiteten Originalen fehlt laut Issue",
       "next": "Fertiges neues bzw. bei gleicher Größe/Name/Zeit bearbeitetes Original über produktiven Beobachter/Anstoß erkennen, Offline-Rückkehr und Widerruf prüfen; keine Unterbrechung laufender Transfers. Keine konkurrierende Arbeit.",
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/937",
+      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+      "ownership": "In Bearbeitung durch Codex laut aktuellem Thread"
+    },
+    {
+      "number": 938,
+      "title": "Magnolienbaum: Internetweg im WLAN für bereits gekoppelte eigene Geräte freigeben",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/938",
+      "updated": "2026-12-06T14:36:41Z",
+      "comments": 6,
+      "priority": "P1",
+      "status": "NEUPRÜFUNG OFFEN – Codex aktiv: einmalige Internetfreigabe auf bereits authentifizierter WLAN-Paarung, auch Laptop/PC; #42 getrennt",
+      "next": "Vorhandene Peer-ID und Endpunkt authentifiziert übernehmen, interner ACK, lokaler Weg bevorzugt, automatischer Wechsel und expliziter Widerruf; ohne Magnolienbaum nur lokales WLAN (Organizer↔Notes); keine parallele Implementierung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/938#issuecomment-7459139364",
+      "history": {
+        "category": "implementation_remaining",
+        "patch": "Kein eigener Patch; Codex aktiv.",
+        "remaining": "Authentifizierte Übergabe und reale getrennte Netzwerkabnahme."
+      },
       "review_level": "Inventur, keine aktuelle fachliche Freigabe",
       "ownership": "In Bearbeitung durch Codex laut aktuellem Thread"
     }

@@ -1,3 +1,15 @@
+## 06.12.2026 – #273 Thunderbird: Import-/Live-Quellenbindung geprüft
+
+**102 offene Issues: 43 mindestens teilweise fachlich neu bewertet, 7 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 52 reine Inventur.** Main `1621618ce8307cc862e476506546d058cfd73833`; Linux/Windows/KDE/Handbuch 2.0.34 und Mac/Tablet 1.0.1 aus v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026 10:18:36 UTC); direkte Notes 1.0.22 unter v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`. Releases/Tags/Assets frisch geprüft, 0 offene PRs, zwei Issueseiten. Store 2.0.34.0 laut #113; F-Droid/Play nicht neu live verifiziert. Fortsetzung/#611, AGENTS/ARBEITSSTAND/#113/#128/#691 gelesen.
+
+[#273](https://github.com/maik3531/Magnolie-Organizer/issues/273#issuecomment-7459839826): 11 Release/main-Dateipaare, 6 identisch; 26/26 neue kontrollierte V8-Bedingungen an tatsächlichen Import-/Discovery-Funktionen (16 UI-Dispatch, 10 profilgebundene Bridge-Fälle). Linux/Windows senden weiter nur lokalen Import, Windows besitzt getrennte Live-DAV-Bridge; explizite dauerhafte Bindung nach Vorschau/SaveACK fehlt. Read-only-Adressbücher ausgefiltert; Read-only-Kalender sichtbar. Synthetische Mozilla-/URL-/Brückendoubles, keine echte Thunderbird-/C#-/Provider-/SaveACK-/Native-Abnahme. Kein vollständiger Produktpatch. [Bericht und Tests](https://github.com/maik3531/Magnolie-Organizer/blob/3767dd6cf3e1b86b86fa4858614dc0e2665da4d8/patches/open-issue-review-2026-12-05/THUNDERBIRD-BINDING-273.md), direktes Issue rückgelesen.
+
+Neu [#938](https://github.com/maik3531/Magnolie-Organizer/issues/938) P1, Codex aktiv: Internetfreigabe vorhandener authentifizierter eigener WLAN-Paarungen, Telefon und Laptop/PC, eine sichtbare Bestätigung und interner ACK; #42 direkte neue Internetkopplung getrennt. #128 jüngste Nutzerpräzisierung: ohne Magnolienbaum nur lokales WLAN für Organizer↔Notes. Keine konkurrierende Arbeit.
+
+Nächster freier Aktualitätsabgleich: **#272 – automatische Aktualisierung integrierter Internetkonto-Erweiterungen mit der Laufzeit**, nach frischem Thread-/Codex-/Quellabgleich. Unabhängiger Stabilitätsbereich, #273 Implementierung bleibt offen. Gesamtbestand nicht vollständig; keine Pause, kein Produkt-main-Merge, kein Release.
+
+---
+
 ## 06.12.2026 – #611 OR6: Allokationsschutz geprüft, allgemeine Bereichsbindung offen
 
 **101 offene Issues: 42 mindestens teilweise fachlich neu bewertet, 7 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 52 reine Inventur.** Main `1621618ce8307cc862e476506546d058cfd73833`; Linux/Windows/KDE/Handbuch 2.0.34 und Mac/Tablet 1.0.1 aus v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026 10:18:36 UTC); direkte Notes 1.0.22 unter v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a`. Releases/Tags/Assets frisch geprüft, 0 offene PRs, zwei Issueseiten. Store 2.0.34.0 laut #113; F-Droid/Play nicht neu live verifiziert. Fortsetzung/letzte #615-Übergabe, AGENTS/ARBEITSSTAND/#113/#128/#691 gelesen.
