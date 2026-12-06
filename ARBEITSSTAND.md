@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
+
+Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue
+Quellenstufe für den Medienabgleich anlegt. Bei einem konkurrierenden
+SQLite-Schreiber bleibt deshalb keine neue Stufe zurück, die den nächsten
+Versuch blockiert. Der verschlüsselte Intent wird weiterhin vor dem Job und
+den Nutzdaten dauerhaft gespeichert. In der Einzel- und der Batch-Prüfung
+startete nach Freigabe des Schreibers eine neue Aktion mit unverändertem
+Original. 47 ergänzende Cache-, Job- und Wiederherstellungstests bestanden.
+[Befund und Prüfnachweis in #932](https://github.com/maik3531/Magnolie-Organizer/issues/932#issuecomment-7455130714).
+Die Abnahme des installierten Paketpaars bleibt in
+[#914](https://github.com/maik3531/Magnolie-Organizer/issues/914) offen.
+
 ## Kalender – Mehrquellen-Erinnerungen (#927)
 
 Der Linux-Wecker meldet übereinstimmende freie Ganztagskopien mit gleicher
