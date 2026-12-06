@@ -1,3 +1,13 @@
+## 06.12.2026 – #578 OR6-Datenintegrität: drei integrierte Teilfixe, Gesamtmigration offen
+
+**93 offene Issues: 30 mindestens teilweise fachlich neu bewertet, 6 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 57 reine Inventur.** Main `ae9d8123967ad2643b274294e0db1874d884b53d`; Linux/Windows/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 aus v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026 10:18:36 UTC); direkte Notes 1.0.22 unter v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a` (03:45:16 UTC). Release-/Tag-/Assetmetadaten frisch gelesen, 0 offene PRs, zweite Issueseite leer, Nummern unverändert. Store 2.0.34.0 laut #113, F-Droid/Play nicht separat neu bestätigt. AGENTS/ARBEITSSTAND/#113/#128/#691 und #471-Übergabe gelesen.
+
+[#578](https://github.com/maik3531/Magnolie-Organizer/issues/578#issuecomment-7450814450): zwölf vollständige Release-/main-Blobs identisch, sechs historische Testblobs ebenfalls identisch. #609 Planerzeitgrenzen, #610 Task-Segmentprojektion und #612 Einzelaufgaben-Zeit-/Statusmapping erhalten; nur gemeinsame Kategorienhelper-Umbenennung in Serienfunktion, Implementierung unverändert. Alte Fixes nicht erneut anwenden. [Prüfbericht](open-issue-review-2026-12-05/OR6-578.md). Keine neue Laufzeitausführung (Git-DNS-Fehler, dotnet fehlt), keine privaten Originale oder ausgeschlossenen Rubriken gelesen. #569 Eingabe fehlt, #611 unabhängiger Root-/Include-Sollfall fehlt, #243/#615 Meeting-/Busy-Semantik und #785 Mac-Importparität getrennt. Formatierung/Anhänge/Alarme und nur textuell abgebildete Felder weiterhin Kompatibilitätslücken. Kein neuer Produktpatch, kein Gesamtabschluss, keine eigene Implementierungsreservierung.
+
+Nächster freier P1-Aktualitätsabgleich: **#785 Mac-Importparität** (vor Beginn aktuellen Thread, Zuständigkeit und Quellstand prüfen; bei aktiver Reservierung nächstes unabhängiges P1-Issue). Gesamtbestand nicht vollständig; keine Pause, kein Produkt-main-Merge, kein Release.
+
+---
+
 ## 06.12.2026 – #471 Schriftprovider: historischer nativer Befund, aktuelle Ursache weiterhin offen
 
 **93 offene Issues: 29 mindestens teilweise fachlich neu bewertet, 6 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 58 reine Inventur.** Main `ae9d8123967ad2643b274294e0db1874d884b53d`; Linux/Windows/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 aus v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026 10:18:36 UTC); direkte Notes 1.0.22 aus v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a` (05.12.2026 03:45:16 UTC). Store laut #113 2.0.34.0, F-Droid/Play Store nicht frisch separat geprüft. 0 offene PRs, zweite Issueseite leer.

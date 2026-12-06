@@ -968,19 +968,19 @@
       "number": 578,
       "title": "OR6: bereitgestellte Original- und Exportdatei auf weitere unbemerkte Übernahmefehler prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/578",
-      "updated": "2026-11-13T22:43:55Z",
-      "comments": 3,
+      "updated": "2026-12-06T03:35:04Z",
+      "comments": 4,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Vorhandene Parserfortschritte und Restissues verwenden; keine alten Kontakt-/Datum-/Statusfixes erneut implementieren oder 100%-Import aus Readerparität behaupten.",
-      "evidence": "",
+      "status": "Teilkorrekturen #609/#610/#612 integriert; vollständige OR6-Kompatibilität/Originalabnahme offen",
+      "next": "#569 konkrete LCS/ICS-Eingabe, #611 synthetischer Include/Detach/Root, #243/#615 Meeting/Busy, #785 Mac-Import; strukturierte Zielfelder vs. Mappinglücken prüfen. Keine alten Patches wiederholen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/578#issuecomment-7450814450",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein neuer kompletter 100%-OR6-Patch. Alte Teilaufgaben in Kommentaren sind nicht automatisch noch unbehoben.",
         "remaining": "Unabhängige Sollwerte für wirklich verbleibende Quellinformationen sowie native Gesamtmigration; ausgeschlossene private Rubriken bleiben ausgeschlossen."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+      "ownership": "keine eigene Implementierungsreservierung; vor Folgearbeit Fachissue frisch lesen"
     },
     {
       "number": 595,
