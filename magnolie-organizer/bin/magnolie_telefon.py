@@ -2838,6 +2838,7 @@ class SecureChannel:
         self.send_key, self.send_prefix = send_key, send_prefix
         self.receive_key, self.receive_prefix = receive_key, receive_prefix
         self.send_seq = self.receive_seq = 0
+        self._incoming_frame = bytearray()
         self.lock = threading.Lock()
         self.last_send = time.monotonic()
         self.sync_activity = None
@@ -2920,7 +2921,7 @@ class SecureChannel:
 
     def receive(self):
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-        frame = receive_frame(self.sock, SECURE_FRAME_MAX)
+        frame = receive_frame(self.sock, SECURE_FRAME_MAX, pending=self._incoming_frame)
         expected = {"p": PROTOCOL, "sid": b64(self.sid), "seq": self.receive_seq,
                     "dir": "phone_to_desktop"}
         if set(frame) != set(expected) | {"ciphertext"} or any(
@@ -3294,22 +3295,26 @@ def send_frame(sock, value):
     sock.sendall(struct.pack(">I", len(raw)) + raw)
 
 
-def receive_exact(sock, length):
-    parts = []
-    while length:
-        part = sock.recv(length)
+def _receive_until(sock, data, length):
+    while len(data) < length:
+        part = sock.recv(length - len(data))
         if not part:
             raise EOFError("incomplete frame")
-        parts.append(part)
-        length -= len(part)
-    return b"".join(parts)
+        data.extend(part)
 
 
-def receive_frame(sock, maximum):
-    length = struct.unpack(">I", receive_exact(sock, 4))[0]
+def receive_frame(sock, maximum, *, pending=None):
+    # The secure reader owns this buffer across its socket poll timeouts.
+    # A one-shot handshake keeps its existing per-call lifetime.
+    data = bytearray() if pending is None else pending
+    _receive_until(sock, data, 4)
+    length = struct.unpack_from(">I", data)[0]
     if not 0 < length <= maximum:
         raise ValueError("invalid frame length")
-    return strict_json(receive_exact(sock, length))
+    _receive_until(sock, data, 4 + length)
+    body = data[4:]
+    data.clear()
+    return strict_json(body)
 
 
 def is_reserved_file_message(value):

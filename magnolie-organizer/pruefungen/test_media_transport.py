@@ -1,4 +1,5 @@
 """Native encrypted socket-pair agreement; no physical network or source IO."""
+from hashlib import sha256
 from pathlib import Path
 import base64
 import copy
@@ -36,6 +37,36 @@ class PeerWire:
         assert {key:value for key,value in frame.items() if key!='ciphertext'}==header
         raw=AESGCM(bytes([1])*32).decrypt(bytes([1])*4+self.received.to_bytes(8,'big'),base64.b64decode(frame['ciphertext']),phone.canonical(header))
         self.received+=1;result=phone.strict_json(raw);assert phone.canonical(result)==raw;return result
+
+
+@pytest.mark.parametrize('first_fragment', [2, 4096], ids=['header', 'payload'])
+def test_secure_reader_keeps_original_frame_bytes_across_socket_timeouts(first_fragment):
+    data = bytes(range(256)) * 256
+    block = dict(type='message', v=1, message_id=str(uuid.uuid4()), kind='file_transfer.chunk',
+        created_ms=AT, expires_ms=AT + 60_000,
+        body=dict(data_base64=phone.b64(data), data_sha256=sha256(data).hexdigest()))
+    next_frame = dict(type='ping', ping_id=str(uuid.uuid4()), sent_ms=AT)
+    outgoing = []
+    wire = PeerWire(types.SimpleNamespace(sendall=outgoing.append))
+    wire.send(block)
+    wire.send(next_frame)
+
+    left, right = socket.socketpair()
+    with left, right:
+        left.settimeout(0.02)
+        right.settimeout(1)
+        channel = phone.SecureChannel(left, bytes([3])*16, bytes([1])*32, bytes([1])*4, bytes([2])*32, bytes([2])*4)
+        with pytest.raises(socket.timeout):
+            channel.receive()
+        right.sendall(outgoing[0][:first_fragment])
+        with pytest.raises(socket.timeout):
+            channel.receive()
+        assert channel.receive_seq == 0
+
+        right.sendall(outgoing[0][first_fragment:] + outgoing[1])
+        assert channel.receive() == block
+        assert channel.receive() == next_frame
+        assert channel.receive_seq == 2
 
 
 @pytest.fixture
