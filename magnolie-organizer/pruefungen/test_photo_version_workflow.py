@@ -224,7 +224,9 @@ def test_pc_edit_during_version_download_is_held_before_publication_or_head_adva
     assert connection._mappings.read()==before and not list(receiving[4].glob('Versionen/**/*.jpg'))
 
 
-@pytest.mark.parametrize('outcome',['intent_only','completed_move','independent_receive','version_alias','folder_completed','folder_then_book_save','folder_then_same_bytes_save'])
+@pytest.mark.parametrize('outcome',['intent_only','completed_move','independent_receive','version_alias','folder_completed',
+    'folder_then_book_save','folder_then_same_bytes_save','folder_then_same_bytes_restore','folder_then_restore_and_save',
+    'folder_then_replaced_target','folder_then_replaced_mapping'])
 def test_photo_review_and_version_publication_respect_the_original_relocation_owner(receiving,outcome):
     from contextlib import closing
     from magnolie_media_relocation_journal import ProtectedMediaRelocationJournal
@@ -251,7 +253,7 @@ def test_photo_review_and_version_publication_respect_the_original_relocation_ow
     mapping,=(entry for entry in mappings if entry.relative_path==path)
     prefs=connection._preferences.read();jobs=connection._catalog.jobs()
     old=root/mapping.relative_path;new=root/'Animationen'/mapping.relative_path
-    if outcome in ('folder_completed','folder_then_book_save','folder_then_same_bytes_save'):
+    if outcome.startswith('folder_'):
         from magnolie_media_relocation_record import (MissingGifTargetDraft, bind_gif_relocation_folder_plan,
             inspect_relocation_target_parents)
         relative=str(new.relative_to(root))
@@ -272,7 +274,7 @@ def test_photo_review_and_version_publication_respect_the_original_relocation_ow
             state,chunks,saved=cycle(fresh,changed(full,'b',ANIMATED),ANIMATED,media_kinds=kinds)
             assert state['state']=='complete' and state['known_files']==1 and not chunks and not saved,state
             assert reopened._mappings.lookup((mapping.association,))==(snapshot,(mapping,))
-            if outcome in ('folder_then_book_save','folder_then_same_bytes_save'):
+            if outcome!='folder_completed':
                 from magnolie_media_retention import saved_book_retention
                 from magnolie_telefon import canonical, strict_json
                 native_root=Path(reopened._authority.binding.native_directory)
@@ -281,15 +283,83 @@ def test_photo_review_and_version_publication_respect_the_original_relocation_ow
                 changed_book=strict_json(original_bytes)
                 if outcome=='folder_then_book_save':
                     changed_book['relocation_regression_fixture']='unrelated book edit'
-                with saved_book_retention(native_root,changed_book) as publication:
-                    book_path.write_bytes(canonical(changed_book) if outcome=='folder_then_book_save' else original_bytes)
-                assert not publication
-                if outcome=='folder_then_same_bytes_save':assert book_path.read_bytes()==original_bytes
-                with NativeMediaRetention(native_root) as book:assert book.saved_book_version()!=saved_book
+
+                def replace_book(raw):
+                    # The normal writer replaces the native file atomically.
+                    # Identical bytes must not hide a different native inode.
+                    previous_inode=book_path.stat().st_ino
+                    temporary=book_path.with_name('fixture-book-replacement')
+                    temporary.write_bytes(raw);temporary.chmod(0o600);temporary.replace(book_path)
+                    assert book_path.stat().st_ino!=previous_inode
+
+                restoring=outcome in ('folder_then_same_bytes_restore','folder_then_restore_and_save')
+                if restoring:
+                    # An archive/external restore bypasses the ordinary-save
+                    # boundary even when its bytes are exactly the same.
+                    replace_book(original_bytes)
+                if outcome!='folder_then_same_bytes_restore':
+                    with saved_book_retention(native_root,changed_book) as publication:
+                        replace_book(canonical(changed_book) if outcome=='folder_then_book_save' else original_bytes)
+                    assert not publication
+                    with NativeMediaRetention(native_root) as book:assert book.saved_book_version()!=saved_book
+                if outcome!='folder_then_book_save':assert book_path.read_bytes()==original_bytes
+
+                expected_mappings=(snapshot,(mapping,))
+                if outcome=='folder_then_replaced_target':
+                    # Preserve the real original and substitute the same bytes
+                    # at the selected target; a byte match is not its identity.
+                    preserved=new.with_name('preserved-original.gif');new.rename(preserved)
+                    new.write_bytes(ANIMATED);new.chmod(0o600)
+                    assert new.stat().st_ino!=mapping.file_key[1]
+                elif outcome=='folder_then_replaced_mapping':
+                    # Even a valid re-sealing of the same synthetic mapping
+                    # cannot replace the exact historical receipt selected for
+                    # this move. Keep the mapping store internally authenticated
+                    # so this is not merely a corrupt-database test.
+                    store=reopened._mappings
+                    replacement=store._protect(mapping.wire(),'mapping/'+mapping.association.key)
+                    with store._db:
+                        store._db.execute('UPDATE mappings SET payload=? WHERE association=?',
+                            (replacement,mapping.association.key))
+                        count,digest=store._rows_digest()
+                        replaced_owner=store._protect(dict(revision=snapshot.revision+1,count=count,
+                            mappings_sha256=digest,pairing_epoch=store._peer().pairing_epoch),'owner')
+                        store._db.execute('UPDATE owner SET payload=? WHERE id=1',(replaced_owner,))
+                    expected_mappings=store.lookup((mapping.association,))
+                    assert expected_mappings[1][0].wire()==mapping.wire()
+                    assert expected_mappings[1][0].protected_record_sha256!=mapping.protected_record_sha256
+
+                continued=outcome in ('folder_then_book_save','folder_then_same_bytes_save')
                 state,chunks,saved=cycle(fresh,changed(full,'c',ANIMATED),ANIMATED,media_kinds=kinds)
-                assert state['state']=='held' and state['error']=='photo_relocation_original_book_changed',state
-                assert not chunks and not saved and reopened._mappings.lookup((mapping.association,))==(snapshot,(mapping,))
-        assert not old.exists() and new.read_bytes()==ANIMATED and new.stat().st_ino==mapping.file_key[1]
+                assert state['state']==('complete' if continued else 'held'),state
+                if continued:assert state['known_files']==1,state
+                assert not chunks and not saved and reopened._mappings.lookup((mapping.association,))==expected_mappings
+
+                # Reconstruct the native connection after the save/restore.
+                # Neither the positive continuity nor a broken chain may rely
+                # solely on a live object's in-memory state.
+                with reconnect(fresh) as restarted:
+                    current=restarted[3];prepared(restarted)
+                    state,chunks,saved=cycle(restarted,changed(full,'d',ANIMATED),ANIMATED,media_kinds=kinds)
+                    assert state['state']==('complete' if continued else 'held'),state
+                    if continued:assert state['known_files']==1,state
+                    assert not chunks and not saved
+                    assert current._mappings.lookup((mapping.association,))==expected_mappings
+                    if continued:
+                        observed,=current._inspect_gif_relocation_recovery(current.issue_receive_action())
+                        assert observed.state=='moved' and not observed.grants_write_authority
+                        other_path='Camera/independent-after-save.jpg';other_bytes=b'independent new photo'
+                        other=changed(replace(full,files=(replace(full.files[0],path=other_path),)),'e',other_bytes)
+                        state,chunks,saved=cycle(restarted,other,other_bytes,media_kinds={other_path:'image'},
+                            photo_ids={other_path:sha256(b'independent photo after book save').hexdigest()})
+                        assert state['state']=='complete' and state['saved_files']==1 and len(chunks)==len(saved)==1,state
+                        assert (root/other_path).read_bytes()==other_bytes
+                        assert current._mappings.lookup((mapping.association,))[1]==(mapping,)
+        assert not old.exists() and new.read_bytes()==ANIMATED
+        if outcome=='folder_then_replaced_target':
+            assert preserved.read_bytes()==ANIMATED and preserved.stat().st_ino==mapping.file_key[1]
+            assert new.stat().st_ino!=mapping.file_key[1]
+        else:assert new.stat().st_ino==mapping.file_key[1]
         return
     target_chain=tuple(reversed(new.parents[:len(new.relative_to(root).parts)]))
     assert target_chain[0]==root

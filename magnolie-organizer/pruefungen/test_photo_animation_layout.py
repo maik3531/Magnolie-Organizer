@@ -50,8 +50,9 @@ def test_special_folder_origin_uses_authenticated_manifest_not_the_album_prefix(
     assert channel.send.call_count==wire_before
 
 
-@pytest.mark.parametrize('bound_owner',[False,True],ids=['journal','confirmed_owner'])
-def test_saved_job_and_edited_animation_can_prepare_exact_local_journal_without_touching_receive_history(receiving,monkeypatch,bound_owner):
+@pytest.mark.parametrize('bound_owner,save_after_move',[(False,False),(True,False),(True,True)],
+    ids=['journal','confirmed_owner','confirmed_owner_after_save'])
+def test_saved_job_and_edited_animation_can_prepare_exact_local_journal_without_touching_receive_history(receiving,monkeypatch,bound_owner,save_after_move):
     from contextlib import closing
     import os
     from test_media_relocation_record import ANIMATED
@@ -139,6 +140,15 @@ def test_saved_job_and_edited_animation_can_prepare_exact_local_journal_without_
             with pytest.raises(TransferError,match='original_journal_changed'):
                 journal.resolve_moved_read_location(prepared,mapping,require_original=original_current)
         assert committed.attempts==(0,) and committed.outcomes[0][1].phase=='moved'
+        if save_after_move:
+            from test_media_book_continuity import replace_book
+            from magnolie_media_retention import saved_book_retention
+            from magnolie_telefon import strict_json
+            directory=connection._authority.binding.native_directory
+            path=Path(directory).parent/'daten.json';raw=path.read_bytes()
+            with saved_book_retention(directory,strict_json(raw)) as result:replace_book(path,raw)
+            assert not result
+            with NativeMediaRetention(directory) as saved:assert saved.saved_book_version()!=saved_book
         def content_changed_at_relocated_path():
             location=journal.resolve_moved_read_location(committed,mapping,require_original=original_current)
             with NativeMappedMediaSource._file(location,original_current) as (fd,length,_,unchanged):

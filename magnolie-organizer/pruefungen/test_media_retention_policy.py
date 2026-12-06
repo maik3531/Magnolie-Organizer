@@ -312,6 +312,61 @@ def test_actual_save_worker_publishes_only_after_commit_and_reports_derived_fail
         with policy.permit() as permit:assert permit is None
 
 
+@pytest.mark.parametrize('encrypted',[False,True])
+def test_native_save_worker_keeps_relocation_read_continuity_but_restore_breaks_it(gui_native,monkeypatch,encrypted):
+    import copy
+    import json
+    from types import MethodType
+    import magnolie_optional_phone
+    from magnolie_telefon import PhoneStore
+    m=gui_native;directory=Path(m.daten_verzeichnis())/'telefon'
+    PhoneStore(str(directory),'Synthetic relocation save boundary')
+    monkeypatch.setattr(magnolie_optional_phone,'available',lambda feature:feature=='photo_sync')
+    monkeypatch.setattr(m,'erinnerungsdaten_schreiben',lambda **_kwargs:True)
+    data=fixture_data('original note');data['einstellungen']['papierkorb']={'an':True,'tage':7}
+    probe=Probe(m,data);probe._gesperrt=probe._wirklich_beenden=False;probe._ladefehler=''
+    probe._kennwort='Synthetic relocation password' if encrypted else ''
+    if encrypted:
+        raw,probe._daten_dek,probe._daten_dek_kennung,probe._daten_umschlag=m.daten_huelle_anlegen(
+            json.dumps(data),probe._kennwort)
+    else:raw=json.dumps(data)
+    probe._vielleicht_verschluesseln=MethodType(m.Fenster._vielleicht_verschluesseln,probe)
+    m.speichere_text(raw)
+    path=Path(m.daten_datei());owner_digest='b'*64
+    def decode(text):
+        return json.loads(m.daten_entschluesseln(text,probe._kennwort) if encrypted else text)
+    with NativeMediaRetention(directory) as policy:
+        assert policy.adopt_existing_saved(decode)
+        original=policy.saved_book_version()
+        with policy._transaction():policy._pin_relocation_book(original,owner_digest)
+    snapshot=m.journal_snapshot_erzeugen(data,'manual',kennwort=probe._kennwort,basis=m.daten_verzeichnis())
+    previous=original
+    for serial,label in enumerate(('original note','unrelated edited note'),1):
+        data=copy.deepcopy(data);data['notizen'][0]['text']=label
+        before=path.stat().st_ino
+        result=probe.save(serial,data)
+        assert result['ok'] and result['committed'] and not result['repairPending'],result
+        assert path.stat().st_ino!=before and decode(path.read_text())==data
+        with NativeMediaRetention(directory) as policy:
+            current=policy.saved_book_version()
+            assert current!=previous and policy._relocation_book_version(original,owner_digest)==current
+        previous=current
+    # Execute the real snapshot restore boundary, then the real save worker.
+    # A later ordinary save must not reconnect an obsolete relocation anchor.
+    m.Fenster._journal_wiederherstellen(probe,snapshot['snapshotId'])
+    restored=next(value for name,value in reversed(probe.responses) if name=='App.journalWiederhergestellt')
+    assert restored['ok'] and restored['committed'],restored
+    with NativeMediaRetention(directory) as policy:
+        with pytest.raises(TransferError,match='book_changed'):
+            policy._relocation_book_version(original,owner_digest)
+    result=probe.save(3,copy.deepcopy(probe._aktuelle_daten))
+    assert result['ok'] and result['committed'] and not result['repairPending'],result
+    with NativeMediaRetention(directory) as policy:
+        assert policy.saved_book_version()!=previous
+        with pytest.raises(TransferError,match='original_book_changed'):
+            policy._relocation_book_version(original,owner_digest)
+
+
 def test_actual_automatic_session_runs_native_maintenance_before_source_discovery(trash):
     from types import SimpleNamespace
     import threading
