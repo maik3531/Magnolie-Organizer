@@ -5,7 +5,7 @@
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a"
   },
-  "open_count": 91,
+  "open_count": 92,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -27,7 +27,8 @@
       919,
       920,
       921,
-      922
+      922,
+      923
     ],
     "removed": [
       245,
@@ -656,19 +657,20 @@
       "number": 382,
       "title": "Termin-Einzellöschung: native Providerabnahme und alte Mehrfach-Uhrzeiten nach #379",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/382",
-      "updated": "2026-11-04T18:16:24Z",
-      "comments": 1,
+      "updated": "2026-12-06T01:03:04Z",
+      "comments": 4,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Bekannte sichere Einzelaktion nicht abschwächen; fehlende Instanzidentität zuerst modellieren, dann begrenzten Folgepatch liefern.",
-      "evidence": "",
+      "status": "Weiterhin relevant, teilweise behoben: #379/#383 integriert; präzise gespeicherte Legacy-Uhrzeitausnahme ignoriert; enger Projektionspatch aktuell geprüft geliefert",
+      "next": "Teilpatch nur auf freier aktualisierter Basis übernehmen; zeitgenaue Legacy-Instanzidentität, sichere Erzeugung/Restore und native Reminder-/Export-/Provider-Readback bleiben offen; keine Sperre lockern.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/382#issuecomment-7448865420",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein aktueller vollständiger Patch für den Legacy-Mehrfachzeitrest; die historischen #379/#383-Teilfixes sind Quellbestand.",
         "remaining": "Genau adressierbare Legacy-Instanzen, verlustfreier Papierkorb/Provider-Rückweg und native Quellen-/Paketabnahme."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Quell-/Methodenvergleich; 40/40 Guardbedingungen und 40/72→72/72 Projektionsbedingungen im kontrollierten V8-Host; Teilpatch; native Prüfung offen",
+      "ownership": "eigene Reservierung mit Übergabe beendet; vor Folgearbeit neu lesen",
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/tree/9466345c1813350579c075bddd267ea8625c51dd/patches/legacy-time-exceptions-382-20261206"
     },
     {
       "number": 392,
@@ -983,7 +985,7 @@
       "number": 595,
       "title": "Distribution: veröffentlichten Windows-PAD bei Softwareportalen einreichen und Aufnahme prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/595",
-      "updated": "2026-11-28T08:25:58Z",
+      "updated": "2026-12-06T00:04:10Z",
       "comments": 56,
       "priority": "P3",
       "status": "NEUPRÜFUNG OFFEN – historische Einstufung: non_code_work",
@@ -1427,8 +1429,8 @@
       "number": 892,
       "title": "Handbuch: kleine Programmabbildungen lesbar darstellen (nach 2.0.31)",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/892",
-      "updated": "2026-12-05T05:38:57Z",
-      "comments": 5,
+      "updated": "2026-12-06T00:41:32Z",
+      "comments": 8,
       "priority": "P3",
       "status": "NEUPRÜFUNG OFFEN – seit Audit 29.11. neu im Bestand",
       "next": "Issue und vollständige Kommentare, PRs, Patchstand und Quellpfad prüfen; erst danach Entscheidung.",
@@ -1460,7 +1462,7 @@
       "number": 899,
       "title": "Release-Prüfungen plattformübergreifend beschleunigen und nach Fehlern fortsetzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/899",
-      "updated": "2026-12-05T11:33:00Z",
+      "updated": "2026-12-06T00:24:09Z",
       "comments": 24,
       "priority": "P1",
       "status": "Private Windows-Wiederanlauf-Patches auf 2.0.34 zusammengeführt; Messung ausstehend",
@@ -1488,7 +1490,7 @@
       "number": 901,
       "title": "Nächster Release: Microsoft Store als Windows-Installationsweg im Handbuch ergänzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/901",
-      "updated": "2026-12-05T22:41:46Z",
+      "updated": "2026-12-06T00:24:06Z",
       "comments": 5,
       "priority": "P3",
       "status": "NEUPRÜFUNG OFFEN – seit Audit 29.11. neu im Bestand",
@@ -1547,8 +1549,8 @@
       "number": 915,
       "title": "Bildschirm: Desktop → Notes anbinden, Windows nativ prüfen und KWin-Zweitmonitor abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/915",
-      "updated": "2026-12-05T21:13:21Z",
-      "comments": 10,
+      "updated": "2026-12-06T01:04:08Z",
+      "comments": 16,
       "priority": "P1",
       "status": "Nachfolge #245 – Android→Linux im privaten Paketpaar laut Codex nativ belegt; Desktop→Notes, Windows und echter Zweitmonitor offen",
       "next": "Produktive Senderanbindung und echte Portal/KWin-Zuordnung prüfen; Windows/Gerätefreigabe abwarten; private Belege nicht als veröffentlicht ausgeben.",
@@ -1564,8 +1566,8 @@
       "number": 916,
       "title": "KDE Connect: korrigierten Dateiempfang und Telefon-Dateisystem in installierten Linux-/Windows-Paketen abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/916",
-      "updated": "2026-12-05T23:21:09Z",
-      "comments": 1,
+      "updated": "2026-12-06T00:21:50Z",
+      "comments": 4,
       "priority": "P1",
       "status": "Nachfolge #756 – Linux/Windows-Empfangsfixe und Dateisystemtests laut Codex; echte KDE-App/Paketabnahme offen",
       "next": "Exakte Linux-/Windows-Pakete und echte App, Einzel-/Mehrfachliste, Tray/Zielwahl, Widerruf, Dateisystem; native Gerätepausen beachten. Vor neuer Implementierung Quellbindung prüfen.",
@@ -1598,7 +1600,7 @@
       "number": 919,
       "title": "Kalender-Metadaten: SaveACK und Wiederöffnung im freizugebenden Windows-, Mac- und Tablet-Paket prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/919",
-      "updated": "2026-12-05T18:56:20Z",
+      "updated": "2026-12-06T00:24:11Z",
       "comments": 0,
       "priority": "P1",
       "status": "Nachfolge #911 – Metadatenfix und Linux-SaveACK laut Codex belegt; native Paketabnahme offen",
@@ -1616,7 +1618,7 @@
       "number": 920,
       "title": "Kalender-Wasserzeichen: Weihnachts-, Faschings- und Totensonntagmotive in Folgepaketen nativ abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/920",
-      "updated": "2026-12-05T19:01:43Z",
+      "updated": "2026-12-06T00:24:13Z",
       "comments": 0,
       "priority": "P3",
       "status": "Nachfolge #909/#910 und Totensonntag-Teilpatch #853 – private Motive laut Codex geprüft; native Paketabnahme offen",
@@ -1635,8 +1637,8 @@
       "number": 922,
       "title": "Tablet-Druck: späte Adapter-Callbacks und exaktes Folgepaket abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/922",
-      "updated": "2026-12-05T23:28:37Z",
-      "comments": 1,
+      "updated": "2026-12-06T00:24:15Z",
+      "comments": 2,
       "priority": "P1",
       "status": "Nachfolge #918 – tatsächlicher Renderer-Verlust am Debug-Kandidaten laut Codex belegt; späte Adaptercallbacks und exaktes Folgepaket offen",
       "next": "Native späte onWrite/onFinish und unveränderte signierte Folge-APK mit PDF/SaveACK/Reopen prüfen; keine Wiederholung alter Druckfixes.",
@@ -1649,6 +1651,19 @@
           907
         ]
       }
+    },
+    {
+      "number": 923,
+      "title": "Handbuch: deutsche Fassung für Einsteiger bis erfahrene Nutzer überarbeiten",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/923",
+      "updated": "2026-12-06T00:49:51Z",
+      "comments": 3,
+      "priority": "P3",
+      "status": "NEUPRÜFUNG OFFEN – neues Handbuchissue; Codex aktiv (Vorwort/Einstieg), Zwischenstand gemeldet; keine eigene Quellprüfung",
+      "next": "Codex reservierten Text-/Layoutumfang nicht doppeln; nach Übergabe kapitelweisen Rest, Querverweise, PDF/Buchansicht und installierte Plattformfassungen prüfen; #892/#901 getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7448683773",
+      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+      "ownership": "Codex in Bearbeitung laut 7448576488/7448683773; vor Folgearbeit neu lesen"
     }
   ],
   "closed_followups": [
