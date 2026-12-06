@@ -1,0 +1,67 @@
+{
+  "ref": "6d8f35f0a3172c51178ba6a7f3e7e889edd820b9",
+  "blob": "3eebb043adcf7a2a1b939525d645d8d34daa5100",
+  "checks": [
+    [
+      "visible",
+      true
+    ],
+    [
+      "readOnly",
+      true
+    ],
+    [
+      "no tasks",
+      true
+    ],
+    [
+      "no provider object",
+      true
+    ],
+    [
+      "GET",
+      true
+    ],
+    [
+      "REPORT",
+      true
+    ],
+    [
+      "PUT rejected",
+      true
+    ],
+    [
+      "DELETE rejected",
+      true
+    ],
+    [
+      "no writes",
+      true
+    ],
+    [
+      "disabled absent",
+      true
+    ],
+    [
+      "same UID",
+      true
+    ],
+    [
+      "writable tasks",
+      true
+    ],
+    [
+      "writable PUT",
+      true
+    ],
+    [
+      "revocation",
+      true
+    ]
+  ],
+  "calls": [
+    "GET",
+    "REPORT",
+    "PUT"
+  ]
+}
