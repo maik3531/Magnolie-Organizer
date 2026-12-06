@@ -1,6 +1,6 @@
 {
   "date": "2026-12-06",
-  "main": "1621618ce8307cc862e476506546d058cfd73833",
+  "main": "a85dd5c394a9097d9b8e688bddb8e187139c700b",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a"
@@ -67,19 +67,22 @@
       "number": 64,
       "title": "Google-Tasks- und Microsoft/EAS-Aufgabenadapter anbinden – Folge #39",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/64",
-      "updated": "2026-09-29T08:27:12Z",
-      "comments": 0,
+      "updated": "2026-12-06T17:59:46Z",
+      "comments": 1,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Als Implementierungsrest führen; vorhandenen VTODO-Teil belassen und nur neue providergebundene Aufgabenpfade entwickeln.",
-      "evidence": "",
+      "status": "Weiterhin relevant: Google Tasks und EAS-Aufgabenadapter fehlen; EAS-Setup vorhanden, Aufgaben bewusst ausgeschlossen",
+      "next": "Zulässigen provider-eigenen Task-Datenpfad mit vorhandener Authentifizierung belegen; separate persistente Quellenbindung/Readback/Outbox/Löschautorität; #39/#29 nicht doppeln. Kein Freischalten allein per Capability/Allowlist.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/64#issuecomment-7462089167",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein vollständiger Patch für die beiden geforderten Aufgabenadapter vorhanden. Alte VTODO-Zuordnung nicht erneut implementieren.",
         "remaining": "Provider-eigene, erlaubte Aufgaben-Datenwege, Persistenz, bidirektionale Änderungen und Löschungen; echte Anbieterprüfung."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "8/8 Release/main-Dateipaare identisch; 12/12 V8-Bedingungen an Original-JS mit synthetischen Moduldoubles; keine native Abnahme",
+      "ownership": "Lesender eigener Prüfumfang abgeschlossen; keine aktive Implementierungsreservierung erkennbar",
+      "review_date": "2026-12-06",
+      "review_main": "a85dd5c394a9097d9b8e688bddb8e187139c700b",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 75,
@@ -1721,9 +1724,9 @@
       "updated": "2026-12-06T07:18:24Z",
       "comments": 1,
       "priority": "P1",
-      "status": "Nachfolge #927: Linux-Teilfix auf main; drei Quellen laut Codex geprüft; Mac/Tablet/Windows und Alias-/Paketabnahme offen",
-      "next": "Codex aktiv, keine Doppelarbeit; #908/#853 zusammen abstimmen, eigenständige Termine und getrennte Alarme erhalten. Keine ungeprüfte titelbasierte Zusammenlegung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7453579642",
+      "status": "Codex: Mac-/Tablet-/Windows-Quellteilkorrekturen auf main laut Arbeitsstand; Advent-Alias-Entwurf separat, isolierter Linux-D-Bus-Fremdtest 2→1; native Paketabnahme offen",
+      "next": "Codex aktiv; #908/#853 abgleichen, finalen C#-/Tablet-Vault-Lauf und Alias-/Paketnachweise abwarten, keine Doppelarbeit.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/928#issuecomment-7461645199",
       "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
       "ownership": "Aktive Codex-Reservierung im Issue-Text",
       "history": {
