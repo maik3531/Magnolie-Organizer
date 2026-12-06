@@ -187,14 +187,17 @@ class _NativeSourceJobs:
             result=previous_publication(self,db,key,ready)
         self._catalog.observe(catalog);return result
 
-    def plan(self,writer,intent):
+    def plan(self,writer,create_intent):
         from magnolie_media_source_cache import _NativeSourceCacheWriter
         if type(writer) is not _NativeSourceCacheWriter:raise TransferError('media_source_jobs_live_writer_required')
-        self._writer(writer);job=writer._job
-        if (sha256(canonical(intent)).hexdigest()!=writer._intent_sha256 or intent['job_id']!=job
-                or intent['scope']!=self._scope):raise TransferError('media_source_jobs_original_plan_required')
         with self._database() as (db,key):
+            # A busy writer must fail before creating an unregistered stage.
+            # The encrypted intent is still durable before the job is stored.
             db.execute('BEGIN IMMEDIATE')
+            intent=create_intent()
+            self._writer(writer);job=writer._job
+            if (sha256(canonical(intent)).hexdigest()!=writer._intent_sha256 or intent['job_id']!=job
+                    or intent['scope']!=self._scope):raise TransferError('media_source_jobs_original_plan_required')
             catalog=self._catalog.verify(db,key)
             if writer._local:self._require_pc_selection(db,key,catalog,writer._pc_selection)
             if catalog is None:catalog=self._catalog.initialize(writer,db,key)
@@ -295,14 +298,15 @@ class _NativeSourceJobs:
             for selection in selections.values():self._require_pc_selection(db,key,catalog,selection)
         self._catalog.observe(catalog)
 
-    def plan_batch(self,writer,intent):
+    def plan_batch(self,writer,create_intent):
         from magnolie_media_source_batch_cache import _NativeBatchCacheWriter
         if type(writer) is not _NativeBatchCacheWriter:raise TransferError('media_source_jobs_live_writer_required')
-        self._writer(writer);job=writer._job
-        if intent is not writer._intent or sha256(canonical(intent)).hexdigest()!=writer._intent_sha256:
-            raise TransferError('media_source_jobs_original_plan_required')
         with self._database() as (db,key):
             db.execute('BEGIN IMMEDIATE')
+            intent=create_intent()
+            self._writer(writer);job=writer._job
+            if intent is not writer._intent or sha256(canonical(intent)).hexdigest()!=writer._intent_sha256:
+                raise TransferError('media_source_jobs_original_plan_required')
             catalog=self._catalog.verify(db,key)
             for selection in writer._selections.values():self._require_pc_selection(db,key,catalog,selection)
             from magnolie_media_source_lineage import _NativeSourceLineage

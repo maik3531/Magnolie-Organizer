@@ -141,16 +141,20 @@ class _NativeBatchCacheWriter:
             if len(canonical(intent)) > self.MAX_METADATA - 128: raise TransferError('media_source_cache_record_size_limit')
             self._jobs._catalog.require_free_slot(self._parent, self._current)
             self._jobs.require_batch_selections(self._selections)
-            self._current()
-            try: os.mkdir(self._name, mode=0o700, dir_fd=self._parent)
-            except FileExistsError: raise TransferError('media_source_cache_existing_hold')
-            self._root = os.open(self._name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=self._parent)
-            self._root_key = self._key(os.fstat(self._root)); self._guard(); os.fsync(self._parent)
-            intent['root_key'] = list(self._root_key)
-            self._intent = intent; self._intent_sha256 = sha256(canonical(intent)).hexdigest()
-            self._metadata['intent.enc'] = self._write('intent.enc', canonical(intent))
-            self._owner._boundary('source_cache_intent_durable'); self._guard()
-            self._planned_job = self._jobs.plan_batch(self, intent)
+
+            def create_intent():
+                self._current()
+                try: os.mkdir(self._name, mode=0o700, dir_fd=self._parent)
+                except FileExistsError: raise TransferError('media_source_cache_existing_hold')
+                self._root = os.open(self._name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=self._parent)
+                self._root_key = self._key(os.fstat(self._root)); self._guard(); os.fsync(self._parent)
+                intent['root_key'] = list(self._root_key)
+                self._intent = intent; self._intent_sha256 = sha256(canonical(intent)).hexdigest()
+                self._metadata['intent.enc'] = self._write('intent.enc', canonical(intent))
+                self._owner._boundary('source_cache_intent_durable'); self._guard()
+                return intent
+
+            self._planned_job = self._jobs.plan_batch(self, create_intent)
             self._owner._boundary('source_cache_job_planned'); self._guard()
             self._metadata['copying.enc'] = self._write('copying.enc', canonical(dict(format=4, state='copying', intent_sha256=self._intent_sha256)))
         except BaseException:

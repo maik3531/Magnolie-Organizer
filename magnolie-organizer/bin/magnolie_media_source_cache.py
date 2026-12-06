@@ -88,22 +88,27 @@ class _NativeSourceCacheWriter:
             self._jobs=_NativeSourceJobs(self._authority)
             if self._local:self._jobs.require_pc_selection(self._pc_selection)
             self._jobs._catalog.require_free_slot(self._parent,current)
-            try:os.mkdir(self._name,mode=0o700,dir_fd=self._parent)
-            except FileExistsError:raise TransferError('media_source_cache_existing_hold')
-            self._root=os.open(self._name,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=self._parent)
-            self._root_key=self._key(os.fstat(self._root));self._guard();os.fsync(self._parent)
-            intent=dict(format=self._format,state='planned',job_id=self._job,job_nonce=self._job_nonce,file_id=self._file,scope=self._scope,book_version=book_version,
-                parent_key=list(self._parent_key),root_key=list(self._root_key),size=size,chunks=self._count,media_type=kind,
-                source_signature=list(signature),source_policy_sha256=expected.version,pairing_epoch=peer.pairing_epoch,
-                media_intent_sha256=sha256(canonical(token.body)).hexdigest(),source_path=self._path if self._local else mapping.relative_path)
-            if self._local:intent.update(local_origin=pc_selection.origin,root_catalog=pc_selection.catalog)
-            else:intent.update(original_mapping_sha256=mapping.protected_record_sha256,original_reference=self._reference)
-            from magnolie_media_backups import NativeRestoredMediaCandidate
-            if type(mapping) is NativeRestoredMediaCandidate:intent['restored_source']=mapping.wire()
-            self._intent_sha256=sha256(canonical(intent)).hexdigest()
-            self._metadata['intent.enc']=self._write('intent.enc',canonical(intent))
-            self._owner._boundary('source_cache_intent_durable');self._guard()
-            self._planned_job=self._jobs.plan(self,intent)
+
+            def create_intent():
+                current()
+                try:os.mkdir(self._name,mode=0o700,dir_fd=self._parent)
+                except FileExistsError:raise TransferError('media_source_cache_existing_hold')
+                self._root=os.open(self._name,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=self._parent)
+                self._root_key=self._key(os.fstat(self._root));self._guard();os.fsync(self._parent)
+                intent=dict(format=self._format,state='planned',job_id=self._job,job_nonce=self._job_nonce,file_id=self._file,scope=self._scope,book_version=book_version,
+                    parent_key=list(self._parent_key),root_key=list(self._root_key),size=size,chunks=self._count,media_type=kind,
+                    source_signature=list(signature),source_policy_sha256=expected.version,pairing_epoch=peer.pairing_epoch,
+                    media_intent_sha256=sha256(canonical(token.body)).hexdigest(),source_path=self._path if self._local else mapping.relative_path)
+                if self._local:intent.update(local_origin=pc_selection.origin,root_catalog=pc_selection.catalog)
+                else:intent.update(original_mapping_sha256=mapping.protected_record_sha256,original_reference=self._reference)
+                from magnolie_media_backups import NativeRestoredMediaCandidate
+                if type(mapping) is NativeRestoredMediaCandidate:intent['restored_source']=mapping.wire()
+                self._intent_sha256=sha256(canonical(intent)).hexdigest()
+                self._metadata['intent.enc']=self._write('intent.enc',canonical(intent))
+                self._owner._boundary('source_cache_intent_durable');self._guard()
+                return intent
+
+            self._planned_job=self._jobs.plan(self,create_intent)
             self._owner._boundary('source_cache_job_planned');self._guard()
             self._metadata['copying.enc']=self._write('copying.enc',canonical(dict(format=self._format,state='copying',intent_sha256=self._intent_sha256)))
             self._guard()
