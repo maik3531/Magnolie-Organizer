@@ -1,0 +1,112 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -11625,7 +11625,16 @@
+       vergleicheText(a.titel, b.titel);
+   }
+ 
+-  function terminVerzeichnis() {
++  // Legacy timed exclusions refer to an exact start date and clock, not the whole day.
++  function legacyTerminZeitAusgeschlossen(t, datum, zeit) {
++    if (!Array.isArray(t.icsAusnahmeTermine) || !t.icsAusnahmeTermine.length ||
++        typeof zeit !== "string" || !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(zeit)) return false;
++    const clock = zeit.length === 5 ? zeit + ":00" : zeit;
++    return t.icsAusnahmeTermine.some(v => v && v.datum === datum &&
++      typeof v.zeit === "string" && (v.zeit.length === 5 ? v.zeit + ":00" : v.zeit) === clock);
++  }
++
++  function terminVerzeichnis() {
+     if (!terminIndexVeraltet && _terminVerzeichnis) {
+       if (_terminVerzeichnis.icsIncomplete) icsRuntime.incomplete = (icsRuntime.incomplete || 0) + 1;
+       return _terminVerzeichnis;
+@@ -11637,7 +11646,8 @@
+     // One base-index job avoids exhausting the global queue with imported history.
+     const singles = sources.filter(t => icsQuelle(t) && !istWiederkehrend(t));
+     const projected = singles.length ? icsRuntime("base", singles, [-Infinity, Infinity]) || [] : [];
+-    for (const t of sources.filter(t => !icsQuelle(t)).concat(projected)) {
++    for (const t of sources.filter(t => !icsQuelle(t) &&
++      !legacyTerminZeitAusgeschlossen(t, t.datum, t.zeit)).concat(projected)) {
+       const bis = gueltigesISO(t.endDatum) && t.endDatum > t.datum
+         ? t.endDatum : t.datum;
+       const tag = ausISO(t.datum);
+@@ -11691,14 +11701,16 @@
+           const ende = ausISO(startIso);
+           const endDatum = dauer ? isoVon(new Date(ende.getFullYear(), ende.getMonth(),
+             ende.getDate() + dauer)) : "";
+-          if (regulaer) liste.push(Object.assign({}, t, { datum: startIso,
+-            endDatum: endDatum, folge: true }));
+-          for (const verschiebung of zusaetze) {
+-            if (regulaer && !Object.keys(verschiebung).length) continue;
+-            liste.push(Object.assign({}, t, { datum: startIso, endDatum: endDatum,
+-              folge: true }, verschiebung));
+-          }
+-          break;
++          const vorher = liste.length;
++          if (regulaer && !legacyTerminZeitAusgeschlossen(t, startIso, t.zeit))
++            liste.push(Object.assign({}, t, { datum: startIso, endDatum: endDatum, folge: true }));
++          for (const verschiebung of zusaetze) {
++            if (regulaer && !Object.keys(verschiebung).length) continue;
++            if (legacyTerminZeitAusgeschlossen(t, startIso, verschiebung.zeit || t.zeit)) continue;
++            liste.push(Object.assign({}, t, { datum: startIso, endDatum: endDatum,
++              folge: true }, verschiebung));
++          }
++          if (liste.length !== vorher) break;
+         }
+       }
+       liste.sort(sortiereTermineNachZeit);
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -11299,7 +11299,16 @@
+       vergleicheText(a.titel, b.titel);
+   }
+ 
+-  function terminVerzeichnis() {
++  // Legacy timed exclusions refer to an exact start date and clock, not the whole day.
++  function legacyTerminZeitAusgeschlossen(t, datum, zeit) {
++    if (!Array.isArray(t.icsAusnahmeTermine) || !t.icsAusnahmeTermine.length ||
++        typeof zeit !== "string" || !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(zeit)) return false;
++    const clock = zeit.length === 5 ? zeit + ":00" : zeit;
++    return t.icsAusnahmeTermine.some(v => v && v.datum === datum &&
++      typeof v.zeit === "string" && (v.zeit.length === 5 ? v.zeit + ":00" : v.zeit) === clock);
++  }
++
++  function terminVerzeichnis() {
+     if (!terminIndexVeraltet && _terminVerzeichnis) {
+       if (_terminVerzeichnis.icsIncomplete) icsRuntime.incomplete = (icsRuntime.incomplete || 0) + 1;
+       return _terminVerzeichnis;
+@@ -11311,7 +11320,8 @@
+     // One base-index job avoids exhausting the global queue with imported history.
+     const singles = sources.filter(t => icsQuelle(t) && !istWiederkehrend(t));
+     const projected = singles.length ? icsRuntime("base", singles, [-Infinity, Infinity]) || [] : [];
+-    for (const t of sources.filter(t => !icsQuelle(t)).concat(projected)) {
++    for (const t of sources.filter(t => !icsQuelle(t) &&
++      !legacyTerminZeitAusgeschlossen(t, t.datum, t.zeit)).concat(projected)) {
+       const bis = gueltigesISO(t.endDatum) && t.endDatum > t.datum
+         ? t.endDatum : t.datum;
+       const tag = ausISO(t.datum);
+@@ -11365,14 +11375,16 @@
+           const ende = ausISO(startIso);
+           const endDatum = dauer ? isoVon(new Date(ende.getFullYear(), ende.getMonth(),
+             ende.getDate() + dauer)) : "";
+-          if (regulaer) liste.push(Object.assign({}, t, { datum: startIso,
+-            endDatum: endDatum, folge: true }));
+-          for (const verschiebung of zusaetze) {
+-            if (regulaer && !Object.keys(verschiebung).length) continue;
+-            liste.push(Object.assign({}, t, { datum: startIso, endDatum: endDatum,
+-              folge: true }, verschiebung));
+-          }
+-          break;
++          const vorher = liste.length;
++          if (regulaer && !legacyTerminZeitAusgeschlossen(t, startIso, t.zeit))
++            liste.push(Object.assign({}, t, { datum: startIso, endDatum: endDatum, folge: true }));
++          for (const verschiebung of zusaetze) {
++            if (regulaer && !Object.keys(verschiebung).length) continue;
++            if (legacyTerminZeitAusgeschlossen(t, startIso, verschiebung.zeit || t.zeit)) continue;
++            liste.push(Object.assign({}, t, { datum: startIso, endDatum: endDatum,
++              folge: true }, verschiebung));
++          }
++          if (liste.length !== vorher) break;
+         }
+       }
+       liste.sort(sortiereTermineNachZeit);

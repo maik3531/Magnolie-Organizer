@@ -1,0 +1,910 @@
+{
+  "main": "ae9d8123967ad2643b274294e0db1874d884b53d",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "reports": [
+    {
+      "pin": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "before": [
+        {
+          "name": "exclude afternoon",
+          "expected": "09:00",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "exclude morning",
+          "expected": "15:00",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "exclude first instance",
+          "expected": "",
+          "actual": "09:00",
+          "pass": false
+        },
+        {
+          "name": "exclude both exact clocks",
+          "expected": "",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "later regular occurrence stays",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "nonmatching clock stays",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "seconds zero means same clock",
+          "expected": "09:00",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "nonzero seconds must not suppress minute clock",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "malformed exclusions stay harmless",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "missing exception field",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "date-only precedence",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "all-day cannot match a timed exclusion",
+          "expected": "(DATE)",
+          "actual": "(DATE)",
+          "pass": true
+        },
+        {
+          "name": "custom recurrence with one added time",
+          "expected": "",
+          "actual": "15:00",
+          "pass": false
+        },
+        {
+          "name": "identical additional time is not a second occurrence",
+          "expected": "",
+          "actual": "09:00",
+          "pass": false
+        },
+        {
+          "name": "base multiday excluded on all covered days",
+          "expected": "",
+          "actual": "09:00",
+          "pass": false
+        },
+        {
+          "name": "base multiday must not use display day as identity",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "raw single remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        },
+        {
+          "name": "raw series remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "exclude afternoon",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "exclude morning",
+          "expected": "15:00",
+          "actual": "15:00",
+          "pass": true
+        },
+        {
+          "name": "exclude first instance",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "exclude both exact clocks",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "later regular occurrence stays",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "nonmatching clock stays",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "seconds zero means same clock",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "nonzero seconds must not suppress minute clock",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "malformed exclusions stay harmless",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "missing exception field",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "date-only precedence",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "all-day cannot match a timed exclusion",
+          "expected": "(DATE)",
+          "actual": "(DATE)",
+          "pass": true
+        },
+        {
+          "name": "custom recurrence with one added time",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "identical additional time is not a second occurrence",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "base multiday excluded on all covered days",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "base multiday must not use display day as identity",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "raw single remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        },
+        {
+          "name": "raw series remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        }
+      ],
+      "exactReverse": true
+    },
+    {
+      "pin": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "before": [
+        {
+          "name": "exclude afternoon",
+          "expected": "09:00",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "exclude morning",
+          "expected": "15:00",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "exclude first instance",
+          "expected": "",
+          "actual": "09:00",
+          "pass": false
+        },
+        {
+          "name": "exclude both exact clocks",
+          "expected": "",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "later regular occurrence stays",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "nonmatching clock stays",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "seconds zero means same clock",
+          "expected": "09:00",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "nonzero seconds must not suppress minute clock",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "malformed exclusions stay harmless",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "missing exception field",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "date-only precedence",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "all-day cannot match a timed exclusion",
+          "expected": "(DATE)",
+          "actual": "(DATE)",
+          "pass": true
+        },
+        {
+          "name": "custom recurrence with one added time",
+          "expected": "",
+          "actual": "15:00",
+          "pass": false
+        },
+        {
+          "name": "identical additional time is not a second occurrence",
+          "expected": "",
+          "actual": "09:00",
+          "pass": false
+        },
+        {
+          "name": "base multiday excluded on all covered days",
+          "expected": "",
+          "actual": "09:00",
+          "pass": false
+        },
+        {
+          "name": "base multiday must not use display day as identity",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "raw single remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        },
+        {
+          "name": "raw series remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "exclude afternoon",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "exclude morning",
+          "expected": "15:00",
+          "actual": "15:00",
+          "pass": true
+        },
+        {
+          "name": "exclude first instance",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "exclude both exact clocks",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "later regular occurrence stays",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "nonmatching clock stays",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "seconds zero means same clock",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "nonzero seconds must not suppress minute clock",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "malformed exclusions stay harmless",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "missing exception field",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "date-only precedence",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "all-day cannot match a timed exclusion",
+          "expected": "(DATE)",
+          "actual": "(DATE)",
+          "pass": true
+        },
+        {
+          "name": "custom recurrence with one added time",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "identical additional time is not a second occurrence",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "base multiday excluded on all covered days",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "base multiday must not use display day as identity",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "raw single remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        },
+        {
+          "name": "raw series remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        }
+      ],
+      "exactReverse": true
+    },
+    {
+      "pin": "ae9d8123967ad2643b274294e0db1874d884b53d",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "4bb27188fc1ecc12cb14f38479fd1ad75c262534",
+      "before": [
+        {
+          "name": "exclude afternoon",
+          "expected": "09:00",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "exclude morning",
+          "expected": "15:00",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "exclude first instance",
+          "expected": "",
+          "actual": "09:00",
+          "pass": false
+        },
+        {
+          "name": "exclude both exact clocks",
+          "expected": "",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "later regular occurrence stays",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "nonmatching clock stays",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "seconds zero means same clock",
+          "expected": "09:00",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "nonzero seconds must not suppress minute clock",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "malformed exclusions stay harmless",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "missing exception field",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "date-only precedence",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "all-day cannot match a timed exclusion",
+          "expected": "(DATE)",
+          "actual": "(DATE)",
+          "pass": true
+        },
+        {
+          "name": "custom recurrence with one added time",
+          "expected": "",
+          "actual": "15:00",
+          "pass": false
+        },
+        {
+          "name": "identical additional time is not a second occurrence",
+          "expected": "",
+          "actual": "09:00",
+          "pass": false
+        },
+        {
+          "name": "base multiday excluded on all covered days",
+          "expected": "",
+          "actual": "09:00",
+          "pass": false
+        },
+        {
+          "name": "base multiday must not use display day as identity",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "raw single remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        },
+        {
+          "name": "raw series remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "exclude afternoon",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "exclude morning",
+          "expected": "15:00",
+          "actual": "15:00",
+          "pass": true
+        },
+        {
+          "name": "exclude first instance",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "exclude both exact clocks",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "later regular occurrence stays",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "nonmatching clock stays",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "seconds zero means same clock",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "nonzero seconds must not suppress minute clock",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "malformed exclusions stay harmless",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "missing exception field",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "date-only precedence",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "all-day cannot match a timed exclusion",
+          "expected": "(DATE)",
+          "actual": "(DATE)",
+          "pass": true
+        },
+        {
+          "name": "custom recurrence with one added time",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "identical additional time is not a second occurrence",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "base multiday excluded on all covered days",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "base multiday must not use display day as identity",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "raw single remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        },
+        {
+          "name": "raw series remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        }
+      ],
+      "exactReverse": true
+    },
+    {
+      "pin": "ae9d8123967ad2643b274294e0db1874d884b53d",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "30a1317c33ecf88471f1ba3d1af43409a0237ad6",
+      "before": [
+        {
+          "name": "exclude afternoon",
+          "expected": "09:00",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "exclude morning",
+          "expected": "15:00",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "exclude first instance",
+          "expected": "",
+          "actual": "09:00",
+          "pass": false
+        },
+        {
+          "name": "exclude both exact clocks",
+          "expected": "",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "later regular occurrence stays",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "nonmatching clock stays",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "seconds zero means same clock",
+          "expected": "09:00",
+          "actual": "09:00,15:00",
+          "pass": false
+        },
+        {
+          "name": "nonzero seconds must not suppress minute clock",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "malformed exclusions stay harmless",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "missing exception field",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "date-only precedence",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "all-day cannot match a timed exclusion",
+          "expected": "(DATE)",
+          "actual": "(DATE)",
+          "pass": true
+        },
+        {
+          "name": "custom recurrence with one added time",
+          "expected": "",
+          "actual": "15:00",
+          "pass": false
+        },
+        {
+          "name": "identical additional time is not a second occurrence",
+          "expected": "",
+          "actual": "09:00",
+          "pass": false
+        },
+        {
+          "name": "base multiday excluded on all covered days",
+          "expected": "",
+          "actual": "09:00",
+          "pass": false
+        },
+        {
+          "name": "base multiday must not use display day as identity",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "raw single remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        },
+        {
+          "name": "raw series remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "exclude afternoon",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "exclude morning",
+          "expected": "15:00",
+          "actual": "15:00",
+          "pass": true
+        },
+        {
+          "name": "exclude first instance",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "exclude both exact clocks",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "later regular occurrence stays",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "nonmatching clock stays",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "seconds zero means same clock",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "nonzero seconds must not suppress minute clock",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "malformed exclusions stay harmless",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "missing exception field",
+          "expected": "09:00,15:00",
+          "actual": "09:00,15:00",
+          "pass": true
+        },
+        {
+          "name": "date-only precedence",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "all-day cannot match a timed exclusion",
+          "expected": "(DATE)",
+          "actual": "(DATE)",
+          "pass": true
+        },
+        {
+          "name": "custom recurrence with one added time",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "identical additional time is not a second occurrence",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "base multiday excluded on all covered days",
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "name": "base multiday must not use display day as identity",
+          "expected": "09:00",
+          "actual": "09:00",
+          "pass": true
+        },
+        {
+          "name": "raw single remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        },
+        {
+          "name": "raw series remains worker-owned",
+          "expected": "09:00:1",
+          "actual": "09:00:1",
+          "pass": true
+        }
+      ],
+      "exactReverse": true
+    }
+  ]
+}
