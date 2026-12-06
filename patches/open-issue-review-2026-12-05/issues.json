@@ -99,9 +99,9 @@
       "updated": "2026-12-05T22:41:45Z",
       "comments": 784,
       "priority": "P2",
-      "status": "Store-Zertifizierung 2.0.34.0 laut letztem Kommentar; nicht öffentlich freigegeben",
+      "status": "Store 2.0.34.0 laut #113 öffentlich gelistet; exaktes Microsoft-signiertes MSIX und native Abnahme offen",
       "next": "Sammelübersicht, keine Produktpatches hier ablegen; Codex-Übernahme nicht doppeln.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7438669507",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-7446985493",
       "history": {
         "category": "integration_acceptance",
         "patch": "34 direkte Patchdateien des Root-Umfangs syntaktisch gelesen; historische Serien nicht erneut als Gesamtpatch anwenden. Vollständige 77-Issue-Matrix folgt als maßgebliche aktuelle Übergabe.",
@@ -878,19 +878,19 @@
       "number": 536,
       "title": "Windows-Audio: Audiosrv hängt an audiodg AudioClientRpc und wird beendet",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/536",
-      "updated": "2026-11-11T07:12:14Z",
-      "comments": 4,
+      "updated": "2026-12-06T05:36:54Z",
+      "comments": 5,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: diagnosis_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Historische Dienstbelege und Produkt-Capturepfad #503 getrennt halten.",
-      "evidence": "",
+      "status": "Historischer Systemdiensthänger belegt; eigener Worker-Guardian vorhanden; aktuelle normale Capture-Ursache und Abnahme offen; kein neuer Patch",
+      "next": "Geeignete sichere isolierte angemeldete Baseline #538, danach eigene normale Capture-/OBS-Abnahme; Alltags-PC-Audio-/Settings-Pause und unveränderte Wächter erhalten. #503 getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/536#issuecomment-7452412157",
       "history": {
         "category": "diagnosis_remaining",
         "patch": "Kein belegter universeller Magnolie-Fix/noch offener fertiger Patch.",
         "remaining": "Isolierte Ursachen-/Normalverbraucherabnahme gemäß #538; keine verändernden Alltags-PC-Proben."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Quell-/Blobvergleich und historischer Prüfnachweis; keine neue native Ausführung",
+      "ownership": "eigener lesender Aktualitätsabgleich beendet; keine Implementierungsreservierung; vor weiterer Arbeit neu lesen"
     },
     {
       "number": 538,
