@@ -1,0 +1,64 @@
+{
+  "main": "a85dd5c394a9097d9b8e688bddb8e187139c700b",
+  "sourceBlobs": [
+    {
+      "path": "magnolie-organizer-windows/app/account-bridge/tbsync-managed.mjs",
+      "sha": "b4c9c603db57a5070e316de9d59628df0a867a6b"
+    },
+    {
+      "path": "magnolie-organizer-windows/app/thunderbird/api.js",
+      "sha": "3eebb043adcf7a2a1b939525d645d8d34daa5100"
+    }
+  ],
+  "execution": "V8 function probe, same function in Node wrapper (wrapper not run separately)",
+  "results": [
+    {
+      "name": "EAS provider ready",
+      "pass": true
+    },
+    {
+      "name": "selected task folder visible in status",
+      "pass": true
+    },
+    {
+      "name": "task capability remains false despite selected folder",
+      "pass": true
+    },
+    {
+      "name": "source-folder-inspect rejects unsupported task",
+      "pass": true
+    },
+    {
+      "name": "source-folder-prepare rejects unsupported task",
+      "pass": true
+    },
+    {
+      "name": "catalog does not advertise task-only folder",
+      "pass": true
+    },
+    {
+      "name": "unknown caller cannot query",
+      "pass": true
+    },
+    {
+      "name": "no mutation",
+      "pass": true
+    },
+    {
+      "name": "Google account recognized",
+      "pass": true
+    },
+    {
+      "name": "account enabled",
+      "pass": true
+    },
+    {
+      "name": "Google Tasks remains unavailable",
+      "pass": true
+    },
+    {
+      "name": "invalid protocol rejected",
+      "pass": true
+    }
+  ]
+}
