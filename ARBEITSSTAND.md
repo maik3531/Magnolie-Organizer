@@ -1,5 +1,32 @@
 # Aktueller Arbeitsstand
 
+## Animationen – Folgeabgleich nach Buchspeicherung (#336)
+
+Der geprüfte Quellpatch liegt auf `fix/336-book-save-continuity`, Quellcommit
+`3476ad13b9a7877bc7dd274f44307445adb9febb`, Basis
+`1621618ce8307cc862e476506546d058cfd73833` nach 2.0.34.
+Ein gesonderter geschützter Nachweis verbindet vollständig abgeschlossene
+Animationsumzüge mit späteren normalen Buchspeicherungen. Bekannte Originale
+werden auch nach neu aufgebauter Verbindung ohne Neudownload erkannt;
+historische Zuordnungen und Saved-Belege bleiben erhalten. Aktive Vergleiche
+enden bei einem Save, während neue Vergleiche den neuen Nachweis verwenden
+können. Wiederherstellung, unvollständiger Umzug und geänderte Identitäten
+bleiben gesperrt; alte Bestätigungen erhalten keine neue Schreibbefugnis.
+
+156 unterschiedliche Tests bestanden, einschließlich tatsächlichem nativen
+Speichern und Snapshot-Restore mit unverschlüsseltem und verschlüsseltem Buch.
+Zwei vorhandene IPC-Adaptertests sind durch gesperrte lokale Unix-Sockets in
+dieser Ausführungsumgebung blockiert; ihre Freigabe wurde automatisch abgelehnt.
+Der Mailpatch lässt sich gegen die Basis anwenden und ergibt exakt den geprüften
+Quellbaum. Ältere experimentelle Umzüge ohne Kontinuitätsanker werden nicht
+nachträglich freigegeben. Der private Bestandsumzug bleibt als Produktfunktion
+unverändert deaktiviert.
+
+[Patch, Prüfergebnisse und Übernahmeanleitung](patches/issue-336-book-save-continuity/README.md).
+Der nächste Integrationsschritt ist die Übernahme des verlinkten Quellcommits
+mit Gegenprüfung der zwei IPC-Fälle auf einer dafür geeigneten Umgebung.
+Paket- und Geräteabnahmen bleiben bei #336 beziehungsweise #914/#931/#933.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue

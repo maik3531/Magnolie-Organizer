@@ -1,0 +1,1039 @@
+{
+  "issue": 336,
+  "date": "2026-12-06",
+  "base_commit": "1621618ce8307cc862e476506546d058cfd73833",
+  "source_commit": "3476ad13b9a7877bc7dd274f44307445adb9febb",
+  "runtime": {
+    "python": "3.13.5",
+    "pytest": "9.2.0",
+    "gdk_pixbuf": "2.42.12"
+  },
+  "baseline": {
+    "test": "test_photo_review_and_version_publication_respect_the_original_relocation_owner[folder_then_same_bytes_save]",
+    "result": "1 passed; the original assertion confirms HOLD photo_relocation_original_book_changed",
+    "seconds": 5.97
+  },
+  "runs": [
+    {
+      "name": "combined",
+      "tests": 158,
+      "passed": 156,
+      "failed": 2,
+      "skipped": 0,
+      "seconds": 220.17,
+      "failure_cause": "Two existing IPC adapter tests could not create their temporary directory /tmp/opencode."
+    },
+    {
+      "name": "two_ipc_cases_after_directory_setup",
+      "tests": 2,
+      "passed": 0,
+      "failed": 2,
+      "seconds": 1.09,
+      "failure_cause": "The execution environment denies creation of local Unix sockets (EPERM)."
+    }
+  ],
+  "execution_permission": "A narrowly scoped escalation for these two IPC tests was rejected because sandbox escalation is disabled for this session.",
+  "unique_results": {
+    "passed": 156,
+    "environment_blocked": 2,
+    "skipped": 0
+  },
+  "modules": {
+    "magnolie-organizer.pruefungen.test_animation_target_routing": {
+      "passed": 7,
+      "environment_blocked": 0
+    },
+    "magnolie-organizer.pruefungen.test_media_book_continuity": {
+      "passed": 23,
+      "environment_blocked": 0
+    },
+    "magnolie-organizer.pruefungen.test_media_relocation_continuity": {
+      "passed": 5,
+      "environment_blocked": 0
+    },
+    "magnolie-organizer.pruefungen.test_media_relocation_journal": {
+      "passed": 47,
+      "environment_blocked": 0
+    },
+    "magnolie-organizer.pruefungen.test_media_retention_policy": {
+      "passed": 39,
+      "environment_blocked": 0
+    },
+    "magnolie-organizer.pruefungen.test_photo_animation_layout": {
+      "passed": 16,
+      "environment_blocked": 2
+    },
+    "magnolie-organizer.pruefungen.test_photo_version_workflow": {
+      "passed": 19,
+      "environment_blocked": 0
+    }
+  },
+  "patch": {
+    "file": "0001-336-book-save-continuity.patch",
+    "sha256": "eec640ca8375db8e1f6e5dc359ca2191bb009e2d75c058b953ec514159501431",
+    "apply_check": "passed",
+    "applied_tree": "61e5fdcfe9daf5107dece72961d902dd8fa09f1e",
+    "source_tree": "61e5fdcfe9daf5107dece72961d902dd8fa09f1e"
+  },
+  "source_files": {
+    "magnolie-organizer/bin/magnolie_media_relocation_journal.py": "e5d652f84f9526c4b443f2524e6497d5128e4235051ccf4eb0190e4d0770c0f5",
+    "magnolie-organizer/bin/magnolie_media_relocation_owner.py": "c81e58188e12c588556499540d6430f301c901b35cf9b99c89e33288e56f2761",
+    "magnolie-organizer/bin/magnolie_media_retention.py": "1cc20c6548e25d62f241ac8ea491dc777a268927d4b40c1bc2b9087c841ae302",
+    "magnolie-organizer/pruefungen/test_media_book_continuity.py": "f1ed0e865a322c61073f6039e83b10b2d87bd3e60a2f65edd4af5e1337b11151",
+    "magnolie-organizer/pruefungen/test_media_relocation_continuity.py": "de41b8b76a8a1059dcde2f0c9a5e76b83a5e6c415e5923c46daf222a27a16cb7",
+    "magnolie-organizer/pruefungen/test_media_retention_policy.py": "989fd42430dfa18b0fdc6357f095898a3d182dbfde099dc8cd5421da0de236e9",
+    "magnolie-organizer/pruefungen/test_photo_animation_layout.py": "ce2492d92bc19204d1dd782a7cecb1bc7a598107a1e6b791759a8dcec4405cdd",
+    "magnolie-organizer/pruefungen/test_photo_version_workflow.py": "d385cc75ae18a94023e038f177cfed024d7f31217bb6f0c933f904a120a3de40"
+  },
+  "cases": [
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_normal_saved_book_continues_the_original_read_anchor_after_reopen[same_inode-same_bytes]",
+      "seconds": 0.019,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_normal_saved_book_continues_the_original_read_anchor_after_reopen[same_inode-changed_bytes]",
+      "seconds": 0.013,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_normal_saved_book_continues_the_original_read_anchor_after_reopen[atomic_replacement-same_bytes]",
+      "seconds": 0.014,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_normal_saved_book_continues_the_original_read_anchor_after_reopen[atomic_replacement-changed_bytes]",
+      "seconds": 0.015,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_many_successive_saves_keep_one_original_anchor_instead_of_growing_history",
+      "seconds": 0.027,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_exact_old_revision_lookup_is_read_only_and_save_never_creates_a_missing_anchor",
+      "seconds": 0.007,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_anchor_registration_requires_original_revision_and_rolls_back_with_owner_transaction",
+      "seconds": 0.007,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_restore_of_identical_bytes_breaks_continuity_even_after_further_regular_saves[rewritten_same_inode]",
+      "seconds": 0.018,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_restore_of_identical_bytes_breaks_continuity_even_after_further_regular_saves[restored_new_inode]",
+      "seconds": 0.017,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_failed_native_save_does_not_restore_the_previous_anchor_on_a_later_save[failed_before_write]",
+      "seconds": 0.013,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_failed_native_save_does_not_restore_the_previous_anchor_on_a_later_save[failed_after_write]",
+      "seconds": 0.013,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_superseding_save_cannot_inherit_the_first_saves_continuity_token",
+      "seconds": 0.02,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_explicit_pause_is_not_a_normal_save_continuation",
+      "seconds": 0.008,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_failed_continuity_publication_rolls_back_both_derived_rows_but_preserves_the_saved_book",
+      "seconds": 0.012,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_lost_or_damaged_anchor_is_never_rebuilt_by_ordinary_save[missing]",
+      "seconds": 0.009,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_lost_or_damaged_anchor_is_never_rebuilt_by_ordinary_save[corrupt]",
+      "seconds": 0.008,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_lost_or_damaged_anchor_is_never_rebuilt_by_ordinary_save[changed_tag]",
+      "seconds": 0.011,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_continuity_is_bound_to_the_original_owner_and_cannot_replay_an_older_sealed_head",
+      "seconds": 0.019,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_same_key_database_replacement_cannot_adopt_a_foreign_inode_anchor",
+      "seconds": 0.011,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_authenticated_malformed_continuity_record_is_rejected_without_repair[extra_field]",
+      "seconds": 0.014,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_authenticated_malformed_continuity_record_is_rejected_without_repair[boolean_format]",
+      "seconds": 0.015,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_authenticated_malformed_continuity_record_is_rejected_without_repair[foreign_db]",
+      "seconds": 0.017,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_book_continuity",
+      "name": "test_authenticated_malformed_continuity_record_is_rejected_without_repair[hybrid_pending]",
+      "seconds": 0.012,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_continuity",
+      "name": "test_completed_comparison_pins_its_current_revision_and_native_owner[save]",
+      "seconds": 0.86,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_continuity",
+      "name": "test_completed_comparison_pins_its_current_revision_and_native_owner[restore]",
+      "seconds": 0.724,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_continuity",
+      "name": "test_completed_comparison_pins_its_current_revision_and_native_owner[lock]",
+      "seconds": 0.659,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_continuity",
+      "name": "test_save_continuity_never_admits_an_incomplete_selection[prepared_only]",
+      "seconds": 0.149,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_continuity",
+      "name": "test_save_continuity_never_admits_an_incomplete_selection[one_of_two_moved]",
+      "seconds": 0.465,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_media_copy_activity_blocks_cleanup_without_blocking_saved_book_writer",
+      "seconds": 0.032,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_exclusive_media_maintenance_holds_new_copy_and_releases_on_exception",
+      "seconds": 0.033,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_native_media_activity_is_cross_process_and_shared_copies_remain_nonblocking",
+      "seconds": 0.83,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_no_native_store_or_key_is_created_for_saving_settings",
+      "seconds": 0.001,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_foreground_restore_witness_does_not_block_other_phone_writes_and_is_not_cleanup_authority",
+      "seconds": 0.039,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_foreground_restore_witness_allows_long_video_but_expires_and_checks_native_lock",
+      "seconds": 0.033,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_foreground_restore_witness_rejects_changed_actual_book_bytes_without_policy_publication",
+      "seconds": 0.031,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_policy_is_absent_until_commit_then_persists_and_is_encrypted",
+      "seconds": 1.56,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_failed_book_save_leaves_old_positive_retention_paused",
+      "seconds": 1.653,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_postcommit_policy_error_is_repair_pending_not_a_failed_book_save",
+      "seconds": 1.84,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_stale_save_token_and_invalid_days_cannot_reenable_cleanup",
+      "seconds": 1.474,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_cross_owner_writer_lease_serializes_setting_change_before_byte_release",
+      "seconds": 1.461,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_tampered_policy_is_held_and_never_overwritten_by_save",
+      "seconds": 1.667,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_ui_list_stays_read_only_and_independent_maintenance_respects_saved_days",
+      "seconds": 1.633,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_maintenance_guard_withdrawal_holds_bytes_and_never_uses_phone_consent",
+      "seconds": 1.594,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_other_native_book_replacement_or_edit_cannot_inherit_cached_retention",
+      "seconds": 1.607,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_missing_key_beside_existing_database_cannot_skip_pre_save_pause",
+      "seconds": 1.768,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_actual_save_worker_publishes_only_after_commit_and_reports_derived_failure",
+      "seconds": 0.119,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_native_save_worker_keeps_relocation_read_continuity_but_restore_breaks_it[False]",
+      "seconds": 0.057,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_native_save_worker_keeps_relocation_read_continuity_but_restore_breaks_it[True]",
+      "seconds": 0.313,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_actual_automatic_session_runs_native_maintenance_before_source_discovery",
+      "seconds": 1.991,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_maintenance_preserves_existing_operation_and_byte_bounds[1-16]",
+      "seconds": 0.001,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_maintenance_preserves_existing_operation_and_byte_bounds[31457280-13]",
+      "seconds": 0.001,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_initial_automatic_maintenance_adopts_actual_saved_days_without_another_save[0]",
+      "seconds": 1.743,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_initial_automatic_maintenance_adopts_actual_saved_days_without_another_save[7]",
+      "seconds": 1.495,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_adoption_never_revives_a_failed_save_pause_and_rejects_raced_book",
+      "seconds": 1.523,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_actual_native_load_unlock_helper_adopts_saved_book_not_mutable_ui_data[False]",
+      "seconds": 0.029,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_actual_native_load_unlock_helper_adopts_saved_book_not_mutable_ui_data[True]",
+      "seconds": 0.097,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_nonfinite_book_cannot_publish_or_adopt_a_retention_policy[nan]",
+      "seconds": 1.472,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_nonfinite_book_cannot_publish_or_adopt_a_retention_policy[inf]",
+      "seconds": 1.472,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_nonfinite_book_cannot_publish_or_adopt_a_retention_policy[-inf]",
+      "seconds": 1.501,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_invalid_saved_book_is_not_adopted[{\"einstellungen\":{\"papierkorb\":{\"tage\":7,\"tage\":0}}}]",
+      "seconds": 1.49,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_invalid_saved_book_is_not_adopted[{\"einstellungen\":{\"papierkorb\":{\"tage\":7}},\"zeichnung\":{\"x\":1e400}}]",
+      "seconds": 1.351,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_invalid_saved_book_is_not_adopted[{\"einstellungen\":{\"papierkorb\":{\"tage\":7}},\"zeichnung\":]",
+      "seconds": 1.313,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_adoption_keeps_retention_days_integer_only[True]",
+      "seconds": 1.369,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_adoption_keeps_retention_days_integer_only[False]",
+      "seconds": 1.581,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_adoption_keeps_retention_days_integer_only[7.0]",
+      "seconds": 1.568,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_adoption_keeps_retention_days_integer_only[0.0]",
+      "seconds": 1.53,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_retention_policy",
+      "name": "test_adoption_keeps_retention_days_integer_only[7.5]",
+      "seconds": 1.543,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_protected_selection_reopens_after_fixture_rename_without_restarting_or_updating_mapping",
+      "seconds": 0.047,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_first_folder_attempt_is_bound_once_without_creating_a_folder[none]",
+      "seconds": 0.049,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_first_folder_attempt_is_bound_once_without_creating_a_folder[before_attempt_commit]",
+      "seconds": 0.047,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_first_folder_attempt_is_bound_once_without_creating_a_folder[after_attempt_commit]",
+      "seconds": 0.045,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_first_planned_folder_is_installed_no_replace_and_bound_to_its_inode[none]",
+      "seconds": 0.077,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_first_planned_folder_is_installed_no_replace_and_bound_to_its_inode[late_occupant]",
+      "seconds": 0.057,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_first_planned_folder_is_installed_no_replace_and_bound_to_its_inode[after_create_before_result]",
+      "seconds": 0.059,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_planned_child_uses_the_original_parent_result_without_replay[shared_chain]",
+      "seconds": 0.136,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_planned_child_uses_the_original_parent_result_without_replay[replaced_parent]",
+      "seconds": 0.077,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_completed_folder_plan_materializes_only_unchanged_original_endpoints[original]",
+      "seconds": 0.152,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_completed_folder_plan_materializes_only_unchanged_original_endpoints[edit_after_folder_creation]",
+      "seconds": 0.154,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_original_folder_approval_binds_exact_prepared_journal_without_rename[both_stores]",
+      "seconds": 0.276,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_original_folder_approval_binds_exact_prepared_journal_without_rename[journal_only]",
+      "seconds": 0.251,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_folder_approval_binds_media_attempt_and_result_without_restart_move[none]",
+      "seconds": 0.718,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_folder_approval_binds_media_attempt_and_result_without_restart_move[before_attempt_owner]",
+      "seconds": 0.32,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_folder_approval_binds_media_attempt_and_result_without_restart_move[before_outcome_owner]",
+      "seconds": 0.463,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_confirmed_intent_is_independent_of_the_journal_and_survives_reopen",
+      "seconds": 0.041,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_owner_intent_holds_busy_lane_withdrawn_confirmation_and_stale_book",
+      "seconds": 0.035,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_owner_intent_fails_closed_after_row_loss",
+      "seconds": 0.04,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_preparation_is_bound_to_original_owner_checkpoint_before_restart",
+      "seconds": 0.176,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_journal_committed_without_outer_checkpoint_cannot_be_adopted",
+      "seconds": 0.104,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_original_selection_pins_attempt_before_rename_and_outcome_after_sync[None]",
+      "seconds": 0.728,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_original_selection_pins_attempt_before_rename_and_outcome_after_sync[attempt]",
+      "seconds": 0.219,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_original_selection_pins_attempt_before_rename_and_outcome_after_sync[outcome]",
+      "seconds": 0.433,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_original_selection_pins_attempt_before_rename_and_outcome_after_sync[withdraw_after_attempt]",
+      "seconds": 0.278,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_confirmation_cut_cannot_return_move_authority_or_bootstrap_journal[before_commit]",
+      "seconds": 0.035,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_confirmation_cut_cannot_return_move_authority_or_bootstrap_journal[after_commit]",
+      "seconds": 0.051,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_foreign_occupant_or_withdrawal_never_prepares_partial_journal",
+      "seconds": 0.03,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_withdrawn_after_first_protected_member_write_rolls_back_the_whole_selection",
+      "seconds": 0.034,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_missing_operation_member_is_not_an_empty_journal_on_reopen",
+      "seconds": 0.038,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_exact_checkpoint_holds_if_the_whole_journal_is_missing",
+      "seconds": 0.035,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_restart_inspection_needs_the_external_checkpoint_and_classifies_the_whole_selection",
+      "seconds": 0.108,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_terminal_commit_keeps_the_original_preparation_and_rejects_replay",
+      "seconds": 0.068,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_anchor_holds_a_changed_or_interrupted_independent_checkpoint[database_rollback]",
+      "seconds": 0.042,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_anchor_holds_a_changed_or_interrupted_independent_checkpoint[before_database_commit]",
+      "seconds": 0.098,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_anchor_holds_a_changed_or_interrupted_independent_checkpoint[missing_anchor]",
+      "seconds": 0.036,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_anchor_holds_a_changed_or_interrupted_independent_checkpoint[truncated_anchor]",
+      "seconds": 0.038,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_terminal_parent_sync_failure_keeps_the_original_outcome_pending",
+      "seconds": 0.037,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_terminal_target_replaced_during_directory_sync_is_not_credited",
+      "seconds": 0.038,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_relocation_modules_follow_the_existing_optional_photo_composition",
+      "seconds": 0.0,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_native_animation_rename_preserves_inode_bytes_mode_and_mtime",
+      "seconds": 0.086,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_native_move_does_not_spend_attempt_when_case_alias_already_occupies_target",
+      "seconds": 0.039,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_spent_native_attempt_cannot_replay_after_failure_or_revocation[late_collision]",
+      "seconds": 0.07,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_spent_native_attempt_cannot_replay_after_failure_or_revocation[late_case_alias]",
+      "seconds": 0.072,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_spent_native_attempt_cannot_replay_after_failure_or_revocation[revoked_after_spend]",
+      "seconds": 0.066,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_spent_native_attempt_cannot_replay_after_failure_or_revocation[interrupted_after_rename]",
+      "seconds": 0.079,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_media_relocation_journal",
+      "name": "test_native_move_requires_original_saved_book_and_exclusive_media_lane",
+      "seconds": 0.045,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_relocation_original_lookup_uses_exact_historical_root_not_version_head",
+      "seconds": 4.958,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_changed_phone_versions_publish_without_replacement_and_preserve_all_receipts_and_pc_crops",
+      "seconds": 10.19,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_version_clean_stop_resumes_only_with_exact_current_parent[unchanged_parent]",
+      "seconds": 5.829,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_version_clean_stop_resumes_only_with_exact_current_parent[edited_parent]",
+      "seconds": 4.78,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_existing_version_target_is_not_adopted_or_overwritten_and_original_head_stays_unchanged",
+      "seconds": 4.216,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_restart_uses_immutable_receipts_for_original_and_version_without_republication",
+      "seconds": 5.206,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_mixed_new_photo_and_changed_version_share_real_batch_without_replacing_old_target",
+      "seconds": 6.238,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_pc_edit_during_version_download_is_held_before_publication_or_head_advance",
+      "seconds": 3.989,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_photo_review_and_version_publication_respect_the_original_relocation_owner[intent_only]",
+      "seconds": 2.692,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_photo_review_and_version_publication_respect_the_original_relocation_owner[completed_move]",
+      "seconds": 8.696,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_photo_review_and_version_publication_respect_the_original_relocation_owner[independent_receive]",
+      "seconds": 6.863,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_photo_review_and_version_publication_respect_the_original_relocation_owner[version_alias]",
+      "seconds": 7.783,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_photo_review_and_version_publication_respect_the_original_relocation_owner[folder_completed]",
+      "seconds": 4.899,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_photo_review_and_version_publication_respect_the_original_relocation_owner[folder_then_book_save]",
+      "seconds": 9.848,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_photo_review_and_version_publication_respect_the_original_relocation_owner[folder_then_same_bytes_save]",
+      "seconds": 10.145,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_photo_review_and_version_publication_respect_the_original_relocation_owner[folder_then_same_bytes_restore]",
+      "seconds": 6.325,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_photo_review_and_version_publication_respect_the_original_relocation_owner[folder_then_restore_and_save]",
+      "seconds": 6.35,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_photo_review_and_version_publication_respect_the_original_relocation_owner[folder_then_replaced_target]",
+      "seconds": 6.528,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_version_workflow",
+      "name": "test_photo_review_and_version_publication_respect_the_original_relocation_owner[folder_then_replaced_mapping]",
+      "seconds": 5.766,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_special_folder_origin_uses_authenticated_manifest_not_the_album_prefix[False]",
+      "seconds": 2.169,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_special_folder_origin_uses_authenticated_manifest_not_the_album_prefix[True]",
+      "seconds": 2.506,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_saved_job_and_edited_animation_can_prepare_exact_local_journal_without_touching_receive_history[journal]",
+      "seconds": 6.243,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_saved_job_and_edited_animation_can_prepare_exact_local_journal_without_touching_receive_history[confirmed_owner]",
+      "seconds": 7.326,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_saved_job_and_edited_animation_can_prepare_exact_local_journal_without_touching_receive_history[confirmed_owner_after_save]",
+      "seconds": 7.04,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_native_gif_selection_freezes_only_the_exact_checked_originals_without_writing",
+      "seconds": 6.139,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_gtk_layout_applies_only_to_new_animations_and_preserves_pc_edits_and_original_grants[animations_only]",
+      "seconds": 0.211,
+      "result": "environment_blocked"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_gtk_layout_applies_only_to_new_animations_and_preserves_pc_edits_and_original_grants[camera_and_animations]",
+      "seconds": 0.211,
+      "result": "environment_blocked"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_layout_change_keeps_stopped_original_acceptance_and_resume_target",
+      "seconds": 4.659,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_future_layout_requires_explicit_keep_existing_decision[None]",
+      "seconds": 0.04,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_future_layout_requires_explicit_keep_existing_decision[move_existing]",
+      "seconds": 0.04,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_future_layout_requires_explicit_keep_existing_decision[copy_existing]",
+      "seconds": 0.043,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_future_layout_requires_explicit_keep_existing_decision[True]",
+      "seconds": 0.037,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_layout_service_refuses_implicit_or_unimplemented_historical_decisions[body0]",
+      "seconds": 0.029,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_layout_service_refuses_implicit_or_unimplemented_historical_decisions[body1]",
+      "seconds": 0.032,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_layout_service_refuses_implicit_or_unimplemented_historical_decisions[body2]",
+      "seconds": 0.03,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_layout_service_refuses_implicit_or_unimplemented_historical_decisions[body3]",
+      "seconds": 0.032,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_photo_animation_layout",
+      "name": "test_idempotent_layout_still_requires_live_explicit_native_action",
+      "seconds": 0.041,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_animation_target_routing",
+      "name": "test_new_animation_and_static_image_use_exact_native_targets_saved_mappings_and_fresh_recovery[False]",
+      "seconds": 2.551,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_animation_target_routing",
+      "name": "test_new_animation_and_static_image_use_exact_native_targets_saved_mappings_and_fresh_recovery[True]",
+      "seconds": 2.571,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_animation_target_routing",
+      "name": "test_routed_target_collision_is_rejected_before_any_job_or_target_is_created",
+      "seconds": 0.326,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_animation_target_routing",
+      "name": "test_new_animation_cannot_overwrite_existing_user_file_in_special_folder",
+      "seconds": 1.172,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_animation_target_routing",
+      "name": "test_animation_preference_without_correlated_media_cannot_fall_back_to_unrouted_legacy_target",
+      "seconds": 0.065,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_animation_target_routing",
+      "name": "test_grouping_change_keeps_original_mapping_and_location_without_new_copy_or_move[False]",
+      "seconds": 2.201,
+      "result": "passed"
+    },
+    {
+      "module": "magnolie-organizer.pruefungen.test_animation_target_routing",
+      "name": "test_grouping_change_keeps_original_mapping_and_location_without_new_copy_or_move[True]",
+      "seconds": 2.082,
+      "result": "passed"
+    }
+  ],
+  "scope": "Actual Linux source methods, real protected stores and synthetic media/native connection fixtures; no installed-package or physical-device acceptance."
+}

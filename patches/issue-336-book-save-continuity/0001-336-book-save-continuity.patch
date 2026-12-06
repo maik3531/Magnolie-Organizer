@@ -1,0 +1,930 @@
+From 3476ad13b9a7877bc7dd274f44307445adb9febb Mon Sep 17 00:00:00 2001
+From: maik3531 <154642264+maik3531@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 14:55:06 +0100
+Subject: [PATCH] Preserve completed animation comparisons across book saves
+ (Refs #336)
+
+Keep an independently sealed read-continuity anchor for the original relocation owner. Advance it only across the native ordinary-save boundary, pin each comparison to its current revision, and retain exact original revision checks for writes. Cover native encrypted/plain saves and restore, restart, interrupted moves, revoked readers, mappings, target identity, and failed or superseded saves.
+
+Validation: 156 tests passed; two existing local IPC adapter tests could not execute because this environment denies Unix sockets. All added and updated book-continuity regressions passed.
+---
+ .../bin/magnolie_media_relocation_journal.py  |  24 +-
+ .../bin/magnolie_media_relocation_owner.py    |  19 +-
+ .../bin/magnolie_media_retention.py           |  98 +++++-
+ .../pruefungen/test_media_book_continuity.py  | 312 ++++++++++++++++++
+ .../test_media_relocation_continuity.py       |  98 ++++++
+ .../pruefungen/test_media_retention_policy.py |  55 +++
+ .../pruefungen/test_photo_animation_layout.py |  14 +-
+ .../pruefungen/test_photo_version_workflow.py |  92 +++++-
+ 8 files changed, 690 insertions(+), 22 deletions(-)
+ create mode 100644 magnolie-organizer/pruefungen/test_media_book_continuity.py
+ create mode 100644 magnolie-organizer/pruefungen/test_media_relocation_continuity.py
+
+diff --git a/magnolie-organizer/bin/magnolie_media_relocation_journal.py b/magnolie-organizer/bin/magnolie_media_relocation_journal.py
+index c6b31c736bec6d9750bcde2384c2d78081eb8a52..ffb056399534d759a784e37b38d9d103bc1d7ca8 100644
+--- a/magnolie-organizer/bin/magnolie_media_relocation_journal.py
++++ b/magnolie-organizer/bin/magnolie_media_relocation_journal.py
+@@ -229,11 +229,26 @@ class ProtectedMediaRelocationJournal(ProtectedPhotoPreferences):
+         if (type(expected) is not RelocationOwnerCheckpoint or type(destination) is not NativeAcceptedDestination
+                 or not callable(require_original)):
+             raise TransferError('photo_relocation_original_checkpoint_required')
+-        with NativeMediaRetention(self._native_directory()) as retention:
++        from magnolie_media_relocation_owner import ProtectedRelocationOwner
++        with ProtectedRelocationOwner(self._authority) as retention:
++            book_version=retention.saved_book_version();continuation=None
++            if book_version!=expected.book_sha256:
++                # Only the independent original owner can connect a completed
++                # move to a later ordinary save. A journal checkpoint alone
++                # must never establish this continuity after restart.
++                continuation=retention._read_comparison_checkpoint()
++                folder,intent,witness=continuation
++                if (intent is None or witness!=expected
++                        or retention._comparison_book_version(folder or intent)!=book_version):
++                    raise TransferError('photo_relocation_original_book_changed')
+             def current_book():
+                 if require_original() is not True:raise TransferError('photo_relocation_original_owner_ended')
+-                if retention.saved_book_version()!=expected.book_sha256:
++                if retention.saved_book_version()!=book_version:
+                     raise TransferError('photo_relocation_original_book_changed')
++                if continuation is not None:
++                    if (retention._read_comparison_checkpoint()!=continuation
++                            or retention._comparison_book_version(folder or intent)!=book_version):
++                        raise TransferError('photo_relocation_original_book_changed')
+                 return True
+             with retention.activity(current_book) as lease:
+                 if lease is None:raise TransferError('photo_relocation_activity_busy')
+@@ -245,6 +260,11 @@ class ProtectedMediaRelocationJournal(ProtectedPhotoPreferences):
+                         self._schema();before=self._anchored_snapshot();current()
+                         if not before.records or RelocationOwnerCheckpoint.from_snapshot(before,destination)!=expected:
+                             raise TransferError('photo_relocation_original_journal_changed')
++                        ordinals=tuple(range(len(before.records)))
++                        if continuation is not None and (before.attempts!=ordinals
++                                or tuple(i for i,_ in before.outcomes)!=ordinals
++                                or any(record.phase!='moved' for _,record in before.outcomes)):
++                            raise TransferError('photo_relocation_selection_held')
+                         outcomes=dict(before.outcomes);attempts=set(before.attempts);observations=[]
+                         for ordinal,record in enumerate(before.records):
+                             state='held'
+diff --git a/magnolie-organizer/bin/magnolie_media_relocation_owner.py b/magnolie-organizer/bin/magnolie_media_relocation_owner.py
+index bb206525af4caf326b8085d10cbeda2347ed183f..81d9ddf64dc58226240919fd3bcdfd2f6f9bb72b 100644
+--- a/magnolie-organizer/bin/magnolie_media_relocation_owner.py
++++ b/magnolie-organizer/bin/magnolie_media_relocation_owner.py
+@@ -90,6 +90,13 @@ class ProtectedRelocationOwner(NativeMediaRetention):
+         identity=self._authority.identity
+         return [identity.receiver_id,identity.receiver_identity_sha256,peer.peer_id,peer.identity_sha256,peer.pairing_epoch]
+ 
++    def _book_continuity_owner(self,intent):
++        return sha256(b'magnolie-relocation-book-owner-v1\0'+canonical(
++            dict(subject=self._subject(),intent=intent.wire()))).hexdigest()
++
++    def _comparison_book_version(self,intent):
++        return self._relocation_book_version(intent.book_sha256,self._book_continuity_owner(intent))
++
+     def _read_intent(self):
+         if self._held:raise TransferError('photo_relocation_owner_held')
+         subject=self._subject()
+@@ -189,6 +196,7 @@ class ProtectedRelocationOwner(NativeMediaRetention):
+                 if self._read_intent() is not None:raise TransferError('photo_relocation_owner_already_recorded')
+                 blob=self._protection.seal(canonical(dict(db=list(self._identity),subject=subject,intent=intent.wire())),self._FOLDER_DOMAIN)
+                 self._db.execute('INSERT INTO meta(key,value) VALUES(?,?)',(self._FOLDER_KEY,blob))
++                self._pin_relocation_book(intent.book_sha256,self._book_continuity_owner(intent))
+                 lease()
+             if self.read_folder_intent()!=intent or journal.read()!=empty:
+                 raise TransferError('photo_relocation_original_owner_changed')
+@@ -448,6 +456,7 @@ class ProtectedRelocationOwner(NativeMediaRetention):
+                 if self._read_intent() is not None:raise TransferError('photo_relocation_owner_already_recorded')
+                 blob=self._protection.seal(canonical(dict(db=list(self._identity),subject=subject,intent=intent.wire())),self._INTENT_DOMAIN)
+                 self._db.execute('INSERT INTO meta(key,value) VALUES(?,?)',(self._INTENT_KEY,blob))
++                self._pin_relocation_book(intent.book_sha256,self._book_continuity_owner(intent))
+                 lease()
+             self.require_intent(intent);lease()
+             yield intent,lease
+@@ -640,10 +649,11 @@ class ProtectedRelocationOwner(NativeMediaRetention):
+         if mapping.protected_record_sha256 not in intent.mappings or relocation_destination_digest(mapping.destination)!=intent.destination_sha256:
+             raise TransferError('photo_relocation_original_receipt_changed')
+         witness=self.require_checkpoint(intent)
++        book_version=None
+ 
+         def current():
+             if require_original() is not True:return False
+-            if self.saved_book_version()!=intent.book_sha256:
++            if book_version is not None and self._comparison_book_version(intent)!=book_version:
+                 raise TransferError('photo_relocation_original_book_changed')
+             if self.require_checkpoint(intent)!=witness:
+                 raise TransferError('photo_relocation_original_checkpoint_changed')
+@@ -658,6 +668,8 @@ class ProtectedRelocationOwner(NativeMediaRetention):
+         if (snapshot.attempts!=ordinals or tuple(i for i,_ in snapshot.outcomes)!=ordinals
+                 or any(record.phase!='moved' for _,record in snapshot.outcomes)):
+             raise TransferError('photo_relocation_selection_held')
++        book_version=self._comparison_book_version(intent)
++        if not current():raise TransferError('photo_relocation_original_owner_ended')
+         return journal.observe_moved_saved_target(snapshot,mapping,accepted,receipt,current_binding,require_original=current)
+ 
+ 
+@@ -665,7 +677,7 @@ class RelocationComparison:
+     """Read-only comparison view inside the caller's existing media lane."""
+     def __init__(self,owner,journal,require_activity,mappings):
+         self._owner=owner;self._journal=journal;self._activity=require_activity
+-        self._mappings=mappings;self._roots=None
++        self._mappings=mappings;self._roots=None;self._book_version=None
+         require_activity()
+         self._folder,self._intent,self._witness=owner._read_comparison_checkpoint()
+         self._snapshot=journal.read()
+@@ -683,6 +695,7 @@ class RelocationComparison:
+             if (snapshot.attempts!=ordinals or tuple(i for i,_ in snapshot.outcomes)!=ordinals
+                     or any(record.phase!='moved' for _,record in snapshot.outcomes)):
+                 raise TransferError('photo_relocation_selection_held')
++            self._book_version=owner._comparison_book_version(self._folder or intent)
+         self._current()
+ 
+     def _current(self):
+@@ -690,7 +703,7 @@ class RelocationComparison:
+         if self._folder is None and self._owner.read_intent()!=self._intent:
+             raise TransferError('photo_relocation_original_owner_changed')
+         if self._intent is not None:
+-            if self._owner.saved_book_version()!=self._intent.book_sha256:
++            if self._owner._comparison_book_version(self._folder or self._intent)!=self._book_version:
+                 raise TransferError('photo_relocation_original_book_changed')
+             if self._folder is None:
+                 checkpoint_matches=self._owner.require_checkpoint(self._intent)==self._witness
+diff --git a/magnolie-organizer/bin/magnolie_media_retention.py b/magnolie-organizer/bin/magnolie_media_retention.py
+index bff6effeab77acd170143e983f729d82c9d8b014..7856796dbe51728bfc0b1f5fe2c5f5e5e7523c2b 100644
+--- a/magnolie-organizer/bin/magnolie_media_retention.py
++++ b/magnolie-organizer/bin/magnolie_media_retention.py
+@@ -100,6 +100,8 @@ class NativeMediaActivity:
+ class NativeMediaRetention(NativeMediaActivity):
+     KEY='media_trash_retention:local:v1'
+     DOMAIN='media-trash-retention-v1/local'
++    _RELOCATION_BOOK_KEY='media_relocation_book:local:v1'
++    _RELOCATION_BOOK_DOMAIN='media-relocation-book-v1/local'
+     MAX_ACTIVE_COPY_SECONDS=2*60*60
+ 
+     def __init__(self,native_directory):
+@@ -161,10 +163,93 @@ class NativeMediaRetention(NativeMediaActivity):
+         self._db.execute('INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)',(self.KEY,blob))
+         if self._read()!=value:raise TransferError('media_retention_readback_failed')
+ 
++    def _read_relocation_book(self):
++        """Independent read continuity, never a saved receipt or move permit."""
++        self._fresh()
++        row=self._db.execute('SELECT value FROM meta WHERE key=?',(self._RELOCATION_BOOK_KEY,)).fetchone()
++        if row is None:return None
++        blob,=row
++        if type(blob) is not bytes or not 28<=len(blob)<=4096:
++            raise TransferError('photo_relocation_invalid_book_continuity')
++        plain=self._protection.unseal(blob,self._RELOCATION_BOOK_DOMAIN);value=strict_json(plain)
++        def digest(item):
++            return type(item) is str and len(item)==64 and all(char in '0123456789abcdef' for char in item)
++        if (type(value) is not dict or set(value)!={'format','db','owner_sha256','original_version','current_version','pending_token'}
++                or type(value['format']) is not int or value['format']!=1
++                or type(value['db']) is not list or any(type(number) is not int for number in value['db'])
++                or value['db']!=list(self._identity) or canonical(value)!=plain
++                or not digest(value['owner_sha256']) or not digest(value['original_version'])
++                or value['current_version'] is not None and not digest(value['current_version'])
++                or value['pending_token'] is not None and not digest(value['pending_token'])
++                or value['current_version'] is not None and value['pending_token'] is not None):
++            raise TransferError('photo_relocation_invalid_book_continuity')
++        self._fresh()
++        if self._db.execute('SELECT value FROM meta WHERE key=?',(self._RELOCATION_BOOK_KEY,)).fetchone()!=row:
++            raise TransferError('photo_relocation_original_book_changed')
++        return value
++
++    def _write_relocation_book(self,value):
++        if not self._db.in_transaction:raise TransferError('photo_relocation_original_owner_required')
++        blob=self._protection.seal(canonical(value),self._RELOCATION_BOOK_DOMAIN)
++        self._db.execute('INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)',(self._RELOCATION_BOOK_KEY,blob))
++        if self._read_relocation_book()!=value:raise TransferError('photo_relocation_original_book_changed')
++
++    def _pin_relocation_book(self,book_version,owner_sha256):
++        """Called in the original confirmed owner's transaction, before moving.
++
++        One bounded anchor follows that exact operation. Readers never create
++        or repair it from a journal, and historical records remain immutable.
++        """
++        if not self._db.in_transaction or self.saved_book_version()!=book_version:
++            raise TransferError('photo_relocation_original_book_changed')
++        if self._read_relocation_book() is not None:
++            raise TransferError('photo_relocation_owner_already_recorded')
++        self._write_relocation_book(dict(format=1,db=list(self._identity),owner_sha256=owner_sha256,
++            original_version=book_version,current_version=book_version,pending_token=None))
++
++    def _relocation_book_version(self,book_version,owner_sha256):
++        """Recognize a prior revision only for a separately proven terminal read.
++
++        Return the CURRENT exact revision so a reader can pin it for its entire
++        operation. A normal save may admit a new comparison, not prolong one.
++        """
++        current=self.saved_book_version()
++        if current!=book_version:
++            value=self._read_relocation_book()
++            if (value is None or value['original_version']!=book_version or value['owner_sha256']!=owner_sha256
++                    or value['current_version']!=current or value['pending_token'] is not None
++                    or self.saved_book_version()!=current):
++                raise TransferError('photo_relocation_original_book_changed')
++        return current
++
++    def _relocation_book_for_save(self):
++        try:return self._read_relocation_book()
++        except Exception:
++            # A damaged optional anchor holds relocation reads, not the user's
++            # book save. Leave it untouched; never bootstrap a replacement.
++            return None
++
+     def pause(self):
++        """Retire the current saved revision without promising continuity."""
++        return self._pause(continuing_save=False)
++
++    def _pause_for_save(self):
++        return self._pause(continuing_save=True)
++
++    def _pause(self,*,continuing_save):
+         with self._transaction():
+-            self._read() # Never overwrite an unauthenticated/corrupt policy.
++            previous=self._read() # Never overwrite an unauthenticated/corrupt policy.
+             token=secrets.token_hex(32)
++            continuity=self._relocation_book_for_save()
++            if continuity is not None:
++                continues=(continuing_save and previous is not None and previous['days'] is not None
++                    and continuity['pending_token'] is None
++                    and continuity['current_version']==sha256(canonical(previous)).hexdigest())
++                if continues:
++                    try:continues=self._book_file()==previous['book_file']
++                    except (OSError,TransferError):continues=False
++                self._write_relocation_book(dict(continuity,current_version=None,
++                    pending_token=token if continues else None))
+             self._write(dict(format=1,token=token,days=None,book_sha256=None,book_file=None))
+         return token
+ 
+@@ -180,8 +265,13 @@ class NativeMediaRetention(NativeMediaActivity):
+             current=self._read()
+             if current is None or current['token']!=token or current['days'] is not None:
+                 raise TransferError('media_retention_save_superseded')
+-            self._write(dict(format=1,token=token,days=days,book_sha256=book_hash(saved_book),
+-                book_file=self._book_file()))
++            value=dict(format=1,token=token,days=days,book_sha256=book_hash(saved_book),
++                book_file=self._book_file())
++            continuity=self._relocation_book_for_save()
++            self._write(value)
++            if continuity is not None and continuity['pending_token']==token:
++                self._write_relocation_book(dict(continuity,current_version=sha256(canonical(value)).hexdigest(),
++                    pending_token=None))
+ 
+     def adopt_existing_saved(self,decode_book=None,current=lambda:True):
+         """First adoption only, from the actual fixed native file, never the UI.
+@@ -297,7 +387,7 @@ def saved_book_retention(native_directory,saved_book):
+         if os.path.lexists(Path(native_directory)/'phone.db'):raise
+         yield result;return # No phone root/key/database creation just for settings.
+     try:
+-        token=policy.pause()
++        token=policy._pause_for_save()
+         yield result
+         try:policy.publish_saved(token,saved_book)
+         except Exception as error:result['repair_error']=type(error).__name__
+diff --git a/magnolie-organizer/pruefungen/test_media_book_continuity.py b/magnolie-organizer/pruefungen/test_media_book_continuity.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..b7970a358a9af22573b26afd701154c395cff112
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_media_book_continuity.py
+@@ -0,0 +1,312 @@
++"""Saved-book continuity follows native saves, never restores or move grants."""
++from contextlib import closing
++from hashlib import sha256
++import os
++from pathlib import Path
++import sqlite3
++import sys
++
++import pytest
++from cryptography.exceptions import InvalidTag
++
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'bin'))
++from magnolie_file_transfer import TransferError
++from magnolie_media_retention import NativeMediaRetention,saved_book_retention
++from magnolie_native_book_json import canonical_book
++from magnolie_telefon import PhoneStore,canonical
++
++
++OWNER=sha256(b'synthetic independently confirmed relocation owner').hexdigest()
++
++
++def book(note='original note'):
++    return dict(einstellungen=dict(papierkorb=dict(an=True,tage=0)),notizen=[dict(text=note)])
++
++
++@pytest.fixture
++def saved_native_book(tmp_path):
++    directory=tmp_path/'telefon'
++    PhoneStore(str(directory),'Synthetic book continuity')
++    path=tmp_path/'daten.json';path.write_bytes(canonical_book(book()));path.chmod(0o600)
++    with NativeMediaRetention(str(directory)) as policy:
++        assert policy.adopt_existing_saved()
++        assert policy._read_relocation_book() is None
++    return directory,path
++
++
++def pin(directory):
++    with NativeMediaRetention(str(directory)) as policy:
++        original=policy.saved_book_version()
++        with policy._transaction():policy._pin_relocation_book(original,OWNER)
++        assert policy._relocation_book_version(original,OWNER)==original
++    return original
++
++
++def replace_book(path,raw):
++    """Use a new private inode, as the real atomic book writer does."""
++    temporary=path.with_name('synthetic-book-save.tmp')
++    fd=os.open(temporary,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_CLOEXEC,0o600)
++    with os.fdopen(fd,'wb') as target:
++        target.write(raw);target.flush();os.fsync(target.fileno())
++    os.replace(temporary,path)
++    fd=os.open(path.parent,os.O_RDONLY|os.O_DIRECTORY|os.O_CLOEXEC)
++    try:os.fsync(fd)
++    finally:os.close(fd)
++
++
++def save(directory,path,value,*,atomic=True):
++    raw=canonical_book(value)
++    with saved_book_retention(str(directory),value) as result:
++        if atomic:replace_book(path,raw)
++        else:path.write_bytes(raw)
++    assert result=={}
++    assert path.read_bytes()==raw
++
++
++def stored_anchor(policy):
++    return policy._db.execute('SELECT value FROM meta WHERE key=?',(policy._RELOCATION_BOOK_KEY,)).fetchone()
++
++
++@pytest.mark.parametrize('changed',[False,True],ids=['same_bytes','changed_bytes'])
++@pytest.mark.parametrize('atomic',[False,True],ids=['same_inode','atomic_replacement'])
++def test_normal_saved_book_continues_the_original_read_anchor_after_reopen(saved_native_book,changed,atomic):
++    directory,path=saved_native_book;original=pin(directory)
++    before=path.stat().st_ino;value=book('unrelated note change' if changed else 'original note')
++    save(directory,path,value,atomic=atomic)
++    with NativeMediaRetention(str(directory)) as policy:
++        current=policy.saved_book_version()
++        assert current!=original
++        assert policy._relocation_book_version(original,OWNER)==current
++        anchor=policy._read_relocation_book()
++        assert (anchor['original_version'],anchor['current_version'],anchor['pending_token'])==(original,current,None)
++        cipher,=stored_anchor(policy)
++        assert original.encode() not in cipher and OWNER.encode() not in cipher
++    assert (path.stat().st_ino!=before) is atomic
++    with NativeMediaRetention(str(directory)) as reopened:
++        assert reopened._relocation_book_version(original,OWNER)==current
++        assert reopened._read_relocation_book()==anchor
++
++
++def test_many_successive_saves_keep_one_original_anchor_instead_of_growing_history(saved_native_book):
++    directory,path=saved_native_book;original=pin(directory);versions={original}
++    for number in range(4):
++        save(directory,path,book('edit '+str(number)))
++        with NativeMediaRetention(str(directory)) as policy:
++            current=policy.saved_book_version();assert current not in versions;versions.add(current)
++            assert policy._relocation_book_version(original,OWNER)==current
++            anchor=policy._read_relocation_book()
++            assert anchor['original_version']==original and anchor['owner_sha256']==OWNER
++            assert policy._db.execute('SELECT COUNT(*) FROM meta WHERE key=?',
++                (policy._RELOCATION_BOOK_KEY,)).fetchone()==(1,)
++            assert len(stored_anchor(policy)[0])<=4096
++
++
++def test_exact_old_revision_lookup_is_read_only_and_save_never_creates_a_missing_anchor(saved_native_book):
++    directory,path=saved_native_book
++    with NativeMediaRetention(str(directory)) as policy:
++        original=policy.saved_book_version();before=tuple(policy._db.execute('SELECT key,value FROM meta ORDER BY key'))
++        assert policy._relocation_book_version(original,OWNER)==original
++        assert tuple(policy._db.execute('SELECT key,value FROM meta ORDER BY key'))==before
++        assert stored_anchor(policy) is None
++    save(directory,path,book('ordinary save without an operation'))
++    with NativeMediaRetention(str(directory)) as policy:
++        assert stored_anchor(policy) is None
++        with pytest.raises(TransferError,match='original_book_changed'):
++            policy._relocation_book_version(original,OWNER)
++        assert stored_anchor(policy) is None
++
++
++def test_anchor_registration_requires_original_revision_and_rolls_back_with_owner_transaction(saved_native_book):
++    directory,_=saved_native_book
++    with NativeMediaRetention(str(directory)) as policy:
++        original=policy.saved_book_version()
++        with pytest.raises(TransferError):policy._pin_relocation_book(original,OWNER)
++        assert stored_anchor(policy) is None
++        with pytest.raises(TransferError):
++            with policy._transaction():policy._pin_relocation_book('f'*64,OWNER)
++        assert stored_anchor(policy) is None
++        with pytest.raises(RuntimeError,match='owner preparation interrupted'):
++            with policy._transaction():
++                policy._pin_relocation_book(original,OWNER)
++                raise RuntimeError('owner preparation interrupted')
++        assert stored_anchor(policy) is None
++        with policy._transaction():policy._pin_relocation_book(original,OWNER)
++        before=stored_anchor(policy)
++        with pytest.raises(TransferError,match='owner_already_recorded'):
++            with policy._transaction():policy._pin_relocation_book(original,'b'*64)
++        assert stored_anchor(policy)==before
++
++
++@pytest.mark.parametrize('atomic',[False,True],ids=['rewritten_same_inode','restored_new_inode'])
++def test_restore_of_identical_bytes_breaks_continuity_even_after_further_regular_saves(saved_native_book,atomic):
++    directory,path=saved_native_book;original=pin(directory)
++    save(directory,path,book('saved before restore'))
++    raw=path.read_bytes()
++    if atomic:replace_book(path,raw)
++    else:path.write_bytes(raw)
++    assert path.read_bytes()==raw
++    with NativeMediaRetention(str(directory)) as policy:
++        with pytest.raises(TransferError,match='book_changed'):
++            policy._relocation_book_version(original,OWNER)
++    for note in ('saved before restore','later ordinary edit'):
++        save(directory,path,book(note))
++        with NativeMediaRetention(str(directory)) as policy:
++            assert policy.saved_book_version()!=original
++            with pytest.raises(TransferError,match='original_book_changed'):
++                policy._relocation_book_version(original,OWNER)
++            anchor=policy._read_relocation_book()
++            assert anchor['current_version'] is None and anchor['pending_token'] is None
++
++
++@pytest.mark.parametrize('written',[False,True],ids=['failed_before_write','failed_after_write'])
++def test_failed_native_save_does_not_restore_the_previous_anchor_on_a_later_save(saved_native_book,written):
++    directory,path=saved_native_book;original=pin(directory)
++    with pytest.raises(OSError,match='synthetic native save failure'):
++        with saved_book_retention(str(directory),book('failed save')):
++            if written:replace_book(path,canonical_book(book('failed save')))
++            raise OSError('synthetic native save failure')
++    with NativeMediaRetention(str(directory)) as policy:
++        with pytest.raises(TransferError,match='current_saved_book_required'):
++            policy._relocation_book_version(original,OWNER)
++    save(directory,path,book('successful retry'))
++    with NativeMediaRetention(str(directory)) as policy:
++        assert policy.saved_book_version()!=original
++        with pytest.raises(TransferError,match='original_book_changed'):
++            policy._relocation_book_version(original,OWNER)
++
++
++def test_superseding_save_cannot_inherit_the_first_saves_continuity_token(saved_native_book):
++    directory,path=saved_native_book;original=pin(directory)
++    with NativeMediaRetention(str(directory)) as first,NativeMediaRetention(str(directory)) as second:
++        first_token=first._pause_for_save()
++        assert first._read_relocation_book()['pending_token']==first_token
++        second_token=second._pause_for_save()
++        assert second_token!=first_token
++        assert second._read_relocation_book()['pending_token'] is None
++        replace_book(path,canonical_book(book('second writer')))
++        with pytest.raises(TransferError,match='save_superseded'):first.publish_saved(first_token,book('first writer'))
++        second.publish_saved(second_token,book('second writer'))
++        assert second.saved_book_version()!=original
++        with pytest.raises(TransferError,match='original_book_changed'):
++            second._relocation_book_version(original,OWNER)
++    save(directory,path,book('later third writer'))
++    with NativeMediaRetention(str(directory)) as policy:
++        with pytest.raises(TransferError,match='original_book_changed'):
++            policy._relocation_book_version(original,OWNER)
++
++
++def test_explicit_pause_is_not_a_normal_save_continuation(saved_native_book):
++    directory,path=saved_native_book;original=pin(directory)
++    with NativeMediaRetention(str(directory)) as policy:
++        token=policy.pause();replace_book(path,canonical_book(book()))
++        policy.publish_saved(token,book())
++        assert policy.saved_book_version()!=original
++        with pytest.raises(TransferError,match='original_book_changed'):
++            policy._relocation_book_version(original,OWNER)
++        assert policy._read_relocation_book()['pending_token'] is None
++
++
++def test_failed_continuity_publication_rolls_back_both_derived_rows_but_preserves_the_saved_book(saved_native_book,monkeypatch):
++    directory,path=saved_native_book;original=pin(directory);value=book('committed native book')
++    write=NativeMediaRetention._write_relocation_book
++    def fail_after_advance(policy,record):
++        write(policy,record)
++        if record['current_version'] is not None:raise OSError('synthetic continuity commit failure')
++    with monkeypatch.context() as patch:
++        patch.setattr(NativeMediaRetention,'_write_relocation_book',fail_after_advance)
++        with saved_book_retention(str(directory),value) as result:
++            replace_book(path,canonical_book(value))
++    assert result=={'repair_error':'OSError'} and path.read_bytes()==canonical_book(value)
++    with NativeMediaRetention(str(directory)) as policy:
++        retention=policy._read();anchor=policy._read_relocation_book()
++        assert retention['days'] is None and anchor['current_version'] is None
++        assert anchor['pending_token']==retention['token']
++        with pytest.raises(TransferError,match='current_saved_book_required'):
++            policy._relocation_book_version(original,OWNER)
++    save(directory,path,book('later successful save'))
++    with NativeMediaRetention(str(directory)) as policy:
++        with pytest.raises(TransferError,match='original_book_changed'):
++            policy._relocation_book_version(original,OWNER)
++
++
++@pytest.mark.parametrize('damage',['missing','corrupt','changed_tag'])
++def test_lost_or_damaged_anchor_is_never_rebuilt_by_ordinary_save(saved_native_book,damage):
++    directory,path=saved_native_book;original=pin(directory)
++    with NativeMediaRetention(str(directory)) as policy:
++        with policy._transaction():
++            if damage=='missing':policy._db.execute('DELETE FROM meta WHERE key=?',(policy._RELOCATION_BOOK_KEY,))
++            else:
++                blob=stored_anchor(policy)[0]
++                broken=blob[:-1]+bytes([blob[-1]^1]) if damage=='changed_tag' else b'broken-authentication'
++                policy._db.execute('UPDATE meta SET value=? WHERE key=?',(broken,policy._RELOCATION_BOOK_KEY))
++        damaged=stored_anchor(policy)
++    save(directory,path,book('normal save preserves the user data'))
++    with NativeMediaRetention(str(directory)) as policy:
++        assert policy.saved_book_version()!=original and stored_anchor(policy)==damaged
++        with pytest.raises((TransferError,InvalidTag)):policy._relocation_book_version(original,OWNER)
++        assert stored_anchor(policy)==damaged
++
++
++def test_continuity_is_bound_to_the_original_owner_and_cannot_replay_an_older_sealed_head(saved_native_book):
++    directory,path=saved_native_book;original=pin(directory)
++    save(directory,path,book('first edit'))
++    with NativeMediaRetention(str(directory)) as policy:
++        prior=stored_anchor(policy)
++        for requested_origin,requested_owner in ((original,'c'*64),('d'*64,OWNER)):
++            with pytest.raises(TransferError,match='original_book_changed'):
++                policy._relocation_book_version(requested_origin,requested_owner)
++        assert stored_anchor(policy)==prior
++    save(directory,path,book('second edit'))
++    with NativeMediaRetention(str(directory)) as policy:
++        with policy._transaction():policy._db.execute('UPDATE meta SET value=? WHERE key=?',
++            (prior[0],policy._RELOCATION_BOOK_KEY))
++        with pytest.raises(TransferError,match='original_book_changed'):
++            policy._relocation_book_version(original,OWNER)
++    save(directory,path,book('third edit cannot repair a replayed anchor'))
++    with NativeMediaRetention(str(directory)) as policy:
++        with pytest.raises(TransferError,match='original_book_changed'):
++            policy._relocation_book_version(original,OWNER)
++
++
++def test_same_key_database_replacement_cannot_adopt_a_foreign_inode_anchor(saved_native_book):
++    directory,path=saved_native_book;original=pin(directory)
++    save(directory,path,book('continuity before DB replacement'))
++    with NativeMediaRetention(str(directory)) as prior:
++        old_inode=prior._identity
++        replacement=directory/'synthetic-phone-replacement.db'
++        with closing(sqlite3.connect(replacement)) as copied:
++            prior._db.backup(copied)
++        replacement.chmod(0o600);os.replace(replacement,directory/'phone.db')
++        # The old descriptor is now unlinked; either that private-entry fence
++        # or the named-inode check must retire the original owner.
++        with pytest.raises(TransferError,match='database_changed|unsafe_native_entry'):
++            prior._relocation_book_version(original,OWNER)
++        with NativeMediaRetention(str(directory)) as reopened:
++            assert reopened._identity!=old_inode
++            # The actual saved file still matches; only the outer DB witness changed.
++            assert reopened.saved_book_version()!=original
++            with pytest.raises(TransferError,match='invalid_book_continuity'):
++                reopened._relocation_book_version(original,OWNER)
++
++
++@pytest.mark.parametrize('mutation',['extra_field','boolean_format','foreign_db','hybrid_pending'])
++def test_authenticated_malformed_continuity_record_is_rejected_without_repair(saved_native_book,mutation):
++    directory,path=saved_native_book;original=pin(directory)
++    save(directory,path,book('saved before malformed record'))
++    with NativeMediaRetention(str(directory)) as policy:
++        value=policy._read_relocation_book()
++        if mutation=='extra_field':value['permission']=True
++        elif mutation=='boolean_format':value['format']=True
++        elif mutation=='foreign_db':value['db']=[value['db'][0],value['db'][1]+1]
++        else:value['pending_token']='a'*64
++        cipher=policy._protection.seal(canonical(value),policy._RELOCATION_BOOK_DOMAIN)
++        with policy._transaction():policy._db.execute('UPDATE meta SET value=? WHERE key=?',
++            (cipher,policy._RELOCATION_BOOK_KEY))
++        with pytest.raises(TransferError,match='invalid_book_continuity'):policy._read_relocation_book()
++        with pytest.raises(TransferError,match='invalid_book_continuity'):
++            policy._relocation_book_version(original,OWNER)
++    save(directory,path,book('ordinary save despite held derived record'))
++    with NativeMediaRetention(str(directory)) as policy:
++        assert stored_anchor(policy)==(cipher,)
++        with pytest.raises(TransferError,match='invalid_book_continuity'):
++            policy._relocation_book_version(original,OWNER)
+diff --git a/magnolie-organizer/pruefungen/test_media_relocation_continuity.py b/magnolie-organizer/pruefungen/test_media_relocation_continuity.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..646c817f04330470959281a0467efa248e2ec331
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_media_relocation_continuity.py
+@@ -0,0 +1,98 @@
++"""A new read may follow a save; a live read or incomplete move may not."""
++from contextlib import closing
++from dataclasses import replace
++from pathlib import Path
++
++import pytest
++
++from test_file_authenticated_desktop import native,bind
++from test_file_desktop_receive import receiving
++from test_media_book_continuity import replace_book
++from test_media_relocation_journal import two_members
++from test_media_relocation_record import ANIMATED
++from magnolie_file_transfer import TransferError
++from magnolie_media_relocation_journal import ProtectedMediaRelocationJournal
++from magnolie_media_relocation_owner import ProtectedRelocationOwner,RelocationComparison
++from magnolie_media_relocation_record import bind_relocation_selection
++from magnolie_media_retention import NativeMediaRetention,saved_book_retention
++from magnolie_telefon import strict_json
++
++
++def selection(receiving,tmp_path):
++    authority=receiving[3]._authority
++    records,destination,source,target,raw=two_members(tmp_path/'relocation',ANIMATED)
++    with NativeMediaRetention(authority.binding.native_directory) as book:
++        version=book.saved_book_version()
++    records=bind_relocation_selection(tuple(replace(r,book_sha256=version) for r in records),occupied=())
++    return authority,records,destination,source,target,raw
++
++
++def save_same_book(directory):
++    path=Path(directory).parent/'daten.json';raw=path.read_bytes()
++    with saved_book_retention(directory,strict_json(raw)) as result:replace_book(path,raw)
++    assert not result
++
++
++@pytest.mark.parametrize('boundary',['save','restore','lock'])
++def test_completed_comparison_pins_its_current_revision_and_native_owner(receiving,tmp_path,boundary):
++    authority,records,destination,source,target,raw=selection(receiving,tmp_path)
++    directory=authority.binding.native_directory
++    with closing(ProtectedRelocationOwner(authority)) as owner,closing(ProtectedMediaRelocationJournal(authority)) as journal:
++        ticket=owner._issue_confirmed_action(lambda:True)
++        intent,witness=owner._move_original_animation_selection(ticket,journal,records,destination,records[0].selection_sha256)
++        original=journal.read()
++        save_same_book(directory)
++        with owner.activity() as activity:
++            comparison=RelocationComparison(owner,journal,activity,receiving[3]._mappings)
++            assert comparison.require_current() is True
++            if boundary=='save':save_same_book(directory)
++            elif boundary=='restore':
++                path=Path(directory).parent/'daten.json';replace_book(path,path.read_bytes())
++            else:authority.revoke()
++            with pytest.raises(TransferError):comparison.require_current()
++            if boundary=='save':
++                fresh=RelocationComparison(owner,journal,activity,receiving[3]._mappings)
++                assert fresh.require_current() is True
++                # The new comparison cannot make an earlier one current again.
++                with pytest.raises(TransferError,match='original_book_changed'):comparison.require_current()
++                observed=owner.inspect_bound_recovery(journal,destination,require_original=lambda:True)
++                assert len(observed)==2 and all(item.state=='moved' and not item.grants_write_authority for item in observed)
++                assert owner.require_checkpoint(intent)==witness and journal.read()==original
++                with pytest.raises(TransferError,match='action_not_current'):
++                    owner._move_original_animation_selection(ticket,journal,records,destination,records[0].selection_sha256)
++            else:
++                with pytest.raises(TransferError):RelocationComparison(owner,journal,activity,receiving[3]._mappings)
++    assert not source.exists() and target.read_bytes()==raw and target.stat().st_ino==records[0].file.file_key[1]
++
++
++@pytest.mark.parametrize('partial',[False,True],ids=['prepared_only','one_of_two_moved'])
++def test_save_continuity_never_admits_an_incomplete_selection(receiving,tmp_path,monkeypatch,partial):
++    authority,records,destination,source,target,raw=selection(receiving,tmp_path)
++    directory=authority.binding.native_directory
++    with closing(ProtectedRelocationOwner(authority)) as owner,closing(ProtectedMediaRelocationJournal(authority)) as journal:
++        ticket=owner._issue_confirmed_action(lambda:True)
++        if partial:
++            complete=journal._complete_member
++            def stop_before_second(action,expected,index,*args,**kwargs):
++                if index==1:raise OSError('synthetic interruption between members')
++                return complete(action,expected,index,*args,**kwargs)
++            with monkeypatch.context() as patch:
++                patch.setattr(journal,'_complete_member',stop_before_second)
++                with pytest.raises(OSError,match='interruption between members'):
++                    owner._move_original_animation_selection(ticket,journal,records,destination,records[0].selection_sha256)
++        else:owner.prepare_original(ticket,journal,records,destination,records[0].selection_sha256)
++        before=journal.read();intent=owner.read_intent();checkpoint=owner.require_checkpoint(intent)
++        assert len(before.outcomes)==int(partial)
++        save_same_book(directory)
++        with owner.activity() as activity:
++            with pytest.raises(TransferError,match='selection_held'):
++                RelocationComparison(owner,journal,activity,receiving[3]._mappings)
++        with pytest.raises(TransferError,match='selection_held'):
++            owner.inspect_bound_recovery(journal,destination,require_original=lambda:True)
++        with pytest.raises(TransferError,match='original_book_changed'):
++            owner._move_original_animation_selection(owner._issue_confirmed_action(lambda:True),journal,
++                records,destination,records[0].selection_sha256)
++        assert journal.read()==before and owner.require_checkpoint(intent)==checkpoint
++    assert (target if partial else source).read_bytes()==raw
++    assert source.exists()!=partial and target.exists()==partial
++    assert source.with_name('later.gif').read_bytes()==raw and not target.with_name('later.gif').exists()
+diff --git a/magnolie-organizer/pruefungen/test_media_retention_policy.py b/magnolie-organizer/pruefungen/test_media_retention_policy.py
+index 1cfc88733ba55917807bb51131f48c239e8d0f2d..1d441f01e17dceace87f40048126f68246e6263a 100644
+--- a/magnolie-organizer/pruefungen/test_media_retention_policy.py
++++ b/magnolie-organizer/pruefungen/test_media_retention_policy.py
+@@ -312,6 +312,61 @@ def test_actual_save_worker_publishes_only_after_commit_and_reports_derived_fail
+         with policy.permit() as permit:assert permit is None
+ 
+ 
++@pytest.mark.parametrize('encrypted',[False,True])
++def test_native_save_worker_keeps_relocation_read_continuity_but_restore_breaks_it(gui_native,monkeypatch,encrypted):
++    import copy
++    import json
++    from types import MethodType
++    import magnolie_optional_phone
++    from magnolie_telefon import PhoneStore
++    m=gui_native;directory=Path(m.daten_verzeichnis())/'telefon'
++    PhoneStore(str(directory),'Synthetic relocation save boundary')
++    monkeypatch.setattr(magnolie_optional_phone,'available',lambda feature:feature=='photo_sync')
++    monkeypatch.setattr(m,'erinnerungsdaten_schreiben',lambda **_kwargs:True)
++    data=fixture_data('original note');data['einstellungen']['papierkorb']={'an':True,'tage':7}
++    probe=Probe(m,data);probe._gesperrt=probe._wirklich_beenden=False;probe._ladefehler=''
++    probe._kennwort='Synthetic relocation password' if encrypted else ''
++    if encrypted:
++        raw,probe._daten_dek,probe._daten_dek_kennung,probe._daten_umschlag=m.daten_huelle_anlegen(
++            json.dumps(data),probe._kennwort)
++    else:raw=json.dumps(data)
++    probe._vielleicht_verschluesseln=MethodType(m.Fenster._vielleicht_verschluesseln,probe)
++    m.speichere_text(raw)
++    path=Path(m.daten_datei());owner_digest='b'*64
++    def decode(text):
++        return json.loads(m.daten_entschluesseln(text,probe._kennwort) if encrypted else text)
++    with NativeMediaRetention(directory) as policy:
++        assert policy.adopt_existing_saved(decode)
++        original=policy.saved_book_version()
++        with policy._transaction():policy._pin_relocation_book(original,owner_digest)
++    snapshot=m.journal_snapshot_erzeugen(data,'manual',kennwort=probe._kennwort,basis=m.daten_verzeichnis())
++    previous=original
++    for serial,label in enumerate(('original note','unrelated edited note'),1):
++        data=copy.deepcopy(data);data['notizen'][0]['text']=label
++        before=path.stat().st_ino
++        result=probe.save(serial,data)
++        assert result['ok'] and result['committed'] and not result['repairPending'],result
++        assert path.stat().st_ino!=before and decode(path.read_text())==data
++        with NativeMediaRetention(directory) as policy:
++            current=policy.saved_book_version()
++            assert current!=previous and policy._relocation_book_version(original,owner_digest)==current
++        previous=current
++    # Execute the real snapshot restore boundary, then the real save worker.
++    # A later ordinary save must not reconnect an obsolete relocation anchor.
++    m.Fenster._journal_wiederherstellen(probe,snapshot['snapshotId'])
++    restored=next(value for name,value in reversed(probe.responses) if name=='App.journalWiederhergestellt')
++    assert restored['ok'] and restored['committed'],restored
++    with NativeMediaRetention(directory) as policy:
++        with pytest.raises(TransferError,match='book_changed'):
++            policy._relocation_book_version(original,owner_digest)
++    result=probe.save(3,copy.deepcopy(probe._aktuelle_daten))
++    assert result['ok'] and result['committed'] and not result['repairPending'],result
++    with NativeMediaRetention(directory) as policy:
++        assert policy.saved_book_version()!=previous
++        with pytest.raises(TransferError,match='original_book_changed'):
++            policy._relocation_book_version(original,owner_digest)
++
++
+ def test_actual_automatic_session_runs_native_maintenance_before_source_discovery(trash):
+     from types import SimpleNamespace
+     import threading
+diff --git a/magnolie-organizer/pruefungen/test_photo_animation_layout.py b/magnolie-organizer/pruefungen/test_photo_animation_layout.py
+index cf1d8677bc970e7b1011a8da6b8dcc9623bf5202..2c2c3149f7206877aab356892b2bc171d901e416 100644
+--- a/magnolie-organizer/pruefungen/test_photo_animation_layout.py
++++ b/magnolie-organizer/pruefungen/test_photo_animation_layout.py
+@@ -50,8 +50,9 @@ def test_special_folder_origin_uses_authenticated_manifest_not_the_album_prefix(
+     assert channel.send.call_count==wire_before
+ 
+ 
+-@pytest.mark.parametrize('bound_owner',[False,True],ids=['journal','confirmed_owner'])
+-def test_saved_job_and_edited_animation_can_prepare_exact_local_journal_without_touching_receive_history(receiving,monkeypatch,bound_owner):
++@pytest.mark.parametrize('bound_owner,save_after_move',[(False,False),(True,False),(True,True)],
++    ids=['journal','confirmed_owner','confirmed_owner_after_save'])
++def test_saved_job_and_edited_animation_can_prepare_exact_local_journal_without_touching_receive_history(receiving,monkeypatch,bound_owner,save_after_move):
+     from contextlib import closing
+     import os
+     from test_media_relocation_record import ANIMATED
+@@ -139,6 +140,15 @@ def test_saved_job_and_edited_animation_can_prepare_exact_local_journal_without_
+             with pytest.raises(TransferError,match='original_journal_changed'):
+                 journal.resolve_moved_read_location(prepared,mapping,require_original=original_current)
+         assert committed.attempts==(0,) and committed.outcomes[0][1].phase=='moved'
++        if save_after_move:
++            from test_media_book_continuity import replace_book
++            from magnolie_media_retention import saved_book_retention
++            from magnolie_telefon import strict_json
++            directory=connection._authority.binding.native_directory
++            path=Path(directory).parent/'daten.json';raw=path.read_bytes()
++            with saved_book_retention(directory,strict_json(raw)) as result:replace_book(path,raw)
++            assert not result
++            with NativeMediaRetention(directory) as saved:assert saved.saved_book_version()!=saved_book
+         def content_changed_at_relocated_path():
+             location=journal.resolve_moved_read_location(committed,mapping,require_original=original_current)
+             with NativeMappedMediaSource._file(location,original_current) as (fd,length,_,unchanged):
+diff --git a/magnolie-organizer/pruefungen/test_photo_version_workflow.py b/magnolie-organizer/pruefungen/test_photo_version_workflow.py
+index 28f598e32e5d0fdfeaad282aafe1c42cc6b07214..c36a739ea088f52ed28d4bf488c875d2e9eefdf2 100644
+--- a/magnolie-organizer/pruefungen/test_photo_version_workflow.py
++++ b/magnolie-organizer/pruefungen/test_photo_version_workflow.py
+@@ -224,7 +224,9 @@ def test_pc_edit_during_version_download_is_held_before_publication_or_head_adva
+     assert connection._mappings.read()==before and not list(receiving[4].glob('Versionen/**/*.jpg'))
+ 
+ 
+-@pytest.mark.parametrize('outcome',['intent_only','completed_move','independent_receive','version_alias','folder_completed','folder_then_book_save','folder_then_same_bytes_save'])
++@pytest.mark.parametrize('outcome',['intent_only','completed_move','independent_receive','version_alias','folder_completed',
++    'folder_then_book_save','folder_then_same_bytes_save','folder_then_same_bytes_restore','folder_then_restore_and_save',
++    'folder_then_replaced_target','folder_then_replaced_mapping'])
+ def test_photo_review_and_version_publication_respect_the_original_relocation_owner(receiving,outcome):
+     from contextlib import closing
+     from magnolie_media_relocation_journal import ProtectedMediaRelocationJournal
+@@ -251,7 +253,7 @@ def test_photo_review_and_version_publication_respect_the_original_relocation_ow
+     mapping,=(entry for entry in mappings if entry.relative_path==path)
+     prefs=connection._preferences.read();jobs=connection._catalog.jobs()
+     old=root/mapping.relative_path;new=root/'Animationen'/mapping.relative_path
+-    if outcome in ('folder_completed','folder_then_book_save','folder_then_same_bytes_save'):
++    if outcome.startswith('folder_'):
+         from magnolie_media_relocation_record import (MissingGifTargetDraft, bind_gif_relocation_folder_plan,
+             inspect_relocation_target_parents)
+         relative=str(new.relative_to(root))
+@@ -272,7 +274,7 @@ def test_photo_review_and_version_publication_respect_the_original_relocation_ow
+             state,chunks,saved=cycle(fresh,changed(full,'b',ANIMATED),ANIMATED,media_kinds=kinds)
+             assert state['state']=='complete' and state['known_files']==1 and not chunks and not saved,state
+             assert reopened._mappings.lookup((mapping.association,))==(snapshot,(mapping,))
+-            if outcome in ('folder_then_book_save','folder_then_same_bytes_save'):
++            if outcome!='folder_completed':
+                 from magnolie_media_retention import saved_book_retention
+                 from magnolie_telefon import canonical, strict_json
+                 native_root=Path(reopened._authority.binding.native_directory)
+@@ -281,15 +283,83 @@ def test_photo_review_and_version_publication_respect_the_original_relocation_ow
+                 changed_book=strict_json(original_bytes)
+                 if outcome=='folder_then_book_save':
+                     changed_book['relocation_regression_fixture']='unrelated book edit'
+-                with saved_book_retention(native_root,changed_book) as publication:
+-                    book_path.write_bytes(canonical(changed_book) if outcome=='folder_then_book_save' else original_bytes)
+-                assert not publication
+-                if outcome=='folder_then_same_bytes_save':assert book_path.read_bytes()==original_bytes
+-                with NativeMediaRetention(native_root) as book:assert book.saved_book_version()!=saved_book
++
++                def replace_book(raw):
++                    # The normal writer replaces the native file atomically.
++                    # Identical bytes must not hide a different native inode.
++                    previous_inode=book_path.stat().st_ino
++                    temporary=book_path.with_name('fixture-book-replacement')
++                    temporary.write_bytes(raw);temporary.chmod(0o600);temporary.replace(book_path)
++                    assert book_path.stat().st_ino!=previous_inode
++
++                restoring=outcome in ('folder_then_same_bytes_restore','folder_then_restore_and_save')
++                if restoring:
++                    # An archive/external restore bypasses the ordinary-save
++                    # boundary even when its bytes are exactly the same.
++                    replace_book(original_bytes)
++                if outcome!='folder_then_same_bytes_restore':
++                    with saved_book_retention(native_root,changed_book) as publication:
++                        replace_book(canonical(changed_book) if outcome=='folder_then_book_save' else original_bytes)
++                    assert not publication
++                    with NativeMediaRetention(native_root) as book:assert book.saved_book_version()!=saved_book
++                if outcome!='folder_then_book_save':assert book_path.read_bytes()==original_bytes
++
++                expected_mappings=(snapshot,(mapping,))
++                if outcome=='folder_then_replaced_target':
++                    # Preserve the real original and substitute the same bytes
++                    # at the selected target; a byte match is not its identity.
++                    preserved=new.with_name('preserved-original.gif');new.rename(preserved)
++                    new.write_bytes(ANIMATED);new.chmod(0o600)
++                    assert new.stat().st_ino!=mapping.file_key[1]
++                elif outcome=='folder_then_replaced_mapping':
++                    # Even a valid re-sealing of the same synthetic mapping
++                    # cannot replace the exact historical receipt selected for
++                    # this move. Keep the mapping store internally authenticated
++                    # so this is not merely a corrupt-database test.
++                    store=reopened._mappings
++                    replacement=store._protect(mapping.wire(),'mapping/'+mapping.association.key)
++                    with store._db:
++                        store._db.execute('UPDATE mappings SET payload=? WHERE association=?',
++                            (replacement,mapping.association.key))
++                        count,digest=store._rows_digest()
++                        replaced_owner=store._protect(dict(revision=snapshot.revision+1,count=count,
++                            mappings_sha256=digest,pairing_epoch=store._peer().pairing_epoch),'owner')
++                        store._db.execute('UPDATE owner SET payload=? WHERE id=1',(replaced_owner,))
++                    expected_mappings=store.lookup((mapping.association,))
++                    assert expected_mappings[1][0].wire()==mapping.wire()
++                    assert expected_mappings[1][0].protected_record_sha256!=mapping.protected_record_sha256
++
++                continued=outcome in ('folder_then_book_save','folder_then_same_bytes_save')
+                 state,chunks,saved=cycle(fresh,changed(full,'c',ANIMATED),ANIMATED,media_kinds=kinds)
+-                assert state['state']=='held' and state['error']=='photo_relocation_original_book_changed',state
+-                assert not chunks and not saved and reopened._mappings.lookup((mapping.association,))==(snapshot,(mapping,))
+-        assert not old.exists() and new.read_bytes()==ANIMATED and new.stat().st_ino==mapping.file_key[1]
++                assert state['state']==('complete' if continued else 'held'),state
++                if continued:assert state['known_files']==1,state
++                assert not chunks and not saved and reopened._mappings.lookup((mapping.association,))==expected_mappings
++
++                # Reconstruct the native connection after the save/restore.
++                # Neither the positive continuity nor a broken chain may rely
++                # solely on a live object's in-memory state.
++                with reconnect(fresh) as restarted:
++                    current=restarted[3];prepared(restarted)
++                    state,chunks,saved=cycle(restarted,changed(full,'d',ANIMATED),ANIMATED,media_kinds=kinds)
++                    assert state['state']==('complete' if continued else 'held'),state
++                    if continued:assert state['known_files']==1,state
++                    assert not chunks and not saved
++                    assert current._mappings.lookup((mapping.association,))==expected_mappings
++                    if continued:
++                        observed,=current._inspect_gif_relocation_recovery(current.issue_receive_action())
++                        assert observed.state=='moved' and not observed.grants_write_authority
++                        other_path='Camera/independent-after-save.jpg';other_bytes=b'independent new photo'
++                        other=changed(replace(full,files=(replace(full.files[0],path=other_path),)),'e',other_bytes)
++                        state,chunks,saved=cycle(restarted,other,other_bytes,media_kinds={other_path:'image'},
++                            photo_ids={other_path:sha256(b'independent photo after book save').hexdigest()})
++                        assert state['state']=='complete' and state['saved_files']==1 and len(chunks)==len(saved)==1,state
++                        assert (root/other_path).read_bytes()==other_bytes
++                        assert current._mappings.lookup((mapping.association,))[1]==(mapping,)
++        assert not old.exists() and new.read_bytes()==ANIMATED
++        if outcome=='folder_then_replaced_target':
++            assert preserved.read_bytes()==ANIMATED and preserved.stat().st_ino==mapping.file_key[1]
++            assert new.stat().st_ino!=mapping.file_key[1]
++        else:assert new.stat().st_ino==mapping.file_key[1]
+         return
+     target_chain=tuple(reversed(new.parents[:len(new.relative_to(root).parts)]))
+     assert target_chain[0]==root
+-- 
+2.56.1
+
