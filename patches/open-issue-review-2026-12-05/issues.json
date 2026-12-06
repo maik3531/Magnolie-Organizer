@@ -5,7 +5,7 @@
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a"
   },
-  "open_count": 92,
+  "open_count": 93,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -28,7 +28,8 @@
       920,
       921,
       922,
-      923
+      923,
+      924
     ],
     "removed": [
       245,
@@ -805,19 +806,19 @@
       "number": 471,
       "title": "Tablet: Android beendet Organizer nach Ausfall des Google-Schriftanbieters",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/471",
-      "updated": "2026-11-27T22:28:42Z",
-      "comments": 1,
+      "updated": "2026-12-06T03:02:01Z",
+      "comments": 2,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Keinen unbewiesenen Font-Workaround übernehmen und Google-Dienste nicht als Testabkürzung abschalten. API-35-Teilerfolge separat erhalten.",
-      "evidence": "",
+      "status": "Weiterhin relevant: historisch zweimal nativer API34-Provider-Kill, heutiger Fortbestand und Herkunft der Bindung offen; kein fertiger Produktfix",
+      "next": "Aktuelles gepinntes API34-google_apis-Testpaar mit unveränderten Ressourcen; Font-Provider-Bindungsstatus vor/nach WebView-Erzeugung, sichtbarer Seite und SAF mit PID/Exit korrelieren. API35/AOSP separat. Kein Dienst-Workaround.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/471#issuecomment-7450382799",
       "history": {
         "category": "implementation_remaining",
         "patch": "Im Issue existiert kein fachlich belegter vollständiger Produktfix. Gebündelte Fonts oder erfolgreicher API-35-Lauf beweisen nicht die Beseitigung des API-34-Providerpfads.",
         "remaining": "Mit gleichem gebundenem API-34-Kandidaten Herkunft/Entstehung der Providerbindung und Umgebungsdruck nachvollziehen; erst dann enger Produktfix oder belastbare Umgebungsabgrenzung."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+      "ownership": "eigener Aktualitätsabgleich beendet; keine Implementierungsreservierung; #922 getrennt, vor Folgearbeit neu lesen"
     },
     {
       "number": 500,
@@ -1664,6 +1665,19 @@
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/923#issuecomment-7448683773",
       "review_level": "Inventur, keine aktuelle fachliche Freigabe",
       "ownership": "Codex in Bearbeitung laut 7448576488/7448683773; vor Folgearbeit neu lesen"
+    },
+    {
+      "number": 924,
+      "title": "Windows: persönliche Notes-Freigaben vom Medienabgleich auf demselben WLAN-Leser trennen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/924",
+      "updated": "2026-12-06T02:51:47Z",
+      "comments": 0,
+      "priority": "P1",
+      "status": "NEUPRÜFUNG OFFEN – neuer Windows-Quellverdacht zu persönlichen Notes-Freigaben und Medienleser, kein Windows-Lauf",
+      "next": "Vor Arbeit #914/#924 und Codex-Zuständigkeit erneut prüfen; aktuellen Direct- und main-Stand, ACK-Witness, monotone Revision, echter Medienwiderruf und geschützte Readerbindung vergleichen; native Paarabnahme getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/924",
+      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+      "ownership": "Thread bei Erfassung ohne Kommentare; vor Arbeit #914/#924 neu lesen"
     }
   ],
   "closed_followups": [

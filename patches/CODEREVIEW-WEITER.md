@@ -1,3 +1,13 @@
+## 06.12.2026 – #471 Schriftprovider: historischer nativer Befund, aktuelle Ursache weiterhin offen
+
+**93 offene Issues: 29 mindestens teilweise fachlich neu bewertet, 6 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 58 reine Inventur.** Main `ae9d8123967ad2643b274294e0db1874d884b53d`; Linux/Windows/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 aus v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026 10:18:36 UTC); direkte Notes 1.0.22 aus v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a` (05.12.2026 03:45:16 UTC). Store laut #113 2.0.34.0, F-Droid/Play Store nicht frisch separat geprüft. 0 offene PRs, zweite Issueseite leer.
+
+[#471](https://github.com/maik3531/Magnolie-Organizer/issues/471#issuecomment-7450382799): sieben vollständige Release-/main-Quellblobs verglichen, gebündelte Webfonts und bestehende Systemdiagnostik vorhanden, Entstehung der System-Providerbindung offen. Historische native API34-Befunde nicht mit aktuellem APK reproduziert; kein SDK/adb/emulator/KVM lokal. Kein neuer Produktpatch und keine neuen Laufzeittests; [Prüfbericht](open-issue-review-2026-12-05/TABLET-FONT-471.md). Keine eigene Implementierungsreservierung. #922 getrennt. Neu #924 (P1, Windows-Quellverdacht aus #914; lediglich erfasst).
+
+Nächster freier P1-Aktualitätsabgleich: **#578 OR6-Import/Export-Datenintegrität** (zuerst Quellstand, Thread, Zuständigkeit; keine privaten Originaldaten lesen ohne geeignete autorisierte Testgrundlage; bei Reservierung nächstes unabhängiges P1-Issue). Gesamtbestand nicht vollständig; keine Pause, kein Produkt-main-Merge, kein Release.
+
+---
+
 ## 06.12.2026 – #511 Unicode-JSON: Schutzteilfix aktuell, vollständige Unterstützung fehlt
 
 **92 offene Issues: 28 mindestens teilweise fachlich neu bewertet, 6 dokumentierte Nachfolgezuordnungen ohne eigene aktuelle Quellprüfung, 58 reine Inventur.** Main `ae9d8123967ad2643b274294e0db1874d884b53d`; Linux/Windows/KDE/Handbuch 2.0.34, Mac/Tablet 1.0.1 aus v2.0.34 @ `a70e3f2ee2cdaf3480757d9c871b3ac7f060820b` (05.12.2026 10:18:36 UTC); direkte Notes 1.0.22 unter v2.0.31 @ `3d3a968241b0abc693689f03de3ac16aecbdbd8a` (03:45:16 UTC). Release-/Tag-/Assetmetadaten frisch gelesen, 0 offene PRs, Seite 2 leer; Store 2.0.34.0 laut #113 gelistet; F-Droid-Suchstand 1.0.21 (Cache 3 Wochen alt), Live-Stand/1.0.22 nicht bestätigt, !60603 nicht abrufbar. AGENTS/ARBEITSSTAND/#113/#128/#691 und #382-Lieferstand gelesen.
