@@ -280,6 +280,23 @@ class NativeFilePublisher:
     def _data(self, parent, name, key, file, *, links):
         return _read_original_data(self._directories, parent, name, key, file, links=links)
 
+    def require_output_capacity(self):
+        """Check the actual output filesystem before starting publication."""
+        with self._gate:
+            self._fresh()
+            available = os.fstatvfs(self._cache_fd)
+            self._fresh()
+            block_size = available.f_frsize or available.f_bsize
+            files = self.manifest.files
+            # Each original occupies a separate temporary inode, then the
+            # final name links that same inode. A zero total is unreported.
+            if available.f_blocks and block_size:
+                blocks = sum((file.size + block_size - 1) // block_size for file in files)
+                if blocks > available.f_bavail:
+                    raise TransferError("native_publication_insufficient_space")
+            if available.f_files and len(files) > available.f_favail:
+                raise TransferError("native_publication_insufficient_space")
+
     def publish(self, file_id, ledger, read_chunk):
         with self._gate:
             self._attempted=True # Set BEFORE any preflight, staging or target mutation.

@@ -1,5 +1,7 @@
 """Actual native catalog/index/stage/journal/publication operation, no transport."""
 from dataclasses import replace
+import errno
+import os
 from pathlib import Path
 import sys
 import threading
@@ -90,6 +92,79 @@ def test_incomplete_batch_never_publishes_but_can_keep_receiving(fixture):
     assert not (f.destination / file.path).exists()
     operation.receive_chunk(file.id, 1, b"tail")
     assert operation.publish_completed()[0].size == len(data)
+
+
+@pytest.mark.parametrize("shortage", ["blocks", "inodes"])
+def test_full_destination_does_not_spend_unpublished_receive_attempt(fixture, monkeypatch, shortage):
+    f = fixture
+    data = b"a" * CHUNK_BYTES + b"tail"
+    operation = f.accept(data)
+    feed(operation, data)
+    job = operation.job
+    target = f.destination / job.accepted.targets[0][1]
+    cache_fd = operation._publisher._cache_fd
+    cache_key = operation._publisher._cache_key
+    initial = operation.progress()
+    checked = []
+    real_statvfs = os.fstatvfs
+
+    def full_destination(fd):
+        if fd != cache_fd:
+            return real_statvfs(fd)
+        value = os.fstat(fd)
+        checked.append((value.st_dev, value.st_ino))
+        # A report about the real pre-opened destination, with insufficient
+        # available space for this original. No other filesystem is changed.
+        return os.statvfs_result((4096, 4096, 1000, 100, 16 if shortage == "blocks" else 100,
+                                 1000, 100, 0 if shortage == "inodes" else 100, 0, 255))
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "fstatvfs", full_destination)
+        with pytest.raises(TransferError, match="native_publication_insufficient_space"):
+            operation.publish_completed()
+    assert checked == [cache_key]
+    assert operation.progress() == initial
+    assert not target.parent.exists()
+    assert not operation._publisher._cache_entries()
+    assert not f.catalog._registry.attempts(f.catalog.jobs())
+
+    operation.close()
+    reopened = f.resume(job)
+    assert reopened.next_chunk_request_message() is None
+    published, = reopened.publish_completed()
+    receipt, = reopened.commit_saved_receipts()
+    assert target.read_bytes() == data and target.stat().st_ino == published.inode
+    assert receipt.sha256 == published.sha256
+    operations = [record["operation"] for record, _ in f.catalog._registry.attempts(f.catalog.jobs())]
+    assert operations == ["closed", "consumed"]
+
+
+def test_disk_filling_after_output_begins_leaves_the_publication_fenced(fixture, monkeypatch):
+    f = fixture
+    data = b"hello"
+    operation = f.accept(data)
+    feed(operation, data)
+    job = operation.job
+    target = f.destination / job.accepted.targets[0][1]
+    cache = f.destination / operation._publisher._cache_name
+    real_write = os.write
+
+    def fill_during_output(fd, payload):
+        if Path(os.readlink(f"/proc/self/fd/{fd}")).parent == cache:
+            raise OSError(errno.ENOSPC, "destination filled during publication")
+        return real_write(fd, payload)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "write", fill_during_output)
+        with pytest.raises(OSError) as error:
+            operation.publish_completed()
+    assert error.value.errno == errno.ENOSPC
+    assert not target.exists()
+    operation.close()
+    reopened = f.resume(job)
+    with pytest.raises(TransferError, match="publication_repair_required"):
+        reopened.publish_completed()
+    assert not f.catalog._registry.attempts(f.catalog.jobs())
 
 
 def test_native_clean_end_resume_restores_checkpoint_and_consumes_proof_before_publication(fixture):

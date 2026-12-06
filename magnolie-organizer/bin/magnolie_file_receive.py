@@ -272,6 +272,7 @@ class NativeFileReceiveOperation:
                     for file in self._accepted.manifest.files)
             if any(self._ledger.missing(file.id) for file in self._accepted.manifest.files):
                 raise TransferError("file_receive_incomplete_manifest")
+            self._publisher.require_output_capacity()
             try:
                 self._checkpoint()
                 result = tuple(self._publisher.publish(file.id, self._ledger, self._stage.read_chunk)
