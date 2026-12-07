@@ -1,0 +1,11 @@
+BLOB receiver_protocol.cpp a8a899757a780edcbe977060cd2b7366f055febb
+BLOB receiver_protocol.h 46b8efedb0755b867d9b8d1f4fc5c9c393d939cc
+PASS before_ready: exit=0, ['ready']
+PASS before_ready_audio: exit=0, ['ready', 'audio', 'disconnected']
+PASS restart_stream: exit=0, ['ready', 'video', 'disconnected', 'video', 'disconnected']
+PASS terminal: exit=0, ['ready', 'video', 'error:media_runtime']
+PASS overflow: exit=70, ['ready', 'video', 'error:receiver_internal']
+PASS full: exit=70, complete_frames=1520, elapsed=0.003s
+PASS broken: exit=70
+PASS eof: exit=0, elapsed=3.024s
+8/8 PASS (Linux POSIX process/IPC only)
