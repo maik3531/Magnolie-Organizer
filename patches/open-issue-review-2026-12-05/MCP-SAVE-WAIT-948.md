@@ -22,3 +22,5 @@ timeout candidate: permanently held hash produces bounded diagnostic, no false c
 6/6 controlled scenarios passed; no JSDOM/native package test
 ```
 jsdom fehlt (MODULE_NOT_FOUND); Git-DNS github.com nicht auflösbar. Nächster Schritt: Original und Kandidat in vorhandener CI auf beiden exakten Webkopien und beiden CI-Pins ausführen, Phase/Mode bei Fehler erfassen; anschließend tatsächliches Windows-Paketgate erneut, auch Linux-Quelle prüfen. Wenn committing weiterhin ausbleibt, SaveACK-/Hash-/Buchidentitätsübergang mit echtem DOM untersuchen. Nicht als Produktfehlerkorrektur oder fertige Paketfreigabe einstufen.
+
+Ausgeführte Probe: [948-save-wait-probe.cjs](948-save-wait-probe.cjs), Git-Blob 238ffde831c48f9b5a8342641800cae1038cfccb (identisch zum lokalen git hash-object); SHA-256 733c0f34f9551871e882e6f9260285af9904c8216ef24c458ea39696fece7ac3. Der enthaltene mcpSyncDauerhaft-Methodentext wurde exakt gegen main rückverglichen.

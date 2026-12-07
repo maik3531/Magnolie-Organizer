@@ -1,13 +1,13 @@
 {
   "date": "2026-12-07",
-  "main": "b82cff8eb34cfdd4903ee2d8af20e3cbe69e1c96",
+  "main": "e002438e3594f0102c76f7ca9370ab6602b55584",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
     "notes": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
     "notes_source_tag": "notes-v1.0.22",
     "notes_source_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c"
   },
-  "open_count": 105,
+  "open_count": 104,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -1899,24 +1899,6 @@
       "ownership": "Verwandter aktiver Medienumfang #936/#914; #941 ohne eigene Reservierung im gelesenen Thread, vor Beginn neu prüfen."
     },
     {
-      "number": 946,
-      "title": "Linux-Originalquelle: laufende Blockanforderungen lesen den gesamten Quellcache erneut",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/946",
-      "updated": "2026-12-06T20:48:40Z",
-      "comments": 1,
-      "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – Codex aktiv: laufende Blockanforderung liest ganze Quellstufe je Request; laut Fremdprobe 7→1 Blockreads, Integration/Mehr-GiB-Abnahme offen",
-      "next": "Keine konkurrierende Arbeit; Codex-Übernahme und echte Langtransfer-/Paketnachweise #936/#914 abwarten, dann unabhängige Quellen-/Patchprüfung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/946#issuecomment-7464677622",
-      "history": {
-        "category": "implementation_remaining",
-        "patch": "Kein eigener Patch; Codex-Zwischenstand 95d966c7",
-        "remaining": "Öffentliche Quellübernahme, Segment-Fortschritt und native Langtransferabnahme."
-      },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "In Bearbeitung durch Codex laut aktuellem Thread"
-    },
-    {
       "number": 947,
       "title": "ICS: explizit markierte Jahrestage mit Zusatzdaten oder Serienausnahmen nicht zu jährlichen Einträgen umdeuten",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/947",
@@ -1944,18 +1926,19 @@
       "title": "Windows x64: Shared-Web-Pakettest mcp-sync-run erreicht den erwarteten Commit nicht",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/948",
       "updated": "2026-12-06T23:31:10Z",
-      "comments": 0,
+      "comments": 2,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – neuer Windows-Paketgatebefund: Shared-Web mcp-sync-run 155/156 Testprogramme, Commit-Übergang fehlt laut Issue",
-      "next": "Exakte Quellpins und Webkopien, SaveACK/commitMessage/negative Kontrollfälle prüfen; Fixture/Timing/Quellabweichung/Paketkomposition trennen. Linux-Übertragbarkeit prüfen. Vor Arbeit Codex-Zuständigkeit frisch abgleichen.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/948",
+      "status": "Teilweise bewertet; Testwartefensterfehler kontrolliert reproduziert, Prüfpatch geliefert; ursprüngliche CI-Ursache und integrierter Lauf offen",
+      "next": "Original/Kandidat auf beiden exakten CI-Pins und Webkopien in vorhandener DOM-CI prüfen; danach Windows-Paketgate und Linux-Gegenprobe. Bei weiter fehlendem Commit SaveACK/Hash/Buchidentität prüfen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/948#issuecomment-7467775133",
       "history": {
-        "category": "new",
-        "patch": "Kein eigener Patch oder eigener CI-Nachweis.",
-        "remaining": "Lauf 47697716967 auf ae92d215; vorheriger Lauf 47678178707 auf a85dd5c3 laut Issue grün; tatsächlicher aktueller Fortbestand offen."
+        "category": "diagnosis_remaining",
+        "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/3fc4654598900e27ecd70ff8fad70845267d074e/patches/open-issue-review-2026-12-05/948-save-wait.patch",
+        "remaining": "Integrierte CI-Ursachenprüfung und Paketgate; kein Produktpatch."
       },
-      "review_level": "Inventur und neuer Issue-Text, keine eigene Quellprüfung",
-      "ownership": "keine Kommentare bei Erstleseprobe; vor Bearbeitung neu prüfen"
+      "review_level": "7 Methoden pro Webkopie über 4 Pins identisch; 6/6 kontrollierte Node-Szenarien; 4 Text-Hunk-Roundtrips; kein JSDOM/Native",
+      "ownership": "Eigener Prüfpatch-Teilumfang übergeben, Reservierung beendet; vor Folgearbeit neu lesen",
+      "artifact_blob": "4d72585f19c1c7c0ccd7ff298a98020e342932b3"
     }
   ],
   "closed_followups": [
@@ -2315,6 +2298,42 @@
       "successor": 936,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/945#issuecomment-7464501880",
       "assessment": "Fremdabschluss: b82cff8e auf main; 6→3 pread bei drei Originalblöcken, 5 main-/17 Medienzweigtests laut Codex; laufende Blockanforderungen separat #946, Langtransfer/Paket #936/#914."
+    },
+    {
+      "previous": {
+        "number": 946,
+        "title": "Linux-Originalquelle: laufende Blockanforderungen lesen den gesamten Quellcache erneut",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/946",
+        "updated": "2026-12-06T20:48:40Z",
+        "comments": 1,
+        "priority": "P1",
+        "status": "NEUPRÜFUNG OFFEN – Codex aktiv: laufende Blockanforderung liest ganze Quellstufe je Request; laut Fremdprobe 7→1 Blockreads, Integration/Mehr-GiB-Abnahme offen",
+        "next": "Keine konkurrierende Arbeit; Codex-Übernahme und echte Langtransfer-/Paketnachweise #936/#914 abwarten, dann unabhängige Quellen-/Patchprüfung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/946#issuecomment-7464677622",
+        "history": {
+          "category": "implementation_remaining",
+          "patch": "Kein eigener Patch; Codex-Zwischenstand 95d966c7",
+          "remaining": "Öffentliche Quellübernahme, Segment-Fortschritt und native Langtransferabnahme."
+        },
+        "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+        "ownership": "In Bearbeitung durch Codex laut aktuellem Thread"
+      },
+      "closed_at": "2026-12-06T23:49:58Z",
+      "successor": 936,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/946#issuecomment-7467351271",
+      "assessment": "Codex-Fremdabschluss: 7→1 Cipher-Reads privat und Mixed-Cross nach #949 grün; V2-Optimierung nicht öffentlich integriert, #934/#936 Paket-/Großtransferrest."
+    },
+    {
+      "previous": {
+        "number": 949,
+        "title": "Linux-Originalstapel: Cache-Readback nach #945 erwartet den falschen Parameter",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/949",
+        "priority": "P1"
+      },
+      "closed_at": "2026-12-06T23:49:56Z",
+      "successor": 936,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/949#issuecomment-7467350777",
+      "assessment": "Fremdabschluss: e002438e öffentlich, 2 main- und 12 private Prüfungen laut Codex; Mixed-Cross +1 h Foto/Video/SAVED/Readback/Archiv/END und Folge null Dateien; kein eigener Lauf, Paket-/Großtransferrest #936."
     }
   ]
 }
