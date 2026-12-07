@@ -1,0 +1,29 @@
+{
+  "basis": "e002438e3594f0102c76f7ca9370ab6602b55584",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "source_blob": "8e520a986a4b0eff22284fd7b104897bd8a420b2",
+  "original_method_sha256": {
+    "_connect_device": "1af8ca922e58f88abf3606e83883ce4cf4a8d525e23566269f603b2dbb3c5964",
+    "_handle_incoming": "1b55e01bd5dafaa3845ab0d048ce1a7666af9390e1e96457a2982f9321b048c6",
+    "_is_confirmed": "fb362673763b17cbac5ce013d4671f9b54f97dd30db75bb0ed6426396500b13a",
+    "_peer_useful": "50470f24debfcfdc370e550cb9664121b7d12a076521aacc8806d21814e25a1d"
+  },
+  "patched_peer_useful_sha256": "1d0336c6f988bb022fdfa0c8be3faee8709d473fbda6a92826d2589d2f6b2ba9",
+  "test_sha256": "bd520528a0da0d2b62c67eeca2ee09d88b5f249d381a9c3b7084c1c8fdf5f263",
+  "patch_sha256": "356cca1996f3cc87981ad96003993a3efd1bf7424334a2a52d3162da415c9734",
+  "test_mode": "pytest with exact extracted methods and stub module",
+  "before": {
+    "passed": 20,
+    "failed": 2,
+    "failed_cases": [
+      "digitizer-only-outgoing",
+      "digitizer-only-incoming"
+    ],
+    "exit": 1
+  },
+  "after": {
+    "passed": 22,
+    "failed": 0,
+    "exit": 0
+  }
+}
