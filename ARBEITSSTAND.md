@@ -18,9 +18,16 @@ Vorhandene Rohkataloge, Versionsreferenzen und die lokale Wiederherstellung
 bleiben lesbar. PC-Quellreferenzen und ausstehende Saved-Zuordnungen halten ihre
 gemeinsam genutzten Originale fest.
 
-Der gemeinsame CoreTests-Build und 16 portable Backup-Prüfgruppen bestanden.
-Zusätzliche native Windows-Fälle und ein gesonderter Quelltest-Workflow sind
-vorbereitet; deren Ausführung sowie Desktop-/Paketabnahme sind noch offen.
+Am Quellstand `f03bd8fafefb63d2684d6e6cd5501d90b965f218` bestanden unter
+Windows 2022 alle **57/57 Backup-Prüfgruppen**, einschließlich Prozessabbruch,
+unterbrochener Katalogwechsel, späterer PC-Quellreferenz und tatsächlicher
+Coordinator-Komprimierung mit bytegleicher lokaler Wiederherstellung.
+CoreTests und die tatsächliche private Windows-Medienkomposition kompilierten
+mit SDK 8.0.408 jeweils ohne Warnungen und Fehler.
+[Nativer Prüflauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47826193316),
+[Patch in PR #952](https://github.com/maik3531/Magnolie-Organizer/pull/952).
+Zuvor bestanden auch 16 portable Backup-Prüfgruppen sowie die Standardkomposition.
+Die physische Desktop-/Paketabnahme bleibt offen.
 Details, Dateiformat und Prüfgrenzen stehen in
 [`BACKUP-MAINTENANCE-392.md`](magnolie-organizer-windows/tests/BACKUP-MAINTENANCE-392.md).
 Dieser Arbeitszweig ist ein Patch zu [#392](https://github.com/maik3531/Magnolie-Organizer/issues/392),

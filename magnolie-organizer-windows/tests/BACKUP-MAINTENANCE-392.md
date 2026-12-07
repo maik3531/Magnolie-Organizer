@@ -109,12 +109,23 @@ solcher Kataloge ist der aktualisierte Leser erforderlich.
 
 ## Prüfungen
 
-Die vorhandene SDK-Pin ist 8.0.408. Der ursprüngliche Stand bestand den
-CoreTests-Build, die drei vorhandenen portablen Leerlaufgruppen und beide
-Windows-App-Quellkompositionen. Für den Patch bestanden der vollständige
-CoreTests-Build und 16 portable Gruppen unter dem Filter `Media backup`.
+Geprüfter Quellstand: `f03bd8fafefb63d2684d6e6cd5501d90b965f218`.
+Die vorhandene SDK-Pin ist 8.0.408. Der gezielte
+[Windows-2022-Lauf vom 07.12.2026](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47826193316)
+ist vollständig erfolgreich:
 
-Der Filter umfasst außerdem registrierte native Windows-Fälle für:
+| Prüfung | Ergebnis |
+| --- | --- |
+| Gesperrte CoreTests-Abhängigkeiten und vollständiger Testbuild | Erfolgreich, 0 Warnungen / 0 Fehler |
+| `CoreTests.dll 'Media backup'` unter Windows | **57/57 Gruppen bestanden** |
+| Tatsächliche Windows-App mit `MagnoliePhotoSync=true` und `MagnoliePrivateMediaSettings=true` | Erfolgreich, 0 Warnungen / 0 Fehler |
+
+Die Auswahl enthält 16 portable und 41 Windows-Gruppen. Zuvor bestanden die
+16 portablen Gruppen auch auf dem Linux-Entwicklungshost; dort kompilierten
+sowohl die Standard- als auch die private Windows-Medienkomposition ohne
+Warnungen/Fehler. Diese Quellbuilds werden vom nativen Windows-Nachweis getrennt.
+
+Die erfolgreichen nativen Windows-Fälle prüfen:
 
 - gehaltene Dateiidentitäten, tatsächliche Allokation, Volumenquotas und
   Metadatenkosten einschließlich verwaister Katalogdateien;
@@ -139,9 +150,14 @@ dotnet tests/bin/Release/net8.0/CoreTests.dll 'Media backup'
 
 `.github/workflows/windows-backup-maintenance.yml` führt diesen Filter unter
 Windows 2022 aus und kompiliert anschließend die tatsächliche Medienkomposition.
-Er veröffentlicht ausschließlich Prüfprotokolle. Der native Ausführungsstand
-wird im Issue am exakten Quellcommit dokumentiert; geschriebene native Tests
-werden nicht als bereits bestandene Windows-Laufzeitprüfung ausgegeben.
+Er veröffentlicht ausschließlich Prüfprotokolle. Das vollständige Jobprotokoll
+und das Log-Artefakt des oben verlinkten Laufs binden den Nachweis an den
+ausgecheckten Quellcommit. Der korrigierte Test für eine später hinzukommende
+PC-Quelle durchläuft vor dem Empfang den tatsächlichen gemeinsamen
+Einstellungsabgleich; erst nach der Komprimierung wechselt er auf den separat
+abgeglichenen PC-Versand. Der Roh-FID und dessen Originalbytes bleiben dabei
+erhalten. Der Patch und seine Prüfnachweise stehen in
+[PR #952](https://github.com/maik3531/Magnolie-Organizer/pull/952) und Issue #392.
 
 ## Verbleibende Grenzen
 
