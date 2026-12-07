@@ -19,9 +19,6 @@ defaults:
     working-directory: magnolie-organizer-windows
     shell: pwsh
 
-env:
-  BACKUP_MAINTENANCE_EVIDENCE: ${{ runner.temp }}/magnolie-backup-maintenance-392
-
 jobs:
   native-backup-tests:
     runs-on: windows-2022
@@ -32,6 +29,9 @@ jobs:
           persist-credentials: false
       - name: Quellstand und SDK-Auswahl festhalten
         run: |
+          $env:BACKUP_MAINTENANCE_EVIDENCE = Join-Path $env:RUNNER_TEMP 'magnolie-backup-maintenance-392'
+          "BACKUP_MAINTENANCE_EVIDENCE=$env:BACKUP_MAINTENANCE_EVIDENCE" |
+            Out-File -LiteralPath $env:GITHUB_ENV -Encoding utf8 -Append
           New-Item -ItemType Directory -Path $env:BACKUP_MAINTENANCE_EVIDENCE -Force | Out-Null
           git rev-parse HEAD | Set-Content -LiteralPath (Join-Path $env:BACKUP_MAINTENANCE_EVIDENCE 'source.log') -Encoding utf8
           if ($LASTEXITCODE -ne 0) { throw 'Source commit could not be recorded.' }
@@ -81,5 +81,5 @@ jobs:
         if: always()
         with:
           name: Windows-backup-maintenance-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ env.BACKUP_MAINTENANCE_EVIDENCE }}/*.log
+          path: ${{ runner.temp }}/magnolie-backup-maintenance-392/*.log
           if-no-files-found: error
