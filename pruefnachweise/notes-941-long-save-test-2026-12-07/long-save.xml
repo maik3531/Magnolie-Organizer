@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-07T18:43:00.577Z" time="30.79">
+  <properties />
+  <testcase name="timelyPcBatchKeepsOneOriginalAndPersistsSavedBeforeIndependentReadback" classname="io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest" time="7.97" />
+  <testcase name="lateSavedSendReturnCannotClaimSuccessButObservedSavedCanUseFreshReadback" classname="io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest" time="5.552" />
+  <testcase name="cancellationDuringPrepublicationReadbackHoldsPendingOriginalUntilIoDrains" classname="io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest" time="0.426" />
+  <testcase name="admissionExpiryBeforeVisibilityLeavesPublishedOriginalButNoProtectedSaved" classname="io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest" time="5.342" />
+  <testcase name="stalledChunkReachesOriginalDeadlineWithoutPublicationOrSaved" classname="io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest" time="5.233" />
+  <testcase name="failedSavedOutputKeepsProtectedReceiptWithoutInventingPeerKnowledge" classname="io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest" time="0.572" />
+  <testcase name="receivingWithdrawalAfterVisibilityKeepsUncertainPublicationAndNeverSendsSaved" classname="io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest" time="0.393" />
+  <testcase name="admissionExpiryAfterVisibilityLeavesPublishedOriginalButNoProtectedSaved" classname="io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest" time="5.298" />
+  <system-out />
+  <system-err />
+</testsuite>

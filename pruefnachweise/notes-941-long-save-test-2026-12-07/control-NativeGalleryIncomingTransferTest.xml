@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingTransferTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-07T18:45:11.863Z" time="0.463">
+  <properties />
+  <testcase name="actualEncryptedAcceptanceChunksAndSavedFollowDurableNativePublishedLineage" classname="io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingTransferTest" time="0.463" />
+  <system-out />
+  <system-err />
+</testsuite>

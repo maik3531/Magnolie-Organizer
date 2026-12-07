@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="io.gitlab.maik3531.magnolienotes.telefon.GalleryIncomingRowsTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-07T18:44:54.433Z" time="9.258">
+  <properties />
+  <testcase name="originalReadbackOfferExpiryStopsBeforeNewProviderReadersWithoutExpiringIndependentLocalInspection" classname="io.gitlab.maik3531.magnolienotes.telefon.GalleryIncomingRowsTest" time="9.254" />
+  <system-out />
+  <system-err />
+</testsuite>

@@ -581,7 +581,7 @@ class NativeGalleryIncomingRuntimeTest {
         }
     }
 
-    private class Harness(joined: Boolean = true, localConsent: Boolean = joined,
+    internal class Harness(joined: Boolean = true, localConsent: Boolean = joined,
         collectionMode: String = "entire_collection", videoBytes: ByteArray? = null) : AutoCloseable {
         val helper = NativeGalleryIncomingTransferTest()
         val link = NativeGalleryIncomingTransferTest.Link()
@@ -887,7 +887,7 @@ class NativeGalleryIncomingRuntimeTest {
         }
     }
 
-    private fun assertFreshPcSavedReadback(h: Harness, offer: JsonObject, manifest: DeviceFileManifest,
+    internal fun assertFreshPcSavedReadback(h: Harness, offer: JsonObject, manifest: DeviceFileManifest,
         saved: JsonObject, kind: GalleryMediaType, format: Int) {
         h.f.io { h.runtime.revokeReceiving(h.runtime.savedPolicy(), kind, h.f.book()) }
         h.handshake()
@@ -895,7 +895,7 @@ class NativeGalleryIncomingRuntimeTest {
         h.f.io { h.runtime.grantReceiving(h.runtime.savedPolicy(), consent) }
         h.handshake()
         val current = h.operationBinding(manifest).binding
-        val previous = DeviceFileSavedEnvelope.parse(saved, manifest)
+        val previous = DeviceFileSavedEnvelope.parse(saved, manifest, saved.long("created_ms"))
         assertNotEquals(previous.permissionEpoch, current.permissionEpoch)
         val nonce = "e".repeat(64)
         val request = TelefonNachrichten.message(NativeGallerySavedReadbackRequest.KIND, buildJsonObject {

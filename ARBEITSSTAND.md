@@ -1,5 +1,31 @@
 # Aktueller Arbeitsstand
 
+## Notes – SAVED nach langer Veröffentlichung (#941)
+
+Der Testpatch auf Basis `e002438e3594f0102c76f7ca9370ab6602b55584`
+reproduziert den Annahmefristablauf unmittelbar vor und nach der
+MediaStore-Veröffentlichung im vollständigen verschlüsselten Empfangsworker:
+Das Original ist einmalig und bytegenau veröffentlicht, der Worker endet mit
+`gallery_incoming_transfer_expired`, ohne geschützten SAVED-Beleg oder
+SAVED-Ausgabe. Geprüft sind auch geschützter Beleg bei Ausgabefehler, frisches
+Readback eines tatsächlich bekannten SAVED, Abbruch, Empfangswiderruf,
+Chunk-Stillstand und Duplikatschutz beim neuen Originalversuch.
+
+**Ausgeführt:** acht neue Release-Unit-Tests mit Robolectric API 35/NATIVE
+Graphics bestanden in 30,790 Sekunden; fünf gezielte vorhandene Kontrollen
+bestanden ebenfalls. Insgesamt 13 Tests ohne Fehler oder Skips. Die reguläre
+Gradle-Kompilierung verwendete unveränderte Produkt-/Build-/Lockdateien und
+strikte Abhängigkeitsprüfung.
+[Testbeschreibung](contracts/notes-941-long-save-test.md) ·
+[Prüfnachweis](pruefnachweise/notes-941-long-save-test-2026-12-07/RESULTS.json).
+
+Der Patch ändert ausschließlich Tests und Prüfdokumentation. Ein bestandener
+Reproduktionslauf behebt den Langtransferfehler nicht. Die ausgehandelte
+Langtransfer-Unterstützung, der Abschluss-Retry bei vollständig verlorener
+SAVED-Nachricht und die echte Android-/Paketabnahme einschließlich bilateralem
+END bleiben in [#941](https://github.com/maik3531/Magnolie-Organizer/issues/941)
+und [#914](https://github.com/maik3531/Magnolie-Organizer/issues/914) offen.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue

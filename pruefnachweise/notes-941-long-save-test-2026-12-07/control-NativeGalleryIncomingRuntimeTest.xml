@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingRuntimeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-07T18:45:03.767Z" time="8.086">
+  <properties />
+  <testcase name="privateVideoDispatcherUsesSeparateReceiveThenOffersExactSavedAndReadback" classname="io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingRuntimeTest" time="6.318" />
+  <testcase name="runtimeReadbackRejectsForeignChannelStaleSelectionExpiredOfferAndCurrentReceiveWithdrawal" classname="io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingRuntimeTest" time="0.737" />
+  <testcase name="originalPcImageBatchSendsSavedThenOneCompleteV2Readback" classname="io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingRuntimeTest" time="1.031" />
+  <system-out />
+  <system-err />
+</testsuite>

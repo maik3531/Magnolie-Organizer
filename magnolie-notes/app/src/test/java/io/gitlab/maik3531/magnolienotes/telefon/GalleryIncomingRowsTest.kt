@@ -118,6 +118,7 @@ class GalleryIncomingRowsTest {
         var corruptReadback: File? = null
         var allowPublish = false
         var publishes = 0
+        var beforePublish: () -> Unit = {}
         var afterPublish: () -> Unit = {}
         var beforeQuery: () -> Unit = {}
         var allowWriteRequest = false
@@ -211,6 +212,7 @@ class GalleryIncomingRowsTest {
             check(args!!.toList() == listOf(rowId.toString(), "100", generation.toString(), maxOf(generation, generationModified).toString(), app.packageName,
                 v.getAsString("relative_path"), v.getAsString("mime_type"), v.getAsString("_display_name"), payload!!.length().toString()))
             if (pending != 1L || wrongOwner) return 0
+            beforePublish()
             pending = 0; generationModified++; publishes++; afterPublish(); return 1
         }
         override fun delete(uri: Uri, selection: String?, args: Array<out String>?): Int = error("No deletion permitted")

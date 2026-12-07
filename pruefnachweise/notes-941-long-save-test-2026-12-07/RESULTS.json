@@ -1,0 +1,195 @@
+{
+  "issue": 941,
+  "source_base": "e002438e3594f0102c76f7ca9370ab6602b55584",
+  "date": "2026-12-07",
+  "test_kind": "Release unit tests, Robolectric API 35 with Native Graphics",
+  "production_and_build_configuration_unchanged": true,
+  "environment": {
+    "jdk": "21.0.13.1",
+    "gradle": "9.6.0",
+    "kotlin": "2.4.21",
+    "android_compile_sdk": "37.2",
+    "android_test_api": 35,
+    "robolectric": "4.14.1",
+    "robolectric_sdk": "android-all-instrumented-15-robolectric-12650502-i7.jar",
+    "robolectric_sdk_sha256": "33c2d7cc4186d4605269d5d411fa1818972c5b30a9f70bfbbd3d430b076af52f",
+    "dependency_verification": "strict",
+    "robolectric_dependency_resolution": "offline, official runtime artifact preloaded",
+    "native_android_device": false,
+    "installed_apk_tested": false
+  },
+  "compilation": "Unmodified production Release Kotlin/Java and complete unit-test source set compiled by the regular Gradle tasks. Same compiled bytes reused for the successful fixture-ready run.",
+  "fixture_prerequisite": "Existing GalleryReceiveConsentTest.Fixture requires /tmp/opencode. The initial test start failed before assertions when this parent directory was missing; the unchanged suite passed after creating it.",
+  "suite": {
+    "name": "io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest",
+    "timestamp": "2026-12-07T18:43:00.577Z",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 30.79,
+    "gradle_exit_code": 0,
+    "gradle_result": "BUILD SUCCESSFUL in 44s",
+    "cases": [
+      {
+        "name": "timelyPcBatchKeepsOneOriginalAndPersistsSavedBeforeIndependentReadback",
+        "classname": "io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest",
+        "time": "7.97",
+        "status": "passed"
+      },
+      {
+        "name": "lateSavedSendReturnCannotClaimSuccessButObservedSavedCanUseFreshReadback",
+        "classname": "io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest",
+        "time": "5.552",
+        "status": "passed"
+      },
+      {
+        "name": "cancellationDuringPrepublicationReadbackHoldsPendingOriginalUntilIoDrains",
+        "classname": "io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest",
+        "time": "0.426",
+        "status": "passed"
+      },
+      {
+        "name": "admissionExpiryBeforeVisibilityLeavesPublishedOriginalButNoProtectedSaved",
+        "classname": "io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest",
+        "time": "5.342",
+        "status": "passed"
+      },
+      {
+        "name": "stalledChunkReachesOriginalDeadlineWithoutPublicationOrSaved",
+        "classname": "io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest",
+        "time": "5.233",
+        "status": "passed"
+      },
+      {
+        "name": "failedSavedOutputKeepsProtectedReceiptWithoutInventingPeerKnowledge",
+        "classname": "io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest",
+        "time": "0.572",
+        "status": "passed"
+      },
+      {
+        "name": "receivingWithdrawalAfterVisibilityKeepsUncertainPublicationAndNeverSendsSaved",
+        "classname": "io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest",
+        "time": "0.393",
+        "status": "passed"
+      },
+      {
+        "name": "admissionExpiryAfterVisibilityLeavesPublishedOriginalButNoProtectedSaved",
+        "classname": "io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingLongSaveTest",
+        "time": "5.298",
+        "status": "passed"
+      }
+    ]
+  },
+  "junit_report": "long-save.xml",
+  "junit_report_notes": "Original JUnit report with only the executor hostname removed. Test names, results, timestamps and durations are unchanged.",
+  "junit_report_sha256": "825b84405cb59f42305ccfbd7d0e286adcd85c5cd7353ced79cb505778fad05b",
+  "source_sha256": {
+    "magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/telefon/NativeGalleryIncomingLongSaveTest.kt": "4964abbfe8374feba1897e88b34609d11d8df2ee3cd44472e7b3514b8dc2fdb9",
+    "magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/telefon/GalleryIncomingRowsTest.kt": "8092ddb1a0cced6968335eea828212af9dd0c0a13179adec581c05a116065c8c",
+    "magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/telefon/NativeGalleryIncomingRuntimeTest.kt": "a3d985f276e87ddf15803ceaa6e056be63e168db83910acbd0096600ffc1011a",
+    "magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/NativeGalleryIncomingTransfer.kt": "7be3e9bd2a4e518466f768e8bb0cbf1772cf540bee91acd0e49cf43d6f1571e4",
+    "magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/NativeGalleryIncomingRows.kt": "b80d664f13964fce449069b3587347bc7bb861111276ece1025c55fd40874250",
+    "magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/PhotoSourceJobIndex.kt": "be5ad857ec1f009b934d0e88c0b748245967c2dd4e7c50926e9dfe4f1ab202e0",
+    "magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/NativeGalleryIncomingWorker.kt": "8053a2070fd8636fbedb2acf9b5219295fac3dcb018cef78217a95c9bf135e6a",
+    "magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/NativeGalleryFileRuntime.kt": "632da7dd486735707cd4adb2ff4f30ccb5fac806292472763a3022a3fbda0679",
+    "magnolie-notes/app/build.gradle.kts": "7ce679c7862425061cef99e2fab67d2351161cd048be8faaa33c7f7f0814698e",
+    "magnolie-notes/gradle/verification-metadata.xml": "49c3787f8264fd3e57f733a5d8d5fb2a5439fd722f08eaeb8e5c103b6a898a0c",
+    "magnolie-notes/app/gradle.lockfile": "49ca7d5935fed719031bcdd2d6b10e563ff124564cbeeaaa69b2573ede5fa444",
+    "magnolie-notes/settings-gradle.lockfile": "5e2d075903b5cd264613e7538c7c51b1484fe2ed489d4ead3e6b4ba0cf3911c4"
+  },
+  "interpretation": "The passing expiration cases reproduce the current missing-SAVED state and verify its safety invariants. This test-only patch does not fix or negotiate long-transfer support.",
+  "not_proven": [
+    "Native Android MediaStore / exact APK and signing identity",
+    "Continuously progressing local I/O beyond the 60-second owner limit",
+    "Recovery of a completely lost SAVED from the original alone",
+    "Bilateral END for the installed package pair"
+  ],
+  "existing_controls": {
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "gradle_exit_code": 0,
+    "gradle_result": "BUILD SUCCESSFUL in 31s",
+    "suites": [
+      {
+        "name": "io.gitlab.maik3531.magnolienotes.telefon.GalleryIncomingRowsTest",
+        "timestamp": "2026-12-07T18:44:54.433Z",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 9.258,
+        "cases": [
+          {
+            "name": "originalReadbackOfferExpiryStopsBeforeNewProviderReadersWithoutExpiringIndependentLocalInspection",
+            "classname": "io.gitlab.maik3531.magnolienotes.telefon.GalleryIncomingRowsTest",
+            "time": "9.254",
+            "status": "passed"
+          }
+        ],
+        "report": "control-GalleryIncomingRowsTest.xml",
+        "report_sha256": "169358868926f52ed2d7caf713cfd250d291d5ca89d16a09688ad0314829ba35"
+      },
+      {
+        "name": "io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingRuntimeTest",
+        "timestamp": "2026-12-07T18:45:03.767Z",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 8.086,
+        "cases": [
+          {
+            "name": "privateVideoDispatcherUsesSeparateReceiveThenOffersExactSavedAndReadback",
+            "classname": "io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingRuntimeTest",
+            "time": "6.318",
+            "status": "passed"
+          },
+          {
+            "name": "runtimeReadbackRejectsForeignChannelStaleSelectionExpiredOfferAndCurrentReceiveWithdrawal",
+            "classname": "io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingRuntimeTest",
+            "time": "0.737",
+            "status": "passed"
+          },
+          {
+            "name": "originalPcImageBatchSendsSavedThenOneCompleteV2Readback",
+            "classname": "io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingRuntimeTest",
+            "time": "1.031",
+            "status": "passed"
+          }
+        ],
+        "report": "control-NativeGalleryIncomingRuntimeTest.xml",
+        "report_sha256": "f8221c10377f94856e449d3477d0630d73f706857a3c5292ca710190047b3ead"
+      },
+      {
+        "name": "io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingTransferTest",
+        "timestamp": "2026-12-07T18:45:11.863Z",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.463,
+        "cases": [
+          {
+            "name": "actualEncryptedAcceptanceChunksAndSavedFollowDurableNativePublishedLineage",
+            "classname": "io.gitlab.maik3531.magnolienotes.telefon.NativeGalleryIncomingTransferTest",
+            "time": "0.463",
+            "status": "passed"
+          }
+        ],
+        "report": "control-NativeGalleryIncomingTransferTest.xml",
+        "report_sha256": "6656552dc9a439c1c02030c3371430f902f9fb53b02a6762648aa0820ef471cd"
+      }
+    ]
+  },
+  "overall": {
+    "tests": 13,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "new_tests": 8,
+    "existing_control_tests": 5
+  }
+}
