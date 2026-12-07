@@ -238,19 +238,20 @@
       "number": 168,
       "title": "KDE-Kopplung: Zeichenblatt bei erster und erneuter Kopplung automatisch bereitstellen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/168",
-      "updated": "2026-10-28T05:36:21Z",
-      "comments": 2,
+      "updated": "2026-12-07T10:33:25Z",
+      "comments": 4,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Zuerst Identity-/Capability-Nachweis am bestehenden Testpaar; keine erfundene Fernaktivierung des Android-Plugins und kein pauschaler Desktopfix ohne Reproduktion.",
-      "evidence": "",
+      "status": "P2-Teilpatch geliefert: Linux Direct verwirft gepaarte Digitizer-only-Gegenstelle beim Reconnect; beide Richtungen korrigiert, Android-Erstkopplung weiterhin offen",
+      "next": "Teilpatch nur auf fehlendem Quellstand übernehmen; System-KDE vs Direct, sichere Capability-Listen und tatsächlichen Android-Pluginzustand am isolierten Erst-/Wiederkopplungspaar abnehmen; keine fremden Pairings löschen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/168#issuecomment-7479239843",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Kein neuer konkreter Patch im Thread. Vor einem Fix tatsächliche Linux-Identity/Plugin-Initialisierung mit Windows vergleichen; der historische Android-Default erklärt den späteren Nutzervergleich nicht vollständig.",
         "remaining": "Erstkopplung/Wiederkopplung auf den konkret verwendeten KDE-Connect-Versionen mit unveränderten persönlichen Paarungen prüfen; tatsächlichen Linux-/Windows-Unterschied belegen."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Vier hashgebundene Produktmethoden; 20/22→22/22 pytest-Bedingungen im Host mit Doubles; vier Release/main-Blobs identisch; kein nativer Lauf",
+      "ownership": "eigene Teilreservierung 7479130269 beendet; vor Folgearbeit neu lesen",
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/a53178b1febe3a0b366d7916bacfeeb2fa7f8e70/patches/open-issue-review-2026-12-05/168-digitizer-reconnect.patch"
     },
     {
       "number": 192,
