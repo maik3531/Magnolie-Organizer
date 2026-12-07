@@ -1,0 +1,184 @@
+[
+  {
+    "name": "unchanged",
+    "pass": true,
+    "before": {
+      "termine": 0,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "after": {
+      "termine": 0,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "expected": true,
+    "actual": true
+  },
+  {
+    "name": "one change",
+    "pass": true,
+    "before": {
+      "termine": 20,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "after": {
+      "termine": 20,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "expected": true,
+    "actual": true
+  },
+  {
+    "name": "100 changes / 10000 rows",
+    "pass": true,
+    "before": {
+      "termine": 1000000,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "after": {
+      "termine": 10000,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "expected": true,
+    "actual": true
+  },
+  {
+    "name": "mixed collections and new row",
+    "pass": true,
+    "before": {
+      "termine": 84,
+      "kontakte": 1,
+      "aufgaben": 1
+    },
+    "after": {
+      "termine": 21,
+      "kontakte": 1,
+      "aufgaben": 1
+    },
+    "expected": true,
+    "actual": true
+  },
+  {
+    "name": "duplicate changed identity",
+    "pass": true,
+    "before": {
+      "termine": 21,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "after": {
+      "termine": 21,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "expected": false,
+    "actual": false,
+    "error": "Invalid system synchronization candidate."
+  },
+  {
+    "name": "duplicate untouched identity",
+    "pass": true,
+    "before": {
+      "termine": 21,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "after": {
+      "termine": 21,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "expected": true,
+    "actual": true
+  },
+  {
+    "name": "missing changed identity",
+    "pass": true,
+    "before": {
+      "termine": 19,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "after": {
+      "termine": 19,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "expected": false,
+    "actual": false,
+    "error": "Invalid system synchronization candidate."
+  },
+  {
+    "name": "wrong epoch",
+    "pass": true,
+    "before": {
+      "termine": 0,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "after": {
+      "termine": 0,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "expected": false,
+    "actual": false,
+    "error": "Invalid system synchronization candidate."
+  },
+  {
+    "name": "wrong run",
+    "pass": true,
+    "before": {
+      "termine": 0,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "after": {
+      "termine": 0,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "expected": false,
+    "actual": false,
+    "error": "Invalid system synchronization candidate."
+  },
+  {
+    "name": "wrong phase",
+    "pass": true,
+    "before": {
+      "termine": 0,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "after": {
+      "termine": 0,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "expected": false,
+    "actual": false,
+    "error": "Invalid system synchronization candidate."
+  },
+  {
+    "name": "stale second guard",
+    "pass": true,
+    "before": {
+      "termine": 20,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "after": {
+      "termine": 20,
+      "kontakte": 0,
+      "aufgaben": 0
+    },
+    "expected": false,
+    "actual": false,
+    "error": "stale guard"
+  }
+]

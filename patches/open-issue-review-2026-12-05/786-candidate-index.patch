@@ -1,0 +1,39 @@
+diff --git a/Magnolie-Organizer-macOS-Beta/Projection/system-account-sync.js b/Magnolie-Organizer-macOS-Beta/Projection/system-account-sync.js
+--- a/Magnolie-Organizer-macOS-Beta/Projection/system-account-sync.js
++++ b/Magnolie-Organizer-macOS-Beta/Projection/system-account-sync.js
+@@ -98,14 +98,27 @@
+     // Applying the whole normalized book would renumber unrelated task roots.
+     const normalized = kopie(raw), probed = normalisiere(kopie(raw));
+     for (const key of ["termine", "kontakte", "aufgaben"]) {
+-      const existing = new Map(DATEN[key].map(row => [row.id, row]));
+-      normalized[key] = raw[key].map(row => {
+-        const old = existing.get(row.id);
+-        if (old && macOSBetaSyncCanonical(old) === macOSBetaSyncCanonical(row)) return kopie(row);
+-        const matches = probed[key].filter(item => item.id === row.id);
+-        if (matches.length !== 1)
+-          throw new Error(macOSBetaSyncText("Invalid system synchronization candidate."));
+-        const value = matches[0];
++      const existing = new Map(DATEN[key].map(row => [row.id, row]));
++      // Scan the normalized collection once, and index only rows that changed.
++      // A duplicate normalized identity must still reject a changed row.
++      const changed = new Set(), changedIDs = new Set();
++      for (const row of raw[key]) {
++        const old = existing.get(row.id);
++        if (!old || macOSBetaSyncCanonical(old) !== macOSBetaSyncCanonical(row)) {
++          changed.add(row); changedIDs.add(row.id);
++        }
++      }
++      const matches = new Map();
++      if (changedIDs.size) probed[key].forEach(item => {
++        const id = item.id;
++        if (id === id && changedIDs.has(id))
++          matches.set(id, matches.has(id) ? null : item);
++      });
++      normalized[key] = raw[key].map(row => {
++        if (!changed.has(row)) return kopie(row);
++        const value = matches.get(row.id);
++        if (!value)
++          throw new Error(macOSBetaSyncText("Invalid system synchronization candidate."));
+         if (key === "aufgaben" && Number.isSafeInteger(row.reihenfolge)) value.reihenfolge = row.reihenfolge;
+         return window.MacBeta.preserve(row, value);
+       });
