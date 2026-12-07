@@ -905,8 +905,9 @@ internal sealed partial class TelefonCoordinator
 
     private async Task<T> ExclusiveNativeMediaUiMetadataAsync<T>(Func<Task<T>> action)
     {
+        NativeMediaWorkGate.RequestForeground();
         if (Interlocked.CompareExchange(ref nativeMediaWorker, 1, 0) != 0) throw DeviceFileControl.Error("file_media_native_worker_busy");
-        try { return await action(); }
+        try { using var mediaWork = NativeMediaWorkGate.EnterMedia(); return await action(); }
         finally { Interlocked.Exchange(ref nativeMediaWorker, 0); }
     }
 

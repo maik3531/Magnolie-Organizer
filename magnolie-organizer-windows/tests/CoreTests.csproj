@@ -132,8 +132,13 @@
     <Compile Include="..\PhotoSyncPlan.cs" Link="PhotoSyncPlan.cs" />
     <Compile Include="..\DeviceFileControl.cs" Link="DeviceFileControl.cs" />
     <Compile Include="..\DeviceFileBackupMaintenance.cs" Link="DeviceFileBackupMaintenance.cs" />
+    <Compile Include="..\DeviceFileMaintenanceGate.cs" Link="DeviceFileMaintenanceGate.cs" />
+    <Compile Include="..\DeviceFileBackupWorker.cs" Link="DeviceFileBackupWorker.cs" />
+    <Compile Include="..\DeviceFileBackupMaintenanceSources.cs" Link="DeviceFileBackupMaintenanceSources.cs" />
     <Compile Include="..\DeviceFileBackupBytes.cs" Link="DeviceFileBackupBytes.cs" />
+    <Compile Include="..\DeviceFileBackupCompression.cs" Link="DeviceFileBackupCompression.cs" />
     <Compile Include="..\DeviceFileBackupCatalog.cs" Link="DeviceFileBackupCatalog.cs" />
+    <Compile Include="..\DeviceFileBackupCatalogCompression.cs" Link="DeviceFileBackupCatalogCompression.cs" />
     <Compile Include="..\DeviceFileBackupRestore.cs" Link="DeviceFileBackupRestore.cs" />
     <Compile Include="..\DeviceFileConnectionMetadata.cs" Link="DeviceFileConnectionMetadata.cs" />
     <Compile Include="..\DeviceFileControlEnvelope.cs" Link="DeviceFileControlEnvelope.cs" />
@@ -145,6 +150,7 @@
     <Compile Include="..\DeviceFileDestinationAdmissionUi.cs" Link="DeviceFileDestinationAdmissionUi.cs" />
     <Compile Include="..\DeviceFileNativeDirectory.cs" Link="DeviceFileNativeDirectory.cs" />
     <Compile Include="..\DeviceFileNativeDirectory.Receive.cs" Link="DeviceFileNativeDirectory.Receive.cs" />
+    <Compile Include="..\DeviceFileNativeDirectory.Backup.cs" Link="DeviceFileNativeDirectory.Backup.cs" />
     <Compile Include="..\DeviceFileNativeDirectory.Source.cs" Link="DeviceFileNativeDirectory.Source.cs" />
     <Compile Include="..\DeviceFileNativeDirectory.Collection.cs" Link="DeviceFileNativeDirectory.Collection.cs" />
     <Compile Include="..\DeviceFileCollectionRoots.cs" Link="DeviceFileCollectionRoots.cs" />

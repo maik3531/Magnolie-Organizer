@@ -190,7 +190,7 @@ internal sealed partial class DeviceFileNativeDirectory
         }
     }
 
-    internal sealed class DeviceFileNativeStagedFile : IDisposable
+    internal sealed partial class DeviceFileNativeStagedFile : IDisposable
     {
         private readonly DeviceFileNativeDirectory originalParent;
         private readonly SafeFileHandle file;

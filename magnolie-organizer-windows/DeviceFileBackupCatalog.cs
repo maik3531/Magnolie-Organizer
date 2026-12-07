@@ -19,6 +19,7 @@ internal sealed partial class TelefonStore
         private const int MaxRecords = 4096, MaxSnapshotBytes = 2 * 1024 * 1024;
         private readonly TelefonStore store;
         private readonly Action native;
+        private readonly IDisposable mediaActivity;
         private readonly DeviceFileNativeDirectory root, folder;
         private readonly string scope;
         private JsonObject anchor, state;
@@ -35,12 +36,13 @@ internal sealed partial class TelefonStore
         internal MediaBackupCatalog(TelefonStore store, NativeMediaBackupParent storageParent, Action native, bool create)
         {
             this.store = store; this.native = native;
-            native(); store.RequireNativeMediaStorageKey();
-            root = storageParent.OpenNative();
-            scope = DeviceFileControl.Digest("magnolie-native-media-backup-root-v1\0", new JsonObject
-            { ["volume_path"] = root.VolumePath, ["identity"] = Identity(root.OriginalIdentity) });
+            mediaActivity = NativeMediaWorkGate.EnterMedia();
             try
             {
+                native(); store.RequireNativeMediaStorageKey();
+                root = storageParent.OpenNative();
+                scope = DeviceFileControl.Digest("magnolie-native-media-backup-root-v1\0", new JsonObject
+                { ["volume_path"] = root.VolumePath, ["identity"] = Identity(root.OriginalIdentity) });
                 var original = ReadAnchor();
                 if (original is null)
                 {
@@ -60,7 +62,7 @@ internal sealed partial class TelefonStore
                 }
                 Current(); Validate(state);
             }
-            catch { folder?.Dispose(); root.Dispose(); throw; }
+            catch { folder?.Dispose(); root?.Dispose(); mediaActivity.Dispose(); throw; }
         }
 
         private JsonObject? ReadAnchor(SqliteConnection? connection = null, SqliteTransaction? transaction = null)
@@ -140,11 +142,14 @@ internal sealed partial class TelefonStore
             var ids = new HashSet<string>(StringComparer.Ordinal);
             foreach (var item in objects)
             {
-                var obj = TelefonProtocolContract.ExactObject(item!, "id", "name", "identity", "size", "sha256", "complete");
+                var fields = new[] { "id", "name", "identity", "size", "sha256", "complete" };
+                var obj = TelefonProtocolContract.ExactObject(item!, item is JsonObject entry && entry.ContainsKey("compression")
+                    ? fields.Append("compression").ToArray() : fields);
                 if (!ids.Add(Text(obj, "id")) || Text(obj, "id") != NativeMediaBackupPolicy.ContentKey(Number(obj, "size"), Text(obj, "sha256")) ||
                     Text(obj, "name") != "object-" + Text(obj, "id") + ".raw" || obj["complete"] is not JsonValue ready || !ready.TryGetValue<bool>(out _))
                     throw DeviceFileControl.Error("media_backup_object_invalid");
                 if (Identity(obj["identity"]!).VolumeSerial != folder.OriginalIdentity.VolumeSerial) throw DeviceFileControl.Error("media_backup_object_invalid");
+                ValidateCompression(obj);
             }
             var refs = new HashSet<string>(StringComparer.Ordinal);
             foreach (var item in versions)
@@ -173,6 +178,13 @@ internal sealed partial class TelefonStore
         }
 
         private void Commit(JsonObject next, bool initial = false)
+        {
+            // Backup data/codec IO never owns the store lock. Only bounded
+            // authenticated snapshots and their CAS share this critical section.
+            lock (store.gate) CommitSnapshot(next, initial);
+        }
+
+        private void CommitSnapshot(JsonObject next, bool initial)
         {
             Current(); Validate(next);
             if (Number(next, "revision") >= 8192) throw DeviceFileControl.Error("media_backup_catalog_capacity");
@@ -229,6 +241,7 @@ internal sealed partial class TelefonStore
         {
             Current();var obj=state["objects"]!.AsArray().OfType<JsonObject>().SingleOrDefault(item=>Text(item,"id")==Text(version,"object_key"));
             if(obj is null)return null; // Original intent precedes inode creation.
+            if (IsCompressed(obj)) { VerifyObject(obj); return Version(version); }
             var observed=folder.ObserveManagedFile(Text(obj,"name"),Current)??throw DeviceFileControl.Error("media_backup_original_candidate_required");
             if(observed.Identity!=Identity(obj["identity"]!)||observed.Size>Number(obj,"size"))throw DeviceFileControl.Error("media_backup_original_candidate_changed");
             if(observed.Size!=Number(obj,"size")||observed.Sha256!=Text(obj,"sha256"))return null;
@@ -270,7 +283,8 @@ internal sealed partial class TelefonStore
             {
                 if (Text(original, "object_key") != key || Text(original, "name") != name || !JsonNode.DeepEquals(original["provenance"], provenance) || obj is null)
                     throw DeviceFileControl.Error("media_backup_original_version_changed");
-                using var existing = OpenObject(obj); _ = NativeMediaBackupBytes.Verify(existing, size, hash, Current);
+                VerifyObject(obj);
+                if (provenance.ContainsKey("kind")) EnsurePreparedRaw(obj, source);
                 return Version(original); // No second copy and no retention-origin renewal.
             }
             var version=Pending(state).OfType<JsonObject>().SingleOrDefault(item=>Text(item,"id")==id);
@@ -298,7 +312,15 @@ internal sealed partial class TelefonStore
                 var pending = state.DeepClone().AsObject(); pending["objects"]!.AsArray().Add(obj.DeepClone());
                 Commit(pending); // Register FID durably BEFORE first payload write.
             }
-            using (var held = OpenObject(obj, prepared: !obj["complete"]!.GetValue<bool>()))
+            if (IsCompressed(obj))
+            {
+                VerifyObject(obj);
+                // Prepared PC-source completion still pins the original raw
+                // descriptor. Reconstitute only its exact registered FID before
+                // that new reference can become complete; never discard Brotli.
+                if (provenance.ContainsKey("kind")) EnsurePreparedRaw(obj, source);
+            }
+            else using (var held = OpenObject(obj, prepared: !obj["complete"]!.GetValue<bool>()))
             {
                 if (obj["complete"]!.GetValue<bool>()) _ = NativeMediaBackupBytes.Verify(held, size, hash, Current);
                 else _ = NativeMediaBackupBytes.ResumeOwnedCandidate(source, held, size, hash, Current);
@@ -318,10 +340,10 @@ internal sealed partial class TelefonStore
             if (version is null || Version(version) != selected || pending&&VerifiedPending(version) is null) throw DeviceFileControl.Error("media_backup_stale_selection");
             return state["objects"]!.AsArray().OfType<JsonObject>().Single(item => Text(item, "id") == selected.ObjectKey);
         }
-        internal NativeMediaBackupBytes.VerifiedRaw VerifySelected(NativeMediaBackupVersion selected)
+        internal (long Size, string Sha256) VerifySelected(NativeMediaBackupVersion selected)
         {
             var obj = SelectedObject(selected);
-            using var held = OpenObject(obj); return NativeMediaBackupBytes.Verify(held, Number(obj, "size"), Text(obj, "sha256"), Current);
+            VerifyObject(obj); return (Number(obj, "size"), Text(obj, "sha256"));
         }
         internal bool IsPreparedPcVersion(NativeMediaBackupVersion selected)
         {
@@ -337,15 +359,22 @@ internal sealed partial class TelefonStore
         internal NativeMediaBackupBytes.VerifiedRaw RestoreOwnedCandidate(NativeMediaBackupVersion selected, DeviceFileNativeDirectory.DeviceFileNativeStagedFile target)
         {
             var obj = SelectedObject(selected);
+            if (IsCompressed(obj)) return RestoreCompressed(obj, target, requireEmpty: false);
             using var held = OpenObject(obj); return NativeMediaBackupBytes.ResumeOwnedCandidate(held, target, Number(obj, "size"), Text(obj, "sha256"), Current);
         }
         internal NativeMediaBackupBytes.VerifiedRaw Restore(NativeMediaBackupVersion selected, DeviceFileNativeDirectory.DeviceFileNativeStagedFile target)
         {
             var obj = SelectedObject(selected);
+            if (IsCompressed(obj)) return RestoreCompressed(obj, target, requireEmpty: true);
             using var held = OpenObject(obj);
             return NativeMediaBackupBytes.RestoreRawToNew(held, target, new(Identity(obj["identity"]!), Number(obj, "size"), Text(obj, "sha256")), Current);
         }
-        public void Dispose() { revoked = true; folder.Dispose(); root.Dispose(); }
+        public void Dispose()
+        {
+            revoked = true;
+            try { folder.Dispose(); root.Dispose(); }
+            finally { mediaActivity.Dispose(); }
+        }
     }
 
     // Explicit native owner entry points, not wire handlers. Construction/import

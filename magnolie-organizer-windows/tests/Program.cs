@@ -1,4 +1,6 @@
 using MagnolieOrganizer.Windows.Tests;
+if (args.Length == 2 && args[0] == "--backup-maintenance-gate-probe")
+    return DeviceFileBackupWorkerTests.WindowsGateProbe(args[1]);
 if (args.Length == 1 && args[0] == "--phone-camera-combined-journal-binding")
 {
     await PhoneCameraCombinedSetupWireTests.JournalTransactionAndPlanGuardAsync();
@@ -422,6 +424,18 @@ runner.Add("Photo sync plan / shared three-way cases / preserve edits and missin
 runner.Add("Media backup maintenance / policy age Never savings and content keys", DeviceFileBackupMaintenanceTests.PolicyAsync);
 runner.Add("Media backup maintenance / native resource sampling and sticky busy state", DeviceFileBackupMaintenanceTests.ProbeAsync);
 runner.Add("Media backup maintenance / saved book stop and memory ownership", DeviceFileBackupMaintenanceTests.NativeOwnerAsync);
+runner.Add("Media backup maintenance / offline source rotation before an attempt", DeviceFileBackupWorkerTests.PreAttemptRotationAsync);
+runner.Add("Media backup maintenance / failed attempt consumes entire pass budget", DeviceFileBackupWorkerTests.AttemptFailureBudgetAsync);
+runner.Add("Media backup maintenance / source scan bounds and monotonic deadline", DeviceFileBackupWorkerTests.ScanBoundsAndClockAsync);
+runner.Add("Media backup maintenance / active book cancellation and late revocation", DeviceFileBackupWorkerTests.RevocationEscapesAsync);
+runner.Add("Media backup maintenance / overlapping pass refused", DeviceFileBackupWorkerTests.ConcurrentPassAsync);
+runner.Add("Media backup maintenance / shared media and exclusive maintenance ownership", DeviceFileBackupWorkerTests.GateOwnershipAsync);
+runner.Add("Media backup maintenance / foreground thread revokes maintenance", DeviceFileBackupWorkerTests.GateCrossThreadRevocationAsync);
+runner.Add("Media backup maintenance / process contention and single release", DeviceFileBackupWorkerTests.GateExternalContentionAsync);
+runner.Add("Media backup maintenance / volume geometry rejects unknown overflow and quota ambiguity", DeviceFileBackupNativeTests.VolumeGeometryAsync);
+runner.Add("Media backup compression / lossless block boundaries and bounded unprofitable input", DeviceFileBackupCompressionTests.RoundTripAsync);
+runner.Add("Media backup compression / strict header window block digest and trailing-data rejection", DeviceFileBackupCompressionTests.MalformedAsync);
+runner.Add("Media backup compression / exact prefix resume and bounded cancellation", DeviceFileBackupCompressionTests.ResumeAndAbortAsync);
 runner.Add("Device file controls / dedicated own-peer / fresh echo / persistent grants", DeviceFileControlTests.RunAsync);
 runner.Add("Media offer envelope / strict context and shared canonical vector", MediaOfferEnvelopeTests.RunAsync);
 runner.Add("Published readback / shared vector and metadata-only authority", DevicePublishedReadbackTests.RunAsync);
@@ -601,11 +615,29 @@ if (OperatingSystem.IsWindows())
     runner.Add("Media backup locations / Windows actual catalogs and historical restore source", DeviceFileBackupLocationTests.WindowsCatalogsAndRestoreAsync);
     runner.Add("Media backup locations / Windows rollback foreign folder and corruption HOLD", DeviceFileBackupLocationTests.WindowsFencesAsync);
     runner.Add("Media backup maintenance / Windows actual input CPU and memory sample", DeviceFileBackupMaintenanceTests.WindowsNativeSampleAsync);
+    runner.Add("Media backup maintenance / Windows cross-process exclusion and crashed owner recovery", DeviceFileBackupWorkerTests.WindowsCrossProcessGateAsync);
+    runner.Add("Media backup maintenance / Windows native allocation and candidate reset", DeviceFileBackupNativeTests.WindowsAllocationAndResetAsync);
+    runner.Add("Media backup maintenance / Windows orphan metadata allocation is counted", DeviceFileBackupNativeTests.WindowsMetadataFootprintAsync);
+    runner.Add("Media backup maintenance / Windows original retirement guards", DeviceFileBackupNativeTests.WindowsRetirementGuardsAsync);
+    runner.Add("Media backup maintenance / Windows published file refusal and late stop", DeviceFileBackupNativeTests.WindowsPublishedAndLateStopAsync);
+    runner.Add("Media backup compression / Windows held FID durable roundtrip and resume", DeviceFileBackupCompressionTests.WindowsRoundTripAsync);
+    runner.Add("Media backup compression / Windows bounded cancellation with original FID preserved", DeviceFileBackupCompressionTests.WindowsAbortAsync);
     runner.Add("Media backup bytes / Windows held FID independent copy and new restore", DeviceFileBackupBytesTests.WindowsCopyRestoreAsync);
     runner.Add("Media backup bytes / Windows digest existing target and stale identity HOLD", DeviceFileBackupBytesTests.WindowsRejectAsync);
     runner.Add("Media backup bytes / Windows bounded abort and held source exclusion", DeviceFileBackupBytesTests.WindowsAbortAsync);
     runner.Add("Media backup bytes / Windows verified empty independent object", DeviceFileBackupBytesTests.WindowsEmptyAsync);
     runner.Add("Media backup catalog / Windows actual Saved dedup across names and new restore", DeviceFileBackupCatalogTests.WindowsDedupAsync);
+    runner.Add("Media backup maintenance / Windows shared object compression and lossless restore", DeviceFileBackupCatalogCompressionTests.WindowsSharedRoundTripAsync);
+    runner.Add("Media backup maintenance / Windows shared age retention and pending references", DeviceFileBackupCatalogCompressionTests.WindowsAgesAndPendingAsync);
+    runner.Add("Media backup maintenance / Windows unprofitable content attempted only once", DeviceFileBackupCatalogCompressionTests.WindowsUnprofitableOnceAsync);
+    runner.Add("Media backup maintenance / Windows interrupted representation transitions resume", DeviceFileBackupCatalogCompressionTests.WindowsInterruptedRepresentationsAsync);
+    runner.Add("Media backup maintenance / Windows compressed corruption and foreign identity held", DeviceFileBackupCatalogCompressionTests.WindowsCorruptCompressedAsync);
+    runner.Add("Media backup maintenance / Windows actual allocation includes orphan metadata", DeviceFileBackupCatalogCompressionTests.WindowsMetadataSavingsAsync);
+    runner.Add("Media backup maintenance / Windows interrupted unprofitable rollback resumes", DeviceFileBackupCatalogCompressionTests.WindowsInterruptedRollbackAsync);
+    runner.Add("Media backup maintenance / Windows compressed restore prefix resumes", DeviceFileBackupCatalogCompressionTests.WindowsCompressedRestoreResumeAsync);
+    runner.Add("Media backup maintenance / Windows later PC reference retains original raw pin", DeviceFileBackupCatalogCompressionTests.WindowsPreparedSourcePinAsync);
+    runner.Add("Media backup maintenance / Windows offline video and historical backup sources", DeviceFileBackupMaintenanceIntegrationTests.WindowsOfflineHistoricalSourcesAsync);
+    runner.Add("Media backup maintenance / Windows saved-book coordinator cold backup and native restore", DeviceFileBackupMaintenanceIntegrationTests.WindowsCoordinatorColdBackupAsync);
     runner.Add("Media backup catalog / Windows different bytes versions and PC edits HOLD", DeviceFileBackupCatalogTests.WindowsDifferentVersionsAsync);
     runner.Add("Media backup catalog / Windows partial registered candidate same FID resume", DeviceFileBackupCatalogTests.WindowsInterruptedAsync);
     runner.Add("Media backup pending / Windows complete interrupted copy offline recoverable", DeviceFileBackupCatalogTests.WindowsCompleteInterruptedOfflineAsync);

@@ -1,5 +1,39 @@
 # Aktueller Arbeitsstand
 
+## Windows – Leerlaufwartung der Mediensicherungen (#392)
+
+Arbeitszweig `work/windows-392-backup-maintenance-20261207`, Basis
+`e002438e3594f0102c76f7ca9370ab6602b55584`. Die vorhandene native
+Leerlauf-/CPU-/RAM-Prüfung ist mit dem gespeicherten Buch, historischen
+Backup-Orten und einem eigenen niedrig priorisierten Wartungsthread verbunden.
+Der Lauf bearbeitet höchstens ein Objekt; Benutzeraktivität, Buchwechsel,
+Medienarbeit oder Beenden widerrufen ihn. Ein gemeinsamer nativer Prozesshalter
+schließt parallelen Medienabgleich, Sicherung und Wiederherstellung aus.
+
+Der Windows-Katalog unterstützt eine begrenzte verlustfreie Brotli-Darstellung
+mit vollständiger Größen-/SHA-Rückleseprüfung, dauerhaft vorregistrierter
+Dateiidentität und mindestens zehn Prozent tatsächlicher Gesamtersparnis.
+Unrentable Versuche werden gespeichert; Unterbrechungen bleiben wiederaufnehmbar.
+Vorhandene Rohkataloge, Versionsreferenzen und die lokale Wiederherstellung
+bleiben lesbar. PC-Quellreferenzen und ausstehende Saved-Zuordnungen halten ihre
+gemeinsam genutzten Originale fest.
+
+Am Quellstand `f03bd8fafefb63d2684d6e6cd5501d90b965f218` bestanden unter
+Windows 2022 alle **57/57 Backup-Prüfgruppen**, einschließlich Prozessabbruch,
+unterbrochener Katalogwechsel, späterer PC-Quellreferenz und tatsächlicher
+Coordinator-Komprimierung mit bytegleicher lokaler Wiederherstellung.
+CoreTests und die tatsächliche private Windows-Medienkomposition kompilierten
+mit SDK 8.0.408 jeweils ohne Warnungen und Fehler.
+[Nativer Prüflauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47826193316),
+[Patch in PR #952](https://github.com/maik3531/Magnolie-Organizer/pull/952).
+Zuvor bestanden auch 16 portable Backup-Prüfgruppen sowie die Standardkomposition.
+Die physische Desktop-/Paketabnahme bleibt offen.
+Details, Dateiformat und Prüfgrenzen stehen in
+[`BACKUP-MAINTENANCE-392.md`](magnolie-organizer-windows/tests/BACKUP-MAINTENANCE-392.md).
+Dieser Arbeitszweig ist ein Patch zu [#392](https://github.com/maik3531/Magnolie-Organizer/issues/392),
+keine Paketfreigabe. Automatische Versionsbereinigung/GC und die übrigen
+offenen Arbeitspunkte von #392 werden dadurch nicht als erledigt markiert.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue
