@@ -1273,19 +1273,22 @@
       "number": 721,
       "title": "Mac/iPhone: AirPlay-Bildschirmspiegelung mit UxPlay integrieren und nativ prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/721",
-      "updated": "2026-11-26T08:20:40Z",
-      "comments": 6,
+      "updated": "2026-12-07T17:34:19Z",
+      "comments": 8,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Vorhandenen Empfängerpatch nicht wieder anwenden. Alte Formulierung „Swift noch nicht kompiliert“ durch spätere gebundene #104-Teilnachweise einordnen, ohne heutige Geräteabnahme zu behaupten.",
-      "evidence": "",
+      "status": "Teilweise behoben: Empfängerquellen integriert und POSIX-IPC 8/8; AirPlay-SDK fehlt im gelesenen Paketaufruf, exakte DMG-Inhalts-/iPhone-Abnahme offen",
+      "next": "Autorisierten vorhandenen Mac-Paketweg mit vollständig quellen-/lizenzgebundenem AirPlay-SDK je Architektur versorgen; Pflichtnachweis Manifest, Helper, Codecs und Bibliotheken; exakte DMGs mit realem iPhone (PIN, Bild/Ton/Rotation, Stop, Reconnect, Last) prüfen. Keine externe Anwenderinstallation.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/721#issuecomment-7490559324",
       "history": {
         "category": "native_acceptance_only",
         "patch": "25c5a849 und nachfolgende Kalender-/Kontakte-/Erinnerungspatches sind historische integrierte Quellen. AirPlay selbst transportiert Bildschirm/Ton; die Datenschnittstellen bleiben getrennt.",
         "remaining": "Aktuelle ARM/Intel-Bundles mit echtem iPhone: Kopplung/PIN, Bild/Ton, Rotation, Unterbrechung/Neuverbindung; Signierung und Paketabnahme separat unter #810."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "13 identische Quell-/Testblobs über Original/Release/main; 8/8 echte Linux-C++/POSIX-IPC-Fälle an vollständigem Produktcode; Paketaufruf statisch geprüft, kein macOS/iPhone-Lauf",
+      "ownership": "Eigene Teilprüfung beendet, kein aktiver fremder Vermerk im gelesenen Thread; vor weiterer Arbeit neu lesen",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 749,
