@@ -1,0 +1,14 @@
+PASS DST fold: repeated 02:30 remains same local clock
+PASS DST fold: elapsed 60 real minutes
+PASS DST fold: manual pause crosses repeated hour
+PASS DST fold: pause then resume and finish
+PASS DST gap: 01:30 to 03:30 is 60 minutes
+PASS 45-minute offset and local date rollover
+PASS 12h format US
+PASS 24h format DE
+PASS duration beyond 24h retains hours, no seconds
+PASS clock rollback does not render negative duration
+PASS clock rollback rejects invalid pause without mutation
+PASS 1440 minute projections leave original unchanged
+PASS correction keeps original id and rejects negative interval
+13/13 passed
