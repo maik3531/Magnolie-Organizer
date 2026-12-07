@@ -970,18 +970,21 @@
       "title": "Windows-Audio zuerst isoliert in ressourcenbegrenzter Test-VM prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/538",
       "updated": "2026-11-11T11:11:00Z",
-      "comments": 13,
+      "comments": 14,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Vorhandenen isolierten Ablauf fortsetzen, keine Alltags-PC-Audioprobe daraus ableiten.",
-      "evidence": "",
+      "status": "Weiterhin relevante native Abnahme; #539-PCM-Empfänger integriert; kein neuer Produktpatch, VM-Baseline offen",
+      "next": "Geeignete sichere isolierte angemeldete Windows-Baseline unter unveränderten Wächtern; erst dann exakte signierte Komponenten, virtuelle PCM und normale Verbraucher. Keine Alltags-PC-Audio-/Settings-Aktion; #503 getrennt.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/538#issuecomment-7498084656",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Kein neuer Produktpatch. Alte VM-Versuche ergeben weder Audiofreigabe noch nachgewiesene thermische Verbesserung.",
         "remaining": "Nutzbarer isolierter Testdesktop, Baseline und echte virtuelle PCM-/Normalmodusprüfung."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "3/3 vollständige Release/main-Blobs identisch; historische AudioRecord-Methode unverändert, Header/Test seit #539 identisch; historische VM-Berichte gelesen, kein neuer Lauf",
+      "ownership": "Lesende Prüfung beendet; kein neuer VM-/Implementierungsumfang reserviert",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 566,
@@ -1934,13 +1937,17 @@
       "title": "Notes: SAVED nach langer MediaStore-Veröffentlichung an das Original binden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/941",
       "updated": "2026-12-07T18:52:25Z",
-      "comments": 2,
+      "comments": 3,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – Notes-Quellbefund laut #941: kurze Startfrist kann SAVED nach langer MediaStore-Veröffentlichung blockieren; native Android-Reproduktion offen",
-      "next": "Koordination #936/#914 zuerst; Android-Originalpfad mit langen Finalisierungsschritten, verlorener Antwort, Widerruf, SHA-256, SAVED/END und einmaliger Publikation prüfen. Keine Parallelkorrektur der laufenden Medienarbeit.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941",
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "Verwandter aktiver Medienumfang #936/#914; #941 ohne eigene Reservierung im gelesenen Thread, vor Beginn neu prüfen."
+      "status": "P1 reproduziert; aktueller Testpatch bd8e1039 genau 1 Commit vor / 0 hinter main; Produktfehler NICHT behoben",
+      "next": "Mit #936/#934/#914 koordinierte Produktkorrektur: ausgehandelter Langtransfer-/Abschlussnachweis, Wiederaufnahme ohne vorausgesetztes SAVED-Peerwissen, kurze Altguards erhalten; native MediaStore-/Paket-/END-Abnahme.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/941#issuecomment-7498085397",
+      "review_level": "3/3 Transfer-Blob-Pins identisch, 10-Dateien-Diff ohne Produktänderung, 4 fremde JUnit-XMLs gelesen: 13/13, 0 Fehler/Skips, keine eigene Testausführung",
+      "ownership": "Testpatch geliefert; verwandte aktive Codex-Umfänge #936/#934/#914 nicht doppeln",
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/commit/bd8e1039fc256c6bf391f148274c227fbe1c0a9b.patch",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 947,
