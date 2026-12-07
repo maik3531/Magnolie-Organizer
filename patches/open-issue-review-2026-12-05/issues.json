@@ -276,19 +276,27 @@
       "number": 194,
       "title": "MCP: verbleibende Produktwerkzeuge und Einstellungen verbinden – Rest #170",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/194",
-      "updated": "2026-11-29T08:50:59Z",
-      "comments": 5,
+      "updated": "2026-12-07T11:46:10Z",
+      "comments": 7,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: patch_ready",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Neuen gemeinsamen Dokumentationspatch nur einmal übernehmen. Read-only-Medienstatus nicht als fertig implementierten Transfer oder native Gerätefreigabe behandeln.",
-      "evidence": "",
+      "status": "Teilweise bewertet; P1-Teilbefund Buch-/Restorewechsel bei Notes-Diagnose reproduziert; Teilpatch geliefert; übrige MCP-Anbindung und native Abnahme offen",
+      "next": "Teilpatch einmal übernehmen und vollständigen DOM-/native Restore-/Sitzungs-/Gerätetest nachholen; verbleibende echte Kontaktduplikat-, Wetter-/Medikamenten-, Support-/Entwickler-, Thunderbird- und Transferhandler einzeln prüfen. Historischen Dokumentationspatch nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/194#issuecomment-7481007627",
       "history": {
         "category": "patch_ready",
         "patch": "Kein alter direkter Patch in diesem Thread. Derselbe neue Dokumentationspatch wie #192 ergänzt organizer_phone_media_status_read und seine echten Grenzen in der Coverage-Liste.",
         "remaining": "Kontaktduplikat-Assistent, Wetter-/Medikamentensuche, Diagnostikvorgaben, Thunderbird-Setup und übrige Support-/Transferaktionen pro tatsächlichem Handler weiter abgleichen."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "aktueller Teilabgleich, kein vollständiges Abschlussurteil",
+      "ownership": "eigene Teilreservierung abgeschlossen; vor Folgearbeit neu lesen",
+      "current_patch": {
+        "url": "https://github.com/maik3531/Magnolie-Organizer/blob/c25c9d3748e468ba7912cb8ec4fcc57539cd1843/patches/open-issue-review-2026-12-05/194-diagnostics-book.patch",
+        "blob": "0b97cc6d52ccf281dd4bfaf778123010cf0b16a6",
+        "basis": "e002438e3594f0102c76f7ca9370ab6602b55584",
+        "report": "https://github.com/maik3531/Magnolie-Organizer/blob/c25c9d3748e468ba7912cb8ec4fcc57539cd1843/patches/open-issue-review-2026-12-05/MCP-DIAGNOSTICS-BOOK-194.md",
+        "results": "https://github.com/maik3531/Magnolie-Organizer/blob/c25c9d3748e468ba7912cb8ec4fcc57539cd1843/patches/open-issue-review-2026-12-05/194-diagnostics-book-results.json",
+        "state": "Teilpatch, 56/72→72/72 V8 mit Produkt-RPC und kontrollierter Bridge; native Abnahme offen"
+      }
     },
     {
       "number": 242,
