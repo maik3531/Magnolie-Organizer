@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "main": "e002438e3594f0102c76f7ca9370ab6602b55584",
   "release": {
     "desktop": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
@@ -1445,16 +1445,16 @@
       "updated": "2026-12-05T05:19:26Z",
       "comments": 293,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: external_dependency",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Datenpatches nicht auf Magnolie-main anwenden. Vorliegende unabhängige kombinierte Prüfung für Übernahme verwenden.",
-      "evidence": "",
+      "status": "Teilweise neu bewertet: MEN-Quellenwahl bereits in v2.0.34/main integriert; 58/58 Daten-/Policychecks, keine vollständige Abdeckung. Codex-DK-Übernahmen aktiv.",
+      "next": "Nicht erneut alten Gesamtpatch anwenden. Quellenlose Bestände, weitere unabhängige Quellen-/Regions-/Jahres-/Kulturprüfungen, tatsächliche Plattform-/Paketpfade offen; fremde Katalogübernahmen nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/860#issuecomment-7499924345",
       "history": {
         "category": "external_dependency",
         "patch": "Sechs Datenpatches (PL/CZ/CO/GP/MQ/GY) gemeinsam auf exakt166 Anbieter-CSV-Blobs angewandt und byteidentisch zurückgenommen; 156 betroffene UUIDs kollisionsfrei, 36 gesetzliche Feiertagsdateien unverändert. API-CLI-Patch gehört in eigenes Repository.",
         "remaining": "Öffentliche Anbieterübernahme/Deployment; vollständiger 36-Länder-Nachweis noch offen. Lauf 46241418516: Build und Import erfolgreich, Datenrückvergleich gescheitert trotz 13.931/13.931 UUIDs und keiner fehlenden/zusätzlichen Kennung; mindestens eine Wertabweichung muss getrennt geklärt werden. Die aktuell bereits begonnene Länder-/Spracherweiterung ist ein anderer Bearbeitungsumfang."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "6/6 ausgewählte Release/main-Blobs identisch; 58/58 Daten-/Policybedingungen am tatsächlichen JSON; kein neuer Produktregressionstest oder nativer Lauf",
+      "ownership": "Codex DK-Übernahmen aktiv; eigener lesender Teilabgleich beendet"
     },
     {
       "number": 864,
@@ -1463,16 +1463,16 @@
       "updated": "2026-11-29T19:39:19Z",
       "comments": 5,
       "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: external_dependency",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Bestehenden externen CSV-Patch verwenden; keinen zweiten Magnolie-Produktpatch dafür erfinden.",
-      "evidence": "",
+      "status": "Externer Folgepatch weiterhin passende PR-Basis; #198 offen, acht falsche Regionszuordnungen unverändert. Magnolie-MEN-Ausweichquelle integriert.",
+      "next": "Anbieterübernahme und gehostete Rückprüfung abwarten; keine weitere isolierte CSV-Korrektur auf unverändertem PR. Produktrest in #860; #865 geschlossen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/864#issuecomment-7499923737",
       "history": {
         "category": "external_dependency",
         "patch": "Patch ist auf der aktuellen geprüften OpenHolidays-Datenbasis anwendbar; unabhängiger Node-Prüfer erneut83/83, gemeinsame UUID-/Rücknahmeprüfung mit #860 bestanden.",
         "remaining": "Korrigierte öffentliche Anbieterantwort und gebundene Produktabdeckung nachhalten."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "PR-Basis und Kopf frisch bestätigt; tatsächlicher Diff mit acht historischen Zuordnungsfehlern; keine neue Git-Anwendung oder Live-API-Abnahme",
+      "ownership": "eigener lesender Teilabgleich beendet; keine konkurrierende Upstream-Änderung"
     },
     {
       "number": 872,
