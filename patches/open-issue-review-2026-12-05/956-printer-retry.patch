@@ -1,0 +1,131 @@
+--- a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/DruckerSuche.kt
++++ b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/DruckerSuche.kt
+@@ -12,7 +12,6 @@
+ import java.net.InetAddress
+ import java.net.InetSocketAddress
+ import java.net.Socket
+-import java.util.concurrent.ConcurrentHashMap
+ import kotlin.coroutines.resume
+ 
+ internal object DruckerEinstellungen {
+@@ -26,9 +25,14 @@
+ internal class DruckerSuche(context: Context) : AutoCloseable {
+     private val manager = context.applicationContext.getSystemService(NsdManager::class.java)
+     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+-    private val pending = Channel<NsdServiceInfo>(64)
+-    private val candidates = ConcurrentHashMap<String, Pair<InetAddress, Int>>()
+-    private val announced = ConcurrentHashMap.newKeySet<String>()
++    // Announcement identity fences queued and late results across Lost/Found.
++    // All mutable announcement state is protected by stateLock.
++    private class Announcement(val info: NsdServiceInfo) {
++        var queued = false
++        var endpoint: Pair<InetAddress, Int>? = null
++    }
++    private val pending = Channel<Announcement>(64)
++    private val announced = linkedMapOf<String, Announcement>()
+     private val listeners = mutableListOf<NsdManager.DiscoveryListener>()
+     private val found = MutableStateFlow(false)
+     private val probeLock = Mutex()
+@@ -37,11 +41,20 @@
+     @Volatile private var closed = false
+     private fun key(info: NsdServiceInfo) = info.serviceType.trimEnd('.') + "\u0000" + info.serviceName
+ 
++    // Called with stateLock held; at most one queued or in-flight resolve per announcement.
++    private fun queueResolution(announcement: Announcement) {
++        if (!closed && !announcement.queued && announcement.endpoint == null &&
++            announced[key(announcement.info)] === announcement) {
++            announcement.queued = pending.trySend(announcement).isSuccess
++        }
++    }
++
+     fun starten() {
+         val nsd = manager ?: return
+         scope.launch {
+-            for (info in pending) {
+-                if (key(info) !in announced) continue
++            for (announcement in pending) {
++                val info = announcement.info
++                if (!synchronized(stateLock) { !closed && announced[key(info)] === announcement }) continue
+                 val endpoint = withTimeoutOrNull(5_000) {
+                     suspendCancellableCoroutine<Pair<InetAddress, Int>?> { continuation ->
+                         try {
+@@ -54,11 +67,22 @@
+                         } catch (_: RuntimeException) { if (continuation.isActive) continuation.resume(null) }
+                     }
+                 }
+-                if (endpoint != null && endpoint.second in 1..65535 && key(info) in announced && !closed) candidates[key(info)] = endpoint
++                synchronized(stateLock) {
++                    announcement.queued = false
++                    if (!closed && announced[key(info)] === announcement && endpoint != null && endpoint.second in 1..65535) {
++                        announcement.endpoint = endpoint
++                    }
++                }
++                pruefen()
++            }
++        }
++        scope.launch {
++            while (isActive) {
++                delay(15_000)
++                synchronized(stateLock) { announced.values.forEach(::queueResolution) }
+                 pruefen()
+             }
+         }
+-        scope.launch { while (isActive) { delay(15_000); pruefen() } }
+         for (type in listOf("_ipp._tcp.", "_ipps._tcp.")) {
+             val listener = object : NsdManager.DiscoveryListener {
+                 override fun onDiscoveryStarted(serviceType: String) {}
+@@ -66,10 +90,16 @@
+                 override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) { runCatching { nsd.stopServiceDiscovery(this) } }
+                 override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) {}
+                 override fun onServiceFound(info: NsdServiceInfo) {
+-                    if (!closed && announced.size < 64 && announced.add(key(info))) pending.trySend(info)
++                    synchronized(stateLock) {
++                        if (!closed && announced.size < 64 && key(info) !in announced) {
++                            val announcement = Announcement(info)
++                            announced[key(info)] = announcement
++                            queueResolution(announcement)
++                        }
++                    }
+                 }
+                 override fun onServiceLost(info: NsdServiceInfo) {
+-                    announced.remove(key(info)); candidates.remove(key(info))
++                    synchronized(stateLock) { announced.remove(key(info)) }
+                     scope.launch { pruefen() }
+                 }
+             }
+@@ -79,19 +109,29 @@
+     }
+ 
+     private suspend fun pruefen() = probeLock.withLock {
+-        var reachable = false
+-        for ((id, endpoint) in candidates.entries.take(64)) {
++        val candidates = synchronized(stateLock) {
++            announced.values.mapNotNull { announcement -> announcement.endpoint?.let { announcement to it } }
++        }
++        var reachable: Pair<Announcement, Pair<InetAddress, Int>>? = null
++        for ((announcement, endpoint) in candidates) {
+             currentCoroutineContext().ensureActive()
+             val available = runCatching { Socket().use { it.connect(InetSocketAddress(endpoint.first, endpoint.second), 1000) }; true }.getOrDefault(false)
+-            if (available && candidates[id] == endpoint && id in announced) { reachable = true; break }
++            if (available && synchronized(stateLock) { announced[key(announcement.info)] === announcement }) {
++                reachable = announcement to endpoint
++                break
++            }
+         }
+         currentCoroutineContext().ensureActive()
+-        synchronized(stateLock) { if (!closed) found.value = reachable }
++        synchronized(stateLock) {
++            if (!closed) found.value = reachable?.let { (announcement, endpoint) ->
++                announced[key(announcement.info)] === announcement && announcement.endpoint == endpoint
++            } == true
++        }
+     }
+ 
+     override fun close() {
+-        synchronized(stateLock) { closed = true; found.value = false }
++        synchronized(stateLock) { closed = true; announced.clear(); found.value = false }
+         listeners.forEach { listener -> runCatching { manager?.stopServiceDiscovery(listener) } }
+-        listeners.clear(); announced.clear(); candidates.clear(); pending.close(); scope.cancel(); found.value = false
++        listeners.clear(); pending.close(); scope.cancel(); found.value = false
+     }
+ }

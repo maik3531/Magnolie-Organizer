@@ -1,0 +1,29 @@
+07.12.2026 UTC, Linux host, kotlinc-jvm 1.9.0, JRE 21.0.12.1, installed kotlinx-coroutines-core-jvm.jar. Real private loopback TCP listeners, stub Android NSD/Context; no Android runtime or printer.
+Original Git blob dc0d73295e15cdc796adb7fab13c3d03dfff9b7a
+Patched Git blob 67b4fdf9442528f5ce54580bcf22487fc4e52c20
+Patch SHA256 e9a5e6eead12a23f9d4a9904c5f415dfd2f38ffb598816c5228cdd92a610eceb
+git apply --check, git apply, byte comparison against tested postimage, git apply --reverse --check: PASS
+Both Kotlin compilations succeeded; only unused-parameter warnings in stubs.
+Retry, final before:
+AFTER_TRANSIENT_RESOLVE_FAILURE calls=1 reachable=false
+AFTER_LOST_FOUND calls=2 reachable=true
+AFTER_LOST reachable=false
+Exception in thread "main" java.lang.IllegalStateException: A continuously announced reachable endpoint must recover after a transient resolver failure
+exit 1
+Retry, final after:
+AFTER_TRANSIENT_RESOLVE_FAILURE calls=2 reachable=true
+AFTER_LOST_FOUND calls=3 reachable=true
+AFTER_LOST reachable=false
+exit 0
+Lifecycle, before:
+PASS duplicate announcements during outstanding resolution
+Exception in thread "main" java.lang.IllegalStateException: Previous announcement's late callback made replacement reachable
+exit 1
+Lifecycle, after:
+PASS duplicate announcements during outstanding resolution
+PASS late resolution after lost/found rejected
+PASS new resolution and duplicate resolved announcements
+PASS service loss clears reachability
+PASS late resolution after close rejected; listeners removed
+exit 0
+Summary: 2 red before / 2 green after; later baseline lifecycle checks not reached, no fabricated baseline counts. Logs above excerpt actual stdout and errors, exit codes recorded.

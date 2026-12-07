@@ -7,7 +7,7 @@
     "notes_source_tag": "notes-v1.0.22",
     "notes_source_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c"
   },
-  "open_count": 106,
+  "open_count": 107,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -43,7 +43,8 @@
       946,
       947,
       954,
-      955
+      955,
+      956
     ],
     "removed": [
       245,
@@ -304,19 +305,22 @@
       "number": 242,
       "title": "Korrekturkandidat: verbleibende persönliche Live- und Finalpaketnachweise – Rest implementierter Fixes",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/242",
-      "updated": "2026-10-31T09:41:02Z",
-      "comments": 1,
+      "updated": "2026-12-07T21:31:09Z",
+      "comments": 2,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Bestehende Fachprüfungen wiederverwenden; kein erneuter Sammelfix.",
-      "evidence": "",
+      "status": "Teilweise neu bewertet: sechs Fixcommits Vorfahren von main, fünf Release-/main-Blobs identisch; persönliche Restabnahme offen",
+      "next": "Exakte Paket-/APK-Bindung und freigegebene persönliche Livepfade; #276/#278/#916 nicht doppeln. Kein erneuter Sammelpatch.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/242#issuecomment-7496757276",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Kein eigenständiger noch einzuspielender Patch im offenen Issue.",
         "remaining": "Identische finale Paket-/APK-Bytes mit den benannten Konten/Geräten und Quellen passend prüfen."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Quell-/Nachfolgeabgleich; native Abnahme offen",
+      "ownership": "Keine eigene Implementierungsreservierung; persönliche Abnahmen getrennt",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 243,
@@ -574,19 +578,22 @@
       "number": 322,
       "title": "Notes-Monatsdruck: physische WLAN-Drucker- und Handyabnahme nach #320",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/322",
-      "updated": "2026-11-02T07:14:45Z",
-      "comments": 0,
+      "updated": "2026-12-07T21:31:11Z",
+      "comments": 2,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Als Hardwareabnahme behandeln; kein erneuter Druckimplementierungspatch erforderlich.",
-      "evidence": "",
+      "status": "Monatsdruckfix im Notes-Quellstand vorhanden; neuer NSD-Retry-/Lifecyclefehler in #956 getrennt belegt",
+      "next": "#956 Patchübernahme getrennt; physischer WLAN-Drucker/Handy und PDF-Bedienung am exakt gebundenen Paket offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/322#issuecomment-7496758160",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Kein fehlender Quellpatch im Thread. Historischen erfolgreichen Bau nicht mit aktueller Hardwareabnahme verwechseln.",
         "remaining": "Druckersichtbarkeit bei Erreichbarkeit/Verlust, ausgewählter Monat/Name/Tage, Immer-anzeigen/PDF und schmale Bedienung am identifizierten Kandidaten."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktueller Quellabgleich und gezielte JVM-Fehlerreproduktion, keine Hardwareabnahme",
+      "ownership": "Eigener Prüfumfang beendet; keine private Gerätearbeit übernommen",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 326,
@@ -2033,6 +2040,27 @@
         "category": "implementation_remaining",
         "patch": "Kein fertiger Patch; ausdrücklicher Nutzerauftrag.",
         "remaining": "Releasegate und tatsächliche automatische externe Versionserkennung ohne Bruch der Signatur-/Upgradebindung."
+      }
+    },
+    {
+      "number": 956,
+      "title": "Notes: Druckersuche bleibt nach einmaligem NSD-Auflösungsfehler dauerhaft ohne Drucksymbol",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/956",
+      "updated": "2026-12-07T21:28:27Z",
+      "comments": 0,
+      "priority": "P2",
+      "status": "Reproduziert; isolierter Patch 2 rote → 2 grüne Hostprogramme, git apply und Postimage geprüft; Produktübernahme offen",
+      "next": "Patch direkt im Fachissue liefern; Android-Gradle-/native NSD-/Drucker- und Lastabnahme separat, #322 erhalten.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/956",
+      "review_level": "Vollständiger blobidentischer Produktpfad, synthetische Android-Adapter und echte TCP-Sockets",
+      "ownership": "ChatGPT-Code-Monitoring: Patch getestet, Übergabe im Fachissue nach Artefaktsicherung",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "3d3a968241b0abc693689f03de3ac16aecbdbd8a",
+      "history": {
+        "category": "patch_delivered_pending_integration",
+        "patch": "956-printer-retry.patch; SHA-256 e9a5e6eead12a23f9d4a9904c5f415dfd2f38ffb598816c5228cdd92a610eceb",
+        "remaining": "Android-Bau/NSD-/Hardware-/Lastabnahme; Produktübernahme durch Codex."
       }
     }
   ],
