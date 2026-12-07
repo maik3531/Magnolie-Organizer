@@ -256,19 +256,20 @@
       "number": 192,
       "title": "MCP: verbleibende Telefon-/KDE-Kommunikation, Empfangsvorgaben und Geräteaktionen anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/192",
-      "updated": "2026-11-29T08:50:58Z",
-      "comments": 8,
-      "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: patch_ready",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Nur den neuen 3.587-Byte-Dokumentationspatch verwenden; alte Call-Korrektur nicht erneut anwenden. Bereits existierende Read-/SMS-Dauer-Tools nicht noch einmal implementieren.",
-      "evidence": "",
+      "updated": "2026-12-07T09:35:00Z",
+      "comments": 10,
+      "priority": "P1",
+      "status": "P1-Teilbefund im P2-Gesamtumfang: verspätete Statusantworten überschreiben terminalen Call-Zustand; geprüfter Teilpatch geliefert. Historischer #192/#194-Dokupatch übernommen; weitere MCP-Aktionen offen",
+      "next": "Teilpatch gegen aktuelle Basis übernehmen lassen und integrierte parallele RPC/DOM-/native Tests; Routing, SMS-Senden/Verlauf/Planung und KDE-Empfang/Aktionen nur an vorhandene Handler anschließen, keine neue Freigabe. Nichtterminale Antwortreihenfolge und physische Geräteabnahme gesondert.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/192#issuecomment-7477821845",
       "history": {
         "category": "patch_ready",
         "patch": "Alter Patch 02-192-correct-mcp-coverage.patch ist bereits in a7853a28 übernommen und gegen e7175d1 nicht erneut anwendbar. Neuer enger Dokumentationspatch 192-194-mcp-coverage-current.patch stellt die zwei bereits vorhandenen Präferenztools dar und präzisiert die weiterhin offenen Änderungen.",
         "remaining": "Routingänderungen und übrige Benachrichtigungsvorgaben, SMS-Senden/Verlauf/Planung sowie noch nicht angeschlossene KDE-Aktionen bleiben Implementierungsreste; reale Geräteabnahme getrennt."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "28/44→44/44 V8-Handlerbedingungen, 11 je Release/main × Linux/Windows; echte Schema-Validierung, kontrollierte Native-/Job-Doubles; 4 Text-Roundtrips, kein DOM/RPC/native/CI-Lauf",
+      "ownership": "eigener Teilumfang beendet; historischer Codex-Dokumentationshandoff abgeschlossen; vor Folgearbeit neu lesen",
+      "current_patch": "https://github.com/maik3531/Magnolie-Organizer/blob/495d20ad878680f7d334f48a8ef4563eca590d98/patches/open-issue-review-2026-12-05/192-call-terminal.patch"
     },
     {
       "number": 194,
