@@ -1,0 +1,1194 @@
+[
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "ref": "e002438e3594f0102c76f7ca9370ab6602b55584",
+    "blob": "3f2420aaedaf2c09973a8ae5ed0c4ce3ad7f587e",
+    "protocol_blob": "48fa4a2c67243fd8a6606128479d4cbc64e842b9",
+    "before": [
+      {
+        "name": "normal",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "unrelated book edit",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong request ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong callback ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "book replaced before response",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed before response",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "book replaced after callback",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed after callback",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "peer fingerprint changed",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "native failure",
+        "want": "diagnostics_unavailable",
+        "actual": "diagnostics_unavailable",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "cancelled",
+        "want": "cancelled",
+        "actual": "cancelled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled at request",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked at request",
+        "want": "locked_or_not_ready",
+        "actual": "locked_or_not_ready",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "wrong peer in native reply",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled after callback",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "peer changed after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      }
+    ],
+    "after": [
+      {
+        "name": "normal",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "unrelated book edit",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong request ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong callback ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "book replaced before response",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed before response",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "book replaced after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "peer fingerprint changed",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "native failure",
+        "want": "diagnostics_unavailable",
+        "actual": "diagnostics_unavailable",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "cancelled",
+        "want": "cancelled",
+        "actual": "cancelled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled at request",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked at request",
+        "want": "locked_or_not_ready",
+        "actual": "locked_or_not_ready",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "wrong peer in native reply",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled after callback",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "peer changed after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      }
+    ]
+  },
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+    "protocol_blob": "48fa4a2c67243fd8a6606128479d4cbc64e842b9",
+    "before": [
+      {
+        "name": "normal",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "unrelated book edit",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong request ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong callback ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "book replaced before response",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed before response",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "book replaced after callback",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed after callback",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "peer fingerprint changed",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "native failure",
+        "want": "diagnostics_unavailable",
+        "actual": "diagnostics_unavailable",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "cancelled",
+        "want": "cancelled",
+        "actual": "cancelled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled at request",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked at request",
+        "want": "locked_or_not_ready",
+        "actual": "locked_or_not_ready",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "wrong peer in native reply",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled after callback",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "peer changed after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      }
+    ],
+    "after": [
+      {
+        "name": "normal",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "unrelated book edit",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong request ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong callback ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "book replaced before response",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed before response",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "book replaced after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "peer fingerprint changed",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "native failure",
+        "want": "diagnostics_unavailable",
+        "actual": "diagnostics_unavailable",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "cancelled",
+        "want": "cancelled",
+        "actual": "cancelled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled at request",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked at request",
+        "want": "locked_or_not_ready",
+        "actual": "locked_or_not_ready",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "wrong peer in native reply",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled after callback",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "peer changed after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      }
+    ]
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "ref": "e002438e3594f0102c76f7ca9370ab6602b55584",
+    "blob": "78b24898c9c254d19c5447cb1540ac8a271a9031",
+    "protocol_blob": "48fa4a2c67243fd8a6606128479d4cbc64e842b9",
+    "before": [
+      {
+        "name": "normal",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "unrelated book edit",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong request ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong callback ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "book replaced before response",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed before response",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "book replaced after callback",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed after callback",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "peer fingerprint changed",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "native failure",
+        "want": "diagnostics_unavailable",
+        "actual": "diagnostics_unavailable",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "cancelled",
+        "want": "cancelled",
+        "actual": "cancelled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled at request",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked at request",
+        "want": "locked_or_not_ready",
+        "actual": "locked_or_not_ready",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "wrong peer in native reply",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled after callback",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "peer changed after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      }
+    ],
+    "after": [
+      {
+        "name": "normal",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "unrelated book edit",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong request ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong callback ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "book replaced before response",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed before response",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "book replaced after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "peer fingerprint changed",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "native failure",
+        "want": "diagnostics_unavailable",
+        "actual": "diagnostics_unavailable",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "cancelled",
+        "want": "cancelled",
+        "actual": "cancelled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled at request",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked at request",
+        "want": "locked_or_not_ready",
+        "actual": "locked_or_not_ready",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "wrong peer in native reply",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled after callback",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "peer changed after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      }
+    ]
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+    "protocol_blob": "48fa4a2c67243fd8a6606128479d4cbc64e842b9",
+    "before": [
+      {
+        "name": "normal",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "unrelated book edit",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong request ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong callback ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "book replaced before response",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed before response",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "book replaced after callback",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed after callback",
+        "want": "source_changed",
+        "actual": "ok",
+        "pass": false,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "peer fingerprint changed",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "native failure",
+        "want": "diagnostics_unavailable",
+        "actual": "diagnostics_unavailable",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "cancelled",
+        "want": "cancelled",
+        "actual": "cancelled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled at request",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked at request",
+        "want": "locked_or_not_ready",
+        "actual": "locked_or_not_ready",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "wrong peer in native reply",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled after callback",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "peer changed after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      }
+    ],
+    "after": [
+      {
+        "name": "normal",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "unrelated book edit",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong request ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "wrong callback ignored",
+        "want": "ok",
+        "actual": "ok",
+        "pass": true,
+        "disclosure": true,
+        "safe": true
+      },
+      {
+        "name": "book replaced before response",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed before response",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "book replaced after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "restore epoch changed after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "peer fingerprint changed",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked before callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "native failure",
+        "want": "diagnostics_unavailable",
+        "actual": "diagnostics_unavailable",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "cancelled",
+        "want": "cancelled",
+        "actual": "cancelled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled at request",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "locked at request",
+        "want": "locked_or_not_ready",
+        "actual": "locked_or_not_ready",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "wrong peer in native reply",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "developer disabled after callback",
+        "want": "developer_mode_disabled",
+        "actual": "developer_mode_disabled",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      },
+      {
+        "name": "peer changed after callback",
+        "want": "source_changed",
+        "actual": "source_changed",
+        "pass": true,
+        "disclosure": false,
+        "safe": true
+      }
+    ]
+  }
+]

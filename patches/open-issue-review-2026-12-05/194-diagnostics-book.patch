@@ -1,0 +1,70 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -44730,7 +44730,8 @@
+     if (!peer || DATEN.einstellungen.allgemein.entwicklermodus !== true)
+       throw new MagnolieMcp.ToolError("diagnostics_unavailable", "Enable developer mode and connect your confirmed own Notes phone over Wi-Fi");
+     const device = peer.device_id, fingerprint = peer.fingerprint, requestId = crypto.randomUUID();
+-    mcpNotesQuellen.set(signal, { device, fingerprint });
++    const book = DATEN, epoch = DATEN.syncEpoch;
++    mcpNotesQuellen.set(signal, { device, fingerprint, book, epoch });
+     return new Promise((resolve, reject) => {
+       let timer;
+       const finish = (value, error) => {
+@@ -44741,8 +44742,9 @@
+       const abort = () => finish(null, new MagnolieMcp.ToolError("cancelled", "Notes diagnostics cancelled"));
+       mcpNativeAnfragen.set(requestId, { callback: "telefonEntwicklerDiagnose", receive: value => {
+         const current = entwicklerDiagnoseQuelle();
+-        if (gesperrt || DATEN.einstellungen.allgemein.entwicklermodus !== true || !current ||
+-            current.device_id !== device || current.fingerprint !== fingerprint || value.kennung !== device)
++        if (DATEN !== book || DATEN.syncEpoch !== epoch || gesperrt ||
++            DATEN.einstellungen.allgemein.entwicklermodus !== true || !current ||
++            current.device_id !== device || current.fingerprint !== fingerprint || value.kennung !== device)
+           return finish(null, new MagnolieMcp.ToolError("source_changed", "Notes diagnostic source changed"));
+         if (value.ok !== true || !value.diagnose) return finish(null,
+           new MagnolieMcp.ToolError("diagnostics_unavailable", "Notes WLAN diagnostics are not available; check the phone debugging and device-status permissions"));
+@@ -45383,7 +45385,8 @@
+             throw new MagnolieMcp.ToolError("developer_mode_disabled", "Enable Organizer developer mode first");
+           if (name === "notes_diagnostics_read" && mcpNotesQuellen.has(signal)) {
+             const expected = mcpNotesQuellen.get(signal), current = entwicklerDiagnoseQuelle();
+-            if (!current || current.device_id !== expected.device || current.fingerprint !== expected.fingerprint)
++            if (DATEN !== expected.book || DATEN.syncEpoch !== expected.epoch ||
++                !current || current.device_id !== expected.device || current.fingerprint !== expected.fingerprint)
+               throw new MagnolieMcp.ToolError("source_changed", "Notes diagnostic source changed");
+           }
+         } });
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -43484,7 +43484,8 @@
+     if (!peer || DATEN.einstellungen.allgemein.entwicklermodus !== true)
+       throw new MagnolieMcp.ToolError("diagnostics_unavailable", "Enable developer mode and connect your confirmed own Notes phone over Wi-Fi");
+     const device = peer.device_id, fingerprint = peer.fingerprint, requestId = crypto.randomUUID();
+-    mcpNotesQuellen.set(signal, { device, fingerprint });
++    const book = DATEN, epoch = DATEN.syncEpoch;
++    mcpNotesQuellen.set(signal, { device, fingerprint, book, epoch });
+     return new Promise((resolve, reject) => {
+       let timer;
+       const finish = (value, error) => {
+@@ -43495,8 +43496,9 @@
+       const abort = () => finish(null, new MagnolieMcp.ToolError("cancelled", "Notes diagnostics cancelled"));
+       mcpNativeAnfragen.set(requestId, { callback: "telefonEntwicklerDiagnose", receive: value => {
+         const current = entwicklerDiagnoseQuelle();
+-        if (gesperrt || DATEN.einstellungen.allgemein.entwicklermodus !== true || !current ||
+-            current.device_id !== device || current.fingerprint !== fingerprint || value.kennung !== device)
++        if (DATEN !== book || DATEN.syncEpoch !== epoch || gesperrt ||
++            DATEN.einstellungen.allgemein.entwicklermodus !== true || !current ||
++            current.device_id !== device || current.fingerprint !== fingerprint || value.kennung !== device)
+           return finish(null, new MagnolieMcp.ToolError("source_changed", "Notes diagnostic source changed"));
+         if (value.ok !== true || !value.diagnose) return finish(null,
+           new MagnolieMcp.ToolError("diagnostics_unavailable", "Notes WLAN diagnostics are not available; check the phone debugging and device-status permissions"));
+@@ -44137,7 +44139,8 @@
+             throw new MagnolieMcp.ToolError("developer_mode_disabled", "Enable Organizer developer mode first");
+           if (name === "notes_diagnostics_read" && mcpNotesQuellen.has(signal)) {
+             const expected = mcpNotesQuellen.get(signal), current = entwicklerDiagnoseQuelle();
+-            if (!current || current.device_id !== expected.device || current.fingerprint !== expected.fingerprint)
++            if (DATEN !== expected.book || DATEN.syncEpoch !== expected.epoch ||
++                !current || current.device_id !== expected.device || current.fingerprint !== expected.fingerprint)
+               throw new MagnolieMcp.ToolError("source_changed", "Notes diagnostic source changed");
+           }
+         } });
