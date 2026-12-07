@@ -1306,19 +1306,24 @@
       "number": 786,
       "title": "macOS-Systemkonten: echten Apple-Kalender-, Kontakt- und Erinnerungsabgleich anbinden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/786",
-      "updated": "2026-11-26T08:21:19Z",
-      "comments": 1,
+      "updated": "2026-12-07T07:28:33Z",
+      "comments": 3,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Vorhandene Teilpatches nicht doppelt anwenden. Restfunktion an gespeicherte Basis und Journal binden; keinen blinden Retry oder Journalverlust als Abkürzung.",
-      "evidence": "",
+      "status": "Teilweise behoben: manueller gebundener Apple-Feldabgleich integriert; 99 % weniger Kandidatensuchbesuche im synthetischen 10k/100-Fall mit neuem Teilpatch; Automatik/Recovery/Vollparität und native Abnahme offen",
+      "next": "Teilpatch gegen aktuellen Pin integrieren und echte Normalisierung/Projektions- und Swift-/native Provider-Rundläufe prüfen; native Scheduler-/Recovery-/Freigabenverwaltung, Create/Delete, Serien/Alarme und Notes-Rückschreiben bleiben getrennte offene Restumfänge. Alte Teilpatchserie nicht wiederholen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/786#issuecomment-7475021793",
       "history": {
         "category": "implementation_remaining",
         "patch": "d57ef304/a0714589 sind integrierte Teilumsetzung. systemAccountSyncImplemented bleibt für Vollparität zu Recht false; bestehende Kopierherkunft allein erteilt keine Schreibfreigabe.",
         "remaining": "Geführte Recovery unsicherer Writes/Teil-ACKs und Freigabenverwaltung verschwundener Quellen; Create/Delete, neue lokale Einträge, Serien/Alarme/weitere Felder und Automatik. Echter Provider-/iCloud-/iPhone-Rundlauf separat. Apple Notes bleibt Textkopie."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "aktueller Teilabgleich und V8-Methodenprobe 11/11; 8/9 Release/main-Dateipaare identisch; 23/24 historische Hunk-Nachbilder je Pin; neuer Teilpatch textuell vorwärts/rückwärts, keine native Abnahme",
+      "ownership": "eigener Performance-Teilumfang übergeben; keine aktive Codex-Reservierung im gelesenen Thread; vor Weiterarbeit neu lesen",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/97d5557b4760139ffdb07144b3a4600b2688cf56/patches/open-issue-review-2026-12-05/786-candidate-index.patch",
+      "report": "https://github.com/maik3531/Magnolie-Organizer/blob/97d5557b4760139ffdb07144b3a4600b2688cf56/patches/open-issue-review-2026-12-05/MAC-SYSTEM-SYNC-786.md"
     },
     {
       "number": 791,
