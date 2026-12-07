@@ -1,0 +1,14 @@
+# #153 – KDE Connect: Eindeutigkeit der automatischen Eingabegegenstelle
+
+07.12.2026. Basis main e002438e3594f0102c76f7ca9370ab6602b55584; Release v2.0.34 a70e3f2ee2cdaf3480757d9c871b3ac7f060820b. Beide vollständigen Linux-Quell-/Testdateien sind auf den Pins identisch (Produktblob 8e520a986a4b0eff22284fd7b104897bd8a420b2, Testblob 9fe180b2ba95289eb1c1af3627ae4b4ff3e38ea3).
+
+## Reproduktion
+Bei leerer expliziter Gerätewahl und genau einer gepaarten, pinbestätigten, aktiven, eingabefähigen Gegenstelle A armt _refresh_input A. A hält eine Maustaste. Eine zweite gleichberechtigte Verbindung B wird vor dem nächsten Watch-Zyklus hinzugefügt. Der alte Permission-Callback filtert trotzdem nur nach A; der nächste Tastendruck von A erreicht den Sink. Der Watch-Controller selbst verlangt dagegen genau eine passende Gegenstelle. Der Patch benutzt dieselbe Auswahlmenge auch im Permission-Callback und verlangt Identität des einzigen Eintrags. Explizite Wahl und Pin-/Pairing-/Capability-Filter bleiben erhalten. Kein Presenter-/Runcommand-/MCP-Anschluss, keine Rechteerweiterung.
+
+## Tatsächlich ausgeführt
+Python-Hostprobe mit manuell entnommenem Produkttext (input_body, InputTarget, _input_connections, _refresh_input, _input_packet), kontrollierten Worker-/Pin-/Status-/Sink-Doubles, ohne OS-Eingabe. Original 8/9, Kandidat 9/9. Einziger roter Fall vorher: zweite berechtigte Verbindung, alter Sink erhält weiterhin Eingabe. Kandidat blockiert, gibt gehaltene Eingabe frei; nach Wegfall von B und Refresh erneute erlaubte Eingabe. Explizit gewähltes A, ungepaartes B, falscher Pin, fehlende Capability, gestopptes B, GUI-Widerruf, Verbindungsersatz und fremder Worker bestanden jeweils. Testdatei im Patch enthält sechs zusätzlich vorgeschlagene pytest-Fälle am vollständigen Backend; diese wurden nicht ausgeführt. Exakte Ersetzungsstellen und textueller Hin-/Rücklauf der beiden Dateien auf beiden Pins geprüft; kein vollständiger Git-Checkout (DNS blockiert). Keine native KDE-/X11-/Wayland-/Windows-/Paketprüfung; keine Messung des realen Zeitfensters. Die Probe belegt eine deterministische Reihenfolge, nicht jede mögliche gleichzeitige Verbindungsänderung während des OS-Sink-Aufrufs.
+
+## Windows und offene Restarbeit
+KdeConnectDirectBackend.cs auf beiden Pins identisch (e10176b6eabe72454fb6dd406eb588afb84e3aad): InputWatchAsync verwendet entries.Length == 1, Permission-Callback filtert hingegen nur die ID der bisherigen Verbindung. Gleichartiger Quellverdacht. C#/.NET fehlt; vor Windows-Fix auch das separate inputOwner-Feld nach Accept(false) und sofortige Wiederaufnahme bei kurzfristigem zweiten Peer prüfen. Kein ungetesteter Windows-Produktpatch. Presenter-Parser vorhanden, aber Capability/Dispatch und Runcommand fehlen im untersuchten Direktbackend; #153 bleibt offen. #149 geschlossen durch Konsolidierung, #192 MCP separat.
+
+Patch: [153-input-owner.patch](153-input-owner.patch). Eigener Teilumfang endet mit Übergabe.

@@ -1,0 +1,72 @@
+diff --git a/magnolie-organizer/bin/magnolie_kdeconnect.py b/magnolie-organizer/bin/magnolie_kdeconnect.py
+--- a/magnolie-organizer/bin/magnolie_kdeconnect.py
++++ b/magnolie-organizer/bin/magnolie_kdeconnect.py
+@@ -3256,9 +3256,10 @@
+                 if worker is not None:
+                     device_id = worker.identity['deviceId']
+                     def permitted(entry=entry, device_id=device_id):
+-                        return (self._input_enabled and self._input_permitted() is True
+-                            and (not self._input_device or self._input_device == device_id)
+-                            and any(current is entry for current in self._input_connections(device_id, incoming=True)))
++                        eligible = self._input_connections(self._input_device or None, incoming=True)
++                        return (self._input_enabled and self._input_permitted() is True
++                            and (not self._input_device or self._input_device == device_id)
++                            and len(eligible) == 1 and eligible[0] is entry)
+                     target.arm(worker, str(uuid.uuid4()), permitted)
+             target.expire()
+             if target.owner is None:
+diff --git a/magnolie-organizer/pruefungen/test_kde_input.py b/magnolie-organizer/pruefungen/test_kde_input.py
+--- a/magnolie-organizer/pruefungen/test_kde_input.py
++++ b/magnolie-organizer/pruefungen/test_kde_input.py
+@@ -142,3 +142,51 @@
+     assert sum(call[3] == 'sendKeyPress' for call in bus.calls) == before
+     with pytest.raises(kde.ProtocolError): backend.configure_input(enabled=False)
+     assert not any(call[3] in ('setPluginEnabled', 'requestPairing', 'StartServiceByName') for call in bus.calls)
++
++
++@pytest.mark.parametrize('selected,paired,pin,capable,stopped,blocked', [
++    (False, True, True, True, False, True),
++    (True, True, True, True, False, False),
++    (False, False, True, True, False, False),
++    (False, True, False, True, False, False),
++    (False, True, True, False, False, False),
++    (False, True, True, True, True, False),
++])
++def test_direct_input_rechecks_unique_automatic_owner_before_next_refresh(
++        tmp_path, monkeypatch, selected, paired, pin, capable, stopped, blocked):
++    backend = kde.KDEConnectSMSBackend(str(tmp_path))
++    first, second = 'a' * 32, 'b' * 32
++
++    def add(device, capable, stopped):
++        identity = dict(deviceId=device, deviceName='Fixture', deviceType='desktop',
++            incomingCapabilities=[kde.KEYBOARD_STATE],
++            outgoingCapabilities=[kde.INPUT_PACKET] if capable else [])
++        worker = kde._ConnectionWorker(backend, SimpleNamespace(), identity)
++        if stopped:
++            worker.stopped.set()
++        backend._connections[device] = dict(identity=identity, worker=worker,
++            certificate=backend.store.certificate)
++        return worker
++
++    a = add(first, True, False)
++    monkeypatch.setattr(backend, '_is_confirmed', lambda device: device == first or paired)
++    monkeypatch.setattr(backend, '_media_pin_matches', lambda device, entry: device == first or pin)
++    sink = Mock()
++    sink.status.return_value = {'pointer': True, 'keyboard': True}
++    backend._input_sink = sink
++    backend._input_target = InputTarget(sink)
++    backend.configure_input(device_id=first if selected else '', permitted=lambda: True)
++    backend._refresh_input()
++    backend._input_packet(a, kde.network_packet(kde.INPUT_PACKET, {'singlehold': True}))
++    assert sink.apply.call_count == 1
++    add(second, capable, stopped)
++    # No watch tick between the new connection and the old owner's next packet.
++    backend._input_packet(a, kde.network_packet(kde.INPUT_PACKET, {'key': 'x'}))
++    assert sink.apply.call_count == (1 if blocked else 2)
++    if blocked:
++        assert backend._input_target.owner is None
++        sink.release.assert_called_once()
++        del backend._connections[second]
++        backend._refresh_input()
++        backend._input_packet(a, kde.network_packet(kde.INPUT_PACKET, {'key': 'x'}))
++        assert sink.apply.call_count == 2
