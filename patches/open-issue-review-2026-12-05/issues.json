@@ -1329,19 +1329,22 @@
       "number": 791,
       "title": "Android-Tablet: Kontakte und Termine direkt aus Android übernehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/791",
-      "updated": "2026-11-26T13:05:11Z",
-      "comments": 9,
+      "updated": "2026-12-07T08:11:44Z",
+      "comments": 11,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Vorhandenen Kopier-/Providerpatch nicht nochmals übernehmen. Bereits belegte READ/Widerrufstests nicht unnötig wiederholen; offene konkretere Providerfälle priorisieren.",
-      "evidence": "",
+      "status": "Teilweise behoben: #795-Herkunfts-/Providerpatch integriert; neuer isolierter Performance-Teilpatch für doppelte JSON-Tiefenkopie aktuell und hostgeprüft, nicht integriert; native Restabnahme offen",
+      "next": "Teilpatch einmal anwenden, vollständigen UI-/SaveACK-/Normalisierungstest auf aktueller Basis; zweite Kontaktquelle, unsynchronisierte lokale Serienausnahmen, Live-Widerruf und blockierte Providerabfragen auf exakter APK prüfen. Keine Provider-WRITE-/Sync-Freigabe.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/791#issuecomment-7475904596",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Originalpatch identisch zu #682; fünfteiliger Provider-Testpatch vollständig und hashgleich. Direkte Kopie ist keine bidirektionale Providersynchronisation und benötigt Notes/KDE Connect nicht.",
         "remaining": "Zweite Kontaktquelle/Isolation, ungesyncte lokale Serienausnahmen, Abbruch blockierter Binder-Abfragen und physische Bedien-/Datenmatrix."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "13/13 V8-Vergleichsszenarien am vollständigen JS-Modul; 6.763.662→5.643.430 deserialisierte UTF-8-Bytes in 10k/2k-Fall; vier Normalisierungen unverändert. Drei historische Dateiblobs identisch, AndroidSystemRecords geändert; kein nativer aktueller Test.",
+      "ownership": "Eigener Teilumfang beendet (7475904596), keine aktive fremde Teilreservierung im frisch gelesenen Thread; vor Weiterarbeit neu lesen",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 810,
