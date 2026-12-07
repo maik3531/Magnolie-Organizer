@@ -265,12 +265,16 @@ internal static class DeviceFileBackupCatalogCompressionTests
     internal static async Task WindowsPreparedSourcePinAsync()
     {
         using var f = await DeviceFileReceiveJobTests.Fixture.CreateAsync(sharedMedia: true); var bytes = Data();
+        void Set(string field, JsonNode value) => f.Native.Store.ChangeNativeMediaSharedSetting(f.Native.Peer.Id, f.Native.Peer.PublicKey,
+            field, value, f.Native.Store.NativeMediaSharedFieldVersion(f.Native.Peer.Id, f.Native.Peer.PublicKey, field));
+        // The shared-controls fixture starts disabled and unmatched. Establish
+        // its actual phone-to-PC receive choice before seeding Saved/END bytes.
+        Set("enabled", JsonValue.Create(true)!);
+        await DeviceFileSharedTransportTests.MatchAsync(f.Native);
         await DeviceFileBackupCatalogTests.Seed(f, bytes); var incoming = DeviceFileBackupCatalogTests.Save(f);
         TestAssert.That(Run(f, Old(incoming.SavedMs)).Compressed, "Prepared source dedup fixture was not compressed.");
         var raw = Raw(f); var rawIdentity = Identity(raw); var compressedIdentity = Identity(Candidate(f)!);
-        void Set(string field, JsonNode value) => f.Native.Store.ChangeNativeMediaSharedSetting(f.Native.Peer.Id, f.Native.Peer.PublicKey,
-            field, value, f.Native.Store.NativeMediaSharedFieldVersion(f.Native.Peer.Id, f.Native.Peer.PublicKey, field));
-        Set("enabled", JsonValue.Create(true)!); Set("direction", JsonValue.Create("pc_to_phone")!);
+        Set("direction", JsonValue.Create("pc_to_phone")!);
         Set("collection_mode", JsonValue.Create("entire_collection")!); Set("photos_only", JsonValue.Create(false)!);
         await DeviceFileSharedTransportTests.MatchAsync(f.Native);
         await DeviceFileMappedSourceTests.AllowSending(f, pcReceive: false, phoneRead: false);
