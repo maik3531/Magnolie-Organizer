@@ -111,8 +111,8 @@
       "number": 113,
       "title": "Nächster Gesamtkandidat: Restpunkte, private Testlieferung und Paketabnahme",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/113",
-      "updated": "2026-12-06T16:29:12Z",
-      "comments": 785,
+      "updated": "2026-12-06T23:34:08Z",
+      "comments": 786,
       "priority": "P2",
       "status": "Store 2.0.34.0 laut #113 öffentlich gelistet; exaktes Microsoft-signiertes MSIX und native Abnahme offen",
       "next": "Sammelübersicht, keine Produktpatches hier ablegen; Codex-Übernahme nicht doppeln.",
@@ -653,8 +653,8 @@
       "number": 375,
       "title": "Native Abnahme der Notes-Telefonoberfläche und bestätigten Sync-Anzeige",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/375",
-      "updated": "2026-11-21T05:34:34Z",
-      "comments": 2,
+      "updated": "2026-12-07T01:28:00Z",
+      "comments": 3,
       "priority": "P2",
       "status": "Quellumfang erhalten; 32/32 neue Anzeige-/Zeitzonenbedingungen bestanden; native Paket-/physische Notes-Abnahme offen",
       "next": "Mit Freigabe exaktes Linux-/Windows-Paket und physische Notes-Paarung abnehmen: bestätigtes Sync-Ende, Fehler/Offline/Refresh, Wiederöffnung, Falten/Fokus, Trigger und unveränderte Grants. Kein neuer Produktpatch.",
@@ -714,7 +714,7 @@
       "number": 392,
       "title": "PC-Mediensicherungen: inhaltsbasierte Versionierung und geprüfte Leerlauf-Komprimierung",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/392",
-      "updated": "2026-11-06T14:54:02Z",
+      "updated": "2026-12-07T02:21:49Z",
       "comments": 13,
       "priority": "P2",
       "status": "Teilweise behoben; Linux-Dedup/Leerlaufanschluss und Windows-Rohwiederherstellung enthalten; neues Ein-Versuch-Limit nach Kandidatenfehler reproduziert, Teilpatch geliefert",
@@ -1356,19 +1356,19 @@
       "number": 849,
       "title": "Notes-Kopfzeile: Bluetooth-Funk und Rechnerwechsel mit mehreren Paarungen abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/849",
-      "updated": "2026-11-29T13:03:34Z",
-      "comments": 3,
+      "updated": "2026-12-07T05:54:07Z",
+      "comments": 4,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Hardware-/Mehrpartnertestplan abarbeiten; manuelle Kopfzeile nicht nochmals bauen. Transportübergreifende Automatik bleibt getrennt in #128.",
-      "evidence": "",
+      "status": "Weiterhin relevant: Mehrpartner-Testhandoff integriert; 13/13 neue isolierte Kotlin-Guardbedingungen bestanden; reale Rechnerwechsel-/Bluetooth-/WAN-Abnahme offen",
+      "next": "Autorisierter nativer A→B→A-Wechsel mit alten Frames/ACK, separaten Freigaben/Warteschlangen und SaveACK je Rechner; echtes RFCOMM und getrennte Netze. #128/#938 getrennt; kein erneuter Handoff.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/849#issuecomment-7473224121",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Keine noch anzuwendende Patchdatei im Thread. Der zugehörige #148-Patch/Rotation ist bereits übernommen; echte Funk-/Mehrpartnerabnahme bleibt nötig.",
         "remaining": "Echte RFCOMM-Geräte, isolierter Zwei-Rechner-Wechsel mit getrennten Warteschlangen und Fernziel-Rotation einschließlich Widerruf/Ablauf."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Sechs Methoden auf vier Pins textgleich; 13/13 Kotlin-Hostbedingungen an drei Produktmethoden; 648 Blobs zur historischen Basis identisch; kein nativer Lauf",
+      "ownership": "Codex-Handoff abgeschlossen; aktuelle Neubewertung ohne Produktänderung; vor Folgearbeit neu lesen"
     },
     {
       "number": 853,
@@ -1596,8 +1596,8 @@
       "number": 914,
       "title": "Original-Foto-/Videosync: freizugebende Linux-/Windows-/Notes-Kette und offene native Randfälle",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/914",
-      "updated": "2026-12-06T19:20:39Z",
-      "comments": 28,
+      "updated": "2026-12-07T04:48:20Z",
+      "comments": 29,
       "priority": "P1",
       "status": "Nachfolge #330/#921/#925/#926 – beide getrennten Originalrichtungen und WLAN-Rückkehr privat laut Codex belegt; reguläre Paketkette weiterhin offen",
       "next": "Aktive Codex-Nativprüfung nicht doppeln. Sporadischer Vorabfragehalt #931, SQLite-Lock #930 und separater Abbruch nach JPEG-SAVED ohne Readback/Quellabschluss; Windows und exakte freizugebende Paketkette getrennt.",
@@ -1815,32 +1815,11 @@
       "ownership": "Codex aktiv laut Issue"
     },
     {
-      "number": 933,
-      "title": "Linux: automatischer Mixed-Medienlauf hält zwischen Foto-Archiv und geschütztem Quellenabschluss",
-      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/933",
-      "priority": "P1",
-      "status": "NEUPRÜFUNG OFFEN – Codex aktiv; nach gültiger Mixed-Antwort HOLD photo_destination_action_not_current, JPEG archiviert, Quellen-END und MP4 fehlen",
-      "next": "Aktion/Owner/Lebensalter und teure Phase nachweisen; #489/#914/#931 getrennt, keine Fristverlängerung oder Schutzumgehung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/933",
-      "history": {
-        "related": [
-          489,
-          914,
-          931,
-          932
-        ]
-      },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "Codex aktiv laut Issue",
-      "updated": "2026-12-06T13:02:28Z",
-      "comments": 3
-    },
-    {
       "number": 934,
       "title": "Synchronisation unabhängig von abweichenden Geräteuhren machen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/934",
-      "updated": "2026-12-06T21:59:30Z",
-      "comments": 41,
+      "updated": "2026-12-06T23:55:50Z",
+      "comments": 43,
       "priority": "P1",
       "status": "NEUPRÜFUNG OFFEN – Codex aktiv; neue übergreifende Geräteuhr-Anforderung, #931 zuerst; weitere Quellpfade noch nicht laufzeitbestätigt",
       "next": "Codex-Abnahme der gemeinsamen Mehrseitenprobe; V2-Paket-/Native-Matrix weiterhin offen. 16 Inventar-/Staging- und 31 Linux-Quellprüfungen laut Codex, kein eigener Test.",
@@ -1857,8 +1836,8 @@
       "number": 936,
       "title": "Originalvideos mit mehreren GiB über langsames WLAN und Magnolienbaum zuverlässig fortsetzen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/936",
-      "updated": "2026-12-06T21:09:59Z",
-      "comments": 55,
+      "updated": "2026-12-07T05:32:04Z",
+      "comments": 161,
       "priority": "P1",
       "status": "NEUPRÜFUNG OFFEN – Codex aktiv: privater Linux-V2-Empfangspfad mit dauerhaftem Blocknachweis und Segmentquittung laut Fremdprobe; gemeinsame Notes-Gegenprobe offen",
       "next": "Keine Parallelkorrektur. Codex: gemeinsamer Sender-/Empfänger-Slot, SAVED/END, begrenzter langsamer Datenschreiber und native Mehr-GiB-/Paketabnahme; private Pins nicht als öffentliche Übernahme behandeln.",
@@ -1870,8 +1849,8 @@
       "number": 937,
       "title": "Medienautomatik: neue fertige Fotos bei Bestandsänderung ohne manuellen Start abgleichen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/937",
-      "updated": "2026-12-06T22:18:31Z",
-      "comments": 17,
+      "updated": "2026-12-06T23:33:44Z",
+      "comments": 18,
       "priority": "P1",
       "status": "NEUPRÜFUNG OFFEN – Codex aktiv: automatischer Medienanstoß bei neuen/bearbeiteten Originalen fehlt laut Issue",
       "next": "Linux gleichgroßer Edit nach Originalabschluss laut Codex in 6 nativen Quellprüfungen; Notes Android-Gegenstelle und Windows-Watch-Anbindung offen. Gemeinsame native Freigabe prüfen.",
@@ -1883,8 +1862,8 @@
       "number": 938,
       "title": "Magnolienbaum: Internetweg im WLAN für bereits gekoppelte eigene Geräte freigeben",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/938",
-      "updated": "2026-12-06T19:14:27Z",
-      "comments": 9,
+      "updated": "2026-12-06T23:40:51Z",
+      "comments": 10,
       "priority": "P1",
       "status": "NEUPRÜFUNG OFFEN – Codex aktiv: einmalige Internetfreigabe auf bereits authentifizierter WLAN-Paarung, auch Laptop/PC; #42 getrennt",
       "next": "Vorhandene Peer-ID und Endpunkt authentifiziert übernehmen, interner ACK, lokaler Weg bevorzugt, automatischer Wechsel und expliziter Widerruf; ohne Magnolienbaum nur lokales WLAN (Organizer↔Notes); keine parallele Implementierung.",
@@ -1937,7 +1916,7 @@
       "number": 948,
       "title": "Windows x64: Shared-Web-Pakettest mcp-sync-run erreicht den erwarteten Commit nicht",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/948",
-      "updated": "2026-12-06T23:31:10Z",
+      "updated": "2026-12-07T00:20:03Z",
       "comments": 2,
       "priority": "P1",
       "status": "Teilweise bewertet; Testwartefensterfehler kontrolliert reproduziert, Prüfpatch geliefert; ursprüngliche CI-Ursache und integrierter Lauf offen",
@@ -1951,6 +1930,24 @@
       "review_level": "7 Methoden pro Webkopie über 4 Pins identisch; 6/6 kontrollierte Node-Szenarien; 4 Text-Hunk-Roundtrips; kein JSDOM/Native",
       "ownership": "Eigener Prüfpatch-Teilumfang übergeben, Reservierung beendet; vor Folgearbeit neu lesen",
       "artifact_blob": "4d72585f19c1c7c0ccd7ff298a98020e342932b3"
+    },
+    {
+      "number": 950,
+      "title": "Paketabnahme: automatischer Linux/Notes-Mixed-Archivabschluss nach abgelaufener Zulassungsaktion",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/950",
+      "updated": "2026-12-07T04:48:40Z",
+      "comments": 0,
+      "priority": "P1",
+      "status": "Dokumentierte Nachfolgeabnahme #933: Quellfix privat laut Codex geprüft; exakte installierte Linux/Notes-Mixed-Abnahme und Windows Direct offen",
+      "next": "Exaktes DEB/signierte APK mit automatischem JPEG/MP4-Lauf, SAVED/Readback/Backup/Archiv/END, unveränderte Folge ohne Kopie; Windows separat. Keine Parallelkorrektur zu #914/#934.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/933#issuecomment-7472102977",
+      "history": {
+        "category": "native_acceptance_only",
+        "patch": "Codex privater Quellstand 61dc57d78ada3e57db80524626ea2eb25b51d53a; kein eigener Patch",
+        "remaining": "Exakte installierte Paarabnahme und Windows-Direct-Abschlusskette."
+      },
+      "review_level": "Aktuelle Nachfolgezuordnung und Abschlusskommentar gelesen; keine neue fachliche Quell-/Native-Prüfung",
+      "ownership": "Codex-Nachfolgeumfang #914/#934; vor Arbeit Zuständigkeit abgleichen"
     }
   ],
   "closed_followups": [
@@ -2346,6 +2343,33 @@
       "successor": 936,
       "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/949#issuecomment-7467350777",
       "assessment": "Fremdabschluss: e002438e öffentlich, 2 main- und 12 private Prüfungen laut Codex; Mixed-Cross +1 h Foto/Video/SAVED/Readback/Archiv/END und Folge null Dateien; kein eigener Lauf, Paket-/Großtransferrest #936."
+    },
+    {
+      "previous": {
+        "number": 933,
+        "title": "Linux: automatischer Mixed-Medienlauf hält zwischen Foto-Archiv und geschütztem Quellenabschluss",
+        "url": "https://github.com/maik3531/Magnolie-Organizer/issues/933",
+        "priority": "P1",
+        "status": "NEUPRÜFUNG OFFEN – Codex aktiv; nach gültiger Mixed-Antwort HOLD photo_destination_action_not_current, JPEG archiviert, Quellen-END und MP4 fehlen",
+        "next": "Aktion/Owner/Lebensalter und teure Phase nachweisen; #489/#914/#931 getrennt, keine Fristverlängerung oder Schutzumgehung.",
+        "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/933",
+        "history": {
+          "related": [
+            489,
+            914,
+            931,
+            932
+          ]
+        },
+        "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+        "ownership": "Codex aktiv laut Issue",
+        "updated": "2026-12-06T13:02:28Z",
+        "comments": 3
+      },
+      "closed_at": "2026-12-07T04:48:22Z",
+      "successor": 950,
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/933#issuecomment-7472102977",
+      "assessment": "Codex-Fremdabschluss: privater Quellstand 61dc57d7, fünf fokussierte Linux-Fälle und voller Kotlin/Linux-Mixed-Quelllauf; keine öffentliche Übernahme oder installierte Abnahme behauptet. #950 bleibt offen."
     }
   ]
 }
