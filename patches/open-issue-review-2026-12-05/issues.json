@@ -656,16 +656,19 @@
       "updated": "2026-11-21T05:34:34Z",
       "comments": 2,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Zur finalen Paketabnahme vorhandene reguläre Übersetzungs-Bauvorbereitung ausführen; nicht die UI neu implementieren.",
-      "evidence": "",
+      "status": "Quellumfang erhalten; 32/32 neue Anzeige-/Zeitzonenbedingungen bestanden; native Paket-/physische Notes-Abnahme offen",
+      "next": "Mit Freigabe exaktes Linux-/Windows-Paket und physische Notes-Paarung abnehmen: bestätigtes Sync-Ende, Fehler/Offline/Refresh, Wiederöffnung, Falten/Fokus, Trigger und unveränderte Grants. Kein neuer Produktpatch.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/blob/work/open-issues-audit-20261127/patches/open-issue-review-2026-12-05/SYNC-STATUS-375.md",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Keine noch einzuspielende Patchdatei. Historische UI-/Compose-Erfolge sind Quellbelege; physische Notes-Abnahme bleibt offen.",
         "remaining": "Installiertes WebKit/WebView2 mit physischer Notes-Verbindung, Falten/Fokus, Offline/Refresh, Fehler ohne Überschreiben des letzten Erfolgs, Gerätewechsel und unveränderte Grants."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Aktuelle Teilprüfung: 9/12 Dateipaare blobidentisch, fünf Methoden und CSS-Teil textgleich; 32/32 V8-Bedingungen (8 Fälle x 4 Quellpins), keine native Abnahme",
+      "ownership": "Lesender eigener Prüfumfang abgeschlossen; keine aktive Reservierung, Geräte-/Installationspause beachten",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 380,
