@@ -1140,19 +1140,21 @@
       "number": 647,
       "title": "Windows: reale Magnolie-Signatur-, Deinstaller- und Nested-Payload-Paketabnahme – Rest #560",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/647",
-      "updated": "2026-11-29T08:38:49Z",
-      "comments": 2,
+      "updated": "2026-12-07T18:12:38Z",
+      "comments": 3,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Auf aktuellen kanonischen Hooks aufbauen; alte F-Droid/CI-Voraussetzung nicht erneut bearbeiten.",
-      "evidence": "",
+      "status": "Teilweise nachweislich behoben: #560-Quellhooks integriert; 2.0.34 Direct-Start/Bedienung/Schluss laut hashgebundenem #884-Bericht; tatsächlicher Publisher-/Deinstaller-/Nested-Payload- und Store-Nachweis offen",
+      "next": "Freigegebene exakte Setup-/Portable-Bytes, tatsächliche Authenticode-Kette/Publisher/Zeitstempel, Hook-Receipt und aus Setup rekonstruierter Deinstaller, Nested-PE/MSI/MZ-Inventur und Deinstallation prüfen; Store-MSIX getrennt. Keine Signierung oder Installation aus Review.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/647#issuecomment-7491587100",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Kein neuer Hook-Patch nötig. Veralteter Hinweis auf ungemergten PR561 ist überholt: PR561 wurde am 27.11.2026 gemergt.",
         "remaining": "Tatsächliche Publisher-, Deinstaller- und verschachtelte PE-/MSI-Prüfung an freigegebenen finalen Kandidaten."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "21 Quell-/Testpfade verglichen: 20/21 Release/main, 19/21 auch #560-Quellabschluss identisch; zwei Release-Asset-Metadaten an fremden nativen Direct-Bericht gebunden; keine neue Laufzeitausführung",
+      "ownership": "kein aktiver Vermerk im gelesenen Thread; rein lesende Prüfung beendet; bestehende Freigabepausen erhalten",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 680,
