@@ -1158,19 +1158,23 @@
       "number": 682,
       "title": "Kalenderanhänge: echte HTTPS-/Clipboard-Handler und native Portmatrix – Rest #651",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/682",
-      "updated": "2026-11-26T13:13:15Z",
-      "comments": 5,
+      "updated": "2026-12-07T06:25:40Z",
+      "comments": 7,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: native_acceptance_only",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Spiegelpatch nicht doppelt anwenden. Keine OS-/Clipboard-Abnahme aus einem erfolgreichen Bridge-Request ableiten.",
-      "evidence": "",
+      "status": "Teilpatch Mac geliefert – direkte HTTPS-Kalenderanhänge oberhalb 500 Bytes abgewiesen; historische Tablet-Policy/Testdatei integriert; echte Handler-/Clipboard-/Portabnahme offen",
+      "next": "Teilpatch auf aktuellem Mac übernehmen und vollständige BetaCore-/WKWebView-/Save/Reopen-Abnahme mit 499/500/501/2048-Byte-URI; ausdrücklich freigegebene reale Handler/Clipboard separat, Tabletspiegelpatch nicht doppeln.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/682#issuecomment-7473801048",
       "history": {
         "category": "native_acceptance_only",
         "patch": "Der vierteilige Tabletpatch ist in #682 und #791 identisch gespiegelt; beide rekonstruieren SHA256 888234d3e2d3716267fb132e4e7678d9e0c1070bb659b9d1b2174023eb52897c und gehören nur einmal zur historischen Serie.",
         "remaining": "Echter externer HTTPS-Handler einschließlich fehlendem Handler, bewusste Systemzwischenablage und aktuelle installierte Port-Formular-/Save-/Reopen-Matrix."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Sechs JS-Methoden über vier Pins textgleich, 10/10 V8-UI-Bridge-Szenarien; vollständige Swift-Policy blobidentisch, 16/20→20/20 Linux-Swift-Bedingungen, neue XCTest 3/3; git apply/reverse im Mini-Checkout; native Abnahme offen",
+      "ownership": "eigener Mac-Teilumfang beendet; vor Folgearbeit neu lesen",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "patch": "https://github.com/maik3531/Magnolie-Organizer/blob/14d2ae9fc4596a55558bebdf1376c8dacd65337e/patches/open-issue-review-2026-12-05/682-mac-attachment-url.patch"
     },
     {
       "number": 683,
