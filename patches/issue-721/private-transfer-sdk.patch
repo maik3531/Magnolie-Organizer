@@ -1,0 +1,88 @@
+diff --git a/.github/scripts/private-macos-package.sh b/.github/scripts/private-macos-package.sh
+index bdbbd324e56865416728b8ac263758cb9091776c..2f02926a39691a3f9c9b69398e07aeca3062cbf3 100644
+--- a/.github/scripts/private-macos-package.sh
++++ b/.github/scripts/private-macos-package.sh
+@@ -18,6 +18,24 @@ registry() {
+     printf 'https://gitlab.com/api/v4/projects/%s/packages/generic' "$PACKAGE_PROJECT"
+ }
+
++# Refs #721: a private source archive does not supply an AirPlay SDK.
++# Validate only fetch/build so that transfer can still return failure evidence.
++require_airplay_sdk_digest() {
++    if [[ ! "${MAC_AIRPLAY_SDK_SHA256:-}" =~ ^[0-9a-f]{64}$ ]]; then
++        printf '%s\n' 'A complete AirPlay SDK SHA-256 is required for this architecture.' >&2
++        return 2
++    fi
++}
++
++fetch_airplay_sdk() {
++    local url
++    url="$(registry)/macos-airplay-sdk/$MAC_AIRPLAY_SDK_SHA256/$MAC_ARCH.tar.xz"
++    curl --silent --show-error --fail --location --proto '=https' --proto-redir '=https' \
++        --connect-timeout 15 --max-time 240 --user "$PACKAGE_USER:$PACKAGE_TOKEN" \
++        --output "$state/airplay-sdk.tar.xz" "$url"
++    (cd "$state"; printf '%s  airplay-sdk.tar.xz\n' "$MAC_AIRPLAY_SDK_SHA256" | shasum -a 256 -c -)
++}
++
+ fetch_intel_evidence() {
+     local reference=$1 prior=$2
+     [[ "$MAC_ARCH" == x86_64 && "$reference" =~ ^([0-9]+):([0-9a-f]{64})$ ]]
+@@ -33,6 +51,7 @@ fetch_intel_evidence() {
+
+ fetch_source() {
+     mkdir -p "$product" "$proof"
++    require_airplay_sdk_digest
+     local url
+     url="$(registry)/macos-candidate-source/$MAC_SOURCE_COMMIT/source.git.tar"
+     curl --silent --show-error --fail --location --proto '=https' --proto-redir '=https' \
+@@ -57,6 +76,7 @@ fetch_source() {
+     git -C "$product" diff --quiet "$MAC_SOURCE_COMMIT"
+     git -C "$product" --no-optional-locks status --porcelain=v1 --untracked-files=all \
+         > "$proof/git-status-after-extract.txt"
++    fetch_airplay_sdk
+     if [[ -n "${MAC_PRIOR_HOST_EVIDENCE:-}" ]]; then
+         fetch_intel_evidence "$MAC_PRIOR_HOST_EVIDENCE" "$state/prior-host.tar"
+     fi
+@@ -67,10 +87,20 @@ fetch_source() {
+ }
+
+ build_image() (
++    require_airplay_sdk_digest
++    # Verify and stage before package-manager, source-generation or native builds.
++    # This tool must come from the same private product source as build_dev.py.
++    python3 -B "$product/Magnolie-Organizer-macOS-Beta/tools/prepare_airplay_sdk.py" stage \
++        --archive "$state/airplay-sdk.tar.xz" --sha256 "$MAC_AIRPLAY_SDK_SHA256" \
++        --output "$state/airplay-sdk" --architecture "$MAC_ARCH"
++    cp "$state/airplay-sdk/sdk-stage.json" "$proof/airplay-sdk-stage.json"
+     # Keep the normal package modes inside the private runner directory.
+     umask 022
+     export HOMEBREW_NO_AUTO_UPDATE=1
+     if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
++    # Build tools only: all receiver libraries come from the pinned SDK.
++    if ! command -v cmake >/dev/null 2>&1; then brew install cmake; fi
++    if ! command -v pkg-config >/dev/null 2>&1; then brew install pkgconf; fi
+     export PATH="$(brew --prefix gettext)/bin:$PATH"
+     cd "$product/magnolie-organizer"
+     mkdir -p web/i18n
+@@ -106,7 +136,8 @@ build_image() (
+     python3 -B tools/check_current_sources.py --js-runtime node
+     # The correction changes the calendar projection and controls; check the
+     # actual DMG below and keep build_dev's standard native Swift package gate.
+-    set -- --import-runtime "$state/import-python" --non-notarized-output "$candidate" --expected-commit "$MAC_SOURCE_COMMIT"
++    set -- --import-runtime "$state/import-python" --airplay-sdk "$state/airplay-sdk" \
++        --non-notarized-output "$candidate" --expected-commit "$MAC_SOURCE_COMMIT"
+     if [[ -n "${MAC_PRIOR_RELEASE_EVIDENCE:-}" ]]; then
+         python3 -B "$GITHUB_WORKSPACE/.github/scripts/check-private-intel-host-reuse.py" \
+             "$state/prior-release.tar" "$MAC_PRIOR_RELEASE_EVIDENCE" "$proof/source-preflight.json" \
+diff --git a/.github/workflows/ports-2.0.30.yml b/.github/workflows/ports-2.0.30.yml
+index 741ea65678347efde1a966e139e0cfca743f5ac4..2d8e0bc6760ff4cc99d75b50e724c649621e0ebd 100644
+--- a/.github/workflows/ports-2.0.30.yml
++++ b/.github/workflows/ports-2.0.30.yml
+@@ -314,6 +314,7 @@ jobs:
+       MAC_ARCH: ${{ matrix.arch }}
+       MAC_SOURCE_COMMIT: ${{ matrix.arch == 'x86_64' && inputs.intel_source_commit || inputs.source_commit }}
+       MAC_SOURCE_SHA256: ${{ matrix.arch == 'x86_64' && inputs.intel_source_sha256 || inputs.source_sha256 }}
++      MAC_AIRPLAY_SDK_SHA256: ${{ vars[format('MACOS_AIRPLAY_SDK_{0}_SHA256', matrix.arch == 'arm64' && 'ARM64' || 'X86_64')] }}
+       MAC_PRIOR_HOST_EVIDENCE: ${{ inputs.prior_intel_host_evidence }}
+       MAC_PRIOR_RELEASE_EVIDENCE: ${{ inputs.prior_intel_release_evidence }}
+       MAC_EXISTING_DMG_SCOPE: ${{ inputs.verify_notification_delivery && 'notifications' || inputs.verify_timezone_marker_roundtrip && 'markers' || inputs.verify_timezone_special_cases && 'matrix-special' || inputs.verify_timezone_matrix && 'matrix' || inputs.verify_backup_restore && 'restore' || inputs.verify_calendar_import && 'calendar' || 'contacts' }}

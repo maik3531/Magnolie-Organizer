@@ -12,7 +12,8 @@ import tempfile
 from pathlib import Path
 from candidate_sources import REPO, capture
 from project_ui import BETA, GENERATED, verify
-from airplay_bundle import build_airplay_bundle, macos_deployment_target
+from airplay_bundle import (SDK, build_airplay_bundle, check_packaged_airplay,
+                            macos_deployment_target)
 from import_python_bundle import bundle_runtime, sha256
 
 LIVE_HOLIDAYS_TEST = "BetaCoreTests.HolidayServiceTests/testLivePublicHolidayServiceWhenRequested"
@@ -42,6 +43,9 @@ def main():
     candidate = arguments.non_notarized_output is not None
     if candidate != (arguments.expected_commit is not None):
         parser.error("--non-notarized-output and --expected-commit must be supplied together")
+    if candidate and arguments.airplay_sdk is None:
+        parser.error("DMG candidates require --airplay-sdk with the complete SDK for this architecture; "
+                     "prepare it with tools/prepare_airplay_sdk.py stage")
     retry = arguments.retry_live_holidays
     if retry is not None and not candidate:
         parser.error("--retry-live-holidays requires a private optimized candidate")
@@ -57,6 +61,14 @@ def main():
         raise RuntimeError("Unsupported deployment target.")
     configuration = "release" if candidate else "debug"
     architecture = platform.machine()
+    if arguments.airplay_sdk is not None:
+        # Reject absent sources/licenses or a misselected archive before Swift
+        # compilation and output creation. The bundle builder audits the actual
+        # Mach-O architecture, deployment target and dependency closure as well.
+        sdk = SDK(arguments.airplay_sdk)
+        target = sdk.manifest.get("target")
+        if target is not None and target != {"architecture": architecture, "minimumSystemVersion": minimum}:
+            raise ValueError("AirPlay SDK target differs from the native package target.")
     if retry is not None:
         prior = json.loads(retry.read_bytes())
         if (architecture != "x86_64" or os.environ.get("MACOS_BETA_LIVE_HOLIDAYS") != "1" or
@@ -158,6 +170,7 @@ def main():
         "importNativeUIValidated": False,
         "airplayBundled": airplay is not None,
         "airplayDependencyClosureVerified": airplay is not None,
+        "airplayRuntimeProbeVerified": airplay is not None and airplay.get("runtimeProbeVerified") is True,
         "airplayNativeDeviceValidated": False,
         "signing": "ad-hoc, not notarized by Apple" if candidate else "ad-hoc development only, not notarized"
     }, indent=2) + "\n")
@@ -170,7 +183,25 @@ def main():
         # Helpers/libraries were signed individually before the outer bundle;
         # this verifies the enclosing seals without modifying nested signatures.
         subprocess.run(["codesign", "--verify", "--strict", "--deep", str(app)], check=True)
+    airplay_record = None
+    if airplay is not None:
+        # Re-read the final signed bundle. Its bound probe ran during assembly;
+        # the copied DMG is probed again after relocation by check_candidate_dmg.
+        checked_airplay = check_packaged_airplay(app, architecture, minimum, run_probe=False)
+        if (checked_airplay != airplay or checked_airplay.get("runtimeProbeVerified") is not True
+                or checked_airplay.get("dependencyClosureVerified") is not True
+                or checked_airplay.get("nativeDeviceValidated") is not False):
+            raise ValueError("The final AirPlay bundle differs from its verified build.")
+        airplay_record = {
+            "manifestSHA256": sha256(contents / "Resources/AirPlay/manifest.json"),
+            "provenanceSHA256": sha256(contents / "Resources/AirPlay/provenance.json"),
+            "helperSHA256": sha256(contents / "Helpers/magnolie-airplay-receiver"),
+            "dependencyClosureVerified": True, "runtimeProbeVerified": True,
+            "nativeDeviceValidated": False,
+        }
     if candidate:
+        if airplay_record is None:
+            raise RuntimeError("Refusing a DMG without a verified AirPlay receiver.")
         filename = f"Magnolie-Organizer-macOS-{identity['version']}-{architecture}-not-notarized.dmg"
         image = output / filename
         # Stage the image outside its source directory, which contains only the signed .app.
@@ -194,6 +225,7 @@ def main():
             "architecture": architecture, "configuration": configuration,
             "image": {"name": image.name, "bytes": image.stat().st_size, "sha256": image_hash},
             "sourceProofSha256": sha256(source_path),
+            "airplay": airplay_record,
             "appSigning": "ad-hoc", "notarizedByApple": False,
             "nativeAcceptance": False, "publicationPerformed": False,
         }

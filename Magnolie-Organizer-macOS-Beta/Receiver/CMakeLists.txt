@@ -99,7 +99,12 @@ if(NOT GLIB_CURRENT_FOUND)
     target_compile_definitions(magnolie-renderers PRIVATE NEED_G_STRING_REPLACE)
 endif()
 
-add_executable(magnolie-airplay-receiver "${UPSTREAM}/uxplay.cpp")
+# Keep the vendored UxPlay source/hashes unchanged. The small Magnolie entry
+# point handles a network-free packaging probe before the normal receiver's
+# IPC, pairing files, Cocoa main loop or network listeners are initialized.
+set_source_files_properties("${UPSTREAM}/uxplay.cpp" PROPERTIES
+    COMPILE_DEFINITIONS "main=magnolie_receiver_main")
+add_executable(magnolie-airplay-receiver receiver_main.cpp "${UPSTREAM}/uxplay.cpp")
 # gst_macos_main owns Cocoa's main thread; do not call UxPlay in Swift's process.
 target_compile_definitions(magnolie-airplay-receiver PRIVATE GST_MACOS)
 target_link_libraries(magnolie-airplay-receiver PRIVATE magnolie-renderers)

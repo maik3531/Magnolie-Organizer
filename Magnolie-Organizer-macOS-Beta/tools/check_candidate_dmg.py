@@ -12,6 +12,33 @@ from pathlib import Path
 
 from candidate_sources import REPO, verify
 from import_python_bundle import sha256
+from airplay_bundle import check_packaged_airplay, safe_relative
+
+
+def airplay_record(candidate):
+    """Refs #721: a legacy receiver-free candidate is not an AirPlay package."""
+    record = candidate.get("airplay")
+    if (not isinstance(record, dict) or record.get("dependencyClosureVerified") is not True
+            or record.get("runtimeProbeVerified") is not True or record.get("nativeDeviceValidated") is not False
+            or any(not isinstance(record.get(key), str) or not re.fullmatch(r"[0-9a-f]{64}", record[key])
+                   for key in ("manifestSHA256", "provenanceSHA256", "helperSHA256"))):
+        raise ValueError("The candidate lacks a bound, verified AirPlay receiver; rebuild with --airplay-sdk.")
+    return record
+
+
+def verify_copied_airplay(app, candidate, minimum="12.7"):
+    """Load only the receiver/registry from the disposable copy of the exact DMG."""
+    record = airplay_record(candidate)
+    contents = Path(app) / "Contents"
+    for key, path in (("manifestSHA256", "Resources/AirPlay/manifest.json"),
+                      ("provenanceSHA256", "Resources/AirPlay/provenance.json"),
+                      ("helperSHA256", "Helpers/magnolie-airplay-receiver")):
+        if sha256(safe_relative(contents, path)) != record[key]:
+            raise ValueError("The copied AirPlay bundle differs from the candidate: " + key)
+    manifest = check_packaged_airplay(app, candidate["architecture"], minimum, run_probe=True)
+    if manifest.get("runtimeProbeVerified") is not True or manifest.get("nativeDeviceValidated") is not False:
+        raise ValueError("The copied AirPlay runtime has no valid probe result.")
+    return dict(record, probeFromCopiedDMG=True, nativeDeviceValidated=False)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -27,6 +54,7 @@ def main():
     source_path = directory / "sources.json"
     candidate_hash = sha256(candidate_path)
     candidate = json.loads(candidate_path.read_text())
+    airplay_record(candidate)
     source_hash = candidate["sourceProofSha256"]
     if (candidate["schema"] != 1 or candidate["architecture"] != arch
             or candidate["configuration"] != "release" or candidate["appSigning"] != "ad-hoc"
@@ -85,6 +113,9 @@ def main():
             raise ValueError("The copied app does not match the candidate architecture.")
         signature = ["codesign", "--verify", "--strict", "--deep", str(copied)]
         subprocess.run(signature, check=True, timeout=45)
+        # This launches only the network-free runtime probe, before the GUI
+        # smoke. No iPhone pairing, permission prompt or receiver service starts.
+        airplay_proof = verify_copied_airplay(copied, candidate, identity["minimumSystemVersion"])
         executable_hash = sha256(executable)
         assessment = subprocess.run(["spctl", "--assess", "--type", "execute", "--verbose=4", str(copied)],
                                     capture_output=True, timeout=60)
@@ -100,6 +131,7 @@ def main():
             "dmgSha256": expected_image["sha256"], "copiedExecutableSha256": executable_hash,
             "smokeProofSha256": sha256(output / "bundle-smoke.json"), "gatekeeperExit": assessment.returncode,
             "gatekeeperLogSha256": sha256(output / "gatekeeper.txt"),
+            "airplay": airplay_proof,
             "scope": "Native read-only mount, disposable copy and LaunchServices smoke; no browser-download quarantine test.",
             "nativeAcceptance": False, "notarizedByApple": False, "publicationPerformed": False,
         }

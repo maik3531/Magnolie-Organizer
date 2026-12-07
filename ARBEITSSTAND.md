@@ -1,5 +1,31 @@
 # Aktueller Arbeitsstand
 
+## Mac-AirPlay-Paketbau – Integrationspatch #721, 7. Dezember 2026
+
+Auf Basis `e002438e3594f0102c76f7ca9370ab6602b55584` ist der Paketanschluss auf
+`work/721-airplay-package-sdk` vorbereitet. Der bestehende Empfänger wird nicht
+erneut eingespielt. Der vorhandene Mac-Workflow erhält ein vollständiges,
+SHA-256-gebundenes SDK je Architektur; optimierte DMG-Kandidaten verlangen dessen
+Übergabe. Neue Pack-/Einleseprüfungen binden Quellen, Lizenzen, Architektur,
+Mindest-macOS und Frameworkinhalt. Eine netzwerkfreie Empfängerprobe und die
+Prüfung der aus dem DMG kopierten App verhindern einen Erfolgsnachweis ohne
+ladbare Empfangscodecs und gebundenen Helfer.
+
+**103 portable Tests bestanden, ohne Fehler oder Skips.** Die C++-Einstiegsprobe
+wurde mit GStreamer-/Receiver-Testgegenstellen kompiliert und ausgeführt;
+Apple-Werkzeuge und Mach-O-Antworten sind in den Hosttests synthetisch.
+Der unabhängige Reviewbefund zu Framework-Verzeichnissen unter `umask 077`
+ist korrigiert und mit echtem Archiv-/Dateikopierlauf nachgeprüft.
+[Übergabe, Prüfprotokoll und Restumfang](patches/issue-721/README.md).
+
+Der vorhandene private Transferzweig benötigt zusätzlich den dort verlinkten
+engen Anschlussdelta gegen `b1e0b98f57ab96248fe4bc85d49b832c046c6c42`.
+**Kein vollständiges Produktions-SDK erzeugt, kein nativer Mac-/iPhone-Lauf
+und keine Paketfreigabe.** Nächster Schritt ist die Bereitstellung realer
+vollständiger SDK-Archive für Intel und Apple Silicon im bestehenden Paketweg;
+anschließend native Paket-/Geräteabnahme in #721. Der Patch bleibt zur
+Codex-Prüfung auf dem benannten Arbeitszweig, ohne Main-Merge oder Issue-Schließung.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue

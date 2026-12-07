@@ -1,0 +1,74 @@
+Issue #721 — AirPlay SDK integration verification
+Product base: e002438e3594f0102c76f7ca9370ab6602b55584
+Date: 2026-12-07 (Europe/Berlin)
+Host: Linux x86_64, Python 3.12.16
+Scope: portable archive/filesystem/Git tests and Python orchestration; Apple tools/Mach-O/codec responses use labelled doubles.
+The C++ entry-point tests compile and run real receiver_main.cpp with GStreamer/receiver doubles.
+No native macOS build, actual codec loading, SDK production, codesigning, DMG, iPhone, or release was performed.
+
+Earlier baseline reproduction in this session:
+Actual e002438 build_dev.py with its original test harness created candidate.json and a synthetic DMG without --airplay-sdk.
+airplayBundled=false; the original candidate.json had no airplay entry. Apple/Swift tools were doubles.
+
+Independent review regression:
+umask 077 originally produced 0700 framework/plugin directories. The corrected extractor normalizes real inner directories to 0755.
+The private SDK root remains 0700; full archive/copytree and root-symlink cases are included below.
+
+COMMAND: python3 -B Magnolie-Organizer-macOS-Beta/tests/test_prepare_airplay_sdk.py
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.506s
+
+OK
+EXIT: 0
+
+COMMAND: python3 -B Magnolie-Organizer-macOS-Beta/tests/test_airplay_bundle.py
+...........................
+----------------------------------------------------------------------
+Ran 27 tests in 0.127s
+
+OK
+EXIT: 0
+
+COMMAND: python3 -B Magnolie-Organizer-macOS-Beta/tests/test_airplay_package.py
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 0.228s
+
+OK
+EXIT: 0
+
+COMMAND: python3 -B Magnolie-Organizer-macOS-Beta/tests/test_build_dev.py
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.042s
+
+OK
+EXIT: 0
+
+COMMAND: python3 -B Magnolie-Organizer-macOS-Beta/tests/test_candidate_dmg_airplay.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.008s
+
+OK
+EXIT: 0
+
+COMMAND: python3 -B Magnolie-Organizer-macOS-Beta/tests/test_candidate_sources.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.296s
+
+OK
+EXIT: 0
+
+COMMAND: git diff --check
+(no findings)
+EXIT: 0
+
+TOTAL: 103 tests passed, zero failures, zero skips.
+
+Public workflow: parsed YAML, checked separate ARM64/X86_64 SDK routing, bash -n for every Mac run step: PASS.
+Private delta: git apply --check/application (agent), applied-diff reverse-check, bash -n and YAML: PASS.
+Private transport negatives: absent/malformed SDK pin and corrupt downloaded bytes rejected; local transport doubles, real shasum.
+Independent final umask077 reproduction: SDK root0700, staged framework0755, copied framework/plugin dirs0755: PASS.

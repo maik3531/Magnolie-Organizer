@@ -40,12 +40,18 @@ jobs:
         include:
           - runner: macos-15
             arch: arm64
+            airplay_url_variable: MACOS_AIRPLAY_SDK_ARM64_URL
+            airplay_sha_variable: MACOS_AIRPLAY_SDK_ARM64_SHA256
           - runner: macos-15-intel
             arch: x86_64
+            airplay_url_variable: MACOS_AIRPLAY_SDK_X86_64_URL
+            airplay_sha_variable: MACOS_AIRPLAY_SDK_X86_64_SHA256
     runs-on: ${{ matrix.runner }}
     env:
       MACOS_ARCH: ${{ matrix.arch }}
       MACOS_DMG: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'macos-dmg' }}
+      MACOS_AIRPLAY_SDK_URL: ${{ vars[matrix.airplay_url_variable] }}
+      MACOS_AIRPLAY_SDK_SHA256: ${{ vars[matrix.airplay_sha_variable] }}
     timeout-minutes: 45
     defaults:
       run:
@@ -83,10 +89,27 @@ jobs:
           python3 Magnolie-Organizer-macOS-Beta/tools/check_cloud_environment.py \
             --name "GitHub macOS VM $MACOS_ARCH" --require-native-build \
             --output "$RUNNER_TEMP/port-proof/environment-$MACOS_ARCH.json"
+      - name: Prepare the complete pinned AirPlay SDK for this architecture
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          if [[ -z "$MACOS_AIRPLAY_SDK_URL" || -z "$MACOS_AIRPLAY_SDK_SHA256" ]]; then
+            echo "Missing complete AirPlay SDK URL/SHA-256 for $MACOS_ARCH; see AIRPLAY-BUILD.md." >&2
+            exit 1
+          fi
+          python3 Magnolie-Organizer-macOS-Beta/tests/test_prepare_airplay_sdk.py
+          python3 Magnolie-Organizer-macOS-Beta/tests/test_airplay_package.py
+          python3 Magnolie-Organizer-macOS-Beta/tests/test_candidate_dmg_airplay.py
+          python3 Magnolie-Organizer-macOS-Beta/tools/prepare_airplay_sdk.py stage \
+            --url "$MACOS_AIRPLAY_SDK_URL" --sha256 "$MACOS_AIRPLAY_SDK_SHA256" \
+            --architecture "$MACOS_ARCH" --output "$RUNNER_TEMP/airplay-sdk"
+          cp "$RUNNER_TEMP/airplay-sdk/sdk-stage.json" "$RUNNER_TEMP/port-proof/airplay-sdk-$MACOS_ARCH.json"
       - name: Prepare private dependencies and canonical catalogs
         run: |
           set -euo pipefail
           if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
+          if ! command -v cmake >/dev/null 2>&1; then brew install cmake; fi
+          if ! command -v pkg-config >/dev/null 2>&1; then brew install pkgconf; fi
           export PATH="$(brew --prefix gettext)/bin:$PATH"
           python3 Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py --prepare-dependencies
           python3 -m venv "$RUNNER_TEMP/mac-python"
@@ -144,7 +167,7 @@ jobs:
           python3 tools/check_file_import.py --js-runtime node --ui "$PWD/Generated"
           "$RUNNER_TEMP/mac-python/bin/python" tools/crypto_vectors.py --check
           "$RUNNER_TEMP/mac-python/bin/python" tests/test_host.py
-          build_args=(--import-runtime "$RUNNER_TEMP/import-python")
+          build_args=(--import-runtime "$RUNNER_TEMP/import-python" --airplay-sdk "$RUNNER_TEMP/airplay-sdk")
           if [[ "$MACOS_DMG" == true ]]; then
             build_args+=(--non-notarized-output "$RUNNER_TEMP/optimized-candidate" --expected-commit "$GITHUB_SHA")
           fi

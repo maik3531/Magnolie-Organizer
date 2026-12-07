@@ -30,6 +30,14 @@ RUNTIME = {
     "pluginScanner": FRAMEWORK + "/Versions/Current/libexec/gstreamer-1.0/gst-plugin-scanner",
     "gioModules": FRAMEWORK + "/Versions/Current/lib/gio/modules",
 }
+RUNTIME_PROBE_ARGUMENT = "--magnolie-check-runtime"
+RUNTIME_PROBE_RESULT = {
+    "schemaVersion": 1, "profile": "magnolie-airplay", "codecsVerified": True,
+    "macOSOutputsVerified": True, "receiverStarted": False,
+}
+PROVENANCE = "Resources/AirPlay/provenance.json"
+MANIFEST = "Resources/AirPlay/manifest.json"
+RECEIVER_SOURCE = "Resources/AirPlay/Magnolie-AirPlay-Receiver-source.tar.gz"
 MACH_MAGICS = {b"\xfe\xed\xfa\xce", b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\xcf",
                b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca",
                b"\xca\xfe\xba\xbf", b"\xbf\xba\xfe\xca"}
@@ -423,6 +431,193 @@ def audit_closed_bundle(contents, binaries, apple):
                 raise ValueError("Missing or escaping AirPlay bundle dependency: " + dependency)
 
 
+def runtime_environment(contents, session):
+    """Use the app's allowlisted environment and an empty, private registry.
+
+    Keep this in sync with AirPlayBundle.environment(). In particular, do not
+    inherit the builder's installed GStreamer, DYLD paths or registry cache.
+    """
+    contents, session = Path(contents).resolve(), Path(session).resolve()
+    plugin = str(safe_relative(contents, RUNTIME["pluginDirectory"], directory=True))
+    scanner = str(safe_relative(contents, RUNTIME["pluginScanner"]))
+    gio = str(safe_relative(contents, RUNTIME["gioModules"], directory=True))
+    registry = str(session / "gstreamer-registry.bin")
+    return {
+        "PATH": "/usr/bin:/bin", "LANG": "en_US.UTF-8", "LC_ALL": "C",
+        "TMPDIR": str(session) + "/", "XDG_CACHE_HOME": str(session),
+        "XDG_CONFIG_HOME": str(session),
+        "GST_PLUGIN_SYSTEM_PATH": plugin, "GST_PLUGIN_SYSTEM_PATH_1_0": plugin,
+        "GST_PLUGIN_PATH": "", "GST_PLUGIN_PATH_1_0": "",
+        "GST_PLUGIN_SCANNER": scanner, "GST_PLUGIN_SCANNER_1_0": scanner,
+        "GST_REGISTRY": registry, "GST_REGISTRY_1_0": registry,
+        "GIO_EXTRA_MODULES": gio, "GIO_MODULE_DIR": gio,
+    }
+
+
+def probe_packaged_runtime(contents):
+    """Load the packaged codec/output factories without starting a receiver."""
+    if platform.system() != "Darwin":
+        raise RuntimeError("The packaged AirPlay runtime probe requires macOS")
+    contents = Path(contents).resolve()
+    helper = safe_relative(contents, HELPER)
+    scanner = safe_relative(contents, RUNTIME["pluginScanner"])
+    if not os.access(helper, os.X_OK) or not os.access(scanner, os.X_OK):
+        raise ValueError("Packaged AirPlay helper/scanner is not executable")
+    # A new registry forces the bundled scanner to actually inspect/load this
+    # package's plugins. Never use a developer's successful earlier registry.
+    with tempfile.TemporaryDirectory(prefix="magnolie-airplay-runtime-") as temporary:
+        session = Path(temporary).resolve()
+        result = subprocess.run(
+            [str(helper), RUNTIME_PROBE_ARGUMENT],
+            env=runtime_environment(contents, session), cwd=session,
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, errors="replace", check=True, timeout=60,
+        )
+    # The helper's success response is fixed, not a grep for a success word in
+    # arbitrary startup output. Extra output cannot masquerade as a probe.
+    expected = json.dumps(RUNTIME_PROBE_RESULT, separators=(",", ":"))
+    if result.stdout != expected + "\n":
+        raise ValueError("The packaged AirPlay runtime probe did not return its exact success record")
+    return dict(RUNTIME_PROBE_RESULT)
+
+
+def _read_package_json(path, maximum):
+    path = Path(path)
+    if path.stat().st_size > maximum:
+        raise ValueError("Oversized AirPlay package metadata")
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Duplicate key in AirPlay package metadata")
+            result[key] = value
+        return result
+
+    value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    if not isinstance(value, dict):
+        raise ValueError("AirPlay package metadata must be an object")
+    return value
+
+
+def _checked_package_hash(contents, relative, digest):
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("Invalid AirPlay package hash")
+    path = safe_relative(contents, relative)
+    if sha256(path) != digest:
+        raise ValueError("AirPlay package hash mismatch: " + relative)
+    return path
+
+
+def check_packaged_airplay(app, architecture, minimum="12.7", *, run_probe=True):
+    """Native gate for a signed app, including a copied/mounted DMG payload.
+
+    This verifies the actual files instead of trusting a build-report boolean.
+    It proves dependency closure and optional codec loading, never iPhone
+    pairing, successful rendering, latency or a supported older macOS runtime.
+    """
+    if platform.system() != "Darwin":
+        raise RuntimeError("The AirPlay package check requires macOS")
+    app = Path(app).resolve(strict=True)
+    contents = (app / "Contents").resolve(strict=True)
+    if not contents.is_relative_to(app):
+        raise ValueError("AirPlay application contents leave the app")
+    apple = AppleTools(architecture, minimum)
+    manifest = _read_package_json(safe_relative(contents, MANIFEST), 32_768)
+    exact = {
+        "schemaVersion": 1, "protocolVersion": 1, "helper": HELPER,
+        "uxplayVersion": UPSTREAM_VERSION, "uxplayCommit": UPSTREAM_COMMIT,
+        "architecture": architecture, "minimumSystemVersion": minimum,
+        "runtime": RUNTIME, "provenance": PROVENANCE,
+    }
+    if any(type(manifest.get(key)) is not type(value) or manifest[key] != value
+           for key, value in exact.items()):
+        raise ValueError("Incompatible AirPlay package manifest")
+    if (manifest.get("dependencyClosureVerified") is not True or
+            manifest.get("runtimeProbeVerified") is not True or
+            manifest.get("nativeDeviceValidated") is not False):
+        raise ValueError("AirPlay package lacks its closure/runtime proof")
+    provenance_path = _checked_package_hash(contents, PROVENANCE, manifest.get("provenanceSHA256"))
+    provenance = _read_package_json(provenance_path, 32 * 1024 * 1024)
+    if (type(provenance.get("schemaVersion")) is not int or provenance["schemaVersion"] != 1 or
+            provenance.get("uxplayVersion") != UPSTREAM_VERSION or
+            provenance.get("uxplayCommit") != UPSTREAM_COMMIT or
+            json.dumps(provenance.get("runtimeProbe"), sort_keys=True) != json.dumps(RUNTIME_PROBE_RESULT, sort_keys=True)):
+        raise ValueError("Incompatible AirPlay package provenance")
+    _checked_package_hash(contents, RECEIVER_SOURCE, provenance.get("receiverSourceSHA256"))
+    components = provenance.get("components")
+    if not isinstance(components, list):
+        raise ValueError("Missing AirPlay component provenance")
+    names = set()
+    declared_files = set()
+    for component in components:
+        if not isinstance(component, dict):
+            raise ValueError("Invalid AirPlay component provenance")
+        name = component.get("name")
+        if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name) or name in names:
+            raise ValueError("Invalid or duplicate AirPlay component provenance")
+        names.add(name)
+        for field in ("version", "license"):
+            if not isinstance(component.get(field), str) or not component[field]:
+                raise ValueError("Incomplete AirPlay component provenance")
+        if name == "openssl" and not component["version"].startswith("3."):
+            raise ValueError("The packaged AirPlay receiver requires OpenSSL 3")
+        for field, directory in (("licenseFiles", "Licenses"), ("sourceArchives", "Sources")):
+            entries = component.get(field)
+            if not isinstance(entries, list) or not entries:
+                raise ValueError("Missing AirPlay " + field)
+            for entry in entries:
+                if not isinstance(entry, dict):
+                    raise ValueError("Invalid AirPlay source/license record")
+                path = entry.get("path")
+                prefix = "Resources/AirPlay/" + directory + "/" + name + "/"
+                if not isinstance(path, str) or not path.startswith(prefix) or path in declared_files:
+                    raise ValueError("Invalid or duplicate AirPlay source/license path")
+                declared_files.add(path)
+                _checked_package_hash(contents, path, entry.get("sha256"))
+    if not {"gstreamer", "openssl", "libplist"}.issubset(names):
+        raise ValueError("Incomplete AirPlay SDK component provenance")
+    # Retain the identity of the complete original input, even though its
+    # development headers need not be shipped as separate runtime files.
+    inputs = provenance.get("sdkInputSHA256")
+    if not isinstance(inputs, dict) or not inputs or "sdk.json" not in inputs:
+        raise ValueError("Missing AirPlay SDK input inventory")
+    for path, digest in inputs.items():
+        if (not isinstance(path, str) or not path or "\\" in path or
+                PurePosixPath(path).is_absolute() or any(part in ("", ".", "..") for part in path.split("/")) or
+                not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+            raise ValueError("Invalid AirPlay SDK input inventory")
+    helper = safe_relative(contents, HELPER)
+    scanner = safe_relative(contents, RUNTIME["pluginScanner"])
+    for executable in (helper, scanner):
+        if not os.access(executable, os.X_OK) or not is_macho(executable):
+            raise ValueError("AirPlay helper/scanner is not an executable Mach-O")
+    for key in ("pluginDirectory", "gioModules"):
+        safe_relative(contents, RUNTIME[key], directory=True)
+    framework = safe_relative(contents, FRAMEWORK, directory=True)
+    binaries = [helper]
+    for root in (framework, contents / "Frameworks/AirPlay"):
+        if root.exists() or root.is_symlink():
+            binaries.extend(path for path in checked_tree(root) if is_macho(path))
+    actual = {path.relative_to(contents).as_posix(): path for path in binaries}
+    recorded = provenance.get("binaries")
+    if not isinstance(recorded, dict) or set(actual) != set(recorded):
+        raise ValueError("AirPlay binary inventory differs from the packaged files")
+    if scanner.resolve() not in {path.resolve() for path in binaries}:
+        raise ValueError("AirPlay plugin scanner is absent from the binary inventory")
+    for relative, digest in recorded.items():
+        _checked_package_hash(contents, relative, digest)
+    audit_closed_bundle(contents, binaries, apple)
+    for binary in binaries:
+        apple.verify(binary)
+    nested = [path for path in framework.rglob("*.framework") if path.is_dir() and not path.is_symlink()]
+    for signed in nested + [framework, app]:
+        apple.verify(signed)
+    if run_probe:
+        probe_packaged_runtime(contents)
+    return manifest
+
+
 def source_archive(receiver, destination):
     """Ship the exact integrated source, including Magnolie's bridge changes."""
     receiver = Path(receiver)
@@ -553,6 +748,7 @@ def build_airplay_bundle(beta, app, sdk_path, architecture, minimum="12.7"):
         binaries = copy_closure(sdk, helper, contents, apple)
     for name, value in RUNTIME.items():
         safe_relative(contents, value, directory=name != "pluginScanner")
+    runtime_probe = probe_packaged_runtime(contents)
     resources = contents / "Resources/AirPlay"
     resources.mkdir(parents=True, exist_ok=False)
     source_archive(receiver, resources / "Magnolie-AirPlay-Receiver-source.tar.gz")
@@ -577,6 +773,7 @@ def build_airplay_bundle(beta, app, sdk_path, architecture, minimum="12.7"):
         "components": components, "sdkInputSHA256": sdk.initial_hashes,
         "receiverSourceSHA256": sha256(resources / "Magnolie-AirPlay-Receiver-source.tar.gz"),
         "binaries": {path.relative_to(contents).as_posix(): sha256(path) for path in binaries},
+        "runtimeProbe": runtime_probe,
     }
     provenance_path = resources / "provenance.json"
     provenance_path.write_text(json.dumps(provenance, indent=2, sort_keys=True) + "\n")
@@ -584,7 +781,7 @@ def build_airplay_bundle(beta, app, sdk_path, architecture, minimum="12.7"):
         "schemaVersion": 1, "protocolVersion": 1, "helper": HELPER,
         "uxplayVersion": UPSTREAM_VERSION, "uxplayCommit": UPSTREAM_COMMIT,
         "architecture": architecture, "minimumSystemVersion": minimum,
-        "runtime": RUNTIME, "dependencyClosureVerified": True,
+        "runtime": RUNTIME, "dependencyClosureVerified": True, "runtimeProbeVerified": True,
         "nativeDeviceValidated": False, "signing": "ad-hoc development only, not notarized",
         "provenance": "Resources/AirPlay/provenance.json", "provenanceSHA256": sha256(provenance_path),
     }

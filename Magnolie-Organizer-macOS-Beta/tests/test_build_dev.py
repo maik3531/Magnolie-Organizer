@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -39,6 +40,31 @@ class BundleBuild(unittest.TestCase):
         self.architectures = "arm64\n"
         self.fail_image_verify = False
         self.fail_swift_phase = None
+        self.sdk = self.root / "sdk"
+        self.airplay = None
+
+    def build_airplay(self, beta, app, sdk, architecture, minimum):
+        self.assertEqual((beta, sdk, minimum), (self.beta, self.sdk, "12.7"))
+        self.airplay = {"architecture": architecture, "minimumSystemVersion": minimum,
+                        "dependencyClosureVerified": True, "runtimeProbeVerified": True,
+                        "nativeDeviceValidated": False}
+        contents = app / "Contents"
+        (contents / "Helpers").mkdir()
+        (contents / "Helpers/magnolie-airplay-receiver").write_bytes(b"synthetic receiver")
+        resources = contents / "Resources/AirPlay"
+        resources.mkdir()
+        (resources / "manifest.json").write_text(json.dumps(self.airplay))
+        (resources / "provenance.json").write_text('{"synthetic": true}')
+        return self.airplay
+
+    def check_airplay(self, app, architecture, minimum, *, run_probe):
+        # Native closure/signature/codec checks are tested separately. Here the
+        # orchestration must pass the final bundle and retain both architectures.
+        self.assertEqual(self.airplay["architecture"], architecture)
+        self.assertEqual(minimum, "12.7")
+        self.assertFalse(run_probe)
+        self.assertEqual(json.loads((app / "Contents/Resources/AirPlay/manifest.json").read_text()), self.airplay)
+        return self.airplay
 
     def tool_output(self, args, **kwargs):
         if args[:2] == ["swift", "build"]:
@@ -61,7 +87,7 @@ class BundleBuild(unittest.TestCase):
                 raise subprocess.CalledProcessError(1, args)
 
     @contextlib.contextmanager
-    def build(self, *arguments):
+    def build(self, *arguments, with_airplay=True):
         with contextlib.ExitStack() as stack:
             stack.enter_context(patch.multiple(build_dev, BETA=self.beta, GENERATED=self.generated, REPO=self.repo))
             stack.enter_context(patch.object(build_dev.platform, "system", return_value="Darwin"))
@@ -71,11 +97,16 @@ class BundleBuild(unittest.TestCase):
             stack.enter_context(patch.object(build_dev, "verify_macos_deployment"))
             stack.enter_context(patch.object(build_dev, "bundle_runtime",
                                              return_value={"pin": {"version": "fixture", "sourceSHA256": "fixture"}}))
+            stack.enter_context(patch.object(build_dev, "SDK", return_value=SimpleNamespace(manifest={})))
+            stack.enter_context(patch.object(build_dev, "build_airplay_bundle", side_effect=self.build_airplay))
+            stack.enter_context(patch.object(build_dev, "check_packaged_airplay", side_effect=self.check_airplay))
             calls = stack.enter_context(patch.object(build_dev.subprocess, "run", side_effect=self.run_tool))
             stack.enter_context(patch.object(build_dev.subprocess, "check_output", side_effect=self.tool_output))
             capture = stack.enter_context(patch.object(build_dev, "capture", return_value=self.source))
+            sdk_options = (["--airplay-sdk", str(self.sdk)]
+                           if with_airplay and "--non-notarized-output" in arguments else [])
             stack.enter_context(patch.object(sys, "argv",
-                                             ["builder", "--import-runtime", "/runtime", *arguments]))
+                                             ["builder", "--import-runtime", "/runtime", *sdk_options, *arguments]))
             stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
             yield calls, capture
 
@@ -107,6 +138,9 @@ class BundleBuild(unittest.TestCase):
         self.assertEqual(manifest["signing"], "ad-hoc, not notarized by Apple")
         self.assertFalse(manifest["nativeUIValidated"])
         self.assertFalse(manifest["productionRelease"])
+        self.assertTrue(manifest["airplayBundled"])
+        self.assertTrue(manifest["airplayRuntimeProbeVerified"])
+        self.assertFalse(manifest["airplayNativeDeviceValidated"])
         image, = self.destination.glob("*.dmg")
         candidate = json.loads((self.destination / "candidate.json").read_text())
         self.assertIn("arm64-not-notarized.dmg", image.name)
@@ -117,6 +151,9 @@ class BundleBuild(unittest.TestCase):
         self.assertEqual(candidate["appSigning"], "ad-hoc")
         self.assertFalse(candidate["notarizedByApple"])
         self.assertFalse(candidate["nativeAcceptance"])
+        self.assertTrue(candidate["airplay"]["runtimeProbeVerified"])
+        self.assertFalse(candidate["airplay"]["nativeDeviceValidated"])
+        self.assertEqual(candidate["airplay"]["helperSHA256"], sha256(b"synthetic receiver").hexdigest())
         create, verify = [command for command in commands if command[0] == "hdiutil"]
         self.assertEqual(create[1:6], ["create", "-format", "UDZO", "-fs", "HFS+"])
         self.assertEqual(verify, ["hdiutil", "verify", create[-1]])
@@ -199,6 +236,51 @@ class BundleBuild(unittest.TestCase):
         self.assertFalse(any(command[0] == "hdiutil" for command in commands))
         capture.assert_not_called()
         self.assertFalse(self.destination.exists())
+
+    def test_candidate_without_sdk_stops_before_tools_or_output(self):
+        with self.build("--non-notarized-output", str(self.destination), "--expected-commit", self.commit,
+                        with_airplay=False) as (calls, capture):
+            with contextlib.redirect_stderr(io.StringIO()) as errors, self.assertRaises(SystemExit) as failure:
+                build_dev.main()
+            self.assertEqual(failure.exception.code, 2)
+            self.assertIn("DMG candidates require --airplay-sdk", errors.getvalue())
+            calls.assert_not_called()
+            capture.assert_not_called()
+        self.assertFalse(self.destination.exists())
+
+    def test_invalid_or_wrong_target_sdk_stops_before_swift(self):
+        for invalid in (True, False):
+            with self.subTest(invalid=invalid):
+                with self.build("--non-notarized-output", str(self.destination), "--expected-commit", self.commit) as (calls, _):
+                    with patch.object(build_dev, "SDK") as sdk:
+                        if invalid:
+                            sdk.side_effect = ValueError("Missing SDK source/license")
+                        else:
+                            sdk.return_value = SimpleNamespace(manifest={
+                                "target": {"architecture": "x86_64", "minimumSystemVersion": "12.7"}})
+                        with self.assertRaises(ValueError):
+                            build_dev.main()
+                self.assertFalse(any(call.args[0][0] == "swift" for call in calls.call_args_list))
+                self.assertFalse(self.destination.exists())
+
+    def test_airplay_build_or_final_audit_failure_never_creates_dmg(self):
+        for stage in ("build_airplay_bundle", "check_packaged_airplay"):
+            with self.subTest(stage=stage):
+                destination = self.destination.with_name(stage)
+                with self.build("--non-notarized-output", str(destination), "--expected-commit", self.commit) as (calls, _):
+                    with patch.object(build_dev, stage, side_effect=ValueError("AirPlay incomplete")):
+                        with self.assertRaisesRegex(ValueError, "AirPlay incomplete"):
+                            build_dev.main()
+                self.assertFalse(any(call.args[0][0] == "hdiutil" for call in calls.call_args_list))
+                self.assertFalse((destination / "candidate.json").exists())
+
+    def test_unverified_airplay_result_never_creates_dmg(self):
+        with self.build("--non-notarized-output", str(self.destination), "--expected-commit", self.commit) as (calls, _):
+            with patch.object(build_dev, "check_packaged_airplay", return_value={"runtimeProbeVerified": False}):
+                with self.assertRaisesRegex(ValueError, "differs from its verified build"):
+                    build_dev.main()
+        self.assertFalse(any(call.args[0][0] == "hdiutil" for call in calls.call_args_list))
+        self.assertFalse((self.destination / "candidate.json").exists())
 
 
 if __name__ == "__main__":
