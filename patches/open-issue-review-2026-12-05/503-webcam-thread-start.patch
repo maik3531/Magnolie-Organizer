@@ -1,0 +1,36 @@
+diff --git a/magnolie-organizer/bin/magnolie_phone_webcam.py b/magnolie-organizer/bin/magnolie_phone_webcam.py
+--- a/magnolie-organizer/bin/magnolie_phone_webcam.py
++++ b/magnolie-organizer/bin/magnolie_phone_webcam.py
+@@ -234,11 +234,11 @@
+             # control send and separate live data agreement have succeeded.
+             # Original permission/deadline checks remain active during preparation.
+             self.started = None if prepare_only else self.clock()
++            self.monitor = threading.Thread(target=self._monitor, name='Magnolie webcam lifetime', daemon=True)
++            self.monitor.start()
+         except BaseException:
+             self.close()
+             raise
+-        self.monitor = threading.Thread(target=self._monitor, name='Magnolie webcam lifetime', daemon=True)
+-        self.monitor.start()
+ 
+     def _monitor(self):
+         while not self.stop.wait(.1):
+diff --git a/magnolie-organizer/bin/magnolie_phone_camera_receiver.py b/magnolie-organizer/bin/magnolie_phone_camera_receiver.py
+--- a/magnolie-organizer/bin/magnolie_phone_camera_receiver.py
++++ b/magnolie-organizer/bin/magnolie_phone_camera_receiver.py
+@@ -46,13 +46,13 @@
+             current()  # A callback/flag alone cannot replace the actual agreement.
+             self.outputs.arm_media_deadline()  # Timing only; no fresh permission/PTS anchor.
+             self.channel = WebcamMediaSocket(sock, session, secret, current, sending=False)
++            self.worker = threading.Thread(target=self._receive, name='Magnolie webcam receiver', daemon=True)
++            self.worker.start()
+         except BaseException:
+             sock.close()
+             if self.outputs is not None:
+                 self.outputs.close()
+             raise
+-        self.worker = threading.Thread(target=self._receive, name='Magnolie webcam receiver', daemon=True)
+-        self.worker.start()
+ 
+     @property
+     def state(self):

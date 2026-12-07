@@ -1,0 +1,33 @@
+native-init 64a1bfa4506307dc3432d538f2e63e508e00d9ac6a13a0da11e9855d109488a9
+native-close 758ec0c3dc47cc0cb247bd640d825d18d8bd32bed92cc6550425059a8781963b
+receiver-init 989d0e7d182bcb0821b618206fb6f6d97f8365f7fc98cb92f042317cf61e28e3
+before 4 / 14
+FAIL native/construct/muted=False
+FAIL native/construct/muted=True
+FAIL native/start/muted=False
+FAIL native/start/muted=True
+PASS native/ok/muted=False
+PASS native/ok/muted=True
+FAIL native/cleanup-owner
+FAIL receiver/construct/muted=False
+FAIL receiver/construct/muted=True
+FAIL receiver/start/muted=False
+FAIL receiver/start/muted=True
+PASS receiver/ok/muted=False
+PASS receiver/ok/muted=True
+FAIL receiver/cleanup-owner
+after 14 / 14
+PASS native/construct/muted=False
+PASS native/construct/muted=True
+PASS native/start/muted=False
+PASS native/start/muted=True
+PASS native/ok/muted=False
+PASS native/ok/muted=True
+PASS native/cleanup-owner
+PASS receiver/construct/muted=False
+PASS receiver/construct/muted=True
+PASS receiver/start/muted=False
+PASS receiver/start/muted=True
+PASS receiver/ok/muted=False
+PASS receiver/ok/muted=True
+PASS receiver/cleanup-owner
