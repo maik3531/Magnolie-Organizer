@@ -674,19 +674,22 @@
       "number": 380,
       "title": "Müllkalender: Feiertagsverschiebung und einzelne Ersatztermine ohne erfundene Abholdaten",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/380",
-      "updated": "2026-11-29T13:32:58Z",
-      "comments": 6,
+      "updated": "2026-12-07T04:02:16Z",
+      "comments": 7,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Keine Ersatzdaten erfinden. Bestehenden Importbeleg nicht wiederholen; nur bewusste Ausnahmeaktion mit Einzelfallidentität ergänzen.",
-      "evidence": "",
+      "status": "Teilweise behoben: Einzelausnahme-Handoff in Release/main enthalten, 24 neue Host-Prüfbedingungen bestanden; historischer Fall und Port-/Paketabnahme offen",
+      "next": "Historische Kommune/Jahr/Quelldatei bei belegtem Eingang prüfen; Mac/Tablet und native Windows-Abnahme. Separate offene Label-Reservierung 7256621447 vor Folgearbeit klären; keine erneute Serienimplementierung.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/380#issuecomment-7471349115",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein ungeprüfter Feiertagsfix nötig. Die vorhandene Autoritätsregression ist schon in main; manuelle Ausnahme-/Ersatzbedienung im separaten Müllkalender bleibt offen.",
         "remaining": "Konkrete Kommune/Jahr/Quelle des Berichts und begrenzte Bedienung einer manuellen Müllserienausnahme."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "12/12 Hunk-Nachbilder auf vier vollständigen Quellen; 24/24 V8-Bedingungen an neun Produktfunktionen mit Doubles; keine vollständige Buch-/DOM-/Paketabnahme",
+      "ownership": "Unabhängige Projektionsprüfung beendet; separate frühere Label-Reservierung nicht überschrieben",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 382,
@@ -1095,19 +1098,22 @@
       "number": 641,
       "title": "Notes: belegtes Gegenstellenprofil, Bedienaktion und bedingter Neustart – Rest #640",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/641",
-      "updated": "2026-11-15T07:53:45Z",
-      "comments": 0,
+      "updated": "2026-12-07T04:02:15Z",
+      "comments": 1,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Desktophelfer erhalten; keine reine Aktivierungsänderung liefern. An der konkret vorhandenen Profil-/Berechtigungsgrenze wieder einsteigen.",
-      "evidence": "",
+      "status": "Weiterhin relevant, teilweise vorbereitete native Helfer; produktiver Vollrückweg ausdrücklich gesperrt, tatsächliches Gegenstellen-/Systemprofil und Startup-Anschluss fehlen",
+      "next": "Erst autorisierte reale Gegenstelle/Systemrechte belegen, dann bewusst registrierte Appaktion und bedingten Neustart mit unabhängig vorhandenem Journalschlüssel und nativer Owner-/Quellen-/Rechteprüfung. Kein Flag-/Empfängerpatch.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/641#issuecomment-7471348702",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein vollständig übernehmbarer Aktivierungspatch. Ein einfacher Empfänger-/Flagwechsel wäre falsch und würde die ausdrücklich offenen Gegenstellenrechte überspringen.",
         "remaining": "Belegtes System-/Gegenstellenprofil, tatsächliche Anwendungsaktion, bedingter Neustart mit unabhängigem Journalschlüssel, native CAS-/Readback-/SaveACK- und Provider-/Rechtematrix."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Baumwerk.kt auf vier Pins blobidentisch, Windows-Brücken-/Negotiation- und Vertragsdateien auf zwei Pins identisch; aktuelle statische Neubewertung, keine Laufzeit-/native Prüfung",
+      "ownership": "Keine aktive Fremdreservierung im gelesenen Thread; native Freigabegrenze bleibt verbindlich, kein konkurrierender Implementierungsstart",
+      "review_date": "2026-12-07",
+      "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
+      "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b"
     },
     {
       "number": 647,
