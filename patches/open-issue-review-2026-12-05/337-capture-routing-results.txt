@@ -1,0 +1,16 @@
+433 37a038ace2056235 25a304eb79d0a9a76dc00886fc7bc3556721c20ff8038d6827c0bdfd6b0fcfb8
+407 75ca78f8341f9de0 dc6b6c4ce7f60af5015996e8a4b59ff5a6d2bced9a47c6ca736695b482756dcb
+852 fc5d95a1a5d77c5c d391ec9d527421e6f556a6859dc6d5883d28f6f05ad0c0fd3cebdacf8b103d0f
+145 422e1c9940853121 c8200ba240fdd463848d39ef90e82d3d6e3fb1c645fcd0af0d78cfcea2888612
+44 2397d4768a4bf7c9 e38e595a45dbea764327e91194498ad2010c410fb4a6101109109ad2b4db46bd
+camera             photo      expected_capture=True observed=True MATCH Eigene Aufnahmen/Original/test.jpg
+camera             meme       expected_capture=False observed=True MISMATCH Eigene Aufnahmen/Original/test.jpg
+downloads          photo      expected_capture=True observed=False MISMATCH Original/test.jpg
+downloads          graphic    expected_capture=False observed=False MATCH Original/test.jpg
+whatsapp_received  photo      expected_capture=True observed=False MISMATCH Original/test.jpg
+whatsapp_received  meme       expected_capture=False observed=False MATCH Original/test.jpg
+screenshots        graphic    expected_capture=False observed=False MATCH Original/test.jpg
+camera             photo      expected_capture=False observed=False MATCH Original/test.jpg
+camera             animation  expected_capture=False observed=False MATCH Animationen/Original/test.gif
+camera             photo      expected_capture=True observed=True MATCH Eigene Aufnahmen/Original/test.jpg
+Contract matches 7/10; expected mismatches 3/10; animation prefix checks 10/10. No actual IO/transfer/image decoding.
