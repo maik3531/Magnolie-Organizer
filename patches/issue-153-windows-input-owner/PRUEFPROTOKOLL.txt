@@ -1,0 +1,189 @@
+Issue #153 — Windows input-owner verification, 2026-12-07.
+Observed process output; local checkout/toolchain prefixes normalized only.
+Runtime: .NET SDK 8.0.428 / .NET 8.0.34 on Debian 13 linux-x64.
+
+
+## Unmodified main: Release build
+Observed exit code: 0
+
+  CoreTests -> <checkout>/magnolie-organizer-windows/tests/bin/Release/net8.0/CoreTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:01:14.91
+
+
+## Unmodified main: existing KDE input group
+Observed exit code: 0
+
+Magnolie CoreTests: 1 Gruppen
+  OK     KDE input / bounded packets / target lifetime / presenter (0.07 s)
+CoreTests: 1/1 Gruppen bestanden.
+
+
+## Unmodified main: existing KDE Connect integration
+Observed exit code: 0
+
+Magnolie CoreTests: 1 Gruppen
+  OK     KDE Connect / Codec / P-256-Ablage / Pinning / Integration (16.26 s)
+CoreTests: 1/1 Gruppen bestanden.
+
+
+## Original owner logic with test seams: Release build
+Observed exit code: 0
+
+  CoreTests -> <checkout>/magnolie-organizer-windows/tests/bin/Release/net8.0/CoreTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:36.41
+
+
+## Original owner logic with test seams: regression control
+Observed exit code: 1
+
+Magnolie CoreTests: 10 Gruppen
+  OK     KDE input / bounded packets / target lifetime / presenter (0.05 s)
+  FEHLER KDE input owner / packet rejects new automatic ambiguity (0.27 s)
+         System.InvalidOperationException: Automatic owner accepted a packet after a second eligible peer arrived, before the next watch tick.
+   at MagnolieOrganizer.Windows.Tests.TestAssert.That(Boolean condition, String message) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 41
+   at MagnolieOrganizer.Windows.Tests.KdeInputOwnerTests.<>c.<AutomaticAmbiguityAsync>b__3_0(InputOwnerFixture fixture) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 40
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 269
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 284
+   at MagnolieOrganizer.Windows.Tests.TestRunner.RunAsync(String filter) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 23
+  FEHLER KDE input owner / rearm after short-lived ambiguity (0.09 s)
+         System.InvalidOperationException: The surviving peer was not rearmed after the short-lived ambiguity; target and backend owner diverged.
+   at MagnolieOrganizer.Windows.Tests.TestAssert.That(Boolean condition, String message) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 41
+   at MagnolieOrganizer.Windows.Tests.KdeInputOwnerTests.<>c.<AutomaticRecoveryAsync>b__4_0(InputOwnerFixture fixture) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 65
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 269
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 284
+   at MagnolieOrganizer.Windows.Tests.TestRunner.RunAsync(String filter) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 23
+  OK     KDE input owner / watch revocation without another packet (0.10 s)
+  OK     KDE input owner / explicit selection and foreign packets (0.09 s)
+  OK     KDE input owner / pairing pin capability and closed-peer filters (0.48 s)
+  FEHLER KDE input owner / same-ID connection replacement (0.06 s)
+         System.InvalidOperationException: Same-ID connection replacement: stale backend owner/readiness remained.
+   at MagnolieOrganizer.Windows.Tests.TestAssert.That(Boolean condition, String message) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 41
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.AssertUnarmed(Peer formerOwner, String label) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 335
+   at MagnolieOrganizer.Windows.Tests.KdeInputOwnerTests.<>c.<ConnectionReplacementAsync>b__8_0(InputOwnerFixture fixture) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 135
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 269
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 284
+   at MagnolieOrganizer.Windows.Tests.TestRunner.RunAsync(String filter) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 23
+  FEHLER KDE input owner / live permission availability pairing and pin revocation (0.07 s)
+         System.InvalidOperationException: Live revocation: permission: stale backend owner/readiness remained.
+   at MagnolieOrganizer.Windows.Tests.TestAssert.That(Boolean condition, String message) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 41
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.AssertUnarmed(Peer formerOwner, String label) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 335
+   at MagnolieOrganizer.Windows.Tests.KdeInputOwnerTests.<>c__DisplayClass9_0.<RevocationAsync>b__0(InputOwnerFixture fixture) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 161
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 269
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 284
+   at MagnolieOrganizer.Windows.Tests.KdeInputOwnerTests.RevocationAsync() in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 150
+   at MagnolieOrganizer.Windows.Tests.TestRunner.RunAsync(String filter) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 23
+  OK     KDE input owner / pause and selection changes (0.18 s)
+  OK     KDE input owner / parser and sink failure recovery (0.24 s)
+CoreTests: 6/10 Gruppen bestanden.
+
+
+## Selection-only partial fix: Release build
+Observed exit code: 0
+
+  CoreTests -> <checkout>/magnolie-organizer-windows/tests/bin/Release/net8.0/CoreTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:37.41
+
+
+## Selection-only partial fix: regression control
+Observed exit code: 1
+
+Magnolie CoreTests: 10 Gruppen
+  OK     KDE input / bounded packets / target lifetime / presenter (0.05 s)
+  FEHLER KDE input owner / packet rejects new automatic ambiguity (0.39 s)
+         System.InvalidOperationException: Ambiguous packet rejection: stale backend owner/readiness remained.
+   at MagnolieOrganizer.Windows.Tests.TestAssert.That(Boolean condition, String message) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 41
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.AssertUnarmed(Peer formerOwner, String label) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 335
+   at MagnolieOrganizer.Windows.Tests.KdeInputOwnerTests.<>c.<AutomaticAmbiguityAsync>b__3_0(InputOwnerFixture fixture) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 44
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 269
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 284
+   at MagnolieOrganizer.Windows.Tests.TestRunner.RunAsync(String filter) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 23
+  FEHLER KDE input owner / rearm after short-lived ambiguity (0.14 s)
+         System.InvalidOperationException: The surviving peer was not rearmed after the short-lived ambiguity; target and backend owner diverged.
+   at MagnolieOrganizer.Windows.Tests.TestAssert.That(Boolean condition, String message) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 41
+   at MagnolieOrganizer.Windows.Tests.KdeInputOwnerTests.<>c.<AutomaticRecoveryAsync>b__4_0(InputOwnerFixture fixture) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 65
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 269
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 284
+   at MagnolieOrganizer.Windows.Tests.TestRunner.RunAsync(String filter) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 23
+  OK     KDE input owner / watch revocation without another packet (0.16 s)
+  OK     KDE input owner / explicit selection and foreign packets (0.17 s)
+  OK     KDE input owner / pairing pin capability and closed-peer filters (0.60 s)
+  FEHLER KDE input owner / same-ID connection replacement (0.11 s)
+         System.InvalidOperationException: Same-ID connection replacement: stale backend owner/readiness remained.
+   at MagnolieOrganizer.Windows.Tests.TestAssert.That(Boolean condition, String message) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 41
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.AssertUnarmed(Peer formerOwner, String label) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 335
+   at MagnolieOrganizer.Windows.Tests.KdeInputOwnerTests.<>c.<ConnectionReplacementAsync>b__8_0(InputOwnerFixture fixture) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 135
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 269
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 284
+   at MagnolieOrganizer.Windows.Tests.TestRunner.RunAsync(String filter) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 23
+  FEHLER KDE input owner / live permission availability pairing and pin revocation (0.19 s)
+         System.InvalidOperationException: Live revocation: permission: stale backend owner/readiness remained.
+   at MagnolieOrganizer.Windows.Tests.TestAssert.That(Boolean condition, String message) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 41
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.AssertUnarmed(Peer formerOwner, String label) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 335
+   at MagnolieOrganizer.Windows.Tests.KdeInputOwnerTests.<>c__DisplayClass9_0.<RevocationAsync>b__0(InputOwnerFixture fixture) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 161
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 269
+   at MagnolieOrganizer.Windows.KdeConnectDirectBackend.InputOwnerFixture.RunAsync(Action`1 test) in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 284
+   at MagnolieOrganizer.Windows.Tests.KdeInputOwnerTests.RevocationAsync() in <checkout>/magnolie-organizer-windows/tests/KdeInputOwnerTests.cs:line 150
+   at MagnolieOrganizer.Windows.Tests.TestRunner.RunAsync(String filter) in <checkout>/magnolie-organizer-windows/tests/TestRunner.cs:line 23
+  OK     KDE input owner / pause and selection changes (0.50 s)
+  OK     KDE input owner / parser and sink failure recovery (0.18 s)
+CoreTests: 6/10 Gruppen bestanden.
+
+
+## Complete fix: Release build
+Observed exit code: 0
+
+  CoreTests -> <checkout>/magnolie-organizer-windows/tests/bin/Release/net8.0/CoreTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:33.31
+
+
+## Complete fix: KDE input regressions
+Observed exit code: 0
+
+Magnolie CoreTests: 10 Gruppen
+  OK     KDE input / bounded packets / target lifetime / presenter (0.32 s)
+  OK     KDE input owner / packet rejects new automatic ambiguity (1.18 s)
+  OK     KDE input owner / rearm after short-lived ambiguity (0.23 s)
+  OK     KDE input owner / watch revocation without another packet (0.39 s)
+  OK     KDE input owner / explicit selection and foreign packets (0.26 s)
+  OK     KDE input owner / pairing pin capability and closed-peer filters (1.26 s)
+  OK     KDE input owner / same-ID connection replacement (0.11 s)
+  OK     KDE input owner / live permission availability pairing and pin revocation (0.59 s)
+  OK     KDE input owner / pause and selection changes (0.33 s)
+  OK     KDE input owner / parser and sink failure recovery (0.14 s)
+CoreTests: 10/10 Gruppen bestanden.
+
+
+## Complete fix: existing KDE Connect integration
+Observed exit code: 0
+
+Magnolie CoreTests: 1 Gruppen
+  OK     KDE Connect / Codec / P-256-Ablage / Pinning / Integration (14.04 s)
+CoreTests: 1/1 Gruppen bestanden.
+
+
+## Patch application on both source bases
+Observed exit code: 0
+
+PASS main e002438e3594f0102c76f7ca9370ab6602b55584: patch apply/check + reverse/check; restored exact original tree 35273dca92ef44acd3c8ad43687ccc87f67731b4.
+PASS v2.0.34 a70e3f2ee2cdaf3480757d9c871b3ac7f060820b: patch apply/check + reverse/check; restored exact original tree d0f50a05e731f963fd4f55fcd317ff5658f453f1.
+Patch SHA-256: ea8b2d55c10b8093f1c17c1294565af3aa96ea6ba1efaccbfe97eb0696941947

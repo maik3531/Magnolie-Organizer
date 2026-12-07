@@ -777,6 +777,15 @@ runner.Add("KDE media / player lifetime / bounded metadata / commands", KdeMedia
 runner.Add("KDE systemvolume / output mute / native receipts / pinned TLS", KdeSystemVolumeTests.RunAsync);
 runner.Add("KDE filesystem / pinned TLS source / native arguments / revocation", KdeFilesystemTests.RunAsync);
 runner.Add("KDE input / bounded packets / target lifetime / presenter", KdeInputTests.RunAsync);
+runner.Add("KDE input owner / packet rejects new automatic ambiguity", KdeInputOwnerTests.AutomaticAmbiguityAsync);
+runner.Add("KDE input owner / rearm after short-lived ambiguity", KdeInputOwnerTests.AutomaticRecoveryAsync);
+runner.Add("KDE input owner / watch revocation without another packet", KdeInputOwnerTests.WatchRevocationAsync);
+runner.Add("KDE input owner / explicit selection and foreign packets", KdeInputOwnerTests.ExplicitSelectionAsync);
+runner.Add("KDE input owner / pairing pin capability and closed-peer filters", KdeInputOwnerTests.EligibilityFiltersAsync);
+runner.Add("KDE input owner / same-ID connection replacement", KdeInputOwnerTests.ConnectionReplacementAsync);
+runner.Add("KDE input owner / live permission availability pairing and pin revocation", KdeInputOwnerTests.RevocationAsync);
+runner.Add("KDE input owner / pause and selection changes", KdeInputOwnerTests.ConfigurationChangesAsync);
+runner.Add("KDE input owner / parser and sink failure recovery", KdeInputOwnerTests.FailurePathsAsync);
 runner.Add("Drawing SVG / inline PNG / external reference rejection", DrawingSvgTests.RunAsync);
 runner.Add("WebView2 / Handbuch-Start / Navigationssicherheit", WebViewStartupSourceTests.RunAsync);
 runner.Add("WebView2 / geschützte Assets / URI / Header", ProtectedAssetPolicyTests.RunAsync);
