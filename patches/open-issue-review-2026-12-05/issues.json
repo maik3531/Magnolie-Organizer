@@ -183,19 +183,19 @@
       "number": 153,
       "title": "KDE Connect: Ferneingabe, Präsentationsmodus und konfigurierte Befehle abschließen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/153",
-      "updated": "2026-11-27T18:01:47Z",
-      "comments": 1,
+      "updated": "2026-12-07T04:28:40Z",
+      "comments": 3,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Ferneingabe nicht erneut bauen. Presenter und Runcommand als zwei eng abgegrenzte noch fehlende Anschlüsse behandeln; kein universeller Shellersatz.",
-      "evidence": "",
+      "status": "Teilpatch Linux geliefert – automatische Eingabegegenstelle bei zweitem berechtigtem Peer; Windows-Quellverdacht, Presenter/Runcommand offen",
+      "next": "Linux vollständige pytest-/native Abnahme; Windows Gegenstellenmenge und inputOwner nach Accept(false) reproduzieren, C#-Patch; Presenter/Runcommand separat anschließen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/153#issuecomment-7471787302",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein vollständiger übernehmbarer Implementierungspatch im offenen Thread. Der aktuelle Quellenbestand bestätigt getrennte bereits vorhandene Ferneingabe und noch offene Presenter-/Befehlsaktionen.",
         "remaining": "Konfigurierte KDE-Befehls-IDs, Presenter-Capability/Dispatch, Lebenszyklus und GUI/Handbuch ergänzen; vorhandene Linux/Wayland/Windows-Systemrechte und isolierte Eingabeziele nativ prüfen."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "7/7 vollständige Release/main-Dateipaare blobidentisch; Linux 8/9 → 9/9 kontrollierte Methodenprobe; 2 Textänderungen je Pin; Windows statisch",
+      "ownership": "eigener Teilumfang beendet; vor Folgearbeit neu lesen"
     },
     {
       "number": 156,
