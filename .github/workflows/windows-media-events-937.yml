@@ -1,0 +1,49 @@
+name: Windows media events 937
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/issue-937-windows-media-events]
+    paths:
+      - magnolie-organizer-windows/**
+      - .github/workflows/windows-media-events-937.yml
+
+permissions:
+  contents: read
+
+jobs:
+  source-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 8.0.408
+      - name: Build existing native source test host
+        run: |
+          dotnet restore tests/CoreTests.csproj --locked-mode
+          if ($LASTEXITCODE -ne 0) { throw 'Locked restore failed.' }
+          dotnet build tests/CoreTests.csproj -c Release --no-restore -p:MagnoliePrivateMediaSettings=true
+          if ($LASTEXITCODE -ne 0) { throw 'Native source build failed.' }
+      - name: Event integration and focused regressions
+        run: |
+          $filters = @('Media events 937', 'Photo sync schedule', 'Device file channel metadata', 'Device file native transport')
+          if ($IsWindows) {
+            $filters += @('Windows deliberate mixed WLAN automatic', 'Windows original WLAN automatic PC',
+              'Collection producer', 'Device file automatic media', 'Windows original WLAN automatic fresh reader')
+          }
+          foreach ($filter in $filters) {
+            dotnet tests/bin/Release/net8.0/CoreTests.dll $filter
+            if ($LASTEXITCODE -ne 0) { throw "Failed native source group: $filter" }
+          }

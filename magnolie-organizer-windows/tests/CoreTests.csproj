@@ -174,6 +174,8 @@
     <Compile Include="..\DeviceFileCoordinator.cs" Link="DeviceFileCoordinator.cs" />
     <Compile Include="..\DeviceFileComposition.cs" Link="DeviceFileComposition.cs" />
     <Compile Include="..\DeviceFileAutomatic.cs" Link="DeviceFileAutomatic.cs" />
+    <Compile Include="..\DeviceFileAutomaticEvents.cs" Link="DeviceFileAutomaticEvents.cs" />
+    <Compile Include="..\DeviceFileCollectionWatch.cs" Link="DeviceFileCollectionWatch.cs" />
     <Compile Include="..\DeviceFileUiCoordinator.cs" Link="DeviceFileUiCoordinator.cs" />
     <Compile Include="..\DeviceFileUiRequest.cs" Link="DeviceFileUiRequest.cs" />
     <Compile Include="..\DeviceFileReceiveResume.cs" Link="DeviceFileReceiveResume.cs" />

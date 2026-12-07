@@ -1,5 +1,23 @@
 # Aktueller Arbeitsstand
 
+## Windows – Ereignisanbindung der Medienautomatik (#937)
+
+Arbeitszweig `codex/issue-937-windows-media-events`, Ausgangsbasis
+`e002438e3594f0102c76f7ca9370ab6602b55584`. Der produktive Automatikdienst
+erhält native Änderungsmeldungen aus den ausdrücklich gewählten Quellordnern.
+Die vorhandene 30-Sekunden-Ersatzprüfung bleibt bestehen. Hinweise werden
+zusammengefasst und erst nach dem tatsächlichen Ende der zugelassenen Runde
+als Folgearbeit verwendet. Die native Schlussprüfung unterscheidet neue,
+noch unfertige Mitglieder von den unverändert geschützten Originalen.
+
+Der private C#-Quelltesthost kompiliert mit .NET 8.0.408 ohne Warnungen oder
+Fehler; die zwei portablen neuen Ereignisgruppen bestanden. Native
+Windows-Ereignis-, Originaltransfer- und Widerrufsprüfungen sind im gezielten
+Workflow vorbereitet und noch nicht als bestanden ausgewiesen. Die
+Notes-Watch-/Wire-Anbindung und die Abnahme installierter Direct-/Store-
+Pakete bleiben getrennte offene Teile von
+[#937](https://github.com/maik3531/Magnolie-Organizer/issues/937).
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue
