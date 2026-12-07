@@ -110,9 +110,12 @@ internal sealed partial class TelefonCoordinator
         RefreshNativeMediaWatch(peerId, state);
         lock (state)
         {
-            if (state.Paused || state.ExportHeld) return;
+            if (state.Paused || state.ExportHeld || state.AutomaticExport is null) return;
             // Metadata/ACK is readiness only. It never sets ExportChanged and
-            // cannot replay a consumed choice or impersonate a source event.
+            // cannot replay a retired choice or impersonate a source event.
+            // Only the armed PC export waits for this echo; ordinary phone
+            // import/control traffic retains its existing interval schedule.
+            state.ReadinessRevision++;
             state.WakeDue = Environment.TickCount64;
         }
         nativeMediaAutomaticWake.Signal();

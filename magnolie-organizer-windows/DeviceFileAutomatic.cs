@@ -24,6 +24,7 @@ internal sealed partial class TelefonCoordinator
         internal object? WatchGeneration;
         internal bool ExportStarted, ExportChanged, ExportHeld;
         internal long NextExportScan;
+        internal long ReadinessRevision;
         internal long? WakeDue;
     }
     private readonly ConcurrentDictionary<string, NativeAutomaticMediaState> nativeAutomaticMedia = new(StringComparer.Ordinal);
@@ -420,6 +421,8 @@ internal sealed partial class TelefonCoordinator
                         }
                     }
                     if (mixed && automaticExport is null) RequireMixedRoots();
+                    long readinessRevision;
+                    lock (state) readinessRevision = state.ReadinessRevision;
                     var binding = await connection.PrepareNativeMediaSendUiAsync(NativeSavedBook, originalExport.Kind, lifetime.Token,
                         originalExport.Agreement, originalExport.Consent, waitForReceiveEcho: automaticExport is null);
                     if (automaticExport is not null)
@@ -435,7 +438,9 @@ internal sealed partial class TelefonCoordinator
                                 mixed && binding == state.LastMixedPreflight;
                             if (waitingForPhoneReceive)
                             {
-                                state.WakeDue = null; // A current ACK or the existing interval rechecks readiness.
+                                // An echo can arrive after Prepare observed no
+                                // binding and before this lock. Do not clear it.
+                                state.WakeDue = state.ReadinessRevision != readinessRevision ? Environment.TickCount64 : null;
                                 return state.Phase = "waiting_for_phone";
                             }
                             if (mixed) state.LastMixedPreflight = binding;
@@ -464,7 +469,7 @@ internal sealed partial class TelefonCoordinator
                             {
                                 if (state.Paused || !ReferenceEquals(state.AutomaticExport, automaticExport)) return "held";
                                 state.AwaitingPhoneReceive = waitingForPhoneReceive = true;
-                                state.WakeDue = null;
+                                state.WakeDue = state.ReadinessRevision != readinessRevision ? Environment.TickCount64 : null;
                                 return state.Phase = "waiting_for_phone";
                             }
                         }
