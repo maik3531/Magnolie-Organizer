@@ -140,9 +140,12 @@ internal static partial class SharedSyncTransportTests
         var added = new Dictionary<string, byte[]> { ["after-first.png"] = DeviceFileSourceSendTests.PaddedPng(length: 384) };
         var addedPath = Path.Combine(root, added.Keys.Single());
         var insertedDuringWork = false;
+        string? firstSourceId = null;
         async Task<JsonObject> FirstRead()
         {
             var frame = await read();
+            if (frame["kind"]?.GetValue<string>() == MediaOfferEnvelope.Kind)
+                firstSourceId = frame["body"]!["manifest"]!["source_id"]!.GetValue<string>();
             if (scenario == "active" && !insertedDuringWork && frame["kind"]?.GetValue<string>() == MediaOfferEnvelope.Kind)
             {
                 TestAssert.That(coordinator.NativeMediaUiStatus(peer)["automatic_busy"]?.GetValue<bool>() == true,
@@ -160,8 +163,13 @@ internal static partial class SharedSyncTransportTests
             await DeviceFileOriginalImagesTests.VerifyTransferAsync(fixture, FirstRead, send, false,
                 originals, root, loop, deadline, controls, anotherMedium: true);
             if (scenario != "active") await WaitForAutomaticIdleAsync(coordinator, peer, lifetime.Token);
-            var firstHistory = fixture.Store.NativeMediaSourceHistory(peer).Where(row => row.Phase == "source_ended").ToArray();
-            TestAssert.That(firstHistory.Length == 1 && (scenario != "active" || insertedDuringWork),
+            // Cache "ready" and transfer END are deliberately separate journals.
+            // Bind the receipt to the exact offer observed on the real reader;
+            // a legitimately already-preparing successor is not that original.
+            var firstHistory = fixture.Store.NativeMediaSourceHistory(peer).Where(row => row.JobId == firstSourceId).ToArray();
+            TestAssert.That(firstHistory.Length == 1 && firstSourceId is not null &&
+                DeviceFileSourceSendTests.Exchange(fixture.Store, peer, firstSourceId)["phase"]?.GetValue<string>() == "source_ended" &&
+                (scenario != "active" || insertedDuringWork),
                 "The first automatic transfer did not retain exactly its original Saved/readback/END history.");
             var originalBook = nativeBook.Saved()!;
             if (scenario == "book_saved")
@@ -273,11 +281,13 @@ internal static partial class SharedSyncTransportTests
         var loop = firstPass;
         var added = new Dictionary<string, byte[]> { ["after-photo.png"] = DeviceFileSourceSendTests.PaddedPng(length: 384) };
         var inserted = false;
+        string? imageSourceId = null, videoSourceId = null;
         async Task<JsonObject> FirstRead()
         {
             var frame = await read();
             if (!inserted && frame["kind"]?.GetValue<string>() == MediaOfferEnvelope.Kind)
             {
+                imageSourceId = frame["body"]!["manifest"]!["source_id"]!.GetValue<string>();
                 inserted = true;
                 File.WriteAllBytes(Path.Combine(photos, added.Keys.Single()), added.Values.Single());
                 if (scenario == "mixed_hold")
@@ -286,6 +296,13 @@ internal static partial class SharedSyncTransportTests
                 TestAssert.That(!firstPass.IsCompleted && coordinator.NativeMediaUiStatus(peer)["automatic_busy"]?.GetValue<bool>() == true,
                     "A new photo ended the active mixed round before its original transfer.");
             }
+            return frame;
+        }
+        async Task<JsonObject> VideoRead()
+        {
+            var frame = await read();
+            if (frame["kind"]?.GetValue<string>() == MediaOfferEnvelope.Kind)
+                videoSourceId = frame["body"]!["manifest"]!["source_id"]!.GetValue<string>();
             return frame;
         }
         try
@@ -300,7 +317,8 @@ internal static partial class SharedSyncTransportTests
                 var held = coordinator.NativeMediaUiStatus(peer);
                 var imageHistory = fixture.Store.NativeMediaSourceHistory(peer).ToArray();
                 TestAssert.That(inserted && held["automatic_phase"]?.GetValue<string>() == "held" &&
-                    imageHistory.Length == 1 && imageHistory[0].Phase == "source_ended" && !loop.IsCompleted,
+                    imageHistory.Length == 1 && imageHistory[0].JobId == imageSourceId && imageSourceId is not null &&
+                    DeviceFileSourceSendTests.Exchange(fixture.Store, peer, imageSourceId)["phase"]?.GetValue<string>() == "source_ended" && !loop.IsCompleted,
                     "A photo hint cancelled the original image, bypassed the actual video failure, or hid its HOLD.");
                 await AutomaticWireBarrierAsync(read, send, controls, desktop, lifetime.Token, allowRevocation: true);
                 File.WriteAllBytes(Path.Combine(videos, "original.mp4"), mp4);
@@ -314,10 +332,12 @@ internal static partial class SharedSyncTransportTests
                     "A pending photo or new video event immediately covered the admitted mixed round's HOLD.");
                 return;
             }
-            await DeviceFileOriginalImagesTests.VerifyTransferAsync(fixture, read, send, true,
+            await DeviceFileOriginalImagesTests.VerifyTransferAsync(fixture, VideoRead, send, true,
                 new() { ["original.mp4"] = mp4 }, videos, firstPass, deadline, controls, anotherMedium: true);
-            var originalHistory = fixture.Store.NativeMediaSourceHistory(peer).Where(row => row.Phase == "source_ended").ToArray();
-            TestAssert.That(inserted && originalHistory.Length == 2,
+            var originalHistory = fixture.Store.NativeMediaSourceHistory(peer)
+                .Where(row => row.JobId == imageSourceId || row.JobId == videoSourceId).ToArray();
+            TestAssert.That(inserted && imageSourceId is not null && videoSourceId is not null && originalHistory.Length == 2 &&
+                originalHistory.All(row => DeviceFileSourceSendTests.Exchange(fixture.Store, peer, row.JobId)["phase"]?.GetValue<string>() == "source_ended"),
                 "The queued photo hint prevented the admitted video from reaching Saved/readback/END.");
             var sinceEnd = Stopwatch.StartNew();
             var offer = await NextEventOfferAsync(read, send, controls, desktop, lifetime.Token, sinceEnd, settings);

@@ -7,6 +7,7 @@ internal sealed class NativeMediaAutomaticSignal
     private readonly SemaphoreSlim pending = new(0, 1);
     internal void Signal()
     {
+        if (pending.CurrentCount != 0) return;
         try { pending.Release(); }
         catch (SemaphoreFullException) { /* Many hints need only one wake-up. */ }
     }
@@ -52,6 +53,7 @@ internal sealed partial class TelefonCoordinator
         object generation = new();
         lock (state)
         {
+            if (!nativeAutomaticMedia.TryGetValue(peerId, out var current) || !ReferenceEquals(current, state)) return;
             export = state.Paused ? null : state.AutomaticExport;
             var sameChoice = ReferenceEquals(state.WatchedExport, export);
             if (sameChoice && (!retryFailed || export is null || state.Watch?.Healthy == true)) return;
@@ -69,7 +71,8 @@ internal sealed partial class TelefonCoordinator
             QueueNativeMediaCollectionChange(peerId, state, export, generation));
         lock (state)
         {
-            if (!state.Paused && ReferenceEquals(state.AutomaticExport, export) &&
+            if (nativeAutomaticMedia.TryGetValue(peerId, out var current) && ReferenceEquals(current, state) &&
+                !state.Paused && ReferenceEquals(state.AutomaticExport, export) &&
                 ReferenceEquals(state.WatchGeneration, generation))
             { state.Watch = watch; watch = null; }
         }

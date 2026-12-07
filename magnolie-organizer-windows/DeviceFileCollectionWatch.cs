@@ -52,7 +52,7 @@ internal sealed class NativeMediaCollectionWatch : IDisposable
             if (!result.Healthy || !result.IsCurrent()) { result.Dispose(); return null; }
             return result;
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or
+        catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException or
             InvalidOperationException or NotSupportedException or System.Security.SecurityException)
         {
             result.Dispose();
@@ -74,7 +74,7 @@ internal sealed class NativeMediaCollectionWatch : IDisposable
             }
             return Volatile.Read(ref closed) == 0;
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or
+        catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException or
             InvalidOperationException or NotSupportedException or System.Security.SecurityException)
         { return false; }
     }

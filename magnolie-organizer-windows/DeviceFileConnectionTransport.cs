@@ -5,6 +5,7 @@ namespace MagnolieOrganizer.Windows;
 
 internal sealed partial class TelefonConnection
 {
+    internal Action? NativeMediaAutomaticReadinessChanged { get; set; }
     private readonly object fileRouteGate = new();
     private readonly SemaphoreSlim fileControlIo = new(1, 1);
     private NativeFileControlSession? fileControls;
@@ -257,6 +258,10 @@ internal sealed partial class TelefonConnection
         }
         catch { CloseNativeFileRoute(); throw; }
         finally { fileControlIo.Release(); }
+        // The secure control/echo may complete SEND/RECEIVE readiness after an
+        // automatic attempt returned waiting_for_phone. Recheck on the existing
+        // service loop, outside the control lane; this is not a content hint.
+        NativeMediaAutomaticReadinessChanged?.Invoke();
     }
 
     partial void CloseNativeFileRoute()
