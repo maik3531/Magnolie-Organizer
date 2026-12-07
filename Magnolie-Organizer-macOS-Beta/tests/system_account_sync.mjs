@@ -244,5 +244,218 @@ for (const choice of ["Cancel", "Discard"]) {
     await tick(); equal(b.messages.length, beforeStarts, "Other native copy/import entry points are blocked during sync");
   } finally { b.close(); }
 }
+// The native scheduler offers exact disk bytes. These tests run the generated
+// UI; native grant selection and provider behavior are deliberately not mocked
+// into authority here. A UI receipt by itself authorizes no provider write.
+{
+  const b = await context();
+  try {
+    const requestId = "automatic-unchanged", input = JSON.stringify(b.t.daten());
+    const prior = { messages: b.messages.length, toast: b.w.document.getElementById("zettel").textContent,
+      status: b.w.document.getElementById("macos-beta-status").textContent,
+      open: b.w.document.getElementById("macos-beta-capabilities").open };
+    equal(b.w.App.macOSBetaAutomaticSystemSyncReady(), true, "Read-only automatic preflight admits an idle initialized UI");
+    equal(b.w.App.macOSBetaBeginAutomaticSystemSync(requestId, input),
+      { ok: true, requestId, epoch: b.t.daten().syncEpoch }, "Quiet automatic admission matches the native disk input");
+    equal([b.w.App.macOSBetaSystemSyncBusy(), b.w.document.body.inert], [true, true], "Automatic admission reserves the ordinary transaction lock");
+    equal(b.w.App.macOSBetaAutomaticSystemSyncReady(), false, "Read-only preflight blocks while another transaction is active");
+    equal(b.w.App.macOSBetaAdmitSystemSync(requestId, input),
+      { ok: true, requestId, epoch: b.t.daten().syncEpoch }, "Automatic admission enters the existing exact-input contract");
+    equal(b.w.App.macOSBetaBeginAutomaticSystemSync("overlapping", input),
+      { ok: false, requestId: "overlapping", deferred: true }, "A second automatic offer cannot replace an active request");
+    b.w.MacBeta.receive("macOSBetaSystemSyncFinished", { requestId: "old-request", ok: true, unchanged: true });
+    equal([b.w.App.macOSBetaSystemSyncBusy(), b.w.document.body.inert], [true, true], "Stale automatic completion cannot release another request");
+    b.w.MacBeta.receive("macOSBetaSystemSyncFinished", { requestId, ok: true, unchanged: true });
+    equal([b.w.App.macOSBetaSystemSyncBusy(), b.w.document.body.inert], [false, false], "Unchanged automatic completion releases the lock");
+    equal(b.w.App.macOSBetaAutomaticSystemSyncReady(), true, "A completed unchanged run leaves the next read-only preflight available");
+    equal({ messages: b.messages.length, toast: b.w.document.getElementById("zettel").textContent,
+      status: b.w.document.getElementById("macos-beta-status").textContent,
+      open: b.w.document.getElementById("macos-beta-capabilities").open }, prior,
+      "Unchanged automatic runs send no save/bridge messages and leave notices and panels untouched");
+    equal(JSON.stringify(b.t.daten()), input, "Unchanged automatic run preserves every book byte");
+  } finally { b.close(); }
+}
+
+{
+  const b = await context();
+  try {
+    const requestId = "automatic-cancel-for-import", input = JSON.stringify(b.t.daten());
+    const notice = { toast: b.w.document.getElementById("zettel").textContent,
+      status: b.w.document.getElementById("macos-beta-status").textContent,
+      open: b.w.document.getElementById("macos-beta-capabilities").open };
+    ok(b.w.App.macOSBetaBeginAutomaticSystemSync(requestId, input).ok, "Automatic cancellation setup reserves the idle UI");
+    b.w.MacBeta.receive("macOSBetaSystemSyncFinished", { requestId, ok: false, deferred: true });
+    equal([b.w.App.macOSBetaSystemSyncBusy(), b.w.document.body.inert, b.w.App.macOSBetaAutomaticSystemSyncReady()],
+      [false, false, true], "A correlated native deferral releases the automatic reservation");
+    equal({ toast: b.w.document.getElementById("zettel").textContent,
+      status: b.w.document.getElementById("macos-beta-status").textContent,
+      open: b.w.document.getElementById("macos-beta-capabilities").open }, notice,
+      "Cancellation for a manual action changes no status, toast or panel");
+    b.w.App.macOSBetaStartCalendarImport(); await b.pump();
+    equal(b.messages.filter(message => message.cmd === "macos_kalender_importieren").length, 1,
+      "The real manual calendar-copy starter can proceed after automatic cancellation");
+    equal(JSON.stringify(b.t.daten()), input, "Yielding to a manual import changes no book data");
+  } finally { b.close(); }
+}
+
+{
+  const b = await context();
+  try {
+    const input = JSON.stringify(b.t.daten());
+    ok(b.w.App.macOSBetaBeginAutomaticSystemSync("cancelled-offer", input).ok, "First native offer is admitted");
+    b.w.MacBeta.receive("macOSBetaSystemSyncFinished", { requestId: "cancelled-offer", ok: false, deferred: true });
+    ok(b.w.App.macOSBetaBeginAutomaticSystemSync("current-offer", input).ok, "A later independent offer can be admitted");
+    b.w.MacBeta.receive("macOSBetaSystemSyncFinished", { requestId: "cancelled-offer", ok: false, deferred: true });
+    equal([b.w.App.macOSBetaSystemSyncBusy(), b.w.document.body.inert, b.w.App.macOSBetaAutomaticSystemSyncReady()],
+      [true, true, false], "Late cancellation of a prior offer cannot unlock the current transaction");
+    equal(b.w.App.macOSBetaAdmitSystemSync("current-offer", input).ok, true,
+      "The current offer keeps its exact saved-input admission after a stale cancellation");
+    b.w.MacBeta.receive("macOSBetaSystemSyncFinished", { requestId: "current-offer", ok: false, deferred: true });
+    equal(b.w.App.macOSBetaAutomaticSystemSyncReady(), true, "Only the matching cancellation restores readiness");
+  } finally { b.close(); }
+}
+
+for (const outcome of ["saved", "error", "conflict"]) {
+  const b = await context();
+  try {
+    const requestId = "automatic-" + outcome, toast = b.w.document.getElementById("zettel").textContent;
+    const input = JSON.stringify(b.t.daten());
+    ok(b.w.App.macOSBetaBeginAutomaticSystemSync(requestId, input).ok, "Automatic result setup: " + outcome);
+    if (outcome === "saved") {
+      const candidate = clone(b.t.daten()); candidate.termine[0].titel = "Automatically synchronized value";
+      const prepared = b.w.App.macOSBetaPrepareSystemSync(requestId, "automatic-run", JSON.stringify(candidate));
+      let completed = false;
+      const committed = b.w.App.macOSBetaCommitSystemSync(requestId, "automatic-run", prepared.text).then(value => { completed = true; return value; });
+      await tick(); equal(completed, false, "Automatic result still waits for the real save ACK");
+      await b.pump(); const receipt = await committed;
+      equal([receipt.ok, b.w.document.body.inert], [true, true], "Save ACK still leaves final native verification pending");
+      b.w.MacBeta.receive("macOSBetaSystemSyncFinished", { requestId, ok: true, bericht: "Synthetic final disk verification" });
+      ok(b.w.document.getElementById("macos-beta-status").textContent.includes("Synthetic final disk verification"), "Automatic save reports its native verification in the existing nonmodal status");
+      equal(b.t.daten().termine[0].titel, candidate.termine[0].titel, "The automatic path commits through the same actual model");
+    } else if (outcome === "error") {
+      b.w.MacBeta.receive("macOSBetaSystemSyncFinished", { requestId, ok: false, fehler: "Synthetic automatic provider error; journal retained" });
+      equal(b.w.document.getElementById("macos-beta-status").textContent,
+        "Synthetic automatic provider error; journal retained", "Automatic failure stays visible without a dialog");
+      equal(JSON.stringify(b.t.daten()), input, "Automatic failure does not mutate an uncommitted book");
+    } else {
+      b.w.MacBeta.receive("macOSBetaSystemSyncFinished", { requestId, ok: true, unchanged: true,
+        needsAttention: true, bericht: "Synthetic conflict retained" });
+      equal(b.w.document.getElementById("macos-beta-status").textContent,
+        "Synthetic conflict retained", "An unchanged conflicting source reports its conflict without claiming a save");
+    }
+    equal([b.w.App.macOSBetaSystemSyncBusy(), b.w.document.body.inert, b.w.document.getElementById("zettel").textContent],
+      [false, false, toast], "Automatic completion frees the UI without a toast: " + outcome);
+  } finally { b.close(); }
+}
+
+for (const blocked of ["dirty-model", "save-in-flight", "save-queued", "clean-editor", "dirty-editor", "settings", "modal", "closing", "restore", "locked", "file-import", "invalid-input"]) {
+  const b = await context();
+  try {
+    let input = JSON.stringify(b.t.daten()), importPreparation;
+    if (blocked === "dirty-model") b.t.daten().futureRoot.pending = "Unsaved local edit";
+    if (blocked === "save-in-flight") { b.t.daten().futureRoot.pending = "Pending ACK"; b.t.speichereJetzt(); input = JSON.stringify(b.t.daten()); }
+    if (blocked === "save-queued") b.t.planeSpeichern();
+    if (blocked === "clean-editor" || blocked === "dirty-editor") {
+      b.t.oeffneTerminBlatt(null, "2026-11-01");
+      if (blocked === "dirty-editor") {
+        const title = b.w.document.getElementById("tb-titel"); title.value = "Unsubmitted editor text";
+        title.dispatchEvent(new b.w.Event("input", { bubbles: true }));
+      }
+    }
+    if (blocked === "settings") b.t.oeffneEinstellungen();
+    if (blocked === "modal") b.t.oeffneSuche("kalender");
+    if (blocked === "closing") b.t.speichereJetzt(true);
+    if (blocked === "restore") b.w.MacBeta.send({ cmd: "sicherung_wiederherstellen", pfad: "synthetic-restore.json", kennwort: "" }, "hostTest");
+    if (blocked === "locked") b.w.MacBeta.receive("init", { gesperrt: true, daten: null, neu: false });
+    if (blocked === "file-import") {
+      // Start the real asynchronous importer but do not deliver its native
+      // mutation snapshot. Its pending state must block automatic admission.
+      importPreparation = b.w.App.macOSBetaPrepareFileImport("ics");
+      importPreparation.catch(() => {});
+      await tick();
+    }
+    if (blocked === "invalid-input") input = "{invalid JSON";
+    const before = { model: JSON.stringify(b.t.daten()), messages: b.messages.length,
+      toast: b.w.document.getElementById("zettel").textContent,
+      status: b.w.document.getElementById("macos-beta-status").textContent,
+      dialogs: [...b.w.document.querySelectorAll('[role="dialog"]')].map(item => [item.id, item.textContent]),
+      title: b.w.document.getElementById("tb-titel")?.value };
+    const requestId = "automatic-blocked-" + blocked;
+    equal(b.w.App.macOSBetaAutomaticSystemSyncReady(), ["dirty-model", "invalid-input"].includes(blocked),
+      "Read-only preflight rejects busy UI but leaves exact disk comparison to admission: " + blocked);
+    equal(b.w.App.macOSBetaBeginAutomaticSystemSync(requestId, input),
+      { ok: false, requestId, deferred: true }, "Automatic admission quietly defers: " + blocked);
+    equal(b.w.App.macOSBetaSystemSyncBusy(), false, "A deferred offer reserves no transaction: " + blocked);
+    equal({ model: JSON.stringify(b.t.daten()), messages: b.messages.length,
+      toast: b.w.document.getElementById("zettel").textContent,
+      status: b.w.document.getElementById("macos-beta-status").textContent,
+      dialogs: [...b.w.document.querySelectorAll('[role="dialog"]')].map(item => [item.id, item.textContent]),
+      title: b.w.document.getElementById("tb-titel")?.value }, before,
+      "Deferral neither saves nor dismisses nor changes the current UI: " + blocked);
+  } finally { b.close(); }
+}
+
+{
+  const b = await boot(process.argv[2]);
+  try {
+    const before = b.messages.length;
+    equal(b.w.App.macOSBetaAutomaticSystemSyncReady(), false, "Read-only preflight waits for initialization");
+    equal(b.w.App.macOSBetaBeginAutomaticSystemSync("before-init", "{}"),
+      { ok: false, requestId: "before-init", deferred: true }, "Automatic admission waits for initialization");
+    equal(b.messages.length, before, "Waiting for initialization emits no request");
+  } finally { b.close(); }
+}
+
+{
+  const previous = await context();
+  let saved;
+  try { saved = JSON.stringify(previous.t.daten()); } finally { previous.close(); }
+  const reopened = await boot(process.argv[2]);
+  try {
+    reopened.w.MacBeta.receive("init", { daten: JSON.parse(saved), neu: false,
+      regional: { language: "en", timeZone: "UTC" } });
+    await tick();
+    const requestId = "automatic-after-restart", before = reopened.messages.length;
+    equal(reopened.w.App.macOSBetaBeginAutomaticSystemSync(requestId, saved),
+      { ok: true, requestId, epoch: reopened.t.daten().syncEpoch },
+      "An ordinary restart admits the exact previously saved book without a manual save or settings action");
+    equal(reopened.messages.length, before, "Restart admission does not write or request permission from the UI");
+    reopened.w.MacBeta.receive("macOSBetaSystemSyncFinished", { requestId, ok: true, unchanged: true });
+    equal(reopened.w.document.body.inert, false, "An unchanged restart check releases the UI");
+  } finally { reopened.close(); }
+  const migrated = await boot(process.argv[2]);
+  try {
+    const legacy = JSON.parse(saved); delete legacy.customOrganizer;
+    const legacyDisk = JSON.stringify(legacy);
+    migrated.w.MacBeta.receive("init", { daten: legacy, neu: false,
+      regional: { language: "en", timeZone: "UTC" } });
+    await tick();
+    const before = migrated.messages.length;
+    equal(migrated.w.App.macOSBetaBeginAutomaticSystemSync("migration", legacyDisk),
+      { ok: false, requestId: "migration", deferred: true },
+      "A restart that really normalized a legacy book waits for its ordinary save");
+    equal(migrated.messages.length, before, "Migration deferral never forces a hidden save");
+  } finally { migrated.close(); }
+}
+
+{
+  const b = await context();
+  try {
+    b.t.daten().einstellungen.sync.beimStart = true;
+    b.t.daten().einstellungen.sync.kalenderUid = selection.sourceUID;
+    b.t.daten().einstellungen.sync.kalenderUids = [selection.sourceUID];
+    b.t.starteSync(true);
+    equal(b.starts(), [], "Imported desktop scheduling/selection flags cannot authorize an automatic Apple request");
+    b.t.speichereJetzt(); await b.pump();
+    const requestId = "automatic-editor-race", input = JSON.stringify(b.t.daten());
+    ok(b.w.App.macOSBetaBeginAutomaticSystemSync(requestId, input).ok, "Automatic race setup admits a quiet UI");
+    b.t.oeffneEinstellungen();
+    assert.throws(() => b.w.App.macOSBetaPrepareSystemSync(requestId, "late-settings", input), /current book changed/); checks++;
+    equal(b.w.document.getElementById("einstellungen-schleier").classList.contains("verborgen"), false,
+      "A settings window opened after admission is never closed by the scheduler");
+    b.w.MacBeta.receive("macOSBetaSystemSyncFinished", { requestId, ok: false, fehler: "Synthetic UI race" });
+    equal(b.w.App.macOSBetaSystemSyncBusy(), false, "An aborted automatic race still releases its reservation");
+  } finally { b.close(); }
+}
 console.log(JSON.stringify({ issue: 786, actualProjectedUIChecks: checks, locales: ["en", "de"],
   sourceShapedFixture: fixture.provenance, syntheticProviderAndDiskReceipts: true, nativeExecution: false }));

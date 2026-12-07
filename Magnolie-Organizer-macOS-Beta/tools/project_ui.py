@@ -659,7 +659,8 @@ def project(snapshot, target):
                         '    { id: "ort", name: msgid("Country & holidays") },')
     system_sync = snapshot[str((BETA / "Projection/system-account-sync.js").relative_to(REPO))].decode()
     text = replace_once(text, "  const App = {", system_sync + "\n  const App = {\n"
-                        "    macOSBetaStartSystemSync, macOSBetaSystemSyncBusy, macOSBetaAdmitSystemSync,\n"
+                        "    macOSBetaStartSystemSync, macOSBetaAutomaticSystemSyncReady, macOSBetaBeginAutomaticSystemSync,\n"
+                        "    macOSBetaSystemSyncBusy, macOSBetaAdmitSystemSync,\n"
                         "    macOSBetaPrepareSystemSync, macOSBetaCommitSystemSync, macOSBetaSystemSyncFinished,")
     note_import = snapshot[str((BETA / "Projection/note-file-import.js").relative_to(REPO))].decode()
     text = replace_once(text, "  const App = {", note_import + "\n  const App = {\n    macOSBetaStartNoteImport, macOSBetaImportNoteFiles,")

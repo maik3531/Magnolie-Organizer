@@ -1,0 +1,100 @@
+Swift build started (TZ=system, limit=300s)
+Building for debugging...
+[Computing dependencies]
+[Pre-planning 1 / 95]
+[Planning deferred tasks]
+[30 / 52] BetaCore
+[39 / 58] BetaCoreTests-product
+[41 / 58] BetaCoreTests-product
+[48 / 59] BetaCoreTests-product
+[51 / 59] BetaCoreTests-product
+[55 / 62] BetaCoreTests-test-runner
+[55 / 63] BetaCoreTests-test-runner
+[63 / 63] BetaCoreTests-test-runner
+Build complete! (10.77 secs)
+Swift build finished (TZ=system, elapsed=12.2s, exit=0)
+Swift test started (TZ=system, limit=120s)
+Test Suite 'All tests' started at 2026-12-07 13:49:06.771
+Test Suite 'Debug-linux-x86_64.xctest' started at 2026-12-07 13:49:06.776
+Test Suite 'SystemAccountSyncAdmissionTests' started at 2026-12-07 13:49:06.776
+Test Case 'SystemAccountSyncAdmissionTests.testCorrelatedFinishReleasesTheTransactionForTheNextSource' started at 2026-12-07 13:49:06.776
+Test Case 'SystemAccountSyncAdmissionTests.testCorrelatedFinishReleasesTheTransactionForTheNextSource' passed (0.002 seconds)
+Test Case 'SystemAccountSyncAdmissionTests.testEmptyIdentifiersCannotAcquireOrReleaseAnything' started at 2026-12-07 13:49:06.777
+Test Case 'SystemAccountSyncAdmissionTests.testEmptyIdentifiersCannotAcquireOrReleaseAnything' passed (0.101 seconds)
+Test Case 'SystemAccountSyncAdmissionTests.testIdentifiersAreComparedByTheirExactUTF8Bytes' started at 2026-12-07 13:49:06.878
+Test Case 'SystemAccountSyncAdmissionTests.testIdentifiersAreComparedByTheirExactUTF8Bytes' passed (0.001 seconds)
+Test Case 'SystemAccountSyncAdmissionTests.testLateFinishDoesNotReleaseANewerActiveTransaction' started at 2026-12-07 13:49:06.879
+Test Case 'SystemAccountSyncAdmissionTests.testLateFinishDoesNotReleaseANewerActiveTransaction' passed (0.0 seconds)
+Test Case 'SystemAccountSyncAdmissionTests.testLateFinishDoesNotRemoveANewerOffer' started at 2026-12-07 13:49:06.879
+Test Case 'SystemAccountSyncAdmissionTests.testLateFinishDoesNotRemoveANewerOffer' passed (0.0 seconds)
+Test Case 'SystemAccountSyncAdmissionTests.testManualActionPreemptsOfferAndLatePromotionCannotTakeOver' started at 2026-12-07 13:49:06.879
+Test Case 'SystemAccountSyncAdmissionTests.testManualActionPreemptsOfferAndLatePromotionCannotTakeOver' passed (0.0 seconds)
+Test Case 'SystemAccountSyncAdmissionTests.testManualActionStartsWithoutAnOfferButCannotOverlapActiveWork' started at 2026-12-07 13:49:06.879
+Test Case 'SystemAccountSyncAdmissionTests.testManualActionStartsWithoutAnOfferButCannotOverlapActiveWork' passed (0.0 seconds)
+Test Case 'SystemAccountSyncAdmissionTests.testManualIdentifierCollisionCannotReuseAnOutstandingOffer' started at 2026-12-07 13:49:06.880
+Test Case 'SystemAccountSyncAdmissionTests.testManualIdentifierCollisionCannotReuseAnOutstandingOffer' passed (0.0 seconds)
+Test Case 'SystemAccountSyncAdmissionTests.testOfferReservesSchedulingWithoutBlockingOrdinarySaves' started at 2026-12-07 13:49:06.880
+Test Case 'SystemAccountSyncAdmissionTests.testOfferReservesSchedulingWithoutBlockingOrdinarySaves' passed (0.0 seconds)
+Test Case 'SystemAccountSyncAdmissionTests.testPromotedAutomaticTransactionCannotBePreempted' started at 2026-12-07 13:49:06.881
+Test Case 'SystemAccountSyncAdmissionTests.testPromotedAutomaticTransactionCannotBePreempted' passed (0.0 seconds)
+Test Case 'SystemAccountSyncAdmissionTests.testPromotionStartsOnlyTheAdmittedOffer' started at 2026-12-07 13:49:06.881
+Test Case 'SystemAccountSyncAdmissionTests.testPromotionStartsOnlyTheAdmittedOffer' passed (0.0 seconds)
+Test Case 'SystemAccountSyncAdmissionTests.testRepeatedPromotionDoesNotChangeTheActiveOwner' started at 2026-12-07 13:49:06.881
+Test Case 'SystemAccountSyncAdmissionTests.testRepeatedPromotionDoesNotChangeTheActiveOwner' passed (0.0 seconds)
+Test Suite 'SystemAccountSyncAdmissionTests' passed at 2026-12-07 13:49:06.881
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.105 (0.105) seconds
+Test Suite 'SystemAccountSyncSchedulerTests' started at 2026-12-07 13:49:06.881
+Test Case 'SystemAccountSyncSchedulerTests.testBurstKeepsFirstDeadlineWithoutStarvation' started at 2026-12-07 13:49:06.881
+Test Case 'SystemAccountSyncSchedulerTests.testBurstKeepsFirstDeadlineWithoutStarvation' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testBusySourceRetriesAfterFifteenSecondsWithoutAnotherEvent' started at 2026-12-07 13:49:06.882
+Test Case 'SystemAccountSyncSchedulerTests.testBusySourceRetriesAfterFifteenSecondsWithoutAnotherEvent' passed (0.101 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testDuplicateSourceResultDoesNotScheduleAnotherRetry' started at 2026-12-07 13:49:06.983
+Test Case 'SystemAccountSyncSchedulerTests.testDuplicateSourceResultDoesNotScheduleAnotherRetry' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testEarlierRetryDoesNotConsumeAnEventWhoseDebounceIsPending' started at 2026-12-07 13:49:06.983
+Test Case 'SystemAccountSyncSchedulerTests.testEarlierRetryDoesNotConsumeAnEventWhoseDebounceIsPending' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testFailureBackoffDoublesAndStopsAtFiveMinutes' started at 2026-12-07 13:49:06.983
+Test Case 'SystemAccountSyncSchedulerTests.testFailureBackoffDoublesAndStopsAtFiveMinutes' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testInFlightNotificationsProduceOneDebouncedFollowUp' started at 2026-12-07 13:49:06.984
+Test Case 'SystemAccountSyncSchedulerTests.testInFlightNotificationsProduceOneDebouncedFollowUp' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testInvalidClockSamplesCannotStartOrRescheduleWork' started at 2026-12-07 13:49:06.984
+Test Case 'SystemAccountSyncSchedulerTests.testInvalidClockSamplesCannotStartOrRescheduleWork' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testInvalidationWaitsForActualCompletionAndPreservesNewRequest' started at 2026-12-07 13:49:06.984
+Test Case 'SystemAccountSyncSchedulerTests.testInvalidationWaitsForActualCompletionAndPreservesNewRequest' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testNotificationsDoNotBypassSourceBackoff' started at 2026-12-07 13:49:06.984
+Test Case 'SystemAccountSyncSchedulerTests.testNotificationsDoNotBypassSourceBackoff' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testPeriodicFallbackWithoutNotifications' started at 2026-12-07 13:49:06.984
+Test Case 'SystemAccountSyncSchedulerTests.testPeriodicFallbackWithoutNotifications' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testPruningAnExistingRetryDoesNotLeavePhantomWork' started at 2026-12-07 13:49:06.984
+Test Case 'SystemAccountSyncSchedulerTests.testPruningAnExistingRetryDoesNotLeavePhantomWork' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testRemovedGrantsLoseRetryStateAndLateResultsAreIgnored' started at 2026-12-07 13:49:06.984
+Test Case 'SystemAccountSyncSchedulerTests.testRemovedGrantsLoseRetryStateAndLateResultsAreIgnored' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testRetryPassDoesNotRereadHealthySources' started at 2026-12-07 13:49:06.985
+Test Case 'SystemAccountSyncSchedulerTests.testRetryPassDoesNotRereadHealthySources' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testRetryTrafficDoesNotPostponePeriodicScanOfHealthySources' started at 2026-12-07 13:49:06.985
+Test Case 'SystemAccountSyncSchedulerTests.testRetryTrafficDoesNotPostponePeriodicScanOfHealthySources' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testStaggeredRetryCompletionsCannotStarveAPendingAllSourceEvent' started at 2026-12-07 13:49:06.985
+Test Case 'SystemAccountSyncSchedulerTests.testStaggeredRetryCompletionsCannotStarveAPendingAllSourceEvent' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testStalePassCannotReleaseAnActivePass' started at 2026-12-07 13:49:06.985
+Test Case 'SystemAccountSyncSchedulerTests.testStalePassCannotReleaseAnActivePass' passed (0.001 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testSuccessCooldownRetainsAnInterveningChange' started at 2026-12-07 13:49:06.986
+Test Case 'SystemAccountSyncSchedulerTests.testSuccessCooldownRetainsAnInterveningChange' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testSuccessResetsFailureBackoff' started at 2026-12-07 13:49:06.986
+Test Case 'SystemAccountSyncSchedulerTests.testSuccessResetsFailureBackoff' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testUnattemptedWorkDoesNotSpinOrDisappear' started at 2026-12-07 13:49:06.986
+Test Case 'SystemAccountSyncSchedulerTests.testUnattemptedWorkDoesNotSpinOrDisappear' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testUnavailableBookRetainsRequestAndCannotStart' started at 2026-12-07 13:49:06.986
+Test Case 'SystemAccountSyncSchedulerTests.testUnavailableBookRetainsRequestAndCannotStart' passed (0.0 seconds)
+Test Case 'SystemAccountSyncSchedulerTests.testUnknownGrantCannotAcquireSchedulingEligibility' started at 2026-12-07 13:49:06.986
+Test Case 'SystemAccountSyncSchedulerTests.testUnknownGrantCannotAcquireSchedulingEligibility' passed (0.0 seconds)
+Test Suite 'SystemAccountSyncSchedulerTests' passed at 2026-12-07 13:49:06.986
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.105 (0.105) seconds
+Test Suite 'Debug-linux-x86_64.xctest' passed at 2026-12-07 13:49:06.986
+	 Executed 33 tests, with 0 failures (0 unexpected) in 0.21 (0.21) seconds
+Test Suite 'All tests' passed at 2026-12-07 13:49:06.986
+	 Executed 33 tests, with 0 failures (0 unexpected) in 0.21 (0.21) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.4.3 (ba0861fb203553c)
+↳ Target Platform: x86_64-unknown-linux-gnu
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+Swift test finished (TZ=system, elapsed=1.0s, exit=0)
+Portable scheduler/admission check passed: 33 XCTest cases; no native Mac acceptance.

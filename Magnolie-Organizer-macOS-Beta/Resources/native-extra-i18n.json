@@ -506,7 +506,15 @@
     "The approved source or calendar window changed. Remove its previous synchronization permission before authorizing a new binding.": "Die freigegebene Quelle oder das Kalenderzeitfenster wurde geändert. Entfernen Sie die bisherige Synchronisationsfreigabe vor einer neuen Freigabe.",
     "A pending system synchronization must be inspected before its authority can be removed.": "Eine ausstehende Systemsynchronisation muss geprüft werden, bevor ihre Freigabe entfernt werden kann.",
     "Uncertain system synchronization writes cannot be repeated.": "Ungewisse Systemsynchronisationsschreibvorgänge dürfen nicht wiederholt werden.",
-    "The saved book does not confirm this system synchronization; its journal was retained.": "Das gespeicherte Buch bestätigt diese Systemsynchronisation nicht; ihr Journal bleibt erhalten."
+    "The saved book does not confirm this system synchronization; its journal was retained.": "Das gespeicherte Buch bestätigt diese Systemsynchronisation nicht; ihr Journal bleibt erhalten.",
+    "Later synchronization runs automatically while this book is open and unlocked.": "Weitere Abgleiche laufen automatisch, solange dieses Buch geöffnet und entsperrt ist.",
+    "Automatic system synchronization is ready.": "Der automatische Systemabgleich ist bereit.",
+    "The approved system synchronization book, scope or timezone changed.": "Das freigegebene Buch, der Abgleichsbereich oder die Zeitzone wurde geändert.",
+    "Invalid approved calendar window.": "Das freigegebene Kalenderzeitfenster ist ungültig.",
+    "Invalid approved system synchronization scope.": "Der freigegebene Systemabgleichsbereich ist ungültig.",
+    "System synchronization permission is no longer available.": "Die Freigabe für den Systemabgleich ist nicht mehr verfügbar.",
+    "The automatic synchronization request differs from its native permission.": "Der angeforderte automatische Abgleich stimmt nicht mit seiner nativen Freigabe überein.",
+    "The approved system synchronization source changed. Its permission must be reviewed.": "Die freigegebene Systemquelle wurde geändert. Prüfen Sie deren Abgleichsfreigabe."
   },
   "es": {
     "Undo": "Deshacer",

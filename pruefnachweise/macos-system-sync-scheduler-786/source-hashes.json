@@ -1,0 +1,22 @@
+{
+  "base": "e002438e3594f0102c76f7ca9370ab6602b55584",
+  "scope": "Scheduler product files, tests and reproducer; documentation/evidence excluded",
+  "sha256": {
+    "Magnolie-Organizer-macOS-Beta/Projection/macos-beta.js": "62367170651589dfd014a5562a09bd39626f429de0b2b88e1df3b6748f0f6991",
+    "Magnolie-Organizer-macOS-Beta/Projection/system-account-sync.js": "4e3568993cd754396abd3a2432aab92297fd1a67295fb393e2f1682220915dc8",
+    "Magnolie-Organizer-macOS-Beta/Resources/native-extra-i18n.json": "ec8005283ad5db380d7de21d86301d558a67e864641e47d2f94eff7eaba72f9c",
+    "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemAccountSyncAdmission.swift": "35d113d81fb4db6e1447a54d8803cb1a18a3ea4b56108d80622d684b2fb48444",
+    "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemAccountSyncAutomaticRequest.swift": "907b301082915891713854d203fc20c3cc1908b8c4f2ded9f44370d5911bec71",
+    "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemAccountSyncLedger.swift": "f8844b65db72779bf7d7652501d1c27069614e97c9e301d0a4ad290f7b3cf1de",
+    "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemAccountSyncScheduler.swift": "8daac5280597000df3138140e89c2aee247f3c874e03b57615c10721aab25d4b",
+    "Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccountSyncHost.swift": "c87d252d832f2ecb272d7ae5602aa91a5bf03fd4e2b3a1ba8ba7b6d2fedc5e88",
+    "Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift": "203fa9d77a4ad201e548d2b3be05b7167f21fa27a6d016f30dd3e1fb6949aa59",
+    "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/SystemAccountSyncAdmissionTests.swift": "521f3ceb61405b85fad846a81a31da75b765b1fc12c0842a6dc195967729472b",
+    "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/SystemAccountSyncAutomaticRequestTests.swift": "1c71749675e42aaaf03bf692d4b25ea18e0e287a8604a60d6eda85fafcaddf1b",
+    "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/SystemAccountSyncLedgerTests.swift": "eacb342f109eaf896e92dd23d1d680459a8deb310ff99ddf160c25e2049f9a73",
+    "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/SystemAccountSyncSchedulerTests.swift": "2af41f0cc4a5ccf525a4911575b05c871dbd1a08e5a42bb389e5013023124493",
+    "Magnolie-Organizer-macOS-Beta/tests/system_account_sync.mjs": "96fc10329367c86faad11f56573a52a14cbbc602e261072ac98958ad1aaf1969",
+    "Magnolie-Organizer-macOS-Beta/tools/check_system_sync_scheduler.py": "24a447fd3ee66be6e4d580f180928fd00541249aaf79a19f57bcc054336425ee",
+    "Magnolie-Organizer-macOS-Beta/tools/project_ui.py": "9f30d2cf92997f456b5c8dbe1c7a993f5f5ca249fa584f53518d15acbb761f7e"
+  }
+}

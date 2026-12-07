@@ -1,0 +1,87 @@
+{
+  "appleAPIStubs": false,
+  "buildTimeoutSeconds": 300,
+  "check": "macos-system-sync-portable-scheduler-admission",
+  "copiedSourceSHA256After": {
+    "Sources/BetaCore/SystemAccountSyncAdmission.swift": "35d113d81fb4db6e1447a54d8803cb1a18a3ea4b56108d80622d684b2fb48444",
+    "Sources/BetaCore/SystemAccountSyncScheduler.swift": "8daac5280597000df3138140e89c2aee247f3c874e03b57615c10721aab25d4b",
+    "Tests/BetaCoreTests/SystemAccountSyncAdmissionTests.swift": "521f3ceb61405b85fad846a81a31da75b765b1fc12c0842a6dc195967729472b",
+    "Tests/BetaCoreTests/SystemAccountSyncSchedulerTests.swift": "2af41f0cc4a5ccf525a4911575b05c871dbd1a08e5a42bb389e5013023124493"
+  },
+  "copiedSourceSHA256Before": {
+    "Sources/BetaCore/SystemAccountSyncAdmission.swift": "35d113d81fb4db6e1447a54d8803cb1a18a3ea4b56108d80622d684b2fb48444",
+    "Sources/BetaCore/SystemAccountSyncScheduler.swift": "8daac5280597000df3138140e89c2aee247f3c874e03b57615c10721aab25d4b",
+    "Tests/BetaCoreTests/SystemAccountSyncAdmissionTests.swift": "521f3ceb61405b85fad846a81a31da75b765b1fc12c0842a6dc195967729472b",
+    "Tests/BetaCoreTests/SystemAccountSyncSchedulerTests.swift": "2af41f0cc4a5ccf525a4911575b05c871dbd1a08e5a42bb389e5013023124493"
+  },
+  "elapsedSeconds": 13.197,
+  "finishedUTC": "2026-12-07T12:49:07.076896+00:00",
+  "nativeMacExecution": false,
+  "passed": true,
+  "passedTests": 33,
+  "processRunnerSHA256": "b97253cc82c2ff9fc46cb3251d3d8dc41107150742f2eaa9c2334cf02345b611",
+  "runnerSHA256": "24a447fd3ee66be6e4d580f180928fd00541249aaf79a19f57bcc054336425ee",
+  "scope": "Unchanged portable Foundation scheduler/admission production sources and their XCTest cases",
+  "sourceSHA256After": {
+    "Sources/BetaCore/SystemAccountSyncAdmission.swift": "35d113d81fb4db6e1447a54d8803cb1a18a3ea4b56108d80622d684b2fb48444",
+    "Sources/BetaCore/SystemAccountSyncScheduler.swift": "8daac5280597000df3138140e89c2aee247f3c874e03b57615c10721aab25d4b",
+    "Tests/BetaCoreTests/SystemAccountSyncAdmissionTests.swift": "521f3ceb61405b85fad846a81a31da75b765b1fc12c0842a6dc195967729472b",
+    "Tests/BetaCoreTests/SystemAccountSyncSchedulerTests.swift": "2af41f0cc4a5ccf525a4911575b05c871dbd1a08e5a42bb389e5013023124493"
+  },
+  "sourceSHA256Before": {
+    "Sources/BetaCore/SystemAccountSyncAdmission.swift": "35d113d81fb4db6e1447a54d8803cb1a18a3ea4b56108d80622d684b2fb48444",
+    "Sources/BetaCore/SystemAccountSyncScheduler.swift": "8daac5280597000df3138140e89c2aee247f3c874e03b57615c10721aab25d4b",
+    "Tests/BetaCoreTests/SystemAccountSyncAdmissionTests.swift": "521f3ceb61405b85fad846a81a31da75b765b1fc12c0842a6dc195967729472b",
+    "Tests/BetaCoreTests/SystemAccountSyncSchedulerTests.swift": "2af41f0cc4a5ccf525a4911575b05c871dbd1a08e5a42bb389e5013023124493"
+  },
+  "suites": [
+    {
+      "cases": [
+        "testCorrelatedFinishReleasesTheTransactionForTheNextSource",
+        "testEmptyIdentifiersCannotAcquireOrReleaseAnything",
+        "testIdentifiersAreComparedByTheirExactUTF8Bytes",
+        "testLateFinishDoesNotReleaseANewerActiveTransaction",
+        "testLateFinishDoesNotRemoveANewerOffer",
+        "testManualActionPreemptsOfferAndLatePromotionCannotTakeOver",
+        "testManualActionStartsWithoutAnOfferButCannotOverlapActiveWork",
+        "testManualIdentifierCollisionCannotReuseAnOutstandingOffer",
+        "testOfferReservesSchedulingWithoutBlockingOrdinarySaves",
+        "testPromotedAutomaticTransactionCannotBePreempted",
+        "testPromotionStartsOnlyTheAdmittedOffer",
+        "testRepeatedPromotionDoesNotChangeTheActiveOwner"
+      ],
+      "name": "SystemAccountSyncAdmissionTests",
+      "passed": 12
+    },
+    {
+      "cases": [
+        "testBurstKeepsFirstDeadlineWithoutStarvation",
+        "testBusySourceRetriesAfterFifteenSecondsWithoutAnotherEvent",
+        "testDuplicateSourceResultDoesNotScheduleAnotherRetry",
+        "testEarlierRetryDoesNotConsumeAnEventWhoseDebounceIsPending",
+        "testFailureBackoffDoublesAndStopsAtFiveMinutes",
+        "testInFlightNotificationsProduceOneDebouncedFollowUp",
+        "testInvalidClockSamplesCannotStartOrRescheduleWork",
+        "testInvalidationWaitsForActualCompletionAndPreservesNewRequest",
+        "testNotificationsDoNotBypassSourceBackoff",
+        "testPeriodicFallbackWithoutNotifications",
+        "testPruningAnExistingRetryDoesNotLeavePhantomWork",
+        "testRemovedGrantsLoseRetryStateAndLateResultsAreIgnored",
+        "testRetryPassDoesNotRereadHealthySources",
+        "testRetryTrafficDoesNotPostponePeriodicScanOfHealthySources",
+        "testStaggeredRetryCompletionsCannotStarveAPendingAllSourceEvent",
+        "testStalePassCannotReleaseAnActivePass",
+        "testSuccessCooldownRetainsAnInterveningChange",
+        "testSuccessResetsFailureBackoff",
+        "testUnattemptedWorkDoesNotSpinOrDisappear",
+        "testUnavailableBookRetainsRequestAndCannotStart",
+        "testUnknownGrantCannotAcquireSchedulingEligibility"
+      ],
+      "name": "SystemAccountSyncSchedulerTests",
+      "passed": 21
+    }
+  ],
+  "swiftVersion": "Swift version 6.4.3 (swift-6.4.3-RELEASE)\nTarget: x86_64-unknown-linux-gnu",
+  "testOutputSHA256": "34e92445904ed16135efe674e835a2f00736ec84e9b925e90c73df6db7e6cf52",
+  "testTimeoutSeconds": 120
+}

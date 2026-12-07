@@ -21,6 +21,40 @@
   function macOSBetaSyncAvailable() {
     return initialisiert && antwortErhalten && !gesperrt && !window.MacBeta.systemSyncBlocked();
   }
+  function macOSBetaSyncAutomaticInteractionBusy() {
+    const settings = $("#einstellungen-schleier");
+    return beendenGewuenscht || !!(aktiverEditor && (!aktiverEditor.element || aktiverEditor.element.isConnected)) ||
+      modalStapel.some(item => item.schleier.isConnected) ||
+      !!(settings && !settings.classList.contains("verborgen")) || macOSBetaSyncHasDraft() ||
+      !!syncLaeuft || mutationsAktionen.size > 0 || !!macOSBetaFileImport || !!macOSBetaDevicePending ||
+      !!macOSBetaCalendarProposal || !!macOSBetaContactProposal || !!macOSBetaReminderProposal || !!macOSBetaAppleNotesProposal;
+  }
+  // Read-only preflight before native disk/provider reads. Exact disk equality
+  // is deliberately checked again by BeginAutomatic after those reads finish.
+  function macOSBetaAutomaticSystemSyncReady() {
+    return !macOSBetaSystemSync && macOSBetaSyncAvailable() && !macOSBetaSyncAutomaticInteractionBusy() &&
+      !laufenderSpeicher && wartenderSpeicherText === null && speicherTimer === null && wartendeSpeicherAktionen.length === 0;
+  }
+  // Only the native scheduler calls this, after selecting a persisted native
+  // grant. UI acceptance proves a quiet, saved book; it grants no Apple rights.
+  // Never run the manual navigation/save guard or dismiss an open editor here.
+  function macOSBetaBeginAutomaticSystemSync(requestId, inputText) {
+    const deferred = { ok: false, requestId, deferred: true };
+    if (typeof requestId !== "string" || !requestId || requestId.length > 128 ||
+        !macOSBetaAutomaticSystemSyncReady() ||
+        typeof inputText !== "string" || new TextEncoder().encode(inputText).length > 64 * 1024 * 1024)
+      return deferred;
+    let content;
+    try {
+      content = macOSBetaSyncCanonical(DATEN);
+      if (macOSBetaSyncCanonical(JSON.parse(inputText)) !== content) return deferred;
+    } catch (_) { return deferred; }
+    macOSBetaSystemSync = { requestId, book: DATEN, epoch: DATEN.syncEpoch, content,
+      timeZone: organizerZeitzone(), phase: "requested", automatic: true };
+    window.MacBeta.systemSyncLock(true, true);
+    window.MacBetaSystemAccounts?.refreshSyncControls();
+    return { ok: true, requestId, epoch: DATEN.syncEpoch };
+  }
   function macOSBetaStartSystemSync(selection) {
     if (macOSBetaSystemSync || !macOSBetaSyncAvailable()) return false;
     if (!selection || typeof selection.sourceUID !== "string" || !selection.sourceUID ||
@@ -62,7 +96,8 @@
     return true;
   }
   function macOSBetaStartSelectedSystemSync(stumm = false) {
-    // Scheduled desktop/DAV/phone paths are not implicitly native Apple grants.
+    // The native scheduler owns automatic Apple runs. Imported desktop/DAV/
+    // phone settings never become native grants through this selected-source UI.
     if (stumm) return;
     const selection = window.MacBetaSystemAccounts?.syncSelection();
     if (!selection) { zettel(macOSBetaSyncText("Choose one macOS source in System internet accounts.")); return; }
@@ -73,6 +108,7 @@
     if (!current || current.requestId !== requestId || !["requested", "prepared", "saving", "saved"].includes(current.phase) ||
         !macOSBetaSyncAvailable() || DATEN !== current.book || DATEN.syncEpoch !== current.epoch ||
         organizerZeitzone() !== current.timeZone || macOSBetaSyncHasDraft() ||
+        (current.automatic && macOSBetaSyncAutomaticInteractionBusy()) ||
         (unchanged && macOSBetaSyncCanonical(DATEN) !== current.content))
       throw new Error(macOSBetaSyncText("The current book changed; the synchronization journal was retained."));
     return current;
@@ -144,12 +180,18 @@
     macOSBetaSystemSync = null;
     window.MacBeta.systemSyncLock(false);
     window.MacBetaSystemAccounts?.refreshSyncControls();
+    if (current.automatic && value.deferred === true) return;
+    if (sameBook && current.automatic && value.ok === true && value.unchanged === true) {
+      if (value.needsAttention === true && value.bericht) window.MacBeta.systemSyncNotice(String(value.bericht));
+      return;
+    }
     if (sameBook) {
       const message = value.ok === true
       ? macOSBetaSyncText(value.revoked === true ? "System synchronization permission removed." : "System synchronization was saved and verified.") +
         (value.bericht ? " " + value.bericht : "")
       : String(value.fehler || macOSBetaSyncText("System synchronization was not completed. Pending evidence was retained."));
-      window.MacBeta.systemSyncNotice(message); zettel(message);
+      window.MacBeta.systemSyncNotice(message);
+      if (!current.automatic) zettel(message);
     }
   }
   function macOSBetaSystemSyncBusy() { return macOSBetaSystemSync !== null; }

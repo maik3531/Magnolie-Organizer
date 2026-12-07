@@ -111,9 +111,9 @@
       form.append(button);
     },
     systemSyncBlocked() { return !ready || restorePending || nativeRestoreLocked || nativeRestoreRestartRequired; },
-    systemSyncLock(value) {
+    systemSyncLock(value, quiet = false) {
       systemSyncActive = value === true;
-      if (systemSyncActive) show(tr("Synchronizing …"));
+      if (systemSyncActive && !quiet) show(tr("Synchronizing …"));
       if (systemSyncActive || nativeRestoreLocked || nativeRestoreRestartRequired) {
         document.body.inert = true; document.body.setAttribute("aria-busy", "true");
       } else { document.body.inert = false; document.body.removeAttribute("aria-busy"); }

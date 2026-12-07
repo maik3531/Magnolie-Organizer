@@ -1,5 +1,26 @@
 # Aktueller Arbeitsstand
 
+## Mac – automatischer Systemabgleich, Schedulerpatch (#786)
+
+Auf `work/issue-786-macos-system-sync-scheduler`, Basis `e002438e`, ist der
+Scheduler an den vorhandenen nativen Kalender-/Kontakt-/Erinnerungsabgleich
+angebunden. Native Buch-/Quellenfreigaben bleiben erforderlich; Laden,
+gewöhnliches Speichern, Provideränderungen, Aufwachen und ein periodischer
+Rückfall lösen zusammengefasste Läufe aus. Offene Eingaben verschieben still,
+gewöhnliche Saves bleiben während passiver Vorbereitung zulässig. Quellenfehler
+haben eigene Wartezeiten, unsichere Writes behalten ihre Journale. Ein Restore
+wechselt die Scheduler-Epoche ohne Übernahme alter Freigaben.
+
+33 tatsächliche portable Swift-XCTest-Fälle und 202 Prüfungen der projizierten
+UI in EN/DE sind bestanden; der abschließende gezielte Python-Lauf besteht
+3/3 Gruppen. Zwei breite Testaltlasten sind auf dem unveränderten Ausgangsstand
+reproduziert: Erwartung 1.0.0 statt 1.0.1 und ein entfallener Motivknopf.
+Native Swift-Syntax ist geprüft, Apple-SDK-Bau und tatsächlicher
+EventKit-/Contacts-Lauf sowie acht neue Scope-/Ledgerfälle bleiben offen.
+[Quellumfang, Reproduktion, Belege und native Restmatrix](contracts/macos-786-system-sync-scheduler.md).
+Nächster Schritt: den gesicherten Quellpatch übernehmen und die bezeichneten
+nativen Fälle prüfen; keine Paketfreigabe aus diesen Hostnachweisen ableiten.
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue
