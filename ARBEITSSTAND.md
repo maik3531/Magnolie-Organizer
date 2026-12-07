@@ -1,5 +1,26 @@
 # Aktueller Arbeitsstand
 
+## Windows – KDE-Eingabepartner und Besitzerzustand (#153)
+
+Der Prüfzweig `work/issue-153-windows-input-owner` enthält auf Basis von
+`e002438e3594f0102c76f7ca9370ab6602b55584` den
+[Windows-Prüfpatch samt Protokoll](patches/issue-153-windows-input-owner/README.md).
+Watch und Paketfreigabe verwenden dieselbe aktuelle Geräteauswahl. Ein zweiter
+berechtigter Partner sperrt damit auch vor dem nächsten Watch-Zyklus die
+automatische Eingabe. Nach internem Widerruf werden Ziel und Backend-Besitzer
+gemeinsam zurückgesetzt, sodass die verbleibende Verbindung wieder anlaufen kann.
+
+Die ausgeführten C#-Produktmethoden bestätigten beide Fehler: alte Logik und
+reine Auswahlkorrektur jeweils 6/10 Gruppen, vollständiger Fix 10/10 Gruppen.
+Alle 19 neuen Szenarien sowie die bestehende Eingabegruppe und die separate
+KDE-Connect-Integration bestanden. Release-Bau mit .NET SDK 8.0.428 auf Linux:
+0 Warnungen, 0 Fehler. Patch-Anwendung und Rücknahme auf `main` und `v2.0.34`
+stellten jeweils den ursprünglichen Git-Baum exakt wieder her.
+
+Die neue Prüfung verwendet kontrollierte Eingabeempfänger und Transportpakete.
+Die Übernahme des Patches, native Windows-Eingabe-/Paketabnahme und der weitere
+Presenter-/Runcommand-Umfang bleiben in [#153](https://github.com/maik3531/Magnolie-Organizer/issues/153).
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue

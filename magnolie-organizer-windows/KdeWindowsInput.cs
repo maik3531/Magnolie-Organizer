@@ -10,7 +10,7 @@ internal sealed class KdeWindowsInput : IKdeInputSink
 {
     private readonly object gate = new();
     private uint heldUp;
-    internal bool Available => OperatingSystem.IsWindows() && InteractiveDesktop();
+    public bool Available => OperatingSystem.IsWindows() && InteractiveDesktop();
     public bool Keyboard => Available;
     private static readonly ushort[] SpecialKeys = [0, 0x08, 0x09, 0x0d, 0x25, 0x26, 0x27, 0x28,
         0x21, 0x22, 0x24, 0x23, 0x0d, 0x2e, 0x1b, 0x2c, 0x91, 0xa2, 0xa4, 0xa0, 0x5b,

@@ -45,6 +45,7 @@ internal static class KdeInputTests
     private sealed class Sink : IKdeInputSink
     {
         internal int Applied, Releases;
+        public bool Available => true;
         public bool Keyboard => true;
         public void Apply(JsonObject body) => Applied++;
         public void Release() => Releases++;
