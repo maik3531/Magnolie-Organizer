@@ -7,7 +7,7 @@
     "notes_source_tag": "notes-v1.0.22",
     "notes_source_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c"
   },
-  "open_count": 105,
+  "open_count": 106,
   "comparison": {
     "historical": "8958db80204c9783766240668ec7afcc3075dc84",
     "newer": [
@@ -42,7 +42,8 @@
       941,
       946,
       947,
-      954
+      954,
+      955
     ],
     "removed": [
       245,
@@ -112,8 +113,8 @@
       "number": 113,
       "title": "Nächster Gesamtkandidat: Restpunkte, private Testlieferung und Paketabnahme",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/113",
-      "updated": "2026-12-06T23:34:08Z",
-      "comments": 786,
+      "updated": "2026-12-07T18:31:55Z",
+      "comments": 787,
       "priority": "P2",
       "status": "Store 2.0.34.0 laut #113 öffentlich gelistet; exaktes Microsoft-signiertes MSIX und native Abnahme offen",
       "next": "Sammelübersicht, keine Produktpatches hier ablegen; Codex-Übernahme nicht doppeln.",
@@ -612,34 +613,34 @@
       "updated": "2026-12-06T13:58:10Z",
       "comments": 29,
       "priority": "P1",
-      "status": "Weiterhin relevant, Fresh-Routing vorhanden; terminaler Lesepfad nach normalem Save hält; vollständiger Produktpatch fehlt",
-      "next": "Authentifizierte Buchkontinuität nur für terminale lesende Vergleiche, getrennt von aktiven Bestätigungen; #914/#931/#933 koordinieren, Save/Restore/Lock/Restart und Windows prüfen; keine Gate-Lockerung.",
-      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7456183348",
+      "status": "Teilweise behoben/Fresh-Routing integriert; separat gelieferter Buchkontinuitätspatch 3476ad13, main divergiert; aktuelle Anwendbarkeit und Übernahme offen",
+      "next": "Gelieferten Patch 5d69a9ee und aktuelle Hunk-Nachbilder auf main prüfen, nicht doppeln; vollständige Regression sowie Windows-/Paketabnahme offen.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/336#issuecomment-7458594998",
       "history": {
         "category": "implementation_remaining",
         "patch": "Keine neue Patchdatei offen. Die frühere Erfolgszahl des Blockertests bedeutet bestätigten HOLD, nicht behobene Funktion; die Umzugsfreigabe darf deswegen nicht aktiviert werden.",
         "remaining": "Authentifizierte Kontinuität des nativen Buchs für lesende Vergleiche nach abgeschlossenem Umzug, getrennt von verbrauchten aktiven Bestätigungen; Windows-/Paketabnahme."
       },
       "review_level": "Aktueller Quell-/Treevergleich auf drei Pins; historischer Blockertest, kein neuer Lauf",
-      "ownership": "Keine neue Implementierung; verwandte Medienumfänge aktiv durch Codex."
+      "ownership": "Separater ChatGPT-Patch laut Fachkommentar abgeschlossen; keine parallele Neuentwicklung. Anwendbarkeit noch nicht erneut geprüft."
     },
     {
       "number": 337,
       "title": "Reale Foto- und Videoaufnahmen optional von Memes und Grafiken trennen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/337",
-      "updated": "2026-11-03T13:42:36Z",
-      "comments": 61,
+      "updated": "2026-12-07T19:24:47Z",
+      "comments": 62,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Keine ungefragte KI-/Cloudanalyse, keine Alt-EXIF-Heuristik als Vollerfüllung. Implementierungsplan und bestehenden Journalpfad verbinden; keine bloße Checkboxfreischaltung.",
-      "evidence": "",
+      "status": "Weiterhin relevant, teilweise umgesetzt: Albumrouting statt Motivklassifikation; 3/10 Sollabweichungen an aktuellem Routingblock; kein Produktpatch",
+      "next": "Lokale pro Original gebundene Klassifikation mit unklar-Fall, dann sichere Zielreservierung und Ja/Nein-Migrationsjournal; keine Checkboxfreigabe. Mit #914/#936/#937/#941 koordinieren.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/337#issuecomment-7493541035",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein vollständiger direkt anzuwendender Patch im Thread. Historische EXIF-/eigene-Kamera-Annahmen wurden durch die Nutzeranforderung ersetzt und dürfen nicht als fertiger Klassifikator übernommen werden.",
         "remaining": "Lokale nachvollziehbare Klassifikation mit unklar-Fall, fremde echte Kameraaufnahmen zulassen, bestehende Dateien nur nach bewusster Ja/Nein-Entscheidung verlustfrei verschieben; Recovery/PendingHead-/Windows-/Gerätegrenzen."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "Fünf identische Quellauszüge beider Pins, 7/10 Sollbedingungen, 10/10 Animation-Präfix; vier vollständige Begleitblobs identisch; keine echten Fotos/Transfer/Native",
+      "ownership": "Eigener lesender Prüfumfang beendet; keine Implementierungsreservierung; fremde Medienumfänge nicht doppeln."
     },
     {
       "number": 338,
@@ -1257,26 +1258,26 @@
       "number": 711,
       "title": "Rest #707: GitLab-Speicherschutz an bestehenden Publisher anbinden und live abnehmen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/711",
-      "updated": "2026-12-01T19:27:22Z",
-      "comments": 3,
+      "updated": "2026-12-07T19:24:49Z",
+      "comments": 4,
       "priority": "P2",
-      "status": "NEUPRÜFUNG OFFEN – historische Einstufung: implementation_remaining",
-      "next": "Historische Empfehlung (nicht frisch bestätigt): Keine zweite Releaseimplementierung erfinden. Erfolgreichen historischen Workflow als erledigt markieren, nicht als heutige Paketfreigabe.",
-      "evidence": "",
+      "status": "Öffentliche Guard-/Registry-Basis integriert; private Publisheranbindung und tatsächlicher Übergang weiterhin offen; Codex zugeordnet",
+      "next": "Originalpublisher durch Codex anbinden; Altclient-/APT-/Notes-/F-Droid-Übergang und echte vollständige anonyme Downloads vor Vorgängerlöschung. Kein Ersatzpublisher oder eigener Upload.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/711#issuecomment-7493541702",
       "history": {
         "category": "implementation_remaining",
         "patch": "Kein offener Patch für die bereits übernommene Basis. Der im Issue noch laufend genannte Windows-Workflow44653520089 ist tatsächlich erfolgreich beendet.",
         "remaining": "Bestehenden privaten Publisher anbinden, Altclient-/APT-Übergang und echten Veröffentlichungswechsel getrennt abnehmen."
       },
-      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
-      "ownership": "noch zu prüfen"
+      "review_level": "6/6 ausgewählte vollständige Git-Blobs auf #709-Merge, Release und main identisch; privater Codex-Bericht gelesen, keine neuen Laufzeittests",
+      "ownership": "Private Anbindung durch Codex koordiniert; keine konkurrierende Arbeit."
     },
     {
       "number": 721,
       "title": "Mac/iPhone: AirPlay-Bildschirmspiegelung mit UxPlay integrieren und nativ prüfen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/721",
-      "updated": "2026-12-07T17:34:19Z",
-      "comments": 8,
+      "updated": "2026-12-07T18:44:38Z",
+      "comments": 10,
       "priority": "P2",
       "status": "Teilweise behoben: Empfängerquellen integriert und POSIX-IPC 8/8; AirPlay-SDK fehlt im gelesenen Paketaufruf, exakte DMG-Inhalts-/iPhone-Abnahme offen",
       "next": "Autorisierten vorhandenen Mac-Paketweg mit vollständig quellen-/lizenzgebundenem AirPlay-SDK je Architektur versorgen; Pflichtnachweis Manifest, Helper, Codecs und Bibliotheken; exakte DMGs mit realem iPhone (PIN, Bild/Ton/Rotation, Stop, Reconnect, Last) prüfen. Keine externe Anwenderinstallation.",
@@ -1296,8 +1297,8 @@
       "number": 749,
       "title": "Medienabgleich: Originalformate über JPEG/PNG und MP4/MOV hinaus, einschließlich iPhone",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/749",
-      "updated": "2026-12-07T14:52:38Z",
-      "comments": 13,
+      "updated": "2026-12-07T18:25:27Z",
+      "comments": 14,
       "priority": "P2",
       "status": "Weiterhin relevant, teilweise umgesetzt: statisches WebP/BMP integriert; 24-MP-Grenze schließt auch gültige hochauflösende JPEGs aus; TIFF/HEIC/HEIF nicht in regulärer Senderidentifikation; kein vollständiger Korrekturpatch",
       "next": "Originalbyte-/Metadatenprüfung für konkrete zusätzliche Formate und hohe Auflösungen mit tatsächlicher Gegenstelle separat belegen; Vorschau-/Decoderbudgets erhalten, nicht pauschal Pixelgrenze erhöhen; #936/#937/#914 nicht überlappen.",
@@ -1925,8 +1926,8 @@
       "number": 941,
       "title": "Notes: SAVED nach langer MediaStore-Veröffentlichung an das Original binden",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/941",
-      "updated": "2026-12-06T18:13:49Z",
-      "comments": 0,
+      "updated": "2026-12-07T18:52:25Z",
+      "comments": 2,
       "priority": "P1",
       "status": "NEUPRÜFUNG OFFEN – Notes-Quellbefund laut #941: kurze Startfrist kann SAVED nach langer MediaStore-Veröffentlichung blockieren; native Android-Reproduktion offen",
       "next": "Koordination #936/#914 zuerst; Android-Originalpfad mit langen Finalisierungsschritten, verlorener Antwort, Widerruf, SHA-256, SAVED/END und einmaliger Publikation prüfen. Keine Parallelkorrektur der laufenden Medienarbeit.",
@@ -1938,8 +1939,8 @@
       "number": 947,
       "title": "ICS: explizit markierte Jahrestage mit Zusatzdaten oder Serienausnahmen nicht zu jährlichen Einträgen umdeuten",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/947",
-      "updated": "2026-12-06T21:16:49Z",
-      "comments": 1,
+      "updated": "2026-12-07T17:44:54Z",
+      "comments": 3,
       "priority": "P1",
       "status": "Teilpatch geliefert: explizite Markierung darf Zusatz-/Ausnahmedaten nicht jährlich umdeuten; 35 lokale Prädikatsfälle korrigiert, vollständige Parser-/Roundtripabnahme offen",
       "next": "Produkt-/Dateiimporttests der drei Plattformen auf Kandidaten ausführen, Raw-/Roundtrip- und detached-Master-Paar prüfen, Windows-Gegenprüfung; kein alter Gesamtpatch; #569 getrennt.",
@@ -2015,6 +2016,24 @@
       "review_main": "e002438e3594f0102c76f7ca9370ab6602b55584",
       "review_release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
       "artifact_blob": "00d11bb3c2b858bfc8dc6c76544130ad1641029f"
+    },
+    {
+      "number": 955,
+      "title": "F-Droid: automatische Updates bei allen künftigen Notes-Releases verbindlich absichern",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/955",
+      "updated": "2026-12-07T18:50:04Z",
+      "comments": 2,
+      "priority": "P2",
+      "status": "NEUPRÜFUNG OFFEN – neue ausdrückliche Releasegate-Aufgabe; externe F-Droid-Automatik von Notes-Versionshinweis trennen",
+      "next": "Aktuelle MR-Metadaten/Tags und Codex-Vermerke prüfen; F-Droid checkupdates/lint/reproduzierbarer Build mit echten Nachweisen; keine eigene Notes-Auto-Update-Installation.",
+      "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/955#issuecomment-7492187578",
+      "review_level": "Inventur, keine aktuelle fachliche Freigabe",
+      "ownership": "Vor Implementierung neu lesen; MR-Schreibzugriff nicht gegeben.",
+      "history": {
+        "category": "implementation_remaining",
+        "patch": "Kein fertiger Patch; ausdrücklicher Nutzerauftrag.",
+        "remaining": "Releasegate und tatsächliche automatische externe Versionserkennung ohne Bruch der Signatur-/Upgradebindung."
+      }
     }
   ],
   "closed_followups": [
